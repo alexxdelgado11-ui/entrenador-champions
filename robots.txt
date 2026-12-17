@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://alexxdelgado11-ui.github.io/entrenador-champions/sitemap.xml

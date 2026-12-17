@@ -1,0 +1,223 @@
+/* ============================================================
+   NOVEDADES  ·  datos/novedades.js
+   ------------------------------------------------------------
+   Todo lo que cambia cada día está en este archivo:
+     1. Fecha y regulación        6. Vídeos
+     2. Los más usados            7. Torneos
+     3. Sets destacados           8. Noticias
+     4. Lo que se juega en cada país   9. Novedades del juego
+     5. Canales                  10. Contacto y anuncios
+   Los equipos para copiar están en  datos/equipos.js
+
+   REGLAS PARA NO ROMPER NADA
+   · Cambia solo lo que va entre comillas "así" y los números.
+   · Cada línea acaba en coma, menos la última de su lista.
+   · Si el texto lleva comillas dentro, usa «estas».
+   · Fechas siempre así: "2026-12-17" (año-mes-día).
+   · Si no sabes un dato, déjalo vacío "". La página pone «pendiente».
+   · Lo que acaba en _en es el texto en inglés. Si falta, sale en español.
+   · Antes de subir, abre revisar.html: te dice si hay algo mal y dónde.
+   ============================================================ */
+window.NOVEDADES = {
+
+ /* 1. FECHA Y REGULACIÓN. Cambia la fecha cada vez que actualices. */
+ actualizado: "2026-12-17",
+ regulacion: "M-D",
+
+ /* 2. LOS MÁS USADOS. De más a menos: ["Pokémon", % de equipos que lo llevan, % de victorias] */
+ masUsados: {
+  fecha: "2026-12-16",
+  muestra: 6240, /* cuántos equipos se han contado */
+  fuente: "Pikalytics",
+  enlace: "https://www.pikalytics.com/pokedex/championstournaments",
+  lista: [
+   ["Rillaboom", 60.96, 51],
+   ["Sneasler", 39.81, 52.1],
+   ["Heatran", 31.14, 49.3],
+   ["Primarina", 24.73, 50],
+   ["Whimsicott", 23.56, 49.6],
+   ["Regidrago", 22, 49.6],
+   ["Raichu-Mega-Y", 21.52, 52.3],
+   ["Basculegion", 21.19, 53.5],
+   ["Incineroar", 18.41, 51.6],
+   ["Regieleki", 17.98, 47.1],
+   ["Froslass-Mega", 17.82, 51.6],
+   ["Farigiraf", 14.79, 50.2],
+   ["Charizard-Mega-Y", 14.07, 52.7],
+   ["Kingambit", 13.48, 53.9],
+   ["Gholdengo", 12.6, 49.9],
+   ["Floette-Mega", 11.39, null],
+   ["Garchomp", 11.04, 50.4],
+   ["Staraptor-Mega", 10.38, 51.1],
+   ["Salamence-Mega", 10.3, 53],
+   ["Heatran-Mega", 8.64, 45],
+   ["Ninetales-Alola", 7.42, 48.1],
+   ["Archaludon", 6.6, 50.7],
+   ["Pelipper", 6.59, 49.8],
+   ["Garchomp-Mega-Z", 6.12, 49.2],
+   ["Sinistcha", 5.29, 49.8]
+  ]
+ },
+
+ /* 3. SETS DESTACADOS de la portada. Van rotando solos. Añade o quita los que quieras.
+       puntos: [PS, Ataque, Defensa, At. Esp., Def. Esp., Velocidad], 66 en total. */
+ destacados: [
+  { pokemon: "Sneasler", objeto: "Hierba Blanca", habilidad: "Liviano", naturaleza: "Adamant", movimientos: ["Sorpresa", "Garra Nociva", "A Bocajarro", "Protección"], puntos: [2, 32, 0, 0, 0, 32], motivo: "Pega fuerte y, al gastar su objeto, dobla la velocidad.", motivo_en: "Hits hard, and doubles its Speed once its item is used up.", fecha: "2026-12-17", fuente: "Pikalytics", enlace: "https://www.pikalytics.com/pokedex/championstournaments" },
+  { pokemon: "Rillaboom", objeto: "Chaleco Asalto", habilidad: "Herbogénesis", naturaleza: "Adamant", movimientos: ["Sorpresa", "Mazazo", "Fitoimpulso", "Fuerza Equina"], puntos: [30, 16, 1, 0, 19, 0], motivo: "Frena con Sorpresa y golpea antes que nadie con Fitoimpulso.", motivo_en: "Stops foes with Fake Out and strikes first with Grassy Glide.", fecha: "2026-12-17", fuente: "Pikalytics", enlace: "https://www.pikalytics.com/pokedex/championstournaments" },
+  { pokemon: "Heatran", objeto: "Baya Acardo", habilidad: "Absorbe Fuego", naturaleza: "Modest", movimientos: ["Onda Ígnea", "Cañón Resplandor", "Tierra Viva", "Protección"], puntos: [27, 0, 0, 28, 0, 11], motivo: "Aguanta mucho y quema a casi todo con sus ataques de fuego.", motivo_en: "Takes hits well and burns almost everything with Fire moves.", fecha: "2026-12-17", fuente: "Pikalytics", enlace: "https://www.pikalytics.com/pokedex/championstournaments" },
+  { pokemon: "Primarina", objeto: "Restos", habilidad: "Voz Fluida", naturaleza: "Modest", movimientos: ["Protección", "Paz Mental", "Fuerza Lunar", "Vozarrón"], puntos: [32, 0, 14, 5, 0, 15], motivo: "Resiste bien y hace daño a los dos rivales a la vez.", motivo_en: "Sturdy, and damages both opponents at once.", fecha: "2026-12-17", fuente: "Pikalytics", enlace: "https://www.pikalytics.com/pokedex/championstournaments" },
+  { pokemon: "Whimsicott", objeto: "Banda Aguante", habilidad: "Bromista", naturaleza: "Timid", movimientos: ["Fuerza Lunar", "Viento Afín", "Otra Vez", "Protección"], puntos: [2, 0, 0, 32, 0, 32], motivo: "Pone Viento Afín antes que nadie y tu equipo va más rápido.", motivo_en: "Sets Tailwind before anyone moves, so your team is faster.", fecha: "2026-12-17", fuente: "Pikalytics", enlace: "https://www.pikalytics.com/pokedex/championstournaments" },
+  { pokemon: "Basculegion", objeto: "Pañuelo Elección", habilidad: "Adaptable", naturaleza: "Jolly", movimientos: ["Envite Acuático", "Homenaje Póstumo", "Viraje", "Acua Jet"], puntos: [0, 32, 1, 0, 1, 32], motivo: "Cuantos más compañeros caen, más daño hace al final.", motivo_en: "The more teammates have fainted, the harder it hits.", fecha: "2026-12-17", fuente: "Pikalytics", enlace: "https://www.pikalytics.com/pokedex/championstournaments" },
+  { pokemon: "Regieleki", objeto: "Banda Aguante", habilidad: "Transistor", naturaleza: "Timid", movimientos: ["Electrotela", "Voltiocambio", "Rayo", "Protección"], puntos: [2, 0, 0, 32, 0, 32], motivo: "Es el más rápido del juego y baja la velocidad del rival.", motivo_en: "The fastest in the game, and it slows opponents down.", fecha: "2026-12-17", fuente: "Pikalytics", enlace: "https://www.pikalytics.com/pokedex/championstournaments" },
+  { pokemon: "Farigiraf", objeto: "Baya Zidra", habilidad: "Cola Armadura", naturaleza: "Calm", movimientos: ["Psíquico", "Refuerzo", "Espacio Raro", "Protección"], puntos: [29, 0, 14, 0, 23, 0], motivo: "Pone Espacio Raro y bloquea los ataques con prioridad.", motivo_en: "Sets Trick Room and blocks priority moves.", fecha: "2026-12-17", fuente: "Pikalytics", enlace: "https://www.pikalytics.com/pokedex/championstournaments" },
+  { pokemon: "Latias", objeto: "Latiasite", habilidad: "Levitación", naturaleza: "Timid", movimientos: ["Bola Neblina", "Protección", "Pulso Dragón", "Viento Afín"], puntos: [20, 0, 0, 21, 0, 25], motivo: "Pone Viento Afín, aguanta muy bien y pega con fuerza.", motivo_en: "Sets Tailwind, takes hits very well and hits hard.", fecha: "2026-12-17", fuente: "Pikalytics", enlace: "https://www.pikalytics.com/pokedex/championstournaments" },
+  { pokemon: "Registeel", objeto: "Restos", habilidad: "Cuerpo Puro", naturaleza: "Impish", movimientos: ["Cabeza de Hierro", "Plancha Corporal", "Defensa Férrea", "Protección"], puntos: [32, 0, 10, 0, 24, 0], motivo: "Sube sus defensas hasta que casi nadie lo tumba.", motivo_en: "Raises its defenses until almost nobody can beat it.", fecha: "2026-12-17", fuente: "Pikalytics", enlace: "https://www.pikalytics.com/pokedex/championstournaments" },
+  { pokemon: "Dondozo", objeto: "Restos", habilidad: "Ignorante", naturaleza: "Adamant", movimientos: ["Envite Acuático", "Oído Cocina", "Plancha Corporal", "Protección"], puntos: [32, 32, 0, 0, 2, 0], motivo: "Con Tatsugiri al lado sube todas sus características.", motivo_en: "With Tatsugiri next to it, all its stats go up.", fecha: "2026-12-17", fuente: "Pikalytics", enlace: "https://www.pikalytics.com/pokedex/championstournaments" },
+  { pokemon: "Archaludon", objeto: "Chaleco Asalto", habilidad: "Firmeza", naturaleza: "Calm", movimientos: ["Electrorrayo", "Pulso Dragón", "Cañón Resplandor", "Alarido"], puntos: [32, 0, 1, 2, 20, 11], motivo: "Con lluvia ataca en el mismo turno y sube su ataque especial.", motivo_en: "In rain it attacks right away and raises its Sp. Atk.", fecha: "2026-12-17", fuente: "Pikalytics", enlace: "https://www.pikalytics.com/pokedex/championstournaments" }
+ ],
+
+ /* 4. LO QUE SE JUEGA EN CADA PAÍS. Escribe el resumen con tus palabras y enlaza la fuente.
+       pokemon: los que más destacan allí, por ejemplo ["Rillaboom", "Sneasler"].
+       Con el resumen vacío, el país sale como «pendiente». */
+ paises: [
+  { pais: "Japón", resumen: "", resumen_en: "", pokemon: [], fecha: "", fuente: "", enlace: "" },
+  { pais: "Estados Unidos", resumen: "", resumen_en: "", pokemon: [], fecha: "", fuente: "", enlace: "" },
+  { pais: "Brasil", resumen: "", resumen_en: "", pokemon: [], fecha: "", fuente: "", enlace: "" },
+  { pais: "España", resumen: "", resumen_en: "", pokemon: [], fecha: "", fuente: "", enlace: "" },
+  { pais: "Italia", resumen: "", resumen_en: "", pokemon: [], fecha: "", fuente: "", enlace: "" },
+  { pais: "Francia", resumen: "", resumen_en: "", pokemon: [], fecha: "", fuente: "", enlace: "" },
+  { pais: "Alemania", resumen: "", resumen_en: "", pokemon: [], fecha: "", fuente: "", enlace: "" },
+  { pais: "Reino Unido", resumen: "", resumen_en: "", pokemon: [], fecha: "", fuente: "", enlace: "" },
+  { pais: "Corea del Sur", resumen: "", resumen_en: "", pokemon: [], fecha: "", fuente: "", enlace: "" },
+  { pais: "Taiwán", resumen: "", resumen_en: "", pokemon: [], fecha: "", fuente: "", enlace: "" },
+  { pais: "Latinoamérica", resumen: "", resumen_en: "", pokemon: [], fecha: "", fuente: "", enlace: "" }
+ ],
+
+ /* 5. CANALES DE YOUTUBE. El nombre sale enlazado a su canal. */
+ canales: [
+  { nombre: "LenVGC", enlace: "https://www.youtube.com/@lenvgc", pais: "" },
+  { nombre: "Riopaser", enlace: "https://www.youtube.com/@Riopaser", pais: "" },
+  { nombre: "PokeAlex", pais: "" },
+  { nombre: "CybertronVGC", enlace: "https://www.youtube.com/@cybertronvgc", pais: "" },
+  { nombre: "James Baek", enlace: "https://www.youtube.com/@jameswbaekpkmn", pais: "" },
+  { nombre: "THATSAplusONE", enlace: "https://www.youtube.com/@thatsaplusone", pais: "" },
+  { nombre: "TheBattleRoom", enlace: "https://www.youtube.com/@battleroom", pais: "" },
+  { nombre: "Play! Pokémon", enlace: "https://www.youtube.com/@playpokemon", pais: "" },
+  { nombre: "WolfeyVGC", enlace: "https://www.youtube.com/@WolfeyVGC", pais: "" }
+ ],
+
+ /* 6. VÍDEOS. En «canal» pon el nombre igual que en la lista de canales. La portada los va rotando. */
+ videos: [
+  { titulo: "10 parejas que tienes que probar en M-D", titulo_en: "10 Cores You NEED to Try In Pokémon Champions", canal: "TheBattleRoom", enlace: "https://www.youtube.com/watch?v=QXQ1Gn3jpzQ", pais: "", idioma: "inglés", fecha: "2026-12-16" },
+  { titulo: "Registeel imposible de tumbar", titulo_en: "This strategy makes Registeel IMPOSSIBLE to KO", canal: "CybertronVGC", enlace: "https://www.youtube.com/watch?v=9ORElp1OUZc", pais: "", idioma: "inglés", fecha: "2026-12-15" },
+  { titulo: "La mejora de Emolga", titulo_en: "The New Emolga Buff is INSANE", canal: "James Baek", enlace: "https://www.youtube.com/watch?v=kjrDHNvpPC4", pais: "", idioma: "inglés", fecha: "2026-12-15" },
+  { titulo: "Su mejor equipo de M-D", titulo_en: "My BEST Team! Regulation M-D", canal: "THATSAplusONE", enlace: "https://www.youtube.com/watch?v=733ky59laI0", pais: "", idioma: "inglés", fecha: "2026-12-16" },
+  { titulo: "Virizion, con una gran mejora", titulo_en: "This Pokémon Got A Major Buff", canal: "James Baek", enlace: "https://www.youtube.com/watch?v=-zbqnEjFGFU", pais: "", idioma: "inglés", fecha: "2026-12-14" },
+  { titulo: "Regice, su equipo favorito ahora", titulo_en: "This is my FAVORITE team right now", canal: "CybertronVGC", enlace: "https://www.youtube.com/watch?v=Kty_9azzPh4", pais: "", idioma: "inglés", fecha: "2026-12-13" },
+  { titulo: "Top 100 con un equipo de Floette (en español)", titulo_en: "Top 100 with This Floette Team (Spanish)", canal: "LenVGC", enlace: "https://www.youtube.com/watch?v=8BcfEuR8Nxk", pais: "", idioma: "español", fecha: "2026-12-11" },
+  { titulo: "Cómo jugar Dondozo y Tatsugiri (en español)", titulo_en: "How to Play Dondozo and Tatsugiri (Spanish)", canal: "LenVGC", enlace: "https://www.youtube.com/watch?v=dYcOvcFG3lQ", pais: "", idioma: "español", fecha: "" },
+  { titulo: "Los mejores equipos de la regulación M-D (en español)", titulo_en: "The Best M-D Teams (Spanish)", canal: "LenVGC", enlace: "https://www.youtube.com/watch?v=FlPv-XEXfgU", pais: "", idioma: "español", fecha: "2026-12-04" },
+  { titulo: "Mega Camerupt gana un torneo", titulo_en: "Mega Camerupt is a VGC CHAMPION!", canal: "CybertronVGC", enlace: "https://www.youtube.com/watch?v=9o-ieqeipVk", pais: "", idioma: "inglés", fecha: "" }
+ ],
+
+ /* 7. TORNEOS. Los que ya han pasado desaparecen solos.
+       tipo: "online", "presencial" u "oficial".   fecha: en hora UTC, acabada en Z.
+       inscripcion: "abierta", "pronto", "agotado" o "clasif" (solo clasificados).
+       abre: cuándo se abre la inscripción, si aún no está abierta. */
+ torneosRevisado: "2026-12-17",
+ torneosFuentes: [["Limitless", "https://play.limitlesstcg.com/tournaments/upcoming?game=VGC"], ["Victory Road", "https://victoryroad.pro/2027-season-calendar/"], ["RK9", "https://www.rk9.gg/tournaments"]],
+ torneos: [
+  { nombre: "Tenki's Cart Weekly #131", organiza: "TenkiPK", tipo: "online", fecha: "2026-12-17T16:00:00Z", pais: "Internacional", inscripcion: "abierta", apuntados: 21, enlace: "https://play.limitlesstcg.com/tournament/6b1c22d30b0fde77631db5f4/details" },
+  { nombre: "London Corviknights VGC Weekly Tour 26", organiza: "London Corviknights VGC", tipo: "online", fecha: "2026-12-17T18:30:00Z", pais: "Internacional", inscripcion: "abierta", apuntados: 33, enlace: "https://play.limitlesstcg.com/tournament/6aeb39a8e94eae0f947470ff/details" },
+  { nombre: "Talon's Fight Club #114", organiza: "TalonMasterJ", tipo: "online", fecha: "2026-12-18T00:00:00Z", pais: "Internacional", inscripcion: "abierta", apuntados: 37, enlace: "https://play.limitlesstcg.com/tournament/6ad8edbe8a8383117e3f0baf/details" },
+  { nombre: "Power Creep Championship", organiza: "Valkrix", tipo: "online", fecha: "2026-12-18T12:00:00Z", pais: "Internacional", inscripcion: "abierta", premio: "Top 4", apuntados: 81, enlace: "https://play.limitlesstcg.com/tournament/6b1742a910f9412be58b8333/details" },
+  { nombre: "VGC Indigo League #11", organiza: "Champions International", tipo: "online", fecha: "2026-12-18T13:00:00Z", pais: "Internacional", inscripcion: "abierta", premio: "Shiny Zangoose", apuntados: 9, enlace: "https://play.limitlesstcg.com/tournament/6b1ef825d3a8bbad63669022/details" },
+  { nombre: "Crown Fight Bo3 Tour #95", organiza: "Kampfstube", tipo: "online", fecha: "2026-12-18T17:15:00Z", pais: "Internacional", inscripcion: "abierta", apuntados: 17, enlace: "https://play.limitlesstcg.com/tournament/6ac969448a8383117e3e816c/details" },
+  { nombre: "Champions Collective #21", organiza: "Champions Collective FR", tipo: "online", fecha: "2026-12-18T18:00:00Z", pais: "Internacional", inscripcion: "abierta", apuntados: 10, enlace: "https://play.limitlesstcg.com/tournament/6b180d6110f9412be58b899a/details" },
+  { nombre: "Chadweezy95 M-D TM Ep46", organiza: "Chadweezy95", tipo: "online", fecha: "2026-12-18T20:30:00Z", pais: "Internacional", inscripcion: "abierta", premio: "20 $", apuntados: 4, enlace: "https://play.limitlesstcg.com/tournament/6b232b570b0fde77631dfa92/details" },
+  { nombre: "Metal's Meteor Mash-Up #12", organiza: "Metal VGC Weeklies", tipo: "online", fecha: "2026-12-18T21:00:00Z", pais: "Internacional", inscripcion: "abierta", apuntados: 7, enlace: "https://play.limitlesstcg.com/tournament/6b1f5adad3a8bbad636694f2/details" },
+  { nombre: "Friday Fight Night 86", organiza: "Team Rainbow Gaming", tipo: "online", fecha: "2026-12-18T23:00:00Z", pais: "Internacional", inscripcion: "abierta", premio: "50 $", apuntados: 69, enlace: "https://play.limitlesstcg.com/tournament/6b1d054ad3a8bbad63667e92/details" },
+  { nombre: "Pokemon Dominicana Champions League #20", organiza: "Smilegazer League", tipo: "online", fecha: "2026-12-19T00:30:00Z", pais: "Internacional", inscripcion: "abierta", apuntados: 7, enlace: "https://play.limitlesstcg.com/tournament/6b2200c30b0fde77631df13b/details" },
+  { nombre: "Champions League VGC December", organiza: "Battle Chateau", tipo: "online", fecha: "2026-12-19T12:00:00Z", pais: "Internacional", inscripcion: "abierta", apuntados: 50, enlace: "https://play.limitlesstcg.com/tournament/6b1a489c10f9412be58b9b99/details" },
+  { nombre: "METAVGC Arena #8", organiza: "Floette Supremacy", tipo: "online", fecha: "2026-12-19T16:00:00Z", pais: "Internacional", inscripcion: "abierta", premio: "10 $", apuntados: 27, enlace: "https://play.limitlesstcg.com/tournament/6b203e62d3a8bbad63669aa7/details" },
+  { nombre: "Virtual Cheese League Friendly", organiza: "SimplyGabby", tipo: "online", fecha: "2026-12-19T16:00:00Z", pais: "Internacional", inscripcion: "abierta", apuntados: 14, enlace: "https://play.limitlesstcg.com/tournament/6af4db92dcbca32da6c4ea4c/details" },
+  { nombre: "Christmas Charity Tour", organiza: "The Brum Drum", tipo: "online", fecha: "2026-12-19T16:00:00Z", pais: "Internacional", inscripcion: "abierta", premio: "116 £ (5 £)", apuntados: 23, enlace: "https://play.limitlesstcg.com/tournament/6aec7b2b0c463890f304bd09/details" },
+  { nombre: "Risen Open League #4", organiza: "Risen Esports VGC", tipo: "online", fecha: "2026-12-19T17:00:00Z", pais: "Internacional", inscripcion: "abierta", apuntados: 4, enlace: "https://play.limitlesstcg.com/tournament/6b01d2d5ada8eea1c94cfb1b/details" },
+  { nombre: "RookideeVGC Qualifier", organiza: "RookideeVGC", tipo: "online", fecha: "2026-12-19T17:00:00Z", pais: "Internacional", inscripcion: "abierta", premio: "Shiny Archaludon", apuntados: 7, enlace: "https://play.limitlesstcg.com/tournament/6b05129cada8eea1c94d1966/details" },
+  { nombre: "ApexVGC ASL League Entry Tourney", organiza: "ApexVGC", tipo: "online", fecha: "2026-12-19T20:00:00Z", pais: "Internacional", inscripcion: "abierta", premio: "Shiny Heatran", apuntados: 6, enlace: "https://play.limitlesstcg.com/tournament/6b205c64d3a8bbad63669c99/details" },
+  { nombre: "VGCJer Indigo Open 3", organiza: "VGCJeremy", tipo: "online", fecha: "2026-12-19T20:00:00Z", pais: "Internacional", inscripcion: "abierta", apuntados: 17, enlace: "https://play.limitlesstcg.com/tournament/6b0f1e53ada8eea1c94d6fbf/details" },
+  { nombre: "DMV Open 4", organiza: "KingDomVGC", tipo: "online", fecha: "2026-12-19T23:00:00Z", pais: "Internacional", inscripcion: "abierta", apuntados: 18, enlace: "https://play.limitlesstcg.com/tournament/6b18311f13afd1a674546c75/details" },
+  { nombre: "Donuts Grand Championship Qualifier #2", organiza: "Donut's Bakery", tipo: "online", fecha: "2026-12-19T23:00:00Z", pais: "Internacional", inscripcion: "abierta", premio: "80 $", apuntados: 57, enlace: "https://play.limitlesstcg.com/tournament/6b16261613afd1a674545d12/details" },
+  { nombre: "Raichu Rivalry", organiza: "Raichu Rivalry VGC", tipo: "online", fecha: "2026-12-20T00:00:00Z", pais: "Internacional", inscripcion: "abierta", apuntados: 24, enlace: "https://play.limitlesstcg.com/tournament/6b14d31775e96b8a5f6205fe/details" },
+  { nombre: "Cusca Champions Weekly #23", organiza: "Cusca eSports", tipo: "online", fecha: "2026-12-20T01:00:00Z", pais: "Internacional", inscripcion: "abierta", apuntados: 2, idioma: "es", enlace: "https://play.limitlesstcg.com/tournament/6b045c13e0b5cca158bbbb73/details" },
+  { nombre: "Sunday Showdown #10", organiza: "BoTS", tipo: "online", fecha: "2026-12-20T13:30:00Z", pais: "Internacional", inscripcion: "abierta", apuntados: 9, enlace: "https://play.limitlesstcg.com/tournament/6b20ed5e0b0fde77631de98b/details" },
+  { nombre: "VGC Trainer School M-D #3", organiza: "VGC Trainers School", tipo: "online", fecha: "2026-12-20T16:00:00Z", pais: "Internacional", inscripcion: "abierta", premio: "25 $", apuntados: 34, enlace: "https://play.limitlesstcg.com/tournament/6b1ff595d3a8bbad63669793/details" },
+  { nombre: "Finisterrae Series Elite Cup VGC #1", organiza: "Finisterrae Series", tipo: "online", fecha: "2026-12-20T16:00:00Z", pais: "Internacional", inscripcion: "abierta", apuntados: 7, idioma: "es", enlace: "https://play.limitlesstcg.com/tournament/6b0d4aeee0b5cca158bc09dd/details" },
+  { nombre: "6to Torneo Bimestral Copa Santa Fe 2026", organiza: "Santa Fe VGC", tipo: "online", fecha: "2026-12-20T17:00:00Z", pais: "Internacional", inscripcion: "abierta", apuntados: 3, idioma: "es", enlace: "https://play.limitlesstcg.com/tournament/6b1dc449d3a8bbad63668684/details" },
+  { nombre: "Caramelo Raro #10 Christmas Special", organiza: "Papuno", tipo: "online", fecha: "2026-12-20T18:00:00Z", pais: "Internacional", inscripcion: "pronto", idioma: "es", enlace: "https://play.limitlesstcg.com/tournament/6b20d1ee0b0fde77631de91e/details" },
+  { nombre: "Charity Christmas M-D VGC Tournament", organiza: "Sketch Academy", tipo: "online", fecha: "2026-12-21T02:00:00Z", pais: "Internacional", inscripcion: "abierta", premio: "100 $", apuntados: 30, enlace: "https://play.limitlesstcg.com/tournament/6b15d5ab13afd1a674545b60/details" },
+  { nombre: "Shaymin's Xmas Showdown", organiza: "Mahir PokéVgc", tipo: "online", fecha: "2026-12-21T12:30:00Z", pais: "Internacional", inscripcion: "abierta", premio: "150 $", apuntados: 256, enlace: "https://play.limitlesstcg.com/tournament/6b1bb051d3a8bbad6366701c/details" },
+  { nombre: "r/VGC Weighted Monotype Tournament", organiza: "r/VGC", tipo: "online", fecha: "2026-12-21T16:00:00Z", pais: "Internacional", inscripcion: "abierta", apuntados: 103, enlace: "https://play.limitlesstcg.com/tournament/6b204b200b0fde77631de125/details" },
+  { nombre: "Champions Collective #22", organiza: "Champions Collective FR", tipo: "online", fecha: "2026-12-21T17:30:00Z", pais: "Internacional", inscripcion: "abierta", apuntados: 5, enlace: "https://play.limitlesstcg.com/tournament/6b180e3113afd1a674546bc6/details" },
+  { nombre: "Amyverse VGC Champions Arena #24", organiza: "The Amyverse", tipo: "online", fecha: "2026-12-21T19:00:00Z", pais: "Internacional", inscripcion: "abierta", premio: "Cash", apuntados: 2, enlace: "https://play.limitlesstcg.com/tournament/6b20c3070b0fde77631de8ba/details" },
+  { nombre: "RookideeVGC Qualifier", organiza: "RookideeVGC", tipo: "online", fecha: "2026-12-21T22:00:00Z", pais: "Internacional", inscripcion: "abierta", premio: "Shiny Incineroar", apuntados: 9, enlace: "https://play.limitlesstcg.com/tournament/6ac16eeb245696afb351590c/details" },
+  { nombre: "Alroy Circuit 4", organiza: "Indonesia VGC", tipo: "online", fecha: "2026-12-26T06:00:00Z", pais: "Internacional", inscripcion: "abierta", apuntados: 38, enlace: "https://play.limitlesstcg.com/tournament/6b18d3fb13afd1a6745472c7/details" },
+  { nombre: "Chadweezy95 VGC 300 $ Tournament", organiza: "Chadweezy95", tipo: "online", fecha: "2026-12-26T15:30:00Z", pais: "Internacional", inscripcion: "abierta", premio: "300 $", apuntados: 41, enlace: "https://play.limitlesstcg.com/tournament/6b0ce0d0ada8eea1c94d5d7d/details" },
+  { nombre: "Holiday Regulation Tourney", organiza: "RookideeVGC", tipo: "online", fecha: "2026-12-26T17:00:00Z", pais: "Internacional", inscripcion: "abierta", premio: "Shiny Froslass", apuntados: 5, enlace: "https://play.limitlesstcg.com/tournament/6b051320ada8eea1c94d1967/details" },
+  { nombre: "Make-A-Wish Team Tour", organiza: "WonderWorld", tipo: "online", fecha: "2026-12-26T17:00:00Z", pais: "Internacional", inscripcion: "abierta", apuntados: 165, enlace: "https://play.limitlesstcg.com/tournament/6a7d22852b308b6067b52844/details" },
+  { nombre: "Xperience Play Monthly Champions #2", organiza: "Xperience Play", tipo: "online", fecha: "2026-12-27T17:00:00Z", pais: "Internacional", inscripcion: "abierta", premio: "500 $", apuntados: 2, enlace: "https://play.limitlesstcg.com/tournament/6b21f646d3a8bbad6366ae18/details" },
+  { nombre: "Caramelo Raro #11 Special Event", organiza: "Papuno", tipo: "online", fecha: "2026-12-28T01:00:00Z", pais: "Internacional", inscripcion: "pronto", premio: "15 $", idioma: "es", enlace: "https://play.limitlesstcg.com/tournament/6b20907fd3a8bbad63669fff/details" },
+  { nombre: "RookideeVGC Qualifier", organiza: "RookideeVGC", tipo: "online", fecha: "2026-12-28T22:00:00Z", pais: "Internacional", inscripcion: "abierta", premio: "Shiny", apuntados: 6, enlace: "https://play.limitlesstcg.com/tournament/6ac16f1d245696afb351590d/details" },
+  { nombre: "Maddo's Cup #15", organiza: "Maddo's Cup", tipo: "online", fecha: "2027-01-09T09:00:00Z", pais: "Internacional", inscripcion: "abierta", premio: "100 €", apuntados: 22, enlace: "https://play.limitlesstcg.com/tournament/6afa0602ee43ef7891475a12/details" },
+  { nombre: "Desafío Global III de 2027 / Global Challenge III", organiza: "Pokémon Champions (en el juego: Combates > Torneos en línea)", tipo: "oficial", fecha: "2026-12-25T02:00:00Z", fin: "2026-12-28T01:59:00Z", pais: "Internacional", inscripcion: "pronto", abre: "2026-12-18T02:00:00Z", premio: "Sneasler + Championship Points", oficial: true, enlace: "https://champions-news.pokemon-home.com/es/page/887.html" },
+  { nombre: "Desafío Global IV de 2027 / Global Challenge IV", organiza: "Pokémon Champions", tipo: "oficial", fecha: "2027-01-29T02:00:00Z", fin: "2027-02-01T01:59:00Z", pais: "Internacional", inscripcion: "pronto", abre: "2027-01-22T02:00:00Z", premio: "Championship Points", oficial: true, enlace: "https://victoryroad.pro/2027-global-challenge-iv/" },
+  { nombre: "Victory Road December Challenge #2", organiza: "Victory Road", tipo: "online", fecha: "2026-12-19T00:00:00Z", fin: "2026-12-20T23:59:00Z", pais: "Internacional", inscripcion: "abierta", enlace: "https://battlefy.com/victoryroad/victory-road-december-challenge-2/6b2129d606b4580019fa92fc/info?infoTab=details" },
+  { nombre: "Regional de Sídney", tipo: "presencial", fecha: "2027-01-16T08:00:00Z", fin: "2027-01-17T20:00:00Z", pais: "Australia", lugar: "Sydney, Australia", inscripcion: "agotado", premio: "500 CP", oficial: true, enlace: "https://www.rk9.gg/tournament/SY002-jX5qUfUWDF0K0G" },
+  { nombre: "Regional de Atlanta", tipo: "presencial", fecha: "2027-01-16T08:00:00Z", fin: "2027-01-17T20:00:00Z", pais: "Estados Unidos", lugar: "Atlanta, EE. UU.", inscripcion: "agotado", premio: "500 CP", oficial: true, enlace: "https://www.rk9.gg/tournament/AT002-mu2HGLWrnjfnBF" },
+  { nombre: "Regional de Mérida", tipo: "presencial", fecha: "2027-01-23T08:00:00Z", fin: "2027-01-24T20:00:00Z", pais: "México", lugar: "Mérida, México", inscripcion: "agotado", premio: "500 CP", oficial: true, enlace: "https://www.rk9.gg/tournament/ME002-zkBAuxCUeA3fHQ" },
+  { nombre: "Regional de Birmingham", tipo: "presencial", fecha: "2027-01-30T08:00:00Z", fin: "2027-01-31T20:00:00Z", pais: "Reino Unido", lugar: "Birmingham, Reino Unido", inscripcion: "agotado", premio: "500 CP", europa: true, oficial: true, enlace: "https://www.rk9.gg/tournament/BH002-PkMcj25VhSkWna" },
+  { nombre: "Especial de Auckland", tipo: "presencial", fecha: "2027-01-31T08:00:00Z", fin: "2027-01-31T20:00:00Z", pais: "Nueva Zelanda", lugar: "Auckland, Nueva Zelanda", inscripcion: "agotado", premio: "250 CP", oficial: true, enlace: "https://playlatam.net/tournaments/AKL27-VG/details" },
+  { nombre: "Regional de Seattle", tipo: "presencial", fecha: "2027-02-06T08:00:00Z", fin: "2027-02-07T20:00:00Z", pais: "Estados Unidos", lugar: "Seattle, EE. UU.", inscripcion: "agotado", premio: "500 CP", oficial: true, enlace: "https://www.rk9.gg/tournament/SE002-fKiv93kkrqxcD7" },
+  { nombre: "Internacional de Europa (EUIC)", tipo: "presencial", fecha: "2027-02-19T08:00:00Z", fin: "2027-02-21T20:00:00Z", pais: "Reino Unido", lugar: "Londres, Reino Unido", inscripcion: "abierta", premio: "1000 CP", europa: true, oficial: true, enlace: "https://www.rk9.gg/tournament/EU002-AoJeIQxVmNTOtl" },
+  { nombre: "Regional de San Antonio", tipo: "presencial", fecha: "2027-02-27T08:00:00Z", fin: "2027-02-28T20:00:00Z", pais: "Estados Unidos", lugar: "San Antonio, EE. UU.", inscripcion: "pronto", premio: "500 CP", oficial: true, enlace: "https://www.trainerchampionships.com/event/san-antonio-2027/" },
+  { nombre: "Regional de Santiago", tipo: "presencial", fecha: "2027-02-27T08:00:00Z", fin: "2027-02-28T20:00:00Z", pais: "Chile", lugar: "Santiago, Chile", inscripcion: "pronto", premio: "500 CP", oficial: true, enlace: "https://www.trainerchampionships.com/event/santiago-2027/" },
+  { nombre: "Especial de Johannesburgo", tipo: "presencial", fecha: "2027-02-28T08:00:00Z", fin: "2027-02-28T20:00:00Z", pais: "Sudáfrica", lugar: "Johannesburgo, Sudáfrica", inscripcion: "abierta", premio: "250 CP", oficial: true, enlace: "https://www.unplugyourself.co.za/pokemon-special-johannesburg-2027.html" },
+  { nombre: "Regional de Río de Janeiro", tipo: "presencial", fecha: "2027-03-06T08:00:00Z", fin: "2027-03-07T20:00:00Z", pais: "Brasil", lugar: "Río de Janeiro, Brasil", inscripcion: "pronto", premio: "500 CP", oficial: true, enlace: "https://www.trainerchampionships.com/event/rio-de-janeiro-2027/" },
+  { nombre: "Regional de Toronto", tipo: "presencial", fecha: "2027-04-03T08:00:00Z", fin: "2027-04-04T20:00:00Z", pais: "Canadá", lugar: "Toronto, Canadá", inscripcion: "pronto", premio: "500 CP", oficial: true, enlace: "https://www.trainerchampionships.com/event/toronto-2027/" },
+  { nombre: "Especial de Lisboa", tipo: "presencial", fecha: "2027-04-10T08:00:00Z", fin: "2027-04-11T20:00:00Z", pais: "Portugal", lugar: "Lisboa, Portugal", inscripcion: "pronto", premio: "250 CP", europa: true, oficial: true, enlace: "https://www.trainerchampionships.com/event/lisbon-2027/" },
+  { nombre: "Regional de Monterrey", tipo: "presencial", fecha: "2027-04-10T08:00:00Z", fin: "2027-04-11T20:00:00Z", pais: "México", lugar: "Monterrey, México", inscripcion: "pronto", premio: "500 CP", oficial: true, enlace: "https://www.trainerchampionships.com/event/monterrey-2027/" },
+  { nombre: "Regional de Milwaukee", tipo: "presencial", fecha: "2027-04-17T08:00:00Z", fin: "2027-04-18T20:00:00Z", pais: "Estados Unidos", lugar: "Milwaukee, EE. UU.", inscripcion: "pronto", premio: "500 CP", oficial: true, enlace: "https://www.trainerchampionships.com/event/milwaukee-2027/" },
+  { nombre: "Especial de Lima", tipo: "presencial", fecha: "2027-04-24T08:00:00Z", fin: "2027-04-25T20:00:00Z", pais: "Perú", lugar: "Lima, Perú", inscripcion: "pronto", premio: "250 CP", oficial: true, enlace: "https://www.trainerchampionships.com/event/lima-2027/" },
+  { nombre: "Regional de Praga", tipo: "presencial", fecha: "2027-05-08T08:00:00Z", fin: "2027-05-09T20:00:00Z", pais: "Chequia", lugar: "Praga, Chequia", inscripcion: "pronto", premio: "500 CP", europa: true, oficial: true, enlace: "https://www.trainerchampionships.com/event/prague-2027/" },
+  { nombre: "Regional de Porto Alegre", tipo: "presencial", fecha: "2027-05-08T08:00:00Z", fin: "2027-05-09T20:00:00Z", pais: "Brasil", lugar: "Porto Alegre, Brasil", inscripcion: "pronto", premio: "500 CP", oficial: true, enlace: "https://www.trainerchampionships.com/event/porto-alegre-2027/" },
+  { nombre: "Regional de Utrecht", tipo: "presencial", fecha: "2027-05-22T08:00:00Z", fin: "2027-05-23T20:00:00Z", pais: "Países Bajos", lugar: "Utrecht, Países Bajos", inscripcion: "pronto", premio: "500 CP", europa: true, oficial: true, enlace: "https://www.trainerchampionships.com/event/utrecht-2027/" },
+  { nombre: "Regional de San Diego", tipo: "presencial", fecha: "2027-05-29T08:00:00Z", fin: "2027-05-30T20:00:00Z", pais: "Estados Unidos", lugar: "San Diego, EE. UU.", inscripcion: "pronto", premio: "500 CP", oficial: true, enlace: "https://www.trainerchampionships.com/event/san-diego-2027/" },
+  { nombre: "Regional de Melbourne", tipo: "presencial", fecha: "2027-05-29T08:00:00Z", fin: "2027-05-30T20:00:00Z", pais: "Australia", lugar: "Melbourne, Australia", inscripcion: "pronto", premio: "500 CP", oficial: true, enlace: "https://www.trainerchampionships.com/event/melbourne-2027/" },
+  { nombre: "Especial de Bolonia", tipo: "presencial", fecha: "2027-06-05T08:00:00Z", fin: "2027-06-06T20:00:00Z", pais: "Italia", lugar: "Bolonia, Italia", inscripcion: "pronto", premio: "250 CP", europa: true, oficial: true, enlace: "https://www.trainerchampionships.com/event/bologna-2027/" },
+  { nombre: "Internacional de Norteamérica (NAIC)", tipo: "presencial", fecha: "2027-06-18T08:00:00Z", fin: "2027-06-20T20:00:00Z", pais: "Estados Unidos", lugar: "Chicago, EE. UU.", inscripcion: "pronto", premio: "1000 CP", oficial: true, enlace: "https://victoryroad.pro/2027-season-calendar/" },
+  { nombre: "Mundial 2027", tipo: "presencial", fecha: "2027-08-13T08:00:00Z", fin: "2027-08-15T20:00:00Z", pais: "Singapur", lugar: "Singapur", inscripcion: "clasif", oficial: true, enlace: "https://victoryroad.pro/2027-worlds-invites/" }
+ ],
+
+ /* 8. NOTICIAS, la más nueva arriba. Resume con tus palabras y enlaza la fuente. */
+ noticias: [
+  { fecha: "2026-12-16", pais: "Reino Unido", titulo: "Abren más plazas para el Internacional de Europa en Londres", titulo_en: "More spots open for the Europe International in London", texto: "La segunda tanda de inscripciones de jugadores se abrió el 16 de diciembre a las 10:00, hora de España. Se juega del 19 al 21 de febrero.", texto_en: "The second wave of player sign-ups opened on 16 December at 09:00 UTC. It runs 19–21 February.", fuente: "Serebii", enlace: "https://www.serebii.net/" },
+  { fecha: "2026-12-11", pais: "Internacional", titulo: "Serie de Retos Mensuales de diciembre: regalan un Greninja", titulo_en: "December Monthly Challenge Series gives away a Greninja", texto: "Es en individuales, con reglamento M-D. Las inscripciones siguen abiertas hasta el 21 de diciembre.", texto_en: "Singles under Regulation M-D. Sign-ups stay open until 21 December.", fuente: "Pokémon Alpha", enlace: "https://pokemonalpha.es/2026/12/serie-retos-mensuales-diciembre-2026-pokemon-champions/" },
+  { fecha: "2026-12-08", pais: "Internacional", titulo: "Colaboración con Pokémon GO hasta el 18 de diciembre", titulo_en: "Pokémon GO collaboration until 18 December", texto: "Si traes un Pokémon desde GO a Champions recibes el conjunto del Profesor Willow y 10 tiques de entrenamiento.", texto_en: "Bring a Pokémon over from GO to get the Professor Willow outfit and 10 Training Tickets.", fuente: "Nintendo Life", enlace: "https://www.nintendolife.com/news/2026/11/pokemon-champions-x-pokemon-go-collab-taking-place-next-month" },
+  { fecha: "2026-12-02", pais: "Internacional", titulo: "Anunciado el Desafío Global III: dobles, con Sneasler de regalo", titulo_en: "Global Challenge III announced: doubles, with a free Sneasler", texto: "Inscripción del 18 al 28 de diciembre y combates del 25 al 28. Hay que terminar al menos tres combates para el regalo.", texto_en: "Sign up 18–28 December, battles 25–28 December. Finish at least three battles to get the gift.", fuente: "Pokémon Champions", enlace: "https://champions-news.pokemon-home.com/es/page/887.html" },
+  { fecha: "2026-12-02", pais: "Internacional", titulo: "Versión 1.3.0: llegan 24 Pokémon y la regulación M-D", titulo_en: "Version 1.3.0 brings 24 Pokémon and Regulation M-D", texto: "Entran Heatran, Dondozo, Tatsugiri, los Regis y cuatro megas nuevas. Dura hasta principios de marzo de 2027.", texto_en: "Heatran, Dondozo, Tatsugiri, the Regis and four new Megas join. It lasts until early March 2027.", fuente: "Pokémon.com", enlace: "https://www.pokemon.com/us/news/regulation-set-m-d-is-now-live-in-pokemon-champions" },
+  { fecha: "2026-12-02", pais: "Internacional", titulo: "Parche de equilibrio: Avalancha acierta más, pero hace retroceder menos", titulo_en: "Balance patch: Rock Slide hits more often but flinches less", texto: "Avalancha pasa a 95% de precisión y 20% de retroceso. También cambian Absorbe Fuego y varios movimientos, y hay Pokémon que aprenden ataques nuevos.", texto_en: "Rock Slide goes to 95% accuracy and 20% flinch. Flash Fire and other moves change too, and some Pokémon learn new attacks.", fuente: "PokemonBlog", enlace: "https://pokemonblog.com/2026/11/18/pokemon-champions-december-2026-balance-update-adds-moves-and-changes-battle-mechanics/" }
+ ],
+
+ /* 9. NOVEDADES DEL JUEGO */
+ juego: ["Regulación M-D en vigor desde el 2 de diciembre: entran Heatran, Latias, Latios, los Regis, Dondozo y Tatsugiri, entre otros.", "Nuevas megas: Mega Heatran, Mega Latias, Mega Latios y Mega Tatsugiri.", "Nuevos objetos: Chaleco Asalto, Cinta Elección, Gafas Elección, Seguro Debilidad, Llamasfera y Toxisfera."],
+ juego_en: ["Regulation M-D has been live since 2 December: Heatran, Latias, Latios, the Regis, Dondozo and Tatsugiri joined, among others.", "New Megas: Mega Heatran, Mega Latias, Mega Latios and Mega Tatsugiri.", "New items: Assault Vest, Choice Band, Choice Specs, Weakness Policy, Flame Orb and Toxic Orb."],
+
+ /* 10. CONTACTO Y ANUNCIOS
+       redes: tus enlaces para las páginas «Quién soy» y «Contacto», por ejemplo
+              [["Twitch", "https://www.twitch.tv/tu-canal"]]
+       correo: "" = no se enseña ningún correo.
+       anuncios: false = no se ve ningún hueco. true = se reserva el sitio sin que la página salte. */
+ redes: [],
+ correo: "",
+ anuncios: false
+};

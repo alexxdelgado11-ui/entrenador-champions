@@ -1,0 +1,2629 @@
+/* ============================================================
+   EQUIPOS PARA COPIAR  ·  datos/equipos.js
+   ------------------------------------------------------------
+   Aquí van TODOS los equipos de la sección «Copiar».
+   Solo se toca esta lista: el diseño se adapta solo.
+
+   CÓMO AÑADIR UN EQUIPO
+   1. Copia un bloque entero, desde la llave { hasta la llave }
+   2. Pégalo arriba del todo, justo debajo de  window.EQUIPOS = [
+   3. Pon una coma detrás de la llave }
+   4. Cambia los datos. Guarda y abre revisar.html para ver si hay fallos.
+
+   QUÉ ES CADA COSA  (si no sabes un dato, deja "" y saldrá como pendiente)
+   id          nombre corto sin espacios ni acentos. No se puede repetir.
+   nombre      título que se ve.            nombre_en  lo mismo en inglés
+   codigo      ID de equipo del juego.      "" = pendiente
+   autor       quién hizo el equipo.
+   fuente      dónde se publicó.            enlace     dirección de la fuente (https://…)
+   pais        "Japón", "España", "Brasil"… "" = sin confirmar
+   fecha       cuándo se publicó: "AAAA-MM-DD"
+   regulacion  "M-D"
+   tipo        "meta", "raro" (raro o divertido) o "facil" (para empezar)
+   estilos     cualquiera de: "viento afín", "espacio raro", "sol", "lluvia", "nieve",
+               "arena", "campo psíquico", "pantallas", "ataque total", "defensivo",
+               "equilibrado", "truco especial".  Si dejas [], la página los deduce.
+   dificultad  1 fácil, 2 media, 3 difícil, 0 sin valorar
+   frase       cómo se juega, con tus palabras. No copies textos de nadie.
+   salida      los dos que salen delante.   detras     los dos de atrás
+   equipo      los seis Pokémon en texto de Showdown, entre comillas invertidas ` `.
+               En EVs van los puntos de Champions: 66 en total y 32 como máximo en cada uno.
+
+   CUANDO CAMBIE LA REGULACIÓN
+   Cambia «regulacion» en datos/novedades.js. Los equipos de la regulación vieja
+   se archivan solos. Para archivar uno suelto, añádele  archivado: true,
+   ============================================================ */
+window.EQUIPOS = [
+ {
+  id: "mega-camerupt-y-mega-staraptor",
+  nombre: "Mega Camerupt y Mega Staraptor",
+  nombre_en: "Mega Camerupt & Mega Staraptor",
+  codigo: "QPSFD5UMP8",
+  autor: "Riopaser",
+  fuente: "Captura de su directo",
+  enlace: "https://www.youtube.com/@Riopaser",
+  pais: "",
+  fecha: "2026-12-13",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: ["espacio raro", "viento afín"],
+  dificultad: 2,
+  frase: "Dos velocidades en un mismo equipo: Espacio Raro para Camerupt o Viento Afín con Staraptor. Farigiraf bloquea la prioridad rival y con Refuerzo dispara a Regieleki. Decide la mega antes de empezar: solo usas una.",
+  frase_en: "Two speed modes in one team: Trick Room for Camerupt or Tailwind with Staraptor. Farigiraf blocks enemy priority and its Helping Hand supercharges Regieleki. Pick your Mega before turn 1: you only get one.",
+  salida: ["Farigiraf", "Rillaboom"],
+  detras: ["Camerupt", "Primarina"],
+  equipo: `
+Camerupt @ Cameruptite
+Ability: Solid Rock
+EVs: 30 HP / 11 Def / 25 SpA
+Quiet Nature
+- Protect
+- Ancient Power
+- Earth Power
+- Heat Wave
+
+Farigiraf @ Sitrus Berry
+Ability: Armor Tail
+EVs: 17 HP / 19 Def / 30 SpD
+Sassy Nature
+- Psychic
+- Helping Hand
+- Trick Room
+- Protect
+
+Regieleki @ Choice Specs
+Ability: Transistor
+EVs: 25 Def / 21 SpA / 20 Spe
+Modest Nature
+- Electro Ball
+- Thunderbolt
+- Volt Switch
+- Hyper Beam
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+EVs: 30 HP / 16 Atk / 1 Def / 19 SpD
+Adamant Nature
+- Wood Hammer
+- U-turn
+- Fake Out
+- Grassy Glide
+
+Staraptor @ Staraptite
+Ability: Intimidate
+EVs: 29 HP / 5 Atk / 32 Spe
+Jolly Nature
+- Protect
+- Brave Bird
+- Close Combat
+- Tailwind
+
+Primarina @ Leftovers
+Ability: Liquid Voice
+EVs: 32 HP / 14 Def / 5 SpA / 15 Spe
+Modest Nature
+- Protect
+- Calm Mind
+- Moonblast
+- Hyper Voice
+`
+ },
+ {
+  id: "mega-camerupt-y-mega-raichu-y",
+  nombre: "Mega Camerupt y Mega Raichu Y",
+  nombre_en: "Mega Camerupt & Mega Raichu Y",
+  codigo: "",
+  autor: "Sirius_Star",
+  fuente: "5.º en Tuesday Throwdowns #5",
+  enlace: "https://metavgc.com/teams/camerupt-mega-raichu-mega-y-by-sirius-star-at-tuesday-throwdowns-5",
+  pais: "",
+  fecha: "2026-12-16",
+  regulacion: "M-D",
+  tipo: "facil",
+  estilos: ["espacio raro"],
+  dificultad: 1,
+  frase: "El Espacio Raro más directo: Sorpresa de Incineroar mientras Farigiraf pone el campo, y Camerupt entra a limpiar. Si el rival te quita el Espacio Raro, Raichu Y juega rápido.",
+  frase_en: "The most direct Trick Room: Incineroar's Fake Out while Farigiraf sets up, then Camerupt sweeps. If they stop Trick Room, Raichu Y plays fast.",
+  salida: ["Farigiraf", "Incineroar"],
+  detras: ["Camerupt", "Primarina"],
+  equipo: `
+Farigiraf @ Sitrus Berry
+Ability: Armor Tail
+EVs: 29 HP / 14 Def / 23 SpD
+Calm Nature
+- Protect
+- Psychic
+- Trick Room
+- Helping Hand
+
+Camerupt @ Cameruptite
+Ability: Solid Rock
+EVs: 32 HP / 32 SpA / 2 SpD
+Quiet Nature
+- Protect
+- Heat Wave
+- Ancient Power
+- Earth Power
+
+Raichu @ Raichunite Y
+Ability: Lightning Rod
+EVs: 32 HP / 11 Def / 23 Spe
+Timid Nature
+- Protect
+- Fake Out
+- Zap Cannon
+- Focus Blast
+
+Incineroar @ White Herb
+Ability: Intimidate
+EVs: 32 HP / 32 Atk / 2 Def
+Brave Nature
+- Fake Out
+- Parting Shot
+- Flare Blitz
+- Throat Chop
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+EVs: 32 HP / 15 Atk / 19 SpD
+Adamant Nature
+- Grassy Glide
+- Fake Out
+- Wood Hammer
+- U-turn
+
+Primarina @ Leftovers
+Ability: Liquid Voice
+EVs: 28 HP / 1 Def / 14 SpA / 23 Spe
+Modest Nature
+- Hyper Voice
+- Moonblast
+- Calm Mind
+- Protect
+`
+ },
+ {
+  id: "viento-afin-con-veneno-y-dos-megas",
+  nombre: "Viento Afín con veneno y dos megas",
+  nombre_en: "Tailwind with Poison and two Megas",
+  codigo: "",
+  autor: "Evan M",
+  fuente: "Ganó Chadweezy95 VGC, 11-0",
+  enlace: "https://guildmeta.com/pokemon-champions/teams",
+  pais: "",
+  fecha: "2026-12-13",
+  regulacion: "M-D",
+  tipo: "facil",
+  estilos: ["viento afín"],
+  dificultad: 1,
+  frase: "Salamence baja el ataque rival y pone Viento Afín; Sneasler con Semilla Hierba gana velocidad y pega muy fuerte. Raichu Y es tu segunda mega para los equipos de agua y voladores.",
+  frase_en: "Salamence lowers Attack and sets Tailwind; Sneasler with Grassy Seed gets its Unburden speed and hits hard. Raichu Y is the second Mega for Water and Flying teams.",
+  salida: ["Salamence", "Sneasler"],
+  detras: ["Rillaboom", "Heatran"],
+  equipo: `
+Salamence @ Salamencite
+Ability: Intimidate
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Draco Meteor
+- Hyper Voice
+- Tailwind
+- Protect
+
+Raichu @ Raichunite Y
+Ability: Lightning Rod
+EVs: 32 HP / 11 Def / 23 Spe
+Timid Nature
+- Zap Cannon
+- Focus Blast
+- Fake Out
+- Protect
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+EVs: 30 HP / 16 Atk / 1 Def / 19 SpD
+Adamant Nature
+- Wood Hammer
+- U-turn
+- Grassy Glide
+- Fake Out
+
+Sneasler @ Grassy Seed
+Ability: Unburden
+EVs: 32 HP / 10 Atk / 6 Def / 1 SpD / 17 Spe
+Adamant Nature
+- Close Combat
+- Swords Dance
+- Acrobatics
+- Protect
+
+Basculegion @ Choice Scarf
+Ability: Adaptability
+EVs: 32 Atk / 1 Def / 1 SpD / 32 Spe
+Jolly Nature
+- Wave Crash
+- Last Respects
+- Flip Turn
+- Aqua Jet
+
+Heatran @ Shuca Berry
+Ability: Flash Fire
+EVs: 27 HP / 28 SpA / 11 Spe
+Modest Nature
+- Magma Storm
+- Earth Power
+- Substitute
+- Protect
+`
+ },
+ {
+  id: "regidrago-y-glimmora-con-viento-afin",
+  nombre: "Regidrago y Glimmora con Viento Afín",
+  nombre_en: "Regidrago & Glimmora Tailwind",
+  codigo: "",
+  autor: "LenVGC",
+  fuente: "Vídeo de LenVGC",
+  enlace: "https://www.youtube.com/watch?v=FlPv-XEXfgU",
+  pais: "",
+  fecha: "2026-12-04",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: ["viento afín", "ataque total"],
+  dificultad: 2,
+  frase: "Dracoenergía y Estallido pegan más cuanta más vida tienes, así que el plan es moverse primero con Viento Afín y golpear en el turno 1. Glimmora y Primarina cubren a las hadas y a los dragones rivales.",
+  frase_en: "Dragon Energy and Eruption hit hardest at full HP, so the plan is to move first under Tailwind and strike on turn 1. Glimmora and Primarina cover opposing Fairies and Dragons.",
+  salida: ["Whimsicott", "Regidrago"],
+  detras: ["Typhlosion-Hisui", "Glimmora"],
+  equipo: `
+Regidrago @ Life Orb
+Ability: Dragon's Maw
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Dragon Energy
+- Draco Meteor
+- Earth Power
+- Protect
+
+Typhlosion-Hisui @ Choice Specs
+Ability: Blaze
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Eruption
+- Shadow Ball
+- Fire Blast
+- Focus Blast
+
+Glimmora @ Glimmoranite
+Ability: Toxic Debris
+EVs: 32 HP / 10 SpA / 6 SpD / 18 Spe
+Modest Nature
+- Sludge Bomb
+- Power Gem
+- Earth Power
+- Spiky Shield
+
+Primarina @ Sitrus Berry
+Ability: Liquid Voice
+EVs: 22 HP / 24 Def / 5 SpA / 15 Spe
+Modest Nature
+- Hyper Voice
+- Moonblast
+- Haze
+- Protect
+
+Whimsicott @ Focus Sash
+Ability: Prankster
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Moonblast
+- Tailwind
+- Sunny Day
+- Protect
+
+Tsareena @ Choice Scarf
+Ability: Queenly Majesty
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Power Whip
+- Triple Axel
+- Low Sweep
+- Zen Headbutt
+`
+ },
+ {
+  id: "nieve-con-mega-froslass-y-regieleki",
+  nombre: "Nieve con Mega Froslass y Regieleki",
+  nombre_en: "Mega Froslass & Regieleki Snow",
+  codigo: "",
+  autor: "LenVGC",
+  fuente: "Vídeo de LenVGC",
+  enlace: "https://www.youtube.com/watch?v=FlPv-XEXfgU",
+  pais: "",
+  fecha: "2026-12-04",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: ["nieve", "ataque total"],
+  dificultad: 2,
+  frase: "Froslass pone la nieve al megaevolucionar: Ventisca no falla y Velo Aurora reduce el daño a todo el equipo. Regieleki baja la velocidad con Electrotela y sale con Voltiocambio.",
+  frase_en: "Froslass sets Snow when it Mega Evolves: Blizzard never misses and Aurora Veil cuts damage for the whole team. Regieleki controls speed with Electroweb and pivots with Volt Switch.",
+  salida: ["Froslass", "Regieleki"],
+  detras: ["Heatran", "Rillaboom"],
+  equipo: `
+Regieleki @ Focus Sash
+Ability: Transistor
+EVs: 2 HP / 32 SpA / 32 Spe
+Modest Nature
+- Electroweb
+- Volt Switch
+- Thunderbolt
+- Protect
+
+Froslass @ Froslassite
+Ability: Cursed Body
+EVs: 26 HP / 16 SpD / 24 Spe
+Timid Nature
+- Blizzard
+- Shadow Ball
+- Aurora Veil
+- Protect
+
+Heatran @ Life Orb
+Ability: Flash Fire
+EVs: 2 HP / 32 SpA / 32 Spe
+Modest Nature
+- Heat Wave
+- Flash Cannon
+- Earth Power
+- Protect
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+EVs: 32 HP / 5 Atk / 1 Def / 20 SpD / 8 Spe
+Adamant Nature
+- Fake Out
+- Grassy Glide
+- Wood Hammer
+- High Horsepower
+
+Primarina @ Leftovers
+Ability: Liquid Voice
+EVs: 21 HP / 24 Def / 5 SpA / 16 Spe
+Modest Nature
+- Hyper Voice
+- Moonblast
+- Calm Mind
+- Protect
+
+Sneasler @ White Herb
+Ability: Unburden
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Fake Out
+- Dire Claw
+- Close Combat
+- Protect
+`
+ },
+ {
+  id: "regice-con-seguro-debilidad",
+  nombre: "Regice con Seguro Debilidad",
+  nombre_en: "Weakness Policy Regice",
+  codigo: "MR1RKKGU6D",
+  autor: "Ryota Otsubo",
+  fuente: "Vídeo de CybertronVGC",
+  enlace: "https://www.youtube.com/watch?v=Kty_9azzPh4",
+  pais: "",
+  fecha: "2026-12-13",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: ["nieve"],
+  dificultad: 2,
+  frase: "Con Velo Aurora es muy difícil tumbar a Regice de un golpe, y si lo intentan con un ataque muy eficaz le activan el Seguro Debilidad. Scrafty baja el ataque y frena con Sorpresa.",
+  frase_en: "Behind Aurora Veil it is very hard to one-shot Regice, and a super-effective hit just triggers its Weakness Policy. Scrafty adds Intimidate and Fake Out.",
+  salida: ["Froslass", "Regice"],
+  detras: ["Basculegion", "Scrafty"],
+  equipo: `
+Regieleki @ Focus Sash
+Ability: Transistor
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Thunderbolt
+- Electroweb
+- Volt Switch
+- Protect
+
+Froslass @ Froslassite
+Ability: Cursed Body
+EVs: 32 HP / 2 SpD / 32 Spe
+Timid Nature
+- Blizzard
+- Shadow Ball
+- Aurora Veil
+- Protect
+
+Regice @ Weakness Policy
+Ability: Ice Body
+EVs: 32 HP / 32 SpA / 2 Spe
+Modest Nature
+- Ice Beam
+- Thunderbolt
+- Blizzard
+- Protect
+
+Heatran @ Shuca Berry
+Ability: Flash Fire
+EVs: 27 HP / 28 SpA / 11 Spe
+Modest Nature
+- Heat Wave
+- Earth Power
+- Substitute
+- Protect
+
+Basculegion @ Choice Scarf
+Ability: Adaptability
+EVs: 32 Atk / 1 Def / 1 SpD / 32 Spe
+Jolly Nature
+- Last Respects
+- Flip Turn
+- Aqua Jet
+- Wave Crash
+
+Scrafty @ Assault Vest
+Ability: Intimidate
+EVs: 3 HP / 32 Atk / 31 Spe
+Adamant Nature
+- Knock Off
+- Close Combat
+- Poison Jab
+- Fake Out
+`
+ },
+ {
+  id: "pantallas-y-registeel-imparable",
+  nombre: "Pantallas y Registeel imparable",
+  nombre_en: "Screens & unbreakable Registeel",
+  codigo: "HAFGMUSBTG",
+  autor: "Yosuke Takayanagi",
+  fuente: "Vídeo de CybertronVGC",
+  enlace: "https://www.youtube.com/watch?v=9ORElp1OUZc",
+  pais: "",
+  fecha: "2026-12-15",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: ["pantallas"],
+  dificultad: 3,
+  frase: "Grimmsnarl pone Reflejo y Pantalla de Luz con Refleluz, y Registeel sube las dos defensas hasta que no lo tumban. Plancha Corporal pega con la defensa. Latias copia esas subidas con Autosugestión y remata con Poder Reserva.",
+  frase_en: "Grimmsnarl sets both screens with Light Clay while Registeel boosts both defenses. Body Press attacks with Defense. Latias copies the boosts with Psych Up and finishes with Stored Power.",
+  salida: ["Grimmsnarl", "Registeel"],
+  detras: ["Latias", "Basculegion"],
+  equipo: `
+Registeel @ Leftovers
+Ability: Clear Body
+EVs: 32 HP / 10 Def / 24 SpD
+Impish Nature
+- Body Press
+- Amnesia
+- Iron Defense
+- Protect
+
+Grimmsnarl @ Light Clay
+Ability: Prankster
+EVs: 32 HP / 18 Def / 16 SpD
+Careful Nature
+- Reflect
+- Light Screen
+- Spirit Break
+- Parting Shot
+
+Basculegion @ Choice Band
+Ability: Adaptability
+EVs: 8 HP / 18 Atk / 15 Def / 5 SpD / 20 Spe
+Adamant Nature
+- Wave Crash
+- Last Respects
+- Aqua Jet
+- Flip Turn
+
+Politoed @ Choice Scarf
+Ability: Drizzle
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Weather Ball
+- Rain Dance
+- Ice Beam
+- Icy Wind
+
+Latias @ Latiasite
+Ability: Levitate
+EVs: 20 HP / 21 SpA / 25 Spe
+Timid Nature
+- Stored Power
+- Recover
+- Psych Up
+- Protect
+
+Kangaskhan @ Kangaskhanite
+Ability: Scrappy
+EVs: 32 HP / 32 Atk / 1 Def / 1 SpD
+Adamant Nature
+- Fake Out
+- Double-Edge
+- Rock Tomb
+- Sucker Punch
+`
+ },
+ {
+  id: "lluvia-con-virizion-y-mega-swampert",
+  nombre: "Lluvia con Virizion y Mega Swampert",
+  nombre_en: "Virizion & Mega Swampert Rain",
+  codigo: "CVJP2X4YET",
+  autor: "James Baek",
+  fuente: "Vídeo de James Baek",
+  enlace: "https://www.youtube.com/watch?v=-zbqnEjFGFU",
+  pais: "",
+  fecha: "2026-12-14",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: ["lluvia", "viento afín"],
+  dificultad: 2,
+  frase: "Pelipper pone la lluvia y Mega Swampert duplica su velocidad. El truco es Dragapult: Paliza golpea a Virizion y cada golpe le sube el ataque con Justiciero.",
+  frase_en: "Pelipper sets rain and Mega Swampert doubles its Speed. The trick is Dragapult: Beat Up hits Virizion and every hit raises its Attack through Justified.",
+  salida: ["Pelipper", "Swampert"],
+  detras: ["Archaludon", "Virizion"],
+  equipo: `
+Swampert @ Swampertite
+Ability: Torrent
+EVs: 18 HP / 30 Atk / 18 Spe
+Adamant Nature
+- Wave Crash
+- High Horsepower
+- Ice Punch
+- Protect
+
+Pelipper @ Sitrus Berry
+Ability: Drizzle
+EVs: 31 HP / 5 SpA / 19 SpD / 11 Spe
+Bold Nature
+- Hurricane
+- Weather Ball
+- Tailwind
+- Wide Guard
+
+Virizion @ Assault Vest
+Ability: Justified
+EVs: 3 HP / 32 Atk / 1 SpD / 30 Spe
+Jolly Nature
+- Horn Leech
+- Sacred Sword
+- Stone Edge
+- Upper Hand
+
+Dragapult @ Focus Sash
+Ability: Clear Body
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Shadow Ball
+- Draco Meteor
+- Will-O-Wisp
+- Beat Up
+
+Archaludon @ Leftovers
+Ability: Stamina
+EVs: 30 HP / 6 SpA / 27 SpD / 3 Spe
+Modest Nature
+- Electro Shot
+- Dragon Pulse
+- Snarl
+- Protect
+
+Golisopod @ Golisopite
+Ability: Emergency Exit
+EVs: 32 HP / 32 Atk / 2 SpD
+Adamant Nature
+- Leech Life
+- Iron Head
+- Sucker Punch
+- Protect
+`
+ },
+ {
+  id: "lluvia-con-golisopod-y-raichu-x",
+  nombre: "Lluvia con Golisopod y Raichu X",
+  nombre_en: "Golisopod & Raichu X Rain",
+  codigo: "",
+  autor: "Dimkakoren",
+  fuente: "2.º en METAVGC Arena #7",
+  enlace: "https://metavgc.com/teams/golisopod-mega-raichu-mega-x-by-dimkakoren-at-metavgc-arena-7-reg-m-d-10",
+  pais: "",
+  fecha: "2026-12-12",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: ["lluvia", "viento afín"],
+  dificultad: 2,
+  frase: "Basculegion con Nado Rápido va antes que casi todo bajo la lluvia. Contra quien la aguanta, cambia a Raichu X: su Campo Eléctrico activa la semilla de Sneasler y lo deja volando.",
+  frase_en: "Swift Swim Basculegion outspeeds nearly everything in rain. Against teams that handle rain, switch to Raichu X: its Electric Terrain triggers Sneasler's seed and Unburden.",
+  salida: ["Pelipper", "Basculegion"],
+  detras: ["Archaludon", "Golisopod"],
+  equipo: `
+Basculegion @ Choice Band
+Ability: Swift Swim
+EVs: 32 Atk / 2 SpD / 32 Spe
+Jolly Nature
+- Last Respects
+- Wave Crash
+- Flip Turn
+- Aqua Jet
+
+Pelipper @ Damp Rock
+Ability: Drizzle
+EVs: 31 HP / 25 SpD / 10 Spe
+Bold Nature
+- Weather Ball
+- Hurricane
+- Wide Guard
+- Tailwind
+
+Archaludon @ Assault Vest
+Ability: Stamina
+EVs: 32 HP / 1 Def / 2 SpA / 20 SpD / 11 Spe
+Calm Nature
+- Electro Shot
+- Dragon Pulse
+- Flash Cannon
+- Snarl
+
+Golisopod @ Golisopite
+Ability: Emergency Exit
+EVs: 32 HP / 32 Atk / 2 Def
+Adamant Nature
+- Leech Life
+- Iron Head
+- Sucker Punch
+- Protect
+
+Raichu @ Raichunite X
+Ability: Lightning Rod
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Volt Switch
+- Volt Tackle
+- Fake Out
+- Rain Dance
+
+Sneasler @ Electric Seed
+Ability: Unburden
+EVs: 32 Atk / 2 SpD / 32 Spe
+Adamant Nature
+- Close Combat
+- Dire Claw
+- Swords Dance
+- Protect
+`
+ },
+ {
+  id: "dondozo-y-mega-tatsugiri",
+  nombre: "Dondozo y Mega Tatsugiri",
+  nombre_en: "Dondozo & Mega Tatsugiri",
+  codigo: "",
+  autor: "Dylan E",
+  fuente: "2.º en Mamoswine Online",
+  enlace: "https://metavgc.com/teams/tatsugiri-droopy-mega-delphox-mega-by-dylan-e-at-mamoswine-online-12-15-26",
+  pais: "",
+  fecha: "2026-12-15",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: ["truco especial"],
+  dificultad: 2,
+  frase: "Sal con Dondozo y Tatsugiri juntos: Comandar le da a Dondozo dos niveles en todo. Sinistcha le desvía golpes y lo cura. Cuidado con Niebla y con Mofa.",
+  frase_en: "Lead Dondozo with Tatsugiri: Commander gives Dondozo +2 in every stat. Sinistcha redirects attacks and heals it. Watch out for Haze and Taunt.",
+  salida: ["Dondozo", "Tatsugiri"],
+  detras: ["Sinistcha", "Delphox"],
+  equipo: `
+Tatsugiri @ Tatsugirinite
+Ability: Commander
+EVs: 22 HP / 16 Def / 5 SpA / 1 SpD / 22 Spe
+Modest Nature
+- Draco Meteor
+- Muddy Water
+- Nasty Plot
+- Protect
+
+Delphox @ Delphoxite
+Ability: Blaze
+EVs: 11 HP / 4 Def / 19 SpA / 32 Spe
+Timid Nature
+- Heat Wave
+- Psychic
+- Nasty Plot
+- Protect
+
+Dondozo @ Leftovers
+Ability: Unaware
+EVs: 32 HP / 32 Atk / 2 SpD
+Adamant Nature
+- Wave Crash
+- Order Up
+- Body Press
+- Protect
+
+Sinistcha @ Kasib Berry
+Ability: Hospitality
+EVs: 32 HP / 32 Def / 2 SpA
+Bold Nature
+- Matcha Gotcha
+- Rage Powder
+- Life Dew
+- Protect
+
+Sneasler @ Focus Sash
+Ability: Poison Touch
+EVs: 32 Atk / 2 SpD / 32 Spe
+Jolly Nature
+- Close Combat
+- Poison Jab
+- Fake Out
+- Quick Guard
+
+Kingambit @ Assault Vest
+Ability: Defiant
+EVs: 32 HP / 32 Atk / 2 SpD
+Adamant Nature
+- Kowtow Cleave
+- Sucker Punch
+- Iron Head
+- Low Kick
+`
+ },
+ {
+  id: "zangoose-con-toxisfera",
+  nombre: "Zangoose con Toxisfera",
+  nombre_en: "Toxic Boost Zangoose",
+  codigo: "",
+  autor: "LenVGC",
+  fuente: "Vídeo de LenVGC",
+  enlace: "https://www.youtube.com/watch?v=FlPv-XEXfgU",
+  pais: "",
+  fecha: "2026-12-04",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: ["ataque total"],
+  dificultad: 2,
+  frase: "La Toxisfera activa Ímpetu Tóxico y dobla la potencia de Fachada. Sorpresa para ganar el turno 1 y Amago para romper Protección. Floette y Raichu Y son las dos megas.",
+  frase_en: "Toxic Orb triggers Toxic Boost and doubles Facade's power. Fake Out wins turn 1 and Feint breaks Protect. Floette and Raichu Y are the two Megas.",
+  salida: ["Zangoose", "Raichu"],
+  detras: ["Heatran", "Floette-Eternal"],
+  equipo: `
+Zangoose @ Toxic Orb
+Ability: Toxic Boost
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Fake Out
+- Facade
+- Protect
+- Feint
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+EVs: 32 HP / 5 Atk / 1 Def / 20 SpD / 8 Spe
+Adamant Nature
+- Grassy Glide
+- Wood Hammer
+- High Horsepower
+- Fake Out
+
+Raichu @ Raichunite Y
+Ability: Lightning Rod
+EVs: 28 HP / 14 Def / 24 Spe
+Timid Nature
+- Zap Cannon
+- Focus Blast
+- Fake Out
+- Protect
+
+Heatran @ Life Orb
+Ability: Flash Fire
+EVs: 2 HP / 32 SpA / 32 Spe
+Modest Nature
+- Heat Wave
+- Earth Power
+- Flash Cannon
+- Protect
+
+Floette-Eternal @ Floettite
+Ability: Flower Veil
+EVs: 20 HP / 22 Def / 5 SpA / 19 Spe
+Modest Nature
+- Moonblast
+- Calm Mind
+- Dazzling Gleam
+- Protect
+
+Basculegion @ Choice Band
+Ability: Adaptability
+EVs: 12 Atk / 11 Def / 14 SpD / 29 Spe
+Jolly Nature
+- Last Respects
+- Flip Turn
+- Wave Crash
+- Aqua Jet
+`
+ },
+ {
+  id: "espathra-y-relevo",
+  nombre: "Espathra y Relevo",
+  nombre_en: "Espathra Baton Pass",
+  codigo: "",
+  autor: "LenVGC",
+  fuente: "Vídeo de LenVGC",
+  enlace: "https://www.youtube.com/watch?v=FlPv-XEXfgU",
+  pais: "",
+  fecha: "2026-12-04",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: ["equilibrado"],
+  dificultad: 3,
+  frase: "Espathra gana velocidad cada turno y sube con Paz Mental; con Relevo le pasa todo a Primarina o a Mega Heatran. Incineroar y Rillaboom le dan los turnos que necesita.",
+  frase_en: "Espathra gains Speed every turn and sets up Calm Mind, then Baton Passes it all to Primarina or Mega Heatran. Incineroar and Rillaboom buy the turns it needs.",
+  salida: ["Espathra", "Incineroar"],
+  detras: ["Primarina", "Heatran"],
+  equipo: `
+Incineroar @ Sitrus Berry
+Ability: Intimidate
+EVs: 32 HP / 14 Def / 20 SpD
+Careful Nature
+- Parting Shot
+- Flare Blitz
+- Throat Chop
+- Fake Out
+
+Espathra @ Grassy Seed
+Ability: Speed Boost
+EVs: 28 HP / 30 Def / 8 SpD
+Timid Nature
+- Protect
+- Lumina Crash
+- Calm Mind
+- Baton Pass
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+EVs: 32 HP / 5 Atk / 1 Def / 20 SpD / 8 Spe
+Adamant Nature
+- Wood Hammer
+- Grassy Glide
+- High Horsepower
+- Fake Out
+
+Heatran @ Heatranite
+Ability: Flash Fire
+EVs: 31 HP / 25 Def / 5 SpA / 5 SpD
+Modest Nature
+- Protect
+- Heat Wave
+- Flash Cannon
+- Power Gem
+
+Raichu @ Raichunite Y
+Ability: Lightning Rod
+EVs: 28 HP / 14 Def / 24 Spe
+Timid Nature
+- Protect
+- Zap Cannon
+- Focus Blast
+- Fake Out
+
+Primarina @ Leftovers
+Ability: Liquid Voice
+EVs: 21 HP / 24 Def / 5 SpA / 16 Spe
+Modest Nature
+- Protect
+- Hyper Voice
+- Moonblast
+- Calm Mind
+`
+ },
+ {
+  id: "armarouge-y-campo-psiquico",
+  nombre: "Armarouge y Campo Psíquico",
+  nombre_en: "Armarouge & Psychic Terrain",
+  codigo: "",
+  autor: "LenVGC",
+  fuente: "Vídeo de LenVGC",
+  enlace: "https://www.youtube.com/watch?v=FlPv-XEXfgU",
+  pais: "",
+  fecha: "2026-12-04",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: ["campo psíquico", "espacio raro", "viento afín"],
+  dificultad: 3,
+  frase: "Indeedee pone Campo Psíquico y desvía golpes. Terremoto de Salamence activa a propósito el Seguro Debilidad de Armarouge, que aguanta con Aguante y después arrasa con Vasta Fuerza.",
+  frase_en: "Indeedee sets Psychic Terrain and redirects. Salamence's Earthquake deliberately triggers Armarouge's Weakness Policy while it Endures, then it sweeps with Expanding Force.",
+  salida: ["Indeedee-F", "Armarouge"],
+  detras: ["Salamence", "Basculegion"],
+  equipo: `
+Basculegion @ Choice Scarf
+Ability: Adaptability
+EVs: 23 Atk / 11 Def / 32 Spe
+Jolly Nature
+- Wave Crash
+- Flip Turn
+- Last Respects
+- Aqua Jet
+
+Indeedee-F @ Psychic Seed
+Ability: Psychic Surge
+EVs: 32 HP / 32 Def / 2 SpD
+Bold Nature
+- Psychic
+- Helping Hand
+- Follow Me
+- Trick Room
+
+Armarouge @ Weakness Policy
+Ability: Weak Armor
+EVs: 2 HP / 32 SpA / 32 Spe
+Modest Nature
+- Armor Cannon
+- Expanding Force
+- Aura Sphere
+- Endure
+
+Salamence @ Salamencite
+Ability: Intimidate
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Hyper Voice
+- Earthquake
+- Tailwind
+- Protect
+
+Sneasler @ White Herb
+Ability: Unburden
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Fake Out
+- Close Combat
+- Gunk Shot
+- Protect
+
+Sylveon @ Fairy Feather
+Ability: Pixilate
+EVs: 31 HP / 23 Def / 10 SpA / 2 Spe
+Modest Nature
+- Hyper Voice
+- Hyper Beam
+- Calm Mind
+- Protect
+`
+ },
+ {
+  id: "scovillain-y-regidrago",
+  nombre: "Scovillain y Regidrago",
+  nombre_en: "Scovillain & Regidrago",
+  codigo: "",
+  autor: "LenVGC",
+  fuente: "Vídeo de LenVGC",
+  enlace: "https://www.youtube.com/watch?v=FlPv-XEXfgU",
+  pais: "",
+  fecha: "2026-12-04",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: ["viento afín"],
+  dificultad: 2,
+  frase: "Mega Scovillain se lleva los golpes con Polvo Ira y quema a quien lo ataca, mientras Regidrago conserva la vida para que Dracoenergía pegue al máximo.",
+  frase_en: "Mega Scovillain draws attacks with Rage Powder and burns whoever hits it, while Regidrago keeps its HP so Dragon Energy hits at full power.",
+  salida: ["Scovillain", "Regidrago"],
+  detras: ["Rillaboom", "Basculegion"],
+  equipo: `
+Regidrago @ Life Orb
+Ability: Dragon's Maw
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Dragon Energy
+- Draco Meteor
+- Earth Power
+- Protect
+
+Whimsicott @ Focus Sash
+Ability: Prankster
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Moonblast
+- Fake Tears
+- Protect
+- Tailwind
+
+Basculegion @ Mystic Water
+Ability: Adaptability
+EVs: 1 HP / 8 Atk / 11 Def / 14 SpD / 32 Spe
+Adamant Nature
+- Wave Crash
+- Aqua Jet
+- Last Respects
+- Protect
+
+Scovillain @ Scovillainite
+Ability: Moody
+EVs: 32 HP / 19 Def / 15 SpD
+Bold Nature
+- Overheat
+- Giga Drain
+- Rage Powder
+- Protect
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+EVs: 32 HP / 5 Atk / 1 Def / 20 SpD / 8 Spe
+Adamant Nature
+- Wood Hammer
+- High Horsepower
+- Fake Out
+- Grassy Glide
+
+Gholdengo @ Choice Specs
+Ability: Good as Gold
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Make It Rain
+- Shadow Ball
+- Power Gem
+- Trick
+`
+ },
+ {
+  id: "equilibrado-con-mega-heatran",
+  nombre: "Equilibrado con Mega Heatran",
+  nombre_en: "Mega Heatran Balance",
+  codigo: "",
+  autor: "LenVGC",
+  fuente: "Vídeo de LenVGC",
+  enlace: "https://www.youtube.com/watch?v=FlPv-XEXfgU",
+  pais: "",
+  fecha: "2026-12-04",
+  regulacion: "M-D",
+  tipo: "facil",
+  estilos: ["equilibrado", "viento afín", "espacio raro"],
+  dificultad: 1,
+  frase: "Un equipo que se adapta: Viento Afín con Staraptor, Espacio Raro con Farigiraf e Intimidación para ganar turnos. Bueno para aprender porque casi nunca sales sin plan.",
+  frase_en: "A flexible team: Tailwind with Staraptor, Trick Room with Farigiraf and Intimidate to buy turns. Great for learning because you nearly always have a plan.",
+  salida: ["Staraptor", "Rillaboom"],
+  detras: ["Heatran", "Primarina"],
+  equipo: `
+Staraptor @ Staraptite
+Ability: Intimidate
+EVs: 29 HP / 1 Atk / 4 SpD / 32 Spe
+Jolly Nature
+- Close Combat
+- Brave Bird
+- Tailwind
+- Protect
+
+Heatran @ Heatranite
+Ability: Flash Fire
+EVs: 31 HP / 25 Def / 5 SpA / 5 SpD
+Modest Nature
+- Flash Cannon
+- Earth Power
+- Heat Wave
+- Protect
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+EVs: 32 HP / 5 Atk / 1 Def / 20 SpD / 8 Spe
+Adamant Nature
+- Fake Out
+- Wood Hammer
+- U-turn
+- Grassy Glide
+
+Primarina @ Life Orb
+Ability: Liquid Voice
+EVs: 24 HP / 18 Def / 24 SpA
+Modest Nature
+- Protect
+- Hyper Voice
+- Moonblast
+- Aqua Jet
+
+Regidrago @ Dragon Fang
+Ability: Dragon's Maw
+EVs: 2 HP / 8 Def / 14 SpA / 10 SpD / 32 Spe
+Modest Nature
+- Protect
+- Earth Power
+- Dragon Energy
+- Draco Meteor
+
+Farigiraf @ Sitrus Berry
+Ability: Armor Tail
+EVs: 31 HP / 24 Def / 11 SpD
+Calm Nature
+- Psychic
+- Protect
+- Trick Room
+- Helping Hand
+`
+ },
+ {
+  id: "canto-mortal-con-mega-gengar",
+  nombre: "Canto Mortal con Mega Gengar",
+  nombre_en: "Mega Gengar Perish Trap",
+  codigo: "",
+  autor: "GuildMeta",
+  fuente: "Publicado en GuildMeta; PokeAlex jugó uno casi igual",
+  enlace: "https://guildmeta.com/pokemon-champions/teams",
+  pais: "",
+  fecha: "2026-12-13",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: ["lluvia"],
+  dificultad: 3,
+  frase: "Mega Gengar no deja cambiar: usa Canto Mortal, gana tres turnos con Protección, Somnífero y Sorpresa, y el rival cae solo. Si no puedes encerrarlos, juega la lluvia con Swampert.",
+  frase_en: "Mega Gengar stops them from switching: use Perish Song, stall three turns with Protect, Sleep Powder and Fake Out, and they faint. If you cannot trap them, play rain with Swampert.",
+  salida: ["Gengar", "Vivillon"],
+  detras: ["Politoed", "Scrafty"],
+  equipo: `
+Gengar @ Gengarite
+Ability: Cursed Body
+EVs: 2 HP / 32 SpA / 32 Spe
+Modest Nature
+- Sludge Bomb
+- Shadow Ball
+- Perish Song
+- Protect
+
+Rillaboom @ Occa Berry
+Ability: Grassy Surge
+EVs: 30 HP / 16 Atk / 1 Def / 19 SpD
+Sassy Nature
+- U-turn
+- Fake Out
+- Grassy Glide
+- Protect
+
+Politoed @ Sitrus Berry
+Ability: Drizzle
+EVs: 32 HP / 32 Def / 2 SpD
+Calm Nature
+- Weather Ball
+- Perish Song
+- Encore
+- Protect
+
+Swampert @ Swampertite
+Ability: Torrent
+EVs: 18 HP / 30 Atk / 18 Spe
+Adamant Nature
+- High Horsepower
+- Wave Crash
+- Ice Punch
+- Protect
+
+Scrafty @ Eject Button
+Ability: Intimidate
+EVs: 3 HP / 32 Atk / 31 Spe
+Sassy Nature
+- Fake Out
+- Drain Punch
+- Knock Off
+- Detect
+
+Vivillon @ Focus Sash
+Ability: Compound Eyes
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Hurricane
+- Sleep Powder
+- Rage Powder
+- Protect
+`
+ },
+ {
+  id: "sol-y-lluvia-en-el-mismo-equipo",
+  nombre: "Sol y lluvia en el mismo equipo",
+  nombre_en: "Sun and Rain in one team",
+  codigo: "",
+  autor: "GuildMeta",
+  fuente: "Publicado en GuildMeta",
+  enlace: "https://guildmeta.com/pokemon-champions/teams",
+  pais: "",
+  fecha: "2026-12-13",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: ["sol", "lluvia", "viento afín"],
+  dificultad: 3,
+  frase: "Dos equipos en uno. Con sol, Charizard Y y Venusaur con Clorofila; con lluvia, Pelipper, Swampert y Archaludon. Elige el clima que peor le venga al rival y no los mezcles.",
+  frase_en: "Two teams in one. Sun with Charizard Y and Chlorophyll Venusaur; rain with Pelipper, Swampert and Archaludon. Bring the weather your opponent hates and do not mix them.",
+  salida: ["Pelipper", "Swampert"],
+  detras: ["Archaludon", "Grimmsnarl"],
+  equipo: `
+Pelipper @ Sitrus Berry
+Ability: Drizzle
+EVs: 31 HP / 1 Def / 5 SpA / 18 SpD / 11 Spe
+Modest Nature
+- Weather Ball
+- Hurricane
+- Tailwind
+- Wide Guard
+
+Venusaur @ Focus Sash
+Ability: Chlorophyll
+EVs: 2 HP / 32 SpA / 32 Spe
+Modest Nature
+- Leaf Storm
+- Sludge Bomb
+- Sleep Powder
+- Protect
+
+Archaludon @ Assault Vest
+Ability: Stamina
+EVs: 32 HP / 1 Def / 2 SpA / 20 SpD / 11 Spe
+Bold Nature
+- Draco Meteor
+- Electro Shot
+- Aura Sphere
+- Flash Cannon
+
+Charizard @ Charizardite Y
+Ability: Blaze
+EVs: 2 HP / 32 SpA / 32 Spe
+Modest Nature
+- Heat Wave
+- Weather Ball
+- Scorching Sands
+- Protect
+
+Swampert @ Swampertite
+Ability: Torrent
+EVs: 18 HP / 30 Atk / 18 Spe
+Adamant Nature
+- Wave Crash
+- High Horsepower
+- Ice Punch
+- Protect
+
+Grimmsnarl @ Light Clay
+Ability: Prankster
+EVs: 32 HP / 18 Def / 16 SpD
+Careful Nature
+- Spirit Break
+- Parting Shot
+- Reflect
+- Light Screen
+`
+ },
+ {
+  id: "arena-con-tyranitar-y-excadrill",
+  nombre: "Arena con Tyranitar y Excadrill",
+  nombre_en: "Tyranitar & Excadrill Sand",
+  codigo: "",
+  autor: "BylanXx",
+  fuente: "Ganó RookideeVGC Qualifier, 9-2",
+  enlace: "https://guildmeta.com/pokemon-champions/teams",
+  pais: "",
+  fecha: "2026-12-13",
+  regulacion: "M-D",
+  tipo: "facil",
+  estilos: ["arena", "viento afín"],
+  dificultad: 1,
+  frase: "Excadrill con Ímpetu Arena va antes que todos mientras dure la arena. Sinistcha les quita golpes de encima y Milotic castiga a quien use Intimidación.",
+  frase_en: "Sand Rush Excadrill moves before everyone while sand is up. Sinistcha takes hits for them and Milotic punishes Intimidate.",
+  salida: ["Tyranitar", "Excadrill"],
+  detras: ["Sinistcha", "Milotic"],
+  equipo: `
+Tyranitar @ Tyranitarite
+Ability: Sand Stream
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Rock Slide
+- Knock Off
+- Dragon Dance
+- Protect
+
+Excadrill @ Focus Sash
+Ability: Sand Rush
+EVs: 32 Atk / 2 Def / 32 Spe
+Adamant Nature
+- High Horsepower
+- Iron Head
+- Rock Slide
+- Protect
+
+Milotic @ Sitrus Berry
+Ability: Competitive
+EVs: 32 HP / 17 Def / 8 SpA / 5 SpD / 4 Spe
+Calm Nature
+- Scald
+- Ice Beam
+- Icy Wind
+- Protect
+
+Staraptor @ Staraptite
+Ability: Intimidate
+EVs: 29 HP / 5 Atk / 32 Spe
+Jolly Nature
+- Close Combat
+- Brave Bird
+- Tailwind
+- Protect
+
+Sinistcha @ Rocky Helmet
+Ability: Hospitality
+EVs: 32 HP / 32 Def / 2 SpA
+Bold Nature
+- Matcha Gotcha
+- Strength Sap
+- Rage Powder
+- Protect
+
+Gholdengo @ Life Orb
+Ability: Good as Gold
+EVs: 7 HP / 27 SpA / 32 Spe
+Modest Nature
+- Shadow Ball
+- Make It Rain
+- Nasty Plot
+- Protect
+`
+ },
+ {
+  id: "espacio-raro-puro",
+  nombre: "Espacio Raro puro",
+  nombre_en: "Hard Trick Room",
+  codigo: "",
+  autor: "Lost",
+  fuente: "Ganó ValkrixVGC Champions League #13, 8-1",
+  enlace: "https://guildmeta.com/pokemon-champions/teams",
+  pais: "",
+  fecha: "2026-12-13",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: ["espacio raro", "campo psíquico"],
+  dificultad: 2,
+  frase: "Todo el equipo es lento. Indeedee o Maushold desvían golpes mientras pones Espacio Raro, y Torkoal con Estallido o Hatterene con Vasta Fuerza rematan. Nunca gastes más de un turno sin pegar.",
+  frase_en: "The whole team is slow. Indeedee or Maushold redirect while Trick Room goes up, then Torkoal's Eruption or Hatterene's Expanding Force finish. Never waste more than one turn without attacking.",
+  salida: ["Indeedee-F", "Hatterene"],
+  detras: ["Torkoal", "Gallade"],
+  equipo: `
+Gallade @ Iron Ball
+Ability: Sharpness
+EVs: 32 HP / 32 Atk / 2 Def
+Brave Nature
+- Trick Room
+- Wide Guard
+- Psycho Cut
+- Sacred Sword
+
+Indeedee-F @ Psychic Seed
+Ability: Psychic Surge
+EVs: 32 HP / 32 Def / 2 SpD
+Relaxed Nature
+- Follow Me
+- Helping Hand
+- Trick Room
+- Psychic
+
+Hatterene @ Life Orb
+Ability: Magic Bounce
+EVs: 32 HP / 2 Def / 32 SpA
+Quiet Nature
+- Expanding Force
+- Dazzling Gleam
+- Trick Room
+- Protect
+
+Maushold @ Wide Lens
+Ability: Technician
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Protect
+- Follow Me
+- Taunt
+- Population Bomb
+
+Torkoal @ Choice Specs
+Ability: Drought
+EVs: 32 HP / 32 SpA / 2 SpD
+Quiet Nature
+- Weather Ball
+- Eruption
+- Solar Beam
+- Earth Power
+
+Tyranitar @ Tyranitarite
+Ability: Sand Stream
+EVs: 32 HP / 32 Atk / 2 SpD
+Brave Nature
+- Protect
+- Curse
+- Rock Slide
+- Knock Off
+`
+ },
+ {
+  id: "equilibrado-con-mega-tatsugiri-y-registeel",
+  nombre: "Equilibrado con Mega Tatsugiri y Registeel",
+  nombre_en: "Mega Tatsugiri & Registeel Balance",
+  codigo: "",
+  autor: "VR Pastes",
+  fuente: "Captura de Riopaser, VR Pastes",
+  enlace: "https://www.vrpastes.com/98qsvtkv",
+  pais: "",
+  fecha: "2026-12-12",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: ["equilibrado"],
+  dificultad: 2,
+  frase: "Sin Dondozo: Tatsugiri con Colector ataca por su cuenta y come los golpes de agua. Registeel sube defensa detrás de Intimidación y Mimikyu busca un turno para Danza Espada.",
+  frase_en: "No Dondozo here: Storm Drain Tatsugiri attacks on its own and absorbs Water moves. Registeel boosts Defense behind Intimidate, and Mimikyu looks for one turn to use Swords Dance.",
+  salida: ["Incineroar", "Registeel"],
+  detras: ["Tatsugiri", "Mimikyu"],
+  equipo: `
+Tatsugiri @ Tatsugirinite
+Ability: Storm Drain
+EVs: 22 HP / 16 Def / 5 SpA / 1 SpD / 22 Spe
+Modest Nature
+- Draco Meteor
+- Dragon Pulse
+- Muddy Water
+- Protect
+
+Registeel @ Leftovers
+Ability: Clear Body
+EVs: 32 HP / 10 Def / 24 SpD
+Impish Nature
+- Body Press
+- Iron Head
+- Iron Defense
+- Protect
+
+Raichu @ Raichunite Y
+Ability: Lightning Rod
+EVs: 32 HP / 11 Def / 23 Spe
+Timid Nature
+- Fake Out
+- Zap Cannon
+- Focus Blast
+- Protect
+
+Incineroar @ Sitrus Berry
+Ability: Intimidate
+EVs: 32 HP / 14 Def / 20 SpD
+Careful Nature
+- Fake Out
+- Flare Blitz
+- Throat Chop
+- Parting Shot
+
+Mimikyu @ Life Orb
+Ability: Disguise
+EVs: 29 HP / 32 Atk / 5 Def
+Adamant Nature
+- Protect
+- Play Rough
+- Swords Dance
+- Shadow Sneak
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+EVs: 30 HP / 16 Atk / 1 Def / 19 SpD
+Adamant Nature
+- Fake Out
+- Grassy Glide
+- Wood Hammer
+- U-turn
+`
+ },
+ {
+  id: "tantomissoit-king-s-gambit-14",
+  nombre: "Equipo de TantomissoIT",
+  nombre_en: "TantomissoIT's team",
+  codigo: "",
+  autor: "TantomissoIT",
+  fuente: "King's Gambit #14",
+  enlace: "https://guildmeta.com/pokemon-champions/teams",
+  pais: "",
+  fecha: "2026-12-12",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Ganó King's Gambit #14 con 13-1, entre 282 jugadores.",
+  frase_en: "Won King's Gambit #14 at 13-1, out of 282 players.",
+  salida: [],
+  detras: [],
+  equipo: `
+Pelipper @ Sitrus Berry
+Ability: Drizzle
+Modest Nature
+- Wide Guard
+- Tailwind
+- Weather Ball
+- Hurricane
+
+Basculegion @ Choice Band
+Ability: Swift Swim
+Adamant Nature
+- Wave Crash
+- Aqua Jet
+- Flip Turn
+- Last Respects
+
+Archaludon @ Assault Vest
+Ability: Stamina
+Bold Nature
+- Electro Shot
+- Draco Meteor
+- Snarl
+- Flash Cannon
+
+Grimmsnarl @ Light Clay
+Ability: Prankster
+Careful Nature
+- Spirit Break
+- Reflect
+- Light Screen
+- Parting Shot
+
+Metagross @ Metagrossite
+Ability: Clear Body
+Jolly Nature
+- Protect
+- Psychic Fangs
+- Iron Head
+- Body Press
+
+Garchomp @ Choice Scarf
+Ability: Rough Skin
+Adamant Nature
+- Stomping Tantrum
+- Rock Tomb
+- Rock Slide
+- Dragon Claw
+`
+ },
+ {
+  id: "adityaks-maddo-s-cup-14",
+  nombre: "Equipo de AdityaKS",
+  nombre_en: "AdityaKS's team",
+  codigo: "",
+  autor: "AdityaKS",
+  fuente: "Maddo's Cup #14",
+  enlace: "https://guildmeta.com/pokemon-champions/teams",
+  pais: "",
+  fecha: "2026-12-12",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Ganó Maddo's Cup #14 con 10-1, entre 107 jugadores.",
+  frase_en: "Won Maddo's Cup #14 at 10-1, out of 107 players.",
+  salida: [],
+  detras: [],
+  equipo: `
+Regidrago @ Life Orb
+Ability: Dragon's Maw
+Timid Nature
+- Dragon Energy
+- Draco Meteor
+- Earth Power
+- Protect
+
+Indeedee-F @ Sitrus Berry
+Ability: Psychic Surge
+Relaxed Nature
+- Psychic
+- Helping Hand
+- Follow Me
+- Protect
+
+Gardevoir @ Gardevoirite
+Ability: Synchronize
+Timid Nature
+- Hyper Voice
+- Expanding Force
+- Calm Mind
+- Protect
+
+Talonflame @ Expert Belt
+Ability: Gale Wings
+Jolly Nature
+- Dual Wingbeat
+- Flare Blitz
+- Tailwind
+- Protect
+
+Terrakion @ Focus Sash
+Ability: Justified
+Adamant Nature
+- Close Combat
+- Rock Slide
+- High Horsepower
+- Protect
+
+Gengar @ Gengarite
+Ability: Cursed Body
+Timid Nature
+- Sludge Bomb
+- Shadow Ball
+- Focus Blast
+- Protect
+`
+ },
+ {
+  id: "gus-0z-mons-at-noon-2",
+  nombre: "Equipo de Gus_0Z",
+  nombre_en: "Gus_0Z's team",
+  codigo: "",
+  autor: "Gus_0Z",
+  fuente: "Mons at Noon #2",
+  enlace: "https://guildmeta.com/pokemon-champions/teams",
+  pais: "",
+  fecha: "2026-12-15",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Ganó Mons at Noon #2 con 11-0, entre 87 jugadores.",
+  frase_en: "Won Mons at Noon #2 at 11-0, out of 87 players.",
+  salida: [],
+  detras: [],
+  equipo: `
+Whimsicott @ Focus Sash
+Ability: Prankster
+Timid Nature
+- Moonblast
+- Tailwind
+- Encore
+- Protect
+
+Regidrago @ Life Orb
+Ability: Dragon's Maw
+Modest Nature
+- Dragon Energy
+- Draco Meteor
+- Earth Power
+- Protect
+
+Metagross @ Metagrossite
+Ability: Clear Body
+Adamant Nature
+- Iron Head
+- Psychic Fangs
+- Stomping Tantrum
+- Protect
+
+Sneasler @ Psychic Seed
+Ability: Unburden
+Adamant Nature
+- Dire Claw
+- Close Combat
+- Rock Tomb
+- Protect
+
+Indeedee-F @ Rocky Helmet
+Ability: Psychic Surge
+Bold Nature
+- Follow Me
+- Psychic
+- Helping Hand
+- Protect
+
+Charizard @ Charizardite Y
+Ability: Blaze
+Modest Nature
+- Weather Ball
+- Heat Wave
+- Scorching Sands
+- Protect
+`
+ },
+ {
+  id: "qrdemac-shaymin-s-300-special",
+  nombre: "Equipo de QrdeMac",
+  nombre_en: "QrdeMac's team",
+  codigo: "",
+  autor: "QrdeMac",
+  fuente: "Shaymin's 300 Special",
+  enlace: "https://guildmeta.com/pokemon-champions/teams",
+  pais: "",
+  fecha: "2026-12-14",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Ganó Shaymin's 300 Special con 9-1, entre 71 jugadores.",
+  frase_en: "Won Shaymin's 300 Special at 9-1, out of 71 players.",
+  salida: [],
+  detras: [],
+  equipo: `
+Raichu @ Raichunite Y
+Ability: Lightning Rod
+Timid Nature
+- Protect
+- Fake Out
+- Zap Cannon
+- Focus Blast
+
+Staraptor @ Staraptite
+Ability: Intimidate
+Jolly Nature
+- Protect
+- Roost
+- Close Combat
+- Brave Bird
+
+Dondozo @ Leftovers
+Ability: Unaware
+Adamant Nature
+- Protect
+- Substitute
+- Order Up
+- Wave Crash
+
+Glimmora @ Assault Vest
+Ability: Toxic Debris
+Timid Nature
+- Power Gem
+- Mortal Spin
+- Earth Power
+- Sludge Bomb
+
+Tatsugiri @ Focus Sash
+Ability: Commander
+Timid Nature
+- Protect
+- Draco Meteor
+- Muddy Water
+- Icy Wind
+
+Heatran @ Life Orb
+Ability: Flash Fire
+Modest Nature
+- Protect
+- Flash Cannon
+- Earth Power
+- Heat Wave
+`
+ },
+ {
+  id: "okaime-intimidators-champions-challenge-59",
+  nombre: "Equipo de okaime",
+  nombre_en: "okaime's team",
+  codigo: "",
+  autor: "okaime",
+  fuente: "Intimidators Champions Challenge #59",
+  enlace: "https://guildmeta.com/pokemon-champions/teams",
+  pais: "",
+  fecha: "2026-12-14",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Ganó Intimidators Champions Challenge #59 con 8-2, entre 67 jugadores.",
+  frase_en: "Won Intimidators Champions Challenge #59 at 8-2, out of 67 players.",
+  salida: [],
+  detras: [],
+  equipo: `
+Floette-Eternal @ Floettite
+Ability: Flower Veil
+Modest Nature
+- Calm Mind
+- Protect
+- Moonblast
+- Dazzling Gleam
+
+Incineroar @ Sitrus Berry
+Ability: Intimidate
+Careful Nature
+- Fake Out
+- Parting Shot
+- Throat Chop
+- Flare Blitz
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Fake Out
+- Wood Hammer
+- Grassy Glide
+- High Horsepower
+
+Garchomp @ Garchompite Z
+Ability: Rough Skin
+Modest Nature
+- Protect
+- Earth Power
+- Power Gem
+- Dragon Pulse
+
+Basculegion @ Choice Scarf
+Ability: Adaptability
+Jolly Nature
+- Flip Turn
+- Wave Crash
+- Aqua Jet
+- Last Respects
+
+Sneasler @ White Herb
+Ability: Unburden
+Adamant Nature
+- Fake Out
+- Protect
+- Close Combat
+- Poison Jab
+`
+ },
+ {
+  id: "aerxdri-metavgc-arena-7",
+  nombre: "Equipo de aerxdri",
+  nombre_en: "aerxdri's team",
+  codigo: "",
+  autor: "aerxdri",
+  fuente: "METAVGC ARENA #7",
+  enlace: "https://guildmeta.com/pokemon-champions/teams",
+  pais: "",
+  fecha: "2026-12-12",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Ganó METAVGC ARENA #7 con 9-1, entre 58 jugadores.",
+  frase_en: "Won METAVGC ARENA #7 at 9-1, out of 58 players.",
+  salida: [],
+  detras: [],
+  equipo: `
+Heatran @ Life Orb
+Ability: Flash Fire
+Modest Nature
+- Earth Power
+- Heat Wave
+- Flash Cannon
+- Protect
+
+Floette-Eternal @ Floettite
+Ability: Flower Veil
+Timid Nature
+- Dazzling Gleam
+- Protect
+- Light of Ruin
+- Moonblast
+
+Regieleki @ Magnet
+Ability: Transistor
+Timid Nature
+- Electroweb
+- Protect
+- Thunder Cage
+- Light Screen
+
+Staraptor @ Staraptite
+Ability: Intimidate
+Jolly Nature
+- Protect
+- Tailwind
+- Brave Bird
+- Close Combat
+
+Basculegion @ Focus Sash
+Ability: Adaptability
+Jolly Nature
+- Liquidation
+- Aqua Jet
+- Protect
+- Last Respects
+
+Regidrago @ Dragon Fang
+Ability: Dragon's Maw
+Modest Nature
+- Dragon Energy
+- Earth Power
+- Protect
+- Draco Meteor
+`
+ },
+ {
+  id: "jnrsalvador-tuesday-throwdowns-5",
+  nombre: "Equipo de jnrsalvador",
+  nombre_en: "jnrsalvador's team",
+  codigo: "",
+  autor: "jnrsalvador",
+  fuente: "Tuesday Throwdowns #5",
+  enlace: "https://guildmeta.com/pokemon-champions/teams",
+  pais: "",
+  fecha: "2026-12-16",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Ganó Tuesday Throwdowns #5 con 8-0, entre 57 jugadores.",
+  frase_en: "Won Tuesday Throwdowns #5 at 8-0, out of 57 players.",
+  salida: [],
+  detras: [],
+  equipo: `
+Incineroar @ Sitrus Berry
+Ability: Intimidate
+Careful Nature
+- Fake Out
+- Flare Blitz
+- Throat Chop
+- Parting Shot
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Fake Out
+- Wood Hammer
+- Grassy Glide
+- High Horsepower
+
+Basculegion @ Choice Scarf
+Ability: Adaptability
+Jolly Nature
+- Wave Crash
+- Last Respects
+- Flip Turn
+- Aqua Jet
+
+Sneasler @ White Herb
+Ability: Unburden
+Adamant Nature
+- Protect
+- Fake Out
+- Close Combat
+- Gunk Shot
+
+Floette-Eternal @ Floettite
+Ability: Flower Veil
+Modest Nature
+- Protect
+- Dazzling Gleam
+- Draining Kiss
+- Calm Mind
+
+Garchomp @ Garchompite Z
+Ability: Rough Skin
+Modest Nature
+- Protect
+- Dragon Pulse
+- Earth Power
+- Power Gem
+`
+ },
+ {
+  id: "skullttbone-apexvgc-tour-m-d-2",
+  nombre: "Equipo de SkullTTBone",
+  nombre_en: "SkullTTBone's team",
+  codigo: "",
+  autor: "SkullTTBone",
+  fuente: "ApexVGC Tour M-D #2",
+  enlace: "https://guildmeta.com/pokemon-champions/teams",
+  pais: "",
+  fecha: "2026-12-12",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Ganó ApexVGC Tour M-D #2 con 8-2, entre 56 jugadores.",
+  frase_en: "Won ApexVGC Tour M-D #2 at 8-2, out of 56 players.",
+  salida: [],
+  detras: [],
+  equipo: `
+Registeel @ Leftovers
+Ability: Clear Body
+Careful Nature
+- Iron Head
+- Body Press
+- Iron Defense
+- Protect
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Grassy Glide
+- Fake Out
+- Wood Hammer
+- High Horsepower
+
+Whimsicott @ Focus Sash
+Ability: Prankster
+Timid Nature
+- Moonblast
+- Tailwind
+- Encore
+- Protect
+
+Regidrago @ Life Orb
+Ability: Dragon's Maw
+Timid Nature
+- Dragon Energy
+- Draco Meteor
+- Protect
+- Earth Power
+
+Terrakion @ Choice Band
+Ability: Justified
+Jolly Nature
+- Poison Jab
+- High Horsepower
+- Rock Slide
+- Close Combat
+
+Charizard @ Charizardite Y
+Ability: Blaze
+Modest Nature
+- Heat Wave
+- Scorching Sands
+- Weather Ball
+- Protect
+`
+ },
+ {
+  id: "flaneurx-amyverse-vgc-champions-arena-23",
+  nombre: "Equipo de FlaneurX",
+  nombre_en: "FlaneurX's team",
+  codigo: "",
+  autor: "FlaneurX",
+  fuente: "Amyverse VGC Champions Arena #23",
+  enlace: "https://guildmeta.com/pokemon-champions/teams",
+  pais: "",
+  fecha: "2026-12-14",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Ganó Amyverse VGC Champions Arena #23 con 8-1, entre 53 jugadores.",
+  frase_en: "Won Amyverse VGC Champions Arena #23 at 8-1, out of 53 players.",
+  salida: [],
+  detras: [],
+  equipo: `
+Basculegion @ Choice Scarf
+Ability: Adaptability
+Jolly Nature
+- Aqua Jet
+- Flip Turn
+- Last Respects
+- Wave Crash
+
+Rillaboom @ Life Orb
+Ability: Grassy Surge
+Adamant Nature
+- Fake Out
+- Grassy Glide
+- Wood Hammer
+- High Horsepower
+
+Incineroar @ Charcoal
+Ability: Intimidate
+Adamant Nature
+- Fake Out
+- Flare Blitz
+- Throat Chop
+- Parting Shot
+
+Primarina @ Leftovers
+Ability: Liquid Voice
+Modest Nature
+- Calm Mind
+- Protect
+- Hyper Voice
+- Moonblast
+
+Raichu @ Raichunite Y
+Ability: Lightning Rod
+Timid Nature
+- Fake Out
+- Focus Blast
+- Zap Cannon
+- Protect
+
+Metagross @ Assault Vest
+Ability: Clear Body
+Adamant Nature
+- Bullet Punch
+- Psychic Fangs
+- Iron Head
+- Stomping Tantrum
+`
+ },
+ {
+  id: "eternalton-prof-kai-s-4-year-anniversary",
+  nombre: "Equipo de eternalton",
+  nombre_en: "eternalton's team",
+  codigo: "",
+  autor: "eternalton",
+  fuente: "Prof. Kai's 4 Year Anniversary",
+  enlace: "https://guildmeta.com/pokemon-champions/teams",
+  pais: "",
+  fecha: "2026-12-14",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Ganó Prof. Kai's 4 Year Anniversary con 9-1, entre 50 jugadores.",
+  frase_en: "Won Prof. Kai's 4 Year Anniversary at 9-1, out of 50 players.",
+  salida: [],
+  detras: [],
+  equipo: `
+Raichu @ Raichunite Y
+Ability: Lightning Rod
+Timid Nature
+- Zap Cannon
+- Focus Blast
+- Fake Out
+- Protect
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Fake Out
+- Wood Hammer
+- Grassy Glide
+- High Horsepower
+
+Heatran @ Shuca Berry
+Ability: Flash Fire
+Modest Nature
+- Protect
+- Substitute
+- Earth Power
+- Magma Storm
+
+Gholdengo @ Life Orb
+Ability: Good as Gold
+Modest Nature
+- Protect
+- Nasty Plot
+- Make It Rain
+- Shadow Ball
+
+Staraptor @ Staraptite
+Ability: Intimidate
+Jolly Nature
+- Protect
+- Tailwind
+- Brave Bird
+- Close Combat
+
+Primarina @ Leftovers
+Ability: Liquid Voice
+Modest Nature
+- Protect
+- Calm Mind
+- Hyper Voice
+- Moonblast
+`
+ },
+ {
+  id: "tryyourbest-1-delites-champions-cup-6",
+  nombre: "Equipo de tryyourbest 1",
+  nombre_en: "tryyourbest 1's team",
+  codigo: "",
+  autor: "tryyourbest 1",
+  fuente: "Delites Champions Cup #6",
+  enlace: "https://guildmeta.com/pokemon-champions/teams",
+  pais: "",
+  fecha: "2026-12-13",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Ganó Delites Champions Cup #6 con 7-2, entre 50 jugadores.",
+  frase_en: "Won Delites Champions Cup #6 at 7-2, out of 50 players.",
+  salida: [],
+  detras: [],
+  equipo: `
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Grassy Glide
+- Wood Hammer
+- High Horsepower
+- Fake Out
+
+Heatran @ Shuca Berry
+Ability: Flash Fire
+Modest Nature
+- Heat Wave
+- Flash Cannon
+- Earth Power
+- Protect
+
+Raichu @ Raichunite Y
+Ability: Lightning Rod
+Timid Nature
+- Protect
+- Zap Cannon
+- Focus Blast
+- Fake Out
+
+Staraptor @ Staraptite
+Ability: Intimidate
+Jolly Nature
+- Brave Bird
+- Close Combat
+- Tailwind
+- Protect
+
+Sylveon @ Fairy Feather
+Ability: Pixilate
+Modest Nature
+- Hyper Voice
+- Hyper Beam
+- Quick Attack
+- Detect
+
+Basculegion @ Focus Sash
+Ability: Adaptability
+Adamant Nature
+- Last Respects
+- Liquidation
+- Aqua Jet
+- Protect
+`
+ },
+ {
+  id: "heathbar-wolfey-patreon-tournament-6",
+  nombre: "Equipo de Heathbar",
+  nombre_en: "Heathbar's team",
+  codigo: "",
+  autor: "Heathbar",
+  fuente: "Wolfey Patreon Tournament #6",
+  enlace: "https://guildmeta.com/pokemon-champions/teams",
+  pais: "",
+  fecha: "2026-12-12",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Ganó Wolfey Patreon Tournament #6 con 8-1, entre 47 jugadores.",
+  frase_en: "Won Wolfey Patreon Tournament #6 at 8-1, out of 47 players.",
+  salida: [],
+  detras: [],
+  equipo: `
+Regidrago @ Life Orb
+Ability: Dragon's Maw
+Timid Nature
+- Dragon Energy
+- Draco Meteor
+- Earth Power
+- Protect
+
+Charizard @ Charizardite Y
+Ability: Blaze
+Modest Nature
+- Heat Wave
+- Weather Ball
+- Scorching Sands
+- Protect
+
+Gholdengo @ Choice Specs
+Ability: Good as Gold
+Modest Nature
+- Make It Rain
+- Shadow Ball
+- Power Gem
+- Trick
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Wood Hammer
+- High Horsepower
+- Grassy Glide
+- Fake Out
+
+Sneasler @ White Herb
+Ability: Unburden
+Adamant Nature
+- Close Combat
+- Gunk Shot
+- Rock Tomb
+- Protect
+
+Whimsicott @ Focus Sash
+Ability: Prankster
+Timid Nature
+- Moonblast
+- Tailwind
+- Encore
+- Protect
+`
+ },
+ {
+  id: "luisin-caramelo-raro-9",
+  nombre: "Equipo de luisin",
+  nombre_en: "luisin's team",
+  codigo: "",
+  autor: "luisin",
+  fuente: "CARAMELO RARO #9",
+  enlace: "https://guildmeta.com/pokemon-champions/teams",
+  pais: "",
+  fecha: "2026-12-14",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Ganó CARAMELO RARO #9 con 9-0, entre 39 jugadores.",
+  frase_en: "Won CARAMELO RARO #9 at 9-0, out of 39 players.",
+  salida: [],
+  detras: [],
+  equipo: `
+Regirock @ Grassy Seed
+Ability: Clear Body
+Impish Nature
+- Rock Slide
+- Body Press
+- Protect
+- Iron Defense
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Fake Out
+- U-turn
+- Grassy Glide
+- Wood Hammer
+
+Floette-Eternal @ Floettite
+Ability: Flower Veil
+Modest Nature
+- Moonblast
+- Draining Kiss
+- Calm Mind
+- Protect
+
+Incineroar @ Sitrus Berry
+Ability: Intimidate
+Careful Nature
+- Fake Out
+- Flare Blitz
+- Parting Shot
+- Throat Chop
+
+Basculegion @ Focus Sash
+Ability: Adaptability
+Adamant Nature
+- Last Respects
+- Liquidation
+- Aqua Jet
+- Protect
+
+Raichu @ Raichunite Y
+Ability: Lightning Rod
+Timid Nature
+- Zap Cannon
+- Fake Out
+- Focus Blast
+- Protect
+`
+ },
+ {
+  id: "altkyle-sketch-academy-sunday-m-d",
+  nombre: "Equipo de Altkyle",
+  nombre_en: "Altkyle's team",
+  codigo: "",
+  autor: "Altkyle",
+  fuente: "Sketch Academy Sunday M-D",
+  enlace: "https://guildmeta.com/pokemon-champions/teams",
+  pais: "",
+  fecha: "2026-12-14",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Ganó Sketch Academy Sunday M-D con 7-1, entre 36 jugadores.",
+  frase_en: "Won Sketch Academy Sunday M-D at 7-1, out of 36 players.",
+  salida: [],
+  detras: [],
+  equipo: `
+Salamence @ Salamencite
+Ability: Intimidate
+Timid Nature
+- Hyper Voice
+- Draco Meteor
+- Tailwind
+- Protect
+
+Sneasler @ Grassy Seed
+Ability: Unburden
+Adamant Nature
+- Dire Claw
+- Close Combat
+- Acrobatics
+- Protect
+
+Raichu @ Raichunite Y
+Ability: Lightning Rod
+Timid Nature
+- Fake Out
+- Zap Cannon
+- Focus Blast
+- Protect
+
+Arcanine-Hisui @ Focus Sash
+Ability: Rock Head
+Jolly Nature
+- Flare Blitz
+- Head Smash
+- Extreme Speed
+- Protect
+
+Kingambit @ Life Orb
+Ability: Defiant
+Adamant Nature
+- Kowtow Cleave
+- Sucker Punch
+- Iron Head
+- Protect
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Fake Out
+- Wood Hammer
+- Grassy Glide
+- High Horsepower
+`
+ },
+ {
+  id: "diaiinga-r-vgc-m-d-kickoff-cup",
+  nombre: "Equipo de DiaIingA",
+  nombre_en: "DiaIingA's team",
+  codigo: "2RDN9HPJVG",
+  autor: "DiaIingA",
+  fuente: "r/VGC M-D Kickoff Cup",
+  enlace: "https://championscodes.com/best/",
+  pais: "",
+  fecha: "2026-12-03",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "",
+  frase_en: "",
+  salida: [],
+  detras: [],
+  equipo: `
+Charizard @ Charizardite Y
+
+Rillaboom @ Assault Vest
+
+Sneasler @ White Herb
+
+Whimsicott @ Focus Sash
+
+Gholdengo @ Choice Specs
+
+Regidrago @ Life Orb
+`
+ },
+ {
+  id: "michaelsgvgc-singapore-pbl-2027-top-8",
+  nombre: "Equipo de michaelsgvgc",
+  nombre_en: "michaelsgvgc's team",
+  codigo: "CLF9QKPMTL",
+  autor: "michaelsgvgc",
+  fuente: "Singapore PBL 2027 (top 8)",
+  enlace: "https://championscodes.com/best/",
+  pais: "Singapur",
+  fecha: "2026-12-13",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "",
+  frase_en: "",
+  salida: [],
+  detras: [],
+  equipo: `
+Floette-Eternal @ Floettite
+
+Incineroar @ Sitrus Berry
+
+Basculegion @ Life Orb
+
+Rillaboom @ Assault Vest
+
+Regieleki @ Focus Sash
+
+Sneasler @ White Herb
+`
+ },
+ {
+  id: "heavy-bubbles-singapore-pbl-2027-top-8",
+  nombre: "Equipo de Heavy_Bubbles",
+  nombre_en: "Heavy_Bubbles's team",
+  codigo: "8WWHC9HK2N",
+  autor: "Heavy_Bubbles",
+  fuente: "Singapore PBL 2027 (top 8)",
+  enlace: "https://championscodes.com/best/",
+  pais: "Singapur",
+  fecha: "2026-12-12",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "",
+  frase_en: "",
+  salida: [],
+  detras: [],
+  equipo: `
+Floette-Eternal @ Floettite
+
+Raichu @ Raichunite Y
+
+Incineroar @ Sitrus Berry
+
+Volcarona @ Leftovers
+
+Basculegion @ Choice Scarf
+
+Rillaboom @ Assault Vest
+`
+ },
+ {
+  id: "paperrr748-terasquare-100-top-8",
+  nombre: "Equipo de paperrr748",
+  nombre_en: "paperrr748's team",
+  codigo: "YMKQ1HSSTW",
+  autor: "paperrr748",
+  fuente: "TeraSquare #100 (top 8)",
+  enlace: "https://championscodes.com/best/",
+  pais: "",
+  fecha: "2026-12-06",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "",
+  frase_en: "",
+  salida: [],
+  detras: [],
+  equipo: `
+Metagross @ Metagrossite
+
+Rillaboom @ Assault Vest
+
+Regieleki @ Focus Sash
+
+Sneasler @ Grassy Seed
+
+Whimsicott @ Occa Berry
+
+Regidrago @ Dragon Fang
+`
+ },
+ {
+  id: "lix12-poke-terasquare-100-top-8",
+  nombre: "Equipo de lix12_poke",
+  nombre_en: "lix12_poke's team",
+  codigo: "CHS89DQ6B9",
+  autor: "lix12_poke",
+  fuente: "TeraSquare #100 (top 8)",
+  enlace: "https://championscodes.com/best/",
+  pais: "",
+  fecha: "2026-12-06",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "",
+  frase_en: "",
+  salida: [],
+  detras: [],
+  equipo: `
+Froslass @ Froslassite
+
+Heatran @ Shuca Berry
+
+Rillaboom @ Assault Vest
+
+Regieleki @ Focus Sash
+
+Sneasler @ Grassy Seed
+
+Kingambit @ Life Orb
+`
+ }
+];

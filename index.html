@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es" data-modo="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Entrenador Champions: equipos, ID y calculadora de daño</title>
+<meta name="description" content="La página fácil en español para Pokémon Champions: crea tu equipo, copia equipos con ID, calcula el daño y mira los más usados, torneos y noticias.">
+<link rel="canonical" href="https://alexxdelgado11-ui.github.io/entrenador-champions/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Entrenador Champions"><meta property="og:locale" content="es_ES"><meta property="og:title" content="Entrenador Champions: equipos, ID y calculadora de daño"><meta property="og:description" content="La página fácil en español para Pokémon Champions: crea tu equipo, copia equipos con ID, calcula el daño y mira los más usados, torneos y noticias."><meta property="og:url" content="https://alexxdelgado11-ui.github.io/entrenador-champions/"><meta property="og:image" content="https://alexxdelgado11-ui.github.io/entrenador-champions/compartir.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Entrenador Champions: crea tu equipo, copia equipos con ID y calcula el daño">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Entrenador Champions: equipos, ID y calculadora de daño"><meta name="twitter:description" content="La página fácil en español para Pokémon Champions: crea tu equipo, copia equipos con ID, calcula el daño y mira los más usados, torneos y noticias."><meta name="twitter:image" content="https://alexxdelgado11-ui.github.io/entrenador-champions/compartir.png">
+<meta name="theme-color" content="#200a4d"><link rel="icon" href="icono.svg" type="image/svg+xml"><link rel="icon" href="icono-192.png" sizes="192x192"><link rel="apple-touch-icon" href="icono-180.png"><link rel="manifest" href="manifest.webmanifest">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Entrenador Champions","url":"https://alexxdelgado11-ui.github.io/entrenador-champions/","inLanguage":["es","en"],"applicationCategory":"GameApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"description":"La página fácil en español para Pokémon Champions: crea tu equipo, copia equipos con ID, calcula el daño y mira los más usados, torneos y noticias."}</script>
+<meta name="claude:search" content="Página web fácil en español para jugar a Pokémon Champions en dobles: crear equipos, copiar equipos con ID, calculadora de daño, los más usados, torneos, noticias y vídeos por países. Fondo oscuro morado con acentos lima. También conocida como team builder, creador de equipos VGC o calculadora de daño.">
+<link rel="preload" href="fuentes/lexend.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fuentes/unbounded.woff2" as="font" type="font/woff2" crossorigin>
+<script>try{const m=JSON.parse(localStorage.getItem("ec-modo"));if(m==="dark"||m==="light")document.documentElement.dataset.modo=m}catch{}</script>
+<link rel="stylesheet" href="estilos.css"></head><body data-tab="inicio">
+<a class="salta" href="#cont">Saltar al contenido</a>
+<header><button id="modo"></button><div><div><h1><a href="#inicio">Entrenador Champions</a></h1><small id="reg">Solo Pokémon Champions</small></div><select id="idi" aria-label="Idioma"></select><button id="cmp" aria-label="Compartir la página" title="Compartir la página"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button></div></header>
+<main id="cont" tabindex="-1" style="outline:0">
+<p id="avd" hidden></p>
+<section id="s-inicio" class="on"><div id="in"><div class="hero"><div class="he"><h2>Crea tu equipo</h2><p>La página fácil para jugar a Pokémon Champions: crea tu equipo, copia equipos con ID y mira cuánto daño haces. Sin palabras raras.</p></div></div>
+<h3>Qué puedes hacer aquí</h3><ul><li>Crear un equipo de seis Pokémon con objetos, movimientos y puntos.</li><li>Copiar equipos de Pokémon Champions con su ID.</li><li>Calcular el daño de cada ataque, explicado en una frase.</li><li>Ver los Pokémon más usados, los próximos torneos, noticias y vídeos de varios países.</li></ul><noscript><p>Para usar la página, activa JavaScript en tu navegador.</p></noscript></div></section>
+<section id="s-combate"><div class="seg" role="group" aria-label="Momento del combate"><button data-m="antes">Antes</button><button data-m="despues">Después</button><button data-m="historial">Mis datos</button></div><div id="cb"></div></section>
+<section id="s-equipo"><div id="eq"></div></section>
+<section id="s-copiar"><div id="co" style="display:grid;gap:16px"></div></section>
+<section id="s-torneos"><div id="to" style="display:grid;gap:18px"></div></section>
+<section id="s-dano"><div id="da" style="display:grid;gap:16px"></div></section>
+<section id="s-tablas"><div id="ta" style="display:grid;gap:18px"></div></section>
+<section id="s-mas"><div id="ma" style="display:grid;gap:16px"></div></section>
+</main>
+<footer><div class="row"><a href="quien-soy.html">Quién soy</a><a href="contacto.html">Contacto</a><a href="privacidad.html">Privacidad</a><a href="contacto.html#fallos">Enviar un fallo o una idea</a></div><p id="pie"></p><p>Página de aficionado, sin relación con Nintendo ni The Pokémon Company. Pokémon y sus nombres son marcas de sus dueños. Aquí no se usan imágenes oficiales. Los datos del juego salen de Pokémon Showdown.</p></footer>
+<nav aria-label="Secciones" id="nav"></nav>
+<dialog id="dlg" aria-label="Ventana"><div id="dl"></div></dialog><dialog id="pick" aria-labelledby="pt"><div><div class="hd"><div class="row"><h3 class="x" id="pt"></h3><button id="pc">Cerrar</button></div><input id="pq" type="search" placeholder="Buscar" autocomplete="off" aria-label="Buscar"></div><div id="pl" style="display:grid;gap:6px"></div></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<!-- DATOS: lo que se cambia cada día está en la carpeta datos/ -->
+<script src="datos/novedades.js"></script>
+<script src="datos/equipos.js"></script>
+<script src="datos/sets.js"></script>
+<!-- FUNCIONES: no hace falta tocarlas -->
+<script src="juego/calc.js"></script>
+<script src="app.js"></script></body></html>

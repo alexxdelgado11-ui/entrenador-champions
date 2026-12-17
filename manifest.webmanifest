@@ -1,0 +1,29 @@
+{
+ "name": "Entrenador Champions",
+ "short_name": "Entrenador",
+ "description": "La página fácil en español para Pokémon Champions: crea tu equipo, copia equipos con ID, calcula el daño y mira los más usados, torneos y noticias.",
+ "lang": "es",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#10071f",
+ "theme_color": "#200a4d",
+ "icons": [
+  {
+   "src": "icono-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icono-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icono-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
