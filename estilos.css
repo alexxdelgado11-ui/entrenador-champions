@@ -168,3 +168,7 @@ button,a.bt,.box,.card,[role="button"]{transition:transform .18s ease,box-shadow
 }
 button:not(:disabled):active,a.bt:active,.box:active,.card:active{transform:scale(.93);filter:brightness(1.12);box-shadow:0 2px 8px rgb(0 0 0/.22)}
 @media(prefers-reduced-motion:reduce){button,a.bt,.box,.card,[role="button"]{transition:none}button:hover,a.bt:hover,.box:hover,.card:hover,button:active,a.bt:active,.box:active,.card:active{transform:none}}
+
+/* Imagen del Pokémon dentro de la canica */
+.f{position:relative;overflow:hidden}.f .pkimg{position:absolute;inset:2%;width:96%;height:96%;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+.pk b{font-size:.82em}
