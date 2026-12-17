@@ -101,7 +101,7 @@ const ficha=(m,s=44,ms)=>{const c=m.t.map(t=>TY[t][1]),id=(m.n||'').toLowerCase(
 const fx=(x,s)=>ficha(forma(x),s,!!mega(x.s,x.i));
 const POT={counter:'Devuelve el daño',mirrorcoat:'Devuelve el daño',metalburst:'Devuelve el daño',comeuppance:'Devuelve el daño',nightshade:'Daño fijo',seismictoss:'Daño fijo',fissure:'KO directo',horndrill:'KO directo',sheercold:'KO directo',guillotine:'KO directo',superfang:'Quita la mitad de los PS',finalgambit:'Daño según los PS',endeavor:'Daño según los PS'};
 const pot=k=>{const v=D.moves[k];return v.c==='-'?'Movimiento de estado':v.p?`Potencia ${v.p}${MULTI[k]?' por golpe':''}`:POT[k]||'Potencia variable'};
-const tag=t=>`<span class="t${TY[t][2]?' k':''}" style="--c:${TY[t][1]}">${TY[t][0]}</span>`;
+const tag=t=>`<span class="t${TY[t][2]?' k':''}" style="--c:${TY[t][1]}"><img src="https://play.pokemonshowdown.com/sprites/types/${t}.png" alt="" style="width:38px;height:14px;object-fit:contain;vertical-align:middle;margin-right:4px">${TY[t][0]}</span>`;
 const G=()=>smogon.gen,eff=(at,ts)=>ts.reduce((p,t)=>p*(G().types.get(at.toLowerCase()).effectiveness[t]??1),1);
 const INM={levitate:'Ground',eartheater:'Ground',flashfire:'Fire',stormdrain:'Water',waterabsorb:'Water',dryskin:'Water',voltabsorb:'Electric',lightningrod:'Electric',motordrive:'Electric',sapsipper:'Grass'};
 const ha=(x,on=true)=>{const m=on&&mega(x.s,x.i);return m?m.a[0]:x.a||P[x.s].a[0]};
