@@ -36,4 +36,10 @@
 <script src="datos/sets.js"></script>
 <!-- FUNCIONES: no hace falta tocarlas -->
 <script src="juego/calc.js"></script>
-<script src="app.js"></script></body></html>
+<script src="app.js"></script><script>
+(function(){const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+const idDe=n=>{let s=norm(n);s=s.replace('floette eterna','floetteeternal').replace('mega ','').replace(/ /g,'');if(norm(n).startsWith('mega ')){const p=norm(n).split(' ');s=p[1]+'mega'+(p[2]||'')}return s};
+const pinta=()=>{document.querySelectorAll('.f:not([data-img])').forEach(f=>{const caja=f.closest('button,a,.pk,.card,.box,li,div');let nombre=(caja&&caja.querySelector('b,h3,h4'))?caja.querySelector('b,h3,h4').textContent.trim():'';if(!nombre&&caja)nombre=(caja.getAttribute('aria-label')||'').split(':')[0];if(!nombre)return;f.dataset.img='1';const img=document.createElement('img');img.className='pkimg';img.alt='';img.loading='lazy';img.src='https://play.pokemonshowdown.com/sprites/dex/'+idDe(nombre)+'.png';img.onerror=()=>img.remove();f.appendChild(img)})};
+new MutationObserver(pinta).observe(document.body,{childList:true,subtree:true});pinta()})();
+</script>
+</body></html>
