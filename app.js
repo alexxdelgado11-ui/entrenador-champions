@@ -160,7 +160,7 @@ const FUERA=/^https?:$/.test(location.protocol)&&!/claude/i.test(location.hostna
 const NV=window.NOVEDADES||{},PEND='pendiente';
 // iconos propios de categoría: golpe, onda y flechas
 const CAT={P:['Físico','#ff9a5c','<path d="M12 1.500l2.600 5.700 6-1.800-1.900 6 4.800 3.900-6 1.600.4 6.100L12 19.600 6.100 23l.4-6.100-6-1.600 4.800-3.900-1.900-6 6 1.800z"/>'],S:['Especial','#8fb4ff','<path fill-rule="evenodd" d="M12 1a11 11 0 1 0 .01 0zM12 3.600a8.400 8.400 0 1 1-.01 0zM12 6.200a5.800 5.800 0 1 0 .01 0zM12 8.800a3.200 3.200 0 1 1-.01 0z"/>'],'-':['Estado','#c9c3d6','<path d="M7 2l6 7H9.500v12h-5V9H1zM17 22l-6-7h3.500V3h5v12H23z"/>']};
-const cati=c=>`<span class="cat" style="--c:${CAT[c][1]}" role="img" aria-label="${CAT[c][0]}" title="${CAT[c][0]}"><svg viewBox="0 0 24 24" aria-hidden="true">${CAT[c][2]}</svg></span>`;
+const cati=c=>`<span class="cat" role="img" aria-label="${CAT[c][0]}" title="${CAT[c][0]}"><img src="https://play.pokemonshowdown.com/sprites/categories/${c==='P'?'Physical':c==='S'?'Special':'Status'}.png" alt="" style="width:34px;height:15px;object-fit:contain;vertical-align:middle"></span>`;
 const catt=c=>`<span class="catt">${cati(c)}<span>${CAT[c][0]}</span></span>`;
 const lin=k=>{const v=D.moves[k];return `<span class="lin">${catt(v.c)}${v.c==='-'?'':`<span>${pot(k)}</span>`}<span>${v.q?`Precisión ${v.q}%`:'No falla'}</span></span>`};
 const paisT=p=>`<span class="pa${p?'':' pe'}">${p?esc(p):'País sin confirmar'}</span>`;
