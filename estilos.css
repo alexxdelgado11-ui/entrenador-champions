@@ -162,9 +162,9 @@ footer{max-width:1060px;margin:30px auto 0;padding:0 16px;display:grid;gap:10px;
 /* Animaciones al pasar el ratón o tocar en el móvil */
 button,a.bt,.box,.card,[role="button"]{transition:transform .18s ease,box-shadow .18s ease,background-color .18s ease,border-color .18s ease,opacity .18s ease}
 @media(hover:hover) and (pointer:fine){
- button:not(:disabled):hover,a.bt:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgb(0 0 0/.18)}
- button.go:not(:disabled):hover{transform:translateY(-2px) scale(1.01)}
- .box:hover,.card:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgb(0 0 0/.14)}
+ button:not(:disabled):hover,a.bt:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 10px 22px rgb(0 0 0/.18)}
+ button.go:not(:disabled):hover{transform:translateY(-3px) scale(1.03)}
+ .box:hover,.card:hover{transform:translateY(-3px) scale(1.01);box-shadow:0 12px 26px rgb(0 0 0/.14)}
 }
-button:not(:disabled):active,a.bt:active,.box:active,.card:active{transform:scale(.97);box-shadow:0 2px 8px rgb(0 0 0/.16)}
+button:not(:disabled):active,a.bt:active,.box:active,.card:active{transform:scale(.93);filter:brightness(1.12);box-shadow:0 2px 8px rgb(0 0 0/.22)}
 @media(prefers-reduced-motion:reduce){button,a.bt,.box,.card,[role="button"]{transition:none}button:hover,a.bt:hover,.box:hover,.card:hover,button:active,a.bt:active,.box:active,.card:active{transform:none}}
