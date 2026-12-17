@@ -174,3 +174,5 @@ button:not(:disabled):active,a.bt:active,.box:active,.card:active{transform:scal
 .pk b{font-size:.82em}
 
 .f:has(.pkimg) svg{display:none}
+
+.f .pkimg{inset:6%!important;width:88%!important;height:88%!important;object-fit:contain!important}
