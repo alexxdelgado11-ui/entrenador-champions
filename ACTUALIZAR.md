@@ -34,6 +34,7 @@ Cada archivo empieza con una explicación de qué es cada cosa. El diseño y las
 1. Cambia `regulacion` en `datos/novedades.js`.
 2. Los equipos de la regulación anterior se archivan solos.
 3. Los Pokémon y objetos nuevos están en `juego/datos.json`, que no se edita a mano: hay que volver a generarlo.
+4. Su imagen se apunta en `juego/imagenes.js`. Si falta, sale una de reserva.
 
 ## Si algo se rompe
 

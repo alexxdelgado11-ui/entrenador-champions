@@ -9,7 +9,7 @@ Para cambiar los datos, lee [ACTUALIZAR.md](ACTUALIZAR.md). Para comprobar que e
 | Carpeta | Qué es |
 |---|---|
 | `datos/` | Lo que cambia: novedades, equipos y sets |
-| `juego/` | Datos del juego, motor de daño y textos en inglés |
+| `juego/` | Datos del juego, lista de imágenes (`imagenes.js`), motor de daño y textos en inglés |
 | `fuentes/` | Letras Lexend y Unbounded |
 
-Página de aficionado, sin relación con Nintendo ni The Pokémon Company. No usa imágenes oficiales. Datos del juego de [Pokémon Showdown](https://github.com/smogon/pokemon-showdown) y motor de daño de [smogon/damage-calc](https://github.com/smogon/damage-calc), los dos con licencia MIT. Las letras Lexend y Unbounded tienen licencia SIL Open Font License 1.1.
+Página de aficionado, sin relación con Nintendo ni The Pokémon Company. Las imágenes de Pokémon, tipos y objetos son de sus dueños; no se guardan aquí, se cargan desde [Pokémon Showdown](https://play.pokemonshowdown.com/sprites/) y [PokeAPI](https://github.com/PokeAPI/sprites). Datos del juego de [Pokémon Showdown](https://github.com/smogon/pokemon-showdown) y motor de daño de [smogon/damage-calc](https://github.com/smogon/damage-calc), los dos con licencia MIT. Las letras Lexend y Unbounded tienen licencia SIL Open Font License 1.1.

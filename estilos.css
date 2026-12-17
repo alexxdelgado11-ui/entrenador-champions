@@ -169,14 +169,20 @@ button,a.bt,.box,.card,[role="button"]{transition:transform .18s ease,box-shadow
 button:not(:disabled):active,a.bt:active,.box:active,.card:active{transform:scale(.93);filter:brightness(1.12);box-shadow:0 2px 8px rgb(0 0 0/.22)}
 @media(prefers-reduced-motion:reduce){button,a.bt,.box,.card,[role="button"]{transition:none}button:hover,a.bt:hover,.box:hover,.card:hover,button:active,a.bt:active,.box:active,.card:active{transform:none}}
 
-/* Imagen del Pokémon dentro de la canica */
-.f{position:relative;overflow:hidden}.f .pkimg{position:absolute;inset:2%;width:96%;height:96%;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+/* Imágenes: Pokémon en la canica, logos de tipo y categoría, y objetos */
+.f .pkimg{position:absolute;inset:0;margin:auto;width:92%;height:92%}
+.pkimg{object-fit:contain;filter:saturate(1.35) contrast(1.1) brightness(1.06) drop-shadow(0 2px 2px rgb(0 0 0/.5));-webkit-user-drag:none}
+.pkimg.mv{animation:respira 1.5s ease-in-out infinite alternate;transform-origin:50% 92%}
+@keyframes respira{0%{transform:scale(1,.95) rotate(-2.5deg)}50%{transform:translateY(-3%) scale(.985,1.01)}100%{transform:scale(1,.96) rotate(2.5deg)}}
+.f.m::after{content:none}
+.ar{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}.ar>span{position:absolute;left:0;top:0;width:calc(var(--r)*2);height:calc(var(--r)*2);will-change:transform}.ar .pkimg{position:absolute;left:12%;top:5%;width:76%;height:68%}
+.ti{width:18px;height:18px;border-radius:5px;vertical-align:-4px;margin-right:5px;object-fit:contain}
+.t:has(.ti){padding-left:4px;white-space:nowrap}
+.ty .ti{width:22px;height:22px;vertical-align:-6px}.ti{flex:none}[data-ty] .ti{width:30px;height:30px;margin:0;vertical-align:middle}
+.tb .t{display:flex;align-items:center;gap:4px;padding:0 6px;white-space:nowrap}.tb tr:first-child .t{flex-direction:column;justify-content:center;gap:1px;padding:2px 0;height:42px;font-size:11px;line-height:1.1}.tb .ti{width:18px;height:18px;margin:0}
+.tps{display:flex;flex-wrap:wrap;gap:2px 10px}.tps>span{white-space:nowrap}.tps .ti{width:16px;height:16px;vertical-align:-3px;margin-right:4px}
+.cat,.set .cat{width:auto;height:auto;background:none;border-radius:0}.ca{height:16px;width:auto;min-width:16px;display:block}
+.ob{width:26px;height:26px;object-fit:contain;vertical-align:-8px;margin-right:4px}
+.mvi{white-space:nowrap}.mvi .cat,.mvi .ca{display:inline-block;vertical-align:-3px}.mvi .cat{margin-right:4px}.mvl{display:flex;flex-wrap:wrap;gap:3px 12px}
+.bar .mvi{white-space:normal}.bar .f{vertical-align:middle}
 .pk b{font-size:.82em}
-
-.f:has(.pkimg) svg{display:none}
-
-.f .pkimg{inset:6%!important;width:88%!important;height:88%!important;object-fit:contain!important}
-
-.f .pkimg{filter:saturate(1.45) contrast(1.18) brightness(1.08) drop-shadow(0 2px 3px rgba(0,0,0,.55))!important}
-
-.f.m::after{display:none!important}
