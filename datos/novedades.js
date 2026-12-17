@@ -218,6 +218,6 @@ window.NOVEDADES = {
        correo: "" = no se enseña ningún correo.
        anuncios: false = no se ve ningún hueco. true = se reserva el sitio sin que la página salte. */
  redes: [],
- correo: "",
+ correo: "alexxdelgado11@gmail.com",
  anuncios: false
 };
