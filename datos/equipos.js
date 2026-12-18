@@ -8301,3 +8301,30 @@ T33("pclub-simo","Simo","pokemonchamp.club","https://www.pokemonchamp.club/en/te
 T33("pclub-john-m","John M","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=17&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-06",["Delphox","Indeedee-F","Farigiraf","Rillaboom","Charizard","Kingambit"])
 );
 (function(){var v={};EQUIPOS.forEach(function(e){var id=String(e.id||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"equipo";if(v[id]){var n=2;while(v[id+"-"+n])n++;id=id+"-"+n;}v[id]=1;e.id=id;});})();
+
+/* Tanda 2026-12-18 FO: pokemonchamp.club dobles M-D recientes p.18, sin codigo en la lista, faltan sets. */
+EQUIPOS.unshift(
+T33("pclub-hugo-j","Hugo J","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=18&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-06",["Staraptor","Basculegion","Ninetales-Alola","Heatran","Regidrago","Raichu"]),
+T33("pclub-john-s","John S","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=18&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-06",["Raichu","Heatran","Ninetales-Alola","Basculegion","Rillaboom","Staraptor"]),
+T33("pclub-thephil","ThePhil","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=18&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-06",["Staraptor","Gholdengo","Heatran","Rillaboom","Primarina","Raichu"]),
+T33("pclub-iamnito","IamNito","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=18&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-06",["Whimsicott","Sneasler","Charizard","Latias","Rillaboom","Kingambit"]),
+T33("pclub-akash-vgc","Akash VGC","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=18&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-06",["Kingambit","Sneasler","Rillaboom","Gengar","Incineroar","Tatsugiri-Stretchy"]),
+T33("pclub-vailurie","Vailurie","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=18&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-06",["Salamence","Sneasler","Heatran","Raichu","Rillaboom","Basculegion"]),
+T33("pclub-rubyglue5046","Rubyglue5046","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=18&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-06",["Heatran","Salamence","Sneasler","Rillaboom","Froslass","Basculegion"]),
+T33("pclub-alexander-daly","Alexander Daly","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=18&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-06",["Gholdengo","Staraptor","Raichu","Milotic","Rillaboom","Arcanine-Hisui"]),
+T33("pclub-jamsgameroom","JamsGameRoom","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=18&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-06",["Raichu","Floette-Eternal","Incineroar","Rillaboom","Basculegion","Heatran"]),
+T33("pclub-charpie","charpie","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=18&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-06",["Heatran","Rillaboom","Basculegion","Raichu","Sneasler","Floette-Eternal"]),
+T33("pclub-stonestormvgc","StoneStormVGC","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=18&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-06",["Dragapult","Sneasler","Gardevoir","Milotic","Indeedee-F","Golisopod"]),
+T33("pclub-devimccallion-b","DEVIMCCALLION","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=18&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-06",["Staraptor","Heatran","Rillaboom","Primarina","Regidrago","Farigiraf"]),
+T33("pclub-jaguarr","JAGUARR","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=18&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-06",["Floette-Eternal","Regidrago","Sneasler","Kingambit","Whimsicott","Rillaboom"]),
+T33("pclub-baras95","Baras95","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=18&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-05",["Floette-Eternal","Sneasler","Regieleki","Dragapult","Rillaboom","Heatran"]),
+T33("pclub-danchunks7","danchunks7","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=18&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-05",["Rillaboom","Primarina","Heatran","Farigiraf","Regieleki","Salamence"]),
+T33("pclub-zipvgc","ZipVGC","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=18&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-05",["Farigiraf","Torkoal","Heatran","Staraptor","Rillaboom","Primarina"]),
+T33("pclub-solrak","SolraK","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=18&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-05",["Froslass","Rillaboom","Corviknight","Heatran","Regieleki","Garchomp"]),
+T33("pclub-emose","emose","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=18&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-05",["Regidrago","Whimsicott","Rillaboom","Sneasler","Gholdengo","Charizard"]),
+T33("pclub-javigh05","Javigh_05","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=18&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-05",["Salamence","Raichu","Rillaboom","Primarina","Heatran","Sneasler"]),
+T33("pclub-ribombeeteacher","RibombeeTeacher","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=18&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-05",["Tatsugiri-Stretchy","Pelipper","Sylveon","Farigiraf","Archaludon","Rillaboom"]),
+T33("pclub-undeadparadox","undeadparadox","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=18&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-05",["Regidrago","Whimsicott","Heatran","Sneasler","Rillaboom","Raichu"]),
+T33("pclub-tricki-c","Tricki","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=18&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-05",["Metagross","Regidrago","Whimsicott","Gallade","Farigiraf","Heatran"])
+);
+(function(){var v={};EQUIPOS.forEach(function(e){var id=String(e.id||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"equipo";if(v[id]){var n=2;while(v[id+"-"+n])n++;id=id+"-"+n;}v[id]=1;e.id=id;});})();
