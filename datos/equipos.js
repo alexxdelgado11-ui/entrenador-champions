@@ -2744,7 +2744,6 @@ Adamant Nature
 - Wave Crash
 - Earthquake
 - Protect
-- Yawn
 
 Farigiraf @ Sitrus Berry
 Ability: Armor Tail
