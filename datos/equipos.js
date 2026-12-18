@@ -8610,3 +8610,13 @@ T33("champdex-leon000","LEON000","ChampDex","https://champdex.com/es/builder/rep
 T33("champdex-farigiboy-b","FARIGIBOY","ChampDex","https://champdex.com/es/builder/replicas","2026-12-12",["Annihilape","Ninetales-Alola","Kingambit","Latios","Raichu","Heatran"])
 );
 (function(){var v={};EQUIPOS.forEach(function(e){var id=String(e.id||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"equipo";if(v[id]){var n=2;while(v[id+"-"+n])n++;id=id+"-"+n;}v[id]=1;e.id=id;});})();
+
+EQUIPOS.unshift(
+T33("gh-yummzvgc","YUMMZVGC","ChampDex réplicas","https://champdex.com/es/builder/replicas","2026-12-11",["Tatsugiri-Stretchy","Incineroar","Sneasler","Floette-Eternal","Gholdengo","Rillaboom"]),
+T33("gh-kbz33","KBZ33","ChampDex réplicas","https://champdex.com/es/builder/replicas","2026-12-11",["Charizard","Raichu","Incineroar","Rillaboom","Garchomp","Ninetales-Alola"]),
+T33("gh-queercrocodile","QUEERCROCODILE","ChampDex réplicas","https://champdex.com/es/builder/replicas","2026-12-11",["Regidrago","Whimsicott","Charizard","Floette-Eternal","Basculegion","Kingambit"]),
+T33("gh-j29reborn","J29REBORN","ChampDex réplicas","https://champdex.com/es/builder/replicas","2026-12-10",["Delphox","Staraptor","Regidrago","Gholdengo","Whimsicott","Farigiraf"]),
+T33("gh-erinus","ERINUS","ChampDex réplicas","https://champdex.com/es/builder/replicas","2026-12-10",["Regieleki","Ninetales-Alola","Raichu","Latias","Staraptor","Heatran"])
+);
+EQUIPOS.forEach(function(e){e.id=String(e.id).toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-+|-+$/g,"");});
+(function(){var v={};EQUIPOS.forEach(function(e){var b=e.id,n=2;while(v[e.id]){e.id=b+"-"+n;n++;}v[e.id]=1;});})();
