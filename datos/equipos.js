@@ -2708,7 +2708,7 @@ estilos: ["sol", "equilibrado"],
 dificultad: 2,
 frase: "Mega Kangaskhan y Dozogiri pegan muy fuerte juntos, con Torkoal poniendo el sol y Farigiraf protegiendo al equipo.",
 frase_en: "Mega Kangaskhan and Dozogiri hit very hard together, with Torkoal setting sun and Farigiraf protecting the team.",
-salida: ["Kangaskhan-Mega", "Tatsugiri-Curly-Mega"],
+salida: ["Kangaskhan-Mega", "Tatsugiri"],
 detras: ["Dondozo", "Sylveon"],
 equipo: `Kangaskhan @ Kangaskhanite
 Ability: Inner Focus
@@ -2719,7 +2719,7 @@ Adamant Nature
 - Fake Out
 - Protect
 
-Tatsugiri-Curly @ Tatsugirinite
+Tatsugiri @ Tatsugirinite
 Ability: Commander
 EVs: 1 HP / 1 Def / 32 SpA / 2 SpD / 30 Spe
 Modest Nature
@@ -2812,7 +2812,7 @@ frase: "Mega Floette es la estrella y Polteageist y Sableye le dan trucos y cont
 frase_en: "Mega Floette is the star and Polteageist and Sableye add tricks and control, with Incineroar and Rillaboom supporting. Missing: abilities, items, moves and points.",
 salida: [],
 detras: [],
-equipo: `Floette-Eternal-Mega
+equipo: `Floette-Eternal
 
 Incineroar
 
@@ -2842,7 +2842,7 @@ frase: "Mega Floette y Mega Starmie atacan muy rápido, con Talonflame ayudando 
 frase_en: "Mega Floette and Mega Starmie attack very fast, with Talonflame helping to control speed. Missing: abilities, items, moves and points.",
 salida: [],
 detras: [],
-equipo: `Floette-Eternal-Mega
+equipo: `Floette-Eternal
 
 Starmie-Mega
 
