@@ -6483,3 +6483,26 @@ T33("crob-yurin-p7","YURIN","crob.at","https://crob.at/teams/vgc?page=7","2026-1
 T33("crob-shohei-kimura-p7","Shohei Kimura","crob.at","https://crob.at/teams/vgc?page=7","2026-12-14",["Primarina","Sneasler","Armarouge","Salamence","Regidrago","Indeedee-F"])
 );
 (function(){var v={};EQUIPOS.forEach(function(e){var id=String(e.id||"").toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-+|-+$/g,"")||"equipo";if(v[id]){var n=2;while(v[id+"-"+n])n++;id=id+"-"+n;}v[id]=1;e.id=id;});})();
+
+/* Tanda 2026-12-18 CO: crob.at p.8. Sin ID ni sets en la lista: codigo vacio. */
+EQUIPOS.unshift(
+T33("crob-huanyu1229-p8","huanyu1229","crob.at","https://crob.at/teams/vgc?page=8","2026-12-07",["Staraptor","Whimsicott","Regidrago","Heatran","Primarina","Rillaboom"]),
+T33("crob-anboxing-p8","anboxing","crob.at","https://crob.at/teams/vgc?page=8","2026-12-14",["Raichu","Ninetales-Alola","Gengar","Rillaboom","Maushold","Tauros-Paldea-Aqua"]),
+T33("crob-ryota-otsubo-p8","Ryota Otsubo","crob.at","https://crob.at/teams/vgc?page=8","2026-12-07",["Farigiraf","Raichu","Greninja","Heatran","Rillaboom","Sylveon"]),
+T33("crob-matteo-ghisini-p8","Matteo Ghisini","crob.at","https://crob.at/teams/vgc?page=8","2026-12-07",["Regieleki","Baxcalibur","Heatran","Rillaboom","Staraptor","Basculegion"]),
+T33("crob-daniel-pioppi-p8","Daniel Pioppi","crob.at","https://crob.at/teams/vgc?page=8","2026-12-14",["Garchomp","Metagross","Incineroar","Rillaboom","Floette-Eternal","Basculegion"]),
+T33("crob-michaelsgvgc-p8","michaelsgvgc","crob.at","https://crob.at/teams/vgc?page=8","2026-12-15",["Floette-Eternal","Incineroar","Rillaboom","Basculegion","Regieleki","Sneasler"]),
+T33("crob-yuki-mpm-p8","yuki_mpm","crob.at","https://crob.at/teams/vgc?page=8","2026-12-07",["Staraptor","Whimsicott","Primarina","Heatran","Sinistcha","Regidrago"]),
+T33("crob-mjpp24o-p8","MjPp24o","crob.at","https://crob.at/teams/vgc?page=8","2026-12-14",["Regieleki","Zangoose","Farigiraf","Dragonite","Gardevoir","Sneasler"]),
+T33("crob-trevyahvgc-p8","trevyahvgc","crob.at","https://crob.at/teams/vgc?page=8","2026-12-07",["Salamence","Regidrago","Kingambit","Farigiraf","Sneasler","Camerupt"]),
+T33("crob-brian-youm-p8","Brian Youm","crob.at","https://crob.at/teams/vgc?page=8","2026-12-07",["Gardevoir","Indeedee-F","Armarouge","Regidrago","Sneasler","Primarina"]),
+T33("crob-hiroshi-onishi-p8","Hiroshi Onishi","crob.at","https://crob.at/teams/vgc?page=8","2026-12-07",["Incineroar","Salamence","Registeel","Rillaboom","Basculegion","Floette-Eternal"]),
+T33("crob-aki-shibuya-p8","Aki Shibuya","crob.at","https://crob.at/teams/vgc?page=8","2026-12-14",["Froslass","Regice","Regieleki","Sneasler","Dondozo","Tatsugiri"]),
+T33("crob-pai-yu-ping-p8","Pai Yu-Ping","crob.at","https://crob.at/teams/vgc?page=8","2026-12-07",["Whimsicott","Regidrago","Regigigas","Charizard","Malamar","Grafaiai"]),
+T33("crob-shohei-kimura-p8","Shohei Kimura","crob.at","https://crob.at/teams/vgc?page=8","2026-12-07",["Regidrago","Sneasler","Whimsicott","Metagross","Indeedee-F","Basculegion-F"]),
+T33("crob-federico-camporesi-p8","Federico Camporesi","crob.at","https://crob.at/teams/vgc?page=8","2026-12-14",["Regice","Froslass","Rillaboom","Heatran","Primarina","Sneasler"]),
+T33("crob-nate-innocenti-p8","Nate Innocenti","crob.at","https://crob.at/teams/vgc?page=8","2026-12-07",["Meganium","Tatsugiri-Stretchy","Aerodactyl","Sneasler","Indeedee-F","Heatran"]),
+T33("crob-yuta-ishigaki-p8","Yuta Ishigaki","crob.at","https://crob.at/teams/vgc?page=8","2026-12-14",["Charizard","Venusaur","Basculegion","Farigiraf","Incineroar","Regidrago"]),
+T33("crob-thatkumeyuri-p8","ThatKumeyuri","crob.at","https://crob.at/teams/vgc?page=8","2026-12-07",["Staraptor","Heatran","Regidrago","Rillaboom","Farigiraf","Camerupt"])
+);
+(function(){var v={};EQUIPOS.forEach(function(e){var id=String(e.id||"").toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-+|-+$/g,"")||"equipo";if(v[id]){var n=2;while(v[id+"-"+n])n++;id=id+"-"+n;}v[id]=1;e.id=id;});})();
