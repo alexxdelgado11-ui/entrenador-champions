@@ -266,3 +266,5 @@ img.ti{max-width:44px}img.ca{max-width:26px}img.it{max-width:28px}
 #bolas{display:none!important}
 #i-c{display:block!important;top:auto!important;height:42%!important;opacity:1!important}
 .hero{min-height:620px!important}
+.hero{overflow:hidden!important;min-height:560px!important}
+#i-c{width:100%!important;left:0!important;right:0!important;bottom:0!important}
