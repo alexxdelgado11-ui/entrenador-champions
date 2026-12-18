@@ -235,3 +235,5 @@ img,svg,video{max-width:100%}
 }
 @media(max-width:760px){.hero{height:min(70svh,560px);min-height:500px}section.on{gap:12px}.he{padding-top:84px}}
 @media(min-width:1024px){.he{max-width:1280px;padding-left:32px;padding-right:32px}.hero{height:min(80svh,780px)}section.on{gap:20px}}
+@media(max-width:760px){.hero{height:auto;min-height:0}}
+@media(min-width:1024px){.hero{height:auto;min-height:min(72svh,680px)}}
