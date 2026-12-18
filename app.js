@@ -130,13 +130,13 @@ const spk=(x,q={})=>{const m=forma(x,q.mg!==0),n=m.n==='Aegislash'?'Aegislash-Sh
 const sid=q=>({isHelpingHand:!!q.hh,isReflect:!!q.rf,isLightScreen:!!q.lz,isAuroraVeil:!!q.av,isTailwind:!!q.tw,isFriendGuard:!!q.fg,isSteelySpirit:!!q.ss,isCharge:!!q.cg,isPowerTrick:!!q.pt,isSR:!!q.sr,isSeeded:!!q.se,isSaltCured:!!q.sc,isProtected:!!q.pr,spikes:q.pu||0});
 const intim=(x,q)=>{const h=ha(x,q.mg!==0);if(['clearbody','whitesmoke','fullmetalbody','hypercutter','innerfocus','owntempo','oblivious','scrappy','mirrorarmor'].includes(h)||x.i==='clearamulet')return q;const b=[...(q.bo||[0,0,0,0,0,0])];b[1]=Math.max(-6,Math.min(6,b[1]+(['defiant','contrary','guarddog'].includes(h)?1:-1)));return {...q,bo:b}};
 const opg=(f,dir)=>({w:f.w,t:f.t,sg:f.sg,gr:f.gr,fa:f.fa,mr:f.mr,wr:f.wr,A:dir?f.A:f.B,B:dir?f.B:f.A});
-const golpe=(a,d,k,f={})=>{const v=D.moves[k];if(!v||v.c==='-')return null;try{const qa=f.A||{},qd=f.B||{},phys=v.c==='P';
+const golpe=(a,d,k,f={},simple=false)=>{const v=D.moves[k];if(!v||v.c==='-')return null;try{const qa=f.A||{},qd=f.B||{},phys=v.c==='P';
  const A=spk(a,phys&&qd.it&&ha(d,qd.mg!==0)==='intimidate'?intim(a,qa):qa),B=spk(d,qd),bp=k==='lastrespects'?Math.min(200,50+50*(qa.ca||0)):v.p;
  const ov=bp?{basePower:bp,type:v.t,category:phys?'Physical':'Special'}:{type:v.t,category:phys?'Physical':'Special'};
  const r=smogon.calculate(G(),A,B,new smogon.Move(G(),v.n,{isCrit:!!qa.cr,ability:A.ability,item:A.item,...(MULTI[k]&&qa.hi?{hits:Math.min(qa.hi,MULTI[k].at(-1))}:{}),overrides:ov}),new smogon.Field({gameType:f.sg?'Singles':'Doubles',weather:f.w||undefined,terrain:f.t||undefined,isGravity:!!f.gr,isFairyAura:!!f.fa,isMagicRoom:!!f.mr,isWonderRoom:!!f.wr,attackerSide:sid(qa),defenderSide:sid(qd)}));
- const [lo,hi]=r.range(),h=B.maxHP();let ko='',rc,cu;try{ko=hi?r.kochance():'';rc=r.recoil('%').recoil;cu=r.recovery().recovery}catch{}
- const dm=r.damage,ro=Array.isArray(dm)?(Array.isArray(dm[0])?dm[0].map((_,i)=>dm.reduce((s,x)=>s+x[i],0)):dm.length===16?dm:[]):[];
- return {k,lo:lo/h*100,hi:hi/h*100,l:lo,h:hi,ps:h,ko,rolls:ro,rc:[].concat(rc||0,0).slice(0,2).map(Number),cu:[].concat(cu||0,0).slice(0,2)}}catch(e){return null}};
+ const [lo,hi]=r.range(),h=B.maxHP();if(simple)return {l:lo,h:hi,ps:h};let ko='',rc,cu;try{ko=hi?r.kochance():'';rc=r.recoil('%').recoil;cu=r.recovery().recovery}catch{}
+ const dm=r.damage,ro=Array.isArray(dm)&&dm.length===16&&!Array.isArray(dm[0])?dm:[];
+ return {k,lo:lo/h*100,hi:hi/h*100,l:lo,h:hi,ps:h,danio:dm,ko,rolls:ro,rc:[].concat(rc||0,0).slice(0,2).map(Number),cu:[].concat(cu||0,0).slice(0,2)}}catch(e){return null}};
 const koTxt=r=>{if(!r||!r.hi)return 'No hace daño';const c=r.ko;if(!c||!c.n||c.n>1&&c.chance>0&&c.chance<.0005)return c?.n?`KO posible en ${c.n} golpes`:'Necesita muchos golpes';const g=c.n===1?'1 golpe':c.n+' golpes';return c.chance>=1?`KO seguro en ${g}`:c.chance?`${(c.chance*100).toFixed(c.chance<.1?1:0)}% de KO en ${g}`:`KO posible en ${g}`};
 const mejorG=(a,d)=>a.m.map(k=>golpe(a,d,k)).filter(r=>r&&r.hi).sort((x,y)=>y.hi-x.hi)[0];
 // ---------- guardado ----------
@@ -320,13 +320,46 @@ function historial(c){if(!fights.length){c.innerHTML='<h2>Aún no hay combates</
  $$('[data-h]',c).forEach(b=>b.onclick=()=>{const f=fights.find(x=>x.id===b.dataset.h),d=$('#dlg');$('#dl').innerHTML=`<div class="hd"><div class="row"><h3 class="x">${f.res==='G'?'Victoria':'Derrota'} del ${V_(fecha(f.ts))}</h3><button id="z-c">Cerrar</button></div></div>${f.txt?`<p class="mut">${esc(f.txt)}</p>`:''}${f.an?informe(f.an):'<p>Guardado sin análisis.</p>'}<button class="lk" id="z-b">Borrar este combate</button>`;$('#z-c').onclick=()=>d.close();$('#z-b').onclick=()=>{d.close();pregunta('¿Borrar este combate?','Borrar',()=>{borra('fights',f.id);combate()})};d.showModal();d.scrollTop=0})}
 // ---------- inicio ----------
 const ANUN=()=>NV.anuncios?'<aside class="anu" aria-label="Publicidad"><small>Publicidad</small></aside>':'';
-const rota=(L,n)=>{const v=ls.g('vis',0);return L.length<=n?L:Array.from({length:n},(_,i)=>L[(v*n+i)%L.length])};
 const canalH=n=>{const c=(NV.canales||[]).find(x=>nk(x.nombre)===nk(n));return c?.enlace?`<a href="${esc(c.enlace)}" target="_blank" rel="noopener" data-nt>${esc(n)}</a>`:`<span data-nt>${esc(n)}</span>`};
 const txe=(o,k)=>LG==='es'?o[k]:o[k+'_en']||o[k];
 const vidH=v=>`<article class="box vi"><a class="vl" href="${esc(v.enlace)}" target="_blank" rel="noopener"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="38"/><path d="M32 24l26 16-26 16z"/></svg><b data-nt>${esc(txe(v,'titulo'))}</b></a><span class="row">${paisT(v.pais)}<small>${canalH(v.canal)}${v.fecha?` · <span data-nt>${fd(v.fecha)}</span>`:''}${v.idioma?` · <span>En ${esc(v.idioma)}</span>`:''}</small></span></article>`;
 const nomT=n=>LG==='es'?n.split(' / ')[0]:n.split(' / ').pop();
 const destaca=()=>(NV.destacados||[]).filter(o=>{const s=busca(o.pokemon);return s&&o.movimientos?.every(m=>P[s].m.includes(D.mk.indexOf(kde(D.moves,m))))}).map(o=>{const s=busca(o.pokemon);return s&&{o,x:deIA({pokemon:o.pokemon,objeto:o.objeto,habilidad:o.habilidad,naturaleza:o.naturaleza,movimientos:o.movimientos,puntos:o.puntos})}}).filter(x=>x&&x.x);
-function tDest(){const z=$('#i-d'),L=destaca();if(!z)return;if(!L.length){z.remove();return}U.de=((U.de??ls.g('vis',0))+L.length)%L.length;const {o,x}=L[U.de];
+function seleccionInicio(){
+ const lista=destaca();
+ const claves=Object.keys(S).filter(k=>P[k]&&S[k].s.length);
+ if(claves.length)for(let i=0;i<Math.min(12,claves.length);i++){
+  const k=claves[(hoy+i)%claves.length],set=S[k].s[0];
+  lista.splice(i*2,0,{x:aSet(k,set),o:{fecha:window.SETS_FECHA,fuente:set.f?.join(', ')||'Sets semanales'}})
+ }
+ return lista
+}
+let relojInicio;
+function rotaciones(){
+ clearInterval(relojInicio);
+ const pausa=$('#i-pausa'),videos=$('#i-videos'),canales=$('#i-canales'),online=$('#i-online');
+ let turno=ls.g('vis',0)*2,parado=ls.g('pausaInicio',matchMedia('(prefers-reduced-motion: reduce)').matches);
+ function pintar(){
+  pausa.textContent=parado?'Reanudar rotación':'Pausar rotación';
+  const grupo=(l,n)=>Array.from({length:Math.min(n,l.length)},(_,i)=>l[(turno+i)%l.length]);
+  videos.innerHTML=grupo(VID,2).map(vidH).join('')||'Vídeos pendientes.';
+  canales.innerHTML=grupo(NV.canales||[],4).map(c=>canalH(c.nombre)).join(' · ')
+ }
+ pausa.onclick=()=>{parado=!parado;ls.s('pausaInicio',parado);pintar()};
+ $('#i-otros').onclick=()=>{turno+=2;pintar()};
+ pintar();Emisiones.inicio(online,NV.canales||[]);
+ let vueltas=0;
+ relojInicio=setInterval(()=>{
+  if(!videos.isConnected||U.tab!=='inicio')return clearInterval(relojInicio);
+  if(document.hidden){vueltas=9;return}
+  if(++vueltas%10===0)Emisiones.inicio(online,NV.canales||[]);
+  if(parado)return;
+  const leyendo=e=>e&&(e.matches(':focus-within')||matchMedia('(hover:hover)').matches&&e.matches(':hover'));
+  if(!leyendo($('#i-d'))&&$('#i-d')?.getBoundingClientRect().bottom>0){U.de++;tDest()}
+  if(!leyendo(videos)&&!leyendo(canales)&&canales.getBoundingClientRect().bottom>0){turno+=2;pintar()}
+ },30000)
+}
+function tDest(){const z=$('#i-d'),L=seleccionInicio();if(!z)return;if(!L.length){z.remove();return}U.de=((U.de??ls.g('vis',0))+L.length)%L.length;const {o,x}=L[U.de];
  z.innerHTML=`<span class="gra">${fx(x,104)}</span><div class="set"><small>Set destacado</small><strong data-nt>${esc(nomx(x))}</strong><p data-nt>${esc(txe(o,'motivo')||'')}</p><span>${x.m.filter(Boolean).map(k=>`<em style="--c:${TY[D.moves[k].t][1]}">${cati(D.moves[k].c)}${imT(D.moves[k].t)}${esc(mov(k))}</em>`).join('')}</span><small>${imO(x.i)}<span data-nt>${esc(obj(x.i))}</span> · <span data-nt>${NT[x.n][0]}</span></small>${fuenteH(o.fuente,o.enlace,o.fecha)}<span class="row"><button id="i-ds">Ver sus sets</button><button class="fl" id="i-d1" aria-label="Set anterior">‹</button><button class="fl" id="i-d2" aria-label="Set siguiente">›</button></span></div>`;
  $('#i-ds').onclick=()=>{U.px=x.s;U.pq='';ir('pokedex')};$('#i-d1').onclick=()=>{U.de--;tDest();$('#i-d1').focus()};$('#i-d2').onclick=()=>{U.de++;tDest();$('#i-d2').focus()}}
 const seisOk=b=>Array.from({length:6},(_,i)=>{const x=Array.isArray(b)?b[i]:null;return typeof x==='string'&&P[x]?x:null});
@@ -338,15 +371,17 @@ function inicio(){const c=$('#in'),bo=seisOk(U.bo??ls.g('borr',null)),hay=bo.fil
  <button class="po lim an" data-ir="copiar"><h3>Equipos para copiar</h3><p>${id?`<b>${id}</b> <span>con ID para meterlos en el juego en segundos.</span>`:'Elige el que te guste y empieza a jugar.'}</p>${(e=>e?tarj(e.m,44):'')(M.equipos[hoy%M.equipos.length])}<span class="pbt">Ver equipos</span></button>
  ${ofi?torT(ofi):`<article class="po to1"><h3>Torneos</h3><p>Ahora no hay torneos en la lista.</p></article>`}
  <article class="po vio"><h3>Los más usados</h3><ol class="top">${top.map(u=>{const m=P[u[0]];return `<li>${ficha(m,34,!!m.of)}<span data-nt>${esc(m.e)}</span><b data-nt>${Math.round(u[1])}%</b></li>`}).join('')}</ol>${fuenteH(M.fu1,M.fu2,M.fechaUso)}<button data-ir="usados">Ver más</button></article>
- <article class="po pap an" id="i-d"></article>
+ <div class="po pap an"><article id="i-d"></article><button id="i-pausa">Pausar rotación</button></div>
  <button class="po cue" data-ir="dano"><h3>¿Lo tumbo o no?</h3><p>Elige quién ataca, quién recibe y con qué. Te lo digo en una frase.</p><span class="pbt">Calcular daño</span></button>
  <button class="po lil" data-ir="paises"><h3>Lo que se juega en cada país</h3><p>${pc.length?esc(LEN(pc.slice(0,4).map(p=>tr(p.pais)))):'Japón, Estados Unidos, Brasil, España y más, explicado fácil.'}</p><span class="pbt">Ver países</span></button>
  ${n?`<a class="po not" href="${esc(n.enlace)}" target="_blank" rel="noopener"><span class="row">${paisT(n.pais)}<small data-nt>${n.fecha?fd(n.fecha):''} · ${esc(n.fuente)}</small></span><h3 data-nt>${esc(txe(n,'titulo'))}</h3><p data-nt>${esc(txe(n,'texto'))}</p></a>`:''}
  <button class="po ayu" data-ir="chat"><h3>¿Dudas con tu equipo?</h3><p>Respuestas a lo que más se pregunta y ayuda con IA si conectas una.</p><span class="pbt">Pedir ayuda</span></button>
  </div>${ANUN()}
- <div class="row"><h3 class="x">Vídeos para aprender</h3><button data-ir="videos">Ver todos</button></div><div class="grid">${rota(VID,2).map(vidH).join('')||'<p class="mut">Todavía no hay vídeos en la lista.</p>'}</div>
+ <div class="rotar"><h3>Vídeos y canales VGC</h3><button id="i-otros">Otros vídeos</button><button data-ir="videos">Ver todos</button></div>
+ <div id="i-videos" class="grid"></div><div id="i-canales"></div>
+ <article class="box"><h3>Quién está en directo ahora</h3><div id="i-online" aria-live="polite"></div></article>
  ${pleg('ini','Más herramientas',`<div class="row" id="i-m"><button data-ir="pokedex">Pokédex</button><button data-ir="tipos">Tabla de tipos</button><button data-ir="velocidades">Velocidades</button><button data-ir="noticias">Noticias</button><button data-ir="combate">Analizar combates</button><button data-ir="copypaste">Importar equipo</button></div>`)}`;
- $$('[data-ir]',c).forEach(b=>b.onclick=()=>ir(b.dataset.ir));tDest();
+ $$('[data-ir]',c).forEach(b=>b.onclick=()=>ir(b.dataset.ir));tDest();rotaciones();
  const pon6=()=>{if(bo.every(Boolean)){const L=montaSets(bo);ls.s('borr',U.bo=Array(6).fill(null));nuevoEq('Equipo '+(teams.length+1),L);toast('Equipo listo y guardado en este navegador')}else{ls.s('borr',U.bo=bo);inicio()}},meter=i=>seis(bo,pon6,i);$$('[data-mi]',c).forEach(b=>b.onclick=()=>meter(+b.dataset.mi));
  $('#i-a').onclick=()=>meter();$('#i-e').onclick=()=>{if(hay){bo.fill(null);pon6()}else ir('copiar')};arena($('#i-c'),six,meter)}
 // ---------- mi equipo ----------
@@ -542,42 +577,143 @@ const CLIMA=[['','Ninguno'],['Sun','Sol'],['Rain','Lluvia'],['Sand','Arena'],['S
 const VEL={swiftswim:'Rain',chlorophyll:'Sun',sandrush:'Sand',slushrush:'Snow',surgesurfer:'Electric'};
 const velo=(x,f,q)=>{const m=forma(x,q.mg),b=q.bo[5];let v=stat(m,x,5);v=Math.floor(b>=0?v*(2+b)/2:v*2/(2-b));const h=ha(x,q.mg);if(VEL[h]&&(VEL[h]===f.w||VEL[h]===f.t)||h==='unburden'&&q.un)v*=2;if(x.i==='choicescarf')v=Math.floor(v*1.5);if(x.i==='ironball')v=Math.floor(v/2);if(q.tw)v*=2;if(q.st==='par'&&h!=='quickfeet')v=Math.floor(v/2);return v};
 const tj=(k,t,on,at='data-g')=>`<button class="tg" ${at}="${k}" aria-pressed="${!!on}">${t}</button>`;
+function tarjetasPS(z,q,rol){
+ const x=U[z],m=forma(x,q.mg),total=stat(m,x,0),ps=Duelo.vida(total,q.hp);
+ return `<article class="ladoPS box"><small class="rol">${rol}</small><div class="nombrePS">${ficha(m,54,!!m.of)}<div><h3 data-nt>${esc(m.e)}</h3><small>${imO(x.i)}${esc(obj(x.i)||'Sin objeto')}</small></div></div>
+ <div class="vidaNum"><b id="vida-${z}">${ps}/${total} PS</b><label><input type="number" min="1" max="100" inputmode="numeric" data-por="${z}" value="${q.hp}" aria-label="Vida en porcentaje de ${esc(m.e)}"> %</label></div>
+ <input class="vidaBar" type="range" min="1" max="100" value="${q.hp}" data-vida="${z}" aria-label="Vida de ${esc(m.e)}">
+ <span id="queda-${z}" class="restante"></span>
+ <button data-c="${z}">Cambiar</button>
+ <button data-ed="${z}">Editar set</button></article>`
+}
+function puntosRapidos(f){
+ return ['a','d'].map(z=>{
+  const x=U[z],m=forma(x,z==='a'?f.A.mg:f.B.mg);
+  return `<div class="puntos"><b>${esc(m.e)}</b>${KE.map((n,k)=>`<label>${n}<output id="stat-${z}${k}">${stat(m,x,k)}</output><input type="number" inputmode="numeric" min="0" max="32" data-puntos="${z}${k}" aria-label="Puntos de ${n} de ${esc(m.e)}" value="${x.p[k]}"></label>`).join('')}<small id="suma-${z}"></small></div>`
+ }).join('')
+}
+function optimiza(ataca,f,k,o){
+ const x=ataca?U.a:U.d;
+ if(!k||D.moves[k].c==='-'){o.textContent='Elige un ataque que haga daño.';return}
+ const fisico=D.moves[k].c==='P',defensa=fisico||['psyshock','psystrike','secretsword'].includes(k)?2:4;
+ const eje=ataca?(k==='bodypress'?2:fisico?1:3):defensa;
+ const y={...x,p:[...x.p]},resto=y.p.reduce((s,n,i)=>s+(i===eje||!ataca&&!i?0:n),0);
+ const max=ataca?32:64;
+ for(let coste=0;coste<=max;coste++)for(let h=ataca?0:Math.max(0,coste-32);h<=(ataca?0:Math.min(coste,32));h++){
+  if(!ataca)y.p[0]=h;
+  y.p[eje]=coste-h;
+  const r=golpe(ataca?y:U.a,ataca?U.d:y,k,opg(f,true),true);
+  if(!r)continue;
+  const ps=Duelo.vida(r.ps,f.B.hp);
+  if(ataca?r.l>=ps:r.h<ps){
+   const mover=Math.max(0,resto+coste-66);
+   o.textContent=(ataca?'Para tumbarlo siempre':'Para sobrevivir al peor golpe')+' con '+mov(k)+': '+(ataca?'':h+' en PS y ')+(coste-h)+' en '+KE[eje].replace(/\.$/,'')+'. '+(mover?'Quita '+mover+(mover===1?' punto':' puntos')+' de otras estadísticas para no pasar de 66.':'Cabe en los 66 puntos.');
+   return
+  }
+ }
+ o.textContent='Con este movimiento y este campo no se puede asegurar solo cambiando '+(ataca?KE[eje]:'PS y '+KE[eje]).replace(/\.$/,'')+'.'
+}
+function enlazaDuelo(f,re){
+ const c=$('#da'),q=z=>z==='a'?f.A:f.B;
+ const formaNum=n=>n.toLocaleString('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1});
+ function actualiza(){
+  const R=U.a.m.map(k=>golpe(U.a,U.d,k,opg(f,true))),r=R[U.mv],k=U.a.m[U.mv],estado=D.moves[k]?.c==='-';
+  for(const z of ['a','d']){
+   const x=U[z],m=forma(x,q(z).mg),max=stat(m,x,0),p=q(z).hp,ps=Duelo.vida(max,p),g=z==='d'?r:null;
+   const iz=Math.max(0,ps-(g?.h||0)),de=Math.max(0,ps-(g?.l||0));
+   $('#vida-'+z).textContent=ps+'/'+max+' PS';
+   const barra=$('[data-vida="'+z+'"]');
+   barra.value=p;barra.style.setProperty('--queda',100*iz/max+'%');barra.style.setProperty('--antes',100*ps/max+'%');
+   $('#queda-'+z).textContent=g?'Tras el golpe: '+iz+(iz!==de?'–'+de:'')+' PS':'Vida actual';
+   const suma=x.p.reduce((a,b)=>a+b,0),s=$('#suma-'+z);s.textContent=suma+'/66 puntos'+(suma>66?' · Sobran '+(suma-66):'');s.classList.toggle('err',suma>66);
+   KE.forEach((_,i)=>$('#stat-'+z+i).textContent=stat(m,x,i))
+  }
+  $$('[data-mk]',c).forEach(b=>{const g=R[b.dataset.mk];b.querySelector('output').textContent=g?formaNum(g.lo)+'–'+formaNum(g.hi)+' %':D.moves[U.a.m[b.dataset.mk]].c==='-'?'Estado':'Pendiente'});
+  const ps=r?Duelo.vida(r.ps,f.B.hp):0,prob=r?Duelo.probabilidad(r,ps):null;
+  $('#frase2').textContent=Duelo.resumen(r,f.B.hp,estado);
+  $('#mini2').textContent=$('#frase2').textContent;$('#respuesta2').className='box resu '+(prob===100?'s':prob?'m':'n');
+  $('#rango2').textContent=r?r.l+'–'+r.h+' PS · '+formaNum(r.lo)+'–'+formaNum(r.hi)+' % de la vida total.':'';
+  const grupos=Duelo.tiradas(r?.danio);
+  $('#tiradas2').innerHTML=r?`<p><b>KO de un golpe: ${Duelo.porcentaje(prob)}</b> con ${ps} PS. Si acierta, sin contar daño posterior.</p>${grupos.map((g,i)=>`<p>${grupos.length>1?'Impacto '+(i+1)+' · ':''}${g.length===16?'16 tiradas':'Daño fijo'} en PS</p><div class="rolls">${g.map(v=>`<b class="${grupos.length===1&&v>=ps?'letal':''}">${v}</b>`).join('')}</div>`).join('')}`:'Elige un ataque que cause daño.';
+  $('#d-o').textContent='';
+  const a=velo(U.a,f,f.A),d=velo(U.d,f,f.B);
+  $('#vel2').textContent=a===d?'Empate de velocidad: '+a:'Más rápido: '+forma(a>d?U.a:U.d,a>d?f.A.mg:f.B.mg).e+' · '+Math.max(a,d)+' frente a '+Math.min(a,d)
+ }
+ actualiza();
+ for(const b of $$('[data-vida],[data-por],[data-puntos]',c)){
+  const z=b.dataset.vida||b.dataset.por||b.dataset.puntos[0];
+  b.oninput=()=>{
+   if(!b.value||!b.validity.valid)return;
+   if(b.dataset.puntos)U[z].p[+b.dataset.puntos[1]]=+b.value;
+   else {q(z).hp=+b.value;$('[data-por="'+z+'"]').value=b.value}
+   actualiza()
+  };
+  b.onchange=()=>{if(b.value&&b.validity.valid)b.oninput();else b.value=b.dataset.puntos?U[z].p[+b.dataset.puntos[1]]:q(z).hp;
+   if(U.pg?.dto||U.pg?.dvs)re()
+  }
+ }
+ for(const key of ['w','t'])$('#rapido-'+key).onchange=e=>{f[key]=e.target.value;re()};
+ $('#d-ag').onclick=()=>optimiza(false,f,U.a.m[U.mv],$('#d-o'));
+ $('#d-ko').onclick=()=>optimiza(true,f,U.a.m[U.mv],$('#d-o'));
+ const form=$('#pregunta2'),entrada=$('#texto2'),aviso=$('#aviso2');
+ form.onsubmit=e=>{
+  e.preventDefault();const par=Duelo.pregunta(entrada.value,D.mons.filter(m=>!m.bo));
+  if(!par?.every(Boolean)){aviso.textContent='No he reconocido los dos nombres. Prueba «Rillaboom tumba a Heatran».';return}
+  [U.a,U.d]=par.map(m=>deMon(m.of||m.n,m.st));
+  U.pregunta=entrada.value;U.det='';U.f2=null;U.mv=null;U.vs='1';U.consulta=true;re()
+ };
+ const Voz=window.SpeechRecognition||window.webkitSpeechRecognition,micro=$('#voz2');
+ micro.onclick=()=>{
+  if(!Voz){aviso.textContent='Este navegador no tiene reconocimiento de voz. Usa el micrófono del teclado o escribe la pregunta.';return}
+  const v=new Voz();v.lang='es-ES';micro.disabled=true;aviso.textContent='Te escucho…';
+  v.onresult=e=>{if(form.isConnected){entrada.value=e.results[0][0].transcript;form.requestSubmit()}};
+  v.onerror=()=>aviso.textContent='No pude escuchar la pregunta. Comprueba el permiso del micrófono o escríbela.';
+  v.onend=()=>micro.disabled=false;
+  try{v.start()}catch{micro.disabled=false;aviso.textContent='No se pudo iniciar el micrófono.'}
+ }
+}
+
 function dano(){const c=$('#da');if(!U.a){U.a=deMon(opMon()[hoy*3%20].v)}if(!U.d)U.d=deMon(opMon().map(o=>o.v).filter(v=>v!==U.a.s)[(hoy*5+2)%20]);const f=U.f2??={w:'',t:'',A:lado(),B:lado()};
  const res=(z,o)=>{const a=U[z],d=U[o];return a.m.map(k=>golpe(a,d,k,opg(f,z==='a')))},RA=res('a','d'),RD=res('d','a');
  const va=velo(U.a,f,f.A),vd=velo(U.d,f,f.B),sg=(id,ops,v)=>`<div class="seg wr" role="group">${ops.map(o=>`<button data-${id}="${o[0]}" aria-pressed="${v===o[0]}">${o[1]}</button>`).join('')}</div>`;
- const aju=q=>q.bo.some(Boolean)||q.st||q.hp<100,pan=(z,t,q)=>{const x=U[z],m=forma(x,q.mg),h=stat(m,x,0);return `<div class="box duo"><small class="rol">${t}</small>${fx(x,64)}<h3 data-nt>${esc(m.e)}</h3><small>${imO(x.i)}${esc(obj(x.i))}</small><button data-c="${z}">Cambiar</button><button data-ed="${z}">Editar estadísticas</button></div>`},paj=(z,t,q)=>{const x=U[z],m=forma(x,q.mg),h=stat(m,x,0);return `<div class="box"><h3>${esc(m.e)}</h3>${mega(x.s,x.i)?tj(z,q.mg?'Megaevolucionado':'Sin megaevolucionar',q.mg,'data-mg'):''}${ha(x,q.mg)==='intimidate'?tj((z==='a'?'A':'B')+'it','Aplicar Intimidación al rival',q.it):HON.includes(ha(x,q.mg))?tj((z==='a'?'A':'B')+'ab',ha(x,q.mg)==='slowstart'?'Inicio Lento terminado':'Habilidad activada',q.ab):''}
+ const aju=q=>q.bo.some(Boolean)||q.st||q.hp<100,paj=(z,t,q)=>{const x=U[z],m=forma(x,q.mg),h=stat(m,x,0);return `<div class="box"><h3>${esc(m.e)}</h3>${mega(x.s,x.i)?tj(z,q.mg?'Megaevolucionado':'Sin megaevolucionar',q.mg,'data-mg'):''}${ha(x,q.mg)==='intimidate'?tj((z==='a'?'A':'B')+'it','Aplicar Intimidación al rival',q.it):HON.includes(ha(x,q.mg))?tj((z==='a'?'A':'B')+'ab',ha(x,q.mg)==='slowstart'?'Inicio Lento terminado':'Habilidad activada',q.ab):''}
   <div class="bo">${[1,2,3,4,5].map(i=>`<label>${KE[i]}<select id="d-${z}${i}" data-bo="${z}${i}">${[6,5,4,3,2,1,0,-1,-2,-3,-4,-5,-6].map(n=>`<option value="${n}"${q.bo[i]===n?' selected':''}>${n>0?'+'+n:n}</option>`).join('')}</select></label>`).join('')}<label>Estado<select id="d-${z}e" data-es="${z}">${EST.map(o=>`<option value="${o[0]}"${q.st===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></label></div>
-  <label>PS que le quedan<span class="row" style="flex-wrap:nowrap"><input type="range" id="d-${z}h" data-hp="${z}" min="1" max="100" value="${q.hp}" style="padding:0;flex:1;width:0"><b style="white-space:nowrap">${Math.max(1,Math.floor(h*q.hp/100))} / ${h}</b></span></label></div>`};
+  </div>`};
  const fila=(z,r,k,i)=>{const v=D.moves[k];if(!v)return'';if(v.c==='-')return `<div class="dm"><span class="row"><span>${cati(v.c)} ${esc(mov(k))} ${tag(v.t)}</span></span><small>${pot(k)}</small></div>`;const hi=r?.hi||0,lo=r?.lo||0,on=U.det===z+i;return `<button class="dm" data-dt="${z}${i}" aria-expanded="${on}"><span class="row"><span>${cati(v.c)} ${esc(mov(k))} ${tag(v.t)}</span><b>${lo.toFixed(1)}–${hi.toFixed(1)}%</b></span><span class="bb" style="--k:var(--${lo>=100?'ok':'pri'})"><i style="width:${Math.min(100,hi)}%;opacity:.45"></i><i style="width:${Math.min(100,lo)}%"></i></span><small>${pot(k)} · ${koTxt(r)}</small></button>${on&&r?detalle(r,k,z):''}`};
  const detalle=(r,k,z)=>{const q=z==='a'?f.A:f.B,mh=MULTI[k];return `<div class="box dt"><p><b>${r.l}–${r.h}</b> de ${r.ps} PS</p>${r.rolls.length?`<small>${r.rolls.join(', ')}</small>`:''}${r.rc&&r.rc[1]?`<p>Se hace daño a sí mismo: ${r.rc.map(n=>n.toFixed(1)).join('–')}%</p>`:''}${r.cu&&r.cu[1]?`<p>Recupera: ${r.cu.map(n=>Math.round(n)).join('–')} PS</p>`:''}<div class="row">${tj(z,'Golpe crítico',q.cr,'data-cr')}${mh?`<label style="grid-auto-flow:column;align-items:center">Golpes<select id="d-hits" data-hi="${z}">${mh.map(n=>`<option${(q.hi||mh[mh.length-1])===n?' selected':''}>${n}</option>`).join('')}</select></label>`:''}</div></div>`};
  const blo=(z,t,R)=>`<div style="display:grid;gap:10px;align-content:start"><h3>${t}</h3>${R.map((r,i)=>fila(z,r,U[z].m[i],i)).join('')||'<p>Este Pokémon no tiene ataques elegidos. Pulsa Editar estadísticas y añade alguno.</p>'}</div>`;
  const SD=[['hh','Refuerzo'],['rf','Reflejo'],['lz','Pantalla de Luz'],['av','Velo Aurora'],['tw','Viento Afín'],['fg','Compiescolta']],SX=[['un','Liviano activado'],['ss','Alma Acerada'],['cg','Carga'],['pt','Truco Fuerza'],['sr','Trampa Rocas'],['se','Drenadoras'],['sc','Salazón'],['pr','Protección']];
  const eq=(z,t,q)=>`<div><small>${t}</small><div class="row">${SD.map(o=>tj(z+o[0],o[1],q[o[0]])).join('')}</div></div>`;
  const mx=(z,t,q)=>`<div><small>${t}</small><div class="row">${SX.map(o=>tj(z+o[0],o[1],q[o[0]])).join('')}</div><div class="row" style="margin-top:8px"><label>Púas<select id="d-${z}p" data-pu="${z}">${[0,1,2,3].map(n=>`<option${(q.pu||0)===n?' selected':''}>${n}</option>`).join('')}</select></label><label>Compañeros debilitados<select id="d-${z}k" data-ca="${z}">${[0,1,2,3].map(n=>`<option${(q.ca||0)===n?' selected':''}>${n}</option>`).join('')}</select></label></div></div>`;
- if(!(U.mv>=0&&RA[U.mv]!==undefined&&U.a.m[U.mv])){const b=RA.map((r,i)=>[r?.hi||0,i]).sort((x,y)=>y[0]-x[0])[0];U.mv=b?b[1]:0}const r0=RA[U.mv],k0=U.a.m[U.mv],na=V_(esc(forma(U.a,f.A.mg).e)),nd=V_(esc(forma(U.d,f.B.mg).e)),hayA=U.a.m.some(Boolean);
- c.innerHTML=`<div class="row"><h2 class="x">Calculadora de daño</h2><button id="d-re">Reiniciar</button></div><p class="mut">Elige quién ataca, quién recibe y con qué movimiento. El resultado sale solo.</p>
- <div class="dos">${pan('a','Ataca',f.A)}<button id="d-sw" aria-label="Intercambiar los dos Pokémon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15l-4-4M20 16H5l4 4"/></svg></button>${pan('d','Recibe',f.B)}</div>
- <h3>¿Con qué ataca?</h3><div class="mvs" role="group" aria-label="Movimiento">${U.a.m.map((k,i)=>k?`<button data-mk="${i}" aria-pressed="${i===U.mv}"><b data-nt>${esc(mov(k))}</b><span class="row" style="gap:5px">${cati(D.moves[k].c)}${tag(D.moves[k].t)}</span><small>${pot(k)}</small></button>`:'').join('')||'<p>Este Pokémon no tiene ataques elegidos. Pulsa Editar estadísticas y añade alguno.</p>'}</div>
- ${k0&&hayA?`<div class="box resu ${VERE(r0)}" role="status"><small><span data-nt>${na}</span> · <b data-nt>${mvI(k0)}</b> → <span data-nt>${nd}</span></small><strong>${D.moves[k0].c==='-'?'Este movimiento no hace daño: es de estado.':frase(r0)}</strong>${r0&&r0.hi?`<span class="bb" style="--k:currentColor"><i style="width:${Math.min(100,r0.hi)}%;opacity:.4"></i><i style="width:${Math.min(100,r0.lo)}%"></i></span><p>Le quita entre el ${r0.lo.toFixed(0)}% y el ${r0.hi.toFixed(0)}% de la vida.</p>`:''}</div>`:''}
- <p>${va===vd?`Los dos tienen la misma velocidad (${va}).`:`${V_(esc(forma(va>vd?U.a:U.d).e))} va primero: ${Math.max(va,vd)} de velocidad contra ${Math.min(va,vd)}.`}</p>
- ${pleg('dmo','Más opciones'+(f.w||f.t||aju(f.A)||aju(f.B)?'<span class="hay">●</span>':''),`<p class="mut">Clima, campo, pantallas, subidas y todos los ataques. Si no sabes qué es algo, déjalo como está.</p>
+ if(!(Number.isInteger(U.mv)&&U.mv>=0&&RA[U.mv]!==undefined&&U.a.m[U.mv])){const b=RA.map((r,i)=>[r?.hi||0,i]).sort((x,y)=>y[0]-x[0])[0];U.mv=b?b[1]:0}const r0=RA[U.mv],k0=U.a.m[U.mv],na=V_(esc(forma(U.a,f.A.mg).e)),nd=V_(esc(forma(U.d,f.B.mg).e)),hayA=U.a.m.some(Boolean);
+ const campo=(k,t,lista)=>`<label>${t}<select id="rapido-${k}">${lista.map(([id,n])=>`<option value="${id}"${f[k]===id?' selected':''}>${n}</option>`).join('')}</select></label>`;
+ c.innerHTML=`<div class="row"><h2 class="x">Calculadora de daño</h2><button id="d-re">Reiniciar</button></div>
+ <form id="pregunta2"><input id="texto2" type="search" maxlength="96" aria-label="Pregunta de daño" placeholder="¿Rillaboom tumba a Heatran?" value="${esc(U.pregunta||'')}"><button id="voz2" type="button" aria-label="Dictar pregunta">Voz</button><button class="go">Calcular</button></form>
+ <small id="aviso2" role="status">${U.consulta?'La pregunta parte de sets de referencia y el ataque de mayor daño. Puedes ajustar el combate.':''}</small>
+ <div id="respuesta2" role="status"><small>${na} · ${k0?mvI(k0):'Sin ataque'} → ${nd}</small><strong id="frase2"></strong><p id="rango2"></p></div>
+ <div class="arena2">${tarjetasPS('a',f.A,'1 · Ataca')}<div class="campo2 box"><b>Campo</b>${campo('w','Clima',CLIMA)}${campo('t','Terreno',CAMPO)}<button id="d-sw" aria-label="Intercambiar los dos Pokémon">⇄</button></div>${tarjetasPS('d',f.B,'2 · Recibe')}</div>
+ <div class="mvs" role="group" aria-label="Movimiento">${U.a.m.map((k,i)=>k?`<button data-mk="${i}" aria-pressed="${i===U.mv}"><b data-nt>${mvI(k)}</b><output></output><small>${tag(D.moves[k].t)} ${pot(k)}</small></button>`:'').join('')||'<p>Pulsa Editar set para elegir ataques.</p>'}</div>
+ <small id="vel2"></small>
+ ${pleg('pts2','Ajustar estadísticas',`<p>Cambia los puntos de 0 a 32. Puedes repartir 66 en total. El resultado se actualiza al escribir.</p><div class="doble2">${puntosRapidos(f)}</div><b id="mini2"></b>`)}
+ ${pleg('roll2','Tiradas, KO y puntos para aguantar o tumbar',`<div id="tiradas2"></div><p>Busca el reparto mínimo para el ataque elegido con la vida y el campo actuales.</p><div class="row"><button id="d-ag">Aguantar</button><button id="d-ko">Tumbar</button></div><p id="d-o" role="status"></p>`)}
+ ${pleg('dmo','Campo completo y más opciones'+(f.w||f.t||aju(f.A)||aju(f.B)?'<span class="hay">●</span>':''),`<p class="mut">Clima, campo, pantallas, subidas y todos los ataques. Si no sabes qué es algo, déjalo como está.</p>
  ${pleg('dca','Clima, campo y pantallas',`<div class="box">${sg('w',CLIMA,f.w)}${sg('t',CAMPO,f.t)}${eq('A','Lado del que ataca',f.A)}${eq('B','Lado del que recibe',f.B)}
  <details ${U.mas?'open':''} id="d-mas"><summary>Opciones poco habituales</summary><div style="display:grid;gap:12px;padding-top:10px"><div class="row">${tj('sg','Individuales',f.sg)}${tj('gr','Gravedad',f.gr)}${tj('fa','Aura Feérica',f.fa)}${tj('mr','Zona Mágica',f.mr)}${tj('wr','Zona Extraña',f.wr)}</div>${mx('A','El que ataca',f.A)}${mx('B','El que recibe',f.B)}</div></details></div>`)}
- ${pleg('daj','Subidas, estado y vida que queda',`<div class="grid">${paj('a','',f.A)}${paj('d','',f.B)}</div>`)}
+ ${pleg('daj','Subidas, estado y habilidades',`<div class="grid">${paj('a','',f.A)}${paj('d','',f.B)}</div>`)}
  ${pleg('dto','Todos los ataques, en los dos sentidos',`<div class="grid" style="gap:22px">${blo('a',`Ataques de ${na}`,RA)}${blo('d',`Ataques de ${nd}`,RD)}</div><small>Daño en dobles a nivel 50. Los ataques que dan a varios ya llevan la reducción. Toca un ataque para ver todos los valores.</small>`)}
  ${pleg('dvs','Contra los más usados',`${sg('vs',[['a','Cuánto les hace'],['d','Cuánto le hacen']],U.vs||'1')}<div id="d-vs" style="display:grid;gap:8px"></div>`)}
- ${pleg('dag','Puntos para aguantar',`<button class="go" id="d-ag">¿Cuántos puntos necesita el que recibe para aguantar?</button><div id="d-o"></div>`)}`)}`;
- $$('[data-mk]',c).forEach(b=>b.onclick=()=>{U.mv=+b.dataset.mk;const y=scrollY;dano();scrollTo(0,y);$(`[data-mk="${U.mv}"]`)?.focus({preventScroll:true})});
+ `)}`;
+ $$('[data-mk]',c).forEach(b=>b.onclick=()=>{U.consulta=false;U.mv=+b.dataset.mk;const y=scrollY;dano();scrollTo(0,y);$(`[data-mk="${U.mv}"]`)?.focus({preventScroll:true})});
  if((U.vs||'1')!=='1'){const at=U.vs==='a';$('#d-vs').innerHTML=M.uso.slice(0,U.vm?99:10).map(u=>{const p=P[u[0]],y=deMon(p.of||p.n,p.st);const g={...f,B:{...lado(),...f.B,bo:[0,0,0,0,0,0],hp:100,st:''}};const L=(at?U.a.m.map(k=>golpe(U.a,y,k,opg(g,true))):y.m.map(k=>golpe(y,U.a,k,opg(g,false)))).filter(r=>r&&r.hi).sort((x,y)=>y.hi-x.hi)[0];return {p,L}}).map(({p,L})=>`<div class="bar" style="grid-template-columns:38px minmax(0,9em) 1fr 6.6em">${ficha(p,36,!!p.of)}<span>${esc(p.e)}<small style="display:block">${L?mvI(L.k):'No hace daño'}</small></span><i style="--w:${L?Math.min(100,L.hi):0}%${L&&L.lo>=100?`;--pri:var(--${at?'ok':'mal'})`:''}"></i><b>${L?Math.round(L.lo)+'–'+Math.round(L.hi)+'%':'0%'}</b></div>`).join('')+(U.vm?'':'<button class="mas" id="d-vm">Ver los '+M.uso.length+'</button>');if($('#d-vm'))$('#d-vm').onclick=()=>{const y=scrollY;U.vm=1;dano();scrollTo(0,y)}}
  const q=z=>z==='a'||z==='A'?f.A:f.B,on=(s,fn)=>$$(`[data-${s}]`,c).forEach(b=>fn(b,b.dataset[s]));const re=()=>{const y=scrollY;dano();scrollTo(0,y)};
  on('vs',(b,v)=>b.onclick=()=>{U.vs=v;re()});on('w',(b,v)=>b.onclick=()=>{f.w=v;re()});on('t',(b,v)=>b.onclick=()=>{f.t=v;re()});
- on('c',(b,v)=>b.onclick=()=>elige('Elige Pokémon',opCal(),([k,s])=>{U[v]=k==='t'?supuesto(cur().mons[s]):deMon(s);if(v==='a')U.mv=null;Object.assign(q(v),lado());re()}));on('ed',(b,v)=>b.onclick=()=>editor(U[v],y=>{U[v]=y;re()},0,1));
+ on('c',(b,v)=>b.onclick=()=>elige('Elige Pokémon',opCal(),([k,s])=>{U.consulta=false;U[v]=k==='t'?supuesto(cur().mons[s]):deMon(s);U.mv=null;f[v==='a'?'A':'B']=lado();re()}));on('ed',(b,v)=>b.onclick=()=>editor(U[v],y=>{U[v]=y;re()},0,1));
  on('mg',(b,v)=>b.onclick=()=>{q(v).mg=q(v).mg?0:1;re()});on('bo',(b,v)=>b.onchange=()=>{q(v[0]).bo[+v[1]]=+b.value;re()});on('es',(b,v)=>b.onchange=()=>{q(v).st=b.value;re()});on('hp',(b,v)=>b.onchange=()=>{q(v).hp=+b.value;re()});
  on('dt',(b,v)=>b.onclick=()=>{U.det=U.det===v?'':v;re()});on('cr',(b,v)=>b.onclick=()=>{q(v).cr=q(v).cr?0:1;re()});on('hi',(b,v)=>b.onchange=()=>{q(v).hi=+b.value;re()});on('pu',(b,v)=>b.onchange=()=>{q(v).pu=+b.value;re()});on('ca',(b,v)=>b.onchange=()=>{q(v).ca=+b.value;re()});
- on('g',(b,v)=>b.onclick=()=>{const o=/^[AB]/.test(v)?q(v[0]):f,k=/^[AB]/.test(v)?v.slice(1):v;o[k]=o[k]?0:1;re()});$('#d-mas').ontoggle=e=>{U.mas=e.target.open};$('#d-re').onclick=()=>{U.f2=null;U.det='';re()};
- if($('#d-sw'))$('#d-sw').onclick=()=>{U.mv=null;[U.a,U.d]=[U.d,U.a];[f.A,f.B]=[f.B,f.A];U.det='';re()};
- if($('#d-ag'))$('#d-ag').onclick=()=>{const r=RA.filter(x=>x&&x.hi).sort((x,y)=>y.hi-x.hi)[0],o=$('#d-o');if(!r){o.textContent='No recibe daño de ningún ataque.';return}const usa=D.moves[r.k].c==='P'||['psyshock','psystrike','secretsword'].includes(r.k)?2:4;let best=null;for(let h=0;h<=32;h++){let lo=0,hi=32,ok=-1;while(lo<=hi){const m=lo+hi>>1,y={...U.d,p:[...U.d.p]};y.p[0]=h;y.p[usa]=m;const g=golpe(U.a,y,r.k,opg(f,true));if(g&&g.h<Math.max(1,Math.floor(g.ps*f.B.hp/100))){ok=m;hi=m-1}else lo=m+1}if(ok>=0&&(!best||h+ok<best[0]+best[1]))best=[h,ok]}
-  o.innerHTML=`<div class="box"><h3>${mvI(r.k)}</h3><p>${best?best[0]+best[1]===0?'Lo aguanta siempre sin gastar puntos.':`Lo aguanta siempre con ${best[0]} en PS y ${best[1]} en ${V_(KE[usa])}. Le quedan ${66-best[0]-best[1]} puntos.`:`No lo aguanta seguro ni con 32 en PS y 32 en ${V_(KE[usa])}. Busca Protección, una baya o cambiar.`}</p></div>`}}
+ on('g',(b,v)=>b.onclick=()=>{const o=/^[AB]/.test(v)?q(v[0]):f,k=/^[AB]/.test(v)?v.slice(1):v;o[k]=o[k]?0:1;re()});$('#d-mas').ontoggle=e=>{U.mas=e.target.open};$('#d-re').onclick=()=>{Object.assign(U,{a:null,d:null,mv:null,f2:null,det:'',pregunta:'',vs:'1',consulta:false});re()};
+ if($('#d-sw'))$('#d-sw').onclick=()=>{U.consulta=false;U.mv=null;[U.a,U.d]=[U.d,U.a];[f.A,f.B]=[f.B,f.A];U.det='';re()};
+ enlazaDuelo(f,re)
+}
 // ---------- mejores sets ----------
 const FU=f=>f==='NCP'?'la calculadora NCP':f;
 const setDe=(s,i)=>{const L=S[s]?.s||[];return L.find(x=>x.i===i)||null};
@@ -634,7 +770,7 @@ const TIT={directos:'Para directos',inicio:'',equipo:'Mi equipo',copiar:'Equipos
 const zona=()=>ZO[U.tab],vacia=()=>{const s=$('#s-'+U.tab),z=$(zona());return !s.classList.contains('on')||!z.childElementCount};
 function pintaTab(){try{V[U.tab]()}catch(e){console.error(e);['a','d','f2','bo','chat','res','det','fc'].forEach(k=>delete U[k]);U.f2=null;U.def=[];try{V[U.tab]()}catch(e2){console.error(e2);$(zona()).innerHTML=`<div class="box vacio"><h2>Este apartado no se ha podido abrir</h2><p>El resto de la página sigue funcionando.</p><button class="go" id="z-r">Reintentar</button><a class="bt" href="contacto.html">Avisar de este fallo</a><small data-nt>${esc(e2?.message||e2)}</small></div>`;$('#z-r').onclick=()=>ir(U.tab,1)}}}
 let arrancada=false;const repasa=()=>{if(arrancada&&!document.hidden&&!$('dialog[open]')&&vacia())ir(U.tab,1)};
-function ir(t,h){if(salirDirecto){salirDirecto();salirDirecto=null}if(/^directos\?/.test(t))t='directos';if(/^e=/.test(t)){ir('equipo',1);return recibe(t)}if(/^eq-/.test(t)){const i=t.slice(3);ir('copiar',1);return verEq(i)}let a=t;if(ALI[t]){const q=ALI[t];if(q[1])U[q[1]]=q[2];t=q[0]}else if(t==='equipo'&&!h)U.eq='mios';U.tab=V[t]?t:'inicio';document.body.dataset.tab=U.tab;$$('main>section').forEach(s=>s.classList.toggle('on',s.id==='s-'+U.tab));const nv=['combate','tablas'].includes(U.tab)?'mas':U.tab;$$('#nav button').forEach(b=>b.dataset.n===nv?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));document.title=(TIT[U.tab]?tr(TIT[U.tab])+' · ':'')+'Entrenador Champions'+(TIT[U.tab]?'':': '+tr('equipos, ID y calculadora de daño'));pintaTab();if(!h){try{const x='#'+(ALI[a]||V[a]?a:'inicio');if(location.hash!==x)FUERA?history.pushState(null,'',x):history.replaceState(null,'',x)}catch{}scrollTo(0,0)}}
+function ir(t,h){clearInterval(relojInicio);if(salirDirecto){salirDirecto();salirDirecto=null}if(/^directos\?/.test(t))t='directos';if(/^e=/.test(t)){ir('equipo',1);return recibe(t)}if(/^eq-/.test(t)){const i=t.slice(3);ir('copiar',1);return verEq(i)}let a=t;if(ALI[t]){const q=ALI[t];if(q[1])U[q[1]]=q[2];t=q[0]}else if(t==='equipo'&&!h)U.eq='mios';U.tab=V[t]?t:'inicio';document.body.dataset.tab=U.tab;$$('main>section').forEach(s=>s.classList.toggle('on',s.id==='s-'+U.tab));const nv=['combate','tablas'].includes(U.tab)?'mas':U.tab;$$('#nav button').forEach(b=>b.dataset.n===nv?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));document.title=(TIT[U.tab]?tr(TIT[U.tab])+' · ':'')+'Entrenador Champions'+(TIT[U.tab]?'':': '+tr('equipos, ID y calculadora de daño'));pintaTab();if(!h){try{const x='#'+(ALI[a]||V[a]?a:'inicio');if(location.hash!==x)FUERA?history.pushState(null,'',x):history.replaceState(null,'',x)}catch{}scrollTo(0,0)}}
 const pie=()=>{$('#pie').innerHTML=`${aviso?`<b>${aviso}</b> `:''}<span>Última actualización: ${V_(fd(M.rev))}.</span>`;$('#avd').hidden=!malD.length;$('#avd').textContent=malD.length?'Estamos actualizando los datos. Puede que falte algo durante unos minutos.':''};
 const navega=()=>{$('#nav').innerHTML=NAV.map(n=>`<button data-n="${n[0]}"><svg viewBox="0 0 24 24" aria-hidden="true">${n[2]}</svg><span>${n[1]}</span></button>`).join('');$$('#nav button').forEach(b=>{b.onclick=()=>ir(b.dataset.n);if(b.dataset.n===U.tab)b.setAttribute('aria-current','page')})};navega();
 const cab=()=>{$('#reg').innerHTML=`<span>Regulación ${V_(esc(M.reg))}</span> · <span>datos del ${V_(fd(M.rev))}</span>`};
