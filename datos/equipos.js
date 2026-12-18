@@ -4011,3 +4011,20 @@ T19("robstar-porygon-26","Robstar-Z",["nieve","truco especial"],"Porygon-Z en ni
 T19("robstar-regirock-26","Robstar-Z",["defensivo","truco especial"],"Regirock y Porygon-Z aguantan.","Regirock and Porygon-Z hold on.","Regirock|Rillaboom|Porygon-Z|Incineroar|Latias-Mega|Raichu-Mega-Y")
 );
 (()=>{const v=new Set(),s=new Set();window.EQUIPOS=window.EQUIPOS.filter(e=>{const c=(e.codigo||"").trim(),g=(e.equipo||"").split(/\n\n+/).map(b=>b.split("\n")[0].split(" @")[0].trim()).filter(Boolean).sort().join("|");if(c&&v.has(c))return false;if(g.split("|").length===6&&s.has(g))return false;if(c)v.add(c);if(g.split("|").length===6)s.add(g);return true;});})();
+/* Tanda 20 · 2026-12-18 · PokeFeed M-D, sin ID en la lista. Falta: ID, habilidades, objetos, movimientos y puntos. */
+const T20=(id,autor,estilos,frase,frase_en,mons)=>({id,nombre:"Equipo de "+autor,nombre_en:"Team by "+autor,codigo:"",autor,fuente:"PokeFeed",enlace:"https://pokefeed.app/teams",pais:"",fecha:"2026-12-18",regulacion:"M-D",tipo:"raro",estilos,dificultad:2,frase:frase+" Falta: ID, habilidades, objetos, movimientos y puntos.",frase_en:frase_en+" Missing: ID, abilities, items, moves and stat points.",salida:[],detras:[],equipo:mons.split("|").join("\n\n")});
+window.EQUIPOS.unshift(
+T20("mayorofkats-slowking-26","mayorofkats",["espacio raro","truco especial"],"Slowking de Galar lento con Mega Garchomp Z.","Slow Galarian Slowking with Mega Garchomp Z.","Garchomp-Mega-Z|Slowking-Galar|Basculegion|Incineroar|Rillaboom|Floette-Eternal"),
+T20("mayorofkats-altaria-26","mayorofkats",["equilibrado","truco especial"],"Mega Altaria con Mega Garchomp Z.","Mega Altaria with Mega Garchomp Z.","Altaria-Mega|Garchomp-Mega-Z|Basculegion|Incineroar|Rillaboom|Floette-Eternal"),
+T20("mayorofkats-chandelure-26","mayorofkats",["equilibrado","truco especial"],"Chandelure con Mega Garchomp Z.","Chandelure with Mega Garchomp Z.","Chandelure|Garchomp-Mega-Z|Basculegion|Incineroar|Rillaboom|Floette-Eternal"),
+T20("mayorofkats-grafaiai-26","mayorofkats",["truco especial","equilibrado"],"Grafaiai raro con Mega Garchomp Z.","Odd Grafaiai with Mega Garchomp Z.","Grafaiai|Garchomp-Mega-Z|Basculegion|Incineroar|Rillaboom|Floette-Eternal"),
+T20("alextop-torterra-26","AlexTop",["equilibrado","truco especial"],"Torterra raro con Mega Garchomp Z.","Odd Torterra with Mega Garchomp Z.","Torterra|Garchomp-Mega-Z|Basculegion|Incineroar|Rillaboom|Floette-Eternal"),
+T20("mayorofkats-slowbro-26","mayorofkats",["espacio raro","truco especial"],"Slowbro de Galar lento.","Slow Galarian Slowbro.","Garchomp-Mega-Z|Slowbro-Galar|Basculegion|Incineroar|Rillaboom|Floette-Eternal"),
+T20("fischer-talonflame-26","fischer",["nieve","viento afín"],"Talonflame da velocidad en nieve.","Talonflame gives speed in snow.","Talonflame|Latias-Mega|Froslass-Mega|Heatran|Rillaboom|Sneasler"),
+T20("fischer-gengar-26","fischer",["nieve","equilibrado"],"Gengar en nieve con Mega Latias.","Gengar in snow with Mega Latias.","Gengar|Latias-Mega|Froslass-Mega|Heatran|Rillaboom|Sneasler"),
+T20("fischer-ambipom-nada-26","fischer",["nieve","equilibrado"],"Mega Latias en nieve con Kingambit.","Mega Latias in snow with Kingambit.","Kingambit|Latias-Mega|Froslass-Mega|Heatran|Rillaboom|Sneasler"),
+T20("fischer-sceptile-26","fischer",["nieve","equilibrado"],"Mega Sceptile en nieve.","Mega Sceptile in snow.","Sceptile-Mega|Latias-Mega|Froslass-Mega|Heatran|Rillaboom|Sneasler"),
+T20("fischer-maushold-26","fischer",["nieve","truco especial"],"Maushold en nieve.","Maushold in snow.","Maushold|Latias-Mega|Froslass-Mega|Heatran|Rillaboom|Sneasler"),
+T20("fischer-dragonite-26","fischer",["nieve","equilibrado"],"Mega Dragonite en nieve.","Mega Dragonite in snow.","Dragonite-Mega|Latias-Mega|Froslass-Mega|Heatran|Rillaboom|Sneasler")
+);
+(()=>{const v=new Set(),s=new Set();window.EQUIPOS=window.EQUIPOS.filter(e=>{const c=(e.codigo||"").trim(),g=(e.equipo||"").split(/\n\n+/).map(b=>b.split("\n")[0].split(" @")[0].trim()).filter(Boolean).sort().join("|");if(c&&v.has(c))return false;if(g.split("|").length===6&&s.has(g))return false;if(c)v.add(c);if(g.split("|").length===6)s.add(g);return true;});})();
