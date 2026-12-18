@@ -4268,3 +4268,19 @@ T29("megaheatran-latios-26","PokeReplicas","","",["equilibrado","ataque total"],
 (()=>{const v=new Set(),s=new Set();window.EQUIPOS=window.EQUIPOS.filter(e=>{const c=(e.codigo||"").trim(),g=(e.equipo||"").split(/\n\n+/).map(b=>b.split("\n")[0].split(" @")[0].trim()).filter(Boolean).sort().join("|");if(c&&v.has(c))return false;if(g.split("|").length===6&&s.has(g))return false;if(c)v.add(c);if(g.split("|").length===6)s.add(g);return true;});})();
 /* Corrección: id únicos si se repiten. */
 (()=>{const v=new Set();window.EQUIPOS.forEach((e,i)=>{if(v.has(e.id))e.id=e.id+"-"+(i+1);v.add(e.id);});})();
+/* Tanda 30 · 2026-12-18 · ChampTeams comunidad M-D, sin ID en la lista. Falta: ID, habilidades, objetos, movimientos y puntos. */
+const T30=(id,autor,estilos,frase,frase_en,mons)=>({id,nombre:"Equipo de "+autor,nombre_en:"Team by "+autor,codigo:"",autor,fuente:"ChampTeams",enlace:"https://champteams.gg/browse",pais:"",fecha:"2026-12-18",regulacion:"M-D",tipo:"raro",estilos,dificultad:2,frase:frase+" Falta: ID, habilidades, objetos, movimientos y puntos.",frase_en:frase_en+" Missing: ID, abilities, items, moves and stat points.",salida:[],detras:[],equipo:mons.split("|").join("\n\n")});
+window.EQUIPOS.unshift(
+T30("matthewb-charizard-26","Matthew B.",["sol","viento afín"],"Charizard al sol y Regidrago rápido.","Charizard in sun and fast Regidrago.","Charizard-Mega-Y|Regidrago|Whimsicott|Gholdengo|Primarina|Rillaboom"),
+T30("samuelv-floette-26","Samuel V.",["equilibrado","ataque total"],"Floette Eterna y Mega Garchomp Z pegan.","Eternal Floette and Mega Garchomp Z hit.","Floette-Eternal|Garchomp-Mega-Z|Incineroar|Basculegion|Rillaboom|Sneasler"),
+T30("aisha-froslass-26","Aisha K.",["nieve","equilibrado"],"Nieve con Regice.","Snow with Regice.","Froslass-Mega|Heatran|Rillaboom|Regieleki|Regice|Sneasler"),
+T30("diegom-salamence-26","Diego M.",["equilibrado","ataque total"],"Mega Salamence y Mega Raichu Y pegan.","Mega Salamence and Mega Raichu Y hit.","Salamence-Mega|Raichu-Mega-Y|Heatran|Primarina|Rillaboom|Sneasler"),
+T30("luciaf-gengar-26","Lucía F.",["nieve","truco especial"],"Mega Gengar y Snorlax en nieve.","Mega Gengar and Snorlax in snow.","Gengar-Mega|Hawlucha-Mega|Incineroar|Rillaboom|Snorlax|Ninetales-Alola"),
+T30("kenji-dondozo-26","Kenji T.",["truco especial","equilibrado"],"Dondozo con Tatsugiri y Mega Camerupt.","Dondozo with Tatsugiri and Mega Camerupt.","Camerupt-Mega|Dondozo|Tatsugiri|Gourgeist|Flamigo|Mimikyu"),
+T30("sofiar-lluvia-26","Sofía R.",["lluvia","ataque total"],"Mega Golisopod en lluvia.","Mega Golisopod in rain.","Golisopod-Mega|Pelipper|Archaludon|Basculegion|Raichu-Mega-Y|Sneasler"),
+T30("omars-mrmime-26","Omar S.",["campo psíquico","truco especial"],"Mr. Mime raro con campo psíquico.","Odd Mr. Mime with Psychic Terrain.","Gardevoir-Mega|Indeedee-F|Mr. Mime|Heatran|Rillaboom|Regidrago"),
+T30("emilyw-venusaur-26","Emily W.",["sol","defensivo"],"Mega Venusaur al sol aguanta.","Mega Venusaur in sun holds on.","Charizard-Mega-Y|Venusaur-Mega|Whimsicott|Garchomp|Basculegion|Incineroar"),
+T30("noahp-regigigas-26","Noah P.",["truco especial","viento afín"],"Regigigas rápido con Whimsicott.","Fast Regigigas with Whimsicott.","Regigigas|Whimsicott|Floette-Eternal|Garchomp|Regieleki|Regidrago")
+);
+(()=>{const v=new Set(),s=new Set();window.EQUIPOS=window.EQUIPOS.filter(e=>{const c=(e.codigo||"").trim(),g=(e.equipo||"").split(/\n\n+/).map(b=>b.split("\n")[0].split(" @")[0].trim()).filter(Boolean).sort().join("|");if(c&&v.has(c))return false;if(g.split("|").length===6&&s.has(g))return false;if(c)v.add(c);if(g.split("|").length===6)s.add(g);return true;});})();
+(()=>{const v=new Set();window.EQUIPOS.forEach((e,i)=>{if(v.has(e.id))e.id=e.id+"-"+(i+1);v.add(e.id);});})();
