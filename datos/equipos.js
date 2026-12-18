@@ -8461,3 +8461,20 @@ T33("champdex-viophoenixvgc","VIOPHOENIXVGC","ChampDex","https://champdex.com/es
 T33("champdex-gkmplx-leo","GKMPLX_LEO","ChampDex","https://champdex.com/es/builder/replicas","2026-12-16",["Dondozo","Tatsugiri","Mimikyu","Farigiraf","Camerupt","Flamigo"])
 );
 (function(){var v={};EQUIPOS.forEach(function(e){var id=String(e.id||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"equipo";if(v[id]){var n=2;while(v[id+"-"+n])n++;id=id+"-"+n;}v[id]=1;e.id=id;});})();
+
+/* Correccion 2026-12-18 CORRFX: seis reales de ChampDex para la tanda FX. */
+(function(){var C={
+"champdex-scarlett01":["Golisopod","Raichu","Archaludon","Pelipper","Basculegion","Grimmsnarl"],
+"champdex-meganvgc":["Glimmora","Staraptor","Hydreigon","Gholdengo","Whimsicott","Primarina"],
+"champdex-lavender":["Whimsicott","Metagross","Regidrago","Sneasler","Indeedee","Charizard"],
+"champdex-meaghan-b":["Floette-Eternal","Garchomp","Incineroar","Rillaboom","Basculegion","Sneasler"],
+"champdex-rikku":["Mawile","Incineroar","Garchomp","Rillaboom","Farigiraf","Basculegion"],
+"champdex-cl2m":["Emboar","Indeedee-F","Hatterene","Rillaboom","Kingambit","Rhyperior"],
+"champdex-markusme100":["Charizard","Whimsicott","Latios","Kingambit","Glimmora","Basculegion"],
+"champdex-jaydendt":["Whimsicott","Regidrago","Sneasler","Rillaboom","Gholdengo","Charizard"],
+"champdex-arzcher":["Pelipper","Venusaur","Archaludon","Charizard","Grimmsnarl","Swampert"],
+"champdex-michaelderbeste":["Flamigo","Gengar","Primarina","Farigiraf","Regidrago","Incineroar"],
+"champdex-viophoenixvgc":["Regidrago","Ninetales-Alola","Rillaboom","Gengar","Kingambit","Sneasler"],
+"champdex-gkmplx-leo":["Floette-Eternal","Rillaboom","Incineroar","Dondozo","Tatsugiri","Sneasler"]};
+EQUIPOS.forEach(function(e){var m=C[e.id];if(m){e.equipo=m.join("\n\n");e.frase="Equipo de dobles M-D con "+m[0]+", "+m[1]+" y "+m[2]+".";e.frase_en="M-D doubles team with "+m[0]+", "+m[1]+" and "+m[2]+".";}});})();
+(function(){var v={};EQUIPOS.forEach(function(e){var id=String(e.id||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"equipo";if(v[id]){var n=2;while(v[id+"-"+n])n++;id=id+"-"+n;}v[id]=1;e.id=id;});})();
