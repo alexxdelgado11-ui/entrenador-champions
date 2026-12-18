@@ -8574,3 +8574,16 @@ T33("champdex-darius-benoit","DARIUS BENOIT","ChampDex","https://champdex.com/es
 T33("champdex-arangotango","ARANGOTANGO","ChampDex","https://champdex.com/es/builder/replicas","2026-12-12",["Meganium","Talonflame","Basculegion","Farigiraf","Regidrago","Heatran"])
 );
 (function(){var v={};EQUIPOS.forEach(function(e){var id=String(e.id||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"equipo";if(v[id]){var n=2;while(v[id+"-"+n])n++;id=id+"-"+n;}v[id]=1;e.id=id;});})();
+
+/* Tanda 2026-12-18 GE: ChampDex replicas M-D, sin codigo en la lista, faltan sets. */
+EQUIPOS.unshift(
+T33("champdex-jogadorzero","JOGADORZERO","ChampDex","https://champdex.com/es/builder/replicas","2026-12-12",["Metagross","Rillaboom","Sneasler","Dragapult","Primarina","Raichu"]),
+T33("champdex-drwildy","DRWILDY","ChampDex","https://champdex.com/es/builder/replicas","2026-12-12",["Sneasler","Floette-Eternal","Incineroar","Sinistcha","Regieleki","Tatsugiri"]),
+T33("champdex-galaxyzinho222","GALAXYZINHO222","ChampDex","https://champdex.com/es/builder/replicas","2026-12-12",["Tatsugiri-Droopy","Rillaboom","Incineroar","Sneasler","Floette-Eternal","Gholdengo"]),
+T33("champdex-pokereplay-b","POKEREPLAY","ChampDex","https://champdex.com/es/builder/replicas","2026-12-12",["Incineroar","Rillaboom","Floette-Eternal","Regidrago","Sneasler","Kingambit"]),
+T33("champdex-aareen","AAREEN","ChampDex","https://champdex.com/es/builder/replicas","2026-12-12",["Regidrago","Whimsicott","Charizard","Kingambit","Rillaboom","Sneasler"]),
+T33("champdex-storm2184","STORM2184","ChampDex","https://champdex.com/es/builder/replicas","2026-12-12",["Gardevoir","Indeedee-F","Archaludon","Pelipper","Sneasler","Regidrago"]),
+T33("champdex-skullttbone","SKULLTTBONE","ChampDex","https://champdex.com/es/builder/replicas","2026-12-12",["Registeel","Rillaboom","Whimsicott","Regidrago","Terrakion","Charizard"]),
+T33("champdex-werma985","WERMA985","ChampDex","https://champdex.com/es/builder/replicas","2026-12-12",["Dondozo","Tatsugiri-Droopy","Glimmora","Annihilape","Scovillain","Scizor"])
+);
+(function(){var v={};EQUIPOS.forEach(function(e){var id=String(e.id||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"equipo";if(v[id]){var n=2;while(v[id+"-"+n])n++;id=id+"-"+n;}v[id]=1;e.id=id;});})();
