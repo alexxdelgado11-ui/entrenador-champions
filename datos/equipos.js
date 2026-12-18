@@ -6289,3 +6289,24 @@ T33("pikalytics-lethal21","Lethal21","Pikalytics","https://www.pikalytics.com/to
 T33("pikalytics-farigiboy","FarigiBoy","Pikalytics","https://www.pikalytics.com/topteams","2026-12-03",["Garchomp","Venusaur","Incineroar","Charizard","Toxapex","Sylveon"])
 );
 (function(){var v={};EQUIPOS.forEach(function(e){var id=String(e.id||"").toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-+|-+$/g,"")||"equipo";if(v[id]){var n=2;while(v[id+"-"+n])n++;id=id+"-"+n;}v[id]=1;e.id=id;});})();
+
+/* Tanda 2026-12-18 CF: Pikalytics topteams. Sin ID ni sets en la lista: codigo vacio. */
+EQUIPOS.unshift(
+T33("pikalytics-scarlett01-b","Scarlett01","Pikalytics","https://www.pikalytics.com/topteams","2026-12-16",["Golisopod","Raichu","Archaludon","Pelipper","Basculegion","Grimmsnarl"]),
+T33("pikalytics-gs-joao-marcos","GS João Marcos","Pikalytics","https://www.pikalytics.com/topteams","2026-12-08",["Baxcalibur","Annihilape","Rillaboom","Ninetales-Alola","Palafin","Heatran"]),
+T33("pikalytics-lollievgc","LollieVGC","Pikalytics","https://www.pikalytics.com/topteams","2026-12-06",["Farigiraf","Dragonite","Sinistcha","Heatran","Raichu","Kingambit"]),
+T33("pikalytics-postar","Postar","Pikalytics","https://www.pikalytics.com/topteams","2026-12-08",["Floette-Eternal","Heatran","Latias","Rillaboom","Raichu","Basculegion"]),
+T33("pikalytics-justemarco","JusteMarco","Pikalytics","https://www.pikalytics.com/topteams","2026-12-14",["Heatran","Rillaboom","Primarina","Tyranitar","Excadrill","Salamence"]),
+T33("pikalytics-dartsvgc","dartsvgc","Pikalytics","https://www.pikalytics.com/topteams","2026-12-11",["Whimsicott","Terrakion","Annihilape","Maushold","Golisopod","Typhlosion-Hisui"]),
+T33("pikalytics-kst-kampfi","KST KAMPFI","Pikalytics","https://www.pikalytics.com/topteams","2026-12-15",["Floette-Eternal","Sneasler","Incineroar","Sinistcha","Kingambit","Basculegion"]),
+T33("pikalytics-angelo6710","Angelo6710","Pikalytics","https://www.pikalytics.com/topteams","2026-12-02",["Latias","Heatran","Rillaboom","Sneasler","Kingambit","Regidrago"]),
+T33("pikalytics-lorcylovesyou","lorcylovesyou","Pikalytics","https://www.pikalytics.com/topteams","2026-12-16",["Basculegion","Rillaboom","Heatran","Sneasler","Salamence","Kingambit"]),
+T33("pikalytics-pomelo","Pomelo","Pikalytics","https://www.pikalytics.com/topteams","2026-12-09",["Primarina","Latias","Sneasler","Rillaboom","Raichu","Heatran"]),
+T33("pikalytics-byte-v24","byte_v24","Pikalytics","https://www.pikalytics.com/topteams","2026-12-08",["Froslass","Glaceon","Incineroar","Rillaboom","Sneasler","Primarina"]),
+T33("pikalytics-philip9804","Philip9804","Pikalytics","https://www.pikalytics.com/topteams","2026-12-10",["Garchomp","Rillaboom","Heatran","Primarina","Sneasler","Farigiraf"]),
+T33("pikalytics-hamptr","hamptr","Pikalytics","https://www.pikalytics.com/topteams","2026-12-10",["Farigiraf","Camerupt","Primarina","Raichu","Incineroar","Rillaboom"]),
+T33("pikalytics-pokereplay","PokeReplay","Pikalytics","https://www.pikalytics.com/topteams","2026-12-12",["Incineroar","Rillaboom","Floette-Eternal","Regidrago","Sneasler","Kingambit"]),
+T33("pikalytics-begonia17-b","Begonia17","Pikalytics","https://www.pikalytics.com/topteams","2026-12-17",["Raichu","Pelipper","Archaludon","Golisopod","Grimmsnarl","Basculegion"]),
+T33("pikalytics-thephil","ThePhil","Pikalytics","https://www.pikalytics.com/topteams","2026-12-13",["Staraptor","Heatran","Primarina","Rillaboom","Gholdengo","Raichu"])
+);
+(function(){var v={};EQUIPOS.forEach(function(e){var id=String(e.id||"").toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-+|-+$/g,"")||"equipo";if(v[id]){var n=2;while(v[id+"-"+n])n++;id=id+"-"+n;}v[id]=1;e.id=id;});})();
