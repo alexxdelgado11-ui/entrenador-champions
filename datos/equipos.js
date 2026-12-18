@@ -6506,3 +6506,27 @@ T33("crob-yuta-ishigaki-p8","Yuta Ishigaki","crob.at","https://crob.at/teams/vgc
 T33("crob-thatkumeyuri-p8","ThatKumeyuri","crob.at","https://crob.at/teams/vgc?page=8","2026-12-07",["Staraptor","Heatran","Regidrago","Rillaboom","Farigiraf","Camerupt"])
 );
 (function(){var v={};EQUIPOS.forEach(function(e){var id=String(e.id||"").toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-+|-+$/g,"")||"equipo";if(v[id]){var n=2;while(v[id+"-"+n])n++;id=id+"-"+n;}v[id]=1;e.id=id;});})();
+
+/* Tanda 2026-12-18 CP: crob.at p.9. Sin ID ni sets en la lista: codigo vacio. */
+EQUIPOS.unshift(
+T33("crob-ez-thflores-p9","Ez_ThFlores","crob.at","https://crob.at/teams/vgc?page=9","2026-12-15",["Farigiraf","Indeedee","Lucario","Sylveon","Camerupt","Manectric"]),
+T33("crob-kyogrus24-p9","Kyogrus24","crob.at","https://crob.at/teams/vgc?page=9","2026-12-07",["Whimsicott","Staraptor","Regidrago","Gholdengo","Delphox","Tsareena"]),
+T33("crob-mothalbete-p9","mothalbete","crob.at","https://crob.at/teams/vgc?page=9","2026-12-07",["Regieleki","Rillaboom","Froslass","Primarina","Heatran","Garchomp"]),
+T33("crob-federico-camporesi-p9","Federico Camporesi","crob.at","https://crob.at/teams/vgc?page=9","2026-12-07",["Heatran","Sneasler","Rillaboom","Basculegion","Sylveon","Froslass"]),
+T33("crob-mizusa-poke-p9","mizusa_poke","crob.at","https://crob.at/teams/vgc?page=9","2026-12-15",["Dragonite","Metagross","Meowscarada","Gengar","Archaludon","Pelipper"]),
+T33("crob-wyatt-mcdonald-p9","Wyatt McDonald","crob.at","https://crob.at/teams/vgc?page=9","2026-12-07",["Basculegion","Raichu","Gholdengo","Incineroar","Regidrago","Whimsicott"]),
+T33("crob-kiwamu-endo-p9","Kiwamu Endo","crob.at","https://crob.at/teams/vgc?page=9","2026-12-07",["Dragapult","Terrakion","Charizard","Kingambit","Farigiraf","Primarina"]),
+T33("crob-amikam-lm-p9","amikam_lm","crob.at","https://crob.at/teams/vgc?page=9","2026-12-14",["Charizard","Whimsicott","Basculegion","Garchomp","Kingambit","Sneasler"]),
+T33("crob-lolwtfitssam-p9","lolwtfitssam","crob.at","https://crob.at/teams/vgc?page=9","2026-12-07",["Clefable","Froslass","Garchomp","Rillaboom","Heatran","Regieleki"]),
+T33("crob-matteo-ghisini-p9","Matteo Ghisini","crob.at","https://crob.at/teams/vgc?page=9","2026-12-14",["Froslass","Regice","Sneasler","Rillaboom","Heatran","Basculegion"]),
+T33("crob-fairteew-p9","Fairteew","crob.at","https://crob.at/teams/vgc?page=9","2026-12-07",["Tatsugiri","Whimsicott","Gholdengo","Charizard","Garchomp","Incineroar"]),
+T33("crob-ghira-p9","_Ghira_","crob.at","https://crob.at/teams/vgc?page=9","2026-12-07",["Latias","Heatran","Greninja","Rillaboom","Garchomp","Zangoose"]),
+T33("crob-trevyahvgc-p9","trevyahvgc","crob.at","https://crob.at/teams/vgc?page=9","2026-12-07",["Froslass","Kingambit","Regidrago","Whimsicott","Blaziken","Basculegion"]),
+T33("crob-tanobaumvgc-p9","TanobaumVGC","crob.at","https://crob.at/teams/vgc?page=9","2026-12-14",["Heatran","Rillaboom","Basculegion","Salamence","Regirock","Ninetales-Alola"]),
+T33("crob-minopoke813-p9","minoPoke813","crob.at","https://crob.at/teams/vgc?page=9","2026-12-07",["Raichu","Whimsicott","Froslass","Rillaboom","Sneasler","Heatran"]),
+T33("crob-shio1060-p9","Shio1060","crob.at","https://crob.at/teams/vgc?page=9","2026-12-07",["Charizard","Regidrago","Whimsicott","Garchomp","Sneasler","Glimmora"]),
+T33("crob-96rh1no-to-v-p9","96rh1no_to_V","crob.at","https://crob.at/teams/vgc?page=9","2026-12-07",["Basculegion","Garchomp","Sneasler","Whimsicott","Kingambit","Charizard"]),
+T33("crob-zazido02-p9","zazido02","crob.at","https://crob.at/teams/vgc?page=9","2026-12-14",["Pelipper","Archaludon","Garchomp","Mimikyu","Heatran","Rillaboom"]),
+T33("crob-redluc2-p9","Redluc2","crob.at","https://crob.at/teams/vgc?page=9","2026-12-07",["Heatran","Regieleki","Salamence","Froslass","Sneasler","Rillaboom"])
+);
+(function(){var v={};EQUIPOS.forEach(function(e){var id=String(e.id||"").toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-+|-+$/g,"")||"equipo";if(v[id]){var n=2;while(v[id+"-"+n])n++;id=id+"-"+n;}v[id]=1;e.id=id;});})();
