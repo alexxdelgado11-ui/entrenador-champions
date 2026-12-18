@@ -3996,3 +3996,18 @@ T18("kremling-staraptor-26","Kremling",["viento afín","equilibrado"],"Mega Star
 T18("federico-latias-26","Federico Guitin",["truco especial","equilibrado"],"Mega Latias y Regigigas raros.","Odd Mega Latias and Regigigas.","Latias-Mega|Regigigas|Palafin|Terrakion|Arcanine|Gholdengo")
 );
 (()=>{const v=new Set(),s=new Set();window.EQUIPOS=window.EQUIPOS.filter(e=>{const c=(e.codigo||"").trim(),g=(e.equipo||"").split(/\n\n+/).map(b=>b.split("\n")[0].split(" @")[0].trim()).filter(Boolean).sort().join("|");if(c&&v.has(c))return false;if(g.split("|").length===6&&s.has(g))return false;if(c)v.add(c);if(g.split("|").length===6)s.add(g);return true;});})();
+/* Tanda 19 · 2026-12-18 · gcxxblog Japón, sin ID completo en la lista. Falta: ID, habilidades, objetos, movimientos y puntos. */
+const T19=(id,autor,estilos,frase,frase_en,mons)=>({id,nombre:"Equipo de "+autor,nombre_en:"Team by "+autor,codigo:"",autor,fuente:"gcxxblog (Japón)",enlace:"https://champions.gcxxblog.com/format/%e3%83%80%e3%83%96%e3%83%ab/",pais:"Japón",fecha:"2026-12-18",regulacion:"M-D",tipo:"raro",estilos,dificultad:2,frase:frase+" Falta: ID, habilidades, objetos, movimientos y puntos.",frase_en:frase_en+" Missing: ID, abilities, items, moves and stat points.",salida:[],detras:[],equipo:mons.split("|").join("\n\n")});
+window.EQUIPOS.unshift(
+T19("pokeaim-medicham-26","Pokeaim",["truco especial","equilibrado"],"Medicham y Regigigas raros.","Odd Medicham and Regigigas.","Medicham|Regigigas|Rillaboom|Milotic|Heatran-Mega|Latios"),
+T19("len-regis-26","Len",["truco especial","defensivo"],"Todos los Regis juntos.","All the Regis together.","Regigigas|Regirock|Regice|Registeel|Regieleki|Regidrago"),
+T19("manthis-greninja-26","Manthis",["nieve","defensivo"],"Greninja y Toxapex en nieve.","Greninja and Toxapex in snow.","Heatran-Mega|Greninja|Rillaboom|Toxapex|Incineroar|Ninetales-Alola"),
+T19("spaikyrai-dondozo-26","SpaikyRai",["truco especial","equilibrado"],"Dondozo con Tatsugiri y Latias.","Dondozo with Tatsugiri and Latias.","Heatran-Mega|Rillaboom|Dondozo|Tatsugiri|Latias|Regieleki"),
+T19("skillstar-dondozo-26","SKILL☆STAR",["truco especial","equilibrado"],"Dondozo con Tatsugiri y Floette Eterna.","Dondozo with Tatsugiri and Eternal Floette.","Rillaboom|Incineroar|Tatsugiri|Floette-Eternal|Heatran|Dondozo"),
+T19("pokeaimmd-regidrago-26","pokeaimMD",["viento afín","equilibrado"],"Regidrago rápido con Gholdengo.","Fast Regidrago with Gholdengo.","Regidrago|Whimsicott|Gholdengo|Raichu-Mega-Y|Rillaboom|Farigiraf"),
+T19("castorbrown-cobalion-26","Castorbrown",["nieve","equilibrado"],"Cobalion en nieve con Mega Gengar.","Cobalion in snow with Mega Gengar.","Cobalion|Rillaboom|Heatran|Ninetales-Alola|Gengar-Mega|Latias"),
+T19("cybertron-greninja-26","CybertronVGC",["nieve","equilibrado"],"Greninja y Latias en nieve.","Greninja and Latias in snow.","Latias|Heatran-Mega|Greninja|Rillaboom|Ninetales-Alola|Sneasler"),
+T19("robstar-porygon-26","Robstar-Z",["nieve","truco especial"],"Porygon-Z en nieve.","Porygon-Z in snow.","Porygon-Z|Froslass-Mega|Heatran|Rillaboom|Regieleki|Basculegion"),
+T19("robstar-regirock-26","Robstar-Z",["defensivo","truco especial"],"Regirock y Porygon-Z aguantan.","Regirock and Porygon-Z hold on.","Regirock|Rillaboom|Porygon-Z|Incineroar|Latias-Mega|Raichu-Mega-Y")
+);
+(()=>{const v=new Set(),s=new Set();window.EQUIPOS=window.EQUIPOS.filter(e=>{const c=(e.codigo||"").trim(),g=(e.equipo||"").split(/\n\n+/).map(b=>b.split("\n")[0].split(" @")[0].trim()).filter(Boolean).sort().join("|");if(c&&v.has(c))return false;if(g.split("|").length===6&&s.has(g))return false;if(c)v.add(c);if(g.split("|").length===6)s.add(g);return true;});})();
