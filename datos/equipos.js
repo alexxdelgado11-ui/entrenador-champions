@@ -5448,3 +5448,8 @@ T33("crob-yoyoh19","Yoyoh19","crob.at","https://crob.at/teams/vgc?page=69","2026
 T33("crob-mammothvgc","MammothVGC","crob.at","https://crob.at/teams/vgc?page=69","2026-12-04",["Froslass","Glaceon","Regieleki","Garchomp","Rillaboom","Heatran"]),
 T33("crob-arteartistico","ArteArtistico","crob.at","https://crob.at/teams/vgc?page=69","2026-12-12",["Golisopod","Meganium","Pelipper","Incineroar","Regidrago","Glimmora"])
 );
+
+/* Correccion 2026-12-18: identificadores internos repetidos tras las tandas nuevas. */
+(function(){var vistos={};EQUIPOS.forEach(function(e){if(vistos[e.id]){var n=2;while(vistos[e.id+"-"+n])n++;e.id=e.id+"-"+n;}vistos[e.id]=1;});})();
+
+
