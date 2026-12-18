@@ -4390,3 +4390,34 @@ T30("anaclara-gengar-26","Ana Clara","nieve","Mega Gengar en nieve.","Mega Genga
 );
 (()=>{const v=new Set(),s=new Set();window.EQUIPOS=window.EQUIPOS.filter(e=>{const c=(e.codigo||"").trim(),g=(e.equipo||"").split(/\n\n+/).map(b=>b.split("\n")[0].split(" @")[0].trim()).filter(Boolean).sort().join("|");if(c&&v.has(c))return false;if(g.split("|").length===6&&s.has(g))return false;if(c)v.add(c);if(g.split("|").length===6)s.add(g);return true;});})();
 (()=>{const v=new Set();window.EQUIPOS.forEach((e,i)=>{if(v.has(e.id))e.id=e.id+"-"+(i+1);v.add(e.id);});})();
+/* Tanda 35 · 2026-12-18 · ChampTeams comunidad M-D, sin ID en la lista. Falta: ID, habilidades, objetos, movimientos y puntos. */
+window.EQUIPOS.forEach(e=>{if(!Array.isArray(e.estilos))e.estilos=[e.estilos];});
+window.EQUIPOS.unshift(
+T30("pedroa-charizard-26","Pedro A.",["sol","viento afín"],"Charizard al sol y Regidrago rápido.","Charizard in sun and fast Regidrago.","Charizard-Mega-Y|Whimsicott|Regidrago|Sneasler|Gholdengo|Rillaboom"),
+T30("marianal-floette-26","Mariana L.",["viento afín","equilibrado"],"Floette Eterna rápida con Regidrago.","Fast Eternal Floette with Regidrago.","Floette-Eternal|Whimsicott|Regidrago|Sneasler|Incineroar|Rillaboom"),
+T30("gustavof-froslass-26","Gustavo F.",["nieve","equilibrado"],"Nieve con Sneasler.","Snow with Sneasler.","Froslass-Mega|Heatran|Basculegion|Rillaboom|Regieleki|Sneasler"),
+T30("juliac-salamence-26","Julia C.",["equilibrado","ataque total"],"Mega Salamence y Sylveon pegan.","Mega Salamence and Sylveon hit.","Salamence-Mega|Heatran|Primarina|Rillaboom|Sneasler|Sylveon"),
+T30("renatom-gengar-26","Renato M.",["nieve","equilibrado"],"Mega Gengar en nieve.","Mega Gengar in snow.","Gengar-Mega|Heatran|Rillaboom|Sneasler|Ninetales-Alola|Latias"),
+T30("larissat-dondozo-26","Larissa T.",["truco especial","equilibrado"],"Dondozo con Tatsugiri y Mega Camerupt.","Dondozo with Tatsugiri and Mega Camerupt.","Dondozo|Tatsugiri|Camerupt-Mega|Rillaboom|Farigiraf|Kingambit"),
+T30("felipeb-lluvia-26","Felipe B.",["lluvia","ataque total"],"Mega Golisopod en lluvia.","Mega Golisopod in rain.","Pelipper|Archaludon|Golisopod-Mega|Basculegion|Raichu|Sneasler"),
+T30("camilad-gardevoir-26","Camila D.",["campo psíquico","equilibrado"],"Mega Gardevoir con campo psíquico.","Mega Gardevoir with Psychic Terrain.","Gardevoir-Mega|Indeedee-F|Heatran|Rillaboom|Sneasler|Regidrago"),
+T30("rodrigop-venusaur-26","Rodrigo P.",["sol","defensivo"],"Mega Venusaur al sol aguanta.","Mega Venusaur in sun holds on.","Venusaur-Mega|Charizard-Mega-Y|Whimsicott|Garchomp|Incineroar|Basculegion"),
+T30("amandas-regigigas-26","Amanda S.",["truco especial","viento afín"],"Regigigas rápido con Whimsicott.","Fast Regigigas with Whimsicott.","Regigigas|Whimsicott|Garchomp|Floette-Eternal|Regieleki|Regidrago"),
+T30("leonardof-metagross-26","Leonardo F.",["campo psíquico","equilibrado"],"Mega Metagross con campo psíquico.","Mega Metagross with Psychic Terrain.","Metagross-Mega|Indeedee-F|Regidrago|Sneasler|Whimsicott|Basculegion"),
+T30("manuela-latias-26","Manuela R.",["defensivo","equilibrado"],"Mega Latias y Registeel aguantan.","Mega Latias and Registeel hold on.","Latias-Mega|Rillaboom|Farigiraf|Registeel|Latios|Volcarona"),
+T30("davim-lluvia-26","Davi M.",["lluvia","pantallas"],"Mega Golisopod en lluvia con pantallas.","Mega Golisopod in rain with screens.","Archaludon|Pelipper|Golisopod-Mega|Grimmsnarl|Basculegion|Sneasler"),
+T30("giovannac-arena-26","Giovanna C.",["arena","equilibrado"],"Arena con Mega Salamence.","Sand with Mega Salamence.","Excadrill|Tyranitar-Mega|Salamence-Mega|Heatran|Zangoose|Milotic"),
+T30("enricol-charizard-26","Enrico L.",["sol","campo psíquico"],"Charizard al sol con campo psíquico.","Charizard in sun with Psychic Terrain.","Charizard-Mega-Y|Indeedee-F|Metagross|Whimsicott|Sneasler|Regidrago"),
+T30("alicep-dondozo-26","Alice P.",["truco especial","equilibrado"],"Dondozo con Tatsugiri y Kingambit.","Dondozo with Tatsugiri and Kingambit.","Tatsugiri|Dondozo|Incineroar|Rillaboom|Kingambit|Farigiraf"),
+T30("bernardos-froslass-26","Bernardo S.",["nieve","equilibrado"],"Nieve con Garchomp.","Snow with Garchomp.","Froslass-Mega|Rillaboom|Heatran|Regieleki|Garchomp|Sneasler"),
+T30("helenaf-gardevoir-26","Helena F.",["campo psíquico","equilibrado"],"Mega Gardevoir con campo psíquico.","Mega Gardevoir with Psychic Terrain.","Indeedee-F|Gardevoir-Mega|Rillaboom|Heatran|Sneasler|Regidrago"),
+T30("arthurb-salamence-26","Arthur B.",["equilibrado","ataque total"],"Mega Salamence y Sylveon pegan.","Mega Salamence and Sylveon hit.","Salamence-Mega|Basculegion|Heatran|Sneasler|Rillaboom|Sylveon"),
+T30("claram-charizard-26","Clara M.",["sol","viento afín"],"Charizard al sol y Regidrago rápido.","Charizard in sun and fast Regidrago.","Charizard-Mega-Y|Regidrago|Whimsicott|Kingambit|Gholdengo|Rillaboom"),
+T30("samuelr-floette-26","Samuel R.",["viento afín","equilibrado"],"Floette Eterna rápida con Regidrago.","Fast Eternal Floette with Regidrago.","Floette-Eternal|Regidrago|Whimsicott|Incineroar|Gholdengo|Rillaboom"),
+T30("lorenac-garchomp-26","Lorena C.",["equilibrado","ataque total"],"Mega Garchomp Z y Floette Eterna pegan.","Mega Garchomp Z and Eternal Floette hit.","Garchomp-Mega-Z|Incineroar|Floette-Eternal|Rillaboom|Kingambit|Basculegion"),
+T30("miguelv-lluvia-26","Miguel V.",["lluvia","truco especial"],"Dondozo con Tatsugiri en lluvia.","Dondozo with Tatsugiri in rain.","Archaludon|Pelipper|Dondozo|Tatsugiri|Gholdengo|Basculegion"),
+T30("rebecad-heatran-26","Rebeca D.",["equilibrado","ataque total"],"Mega Heatran y Mega Salamence pegan.","Mega Heatran and Mega Salamence hit.","Heatran-Mega|Primarina|Salamence-Mega|Sneasler|Farigiraf|Rillaboom"),
+T30("daniela-gengar-26","Daniela A.",["nieve","equilibrado"],"Mega Gengar en nieve.","Mega Gengar in snow.","Gengar-Mega|Rillaboom|Heatran|Ninetales-Alola|Cobalion|Latias")
+);
+(()=>{const v=new Set(),s=new Set();window.EQUIPOS=window.EQUIPOS.filter(e=>{const c=(e.codigo||"").trim(),g=(e.equipo||"").split(/\n\n+/).map(b=>b.split("\n")[0].split(" @")[0].trim()).filter(Boolean).sort().join("|");if(c&&v.has(c))return false;if(g.split("|").length===6&&s.has(g))return false;if(c)v.add(c);if(g.split("|").length===6)s.add(g);return true;});})();
+(()=>{const v=new Set();window.EQUIPOS.forEach((e,i)=>{if(v.has(e.id))e.id=e.id+"-"+(i+1);v.add(e.id);});})();
