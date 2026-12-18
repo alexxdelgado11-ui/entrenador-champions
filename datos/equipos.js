@@ -6809,3 +6809,22 @@ T34("pclub-monty","Monty","pokemonchamp.club","https://www.pokemonchamp.club/en/
 );
 EQUIPOS.forEach(function(e){if(e.id==="pclub-ryota-otsubo-b"){e.equipo=e.equipo.replace("Tatsugiri-Droopy","Tatsugiri-Stretchy");}});
 (function(){var v={};EQUIPOS.forEach(function(e){var id=String(e.id||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"equipo";if(v[id]){var n=2;while(v[id+"-"+n])n++;id=id+"-"+n;}v[id]=1;e.id=id;});})();
+
+/* Tanda 2026-12-18 DD: pokemonchamp.club ladder p.3 dobles M-D, con codigo real. Sin sets en la lista. */
+EQUIPOS.unshift(
+T34("pclub-riopaser","Riopaser","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=3&category=ranked&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-10","WCB10JDC3M",["Sinistcha","Pelipper","Starmie","Kingambit","Dragonite","Sneasler"]),
+T34("pclub-tano","Tano","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=3&category=ranked&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-10","A4DXET79V9",["Regirock","Ninetales-Alola","Heatran","Rillaboom","Basculegion","Salamence"]),
+T34("pclub-pacchetto","Pacchetto di Fazzoletti","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=3&category=ranked&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-10","BXFXMCQBD1",["Armarouge","Flamigo","Tsareena","Sneasler","Indeedee-F","Gardevoir"]),
+T34("pclub-yanagi-d","やなぎ【Yosuke Takayanagi】","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=3&category=ranked&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-10","E3E7KDJFKN",["Rillaboom","Sneasler","Heatran","Dragonite","Metagross","Mimikyu"]),
+T34("pclub-michael-kelsch-b","Michael Kelsch","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=3&category=ranked&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-10","VCAYWC0AVD",["Ampharos","Rillaboom","Farigiraf","Incineroar","Zangoose","Primarina"]),
+T34("pclub-xiaoguang-b","小光(猪毛哥)","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=3&category=ranked&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-10","7SHYAPNC72",["Mamoswine","Absol","Camerupt","Regieleki","Sneasler","Indeedee-F"]),
+T34("pclub-shiriru-b","シリル","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=3&category=ranked&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-10","KS9H612GMJ",["Grimmsnarl","Arcanine-Hisui","Azumarill","Gholdengo","Regidrago","Venusaur"]),
+T34("pclub-makura","まくらポケ","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=3&category=ranked&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-10","2UYJJ3P3LY",["Froslass","Sneasler","Rillaboom","Glaceon","Primarina","Incineroar"]),
+T34("pclub-shuka-b","しゅうか","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=3&category=ranked&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-10","0A8VHUYB7F",["Heatran","Rillaboom","Basculegion","Dragonite","Sylveon","Sneasler"]),
+T34("pclub-xiaoguang-c","小光(猪毛哥)","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=3&category=ranked&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-10","M2MXJ8UHP6",["Excadrill","Heatran","Latios","Rillaboom","Sneasler","Tyranitar"]),
+T34("pclub-lorenzo","Lorenzo","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=3&category=ranked&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-10","1CN8TG310X",["Basculegion","Whimsicott","Sneasler","Incineroar","Regidrago","Metagross"]),
+T34("pclub-nicco3003","Nicco3003","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=3&category=ranked&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-10","C8PHW0KSX1",["Basculegion","Heatran","Kingambit","Raichu","Rillaboom","Ninetales-Alola"]),
+T34("pclub-odama","odama","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=3&category=ranked&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-07","EYEHMN5EFV",["Tyranitar","Primarina","Farigiraf","Excadrill","Salamence","Venusaur"]),
+T34("pclub-orb","ORB","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=3&category=ranked&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-06","8H454J9H1H",["Basculegion","Sinistcha","Orthworm","Meowstic","Altaria","Klefki"])
+);
+(function(){var v={};EQUIPOS.forEach(function(e){var id=String(e.id||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"equipo";if(v[id]){var n=2;while(v[id+"-"+n])n++;id=id+"-"+n;}v[id]=1;e.id=id;});})();
