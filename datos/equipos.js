@@ -4421,3 +4421,28 @@ T30("daniela-gengar-26","Daniela A.",["nieve","equilibrado"],"Mega Gengar en nie
 );
 (()=>{const v=new Set(),s=new Set();window.EQUIPOS=window.EQUIPOS.filter(e=>{const c=(e.codigo||"").trim(),g=(e.equipo||"").split(/\n\n+/).map(b=>b.split("\n")[0].split(" @")[0].trim()).filter(Boolean).sort().join("|");if(c&&v.has(c))return false;if(g.split("|").length===6&&s.has(g))return false;if(c)v.add(c);if(g.split("|").length===6)s.add(g);return true;});})();
 (()=>{const v=new Set();window.EQUIPOS.forEach((e,i)=>{if(v.has(e.id))e.id=e.id+"-"+(i+1);v.add(e.id);});})();
+/* Tanda 36 · 2026-12-18 · MetaVGC M-D, sin ID en la lista. Falta: ID, habilidades, objetos, movimientos y puntos. */
+window.EQUIPOS.unshift(
+T31("zakapuntas-gardevoir-26","zakapuntas",["campo psíquico","equilibrado"],"Mega Gardevoir con campo psíquico.","Mega Gardevoir with Psychic Terrain.","Gardevoir-Mega|Indeedee-F|Sneasler|Primarina|Garchomp|Absol"),
+T31("freshlaw-gholdengo-26","Freshlaw",["truco especial","viento afín"],"Gholdengo rápido con Flamigo.","Fast Gholdengo with Flamigo.","Gholdengo|Incineroar|Kingambit|Whimsicott|Flamigo|Tatsugiri"),
+T31("francesco-golisopod-26","Francesco Borella",["truco especial","equilibrado"],"Dondozo con Tatsugiri y Mega Golisopod.","Dondozo with Tatsugiri and Mega Golisopod.","Golisopod-Mega|Archaludon|Farigiraf|Tatsugiri|Dondozo|Regieleki"),
+T31("altkyle-salamence-26","Altkyle",["equilibrado","ataque total"],"Mega Salamence y Kingambit pegan.","Mega Salamence and Kingambit hit.","Salamence-Mega|Sneasler|Raichu|Arcanine|Kingambit|Rillaboom"),
+T31("lpz-charizard-26","LpZ",["sol","campo psíquico"],"Charizard al sol con campo psíquico.","Charizard in sun with Psychic Terrain.","Charizard|Metagross|Regidrago|Sneasler|Indeedee-F|Whimsicott"),
+T31("lavender-metagross-26","Lavender",["campo psíquico","viento afín"],"Mega Metagross con campo psíquico.","Mega Metagross with Psychic Terrain.","Whimsicott|Metagross-Mega|Regidrago|Sneasler|Indeedee|Charizard"),
+T31("iamro-charizard-26","iam_ro",["sol","campo psíquico"],"Charizard al sol con campo psíquico.","Charizard in sun with Psychic Terrain.","Whimsicott|Regidrago|Indeedee-F|Sneasler|Charizard|Metagross"),
+T31("kremling-staraptor2-26","Kremling",["viento afín","equilibrado"],"Mega Staraptor rápido con Regidrago.","Fast Mega Staraptor with Regidrago.","Staraptor-Mega|Regidrago|Arcanine|Gholdengo|Kingambit|Whimsicott"),
+T31("federico-latias2-26","Federico Guitin",["truco especial","equilibrado"],"Mega Latias y Regigigas raros.","Odd Mega Latias and Regigigas.","Latias-Mega|Regigigas|Palafin|Terrakion|Arcanine|Gholdengo"),
+T31("meganvglc-glimmora2-26","MeganVGC",["viento afín","ataque total"],"Mega Glimmora y Mega Staraptor con Whimsicott.","Mega Glimmora and Mega Staraptor with Whimsicott.","Glimmora-Mega|Staraptor-Mega|Hydreigon|Gholdengo|Whimsicott|Primarina"),
+T31("aerxdri-heatran-26","aerxdri",["equilibrado","ataque total"],"Mega Heatran y Floette Eterna pegan.","Mega Heatran and Eternal Floette hit.","Heatran|Floette-Eternal|Regieleki|Staraptor|Basculegion|Regidrago"),
+T31("dimkakoren-lluvia2-26","Dimkakoren",["lluvia","ataque total"],"Mega Golisopod en lluvia.","Mega Golisopod in rain.","Basculegion|Pelipper|Archaludon|Golisopod-Mega|Raichu|Sneasler"),
+T31("vinnmax-salamence2-26","vinnmax46",["equilibrado","ataque total"],"Mega Salamence y Kingambit pegan.","Mega Salamence and Kingambit hit.","Basculegion|Salamence-Mega|Heatran|Sneasler|Kingambit|Rillaboom"),
+T31("ursavo-decidueye2-26","UrsavoGN",["equilibrado","ataque total"],"Decidueye de Hisui y Mega Latias pegan.","Hisuian Decidueye and Mega Latias hit.","Decidueye-Hisui|Incineroar|Kingambit|Raichu|Basculegion|Latias-Mega"),
+T31("rikku-mawile2-26","rikku",["equilibrado","ataque total"],"Mega Mawile y Mega Garchomp Z con Farigiraf.","Mega Mawile and Mega Garchomp Z with Farigiraf.","Mawile-Mega|Incineroar|Garchomp|Rillaboom|Farigiraf|Basculegion"),
+T31("jnrsalvador-floette2-26","jnrsalvador",["equilibrado","ataque total"],"Floette Eterna y Garchomp pegan.","Eternal Floette and Garchomp hit.","Incineroar|Rillaboom|Basculegion|Sneasler|Floette-Eternal|Garchomp"),
+T31("x508-lluvia2-26","x508",["lluvia","pantallas"],"Mega Golisopod en lluvia con pantallas.","Mega Golisopod in rain with screens.","Raichu|Archaludon|Pelipper|Grimmsnarl|Golisopod-Mega|Basculegion"),
+T31("scarlett-golisopod2-26","Scarlett01",["lluvia","pantallas"],"Mega Golisopod en lluvia con pantallas.","Mega Golisopod in rain with screens.","Golisopod-Mega|Raichu|Archaludon|Pelipper|Basculegion|Grimmsnarl"),
+T31("treecko-swampert2-26","Treecko25",["lluvia","equilibrado"],"Mega Swampert en lluvia.","Mega Swampert in rain.","Swampert-Mega|Golisopod|Pelipper|Archaludon|Farigiraf|Rillaboom"),
+T31("decvgc-goodra2-26","DecVGC",["truco especial","defensivo"],"Goodra raro y Mega Scovillain.","Odd Goodra and Mega Scovillain.","Goodra|Scovillain-Mega|Klefki|Rillaboom|Primarina|Scrafty")
+);
+(()=>{const v=new Set(),s=new Set();window.EQUIPOS=window.EQUIPOS.filter(e=>{const c=(e.codigo||"").trim(),g=(e.equipo||"").split(/\n\n+/).map(b=>b.split("\n")[0].split(" @")[0].trim()).filter(Boolean).sort().join("|");if(c&&v.has(c))return false;if(g.split("|").length===6&&s.has(g))return false;if(c)v.add(c);if(g.split("|").length===6)s.add(g);return true;});})();
+(()=>{const v=new Set();window.EQUIPOS.forEach((e,i)=>{if(v.has(e.id))e.id=e.id+"-"+(i+1);v.add(e.id);});})();
