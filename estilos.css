@@ -259,3 +259,7 @@ img.ti{max-width:44px}img.ca{max-width:26px}img.it{max-width:28px}
 .bola{width:54px;height:54px;border-radius:50%;background:linear-gradient(#e3350d 0 46%,#222 46% 54%,#fff 54%);border:3px solid #222;display:grid;place-items:center;font-size:24px;font-weight:800;color:#222;padding:0;overflow:hidden}
 .bola img{width:46px;height:46px;object-fit:contain;background:rgba(255,255,255,.85);border-radius:50%}
 @media(max-width:760px){#i-c{display:none}.bola{width:50px;height:50px}}
+.hero{height:auto!important;min-height:0!important;overflow:visible!important}
+.he{overflow:visible!important;padding-bottom:24px!important}
+#bolas{display:flex!important;visibility:visible!important;opacity:1!important}
+#i-c{display:none!important}
