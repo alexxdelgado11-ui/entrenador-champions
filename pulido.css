@@ -1,0 +1,76 @@
+#eq,#eq2,#eq2>*{min-width:0}
+#eq #eq2{gap:10px!important}
+#eq2 .dosc{align-items:end}
+#eq2 input{min-width:0;width:100%;font-size:16px}
+#eq2 .six .pk{min-height:100px;padding:6px 2px;gap:3px;overflow-wrap:anywhere;grid-template-columns:minmax(0,1fr)}
+#eq2 .six .pk>*{max-width:100%;line-height:1.25}
+#eq2 .six .pk .f{--s:50px!important}
+#eq2 .acciones6{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#eq2 .acciones6 button,#eq2 .herramientas4 button{min-height:46px;font-size:15px;line-height:1.25;padding:8px 4px;overflow-wrap:anywhere}
+#eq2 .pasos6 summary{cursor:pointer;padding:9px 0;font-size:15px}
+#eq2 .acc3:empty{display:none}
+#eq2 .ayuda4{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;line-height:1.45}
+.ayuda4 .opciones4 button{height:auto;white-space:normal}
+.ayuda4 .opciones4 button span{min-width:0}
+@media(max-width:680px){
+ #eq2 .herramientas4{grid-template-columns:1fr 1.4fr 1fr}
+ #eq2 .herramientas4 #montar4{grid-column:auto;grid-row:auto}
+ #eq2 .dosc{display:grid;grid-template-columns:1fr 1.2fr;gap:8px}
+ #eq2 .dosc>*{min-width:0}
+ #eq2 .dosc button{padding:5px;font-size:14px;min-height:46px}
+ #eq2 .acciones6 button,#eq2 .herramientas4 button{font-size:14px}
+ #eq2 .six{gap:5px}
+ #eq2 .six .pk b{font-size:13px}
+ #eq2 .six .pk small{font-size:12px}
+ .ayuda4 .opciones4{grid-template-columns:1fr}
+}
+#directos .marcador b,#directos time{font-family:system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#directos .plantel .f{--s:min(96cqw,76px)!important}
+#directos .plantel .pkimg{width:100%;height:100%;animation:none;transform:none}
+#directos .plantel button{aspect-ratio:auto}
+#directos .plantel{grid-template-columns:repeat(3,minmax(0,1fr))}
+#directos .golpe span{min-width:0;overflow-wrap:anywhere}
+#directos .corregir{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#directos .corregir button{padding:8px;overflow-wrap:anywhere}
+#directos .lector{display:grid;gap:10px}
+#directos #lectura{width:100%;max-height:230px;background:#12062a}
+#directos .marcador{padding:.55em}
+#directos .marcador b{white-space:nowrap}
+#directos .marcador time{font-size:1.25em}
+@media(max-width:420px){
+ #directos #escena:not(.vertical) .plantel{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+:is(.solo-obs,.en-vivo) #escena{background:transparent!important;padding:0.6vw;height:100svh;min-height:0;box-sizing:border-box;align-content:start;width:100%;max-width:none;aspect-ratio:auto}
+:is(.solo-obs,.en-vivo) #escena #duelo{display:grid;grid-template-columns:31% 12% 31%;justify-content:space-between;align-items:start;font-size:1cqw;gap:0}
+:is(.solo-obs,.en-vivo) #escena :is(.bando,.marcador){background:rgba(15,6,36,.57);border:0;text-shadow:0 1px 3px #000,0 0 4px #000;padding:.45em .7em;border-radius:.9em;gap:.22em}
+:is(.solo-obs,.en-vivo) #escena .bando{grid-template-columns:repeat(2,minmax(0,1fr));align-items:center}
+:is(.solo-obs,.en-vivo) #escena .bando>strong{display:none}
+:is(.solo-obs,.en-vivo) #escena .bando>b{grid-column:1/-1;color:var(--ac)}
+:is(.solo-obs,.en-vivo) #escena .plantel{grid-column:1/-1;grid-template-columns:repeat(6,minmax(0,1fr))}
+:is(.solo-obs,.en-vivo) #escena .plantel button{min-height:0;background:transparent;padding:0}
+:is(.solo-obs,.en-vivo) #escena .plantel .f{--s:min(90cqw,3.35em)!important}
+:is(.solo-obs,.en-vivo) #escena .golpe{display:flex;padding:.12em 0;gap:.3em;line-height:1.15;font-size:.92em;margin-right:.35em}
+:is(.solo-obs,.en-vivo) #escena .marcador b{font-size:1.6em}
+:is(.solo-obs,.en-vivo) #escena.vertical #duelo{grid-template-columns:49% 49%;font-size:2.55cqw;grid-template-rows:auto 1fr;height:100%}
+:is(.solo-obs,.en-vivo) #escena.vertical .bando{grid-template-columns:1fr;align-self:end}
+:is(.solo-obs,.en-vivo) #escena.vertical .marcador{justify-self:center;gap:1em;grid-row:1;grid-column:1/-1;display:flex}
+.en-vivo #salirGrande{position:fixed;bottom:8px;right:8px;z-index:7;opacity:.7}
+.en-vivo #escena.vertical{padding-bottom:66px}
+
+#eq2 .av4{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));align-items:start}
+#eq2 .av4 .box,#eq2 .av4 .avi li span{min-width:0;overflow-wrap:anywhere}
+#eq2 .av4 .avi li{height:auto;align-items:baseline;line-height:1.5}
+#eq2 .av4 .avi li>b{flex:none}
+#eq2 .av4 p{line-height:1.65}
+.solo-obs #escena.vertical #duelo .golpe{display:flex}
+:is(.solo-obs,.en-vivo) #escena .bando{column-gap:.8em}
+:is(.solo-obs,.en-vivo) #escena .golpe:nth-of-type(even){padding-right:.4em}
+@media(max-width:680px){
+ #eq2 .titulo4 h2{display:none}
+ #eq2 .titulo4{display:grid;grid-template-columns:1.6fr 1fr}
+ #eq2 .titulo4 button{padding:7px;min-height:44px}
+ #eq2 .six .pk .f{--s:42px!important}
+ #eq2 .six .pk{min-height:90px}
+ #eq2 .six .pk small{line-height:1.15}
+ #eq2 .dosc label{font-size:13px}
+}
