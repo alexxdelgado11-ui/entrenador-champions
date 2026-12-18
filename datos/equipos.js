@@ -6737,3 +6737,18 @@ T33("crob-nasta07-p19","NASTA07","crob.at","https://crob.at/teams/vgc?page=19","
 T33("crob-leonnxr-p19","LeonnXR","crob.at","https://crob.at/teams/vgc?page=19","2026-12-11",["Gengar","Garchomp","Incineroar","Sneasler","Whimsicott","Milotic"])
 );
 (function(){var v={};EQUIPOS.forEach(function(e){var id=String(e.id||"").toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-+|-+$/g,"")||"equipo";if(v[id]){var n=2;while(v[id+"-"+n])n++;id=id+"-"+n;}v[id]=1;e.id=id;});})();
+
+/* Tanda 2026-12-18 DA: pokemonchamp.club comunidad dobles M-D, con codigo real. Sin sets en la lista: faltan habilidades, movimientos, objetos y puntos. */
+function T34(id,autor,fuente,enlace,fecha,codigo,mons){var e=T33(id,autor,fuente,enlace,fecha,mons);e.codigo=codigo;return e;}
+EQUIPOS.unshift(
+T34("pclub-sor9ry","Sor9ry","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?category=community&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-11","YEB28AKP7X",["Gengar","Whimsicott","Primarina","Garchomp","Incineroar","Archaludon"]),
+T34("pclub-dave-cognetta","Dave Cognetta デス","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?category=community&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-11","YBEYMND4U8",["Torkoal","Charizard","Venusaur","Whimsicott","Garchomp","Kingambit"]),
+T34("pclub-johnny","Johnny","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?category=community&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-10","L2H5L83B8D",["Garchomp","Froslass","Primarina","Regieleki","Incineroar","Rillaboom"]),
+T34("pclub-ryota-otsubo","Ryota Otsubo","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?category=community&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-10","KRYK7G7E7G",["Delphox","Whimsicott","Primarina","Garchomp","Incineroar","Rillaboom"]),
+T34("pclub-sara","こもりん | Sara","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?category=community&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-10","7D6UYK3S8S",["Metagross","Maushold","Whimsicott","Tyranitar","Garchomp","Incineroar"]),
+T34("pclub-umbra","アルカナ | Umbra","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?category=community&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-09","W4E39W5D3U",["Armarouge","Indeedee-F","Excadrill","Tyranitar","Farigiraf","Annihilape"]),
+T34("pclub-ryota-otsubo-b","Ryota Otsubo","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?category=community&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-09","E2S8DY8VBD",["Camerupt","Dondozo","Mimikyu","Tatsugiri-Droopy","Flamigo","Gourgeist"]),
+T34("pclub-justin-tang","Justin Tang","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?category=community&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-09","7P4B5Y4C9G",["Kingambit","Farigiraf","Salamence","Sylveon","Zangoose","Camerupt"]),
+T34("pclub-trashstarsha","trashstarsha","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?category=community&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-09","3F2E6Y6D9J",["Froslass","Sneasler","Regieleki","Heatran","Rillaboom","Latias"])
+);
+(function(){var v={};EQUIPOS.forEach(function(e){var id=String(e.id||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"equipo";if(v[id]){var n=2;while(v[id+"-"+n])n++;id=id+"-"+n;}v[id]=1;e.id=id;});})();
