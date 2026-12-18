@@ -254,3 +254,4 @@ img,svg,video{max-width:100%}
 .set em img.ca{width:22px!important;height:22px!important;object-fit:contain!important}
 .set small img.it{width:24px!important;height:24px!important;object-fit:contain!important;vertical-align:-7px!important}
 img.ti{max-width:44px}img.ca{max-width:26px}img.it{max-width:28px}
+.ban{gap:4px!important}.ban .hue span{font-size:10.5px!important;line-height:1.15!important;overflow-wrap:anywhere!important}
