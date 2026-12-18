@@ -38,3 +38,6 @@
 <script src="juego/imagenes.js?v=20261217c"></script>
 <script src="juego/calc.js"></script>
 <script src="app.js?v=20261217cDEFGLJ"></script></body></html>
+
+<style>#canicas{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0 8px;position:relative;z-index:5}.canica{width:92px;height:92px;border-radius:50%;border:3px solid rgba(255,255,255,.9);background:radial-gradient(circle at 32% 26%,#fff 0 12%,rgba(190,235,255,.6) 30%,rgba(70,150,190,.3) 60%,rgba(20,70,110,.5));box-shadow:inset -14px -18px 28px rgba(10,50,90,.35),inset 10px 12px 22px rgba(255,255,255,.8),0 14px 28px rgba(0,0,0,.35);color:#21c55d;font-size:46px;font-weight:900;display:grid;place-items:center;cursor:pointer;padding:0}@media(max-width:760px){#canicas{justify-content:center;gap:8px}.canica{width:52px;height:52px;font-size:28px}}</style>
+<script>setInterval(function(){var he=document.querySelector('.he');if(!he||document.getElementById('canicas'))return;var d=document.createElement('div');d.id='canicas';for(var i=0;i<6;i++){var b=document.createElement('button');b.className='canica';b.textContent='+';b.setAttribute('aria-label','Elegir Pokémon para mi equipo');b.onclick=function(){location.hash='equipo'};d.appendChild(b)}var p=he.querySelector('p');if(p&&p.parentNode===he)p.after(d);else he.appendChild(d)},500)</script>
