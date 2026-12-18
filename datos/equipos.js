@@ -7498,3 +7498,26 @@ T33("pclub-federico-guitin","Federico Guitin","pokemonchamp.club","https://www.p
 T33("pclub-viophoenixvgc","VioPhoenixVGC","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=1&category=featured&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-18",["Arcanine","Whimsicott","Basculegion","Latias","Maushold","Sneasler"])
 );
 (function(){var v={};EQUIPOS.forEach(function(e){var id=String(e.id||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"equipo";if(v[id]){var n=2;while(v[id+"-"+n])n++;id=id+"-"+n;}v[id]=1;e.id=id;});})();
+
+/* Correccion EE segun lista completa pokemonchamp.club dobles M-D p.1. */
+(function(){var C={
+"pclub-kaito":["RYVVXSDEJC",["Salamence","Sneasler","Armarouge","Regidrago","Primarina","Indeedee-F"]],
+"pclub-botty":["",["Raichu","Staraptor","Heatran","Rillaboom","Basculegion","Ninetales-Alola"]],
+"pclub-ibrahimm":["",["Regidrago","Metagross","Indeedee-F","Quaquaval","Rillaboom","Talonflame"]],
+"pclub-darthmorton":["",["Floette-Eternal","Incineroar","Rillaboom","Basculegion","Sneasler","Regieleki"]],
+"pclub-ryota-otsubo-b":["KHNS19LFDV",["Farigiraf","Camerupt","Regidrago","Rillaboom","Primarina","Zangoose"]],
+"pclub-shuka":["0NWQ38QVE8",["Sneasler","Incineroar","Charizard","Regidrago","Whimsicott","Basculegion"]],
+"pclub-noktuska":["",["Pelipper","Venusaur","Archaludon","Metagross","Grimmsnarl","Charizard"]],
+"pclub-merko":["",["Primarina","Sneasler","Tyranitar","Rillaboom","Heatran","Skarmory"]],
+"pclub-kyler101":["",["Kingambit","Whimsicott","Charizard","Regidrago","Glimmora","Farigiraf"]],
+"pclub-ilmuga":["",["Froslass","Regieleki","Heatran","Rillaboom","Sneasler","Dragapult"]],
+"pclub-aaroncito4":["",["Whimsicott","Garchomp","Floette-Eternal","Basculegion","Charizard","Incineroar"]],
+"pclub-j29reborn":["",["Whimsicott","Regidrago","Indeedee-F","Sneasler","Charizard","Metagross"]],
+"pclub-frogo-d":["",["Raichu","Camerupt","Primarina","Incineroar","Rillaboom","Farigiraf"]],
+"pclub-begonia17":["",["Raichu","Pelipper","Archaludon","Golisopod","Grimmsnarl","Basculegion"]],
+"pclub-evan-m":["",["Floette-Eternal","Raichu","Basculegion","Rillaboom","Incineroar","Volcarona"]],
+"pclub-kremling":["",["Staraptor","Regidrago","Arcanine-Hisui","Gholdengo","Kingambit","Whimsicott"]],
+"pclub-lavender":["",["Whimsicott","Metagross","Regidrago","Sneasler","Indeedee-M","Charizard"]],
+"pclub-federico-guitin":["",["Latias","Regigigas","Palafin","Terrakion","Arcanine","Gholdengo"]],
+"pclub-viophoenixvgc":["",["Regidrago","Ninetales-Alola","Rillaboom","Gengar","Kingambit","Sneasler"]]};
+EQUIPOS.forEach(function(e){var c=C[e.id];if(c){e.codigo=c[0];e.equipo=c[1].join("\n\n");e.frase="Equipo dobles M-D con "+c[1][0]+", "+c[1][1]+" y "+c[1][2]+" al frente.";e.frase_en="M-D doubles team led by "+c[1][0]+", "+c[1][1]+" and "+c[1][2]+".";}});})();
