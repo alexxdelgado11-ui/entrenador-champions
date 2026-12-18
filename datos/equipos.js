@@ -6554,3 +6554,27 @@ T33("crob-ribe88-p10","ribe88","crob.at","https://crob.at/teams/vgc?page=10","20
 T33("crob-sahil-p10","Sahil","crob.at","https://crob.at/teams/vgc?page=10","2026-12-07",["Charizard","Liepard","Kingambit","Rillaboom","Cobalion","Dragonite"])
 );
 (function(){var v={};EQUIPOS.forEach(function(e){var id=String(e.id||"").toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-+|-+$/g,"")||"equipo";if(v[id]){var n=2;while(v[id+"-"+n])n++;id=id+"-"+n;}v[id]=1;e.id=id;});})();
+
+/* Tanda 2026-12-18 CR: crob.at p.11. Sin ID ni sets en la lista: codigo vacio. */
+EQUIPOS.unshift(
+T33("crob-ryoma-okamoto-p11","Ryoma Okamoto","crob.at","https://crob.at/teams/vgc?page=11","2026-12-15",["Regidrago","Sneasler","Whimsicott","Charizard","Garchomp","Kingambit"]),
+T33("crob-chaelvgc-p11","ChaelVGC","crob.at","https://crob.at/teams/vgc?page=11","2026-12-07",["Gengar","Incineroar","Politoed","Rillaboom","Dondozo","Tatsugiri"]),
+T33("crob-abelpoke49r-p11","Abelpoke49R","crob.at","https://crob.at/teams/vgc?page=11","2026-12-07",["Charizard","Heatran","Torkoal","Farigiraf","Garchomp","Milotic"]),
+T33("crob-toya-imazu-p11","Toya Imazu","crob.at","https://crob.at/teams/vgc?page=11","2026-12-07",["Dondozo","Tatsugiri-Droopy","Froslass","Regice","Kingambit","Glimmora"]),
+T33("crob-poke-sky39-p11","Poke_Sky39","crob.at","https://crob.at/teams/vgc?page=11","2026-12-14",["Metagross","Regidrago","Indeedee-F","Whimsicott","Sneasler","Heatran"]),
+T33("crob-0602yuya-p11","0602Yuya","crob.at","https://crob.at/teams/vgc?page=11","2026-12-07",["Regice","Froslass","Basculegion","Garchomp","Heatran","Primarina"]),
+T33("crob-07tsy-p11","07tsy","crob.at","https://crob.at/teams/vgc?page=11","2026-12-15",["Heatran","Salamence","Rillaboom","Basculegion","Sneasler","Froslass"]),
+T33("crob-danyul-yt-p11","Danyul_YT","crob.at","https://crob.at/teams/vgc?page=11","2026-12-07",["Tatsugiri-Stretchy","Dondozo","Whimsicott","Terrakion","Gholdengo","Charizard"]),
+T33("crob-james-baek-p11","James Baek","crob.at","https://crob.at/teams/vgc?page=11","2026-12-07",["Latias","Heatran","Ninetales-Alola","Rillaboom","Basculegion","Pawmot"]),
+T33("crob-alex-collins-p11","Alex Collins","crob.at","https://crob.at/teams/vgc?page=11","2026-12-14",["Kangaskhan","Farigiraf","Torkoal","Sylveon","Dondozo","Tatsugiri"]),
+T33("crob-eisuke-nakayama-p11","Eisuke Nakayama","crob.at","https://crob.at/teams/vgc?page=11","2026-12-07",["Absol","Indeedee","Whimsicott","Sneasler","Regidrago","Metagross"]),
+T33("crob-roasis2802-p11","roasis2802","crob.at","https://crob.at/teams/vgc?page=11","2026-12-14",["Regice","Froslass","Primarina","Terrakion","Volcarona","Rillaboom"]),
+T33("crob-rod-p11","Rod","crob.at","https://crob.at/teams/vgc?page=11","2026-12-07",["Tyranitar","Floette-Eternal","Excadrill","Cobalion","Latias","Rillaboom"]),
+T33("crob-fairteew-p11","Fairteew","crob.at","https://crob.at/teams/vgc?page=11","2026-12-07",["Whimsicott","Regidrago","Charizard","Basculegion","Kingambit","Incineroar"]),
+T33("crob-michael-kelsch-p11","Michael Kelsch","crob.at","https://crob.at/teams/vgc?page=11","2026-12-07",["Latios","Annihilape","Raichu","Rillaboom","Ninetales-Alola","Heatran"]),
+T33("crob-matteo-ghisini-p11","Matteo Ghisini","crob.at","https://crob.at/teams/vgc?page=11","2026-12-14",["Heatran","Staraptor","Raichu","Rillaboom","Primarina","Mamoswine"]),
+T33("crob-sarapoke0914-p11","Sarapoke0914","crob.at","https://crob.at/teams/vgc?page=11","2026-12-14",["Latios","Volcarona","Latias","Rillaboom","Registeel","Farigiraf"]),
+T33("crob-chakowanwann-p11","chakowanwann","crob.at","https://crob.at/teams/vgc?page=11","2026-12-07",["Gengar","Floette-Eternal","Latias","Heatran","Rillaboom","Basculegion"]),
+T33("crob-tayson-p11","Tayson","crob.at","https://crob.at/teams/vgc?page=11","2026-12-07",["Heatran","Latios","Rillaboom","Primarina","Garchomp","Basculegion"])
+);
+(function(){var v={};EQUIPOS.forEach(function(e){var id=String(e.id||"").toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-+|-+$/g,"")||"equipo";if(v[id]){var n=2;while(v[id+"-"+n])n++;id=id+"-"+n;}v[id]=1;e.id=id;});})();
