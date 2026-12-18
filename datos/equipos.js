@@ -3856,3 +3856,21 @@ T12("periko-dondozo-26","periko13","",["truco especial","nieve"],"Dondozo con Ta
 T12("ariel-lopunny-26","Ariel","",["ataque total","equilibrado"],"Mega Lopunny y Mega Blaziken pegan.","Mega Lopunny and Mega Blaziken hit.","Lopunny-Mega|Blaziken-Mega|Terrakion|Annihilape|Gallade|Sneasler")
 );
 (()=>{const v=new Set(),s=new Set();window.EQUIPOS=window.EQUIPOS.filter(e=>{const c=(e.codigo||"").trim(),g=(e.equipo||"").split(/\n\n+/).map(b=>b.split("\n")[0].split(" @")[0].trim()).filter(Boolean).sort().join("|");if(c&&v.has(c))return false;if(g.split("|").length===6&&s.has(g))return false;if(c)v.add(c);if(g.split("|").length===6)s.add(g);return true;});})();
+/* Tanda 13 · 2026-12-18 · pokemonchampionsreplicateams.com, sin ID en la lista. Falta: ID, habilidades, objetos, movimientos y puntos. */
+const T13=(id,autor,pais,estilos,frase,frase_en,mons)=>({id,nombre:"Equipo de "+autor,nombre_en:"Team by "+autor,codigo:"",autor,fuente:"PokeReplicas",enlace:"https://pokemonchampionsreplicateams.com/",pais,fecha:"2026-12-18",regulacion:"M-D",tipo:"raro",estilos,dificultad:2,frase:frase+" Falta: ID, habilidades, objetos, movimientos y puntos.",frase_en:frase_en+" Missing: ID, abilities, items, moves and stat points.",salida:[],detras:[],equipo:mons.split("|").join("\n\n")});
+window.EQUIPOS.unshift(
+T13("viswa-latios-26","Viswa R","India",["campo psíquico","sol"],"Latios y Armarouge con campo psíquico.","Latios and Armarouge with Psychic Terrain.","Latios|Charizard|Gholdengo|Armarouge|Indeedee-F|Whimsicott"),
+T13("queirozeco-dondozo-26","queirozeco","",["truco especial","equilibrado"],"Dondozo con Tatsugiri y Staraptor.","Dondozo with Tatsugiri and Staraptor.","Raichu|Staraptor|Dondozo|Glimmora|Tatsugiri|Heatran"),
+T13("jamesbaek-volcarona-26","James Baek","",["nieve","defensivo"],"Volcarona y Toxapex en nieve.","Volcarona and Toxapex in snow.","Incineroar|Zangoose|Froslass|Toxapex|Garchomp|Volcarona"),
+T13("pokereplicas-latias-26","PokeReplicas","",["nieve","ataque total"],"Latias en nieve con Sneasler.","Latias in snow with Sneasler.","Froslass|Regieleki|Rillaboom|Sneasler|Heatran|Latias"),
+T13("cybertron-greninja-26","CybertronVGC","",["nieve","equilibrado"],"Greninja y Latias en nieve.","Greninja and Latias in snow.","Latias|Heatran|Greninja|Rillaboom|Ninetales-Alola|Sneasler"),
+T13("pokereplicas-greninja-26","PokeReplicas","",["equilibrado","ataque total"],"Greninja y Regidrago pegan.","Greninja and Regidrago hit.","Sneasler|Sinistcha|Rillaboom|Heatran|Regidrago|Greninja"),
+T13("panfro-regice-26","PanFro","",["nieve","equilibrado"],"Regice en nieve con Sneasler.","Regice in snow with Sneasler.","Froslass|Regice|Basculegion|Sneasler|Heatran|Rillaboom"),
+T13("jamesbaek-froslass-26","James Baek","",["nieve","equilibrado"],"Froslass pone nieve y Garchomp pega.","Froslass sets snow and Garchomp hits.","Regieleki|Garchomp|Froslass|Primarina|Heatran|Rillaboom"),
+T13("eminent-dondozo-26","Eminent","",["lluvia","truco especial"],"Dondozo con Tatsugiri en lluvia.","Dondozo with Tatsugiri in rain.","Dondozo|Tatsugiri|Pelipper|Archaludon|Raichu|Gholdengo"),
+T13("shuuka-charizard-26","Shuuka","",["sol","viento afín"],"Charizard al sol y Regidrago rápido.","Charizard in sun and fast Regidrago.","Charizard|Garchomp|Whimsicott|Regidrago|Sylveon|Basculegion"),
+T13("ste-grumpig-26","Ste","",["truco especial","pantallas"],"Grumpig raro con pantallas de Grimmsnarl.","Odd Grumpig with Grimmsnarl screens.","Grumpig|Charizard|Incineroar|Tsareena|Sneasler|Grimmsnarl"),
+T13("enzo-camerupt-26","IHaveAnEnzo","",["espacio raro","equilibrado"],"Camerupt lento con Farigiraf.","Slow Camerupt with Farigiraf.","Farigiraf|Camerupt|Rillaboom|Primarina|Raichu|Zangoose"),
+T13("unknown-regice-26","Unknown","",["nieve","truco especial"],"Regice y Scrafty en nieve.","Regice and Scrafty in snow.","Regieleki|Froslass|Regice|Heatran|Basculegion|Scrafty")
+);
+(()=>{const v=new Set(),s=new Set();window.EQUIPOS=window.EQUIPOS.filter(e=>{const c=(e.codigo||"").trim(),g=(e.equipo||"").split(/\n\n+/).map(b=>b.split("\n")[0].split(" @")[0].trim()).filter(Boolean).sort().join("|");if(c&&v.has(c))return false;if(g.split("|").length===6&&s.has(g))return false;if(c)v.add(c);if(g.split("|").length===6)s.add(g);return true;});})();
