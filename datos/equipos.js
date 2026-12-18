@@ -6206,3 +6206,24 @@ T33("crob-jido-p104","Jido","crob.at","https://crob.at/teams/vgc?page=104","2026
 T33("crob-whimsey-p104","Whimsey","crob.at","https://crob.at/teams/vgc?page=104","2026-12-07",["Heatran","Farigiraf","Ninetales-Alola","Staraptor","Basculegion","Raichu"]),
 T33("crob-ramadankareem-p104","Ramadankareem","crob.at","https://crob.at/teams/vgc?page=104","2026-12-14",["Volcarona","Dondozo","Kingambit","Glimmora","Tatsugiri","Staraptor"])
 );
+
+/* Tanda 2026-12-18 CB: crob.at p.105. Sin ID ni sets en la lista: codigo vacio. */
+EQUIPOS.unshift(
+T33("crob-rikuteseduse-p105","RikuTeSeduse","crob.at","https://crob.at/teams/vgc?page=105","2026-12-05",["Registeel","Scovillain","Rillaboom","Staraptor","Garchomp","Ninetales-Alola"]),
+T33("crob-t-atr-odrigan-p105","T-ATR oDrigan","crob.at","https://crob.at/teams/vgc?page=105","2026-12-07",["Dondozo","Tatsugiri","Grimmsnarl","Latias","Rillaboom","Raichu"]),
+T33("crob-tricki-p105","Tricki","crob.at","https://crob.at/teams/vgc?page=105","2026-12-11",["Metagross","Regidrago","Whimsicott","Gallade","Farigiraf","Heatran"]),
+T33("crob-solrak-p105","SolraK","crob.at","https://crob.at/teams/vgc?page=105","2026-12-13",["Froslass","Heatran","Rillaboom","Regieleki","Corviknight","Garchomp"]),
+T33("crob-ragindevonian-p105","RaginDevonian","crob.at","https://crob.at/teams/vgc?page=105","2026-12-04",["Dondozo","Tatsugiri-Stretchy","Glimmora","Whimsicott","Salamence","Regieleki"]),
+T33("crob-lighthouses-p105","lighthouses","crob.at","https://crob.at/teams/vgc?page=105","2026-12-12",["Froslass","Heatran","Rillaboom","Garchomp","Sneasler","Whimsicott"]),
+T33("crob-0zeru-p105","0Zeru","crob.at","https://crob.at/teams/vgc?page=105","2026-12-14",["Floette-Eternal","Incineroar","Rillaboom","Garchomp","Basculegion","Sneasler"]),
+T33("crob-koalina-p105","Koalina","crob.at","https://crob.at/teams/vgc?page=105","2026-12-05",["Charizard","Aerodactyl","Garchomp","Sylveon","Kingambit","Farigiraf"]),
+T33("crob-nepo-p105","Nepo","crob.at","https://crob.at/teams/vgc?page=105","2026-12-07",["Blaziken","Froslass","Farigiraf","Primarina","Rillaboom","Sneasler"]),
+T33("crob-gamebreaker34-p105","GameBreaker34","crob.at","https://crob.at/teams/vgc?page=105","2026-12-12",["Heatran","Garchomp","Regieleki","Whimsicott","Terrakion","Rillaboom"]),
+T33("crob-teddy108059-p105","teddy108059","crob.at","https://crob.at/teams/vgc?page=105","2026-12-13",["Froslass","Sneasler","Regieleki","Heatran","Latias","Rillaboom"]),
+T33("crob-blck-p105","Blck","crob.at","https://crob.at/teams/vgc?page=105","2026-12-05",["Swampert","Rillaboom","Sneasler","Primarina","Gholdengo","Whimsicott"]),
+T33("crob-starriii-p105","Starriii","crob.at","https://crob.at/teams/vgc?page=105","2026-12-04",["Spiritomb","Golisopod","Politoed","Goodra","Tatsugiri","Regidrago"]),
+T33("crob-mongju-p105","Mongju","crob.at","https://crob.at/teams/vgc?page=105","2026-12-12",["Heatran","Regieleki","Basculegion","Hydreigon","Sneasler","Ninetales-Alola"]),
+T33("crob-jef69-p105","jef69","crob.at","https://crob.at/teams/vgc?page=105","2026-12-15",["Mawile","Farigiraf","Primarina","Rillaboom","Heatran","Raichu"])
+);
+/* Correccion final 2026-12-18: identificadores unicos en minusculas. */
+(function(){var v={};EQUIPOS.forEach(function(e){var id=String(e.id||"").toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-+|-+$/g,"")||"equipo";if(v[id]){var n=2;while(v[id+"-"+n])n++;id=id+"-"+n;}v[id]=1;e.id=id;});})();
