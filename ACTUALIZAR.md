@@ -31,8 +31,8 @@ Cada archivo empieza con una explicación de qué es cada cosa. El diseño y las
 
 ## Cuando cambie la regulación
 
-1. Cambia `regulacion` en `datos/novedades.js`.
-2. Los equipos de la regulación anterior se archivan solos.
+1. Confirma la fecha de entrada y salida en el anuncio oficial. En `regulacion.js` cambia el identificador, la fecha inicial y el fin exclusivo en UTC **solo cuando se hayan verificado también el catálogo y la calculadora**. Cambia `regulacion` en `datos/novedades.js` en la misma publicación. Si hay discrepancia o caduca el plazo, la página muestra el archivo y deja las recomendaciones en pausa.
+2. Los equipos anteriores quedan en el archivo. Indica siempre regulación y fecha. Para un lote nuevo de sets define `window.SETS_REGULACION` junto a `window.SETS_FECHA`. Sin etiqueta el lote se considera M-D. No cambies la fecha de un set antiguo para hacerlo pasar por nuevo. Los datos sin verificar se consultan en Más → Archivo. No se descargan ni se inventan los datos de la siguiente temporada.
 3. Los Pokémon y objetos nuevos están en `juego/datos.json`, que no se edita a mano: hay que volver a generarlo.
 4. Su imagen se apunta en `juego/imagenes.js`. Si falta, sale una de reserva.
 

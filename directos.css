@@ -1,0 +1,101 @@
+.entra-live{justify-self:start}
+#directos{display:grid;gap:16px;min-width:0;padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+#directos :is(button,a.bt,select){min-height:46px;touch-action:manipulation}
+#directos :is(.grid,.box,label,select,.row,.dir-acciones){min-width:0;max-width:100%}
+#directos select{width:100%;text-overflow:ellipsis;font-size:16px}
+#directos [hidden],#directos p:empty,#salirGrande{display:none}
+#directos summary{cursor:pointer;font-weight:700}
+#directos a:not(.bt){color:inherit;text-decoration:underline}
+.dir-acciones{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px}
+#escena{container-type:inline-size;background:radial-gradient(ellipse at 48% 100%,#5021ae,transparent 70%),#170838;border-radius:26px;padding:14px;min-width:0}
+#duelo{display:grid;grid-template-columns:minmax(0,1fr) 18% minmax(0,1fr);align-items:start;gap:1.6cqw;color:white;font-size:clamp(13px,1.65cqw,30px)}
+.bando,.marcador{display:grid;gap:.45em;padding:1em;border-radius:1.25em;background:#1f0e48f5;border:1px solid #9777e855;min-width:0;overflow-wrap:anywhere;--ac:#bdf04f}
+.bando:last-child{--ac:#85e6ff}
+.bando strong{color:var(--ac);font-size:1.13em}
+.plantel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.3em}
+#directos .plantel button{min-width:0;display:grid;place-items:center;min-height:44px;background:#ffffff0b;border-radius:.9em;padding:.2em;container-type:inline-size}
+#directos .plantel button[aria-pressed=true]{background:#ffffff24;box-shadow:inset 0 0 0 2px var(--ac)}
+.plantel .f{--s:min(90cqw,4em)!important}
+.golpe{display:flex;justify-content:space-between;align-items:center;gap:.3em;border-top:1px solid #ffffff24;padding-top:.45em;font-size:.92em}
+.golpe b{color:var(--ac);white-space:nowrap;font-variant-numeric:tabular-nums}
+.marcador{text-align:center;background:#5427ca;align-self:start;font-variant-numeric:tabular-nums}
+.marcador small{color:white;font-weight:600}
+.marcador b{font:800 3.2cqw/1.2 var(--tit);color:var(--lima)}
+.marcador time{font-size:1.5em}
+@container(max-width:680px){
+ #duelo{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .marcador{grid-column:1/-1;grid-row:1;display:flex;align-items:center;justify-content:space-around;padding:.55em}
+ .marcador b{font-size:1.55em}
+ .golpe{display:grid;gap:1px}
+ .bando{padding:.6em}
+ .plantel{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:540px){
+ #escena{padding:6px;border-radius:18px}
+ .dir-acciones{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #directos .row>*{flex:1 1 auto}
+}
+:is(.solo-obs,.solo-mando,.en-vivo) body>:is(header,nav,footer,.salta),:is(.solo-obs,.solo-mando,.en-vivo) #avd,.en-vivo #directos>:not(#escena,#salirGrande){display:none}
+:is(.solo-obs,.en-vivo) :is(body,main,#directos){margin:0;padding:0;max-width:none;width:100%}
+.en-vivo #salirGrande{display:block;justify-self:center}
+.en-vivo #escena{min-height:calc(100svh - 78px);display:grid;align-content:center;border-radius:0}
+.solo-obs,.solo-obs body,.solo-obs #escena{background:transparent!important;overflow:hidden}
+.solo-obs #escena{height:100vh;padding:1.4vw;pointer-events:none}
+.solo-obs #duelo{grid-template-columns:26% 14% 26%;justify-content:space-between;font-size:1.18cqw}
+.solo-obs .marcador b{font-size:2.6cqw}
+.solo-obs .plantel{grid-template-columns:repeat(3,minmax(0,1fr))}
+.solo-obs #directos .plantel button{min-height:0}
+#escena.vertical{aspect-ratio:9/16;width:min(100%,480px);justify-self:center;padding:2%;box-sizing:border-box}
+#escena.vertical #duelo{height:100%;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr;gap:1.5cqw;font-size:3cqw}
+.vertical .marcador{grid-column:1/-1;grid-row:1;display:flex;align-items:center;justify-content:space-around;padding:.6em}
+#escena.vertical .marcador b{font-size:5cqw}
+.vertical .bando{align-self:end;padding:.7em}
+.vertical .golpe{display:grid;gap:0}
+.solo-obs #escena.vertical{width:100%;height:100vh;aspect-ratio:auto}
+.solo-obs .marcador{grid-column:auto;grid-row:auto}
+#directos .vertical .plantel{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:380px){#directos .vertical .plantel{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+body[data-tab=directos] nav{display:none}
+body[data-tab=directos] #directos{padding-bottom:0}
+#directos #movil[hidden]{display:none}
+#directos .marcador small{overflow-wrap:normal}
+#directos .bando :is(button,b){line-height:1.28}
+#directos .plantel button{color:white}
+#directos .plantel img{max-width:100%}
+#directos .box a.bt{background:var(--chip)}
+.solo-mando #directos{display:flex;flex-direction:column}
+.solo-mando #mesa{order:-1}
+.solo-mando #mesa p:not(#conexion),.solo-mando #mesa small{display:none}
+.solo-mando .dir-acciones{grid-template-columns:repeat(2,minmax(0,1fr))}
+.solo-mando #escena{order:0}
+.solo-mando .marcador{position:sticky;top:0;z-index:1}
+.solo-obs body[data-tab=directos] #directos{padding:0}
+.solo-obs body>:not(main),.solo-obs main>:not(#s-directos){display:none!important}
+.solo-obs #duelo .golpe{display:flex}
+.solo-obs #duelo .marcador{grid-column:auto;grid-row:auto;display:grid}
+.solo-obs .vertical #duelo .marcador{grid-column:1/-1;grid-row:1;display:flex}
+.solo-obs .vertical #duelo .golpe{display:grid}
+.solo-obs .vertical #duelo .bando{align-self:end}
+.solo-obs #duelo .plantel button{min-height:0}
+#s-directos,.dir-acciones>*{min-width:0}
+#s-directos #directos>.row h2{flex-basis:230px}
+.en-vivo #directos #salirGrande{display:block}
+@media(max-width:540px){#s-directos #directos>.row h2{order:-1;flex-basis:100%}}
+
+/* El ancho disponible excluye la barra de desplazamiento de escritorio. */
+@supports(width:1cqw){
+ body[data-tab=inicio]{container-type:inline-size}
+ body[data-tab=inicio] .hero{margin-inline:calc(50% - 50cqw)}
+}
+#eq2 #q-sd{scroll-margin-block:110px}
+#directos #conexion{overflow-wrap:anywhere}
+
+.presentacion body:not([data-tab=directos]) :is(footer,#instala,#cmp,#idi,#modo){display:none!important}
+.presentacion body:not([data-tab=directos]) main{max-width:1480px;padding-bottom:110px}
+.presentacion #pantalla[aria-pressed=true]{background:var(--lima);color:#1b0a3d}
+@media(min-width:1000px){
+ .presentacion body:not([data-tab=directos]) main{font-size:clamp(18px,1.4vw,24px)}
+ .presentacion :is(h3,.box button,.box select,.box input){font-size:1.08em}
+ .presentacion .box{padding:1.25em}
+}
