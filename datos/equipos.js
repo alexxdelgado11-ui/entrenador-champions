@@ -3939,3 +3939,33 @@ T16("fischer-meowscarada-26","fischer","",["nieve","equilibrado"],"Meowscarada e
 T16("fischer-corviknight-26","fischer","",["nieve","defensivo"],"Corviknight aguanta en nieve.","Corviknight holds on in snow.","Corviknight|Latias-Mega|Froslass-Mega|Heatran|Rillaboom|Sneasler")
 );
 (()=>{const v=new Set(),s=new Set();window.EQUIPOS=window.EQUIPOS.filter(e=>{const c=(e.codigo||"").trim(),g=(e.equipo||"").split(/\n\n+/).map(b=>b.split("\n")[0].split(" @")[0].trim()).filter(Boolean).sort().join("|");if(c&&v.has(c))return false;if(g.split("|").length===6&&s.has(g))return false;if(c)v.add(c);if(g.split("|").length===6)s.add(g);return true;});})();
+/* Corrección: Ambipom y Floragato no están en Champions; quitar esos equipos erróneos. */
+window.EQUIPOS=window.EQUIPOS.filter(e=>!/\b(Ambipom|Floragato)\b/.test(e.equipo||""));
+/* Tanda 17 · 2026-12-18 · ChampDex/Limitless M-D, sin ID en la lista. Falta: ID, habilidades, objetos, movimientos y puntos. */
+const T17=(id,autor,estilos,frase,frase_en,mons)=>({id,nombre:"Equipo de "+autor,nombre_en:"Team by "+autor,codigo:"",autor,fuente:"ChampDex réplicas M-D",enlace:"https://champdex.com/es/builder/replicas",pais:"",fecha:"2026-12-18",regulacion:"M-D",tipo:"raro",estilos,dificultad:2,frase:frase+" Falta: ID, habilidades, objetos, movimientos y puntos.",frase_en:frase_en+" Missing: ID, abilities, items, moves and stat points.",salida:[],detras:[],equipo:mons.split("|").join("\n\n")});
+window.EQUIPOS.unshift(
+T17("vaibhav-charizard-26","Vaibhav0007",["sol","campo psíquico"],"Charizard al sol con campo psíquico.","Charizard in sun with Psychic Terrain.","Charizard-Mega-Y|Whimsicott|Regidrago|Metagross-Mega|Sneasler|Indeedee-F"),
+T17("fluffy-delphox-26","Fluffy_m1n",["equilibrado","ataque total"],"Mega Delphox y Floette Eterna pegan.","Mega Delphox and Eternal Floette hit.","Kingambit|Sinistcha|Sneasler|Delphox-Mega|Floette-Eternal|Incineroar"),
+T17("martinmystery-heatran-26","Martin Mystery",["equilibrado","ataque total"],"Mega Dragonite y Mamoswine pegan.","Mega Dragonite and Mamoswine hit.","Heatran|Rillaboom|Raichu-Mega-Y|Mamoswine|Primarina|Dragonite-Mega"),
+T17("michael-glimmora-26","MichaelderBeste",["equilibrado","ataque total"],"Mega Glimmora y Mega Staraptor pegan.","Mega Glimmora and Mega Staraptor hit.","Heatran|Primarina|Rillaboom|Dragapult|Glimmora-Mega|Staraptor-Mega"),
+T17("sireixo-gengar-26","Sir Eixo",["equilibrado","ataque total"],"Mega Gengar y Kommo-o pegan.","Mega Gengar and Kommo-o hit.","Gengar-Mega|Kommo-o|Incineroar|Primarina|Rillaboom|Raichu-Mega-Y"),
+T17("viejomoss-regirock-26","Viejomoss",["defensivo","equilibrado"],"Regirock aguanta y Floette Eterna pega.","Regirock holds on and Eternal Floette hits.","Rillaboom|Incineroar|Floette-Eternal|Regirock|Raichu-Mega-Y|Basculegion"),
+T17("kiddofmyco-camerupt-26","Kiddofmyco",["espacio raro","equilibrado"],"Mega Camerupt lento con Farigiraf.","Slow Mega Camerupt with Farigiraf.","Raichu-Mega-Y|Camerupt-Mega|Incineroar|Rillaboom|Primarina|Farigiraf"),
+T17("evanm-salamence-26","Evan M",["equilibrado","ataque total"],"Mega Salamence y Mega Raichu Y pegan.","Mega Salamence and Mega Raichu Y hit.","Salamence-Mega|Raichu-Mega-Y|Rillaboom|Sneasler|Basculegion|Heatran"),
+T17("wbvg-lluvia-26","Wb_vg",["lluvia","pantallas"],"Lluvia con pantallas de Grimmsnarl.","Rain with Grimmsnarl screens.","Pelipper|Basculegion|Archaludon|Grimmsnarl|Metagross-Mega|Garchomp"),
+T17("daredevil-lluvia-26","Daredevilzz26",["lluvia","ataque total"],"Mega Golisopod en lluvia.","Mega Golisopod in rain.","Raichu-Mega-X|Farigiraf|Pelipper|Golisopod-Mega|Basculegion|Archaludon"),
+T17("infernomoose-arena-26","Infernomoose",["arena","equilibrado"],"Arena con Mega Staraptor.","Sand with Mega Staraptor.","Tyranitar-Mega|Excadrill|Sinistcha|Staraptor-Mega|Primarina|Gholdengo"),
+T17("duckoooo-regidrago-26","Duckoooo",["campo psíquico","viento afín"],"Regidrago rápido con campo psíquico.","Fast Regidrago with Psychic Terrain.","Regidrago|Metagross-Mega|Whimsicott|Indeedee-F|Sneasler|Basculegion"),
+T17("lukasramos-beedrill-26","LukasRamos09",["nieve","lluvia"],"Mega Beedrill entre nieve y lluvia.","Mega Beedrill between snow and rain.","Beedrill-Mega|Regice|Ninetales-Alola|Terrakion|Pelipper|Archaludon"),
+T17("j4rda-charizard-26","J4RDA",["sol","campo psíquico"],"Charizard al sol con campo psíquico.","Charizard in sun with Psychic Terrain.","Charizard-Mega-Y|Kingambit|Regidrago|Sneasler|Indeedee-F|Whimsicott"),
+T17("diegodevivo-charizard-26","Diego De Vivo",["sol","campo psíquico"],"Charizard y Mega Metagross con campo psíquico.","Charizard and Mega Metagross with Psychic Terrain.","Indeedee-F|Regidrago|Whimsicott|Sneasler|Charizard-Mega-Y|Metagross-Mega"),
+T17("awelo-lluvia-26","Awelo",["lluvia","ataque total"],"Mega Golisopod en lluvia con Sneasler.","Mega Golisopod in rain with Sneasler.","Golisopod-Mega|Pelipper|Basculegion-F|Archaludon|Raichu-Mega-X|Sneasler"),
+T17("lost-gallade-26","Lost",["campo psíquico","espacio raro"],"Gallade y Hatterene lentos.","Slow Gallade and Hatterene.","Gallade|Indeedee-F|Hatterene|Maushold|Torkoal|Tyranitar-Mega"),
+T17("sascha-cobalion-26","Sascha Kirin E",["nieve","equilibrado"],"Cobalion en nieve con Mega Gengar.","Cobalion in snow with Mega Gengar.","Cobalion|Rillaboom|Heatran|Ninetales-Alola|Gengar-Mega|Latias"),
+T17("jul791-floette-26","Jul791",["equilibrado","ataque total"],"Floette Eterna y Regieleki pegan.","Eternal Floette and Regieleki hit.","Rillaboom|Incineroar|Floette-Eternal|Basculegion|Sneasler|Regieleki"),
+T17("nyr-charizard-26","NYR",["sol","nieve"],"Charizard al sol y Mega Froslass.","Charizard in sun and Mega Froslass.","Sneasler|Whimsicott|Charizard-Mega-Y|Kingambit|Froslass-Mega|Regidrago"),
+T17("thephil-staraptor-26","ThePhil",["equilibrado","ataque total"],"Mega Staraptor y Gholdengo pegan.","Mega Staraptor and Gholdengo hit.","Staraptor-Mega|Heatran|Primarina|Rillaboom|Gholdengo|Raichu-Mega-Y"),
+T17("kota-annihilape-26","kota1313",["pantallas","truco especial"],"Annihilape con pantallas de Grimmsnarl.","Annihilape with Grimmsnarl screens.","Annihilape|Grimmsnarl|Golisopod-Mega|Gholdengo|Sinistcha|Maushold"),
+T17("incineroar-charizard-26","Incineroar",["sol","viento afín"],"Charizard al sol y Regidrago rápido.","Charizard in sun and fast Regidrago.","Charizard-Mega-Y|Whimsicott|Regidrago|Sneasler|Metagross-Mega|Farigiraf")
+);
+(()=>{const v=new Set(),s=new Set();window.EQUIPOS=window.EQUIPOS.filter(e=>{const c=(e.codigo||"").trim(),g=(e.equipo||"").split(/\n\n+/).map(b=>b.split("\n")[0].split(" @")[0].trim()).filter(Boolean).sort().join("|");if(c&&v.has(c))return false;if(g.split("|").length===6&&s.has(g))return false;if(c)v.add(c);if(g.split("|").length===6)s.add(g);return true;});})();
