@@ -2690,3 +2690,810 @@ Kingambit @ Life Orb
 `
  }
 ];
+/* Equipos nuevos del 2026-12-18: con unshift quedan arriba del todo de la lista. */
+window.EQUIPOS.unshift(
+{
+id: "nerdofnow-kangaskhan-dozogiri-26",
+nombre: "Mega Kangaskhan y Dozogiri con sol",
+nombre_en: "Mega Kangaskhan and Dozogiri in sun",
+codigo: "T83EX9C40P",
+autor: "nerd_of_now",
+fuente: "Suckerpunch réplicas",
+enlace: "https://suckerpunch.gg/teams/replicas/M-D/MD244/",
+pais: "",
+fecha: "2026-12-12",
+regulacion: "M-D",
+tipo: "raro",
+estilos: ["sol", "equilibrado"],
+dificultad: 2,
+frase: "Mega Kangaskhan y Dozogiri pegan muy fuerte juntos, con Torkoal poniendo el sol y Farigiraf protegiendo al equipo.",
+frase_en: "Mega Kangaskhan and Dozogiri hit very hard together, with Torkoal setting sun and Farigiraf protecting the team.",
+salida: ["Kangaskhan-Mega", "Tatsugiri-Curly-Mega"],
+detras: ["Dondozo", "Sylveon"],
+equipo: `Kangaskhan @ Kangaskhanite
+Ability: Inner Focus
+EVs: 2 HP / 32 Atk / 1 Def / 1 SpD / 30 Spe
+Adamant Nature
+- Double-Edge
+- Sucker Punch
+- Fake Out
+- Protect
+
+Tatsugiri-Curly @ Tatsugirinite
+Ability: Commander
+EVs: 1 HP / 1 Def / 32 SpA / 2 SpD / 30 Spe
+Modest Nature
+- Draco Meteor
+- Muddy Water
+- Icy Wind
+- Protect
+
+Torkoal @ Charcoal
+Ability: Drought
+EVs: 32 HP / 1 Def / 32 SpA / 1 SpD
+Quiet Nature
+- Eruption
+- Earth Power
+- Helping Hand
+- Protect
+
+Dondozo @ Leftovers
+Ability: Unaware
+EVs: 32 HP / 32 Atk / 2 SpD
+Adamant Nature
+- Wave Crash
+- Earthquake
+- Protect
+- Yawn
+
+Farigiraf @ Sitrus Berry
+Ability: Armor Tail
+EVs: 32 HP / 14 Def / 20 SpD
+Calm Nature
+- Psychic
+- Trick Room
+- Helping Hand
+- Protect
+
+Sylveon @ Fairy Feather
+Ability: Pixilate
+EVs: 32 HP / 1 Def / 32 SpA / 1 SpD
+Modest Nature
+- Hyper Voice
+- Shadow Ball
+- Quick Attack
+- Protect`
+},
+{
+id: "trpkmchampions-dragonite-golisopod-26",
+nombre: "Mega Dragonite y Mega Golisopod con lluvia",
+nombre_en: "Mega Dragonite and Mega Golisopod in rain",
+codigo: "WKUMTUACBQ",
+autor: "TR_PkmChampions",
+fuente: "Suckerpunch réplicas",
+enlace: "https://suckerpunch.gg/teams/replicas/",
+pais: "",
+fecha: "2026-12-12",
+regulacion: "M-D",
+tipo: "raro",
+estilos: ["lluvia"],
+dificultad: 2,
+frase: "Pelipper pone la lluvia para Basculegion y Archaludon, mientras Mega Dragonite y Mega Golisopod pegan desde el frente. Falta: habilidades, objetos, movimientos y puntos.",
+frase_en: "Pelipper sets rain for Basculegion and Archaludon, while Mega Dragonite and Mega Golisopod attack from the front. Missing: abilities, items, moves and points.",
+salida: [],
+detras: [],
+equipo: `Dragonite-Mega
+
+Golisopod-Mega
+
+Basculegion
+
+Pelipper
+
+Maushold
+
+Archaludon`
+},
+{
+id: "fuiynb-floette-polteageist-26",
+nombre: "Mega Floette con Polteageist y Sableye",
+nombre_en: "Mega Floette with Polteageist and Sableye",
+codigo: "9JU3S33VSJ",
+autor: "FuiYnb",
+fuente: "Suckerpunch réplicas (Yuunagi Cup)",
+enlace: "https://suckerpunch.gg/teams/replicas/",
+pais: "",
+fecha: "2026-12-09",
+regulacion: "M-D",
+tipo: "raro",
+estilos: ["equilibrado"],
+dificultad: 2,
+frase: "Mega Floette es la estrella y Polteageist y Sableye le dan trucos y control, con Incineroar y Rillaboom apoyando. Falta: habilidades, objetos, movimientos y puntos.",
+frase_en: "Mega Floette is the star and Polteageist and Sableye add tricks and control, with Incineroar and Rillaboom supporting. Missing: abilities, items, moves and points.",
+salida: [],
+detras: [],
+equipo: `Floette-Eternal-Mega
+
+Incineroar
+
+Rillaboom
+
+Polteageist
+
+Sableye
+
+Archaludon`
+},
+{
+id: "staxrigatoni-floette-starmie-26",
+nombre: "Mega Floette y Mega Starmie rápidas",
+nombre_en: "Fast Mega Floette and Mega Starmie",
+codigo: "W4XR53UD08",
+autor: "StaxRigatoni",
+fuente: "Suckerpunch réplicas",
+enlace: "https://suckerpunch.gg/teams/replicas/",
+pais: "",
+fecha: "2026-12-06",
+regulacion: "M-D",
+tipo: "raro",
+estilos: ["ofensivo"],
+dificultad: 2,
+frase: "Mega Floette y Mega Starmie atacan muy rápido, con Talonflame ayudando a controlar la velocidad del campo. Falta: habilidades, objetos, movimientos y puntos.",
+frase_en: "Mega Floette and Mega Starmie attack very fast, with Talonflame helping to control speed. Missing: abilities, items, moves and points.",
+salida: [],
+detras: [],
+equipo: `Floette-Eternal-Mega
+
+Starmie-Mega
+
+Talonflame
+
+Annihilape
+
+Tinkaton
+
+Flygon`
+},
+{
+id: "lenvgc-full-regis-26",
+nombre: "Los seis Regis juntos",
+nombre_en: "All six Regis together",
+codigo: "U7E9PN72XC",
+autor: "LenVGC",
+fuente: "Suckerpunch réplicas (Full Regis)",
+enlace: "https://suckerpunch.gg/teams/replicas/",
+pais: "",
+fecha: "2026-12-03",
+regulacion: "M-D",
+tipo: "divertido",
+estilos: ["equilibrado"],
+dificultad: 3,
+frase: "Un equipo de broma seria: los seis Regis juntos, cada uno tapando una debilidad distinta del grupo. Falta: habilidades, objetos, movimientos y puntos.",
+frase_en: "A serious joke team: all six Regis together, each one covering a different weakness. Missing: abilities, items, moves and points.",
+salida: [],
+detras: [],
+equipo: `Regieleki
+
+Regice
+
+Regigigas
+
+Regirock
+
+Registeel
+
+Regidrago`
+},
+{
+id: "wolfeyglick-garchomp-heatran-26",
+nombre: "Mega Garchomp Z y Mega Heatran de Wolfey",
+nombre_en: "Wolfey's Mega Garchomp Z and Mega Heatran",
+codigo: "V8UV8MD96D",
+autor: "WolfeyGlick",
+fuente: "Suckerpunch réplicas",
+enlace: "https://suckerpunch.gg/teams/replicas/",
+pais: "",
+fecha: "2026-12-05",
+regulacion: "M-D",
+tipo: "creador",
+estilos: ["ofensivo"],
+dificultad: 2,
+frase: "Mega Garchomp Z y Mega Heatran pegan fortísimo, con Regieleki y Rillaboom dando velocidad y apoyo. Falta: habilidades, objetos, movimientos y puntos.",
+frase_en: "Mega Garchomp Z and Mega Heatran hit extremely hard, with Regieleki and Rillaboom giving speed and support. Missing: abilities, items, moves and points.",
+salida: [],
+detras: [],
+equipo: `Garchomp-Mega-Z
+
+Heatran-Mega
+
+Basculegion
+
+Rillaboom
+
+Regieleki
+
+Ninetales-Alola`
+},
+{
+id: "koiboi-farigiraf-camerupt-26",
+nombre: "Mega Camerupt con Farigiraf y Regidrago",
+nombre_en: "Mega Camerupt with Farigiraf and Regidrago",
+codigo: "",
+autor: "KoiBoi",
+fuente: "ChampDex réplicas",
+enlace: "https://champdex.com/es/builder/replicas",
+pais: "",
+fecha: "2026-12-17",
+regulacion: "M-D",
+tipo: "raro",
+estilos: ["espacio raro"],
+dificultad: 2,
+frase: "Farigiraf protege y Mega Camerupt pega muy fuerte, con Regidrago y Kingambit cerrando la partida. Falta: ID, habilidades, objetos, movimientos y puntos.",
+frase_en: "Farigiraf protects and Mega Camerupt hits very hard, with Regidrago and Kingambit closing the game. Missing: ID, abilities, items, moves and points.",
+salida: [],
+detras: [],
+equipo: `Farigiraf
+
+Regidrago
+
+Camerupt-Mega
+
+Kingambit
+
+Rillaboom
+
+Sylveon`
+},
+{
+id: "gamervision-klefki-pidgeot-26",
+nombre: "Klefki con Mega Pidgeot y Mega Chimecho",
+nombre_en: "Klefki with Mega Pidgeot and Mega Chimecho",
+codigo: "",
+autor: "gamervision",
+fuente: "ChampDex réplicas",
+enlace: "https://champdex.com/es/builder/replicas",
+pais: "",
+fecha: "2026-12-17",
+regulacion: "M-D",
+tipo: "raro",
+estilos: ["equilibrado"],
+dificultad: 3,
+frase: "Klefki y Scrafty molestan mucho para que Mega Pidgeot y Mega Chimecho puedan atacar tranquilos. Falta: ID, habilidades, objetos, movimientos y puntos.",
+frase_en: "Klefki and Scrafty cause a lot of trouble so Mega Pidgeot and Mega Chimecho can attack safely. Missing: ID, abilities, items, moves and points.",
+salida: [],
+detras: [],
+equipo: `Klefki
+
+Pidgeot-Mega
+
+Chimecho-Mega
+
+Scrafty
+
+Zangoose
+
+Chandelure`
+},
+{
+id: "m0ckingej-froslass-sceptile-26",
+nombre: "Mega Froslass y Mega Sceptile con Vivillon",
+nombre_en: "Mega Froslass and Mega Sceptile with Vivillon",
+codigo: "",
+autor: "M0ckingEJ",
+fuente: "ChampDex réplicas",
+enlace: "https://champdex.com/es/builder/replicas",
+pais: "",
+fecha: "2026-12-17",
+regulacion: "M-D",
+tipo: "raro",
+estilos: ["ofensivo"],
+dificultad: 2,
+frase: "Mega Froslass y Mega Sceptile atacan rápido y Vivillon duerme rivales para darles turno gratis. Falta: ID, habilidades, objetos, movimientos y puntos.",
+frase_en: "Mega Froslass and Mega Sceptile attack fast and Vivillon puts foes to sleep to give them a free turn. Missing: ID, abilities, items, moves and points.",
+salida: [],
+detras: [],
+equipo: `Froslass-Mega
+
+Sceptile-Mega
+
+Vivillon
+
+Jolteon
+
+Typhlosion-Hisui
+
+Samurott-Hisui`
+},
+{
+id: "tricki-golurk-lopunny-26",
+nombre: "Mega Golurk y Mega Lopunny con Regieleki",
+nombre_en: "Mega Golurk and Mega Lopunny with Regieleki",
+codigo: "",
+autor: "Tricki",
+fuente: "ChampDex réplicas",
+enlace: "https://champdex.com/es/builder/replicas",
+pais: "",
+fecha: "2026-12-17",
+regulacion: "M-D",
+tipo: "raro",
+estilos: ["equilibrado"],
+dificultad: 2,
+frase: "Mega Golurk y Conkeldurr aguantan y pegan, con Regieleki dando velocidad y Mega Lopunny rematando. Falta: ID, habilidades, objetos, movimientos y puntos.",
+frase_en: "Mega Golurk and Conkeldurr take hits and hit back, with Regieleki giving speed and Mega Lopunny finishing. Missing: ID, abilities, items, moves and points.",
+salida: [],
+detras: [],
+equipo: `Golurk-Mega
+
+Conkeldurr
+
+Farigiraf
+
+Regieleki
+
+Baxcalibur
+
+Lopunny-Mega`
+},
+{
+id: "josiah10-whimsicott-virizion-26",
+nombre: "Whimsicott y Virizion con Mega Froslass",
+nombre_en: "Whimsicott and Virizion with Mega Froslass",
+codigo: "",
+autor: "Josiah10",
+fuente: "MetaVGC",
+enlace: "https://metavgc.com/",
+pais: "",
+fecha: "2026-12-18",
+regulacion: "M-D",
+tipo: "raro",
+estilos: ["viento afín"],
+dificultad: 2,
+frase: "Whimsicott pone Viento Afín y Virizion, Palafin y Mega Froslass atacan antes que el rival. Falta: ID, habilidades, objetos, movimientos y puntos.",
+frase_en: "Whimsicott sets Tailwind and Virizion, Palafin and Mega Froslass attack before the opponent. Missing: ID, abilities, items, moves and points.",
+salida: [],
+detras: [],
+equipo: `Whimsicott
+
+Virizion
+
+Diggersby
+
+Palafin
+
+Froslass-Mega
+
+Glaceon`
+},
+{
+id: "sammyc-toucannon-absol-26",
+nombre: "Toucannon y Mega Absol Z",
+nombre_en: "Toucannon and Mega Absol Z",
+codigo: "",
+autor: "SammyC",
+fuente: "MetaVGC",
+enlace: "https://metavgc.com/",
+pais: "",
+fecha: "2026-12-18",
+regulacion: "M-D",
+tipo: "raro",
+estilos: ["ofensivo"],
+dificultad: 2,
+frase: "Toucannon y Toxtricity sorprenden mucho y Mega Absol Z remata lo que quede tocado. Falta: ID, habilidades, objetos, movimientos y puntos.",
+frase_en: "Toucannon and Toxtricity are big surprises and Mega Absol Z finishes what is left weakened. Missing: ID, abilities, items, moves and points.",
+salida: [],
+detras: [],
+equipo: `Toucannon
+
+Toxtricity-Low-Key
+
+Absol-Mega-Z
+
+Rillaboom
+
+Azumarill
+
+Heatran`
+},
+{
+id: "federicoguitin-latias-regigigas-26",
+nombre: "Mega Latias y Regigigas",
+nombre_en: "Mega Latias and Regigigas",
+codigo: "",
+autor: "Federico Guitin",
+fuente: "MetaVGC",
+enlace: "https://metavgc.com/",
+pais: "",
+fecha: "2026-12-18",
+regulacion: "M-D",
+tipo: "raro",
+estilos: ["equilibrado"],
+dificultad: 2,
+frase: "Mega Latias apoya y Regigigas, Palafin y Terrakion pegan muy fuerte cuando les dejan turno. Falta: ID, habilidades, objetos, movimientos y puntos.",
+frase_en: "Mega Latias supports and Regigigas, Palafin and Terrakion hit very hard when they get a turn. Missing: ID, abilities, items, moves and points.",
+salida: [],
+detras: [],
+equipo: `Latias-Mega
+
+Regigigas
+
+Palafin
+
+Terrakion
+
+Arcanine
+
+Gholdengo`
+},
+{
+id: "kremling-staraptor-regidrago-26",
+nombre: "Mega Staraptor con Regidrago",
+nombre_en: "Mega Staraptor with Regidrago",
+codigo: "",
+autor: "Kremling",
+fuente: "MetaVGC",
+enlace: "https://metavgc.com/",
+pais: "",
+fecha: "2026-12-18",
+regulacion: "M-D",
+tipo: "meta",
+estilos: ["ofensivo"],
+dificultad: 2,
+frase: "Mega Staraptor y Regidrago abren huecos y Kingambit y Gholdengo cierran la partida. Falta: ID, habilidades, objetos, movimientos y puntos.",
+frase_en: "Mega Staraptor and Regidrago open holes and Kingambit and Gholdengo close the game. Missing: ID, abilities, items, moves and points.",
+salida: [],
+detras: [],
+equipo: `Staraptor-Mega
+
+Regidrago
+
+Arcanine
+
+Gholdengo
+
+Kingambit
+
+Whimsicott`
+},
+{
+id: "pepuni-regidrago-charizardy-26",
+nombre: "Regidrago y Mega Charizard Y de Japón",
+nombre_en: "Regidrago and Mega Charizard Y from Japan",
+codigo: "MGUVD77G4X",
+autor: "Pep_uni",
+fuente: "gcxxblog (Japón)",
+enlace: "https://champions.gcxxblog.com/build/m-d-regidrago-charizard-y-pep-20261204/",
+pais: "Japón",
+fecha: "2026-12-06",
+regulacion: "M-D",
+tipo: "meta",
+estilos: ["sol", "ofensivo"],
+dificultad: 2,
+frase: "Regidrago pega con Energía Dragón y Mega Charizard Y pone el sol para pegar aún más fuerte con Gholdengo.",
+frase_en: "Regidrago hits with Dragon Energy and Mega Charizard Y sets sun so it and Gholdengo hit even harder.",
+salida: ["Regidrago", "Whimsicott"],
+detras: ["Charizard-Mega-Y", "Gholdengo"],
+equipo: `Regidrago @ Life Orb
+Ability: Dragon's Maw
+EVs: 1 HP / 1 Def / 32 SpA / 2 SpD / 30 Spe
+Timid Nature
+- Draco Meteor
+- Earth Power
+- Dragon Energy
+- Protect
+
+Charizard @ Charizardite Y
+Ability: Blaze
+EVs: 2 HP / 1 Def / 32 SpA / 1 SpD / 30 Spe
+Modest Nature
+- Heat Wave
+- Weather Ball
+- Scorching Sands
+- Protect
+
+Gholdengo @ Choice Specs
+Ability: Good as Gold
+EVs: 2 HP / 1 Def / 32 SpA / 1 SpD / 30 Spe
+Modest Nature
+- Make It Rain
+- Shadow Ball
+- Power Gem
+- Trick
+
+Sneasler @ White Herb
+Ability: Unburden
+EVs: 2 HP / 32 Atk / 1 Def / 1 SpD / 30 Spe
+Adamant Nature
+- Close Combat
+- Rock Tomb
+- Gunk Shot
+- Protect
+
+Whimsicott @ Focus Sash
+Ability: Prankster
+EVs: 1 HP / 1 Def / 32 SpA / 2 SpD / 30 Spe
+Timid Nature
+- Moonblast
+- Tailwind
+- Encore
+- Protect
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+EVs: 32 HP / 20 Atk / 1 Def / 13 SpD
+Adamant Nature
+- Wood Hammer
+- High Horsepower
+- Grassy Glide
+- Fake Out`
+},
+{
+id: "blindjon-regice-porygonz-26",
+nombre: "Regice y Porygon-Z con nieve",
+nombre_en: "Regice and Porygon-Z in snow",
+codigo: "",
+autor: "BlindJon",
+fuente: "gcxxblog (Japón)",
+enlace: "https://champions.gcxxblog.com/format/%e3%83%80%e3%83%96%e3%83%ab/",
+pais: "Japón",
+fecha: "2026-12-04",
+regulacion: "M-D",
+tipo: "raro",
+estilos: ["nieve"],
+dificultad: 3,
+frase: "Abomasnow pone la nieve y Regice y Porygon-Z atacan con Ventisca, con Machamp pegando de cerca. Falta: ID, habilidades, objetos, movimientos y puntos.",
+frase_en: "Abomasnow sets snow and Regice and Porygon-Z attack with Blizzard, with Machamp hitting up close. Missing: ID, abilities, items, moves and points.",
+salida: [],
+detras: [],
+equipo: `Regice
+
+Porygon-Z
+
+Heatran
+
+Abomasnow
+
+Sinistcha
+
+Machamp`
+},
+{
+id: "ariel-gimnasio-lucha-26",
+nombre: "Gimnasio de lucha: Terrakion y Mega Medicham",
+nombre_en: "Fighting gym: Terrakion and Mega Medicham",
+codigo: "",
+autor: "Ariel",
+fuente: "PokeFeed",
+enlace: "https://pokefeed.app/",
+pais: "",
+fecha: "2026-12-18",
+regulacion: "M-D",
+tipo: "divertido",
+estilos: ["ofensivo"],
+dificultad: 2,
+frase: "Casi todo el equipo es de tipo Lucha: Terrakion, Flamigo, Conkeldurr, Mega Medicham y Sneasler pegan sin parar. Falta: ID, habilidades, objetos, movimientos y puntos.",
+frase_en: "Almost the whole team is Fighting type: Terrakion, Flamigo, Conkeldurr, Mega Medicham and Sneasler keep attacking. Missing: ID, abilities, items, moves and points.",
+salida: [],
+detras: [],
+equipo: `Terrakion
+
+Flamigo
+
+Conkeldurr
+
+Medicham-Mega
+
+Whimsicott
+
+Sneasler`
+},
+{
+id: "theiappi95-charizard-garchomp-26",
+nombre: "Hiperofensivo con Mega Charizard Y y Garchomp",
+nombre_en: "Hyper offense with Mega Charizard Y and Garchomp",
+codigo: "",
+autor: "theiappi95",
+fuente: "PokeFeed",
+enlace: "https://pokefeed.app/",
+pais: "",
+fecha: "2026-12-02",
+regulacion: "M-D",
+tipo: "meta",
+estilos: ["sol", "ofensivo"],
+dificultad: 2,
+frase: "Todo a atacar: Mega Charizard Y, Garchomp, Sneasler, Regidrago y Gholdengo buscan acabar muy rápido. Falta: ID, habilidades, movimientos y puntos.",
+frase_en: "All-out attack: Mega Charizard Y, Garchomp, Sneasler, Regidrago and Gholdengo try to finish very fast. Missing: ID, abilities, moves and points.",
+salida: [],
+detras: [],
+equipo: `Charizard-Mega-Y @ Charizardite Y
+
+Garchomp @ Life Orb
+
+Sneasler @ White Herb
+
+Regidrago @ Dragon Fang
+
+Gholdengo @ Choice Scarf
+
+Whimsicott @ Focus Sash`
+},
+{
+id: "akimain-tyranitar-excadrill-26",
+nombre: "Tyranitar y Excadrill ganadores de la Sheep Cup",
+nombre_en: "Sheep Cup winning Tyranitar and Excadrill",
+codigo: "",
+autor: "AKImain",
+fuente: "Suckerpunch eventos (Sheep Cup)",
+enlace: "https://suckerpunch.gg/teams/events/",
+pais: "",
+fecha: "2026-12-13",
+regulacion: "M-D",
+tipo: "torneo",
+estilos: ["arena"],
+dificultad: 2,
+frase: "Tyranitar pone la arena y Excadrill corre muchísimo, con Milotic y Sinistcha aguantando detrás. Falta: ID, habilidades, objetos, movimientos y puntos.",
+frase_en: "Tyranitar sets sand and Excadrill becomes very fast, with Milotic and Sinistcha holding on behind. Missing: ID, abilities, items, moves and points.",
+salida: [],
+detras: [],
+equipo: `Tyranitar
+
+Excadrill
+
+Gholdengo
+
+Milotic
+
+Sinistcha
+
+Staraptor`
+},
+{
+id: "italomuniz-froslass-garchomp-26",
+nombre: "Froslass y Garchomp de Ítalo Muniz",
+nombre_en: "Ítalo Muniz's Froslass and Garchomp",
+codigo: "",
+autor: "Ítalo Muniz",
+fuente: "Suckerpunch eventos (Cusca Cup)",
+enlace: "https://suckerpunch.gg/teams/events/",
+pais: "",
+fecha: "2026-12-13",
+regulacion: "M-D",
+tipo: "torneo",
+estilos: ["equilibrado"],
+dificultad: 2,
+frase: "Froslass, Garchomp y Heatran forman un trío muy sólido y Primarina cierra contra los de fuego. Falta: ID, habilidades, objetos, movimientos y puntos.",
+frase_en: "Froslass, Garchomp and Heatran make a very solid trio and Primarina closes against Fire types. Missing: ID, abilities, items, moves and points.",
+salida: [],
+detras: [],
+equipo: `Froslass
+
+Garchomp
+
+Heatran
+
+Rillaboom
+
+Sneasler
+
+Primarina`
+},
+{
+id: "metalmamemon-regidrago-malasia-26",
+nombre: "Regidrago ganador en Malasia",
+nombre_en: "Regidrago winner in Malaysia",
+codigo: "",
+autor: "metalmamemon",
+fuente: "Suckerpunch eventos (Malaysia)",
+enlace: "https://suckerpunch.gg/teams/events/",
+pais: "Malasia",
+fecha: "2026-12-11",
+regulacion: "M-D",
+tipo: "torneo",
+estilos: ["ofensivo"],
+dificultad: 2,
+frase: "Regidrago y Heatran pegan muy fuerte y Ninetales de Alola y Basculegion cubren lo que les frena. Falta: ID, habilidades, objetos, movimientos y puntos.",
+frase_en: "Regidrago and Heatran hit very hard and Alolan Ninetales and Basculegion cover what stops them. Missing: ID, abilities, items, moves and points.",
+salida: [],
+detras: [],
+equipo: `Regidrago
+
+Heatran
+
+Ninetales-Alola
+
+Basculegion
+
+Staraptor
+
+Raichu`
+},
+{
+id: "j29reborn-delphox-londres-26",
+nombre: "Delphox ganador en Londres",
+nombre_en: "Delphox winner in London",
+codigo: "",
+autor: "j29reborn",
+fuente: "Suckerpunch eventos (London)",
+enlace: "https://suckerpunch.gg/teams/events/",
+pais: "",
+fecha: "2026-12-10",
+regulacion: "M-D",
+tipo: "torneo",
+estilos: ["ofensivo"],
+dificultad: 2,
+frase: "Delphox y Staraptor abren el campo para que Regidrago y Gholdengo peguen sin miedo. Falta: ID, habilidades, objetos, movimientos y puntos.",
+frase_en: "Delphox and Staraptor open the field so Regidrago and Gholdengo can hit without fear. Missing: ID, abilities, items, moves and points.",
+salida: [],
+detras: [],
+equipo: `Delphox
+
+Staraptor
+
+Regidrago
+
+Gholdengo
+
+Whimsicott
+
+Farigiraf`
+},
+{
+id: "ringo2022-meganium-latios-26",
+nombre: "Meganium y Latios de torneo",
+nombre_en: "Tournament Meganium and Latios",
+codigo: "",
+autor: "Ringo2022",
+fuente: "Suckerpunch eventos",
+enlace: "https://suckerpunch.gg/teams/events/",
+pais: "",
+fecha: "2026-12-12",
+regulacion: "M-D",
+tipo: "torneo",
+estilos: ["equilibrado"],
+dificultad: 2,
+frase: "Meganium y Latios aguantan y apoyan mientras Aerodactyl y Basculegion atacan muy rápido. Falta: ID, habilidades, objetos, movimientos y puntos.",
+frase_en: "Meganium and Latios take hits and support while Aerodactyl and Basculegion attack very fast. Missing: ID, abilities, items, moves and points.",
+salida: [],
+detras: [],
+equipo: `Meganium
+
+Latios
+
+Raichu
+
+Heatran
+
+Aerodactyl
+
+Basculegion`
+},
+{
+id: "dartsvgc-whimsicott-terrakion-26",
+nombre: "Whimsicott y Terrakion con Maushold",
+nombre_en: "Whimsicott and Terrakion with Maushold",
+codigo: "",
+autor: "dartsvgc",
+fuente: "Suckerpunch eventos",
+enlace: "https://suckerpunch.gg/teams/events/",
+pais: "",
+fecha: "2026-12-11",
+regulacion: "M-D",
+tipo: "torneo",
+estilos: ["viento afín"],
+dificultad: 2,
+frase: "Whimsicott da velocidad y Terrakion, Annihilape y Maushold aprovechan para pegar antes. Falta: ID, habilidades, objetos, movimientos y puntos.",
+frase_en: "Whimsicott gives speed and Terrakion, Annihilape and Maushold use it to hit first. Missing: ID, abilities, items, moves and points.",
+salida: [],
+detras: [],
+equipo: `Whimsicott
+
+Terrakion
+
+Annihilape
+
+Maushold
+
+Golisopod
+
+Typhlosion-Hisui`
+}
+);
