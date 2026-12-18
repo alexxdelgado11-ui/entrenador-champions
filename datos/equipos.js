@@ -7985,3 +7985,9 @@ T33("pclub-zach-k-c","Zach K","pokemonchamp.club","https://www.pokemonchamp.club
 T33("pclub-vortex-bhai","Vortex_bhai","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=18&category=tournament&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-03",["Whimsicott","Regidrago","Staraptor","Zoroark-Hisui","Gholdengo","Incineroar"])
 );
 (function(){var v={};EQUIPOS.forEach(function(e){var id=String(e.id||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"equipo";if(v[id]){var n=2;while(v[id+"-"+n])n++;id=id+"-"+n;}v[id]=1;e.id=id;});})();
+
+/* Tanda 2026-12-18 EX: pokemonchamp.club torneos dobles M-D p.19, sin codigo en la lista, faltan sets. */
+EQUIPOS.unshift(
+T33("pclub-gielbakker-e","GielBakker","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=19&category=tournament&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-03",["Regidrago","Indeedee-F","Charizard","Metagross","Whimsicott","Sneasler"])
+);
+(function(){var v={};EQUIPOS.forEach(function(e){var id=String(e.id||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"equipo";if(v[id]){var n=2;while(v[id+"-"+n])n++;id=id+"-"+n;}v[id]=1;e.id=id;});})();
