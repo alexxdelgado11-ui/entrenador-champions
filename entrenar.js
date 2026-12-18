@@ -1,0 +1,287 @@
+function rutaVGC(reg,ls){
+ const etapas=[
+  ['Primeros combates',[
+   ['alquiler','Copia un equipo de seis que te guste','copiar','Copiar'],
+   ['primer','Elige dos para empezar y dos de reserva. Juega tu primer combate','practica','Practicar'],
+   ['repite','Repite el combate cambiando la pareja inicial','practica','Probar otra salida']]],
+  ['Entender el turno',[
+   ['tipos','Busca una debilidad de tu Pokémon favorito','tipos','Tipos'],
+   ['orden','Comprueba quién se mueve antes con Espacio Raro','velocidades','Velocidades'],
+   ['vida','Mira si aguantas un ataque con toda la vida','dano','Calculadora'],
+   ['viento','Prueba Viento Afín para adelantar al rival','practica','Practicar']]],
+  ['Tu equipo',[
+   ['base','Elige tus dos Pokémon principales','pokedex','Pokédex'],
+   ['seis','Completa tu equipo con seis y revisa sus objetos','equipo','Crear equipo'],
+   ['cruce','Busca quién puede ganar a tu rival más difícil','comparar','Comparar']]],
+  ['Ranked · combates clasificatorios',[
+   ['ensayo','Gana una práctica en nivel normal','practica','Entrenar'],
+   ['ranked','Juega una partida clasificatoria en el juego y apunta el resultado','combate','Analizar'],
+   ['ajuste','Revisa tres partidas y decide qué cambiar','combate','Mis combates']]],
+  ['Torneos',[
+   ['fecha','Encuentra un torneo y comprueba la hora y las reglas','calendario','Calendario'],
+   ['inscripcion','Revisa la inscripción en la web del torneo','calendario','Ver torneos'],
+   ['torneo','Juega tu primer torneo y repasa una partida','combate','Analizar']]]
+ ];
+ const c=document.querySelector('#ruta'),key='ruta-'+reg,hechos=new Set(ls.g(key,[]));
+ c.innerHTML=`<div><h2>De tu primer combate a ranked</h2><p>${reg} · Marca lo que ya has hecho. Se guarda en este navegador sin cuenta.</p></div>
+ <div class="box"><b role="status"></b><progress aria-label="Pasos completados" max="${etapas.flatMap(e=>e[1]).length}"></progress></div>
+ ${etapas.map(([titulo,pasos],i)=>`<article class="box"><h3>${i+1}. ${titulo}</h3>${pasos.map(([id,texto,tab,n])=>`<div class="paso8"><label><input type="checkbox" value="${id}" ${hechos.has(id)?'checked':''}>${texto}</label><a href="#${tab}">${n} ↗</a></div>`).join('')}</article>`).join('')}`;
+ const progreso=c.querySelector('progress');
+ function cuenta(){
+  progreso.value=c.querySelectorAll(':checked').length;
+  c.querySelector('b').textContent=progreso.value+' de '+progreso.max+' pasos'+(progreso.value===progreso.max?' · ¡Ruta completada!':'')
+ }
+ c.onchange=({target:t})=>{
+  t.checked?hechos.add(t.value):hechos.delete(t.value);
+  ls.s(key,[...hechos]);cuenta();
+  if(JSON.stringify(ls.g(key,null))!==JSON.stringify([...hechos]))c.querySelector('b').textContent+=' · El navegador no ha guardado el cambio.'
+ };
+ cuenta()
+}
+
+function tablaRapida(c,{U,D,M,cur,forma,stat,nk,esc,ficha}){
+ const usados=new Set([...M.uso.map(u=>u[0]),...M.equipos.flatMap(e=>e.m.map(formaEquipo))]);
+ function formaEquipo(x){return forma(x).n}
+ const todos=D.mons.filter(m=>!m.bo);
+ c.innerHTML=`<div><h2>¿Quién va primero?</h2><p>Compara cada Pokémon al máximo y sin puntos con naturaleza neutra. Viento Afín duplica la velocidad. Los empates comparten puesto.</p></div>
+ <label>Buscar Pokémon<input type="search" id="busca8" placeholder="Ej. Garchomp" autocomplete="off"></label>
+ <div class="row"><button id="filtro8">Solo los de torneos y equipos</button><button id="raro8">Espacio Raro</button></div>
+ <small role="status"></small><table id="vel8" aria-label="Puestos por velocidad"><thead><tr><th>Puesto</th><th>Pokémon</th><th>Vel.</th><th>Viento<br>Afín</th></tr></thead><tbody></tbody></table>`;
+ const busca=c.querySelector('input'),filtro=c.querySelector('#filtro8'),raro=c.querySelector('#raro8');
+ filtro.hidden=todos.every(m=>usados.has(m.n));
+ function pinta(){
+  const q=nk(busca.value.trim()),solo=U.solo8&&!q&&!filtro.hidden;
+  filtro.disabled=!!q;filtro.setAttribute('aria-pressed',String(!!solo));raro.setAttribute('aria-pressed',String(!!U.tr));
+  const filas=todos.filter(m=>!solo||usados.has(m.n)).flatMap(m=>[
+   {m,v:Math.floor((m.b[5]+52)*11/10),txt:'Al máximo'},{m,v:m.b[5]+20,txt:'Sin puntos'}]);
+  for(const x of cur()?.mons||[]){
+   const m=forma(x);filas.push({m,v:stat(m,x,5),txt:x.i==='choicescarf'?'Tuyo sin pañuelo':'Tuyo',yo:true})
+  }
+  filas.sort((a,b)=>U.tr?a.v-b.v:b.v-a.v);
+  let puesto=0,total=0;
+  c.querySelector('tbody').innerHTML=filas.map(({m,v,txt,yo},i)=>{
+   if(!i||v!==filas[i-1].v)puesto=i+1;
+   if(!nk(m.e,m.n).includes(q))return '';
+   total++;
+   return `<tr class="${yo?'mio8':''}"><td>${puesto}</td><th scope="row">${ficha(m,32,!!m.of)}${esc(m.e)}<small>${txt}</small></th><td>${v}</td><td>${2*v}</td></tr>`
+  }).join('');
+  c.querySelector('[role=status]').textContent=(total?total+' de '+filas.length+' filas':'Sin resultados. Prueba otro nombre.')+' · '+(solo?'Torneos y equipos':'Todos')+' · '+(U.tr?'Lentos primero':'Rápidos primero')
+ }
+ busca.oninput=pinta;filtro.onclick=()=>{U.solo8=!U.solo8;pinta()};raro.onclick=()=>{U.tr=!U.tr;pinta()};pinta()
+}
+
+function entrenar({M,D,esc,forma,ficha,stat,velo,lado,golpe,elegido4,mov,ha,nk,mejores}){
+ const c=document.querySelector('#practica');
+ if(c.childElementCount)return;
+ const equipos=M.equipos.slice().sort((a,b)=>Number(a.faltas.some(f=>f.length))-Number(b.faltas.some(f=>f.length)));
+ if(!equipos.length){c.textContent='Todavía no hay equipos verificados para esta regulación.';return}
+ const nombres=e=>e.m.map(x=>forma(x).e).join(', ');
+ const indice=equipos.map(e=>nk(e.nombre,e.codigo,nombres(e)));
+ const distinto=equipos.findIndex(e=>e.m.filter(x=>equipos[0].m.some(y=>y.s===x.s)).length<4);
+ const seleccion=[0,distinto<0?Math.min(1,equipos.length-1):distinto],niveles=['Fácil','Normal','Difícil'];
+ let nivel=1,elegidos=[],bandos,viento,raro,turno,cronica,claves;
+ const titulo=`<h2>Practicar contra la máquina</h2><p>${M.reg} · Combate doble de 4 contra 4</p>`;
+ const boton=(id,t)=>`<button id="${id}" class="go">${t}</button>`;
+ const ver=(x,t=36)=>ficha(x.mundo||forma(x),t,!!(x.mundo||forma(x)).of)+esc((x.mundo||forma(x)).e);
+ function vista(html){
+  c.innerHTML=html;
+  c.scrollIntoView({block:'start'})
+ }
+ function inicio(){
+  elegidos=[];
+  vista(`${titulo}<div class="par8">${['Tu equipo','Equipo rival'].map((n,i)=>`<article class="box">
+  <h3>${n}</h3><input type="search" aria-label="Buscar en ${n}" placeholder="Nombre, Pokémon o ID">
+  <select aria-label="${n}"></select><div class="plantilla8"></div><small></small></article>`).join('')}</div>
+  <div class="row"><label>Nivel <select id="nivel8">${niveles.map((n,j)=>`<option value="${j}" ${nivel===j?'selected':''}>${n}</option>`).join('')}</select></label>${boton('elige8','Elegir mis cuatro')}</div>
+  <p class="mut">Práctica sencilla. Los ataques siempre aciertan y hacen daño medio. Los ataques de grupo solo alcanzan a los rivales. Se incluyen Protección, Sorpresa, Viento Afín y Espacio Raro. Se omiten otros efectos secundarios, cambios de clima y movimientos de apoyo. A los 30 turnos gana quien conserve más Pokémon.</p>`);
+  const seguir=c.querySelector('#elige8');
+  c.querySelectorAll('article').forEach((a,i)=>{
+   const s=a.querySelector('select'),input=a.querySelector('input');
+   function muestra(){
+    const e=equipos[s.value];
+    if(e)seleccion[i]=+s.value;
+    a.querySelector('div').innerHTML=e?e.m.map(x=>`<span>${ver(x,28)}</span>`).join(''):'Sin resultados';
+    a.querySelector('small').textContent=e?e.nombre+(e.faltas.some(f=>f.length)?' · Faltan datos. Usaremos valores orientativos.':''):'';
+    seguir.disabled=[...c.querySelectorAll('article select')].some(z=>!z.value)
+   }
+   function filtra(){
+    const q=nk(input.value.trim());
+    s.innerHTML=equipos.map((e,j)=>indice[j].includes(q)?`<option value="${j}" ${j===seleccion[i]?'selected':''}>${j+1}. ${esc(e.nombre)} ${esc(e.codigo)}</option>`:'').join('');
+    muestra()
+   }
+   input.oninput=filtra;s.onchange=muestra;filtra()
+  });
+  seguir.onclick=()=>{nivel=+c.querySelector('#nivel8').value;elige();c.scrollIntoView()}
+ }
+ function elige(){
+  const [yo,rival]=seleccion.map(j=>equipos[j]),fichas=preparar(yo,0);
+  c.innerHTML=`<h2>Elige cuatro · ${elegidos.length}/4</h2><p>Los dos primeros salen juntos. Los otros dos entran en orden. Toca otra vez para quitar.</p>
+  <div class="box"><b>Rival · ${niveles[nivel]}</b><div class="plantilla8">${rival.m.map(x=>`<span>${ver(x,28)}</span>`).join('')}</div></div>
+  <div class="par8">${fichas.map((x,j)=>{const n=elegidos.indexOf(j)+1;return `<button data-pick="${j}" aria-pressed="${!!n}" ${!n&&elegidos.length===4?'disabled':''}>${ver(x)} <b>${n?(n<3?'Salida ':'Reserva ')+(n<3?n:n-2):''}</b><small>${esc(opcionesPrevias(x).map(mov).join(' · '))}</small></button>`}).join('')}</div>
+  <div class="row"><button id="volver8">Cambiar equipos</button>${boton('jugar8','Empezar combate')}</div>`;
+  c.querySelectorAll('[data-pick]').forEach((b,j)=>b.onclick=()=>{elegidos=elegidos.includes(j)?elegidos.filter(k=>k!==j):[...elegidos,j];elige()});
+  c.querySelector('#volver8').onclick=inicio;
+  const b=c.querySelector('#jugar8');b.disabled=elegidos.length!==4;b.onclick=empezar
+ }
+ const defensa=['protect','detect','spikyshield','kingsshield','banefulbunker','silktrap','burningbulwark'];
+ const ataque=k=>D.moves[k]&&D.moves[k].c!=='-';
+ const opcionesPrevias=x=>x.m.filter(k=>ataque(k)||defensa.includes(k)||k==='tailwind'||k==='trickroom');
+ function preparar(e,i){
+  return e.m.map((base,j)=>{
+   const x={...base,i:base.i},f=e.faltas[j]||[],set=elegido4(x.s);
+   for(const [dato,k] of [['objeto','i'],['habilidad','a'],['naturaleza','n'],['puntos','p']])if(f.includes(dato)&&set[k])x[k]=set[k];
+   x.m=[...new Set([...x.m,...set.m,...mejores(x.s)].filter(Boolean))].slice(0,4);
+   if(!x.m.some(k=>ataque(k)&&k!=='fakeout'))x.m[Math.min(x.m.length,3)]=mejores(x.s)[0]||'struggle';
+   x.bando=i;x.mundo=forma(x);x.max=x.ps=stat(x.mundo,x,0);x.nuevo=true;x.cache=new Map;
+   return x
+  })
+ }
+ const vivos=i=>bandos[i].filter(x=>x.ps>0),activos=i=>vivos(i).slice(0,2);
+ const velocidad=x=>velo(x,{},lado())*(viento[x.bando]?2:1);
+ const antes=(a,b,tr=raro)=>tr?velocidad(b)-velocidad(a):velocidad(a)-velocidad(b);
+ function danio(x,y,k){
+  if(!x.cache.has(y))x.cache.set(y,{});
+  const memoria=x.cache.get(y);
+  if(memoria[k]===undefined){
+   const r=golpe(x,y,k,{},true);
+   memoria[k]=r?Math.round((r.l+r.h)/2):0
+  }
+  return memoria[k]
+ }
+ const impacto=(x,y)=>Math.min(1.2,Math.max(0,...x.m.filter(ataque).map(k=>danio(x,y,k)))/y.max);
+ // Puntuar parejas por cobertura, supervivencia y ventaja de velocidad sobre los seis.
+ function ventaja(p,otros,k){
+  const inv=k==='trickroom'?!raro:raro;
+  return p.reduce((s,x)=>s+otros.reduce((t,y)=>{
+   const dif=velocidad(x)*(k==='tailwind'&&!viento[x.bando]?2:1)-velocidad(y);
+   return t+Math.sign(inv?-dif:dif)
+  },0),0)/otros.length
+ }
+ function maquina(lista,otros){
+  const valor=p=>otros.reduce((s,y)=>s+Math.max(...p.map(x=>impacto(x,y)))-.5*Math.min(...p.map(x=>impacto(y,x))),0);
+  let mejor=-Infinity,pareja;
+  for(const [j,x] of lista.entries())for(const y of lista.slice(j+1)){
+   const par=[x,y],opciones=['',...par.flatMap(z=>z.m.filter(k=>['tailwind','trickroom'].includes(k)))];
+   const puntos=valor(par)+.45*Math.max(...opciones.map(k=>ventaja(par,otros,k)))+(nivel===0?Math.random():0);
+   if(puntos>mejor){mejor=puntos;pareja=par}
+  }
+  while(pareja.length<4){
+   const puntos=x=>valor([...pareja,x])+valor([x])*.35;
+   pareja.push(lista.filter(x=>!pareja.includes(x)).sort((a,b)=>puntos(b)-puntos(a))[0])
+  }
+  return pareja
+ }
+ function empezar(){
+  viento=[0,0];raro=0;turno=1;cronica=[];claves=[];
+  const [yo,rival]=seleccion.map((j,i)=>preparar(equipos[j],i));
+  bandos=[elegidos.map(j=>yo[j]),maquina(rival,yo)];
+  for(const lado of bandos){
+   let mega=false;
+   for(const x of lado)if(x.mundo.of){
+    if(mega){x.i='';delete x.formaPublicada;x.mundo=forma(x)}
+    mega=true
+   }
+   lado.forEach(x=>x.cache.clear())
+  }
+  tablero()
+ }
+
+
+ function opciones(x){
+  const rivales=activos(1-x.bando);
+  const lista=x.m.flatMap(k=>{
+   if(defensa.includes(k))return x.protegido?[]:[{x,k}];
+   if(k==='tailwind'||k==='trickroom')return [{x,k}];
+   if(!ataque(k)||k==='fakeout'&&!x.nuevo)return [];
+   return D.moves[k].g?[{x,k,grupo:rivales}]:rivales.map(y=>({x,k,y}))
+  });
+  return lista.length?lista:rivales.map(y=>({x,k:'struggle',y}))
+ }
+ function decide(){
+  const p=activos(1),otros=activos(0),plan=[],previsto=new Map;
+  for(const x of p){
+   const lista=opciones(x);
+   function puntua({k,y,grupo}){
+    if(nivel===0)return Math.random();
+    if(defensa.includes(k))return nivel===2&&p.length>1&&x.ps<x.max*.35&&otros.some(a=>antes(a,x)>0&&impacto(a,x)*x.max>=x.ps)?.85:0;
+    if(!ataque(k)){
+     if(plan.some(a=>!ataque(a.k))||k==='tailwind'&&viento[1])return -1;
+     return (ventaja(p,otros,k)-ventaja(p,otros))*.72
+    }
+    return (grupo||[y]).reduce((s,z)=>{
+     const ps=z.ps-(previsto.get(z)||0),d=danio(x,z,k);
+     if(ps<=0||!d)return s;
+     return s+Math.min(d,ps)/z.max+(d>=ps?.7:0)+(nivel===2?.35*impacto(z,x)+(k==='fakeout'?1:0):0)
+    },0)
+   }
+   const a=lista.map(o=>({...o,score:puntua(o)})).sort((a,b)=>b.score-a.score)[0];
+   plan.push(a);
+   if(nivel===2&&ataque(a.k))for(const y of a.grupo||[a.y])previsto.set(y,(previsto.get(y)||0)+danio(x,y,a.k))
+  }
+  return plan
+ }
+ const nombre=x=>(x.bando?'Rival · ':'Tú · ')+x.mundo.e;
+ function jugar(acciones){
+  const cola=[...acciones,...decide()],log=[],bloqueados=new Set,escudos=new Set;
+  for(const a of cola){
+   a.prioridad=(D.moves[a.k]?.r||0)+Number(ha(a.x)==='prankster'&&!ataque(a.k));
+   a.suerte=Math.random();a.x.protegido=false
+  }
+  // Volver a ordenar tras cada acción para aplicar Viento Afín en el mismo turno.
+  while(cola.length){
+   cola.sort((a,b)=>b.prioridad-a.prioridad||antes(b.x,a.x)||a.suerte-b.suerte);
+   const {x,k,y,grupo}=cola.shift();
+   if(!x.ps||bloqueados.has(x))continue;
+   const frase=nombre(x)+' usa '+mov(k);
+   if(defensa.includes(k)){escudos.add(x);x.protegido=true;log.push(frase);continue}
+   if(k==='tailwind'||k==='trickroom'){
+    if(k==='tailwind')viento[x.bando]=4;
+    else raro=raro?0:5;
+    const efecto=frase+'. '+(k==='tailwind'?'Su lado duplica la velocidad.':raro?'Ahora van primero los lentos.':'Vuelve el orden normal.');
+    log.push(efecto);claves.push(efecto);continue
+   }
+   const destinos=grupo||[y.ps?y:presentes.find(z=>z.bando!==x.bando&&z.ps)];
+   for(const z of destinos){
+    if(!z?.ps)continue;
+    if(escudos.has(z)){log.push(frase+'. '+z.mundo.e+' se protege.');continue}
+    const d=Math.min(z.ps,danio(x,z,k));z.ps-=d;
+    if(d&&k==='fakeout')bloqueados.add(z);
+    const linea=frase+' contra '+z.mundo.e+' · '+d+' PS'+(!z.ps?' y lo debilita.':d&&k==='fakeout'?'. Pierde su acción.':'');
+    log.push(linea);if(!z.ps)claves.push(linea)
+   }
+  }
+  presentes.forEach(x=>x.nuevo=false);
+  viento=viento.map(v=>Math.max(0,v-1));raro=Math.max(0,raro-1);
+  cronica.unshift({turno,log});turno++;tablero()
+ }
+ let presentes;
+ const historia=()=>cronica.map(({turno,log},i)=>`<details class="box" ${i?'':'open'}><summary>Turno ${turno}</summary>${log.map(t=>`<p>${esc(t)}</p>`).join('')}</details>`).join('');
+ function tablero(){
+  const a=vivos(0).length,b=vivos(1).length;
+  if(!a||!b||turno>30){
+   const bajas=claves.filter(t=>t.endsWith('debilita.')),control=claves.find(t=>!bajas.includes(t));
+   vista(`<article class="box"><h2>${a===b?'Empate':a>b?'¡Has ganado!':'Ha ganado la máquina'}</h2>
+   <p>${niveles[nivel]} · ${turno-1} turnos · En pie quedan ${a} de los tuyos y ${b} del rival.</p>
+   <p>${esc(control||'Nadie usó Viento Afín ni Espacio Raro.')}</p>
+   ${bajas.length?`<p>Primera baja · ${esc(bajas[0])}</p>`:''}
+   ${bajas.length>1?`<p>Última baja · ${esc(bajas.at(-1))}</p>`:''}
+   <p>${a>b?'Prueba otra pareja de salida y compara cuántos Pokémon conservas.':'Revisa el primer turno. Prueba a proteger al más vulnerable o a cambiar quién sale primero.'}</p></article>
+   <div class="row">${boton('otra8','Repetir')}<button id="cambio8">Otra salida</button><button id="fin8">Cambiar equipos</button><a href="#ruta">Mi ruta</a></div>${historia()}`);
+   c.querySelector('#otra8').onclick=empezar;c.querySelector('#fin8').onclick=inicio;c.querySelector('#cambio8').onclick=()=>{elegidos=[];elige();c.scrollIntoView()};return
+  }
+  presentes=[...activos(0),...activos(1)];
+  const menus=activos(0).map(opciones);
+  vista(`<div class="row"><h3 class="x">Turno ${turno} · ${niveles[nivel]}</h3><button id="salir8">Reiniciar</button></div>
+  <small>${raro?'Espacio Raro · '+raro+' turnos, lentos primero':'A igual prioridad, los rápidos van primero'}</small>
+  ${[1,0].map(i=>`<div><b>${i?'Rival':'Tu lado'} · ${vivos(i).length} en pie ${viento[i]?'· Viento Afín ×2 ('+viento[i]+')':''}</b>
+  <div class="par8">${activos(i).map((x,j)=>`<article class="box"><strong>${ver(x,32)}</strong><progress aria-label="Vida de ${esc(x.mundo.e)}" max="${x.max}" value="${x.ps}"></progress><small>${x.ps}/${x.max} PS · Vel. ${velocidad(x)}</small>
+  ${i?'':`<label class="accion8"><select aria-label="Acción de ${esc(x.mundo.e)}">${menus[j].map(({k,y,grupo},n)=>`<option value="${n}">${esc(mov(k))}${y?' → '+esc(y.mundo.e):grupo?' → Todos':''}</option>`).join('')}</select><span aria-hidden="true"></span></label>`}</article>`).join('')}</div>
+  <small>Reserva · ${vivos(i).slice(2).map(x=>esc(x.mundo.e)).join(', ')||'Ninguna'}</small></div>`).join('')}
+  ${boton('turno8','Jugar turno')}${historia()}`);
+  const controles=[...c.querySelectorAll('select')];
+  controles.forEach(s=>{s.onchange=()=>s.nextElementSibling.textContent=s.selectedOptions[0].text;s.onchange()});
+  c.querySelector('#turno8').onclick=()=>jugar(controles.map((s,i)=>menus[i][s.value]));
+  c.querySelector('#salir8').onclick=()=>{if(confirm('¿Dejar este combate y elegir equipos de nuevo?'))inicio()}
+ }
+ inicio()
+}
