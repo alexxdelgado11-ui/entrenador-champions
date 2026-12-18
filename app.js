@@ -647,4 +647,6 @@ const extras=()=>{try{
  $('#x-sd').onclick=e=>{const txt=sdTxt(cur());window.open('https://play.pokemonshowdown.com/teambuilder','_blank');copia(txt,e.currentTarget);toast('Equipo copiado: pégalo en Showdown, New Team, Import')};
 }catch(e){}};
 setInterval(extras,800);
+
+setInterval(()=>{const b=$('#x-az');if(b&&!b.dataset.ok){b.dataset.ok=1;b.onclick=()=>{const pool=Object.keys(S).filter(sp=>S[sp]&&S[sp].s&&S[sp].s.length),pick=[];while(pick.length<6&&pool.length)pick.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);nuevoEq('Equipo al azar 🎲',montaSets(pick));toast('Equipo al azar creado 🎲')}}},800);
 }
