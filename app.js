@@ -626,4 +626,25 @@ $('#cmp').onclick=()=>comparte('Entrenador Champions',BASE);$$('dialog').forEach
 for(const t of [400,1500,4000,9000])setTimeout(repasa,t);for(const e of ['visibilitychange','pageshow','resize','focus'])addEventListener(e,()=>setTimeout(repasa,60));
 const porHash=()=>{if(D&&arrancada){$$('dialog[open]').forEach(d=>d.close());if(location.hash==='#equipo')U.eq='mios';ir(decodeURI(location.hash.slice(1))||'inicio',1)}};addEventListener('hashchange',porHash);
 window.claude?.hot?.snapshot(()=>({U:{...U,pics:[],pens:0}}));window.claude?.hot?.ready?claude.hot.ready(ini):ini(window.claude?.hot?.data);
+
+/* Combate, azar y favoritos */
+const favG=()=>ls.g('fav',{teams:[],poke:[]});
+const favS=f=>ls.s('fav',f);
+const extras=()=>{try{
+ const eq=$('#eq');if(!eq||$('#extras')||!cur())return;
+ const t=cur(),f=favG(),box=document.createElement('div');
+ box.id='extras';box.className='box';
+ box.innerHTML=`<h3>⚔️ Combate y favoritos</h3><div class="fila"><button class="pri" id="x-sd">⚔️ Buscar combate</button><button id="x-az">🎲 Equipo al azar</button><button id="x-ft">${f.teams.includes(t.id)?'⭐':'☆'} Equipo favorito</button></div><p class="nota">Showdown no deja cargar el equipo desde otra web: el botón lo copia y abre Showdown; pégalo en Teambuilder, New Team, Import.</p><div id="x-lista"></div>`;
+ eq.prepend(box);
+ const lista=()=>{const f=favG(),el=$('#x-lista');if(!el)return;const ts=f.teams.map(id=>teams.find(x=>x.id===id)).filter(Boolean);
+  el.innerHTML=`<p><b>⭐ Equipos favoritos</b></p><div class="fila">${ts.length?ts.map(x=>`<button data-xteam="${x.id}">${esc(x.name)}</button>`).join(''):'<span class="nota">Todavía ninguno.</span>'}</div><p><b>⭐ Pokémon favoritos</b> <span class="nota">toca uno de tu equipo para marcarlo; toca un favorito para añadirlo si hay hueco</span></p><div class="fila">${cur().mons.map(m=>`<button data-xpoke="${esc(m.s)}">${f.poke.includes(m.s)?'⭐':'☆'} ${esc(m.s)}</button>`).join('')}</div><div class="fila">${f.poke.filter(sp=>!cur().mons.some(m=>m.s===sp)).map(sp=>`<button data-xadd="${esc(sp)}">⭐ ${esc(sp)}</button>`).join('')}</div>`;
+  el.querySelectorAll('[data-xteam]').forEach(b=>b.onclick=()=>{U.team=b.dataset.xteam;ls.s('team',U.team);equipo()});
+  el.querySelectorAll('[data-xpoke]').forEach(b=>b.onclick=()=>{const f=favG(),sp=b.dataset.xpoke;f.poke=f.poke.includes(sp)?f.poke.filter(x=>x!==sp):[...f.poke,sp];favS(f);lista()});
+  el.querySelectorAll('[data-xadd]').forEach(b=>b.onclick=()=>{const t=cur();if(t.mons.length>=6){toast('El equipo ya tiene 6 Pokémon');return}t.mons.push(montaSets([b.dataset.xadd])[0]);guardaT(t);equipo()});};
+ lista();
+ $('#x-ft').onclick=()=>{const f=favG(),id=cur().id;f.teams=f.teams.includes(id)?f.teams.filter(x=>x!==id):[...f.teams,id];favS(f);$('#extras').remove();extras()};
+ $('#x-az').onclick=()=>{const pool=Object.keys(S).filter(sp=>P[sp]&&S[sp]&&S[sp].length),pick=[];while(pick.length<6&&pool.length)pick.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);nuevoEq('Equipo al azar 🎲',montaSets(pick));toast('Equipo al azar creado 🎲')};
+ $('#x-sd').onclick=e=>{const txt=sdTxt(cur());window.open('https://play.pokemonshowdown.com/teambuilder','_blank');copia(txt,e.currentTarget);toast('Equipo copiado: pégalo en Showdown, New Team, Import')};
+}catch(e){}};
+setInterval(extras,800);
 }
