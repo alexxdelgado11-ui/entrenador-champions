@@ -8598,3 +8598,15 @@ T33("champdex-cima93","CIMA93","ChampDex","https://champdex.com/es/builder/repli
 T33("champdex-kotori-d","KOTORI","ChampDex","https://champdex.com/es/builder/replicas","2026-12-12",["Gengar","Rillaboom","Politoed","Swampert","Incineroar","Vivillon"])
 );
 (function(){var v={};EQUIPOS.forEach(function(e){var id=String(e.id||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"equipo";if(v[id]){var n=2;while(v[id+"-"+n])n++;id=id+"-"+n;}v[id]=1;e.id=id;});})();
+
+/* Tanda 2026-12-18 GG: ChampDex replicas M-D, sin codigo en la lista, faltan sets. */
+EQUIPOS.unshift(
+T33("champdex-degrymz","DEGRYMZ","ChampDex","https://champdex.com/es/builder/replicas","2026-12-12",["Heatran","Farigiraf","Staraptor","Rillaboom","Regidrago","Primarina"]),
+T33("champdex-dartsvgc","DARTSVGC","ChampDex","https://champdex.com/es/builder/replicas","2026-12-12",["Whimsicott","Terrakion","Annihilape","Maushold","Golisopod","Typhlosion-Hisui"]),
+T33("champdex-cincere","CINCERE","ChampDex","https://champdex.com/es/builder/replicas","2026-12-12",["Registeel","Rillaboom","Incineroar","Floette-Eternal","Garchomp","Raichu"]),
+T33("champdex-zzurxo","ZZURXO","ChampDex","https://champdex.com/es/builder/replicas","2026-12-12",["Salamence","Raichu","Gholdengo","Garchomp","Incineroar","Basculegion"]),
+T33("champdex-abyssal8","ABYSSAL_8","ChampDex","https://champdex.com/es/builder/replicas","2026-12-12",["Rillaboom","Heatran","Raichu","Ninetales-Alola","Glaceon","Latios"]),
+T33("champdex-leon000","LEON000","ChampDex","https://champdex.com/es/builder/replicas","2026-12-12",["Whimsicott","Charizard","Garchomp","Floette-Eternal","Basculegion","Kingambit"]),
+T33("champdex-farigiboy-b","FARIGIBOY","ChampDex","https://champdex.com/es/builder/replicas","2026-12-12",["Annihilape","Ninetales-Alola","Kingambit","Latios","Raichu","Heatran"])
+);
+(function(){var v={};EQUIPOS.forEach(function(e){var id=String(e.id||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"equipo";if(v[id]){var n=2;while(v[id+"-"+n])n++;id=id+"-"+n;}v[id]=1;e.id=id;});})();
