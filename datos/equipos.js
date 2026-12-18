@@ -7609,3 +7609,6 @@ T33("pclub-whiteroar","WhiteRoar","pokemonchamp.club","https://www.pokemonchamp.
 T33("pclub-gamercatz","Gamercatz","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=4&category=tournament&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-13",["Politoed","Delphox","Regieleki","Rillaboom","Swampert","Grafaiai"])
 );
 (function(){var v={};EQUIPOS.forEach(function(e){var id=String(e.id||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"equipo";if(v[id]){var n=2;while(v[id+"-"+n])n++;id=id+"-"+n;}v[id]=1;e.id=id;});})();
+
+/* Correccion de nombre segun revisar.html: Indeedee macho se reconoce como Indeedee. */
+EQUIPOS.forEach(function(e){if(e.equipo)e.equipo=e.equipo.split("Indeedee-M").join("Indeedee");if(e.frase)e.frase=e.frase.split("Indeedee-M").join("Indeedee");if(e.frase_en)e.frase_en=e.frase_en.split("Indeedee-M").join("Indeedee");});
