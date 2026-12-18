@@ -6694,3 +6694,24 @@ T33("crob-ursavogn-p17","UrsavoGN","crob.at","https://crob.at/teams/vgc?page=17"
 T33("crob-queercrocodile-p17","QueerCrocodile","crob.at","https://crob.at/teams/vgc?page=17","2026-12-11",["Regidrago","Whimsicott","Charizard","Floette-Eternal","Basculegion","Kingambit"])
 );
 (function(){var v={};EQUIPOS.forEach(function(e){var id=String(e.id||"").toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-+|-+$/g,"")||"equipo";if(v[id]){var n=2;while(v[id+"-"+n])n++;id=id+"-"+n;}v[id]=1;e.id=id;});})();
+
+/* Tanda 2026-12-18 CY: crob.at p.18. Sin ID ni sets en la lista: codigo vacio. */
+EQUIPOS.unshift(
+T33("crob-mrpotato-p18","Mrpotato","crob.at","https://crob.at/teams/vgc?page=18","2026-12-16",["Floette-Eternal","Incineroar","Rillaboom","Basculegion","Sneasler","Sylveon"]),
+T33("crob-diglettsmash-p18","DiglettSmash","crob.at","https://crob.at/teams/vgc?page=18","2026-12-09",["Tatsugiri","Dondozo","Whimsicott","Kingambit","Floette-Eternal","Basculegion"]),
+T33("crob-lolita666-p18","Lolita666","crob.at","https://crob.at/teams/vgc?page=18","2026-12-04",["Gengar","Rillaboom","Incineroar","Floette-Eternal","Kingambit","Basculegion"]),
+T33("crob-kazunot-p18","Kazunot","crob.at","https://crob.at/teams/vgc?page=18","2026-12-12",["Floette-Eternal","Garchomp","Incineroar","Sneasler","Rillaboom","Kingambit"]),
+T33("crob-frogo-p18","frogo","crob.at","https://crob.at/teams/vgc?page=18","2026-12-02",["Venusaur","Incineroar","Farigiraf","Basculegion","Garchomp","Torkoal"]),
+T33("crob-leon-smitty-p18","Leon Smitty","crob.at","https://crob.at/teams/vgc?page=18","2026-12-11",["Charizard","Kingambit","Whimsicott","Basculegion","Floette-Eternal","Sneasler"]),
+T33("crob-keirnan-p18","Keirnan","crob.at","https://crob.at/teams/vgc?page=18","2026-12-04",["Charizard","Whimsicott","Regidrago","Gholdengo","Rillaboom","Kingambit"]),
+T33("crob-darwindeez-p18","DarwinDeez","crob.at","https://crob.at/teams/vgc?page=18","2026-12-04",["Raichu","Rillaboom","Incineroar","Floette-Eternal","Basculegion","Kingambit"]),
+T33("crob-kmmuller2020-p18","KMMULLER2020","crob.at","https://crob.at/teams/vgc?page=18","2026-12-12",["Heatran","Rillaboom","Ninetales-Alola","Basculegion","Sneasler","Garchomp"]),
+T33("crob-t-atr-lufa-p18","T-ATR Lufa","crob.at","https://crob.at/teams/vgc?page=18","2026-12-12",["Basculegion","Charizard","Whimsicott","Floette-Eternal","Sneasler","Kingambit"]),
+T33("crob-benno-p18","Benno","crob.at","https://crob.at/teams/vgc?page=18","2026-12-09",["Farigiraf","Incineroar","Rillaboom","Camerupt","Primarina","Whimsicott"]),
+T33("crob-pedro-pedemonte-p18","Pedro Pedemonte","crob.at","https://crob.at/teams/vgc?page=18","2026-12-02",["Regidrago","Charizard","Whimsicott","Floette-Eternal","Basculegion","Kingambit"]),
+T33("crob-ryotaw-p18","Ryotaw","crob.at","https://crob.at/teams/vgc?page=18","2026-12-13",["Heatran","Rillaboom","Basculegion","Primarina","Sneasler","Salamence"]),
+T33("crob-kiran-singh-p18","Kiran Singh","crob.at","https://crob.at/teams/vgc?page=18","2026-12-12",["Basculegion","Garchomp","Incineroar","Rillaboom","Floette-Eternal","Sneasler"]),
+T33("crob-furnoz-p18","Furnoz","crob.at","https://crob.at/teams/vgc?page=18","2026-12-12",["Incineroar","Rillaboom","Floette-Eternal","Basculegion","Kingambit","Sneasler"]),
+T33("crob-jam-p18","Jam","crob.at","https://crob.at/teams/vgc?page=18","2026-12-02",["Mawile","Farigiraf","Rillaboom","Primarina","Heatran","Raichu"])
+);
+(function(){var v={};EQUIPOS.forEach(function(e){var id=String(e.id||"").toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-+|-+$/g,"")||"equipo";if(v[id]){var n=2;while(v[id+"-"+n])n++;id=id+"-"+n;}v[id]=1;e.id=id;});})();
