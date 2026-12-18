@@ -8620,3 +8620,24 @@ T33("gh-erinus","ERINUS","ChampDex réplicas","https://champdex.com/es/builder/r
 );
 EQUIPOS.forEach(function(e){e.id=String(e.id).toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-+|-+$/g,"");});
 (function(){var v={};EQUIPOS.forEach(function(e){var b=e.id,n=2;while(v[e.id]){e.id=b+"-"+n;n++;}v[e.id]=1;});})();
+
+EQUIPOS.unshift(
+T33("gi-botty","Botty","pokemonchamp.club dobles recientes","https://www.pokemonchamp.club/en/teams/?season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-19",["Raichu","Staraptor","Heatran","Rillaboom","Basculegion","Ninetales-Alola"]),
+T33("gi-ibrahimm","IbrahimM","pokemonchamp.club dobles recientes","https://www.pokemonchamp.club/en/teams/?season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-19",["Regidrago","Metagross","Indeedee-F","Quaquaval","Rillaboom","Talonflame"]),
+T33("gi-darthmorton","DarthMorton","pokemonchamp.club dobles recientes","https://www.pokemonchamp.club/en/teams/?season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-19",["Floette-Eternal","Incineroar","Rillaboom","Basculegion","Sneasler","Regieleki"]),
+T33("gi-noktuska","Noktuska","pokemonchamp.club dobles recientes","https://www.pokemonchamp.club/en/teams/?season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-18",["Pelipper","Venusaur","Archaludon","Metagross","Grimmsnarl","Charizard"]),
+T33("gi-merko","Merko","pokemonchamp.club dobles recientes","https://www.pokemonchamp.club/en/teams/?season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-18",["Primarina","Sneasler","Tyranitar","Rillaboom","Heatran","Skarmory"]),
+T33("gi-kyler101","Kyler101","pokemonchamp.club dobles recientes","https://www.pokemonchamp.club/en/teams/?season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-18",["Kingambit","Whimsicott","Charizard","Regidrago","Glimmora","Farigiraf"]),
+T33("gi-ilmuga","IlMuga","pokemonchamp.club dobles recientes","https://www.pokemonchamp.club/en/teams/?season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-18",["Froslass","Regieleki","Heatran","Rillaboom","Sneasler","Dragapult"]),
+T33("gi-aaroncito","Aaroncito_4","pokemonchamp.club dobles recientes","https://www.pokemonchamp.club/en/teams/?season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-18",["Whimsicott","Garchomp","Floette-Eternal","Basculegion","Charizard","Incineroar"]),
+T33("gi-j29reborn","j29reborn","pokemonchamp.club dobles recientes","https://www.pokemonchamp.club/en/teams/?season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-18",["Whimsicott","Regidrago","Indeedee-F","Sneasler","Charizard","Metagross"]),
+T33("gi-frogo","frogo","pokemonchamp.club dobles recientes","https://www.pokemonchamp.club/en/teams/?season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-18",["Raichu","Camerupt","Primarina","Incineroar","Rillaboom","Farigiraf"]),
+T33("gi-begonia17","Begonia17","pokemonchamp.club dobles recientes","https://www.pokemonchamp.club/en/teams/?season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-18",["Raichu","Pelipper","Archaludon","Golisopod","Grimmsnarl","Basculegion"]),
+T33("gi-evan-m","Evan M","pokemonchamp.club dobles recientes","https://www.pokemonchamp.club/en/teams/?season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-18",["Floette-Eternal","Raichu","Basculegion","Rillaboom","Incineroar","Volcarona"]),
+T33("gi-kremling","Kremling","pokemonchamp.club dobles recientes","https://www.pokemonchamp.club/en/teams/?season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-18",["Staraptor","Regidrago","Arcanine-Hisui","Gholdengo","Kingambit","Whimsicott"]),
+T33("gi-lavender","Lavender","pokemonchamp.club dobles recientes","https://www.pokemonchamp.club/en/teams/?season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-18",["Whimsicott","Metagross","Regidrago","Sneasler","Indeedee","Charizard"]),
+T33("gi-federico-guitin","Federico Guitin","pokemonchamp.club dobles recientes","https://www.pokemonchamp.club/en/teams/?season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-18",["Latias","Regigigas","Palafin","Terrakion","Arcanine","Gholdengo"]),
+T33("gi-viophoenix","VioPhoenixVGC","pokemonchamp.club dobles recientes","https://www.pokemonchamp.club/en/teams/?season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-18",["Regidrago","Ninetales-Alola","Rillaboom","Gengar","Kingambit","Sneasler"])
+);
+EQUIPOS.forEach(function(e){e.id=String(e.id).toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-+|-+$/g,"");});
+(function(){var v={};EQUIPOS.forEach(function(e){var b=e.id,n=2;while(v[e.id]){e.id=b+"-"+n;n++;}v[e.id]=1;});})();
