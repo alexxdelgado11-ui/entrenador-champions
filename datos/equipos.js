@@ -5241,3 +5241,24 @@ T33("crob-themrafro","TheMrAfro","crob.at","https://crob.at/teams/vgc?page=59","
 T33("crob-allansmora","allansmora","crob.at","https://crob.at/teams/vgc?page=59","2026-12-17",["Sneasler","Charizard","Kingambit","Whimsicott","Rillaboom","Regidrago"]),
 T33("crob-darthmorton-2","DarthMorton","crob.at","https://crob.at/teams/vgc?page=59","2026-12-03",["Rillaboom","Farigiraf","Golisopod","Primarina","Heatran","Salamence"])
 );
+
+/* Tanda 2026-12-18 AI: crob.at p.60. Sin ID ni sets en la lista: codigo vacio. */
+EQUIPOS.unshift(
+T33("crob-nehek-2","Nehek","crob.at","https://crob.at/teams/vgc?page=60","2026-12-12",["Primarina","Sneasler","Rillaboom","Heatran","Garchomp","Froslass"]),
+T33("crob-enrivgc-3","enrivgc","crob.at","https://crob.at/teams/vgc?page=60","2026-12-16",["Sneasler","Incineroar","Rillaboom","Basculegion","Garchomp","Floette-Eternal"]),
+T33("crob-e1diablo-2","E1Diablo","crob.at","https://crob.at/teams/vgc?page=60","2026-12-02",["Chesnaught","Rillaboom","Pelipper","Basculegion","Glimmora","Heatran"]),
+T33("crob-rosarito","Rosarito","crob.at","https://crob.at/teams/vgc?page=60","2026-12-04",["Delphox","Farigiraf","Whimsicott","Sneasler","Rillaboom","Primarina"]),
+T33("crob-sunlight","Sunlight","crob.at","https://crob.at/teams/vgc?page=60","2026-12-10",["Charizard","Whimsicott","Basculegion","Kingambit","Garchomp","Sneasler"]),
+T33("crob-chaos","Chaos","crob.at","https://crob.at/teams/vgc?page=60","2026-12-10",["Gengar","Regidrago","Whimsicott","Gholdengo","Farigiraf","Rillaboom"]),
+T33("crob-kyon-2","Kyon","crob.at","https://crob.at/teams/vgc?page=60","2026-12-12",["Rillaboom","Heatran","Primarina","Sneasler","Garchomp","Staraptor"]),
+T33("crob-kyon-3","Kyon","crob.at","https://crob.at/teams/vgc?page=60","2026-12-12",["Sneasler","Charizard","Garchomp","Gengar","Regidrago","Rillaboom"]),
+T33("crob-wish-2","Wish","crob.at","https://crob.at/teams/vgc?page=60","2026-12-12",["Froslass","Sneasler","Regieleki","Heatran","Garchomp","Primarina"]),
+T33("crob-soul-2","Soul","crob.at","https://crob.at/teams/vgc?page=60","2026-12-12",["Ninetales-Alola","Basculegion","Armarouge","Sinistcha","Kingambit","Sneasler"]),
+T33("crob-iceberge-3","Iceberge","crob.at","https://crob.at/teams/vgc?page=60","2026-12-12",["Heatran","Staraptor","Primarina","Rillaboom","Gholdengo","Arcanine-Hisui"]),
+T33("crob-luna-2","Luna","crob.at","https://crob.at/teams/vgc?page=60","2026-12-11",["Whimsicott","Charizard","Garchomp","Staraptor","Sneasler","Primarina"]),
+T33("crob-kamran-n-2","Kamran N","crob.at","https://crob.at/teams/vgc?page=60","2026-12-12",["Salamence","Heatran","Rillaboom","Primarina","Sneasler","Gholdengo"]),
+T33("crob-adrianvgc-2","AdrianVGC","crob.at","https://crob.at/teams/vgc?page=60","2026-12-12",["Primarina","Sneasler","Rillaboom","Heatran","Garchomp","Froslass"]),
+T33("crob-hikari-2","Hikari","crob.at","https://crob.at/teams/vgc?page=60","2026-12-12",["Froslass","Heatran","Rillaboom","Sneasler","Regieleki","Basculegion"]),
+T33("crob-velos-2","Velos","crob.at","https://crob.at/teams/vgc?page=60","2026-12-13",["Salamence","Primarina","Heatran","Rillaboom","Gholdengo","Sneasler"]),
+T33("crob-ryo-2","Ryo","crob.at","https://crob.at/teams/vgc?page=60","2026-12-12",["Garchomp","Heatran","Rillaboom","Primarina","Sneasler","Staraptor"])
+);
