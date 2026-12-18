@@ -5800,3 +5800,28 @@ T33("crob-kbz33-p85","kbz33","crob.at","https://crob.at/teams/vgc?page=85","2026
 T33("crob-walaye-p85","walaye","crob.at","https://crob.at/teams/vgc?page=85","2026-12-03",["Regice","Froslass","Heatran","Latias","Rillaboom","Sneasler"]),
 T33("crob-toadsage27-p85","ToadSage27","crob.at","https://crob.at/teams/vgc?page=85","2026-12-11",["Regidrago","Latias","Zoroark","Greninja","Talonflame","Gholdengo"])
 );
+
+/* Tanda 2026-12-18 BI: crob.at p.86. Sin ID ni sets en la lista: codigo vacio. */
+EQUIPOS.unshift(
+T33("crob-fizzy14-p86","Fizzy14","crob.at","https://crob.at/teams/vgc?page=86","2026-12-05",["Latios","Annihilape","Raichu","Rillaboom","Abomasnow","Heatran"]),
+T33("crob-kaze147-p86","Kaze147","crob.at","https://crob.at/teams/vgc?page=86","2026-12-02",["Heatran","Froslass","Rillaboom","Regidrago","Regieleki","Milotic"]),
+T33("crob-zain06-p86","Zain06","crob.at","https://crob.at/teams/vgc?page=86","2026-12-04",["Tatsugiri","Rillaboom","Floette-Eternal","Sneasler","Latias","Kingambit"]),
+T33("crob-tfz-cutiepon-p86","TFZ Cutiepon","crob.at","https://crob.at/teams/vgc?page=86","2026-12-09",["Salamence","Tyranitar","Excadrill","Heatran","Milotic","Pawmot"]),
+T33("crob-byfrost1-p86","Byfrost1","crob.at","https://crob.at/teams/vgc?page=86","2026-12-11",["Basculegion","Salamence","Regieleki","Rillaboom","Zangoose","Heatran"]),
+T33("crob-refanner-p86","Refanner","crob.at","https://crob.at/teams/vgc?page=86","2026-12-10",["Metagross","Indeedee-F","Sneasler","Regieleki","Whimsicott","Regidrago"]),
+T33("crob-cobrafrost-p86","CobraFrost","crob.at","https://crob.at/teams/vgc?page=86","2026-12-02",["Heatran","Floette-Eternal","Rillaboom","Tatsugiri","Latios","Sneasler"]),
+T33("crob-kb-bush-p86","KB BUSH","crob.at","https://crob.at/teams/vgc?page=86","2026-12-02",["Incineroar","Regidrago","Farigiraf","Indeedee-F","Camerupt","Gardevoir"]),
+T33("crob-vinnamon-p86","Vinnamon","crob.at","https://crob.at/teams/vgc?page=86","2026-12-04",["Farigiraf","Rillaboom","Camerupt","Primarina","Regidrago","Sneasler"]),
+T33("crob-zoro-sola-p86","Zoro_Sola","crob.at","https://crob.at/teams/vgc?page=86","2026-12-12",["Torkoal","Crabominable","Farigiraf","Kingambit","Beedrill","Sylveon"]),
+T33("crob-koroko58-p86","Koroko58","crob.at","https://crob.at/teams/vgc?page=86","2026-12-17",["Heatran","Rillaboom","Flamigo","Dragapult","Primarina","Regieleki"]),
+T33("crob-ilmuga-p86","IlMuga","crob.at","https://crob.at/teams/vgc?page=86","2026-12-03",["Grafaiai","Dondozo","Tatsugiri","Regigigas","Raichu","Indeedee-F"]),
+T33("crob-midomidori-p86","MidoMidori","crob.at","https://crob.at/teams/vgc?page=86","2026-12-09",["Meganium","Grimmsnarl","Pelipper","Archaludon","Basculegion","Garchomp"]),
+T33("crob-marowakky-p86","Marowakky","crob.at","https://crob.at/teams/vgc?page=86","2026-12-11",["Regigigas","Starmie","Heatran","Regidrago","Rillaboom","Sneasler"]),
+T33("crob-pingulado-p86","Pingualdo","crob.at","https://crob.at/teams/vgc?page=86","2026-12-05",["Latias","Persian-Alola","Tyranitar","Whimsicott","Terrakion","Houndstone"]),
+T33("crob-spindaa-p86","Spindaa","crob.at","https://crob.at/teams/vgc?page=86","2026-12-02",["Whimsicott","Tsareena","Typhlosion-Hisui","Salamence","Kingambit","Terrakion"]),
+T33("crob-cobson-p86","Cobson","crob.at","https://crob.at/teams/vgc?page=86","2026-12-09",["Sneasler","Weavile","Talonflame","Regidrago","Tsareena","Empoleon"]),
+T33("crob-sylvawoolf-p86","sylvawoolf","crob.at","https://crob.at/teams/vgc?page=86","2026-12-11",["Latias","Heatran","Rillaboom","Basculegion","Sneasler","Floette-Eternal"]),
+T33("crob-andres-s-p86","Andrés S","crob.at","https://crob.at/teams/vgc?page=86","2026-12-10",["Camerupt","Staraptor","Rillaboom","Regieleki","Farigiraf","Primarina"]),
+T33("crob-euan-legg-p86","Euan Legg","crob.at","https://crob.at/teams/vgc?page=86","2026-12-02",["Gengar","Gardevoir","Indeedee-F","Sneasler","Arcanine-Hisui","Regice"])
+);
+(function(){var vistos={};EQUIPOS.forEach(function(e){e.id=e.id.toLowerCase().replace(/[^a-z0-9-]/g,"-");if(vistos[e.id]){var n=2;while(vistos[e.id+"-"+n])n++;e.id=e.id+"-"+n;}vistos[e.id]=1;});})();
