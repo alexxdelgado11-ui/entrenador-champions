@@ -8493,3 +8493,31 @@ T33("champdex-topethi","TOPETHI","ChampDex","https://champdex.com/es/builder/rep
 T33("champdex-titouzerr","TITOUZERR","ChampDex","https://champdex.com/es/builder/replicas","2026-12-15",["Basculegion","Rillaboom","Heatran","Sneasler","Froslass","Salamence"])
 );
 (function(){var v={};EQUIPOS.forEach(function(e){var id=String(e.id||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"equipo";if(v[id]){var n=2;while(v[id+"-"+n])n++;id=id+"-"+n;}v[id]=1;e.id=id;});})();
+
+/* Tanda 2026-12-18 FZ: ChampDex replicas M-D, sin codigo en la lista, faltan sets. */
+EQUIPOS.unshift(
+T33("champdex-begonia17","BEGONIA17","ChampDex","https://champdex.com/es/builder/replicas","2026-12-15",["Meganium","Latios","Raichu","Heatran","Aerodactyl","Basculegion"]),
+T33("champdex-lucky","LUCKY","ChampDex","https://champdex.com/es/builder/replicas","2026-12-15",["Raichu","Sneasler","Salamence","Primarina","Rillaboom","Heatran"]),
+T33("champdex-dao-h","DAO H","ChampDex","https://champdex.com/es/builder/replicas","2026-12-15",["Abomasnow","Heatran","Primarina","Farigiraf","Salamence","Sneasler"]),
+T33("champdex-xaker100h","XAKER100H","ChampDex","https://champdex.com/es/builder/replicas","2026-12-15",["Regidrago","Sneasler","Farigiraf","Heatran","Rillaboom","Primarina"]),
+T33("champdex-kotori-c","KOTORI","ChampDex","https://champdex.com/es/builder/replicas","2026-12-15",["Gengar","Rillaboom","Incineroar","Dondozo","Tatsugiri-Droopy","Flamigo"]),
+T33("champdex-munch","MUNCH","ChampDex","https://champdex.com/es/builder/replicas","2026-12-15",["Annihilape","Froslass","Snorlax","Rillaboom","Salamence","Regieleki"]),
+T33("champdex-kmmuller2020-b","KMMULLER2020","ChampDex","https://champdex.com/es/builder/replicas","2026-12-15",["Heatran","Ninetales-Alola","Rillaboom","Basculegion","Salamence","Sneasler"]),
+T33("champdex-mordern-magnet","MORDERN_MAGNET","ChampDex","https://champdex.com/es/builder/replicas","2026-12-15",["Pelipper","Swampert","Maushold","Basculegion-F","Raichu","Tsareena"]),
+T33("champdex-kamikazekidgc","KAMIKAZEKIDGC","ChampDex","https://champdex.com/es/builder/replicas","2026-12-15",["Golisopod","Archaludon","Pelipper","Sinistcha","Terrakion","Regieleki"]),
+T33("champdex-brazbr","BRAZBR","ChampDex","https://champdex.com/es/builder/replicas","2026-12-15",["Whimsicott","Sneasler","Primarina","Charizard","Metagross","Regidrago"])
+);
+/* Correccion 2026-12-18 CORRFY: seis reales de ChampDex para la tanda FY. */
+(function(){var C={
+"champdex-iams":["Delphox","Dragonite","Primarina","Regieleki","Sneasler","Kingambit"],
+"champdex-pomelo":["Primarina","Froslass","Sneasler","Rillaboom","Raichu","Heatran"],
+"champdex-kotori-b":["Gengar","Rillaboom","Basculegion","Sneasler","Heatran","Garchomp"],
+"champdex-jackon17-b":["Excadrill","Tyranitar","Primarina","Rillaboom","Staraptor","Gholdengo"],
+"champdex-frogo":["Basculegion","Pelipper","Archaludon","Golisopod","Raichu","Grimmsnarl"],
+"champdex-certainlight-b":["Whimsicott","Regidrago","Gengar","Maushold","Heatran","Charizard"],
+"champdex-aaronespat3":["Latias","Basculegion","Lycanroc-Dusk","Kingambit","Sneasler","Meganium"],
+"champdex-trashstarqueen":["Froslass","Sneasler","Kingambit","Heatran","Basculegion","Rillaboom"],
+"champdex-topethi":["Latias","Incineroar","Rillaboom","Terrakion","Gholdengo","Floette-Eternal"],
+"champdex-titouzerr":["Regidrago","Rillaboom","Whimsicott","Sneasler","Kingambit","Floette-Eternal"]};
+EQUIPOS.forEach(function(e){var m=C[e.id];if(m){e.equipo=m.join("\n\n");e.frase="Equipo de dobles M-D con "+m[0]+", "+m[1]+" y "+m[2]+".";e.frase_en="M-D doubles team with "+m[0]+", "+m[1]+" and "+m[2]+".";}});})();
+(function(){var v={};EQUIPOS.forEach(function(e){var id=String(e.id||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"equipo";if(v[id]){var n=2;while(v[id+"-"+n])n++;id=id+"-"+n;}v[id]=1;e.id=id;});})();
