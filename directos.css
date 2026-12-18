@@ -56,7 +56,7 @@
 #directos .vertical .plantel{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:380px){#directos .vertical .plantel{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-body[data-tab=directos] nav{display:none}
+
 body[data-tab=directos] #directos{padding-bottom:0}
 #directos #movil[hidden]{display:none}
 #directos .marcador small{overflow-wrap:normal}
