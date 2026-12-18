@@ -8550,3 +8550,15 @@ T33("champdex-daredevilzz26-b","DAREDEVILZZ26","ChampDex","https://champdex.com/
 T33("champdex-infernomoose","INFERNOMOOSE","ChampDex","https://champdex.com/es/builder/replicas","2026-12-13",["Tyranitar","Excadrill","Sinistcha","Staraptor","Primarina","Gholdengo"])
 );
 (function(){var v={};EQUIPOS.forEach(function(e){var id=String(e.id||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"equipo";if(v[id]){var n=2;while(v[id+"-"+n])n++;id=id+"-"+n;}v[id]=1;e.id=id;});})();
+
+/* Tanda 2026-12-18 GC: ChampDex replicas M-D, sin codigo en la lista, faltan sets. */
+EQUIPOS.unshift(
+T33("champdex-duckoooo","DUCKOOOO","ChampDex","https://champdex.com/es/builder/replicas","2026-12-13",["Regidrago","Metagross","Whimsicott","Indeedee-F","Sneasler","Basculegion"]),
+T33("champdex-lukasramos09","LUKASRAMOS09","ChampDex","https://champdex.com/es/builder/replicas","2026-12-13",["Beedrill","Regice","Ninetales-Alola","Terrakion","Pelipper","Archaludon"]),
+T33("champdex-j4rda","J4RDA","ChampDex","https://champdex.com/es/builder/replicas","2026-12-13",["Charizard","Kingambit","Regidrago","Sneasler","Indeedee-F","Whimsicott"]),
+T33("champdex-diego-de-vivo","DIEGO DE VIVO","ChampDex","https://champdex.com/es/builder/replicas","2026-12-13",["Indeedee-F","Regidrago","Whimsicott","Sneasler","Charizard","Metagross"]),
+T33("champdex-lost","LOST","ChampDex","https://champdex.com/es/builder/replicas","2026-12-13",["Gallade","Indeedee-F","Hatterene","Maushold","Torkoal","Tyranitar"]),
+T33("champdex-sascha-kirin","SASCHA KIRIN E","ChampDex","https://champdex.com/es/builder/replicas","2026-12-13",["Cobalion","Rillaboom","Heatran","Ninetales-Alola","Gengar","Latias"]),
+T33("champdex-nyr","NYR","ChampDex","https://champdex.com/es/builder/replicas","2026-12-13",["Sneasler","Whimsicott","Charizard","Kingambit","Froslass","Regidrago"])
+);
+(function(){var v={};EQUIPOS.forEach(function(e){var id=String(e.id||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"equipo";if(v[id]){var n=2;while(v[id+"-"+n])n++;id=id+"-"+n;}v[id]=1;e.id=id;});})();
