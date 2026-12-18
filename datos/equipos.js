@@ -6878,3 +6878,21 @@ T33("champdex-viophoenixvgc","VIOPHOENIXVGC","ChampDex","https://champdex.com/es
 T33("champdex-gkmplx-leo","GKMPLX_LEO","ChampDex","https://champdex.com/es/builder/replicas","2026-12-16",["Froslass","Garchomp","Primarina","Incineroar","Rillaboom","Heatran"])
 );
 (function(){var v={};EQUIPOS.forEach(function(e){var id=String(e.id||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"equipo";if(v[id]){var n=2;while(v[id+"-"+n])n++;id=id+"-"+n;}v[id]=1;e.id=id;});})();
+
+/* Tanda 2026-12-18 DH: ChampDex torneos M-D, sin codigo en la lista. Incluye correccion de los seis de la tanda DG segun la lista completa de ChampDex. */
+EQUIPOS.unshift(
+T33("champdex-iams","IAMS","ChampDex","https://champdex.com/es/builder/replicas","2026-12-16",["Delphox","Dragonite","Primarina","Regieleki","Sneasler","Kingambit"]),
+T33("champdex-pomelo","POMELO","ChampDex","https://champdex.com/es/builder/replicas","2026-12-16",["Primarina","Froslass","Sneasler","Rillaboom","Raichu","Heatran"]),
+T33("champdex-kotori-b","KOTORI","ChampDex","https://champdex.com/es/builder/replicas","2026-12-16",["Gengar","Rillaboom","Basculegion","Sneasler","Heatran","Garchomp"]),
+T33("champdex-jackon17","JACKON17","ChampDex","https://champdex.com/es/builder/replicas","2026-12-15",["Excadrill","Tyranitar","Primarina","Rillaboom","Staraptor","Gholdengo"]),
+T33("champdex-frogo","FROGO","ChampDex","https://champdex.com/es/builder/replicas","2026-12-15",["Basculegion","Pelipper","Archaludon","Golisopod","Raichu","Grimmsnarl"]),
+T33("champdex-certainlight","CERTAINLIGHT","ChampDex","https://champdex.com/es/builder/replicas","2026-12-15",["Whimsicott","Regidrago","Gengar","Maushold","Heatran","Charizard"]),
+T33("champdex-aaronespat3","AARONESPAT3","ChampDex","https://champdex.com/es/builder/replicas","2026-12-15",["Latias","Basculegion","Lycanroc-Dusk","Kingambit","Sneasler","Meganium"]),
+T33("champdex-trashstarqueen","TRASHSTARQUEEN","ChampDex","https://champdex.com/es/builder/replicas","2026-12-15",["Froslass","Sneasler","Kingambit","Heatran","Basculegion","Rillaboom"]),
+T33("champdex-gotou","GOTOU","ChampDex","https://champdex.com/es/builder/replicas","2026-12-15",["Salamence","Sneasler","Heatran","Kingambit","Primarina","Rillaboom"]),
+T33("champdex-topethi","TOPETHI","ChampDex","https://champdex.com/es/builder/replicas","2026-12-15",["Latias","Incineroar","Rillaboom","Terrakion","Gholdengo","Floette-Eternal"]),
+T33("champdex-titouzerr","TITOUZERR","ChampDex","https://champdex.com/es/builder/replicas","2026-12-15",["Regidrago","Rillaboom","Whimsicott","Sneasler","Kingambit","Floette-Eternal"])
+);
+var CORRDG={"champdex-scarlett01":["Golisopod","Raichu","Archaludon","Pelipper","Basculegion","Grimmsnarl"],"champdex-meganvgc":["Glimmora","Staraptor","Hydreigon","Gholdengo","Whimsicott","Primarina"],"champdex-lavender":["Whimsicott","Metagross","Regidrago","Sneasler","Indeedee-M","Charizard"],"champdex-meaghan-b":["Floette-Eternal","Garchomp","Incineroar","Rillaboom","Basculegion","Sneasler"],"champdex-rikku":["Mawile","Incineroar","Garchomp","Rillaboom","Farigiraf","Basculegion"],"champdex-cl2m":["Emboar","Indeedee-F","Hatterene","Rillaboom","Kingambit","Rhyperior"],"champdex-markusme100":["Charizard","Whimsicott","Latios","Kingambit","Glimmora","Basculegion"],"champdex-jaydendt":["Whimsicott","Regidrago","Sneasler","Rillaboom","Gholdengo","Charizard"],"champdex-arzcher":["Pelipper","Venusaur","Archaludon","Charizard","Grimmsnarl","Swampert"],"champdex-michaelderbeste":["Flamigo","Gengar","Primarina","Farigiraf","Regidrago","Incineroar"],"champdex-viophoenixvgc":["Regidrago","Ninetales-Alola","Rillaboom","Gengar","Kingambit","Sneasler"],"champdex-gkmplx-leo":["Floette-Eternal","Rillaboom","Incineroar","Dondozo","Tatsugiri","Sneasler"]};
+EQUIPOS.forEach(function(e){if(CORRDG[e.id]){e.equipo=CORRDG[e.id].join("\n\n");e.frase="Equipo de "+e.autor+" con "+CORRDG[e.id][0]+", "+CORRDG[e.id][1]+" y "+CORRDG[e.id][2]+".";e.frase_en="Team by "+e.autor+" with "+CORRDG[e.id][0]+", "+CORRDG[e.id][1]+" and "+CORRDG[e.id][2]+".";}});
+(function(){var v={};EQUIPOS.forEach(function(e){var id=String(e.id||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"equipo";if(v[id]){var n=2;while(v[id+"-"+n])n++;id=id+"-"+n;}v[id]=1;e.id=id;});})();
