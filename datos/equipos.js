@@ -4028,3 +4028,12 @@ T20("fischer-maushold-26","fischer",["nieve","truco especial"],"Maushold en niev
 T20("fischer-dragonite-26","fischer",["nieve","equilibrado"],"Mega Dragonite en nieve.","Mega Dragonite in snow.","Dragonite-Mega|Latias-Mega|Froslass-Mega|Heatran|Rillaboom|Sneasler")
 );
 (()=>{const v=new Set(),s=new Set();window.EQUIPOS=window.EQUIPOS.filter(e=>{const c=(e.codigo||"").trim(),g=(e.equipo||"").split(/\n\n+/).map(b=>b.split("\n")[0].split(" @")[0].trim()).filter(Boolean).sort().join("|");if(c&&v.has(c))return false;if(g.split("|").length===6&&s.has(g))return false;if(c)v.add(c);if(g.split("|").length===6)s.add(g);return true;});})();
+/* Tanda 21 · 2026-12-18 · gcxxblog Japón M-D, sin ID completo en la lista. Falta: ID, habilidades, objetos, movimientos y puntos. */
+const T21=(id,autor,estilos,frase,frase_en,mons)=>({id,nombre:"Equipo de "+autor,nombre_en:"Team by "+autor,codigo:"",autor,fuente:"gcxxblog (Japón)",enlace:"https://champions.gcxxblog.com/format/%e3%83%80%e3%83%96%e3%83%ab/",pais:"Japón",fecha:"2026-12-18",regulacion:"M-D",tipo:"raro",estilos,dificultad:2,frase:frase+" Falta: ID, habilidades, objetos, movimientos y puntos.",frase_en:frase_en+" Missing: ID, abilities, items, moves and stat points.",salida:[],detras:[],equipo:mons.split("|").join("\n\n")});
+window.EQUIPOS.unshift(
+T21("thatsa-altaria-26","THATSAplusONE",["viento afín","equilibrado"],"Mega Altaria y Mega Garchomp Z pegan.","Mega Altaria and Mega Garchomp Z hit.","Gholdengo|Terrakion|Whimsicott|Farigiraf|Garchomp-Mega-Z|Altaria-Mega"),
+T21("battleroom-regirock-26","TheBattleRoom",["defensivo","equilibrado"],"Regirock aguanta y Floette Eterna pega.","Regirock holds on and Eternal Floette hits.","Raichu-Mega-Y|Regirock|Rillaboom|Floette-Eternal|Basculegion|Incineroar"),
+T21("battleroom-latios-26","TheBattleRoom",["viento afín","equilibrado"],"Latios rápido con Mega Heatran.","Fast Latios with Mega Heatran.","Heatran-Mega|Latios|Whimsicott|Garchomp-Mega-Z|Rillaboom|Basculegion"),
+T21("panfro-froslass-26","PanFro Games",["nieve","equilibrado"],"Nieve con Garchomp y Primarina.","Snow with Garchomp and Primarina.","Froslass-Mega|Regieleki|Garchomp|Rillaboom|Primarina|Heatran")
+);
+(()=>{const v=new Set(),s=new Set();window.EQUIPOS=window.EQUIPOS.filter(e=>{const c=(e.codigo||"").trim(),g=(e.equipo||"").split(/\n\n+/).map(b=>b.split("\n")[0].split(" @")[0].trim()).filter(Boolean).sort().join("|");if(c&&v.has(c))return false;if(g.split("|").length===6&&s.has(g))return false;if(c)v.add(c);if(g.split("|").length===6)s.add(g);return true;});})();
