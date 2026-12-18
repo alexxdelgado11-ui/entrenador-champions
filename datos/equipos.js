@@ -4266,3 +4266,5 @@ T29("justintang-regidrago-26","Justin Tang","","",["viento afín","equilibrado"]
 T29("megaheatran-latios-26","PokeReplicas","","",["equilibrado","ataque total"],"Mega Heatran y Latios pegan.","Mega Heatran and Latios hit.","Heatran-Mega|Basculegion|Primarina|Rillaboom|Garchomp|Latios")
 );
 (()=>{const v=new Set(),s=new Set();window.EQUIPOS=window.EQUIPOS.filter(e=>{const c=(e.codigo||"").trim(),g=(e.equipo||"").split(/\n\n+/).map(b=>b.split("\n")[0].split(" @")[0].trim()).filter(Boolean).sort().join("|");if(c&&v.has(c))return false;if(g.split("|").length===6&&s.has(g))return false;if(c)v.add(c);if(g.split("|").length===6)s.add(g);return true;});})();
+/* Corrección: id únicos si se repiten. */
+(()=>{const v=new Set();window.EQUIPOS.forEach((e,i)=>{if(v.has(e.id))e.id=e.id+"-"+(i+1);v.add(e.id);});})();
