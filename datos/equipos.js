@@ -6459,3 +6459,27 @@ T33("crob-nicola-boscolo-p6","Nicola Boscolo","crob.at","https://crob.at/teams/v
 T33("crob-hiroyuki-kondo-p6","Hiroyuki Kondo","crob.at","https://crob.at/teams/vgc?page=6","2026-12-07",["Whimsicott","Regidrago","Charizard","Sneasler","Metagross","Indeedee-F"])
 );
 (function(){var v={};EQUIPOS.forEach(function(e){var id=String(e.id||"").toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-+|-+$/g,"")||"equipo";if(v[id]){var n=2;while(v[id+"-"+n])n++;id=id+"-"+n;}v[id]=1;e.id=id;});})();
+
+/* Tanda 2026-12-18 CN: crob.at p.7. Sin ID ni sets en la lista: codigo vacio. */
+EQUIPOS.unshift(
+T33("crob-ling-p7","Ling","crob.at","https://crob.at/teams/vgc?page=7","2026-12-07",["Gengar","Dondozo","Tatsugiri","Floette-Eternal","Incineroar","Rillaboom"]),
+T33("crob-blake-falls-p7","Blake Falls","crob.at","https://crob.at/teams/vgc?page=7","2026-12-07",["Regieleki","Tatsugiri-Droopy","Rillaboom","Incineroar","Farigiraf","Mawile"]),
+T33("crob-roarboy-yami-p7","RoarBoy_Yami","crob.at","https://crob.at/teams/vgc?page=7","2026-12-14",["Froslass","Heatran","Rillaboom","Pelipper","Primarina","Farigiraf"]),
+T33("crob-andrew-krebs-p7","Andrew Krebs","crob.at","https://crob.at/teams/vgc?page=7","2026-12-07",["Raichu","Mamoswine","Rillaboom","Primarina","Heatran","Staraptor"]),
+T33("crob-sconet-p7","sconet","crob.at","https://crob.at/teams/vgc?page=7","2026-12-15",["Regieleki","Clefable","Dragapult","Scovillain","Ninetales-Alola","Heatran"]),
+T33("crob-chaldavgc-p7","Chaldavgc","crob.at","https://crob.at/teams/vgc?page=7","2026-12-07",["Indeedee-F","Armarouge","Dondozo","Annihilape","Latios","Tatsugiri"]),
+T33("crob-kiwamu-endo-p7","Kiwamu Endo","crob.at","https://crob.at/teams/vgc?page=7","2026-12-07",["Heatran","Rillaboom","Salamence","Farigiraf","Primarina","Sneasler"]),
+T33("crob-rixohbambinogo-p7","RixohbambinoGo","crob.at","https://crob.at/teams/vgc?page=7","2026-12-14",["Staraptor","Whimsicott","Glimmora","Kingambit","Rillaboom","Primarina"]),
+T33("crob-otegure-p7","otegure","crob.at","https://crob.at/teams/vgc?page=7","2026-12-07",["Glimmora","Dondozo","Tatsugiri","Garchomp","Kangaskhan","Rillaboom"]),
+T33("crob-ogura-anon-p7","ogura_anon","crob.at","https://crob.at/teams/vgc?page=7","2026-12-14",["Golisopod","Whimsicott","Regidrago","Primarina","Garchomp","Basculegion"]),
+T33("crob-slimvalivgc-p7","SlimValiVGC","crob.at","https://crob.at/teams/vgc?page=7","2026-12-07",["Floette-Eternal","Incineroar","Rillaboom","Basculegion","Espathra","Heatran"]),
+T33("crob-aaron-zheng-p7","Aaron Zheng","crob.at","https://crob.at/teams/vgc?page=7","2026-12-07",["Latias","Heatran","Greninja","Rillaboom","Ninetales-Alola","Sneasler"]),
+T33("crob-renijou-p7","renijou_","crob.at","https://crob.at/teams/vgc?page=7","2026-12-14",["Typhlosion-Hisui","Regidrago","Primarina","Tsareena","Whimsicott","Glimmora"]),
+T33("crob-czechmatevgc-p7","czechmatevgc","crob.at","https://crob.at/teams/vgc?page=7","2026-12-07",["Gengar","Incineroar","Rillaboom","Dondozo","Tatsugiri","Pawmot"]),
+T33("crob-dubiousbulb1033-p7","dubiousbulb1033","crob.at","https://crob.at/teams/vgc?page=7","2026-12-14",["Sneasler","Metagross","Basculegion","Whimsicott","Regidrago","Incineroar"]),
+T33("crob-hammockpokemon-p7","hammockpokemon","crob.at","https://crob.at/teams/vgc?page=7","2026-12-07",["Incineroar","Regidrago","Dondozo","Tatsugiri-Stretchy","Gengar","Whimsicott"]),
+T33("crob-aki-game0-p7","aki_game0","crob.at","https://crob.at/teams/vgc?page=7","2026-12-07",["Regigigas","Starmie","Grimmsnarl","Sinistcha","Archaludon","Dragapult"]),
+T33("crob-yurin-p7","YURIN","crob.at","https://crob.at/teams/vgc?page=7","2026-12-07",["Maushold","Indeedee","Staraptor","Regidrago","Virizion","Camerupt"]),
+T33("crob-shohei-kimura-p7","Shohei Kimura","crob.at","https://crob.at/teams/vgc?page=7","2026-12-14",["Primarina","Sneasler","Armarouge","Salamence","Regidrago","Indeedee-F"])
+);
+(function(){var v={};EQUIPOS.forEach(function(e){var id=String(e.id||"").toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-+|-+$/g,"")||"equipo";if(v[id]){var n=2;while(v[id+"-"+n])n++;id=id+"-"+n;}v[id]=1;e.id=id;});})();
