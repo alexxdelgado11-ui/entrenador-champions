@@ -4335,3 +4335,28 @@ T31("chairmanr-feraligatr-26","Chairman R",["truco especial","equilibrado"],"Meg
 );
 (()=>{const v=new Set(),s=new Set();window.EQUIPOS=window.EQUIPOS.filter(e=>{const c=(e.codigo||"").trim(),g=(e.equipo||"").split(/\n\n+/).map(b=>b.split("\n")[0].split(" @")[0].trim()).filter(Boolean).sort().join("|");if(c&&v.has(c))return false;if(g.split("|").length===6&&s.has(g))return false;if(c)v.add(c);if(g.split("|").length===6)s.add(g);return true;});})();
 (()=>{const v=new Set();window.EQUIPOS.forEach((e,i)=>{if(v.has(e.id))e.id=e.id+"-"+(i+1);v.add(e.id);});})();
+/* Tanda 33 · 2026-12-18 · MetaVGC equipos únicos M-D, sin ID en la lista. Falta: ID, habilidades, objetos, movimientos y puntos. */
+window.EQUIPOS.unshift(
+T31("shaikh-vivillon-26","shaikhvgc786",["campo psíquico","truco especial"],"Vivillon raro con campo psíquico.","Odd Vivillon with Psychic Terrain.","Vivillon|Absol-Mega-Z|Indeedee|Gardevoir-Mega|Hawlucha|Snorlax"),
+T31("zephyr-tyranitar-26","Zephyr0811",["arena","campo psíquico"],"Arena y campo psíquico a la vez.","Sand and Psychic Terrain together.","Tyranitar-Mega|Excadrill|Indeedee-F|Sneasler|Gardevoir-Mega|Dragapult"),
+T31("hawkeye-gardevoir-26","40Hawkeye77",["campo psíquico","viento afín"],"Mega Gardevoir y Mega Gengar rápidos.","Fast Mega Gardevoir and Mega Gengar.","Indeedee-F|Gardevoir-Mega|Talonflame|Gengar-Mega|Regidrago|Sneasler"),
+T31("bytor-gardevoir-26","Bytor19",["campo psíquico","viento afín"],"Mega Gardevoir con campo psíquico.","Mega Gardevoir with Psychic Terrain.","Whimsicott|Charizard|Garchomp|Sneasler|Gardevoir-Mega|Indeedee-F"),
+T31("robertb-camerupt-26","Robert B",["espacio raro","truco especial"],"Mega Camerupt lento con Hydrapple.","Slow Mega Camerupt with Hydrapple.","Farigiraf|Camerupt-Mega|Scrafty|Kangaskhan|Hydrapple|Scizor"),
+T31("devint-drampa-26","DevinTLegend",["espacio raro","truco especial"],"Mega Drampa lento con Farigiraf.","Slow Mega Drampa with Farigiraf.","Farigiraf|Drampa-Mega|Scrafty|Aromatisse|Camerupt|Reuniclus"),
+T31("aggoat-floette-26","AGGOAT",["equilibrado","ataque total"],"Floette Eterna y Kingambit pegan.","Eternal Floette and Kingambit hit.","Floette-Eternal|Incineroar|Rillaboom|Basculegion|Kingambit|Sneasler"),
+T31("akash-froslass-26","Akash VGC",["nieve","truco especial"],"Araquanid raro en nieve.","Odd Araquanid in snow.","Sneasler|Froslass-Mega|Rhyperior|Meowscarada|Scovillain|Araquanid"),
+T31("gaurav-froslass-26","GAURAV G",["nieve","truco especial"],"Meowscarada en nieve con Flygon.","Meowscarada in snow with Flygon.","Froslass-Mega|Meowscarada|Sneasler|Rotom-Heat|Virizion|Flygon"),
+T31("seanothan-sableye-26","Seanothan",["defensivo","truco especial"],"Sableye raro y Mega Meganium aguanta.","Odd Sableye and Mega Meganium holds on.","Sableye|Arcanine|Meganium-Mega|Hatterene|Rillaboom|Golisopod"),
+T31("scarlett-golisopod-26","Scarlett01",["lluvia","pantallas"],"Mega Golisopod en lluvia con pantallas.","Mega Golisopod in rain with screens.","Golisopod-Mega|Raichu|Archaludon|Pelipper|Basculegion|Grimmsnarl"),
+T31("treecko-swampert-26","Treecko25",["lluvia","equilibrado"],"Mega Swampert en lluvia.","Mega Swampert in rain.","Swampert-Mega|Golisopod|Pelipper|Archaludon|Farigiraf|Rillaboom"),
+T31("decvgc-goodra-26","DecVGC",["truco especial","defensivo"],"Goodra raro y Mega Scovillain.","Odd Goodra and Mega Scovillain.","Goodra|Scovillain-Mega|Klefki|Rillaboom|Primarina|Scrafty"),
+T31("ursavo-decidueye-26","UrsavoGN",["equilibrado","ataque total"],"Decidueye de Hisui y Mega Latias pegan.","Hisuian Decidueye and Mega Latias hit.","Decidueye-Hisui|Incineroar|Kingambit|Raichu|Basculegion|Latias-Mega"),
+T31("chompy-registeel-26","ChompyGM",["defensivo","equilibrado"],"Registeel aguanta y Mega Dragonite pega.","Registeel holds on and Mega Dragonite hits.","Registeel|Lopunny-Mega|Incineroar|Rillaboom|Basculegion|Dragonite-Mega"),
+T31("skullm1x1-kommo2-26","Skullm1x1",["campo psíquico","equilibrado"],"Kommo-o con campo psíquico.","Kommo-o with Psychic Terrain.","Indeedee-F|Kommo-o|Dragonite|Archaludon|Palafin|Gengar-Mega"),
+T31("iams-delphox-26","IamS",["ataque total","equilibrado"],"Mega Delphox y Mega Dragonite pegan.","Mega Delphox and Mega Dragonite hit.","Delphox-Mega|Dragonite-Mega|Primarina|Regieleki|Sneasler|Kingambit"),
+T31("christylerrod-kommo-26","Christylerrod",["equilibrado","ataque total"],"Kommo-o y Mega Gengar pegan.","Kommo-o and Mega Gengar hit.","Raichu|Primarina|Gengar-Mega|Incineroar|Rillaboom|Kommo-o"),
+T31("viophoenix-gengar-26","VioPhoenixVGC",["nieve","ataque total"],"Mega Gengar en nieve con Kingambit.","Mega Gengar in snow with Kingambit.","Regidrago|Ninetales-Alola|Rillaboom|Gengar-Mega|Kingambit|Sneasler"),
+T31("michael-flamigo-26","MichaelderBeste",["truco especial","equilibrado"],"Flamigo raro con Mega Gengar.","Odd Flamigo with Mega Gengar.","Flamigo|Gengar-Mega|Primarina|Farigiraf|Regidrago|Incineroar")
+);
+(()=>{const v=new Set(),s=new Set();window.EQUIPOS=window.EQUIPOS.filter(e=>{const c=(e.codigo||"").trim(),g=(e.equipo||"").split(/\n\n+/).map(b=>b.split("\n")[0].split(" @")[0].trim()).filter(Boolean).sort().join("|");if(c&&v.has(c))return false;if(g.split("|").length===6&&s.has(g))return false;if(c)v.add(c);if(g.split("|").length===6)s.add(g);return true;});})();
+(()=>{const v=new Set();window.EQUIPOS.forEach((e,i)=>{if(v.has(e.id))e.id=e.id+"-"+(i+1);v.add(e.id);});})();
