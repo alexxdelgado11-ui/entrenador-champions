@@ -7001,3 +7001,33 @@ EQUIPOS.forEach(function(e){if(CORRDK[e.id]){e.equipo=CORRDK[e.id][0].join("\n\n
 
 (function(){for(var i=EQUIPOS.length-1;i>=0;i--){if(EQUIPOS[i].id==="pclub-incineroar-b")EQUIPOS.splice(i,1);}})();
 
+
+/* Tanda 2026-12-18 DM: pokemonchamp.club torneos dobles M-D p.5, sin codigo en la lista: codigo vacio, faltan sets. */
+EQUIPOS.unshift(
+T33("pclub-lorcylovesyou","lorcylovesyou","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=5&category=tournament&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-13",["Kingambit","Basculegion","Rillaboom","Salamence","Sneasler","Heatran"]),
+T33("pclub-pangardi","Pangardi","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=5&category=tournament&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-13",["Staraptor","Kingambit","Arcanine-Hisui","Primarina","Rillaboom","Gholdengo"]),
+T33("pclub-dimkakoren","Dimkakoren","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=5&category=tournament&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-13",["Whimsicott","Charizard","Regidrago","Garchomp","Sneasler","Basculegion"]),
+T33("pclub-dr-bejan","Dr_Bejan","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=5&category=tournament&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-13",["Latias","Arcanine-Hisui","Aegislash","Dragapult","Grimmsnarl","Basculegion-F"]),
+T33("pclub-hirseknabe","Hirseknabe","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=5&category=tournament&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-13",["Primarina","Sneasler","Rillaboom","Heatran","Froslass","Regieleki"]),
+T33("pclub-edward0516-b","Edward0516","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=5&category=tournament&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-13",["Whimsicott","Charizard","Rillaboom","Regieleki","Farigiraf","Garchomp"]),
+T33("pclub-katiclus","Katiclus","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=5&category=tournament&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-13",["Raichu","Camerupt","Incineroar","Rillaboom","Primarina","Farigiraf"]),
+T33("pclub-josep-p","Josep P","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=5&category=tournament&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-13",["Pelipper","Venusaur","Archaludon","Sinistcha","Grimmsnarl","Basculegion"]),
+T33("pclub-yuukisz3012","Yuukisz3012","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=5&category=tournament&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-13",["Garchomp","Primarina","Incineroar","Rillaboom","Froslass","Sneasler"]),
+T33("pclub-suruga","Suruga","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=5&category=tournament&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-13",["Latias","Arcanine-Hisui","Aegislash","Dragapult","Grimmsnarl","Basculegion-F"]),
+T33("pclub-jogadorzero","JogadorZero","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=5&category=tournament&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-13",["Primarina","Froslass","Sneasler","Rillaboom","Regieleki","Heatran"]),
+T33("pclub-ringo2022","Ringo2022","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=5&category=tournament&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-12",["Whimsicott","Garchomp","Floette-Eternal","Basculegion","Charizard","Incineroar"]),
+T33("pclub-maxdeesevgc-b","maxdeesevgc","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=5&category=tournament&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-12",["Garchomp","Latios","Dondozo","Charizard","Pikachu","Tatsugiri-Stretchy"]),
+T33("pclub-postar","Postar","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=5&category=tournament&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-12",["Whimsicott","Charizard","Regidrago","Sneasler","Indeedee-F","Metagross"]),
+T33("pclub-sooner","Sooner","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=5&category=tournament&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-12",["Salamence","Whimsicott","Regidrago","Farigiraf","Arcanine","Sneasler"]),
+T33("pclub-relentlessrogue","RelentlessRogue","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=5&category=tournament&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-12",["Charizard","Whimsicott","Regidrago","Metagross","Primarina","Sneasler"]),
+T33("pclub-queercrocodile","QueerCrocodile","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=5&category=tournament&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-12",["Regieleki","Salamence","Zangoose","Rillaboom","Basculegion","Heatran"]),
+T33("pclub-huckleberry","Huckleberry","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=5&category=tournament&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-12",["Whimsicott","Garchomp","Floette-Eternal","Basculegion","Charizard","Incineroar"]),
+T33("pclub-kike-hernandez","kike hernandez","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=5&category=tournament&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-12",["Armarouge","Indeedee-F","Sneasler","Kingambit","Farigiraf","Gardevoir"]),
+T33("pclub-kbz33","kbz33","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=5&category=tournament&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-12",["Raichu","Camerupt","Primarina","Farigiraf","Rillaboom","Incineroar"]),
+T33("pclub-glitterckvamp","glitterckvamp","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=5&category=tournament&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-12",["Armarouge","Indeedee-F","Golisopod","Regidrago","Farigiraf","Primarina"]),
+T33("pclub-drinsanity211","drinsanity211","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=5&category=tournament&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-12",["Latias","Arcanine-Hisui","Aegislash","Dragapult","Grimmsnarl","Basculegion-F"])
+);
+(function(){var v={};EQUIPOS.forEach(function(e){var id=String(e.id||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"equipo";if(v[id]){var n=2;while(v[id+"-"+n])n++;id=id+"-"+n;}v[id]=1;e.id=id;});})();
+
+(function(){for(var i=EQUIPOS.length-1;i>=0;i--){if(EQUIPOS[i].id==="pclub-edward0516-b")EQUIPOS.splice(i,1);}})();
+
