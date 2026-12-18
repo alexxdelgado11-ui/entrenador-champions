@@ -60,7 +60,6 @@ function arena(cv,L,abre){ // canicas con peso: se lanzan con el dedo
  let t0=0;const bucle=t=>{raf=0;if(!cv.isConnected)return;const dt=Math.min(.032,(t-t0)/1000||.016);t0=t;for(let i=0;i<4;i++)paso(dt/4);pinta();calma=!ag&&B.every(b=>Math.hypot(b.vx,b.vy)<14)?calma+1:0;if(calma<40)raf=requestAnimationFrame(bucle)},anda=()=>{calma=0;if(!raf){t0=performance.now();raf=requestAnimationFrame(bucle)}};
  const arranca=()=>{mide();if(!B)return;if(quieto){for(let i=0;i<1500;i++)paso(.008);pinta()}else{pinta();anda()}};
  const en=e=>{const q=cv.getBoundingClientRect();return [e.clientX-q.left,e.clientY-q.top]},toca=(x,y)=>B?.find(b=>Math.hypot(b.x-x,b.y-y)<b.r);
-setInterval(()=>{const he=$('.he');if(!he||$('#canicas'))return;const d=document.createElement('div');d.id='canicas';d.innerHTML=Array.from({length:6},()=>'<button class="canica" aria-label="Elegir Pokémon para mi equipo">+</button>').join('');const p=he.querySelector('p');p?p.after(d):he.append(d);d.querySelectorAll('.canica').forEach(b=>b.onclick=()=>{location.hash='equipo';setTimeout(()=>{const x=$$('button').find(y=>/Añadir Pokémon/.test(y.textContent));if(x)x.click()},450)})},600)}
  cv.addEventListener('touchstart',e=>{const q=cv.getBoundingClientRect(),t=e.touches[0];if(toca(t.clientX-q.left,t.clientY-q.top))e.preventDefault()},{passive:false});
  cv.onpointerdown=e=>{const [x,y]=en(e),b=toca(x,y);if(!b)return;try{cv.setPointerCapture(e.pointerId)}catch{}ag={b,x,y,dx:b.x-x,dy:b.y-y,t:e.timeStamp,lej:0};b.vx=b.vy=0;anda()};
  cv.onpointermove=e=>{const [x,y]=en(e);if(!ag){cv.style.cursor=toca(x,y)?'grab':'';return}const d=Math.max(8,e.timeStamp-ag.t)/1000,b=ag.b;ag.lej+=Math.hypot(x-ag.x,y-ag.y);b.vx=.6*b.vx+.4*(x-ag.x)/d;b.vy=.6*b.vy+.4*(y-ag.y)/d;b.x=Math.max(b.r,Math.min(W-b.r,x+ag.dx));b.y=Math.min(H-b.r,y+ag.dy);ag.x=x;ag.y=y;ag.t=e.timeStamp};
@@ -627,32 +626,4 @@ $('#cmp').onclick=()=>comparte('Entrenador Champions',BASE);$$('dialog').forEach
 for(const t of [400,1500,4000,9000])setTimeout(repasa,t);for(const e of ['visibilitychange','pageshow','resize','focus'])addEventListener(e,()=>setTimeout(repasa,60));
 const porHash=()=>{if(D&&arrancada){$$('dialog[open]').forEach(d=>d.close());if(location.hash==='#equipo')U.eq='mios';ir(decodeURI(location.hash.slice(1))||'inicio',1)}};addEventListener('hashchange',porHash);
 window.claude?.hot?.snapshot(()=>({U:{...U,pics:[],pens:0}}));window.claude?.hot?.ready?claude.hot.ready(ini):ini(window.claude?.hot?.data);
-
-/* Combate, azar y favoritos */
-const favG=()=>ls.g('fav',{teams:[],poke:[]});
-const favS=f=>ls.s('fav',f);
-const extras=()=>{try{
- const eq=$('#eq');if(!eq||$('#extras')||!cur())return;
- const t=cur(),f=favG(),box=document.createElement('div');
- box.id='extras';box.className='box';
- box.innerHTML=`<h3>⚔️ Combate y favoritos</h3><div class="fila"><button class="pri" id="x-sd">⚔️ Buscar combate</button><button id="x-az">🎲 Equipo al azar</button><button id="x-ft">${f.teams.includes(t.id)?'⭐':'☆'} Equipo favorito</button></div><p class="nota">Showdown no deja cargar el equipo desde otra web: el botón lo copia y abre Showdown; pégalo en Teambuilder, New Team, Import.</p><div id="x-lista"></div>`;
- eq.prepend(box);
- const lista=()=>{const f=favG(),el=$('#x-lista');if(!el)return;const ts=f.teams.map(id=>teams.find(x=>x.id===id)).filter(Boolean);
-  el.innerHTML=`<p><b>⭐ Equipos favoritos</b></p><div class="fila">${ts.length?ts.map(x=>`<button data-xteam="${x.id}">${esc(x.name)}</button>`).join(''):'<span class="nota">Todavía ninguno.</span>'}</div><p><b>⭐ Pokémon favoritos</b> <span class="nota">toca uno de tu equipo para marcarlo; toca un favorito para añadirlo si hay hueco</span></p><div class="fila">${cur().mons.map(m=>`<button data-xpoke="${esc(m.s)}">${f.poke.includes(m.s)?'⭐':'☆'} ${esc(m.s)}</button>`).join('')}</div><div class="fila">${f.poke.filter(sp=>!cur().mons.some(m=>m.s===sp)).map(sp=>`<button data-xadd="${esc(sp)}">⭐ ${esc(sp)}</button>`).join('')}</div>`;
-  el.querySelectorAll('[data-xteam]').forEach(b=>b.onclick=()=>{U.team=b.dataset.xteam;ls.s('team',U.team);equipo()});
-  el.querySelectorAll('[data-xpoke]').forEach(b=>b.onclick=()=>{const f=favG(),sp=b.dataset.xpoke;f.poke=f.poke.includes(sp)?f.poke.filter(x=>x!==sp):[...f.poke,sp];favS(f);lista()});
-  el.querySelectorAll('[data-xadd]').forEach(b=>b.onclick=()=>{const t=cur();if(t.mons.length>=6){toast('El equipo ya tiene 6 Pokémon');return}t.mons.push(montaSets([b.dataset.xadd])[0]);guardaT(t);equipo()});};
- lista();
- $('#x-ft').onclick=()=>{const f=favG(),id=cur().id;f.teams=f.teams.includes(id)?f.teams.filter(x=>x!==id):[...f.teams,id];favS(f);$('#extras').remove();extras()};
- $('#x-az').onclick=()=>{const pool=Object.keys(S).filter(sp=>P[sp]&&S[sp]&&S[sp].length),pick=[];while(pick.length<6&&pool.length)pick.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);nuevoEq('Equipo al azar 🎲',montaSets(pick));toast('Equipo al azar creado 🎲')};
- $('#x-sd').onclick=e=>{const txt=sdTxt(cur());window.open('https://play.pokemonshowdown.com/teambuilder','_blank');copia(txt,e.currentTarget);toast('Equipo copiado: pégalo en Showdown, New Team, Import')};
-}catch(e){}};
-setInterval(extras,800);
-
-setInterval(()=>{const b=$('#x-az');if(b&&!b.dataset.ok){b.dataset.ok=1;b.onclick=()=>{const pool=Object.keys(S).filter(sp=>S[sp]&&S[sp].s&&S[sp].s.length),pick=[];while(pick.length<6&&pool.length)pick.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);nuevoEq('Equipo al azar 🎲',montaSets(pick));toast('Equipo al azar creado 🎲')}}},800);
-setInterval(()=>{$$('button').forEach(b=>{if(b.textContent.trim()==='Copiar en texto')b.textContent='Copiar Poképaste'});$$('div,span,p').forEach(e=>{if(e.children.length===0&&e.textContent.includes('Equipo copiado en texto'))e.textContent=e.textContent.replace('Equipo copiado en texto','Poképaste copiado')})},500);
-setInterval(()=>{try{const he=$('.he');if(!he)return;let b=$('#bolas');const mons=cur()?cur().mons:[];const html=Array.from({length:6},(_,i)=>{const m=mons[i];let img='+';if(m){try{img=imagen('pk',m.s)}catch(e){img=esc(m.s.slice(0,2))}}return `<button class="bola" data-bola="${i}" aria-label="${m?esc(m.s):'Elegir Pokémon'}">${img}</button>`}).join('');if(!b){b=document.createElement('div');b.id='bolas';b.className='bolas';const p=he.querySelector('p');p?p.after(b):he.append(b)}if(b.dataset.h!==html){b.dataset.h=html;b.innerHTML=html;b.querySelectorAll('[data-bola]').forEach(x=>x.onclick=()=>{location.hash='equipo';setTimeout(()=>{const btn=$$('button').find(y=>/Añadir Pokémon|Elegir/.test(y.textContent));if(btn)btn.click()},450)})}}catch(e){}},700)
-setInterval(()=>{const c=$('#i-c');if(c&&!c.dataset.ok){c.dataset.ok=1;c.style.cursor='pointer';c.onclick=()=>{location.hash='equipo';setTimeout(()=>{const b=$$('button').find(y=>/Añadir Pokémon/.test(y.textContent));if(b)b.click()},450)}}const b=$('#bolas');if(b)b.remove()},700);
 }
-
-
