@@ -7521,3 +7521,11 @@ T33("pclub-viophoenixvgc","VioPhoenixVGC","pokemonchamp.club","https://www.pokem
 "pclub-federico-guitin":["",["Latias","Regigigas","Palafin","Terrakion","Arcanine","Gholdengo"]],
 "pclub-viophoenixvgc":["",["Regidrago","Ninetales-Alola","Rillaboom","Gengar","Kingambit","Sneasler"]]};
 EQUIPOS.forEach(function(e){var c=C[e.id];if(c){e.codigo=c[0];e.equipo=c[1].join("\n\n");e.frase="Equipo dobles M-D con "+c[1][0]+", "+c[1][1]+" y "+c[1][2]+" al frente.";e.frase_en="M-D doubles team led by "+c[1][0]+", "+c[1][1]+" and "+c[1][2]+".";}});})();
+
+/* Tanda 2026-12-18 EF: pokemonchamp.club torneos dobles M-D p.1, sin codigo en la lista, faltan sets. */
+EQUIPOS.unshift(
+T33("pclub-lpz-b","LpZ","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?category=tournament&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-18",["Charizard","Metagross","Regidrago","Sneasler","Indeedee-F","Whimsicott"]),
+T33("pclub-wet-flakes","Wet_Flakes","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?category=tournament&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-17",["Tatsugiri-Stretchy","Farigiraf","Kingambit","Rillaboom","Dondozo","Blaziken"]),
+T33("pclub-gaurav-g","GAURAV G","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?category=tournament&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-17",["Meowscarada","Rotom","Sneasler","Froslass","Flygon","Virizion"])
+);
+(function(){var v={};EQUIPOS.forEach(function(e){var id=String(e.id||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"equipo";if(v[id]){var n=2;while(v[id+"-"+n])n++;id=id+"-"+n;}v[id]=1;e.id=id;});})();
