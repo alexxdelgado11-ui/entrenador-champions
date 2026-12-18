@@ -1,0 +1,29 @@
+name: Comprobar emisiones de YouTube
+on:
+  schedule:
+    - cron: '4,14,24,34,44,54 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: emisiones
+jobs:
+  comprobar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v4
+      - run: node scripts/emisiones.mjs > actual.json
+      - name: Publicar solo el estado temporal en estado-directos
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/indice"
+          parent=()
+          if git ls-remote --exit-code origin refs/heads/estado-directos; then
+            git fetch --depth=1 origin refs/heads/estado-directos
+            parent=(-p FETCH_HEAD)
+          fi
+          git add -- actual.json
+          commit=$(git commit-tree "$(git write-tree)" "${parent[@]}" -m "Actualizar emisiones")
+          git push origin "$commit:refs/heads/estado-directos"
