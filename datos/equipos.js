@@ -8427,3 +8427,20 @@ T33("pclub-certainlight","CertainLight","pokemonchamp.club","https://www.pokemon
 T33("pclub-awelo","Awelo","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=24&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-02",["Golisopod","Archaludon","Basculegion-F","Sneasler","Raichu","Pelipper"])
 );
 (function(){var v={};EQUIPOS.forEach(function(e){var id=String(e.id||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"equipo";if(v[id]){var n=2;while(v[id+"-"+n])n++;id=id+"-"+n;}v[id]=1;e.id=id;});})();
+
+/* Tanda 2026-12-18 FW: ChampDex replicas M-D y pokemonchamp.club p.25, sin codigo en la lista, faltan sets. */
+EQUIPOS.unshift(
+T33("pclub-kaisergrey","KaiserGrey","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=25&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-02",["Charizard","Glimmora","Whimsicott","Regidrago","Sneasler","Rillaboom"]),
+T33("champdex-koiboi","KOIBOI","ChampDex","https://champdex.com/es/builder/replicas","2026-12-17",["Farigiraf","Regidrago","Camerupt","Kingambit","Rillaboom","Sylveon"]),
+T33("champdex-vaibhav0007","VAIBHAV0007","ChampDex","https://champdex.com/es/builder/replicas","2026-12-17",["Charizard","Whimsicott","Regidrago","Metagross","Sneasler","Indeedee-F"]),
+T33("champdex-mrsus","MRSUS","ChampDex","https://champdex.com/es/builder/replicas","2026-12-17",["Regidrago","Whimsicott","Indeedee-F","Sneasler","Metagross","Basculegion-F"]),
+T33("champdex-kotori","KOTORI","ChampDex","https://champdex.com/es/builder/replicas","2026-12-17",["Raichu","Dragonite","Basculegion","Sneasler","Rillaboom","Delphox"]),
+T33("champdex-flaneurx","FLANEURX","ChampDex","https://champdex.com/es/builder/replicas","2026-12-17",["Rotom-Wash","Garchomp","Jolteon","Charizard","Gliscor","Sceptile"]),
+T33("champdex-gamervision","GAMERVISION","ChampDex","https://champdex.com/es/builder/replicas","2026-12-17",["Klefki","Pidgeot","Chimecho","Scrafty","Zangoose","Chandelure"]),
+T33("champdex-m0ckingej","M0CKINGEJ","ChampDex","https://champdex.com/es/builder/replicas","2026-12-17",["Froslass","Sceptile","Vivillon","Jolteon","Typhlosion-Hisui","Samurott-Hisui"]),
+T33("champdex-tricki","TRICKI","ChampDex","https://champdex.com/es/builder/replicas","2026-12-17",["Golurk","Conkeldurr","Farigiraf","Regieleki","Baxcalibur","Lopunny"]),
+T33("champdex-danchunks7","DANCHUNKS7","ChampDex","https://champdex.com/es/builder/replicas","2026-12-16",["Charizard","Whimsicott","Garchomp","Sneasler","Floette-Eternal","Basculegion"]),
+T33("champdex-lpz","LPZ","ChampDex","https://champdex.com/es/builder/replicas","2026-12-16",["Charizard","Metagross","Regidrago","Sneasler","Indeedee-F","Whimsicott"]),
+T33("champdex-fluffy-m1n","FLUFFY_M1N","ChampDex","https://champdex.com/es/builder/replicas","2026-12-16",["Kingambit","Sinistcha","Sneasler","Delphox","Floette-Eternal","Incineroar"])
+);
+(function(){var v={};EQUIPOS.forEach(function(e){var id=String(e.id||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"equipo";if(v[id]){var n=2;while(v[id+"-"+n])n++;id=id+"-"+n;}v[id]=1;e.id=id;});})();
