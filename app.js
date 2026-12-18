@@ -649,4 +649,5 @@ const extras=()=>{try{
 setInterval(extras,800);
 
 setInterval(()=>{const b=$('#x-az');if(b&&!b.dataset.ok){b.dataset.ok=1;b.onclick=()=>{const pool=Object.keys(S).filter(sp=>S[sp]&&S[sp].s&&S[sp].s.length),pick=[];while(pick.length<6&&pool.length)pick.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);nuevoEq('Equipo al azar 🎲',montaSets(pick));toast('Equipo al azar creado 🎲')}}},800);
+setInterval(()=>{$$('button').forEach(b=>{if(b.textContent.trim()==='Copiar en texto')b.textContent='Copiar Poképaste'});$$('div,span,p').forEach(e=>{if(e.children.length===0&&e.textContent.includes('Equipo copiado en texto'))e.textContent=e.textContent.replace('Equipo copiado en texto','Poképaste copiado')})},500);
 }
