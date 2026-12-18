@@ -8536,3 +8536,17 @@ T33("champdex-champninjastar","CHAMPNINJASTAR","ChampDex","https://champdex.com/
 T33("champdex-carni","CARNI","ChampDex","https://champdex.com/es/builder/replicas","2026-12-14",["Alakazam","Indeedee-F","Whimsicott","Blaziken","Kingambit","Garchomp"])
 );
 (function(){var v={};EQUIPOS.forEach(function(e){var id=String(e.id||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"equipo";if(v[id]){var n=2;while(v[id+"-"+n])n++;id=id+"-"+n;}v[id]=1;e.id=id;});})();
+
+/* Tanda 2026-12-18 GB: ChampDex replicas M-D, sin codigo en la lista, faltan sets. */
+EQUIPOS.unshift(
+T33("champdex-nmr-martin-mystery","NMR | MARTIN MYSTERY","ChampDex","https://champdex.com/es/builder/replicas","2026-12-13",["Heatran","Rillaboom","Raichu","Mamoswine","Primarina","Dragonite"]),
+T33("champdex-nmr-michaelderbeste","NMR | MICHAELDERBESTE","ChampDex","https://champdex.com/es/builder/replicas","2026-12-13",["Heatran","Primarina","Rillaboom","Dragapult","Glimmora","Staraptor"]),
+T33("champdex-nmr-sir-eixo","NMR | SIR EIXO DE RODA","ChampDex","https://champdex.com/es/builder/replicas","2026-12-13",["Gengar","Kommo-o","Incineroar","Primarina","Rillaboom","Raichu"]),
+T33("champdex-katabo","KATABO","ChampDex","https://champdex.com/es/builder/replicas","2026-12-13",["Floette-Eternal","Incineroar","Rillaboom","Regieleki","Garchomp","Basculegion"]),
+T33("champdex-pokereplay","POKEREPLAY","ChampDex","https://champdex.com/es/builder/replicas","2026-12-13",["Farigiraf","Primarina","Incineroar","Rillaboom","Camerupt","Raichu"]),
+T33("champdex-viejomoss","VIEJOMOSS","ChampDex","https://champdex.com/es/builder/replicas","2026-12-13",["Rillaboom","Incineroar","Floette-Eternal","Regirock","Raichu","Basculegion"]),
+T33("champdex-wb-vg","WB_VG","ChampDex","https://champdex.com/es/builder/replicas","2026-12-13",["Pelipper","Basculegion","Archaludon","Grimmsnarl","Metagross","Garchomp"]),
+T33("champdex-daredevilzz26-b","DAREDEVILZZ26","ChampDex","https://champdex.com/es/builder/replicas","2026-12-13",["Raichu","Farigiraf","Pelipper","Golisopod","Basculegion","Archaludon"]),
+T33("champdex-infernomoose","INFERNOMOOSE","ChampDex","https://champdex.com/es/builder/replicas","2026-12-13",["Tyranitar","Excadrill","Sinistcha","Staraptor","Primarina","Gholdengo"])
+);
+(function(){var v={};EQUIPOS.forEach(function(e){var id=String(e.id||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"equipo";if(v[id]){var n=2;while(v[id+"-"+n])n++;id=id+"-"+n;}v[id]=1;e.id=id;});})();
