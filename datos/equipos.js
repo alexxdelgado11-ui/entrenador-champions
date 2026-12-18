@@ -8033,3 +8033,13 @@ T33("pclub-tryyourbest1-c","tryyourbest 1","pokemonchamp.club","https://www.poke
 T33("pclub-blazingsolvgc-b","BlazingSolVGC","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=4&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-14",["Ninetales-Alola","Greninja","Sneasler","Rillaboom","Heatran","Latios"])
 );
 (function(){var v={};EQUIPOS.forEach(function(e){var id=String(e.id||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"equipo";if(v[id]){var n=2;while(v[id+"-"+n])n++;id=id+"-"+n;}v[id]=1;e.id=id;});})();
+
+/* Tanda 2026-12-18 FB: pokemonchamp.club dobles M-D recientes p.5, con codigo real, faltan sets. */
+EQUIPOS.unshift(
+T34("pclub-mizusaki","みずさき","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=5&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-14","NT31HFBB8M",["Archaludon","Metagross","Meowscarada","Pelipper","Dragonite","Gengar"]),
+T34("pclub-erize-pomu","えりーぜ/ポム","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=5&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-14","L9LDRHF9EF",["Heatran","Regice","Froslass","Rillaboom","Sneasler","Garchomp"]),
+T34("pclub-cona","cona","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=5&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-14","P68NPW8R14",["Farigiraf","Sneasler","Regidrago","Politoed","Golisopod","Rillaboom"]),
+T34("pclub-xiaoguang","小光(猪毛哥)","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=5&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-14","C5H62RKR05",["Milotic","Rillaboom","Tyranitar","Meganium","Sneasler","Excadrill"]),
+T34("pclub-nawatakei","なわたけい(kei)","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=5&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-14","FLCKG028C1",["Regieleki","Arcanine","Staraptor","Rillaboom","Farigiraf","Sylveon"])
+);
+(function(){var v={};EQUIPOS.forEach(function(e){var id=String(e.id||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"equipo";if(v[id]){var n=2;while(v[id+"-"+n])n++;id=id+"-"+n;}v[id]=1;e.id=id;});})();
