@@ -6530,3 +6530,27 @@ T33("crob-zazido02-p9","zazido02","crob.at","https://crob.at/teams/vgc?page=9","
 T33("crob-redluc2-p9","Redluc2","crob.at","https://crob.at/teams/vgc?page=9","2026-12-07",["Heatran","Regieleki","Salamence","Froslass","Sneasler","Rillaboom"])
 );
 (function(){var v={};EQUIPOS.forEach(function(e){var id=String(e.id||"").toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-+|-+$/g,"")||"equipo";if(v[id]){var n=2;while(v[id+"-"+n])n++;id=id+"-"+n;}v[id]=1;e.id=id;});})();
+
+/* Tanda 2026-12-18 CQ: crob.at p.10. Sin ID ni sets en la lista: codigo vacio. */
+EQUIPOS.unshift(
+T33("crob-chompy-p10","Chompy","crob.at","https://crob.at/teams/vgc?page=10","2026-12-14",["Rillaboom","Froslass","Sneasler","Heatran","Regice","Regieleki"]),
+T33("crob-yoshikazu-sawane-p10","Yoshikazu Sawane","crob.at","https://crob.at/teams/vgc?page=10","2026-12-07",["Basculegion","Zangoose","Farigiraf","Camerupt","Regidrago","Staraptor"]),
+T33("crob-piyolily145-p10","PiyoLily145","crob.at","https://crob.at/teams/vgc?page=10","2026-12-07",["Armarouge","Indeedee-F","Whimsicott","Basculegion-F","Regidrago","Gardevoir"]),
+T33("crob-homura-kurenai-p10","homura_kurenai_","crob.at","https://crob.at/teams/vgc?page=10","2026-12-07",["Palafin","Armarouge","Indeedee-F","Garchomp","Sneasler","Torkoal"]),
+T33("crob-itsdrew-k-p10","itsDrew_K","crob.at","https://crob.at/teams/vgc?page=10","2026-12-14",["Porygon-Z","Rillaboom","Sneasler","Heatran","Garchomp","Basculegion"]),
+T33("crob-heavy-bubbles-p10","Heavy_Bubbles","crob.at","https://crob.at/teams/vgc?page=10","2026-12-15",["Raichu","Incineroar","Rillaboom","Floette-Eternal","Volcarona","Basculegion"]),
+T33("crob-arthuraguiar404-p10","arthuraguiar404","crob.at","https://crob.at/teams/vgc?page=10","2026-12-07",["Regieleki","Sneasler","Froslass","Dragonite","Kingambit","Rillaboom"]),
+T33("crob-yunittogkms-p10","yunittogkms","crob.at","https://crob.at/teams/vgc?page=10","2026-12-14",["Regidrago","Metagross","Whimsicott","Indeedee","Sneasler","Basculegion-F"]),
+T33("crob-yuma-suzuki-p10","Yuma Suzuki","crob.at","https://crob.at/teams/vgc?page=10","2026-12-07",["Farigiraf","Regidrago","Torkoal","Metagross","Sneasler","Venusaur"]),
+T33("crob-aki-shibuya-p10","Aki Shibuya","crob.at","https://crob.at/teams/vgc?page=10","2026-12-07",["Dragonite","Heatran","Sylveon","Basculegion","Sneasler","Rillaboom"]),
+T33("crob-maxketchum-p10","MaxKetchum_","crob.at","https://crob.at/teams/vgc?page=10","2026-12-14",["Whimsicott","Regidrago","Gholdengo","Rotom-Heat","Sceptile","Staraptor"]),
+T33("crob-staxrigatoni-jude-p10","StaxRigatoni & jude_division","crob.at","https://crob.at/teams/vgc?page=10","2026-12-07",["Starmie","Talonflame","Floette-Eternal","Annihilape","Tinkaton","Flygon"]),
+T33("crob-aki-shibuya-b-p10","Aki Shibuya","crob.at","https://crob.at/teams/vgc?page=10","2026-12-07",["Charizard","Garchomp","Whimsicott","Regidrago","Sylveon","Basculegion"]),
+T33("crob-pika-unite333-p10","pika_unite333","crob.at","https://crob.at/teams/vgc?page=10","2026-12-14",["Garchomp","Basculegion","Golisopod","Pelipper","Archaludon","Heatran"]),
+T33("crob-chuftib-p10","ChuftiB","crob.at","https://crob.at/teams/vgc?page=10","2026-12-07",["Tyranitar","Gliscor","Garchomp","Klefki","Rillaboom","Heatran"]),
+T33("crob-luixens-p10","LuixenS","crob.at","https://crob.at/teams/vgc?page=10","2026-12-07",["Regidrago","Floette-Eternal","Gholdengo","Whimsicott","Rillaboom","Incineroar"]),
+T33("crob-sarapoke0914-p10","Sarapoke0914","crob.at","https://crob.at/teams/vgc?page=10","2026-12-07",["Heatran","Garchomp","Regice","Froslass","Regieleki","Rillaboom"]),
+T33("crob-ribe88-p10","ribe88","crob.at","https://crob.at/teams/vgc?page=10","2026-12-14",["Sneasler","Ninetales-Alola","Dondozo","Tatsugiri","Raichu","Heatran"]),
+T33("crob-sahil-p10","Sahil","crob.at","https://crob.at/teams/vgc?page=10","2026-12-07",["Charizard","Liepard","Kingambit","Rillaboom","Cobalion","Dragonite"])
+);
+(function(){var v={};EQUIPOS.forEach(function(e){var id=String(e.id||"").toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-+|-+$/g,"")||"equipo";if(v[id]){var n=2;while(v[id+"-"+n])n++;id=id+"-"+n;}v[id]=1;e.id=id;});})();
