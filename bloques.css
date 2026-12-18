@@ -1,0 +1,35 @@
+#consulta7,#aprende7,.pasos7,#grupo7,#test7,.respuestas7,.grid7,#salida7{display:grid;min-width:0;gap:14px;align-content:start;grid-template-columns:minmax(0,1fr)}
+#consulta7 [hidden],#aprende7 [hidden]{display:none}
+:is(#consulta7,#aprende7) :is(select,input,textarea,button){min-width:0;max-width:100%;font-size:16px;min-height:44px}
+:is(#consulta7,#aprende7) :is(select,input,textarea){width:100%;text-overflow:ellipsis}
+:is(#consulta7,#aprende7) :is(label,div,p,dd,small,h3,a){min-width:0;overflow-wrap:anywhere;line-height:1.45}
+:is(#consulta7,#aprende7) p:empty{display:none}
+:is(#consulta7,#aprende7) label{display:grid;gap:7px;grid-template-columns:minmax(0,1fr)}
+.intro7 p{margin:8px 0}
+#texto7{resize:vertical;line-height:1.45}
+#consulta7 summary{cursor:pointer;font-weight:700}
+#consulta7 a:not(.bt){color:var(--pri);text-decoration:underline}
+#consulta7 details .row{padding-block:6px;border-bottom:1px solid var(--line)}
+#consulta7 details>*+*{margin-top:12px}
+#puntos7{font-size:14px;color:var(--pri)}
+#test7 .respuestas7 button{text-align:left;white-space:normal;height:auto;line-height:1.4;padding:14px 16px}
+#test7 .respuestas7 .correcta7{opacity:1;background:var(--lima);color:#1b0a3d}
+#def7{margin:0;max-height:55svh;overflow:auto;padding-right:10px}
+#def7 dt{font-weight:700;color:var(--pri)}
+#def7 dd{margin:4px 0 14px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+@media(min-width:760px){.grid7{grid-template-columns:1.25fr 1fr;align-items:start}#consulta7{max-width:880px;margin:auto}}
+@media(max-width:759px){
+ #s-inicio,#in,#bloques7,#bloques7>section,#bloques7>section>*{min-width:0;grid-template-columns:minmax(0,1fr)}
+ #in .pc7,#in>.mos>:not(.vio,.pap),#in>.rotar,#in>#i-videos,#in>#i-canales,#in>details{display:none}
+ #in>.mos>:is(.vio,.pap){grid-column:1/-1}
+ #bloques7{display:grid;gap:8px}
+ #bloques7>button{display:flex;align-items:center;justify-content:space-between;text-align:left;border-radius:16px;padding:14px 16px;min-height:52px;font-weight:700;scroll-margin-top:8px}
+ #bloques7>button::after{content:'+';font-size:22px;line-height:1}
+ #bloques7>button[aria-expanded=true]{background:var(--lima);color:#1b0a3d}
+ #bloques7>button[aria-expanded=true]::after{content:'−'}
+ #bloques7>section.on{padding:8px 0 16px}
+ #saltos7{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+ #saltos7 button{min-height:40px;padding:7px 12px;font-size:14px}
+ body:has(#bloques7){container-type:inline-size}
+ body:has(#bloques7) #in .hero{margin-inline:calc(50% - 50cqw)}
+}
