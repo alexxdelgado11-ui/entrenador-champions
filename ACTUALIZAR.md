@@ -29,6 +29,14 @@ Cada archivo empieza con una explicación de qué es cada cosa. El diseño y las
 - Lo que viene de otro idioma se traduce y se explica fácil. Lo acabado en `_en` es el texto en inglés.
 - País: uno de Japón, Estados Unidos, Brasil, España, Italia, Francia, Alemania, Reino Unido, Corea del Sur, Taiwán, Latinoamérica o Internacional. También vale otro país concreto, como México.
 
+## Búsqueda diaria de equipos para copiar
+
+1. Revisa primero la regulación vigente. Alterna Japón y Corea, Europa, Norteamérica, Brasil y el resto de Latinoamérica. Consulta resultados en Victory Road, Limitless, RK9, GuildMeta y Suckerpunch. Busca también en gcxxblog, MetaVGC, ChampTeams, PokeFeed, ChampDex, PokeReplicas y las publicaciones originales de los creadores. Sigue los enlaces hasta el autor y comprueba la fecha.
+2. Busca equipos de torneos, clasificatorios, creadores y comunidad. Incluye equipos poco usados y estilos distintos. Evita repetir los mismos seis con el mismo jugador y evento. Si faltan detalles, conserva los seis nombres y solo las líneas publicadas del equipo. No rellenes con sets habituales.
+3. En cada entrada de equipos puedes añadir `origen` (torneo, ladder, comunidad o creador), `evento` (nombre y edición), `regional` (nombre del regional), `puesto` (número), `resultado` (texto), `paste` y `repeticion` (enlaces https). Para los podios busca por separado los tres primeros puestos y enlaza cada fuente. Usa el país confirmado del jugador, sin deducirlo del idioma, el evento o la web.
+4. En los torneos de novedades, `abre` y `cierre` son instantes de inscripción en formato ISO con zona horaria. No uses el comienzo ni el final del torneo como cierre. Para resultados publicados añade `nacional`, un objeto con una entrada por país. Cada entrada admite `jugaron`, `fuente` y `ranking`, una lista de objetos con `puesto` y `jugador`. Cuenta solo participantes confirmados. Conserva los eventos con resultados de la regulación vigente aunque ya hayan terminado.
+5. Si un dato no está verificado, omítelo. Comprueba los filtros de Copiar, la ficha, los avisos de Torneos y revisar.html antes de publicar.
+
 ## Cuando cambie la regulación
 
 1. Confirma la fecha de entrada y salida en el anuncio oficial. En `regulacion.js` cambia el identificador, la fecha inicial y el fin exclusivo en UTC **solo cuando se hayan verificado también el catálogo y la calculadora**. Cambia `regulacion` en `datos/novedades.js` en la misma publicación. Si hay discrepancia o caduca el plazo, la página muestra el archivo y deja las recomendaciones en pausa.
