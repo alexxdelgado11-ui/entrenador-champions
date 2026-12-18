@@ -4284,3 +4284,29 @@ T30("noahp-regigigas-26","Noah P.",["truco especial","viento afín"],"Regigigas 
 );
 (()=>{const v=new Set(),s=new Set();window.EQUIPOS=window.EQUIPOS.filter(e=>{const c=(e.codigo||"").trim(),g=(e.equipo||"").split(/\n\n+/).map(b=>b.split("\n")[0].split(" @")[0].trim()).filter(Boolean).sort().join("|");if(c&&v.has(c))return false;if(g.split("|").length===6&&s.has(g))return false;if(c)v.add(c);if(g.split("|").length===6)s.add(g);return true;});})();
 (()=>{const v=new Set();window.EQUIPOS.forEach((e,i)=>{if(v.has(e.id))e.id=e.id+"-"+(i+1);v.add(e.id);});})();
+/* Tanda 31 · 2026-12-18 · MetaVGC equipos únicos M-D, sin ID en la lista. Falta: ID, habilidades, objetos, movimientos y puntos. */
+const T31=(id,autor,estilos,frase,frase_en,mons)=>({id,nombre:"Equipo de "+autor,nombre_en:"Team by "+autor,codigo:"",autor,fuente:"MetaVGC",enlace:"https://metavgc.com/",pais:"",fecha:"2026-12-18",regulacion:"M-D",tipo:"raro",estilos,dificultad:2,frase:frase+" Falta: ID, habilidades, objetos, movimientos y puntos.",frase_en:frase_en+" Missing: ID, abilities, items, moves and stat points.",salida:[],detras:[],equipo:mons.split("|").join("\n\n")});
+window.EQUIPOS.unshift(
+T31("flaneurx-rotom-26","Flaneurx",["sol","truco especial"],"Rotom Lavadora raro al sol.","Odd Wash Rotom in sun.","Rotom-Wash|Garchomp|Jolteon|Charizard-Mega-Y|Gliscor|Sceptile-Mega"),
+T31("gaergaeaf-victreebel-26","gaergaeaf",["sol","truco especial"],"Mega Victreebel al sol.","Mega Victreebel in sun.","Victreebel-Mega|Mawile-Mega|Torkoal|Drampa|Hatterene|Indeedee-F"),
+T31("fizzy14-beedrill-26","Fizzy14",["viento afín","ataque total"],"Mega Beedrill rápido con Whimsicott.","Fast Mega Beedrill with Whimsicott.","Beedrill-Mega|Heatran-Mega|Rillaboom|Whimsicott|Farigiraf|Regidrago"),
+T31("kbz33-charizard-26","kbz33",["sol","nieve"],"Charizard al sol y nieve a la vez.","Charizard in sun and snow together.","Charizard-Mega-Y|Raichu-Mega-Y|Incineroar|Rillaboom|Garchomp|Ninetales-Alola"),
+T31("forblaze-dondozo-26","Forblaze",["truco especial","equilibrado"],"Dondozo con Tatsugiri y Mega Scizor.","Dondozo with Tatsugiri and Mega Scizor.","Dondozo|Tatsugiri|Scizor-Mega|Flamigo|Regieleki|Heatran"),
+T31("celli1904-avalugg-26","Celli1904",["espacio raro","defensivo"],"Avalugg de Hisui lento con Farigiraf.","Slow Hisuian Avalugg with Farigiraf.","Heatran-Mega|Avalugg-Hisui|Sylveon|Rillaboom|Staraptor|Farigiraf"),
+T31("rreignstar-regice-26","Rreignstar",["nieve","truco especial"],"Regice y Porygon-Z en nieve.","Regice and Porygon-Z in snow.","Regice|Porygon-Z|Heatran|Abomasnow|Sinistcha|Machamp"),
+T31("pokenuel7-glimmora-26","pokenuel7",["sol","campo psíquico"],"Mega Glimmora al sol con campo psíquico.","Mega Glimmora in sun with Psychic Terrain.","Charizard-Mega-Y|Whimsicott|Glimmora-Mega|Indeedee-F|Regidrago|Floette-Eternal"),
+T31("bierkasten-dondozo-26","bierkasten_michi",["truco especial","equilibrado"],"Dondozo con Tatsugiri y Flamigo.","Dondozo with Tatsugiri and Flamigo.","Dondozo|Tatsugiri|Flamigo|Lucario|Gengar|Gholdengo"),
+T31("lssjace35-staraptor-26","LSSJace35",["equilibrado","ataque total"],"Mega Staraptor y Gholdengo pegan.","Mega Staraptor and Gholdengo hit.","Heatran|Staraptor-Mega|Primarina|Rillaboom|Raichu-Mega-Y|Gholdengo"),
+T31("lollievgc-zangoose-26","LollieVGC",["equilibrado","ataque total"],"Zangoose y Mega Dragonite pegan.","Zangoose and Mega Dragonite hit.","Zangoose|Garchomp|Kingambit|Dragonite-Mega|Delphox-Mega|Basculegion"),
+T31("kotori-zangoose-26","Kotori",["viento afín","truco especial"],"Zangoose rápido con Tatsugiri.","Fast Zangoose with Tatsugiri.","Zangoose|Whimsicott|Gholdengo|Tatsugiri|Regieleki|Dragonite"),
+T31("scubbs-regirock-26","Scubbs",["espacio raro","defensivo"],"Regirock y Mega Camerupt lentos.","Slow Regirock and Mega Camerupt.","Regirock|Farigiraf|Rillaboom|Camerupt-Mega|Sylveon|Conkeldurr"),
+T31("vishnu21-latios-26","vishnu21",["nieve","truco especial"],"Latios y Annihilape en nieve.","Latios and Annihilape in snow.","Latios|Annihilape|Raichu-Mega-Y|Rillaboom|Ninetales-Alola|Heatran-Mega"),
+T31("xenonv-zangoose-26","XenonV",["equilibrado","truco especial"],"Zangoose y Dondozo con Farigiraf.","Zangoose and Dondozo with Farigiraf.","Zangoose|Farigiraf|Regidrago|Heatran-Mega|Rillaboom|Dondozo"),
+T31("jajabe-arena-26","JaJabe",["arena","equilibrado"],"Arena con Mega Salamence.","Sand with Mega Salamence.","Salamence-Mega|Tyranitar-Mega|Excadrill|Zangoose|Heatran|Milotic"),
+T31("skullm1x1-volcarona-26","Skullm1x1",["nieve","equilibrado"],"Kommo-o y Volcarona en nieve.","Kommo-o and Volcarona in snow.","Regieleki|Froslass-Mega|Rillaboom|Kommo-o|Incineroar|Volcarona"),
+T31("mrada-heatran-26","M_rada",["viento afín","equilibrado"],"Mega Heatran rápido con Garchomp.","Fast Mega Heatran with Garchomp.","Heatran-Mega|Incineroar|Garchomp|Whimsicott|Rillaboom|Basculegion"),
+T31("chairmanr-regice-26","Chairman R",["nieve","truco especial"],"Regice y Scrafty en nieve.","Regice and Scrafty in snow.","Regieleki|Froslass|Regice|Heatran|Basculegion|Scrafty"),
+T31("shaikhvgc786-flamigo-26","shaikhvgc786",["truco especial","equilibrado"],"Flamigo raro con Mega Gengar.","Odd Flamigo with Mega Gengar.","Flamigo|Gengar-Mega|Primarina|Farigiraf|Regidrago|Incineroar")
+);
+(()=>{const v=new Set(),s=new Set();window.EQUIPOS=window.EQUIPOS.filter(e=>{const c=(e.codigo||"").trim(),g=(e.equipo||"").split(/\n\n+/).map(b=>b.split("\n")[0].split(" @")[0].trim()).filter(Boolean).sort().join("|");if(c&&v.has(c))return false;if(g.split("|").length===6&&s.has(g))return false;if(c)v.add(c);if(g.split("|").length===6)s.add(g);return true;});})();
+(()=>{const v=new Set();window.EQUIPOS.forEach((e,i)=>{if(v.has(e.id))e.id=e.id+"-"+(i+1);v.add(e.id);});})();
