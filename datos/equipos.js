@@ -8185,3 +8185,26 @@ T33("pclub-elias-lorca","Elias Lorca","pokemonchamp.club","https://www.pokemonch
 T33("pclub-breadstik","Breadstik","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=12&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-08",["Sneasler","Salamence","Gholdengo","Zoroark","Regieleki","Charizard"])
 );
 (function(){var v={};EQUIPOS.forEach(function(e){var id=String(e.id||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"equipo";if(v[id]){var n=2;while(v[id+"-"+n])n++;id=id+"-"+n;}v[id]=1;e.id=id;});})();
+
+/* Tanda 2026-12-18 FJ: pokemonchamp.club dobles M-D recientes p.13, sin seis repetidos, faltan sets. */
+EQUIPOS.unshift(
+T33("pclub-pichardo","Pichardo","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=13&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-08",["Zoroark","Dragapult","Aerodactyl","Lycanroc","Farigiraf","Meganium"]),
+T33("pclub-lorenzo-di-gilio","Lorenzo Di Gilio","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=13&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-08",["Dragapult","Zoroark","Gholdengo","Charizard","Milotic","Regieleki"]),
+T33("pclub-ursavogn-b","UrsavoGN","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=13&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-08",["Basculegion","Floette-Eternal","Milotic","Sneasler","Incineroar","Garchomp"]),
+T33("pclub-sebastian-silva","Sebastian Silva","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=13&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-08",["Floette-Eternal","Rillaboom","Basculegion","Sneasler","Incineroar","Garchomp"]),
+T33("pclub-donato","Donato","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=13&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-08",["Froslass","Sneasler","Regieleki","Garchomp","Primarina","Heatran"]),
+T33("pclub-diego-pinto","Diego Pinto","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=13&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-08",["Ninetales-Alola","Sneasler","Rillaboom","Archaludon","Pelipper","Garchomp"]),
+T33("pclub-pikachew","Pikachew","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=13&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-08",["Raichu","Primarina","Regieleki","Rillaboom","Heatran","Staraptor"]),
+T33("pclub-cristian-gonzalez","Cristian Gonzalez","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=13&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-08",["Sneasler","Indeedee-F","Primarina","Rillaboom","Garchomp","Heatran"]),
+T33("pclub-zardly","Zardly","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=13&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-08",["Charizard","Whimsicott","Metagross","Rillaboom","Basculegion","Pelipper"]),
+T33("pclub-francesco-fumagalli","Francesco Fumagalli","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=13&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-08",["Charizard","Whimsicott","Indeedee-F","Metagross","Pelipper","Rillaboom"]),
+T33("pclub-gabriele-luigi","Gabriele Luigi","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=13&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-08",["Charizard","Whimsicott","Indeedee-F","Metagross","Basculegion","Rillaboom"]),
+T33("pclub-alejo","Alejo","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=13&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-08",["Mawile","Glimmora","Farigiraf","Primarina","Kingambit","Basculegion"]),
+T33("pclub-tommy-j","Tommy J","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=13&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-08",["Delphox","Decidueye-Hisui","Kingambit","Basculegion","Farigiraf","Sneasler"]),
+T33("pclub-edward-g","Edward G","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=13&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-08",["Slowking-Galar","Dragapult","Tyranitar","Arcanine","Rillaboom","Whimsicott"]),
+T33("pclub-yu-sheng","Yu Sheng","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=13&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-08",["Charizard","Regidrago","Whimsicott","Rillaboom","Sneasler","Metagross"]),
+T33("pclub-kobayashi-shoma","小林将真","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=13&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-08",["Sneasler","Typhlosion-Hisui","Indeedee-F","Torkoal","Rillaboom","Garchomp"]),
+T33("pclub-andrea-t","Andrea T","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=13&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-08",["Dragapult","Zoroark","Charizard","Gholdengo","Milotic","Regieleki"]),
+T33("pclub-dragoon","Dragoon","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=13&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-08",["Garchomp","Sneasler","Tatsugiri-Stretchy","Farigiraf","Dondozo","Kingambit"])
+);
+(function(){var v={};EQUIPOS.forEach(function(e){var id=String(e.id||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"equipo";if(v[id]){var n=2;while(v[id+"-"+n])n++;id=id+"-"+n;}v[id]=1;e.id=id;});})();
