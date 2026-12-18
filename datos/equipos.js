@@ -4953,3 +4953,8 @@ T33("crob-themoistpleb","TheMoistPleb","crob.at","https://crob.at/teams/vgc?page
 T33("crob-sooner","Sooner","crob.at","https://crob.at/teams/vgc?page=45","2026-12-07",["Sneasler","Rillaboom","Salamence","Heatran","Raichu","Primarina"]),
 T33("crob-mongoos19","Mongoos19","crob.at","https://crob.at/teams/vgc?page=45","2026-12-02",["Heatran","Whimsicott","Regidrago","Farigiraf","Rillaboom","Raichu"])
 );
+
+/* Correccion 2026-12-18: identificadores internos repetidos marcados por revisar.html. */
+(function(){var vistos={};EQUIPOS.forEach(function(e){if(vistos[e.id]){var n=2;while(vistos[e.id+"-"+n])n++;e.id=e.id+"-"+n;}vistos[e.id]=1;});})();
+
+
