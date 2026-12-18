@@ -270,3 +270,9 @@ img.ti{max-width:44px}img.ca{max-width:26px}img.it{max-width:28px}
 #i-c{width:100%!important;left:0!important;right:0!important;bottom:0!important}
 #i-c{height:100%!important;top:0!important;bottom:auto!important}
 .hero{min-height:0!important}
+
+#i-c{display:none!important}.hero{min-height:0!important;overflow:visible!important}
+#canicas{display:flex;gap:12px;justify-content:flex-start;flex-wrap:wrap;margin:18px 0 6px;position:relative;z-index:4}
+.canica{width:92px;height:92px;border-radius:50%;border:3px solid rgba(255,255,255,.85);background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.98) 0 12%,rgba(190,235,255,.55) 28%,rgba(70,150,190,.28) 58%,rgba(20,70,110,.45) 100%);box-shadow:inset -14px -18px 28px rgba(10,50,90,.35),inset 10px 12px 22px rgba(255,255,255,.75),0 14px 28px rgba(0,0,0,.35);color:#21c55d;font-size:44px;font-weight:900;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0}
+.canica:hover{transform:translateY(-3px)}
+@media(max-width:760px){#canicas{justify-content:center;gap:8px}.canica{width:52px;height:52px;font-size:28px}}
