@@ -8043,3 +8043,13 @@ T34("pclub-xiaoguang","小光(猪毛哥)","pokemonchamp.club","https://www.pokem
 T34("pclub-nawatakei","なわたけい(kei)","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=5&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-14","FLCKG028C1",["Regieleki","Arcanine","Staraptor","Rillaboom","Farigiraf","Sylveon"])
 );
 (function(){var v={};EQUIPOS.forEach(function(e){var id=String(e.id||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"equipo";if(v[id]){var n=2;while(v[id+"-"+n])n++;id=id+"-"+n;}v[id]=1;e.id=id;});})();
+
+/* Tanda 2026-12-18 FC: pokemonchamp.club dobles M-D recientes p.6, codigo solo si la lista lo da, faltan sets. */
+EQUIPOS.unshift(
+T33("pclub-edward0516-c","Edward0516","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=6&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-13",["Charizard","Garchomp","Regieleki","Farigiraf","Whimsicott","Rillaboom"]),
+T34("pclub-trick-room-champions","Trick Room - Champions","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=6&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-13","QB5SCXDUCU",["Heatran","Annihilape","Aromatisse","Meowscarada","Dragapult","Basculegion"]),
+T34("pclub-alex-collins","Alex Collins","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=6&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-13","T83EX9C40P",["Kangaskhan","Farigiraf","Dondozo","Sylveon","Torkoal","Tatsugiri-Droopy"]),
+T34("pclub-renijou","renijou","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=6&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-13","AM4GQ63V79",["Tsareena","Whimsicott","Regidrago","Primarina","Glimmora","Typhlosion-Hisui"]),
+T33("pclub-fluffy-m1n-c","Fluffy_m1n","pokemonchamp.club","https://www.pokemonchamp.club/en/teams/?page=6&season=M-9&battle_format=%E5%8F%8C%E6%89%93","2026-12-12",["Kingambit","Sneasler","Floette-Eternal","Delphox","Incineroar","Sinistcha"])
+);
+(function(){var v={};EQUIPOS.forEach(function(e){var id=String(e.id||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"equipo";if(v[id]){var n=2;while(v[id+"-"+n])n++;id=id+"-"+n;}v[id]=1;e.id=id;});})();
