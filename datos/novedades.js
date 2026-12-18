@@ -21,41 +21,41 @@
 window.NOVEDADES = {
 
  /* 1. FECHA Y REGULACIÓN. Cambia la fecha cada vez que actualices. */
- actualizado: "2026-12-17",
+ actualizado: "2026-12-18",
  regulacion: "M-D",
 
  /* 2. LOS MÁS USADOS. De más a menos: ["Pokémon", % de equipos que lo llevan, % de victorias] */
  masUsados: {
-  fecha: "2026-12-16",
-  muestra: 6240, /* cuántos equipos se han contado */
+  fecha: "2026-12-18",
+  muestra: 6844, /* cuántos equipos se han contado */
   fuente: "Pikalytics",
   enlace: "https://www.pikalytics.com/pokedex/championstournaments",
   lista: [
-   ["Rillaboom", 60.96, 51],
-   ["Sneasler", 39.81, 52.1],
-   ["Heatran", 31.14, 49.3],
-   ["Primarina", 24.73, 50],
-   ["Whimsicott", 23.56, 49.6],
-   ["Regidrago", 22, 49.6],
-   ["Raichu-Mega-Y", 21.52, 52.3],
-   ["Basculegion", 21.19, 53.5],
-   ["Incineroar", 18.41, 51.6],
-   ["Regieleki", 17.98, 47.1],
-   ["Froslass-Mega", 17.82, 51.6],
-   ["Farigiraf", 14.79, 50.2],
-   ["Charizard-Mega-Y", 14.07, 52.7],
-   ["Kingambit", 13.48, 53.9],
-   ["Gholdengo", 12.6, 49.9],
-   ["Floette-Mega", 11.39, null],
-   ["Garchomp", 11.04, 50.4],
-   ["Staraptor-Mega", 10.38, 51.1],
-   ["Salamence-Mega", 10.3, 53],
-   ["Heatran-Mega", 8.64, 45],
-   ["Ninetales-Alola", 7.42, 48.1],
-   ["Archaludon", 6.6, 50.7],
-   ["Pelipper", 6.59, 49.8],
-   ["Garchomp-Mega-Z", 6.12, 49.2],
-   ["Sinistcha", 5.29, 49.8]
+   ["Rillaboom", 59.7, 50.6],
+   ["Sneasler", 39.74, 51.8],
+   ["Heatran", 30.17, 49.1],
+   ["Primarina", 24.39, 49.6],
+   ["Whimsicott", 23, 49.5],
+   ["Basculegion", 21.6, 53],
+   ["Raichu-Mega-Y", 21.43, 52],
+   ["Regidrago", 21.41, 49.9],
+   ["Incineroar", 18.54, 51.2],
+   ["Regieleki", 17.26, 47.1],
+   ["Froslass-Mega", 17.11, 51.1],
+   ["Farigiraf", 14.77, 50.1],
+   ["Charizard-Mega-Y", 14.28, 52.5],
+   ["Kingambit", 13.82, 53.6],
+   ["Gholdengo", 12.27, 50],
+   ["Floette-Mega", 11.51, null],
+   ["Garchomp", 10.75, 50.1],
+   ["Salamence-Mega", 10.4, 52.5],
+   ["Staraptor-Mega", 10.39, 51],
+   ["Heatran-Mega", 8.07, 44.7],
+   ["Ninetales-Alola", 7.19, 48],
+   ["Archaludon", 6.78, 50.3],
+   ["Pelipper", 6.6, 49.6],
+   ["Garchomp-Mega-Z", 6.12, 49.3],
+   ["Sinistcha", 5.52, 49.7]
   ]
  },
 
@@ -81,13 +81,13 @@ window.NOVEDADES = {
        Con el resumen vacío, el país sale como «pendiente». */
  paises: [
   { pais: "Japón", resumen: "En Japón manda el núcleo Rillaboom, Sneasler y Heatran. Heatran casi no megaevoluciona: más de la mitad lleva Baya Kouba para aguantar Tierra, y Rillaboom lleva Chaleco Asalto en torno al 80 %. Whimsicott con Regidrago y Primarina suben, mientras el «sushi» de Dondozo y Tatsugiri baja.", resumen_en: "In Japan the core is Rillaboom, Sneasler and Heatran. Heatran rarely Mega Evolves: over half hold a Shuca Berry to survive Ground moves, and around 80% of Rillaboom hold an Assault Vest. Whimsicott with Regidrago and Primarina are rising, while the Dondozo and Tatsugiri «sushi» is falling.", pokemon: ["Rillaboom", "Sneasler", "Heatran", "Whimsicott", "Primarina"], fecha: "2026-12-17", fuente: "pokedb", enlace: "https://champs.pokedb.tokyo/pokemon/list?rule=1" },
-  { pais: "Estados Unidos", resumen: "Estados Unidos aporta volumen y variedad: regionales de más de 1.000 jugadores Masters y decenas de torneos online, así que cualquier idea rara aparece allí antes. Sus agregadores, como Pikalytics y Limitless, son la base que usa todo el mundo para ver el meta.", resumen_en: "The United States brings volume and variety: Regionals with over 1,000 Masters players and dozens of online tournaments, so any unusual idea shows up there first. Its aggregators, such as Pikalytics and Limitless, are the base everyone uses to read the meta.", pokemon: ["Rillaboom", "Sneasler", "Heatran"], fecha: "2026-12-17", fuente: "Pikalytics", enlace: "https://www.pikalytics.com/pokedex/championstournaments" },
-  { pais: "Brasil", resumen: "En Brasil se juegan brackets online grandes en horario americano. En el MetaVGC Arena de diciembre ganó aerxdri con Basculegion, Floette-Eterna, Heatran, Regidrago, Regieleki y Staraptor. Brasil fue cuarto en el Mundial Masters y acoge el Internacional de Latinoamérica.", resumen_en: "Brazil runs big online brackets in American time zones. aerxdri won December's MetaVGC Arena with Basculegion, Eternal Floette, Heatran, Regidrago, Regieleki and Staraptor. Brazil placed fourth at Worlds Masters and hosts the Latin America International.", pokemon: ["Basculegion", "Heatran", "Regidrago", "Regieleki"], fecha: "2026-12-17", fuente: "PTCGP Hub", enlace: "https://ptcgphub.com/pt/champions/?tab=br" },
-  { pais: "España", resumen: "España rinde por encima de su tamaño: quinto puesto en el Mundial Masters y cuarto en el Internacional de Latinoamérica. En M-D, Arzcher ganó el Alpensee Tour del 16 de diciembre con un equipo de lluvia y sol con Pelipper, Venusaur, Archaludon y Charizard.", resumen_en: "Spain punches above its weight: fifth at Worlds Masters and fourth at the Latin America International. In M-D, Arzcher won the 16 December Alpensee Tour with a rain and sun team using Pelipper, Venusaur, Archaludon and Charizard.", pokemon: ["Pelipper", "Venusaur", "Archaludon", "Charizard"], fecha: "2026-12-17", fuente: "ChampForge", enlace: "https://bsky.app/profile/champforge.bsky.social/post/3n4tx4nhl3h2r" },
+  { pais: "Estados Unidos", resumen: "Estados Unidos aporta volumen y variedad: regionales de más de 1.000 jugadores Masters y decenas de torneos online. El 17 de diciembre Evan M ganó el Tenki's Cart Weekly #131, de 84 jugadores, con Mega Floette Eterna, Mega Raichu Y, Basculegion, Rillaboom, Incineroar y Volcarona.", resumen_en: "The United States brings volume and variety: Regionals with over 1,000 Masters players and dozens of online tournaments. On 17 December Evan M won the 84-player Tenki's Cart Weekly #131 with Mega Eternal Floette, Mega Raichu Y, Basculegion, Rillaboom, Incineroar and Volcarona.", pokemon: ["Floette-Mega", "Raichu", "Basculegion", "Rillaboom", "Volcarona"], fecha: "2026-12-18", fuente: "PTCGP Hub", enlace: "https://ptcgphub.com/champions/tournaments/6b1c22d30b0fde77631db5f4/" },
+  { pais: "Brasil", resumen: "En Brasil se juegan brackets online grandes en horario americano. Flaneurx ganó el Off Meta Fight Club #15 con un equipo raro de Rotom Lavadora, Garchomp, Jolteon, Mega Charizard Y, Gliscor y Mega Sceptile, y Brasil fue cuarto en el Mundial Masters y acoge el Internacional de Latinoamérica.", resumen_en: "Brazil runs big online brackets in American time zones. Flaneurx won Off Meta Fight Club #15 with an unusual team of Wash Rotom, Garchomp, Jolteon, Mega Charizard Y, Gliscor and Mega Sceptile, and Brazil placed fourth at Worlds Masters and hosts the Latin America International.", pokemon: ["Rotom-Wash", "Garchomp", "Jolteon", "Charizard", "Gliscor", "Sceptile"], fecha: "2026-12-18", fuente: "PTCGP Hub", enlace: "https://ptcgphub.com/champions/tournaments/6b1f44990b0fde77631db8a9/" },
+  { pais: "España", resumen: "España rinde por encima de su tamaño: quinto puesto en el Mundial Masters y cuarto en el Internacional de Latinoamérica. El 17 de diciembre Begonia17 quedó segundo en el semanal de Londres con lluvia de Pelipper, Mega Golisopod y Mega Raichu Y, tras el triunfo de Arzcher en el Alpensee Tour del 16.", resumen_en: "Spain punches above its weight: fifth at Worlds Masters and fourth at the Latin America International. On 17 December Begonia17 finished second at the London weekly with rain built on Pelipper, Mega Golisopod and Mega Raichu Y, after Arzcher won the 16 December Alpensee Tour.", pokemon: ["Pelipper", "Golisopod", "Raichu", "Archaludon", "Basculegion"], fecha: "2026-12-18", fuente: "Pokémon Helper", enlace: "https://pokemonhelper.com/en/news/2026-12-17-london-corviknights-vgc-weekly-tour-26-reg-m-d-7470ff-results" },
   { pais: "Italia", resumen: "Italia aporta creadores que explican el porqué, como Francesco Pardini, que emite análisis de M-D casi a diario. ZerkomVGC ganó el Alpensee Tour del 9 de diciembre con sol: Whimsicott, Regidrago y Mega Charizard Y, un núcleo que luego se repitió en varios top.", resumen_en: "Italy brings creators who explain the why, such as Francesco Pardini, streaming M-D analysis almost daily. ZerkomVGC won the 9 December Alpensee Tour with sun: Whimsicott, Regidrago and Mega Charizard Y, a core that later repeated in several top cuts.", pokemon: ["Whimsicott", "Regidrago", "Charizard"], fecha: "2026-12-17", fuente: "Pokémon Helper", enlace: "https://pokemonhelper.com/en/news/2026-12-09-alpensee-tour-reg-m-d-87-4ce8ca-results" },
   { pais: "Francia", resumen: "Francia tiene la escena local presencial más densa de Europa, con copas de liga casi cada fin de semana. Su seña reciente es la lluvia con Mega Golisopod y Mega Raichu X de Louis Fontvieille, ganador del Regional de Niza.", resumen_en: "France has Europe's densest local in-person scene, with League Cups almost every weekend. Its recent signature is Louis Fontvieille's rain with Mega Golisopod and Mega Raichu X, winner of the Nice Regional.", pokemon: ["Golisopod", "Raichu", "Pelipper"], fecha: "2026-12-17", fuente: "VGC France", enlace: "https://www.vgc-france.org/t1452-2026-12-19-60-beauvais-coupe-defi-vg-go-defi-tcg-coupe-cadoizo" },
   { pais: "Alemania", resumen: "Alemania es el mejor laboratorio semanal de Europa: el Alpensee Tour y el Kampfstube juegan a mejor de tres con equipos públicos cada semana. En la primera edición M-D ganó un equipo con Regirock, algo que no se veía en otros sitios.", resumen_en: "Germany is Europe's best weekly laboratory: the Alpensee Tour and Kampfstube play best-of-three with public teams every week. The first M-D edition was won by a team with Regirock, something not seen elsewhere.", pokemon: ["Regirock", "Rillaboom", "Sneasler"], fecha: "2026-12-17", fuente: "PokePro", enlace: "https://pokepro.co/de/tournament/alpensee-tour-86/" },
-  { pais: "Reino Unido", resumen: "Reino Unido tiene su torneo online semanal en Londres y acoge el Internacional de Europa. En diciembre ganó j29reborn con Mega Delphox y Regidrago, una combinación poco vista en los semanales alemanes.", resumen_en: "The United Kingdom has its weekly online tournament in London and hosts the Europe International. In December j29reborn won with Mega Delphox and Regidrago, a combination rarely seen in the German weeklies.", pokemon: ["Delphox", "Regidrago"], fecha: "2026-12-17", fuente: "Pokémon Helper", enlace: "https://pokemonhelper.com/en/news/2026-12-10-london-corviknights-vgc-weekly-tour-25-reg-m-d-04b1c9-results" },
+  { pais: "Reino Unido", resumen: "Reino Unido tiene su torneo online semanal en Londres y acoge el Internacional de Europa. El 17 de diciembre IbrahimM ganó esa edición, de 53 jugadores, con Regidrago, Mega Metagross e Indeedee hembra en campo psíquico, y j29reborn quedó cuarto.", resumen_en: "The United Kingdom has its weekly online tournament in London and hosts the Europe International. On 17 December IbrahimM won that 53-player edition with Regidrago, Mega Metagross and Indeedee-F in Psychic Terrain, and j29reborn finished fourth.", pokemon: ["Regidrago", "Metagross", "Indeedee-F", "Quaquaval", "Talonflame"], fecha: "2026-12-18", fuente: "Pokémon Helper", enlace: "https://pokemonhelper.com/en/news/2026-12-17-london-corviknights-vgc-weekly-tour-26-reg-m-d-7470ff-results" },
   { pais: "Corea del Sur", resumen: "Corea mezcla individuales y dobles en los mismos eventos locales y su mercado móvil es enorme, así que lo que se pone de moda allí puede tardar en verse fuera por el idioma. Su torneo de selección lo ganó HyungJun Kwon con Mega Raichu Y y Mega Camerupt en Espacio Raro.", resumen_en: "South Korea mixes singles and doubles at the same local events and its mobile market is huge, so trends there can take time to surface elsewhere because of the language. HyungJun Kwon won its selection tournament with Mega Raichu Y and Mega Camerupt in Trick Room.", pokemon: ["Raichu", "Camerupt"], fecha: "2026-12-17", fuente: "Pokémon Helper", enlace: "https://www.pokemonhelper.com/en/news/2026-11-22-2026-476030-results" },
   { pais: "Taiwán", resumen: "Taiwán aporta la Sheep Cup, el torneo asiático a mejor de tres más accesible desde fuera, y resultados de Asia antes de que Europa despierte. En la edición M-D ganó AKImain con arena: Tyranitar, Excadrill, Gholdengo, Milotic, Sinistcha y Staraptor.", resumen_en: "Taiwan brings the Sheep Cup, the most accessible Asian best-of-three tournament from outside, and Asian results before Europe wakes up. AKImain won the M-D edition with sand: Tyranitar, Excadrill, Gholdengo, Milotic, Sinistcha and Staraptor.", pokemon: ["Tyranitar", "Excadrill", "Gholdengo", "Milotic"], fecha: "2026-12-17", fuente: "Pokémon Helper", enlace: "https://pokemonhelper.com/en/news/2026-12-13-sheep-cup16reg-m-dtwd600-to-1st-4d233d-results" },
   { pais: "Latinoamérica", resumen: "Latinoamérica tiene calendario propio de torneos oficiales y de comunidad, con México como una de sus escenas fuertes y el Regional de Puebla con 333 jugadores Masters. Perú fue subcampeón Senior del Mundial y finalista en Puebla.", resumen_en: "Latin America has its own calendar of official and community tournaments, with Mexico as one of its strong scenes and the Puebla Regional drawing 333 Masters players. Peru was Senior Worlds runner-up and a Puebla finalist.", pokemon: ["Rillaboom", "Sneasler", "Heatran"], fecha: "2026-12-17", fuente: "LatAm VGC Hub", enlace: "https://latam-vgc-hub.canolabs.dev/calendar?status=completed&season=2027&tier=official&country=MX" }
@@ -175,12 +175,9 @@ window.NOVEDADES = {
        tipo: "online", "presencial" u "oficial".   fecha: en hora UTC, acabada en Z.
        inscripcion: "abierta", "pronto", "agotado" o "clasif" (solo clasificados).
        abre: cuándo se abre la inscripción, si aún no está abierta. */
- torneosRevisado: "2026-12-17",
+ torneosRevisado: "2026-12-18",
  torneosFuentes: [["Limitless", "https://play.limitlesstcg.com/tournaments/upcoming?game=VGC"], ["Victory Road", "https://victoryroad.pro/2027-season-calendar/"], ["RK9", "https://www.rk9.gg/tournaments"]],
  torneos: [
-  { nombre: "Tenki's Cart Weekly #131", organiza: "TenkiPK", tipo: "online", fecha: "2026-12-17T16:00:00Z", pais: "Internacional", inscripcion: "abierta", apuntados: 21, enlace: "https://play.limitlesstcg.com/tournament/6b1c22d30b0fde77631db5f4/details" },
-  { nombre: "London Corviknights VGC Weekly Tour 26", organiza: "London Corviknights VGC", tipo: "online", fecha: "2026-12-17T18:30:00Z", pais: "Internacional", inscripcion: "abierta", apuntados: 33, enlace: "https://play.limitlesstcg.com/tournament/6aeb39a8e94eae0f947470ff/details" },
-  { nombre: "Talon's Fight Club #114", organiza: "TalonMasterJ", tipo: "online", fecha: "2026-12-18T00:00:00Z", pais: "Internacional", inscripcion: "abierta", apuntados: 37, enlace: "https://play.limitlesstcg.com/tournament/6ad8edbe8a8383117e3f0baf/details" },
   { nombre: "Power Creep Championship", organiza: "Valkrix", tipo: "online", fecha: "2026-12-18T12:00:00Z", pais: "Internacional", inscripcion: "abierta", premio: "Top 4", apuntados: 81, enlace: "https://play.limitlesstcg.com/tournament/6b1742a910f9412be58b8333/details" },
   { nombre: "VGC Indigo League #11", organiza: "Champions International", tipo: "online", fecha: "2026-12-18T13:00:00Z", pais: "Internacional", inscripcion: "abierta", premio: "Shiny Zangoose", apuntados: 9, enlace: "https://play.limitlesstcg.com/tournament/6b1ef825d3a8bbad63669022/details" },
   { nombre: "Crown Fight Bo3 Tour #95", organiza: "Kampfstube", tipo: "online", fecha: "2026-12-18T17:15:00Z", pais: "Internacional", inscripcion: "abierta", apuntados: 17, enlace: "https://play.limitlesstcg.com/tournament/6ac969448a8383117e3e816c/details" },
@@ -220,7 +217,7 @@ window.NOVEDADES = {
   { nombre: "Caramelo Raro #11 Special Event", organiza: "Papuno", tipo: "online", fecha: "2026-12-28T01:00:00Z", pais: "Internacional", inscripcion: "pronto", premio: "15 $", idioma: "es", enlace: "https://play.limitlesstcg.com/tournament/6b20907fd3a8bbad63669fff/details" },
   { nombre: "RookideeVGC Qualifier", organiza: "RookideeVGC", tipo: "online", fecha: "2026-12-28T22:00:00Z", pais: "Internacional", inscripcion: "abierta", premio: "Shiny", apuntados: 6, enlace: "https://play.limitlesstcg.com/tournament/6ac16f1d245696afb351590d/details" },
   { nombre: "Maddo's Cup #15", organiza: "Maddo's Cup", tipo: "online", fecha: "2027-01-09T09:00:00Z", pais: "Internacional", inscripcion: "abierta", premio: "100 €", apuntados: 22, enlace: "https://play.limitlesstcg.com/tournament/6afa0602ee43ef7891475a12/details" },
-  { nombre: "Desafío Global III de 2027 / Global Challenge III", organiza: "Pokémon Champions (en el juego: Combates > Torneos en línea)", tipo: "oficial", fecha: "2026-12-25T02:00:00Z", fin: "2026-12-28T01:59:00Z", pais: "Internacional", inscripcion: "pronto", abre: "2026-12-18T02:00:00Z", premio: "Sneasler + Championship Points", oficial: true, enlace: "https://champions-news.pokemon-home.com/es/page/887.html" },
+  { nombre: "Desafío Global III de 2027 / Global Challenge III", organiza: "Pokémon Champions (en el juego: Combates > Torneos en línea)", tipo: "oficial", fecha: "2026-12-25T02:00:00Z", fin: "2026-12-28T01:59:00Z", pais: "Internacional", inscripcion: "abierta", abre: "2026-12-18T02:00:00Z", premio: "Sneasler + Championship Points", oficial: true, enlace: "https://champions-news.pokemon-home.com/es/page/887.html" },
   { nombre: "Desafío Global IV de 2027 / Global Challenge IV", organiza: "Pokémon Champions", tipo: "oficial", fecha: "2027-01-29T02:00:00Z", fin: "2027-02-01T01:59:00Z", pais: "Internacional", inscripcion: "pronto", abre: "2027-01-22T02:00:00Z", premio: "Championship Points", oficial: true, enlace: "https://victoryroad.pro/2027-global-challenge-iv/" },
   { nombre: "Victory Road December Challenge #2", organiza: "Victory Road", tipo: "online", fecha: "2026-12-19T00:00:00Z", fin: "2026-12-20T23:59:00Z", pais: "Internacional", inscripcion: "abierta", enlace: "https://battlefy.com/victoryroad/victory-road-december-challenge-2/6b2129d606b4580019fa92fc/info?infoTab=details" },
   { nombre: "Regional de Sídney", tipo: "presencial", fecha: "2027-01-16T08:00:00Z", fin: "2027-01-17T20:00:00Z", pais: "Australia", lugar: "Sydney, Australia", inscripcion: "agotado", premio: "500 CP", oficial: true, enlace: "https://www.rk9.gg/tournament/SY002-jX5qUfUWDF0K0G" },
@@ -251,7 +248,9 @@ window.NOVEDADES = {
 
  /* 8. NOTICIAS, la más nueva arriba. Resume con tus palabras y enlaza la fuente. */
  noticias: [
-  { fecha: "2026-12-17", pais: "Internacional", titulo: "Mañana empieza la Serie de Desafíos Mensuales de diciembre", titulo_en: "The December Monthly Challenge Series starts tomorrow", texto: "Es en individuales, con reglamento M-D. En España empieza el 18 de diciembre a las 03:00 y termina el 21 a las 02:59. Puedes inscribirte dentro del juego hasta que acabe, y por participar te llevas un Greninja con Fuerte Afecto y 100 cupones aceleradores.", texto_en: "Singles under Regulation M-D. It starts on 18 December at 02:00 UTC and ends on 21 December at 01:59 UTC. You can sign up in game until it ends, and taking part earns you a Battle Bond Greninja and 100 Quick Coupons.", fuente: "Pokémon Champions", enlace: "https://news.pokemon-home.com/es/page/886.html" },
+  { fecha: "2026-12-18", pais: "Internacional", titulo: "Ya puedes apuntarte al Desafío Global III: dobles y Sneasler de regalo", titulo_en: "Global Challenge III sign-ups are open: doubles and a free Sneasler", texto: "La inscripción abrió el 18 de diciembre y los combates dobles M-D son del 25 al 28. Termina al menos tres combates y te llevas un Sneasler; además hay puntos para el Mundial 2027. Hasta el 28 hay también una selección especial de Pokémon en el rancho.", texto_en: "Sign-ups opened on 18 December and the Regulation M-D double battles run 25–28 December. Finish at least three battles to get a Sneasler, with Championship Points toward Worlds 2027 as well. A special Pokémon selection is also at the ranch until 28 December.", fuente: "Pokémon Champions", enlace: "https://champions-news.pokemon-home.com/es/page/887.html" },
+  { fecha: "2026-12-17", pais: "Internacional", titulo: "IbrahimM gana en Londres y Evan M el Tenki\'s Cart Weekly", titulo_en: "IbrahimM wins in London and Evan M takes Tenki\'s Cart Weekly", texto: "IbrahimM ganó el semanal de Londres con Regidrago y Mega Metagross en campo psíquico, con Begonia17 segundo con lluvia. En el Tenki\'s Cart Weekly #131, de 84 jugadores, ganó Evan M con Mega Floette Eterna y Volcarona.", texto_en: "IbrahimM won the London weekly with Regidrago and Mega Metagross in Psychic Terrain, with Begonia17 second on rain. Evan M won the 84-player Tenki\'s Cart Weekly #131 with Mega Eternal Floette and Volcarona.", fuente: "Pokémon Helper", enlace: "https://pokemonhelper.com/en/news/2026-12-17-london-corviknights-vgc-weekly-tour-26-reg-m-d-7470ff-results" },
+  { fecha: "2026-12-18", pais: "Internacional", titulo: "Ya está en marcha la Serie de Desafíos Mensuales de diciembre", titulo_en: "The December Monthly Challenge Series is now live", texto: "Es en individuales, con reglamento M-D. En España empieza el 18 de diciembre a las 03:00 y termina el 21 a las 02:59. Puedes inscribirte dentro del juego hasta que acabe, y por participar te llevas un Greninja con Fuerte Afecto y 100 cupones aceleradores.", texto_en: "Singles under Regulation M-D. It starts on 18 December at 02:00 UTC and ends on 21 December at 01:59 UTC. You can sign up in game until it ends, and taking part earns you a Battle Bond Greninja and 100 Quick Coupons.", fuente: "Pokémon Champions", enlace: "https://news.pokemon-home.com/es/page/886.html" },
   { fecha: "2026-12-16", pais: "Reino Unido", titulo: "Abren más plazas para el Internacional de Europa en Londres", titulo_en: "More spots open for the Europe International in London", texto: "La segunda tanda de inscripciones de jugadores se abrió el 16 de diciembre a las 10:00, hora de España. Se juega del 19 al 21 de febrero.", texto_en: "The second wave of player sign-ups opened on 16 December at 09:00 UTC. It runs 19–21 February.", fuente: "Serebii", enlace: "https://www.serebii.net/" },
   { fecha: "2026-12-11", pais: "Internacional", titulo: "Serie de Retos Mensuales de diciembre: regalan un Greninja", titulo_en: "December Monthly Challenge Series gives away a Greninja", texto: "Es en individuales, con reglamento M-D. Las inscripciones siguen abiertas hasta el 21 de diciembre.", texto_en: "Singles under Regulation M-D. Sign-ups stay open until 21 December.", fuente: "Pokémon Alpha", enlace: "https://pokemonalpha.es/2026/12/serie-retos-mensuales-diciembre-2026-pokemon-champions/" },
   { fecha: "2026-12-08", pais: "Internacional", titulo: "Colaboración con Pokémon GO hasta el 18 de diciembre", titulo_en: "Pokémon GO collaboration until 18 December", texto: "Si traes un Pokémon desde GO a Champions recibes el conjunto del Profesor Willow y 10 tiques de entrenamiento.", texto_en: "Bring a Pokémon over from GO to get the Professor Willow outfit and 10 Training Tickets.", fuente: "Nintendo Life", enlace: "https://www.nintendolife.com/news/2026/11/pokemon-champions-x-pokemon-go-collab-taking-place-next-month" },
@@ -261,8 +260,8 @@ window.NOVEDADES = {
  ],
 
  /* 9. NOVEDADES DEL JUEGO */
- juego: ["Regulación M-D en vigor desde el 2 de diciembre: entran Heatran, Latias, Latios, los Regis, Dondozo y Tatsugiri, entre otros.", "Nuevas megas: Mega Heatran, Mega Latias, Mega Latios y Mega Tatsugiri.", "Nuevos objetos: Chaleco Asalto, Cinta Elección, Gafas Elección, Seguro Debilidad, Llamasfera y Toxisfera."],
- juego_en: ["Regulation M-D has been live since 2 December: Heatran, Latias, Latios, the Regis, Dondozo and Tatsugiri joined, among others.", "New Megas: Mega Heatran, Mega Latias, Mega Latios and Mega Tatsugiri.", "New items: Assault Vest, Choice Band, Choice Specs, Weakness Policy, Flame Orb and Toxic Orb."],
+ juego: ["Regulación M-D en vigor desde el 2 de diciembre: entran Heatran, Latias, Latios, los Regis, Dondozo y Tatsugiri, entre otros.", "Nuevas megas: Mega Heatran, Mega Latias, Mega Latios y Mega Tatsugiri.", "Nuevos objetos: Chaleco Asalto, Cinta Elección, Gafas Elección, Seguro Debilidad, Llamasfera y Toxisfera.", "Del 18 al 28 de diciembre hay una selección especial de Pokémon en el rancho por el Desafío Global III."],
+ juego_en: ["Regulation M-D has been live since 2 December: Heatran, Latias, Latios, the Regis, Dondozo and Tatsugiri joined, among others.", "New Megas: Mega Heatran, Mega Latias, Mega Latios and Mega Tatsugiri.", "New items: Assault Vest, Choice Band, Choice Specs, Weakness Policy, Flame Orb and Toxic Orb.", "From 18 to 28 December there is a special Pokémon selection at the ranch for Global Challenge III."],
 
  /* 10. CONTACTO Y ANUNCIOS
        redes: tus enlaces para las páginas «Quién soy» y «Contacto», por ejemplo

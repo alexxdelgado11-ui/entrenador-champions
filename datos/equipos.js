@@ -35,6 +35,69 @@
    ============================================================ */
 window.EQUIPOS = [
  {
+  id: "ibrahimm-london-corviknights-26",
+  nombre: "Regidrago y Mega Metagross en campo psíquico",
+  nombre_en: "Regidrago and Mega Metagross in Psychic Terrain",
+  codigo: "",
+  autor: "IbrahimM",
+  fuente: "Ganó London Corviknights VGC Weekly Tour 26 (53 jugadores)",
+  enlace: "https://pokemonhelper.com/en/news/2026-12-17-london-corviknights-vgc-weekly-tour-26-reg-m-d-7470ff-results",
+  pais: "",
+  fecha: "2026-12-17",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: ["campo psíquico", "viento afín", "espacio raro"],
+  dificultad: 2,
+  frase: "Indeedee pone el campo psíquico y protege a Regidrago y Mega Metagross, que pegan muy fuerte dentro. Talonflame da Viento Afín para ir rápido e Indeedee también puede poner Espacio Raro si el rival es más veloz. Ganó el semanal de Londres el 17 de diciembre.",
+  frase_en: "Indeedee sets Psychic Terrain and protects Regidrago and Mega Metagross, which hit very hard inside it. Talonflame gives Tailwind for speed and Indeedee can also set Trick Room if the opponent is faster. It won the London weekly on 17 December.",
+  salida: ["Indeedee-F", "Regidrago"],
+  detras: ["Metagross", "Rillaboom"],
+  equipo: `
+Regidrago @ Life Orb
+Ability: Dragon's Maw
+- Dragon Energy
+- Draco Meteor
+- Earth Power
+- Protect
+
+Metagross @ Metagrossite
+Ability: Clear Body
+Jolly Nature
+- Steel Roller
+- Psychic Fangs
+- Stomping Tantrum
+- Protect
+
+Indeedee-F @ Rocky Helmet
+Ability: Psychic Surge
+- Follow Me
+- Helping Hand
+- Psychic
+- Trick Room
+
+Quaquaval @ Focus Sash
+Ability: Moxie
+- Aqua Step
+- Close Combat
+- Coaching
+- Protect
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+- Fake Out
+- Wood Hammer
+- Grassy Glide
+- U-turn
+
+Talonflame @ Sharp Beak
+Ability: Flame Body
+- Tailwind
+- Dual Wingbeat
+- Flare Blitz
+- Protect
+`
+ },
+ {
   id: "mega-camerupt-y-mega-staraptor",
   nombre: "Mega Camerupt y Mega Staraptor",
   nombre_en: "Mega Camerupt & Mega Staraptor",
