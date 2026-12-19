@@ -664,6 +664,22 @@ function seleccionInicio(){
 let relojInicio;
 function rotaciones(){
  clearInterval(relojInicio);
+ const comunidad=$('#i-comunidad'),conId=M.equipos.filter(e=>e.codigo);
+ const vistos=new Set,lista=sinIdRepetido(conId.length?conId:M.equipos).filter(e=>{
+  const clave=e.m.map(x=>forma(x).e).sort().join('|');
+  if(vistos.has(clave))return false;
+  vistos.add(clave);return true
+ });
+ function pasarEquipo(paso){
+  if(!lista.length)return;
+  U.indiceComunidad=((U.indiceComunidad??ls.g('vis',0))+paso+lista.length)%lista.length;
+  $('#i-seis').innerHTML=tarj(lista[U.indiceComunidad].m,36)
+ }
+ pasarEquipo(0);
+ $$('[data-paso]',comunidad).forEach(b=>{
+  b.hidden=lista.length<2;
+  b.onclick=ev=>{ev.stopPropagation();pasarEquipo(+b.dataset.paso)}
+ });
  const pausa=$('#i-pausa'),videos=$('#i-videos'),canales=$('#i-canales'),online=$('#i-online');
  let turno=ls.g('vis',0)*2,parado=ls.g('pausaInicio',matchMedia('(prefers-reduced-motion: reduce)').matches);
  function pintar(){
@@ -682,6 +698,7 @@ function rotaciones(){
   if(++vueltas%10===0)Emisiones.inicio(online,NV.canales||[]);
   if(parado)return;
   const leyendo=e=>e&&(e.matches(':focus-within')||matchMedia('(hover:hover)').matches&&e.matches(':hover'));
+  if(lista.length>1&&!leyendo(comunidad)&&comunidad.getBoundingClientRect().bottom>0)pasarEquipo(1);
   if(!leyendo($('#i-d'))&&$('#i-d')?.getBoundingClientRect().bottom>0){U.de++;tDest()}
   if(!leyendo(videos)&&!leyendo(canales)&&canales.getBoundingClientRect().bottom>0){turno+=2;pintar()}
  },30000)
@@ -695,7 +712,9 @@ function inicio(){desmonta7();const c=$('#in'),bo=seisOk(U.bo??ls.g('borr',null)
  c.innerHTML=`<div class="hero"><div class="he"><h2>${hay===6?'Equipo completo':hay?`Van ${hay} de 6`:'Crea tu equipo'}</h2><p>La página fácil para jugar a Pokémon Champions: crea tu equipo, copia equipos con ID y mira cuánto daño haces. Sin palabras raras.</p><div class="row"><button class="go" id="i-a">${hay?'Seguir eligiendo':'Crear mi equipo'}</button><button class="gh" id="i-e">${hay?'Vaciar':'Copiar uno ya hecho'}</button></div></div><canvas id="i-c" aria-hidden="true"></canvas><div class="sr">${six.map((o,i)=>`<button data-mi="${i}">${o.m?esc(o.m.e):'Elegir Pokémon'}</button>`).join('')}</div></div>
  <div class="row pc7"><a class="bt v" href="#practica">Practicar contra la máquina</a><a class="bt" href="#ruta">Ruta a ranked</a><a class="bt entra-live" href="#directos">Para directos · Panel OBS</a><a class="bt" href="#ia">Pregunta a una IA</a><a class="bt" href="#aprende">Aprende jugando</a></div>
  <div class="mos">
- <button class="po lim an" data-ir="copiar"><h3>Equipos de la comunidad</h3><p>${id?`<b>${id}</b> <span>con ID para meterlos en el juego en segundos.</span>`:'Elige el que te guste y empieza a jugar.'}</p>${(e=>e?tarj(e.m,36):'')((id?M.equipos.filter(e=>e.codigo):M.equipos)[hoy%(id||M.equipos.length)])}<span class="pbt">Ver equipos</span></button>
+ <article class="po lim an" id="i-comunidad" data-ir="copiar"><h3>Equipos de la comunidad</h3><p>${id?`<b>${id}</b> <span>con ID para meterlos en el juego en segundos.</span>`:'Elige el que te guste y empieza a jugar.'}</p>
+ <div id="i-seis"></div>
+ <div class="row"><button>Ver equipos</button><button class="fl" data-paso="-1" aria-label="Equipo anterior">‹</button><button class="fl" data-paso="1" aria-label="Equipo siguiente">›</button></div></article>
  ${ofi?torT(ofi):`<article class="po to1"><h3>Torneos</h3><p>Ahora no hay torneos en la lista.</p></article>`}
  <article class="po vio"><h3>Los más usados</h3><ol class="top">${top.map(u=>{const m=P[u[0]];return `<li>${ficha(m,34,!!m.of)}<span data-nt>${esc(m.e)}</span><b data-nt>${Math.round(u[1])}%</b></li>`}).join('')}</ol>${fuenteH(M.fu1,M.fu2,M.fechaUso)}<button data-ir="usados">Ver más</button></article>
  <div class="po pap an"><article id="i-d"></article><button id="i-pausa">Pausar rotación</button></div>
