@@ -1589,7 +1589,10 @@ function datosWeb(){destacados7=null;const N=NV,lis=x=>Array.isArray(x)?x:[];mal
 
  const vale=u=>/^https:\/\//.test(u||'');NOT=lis(N.noticias).filter(n=>n?.titulo&&vale(n.enlace)).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));// País publicado por el canal (Social Blade, diciembre de 2026).
  const paisCanal={PokeAlex:'España',CybertronVGC:'Estados Unidos',WolfeyVGC:'Estados Unidos',THATSAplusONE:'Estados Unidos'};
- VID=lis(N.videos).filter(v=>v?.titulo&&vale(v.enlace)).map(v=>({...v,pais:v.pais||NV.canales?.find(x=>x.nombre===v.canal)?.pais||paisCanal[v.canal]||''})).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
+ const destacadoId='n5QGnA8DH0I';
+ const destacado={titulo:'EQUIPO creado RÁPIDO con ESTA APP 🔥 La app de equipos de mi hermano | Pokémon Champions VGC',titulo_en:"Building a Team Fast with My Brother’s App 🔥 | Pokémon Champions VGC",canal:'PokeFlacoVGC',enlace:'https://www.youtube.com/watch?v='+destacadoId,idioma:'español',fecha:'2026-12-19'};
+ VID=lis(N.videos).filter(v=>v?.titulo&&vale(v.enlace)&&!v.enlace.includes(destacadoId)).map(v=>({...v,pais:v.pais||NV.canales?.find(x=>x.nombre===v.canal)?.pais||paisCanal[v.canal]||''})).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
+ VID.unshift(destacado);
  CAL={rev:dia0(N.torneosRevisado),fu:lis(N.torneosFuentes).filter(f=>vale(f[1])),ev:lis(N.torneos).filter(e=>e?.nombre&&!isNaN(new Date(e.fecha))&&vale(e.enlace)).map(e=>({ti:CA_T[e.tipo]?e.tipo:'online',n:e.nombre,o:e.organiza,t:e.fecha,fin:e.fin,lu:e.lugar,pais:e.pais||'',es:e.inscripcion,ins:e.abre,cierre:Number.isFinite(Date.parse(e.cierre))?e.cierre:'',nacional:e.nacional,p:e.premio,j:e.apuntados,idi:e.idioma,eu:e.europa,of:e.oficial||e.tipo==='oficial',url:e.enlace}))};
  const vis=new Set;EQ=lis(window.EQUIPOS).filter(e=>e?.id&&!vis.has(e.id)&&vis.add(e.id)).map(preparaEq);M.equipos=EQ.filter(e=>!e.arch);PL=M.equipos.filter(e=>e.pes)}
 function comprobarCiclo(){
