@@ -204,4 +204,9 @@ body[data-tab=directos] #directos{padding-bottom:0}
 }
 .vertical .esc-sel{grid-template-columns:1fr;grid-template-rows:auto auto auto}
 .vertical .cartas{grid-template-columns:1fr 1fr;grid-template-rows:none}
-#escena.vertical.vertical
+/* Mis movimientos más hacia el centro: la esquina de abajo a la derecha queda libre para el menú del juego. */
+.esc-com{grid-template-columns:22em minmax(0,1fr) 27em 25em;grid-template-areas:"eq . riv riv" ". . riv riv" "act . mov ."}
+.c-riv{justify-self:end;width:27em}
+@container(max-width:680px){.esc-com{grid-template-columns:1fr;grid-template-areas:"riv" "act" "mov" "eq"}.c-riv{width:auto;justify-self:stretch}}
+.vertical .esc-com{grid-template-columns:1fr;grid-template-areas:"riv" "eq" "." "act" "mov"}
+.vertical .c-riv{width:auto;justify-self:stretch}
