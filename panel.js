@@ -279,9 +279,9 @@ function panelAuto({root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,frecuentes4
   const lista=n?E.riv:E.yo,ops=lista.flatMap((r,i)=>r?.s?[[i,norma(P[r.s].e),norma(base(r.s)),...(r.mote?[r.mote]:[])]]:[]);
   return mejor(txt,ops.filter(([i])=>E.act[n].includes(i)),.5)??mejor(txt,ops,.6)
  };
- // El lector parte a veces una frase en trozos: se juntan por renglones y de izquierda a derecha
+ // El lector parte a veces una frase en trozos: se juntan por renglones y de izquierda a derecha. El reloj no es parte de la frase
  function frase(L){
-  const R=[];for(const l of L.filter(l=>vale(l,200,1400,l.h>70?620:740,900)&&l.h<170).sort((a,b)=>a.y+a.h/2-b.y-b.h/2)){const c=l.y+l.h/2,r=R.at(-1);if(r&&Math.abs(r.c-c)<24)r.l.push(l);else R.push({c,l:[l]})}
+  const R=[];for(const l of L.filter(l=>vale(l,200,1400,l.h>70?620:740,900)&&l.h<170&&!/^\W*(\w\W+)?\d{1,2}\W\d\d\W*$/.test(l.t)).sort((a,b)=>a.y+a.h/2-b.y-b.h/2)){const c=l.y+l.h/2,r=R.at(-1);if(r&&Math.abs(r.c-c)<24)r.l.push(l);else R.push({c,l:[l]})}
   return R.map(r=>r.l.sort((a,b)=>a.x-b.x)).filter(l=>vale(l[0],230,700,0,1080)).flat().map(l=>l.t).join(' ').trim()
  }
  let anterior='',parcial=null;const dichos=new Map();
