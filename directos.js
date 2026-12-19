@@ -42,7 +42,7 @@ function panelDirecto({root,elegido4,opMon,elige,nom,legal,listaMov,teams,cur,go
  }).join('');
  const botonera=`<div class="dir-fase seg" role="group" aria-label="Escena"><button id="faseS" data-k="faseS">Selección</button><button id="faseC" data-k="faseC">Combate</button></div>
  <div class="dir-acciones"><button id="cuenta">Iniciar selección</button><button id="sumaA">+1 Mi equipo</button><button id="sumaB">+1 Rival</button><button id="deshacer">Deshacer punto</button><button id="reloj" class="go">Iniciar reloj</button><button id="cero">Reiniciar reloj</button><button id="serie">Nueva serie</button><button id="formato">Dobles</button></div>`;
- root.innerHTML=`${host?'<div class="row"><a class="bt" href="#inicio">Inicio</a><h2 class="x">Para directos</h2><button id="amplia">Modo directo</button></div><p class="box"><b>Nuevo: panel automático.</b> Reconoce solo los Pokémon, la vida y los movimientos. <a class="bt go" href="#panel">Abrir panel automático</a></p><p>Primero <a href="#equipo">crea tu equipo con tus movimientos reales</a>. Elígelo abajo antes de activar OBS. Sin equipo guardado verás un ejemplo. En la selección, toca tus Pokémon para elegirlos en orden. En el combate, toca un Pokémon para sacarlo al campo.</p>':''}
+ root.innerHTML=`${host?'<div class="row"><a class="bt" href="#inicio">Inicio</a><h2 class="x">Para directos</h2><button id="amplia">Modo directo</button></div><p class="box"><b>Panel automático · Recomendado</b><br>El lector para Windows reconoce los Pokémon, la vida y los movimientos. <a class="bt go" href="#panel">Abrir panel automático</a></p><h3>Panel manual · Alternativa</h3><p>Primero <a href="#equipo">crea tu equipo con tus movimientos reales</a>. Elígelo abajo antes de activar OBS. Sin equipo guardado verás un ejemplo. En la selección, toca tus Pokémon para elegirlos en orden. En el combate, toca un Pokémon para sacarlo al campo.</p>':''}
  <div id="escena"><div id="duelo"></div></div>
  ${obs?'':`<div id="mesa" class="box">${host?`<div class="grid"><label>Mi equipo<select id="equipoA">${opciones(0)}</select></label><label>Rival<select id="equipoB">${opciones(1)}</select></label></div>`:''}
  ${botonera}
@@ -52,43 +52,8 @@ function panelDirecto({root,elegido4,opMon,elige,nom,legal,listaMov,teams,cur,go
  <p id="reglas"></p>
  <small>Daño estimado con los sets disponibles, sin clima ni ayudas. «Estado» no quita PS directamente.</small>
  <p id="conexion" role="status"></p></div>`}
- ${host?`<details class="box" id="cajaIA" open><summary>Leer la partida con IA (Gemini) · Recomendado</summary>
- <div class="lector">
- <p>La IA mira la ventana del juego cada pocos segundos y rellena sola el panel: tu equipo y el del rival en la selección, tus elegidos, quién está en el campo, los PS y los movimientos que usa el rival. Lo que corrijas a mano siempre manda. Es gratis con una cuenta de Google.</p>
- <details open><summary>Paso 1 · Consigue tu clave gratis (2 minutos, solo la primera vez)</summary><ol class="ul">
-  <li>Entra en <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio → API keys</a> con tu cuenta de Google y acepta las condiciones si te las pide.</li>
-  <li>Pulsa <b>«Create API key»</b> (Crear clave de API). Si te pide un proyecto, elige el que te ofrece o crea uno nuevo.</li>
-  <li>Copia la clave (empieza por <b>AIza…</b>) y pégala abajo. Pulsa <b>«Probar clave»</b>: debe salir «Clave correcta».</li>
-  <li>La clave se guarda <b>solo en este navegador</b>. No va en los enlaces de OBS ni del móvil. No la enseñes en directo.</li></ol></details>
- <div class="grid"><label>Clave de Gemini<input id="iaClave" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…"></label><label>Leer cada<select id="iaCada"><option value="5">5 s · más rápido</option><option value="8" selected>8 s · recomendado</option><option value="12">12 s</option><option value="20">20 s · gasta menos</option></select></label></div>
- <div class="row"><button id="iaProbar">Probar clave</button><button id="iaBorrar">Borrar clave</button></div>
- <details open><summary>Paso 2 · Prepara la ventana del juego en OBS</summary><ol class="ul">
-  <li>Necesitas ver el juego en el ordenador: consola → capturadora → OBS, como siempre en tus directos.</li>
-  <li>En OBS, clic derecho sobre la fuente de la capturadora → <b>«Proyector en ventana (fuente)»</b>. Se abre una ventana solo con el juego, sin tus capas.</li>
-  <li>Hazla grande (mínimo 1280 de ancho) y <b>no la minimices</b>: si está minimizada, el navegador recibe la imagen en negro. Puedes dejarla detrás de otras ventanas.</li></ol></details>
- <details open><summary>Paso 3 · Empieza a leer</summary><ol class="ul">
-  <li>Usa Chrome o Edge en el ordenador y deja esta pestaña abierta durante el directo.</li>
-  <li>Pulsa <b>«Leer con IA»</b>. En la ventana que sale, abre la pestaña <b>«Ventana»</b>, elige la del proyector de OBS y pulsa <b>«Compartir»</b>.</li>
-  <li>Abajo verás la última imagen que ha leído y lo que ha entendido. En la selección rellena los dos equipos y tus elegidos. En el combate cambia los Pokémon del campo, los PS y los movimientos del rival (✓).</li>
-  <li>Para parar, pulsa <b>«Detener lectura»</b> o «Dejar de compartir» en el navegador.</li></ol></details>
- <label><input id="iaInvertir" type="checkbox"> Mi equipo sale a la derecha en la selección</label>
- <button id="iaLeer" class="go">Leer con IA</button><p role="status" id="iaAviso"></p>
- <div id="iaVista" hidden><p><b>Última lectura</b></p><canvas id="iaMini" width="320" height="180" style="width:100%;max-width:360px;border-radius:12px;background:#0b0620"></canvas><ul class="ul" id="iaResumen"></ul></div>
- <video muted playsinline hidden id="iaVideo"></video>
- <details><summary>Opciones avanzadas</summary>
-  <label>Modelo de Gemini<input id="iaModelo" list="iaModelos" autocomplete="off" spellcheck="false"></label><datalist id="iaModelos"></datalist>
-  <small>«Probar clave» rellena esta lista con los modelos de tu cuenta y elige uno «flash» si el actual no existe. Los «flash-lite» son más rápidos y aguantan más lecturas por minuto; los «flash» aciertan más.</small></details>
- <details><summary>Si algo falla</summary><ul class="ul">
-  <li><b>«La clave no es válida»</b>: cópiala otra vez entera desde AI Studio, sin espacios.</li>
-  <li><b>«Límite de la IA alcanzado»</b>: el plan gratis permite pocas lecturas por minuto. Sube «Leer cada» a 12 o 20 s, o elige un modelo «flash-lite».</li>
-  <li><b>La imagen sale negra</b>: el proyector de OBS está minimizado, o el navegador necesita permiso para grabar la pantalla (en Mac: Ajustes del Sistema → Privacidad → Grabación de pantalla).</li>
-  <li><b>Confunde mi equipo con el del rival</b>: marca o desmarca «Mi equipo sale a la derecha».</li>
-  <li><b>Pone un Pokémon mal</b>: tócalo en el panel y corrígelo. Esa casilla ya no la cambia la IA.</li>
-  <li><b>Va lento con la pestaña en segundo plano</b>: es normal que tarde algo más; no cierres la pestaña ni la ventana del navegador.</li></ul></details>
- <small>Se envía a Google una captura reducida de la ventana compartida, solo mientras lees. Revisa los <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener">términos de la API de Gemini</a>.</small>
- </div></details>
- <details class="box"><summary>Leer sin IA · Lector de texto en pruebas</summary>
- <div class="lector"><p>Si no tienes clave, este lector busca nombres escritos en la ventana compartida. Falla más con apodos y dibujos, y no lee los PS.</p>
+ ${host?`<details class="box"><summary>Lector de texto en pruebas</summary>
+ <div class="lector"><p>Este lector busca nombres escritos en la ventana compartida. Falla más con apodos y dibujos, y no lee los PS.</p>
  <label><input id="invertir" type="checkbox"> Mi equipo sale a la derecha</label>
  <button id="capturar">Leer ventana de OBS</button><video muted playsinline hidden id="lectura"></video><p role="status" id="avisoLectura"></p></div></details>
  <div class="box" id="config">
@@ -108,7 +73,7 @@ function panelDirecto({root,elegido4,opMon,elige,nom,legal,listaMov,teams,cur,go
  <li>En 構築 (Equipos), pulsa 構築を追加 (Añadir). Arrastra dos capturas de tu equipo, una de habilidades y otra de estadísticas. Revisa las casillas naranjas y pulsa 保存 (Guardar).</li>
  <li>En el apartado OBS de BattlePanel, pulsa コピー (Copiar). En OBS Studio añade una fuente Navegador de 1920 × 1080 y pega la URL. Ponla encima del juego.</li>
  <li>En BattlePanel pulsa 開始 (Iniciar) y comprueba la vista previa. <a href="https://pokevision.pages.dev/accelerator/guide" target="_blank" rel="noopener">Ver la guía del autor con imágenes</a>.</li></ol>
- <p>Nuestro panel hace lo mismo desde el navegador: escena de selección, escena de combate y lectura con IA.</p></details>
+ <p>El panel manual permite cambiar entre las escenas de selección y combate.</p></details>
  <button id="salirGrande">Salir del modo directo</button>`:''}`;
  const duelo=get('duelo'),escena=get('escena');
  document.documentElement.classList.toggle('solo-obs',obs);
@@ -313,7 +278,7 @@ function panelDirecto({root,elegido4,opMon,elige,nom,legal,listaMov,teams,cur,go
    pintar();emitir()
   })
  }
- // Aplica lo que leen la IA o el lector de texto. Lo corregido a mano (bloqueos) no se pisa.
+ // Aplica lo que lee el lector de texto. Lo corregido a mano (bloqueos) no se pisa.
  function aplicar({lados=[[],[]],vistos=[],fase,elegidos,activos:act,ps}){
   let cambio=false;
   lados.forEach((ids,n)=>{
@@ -359,7 +324,6 @@ function panelDirecto({root,elegido4,opMon,elige,nom,legal,listaMov,teams,cur,go
   const especies=opMon().flatMap(o=>[[o.v,nom(o.v)],[o.v,o.v]]);
   const ataques=listaMov.flatMap(k=>[[k,mov(k)],[k,D.moves[k]?.n||k]]);
   detener.push(lectorOBS({get,nombres:especies,ataques,aplicar}));
-  detener.push(lectorIA({get,nombres:especies,ataques,aplicar,equipos:()=>lado.map(t=>t.mons.map(x=>x.s))}));
   get('modoSerie').onchange=e=>{partida.ranked=!!e.target.selectedIndex;accion('serie')};
   get('duracion').onchange=e=>{partida.dur=+e.target.value;pintar();emitir()};
   get('opacidad').onchange=e=>{partida.op=+e.target.value;pintar();emitir()};
