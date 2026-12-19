@@ -1871,6 +1871,7 @@
  "OBS ve el juego. El lector lee la imagen en tu ordenador. El panel muestra los Pokémon, la vida y el daño. Gratis, sin IA y sin claves.": "遊戲的內容是無關的, 讀者在電腦上看圖片,",
  "Qué necesitas": "你需要什麼?",
  "Windows 10 u 11 con el español instalado, OBS y el juego en español. La Switch ya debe verse en OBS a través de una capturadora.": "該 Switch 必須透過攝影機在 OBS 上顯示.",
+ "Si tienes poca experiencia con la informática, puedes pedirle a tu asistente de IA que te ayude a instalar el lector y a configurar el panel en OBS.": "如果你不熟悉電腦操作，可以請 AI 助理協助你安裝讀取器，並在 OBS 中設定面板。",
  "Cómo instalarlo": "如何安裝",
  "Descarga el ZIP en el ordenador de OBS. Haz clic derecho y elige «Extraer todo».": "按右鍵選取\" \" 取一切\".",
  "Enciende la Switch y abre OBS en la escena donde juegas.": "在您玩的場景上,",

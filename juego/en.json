@@ -1871,6 +1871,7 @@
  "OBS ve el juego. El lector lee la imagen en tu ordenador. El panel muestra los Pokémon, la vida y el daño. Gratis, sin IA y sin claves.": "OBS sees the game, the reader reads the image on your computer, the panel shows the Pokémon, life and damage, free, no AI, no keys.",
  "Qué necesitas": "What do you need?",
  "Windows 10 u 11 con el español instalado, OBS y el juego en español. La Switch ya debe verse en OBS a través de una capturadora.": "Windows 10 or 11 with the Spanish installed, OBS and the game in Spanish.",
+ "Si tienes poca experiencia con la informática, puedes pedirle a tu asistente de IA que te ayude a instalar el lector y a configurar el panel en OBS.": "If you’re new to using computers, you can ask your AI assistant to help you install the reader and set up the panel in OBS.",
  "Cómo instalarlo": "How to install it",
  "Descarga el ZIP en el ordenador de OBS. Haz clic derecho y elige «Extraer todo».": "Download the ZIP to the OBS computer, right-click and select  \" Extract everything \" .",
  "Enciende la Switch y abre OBS en la escena donde juegas.": "Turn on the Switch and open OBS at the scene where you're playing.",

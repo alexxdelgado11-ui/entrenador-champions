@@ -27,7 +27,9 @@ function panelAuto({root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,frecuentes4
   <p>OBS ve el juego. El lector lee la imagen en tu ordenador. El panel muestra los Pokémon, la vida y el daño. Gratis, sin IA y sin claves.</p>
   <details${abierto}><summary>Qué necesitas</summary>
   <p>Windows 10 u 11 con el español instalado, OBS y el juego en español. La Switch ya debe verse en OBS a través de una capturadora.</p></details>
-  <details${abierto}><summary>Cómo instalarlo</summary><ol>
+  <details${abierto}><summary>Cómo instalarlo</summary>
+  <p>Si tienes poca experiencia con la informática, puedes pedirle a tu asistente de IA que te ayude a instalar el lector y a configurar el panel en OBS.</p>
+  <ol>
   <li>Descarga el ZIP en el ordenador de OBS. Haz clic derecho y elige «Extraer todo».</li>
   <li>Enciende la Switch y abre OBS en la escena donde juegas.</li>
   <li>En OBS, ve a Herramientas → Ajustes del servidor WebSocket. Marca «Habilitar servidor WebSocket». Deja activada la autenticación y pulsa Aceptar. No compartas esa contraseña.</li>
