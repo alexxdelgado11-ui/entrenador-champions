@@ -109,10 +109,10 @@
  #to .ch9{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
  #to .ch9 button{padding:7px 3px;white-space:normal;font-size:13px}
 }
-#co .grid:has(>[data-pl]){grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:10px}
-#co [data-pl]{padding:12px;gap:6px;border-radius:17px;font-size:15px;line-height:1.28;overflow-wrap:anywhere}
-#co [data-pl] .row{gap:5px}
-#co [data-pl] :is(.et,.pa,.idb,.meta3){font-size:12px;line-height:1.3;padding:3px 6px}
+#co .grid:has(>[data-pl]){grid-template-columns:repeat(auto-fill,minmax(min(48%,215px),1fr));gap:8px}
+#cont #co [data-pl]{container-type:inline-size;padding:8px;gap:5px;border-radius:13px;font-size:14px;line-height:1.28;overflow-wrap:anywhere}
+#co [data-pl] .row{gap:4px}
+#co [data-pl] :is(.et,.pa,.idb,.meta3){font-size:11px;line-height:1.3;padding:2px 5px}
 #co [data-pl] .meta3{padding:0}
 :is(#in,#co,#tx) .tj{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;width:100%;align-items:center}
 :is(#in,#co,#tx) .tj>span{display:flex;align-items:center;gap:6px}
@@ -128,7 +128,7 @@
 #hoja9 [hidden]{display:none}
 #eq2 .acciones6{display:flex;flex-wrap:wrap}
 #eq2 .acciones6 button{flex:1 1 140px}
-#co [data-pl]>b{font-size:16px;line-height:1.28}
+#co [data-pl]>b{font-size:14px;line-height:1.25}
 #co [data-pl]>.row:empty{display:none}
 #in .mos .lim{gap:9px;padding:15px}
 @media(min-width:1050px){#in .lim .tj{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -179,3 +179,16 @@
 .gestionEq .go{background:var(--lima);color:#1b0a3d}
 .guardadoEq{display:grid;grid-template-rows:1fr auto;gap:4px;min-width:0}
 #eq2 .borrarEq,#mis5 .borrarEq{background:#ffe5e9;color:#98152c;border:1px solid #e98694;text-align:center;min-height:44px;padding:8px}
+
+/* En móvil las demás secciones se montan dentro de Inicio. */
+body:not([data-tab=inicio]) #in>.hero{display:none}
+
+#co [data-pl] .tj{gap:4px 8px}
+#co [data-pl] .tj>span{min-width:0;gap:5px}
+#co [data-pl] .tj .f{--s:26px!important;flex:none}
+#co [data-pl] .tj small{font-size:11px;min-width:0}
+@container (width < 208px){
+ #co [data-pl] .tj{grid-template-columns:1fr}
+ #co [data-pl] .tj .f{--s:23px!important}
+ #co [data-pl] .tj small{font-size:12px}
+}
