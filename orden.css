@@ -1,0 +1,69 @@
+/* orden.css — capa final de orden y limpieza de la interfaz.
+   Se carga la última: solo ajusta aspecto, no cambia funciones. */
+:root body{
+ --btn:light-dark(#ece4ff,color-mix(in srgb,var(--surface),var(--aura) 30%));
+ --btnH:light-dark(#e0d3ff,color-mix(in srgb,var(--surface),var(--aura) 44%));
+ --btnB:light-dark(#b9a3f0,color-mix(in srgb,var(--aura) 58%,transparent));
+}
+
+/* 1. Botones secundarios: que no se confundan con el fondo y se vea dónde tocar.
+   :where() mantiene la prioridad mínima: cualquier estilo propio de un botón manda. */
+main :where(button:not([class])){background:var(--btn);border:1px solid var(--btnB);color:var(--ink);font-weight:600}
+main :where(button:not([class])):hover{background:var(--btnH);border-color:var(--aura)}
+main :where(button.go,button.lk,button.us,button.dm){border-color:transparent}
+#co button.mas{background:var(--btn);border:1px solid var(--btnB);color:var(--ink)}
+#co button.mas:hover{background:var(--btnH)}
+
+/* 2. «Atrás»: botón neutro, no rojo (el rojo parecía un error o borrar) */
+#cont :is(#atras5,#atrasEquipo),#rutas5 #atras5{background:var(--btn);color:var(--ink);border:1px solid var(--btnB);font-weight:650;min-height:40px;padding:7px 14px}
+#rutas5 #atras5:hover{background:var(--btnH)}
+#rutas5{padding-bottom:10px}
+
+/* 3. Pie de página alineado con el contenido y sin hueco vacío debajo */
+:root body[data-tab] footer{width:var(--lim);max-width:1216px;margin:28px auto 0;padding:18px 0 0;border-top:1px solid var(--lineV);gap:6px;font-size:13px}
+footer .row{gap:2px 16px}footer a{padding:6px 0}
+footer p{margin:0}
+@media(min-width:760px){
+ html:not(.solo-obs,.solo-mando,.en-vivo) body[data-tab]{padding-bottom:28px}
+}
+@media(max-width:759px){
+ html:not(.solo-obs,.solo-mando,.en-vivo) body[data-tab]{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+ :root body[data-tab] footer{margin-top:20px;font-size:12px;line-height:1.45}
+ footer .row{gap:0 14px}
+}
+
+/* 4. Inicio: set destacado ordenado y botón de pausa discreto */
+#in .po.pap{position:relative}
+#i-d{align-items:flex-start}
+#i-pausa{align-self:flex-end;min-height:34px;padding:5px 12px;font-size:13px;background:transparent;border:1px solid var(--btnB);color:var(--mut);border-radius:99px}
+#i-pausa:hover{color:var(--ink);border-color:var(--aura)}
+@media(min-width:760px){#i-d{padding-left:6px}#i-d .gra{align-self:center}}
+/* Bloques del móvil (solo en Inicio): más compactos y con borde visible */
+@media(max-width:759px){
+ body[data-tab=inicio] #bloques7>button{min-height:44px;padding:7px 10px;background:var(--btn);border-color:var(--btnB);font-size:13px}
+ body[data-tab=inicio] #bloques7{gap:6px}
+}
+
+/* 5. Equipo vacío: un botón principal claro y el resto secundario */
+#eq2 .primerEquipo #q-n1{background:var(--btn);color:var(--ink);border:1px solid var(--btnB);box-shadow:none}
+#eq2 .primerEquipo #q-n1:hover{background:var(--btnH)}
+@media(min-width:760px){
+ #eq2 .primerEquipo{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+ #eq2 .primerEquipo>:not(#q-n,#q-n1){grid-column:1/-1}
+}
+
+/* 6. Lo nuevo: filtros en una sola fila en el móvil (antes ocupaban dos) */
+#to .ch9 button[aria-pressed=false]{background:var(--btn);border-color:var(--btnB);color:var(--ink)}
+@media(max-width:759px){
+ #to .ch9{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding-bottom:2px;scrollbar-width:none;margin-inline:-2px}
+ #to .ch9::-webkit-scrollbar{display:none}
+ #to .ch9 button{flex:none;min-height:38px;padding:6px 14px;font-size:13px;white-space:nowrap;border-radius:99px}
+}
+
+/* 7. Más: botones con más contraste sobre su tarjeta */
+#ma .accionesMas :is(button,a,summary):not([data-ir="directos"]),#ma .box>details>summary{background:var(--btn);border-color:var(--btnB)}
+#ma .accionesMas :is(button,a,summary):not([data-ir="directos"]):hover{background:var(--btnH);border-color:var(--aura)}
+
+/* 8. Sin hueco vacío entre el contenido y el pie */
+html:not(.solo-obs,.solo-mando,.en-vivo,.solo-panel,.presentacion) body[data-tab] main#cont{padding-bottom:4px}
+#instala-x{border:0}
