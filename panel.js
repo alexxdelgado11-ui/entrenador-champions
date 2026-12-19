@@ -13,12 +13,20 @@ function panelAuto({root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,frecuentes4
   root.innerHTML=`<div class="box pa-guia">
   <h2>Panel automático para OBS</h2>
   <p><b>En pruebas</b> · Solo se ha probado en un ordenador.</p>
+  <div class="pa-pasos">
+   <div><h3>1 · Instala el lector</h3>
+    <a class="bt pa-accion" href="descargas/lector-panel.zip" download>Descargar el lector para Windows</a>
+    <small>ZIP · 12,2 kB · Solo se instala una vez</small>
+   </div>
+   <div><h3>2 · Envía tus equipos</h3>
+    <a class="bt pa-accion" id="pa-enviar" target="_blank" rel="noopener">Mandar mis equipos al panel</a>
+    <small id="pa-n"></small>
+   </div>
+  </div>
+  <p>Hazlo en el ordenador de OBS. Vuelve a enviar los equipos solo si los cambias.</p>
   <p>OBS ve el juego. El lector lee la imagen en tu ordenador. El panel muestra los Pokémon, la vida y el daño. Gratis, sin IA y sin claves.</p>
   <details${abierto}><summary>Qué necesitas</summary>
   <p>Windows 10 u 11 con el español instalado, OBS y el juego en español. La Switch ya debe verse en OBS a través de una capturadora.</p></details>
-  <h3>1 · Descarga e instala el lector</h3>
-  <a class="bt pa-accion" href="descargas/lector-panel.zip" download>Descargar el lector para Windows</a>
-  <small>ZIP · 12,2 kB · Solo se instala una vez</small>
   <details${abierto}><summary>Cómo instalarlo</summary><ol>
   <li>Descarga el ZIP en el ordenador de OBS. Haz clic derecho y elige «Extraer todo».</li>
   <li>Enciende la Switch y abre OBS en la escena donde juegas.</li>
@@ -28,10 +36,6 @@ function panelAuto({root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,frecuentes4
   <li>Si pregunta cuál es la Switch o la escena, escribe el número y pulsa Intro.</li>
   <li>Crea tu equipo con los movimientos y puntos del juego. Pulsa «Mandar mis equipos al panel» en el paso 2.</li>
   </ol></details>
-  <h3>2 · Manda tus equipos</h3>
-  <p>Hazlo en el ordenador de OBS. Repite este paso solo si cambias de equipo o lo editas.</p>
-  <a class="bt pa-accion" id="pa-enviar" target="_blank" rel="noopener">Mandar mis equipos al panel</a>
-  <p id="pa-n"></p>
   <details${abierto}><summary>Cada vez que juegues</summary><p>Enciende la Switch, abre OBS en tu escena y juega. El panel aparece en la selección y en combate. Se oculta en los menús.</p></details>
   <details${abierto}><summary>Cómo leer el panel</summary><ul>
   <li><b>Verde</b> · Lo debilitas seguro.</li><li><b>Naranja</b> · Puede que lo debilites.</li>
@@ -39,7 +43,7 @@ function panelAuto({root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,frecuentes4
   <details${abierto}><summary>Si algo falla</summary><p>Revisa el servidor WebSocket y comprueba que «Panel de combate» esté visible en OBS. Si has movido el juego, abre INSTALAR otra vez.</p>
   <p>Para corregir un Pokémon, abre <a href="${PC}#panel" target="_blank" rel="noopener">${PC}#panel</a> y tócalo.</p></details>
   <details${abierto}><summary>Cómo quitarlo</summary><p>Abre QUITAR y borra la fuente «Panel de combate» de OBS.</p></details>
-  <a href="#directos">Ver el panel manual</a></div>`;
+  <small><a href="#directos?manual=1">Usar el panel manual</a></small></div>`;
   const a=root.querySelector('#pa-enviar'),n=teams.filter(t=>t.mons.length).length;
   a.onclick=()=>{a.href=enviarEquipos()};a.href=PC;
   root.querySelector('#pa-n').innerHTML=n?`Tienes ${n} ${n===1?'equipo guardado':'equipos guardados'} en este navegador.`:'Todavía no tienes equipos guardados en este navegador. <a href="#equipo">Crear mi equipo</a>';

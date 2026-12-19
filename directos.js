@@ -4,6 +4,11 @@ function panelDirecto({root,elegido4,opMon,elige,nom,legal,listaMov,teams,cur,go
  const get=id=>root.querySelector('#'+id);
  const params=new URLSearchParams(location.hash.split('?')[1]);
  const obs=params.has('obs'),mando=params.has('mando'),host=!obs&&!mando;
+ // La navegación interna actualiza el hash al terminar de pintar la pestaña.
+ if(host&&!params.has('manual')){
+  queueMicrotask(()=>{if(location.hash.split('?')[0]==='#directos')location.replace('#panel')});
+  return
+ }
  const key=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
  const sala=host?key():params.get('sala'),clave=host?key():params.get('mando');
  const valido=x=>/^[a-f0-9]{32}$/.test(x||'');
@@ -42,7 +47,7 @@ function panelDirecto({root,elegido4,opMon,elige,nom,legal,listaMov,teams,cur,go
  }).join('');
  const botonera=`<div class="dir-fase seg" role="group" aria-label="Escena"><button id="faseS" data-k="faseS">Selección</button><button id="faseC" data-k="faseC">Combate</button></div>
  <div class="dir-acciones"><button id="cuenta">Iniciar selección</button><button id="sumaA">+1 Mi equipo</button><button id="sumaB">+1 Rival</button><button id="deshacer">Deshacer punto</button><button id="reloj" class="go">Iniciar reloj</button><button id="cero">Reiniciar reloj</button><button id="serie">Nueva serie</button><button id="formato">Dobles</button></div>`;
- root.innerHTML=`${host?'<div class="row"><a class="bt" href="#inicio">Inicio</a><h2 class="x">Para directos</h2><button id="amplia">Modo directo</button></div><p class="box"><b>Panel automático · Recomendado</b><br>El lector para Windows reconoce los Pokémon, la vida y los movimientos. <a class="bt go" href="#panel">Abrir panel automático</a></p><h3>Panel manual · Alternativa</h3><p>Primero <a href="#equipo">crea tu equipo con tus movimientos reales</a>. Elígelo abajo antes de activar OBS. Sin equipo guardado verás un ejemplo. En la selección, toca tus Pokémon para elegirlos en orden. En el combate, toca un Pokémon para sacarlo al campo.</p>':''}
+ root.innerHTML=`${host?'<div class="row"><a class="bt" href="#inicio">Inicio</a><h2 class="x">Panel manual</h2><button id="amplia">Modo directo</button></div><a href="#panel">Volver al panel automático</a><p>Primero <a href="#equipo">crea tu equipo con tus movimientos reales</a>. Elígelo abajo antes de activar OBS. Sin equipo guardado verás un ejemplo. En la selección, toca tus Pokémon para elegirlos en orden. En el combate, toca un Pokémon para sacarlo al campo.</p>':''}
  <div id="escena"><div id="duelo"></div></div>
  ${obs?'':`<div id="mesa" class="box">${host?`<div class="grid"><label>Mi equipo<select id="equipoA">${opciones(0)}</select></label><label>Rival<select id="equipoB">${opciones(1)}</select></label></div>`:''}
  ${botonera}
