@@ -1,0 +1,13 @@
+/* Mantener los nombres completos dentro de las tarjetas de selección. */
+#duelo .carta .pie :is(b, small) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#da .cabPS { flex-wrap: wrap }
+#da .suma { white-space: normal }
+#da .st3 label b { flex-shrink: 0 }
+#da .st3 label span { white-space: normal; overflow-wrap: anywhere }
+@media (max-width: 420px) {
+  #da .st3 label { flex-wrap: wrap; gap: 2px }
+  #da .st3 label b { font-size: 14px }
+}
