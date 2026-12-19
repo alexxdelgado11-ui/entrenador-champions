@@ -110,7 +110,7 @@ Fairy:'M11 1.500c1 5.500 3 7.600 8.500 8.500-5.500 1-7.500 3-8.500 8.500C10 13 8
 const IMG=window.IMG||{p:{},o:{}},SD='https://play.pokemonshowdown.com/sprites/',PA1='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/',PA2='https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/';
 const svgU=x=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">${x}</svg>`),letra=n=>svgU(`<text x="12" y="17" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="13" fill="#fff">${esc([...String(n||'?')].slice(0,2).join(''))}</text>`);
 const imagen=(cl,[u,...f],x='')=>`<img class="${cl}" src="${esc(u)}" data-f="${esc(f.join('|'))}" alt="" draggable="false"${x}>`;
-document.addEventListener('error',e=>{const i=e.target;if(i.tagName!=='IMG'||!i.dataset.f)return;const [u,...r]=i.dataset.f.split('|');i.dataset.f=r.join('|');if(i.classList.contains('pkimg'))i.classList.toggle('mv',i.classList.contains('mv')||!/\.gif$/.test(u));i.src=u},true);
+document.addEventListener('error',e=>{const i=e.target;if(i.classList?.contains("mini9")&&!i.dataset.f){i.hidden=true;return}if(i.tagName!=='IMG'||!i.dataset.f)return;const [u,...r]=i.dataset.f.split('|');i.dataset.f=r.join('|');if(i.classList.contains('pkimg'))i.classList.toggle('mv',i.classList.contains('mv')||!/\.gif$/.test(u));i.src=u},true);
 const fotos=m=>{const [a,n,fija]=IMG.p[m.n]||[m.n.toLowerCase().replace(/[^a-z0-9-]/g,''),0],h=n?[PA1,PA2].map(b=>`${b}pokemon/other/home/${n}.png`):[];return [...(fija?[]:[SD+'ani/'+a+'.gif',...(n?[`${PA1}pokemon/other/showdown/${n}.gif`]:[])]),...h,...(fija?[SD+'ani/'+a+'.gif']:[]),SD+'gen5/'+a+'.png',letra(m.e)]};
 const imP=(m,ya)=>{const f=fotos(m);return imagen('pkimg'+(/\.gif$/.test(f[0])?'':' mv'),f,ya?'':' loading="lazy"')};
 const TN={Normal:1,Fighting:2,Flying:3,Poison:4,Ground:5,Rock:6,Bug:7,Ghost:8,Steel:9,Fire:10,Water:11,Grass:12,Electric:13,Psychic:14,Ice:15,Dragon:16,Dark:17,Fairy:18};
@@ -602,7 +602,12 @@ function historial(c){if(!fights.length){c.innerHTML='<h2>Aún no hay combates</
 const ANUN=()=>NV.anuncios?'<aside class="anu" aria-label="Publicidad"><small>Publicidad</small></aside>':'';
 const canalH=n=>{const c=(NV.canales||[]).find(x=>nk(x.nombre)===nk(n));return c?.enlace?`<a href="${esc(c.enlace)}" target="_blank" rel="noopener" data-nt>${esc(n)}</a>`:`<span data-nt>${esc(n)}</span>`};
 const txe=(o,k)=>LG==='es'?o[k]:o[k+'_en']||o[k];
-const vidH=v=>`<article class="box vi"><a class="vl" href="${esc(v.enlace)}" target="_blank" rel="noopener"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="38"/><path d="M32 24l26 16-26 16z"/></svg><b data-nt>${esc(txe(v,'titulo'))}</b></a><span class="row">${paisT(v.pais)}<small>${canalH(v.canal)}${v.fecha?` · <span data-nt>${fd(v.fecha)}</span>`:''}${v.idioma?` · <span>En ${esc(v.idioma)}</span>`:''}</small></span></article>`;
+function miniatura9(v){
+ let u;try{u=new URL(v.enlace)}catch{return ''}
+ const id=u.hostname==='youtu.be'?u.pathname.slice(1):/(^|\.)youtube\.com$/.test(u.hostname)?u.searchParams.get('v')||u.pathname.match(/^\/(?:shorts|live|embed)\/([^/]+)/)?.[1]:'';
+ return /^[a-zA-Z0-9_-]{11}$/.test(id)?imagen('mini9',['https://i.ytimg.com/vi/'+id+'/mqdefault.jpg','https://i.ytimg.com/vi/'+id+'/hqdefault.jpg'],' loading="lazy" referrerpolicy="no-referrer"'):''
+}
+const vidH=v=>`<article class="box vi"><a class="vl" href="${esc(v.enlace)}" target="_blank" rel="noopener"><span class="foto9">${miniatura9(v)}<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="38"/><path d="M32 24l26 16-26 16z"/></svg></span><b data-nt>${esc(txe(v,'titulo'))}</b></a><span class="row">${v.pais?paisT(v.pais):''}<small>${canalH(v.canal)}${v.fecha?` · <span data-nt>${fd(v.fecha)}</span>`:''}${v.idioma?` · <span>En ${esc(v.idioma)}</span>`:''}</small></span></article>`;
 const nomT=n=>LG==='es'?n.split(' / ')[0]:n.split(' / ').pop();
 const destaca=()=>(NV.destacados||[]).filter(o=>{const s=busca(o.pokemon);return s&&o.movimientos?.every(m=>P[s].m.includes(D.mk.indexOf(kde(D.moves,m))))}).map(o=>{const s=busca(o.pokemon);return s&&{o,x:deIA({pokemon:o.pokemon,objeto:o.objeto,habilidad:o.habilidad,naturaleza:o.naturaleza,movimientos:o.movimientos,puntos:o.puntos})}}).filter(x=>x&&x.x);
 let destacados7;
@@ -663,7 +668,7 @@ function inicio(){desmonta7();const c=$('#in'),bo=seisOk(U.bo??ls.g('borr',null)
  c.innerHTML=`<div class="hero"><div class="he"><h2>${hay===6?'Equipo completo':hay?`Van ${hay} de 6`:'Crea tu equipo'}</h2><p>La página fácil para jugar a Pokémon Champions: crea tu equipo, copia equipos con ID y mira cuánto daño haces. Sin palabras raras.</p><div class="row"><button class="go" id="i-a">${hay?'Seguir eligiendo':'Crear mi equipo'}</button><button class="gh" id="i-e">${hay?'Vaciar':'Copiar uno ya hecho'}</button></div></div><canvas id="i-c" aria-hidden="true"></canvas><div class="sr">${six.map((o,i)=>`<button data-mi="${i}">${o.m?esc(o.m.e):'Elegir Pokémon'}</button>`).join('')}</div></div>
  <div class="row pc7"><a class="bt v" href="#practica">Practicar contra la máquina</a><a class="bt" href="#ruta">Ruta a ranked</a><a class="bt entra-live" href="#directos">Para directos · Panel OBS</a><a class="bt" href="#ia">Pregunta a una IA</a><a class="bt" href="#aprende">Aprende jugando</a></div>
  <div class="mos">
- <button class="po lim an" data-ir="copiar"><h3>Equipos para copiar</h3><p>${id?`<b>${id}</b> <span>con ID para meterlos en el juego en segundos.</span>`:'Elige el que te guste y empieza a jugar.'}</p>${(e=>e?tarj(e.m,44):'')(M.equipos[hoy%M.equipos.length])}<span class="pbt">Ver equipos</span></button>
+ <button class="po lim an" data-ir="copiar"><h3>Equipos para copiar</h3><p>${id?`<b>${id}</b> <span>con ID para meterlos en el juego en segundos.</span>`:'Elige el que te guste y empieza a jugar.'}</p>${(e=>e?tarj(e.m,36):'')((id?M.equipos.filter(e=>e.codigo):M.equipos)[hoy%(id||M.equipos.length)])}<span class="pbt">Ver equipos</span></button>
  ${ofi?torT(ofi):`<article class="po to1"><h3>Torneos</h3><p>Ahora no hay torneos en la lista.</p></article>`}
  <article class="po vio"><h3>Los más usados</h3><ol class="top">${top.map(u=>{const m=P[u[0]];return `<li>${ficha(m,34,!!m.of)}<span data-nt>${esc(m.e)}</span><b data-nt>${Math.round(u[1])}%</b></li>`}).join('')}</ol>${fuenteH(M.fu1,M.fu2,M.fechaUso)}<button data-ir="usados">Ver más</button></article>
  <div class="po pap an"><article id="i-d"></article><button id="i-pausa">Pausar rotación</button></div>
@@ -699,7 +704,7 @@ function equipo(){const z=$('#eq');z.style.cssText='display:grid;gap:16px';const
  toma(t);const inc=t.mons.some(x=>x.m.filter(Boolean).length<4||!x.p.some(v=>v));
  c.innerHTML=`<div class="row titulo4"><h2 class="x">Mi equipo</h2>${estrella4('equipo',t.id)}<button id="q-n">Nuevo</button></div><div class="dosc"><button id="seleccion5">Mis equipos · ${teams.length} ▾</button><label>Nombre<input id="q-nm" value="${esc(t.name)}" maxlength="40"></label></div>
  ${t.borrador?'<p class="box">Borrador de una ficha incompleta. Revisa los objetos, habilidades, naturaleza, puntos y movimientos. El editor usa valores iniciales cuando faltan datos.</p>':''}
- <div class="six">${t.mons.map((x,i)=>`<button class="pk" data-e="${i}" aria-label="${esc(nomx(x))}: editar" data-nt>${fx(x,58)}<b>${esc(nomx(x))}</b><small>${imO(x.i)}${esc(x.i?obj(x.i):tr('Sin objeto'))}</small></button>`).join('')}${t.mons.length<6?'<button class="pk" id="q-a"><span class="vac g">+</span><b>Añadir</b></button>':''}</div><div class="acciones6"><button class="go" id="q-sd">Buscar combate</button><button id="q-c">Copiar Poképaste</button><button id="q-s">Compartir enlace</button></div>
+ <div class="six">${t.mons.map((x,i)=>`<button class="pk" data-e="${i}" aria-label="${esc(nomx(x))}: editar" data-nt>${fx(x,58)}<b>${esc(nomx(x))}</b><small>${imO(x.i)}${esc(x.i?obj(x.i):tr('Sin objeto'))}</small></button>`).join('')}${t.mons.length<6?'<button class="pk" id="q-a"><span class="vac g">+</span><b>Añadir</b></button>':''}</div><div class="acciones6"><button class="go" id="q-sd">Buscar combate</button><button id="q-c">Copiar Poképaste</button><button id="q-s">Compartir enlace</button><button id="q-pdf">Hoja de torneo PDF</button></div>
  <details class="pasos6"><summary>Showdown requiere pegar el equipo la primera vez</summary><p>«Buscar combate» copia el equipo y abre Showdown. Pulsa New Team → Import/Export, pega y pulsa Save. Elige [Champions] VGC 2026 Reg ${esc(M.reg)} en Format. En Home elige tu equipo y pulsa Battle.</p><a class="bt" href="https://play.pokemonshowdown.com/">Ya lo tengo guardado · Ir a combatir</a></details>
  ${t.mons.length?ayuda4(t.mons,t.soloCaja?lista4('caja'):null):''}
  ${t.mons.some(x=>x.s===U.reciente4)?`<div class="resumen4">${explica4(U.reciente4)}${equiposTop4(U.reciente4)}</div>`:''}
@@ -710,6 +715,7 @@ function equipo(){const z=$('#eq');z.style.cssText='display:grid;gap:16px';const
  ${inc&&t.mons.length?'<button id="q-r">Rellenar lo que falta con los mejores sets</button>':''}${avisosH(t)}
  ${t.mons.length?`<div class="row"><button id="q-m">Contra los más usados</button><button id="q-d">Calcular su daño</button><button id="q-h">Pedir ayuda con este equipo</button><button class="lk" id="q-x">Borrar equipo</button></div>`:'<button class="lk" id="q-x">Borrar equipo</button>'}<small>Se guarda solo en este navegador. Para no perderlo, copia el texto o el enlace.</small>`;
  $('.six',c).before($('.herramientas4',z));$('#q-c').disabled=!t.mons.length;
+ $('#q-pdf').onclick=()=>hoja9(t.mons,t.reg,t.borrador);
  asistencia4(c,t);$('#q-n').onclick=nuevoD;$('#seleccion5').onclick=selector5;$('#q-nm').onchange=e=>{t.name=e.target.value.trim()||'Equipo';ls.s('teams',teams);guarda('teams',t);equipo()};
  $$('[data-e]',c).forEach(b=>b.onclick=()=>{const i=+b.dataset.e;editor(t.mons[i],y=>{t.mons[i]=y;guardaT(t);equipo()},()=>{t.mons.splice(i,1);guardaT(t);equipo();toast('Pokémon quitado','Deshacer',()=>deshace(t))})});
  if($('#q-a'))$('#q-a').onclick=()=>elige('Pokémon',opMon().filter(o=>!t.mons.some(x=>mismo(x.s,o.v))),s=>{U.reciente4=s;anade(t,s)});if($('#q-u'))$('#q-u').onclick=()=>deshace(t);
@@ -814,7 +820,28 @@ function ficha3(e){
  ${estrella4('catalogo',e.id)}<button id="probar3">Probar contra mi equipo</button><div id="prueba3" hidden></div></div>${cruces3(e)}`
 }
 
-const carta=e=>`<button class="box" data-pl="${esc(e.id)}"><span class="row">${idB(e)}${origen3(e)}</span>${tarj(e.m)}<b data-nt>${esc(txe(e,'nombre'))}</b>${datos3(e)}<span class="row ets"><span class="et">${DIF[e.dificultad]||DIF[0]}</span>${e.est.slice(0,2).map(k=>`<span class="et">${EST_T[k]||esc(k)}</span>`).join('')}${paisT(e.pais)}</span></button>`;
+function hoja9(mons,reg,borrador,faltas=[]){
+ const vigente=()=>reg===M.reg&&ciclo.vigente&&Date.now()<ciclo.fin;
+ const avisos=[],filas=[];
+ if(!vigente())avisos.push('El equipo debe pertenecer a la regulación vigente.');
+ if(mons.length<4||mons.length>6)avisos.push('Añade entre cuatro y seis Pokémon.');
+ const pendiente=faltas.some(f=>f.some(k=>k!=='puntos'&&k!=='naturaleza'));
+ if(pendiente)avisos.push('La ficha no incluye todos los datos. Guárdala como borrador y complétala en Mi equipo.');
+ else mons.forEach((x,i)=>{
+  const m=P[x.s],previos=mons.slice(0,i);
+  if(!permitido(x)||!m.a.includes(x.a)||!NT[x.n]||!x.m.every(Boolean)||new Set(x.m).size!==4){
+   avisos.push('Revisa la habilidad y los cuatro movimientos de '+nom(x.s)+'.');return
+  }
+  if(previos.some(y=>mismo(y.s,x.s)||x.i&&x.i===y.i))avisos.push('Hay un Pokémon u objeto repetido en '+m.e+'.');
+  if(x.p.length!==6||x.p.some(p=>!Number.isInteger(p)||p<0||p>32)||x.p.reduce((a,b)=>a+b,0)>66)avisos.push('Revisa los puntos de '+m.e+'.');
+  // La ficha se presenta con la forma y la habilidad anteriores a la megaevolución.
+  const sexo=x.s==='Indeedee'?' macho':x.s==='Meowstic'?' (sexo: ________)':'';
+  filas.push({nombre:m.e+sexo,objeto:obj(x.i),habilidad:hab(x.a),movimientos:x.m.map(mov),
+   puntos:x.p,stats:KE.map((_,k)=>stat(m,x,k)),naturaleza:NT[x.n][0]})
+ });
+ panelHoja(M.reg,filas,avisos,borrador,vigente,faltas.some(f=>f.length))
+}
+const carta=e=>`<button class="box" data-pl="${esc(e.id)}"><span class="row">${e.codigo?idB(e):''}${e.origen!=='pendiente'?origen3(e):''}</span>${tarj(e.m)}<b data-nt>${esc(txe(e,'nombre'))}</b>${datos3(e)}<span class="row ets">${e.dificultad?`<span class="et">${DIF[e.dificultad]}</span>`:''}${e.est.slice(0,2).map(k=>`<span class="et">${EST_T[k]||esc(k)}</span>`).join('')}${e.pais?paisT(e.pais):''}</span></button>`;
 const FC=()=>U.fc??={es:'',ti:'',pk:'',mg:'',df:'',fe:'',id:0,ar:0,n:12};
 const filtra=()=>{const f=FC(),hace=f.fe?Date.now()-f.fe*864e5:0;return EQ.filter(e=>e.arch===!!f.ar&&(!f.or||f.or===e.origen)&&(!f.ev||nk(e.evento)===nk(f.ev))&&(!f.desde||e.fecha&&e.fecha>=f.desde)&&(!f.hasta||e.fecha&&e.fecha<=f.hasta)&&(!f.bus||nk(e.nombre,e.codigo,e.autor,e.evento,e.fuente,...e.m.map(x=>nomx(x))).includes(nk(f.bus)))&&dePais(e.pais,U.pa)&&(!f.es||e.est.includes(f.es))&&(!f.ti||e.tipo===f.ti)&&(!f.pk||e.m.some(x=>x.s===f.pk))&&(!f.mg||(f.mg==='0'?!e.m.some(x=>forma(x).of):e.m.some(x=>forma(x).n===f.mg)))&&(!f.df||e.dificultad===+f.df)&&(!f.id||e.codigo)&&(!hace||e.fecha&&new Date(e.fecha)>=hace)).sort((a,b)=>!!b.codigo-!!a.codigo||(b.fecha||'').localeCompare(a.fecha||'')||a.orden-b.orden)};
 function copiar(){const c=$('#co'),f=FC(),L=filtra(),op=(L,v)=>L.map(o=>`<option value="${esc(o[0])}"${String(v)===String(o[0])?' selected':''}>${esc(o[1])}</option>`).join(''),mgs=[...new Map(EQ.flatMap(e=>e.m.map(x=>forma(x).of?forma(x):null).filter(Boolean)).map(m=>[m.n,m.e]))].sort((a,b)=>a[1].localeCompare(b[1])),nf=[U.pa,f.or,f.ev,f.desde,f.hasta,f.bus,f.top,f.ti,f.pk,f.mg,f.df,f.fe,f.id,f.ar,f.es].filter(Boolean).length,ea=Object.keys(EST_T).filter(k=>EQ.some(e=>e.est.includes(k)));
@@ -842,14 +869,27 @@ function verEq(id,az){const e=EQ.find(x=>x.id===id),d=$('#dlg');if(!e){toast('Es
  $('#dl').innerHTML=`<div class="hd"><div class="row"><h2 class="x chi" data-nt>${esc(txe(e,'nombre'))}</h2><button id="z-c">Cerrar</button></div></div>
  <div class="box idg">${e.codigo?`<small>ID del equipo</small><strong data-nt>${esc(e.codigo)}</strong><button class="go" id="z-i">Copiar ID</button><small>Copiarlo en el juego cuesta puntos, y los ID caducan.</small>`:'<small>ID del equipo</small><strong class="pen">Pendiente</strong><p class="mut">Este equipo aún no tiene ID. Puedes guardarlo aquí y montarlo a mano en el juego.</p>'}</div>
  ${tarj(e.m,60)}${ficha3(e)}
- <div class="acc3"><button class="go" id="z-g">${e.faltas.some(f=>f.length)?'Guardar como borrador':'Guardar en mis equipos'}</button><button id="z-t">Copiar Poképaste</button><button id="z-s">Compartir</button>${az?'<button id="z-o">Otro al azar</button>':''}</div>
+ <div class="acc3"><button class="go" id="z-g">${e.faltas.some(f=>f.length)?'Guardar como borrador':'Guardar en mis equipos'}</button><button id="z-t">Copiar Poképaste</button><button id="z-pdf">Hoja de torneo PDF</button><button id="z-s">Compartir</button>${az?'<button id="z-o">Otro al azar</button>':''}</div>
  <div class="box"><h3>Cómo se juega</h3>${comoE(e).map(x=>`<p data-nt>${esc(tr(x))}</p>`).join('')||'<p>Explicación pendiente.</p>'}${e.dificultad?`<p><b>${DIF_X[e.dificultad]}</b></p>`:''}<span class="row ets">${[...e.est.map(k=>EST_T[k]||esc(k)),TIP_T[e.tipo],...(e.dificultad?[`Dificultad: ${DIF[e.dificultad].toLowerCase()}`]:[])].filter(Boolean).map(x=>`<span class="et">${x}</span>`).join('')}</span></div>
  ${n(e.salida)?`<div class="sal"><div><h3>Delante</h3><div class="row">${n(e.salida)}</div></div><div><h3>Detrás</h3><div class="row">${n(e.detras)}</div></div></div>`:''}
  <div class="grid">${L.map((x,i)=>setL(x,e.faltas[i])).join('')}</div>
  <div class="dat"><span><small>Autor</small><b data-nt>${esc(e.autor||tr('Pendiente'))}</b></span><span><small>País</small>${paisT(e.pais)}</span><span><small>Publicado</small><b data-nt>${e.fecha?fd(e.fecha):esc(tr('Pendiente'))}</b></span><span><small>Regulación</small><b data-nt>${esc(e.regulacion||PEND)}</b></span><span><small>Fuente</small>${e.enlace?`<a href="${esc(e.enlace)}" target="_blank" rel="noopener" data-nt>${esc(e.fuente||e.enlace)}</a>`:'<b>Pendiente</b>'}</span></div>`;
+ $('#z-pdf').onclick=()=>hoja9(L,e.regulacion,false,e.faltas);
  $('#probar3').onclick=()=>comparar3(e);d.classList.add('an');$('#z-c').onclick=()=>d.close();if($('#z-i'))$('#z-i').onclick=()=>alPorta(e.codigo,0,'ID copiado');$('#z-g').onclick=()=>{d.close();nuevoEq(txe(e,'nombre'),L,e.faltas.some(f=>f.length)?e.id:null);toast('Guardado en tus equipos')};$('#z-t').onclick=()=>alPorta(e.equipo.trim(),0,'Poképaste copiado');$('#z-s').onclick=()=>comparte(txe(e,'nombre'),BASE+'#eq-'+e.id);if($('#z-o'))$('#z-o').onclick=()=>{const L=filtra(),top=FC().top,A=(top?Catalogo.clasifica(L,top).flatMap(g=>g.lista):L).filter(x=>x.id!==id);if(A.length)verEq(A[Math.floor(Math.random()*A.length)].id,1);else toast('No hay otro equipo con estos filtros.')};if(!d.open)d.showModal();d.scrollTop=0}
 // ---------- novedades ----------
-function torneos(){const z=$('#to'),q=U.to||'top';z.innerHTML=`<div class="scroll ch" role="group" aria-label="Sección de novedades">${[['top','Más usados'],['paises','Por países'],['proximos','Torneos'],['noticias','Noticias'],['videos','Vídeos']].map(o=>`<button data-to="${o[0]}" aria-pressed="${q===o[0]}">${o[1]}</button>`).join('')}</div><div id="to2" style="display:grid;gap:20px"></div>`;$$('[data-to]',z).forEach(b=>b.onclick=()=>{ir(({top:'usados',paises:'paises',proximos:'calendario',noticias:'noticias',videos:'videos'})[b.dataset.to])});const ac=$('[aria-pressed=true]',z),ch=$('.ch',z);ch.scrollLeft=ac.offsetLeft-ch.offsetLeft-60;({proximos:calendario,noticias,videos,paises,top:usados})[q]($('#to2'))}
+function torneos(){const z=$('#to'),q=U.to||'portada';z.innerHTML=`<div class="row ch9" role="group" aria-label="Sección de novedades">${[['portada','Todo'],['proximos','Torneos'],['noticias','Noticias'],['videos','Vídeos'],['top','Más usados'],['paises','Por países']].map(o=>`<button data-to="${o[0]}" aria-pressed="${q===o[0]}">${o[1]}</button>`).join('')}</div><div id="to2" style="display:grid;gap:20px"></div>`;$$('[data-to]',z).forEach(b=>b.onclick=()=>{ir(({portada:'torneos',top:'usados',paises:'paises',proximos:'calendario',noticias:'noticias',videos:'videos'})[b.dataset.to])});({portada:portada9,proximos:calendario,noticias,videos,paises,top:usados})[q]($('#to2'))}
+function portada9(c){
+ const lista=vivos().slice(0,3);
+ const bloques=[
+  ['calendario','Próximos torneos',lista.map(e=>`<a class="box cita9" href="${esc(e.url)}" target="_blank" rel="noopener"><small>${esc(hora(e.t))}</small><h3 data-nt>${esc(nomT(e.n))}</h3><span class="row">${paisT(e.pais)}${CA_T[e.ti]}</span><small>${EST_I[estado(e)]||'Consulta la inscripción'}</small></a>`)],
+  ['noticias','Noticias',NOT.slice(0,3).map(nota)],
+  ['videos','Vídeos',VID.slice(0,3).map(vidH)]
+ ];
+ c.innerHTML=`<h2>Lo nuevo · ${M.reg}</h2><div class="portada9">${bloques.map(([id,n,items])=>`<div><div class="row"><h3 class="x">${n}</h3><button data-abrir9="${id}" aria-label="Ver todo en ${n}">Ver todo</button></div>${items.join('')||'<p>Sin novedades por ahora.</p>'}</div>`).join('')}</div>`;
+ $$('[data-abrir9]',c).forEach(b=>b.onclick=()=>{U.pa='';U.dia3=U.cf=U.vc='';ir(b.dataset.abrir9)});
+ clearInterval(reloj3);
+ if(lista.length)reloj3=setInterval(()=>{if(Date.parse(lista[0].t)<=Date.now())portada9(c)},1000)
+}
 const ponPais=(c,id,fn)=>{const s=$('#'+id);if(s)s.onchange=e=>{U.pa=e.target.value;fn(c)}};
 function usados(c){const mx=M.uso[0]?.[1]||1;c.innerHTML=`<div><h2>Los más usados</h2><p class="mut">Los Pokémon que más te vas a encontrar. Toca uno para ver cómo se juega.</p></div>
  <div style="display:grid;gap:6px">${M.uso.slice(0,U.all?99:10).map(u=>{const m=P[u[0]];return `<button class="bar us" data-us="${esc(m.of||m.n)}">${ficha(m,38,!!m.of)}<span data-nt>${esc(m.e)}</span><i style="--w:${u[1]/mx*100}%"></i><b data-nt>${Math.round(u[1])}%</b></button>`}).join('')}${M.uso.length>10?`<button class="lk" id="t-a" style="justify-self:start">${U.all?'Ver menos':'Ver todos'}</button>`:''}</div>
@@ -864,7 +904,7 @@ function paises(c){const A=[...(NV.paises||[])],ok=A.filter(p=>p.resumen&&dePais
  ponPais(c,'p-pa',paises);$$('[data-pi]',c).forEach(b=>b.onclick=()=>{const [p,k]=b.dataset.pi.split('|');U.pa=p;ir({equipos:'copiar',torneos:'calendario',noticias:'noticias','vídeos':'videos'}[k])})}
 const hora=t=>new Date(t).toLocaleString(loc(),{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),dia=t=>new Date(t).toLocaleDateString(loc(),{day:'numeric',month:'short'});
 const CA_T={oficial:'Oficial online',online:'Online',presencial:'Presencial'},EST_I={cerrada:'Inscripción cerrada',abierta:'Inscripción abierta',pronto:'Inscripción aún cerrada',agotado:'Agotado',clasif:'Solo clasificados'};
-const vivos=()=>CAL.ev.filter(e=>new Date(e.fin||e.t)>new Date(Date.now()-(e.fin?0:18e5))).sort((a,b)=>new Date(a.t)-new Date(b.t)),estado=e=>e.cierre&&Date.parse(e.cierre)<=Date.now()?'cerrada':e.es==='pronto'&&e.ins&&new Date(e.ins)<=new Date()?'abierta':e.es;
+const vivos=()=>CAL.ev.filter(e=>Date.parse(e.t)>Date.now()).sort((a,b)=>new Date(a.t)-new Date(b.t)),estado=e=>e.cierre&&Date.parse(e.cierre)<=Date.now()?'cerrada':e.es==='pronto'&&e.ins&&new Date(e.ins)<=new Date()?'abierta':e.es;
 
 function cuenta3(e,ahora){
  const abre=Date.parse(e.ins),cierre=Date.parse(e.cierre),inicio=Date.parse(e.t);
@@ -921,7 +961,7 @@ function enlazaCalendario3(c){
   const ahora=Date.now();
   for(const z of lista){
    const e=CAL.ev[+z.dataset.reloj];
-   if((z.dataset.estado!==undefined&&(estado(e)||'')!==z.dataset.estado)||Date.parse(e.fin||e.t)+(e.fin?0:1800000)<=ahora)return calendario(c);
+   if((z.dataset.estado!==undefined&&(estado(e)||'')!==z.dataset.estado)||Date.parse(e.t)<=ahora)return calendario(c);
    z.dataset.estado=estado(e)||'';z.textContent=cuenta3(e,ahora)
   }
  },1000)
@@ -939,8 +979,8 @@ function calendario(c){const F=U.cf||'',T=vivos(),L=T.filter(e=>(!U.dia3||fechaL
  enlazaCalendario3(c);$('#dia3').onchange=e=>{U.dia3=e.target.value;calendario(c)};$('#todos3').onclick=()=>{U.dia3='';calendario(c)};
  $$('[data-cf]',c).forEach(b=>b.onclick=()=>{U.cf=b.dataset.cf;calendario(c)});ponPais(c,'t-pa',calendario);if($('#c-m'))$('#c-m').onclick=()=>{U.cm=!U.cm;calendario(c)}}
 const nota=n=>`<a class="box no" href="${esc(n.enlace)}" target="_blank" rel="noopener"><span class="row">${paisT(n.pais)}<small data-nt>${n.fecha?fd(n.fecha)+' · ':''}${esc(n.fuente||'')}</small></span><h3 data-nt>${esc(txe(n,'titulo'))}</h3><p data-nt>${esc(txe(n,'texto'))}</p></a>`;
-function noticias(c){const L=NOT.filter(n=>dePais(n.pais,U.pa));c.innerHTML=`<div><h2>Noticias</h2><p class="mut">Lo último de Pokémon Champions, resumido en dos líneas.</p></div>${selPais(NOT,'n-pa')}<div class="grid">${L.slice(0,U.nt?999:6).map(nota).join('')||'<div class="box vacio"><h3>Sin noticias de este país por ahora</h3><p>Prueba con «Todos los países».</p></div>'}</div>${L.length>6&&!U.nt?'<button class="mas" id="n-m">Ver más</button>':''}<small><span>Actualizado el</span> <span data-nt>${fd(M.rev)}</span>.</small>`;ponPais(c,'n-pa',noticias);if($('#n-m'))$('#n-m').onclick=()=>{U.nt=1;noticias(c)}}
-function videos(c){const L=VID.filter(v=>dePais(v.pais,U.pa)&&(!U.vc||v.canal===U.vc));c.innerHTML=`<div><h2>Vídeos</h2><p class="mut">Canales que explican Pokémon Champions y sus últimos vídeos.</p></div><div class="dosc">${selPais(VID,'v-pa')}<label>Canal<select id="v-ca"><option value="">Todos</option>${[...new Set(VID.map(v=>v.canal))].map(x=>`<option${U.vc===x?' selected':''} data-nt>${esc(x)}</option>`).join('')}</select></label></div><div class="grid">${L.slice(0,U.vt?999:8).map(vidH).join('')||'<div class="box vacio"><h3>No hay vídeos así todavía</h3><p>Prueba con otro país o canal.</p></div>'}</div>${L.length>8&&!U.vt?'<button class="mas" id="v-m">Ver más</button>':''}<h3>Canales</h3><div class="row">${(NV.canales||[]).map(x=>`<span class="et cn">${canalH(x.nombre)}${x.pais?` ${paisT(x.pais)}`:''}</span>`).join('')}</div>`;ponPais(c,'v-pa',videos);$('#v-ca').onchange=e=>{U.vc=e.target.value;videos(c)};if($('#v-m'))$('#v-m').onclick=()=>{U.vt=1;videos(c)}}
+function noticias(c){const L=NOT.filter(n=>dePais(n.pais,U.pa));c.innerHTML=`<div><h2>Noticias</h2><p class="mut">Abre una noticia para leerla completa.</p></div>${selPais(NOT,'n-pa')}<div class="grid">${L.slice(0,U.nt?999:6).map(nota).join('')||'<div class="box vacio"><h3>Sin noticias de este país por ahora</h3><p>Prueba con «Todos los países».</p></div>'}</div>${L.length>6&&!U.nt?'<button class="mas" id="n-m">Ver más</button>':''}<small><span>Actualizado el</span> <span data-nt>${fd(M.rev)}</span>.</small>`;ponPais(c,'n-pa',noticias);if($('#n-m'))$('#n-m').onclick=()=>{U.nt=1;noticias(c)}}
+function videos(c){const L=VID.filter(v=>dePais(v.pais,U.pa)&&(!U.vc||v.canal===U.vc));c.innerHTML=`<div><h2>Vídeos</h2><p class="mut">El país solo aparece cuando está confirmado.</p></div><div class="dosc">${selPais(VID,'v-pa')}<label>Canal<select id="v-ca"><option value="">Todos</option>${[...new Set(VID.map(v=>v.canal))].map(x=>`<option${U.vc===x?' selected':''} data-nt>${esc(x)}</option>`).join('')}</select></label></div><div class="grid">${L.slice(0,U.vt?999:8).map(vidH).join('')||'<div class="box vacio"><h3>No hay vídeos así todavía</h3><p>Prueba con otro país o canal.</p></div>'}</div>${L.length>8&&!U.vt?'<button class="mas" id="v-m">Ver más</button>':''}<h3>Canales</h3><div class="row">${(NV.canales||[]).map(x=>`<span class="et cn">${canalH(x.nombre)}${x.pais?` ${paisT(x.pais)}`:''}</span>`).join('')}</div>`;ponPais(c,'v-pa',videos);$('#v-ca').onchange=e=>{U.vc=e.target.value;videos(c)};if($('#v-m'))$('#v-m').onclick=()=>{U.vt=1;videos(c)}}
 const parejas=()=>{const o={};EQ.filter(e=>!e.arch).forEach(e=>{const n=e.m.map(x=>forma(x).n);n.forEach((a,i)=>n.slice(i+1).forEach(b=>{const k=[a,b].sort().join('|');o[k]=(o[k]||0)+1}))});return Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,8)};
 // ---------- más ----------
 function archivoRegulacion(){
@@ -1366,7 +1406,7 @@ function ir(t,h){
  if(!h&&FUERA&&location.hash!=='#'+t){
   try{history.replaceState({...history.state,ec5:{...antes,y:scrollY}},'')}catch{}
  }
- panel4();$('#nombre4').value='';clearInterval(reloj3);if(!pantalla7.matches||t.startsWith('directos'))clearInterval(relojInicio);if(salirDirecto){salirDirecto();salirDirecto=null}if(/^directos\?/.test(t))t='directos';if(/^e=/.test(t)){ir('equipo',1);return recibe(t)}if(/^eq-/.test(t)){const i=t.slice(3);ir('copiar',1);return verEq(i)}let a=t;if(ALI[t]){const q=ALI[t];if(q[1])U[q[1]]=q[2];t=q[0]}else if(t==='equipo'&&!h)U.eq='mios';U.tab=V[t]?t:'inicio';document.body.dataset.tab=U.tab;
+ panel4();$('#nombre4').value='';clearInterval(reloj3);if(!pantalla7.matches||t.startsWith('directos'))clearInterval(relojInicio);if(salirDirecto){salirDirecto();salirDirecto=null}if(/^directos\?/.test(t))t='directos';if(/^e=/.test(t)){ir('equipo',1);return recibe(t)}if(/^eq-/.test(t)){const i=t.slice(3);ir('copiar',1);return verEq(i)}let a=t;if(t==='torneos')U.to='portada';if(ALI[t]){const q=ALI[t];if(q[1])U[q[1]]=q[2];t=q[0]}else if(t==='equipo'&&!h)U.eq='mios';U.tab=V[t]?t:'inicio';document.body.dataset.tab=U.tab;
  if(!movil7())desmonta7();
  else if(U.tab!=='inicio'){
   if(!$('#i-c'))inicio();
@@ -1412,7 +1452,9 @@ function datosWeb(){destacados7=null;const N=NV,lis=x=>Array.isArray(x)?x:[];mal
  }
  const dia0=x=>/^\d{4}-\d\d-\d\d$/.test(x||'')?x:'',mu=N.masUsados||{};M={rev:dia0(N.actualizado)||dia0(window.SETS_FECHA)||new Date().toISOString().slice(0,10),reg:ciclo.reglas.id,fechaUso:dia0(mu.fecha),muestra:+mu.muestra||0,fu1:mu.fuente||'',fu2:/^https:/.test(mu.enlace||'')?mu.enlace:'',uso:lis(mu.lista).map(u=>[P[u[0]]?u[0]:busca(u[0]),+u[1]||0,u[2]]).filter(u=>P[u[0]]),novedades:lis(N.juego)};
 
- const vale=u=>/^https:\/\//.test(u||'');NOT=lis(N.noticias).filter(n=>n?.titulo&&vale(n.enlace)).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));VID=lis(N.videos).filter(v=>v?.titulo&&vale(v.enlace)).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
+ const vale=u=>/^https:\/\//.test(u||'');NOT=lis(N.noticias).filter(n=>n?.titulo&&vale(n.enlace)).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));// País publicado por el canal (Social Blade, diciembre de 2026).
+ const paisCanal={PokeAlex:'España',CybertronVGC:'Estados Unidos',WolfeyVGC:'Estados Unidos',THATSAplusONE:'Estados Unidos'};
+ VID=lis(N.videos).filter(v=>v?.titulo&&vale(v.enlace)).map(v=>({...v,pais:v.pais||NV.canales?.find(x=>x.nombre===v.canal)?.pais||paisCanal[v.canal]||''})).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
  CAL={rev:dia0(N.torneosRevisado),fu:lis(N.torneosFuentes).filter(f=>vale(f[1])),ev:lis(N.torneos).filter(e=>e?.nombre&&!isNaN(new Date(e.fecha))&&vale(e.enlace)).map(e=>({ti:CA_T[e.tipo]?e.tipo:'online',n:e.nombre,o:e.organiza,t:e.fecha,fin:e.fin,lu:e.lugar,pais:e.pais||'',es:e.inscripcion,ins:e.abre,cierre:Number.isFinite(Date.parse(e.cierre))?e.cierre:'',nacional:e.nacional,p:e.premio,j:e.apuntados,idi:e.idioma,eu:e.europa,of:e.oficial||e.tipo==='oficial',url:e.enlace}))};
  const vis=new Set;EQ=lis(window.EQUIPOS).filter(e=>e?.id&&!vis.has(e.id)&&vis.add(e.id)).map(preparaEq);M.equipos=EQ.filter(e=>!e.arch);PL=M.equipos.filter(e=>e.pes)}
 function comprobarCiclo(){
