@@ -11,3 +11,6 @@
   #da .st3 label { flex-wrap: wrap; gap: 2px }
   #da .st3 label b { font-size: 14px }
 }
+@media (max-width: 380px) {
+  #ta .seg button { padding-inline: 2px; overflow-wrap: anywhere; white-space: normal }
+}
