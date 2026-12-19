@@ -167,3 +167,15 @@
  #bloques7>button[aria-expanded=true]:nth-child(4n+1){grid-column:1/-1}
  #nav button{min-width:0;font-size:clamp(10px,3vw,12px)}
 }
+
+/* Gestión de equipos */
+#atras5,#atrasEquipo{background:#bd2035;color:white;font-weight:700;min-height:44px}
+#atrasEquipo{justify-self:start}
+@media(min-width:760px){#atrasEquipo{display:none}}
+#eq2 .titulo4{grid-template-columns:1fr}
+#caja4,#equiposCaja,#seleccion5{background:#572ac4;color:white}
+.gestionEq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.gestionEq button,#dl #crearCaja4{min-height:44px;max-width:none;padding:9px 6px;line-height:1.2;font-size:15px}
+.gestionEq .go{background:var(--lima);color:#1b0a3d}
+.guardadoEq{display:grid;grid-template-rows:1fr auto;gap:4px;min-width:0}
+#eq2 .borrarEq,#mis5 .borrarEq{background:#ffe5e9;color:#98152c;border:1px solid #e98694;text-align:center;min-height:44px;padding:8px}
