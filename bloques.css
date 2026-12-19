@@ -222,3 +222,14 @@ body:not([data-tab=inicio]) #in>.hero{display:none}
  #co [data-pl] .tj .f{--s:23px!important}
  #co [data-pl] .tj small{font-size:12px}
 }
+/* Torneos por país (Lo que se juega en cada país) */
+.tp-ix{display:flex;flex-wrap:wrap;gap:6px}.tp-ix button{font-size:13px;padding:5px 10px;min-height:34px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font-weight:600}.tp-ix small{opacity:.65;font-weight:700;margin-left:2px}
+.tp-g{display:grid;gap:12px}@media(min-width:760px){.tp-g{grid-template-columns:repeat(2,minmax(0,1fr))}.tp-on{grid-column:1/-1}}
+.tp{gap:8px;align-content:start;scroll-margin-top:84px}.tp-h{justify-content:space-between;align-items:baseline;gap:4px 10px}.tp-h h3{font-family:var(--tit);font-size:19px}.tp-h small{color:var(--mut)}
+.tp-on{border:2px solid var(--vio)}.tp-n{font-size:14px;margin:0}
+.tp-l{list-style:none;margin:0;padding:0;display:grid}.tp-i{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line)}.tp-i:first-child{border-top:0}
+.tp-f{font-size:13px;font-weight:700;color:var(--pri);line-height:1.3}.tp-i a{font-weight:700;color:inherit;overflow-wrap:anywhere}.tp-i .et{font-size:11px;padding:1px 7px;vertical-align:1px}
+.tp-i.vr{background:color-mix(in srgb,var(--lima) 14%,transparent);border-radius:10px;padding-inline:6px;border-top-color:transparent}.tp-i.vr+.tp-i{border-top-color:transparent}.et.tp-victoryroad{background:var(--lima);color:#1b0a3d;font-weight:700}.et.tp-oficial{background:var(--vio);color:#fff}
+.tp-r{margin:2px 0 0;font-size:14px}.tp-r .si{color:var(--ok);font-weight:700}.tp-eq{display:flex;flex-wrap:wrap;gap:2px;margin-top:4px}.tp-eq .et{font-size:12px}
+.tp-i .fu{display:block;margin-top:2px}.tp-m{justify-self:start}.tp-v{margin:0}.tp-d summary{cursor:pointer;font-weight:700;color:var(--pri);padding:4px 0}.tp-d[open]{display:grid;gap:8px}
+@media(min-width:760px){.tp-f{font-size:14px}}
