@@ -384,6 +384,7 @@ const avisaImp=r=>{const a=[];if(r.fuera.length)a.push(`No se pueden usar en la 
 // ---------- revisión del equipo en palabras normales ----------
 const CTRL={viento:['tailwind'],raro:['trickroom'],frena:['icywind','electroweb','bulldoze','rocktomb','thunderwave','nuzzle','scaryface','cottonspore','stringshot']};
 const LEN=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+(LG==='es'?' y ':' and ')+a.at(-1);
+const proteccion=['protect','detect','kingsshield','spikyshield','banefulbunker','silktrap','burningbulwark'];
 function avisos(t){const A=t.mons,n=L=>V_(esc(LEN(L.map(x=>typeof x==='string'?x:nomx(x))))),mal=[],falta=[],bien=[],tiene=k=>A.filter(x=>x.m.some(m=>k.includes(m)));
  (t.fuera||[]).length&&mal.push(`No se pueden usar en la Regulación ${V_(M.reg)}: ${n(t.fuera)}.`);const pro=A.filter(x=>(NV.prohibidos||[]).some(q=>busca(q)===x.s));if(pro.length)mal.push(`No se pueden usar en la Regulación ${V_(M.reg)}: ${n(pro)}.`);
  const es=A.map(x=>x.s.split('-')[0]),rs=[...new Set(es.filter((x,i)=>es.indexOf(x)!==i))];if(rs.length)mal.push(`Repites Pokémon: ${n(rs.map(s=>nom(A.find(x=>x.s.split('-')[0]===s).s)))}. Solo puede ir uno de cada.`);
@@ -392,12 +393,30 @@ function avisos(t){const A=t.mons,n=L=>V_(esc(LEN(L.map(x=>typeof x==='string'?x
  if(A.length<6)falta.push(A.length===5?'Te falta un Pokémon para tener los seis.':`Te faltan ${6-A.length} Pokémon para tener los seis.`);
  const so=A.filter(x=>!x.i);if(so.length)falta.push(`Sin objeto: ${n(so)}.`);const fm=A.filter(x=>x.m.filter(Boolean).length<4);if(fm.length)falta.push(`Les faltan movimientos: ${n(fm)}.`);const fp=A.filter(x=>x.p.reduce((a,c)=>a+c,0)<66);if(fp.length)falta.push(`Les quedan puntos por repartir: ${n(fp)}.`);
  const mg=A.filter(x=>mega(x.s,x.i));if(!mg.length&&A.length>4)falta.push('Nadie puede megaevolucionar. No es obligatorio, pero ayuda mucho.');if(mg.length>1)bien.push(`Llevas ${mg.length} megas. En cada combate solo puedes usar una.`);
- const pr=A.filter(x=>x.m.filter(Boolean).length===4&&!/^choice|assaultvest/.test(x.i)&&!x.m.some(k=>['protect','detect','kingsshield','spikyshield','banefulbunker','silktrap','burningbulwark'].includes(k)));if(pr.length>2)falta.push(`Varios sin Protección: ${n(pr)}. En dobles salva muchos turnos.`);
+ const pr=A.filter(x=>x.m.filter(Boolean).length===4&&!/^choice|assaultvest/.test(x.i)&&!x.m.some(k=>proteccion.includes(k)));if(pr.length>2)falta.push(`Varios sin Protección: ${n(pr)}. En dobles salva muchos turnos.`);
  const ap=[[tiene(['fakeout']),'Sorpresa'],[A.filter(x=>x.a==='intimidate'||ha(x)==='intimidate'),'Intimidación'],[tiene(['followme','ragepowder']),'alguien que se lleva los golpes']].filter(x=>x[0].length);if(ap.length)bien.push(`Tienes ayuda para tu equipo: ${n([...new Set(ap.flatMap(x=>x[0]))])}.`);else if(A.length>4)falta.push('Nadie ayuda a los demás. Busca Sorpresa, Intimidación o Señuelo.');
  const ar=A.filter(x=>x.m.some(k=>['earthquake','surf','discharge','explosion','sludgewave','magnitude','bulldoze','lavaplume','boomburst','petalblizzard'].includes(k)));if(ar.length)bien.push(`Cuidado: ${n(ar)} tiene un ataque que también golpea a tu compañero.`);
  const ty=Object.keys(TY).map(y=>({y,d:A.filter(x=>effx(y,x)>1),r:A.filter(x=>effx(y,x)<1)})),deb=ty.filter(v=>v.d.length>1&&v.d.length>v.r.length).sort((a,b)=>(b.d.length-b.r.length)-(a.d.length-a.r.length)).slice(0,4),cub=ty.filter(v=>v.r.length>2&&v.r.length>v.d.length).sort((a,b)=>b.r.length-a.r.length).slice(0,4);
  const ve=x=>stat(forma(x),x,5)*(x.i==='choicescarf'?1.5:1),rap=A.filter(x=>ve(x)>=140),len=A.filter(x=>ve(x)<=90),ctl=[[tiene(CTRL.viento),'tailwind','dobla la velocidad de tu equipo'],[tiene(CTRL.raro),'trickroom','hace que los lentos vayan primero'],[tiene(CTRL.frena),null,'baja la velocidad del rival']].filter(x=>x[0].length);
- return {mal,falta,bien,deb,cub,rap,len,ctl,n}}
+ return {mal,falta,bien,ap,ty,deb,cub,rap,len,ctl,n}}
+function resumenEquipo(t){
+ const a=avisos(t),A=t.mons;
+ const tipos=(lista,clave)=>lista.map(v=>`<span>${tag(v.y)} <b>${v[clave].length}</b></span>`).join(' ');
+ const resistentes=a.ty.filter(v=>v.r.length>=2).sort((a,b)=>b.r.length-a.r.length);
+ const control=[...new Set(a.ctl.flatMap(c=>c[0]))];
+ const protegen=A.filter(x=>x.m.some(k=>proteccion.includes(k)));
+ return `<div class="box" id="resumenEquipo"><h3>Cómo aguanta tu equipo</h3>
+ <small>Cifras sobre seis Pokémon. Se cuentan las inmunidades como resistencias y se usan las formas mega equipadas.</small>
+ <b>Debilidades compartidas</b><div class="row">${tipos(a.ty.filter(v=>v.d.length>=2).sort((a,b)=>b.d.length-a.d.length),'d')||'Ningún tipo afecta de forma supereficaz a dos o más Pokémon.'}</div>
+ <b>Resistencias compartidas</b><div class="row">${tipos(resistentes,'r')||'Ningún tipo lo resisten dos o más Pokémon.'}</div>
+ <details class="extrasEquipo"><summary>Quién es débil y quién aguanta por tipo</summary>
+ ${a.ty.map(v=>`<div>${tag(v.y)}<p>Débiles · ${v.d.length?a.n(v.d):'Ninguno'}</p><p>Resisten · ${v.r.length?a.n(v.r):'Ninguno'}</p></div>`).join('')}</details>
+ <h3>Qué puedes reforzar</h3>
+ <p>${control.length?'Control de velocidad con '+a.n(control)+'.':'Te falta control de velocidad. Prueba Viento Afín, Espacio Raro o Viento Hielo.'}</p>
+ <p>${protegen.length?'Protección o similar en '+a.n(protegen)+'.':'Nadie lleva Protección o similar. Valórala para evitar un doble ataque.'}</p>
+ ${a.ap.length?'':'<p>Si necesitas proteger a un compañero, valora Sorpresa, Intimidación o Señuelo.</p>'}
+ </div>`
+}
 const revisa=t=>{const a=avisos(t),q=s=>s.replace(/\u2063/g,'');return [...a.mal.map(x=>[0,q(x)]),...a.falta.map(x=>[0,q(x)]),...a.deb.map(v=>[0,`${v.d.length} débiles a ${TY[v.y][0]} y ${v.r.length} que lo aguantan.`]),[a.ctl.length>0,a.ctl.length?'Tiene control de velocidad.':'No tiene control de velocidad.'],...a.bien.map(x=>[1,q(x)])]};
 function avisosH(t){if(!t.mons.length)return'';const a=avisos(t),ul=(L,c,s)=>L.length?`<ul class="avi">${L.map(x=>`<li class="${c}"><b aria-hidden="true">${s}</b><span>${x}</span></li>`).join('')}</ul>`:'';
  return `<div class="grid av4"><div class="box"><h3>${a.mal.length?'Hay algo que no vale':'Equipo legal'}</h3>${a.mal.length?ul(a.mal,'m','!'):`<p class="si">Cumple las normas de la Regulación ${V_(esc(M.reg))}.</p>`}${ul(a.falta,'falta','·')}${ul(a.bien,'b','✓')}</div>
@@ -712,6 +731,7 @@ function equipo(){const z=$('#eq');z.style.cssText='display:grid;gap:16px';const
  c.innerHTML=`<div class="row titulo4"><h2 class="x">Mi equipo</h2>${estrella4('equipo',t.id)}</div><div class="dosc"><button id="seleccion5">Mis equipos · ${teams.length} ▾</button><label>Nombre<input id="q-nm" value="${esc(t.name)}" maxlength="40"></label></div>
  ${t.borrador?'<p class="box">Borrador de una ficha incompleta. Revisa los objetos, habilidades, naturaleza, puntos y movimientos. El editor usa valores iniciales cuando faltan datos.</p>':''}
  <div class="six">${t.mons.map((x,i)=>`<button class="pk" data-e="${i}" aria-label="${esc(nomx(x))}: editar" data-nt>${fx(x,58)}<b>${esc(nomx(x))}</b><small>${imO(x.i)}${esc(x.i?obj(x.i):tr('Sin objeto'))}</small></button>`).join('')}${t.mons.length<6?'<button class="pk" id="q-a"><span class="vac g">+</span><b>Añadir</b></button>':''}</div><div class="gestionEq"><button class="go" id="q-n">Crear equipo nuevo</button><button class="borrarEq" id="q-x">Borrar equipo</button></div><div class="acciones6"><button class="go" id="q-sd">Buscar combate</button><button id="q-c">Copiar Poképaste</button><button id="q-s">Compartir enlace</button><button id="q-pdf">Hoja de torneo PDF</button></div>
+ ${t.mons.length===6?resumenEquipo(t):''}
  <details class="pasos6"><summary>Showdown requiere pegar el equipo la primera vez</summary><p>«Buscar combate» copia el equipo y abre Showdown. Pulsa New Team → Import/Export, pega y pulsa Save. Elige [Champions] VGC 2026 Reg ${esc(M.reg)} en Format. En Home elige tu equipo y pulsa Battle.</p><a class="bt" href="https://play.pokemonshowdown.com/">Ya lo tengo guardado · Ir a combatir</a></details>
  <details class="box extrasEquipo"><summary>Consejos y coste de entrenamiento</summary>
  ${t.mons.length?ayuda4(t.mons,t.soloCaja?lista4('caja'):null):''}
