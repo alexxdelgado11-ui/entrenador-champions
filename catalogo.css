@@ -31,9 +31,7 @@
 #dl .se .mv li{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
 #dl .se .mv li>span[data-nt]{flex:1;min-width:85px;overflow-wrap:anywhere}
 @media(max-width:600px){
- #co>.bo{grid-template-columns:repeat(2,minmax(0,1fr))}
- #co>.bo label:last-child{grid-column:1/-1}
- #co>.acc3>*{flex:1 1 120px}
+ #co .acciones-co .acc3>*{flex:1 1 120px}
  #co{gap:10px!important}
  #co .box,.ev2{padding:13px}
  #dl .se .mv li{font-size:14px}
@@ -54,3 +52,17 @@
 #co .bus3 input{padding:9px}
 #prueba3 li{font-size:15px}
 #dl .se .mv li .prio3{display:inline-flex}
+
+#co .acciones-co{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:center}
+#co .acciones-co:has(details[open]){grid-template-columns:minmax(0,1fr)}
+#co .acciones-co summary{min-height:44px;padding:5px 10px;gap:4px;font-size:14px}
+#co .acciones-co .bo{grid-template-columns:repeat(auto-fit,minmax(min(46%,155px),1fr));gap:8px}
+#co .acciones-co label{font-size:13px;gap:3px;align-content:end}
+#co .acciones-co :is(select,input){padding:6px;background:var(--chip)}
+#co .activos-co{gap:5px}
+#co .activos-co .et{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:480px){
+ #co .acciones-co>button{padding-inline:6px;font-size:14px}
+ #co .acciones-co summary::after{width:22px;height:22px}
+ #co .acciones-co details>div{padding:0 8px 8px;gap:8px}
+}

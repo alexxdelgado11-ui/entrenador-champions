@@ -919,20 +919,38 @@ function sinIdRepetido(lista){
 }
 const FC=()=>U.fc??={es:'',ti:'',pk:'',mg:'',df:'',fe:'',id:0,ar:0,n:12};
 const filtra=()=>{const f=FC(),hace=f.fe?Date.now()-f.fe*864e5:0;return EQ.filter(e=>e.arch===!!f.ar&&(!f.or||f.or===e.origen)&&(!f.ev||nk(e.evento)===nk(f.ev))&&(!f.desde||e.fecha&&e.fecha>=f.desde)&&(!f.hasta||e.fecha&&e.fecha<=f.hasta)&&(!f.bus||nk(e.nombre,e.codigo,e.autor,e.evento,e.fuente,...e.m.map(x=>nomx(x))).includes(nk(f.bus)))&&dePais(e.pais,U.pa)&&(!f.es||e.est.includes(f.es))&&(!f.ti||e.tipo===f.ti)&&(!f.pk||e.m.some(x=>x.s===f.pk))&&(!f.mg||(f.mg==='0'?!e.m.some(x=>forma(x).of):e.m.some(x=>forma(x).n===f.mg)))&&(!f.df||e.dificultad===+f.df)&&(!f.id||e.codigo)&&(!hace||e.fecha&&new Date(e.fecha)>=hace)).sort((a,b)=>!!b.codigo-!!a.codigo||(b.fecha||'').localeCompare(a.fecha||'')||a.orden-b.orden)};
-function copiar(){const c=$('#co'),f=FC(),L=filtra(),op=(L,v)=>L.map(o=>`<option value="${esc(o[0])}"${String(v)===String(o[0])?' selected':''}>${esc(o[1])}</option>`).join(''),mgs=[...new Map(EQ.flatMap(e=>e.m.map(x=>forma(x).of?forma(x):null).filter(Boolean)).map(m=>[m.n,m.e]))].sort((a,b)=>a[1].localeCompare(b[1])),nf=[U.pa,f.or,f.ev,f.desde,f.hasta,f.bus,f.top,f.ti,f.pk,f.mg,f.df,f.fe,f.id,f.ar,f.es].filter(Boolean).length,ea=Object.keys(EST_T).filter(k=>EQ.some(e=>e.est.includes(k)));
+function copiar(){const c=$('#co'),f=FC(),L=filtra(),op=(L,v)=>L.map(o=>`<option value="${esc(o[0])}"${String(v)===String(o[0])?' selected':''}>${esc(o[1])}</option>`).join(''),mgs=[...new Map(EQ.flatMap(e=>e.m.map(x=>forma(x).of?forma(x):null).filter(Boolean)).map(m=>[m.n,m.e]))].sort((a,b)=>a[1].localeCompare(b[1])),nf=[U.pa,f.or,f.ev,f.desde,f.hasta,f.top,f.ti,f.pk,f.mg,f.df,f.fe,f.id,f.ar,f.es].filter(Boolean).length,ea=Object.keys(EST_T).filter(k=>EQ.some(e=>e.est.includes(k)));
  const eventos=[...new Map(EQ.filter(e=>e.arch===!!f.ar&&e.evento).map(e=>[nk(e.evento),e.evento])).values()].sort();
  const total=sinIdRepetido(M.equipos),vistas=f.top?Catalogo.clasifica(L,f.top):sinIdRepetido(L);
  const vacio=f.top==='regional'?'Podios regionales pendientes':f.or==='ladder'?'Equipos de clasificatorios pendientes':'No hay equipos así todavía';
  c.innerHTML=`<div><h2>Equipos de la comunidad</h2><p class="mut">${total.length} equipos de la regulación ${esc(M.reg)} · ${total.filter(e=>e.codigo).length} con ID. Abre una ficha para ver qué falta.</p></div>
  <form id="bus3" class="bus3"><input type="search" aria-label="Buscar equipos" placeholder="Pokémon, jugador o ID" value="${esc(f.bus)}"><button>Buscar</button></form>
+ <div class="acciones-co"><button class="go" id="k-az">Equipo al azar</button>
+ ${pleg('kfi','Más filtros'+(nf?` <span class="hay">${nf}</span>`:''),`
  <div class="bo"><label>Origen<select id="k-or">${op([['','Todos'],...Object.entries(Catalogo.origenes)],f.or)}</select></label>
  <label>Evento<select id="k-ev">${op([['','Todos'],...eventos.map(n=>[n,n])],f.ev)}</select></label>
  <label>Clasificación<select id="k-top">${op([['','Todos los equipos'],['evento','Top 3 por evento'],['regional','Top 3 por regional'],['estilo','Top 3 por estilo']],f.top)}</select></label>
- <label>Estilo de juego<select id="k-es">${op([['','Todos'],...ea.map(k=>[k,EST_T[k]])],f.es)}</select></label></div>
- <div class="acc3"><button class="go" id="k-az">Equipo al azar</button><button id="k-id" aria-pressed="${!!f.id}" class="tg">Solo con ID</button></div>
- ${pleg('kfi','Más filtros'+(nf?` <span class="hay">${nf}</span>`:''),`<div class="bo">${selPais(EQ,'k-pa')}<label>Tipo<select id="k-ti">${op([['','Todos'],...Object.entries(TIP_T)],f.ti)}</select></label><label>Pokémon<button id="k-pk" data-nt>${f.pk?esc(nom(f.pk))+' ×':esc(tr('Elegir'))}</button></label><label>Mega<select id="k-mg">${op([['','Todas'],['0','Sin mega'],...mgs],f.mg)}</select></label><label>Dificultad<select id="k-df">${op([['','Todas'],[1,'Fácil'],[2,'Media'],[3,'Difícil']],f.df)}</select></label><label>Fecha<select id="k-fe">${op([['','Siempre'],[7,'Última semana'],[31,'Último mes'],[92,'Últimos 3 meses']],f.fe)}</select></label><label>Desde<input type="date" id="k-desde" value="${esc(f.desde)}"></label><label>Hasta<input type="date" id="k-hasta" value="${esc(f.hasta)}"></label></div><button class="tg" id="k-ar" aria-pressed="${!!f.ar}">Ver equipos archivados</button>`)}${nf?'<button class="lk" id="k-no">Quitar filtros</button>':''}
+ <label>Estilo de juego<select id="k-es">${op([['','Todos'],...ea.map(k=>[k,EST_T[k]])],f.es)}</select></label>
+ ${selPais(EQ,'k-pa')}<label>Tipo<select id="k-ti">${op([['','Todos'],...Object.entries(TIP_T)],f.ti)}</select></label><label>Pokémon<button id="k-pk" data-nt>${f.pk?esc(nom(f.pk))+' ×':esc(tr('Elegir'))}</button></label><label>Mega<select id="k-mg">${op([['','Todas'],['0','Sin mega'],...mgs],f.mg)}</select></label><label>Dificultad<select id="k-df">${op([['','Todas'],[1,'Fácil'],[2,'Media'],[3,'Difícil']],f.df)}</select></label><label>Fecha<select id="k-fe">${op([['','Siempre'],[7,'Última semana'],[31,'Último mes'],[92,'Últimos 3 meses']],f.fe)}</select></label><label>Desde<input type="date" id="k-desde" value="${esc(f.desde)}"></label><label>Hasta<input type="date" id="k-hasta" value="${esc(f.hasta)}"></label></div>
+ <div class="acc3"><button id="k-id" aria-pressed="${!!f.id}" class="tg">Solo con ID</button><button class="tg" id="k-ar" aria-pressed="${!!f.ar}">Ver equipos archivados</button></div>`)}</div>
+ ${nf||f.bus?'<div class="row activos-co"><button class="lk" id="k-no">Quitar filtros</button></div>':''}
  <p class="mut" role="status">${f.top?vistas.length+(vistas.length===1?' grupo':' grupos')+' · Solo puestos 1 a 3 publicados. En empates se muestran los más recientes.':vistas.length===1?'1 equipo':`${vistas.length} equipos`}</p><div class="grid">${(f.top?vistas.slice(0,f.n).map(({grupo,lista})=>`<section class="podio3"><h3>${esc(f.top==='estilo'?EST_T[grupo]||grupo:lista[0].evento)}</h3><div class="grid">${lista.map(carta).join('')}</div></section>`).join(''):vistas.slice(0,f.n).map(carta).join(''))||`<div class="box vacio"><h3>${vacio}</h3><p>Prueba a quitar algún filtro.</p><button id="k-no2">Quitar filtros</button></div>`}</div>${vistas.length>f.n?'<button class="mas" id="k-m">Ver más</button>':''}${ANUN()}
  <div class="box avs"><h3>Antes de copiar</h3><ul class="ul"><li>Copiar un equipo con ID cuesta puntos dentro del juego. Míralo bien antes.</li><li>Los ID caducan: si uno no funciona, seguramente ya no vale.</li><li>Cuando cambia la regulación, los equipos viejos dejan de servir y los archivamos.</li></ul></div><small>Cada equipo enlaza a su autor y a la fuente donde se publicó.</small>`;
+ if(nf||f.bus){
+  const activos=$('.activos-co',c);
+  const anade=texto=>{
+   const etiqueta=document.createElement('span');
+   etiqueta.className='et';
+   etiqueta.textContent=texto;
+   activos.insertBefore(etiqueta,$('#k-no'));
+  };
+  if(f.bus)anade('Buscar: '+f.bus);
+  for(const campo of $$('[data-pg="kfi"] select,[data-pg="kfi"] input',c)){
+   if(campo.value)anade(campo.closest('label').firstChild.textContent+': '+(campo.selectedOptions?.[0]?.textContent||campo.value));
+  }
+  if(f.pk)anade('Pokémon: '+nom(f.pk));
+  for(const boton of $$('[data-pg="kfi"] [aria-pressed="true"]',c))anade(boton.textContent);
+ }
  const re=()=>{f.n=12;const y=scrollY;copiar();scrollTo(0,y)},nofil=()=>{U.fc=null;U.pa='';copiar()};$$('[data-pl]',c).forEach(b=>b.onclick=()=>verEq(b.dataset.pl));$('#k-az').onclick=()=>{const A=f.top?vistas.flatMap(g=>g.lista):vistas;if(A.length)verEq(A[Math.floor(Math.random()*A.length)].id,1);else toast('No hay equipos con esos filtros.')};$('#k-id').onclick=()=>{f.id=f.id?0:1;re()};$('#k-ar').onclick=()=>{f.ar=f.ar?0:1;f.ev='';f.top='';re()};
  $('#bus3').onsubmit=ev=>{ev.preventDefault();f.bus=$('#bus3 input').value.trim();re()};
  $('#k-pa').onchange=e=>{U.pa=e.target.value;re()};for(const k of ['ti','mg','df','fe','or','ev','desde','hasta','top','es'])$('#k-'+k).onchange=e=>{f[k]=e.target.value;re()};$('#k-pk').onclick=()=>{if(f.pk){f.pk='';return re()}const H=new Set(EQ.flatMap(e=>e.m.map(x=>x.s)));elige('Pokémon favorito',opMon().filter(o=>H.has(o.v)),s=>{f.pk=s;re()})};if($('#k-no'))$('#k-no').onclick=nofil;if($('#k-no2'))$('#k-no2').onclick=nofil;if($('#k-m'))$('#k-m').onclick=()=>{f.n+=24;const y=scrollY;copiar();scrollTo(0,y)}}
