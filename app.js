@@ -1428,7 +1428,7 @@ function selector5(desdeCaja=false,filtro=''){
 
 let salirDirecto;
 function directos(){
- salirDirecto=panelDirecto({root:$('#directos'),elegido4,opMon,elige,nom,legal:(s,k)=>P[s]?.m.includes(D.mk.indexOf(k)),listaMov:Object.keys(D.moves),teams:[...teams.filter(t=>t.mons.length&&(t.reg||'M-D')===M.reg),...M.equipos.map(e=>({ejemplo:true,name:e.nombre,mons:e.m}))],cur:cur(),golpe,mov,nomx,fx,esc,reg:M.reg,descodifica,codifica,estado:k=>D.moves[k]?.c==='-'})
+ salirDirecto=panelDirecto({root:$('#directos'),elegido4,opMon,elige,nom,legal:(s,k)=>P[s]?.m.includes(D.mk.indexOf(k)),listaMov:Object.keys(D.moves),teams:[...teams.filter(t=>t.mons.length&&(t.reg||'M-D')===M.reg),...M.equipos.map(e=>({ejemplo:true,name:e.nombre,mons:e.m}))],cur:cur(),golpe,mov,nomx,fx,esc,reg:M.reg,descodifica,codifica,estado:k=>D.moves[k]?.c==='-',koTxt,imT,imO,obj,stat,forma,D})
 }
 function ia7(){consultaIA({z:$('#consulta7'),M,D,P,ha,TY,KE,U,teams,cur,esc,nomx,forma,stat,hab,obj,mov,golpe,opg,elige,opMon,elegido4,alPorta,WEB,ciclo})}
 function aprende7(){practicaVGC({z:$('#aprende7'),M,D,TY,esc,nk,ls,eff,nomx,mov,forma,golpe,fx})}

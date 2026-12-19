@@ -7,81 +7,169 @@
 #directos summary{cursor:pointer;font-weight:700}
 #directos a:not(.bt){color:inherit;text-decoration:underline}
 .dir-acciones{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px}
-#escena{container-type:inline-size;background:radial-gradient(ellipse at 48% 100%,#5021ae,transparent 70%),#170838;border-radius:26px;padding:14px;min-width:0}
-#duelo{display:grid;grid-template-columns:minmax(0,1fr) 18% minmax(0,1fr);align-items:start;gap:1.6cqw;color:white;font-size:clamp(13px,1.65cqw,30px)}
-.bando,.marcador{display:grid;gap:.45em;padding:1em;border-radius:1.25em;background:#1f0e48f5;border:1px solid #9777e855;min-width:0;overflow-wrap:anywhere;--ac:#bdf04f}
-.bando:last-child{--ac:#85e6ff}
-.bando strong{color:var(--ac);font-size:1.13em}
-.plantel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.3em}
-#directos .plantel button{min-width:0;display:grid;place-items:center;min-height:44px;background:#ffffff0b;border-radius:.9em;padding:.2em;container-type:inline-size}
-#directos .plantel button[aria-pressed=true]{background:#ffffff24;box-shadow:inset 0 0 0 2px var(--ac)}
-.plantel .f{--s:min(90cqw,4em)!important}
-.golpe{display:flex;justify-content:space-between;align-items:center;gap:.3em;border-top:1px solid #ffffff24;padding-top:.45em;font-size:.92em}
-.golpe b{color:var(--ac);white-space:nowrap;font-variant-numeric:tabular-nums}
-.marcador{text-align:center;background:#5427ca;align-self:start;font-variant-numeric:tabular-nums}
-.marcador small{color:white;font-weight:600}
-.marcador b{font:800 3.2cqw/1.2 var(--tit);color:var(--lima)}
-.marcador time{font-size:1.5em}
+.dir-fase{display:grid;grid-template-columns:1fr 1fr;background:var(--chip)}
+.dir-vida{display:grid;gap:8px}.dir-vida:empty{display:none}
+.dir-vida>div{display:grid;gap:6px}.dir-vida .row{gap:6px}.dir-vida .row button{flex:1 1 0;min-width:0;padding-inline:6px}
+#directos .lector input[type=password],#directos .lector input#iaModelo{width:100%;font-size:16px}
+
+/* ---------- Escena: reglas de diseño ----------
+   Base 1em = 1% del ancho de la escena (1920 px → 19,2 px). Yo: azul y lima. Rival: carmesí.
+   Paneles oscuros translúcidos con borde de color, esquinas 0,8em, cifras en Unbounded. */
+#escena{container-type:inline-size;background:radial-gradient(ellipse at 48% 100%,#5021ae,transparent 70%),#170838;border-radius:26px;padding:0;min-width:0;overflow:hidden;
+ --yo:#4f3df0;--yo2:#2a1a8c;--lim:#c8f55a;--riv:#e3245f;--riv2:#8c0f3a;--panel:#140832e8;--txt:#fff}
+#duelo{aspect-ratio:16/9;font-size:1cqw;color:var(--txt);position:relative;font-family:inherit;line-height:1.2}
+#duelo :is(b,strong){font-weight:800}
+#duelo .tipos{display:flex;gap:.2em}
+#duelo .tipos .ti{width:1.5em;height:1.5em;margin:0;border-radius:.3em}
+#duelo .ob{width:1.4em;height:1.4em;vertical-align:-.35em;margin-right:.2em}
+#duelo .f{background:none!important;border-radius:0}
+#duelo .f::after{display:none}
+#duelo i.ps{display:block;height:.55em;border-radius:99px;background:linear-gradient(var(--c,var(--lim)) 0 0) 0/var(--v) 100% no-repeat,#ffffff26}
+#duelo i.ps.ambar{--c:#ffc531}#duelo i.ps.rojo{--c:#ff4d5e}
+#duelo button{all:unset;box-sizing:border-box;cursor:pointer;position:relative}
+#duelo button:focus-visible{outline:.2em solid var(--lim)}
+
+/* Selección */
+.esc-sel{display:grid;grid-template-columns:minmax(0,1fr) 22% minmax(0,1fr);gap:1.6em;height:100%;padding:2em;box-sizing:border-box;
+ background:repeating-linear-gradient(-55deg,#ffffff06 0 1.2em,transparent 1.2em 2.4em),linear-gradient(110deg,#1b1060,#120a3b 50%,#2a0a2c)}
+.sel-lado{display:grid;grid-template-rows:auto 1fr;gap:1em;min-width:0}
+.cinta{display:flex;justify-content:space-between;align-items:center;gap:1em;padding:.5em 2.4em .5em 1em;background:linear-gradient(90deg,var(--yo),#6a55ff);clip-path:polygon(0 0,100% 0,calc(100% - 1.6em) 100%,0 100%)}
+.rival .cinta{background:linear-gradient(90deg,#ff4f84,var(--riv));clip-path:polygon(1.6em 0,100% 0,100% 100%,0 100%);padding:.5em 1em .5em 2.4em}
+.cinta>b{font:800 1.9em/1.1 var(--tit);letter-spacing:-.02em}
+.cinta .marca{display:flex;align-items:baseline;gap:.5em}.cinta .marca small{font-size:.95em;opacity:.9}.cinta .marca b{font:800 1.6em var(--tit);color:var(--lim)}
+.cartas{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,minmax(0,1fr));gap:.9em;min-height:0}
+#duelo .carta{display:grid;grid-template-rows:1fr auto;border-radius:.8em;overflow:hidden;background:linear-gradient(160deg,#3a2a8f,#221559);border:.18em solid #ffffff1c;min-height:0}
+#duelo .rival .carta{background:linear-gradient(160deg,#c21d55,#7d0f37);cursor:default}
+#duelo .carta.elegida{border-color:var(--lim);background:linear-gradient(160deg,#5848ff,#2c1db0);box-shadow:0 0 0 .2em #c8f55a44}
+.carta .dib{display:grid;place-items:center;min-height:0}
+.carta .dib .f{--s:min(8.2em,100%)!important;height:100%;max-height:8.2em}
+.carta .tipos{position:absolute;top:.5em;right:.5em;flex-direction:column}
+.carta .orden{position:absolute;top:.45em;left:.45em;z-index:1;background:var(--lim);color:#1b0a3d;font:800 1em/1 var(--tit);padding:.3em .55em;border-radius:.4em}
+.carta .pie{display:grid;gap:.1em;padding:.4em .7em .5em;background:#0a051ecc}
+.carta .pie b{font-size:1.25em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.carta .pie small{font-size:.85em;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sel-centro{display:grid;align-content:center;gap:1.6em;text-align:center;min-width:0}
+.cuenta{display:grid;gap:.3em;padding:1em 1em 1.2em;border-radius:1em;background:#0b0620;border:.25em solid #74f0d6;--w:100%}
+.cuenta small{font:700 1.15em var(--tit);color:#74f0d6;text-align:left}
+.cuenta b{font:800 5.4em/1 var(--tit);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.cuenta i{height:.6em;border-radius:99px;background:linear-gradient(var(--lim) 0 0) 0/var(--w) 100% no-repeat,#ffffff1f;transition:background-size .5s linear}
+.cuenta.poco{border-color:var(--riv)}.cuenta.poco i{background:linear-gradient(var(--riv) 0 0) 0/var(--w) 100% no-repeat,#ffffff1f}.cuenta.poco small{color:#ff8aa9}
+.orden-lista{display:flex;justify-content:center;flex-wrap:wrap;gap:.8em}
+.hueco{display:grid;justify-items:center;gap:.35em}
+.hueco .f{--s:4.6em!important}
+.hueco::before{content:"";grid-area:1/1;width:4.8em;height:4.8em;border-radius:50%;border:.2em dashed #ffffff40;box-sizing:border-box}
+.hueco.lleno::before{border:.22em solid var(--lim);background:radial-gradient(#4f3df0,#21137a)}
+.hueco .f{grid-area:1/1;z-index:1}
+.hueco small{background:var(--lim);color:#1b0a3d;font-weight:800;font-size:.85em;padding:.15em .6em;border-radius:.4em}
+.aviso-sel{font:700 1.15em var(--tit);color:#ffffffc0;margin:0}
+
+/* Combate: el centro queda libre para ver el juego */
+.esc-com{display:grid;grid-template-columns:30em minmax(0,1fr) 38em;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"eq . riv" ". . riv" "act . mov";gap:1.2em;height:100%;padding:1.4em;box-sizing:border-box}
+.c-eq{grid-area:eq;align-self:start}.c-riv{grid-area:riv;align-self:start;display:grid;gap:.8em}
+.c-act{grid-area:act;align-self:end;display:grid;gap:.7em}.c-mov{grid-area:mov;align-self:end;display:grid;gap:.6em}
+.tira,.activo,.cab-mov,.barra-info{background:var(--panel);border:.14em solid #ffffff22;border-radius:.8em}
+.tira{padding:.6em;display:grid;gap:.5em;border-color:var(--yo)}
+.tira.rival{border-color:var(--riv)}
+.cab-tira{display:flex;gap:1em;white-space:nowrap;align-items:baseline;font-size:1.05em}
+.cab-tira b{color:var(--lim);flex:none}.tira.rival .cab-tira b{color:#ff8aa9}
+.tira>div:not(.cab-tira){display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.35em}
+#duelo .tira button{display:grid;justify-items:center;gap:.25em;padding:.3em;border-radius:.6em;background:#ffffff0d;min-width:0}
+#duelo .tira button[aria-pressed=true]{background:#ffffff26;box-shadow:inset 0 0 0 .14em var(--lim)}
+#duelo .tira.rival button[aria-pressed=true]{box-shadow:inset 0 0 0 .14em #ff8aa9}
+#duelo .tira button.ko{opacity:.35;filter:grayscale(1)}
+.tira button .f{--s:3.3em!important}
+.tira button i.ps{width:100%;height:.4em}
+.tira button small{font-size:.75em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.activo{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:.8em;padding:.7em 1em;border-color:var(--lim);background:linear-gradient(100deg,#2a1a8cf2,#140832f0)}
+.activo .dib .f{--s:5.4em!important}
+.activo .dat{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.35em .6em;align-items:center}
+.activo .dat b{font:800 1.55em/1.1 var(--tit);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.activo .dat i.ps{grid-column:1/-1;height:.9em}
+.activo .dat strong{grid-column:1/-1;justify-self:end;font:800 1.9em/1 var(--tit);font-variant-numeric:tabular-nums;font-style:italic}
+.activo.rival{grid-template-columns:1fr;border-color:var(--riv);background:linear-gradient(100deg,#8c0f3af2,#2a0a24f0);gap:.6em}
+.activo.rival .cab{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.8em;align-items:center}
+.activo.rival .dib .f{--s:4.2em!important}
+.activo.rival .dat strong{font-size:1.6em}
+.activo .info{display:grid;grid-template-columns:1fr 1fr;gap:.4em;font-size:.95em}
+.activo .info span{background:#00000040;border-radius:.4em;padding:.3em .6em;display:flex;justify-content:space-between}
+.suyos{display:grid;gap:.25em;font-size:.95em}
+.suyos small{opacity:.8}
+.suyos>div{display:flex;justify-content:space-between;gap:.6em;padding:.25em .5em;border-radius:.35em;background:#00000030}
+.suyos>div.visto{background:#ffffff1f}
+.suyos span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.suyos .ti{width:1.2em;height:1.2em;margin:0 .3em 0 .2em;vertical-align:-.25em}
+.suyos b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.barra-info{display:flex;justify-content:space-between;align-items:center;padding:.45em 1em;gap:1em}
+.barra-info .marca{display:flex;align-items:baseline;gap:.5em}.barra-info .marca b{font:800 1.4em var(--tit);color:var(--lim)}
+.barra-info time{font:800 1.5em var(--tit);font-variant-numeric:tabular-nums}
+.cab-mov{padding:.4em .9em;font-size:1em;font-weight:700;justify-self:end;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mov{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.5em;align-items:stretch}
+.cifras{display:grid;grid-auto-flow:column;grid-auto-columns:9.2em;gap:.35em}
+.riv-activos{display:grid;gap:.6em}.riv-activos.n2{grid-template-columns:1fr 1fr}
+.n2 .activo.rival{padding:.55em .7em;gap:.45em}.n2 .activo.rival .dib .f{--s:3.2em!important}.n2 .activo.rival .dat b{font-size:1.2em}.n2 .activo.rival .dat strong{font-size:1.25em}
+.n2 .activo .info{grid-template-columns:1fr;font-size:.8em;gap:.25em}.n2 .suyos{font-size:.78em}.n2 .suyos>div{padding:.2em .35em}
+.dano{display:grid;align-content:center;gap:.1em;padding:.35em .6em;border-radius:.5em;background:var(--panel);border:.14em solid var(--lim)}
+.dano b{font:800 1.12em/1.05 var(--tit);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dano small{font-size:.78em;color:var(--lim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dano em{font-style:normal;font-size:.72em;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pastilla{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:.6em;align-items:center;align-content:center;padding:.4em 1.1em .4em .6em;border-radius:2em .6em .6em 2em;background:linear-gradient(100deg,#5a48ff,#2a1a8c);border:.14em solid #ffffff40}
+.pastilla .ti{grid-row:1/3;width:2em;height:2em;margin:0;border-radius:50%;background:#0a051e;padding:.25em}
+.pastilla b{font:800 1.3em/1.1 var(--tit);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pastilla small{font-size:.85em;opacity:.85}
+.c-mov>p{margin:0;padding:1em;background:var(--panel);border-radius:.8em}
+
+/* Escena estrecha (móvil, mando): las piezas se apilan con letra legible */
 @container(max-width:680px){
- #duelo{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
- .marcador{grid-column:1/-1;grid-row:1;display:flex;align-items:center;justify-content:space-around;padding:.55em}
- .marcador b{font-size:1.55em}
- .golpe{display:grid;gap:1px}
- .bando{padding:.6em}
- .plantel{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #duelo{aspect-ratio:auto;font-size:11px}
+ .esc-sel{grid-template-columns:1fr;padding:10px;gap:12px}
+ .sel-centro{grid-row:2}
+ .cartas{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:none}
+ #duelo .carta{grid-template-rows:6.5em auto}
+ .carta .dib .f{--s:6em!important;max-height:6em}
+ .cuenta b{font-size:3.6em}
+ .esc-com{grid-template-columns:1fr;grid-template-rows:none;grid-template-areas:"riv" "act" "mov" "eq";padding:10px;gap:10px}
+ .cifras{grid-auto-flow:row;grid-auto-columns:auto}
+ .riv-activos.n2{grid-template-columns:1fr}
 }
-@media(max-width:540px){
- #escena{padding:6px;border-radius:18px}
- .dir-acciones{grid-template-columns:repeat(2,minmax(0,1fr))}
- #directos .row>*{flex:1 1 auto}
-}
+
+/* Formato vertical 9:16 */
+#escena.vertical{width:min(100%,480px);justify-self:center}
+#escena.vertical #duelo{aspect-ratio:9/16;font-size:2.15cqw}
+.vertical .esc-sel{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto minmax(0,1fr);padding:1.4em;gap:1em}
+.vertical .sel-lado.rival{grid-row:1}.vertical .sel-centro{grid-row:2;gap:.8em}.vertical .sel-lado.yo{grid-row:3}
+.vertical .cartas{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+.vertical .cuenta b{font-size:3.6em}
+.vertical .esc-com{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto auto auto;grid-template-areas:"riv" "." "act" "mov" "eq";padding:1.4em;gap:.8em}
+
+/* OBS, modo directo y mando */
 :is(.solo-obs,.solo-mando,.en-vivo) body>:is(header,nav,footer,.salta),:is(.solo-obs,.solo-mando,.en-vivo) #avd,.en-vivo #directos>:not(#escena,#salirGrande){display:none}
 :is(.solo-obs,.en-vivo) :is(body,main,#directos){margin:0;padding:0;max-width:none;width:100%}
 .en-vivo #salirGrande{display:block;justify-self:center}
-.en-vivo #escena{min-height:calc(100svh - 78px);display:grid;align-content:center;border-radius:0}
+.en-vivo #escena{border-radius:0;width:min(100%,calc((100svh - 78px)*16/9));justify-self:center}
+.en-vivo #escena.vertical{width:min(100%,calc((100svh - 78px)*9/16))}
 .solo-obs,.solo-obs body,.solo-obs #escena{background:transparent!important;overflow:hidden}
-.solo-obs #escena{height:100vh;padding:1.4vw;pointer-events:none}
-.solo-obs #duelo{grid-template-columns:26% 14% 26%;justify-content:space-between;font-size:1.18cqw}
-.solo-obs .marcador b{font-size:2.6cqw}
-.solo-obs .plantel{grid-template-columns:repeat(3,minmax(0,1fr))}
-.solo-obs #directos .plantel button{min-height:0}
-#escena.vertical{aspect-ratio:9/16;width:min(100%,480px);justify-self:center;padding:2%;box-sizing:border-box}
-#escena.vertical #duelo{height:100%;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr;gap:1.5cqw;font-size:3cqw}
-.vertical .marcador{grid-column:1/-1;grid-row:1;display:flex;align-items:center;justify-content:space-around;padding:.6em}
-#escena.vertical .marcador b{font-size:5cqw}
-.vertical .bando{align-self:end;padding:.7em}
-.vertical .golpe{display:grid;gap:0}
-.solo-obs #escena.vertical{width:100%;height:100vh;aspect-ratio:auto}
-.solo-obs .marcador{grid-column:auto;grid-row:auto}
-#directos .vertical .plantel{grid-template-columns:repeat(3,minmax(0,1fr))}
-@media(max-width:380px){#directos .vertical .plantel{grid-template-columns:repeat(2,minmax(0,1fr))}}
-
-
+.solo-obs #escena{width:100vw;height:100vh;border-radius:0;pointer-events:none}
+.solo-obs #escena #duelo{aspect-ratio:auto;height:100vh}
+.solo-obs #escena.vertical{width:100vw;max-width:none}
 body[data-tab=directos] #directos{padding-bottom:0}
 #directos #movil[hidden]{display:none}
-#directos .marcador small{overflow-wrap:normal}
-#directos .bando :is(button,b){line-height:1.28}
-#directos .plantel button{color:white}
-#directos .plantel img{max-width:100%}
 #directos .box a.bt{background:var(--chip)}
 .solo-mando #directos{display:flex;flex-direction:column}
 .solo-mando #mesa{order:-1}
 .solo-mando #mesa p:not(#conexion),.solo-mando #mesa small{display:none}
 .solo-mando .dir-acciones{grid-template-columns:repeat(2,minmax(0,1fr))}
 .solo-mando #escena{order:0}
-.solo-mando .marcador{position:sticky;top:0;z-index:1}
 .solo-obs body[data-tab=directos] #directos{padding:0}
 .solo-obs body>:not(main),.solo-obs main>:not(#s-directos){display:none!important}
-.solo-obs #duelo .golpe{display:flex}
-.solo-obs #duelo .marcador{grid-column:auto;grid-row:auto;display:grid}
-.solo-obs .vertical #duelo .marcador{grid-column:1/-1;grid-row:1;display:flex}
-.solo-obs .vertical #duelo .golpe{display:grid}
-.solo-obs .vertical #duelo .bando{align-self:end}
-.solo-obs #duelo .plantel button{min-height:0}
 #s-directos,.dir-acciones>*{min-width:0}
 #s-directos #directos>.row h2{flex-basis:230px}
 .en-vivo #directos #salirGrande{display:block}
-@media(max-width:540px){#s-directos #directos>.row h2{order:-1;flex-basis:100%}}
+@media(max-width:540px){
+ #escena{border-radius:18px}
+ .dir-acciones{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #directos .row>*{flex:1 1 auto}
+ #s-directos #directos>.row h2{order:-1;flex-basis:100%}
+}
 
 /* El ancho disponible excluye la barra de desplazamiento de escritorio. */
 @supports(width:1cqw){
@@ -99,3 +187,10 @@ body[data-tab=directos] #directos{padding-bottom:0}
  .presentacion :is(h3,.box button,.box select,.box input){font-size:1.08em}
  .presentacion .box{padding:1.25em}
 }
+/* La escena de OBS y el modo directo ocupan toda la ventana, sin el margen de la página. */
+:is(.solo-obs,.en-vivo) body main#cont,:is(.solo-obs,.en-vivo) #s-directos{margin:0!important;padding:0!important;max-width:none!important;width:100%!important}
+#directos .lector label:has(>input[type=checkbox]){display:flex;align-items:center;gap:10px}
+#directos .lector input[type=checkbox]{width:22px;height:22px;min-height:0;margin:0;flex:none}
+@container(max-width:680px){.mov{grid-template-columns:9.6em minmax(0,1fr)}}
+#duelo .tira.rival button:not(.visto){opacity:.55}
+#duelo .tira.rival button[aria-pressed=true]{opacity:1}
