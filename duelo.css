@@ -116,3 +116,12 @@ body:is([data-tab=inicio],[data-tab=dano]) #nav{bottom:0;background:#200a4d;bord
 #da input,#da select,#da button,#in button,#in a{scroll-margin-block:14px}
 #da input,#da select{font-size:max(16px,1rem)}
 #in .fl{min-width:44px;min-height:44px}
+
+#i-perfiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,345px),1fr));gap:4px 20px;margin-bottom:8px}
+#i-perfiles>div{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:14px}
+#i-perfiles strong{flex:0 0 110px}
+#i-perfiles a{display:grid;place-items:center;min-height:44px;background:var(--chip);padding:0 10px;border-radius:16px}
+@media(max-width:420px){
+ #i-perfiles strong{flex-basis:100%}
+ #i-perfiles a{flex:1}
+}
