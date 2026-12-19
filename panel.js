@@ -156,8 +156,11 @@ function panelAuto({root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,frecuentes4
    return true
   }
   if((m=/^(.*?)\s+se\s+ha\s+deb/i.exec(t))){const i=buscaEn(n,lim(m[1]));if(i!==null)(n?E.riv:E.yo)[i].ps=0;return true}
-  if((m=/^\W*(?:\S*La\s+)?(.+?)\s+del\s+(.+?)\s+r\S*l\s+reacciona/i.exec(t))){
-   const i=buscaEn(1,m[2]);if(i!==null){const s=E.riv[i].s,o=mejor(m[1],OBJ.filter(([k])=>D.mons.some(x=>x.of===s&&x.st===k)),.5);if(o)E.riv[i].i=o}return true}
+  // Solo es Mega desde que el juego lo anuncia; antes se calcula con la forma normal
+  if((m=/^(.*?)\s+ha\s+evolucionado\s+a\s+Me.a\S*(.*)$/i.exec(t))){
+   const i=buscaEn(n,lim(m[1]));if(i!==null){const r=(n?E.riv:E.yo)[i],g=D.mons.filter(x=>x.of===r.s&&x.st),c=g.length>1?g.find(x=>x.st.slice(-1)===/([XY])\W*$/i.exec(t)?.[1].toLowerCase()):g[0];r.mega=true;if(c&&!g.some(x=>x.st===r.i))r.i=c.st}return true}
+  if((m=/^\W*(?:\S*La\s+)?(.+?)\s+del?\s+(.+?)\s+reacciona/i.exec(t))){
+   const i=buscaEn(n,lim(m[2]));if(i!==null){const r=(n?E.riv:E.yo)[i],s=r.s,o=mejor(m[1],OBJ.filter(([k])=>D.mons.some(x=>x.of===s&&x.st===k)),.5);if(o){r.i=o;r.mega=true}}return true}
   return rival||/adelante|usado|combate/i.test(t)
  }
  // Cartel lateral de objeto o habilidad: «Baya Zidra / de Farigiraf». A la derecha, el rival
@@ -216,9 +219,9 @@ function panelAuto({root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,frecuentes4
    h=`<section class="pa-sel"><b>Equipo rival</b><div>${E.riv.filter(r=>r?.s).map(r=>`<span>${ic(r.s)}<small>${esc(nom(r.s))}</small></span>`).join('')}</div></section>`
   }else if(E.fase==='c'&&(yo.length||riv.length)){
    const X=riv.map(setRival);
-   h=`<section class="pa-riv">${riv.map((r,k)=>`<div class="pa-r">${ic(r.s)}<div><b>${esc(nomx(X[k]))}</b><ul>${X[k].m.filter(Boolean).map(m=>`<li class="${r.vistos.includes(m)?'si':''}">${esc(mov(m))}</li>`).join('')}</ul></div></div>`).join('')}</section>
-   <section class="pa-yo">${yo.map(r=>{const x=setMio(r),f=k=>({w:E.campo.w?.v,t:E.campo.t?.v,A:{hp:r.ps},B:{hp:riv[k].ps}});
-    return `<div class="pa-m"><div class="pa-cab">${ic(r.s)}<b>${esc(nomx(x))}${x.real?'':' <i title="Movimientos estimados">≈</i>'}</b>${riv.map(q=>ic(q.s,'mini')).join('')}</div>${x.m.filter(Boolean).map(m=>`<div class="pa-mov">${imT(D.moves[m]?.t||'Normal')}<span>${esc(mov(m))}</span>${riv.map((q,k)=>{
+   h=`<section class="pa-riv">${riv.map((r,k)=>`<div class="pa-r">${ic(r.s)}<div><b>${esc(r.mega?nomx(X[k]):nom(r.s))}</b><ul>${X[k].m.filter(Boolean).map(m=>`<li class="${r.vistos.includes(m)?'si':''}">${esc(mov(m))}</li>`).join('')}</ul></div></div>`).join('')}</section>
+   <section class="pa-yo">${yo.map(r=>{const x=setMio(r),f=k=>({w:E.campo.w?.v,t:E.campo.t?.v,A:{hp:r.ps,mg:r.mega?1:0},B:{hp:riv[k].ps,mg:riv[k].mega?1:0}});
+    return `<div class="pa-m"><div class="pa-cab">${ic(r.s)}<b>${esc(r.mega?nomx(x):nom(r.s))}${x.real?'':' <i title="Movimientos estimados">≈</i>'}</b>${riv.map(q=>ic(q.s,'mini')).join('')}</div>${x.m.filter(Boolean).map(m=>`<div class="pa-mov">${imT(D.moves[m]?.t||'Normal')}<span>${esc(mov(m))}</span>${riv.map((q,k)=>{
      if(D.moves[m]?.c==='-')return '<em class="est">–</em>';const g=golpe(x,X[k],m,f(k));if(!g||!g.hi)return '<em class="cero">0</em>';
      return `<em class="${g.lo>=q.ps?'ko':g.hi>=q.ps?'casi':''}">${Math.floor(g.lo)}–${Math.ceil(g.hi)}%</em>`}).join('')}</div>`).join('')}</div>`}).join('')}</section>`
   }
