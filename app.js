@@ -1078,16 +1078,20 @@ function mas(){const c=$('#ma');
   const activo=document.documentElement.classList.toggle('presentacion');
   e.target.setAttribute('aria-pressed',String(activo));toast(activo?'Modo directo activado. Vuelve a Más para salir.':'Modo directo desactivado')
  }};const grupos=[
- ['Aprender y practicar',[['ruta','Ruta a ranked'],['practica','Practicar contra la máquina'],['aprende','Aprende jugando y diccionario'],['combate','Analizar combates']]],
- ['Equipos y cálculos',[['equipo','Crear mi equipo'],['copiar','Equipos de la comunidad'],['copypaste','Importar y exportar'],['dano','Calculadora de daño']]],
- ['Consultas',[['velocidades','Velocidades'],['comparar','Comparar Pokémon'],['pokedex','Pokédex'],['tipos','Tabla de tipos']]],
- ['Competición y actualidad',[['calendario','Próximos torneos'],['usados','Los más usados'],['paises','Por países'],['noticias','Noticias'],['videos','Vídeos']]],
- ['Ayuda',[['chat','Ayuda y preguntas frecuentes'],['ia','Pregunta a una IA']]]
+ ['Entrenamiento',[['ruta','Ruta a ranked'],['practica','Contra la máquina'],['aprende','Aprende y diccionario'],['combate','Analizar combates']]],
+ ['Equipos',[['equipo','Crear equipo'],['copiar','Comunidad'],['copypaste','Importar y exportar'],['dano','Calcular daño']]],
+ ['Consultas',[['pokedex','Pokédex'],['tipos','Tabla de tipos'],['velocidades','Velocidades'],['comparar','Comparar Pokémon']]],
+ ['Competición',[['calendario','Torneos'],['usados','Los más usados'],['paises','Por países'],['noticias','Noticias']]],
+ ['Vídeos y directos',[['videos','Vídeos'],['directos','Panel OBS']],`<button id="pantalla" aria-pressed="${document.documentElement.classList.contains('presentacion')}">Modo directo</button>`],
+ ['Ayuda',[['chat','Preguntas frecuentes'],['ia','Preguntar a la IA']],'<a href="contacto.html">Avisar de un fallo</a>']
  ];
- c.innerHTML=`<h2>Más</h2>${grupos.map(([titulo,enlaces])=>`<div><h3>${titulo}</h3><div class="enlaces8">${enlaces.map(([id,n])=>`<button data-ir="${id}">${n}</button>`).join('')}</div></div>`).join('')}
- <div><h3>Directos</h3><div class="enlaces8"><button data-ir="directos">Para directos · Panel OBS</button><button id="pantalla" aria-pressed="${document.documentElement.classList.contains('presentacion')}">Modo directo en toda la página</button></div></div>
- ${archivoRegulacion()}
- <div class="box"><h3>Guárdala en favoritos</h3><p>En el móvil, abre el menú del navegador y elige «Añadir a pantalla de inicio». Se abre como una app.</p><button id="m-c">Compartir la página</button></div><div class="row"><a class="bt" href="quien-soy.html">Quién soy</a><a class="bt" href="contacto.html">Avisar de un fallo</a><a class="bt" href="privacidad.html">Privacidad</a></div>`;$$('[data-ir]',c).forEach(b=>b.onclick=()=>ir(b.dataset.ir));$('#m-c').onclick=()=>comparte('Entrenador Champions',BASE)}
+ c.innerHTML=`<h2>Más</h2>
+ <div class="temasMas">${grupos.map(([titulo,enlaces,extra=''])=>`<div><h3>${titulo}</h3>
+ <div class="accionesMas">${enlaces.map(([id,n])=>`<button data-ir="${id}">${n}</button>`).join('')}${extra}</div></div>`).join('')}
+ <div class="sitioMas"><h3>Esta página</h3><div class="accionesMas">
+ <button id="m-c">Compartir</button><details><summary>Guardar</summary><p>Guárdala en favoritos. En el móvil, abre el menú del navegador y elige «Añadir a pantalla de inicio». Se abre como una app.</p></details>
+ <a href="quien-soy.html">Quién soy</a><a href="privacidad.html">Privacidad</a></div></div>
+ ${archivoRegulacion()}</div>`;$$('[data-ir]',c).forEach(b=>b.onclick=()=>ir(b.dataset.ir));$('#m-c').onclick=()=>comparte('Entrenador Champions',BASE)}
 // ---------- IA conectada por el visitante ----------
 // La clave solo vive en esta pestaña (sessionStorage) y va directa a la empresa de la IA.
 const IAS={gemini:{n:'Gemini (Google)',k:'https://aistudio.google.com/apikey',m:async k=>{const r=await pide('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200',{headers:{'x-goog-api-key':k}});const v=r.models.filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace('models/','')),f=v.filter(x=>/^gemini-[\d.]+-flash$/.test(x)).sort((a,b)=>parseFloat(b.slice(7))-parseFloat(a.slice(7)));return f[0]||v.find(x=>/flash/.test(x))||v[0]},
