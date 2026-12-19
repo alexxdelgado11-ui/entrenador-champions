@@ -335,8 +335,9 @@ function panelAuto({root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,frecuentes4
   return o
  }
  function cambio(t,n){
-  const m=/^(.{4,80}?)\s+del?\s+(.+)$/i.exec(t),qs=m?cuales(m[1]):[];if(!qs.length)return false;
-  const w=m[2].split(/\s+/);let top=null,sim=.6,tope=/\bpuede\b/i.test(m[2]);
+  const m=/^(.{4,80}?)\s+de([l1i]?)\s+(.+)$/i.exec(t),qs=m?cuales(m[1]):[];if(!qs.length)return false;
+  if(m[2])n=1;   // el juego escribe «del Charizard» para el rival y «de Scrafty» para los míos: vale aunque «rival» salga torcido
+  const w=m[3].split(/\s+/);let top=null,sim=.6,tope=/\bpuede\b/i.test(m[3]);
   for(let j=1;j<w.length;j++){const c=norma(w.slice(j).join(''));for(const [re,no] of [[/^/,0],[/^ha/,0],[/^han/,0],[/^h/,0],[/^noh?a?n?/,1]])if(re.test(c)){const z=c.replace(re,'');for(const [f,x] of VERBOS){const p=parecido(z,f);if(p>sim){sim=p;top={j,x,no}}}}}
   if(tope)top={j:Math.max(1,w.findIndex(p=>/^(ya|no)$/i.test(p))),x:0,no:1};
   if(!top)return true;cuadroBo=cuadro;
