@@ -52,14 +52,41 @@ function panelDirecto({root,elegido4,opMon,elige,nom,legal,listaMov,teams,cur,go
  <p id="reglas"></p>
  <small>Daño estimado con los sets disponibles, sin clima ni ayudas. «Estado» no quita PS directamente.</small>
  <p id="conexion" role="status"></p></div>`}
- ${host?`<details class="box" id="cajaIA" open><summary>Leer la partida con IA · Recomendado</summary>
+ ${host?`<details class="box" id="cajaIA" open><summary>Leer la partida con IA (Gemini) · Recomendado</summary>
  <div class="lector">
- <p>La IA mira la ventana del juego cada pocos segundos y rellena el panel: tu equipo, el del rival, los elegidos, quién está en el campo, los PS y los movimientos que usa el rival. Lo que corrijas a mano tiene prioridad.</p>
- <ol class="ul"><li>Crea una clave gratis en <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> y pégala aquí. Se guarda solo en este navegador y no va en los enlaces de OBS ni del móvil.</li><li>En OBS, clic derecho en la fuente del juego → «Abrir proyector de la fuente» en ventana.</li><li>Pulsa «Leer con IA» y comparte esa ventana.</li></ol>
- <div class="grid"><label>Clave de Gemini<input id="iaClave" type="password" autocomplete="off" spellcheck="false" placeholder="Pega aquí tu clave"></label><label>Leer cada<select id="iaCada"><option value="4">4 s</option><option value="6" selected>6 s</option><option value="10">10 s</option><option value="15">15 s</option></select></label></div>
- <details><summary>Opciones avanzadas</summary><label>Modelo<input id="iaModelo" autocomplete="off" spellcheck="false"></label><button id="iaBorrar" class="lk">Borrar la clave de este navegador</button></details>
- <label><input id="iaInvertir" type="checkbox"> Mi equipo sale a la derecha</label>
- <button id="iaLeer" class="go">Leer con IA</button><video muted playsinline hidden id="iaVideo"></video><p role="status" id="iaAviso"></p></div></details>
+ <p>La IA mira la ventana del juego cada pocos segundos y rellena sola el panel: tu equipo y el del rival en la selección, tus elegidos, quién está en el campo, los PS y los movimientos que usa el rival. Lo que corrijas a mano siempre manda. Es gratis con una cuenta de Google.</p>
+ <details open><summary>Paso 1 · Consigue tu clave gratis (2 minutos, solo la primera vez)</summary><ol class="ul">
+  <li>Entra en <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio → API keys</a> con tu cuenta de Google y acepta las condiciones si te las pide.</li>
+  <li>Pulsa <b>«Create API key»</b> (Crear clave de API). Si te pide un proyecto, elige el que te ofrece o crea uno nuevo.</li>
+  <li>Copia la clave (empieza por <b>AIza…</b>) y pégala abajo. Pulsa <b>«Probar clave»</b>: debe salir «Clave correcta».</li>
+  <li>La clave se guarda <b>solo en este navegador</b>. No va en los enlaces de OBS ni del móvil. No la enseñes en directo.</li></ol></details>
+ <div class="grid"><label>Clave de Gemini<input id="iaClave" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…"></label><label>Leer cada<select id="iaCada"><option value="5">5 s · más rápido</option><option value="8" selected>8 s · recomendado</option><option value="12">12 s</option><option value="20">20 s · gasta menos</option></select></label></div>
+ <div class="row"><button id="iaProbar">Probar clave</button><button id="iaBorrar">Borrar clave</button></div>
+ <details open><summary>Paso 2 · Prepara la ventana del juego en OBS</summary><ol class="ul">
+  <li>Necesitas ver el juego en el ordenador: consola → capturadora → OBS, como siempre en tus directos.</li>
+  <li>En OBS, clic derecho sobre la fuente de la capturadora → <b>«Proyector en ventana (fuente)»</b>. Se abre una ventana solo con el juego, sin tus capas.</li>
+  <li>Hazla grande (mínimo 1280 de ancho) y <b>no la minimices</b>: si está minimizada, el navegador recibe la imagen en negro. Puedes dejarla detrás de otras ventanas.</li></ol></details>
+ <details open><summary>Paso 3 · Empieza a leer</summary><ol class="ul">
+  <li>Usa Chrome o Edge en el ordenador y deja esta pestaña abierta durante el directo.</li>
+  <li>Pulsa <b>«Leer con IA»</b>. En la ventana que sale, abre la pestaña <b>«Ventana»</b>, elige la del proyector de OBS y pulsa <b>«Compartir»</b>.</li>
+  <li>Abajo verás la última imagen que ha leído y lo que ha entendido. En la selección rellena los dos equipos y tus elegidos. En el combate cambia los Pokémon del campo, los PS y los movimientos del rival (✓).</li>
+  <li>Para parar, pulsa <b>«Detener lectura»</b> o «Dejar de compartir» en el navegador.</li></ol></details>
+ <label><input id="iaInvertir" type="checkbox"> Mi equipo sale a la derecha en la selección</label>
+ <button id="iaLeer" class="go">Leer con IA</button><p role="status" id="iaAviso"></p>
+ <div id="iaVista" hidden><p><b>Última lectura</b></p><canvas id="iaMini" width="320" height="180" style="width:100%;max-width:360px;border-radius:12px;background:#0b0620"></canvas><ul class="ul" id="iaResumen"></ul></div>
+ <video muted playsinline hidden id="iaVideo"></video>
+ <details><summary>Opciones avanzadas</summary>
+  <label>Modelo de Gemini<input id="iaModelo" list="iaModelos" autocomplete="off" spellcheck="false"></label><datalist id="iaModelos"></datalist>
+  <small>«Probar clave» rellena esta lista con los modelos de tu cuenta y elige uno «flash» si el actual no existe. Los «flash-lite» son más rápidos y aguantan más lecturas por minuto; los «flash» aciertan más.</small></details>
+ <details><summary>Si algo falla</summary><ul class="ul">
+  <li><b>«La clave no es válida»</b>: cópiala otra vez entera desde AI Studio, sin espacios.</li>
+  <li><b>«Límite de la IA alcanzado»</b>: el plan gratis permite pocas lecturas por minuto. Sube «Leer cada» a 12 o 20 s, o elige un modelo «flash-lite».</li>
+  <li><b>La imagen sale negra</b>: el proyector de OBS está minimizado, o el navegador necesita permiso para grabar la pantalla (en Mac: Ajustes del Sistema → Privacidad → Grabación de pantalla).</li>
+  <li><b>Confunde mi equipo con el del rival</b>: marca o desmarca «Mi equipo sale a la derecha».</li>
+  <li><b>Pone un Pokémon mal</b>: tócalo en el panel y corrígelo. Esa casilla ya no la cambia la IA.</li>
+  <li><b>Va lento con la pestaña en segundo plano</b>: es normal que tarde algo más; no cierres la pestaña ni la ventana del navegador.</li></ul></details>
+ <small>Se envía a Google una captura reducida de la ventana compartida, solo mientras lees. Revisa los <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener">términos de la API de Gemini</a>.</small>
+ </div></details>
  <details class="box"><summary>Leer sin IA · Lector de texto en pruebas</summary>
  <div class="lector"><p>Si no tienes clave, este lector busca nombres escritos en la ventana compartida. Falla más con apodos y dibujos, y no lee los PS.</p>
  <label><input id="invertir" type="checkbox"> Mi equipo sale a la derecha</label>
