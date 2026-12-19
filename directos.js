@@ -7,7 +7,7 @@ function panelDirecto({root,elegido4,opMon,elige,nom,legal,listaMov,teams,cur,go
  const key=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
  const sala=host?key():params.get('sala'),clave=host?key():params.get('mando');
  const valido=x=>/^[a-f0-9]{32}$/.test(x||'');
- const nuevaPartida=()=>({ranked:false,a:0,b:0,i:0,j:0,i2:1,j2:1,ms:0,inicio:0,fase:'s',dob:1,el:[[],[]],ps:[[100,100,100,100,100,100],[100,100,100,100,100,100]],t0:0,dur:90});
+ const nuevaPartida=()=>({ranked:false,a:0,b:0,i:0,j:0,i2:1,j2:1,ms:0,inicio:0,fase:'s',dob:1,el:[[],[]],ps:[[100,100,100,100,100,100],[100,100,100,100,100,100]],t0:0,dur:90,op:35});
  let base=Math.max(0,teams.indexOf(cur)),partida=nuevaPartida();
  let lado=[teams[base],teams[base===0?1:0]||teams[0]],vertical=params.has('vertical');
  const paquete=()=>({...partida,e:lado.map(t=>codifica({name:'',mons:t.mons})),reg});
@@ -19,6 +19,7 @@ function panelDirecto({root,elegido4,opMon,elige,nom,legal,listaMov,teams,cur,go
   if(!['s','c'].includes(p.fase))p.fase=d.fase;
   if(p.dob!==0&&p.dob!==1)p.dob=d.dob;
   if(!entero(p.dur,10,300))p.dur=d.dur;
+  if(!entero(p.op,0,100))p.op=d.op;
   if(!Array.isArray(p.el)||p.el.length!==2||!p.el.every(l=>Array.isArray(l)&&l.length<=4&&l.every(v=>entero(v,0,5))&&new Set(l).size===l.length))p.el=d.el;
   if(!Array.isArray(p.ps)||p.ps.length!==2||!p.ps.every(l=>Array.isArray(l)&&l.length===6&&l.every(v=>typeof v==='number'&&v>=0&&v<=100)))p.ps=d.ps;
   return p
@@ -47,7 +48,7 @@ function panelDirecto({root,elegido4,opMon,elige,nom,legal,listaMov,teams,cur,go
  ${botonera}
  <div id="correcciones" class="corregir"></div>
  <div id="vida" class="dir-vida"></div>
- ${host?'<div class="grid"><label>Partida<select id="modoSerie"><option>Bo3 · Al mejor de tres</option><option>Ranked · Sin marcador</option></select></label><label>Tiempo de selección<select id="duracion"><option value="60">60 s</option><option value="90" selected>90 s</option><option value="120">120 s</option></select></label></div>':''}
+ ${host?'<div class="grid"><label>Partida<select id="modoSerie"><option>Bo3 · Al mejor de tres</option><option>Ranked · Sin marcador</option></select></label><label>Tiempo de selección<select id="duracion"><option value="60">60 s</option><option value="90" selected>90 s</option><option value="120">120 s</option></select></label><label>Fondo de los paneles<select id="opacidad"><option value="15">Casi invisible</option><option value="35" selected>Sutil</option><option value="60">Medio</option><option value="85">Opaco</option></select></label></div>':''}
  <p id="reglas"></p>
  <small>Daño estimado con los sets disponibles, sin clima ni ayudas. «Estado» no quita PS directamente.</small>
  <p id="conexion" role="status"></p></div>`}
@@ -117,33 +118,37 @@ function panelDirecto({root,elegido4,opMon,elige,nom,legal,listaMov,teams,cur,go
  }
  // Escena de combate: el centro queda libre para el juego.
  function combate(){
-  const mios=activos(0),suyos=activos(1);
-  // El rival enseña sus seis hasta que se conocen sus elegidos; los vistos van marcados.
+  const mios=activos(0),suyos=activos(1),def=lado[0].mons[partida.i];
+  // Tiras mínimas: dibujo y barra de vida, sin caja. El rival enseña sus seis hasta conocer sus elegidos.
   const tira=n=>{const lista=partida.el[n].length&&(!n||partida.el[n].length===cupo())?partida.el[n]:lado[n].mons.map((_,k)=>k);
-   return `<div class="tira ${n?'rival':'yo'}"><div class="cab-tira"><b>${n?'Rival':'Mi equipo'}</b><small>Quedan ${lista.filter(k=>partida.ps[n][k]>0).length}/${lista.length}</small></div><div>${lista.map(k=>{const x=lado[n].mons[k],v=partida.ps[n][k];
-    return `<button data-lado="${n}" data-indice="${k}" aria-pressed="${activos(n).includes(k)}" aria-label="${esc(nomx(x))}" class="${v<=0?'ko':''}${n&&partida.el[1].includes(k)?' visto':''}">${fx(x,44)}${barra(v)}${n?'':`<small>${vidaTxt(0,k)}</small>`}</button>`}).join('')}</div></div>`};
-  const tarjetaMia=k=>{const x=lado[0].mons[k],v=partida.ps[0][k];return `<div class="activo yo"><span class="dib">${fx(x,80)}</span><div class="dat"><b>${esc(nomx(x))}</b>${tipos(x)}${barra(v)}<strong>${vidaTxt(0,k)}</strong></div></div>`};
-  const tarjetaRival=k=>{const x=completo(lado[1].mons[k]),v=partida.ps[1][k],vistos=Array.isArray(partida.vistos?.[k])?partida.vistos[k]:[];
-   const def=lado[0].mons[partida.i];
-   return `<div class="activo rival"><div class="cab"><span class="dib">${fx(x,64)}</span><div class="dat"><b>${esc(nomx(x))}</b>${tipos(x)}${barra(v)}<strong>${vidaTxt(1,k)}</strong></div></div>
-   <div class="info"><span>Objeto <b>?</b></span><span>Habilidad <b>?</b></span></div>
-   <div class="suyos"><small>Te puede hacer a ${esc(nomx(def))}</small>${x.m.filter(Boolean).map(m=>{const g=golpe(x,def,m),visto=vistos.includes(m);
-    return `<div class="${visto?'visto':''}"><span>${visto?'✓':'≈'} ${imT(D.moves[m]?.t||'Normal')}${esc(mov(m))}</span><b>${estado(m)?'Estado':g?Math.floor(g.lo)+'–'+Math.ceil(g.hi)+' %':'—'}</b></div>`}).join('')}</div></div>`};
-  const atacante=completo(lado[0].mons[partida.i]);
+   return `<div class="tira ${n?'rival':'yo'}">${lista.map(k=>{const x=lado[n].mons[k],v=partida.ps[n][k];
+    return `<button data-lado="${n}" data-indice="${k}" aria-pressed="${activos(n).includes(k)}" aria-label="${esc(nomx(x))}" class="${v<=0?'ko':''}${n&&partida.el[1].includes(k)?' visto':''}">${fx(x,40)}${barra(v)}</button>`}).join('')}</div>`};
+  const ficha=(n,k)=>{const x=lado[n].mons[k],v=partida.ps[n][k];
+   return `<div class="cab"><span class="dib">${fx(x,56)}</span><b>${esc(nomx(x))}</b>${tipos(x)}<strong>${vidaTxt(n,k)}</strong>${barra(v)}</div>`};
+  const tarjetaRival=k=>{const x=completo(lado[1].mons[k]),vistos=Array.isArray(partida.vistos?.[k])?partida.vistos[k]:[];
+   const golpes=x.m.filter(m=>m&&!estado(m)).map(m=>[m,golpe(x,def,m)]).filter(([,g])=>g&&g.hi).sort((p,q)=>q[1].hi-p[1].hi);
+   const peligro=golpes[0];
+   return `<div class="activo rival">${ficha(1,k)}
+   ${vistos.length?`<div class="vistos">${vistos.map(m=>`<span>✓ ${esc(mov(m))}</span>`).join('')}</div>`:''}
+   ${peligro&&def?`<small class="peligro">Te puede hacer ${Math.floor(peligro[1].lo)}–${Math.ceil(peligro[1].hi)} % con ${esc(mov(peligro[0]))}</small>`:''}</div>`};
+  const atacante=completo(def);
   const movs=atacante?atacante.m.filter(Boolean).map(m=>{const t=D.moves[m]?.t||'Normal';
-   const cifras=suyos.map(k=>{const g=golpe(atacante,lado[1].mons[k],m);return `<span class="dano">${estado(m)?'<b>Estado</b>':g?`<b>${g.lo.toFixed(1)}–${g.hi.toFixed(1)} %</b><small>${esc(koCorto(g))}</small>`:'<b>Sin daño</b>'}${suyos.length>1?`<em>${esc(nomx(lado[1].mons[k]))}</em>`:''}</span>`}).join('');
-   return `<div class="mov"><div class="cifras">${cifras}</div><div class="pastilla">${imT(t)}<b>${esc(mov(m))}</b><small>${D.moves[m]?.c==='P'?'Físico':D.moves[m]?.c==='S'?'Especial':'Estado'}${D.moves[m]?.p?' · '+D.moves[m].p:''}</small></div></div>`}).join(''):'';
+   const cifras=estado(m)?'<span class="dano est">Estado</span>':suyos.map(k=>{const g=golpe(atacante,lado[1].mons[k],m);
+    if(!g||!g.hi)return '<span class="dano cero">0 %</span>';
+    const ko=g.ko?.n===1&&g.ko.chance>0;
+    return `<span class="dano${ko?' ko':''}" title="${esc(koTxt(g))}"><span>${Math.floor(g.lo)}–${Math.ceil(g.hi)}<i>%</i></span>${ko?`<em>KO${g.ko.chance<1?' '+Math.round(g.ko.chance*100)+'%':''}</em>`:''}</span>`}).join('');
+   return `<div class="mov">${imT(t)}<b>${esc(mov(m))}</b>${cifras}</div>`}).join(''):'';
   return `<div class="esc-com">
   <div class="c-eq">${tira(0)}</div>
-  <div class="c-riv"><div class="riv-activos n${suyos.length}">${suyos.map(tarjetaRival).join('')}</div>${tira(1)}</div>
-  <div class="c-act"><div class="barra-info">${marca()}<time class="tiempo"></time></div>${mios.map(tarjetaMia).join('')}</div>
-  <div class="c-mov"><div class="cab-mov">${atacante?`Movimientos de ${esc(nomx(atacante))}${suyos.length?' · contra '+suyos.map(k=>esc(nomx(lado[1].mons[k]))).join(' y '):''}`:''}</div>${movs||'<p>Movimientos pendientes</p>'}</div>
+  <div class="c-riv">${suyos.map(tarjetaRival).join('')}${tira(1)}</div>
+  <div class="c-act"><div class="barra-info">${marca()}<time class="tiempo"></time></div>${mios.map(k=>`<div class="activo yo">${ficha(0,k)}</div>`).join('')}</div>
+  <div class="c-mov">${suyos.length>1?`<div class="cab-mov"><span></span>${suyos.map(k=>`<small>${esc(nomx(lado[1].mons[k]))}</small>`).join('')}</div>`:''}${movs||'<p>Movimientos pendientes</p>'}</div>
   </div>`
  }
  const koCorto=g=>koTxt(g).replace('Necesita muchos golpes','Muchos golpes').replace('KO posible en','KO en').replace(/ golpes?$/,'').replace('KO seguro en 1','KO seguro');
  function pintar(){
   const {a,b,ranked}=partida;
-  duelo.className=partida.fase==='c'?'fase-c':'fase-s';
+  duelo.className=partida.fase==='c'?'fase-c':'fase-s';duelo.style.setProperty('--op',partida.op/100);
   duelo.innerHTML=partida.fase==='c'?combate():seleccion();
   tick();if(obs)return;
   get('reglas').textContent=(partida.fase==='c'?'Combate · Toca un Pokémon de las tiras para sacarlo al campo.':'Selección · Toca tus Pokémon en orden. '+(partida.dob?'Los dos primeros salen':'El primero sale')+' al campo.')+(ranked?' Ranked, sin marcador.':' Bo3, gana quien llega a dos.')+(partida.estimado?' Rival: ≈ estimado, ✓ visto en pantalla.':'');
@@ -330,6 +335,7 @@ function panelDirecto({root,elegido4,opMon,elige,nom,legal,listaMov,teams,cur,go
   detener.push(lectorIA({get,nombres:especies,ataques,aplicar,equipos:()=>lado.map(t=>t.mons.map(x=>x.s))}));
   get('modoSerie').onchange=e=>{partida.ranked=!!e.target.selectedIndex;accion('serie')};
   get('duracion').onchange=e=>{partida.dur=+e.target.value;pintar();emitir()};
+  get('opacidad').onchange=e=>{partida.op=+e.target.value;pintar();emitir()};
   ['equipoA','equipoB'].forEach((id,n)=>get(id).onchange=e=>{
    bloqueos[n].clear();if(n){partida.estimado=false;partida.vistos={}}lado[n]=teams[Number(e.target.value)];if(!n)propio=lado[0];
    partida[n?'j':'i']=0;partida[n?'j2':'i2']=1;partida.el[n]=[];partida.ps[n]=[100,100,100,100,100,100];pintar();emitir()
