@@ -65,3 +65,8 @@
 #panelauto a.pa-accion:focus-visible{outline:3px solid currentColor;outline-offset:-6px}
 #panelauto a.pa-accion:hover{text-decoration:underline}
 @media(max-width:760px){#panelauto a.pa-accion{width:100%}.pa-guia ol,.pa-guia ul{padding-left:1.4em}}
+
+.pa-guia .pa-pasos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:16px 0}
+.pa-guia .pa-pasos h3{margin:0 0 6px;font-size:1rem}
+#panelauto .pa-pasos a.pa-accion{width:100%}
+@media(max-width:760px){.pa-guia .pa-pasos{grid-template-columns:minmax(0,1fr);gap:12px}}
