@@ -167,6 +167,15 @@ body:is([data-tab=inicio],[data-tab=dano]) #nav{bottom:0;background:#200a4d;bord
 #d-o:empty{display:none}
 #d-o{font-size:14px;font-weight:600}
 @media(max-width:759px){
+ #da .mvs button{min-height:44px;padding:4px 5px;gap:2px;font-size:14px;line-height:1.2}
+ #da .mvs .cat{display:none}
+ #da .mvs .prio3{font-size:11px;padding:0 3px;margin-left:3px}
+ #da .mvs output{font-size:16px}
+ #da .mvs .t{font-size:12px;padding:1px 4px}
+ #da .mvs .t img{display:none}
+ #da .mvs button.estado{align-self:center;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:4px}
+ #da .mvs .estado>small{display:none}
+ #da .mvs .estado output{font-size:12px}
  .st3 .lg{display:none}
  .st3 .ct{display:inline}
  .st3 label{line-height:1.1}
