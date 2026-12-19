@@ -676,7 +676,7 @@ function rotaciones(){
  pintar();Emisiones.inicio(online,NV.canales||[]);
  let vueltas=0;
  relojInicio=setInterval(()=>{
-  if(!videos.isConnected||U.tab!=='inicio'&&!movil7())return clearInterval(relojInicio);
+  if(!videos.isConnected||U.tab!=='inicio')return clearInterval(relojInicio);
   if(document.hidden){vueltas=9;return}
   if(++vueltas%10===0)Emisiones.inicio(online,NV.canales||[]);
   if(parado)return;
@@ -1426,10 +1426,15 @@ function monta7(){
  for(const [id,nombre] of Object.entries(saltos)){
   const b=document.createElement('button');b.textContent=nombre;b.onclick=()=>ir(id);atajos.append(b)
  }
- $('#in .hero').after(atajos,caja);
+ if(U.tab==='inicio')$('#in .hero').after(atajos,caja);
+ else $('#s-inicio').after(atajos,caja);
  sincroniza7()
 }
 function sincroniza7(){
+ // Al salir de Inicio, conserva la navegación móvil fuera de la portada oculta.
+ if(U.tab!=='inicio'&&$('#s-inicio').contains($('#bloques7'))){
+  $('#s-inicio').after($('#saltos7'),$('#bloques7'))
+ }
  for(const id of Object.keys(orden7)){
   $('#abrir7-'+id).setAttribute('aria-expanded',String(id===U.tab));
   $('#s-'+id).classList.toggle('on',id===U.tab)
@@ -1439,8 +1444,6 @@ pantalla7.addEventListener('change',()=>{
  if(!arrancada||U.tab==='directos')return;
  $('#rutas5').hidden=movil7()||U.tab==='inicio';
  if(movil7()){
-  $('#s-inicio').classList.add('on');
-  if(!$('#i-c'))inicio();
   monta7();
   $('#abrir7-'+U.tab)?.scrollIntoView({block:'start'})
  }else{
@@ -1453,15 +1456,13 @@ function ir(t,h){
  if(!h&&FUERA&&location.hash!=='#'+t){
   try{history.replaceState({...history.state,ec5:{...antes,y:scrollY}},'')}catch{}
  }
- panel4();$('#nombre4').value='';clearInterval(reloj3);if(!pantalla7.matches||t.startsWith('directos'))clearInterval(relojInicio);if(salirDirecto){salirDirecto();salirDirecto=null}if(/^directos\?/.test(t))t='directos';if(/^e=/.test(t)){ir('equipo',1);return recibe(t)}if(/^eq-/.test(t)){const i=t.slice(3);ir('copiar',1);return verEq(i)}let a=t;if(t==='torneos')U.to='portada';if(ALI[t]){const q=ALI[t];if(q[1])U[q[1]]=q[2];t=q[0]}else if(t==='equipo'&&!h)U.eq='mios';U.tab=V[t]?t:'inicio';document.body.dataset.tab=U.tab;
+ panel4();$('#nombre4').value='';clearInterval(reloj3);clearInterval(relojInicio);if(salirDirecto){salirDirecto();salirDirecto=null}if(/^directos\?/.test(t))t='directos';if(/^e=/.test(t)){ir('equipo',1);return recibe(t)}if(/^eq-/.test(t)){const i=t.slice(3);ir('copiar',1);return verEq(i)}let a=t;if(t==='torneos')U.to='portada';if(ALI[t]){const q=ALI[t];if(q[1])U[q[1]]=q[2];t=q[0]}else if(t==='equipo'&&!h)U.eq='mios';U.tab=V[t]?t:'inicio';document.body.dataset.tab=U.tab;
  if(!movil7())desmonta7();
  else if(U.tab!=='inicio'){
-  if(!$('#i-c'))inicio();
-  else if(!$('#bloques7'))rotaciones();
   monta7();sincroniza7()
  }
  $('#rutas5').hidden=movil7()||U.tab==='inicio';$('#duelo5').hidden=U.tab==='comparar';
- $$('main>section').forEach(s=>s.classList.toggle('on',s.id==='s-'+U.tab||movil7()&&s.id==='s-inicio'));const nv=['chat','ayuda','copypaste'].includes(a)||['ruta','practica','directos','ia','aprende','combate','tablas','comparar'].includes(U.tab)?'mas':U.tab;$$('#nav button').forEach(b=>b.dataset.n===nv?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));document.title=(TIT[U.tab]?tr(TIT[U.tab])+' · ':'')+'Entrenador Champions'+(TIT[U.tab]?'':': '+tr('equipos, ID y calculadora de daño'));pintaTab();
+ $$('main>section').forEach(s=>s.classList.toggle('on',s.id==='s-'+U.tab));const nv=['chat','ayuda','copypaste'].includes(a)||['ruta','practica','directos','ia','aprende','combate','tablas','comparar'].includes(U.tab)?'mas':U.tab;$$('#nav button').forEach(b=>b.dataset.n===nv?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));document.title=(TIT[U.tab]?tr(TIT[U.tab])+' · ':'')+'Entrenador Champions'+(TIT[U.tab]?'':': '+tr('equipos, ID y calculadora de daño'));pintaTab();
  try{
   const x='#'+(ALI[a]||V[a]?a:'inicio'),cambia=!h&&location.hash!==x;
   const ec5={atras:cambia&&FUERA||!!antes?.atras,px:U.px,fx:U.fx,y:h?antes?.y||0:0};
