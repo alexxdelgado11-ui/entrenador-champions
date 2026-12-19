@@ -27,6 +27,8 @@
 #pa .pa-mov em.ko{background:#c1fa58;color:#1b0a3d}
 #pa .pa-r em.ko{background:#ff7088}
 #pa .pa-mov.usado span{color:#c1fa58;font-weight:700;letter-spacing:-.02em}
+/* Del set recomendado, sin confirmar todavía */
+#pa .pa-mov.supuesto span{color:#bdb3d8}
 /* El rival ocupa de 112 a 376: justo debajo empieza el botón «Historial» del juego */
 #pa:not(.vertical) .pa-r{padding:1px 10px;height:130px;box-sizing:border-box}
 #pa:not(.vertical) .pa-r .pa-cab{min-height:28px;height:28px}
