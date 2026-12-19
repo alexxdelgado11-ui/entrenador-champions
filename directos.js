@@ -38,7 +38,7 @@ function panelDirecto({root,elegido4,opMon,elige,nom,legal,listaMov,teams,cur,go
   lado=par;partida=p;return true
  }
  if(host?!lado[0]:!valido(sala)||!leerSeguro()){
-  root.innerHTML='<p>Faltan equipos de esta regulación. Vuelve a Para directos y genera un enlace nuevo.</p><a href="#inicio">Inicio</a>';return
+  root.innerHTML='<p>Faltan equipos de esta regulación. Abre el panel manual y genera un enlace nuevo.</p><a href="#directos?manual=1">Abrir el panel manual</a>';return
  }
  function leerSeguro(){try{return leer(JSON.parse(params.get('p')))}catch{return false}}
  const opciones=idx=>[false,true].map(ejemplo=>{
