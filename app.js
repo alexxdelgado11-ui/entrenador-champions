@@ -714,11 +714,11 @@ function tDest(){const z=$('#i-d'),L=seleccionInicio();if(!z)return;if(!L.length
  $('#i-ds').onclick=()=>{U.px=x.s;U.pq='';ir('pokedex')};$('#i-d1').onclick=()=>{U.de--;tDest();$('#i-d1').focus()};$('#i-d2').onclick=()=>{U.de++;tDest();$('#i-d2').focus()}}
 const seisOk=b=>Array.from({length:6},(_,i)=>{const x=Array.isArray(b)?b[i]:null;return typeof x==='string'&&P[x]?x:null});
 const torT=e=>{const p=e.ins&&new Date(e.ins)>new Date(),[a,b,h]=dd(p?e.ins:e.t),s=estado(e);return `<article class="po to1"><div class="to2"><span class="fe1"><b data-nt>${a}</b><span data-nt>${b}</span></span><div><small>${p?'Se abre la inscripción':'Próximo torneo'}</small><h3 data-nt>${esc(nomT(e.n))}</h3></div></div><p><b>${cuando(p?e.ins:e.t)}</b> · <span data-nt>${h}</span></p><span class="row">${paisT(e.pais)}<a class="bt v" href="${esc(e.url)}" target="_blank" rel="noopener">${s==='abierta'?'Apuntarme':'Ver torneo'}</a></span><button class="lk" data-ir="calendario">Ver todos los torneos</button></article>`};
-function inicio(){desmonta7();const c=$('#in'),bo=seisOk(U.bo??ls.g('borr',null)),hay=bo.filter(Boolean).length,six=bo.map(x=>{if(!x)return {m:null};const m=forma(deMon(x));return {m,ms:!!m.of}}),T=vivos(),ofi=T.find(e=>e.of&&e.ins&&new Date(e.ins)-Date.now()<4*864e5)||T.find(e=>e.of&&new Date(e.t)-Date.now()<8*864e5)||T.find(e=>estado(e)==='abierta')||T[0],n=NOT[0],id=EQ.filter(e=>e.codigo&&!e.arch).length,top=M.uso.slice(0,5),pc=(NV.paises||[]).filter(p=>p.resumen);
+function inicio(){desmonta7();const c=$('#in'),bo=seisOk(U.bo??ls.g('borr',null)),hay=bo.filter(Boolean).length,six=bo.map(x=>{if(!x)return {m:null};const m=forma(deMon(x));return {m,ms:!!m.of}}),T=vivos(),ofi=T.find(e=>e.of&&e.ins&&new Date(e.ins)-Date.now()<4*864e5)||T.find(e=>e.of&&new Date(e.t)-Date.now()<8*864e5)||T.find(e=>estado(e)==='abierta')||T[0],n=NOT[0],id=resumenComunidad().codigos,top=M.uso.slice(0,5),pc=(NV.paises||[]).filter(p=>p.resumen);
  c.innerHTML=`<div class="hero"><div class="he"><h2>${hay===6?'Equipo completo':hay?`Van ${hay} de 6`:'Crea tu equipo'}</h2><p>La página fácil para jugar a Pokémon Champions: crea tu equipo, copia equipos con ID y mira cuánto daño haces. Sin palabras raras.</p><div class="row"><button class="go" id="i-a">${hay?'Seguir eligiendo':'Crear mi equipo'}</button><button class="gh" id="i-e">${hay?'Vaciar':'Copiar uno ya hecho'}</button></div></div><canvas id="i-c" aria-hidden="true"></canvas><div class="sr">${six.map((o,i)=>`<button data-mi="${i}">${o.m?esc(o.m.e):'Elegir Pokémon'}</button>`).join('')}</div></div>
  <div class="row pc7"><a class="bt v" href="#practica">Practicar contra la máquina</a><a class="bt" href="#ruta">Ruta a ranked</a><a class="bt entra-live" href="#directos">Ver daño en directo OBS</a><a class="bt" href="#ia">Pregunta a una IA</a><a class="bt" href="#aprende">Aprende jugando</a></div>
  <div class="mos">
- <article class="po lim an" id="i-comunidad" data-ir="copiar"><h3>Equipos de la comunidad</h3><p>${id?`<b>${id}</b> <span>con ID para meterlos en el juego en segundos.</span>`:'Elige el que te guste y empieza a jugar.'}</p>
+ <article class="po lim an" id="i-comunidad" data-ir="copiar"><h3>Equipos de la comunidad</h3><p>${id?`<b>${id}</b> <span>códigos para copiar.</span>`:'Elige el que te guste y empieza a jugar.'}</p>
  <div id="i-seis"></div>
  <div class="row"><button>Ver equipos</button><button class="fl" data-paso="-1" aria-label="Equipo anterior">‹</button><button class="fl" data-paso="1" aria-label="Equipo siguiente">›</button></div></article>
  ${ofi?torT(ofi):`<article class="po to1"><h3>Torneos</h3><p>Ahora no hay torneos en la lista.</p></article>`}
@@ -942,13 +942,17 @@ function sinIdRepetido(lista){
   vistos.add(id);return true
  })
 }
+function resumenComunidad(){
+ const visibles=sinIdRepetido(M.equipos);
+ return {equipos:visibles.length,codigos:visibles.filter(e=>e.codigo).length}
+}
 const FC=()=>U.fc??={es:'',ti:'',pk:'',mg:'',df:'',fe:'',id:0,ar:0,n:12};
 const filtra=()=>{const f=FC(),hace=f.fe?Date.now()-f.fe*864e5:0;return EQ.filter(e=>e.arch===!!f.ar&&(!f.or||f.or===e.origen)&&(!f.ev||nk(e.evento)===nk(f.ev))&&(!f.desde||e.fecha&&e.fecha>=f.desde)&&(!f.hasta||e.fecha&&e.fecha<=f.hasta)&&(!f.bus||nk(e.nombre,e.codigo,e.autor,e.evento,e.fuente,...e.m.map(x=>nomx(x))).includes(nk(f.bus)))&&dePais(e.pais,U.pa)&&(!f.es||e.est.includes(f.es))&&(!f.ti||e.tipo===f.ti)&&(!f.pk||e.m.some(x=>x.s===f.pk))&&(!f.mg||(f.mg==='0'?!e.m.some(x=>forma(x).of):e.m.some(x=>forma(x).n===f.mg)))&&(!f.df||e.dificultad===+f.df)&&(!f.id||e.codigo)&&(!hace||e.fecha&&new Date(e.fecha)>=hace)).sort((a,b)=>!!b.codigo-!!a.codigo||(b.fecha||'').localeCompare(a.fecha||'')||a.orden-b.orden)};
 function copiar(){const c=$('#co'),f=FC(),L=filtra(),op=(L,v)=>L.map(o=>`<option value="${esc(o[0])}"${String(v)===String(o[0])?' selected':''}>${esc(o[1])}</option>`).join(''),mgs=[...new Map(EQ.flatMap(e=>e.m.map(x=>forma(x).of?forma(x):null).filter(Boolean)).map(m=>[m.n,m.e]))].sort((a,b)=>a[1].localeCompare(b[1])),nf=[U.pa,f.or,f.ev,f.desde,f.hasta,f.top,f.ti,f.pk,f.mg,f.df,f.fe,f.id,f.ar,f.es].filter(Boolean).length,ea=Object.keys(EST_T).filter(k=>EQ.some(e=>e.est.includes(k)));
  const eventos=[...new Map(EQ.filter(e=>e.arch===!!f.ar&&e.evento).map(e=>[nk(e.evento),e.evento])).values()].sort();
- const total=sinIdRepetido(M.equipos),vistas=f.top?Catalogo.clasifica(L,f.top):sinIdRepetido(L);
+ const total=resumenComunidad(),vistas=f.top?Catalogo.clasifica(L,f.top):sinIdRepetido(L);
  const vacio=f.top==='regional'?'Podios regionales pendientes':f.or==='ladder'?'Equipos de clasificatorios pendientes':'No hay equipos así todavía';
- c.innerHTML=`<div><h2>Equipos de la comunidad</h2><p class="mut">${total.length} equipos de la regulación ${esc(M.reg)} · ${total.filter(e=>e.codigo).length} con ID. Abre una ficha para ver qué falta.</p></div>
+ c.innerHTML=`<div><h2>Equipos de la comunidad</h2><p class="mut">${total.equipos} equipos visibles de la regulación ${V_(esc(M.reg))} · ${total.codigos} códigos para copiar. Abre una ficha para ver qué falta.</p></div>
  <form id="bus3" class="bus3"><input type="search" aria-label="Buscar equipos" placeholder="Pokémon, jugador o ID" value="${esc(f.bus)}"><button>Buscar</button></form>
  <div class="acciones-co"><button class="go" id="k-az">Equipo al azar</button>
  ${pleg('kfi','Más filtros'+(nf?` <span class="hay">${nf}</span>`:''),`

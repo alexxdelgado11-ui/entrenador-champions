@@ -53,6 +53,11 @@ footer p{margin:0}
 }
 
 /* 6. Lo nuevo: filtros en una sola fila en el móvil (antes ocupaban dos) */
+#to .ch9{position:sticky;top:0;z-index:4;background:var(--page);padding-block:6px;align-self:start}
+@media(min-width:760px) and (min-height:501px){
+ /* Barra superior: 6 px de margen y 54 px de alto. */
+ #to .ch9{top:60px}
+}
 #to .ch9 button[aria-pressed=false]{background:var(--btn);border-color:var(--btnB);color:var(--ink)}
 @media(max-width:759px){
  #to .ch9{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding-bottom:2px;scrollbar-width:none;margin-inline:-2px}
