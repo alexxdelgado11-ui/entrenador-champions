@@ -11,7 +11,7 @@ function panelAuto({root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,frecuentes4
   if(obs){root.innerHTML='';return ()=>{}}
   const abierto=matchMedia('(min-width: 761px)').matches?' open':'';
   root.innerHTML=`<div class="box pa-guia">
-  <h2>Panel automático para OBS</h2>
+  <h2>Ver daño en directo OBS</h2>
   <p><b>En pruebas</b> · Solo se ha probado en un ordenador.</p>
   <div class="pa-pasos">
    <div><h3>1 · Instala el lector</h3>
