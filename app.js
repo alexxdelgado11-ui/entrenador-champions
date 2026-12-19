@@ -1531,7 +1531,7 @@ let salirDirecto;
 function directos(){
  salirDirecto=panelDirecto({root:$('#directos'),elegido4,opMon,elige,nom,legal:(s,k)=>P[s]?.m.includes(D.mk.indexOf(k)),listaMov:Object.keys(D.moves),teams:[...teams.filter(t=>t.mons.length&&(t.reg||'M-D')===M.reg),...M.equipos.map(e=>({ejemplo:true,name:e.nombre,mons:e.m}))],cur:cur(),golpe,mov,nomx,fx,esc,reg:M.reg,descodifica,codifica,estado:k=>D.moves[k]?.c==='-',koTxt,imT,imO,obj,stat,forma,D})
 }
-function panel8(){salirDirecto=panelAuto({root:$('#panelauto'),D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,frecuentes4,aSet,limpio,forma,stat,imT,elige,opMon,teams,codifica,descodifica})}
+function panel8(){salirDirecto=panelAuto({root:$('#panelauto'),D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,frecuentes4,aSet,limpio,forma,stat,velo,imT,elige,opMon,teams,codifica,descodifica})}
 function ia7(){consultaIA({z:$('#consulta7'),M,D,P,ha,TY,KE,U,teams,cur,esc,nomx,forma,stat,hab,obj,mov,golpe,opg,elige,opMon,elegido4,alPorta,WEB,ciclo})}
 function aprende7(){practicaVGC({z:$('#aprende7'),M,D,TY,esc,nk,ls,eff,nomx,mov,forma,golpe,fx})}
 const V={practica:()=>entrenar({M,D,esc,forma,ficha,stat,velo,lado,golpe,elegido4,mov,ha,nk,mejores}),ruta:()=>rutaVGC(M.reg,ls),ia:ia7,aprende:aprende7,comparar,directos,panel:panel8,inicio,combate,equipo,copiar,torneos,dano,tablas,mas},ZO={practica:'#practica',ruta:'#ruta',ia:'#consulta7',aprende:'#aprende7',comparar:'#comparar5',directos:'#directos',panel:'#panelauto',inicio:'#in',combate:'#cb',equipo:'#eq',copiar:'#co',torneos:'#to',dano:'#da',tablas:'#ta',mas:'#ma'};

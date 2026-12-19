@@ -37,6 +37,22 @@
 #pa:not(.vertical) .pa-r .pa-mov{height:25px;grid-template-columns:24px minmax(0,1fr) repeat(2,92px)}
 #pa:not(.vertical) .pa-r .pa-mov .ti{width:23px;height:23px}
 #pa:not(.vertical) .pa-r .pa-mov em{padding:1px 0}
+/* Mis tarjetas: la fila de velocidad cabe porque las demás son algo más bajas */
+#pa:not(.vertical) .pa-m .pa-mov{height:27px}
+#pa:not(.vertical) .pa-m .pa-mov .ti{width:24px;height:24px}
+#pa:not(.vertical) .pa-m .pa-mov em{padding:1px 0}
+#pa .pa-vel b{text-align:center;color:#cfc6e6}
+#pa .pa-vel em.tu{color:#c1fa58}
+#pa .pa-vel em.el{color:#ff8fa2}
+#pa .pa-vel em.igual{color:#ffb02e}
+/* Subidas y bajadas: al lado de la tarjeta, sobre una zona libre del juego */
+#pa .pa-r,#pa .pa-m{position:relative}
+#pa .pa-bo{position:absolute;left:calc(100% + 4px);top:0;display:grid;gap:3px;justify-items:start}
+#pa .pa-bo span{padding:2px 8px;border-radius:8px;font-size:18px;font-weight:700;white-space:nowrap;background:rgb(12 6 30/.84);color:#c1fa58}
+#pa .pa-bo span.pa-baja{color:#ff8fa2}
+#pa.vertical .pa-bo{position:static;display:flex;flex-wrap:wrap;margin-top:2px}
+#pa.vertical .pa-mov{height:28px}
+#pa.vertical .pa-mov em{padding:1px 0}
 #pa .pa-sel{display:block;position:absolute;left:50%;bottom:70px;transform:translateX(-50%);padding:10px 16px;text-align:center}
 #pa .pa-sel>div{display:flex;gap:6px;margin-top:4px}
 #pa .pa-sel span{display:grid;justify-items:center;width:112px}
