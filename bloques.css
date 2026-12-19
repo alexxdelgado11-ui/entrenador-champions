@@ -159,6 +159,11 @@
 #co [data-pl]>b{font-size:14px;line-height:1.25}
 #co [data-pl]>.row:empty{display:none}
 #in .mos .lim{gap:9px;padding:15px}
+#i-comunidad{cursor:pointer}
+#i-comunidad .row{margin-top:auto;gap:6px}
+#i-comunidad button{padding:0 12px;height:44px;font-size:14px}
+#i-comunidad button.fl{padding:0;font-size:24px}
+#i-comunidad button[hidden]{display:none}
 @media(min-width:1050px){#in .lim .tj{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:759px){
  #in .mos .lim h3{font-size:20px}
