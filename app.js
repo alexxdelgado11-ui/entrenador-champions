@@ -116,7 +116,7 @@ const imP=(m,ya)=>{const f=fotos(m);return imagen('pkimg'+(/\.gif$/.test(f[0])?'
 const TN={Normal:1,Fighting:2,Flying:3,Poison:4,Ground:5,Rock:6,Bug:7,Ghost:8,Steel:9,Fire:10,Water:11,Grass:12,Electric:13,Psychic:14,Ice:15,Dragon:16,Dark:17,Fairy:18};
 const imT=t=>imagen('ti',[...[PA1,PA2].map(b=>`${b}types/generation-ix/champions/small/${TN[t]}.png`),SD+'typeicons/'+t+'.png',svgU(`<path fill="#fff" fill-rule="evenodd" d="${EM[t]}"/>`)]);
 const imO=k=>IMG.o[k]||D.items[k]?imagen('ob',[...(IMG.o[k]?[...[PA1,PA2].map(b=>`${b}items/${IMG.o[k]}.png`),SD+'itemicons/'+IMG.o[k]+'.png']:[]),svgU('<circle cx="12" cy="12" r="8" fill="#b9a7e6" stroke="#fff" stroke-width="2"/>')],' loading="lazy"'):'';
-const ficha=(m,s=44,ms)=>{const c=m.t.map(t=>TY[t][1]);return `<span class="f${ms?' m':''}${c[1]?' d':''}" style="--s:${s}px;--a:${c[0]};--b:${c[1]||mez(c[0],-.28)}" aria-hidden="true">${imP(m)}</span>`};
+const ficha=(m,s=44,ms,inmediata=false)=>{const c=m.t.map(t=>TY[t][1]);return `<span class="f${ms?' m':''}${c[1]?' d':''}" style="--s:${s}px;--a:${c[0]};--b:${c[1]||mez(c[0],-.28)}" aria-hidden="true">${imP(m,inmediata)}</span>`};
 const fx=(x,s)=>ficha(forma(x),s,!!mega(x.s,x.i));
 const POT={counter:'Devuelve el daño',mirrorcoat:'Devuelve el daño',metalburst:'Devuelve el daño',comeuppance:'Devuelve el daño',nightshade:'Daño fijo',seismictoss:'Daño fijo',fissure:'KO directo',horndrill:'KO directo',sheercold:'KO directo',guillotine:'KO directo',superfang:'Quita la mitad de los PS',finalgambit:'Daño según los PS',endeavor:'Daño según los PS'};
 const pot=k=>{const v=D.moves[k];return v.c==='-'?'Movimiento de estado':v.p?`Potencia ${v.p}${MULTI[k]?' por golpe':''}`:POT[k]||'Potencia variable'};
