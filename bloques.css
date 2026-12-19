@@ -136,3 +136,34 @@
  #in .mos .lim h3{font-size:20px}
  .portada9>div>.box:nth-child(n+3){display:none}
 }
+
+/* Portada y herramientas */
+#in{gap:10px}
+#in .mos .po{min-height:0;padding:14px;gap:8px}
+#cont section.on .box{padding:12px;gap:8px;border-radius:16px}
+#nav [data-n=copiar]{flex:1.55}
+#eq,#eq #eq2{gap:8px!important}
+#eq2 .acc3:empty{display:none}
+#eq2 .acciones6,.inicioEquipo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#eq2 .inicioEquipo{justify-items:stretch}
+.inicioEquipo :is(h2,p,.go){grid-column:1/-1}
+#eq2 .inicioEquipo button{max-width:none;padding:9px;font-size:15px}
+#eq2 .extrasEquipo>summary{cursor:pointer;font-weight:600;line-height:1.35}
+#eq2 .extrasEquipo[open]>*+*{margin-top:10px}
+@media(min-width:760px){
+ #eq2 .acciones6{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #eq2 .inicioEquipo{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #eq2 .inicioEquipo .go{grid-column:auto}
+}
+@media(max-width:759px){
+ #saltos7{flex-wrap:nowrap;overflow-x:auto;padding-block:4px}
+ #saltos7 button{flex:none}
+ #bloques7{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ #bloques7>button{min-width:0;min-height:48px;gap:4px;padding:8px 10px;font-size:clamp(14px,3.8vw,16px);line-height:1.2;border-radius:13px;overflow-wrap:anywhere}
+ #bloques7>button::after{font-size:17px}
+ #bloques7>section{grid-column:1/-1}
+ #bloques7>section.on{padding:4px 0 10px}
+ #bloques7>button[aria-expanded=true]:nth-child(4n+1)+section+button,
+ #bloques7>button[aria-expanded=true]:nth-child(4n+1){grid-column:1/-1}
+ #nav button{min-width:0;font-size:clamp(10px,3vw,12px)}
+}

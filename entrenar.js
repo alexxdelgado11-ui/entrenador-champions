@@ -1,7 +1,7 @@
 function rutaVGC(reg,ls){
  const etapas=[
   ['Primeros combates',[
-   ['alquiler','Copia un equipo de seis que te guste','copiar','Copiar'],
+   ['alquiler','Copia un equipo de seis que te guste','copiar','Comunidad'],
    ['primer','Elige dos para empezar y dos de reserva. Juega tu primer combate','practica','Practicar'],
    ['repite','Repite el combate cambiando la pareja inicial','practica','Probar otra salida']]],
   ['Entender el turno',[
