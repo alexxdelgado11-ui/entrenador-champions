@@ -38,8 +38,12 @@ function panelAuto({root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,frecuentes4
   </ol></details>
   <details${abierto}><summary>Cada vez que juegues</summary><p>Enciende la Switch, abre OBS en tu escena y juega. El panel aparece en la selección y en combate. Se oculta en los menús.</p></details>
   <details${abierto}><summary>Cómo leer el panel</summary><ul>
-  <li><b>Verde</b> · Lo debilitas seguro.</li><li><b>Naranja</b> · Puede que lo debilites.</li>
-  <li><b>≈</b> · Movimientos estimados.</li><li><b>Movimiento rival en verde</b> · Ya lo ha usado.</li></ul></details>
+  <li><b>Arriba, borde rosa</b> · Daño que te hace el rival.</li><li><b>Abajo, borde morado</b> · Daño que haces tú.</li>
+  <li>Cada columna es el Pokémon que recibe el golpe. El daño es el % de su vida total.</li>
+  <li><b>Verde</b> · Lo debilitas seguro.</li><li><b>Rojo</b> · Te debilita seguro.</li><li><b>Naranja</b> · Puede debilitar.</li>
+  <li><b>≈</b> · Movimientos estimados.</li><li><b>✓ Movimiento rival en verde</b> · Confirmado: ya lo ha usado.</li></ul>
+  <p>El daño del rival es aproximado: sus puntos y su objeto se estiman con el set más usado.</p>
+  <p>Para un directo vertical, añade en OBS otra fuente Navegador de 1080 × 480 con la URL <b>${PC}#panel?obs=1&amp;vertical=1</b>.</p></details>
   <details${abierto}><summary>Si algo falla</summary><p>Revisa el servidor WebSocket y comprueba que «Panel de combate» esté visible en OBS. Si has movido el juego, abre INSTALAR otra vez.</p>
   <p>Para corregir un Pokémon, abre <a href="${PC}#panel" target="_blank" rel="noopener">${PC}#panel</a> y tócalo.</p></details>
   <details${abierto}><summary>Cómo quitarlo</summary><p>Abre QUITAR y borra la fuente «Panel de combate» de OBS.</p></details>
@@ -246,18 +250,25 @@ function panelAuto({root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,frecuentes4
  // ---------- Dibujar
  const ic=(s,cl='')=>`<img class="pa-ic ${cl}" src="${esc(icono(s))}" alt="">`;
  const color=v=>v<=20?'rojo':v<=50?'ambar':'';
+ // Una tarjeta por Pokémon: sus movimientos y el daño a cada contrario. «usados» solo llega con el rival: los que ya ha enseñado
+ function tarjeta(cl,r,x,otros,Z,usados){
+  const ms=x.m.filter(Boolean),seguro=usados?ms.every(m=>usados.includes(m)):x.real;
+  const f=q=>({w:E.campo.w?.v,t:E.campo.t?.v,A:{hp:r.ps,mg:r.mega?1:0},B:{hp:q.ps,mg:q.mega?1:0}});
+  const celda=(m,q,k)=>{
+   if(D.moves[m]?.c==='-')return '<em class="est">–</em>';const g=golpe(x,Z[k],m,f(q));if(!g||!g.hi)return '<em class="cero">0</em>';
+   return `<em class="${g.lo>=q.ps?'ko':g.hi>=q.ps?'casi':''}">${Math.floor(g.lo)}–${Math.ceil(g.hi)}%</em>`};
+  return `<div class="${cl}"><div class="pa-cab">${ic(r.s)}<b>${esc(r.mega?nomx(x):nom(r.s))}${seguro?'':' <i title="Movimientos estimados">≈</i>'}</b>${otros.map(q=>ic(q.s,'mini')).join('')}</div>${ms.map(m=>{const si=usados?.includes(m);
+   return `<div class="pa-mov${si?' usado':''}">${imT(D.moves[m]?.t||'Normal')}<span>${si?'✓ ':''}${esc(mov(m))}</span>${otros.map((q,k)=>celda(m,q,k)).join('')}</div>`}).join('')}</div>`
+ }
  function pinta(){
   const el=root.querySelector('#pa');if(!el)return;
   const yo=E.act[0].map(i=>E.yo[i]).filter(r=>r?.s&&r.ps>0),riv=E.act[1].map(i=>E.riv[i]).filter(r=>r?.s&&r.ps>0);let h='';
   if(E.fase==='s'&&E.riv.some(r=>r?.s)){
    h=`<section class="pa-sel"><b>Equipo rival</b><div>${E.riv.filter(r=>r?.s).map(r=>`<span>${ic(r.s)}<small>${esc(nom(r.s))}</small></span>`).join('')}</div></section>`
   }else if(E.fase==='c'&&(yo.length||riv.length)){
-   const X=riv.map(setRival);
-   h=`<section class="pa-riv">${riv.map((r,k)=>`<div class="pa-r">${ic(r.s)}<div><b>${esc(r.mega?nomx(X[k]):nom(r.s))}</b><ul>${X[k].m.filter(Boolean).map(m=>`<li class="${r.vistos.includes(m)?'si':''}">${esc(mov(m))}</li>`).join('')}</ul></div></div>`).join('')}</section>
-   <section class="pa-yo">${yo.map(r=>{const x=setMio(r),f=k=>({w:E.campo.w?.v,t:E.campo.t?.v,A:{hp:r.ps,mg:r.mega?1:0},B:{hp:riv[k].ps,mg:riv[k].mega?1:0}});
-    return `<div class="pa-m"><div class="pa-cab">${ic(r.s)}<b>${esc(r.mega?nomx(x):nom(r.s))}${x.real?'':' <i title="Movimientos estimados">≈</i>'}</b>${riv.map(q=>ic(q.s,'mini')).join('')}</div>${x.m.filter(Boolean).map(m=>`<div class="pa-mov">${imT(D.moves[m]?.t||'Normal')}<span>${esc(mov(m))}</span>${riv.map((q,k)=>{
-     if(D.moves[m]?.c==='-')return '<em class="est">–</em>';const g=golpe(x,X[k],m,f(k));if(!g||!g.hi)return '<em class="cero">0</em>';
-     return `<em class="${g.lo>=q.ps?'ko':g.hi>=q.ps?'casi':''}">${Math.floor(g.lo)}–${Math.ceil(g.hi)}%</em>`}).join('')}</div>`).join('')}</div>`}).join('')}</section>`
+   const X=riv.map(setRival),Y=yo.map(setMio);
+   h=`<section class="pa-riv">${riv.map((r,k)=>tarjeta('pa-r',r,X[k],yo,Y,r.vistos)).join('')}</section>
+   <section class="pa-yo">${yo.map((r,k)=>tarjeta('pa-m',r,Y[k],riv,X)).join('')}</section>`
   }
   if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}
   if(!obs)mesa()
