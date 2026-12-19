@@ -1198,20 +1198,25 @@ const CLIMA=[['','Ninguno'],['Sun','Sol'],['Rain','Lluvia'],['Sand','Arena'],['S
 const VEL={swiftswim:'Rain',chlorophyll:'Sun',sandrush:'Sand',slushrush:'Snow',surgesurfer:'Electric'};
 const velo=(x,f,q)=>{const m=forma(x,q.mg),b=q.bo[5];let v=stat(m,x,5);v=Math.floor(b>=0?v*(2+b)/2:v*2/(2-b));const h=ha(x,q.mg);if(VEL[h]&&(VEL[h]===f.w||VEL[h]===f.t)||h==='unburden'&&q.un)v*=2;if(x.i==='choicescarf')v=Math.floor(v*1.5);if(x.i==='ironball')v=Math.floor(v/2);if(q.tw)v*=2;if(q.st==='par'&&h!=='quickfeet')v=Math.floor(v/2);return v};
 const tj=(k,t,on,at='data-g')=>`<button class="tg" ${at}="${k}" aria-pressed="${!!on}">${t}</button>`;
-function tarjetasPS(z,q,rol){
+// Tarjeta de cada Pokémon con sus seis estadísticas editables a la vista.
+const SUBE=[6,5,4,3,2,1,0,-1,-2,-3,-4,-5,-6];const KC=['PS','Atq.','Def.','At.E.','Df.E.','Vel.'];
+function filaStat(z,k,x,m,q,clave){
+ const n=KE[k],nt=nat(x.n,k),v=x.p[k];
+ return `<div class="st3${clave?' clave':''}">
+ <label for="pt-${z}${k}"><span class="lg">${n}</span><span class="ct" aria-hidden="true">${KC[k]}</span><b id="stat-${z}${k}">${stat(m,x,k)}</b>${k&&nt!==1?`<i class="${nt>1?'sube':'baja'}" title="${nt>1?'Su naturaleza la sube':'Su naturaleza la baja'}">${nt>1?'▲':'▼'}</i>`:''}</label>
+ ${k?`<select data-bo="${z}${k}" aria-label="Subidas o bajadas de ${n}" class="${q.bo[k]>0?'mas':q.bo[k]<0?'menos':''}">${SUBE.map(s=>`<option value="${s}"${q.bo[k]===s?' selected':''}>${s>0?'+'+s:s===0?'±0':s}</option>`).join('')}</select>`:'<span class="sinSube"></span>'}
+ <input id="pt-${z}${k}" type="range" min="0" max="32" step="1" value="${v}" data-puntos="${z}${k}" style="--v:${v/32*100}%" aria-label="Puntos de ${n} de ${esc(m.e)}">
+ <output id="pts-${z}${k}" aria-hidden="true">${v}</output></div>`
+}
+function tarjetasPS(z,q,rol,clave=[]){
  const x=U[z],m=forma(x,q.mg),total=stat(m,x,0),ps=Duelo.vida(total,q.hp);
- return `<article class="ladoPS box"><small class="rol">${rol}</small><div class="nombrePS">${ficha(m,54,!!m.of)}<div><h3 data-nt>${esc(m.e)}</h3><small>${imO(x.i)}${esc(obj(x.i)||'Sin objeto')}</small></div></div>
- <div class="vidaNum"><b id="vida-${z}">${ps}/${total} PS</b><label><input type="number" min="1" max="100" inputmode="numeric" data-por="${z}" value="${q.hp}" aria-label="Vida en porcentaje de ${esc(m.e)}"> %</label></div>
+ return `<article class="ladoPS box" data-lado="${z}"><div class="cabPS"><small class="rol">${rol}</small><small class="suma" id="suma-${z}"></small></div>
+ <div class="nombrePS">${ficha(m,48,!!m.of)}<div><h3 data-nt>${esc(m.e)}</h3><small>${imO(x.i)}${esc(obj(x.i)||'Sin objeto')}</small></div></div>
+ <div class="stats3" role="group" aria-label="Estadísticas de ${esc(m.e)}"><div class="st3Cab" aria-hidden="true"><span>Estadística</span><span>Subidas</span><span>Puntos (0–32)</span></div>${KE.map((_,k)=>filaStat(z,k,x,m,q,clave.includes(k))).join('')}</div>
+ <div class="vidaNum"><b id="vida-${z}">${ps}/${total} PS</b><label>Vida <input type="number" min="1" max="100" inputmode="numeric" data-por="${z}" value="${q.hp}" aria-label="Vida en porcentaje de ${esc(m.e)}"> %</label></div>
  <input class="vidaBar" aria-describedby="queda-${z}" type="range" min="1" max="100" value="${q.hp}" data-vida="${z}" aria-label="Vida de ${esc(m.e)}">
  <span id="queda-${z}" class="restante"></span>
- <button data-c="${z}">Cambiar</button>
- <button data-ed="${z}">Editar set</button></article>`
-}
-function puntosRapidos(f){
- return ['a','d'].map(z=>{
-  const x=U[z],m=forma(x,z==='a'?f.A.mg:f.B.mg);
-  return `<div class="puntos"><b>${esc(m.e)}</b>${KE.map((n,k)=>`<label>${n}<output id="stat-${z}${k}">${stat(m,x,k)}</output><input type="number" inputmode="numeric" min="0" max="32" data-puntos="${z}${k}" aria-label="Puntos de ${n} de ${esc(m.e)}" value="${x.p[k]}"></label>`).join('')}<small id="suma-${z}"></small></div>`
- }).join('')
+ <div class="botPS"><button data-c="${z}">Cambiar</button><button data-ed="${z}">Editar set</button></div></article>`
 }
 function optimiza(ataca,f,k,o){
  const x=ataca?U.a:U.d;
@@ -1237,29 +1242,35 @@ function optimiza(ataca,f,k,o){
 function enlazaDuelo(f,re){
  const c=$('#da'),q=z=>z==='a'?f.A:f.B;
  const formaNum=n=>n.toLocaleString('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1});
+ const golpesTxt=n=>n===1?'1 golpe':n+' golpes';
  function actualiza(){
-  const R=U.a.m.map(k=>golpe(U.a,U.d,k,opg(f,true))),r=R[U.mv],k=U.a.m[U.mv],estado=D.moves[k]?.c==='-';
+  const R=U.a.m.map(k=>golpe(U.a,U.d,k,opg(f,true))),r=R[U.mv],k=U.a.m[U.mv],estado=!k||D.moves[k]?.c==='-';
   for(const z of ['a','d']){
    const x=U[z],m=forma(x,q(z).mg),max=stat(m,x,0),p=q(z).hp,ps=Duelo.vida(max,p),g=z==='d'?r:null;
    const iz=Math.max(0,ps-(g?.h||0)),de=Math.max(0,ps-(g?.l||0));
    $('#vida-'+z).textContent=ps+'/'+max+' PS';
    const barra=$('[data-vida="'+z+'"]');
    barra.value=p;barra.setAttribute('aria-valuetext',p+' %, '+ps+' de '+max+' PS');barra.style.setProperty('--queda',100*iz/max+'%');barra.style.setProperty('--antes',100*ps/max+'%');
-   $('#queda-'+z).textContent=g?'PS restantes: '+iz+(iz!==de?'–'+de:''):'Vida actual';
-   const suma=x.p.reduce((a,b)=>a+b,0),s=$('#suma-'+z);s.textContent=suma+'/66 puntos'+(suma>66?' · Sobran '+(suma-66):'');s.classList.toggle('err',suma>66);
-   KE.forEach((_,i)=>$('#stat-'+z+i).textContent=stat(m,x,i))
+   $('#queda-'+z).textContent=g?'Tras el golpe: '+iz+(iz!==de?'–'+de:'')+' PS':'';
+   const suma=x.p.reduce((a,b)=>a+b,0),s=$('#suma-'+z);s.textContent=suma+'/66 puntos'+(suma>66?' · sobran '+(suma-66):'');s.classList.toggle('err',suma>66);
+   KE.forEach((_,i)=>{$('#stat-'+z+i).textContent=stat(m,x,i);$('#pts-'+z+i).textContent=x.p[i];const e=$('#pt-'+z+i);e.value=x.p[i];e.style.setProperty('--v',x.p[i]/32*100+'%')})
   }
   $$('[data-mk]',c).forEach(b=>{const g=R[b.dataset.mk];b.querySelector('output').textContent=g?formaNum(g.lo)+'–'+formaNum(g.hi)+' %':D.moves[U.a.m[b.dataset.mk]].c==='-'?'Estado':'Pendiente'});
-  const ps=r?Duelo.vida(r.ps,f.B.hp):0,prob=r?Duelo.probabilidad(r,ps):null;
-  $('#frase2').textContent=Duelo.resumen(r,f.B.hp,estado).replace(/ %/g,'\u00a0%');
-  $('#mini2').textContent=$('#frase2').textContent;$('#respuesta2').className='box resu '+(prob===100?'s':prob?'m':'n');
-  const visual=$('#koVisual');
-  visual.hidden=prob===null||estado;
-  if(!visual.hidden){
-   $('#koValor').textContent=Duelo.porcentaje(prob);
-   visual.style.setProperty('--ko',prob+'%')
-  }
-  $('#rango2').textContent=r?r.l+'–'+r.h+' PS · '+formaNum(r.lo)+'–'+formaNum(r.hi)+' % de la vida total.':'';
+  // Veredicto: KO o aguanta, en cuántos golpes y barra de vida del que recibe.
+  const mD=forma(U.d,f.B.mg),maxD=stat(mD,U.d,0),ps=Duelo.vida(maxD,f.B.hp),prob=r&&!estado?Duelo.probabilidad(r,ps):null;
+  let t,sub='',cl='n';
+  if(estado){t='Movimiento de estado: no hace daño directo.'}
+  else if(!r){t='No hay cálculo disponible para este ataque.'}
+  else if(!r.h){t='No le hace daño.'}
+  else if(r.l>=ps){t='KO de un golpe, seguro.';cl='s';sub='Le sobran al menos '+(r.l-ps)+' PS de daño.'}
+  else if(r.h>=ps){t='Puede tumbarlo de un golpe: '+Duelo.porcentaje(prob).replace(/ %/,'\u00a0%')+'.';cl='m';sub=r.l?'Seguro en '+golpesTxt(Math.ceil(ps/r.l))+'.':''}
+  else{t='Aguanta el golpe. Le quedan '+(ps-r.h)+(r.h!==r.l?'–'+(ps-r.l):'')+' PS.';const n=r.l?Math.ceil(ps/r.l):0,n2=Math.ceil(ps/r.h);sub=!n||n>8?'Apenas le hace daño: necesita muchos golpes.':n===n2?'KO seguro en '+golpesTxt(n)+'.':'KO en '+golpesTxt(n2)+' con buenas tiradas; seguro en '+n+'.'}
+  $('#frase2').textContent=t;$('#golpes2').textContent=sub;$('#respuesta2').className='box resu '+cl;
+  const iz=r&&!estado?Math.max(0,ps-r.h):ps,de=r&&!estado?Math.max(0,ps-r.l):ps,bar=$('#barra2');
+  bar.style.setProperty('--v2min',100*iz/maxD+'%');bar.style.setProperty('--v2max',100*de/maxD+'%');bar.style.setProperty('--v2antes',100*ps/maxD+'%');
+  $('#quedan2').textContent='Tras el golpe: '+(de===0?'0':iz+(iz!==de?'–'+de:''))+' / '+maxD+' PS';
+  $('#koValor').textContent=prob===null?'':'KO de un golpe: '+Duelo.porcentaje(prob);
+  $('#rango2').textContent=r&&!estado?r.l+'–'+r.h+' PS · '+formaNum(r.lo)+'–'+formaNum(r.hi)+' % de la vida total':'';
   const grupos=Duelo.tiradas(r?.danio);
   $('#tiradas2').innerHTML=r?`<p><b>KO de un golpe: ${Duelo.porcentaje(prob)}</b> con ${ps} PS. Si acierta, sin contar daño posterior.</p>${grupos.map((g,i)=>`<p>${grupos.length>1?'Impacto '+(i+1)+' · ':''}${g.length===16?'16 tiradas':'Daño fijo'} en PS</p><div class="rolls">${g.map(v=>`<b class="${grupos.length===1&&v>=ps?'letal':''}">${v}</b>`).join('')}</div>`).join('')}`:'Elige un ataque que cause daño.';
   $('#d-o').textContent='';
@@ -1279,7 +1290,6 @@ function enlazaDuelo(f,re){
    if(U.pg?.dto||U.pg?.dvs)re()
   }
  }
- for(const key of ['w','t'])$('#rapido-'+key).onchange=e=>{f[key]=e.target.value;re()};
  $('#d-ag').onclick=()=>optimiza(false,f,U.a.m[U.mv],$('#d-o'));
  $('#d-ko').onclick=()=>optimiza(true,f,U.a.m[U.mv],$('#d-o'));
  const form=$('#pregunta2'),entrada=$('#texto2'),aviso=$('#aviso2');
@@ -1304,7 +1314,7 @@ function dano(){const c=$('#da');if(!U.a){U.a=deMon(opMon()[hoy*3%20].v)}if(!U.d
  const res=(z,o)=>{const a=U[z],d=U[o];return a.m.map(k=>golpe(a,d,k,opg(f,z==='a')))},RA=res('a','d'),RD=res('d','a');
  const va=velo(U.a,f,f.A),vd=velo(U.d,f,f.B),sg=(id,ops,v)=>`<div class="seg wr" role="group">${ops.map(o=>`<button data-${id}="${o[0]}" aria-pressed="${v===o[0]}">${o[1]}</button>`).join('')}</div>`;
  const aju=q=>q.bo.some(Boolean)||q.st||q.hp<100,paj=(z,t,q)=>{const x=U[z],m=forma(x,q.mg),h=stat(m,x,0);return `<div class="box"><h3>${esc(m.e)}</h3>${mega(x.s,x.i)?tj(z,q.mg?'Megaevolucionado':'Sin megaevolucionar',q.mg,'data-mg'):''}${ha(x,q.mg)==='intimidate'?tj((z==='a'?'A':'B')+'it','Aplicar Intimidación al rival',q.it):HON.includes(ha(x,q.mg))?tj((z==='a'?'A':'B')+'ab',ha(x,q.mg)==='slowstart'?'Inicio Lento terminado':'Habilidad activada',q.ab):''}
-  <div class="bo">${[1,2,3,4,5].map(i=>`<label>${KE[i]}<select id="d-${z}${i}" data-bo="${z}${i}">${[6,5,4,3,2,1,0,-1,-2,-3,-4,-5,-6].map(n=>`<option value="${n}"${q.bo[i]===n?' selected':''}>${n>0?'+'+n:n}</option>`).join('')}</select></label>`).join('')}<label>Estado<select id="d-${z}e" data-es="${z}">${EST.map(o=>`<option value="${o[0]}"${q.st===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></label></div>
+  <div class="bo"><label>Estado<select id="d-${z}e" data-es="${z}">${EST.map(o=>`<option value="${o[0]}"${q.st===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></label></div>
   </div>`};
  const fila=(z,r,k,i)=>{const v=D.moves[k];if(!v)return'';if(v.c==='-')return `<div class="dm"><span class="row"><span>${cati(v.c)} ${esc(mov(k))}${prioridades(k)} ${tag(v.t)}</span></span><small>${pot(k)}</small></div>`;const hi=r?.hi||0,lo=r?.lo||0,on=U.det===z+i;return `<button class="dm" data-dt="${z}${i}" aria-expanded="${on}"><span class="row"><span>${cati(v.c)} ${esc(mov(k))}${prioridades(k)} ${tag(v.t)}</span><b>${lo.toFixed(1)}–${hi.toFixed(1)}%</b></span><span class="bb" style="--k:var(--${lo>=100?'ok':'pri'})"><i style="width:${Math.min(100,hi)}%;opacity:.45"></i><i style="width:${Math.min(100,lo)}%"></i></span><small>${pot(k)} · ${koTxt(r)}</small></button>${on&&r?detalle(r,k,z):''}`};
  const detalle=(r,k,z)=>{const q=z==='a'?f.A:f.B,mh=MULTI[k];return `<div class="box dt"><p><b>${r.l}–${r.h}</b> de ${r.ps} PS</p>${r.rolls.length?`<small>${r.rolls.join(', ')}</small>`:''}${r.rc&&r.rc[1]?`<p>Se hace daño a sí mismo: ${r.rc.map(n=>n.toFixed(1)).join('–')}%</p>`:''}${r.cu&&r.cu[1]?`<p>Recupera: ${r.cu.map(n=>Math.round(n)).join('–')} PS</p>`:''}<div class="row">${tj(z,'Golpe crítico',q.cr,'data-cr')}${mh?`<label style="grid-auto-flow:column;align-items:center">Golpes<select id="d-hits" data-hi="${z}">${mh.map(n=>`<option${(q.hi||mh[mh.length-1])===n?' selected':''}>${n}</option>`).join('')}</select></label>`:''}</div></div>`};
@@ -1313,20 +1323,21 @@ function dano(){const c=$('#da');if(!U.a){U.a=deMon(opMon()[hoy*3%20].v)}if(!U.d
  const eq=(z,t,q)=>`<div><small>${t}</small><div class="row">${SD.map(o=>tj(z+o[0],o[1],q[o[0]])).join('')}</div></div>`;
  const mx=(z,t,q)=>`<div><small>${t}</small><div class="row">${SX.map(o=>tj(z+o[0],o[1],q[o[0]])).join('')}</div><div class="row" style="margin-top:8px"><label>Púas<select id="d-${z}p" data-pu="${z}">${[0,1,2,3].map(n=>`<option${(q.pu||0)===n?' selected':''}>${n}</option>`).join('')}</select></label><label>Compañeros debilitados<select id="d-${z}k" data-ca="${z}">${[0,1,2,3].map(n=>`<option${(q.ca||0)===n?' selected':''}>${n}</option>`).join('')}</select></label></div></div>`;
  if(!(Number.isInteger(U.mv)&&U.mv>=0&&RA[U.mv]!==undefined&&U.a.m[U.mv])){const b=RA.map((r,i)=>[r?.hi||0,i]).sort((x,y)=>y[0]-x[0])[0];U.mv=b?b[1]:0}const r0=RA[U.mv],k0=U.a.m[U.mv],na=V_(esc(forma(U.a,f.A.mg).e)),nd=V_(esc(forma(U.d,f.B.mg).e)),hayA=U.a.m.some(Boolean);
- const campo=(k,t,lista)=>`<label>${t}<select id="rapido-${k}">${lista.map(([id,n])=>`<option value="${id}"${f[k]===id?' selected':''}>${n}</option>`).join('')}</select></label>`;
- c.innerHTML=`<div class="row"><h2 class="x">Calculadora de daño</h2><button id="d-re">Reiniciar</button><button id="d-ia7">Preguntar a una IA</button></div>
+ const vk=D.moves[k0],dana=vk&&vk.c!=='-',fis=vk?.c==='P',claveA=dana?[k0==='bodypress'?2:fis?1:3]:[],claveD=dana?[0,fis||['psyshock','psystrike','secretsword'].includes(k0)?2:4]:[];
+ const activo=[f.w&&CLIMA.find(o=>o[0]===f.w)?.[1],f.t&&'Campo '+CAMPO.find(o=>o[0]===f.t)?.[1],...[...SD,...SX].filter(o=>f.A[o[0]]||f.B[o[0]]).map(o=>o[1]),...[['sg','Individuales'],['gr','Gravedad'],['fa','Aura Feérica'],['mr','Zona Mágica'],['wr','Zona Extraña']].filter(o=>f[o[0]]).map(o=>o[1])].filter(Boolean);
+ c.innerHTML=`<div class="row cab2"><h2 class="x">Calculadora de daño</h2><button id="d-re">Reiniciar</button><button id="d-sw" aria-label="Intercambiar los dos Pokémon">⇄ Intercambiar</button><button id="d-ia7">Preguntar a una IA</button></div>
  <form id="pregunta2"><input id="texto2" type="search" maxlength="96" aria-label="Pregunta de daño" placeholder="¿Rillaboom tumba a Heatran?" value="${esc(U.pregunta||'')}"><button id="voz2" type="button" aria-label="Dictar pregunta">Voz</button><button class="go">Calcular</button></form>
  <small id="aviso2" role="status">${U.consulta?'La pregunta parte de sets de referencia y el ataque de mayor daño. Puedes ajustar el combate.':''}</small>
- <div id="respuesta2" role="status"><small>${na} · ${k0?mvI(k0):'Sin ataque'} → ${nd}</small><strong id="frase2"></strong><p id="rango2"></p><div id="koVisual" hidden><div class="koLinea"><b>KO de un golpe si acierta</b><output id="koValor"></output></div><div class="koPista" aria-hidden="true"><div></div></div></div></div>
- <div class="arena2">${tarjetasPS('a',f.A,'1 · Ataca')}<div class="campo2 box"><b>Campo</b>${campo('w','Clima',CLIMA)}${campo('t','Terreno',CAMPO)}<button id="d-sw" aria-label="Intercambiar los dos Pokémon">⇄</button></div>${tarjetasPS('d',f.B,'2 · Recibe')}</div>
+ <div id="respuesta2" class="box resu" role="status" aria-live="polite"><small class="quien2">${na} · ${k0?mvI(k0):'Sin ataque'} → ${nd}${activo.length?` · <span class="act2">${esc(activo.join(', '))}</span>`:''}</small><strong id="frase2"></strong><p id="golpes2"></p>
+ <div class="vida2"><div class="vida2Lin"><span id="quedan2"></span><b id="koValor"></b></div><div id="barra2" class="vida2Barra" aria-hidden="true"><i></i></div></div><p id="rango2"></p></div>
+ <div class="arena2">${tarjetasPS('a',f.A,'1 · Ataca',claveA)}${tarjetasPS('d',f.B,'2 · Recibe',claveD)}</div>
  <div class="mvs" role="group" aria-label="Movimiento">${U.a.m.map((k,i)=>k?`<button data-mk="${i}" aria-pressed="${i===U.mv}"><b data-nt>${mvI(k)}</b><output></output><small>${tag(D.moves[k].t)} ${pot(k)}</small></button>`:'').join('')||'<p>Pulsa Editar set para elegir ataques.</p>'}</div>
- <small id="vel2"></small>
- ${pleg('pts2','Ajustar estadísticas',`<p>Cambia los puntos de 0 a 32. Puedes repartir 66 en total. El resultado se actualiza al escribir.</p><div class="doble2">${puntosRapidos(f)}</div><b id="mini2"></b>`)}
- ${pleg('roll2','Tiradas, KO y puntos para aguantar o tumbar',`<div id="tiradas2"></div><p>Busca el reparto mínimo para el ataque elegido con la vida y el campo actuales.</p><div class="row"><button id="d-ag">Aguantar</button><button id="d-ko">Tumbar</button></div><p id="d-o" role="status"></p>`)}
- ${pleg('dmo','Campo completo y más opciones'+(f.w||f.t||aju(f.A)||aju(f.B)?'<span class="hay">●</span>':''),`<p class="mut">Clima, campo, pantallas, subidas y todos los ataques. Si no sabes qué es algo, déjalo como está.</p>
- ${pleg('dca','Clima, campo y pantallas',`<div class="box">${sg('w',CLIMA,f.w)}${sg('t',CAMPO,f.t)}${eq('A','Lado del que ataca',f.A)}${eq('B','Lado del que recibe',f.B)}
+ <div class="justo2"><small id="vel2"></small><div class="row"><span>Puntos justos para</span><button id="d-ko">Tumbarlo</button><button id="d-ag">Aguantarlo</button></div><p id="d-o" role="status"></p></div>
+ ${pleg('dca','Clima, campo y pantallas'+(activo.length?`<span class="hay">● ${activo.length}</span>`:''),`<div class="box">${sg('w',CLIMA,f.w)}${sg('t',CAMPO,f.t)}${eq('A','Lado del que ataca',f.A)}${eq('B','Lado del que recibe',f.B)}
  <details ${U.mas?'open':''} id="d-mas"><summary>Opciones poco habituales</summary><div style="display:grid;gap:12px;padding-top:10px"><div class="row">${tj('sg','Individuales',f.sg)}${tj('gr','Gravedad',f.gr)}${tj('fa','Aura Feérica',f.fa)}${tj('mr','Zona Mágica',f.mr)}${tj('wr','Zona Extraña',f.wr)}</div>${mx('A','El que ataca',f.A)}${mx('B','El que recibe',f.B)}</div></details></div>`)}
- ${pleg('daj','Subidas, estado y habilidades',`<div class="grid">${paj('a','',f.A)}${paj('d','',f.B)}</div>`)}
+ ${pleg('dmo','Tiradas, estado, habilidades y más'+(aju(f.A)||aju(f.B)?'<span class="hay">●</span>':''),`
+ ${pleg('roll2','Las 16 tiradas de daño',`<div id="tiradas2"></div>`)}
+ ${pleg('daj','Estado, megaevolución y habilidad',`<div class="grid">${paj('a','',f.A)}${paj('d','',f.B)}</div>`)}
  ${pleg('dto','Todos los ataques, en los dos sentidos',`<div class="grid" style="gap:22px">${blo('a',`Ataques de ${na}`,RA)}${blo('d',`Ataques de ${nd}`,RD)}</div><small>Daño en dobles a nivel 50. Los ataques que dan a varios ya llevan la reducción. Toca un ataque para ver todos los valores.</small>`)}
  ${pleg('dvs','Contra los más usados',`${sg('vs',[['a','Cuánto les hace'],['d','Cuánto le hacen']],U.vs||'1')}<div id="d-vs" style="display:grid;gap:8px"></div>`)}
  `)}`;
