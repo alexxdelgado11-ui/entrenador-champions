@@ -10,7 +10,6 @@
 .dir-fase{display:grid;grid-template-columns:1fr 1fr;background:var(--chip)}
 .dir-vida{display:grid;gap:8px}.dir-vida:empty{display:none}
 .dir-vida>div{display:grid;gap:6px}.dir-vida .row{gap:6px}.dir-vida .row button{flex:1 1 0;min-width:0;padding-inline:6px}
-#directos .lector input[type=password],#directos .lector input#iaModelo{width:100%;font-size:16px}
 
 /* ---------- Escena: reglas de diseño ----------
    Base 1em = 1% del ancho de la escena (1920 px → 19,2 px). Yo: azul y lima. Rival: carmesí.
@@ -210,3 +209,10 @@ body[data-tab=directos] #directos{padding-bottom:0}
 @container(max-width:680px){.esc-com{grid-template-columns:1fr;grid-template-areas:"riv" "act" "mov" "eq"}.c-riv{width:auto;justify-self:stretch}}
 .vertical .esc-com{grid-template-columns:1fr;grid-template-areas:"riv" "eq" "." "act" "mov"}
 .vertical .c-riv{width:auto;justify-self:stretch}
+
+#cont :is(a.bt.entra-live,.grupoEquipo a[href="#directos"],.accionesMas button[data-ir="directos"]){
+ background:#ff986b;color:#290e26;border:2px solid #aa3715;font-weight:800;
+ box-shadow:0 3px 0 #aa3715
+}
+#cont :is(a.bt.entra-live,.grupoEquipo a[href="#directos"],.accionesMas button[data-ir="directos"]):hover{background:#ffb08a}
+#cont :is(a.bt.entra-live,.grupoEquipo a[href="#directos"],.accionesMas button[data-ir="directos"]):focus-visible{outline:3px solid currentColor;outline-offset:-6px}
