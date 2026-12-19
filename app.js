@@ -720,7 +720,7 @@ function nombreLibre(){
  let i=1;while(usados.has('equipo '+i))i++;
  return 'Equipo '+i
 }
-function equipo(){const z=$('#eq');z.style.cssText='display:grid;gap:16px';const q=U.eq||'mios';z.innerHTML='<button id="atrasEquipo">← Atrás</button>'+(q==='mios'?'':pest('eq',[['mios','Mi equipo'],['chat','Ayuda'],['copia','Importar / exportar']],q))+'<div id="eq2" style="display:grid;gap:16px"></div>';$$('[data-eq]',z).forEach(b=>b.onclick=()=>{ir(({mios:'equipo',chat:'chat',copia:'copypaste'})[b.dataset.eq])});$('#atrasEquipo').onclick=()=>$('#atras5').click();const c=$('#eq2');if(q==='chat')return chat(c);if(q==='copia')return copypaste(c);
+function equipo(){const z=$('#eq');z.style.cssText='display:grid;gap:16px';const q=U.eq||'mios';z.innerHTML=(q==='mios'?'':pest('eq',[['mios','Mi equipo'],['chat','Ayuda'],['copia','Importar / exportar']],q))+'<div id="eq2" style="display:grid;gap:16px"></div>';$$('[data-eq]',z).forEach(b=>b.onclick=()=>{ir(({mios:'equipo',chat:'chat',copia:'copypaste'})[b.dataset.eq])});const c=$('#eq2');if(q==='chat')return chat(c);if(q==='copia')return copypaste(c);
 
  const crearEquipo='<button class="go" id="q-n">Crear equipo nuevo</button>';
  const opciones=(contenido)=>'<details class="menuEquipo"><summary>Opciones</summary><div class="panelEquipo">'+contenido+'</div></details>';
@@ -973,7 +973,7 @@ function verEq(id,az){const e=EQ.find(x=>x.id===id),d=$('#dlg');if(!e){toast('Es
  $('#z-pdf').onclick=()=>hoja9(L,e.regulacion,false,e.faltas);
  $('#probar3').onclick=()=>comparar3(e);d.classList.add('an');$('#z-c').onclick=()=>d.close();if($('#z-i'))$('#z-i').onclick=()=>alPorta(e.codigo,0,'ID copiado');$('#z-g').onclick=()=>{d.close();nuevoEq(txe(e,'nombre'),L,borrador?e.id:null);toast(borrador?'Borrador guardado en Mis equipos':'Guardado en Mis equipos','Ver mis equipos',()=>selector5())};$('#z-t').onclick=()=>alPorta(e.equipo.trim(),0,'Poképaste copiado');$('#z-s').onclick=()=>comparte(txe(e,'nombre'),BASE+'#eq-'+e.id);if($('#z-o'))$('#z-o').onclick=()=>{const L=filtra(),top=FC().top,A=(top?Catalogo.clasifica(L,top).flatMap(g=>g.lista):sinIdRepetido(L)).filter(x=>x.id!==id);if(A.length)verEq(A[Math.floor(Math.random()*A.length)].id,1);else toast('No hay otro equipo con estos filtros.')};if(!d.open)d.showModal();d.scrollTop=0}
 // ---------- novedades ----------
-function torneos(){const z=$('#to'),q=U.to||'portada';z.innerHTML=`<div class="row ch9" role="group" aria-label="Sección de novedades">${[['portada','Todo'],['proximos','Torneos'],['noticias','Noticias'],['videos','Vídeos'],['top','Más usados'],['paises','Por países']].map(o=>`<button data-to="${o[0]}" aria-pressed="${q===o[0]}">${o[1]}</button>`).join('')}</div><div id="to2" style="display:grid;gap:20px"></div>`;$$('[data-to]',z).forEach(b=>b.onclick=()=>{ir(({portada:'torneos',top:'usados',paises:'paises',proximos:'calendario',noticias:'noticias',videos:'videos'})[b.dataset.to])});({portada:portada9,proximos:calendario,noticias,videos,paises,top:usados})[q]($('#to2'))}
+function torneos(){const z=$('#to'),q=U.to||'portada';z.innerHTML=`<div class="row ch9" role="group" aria-label="Sección de novedades">${[['portada','Todo'],['proximos','Torneos'],['noticias','Noticias'],['videos','Vídeos'],['top','Más usados'],['paises','Por países']].map(o=>`<button data-to="${o[0]}" aria-pressed="${q===o[0]}">${o[1]}</button>`).join('')}</div><div id="to2"></div>`;$$('[data-to]',z).forEach(b=>b.onclick=()=>{ir(({portada:'torneos',top:'usados',paises:'paises',proximos:'calendario',noticias:'noticias',videos:'videos'})[b.dataset.to])});({portada:portada9,proximos:calendario,noticias,videos,paises,top:usados})[q]($('#to2'))}
 function portada9(c){
  const lista=vivos().slice(0,3);
  const bloques=[
@@ -1101,7 +1101,7 @@ function mas(){const c=$('#ma');
  }};const grupos=[
  ['Entrenamiento',[['ruta','Ruta a ranked'],['practica','Contra la máquina'],['aprende','Aprende y diccionario'],['combate','Analizar combates']]],
  ['Equipos',[['equipo','Crear equipo'],['copiar','Comunidad'],['copypaste','Importar y exportar'],['dano','Calcular daño']]],
- ['Consultas',[['pokedex','Pokédex'],['tipos','Tabla de tipos'],['velocidades','Velocidades'],['comparar','Comparar Pokémon']]],
+ ['Consultas',[['pokedex','Pokédex'],['tipos','Tabla de tipos'],['velocidades','Velocidades']]],
  ['Competición',[['calendario','Torneos'],['usados','Los más usados'],['paises','Por países'],['noticias','Noticias']]],
  ['Vídeos y directos',[['videos','Vídeos'],['directos','Panel OBS']],`<button id="pantalla" aria-pressed="${document.documentElement.classList.contains('presentacion')}">Modo directo</button>`],
  ['Ayuda',[['chat','Preguntas frecuentes'],['ia','Preguntar a la IA']],'<a href="contacto.html">Avisar de un fallo</a>']
@@ -1499,7 +1499,7 @@ function monta7(){
   boton.onclick=()=>{if(U.tab===id){ir('inicio');$('#abrir7-'+id).scrollIntoView({block:'center'})}else ir(id)};
   caja.append(boton,sec)
  }
- const saltos={practica:'Practicar',ruta:'Ruta',equipo:'Equipo',dano:'Daño',calendario:'Torneos',videos:'Vídeos',noticias:'Noticias',copiar:'Comunidad',ia:'IA',aprende:'Aprende',comparar:'Comparar',tablas:'Tablas',combate:'Combate',directos:'OBS',mas:'Más'};
+ const saltos={practica:'Practicar',ruta:'Ruta',equipo:'Equipo',dano:'Daño',calendario:'Torneos',videos:'Vídeos',noticias:'Noticias',copiar:'Comunidad',ia:'IA',aprende:'Aprende',tablas:'Tablas',combate:'Combate',directos:'OBS',mas:'Más'};
  for(const [id,nombre] of Object.entries(saltos)){
   const b=document.createElement('button');b.textContent=nombre;b.onclick=()=>ir(id);atajos.append(b)
  }
@@ -1519,7 +1519,6 @@ function sincroniza7(){
 }
 pantalla7.addEventListener('change',()=>{
  if(!arrancada||U.tab==='directos')return;
- $('#rutas5').hidden=U.tab==='inicio'||(movil7()&&U.tab==='equipo');
  if(movil7()){
   monta7();
   $('#abrir7-'+U.tab)?.scrollIntoView({block:'start'})
@@ -1539,8 +1538,8 @@ function ir(t,h){
  else if(U.tab!=='inicio'){
   monta7();sincroniza7()
  }
- $('#rutas5').hidden=U.tab==='inicio'||(movil7()&&U.tab==='equipo');$('#duelo5').hidden=U.tab==='comparar';
- $$('main>section').forEach(s=>s.classList.toggle('on',s.id==='s-'+U.tab));const nv=['chat','ayuda','copypaste'].includes(a)||['ruta','practica','directos','ia','aprende','combate','tablas','comparar'].includes(U.tab)?'mas':U.tab;$$('#nav button').forEach(b=>b.dataset.n===nv?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));document.title=(TIT[U.tab]?tr(TIT[U.tab])+' · ':'')+'Entrenador Champions'+(TIT[U.tab]?'':': '+tr('equipos, ID y calculadora de daño'));pintaTab();
+ $('#rutas5').hidden=U.tab==='inicio';$('#duelo5').hidden=U.tab!=='equipo';
+ $$('main>section').forEach(s=>s.classList.toggle('on',s.id==='s-'+U.tab));const nv=['chat','ayuda','copypaste'].includes(a)||['ruta','practica','directos','ia','aprende','combate','tablas'].includes(U.tab)?'mas':U.tab==='comparar'?'equipo':U.tab;$$('#nav button').forEach(b=>b.dataset.n===nv?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));document.title=(TIT[U.tab]?tr(TIT[U.tab])+' · ':'')+'Entrenador Champions'+(TIT[U.tab]?'':': '+tr('equipos, ID y calculadora de daño'));pintaTab();
  try{
   const x='#'+(ALI[a]||V[a]?a:'inicio'),cambia=!h&&location.hash!==x;
   const ec5={atras:cambia&&FUERA||!!antes?.atras,px:U.px,fx:U.fx,y:h?antes?.y||0:0};
