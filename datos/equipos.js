@@ -8618,6 +8618,640 @@ T33("gh-queercrocodile","QUEERCROCODILE","ChampDex réplicas","https://champdex.
 T33("gh-j29reborn","J29REBORN","ChampDex réplicas","https://champdex.com/es/builder/replicas","2026-12-10",["Delphox","Staraptor","Regidrago","Gholdengo","Whimsicott","Farigiraf"]),
 T33("gh-erinus","ERINUS","ChampDex réplicas","https://champdex.com/es/builder/replicas","2026-12-10",["Regieleki","Ninetales-Alola","Raichu","Latias","Staraptor","Heatran"])
 );
+
+/* Tanda 19 dic 2026: ganadores y top del 18 dic (ChampDex, PTCGP Hub, Pikalytics) y equipo japonés de Regis con ID. Con unshift quedan arriba. */
+window.EQUIPOS.unshift(
+{
+id: "maruki-friday-fight-86-26",
+nombre: "Ganador del Friday Fight Night 86: Regidrago y Mega Raichu Y",
+nombre_en: "Friday Fight Night 86 winner: Regidrago and Mega Raichu Y",
+codigo: "",
+autor: "Maruki",
+fuente: "Ganó Friday Fight Night 86 (127 jugadores), sets en ChampDex",
+enlace: "https://champdex.com/meta/tournaments/6b1d054ad3a8bbad63667e92",
+pais: "Estados Unidos",
+fecha: "2026-12-18",
+regulacion: "M-D",
+tipo: "meta",
+estilos: ["viento afín", "ataque total"],
+dificultad: 2,
+frase: "Whimsicott pone Viento Afín y Regidrago y Mega Raichu Y pegan muy fuerte. Incineroar frena al rival y Basculegion cierra al final. Falta: ID, puntos y naturaleza.",
+frase_en: "Whimsicott sets Tailwind and Regidrago and Mega Raichu Y hit very hard. Incineroar slows the opponent and Basculegion closes late. Missing: ID, stat points and nature.",
+salida: [],
+detras: [],
+equipo: `Whimsicott @ Focus Sash
+Ability: Prankster
+- Moonblast
+- Tailwind
+- Encore
+- Protect
+
+Gholdengo @ Metal Coat
+Ability: Good as Gold
+- Make It Rain
+- Shadow Ball
+- Nasty Plot
+- Protect
+
+Regidrago @ Life Orb
+Ability: Dragon's Maw
+- Dragon Energy
+- Draco Meteor
+- Earth Power
+- Protect
+
+Incineroar @ Sitrus Berry
+Ability: Intimidate
+- Flare Blitz
+- Helping Hand
+- Parting Shot
+- Fake Out
+
+Raichu @ Raichunite Y
+Ability: Lightning Rod
+- Zap Cannon
+- Focus Blast
+- Fake Out
+- Protect
+
+Basculegion @ Choice Scarf
+Ability: Adaptability
+- Flip Turn
+- Last Respects
+- Wave Crash
+- Aqua Jet`
+},
+{
+id: "darxzy-sol-espacio-raro-26",
+nombre: "Sol y Espacio Raro con Mega Charizard Y y Rhyperior",
+nombre_en: "Sun and Trick Room with Mega Charizard Y and Rhyperior",
+codigo: "",
+autor: "darxzy",
+fuente: "2.º en Friday Fight Night 86, sets en ChampDex",
+enlace: "https://champdex.com/meta/tournaments/6b1d054ad3a8bbad63667e92",
+pais: "",
+fecha: "2026-12-18",
+regulacion: "M-D",
+tipo: "raro",
+estilos: ["sol", "espacio raro"],
+dificultad: 2,
+frase: "Dos planes en uno: sol con Mega Charizard Y y Venusaur, o Espacio Raro con Farigiraf para que Rhyperior lento pegue primero. Falta: ID, puntos y naturaleza.",
+frase_en: "Two plans in one: sun with Mega Charizard Y and Venusaur, or Trick Room with Farigiraf so slow Rhyperior moves first. Missing: ID, stat points and nature.",
+salida: [],
+detras: [],
+equipo: `Charizard @ Charizardite Y
+Ability: Blaze
+- Heat Wave
+- Weather Ball
+- Scorching Sands
+- Protect
+
+Venusaur @ Focus Sash
+Ability: Chlorophyll
+- Sludge Bomb
+- Leaf Storm
+- Sleep Powder
+- Protect
+
+Rhyperior @ Weakness Policy
+Ability: Solid Rock
+- High Horsepower
+- Protect
+- Rock Slide
+- Ice Punch
+
+Farigiraf @ Sitrus Berry
+Ability: Armor Tail
+- Psychic
+- Bulldoze
+- Protect
+- Trick Room
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+- Wood Hammer
+- High Horsepower
+- Grassy Glide
+- Fake Out
+
+Sylveon @ Fairy Feather
+Ability: Pixilate
+- Hyper Voice
+- Hyper Beam
+- Quick Attack
+- Detect`
+},
+{
+id: "jspecs495-campo-psiquico-26",
+nombre: "Campo psíquico con Mega Metagross y Mega Raichu Y",
+nombre_en: "Psychic Terrain with Mega Metagross and Mega Raichu Y",
+codigo: "",
+autor: "JSpecs495",
+fuente: "3.º en Friday Fight Night 86, sets en ChampDex",
+enlace: "https://champdex.com/meta/tournaments/6b1d054ad3a8bbad63667e92",
+pais: "",
+fecha: "2026-12-18",
+regulacion: "M-D",
+tipo: "meta",
+estilos: ["campo psíquico", "espacio raro"],
+dificultad: 2,
+frase: "Indeedee pone el campo psíquico y Armarouge y Mega Metagross pegan dentro. Milotic se sube con Enrosque y aguanta. Falta: ID, puntos y naturaleza.",
+frase_en: "Indeedee sets Psychic Terrain and Armarouge and Mega Metagross hit inside it. Milotic boosts with Coil and holds on. Missing: ID, stat points and nature.",
+salida: [],
+detras: [],
+equipo: `Dragapult @ Choice Specs
+Ability: Clear Body
+- Draco Meteor
+- Shadow Ball
+- Flamethrower
+- Thunderbolt
+
+Indeedee-F @ Rocky Helmet
+Ability: Psychic Surge
+- Psychic
+- Follow Me
+- Helping Hand
+- Trick Room
+
+Armarouge @ Focus Sash
+Ability: Weak Armor
+- Armor Cannon
+- Expanding Force
+- Wide Guard
+- Protect
+
+Milotic @ Psychic Seed
+Ability: Competitive
+- Muddy Water
+- Coil
+- Hypnosis
+- Recover
+
+Metagross @ Metagrossite
+Ability: Clear Body
+- Iron Head
+- Psychic Fangs
+- Stomping Tantrum
+- Protect
+
+Raichu @ Raichunite Y
+Ability: Lightning Rod
+- Zap Cannon
+- Focus Blast
+- Fake Out
+- Protect`
+},
+{
+id: "billlmads-chadweezy-46-26",
+nombre: "Ganador del Chadweezy95 Ep46: Mega Raichu Y y Mega Salamence",
+nombre_en: "Chadweezy95 Ep46 winner: Mega Raichu Y and Mega Salamence",
+codigo: "",
+autor: "BIlllmads",
+fuente: "Ganó Chadweezy95 M-D Ep46 (69 jugadores), sets en ChampDex",
+enlace: "https://champdex.com/meta/tournaments/6b232b570b0fde77631dfa92",
+pais: "Filipinas",
+fecha: "2026-12-18",
+regulacion: "M-D",
+tipo: "meta",
+estilos: ["viento afín", "ataque total"],
+dificultad: 2,
+frase: "Dos megas para elegir: Mega Raichu Y pega con Cañón Zap y Mega Salamence da Viento Afín. Sneasler y Kingambit cierran. Falta: ID, puntos y naturaleza.",
+frase_en: "Two Megas to choose from: Mega Raichu Y hits with Zap Cannon and Mega Salamence gives Tailwind. Sneasler and Kingambit close. Missing: ID, stat points and nature.",
+salida: [],
+detras: [],
+equipo: `Raichu @ Raichunite Y
+Ability: Lightning Rod
+- Zap Cannon
+- Focus Blast
+- Fake Out
+- Protect
+
+Salamence @ Salamencite
+Ability: Intimidate
+- Hyper Voice
+- Draco Meteor
+- Tailwind
+- Protect
+
+Kingambit @ Life Orb
+Ability: Defiant
+- Kowtow Cleave
+- Sucker Punch
+- Iron Head
+- Protect
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+- Wood Hammer
+- Grassy Glide
+- Fake Out
+- U-turn
+
+Sneasler @ Grassy Seed
+Ability: Unburden
+- Acrobatics
+- Close Combat
+- Dire Claw
+- Protect
+
+Basculegion @ Focus Sash
+Ability: Adaptability
+- Liquidation
+- Aqua Jet
+- Last Respects
+- Protect`
+},
+{
+id: "leon000-crown-fight-95-26",
+nombre: "Ganador del Crown Fight 95: sol con Floette Eterna",
+nombre_en: "Crown Fight 95 winner: sun with Eternal Floette",
+codigo: "",
+autor: "Leon000",
+fuente: "Ganó Crown Fight Bo3 Tour #95 (77 jugadores), sets en ChampDex",
+enlace: "https://champdex.com/meta/tournaments/6ac969448a8383117e3e816c",
+pais: "Suiza",
+fecha: "2026-12-18",
+regulacion: "M-D",
+tipo: "meta",
+estilos: ["sol", "viento afín"],
+dificultad: 2,
+frase: "Whimsicott da Viento Afín, Mega Charizard Y pone el sol y Floette Eterna pega con Luz Ruinosa. Basculegion cierra al final. Falta: ID, puntos y naturaleza.",
+frase_en: "Whimsicott gives Tailwind, Mega Charizard Y sets sun and Eternal Floette hits with Light of Ruin. Basculegion closes late. Missing: ID, stat points and nature.",
+salida: [],
+detras: [],
+equipo: `Whimsicott @ Focus Sash
+Ability: Prankster
+- Protect
+- Tailwind
+- Moonblast
+- Encore
+
+Charizard @ Charizardite Y
+Ability: Blaze
+- Protect
+- Heat Wave
+- Solar Beam
+- Weather Ball
+
+Garchomp @ Life Orb
+Ability: Rough Skin
+- Protect
+- Rock Slide
+- Dragon Claw
+- Stomping Tantrum
+
+Floette-Eternal @ Floettite
+Ability: Flower Veil
+- Protect
+- Moonblast
+- Dazzling Gleam
+- Light of Ruin
+
+Basculegion @ Choice Band
+Ability: Adaptability
+- Last Respects
+- Wave Crash
+- Aqua Jet
+- Flip Turn
+
+Incineroar @ Assault Vest
+Ability: Intimidate
+- Fake Out
+- Flare Blitz
+- Darkest Lariat
+- Snarl`
+},
+{
+id: "ryoshino-sushi-floette-26",
+nombre: "Dondozo y Tatsugiri con Floette Eterna",
+nombre_en: "Dondozo and Tatsugiri with Eternal Floette",
+codigo: "",
+autor: "ryoshino",
+fuente: "2.º en Crown Fight Bo3 Tour #95, sets en ChampDex",
+enlace: "https://champdex.com/meta/tournaments/6ac969448a8383117e3e816c",
+pais: "",
+fecha: "2026-12-18",
+regulacion: "M-D",
+tipo: "raro",
+estilos: ["truco especial", "equilibrado"],
+dificultad: 2,
+frase: "El truco del sushi: Tatsugiri se mete dentro de Dondozo y lo hace mucho más fuerte. Floette Eterna y Mega Raichu Y pegan por fuera. Falta: ID, puntos y naturaleza.",
+frase_en: "The sushi trick: Tatsugiri goes inside Dondozo and makes it much stronger. Eternal Floette and Mega Raichu Y hit from outside. Missing: ID, stat points and nature.",
+salida: [],
+detras: [],
+equipo: `Floette-Eternal @ Floettite
+Ability: Flower Veil
+- Moonblast
+- Dazzling Gleam
+- Calm Mind
+- Protect
+
+Incineroar @ Sitrus Berry
+Ability: Intimidate
+- Flare Blitz
+- Darkest Lariat
+- Parting Shot
+- Fake Out
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+- Wood Hammer
+- High Horsepower
+- Grassy Glide
+- Fake Out
+
+Dondozo @ Life Orb
+Ability: Unaware
+- Wave Crash
+- Rock Slide
+- Body Press
+- Protect
+
+Tatsugiri @ Focus Sash
+Ability: Commander
+- Muddy Water
+- Icy Wind
+- Draco Meteor
+- Protect
+
+Raichu @ Raichunite Y
+Ability: Lightning Rod
+- Zap Cannon
+- Focus Blast
+- Fake Out
+- Protect`
+},
+{
+id: "mastermind212-texas-5-26",
+nombre: "Ganador del Texas Throwdown 5 con Annihilape y nieve",
+nombre_en: "Texas Throwdown 5 winner with Annihilape and snow",
+codigo: "",
+autor: "mastermind212",
+fuente: "Ganó Texas Throwdown #5 (28 jugadores)",
+enlace: "https://ptcgphub.com/champions/tournaments/6b258673d5f70d6bd1a1b6f5/",
+pais: "Estados Unidos",
+fecha: "2026-12-18",
+regulacion: "M-D",
+tipo: "raro",
+estilos: ["nieve", "equilibrado"],
+dificultad: 2,
+frase: "Annihilape es la sorpresa del equipo, con Ninetales de Alola poniendo nieve y Mega Raichu Y y Mega Staraptor pegando rápido. Falta: ID, habilidades, objetos, movimientos y puntos.",
+frase_en: "Annihilape is the surprise of the team, with Alolan Ninetales setting snow and Mega Raichu Y and Mega Staraptor hitting fast. Missing: ID, abilities, items, moves and stat points.",
+salida: [],
+detras: [],
+equipo: `Annihilape
+
+Rillaboom
+
+Ninetales-Alola
+
+Heatran
+
+Raichu-Mega-Y
+
+Staraptor-Mega`
+},
+{
+id: "helio-neto-lluvia-matcha-26",
+nombre: "Lluvia brasileña con Mega Golisopod y Mega Raichu X",
+nombre_en: "Brazilian rain with Mega Golisopod and Mega Raichu X",
+codigo: "",
+autor: "Hélio Neto",
+fuente: "Ganó el MATCHA BYE BYE 2026 Tour (40 jugadores)",
+enlace: "https://ptcgphub.com/champions/tournaments/6b1bd7b2d3a8bbad636670ab/",
+pais: "Brasil",
+fecha: "2026-12-18",
+regulacion: "M-D",
+tipo: "meta",
+estilos: ["lluvia", "ataque total"],
+dificultad: 2,
+frase: "Pelipper pone la lluvia y Mega Golisopod, Archaludon y Mega Raichu X atacan dentro. Basculegion hembra cierra al final. Falta: ID, habilidades, objetos, movimientos y puntos.",
+frase_en: "Pelipper sets rain and Mega Golisopod, Archaludon and Mega Raichu X attack inside it. Female Basculegion closes late. Missing: ID, abilities, items, moves and stat points.",
+salida: [],
+detras: [],
+equipo: `Basculegion-F
+
+Golisopod-Mega
+
+Archaludon
+
+Pelipper
+
+Raichu-Mega-X
+
+Sneasler`
+},
+{
+id: "cfoowl-arena-collective-21-26",
+nombre: "Arena francesa con Mega Tyranitar y Mega Staraptor",
+nombre_en: "French sand with Mega Tyranitar and Mega Staraptor",
+codigo: "",
+autor: "Cfoowl",
+fuente: "Ganó Champions Collective #21 (16 jugadores)",
+enlace: "https://ptcgphub.com/champions/tournaments/6b180d6110f9412be58b899a/",
+pais: "Francia",
+fecha: "2026-12-18",
+regulacion: "M-D",
+tipo: "meta",
+estilos: ["arena", "equilibrado"],
+dificultad: 2,
+frase: "Mega Tyranitar pone la arena y Excadrill corre dentro. Milotic y Sinistcha aguantan y Gholdengo pega por detrás. Falta: ID, habilidades, objetos, movimientos y puntos.",
+frase_en: "Mega Tyranitar sets sand and Excadrill runs inside it. Milotic and Sinistcha hold on and Gholdengo hits from behind. Missing: ID, abilities, items, moves and stat points.",
+salida: [],
+detras: [],
+equipo: `Tyranitar-Mega
+
+Excadrill
+
+Staraptor-Mega
+
+Gholdengo
+
+Milotic
+
+Sinistcha`
+},
+{
+id: "mopppped-indigo-11-26",
+nombre: "Ganador de la Indigo League 11: sol y Floette Eterna",
+nombre_en: "Indigo League 11 winner: sun and Eternal Floette",
+codigo: "",
+autor: "Mopppped",
+fuente: "Ganó VGC Indigo League #11 (33 jugadores)",
+enlace: "https://ptcgphub.com/champions/?tab=tournaments",
+pais: "Estados Unidos",
+fecha: "2026-12-18",
+regulacion: "M-D",
+tipo: "meta",
+estilos: ["sol", "viento afín"],
+dificultad: 2,
+frase: "Mega Charizard Y al sol con Whimsicott dando velocidad, Floette Eterna pegando y Kingambit para cerrar. Falta: ID, habilidades, objetos, movimientos y puntos.",
+frase_en: "Mega Charizard Y in sun with Whimsicott giving speed, Eternal Floette hitting and Kingambit to close. Missing: ID, abilities, items, moves and stat points.",
+salida: [],
+detras: [],
+equipo: `Charizard-Mega-Y
+
+Floette-Eternal
+
+Basculegion
+
+Garchomp
+
+Kingambit
+
+Whimsicott`
+},
+{
+id: "bebexx-power-creep-26",
+nombre: "Ganador del Power Creep con Mega Salamence y Mega Raichu Y",
+nombre_en: "Power Creep winner with Mega Salamence and Mega Raichu Y",
+codigo: "",
+autor: "BeBexx 匕匕xx",
+fuente: "Ganó Power Creep Championship",
+enlace: "https://ptcgphub.com/champions/?tab=tournaments",
+pais: "Malasia",
+fecha: "2026-12-18",
+regulacion: "M-D",
+tipo: "meta",
+estilos: ["ataque total", "equilibrado"],
+dificultad: 2,
+frase: "Equipo de pegar fuerte: Mega Salamence, Mega Raichu Y, Heatran y Primarina, con Rillaboom y Sneasler apoyando. Falta: ID, habilidades, objetos, movimientos y puntos.",
+frase_en: "A hard-hitting team: Mega Salamence, Mega Raichu Y, Heatran and Primarina, with Rillaboom and Sneasler supporting. Missing: ID, abilities, items, moves and stat points.",
+salida: [],
+detras: [],
+equipo: `Salamence-Mega
+
+Raichu-Mega-Y
+
+Heatran
+
+Primarina
+
+Rillaboom
+
+Sneasler`
+},
+{
+id: "rickinch-dominicana-20-26",
+nombre: "Nieve y arena: Mega Froslass con Mega Salamence",
+nombre_en: "Snow and sand: Mega Froslass with Mega Salamence",
+codigo: "",
+autor: "rickinch",
+fuente: "Ganó Pokemon Dominicana Champions League #20 (18 jugadores)",
+enlace: "https://www.pikalytics.com/tournaments?l=en",
+pais: "",
+fecha: "2026-12-19",
+regulacion: "M-D",
+tipo: "raro",
+estilos: ["nieve", "equilibrado"],
+dificultad: 2,
+frase: "Mega Froslass pone la nieve y Garchomp, Kingambit y Mega Salamence pegan. Sneasler y Basculegion cierran. Falta: ID, habilidades, objetos, movimientos y puntos.",
+frase_en: "Mega Froslass sets snow and Garchomp, Kingambit and Mega Salamence hit. Sneasler and Basculegion close. Missing: ID, abilities, items, moves and stat points.",
+salida: [],
+detras: [],
+equipo: `Froslass-Mega
+
+Kingambit
+
+Basculegion
+
+Sneasler
+
+Garchomp
+
+Salamence-Mega`
+},
+{
+id: "kotori-viernes-dragonite-26",
+nombre: "Mega Raichu Y con Dragonite y Kingambit",
+nombre_en: "Mega Raichu Y with Dragonite and Kingambit",
+codigo: "",
+autor: "Kotori",
+fuente: "Ganó Single Elim Friday Night Tour (8 jugadores)",
+enlace: "https://www.pikalytics.com/tournaments?l=en",
+pais: "",
+fecha: "2026-12-18",
+regulacion: "M-D",
+tipo: "raro",
+estilos: ["ataque total", "equilibrado"],
+dificultad: 2,
+frase: "Mega Raichu Y y Dragonite pegan rápido, Rillaboom y Sneasler frenan con Sorpresa y Kingambit cierra al final. Falta: ID, habilidades, objetos, movimientos y puntos.",
+frase_en: "Mega Raichu Y and Dragonite hit fast, Rillaboom and Sneasler stop foes with Fake Out and Kingambit closes late. Missing: ID, abilities, items, moves and stat points.",
+salida: [],
+detras: [],
+equipo: `Raichu-Mega-Y
+
+Dragonite
+
+Basculegion
+
+Sneasler
+
+Rillaboom
+
+Kingambit`
+},
+{
+id: "ttarstrongestsoldier-baxcalibur-26",
+nombre: "Nieve con Baxcalibur y Floette Eterna",
+nombre_en: "Snow with Baxcalibur and Eternal Floette",
+codigo: "",
+autor: "ttarstrongestsoldier",
+fuente: "Ganó Mamoswine Online del 18 dic (6 jugadores)",
+enlace: "https://www.pikalytics.com/tournaments?l=en",
+pais: "",
+fecha: "2026-12-18",
+regulacion: "M-D",
+tipo: "raro",
+estilos: ["nieve", "ataque total"],
+dificultad: 2,
+frase: "Mega Froslass pone la nieve para Baxcalibur, Regieleki baja la velocidad rival y Floette Eterna pega muy fuerte. Falta: ID, habilidades, objetos, movimientos y puntos.",
+frase_en: "Mega Froslass sets snow for Baxcalibur, Regieleki slows opponents and Eternal Floette hits very hard. Missing: ID, abilities, items, moves and stat points.",
+salida: [],
+detras: [],
+equipo: `Rillaboom
+
+Heatran
+
+Froslass-Mega
+
+Baxcalibur
+
+Regieleki
+
+Floette-Eternal`
+},
+{
+id: "miyamae-regis-26",
+nombre: "Solo Regis: los seis legendarios juntos, con ID",
+nombre_en: "All Regis: the six legendaries together, with ID",
+codigo: "C4LAABS9Y7",
+autor: "宮前めい (Miyamae Mei)",
+fuente: "note.com, equipo japonés con código",
+enlace: "https://note.com/miyamae_poke/n/nab5ba63902de",
+pais: "Japón",
+fecha: "2026-12-15",
+regulacion: "M-D",
+tipo: "raro",
+estilos: ["truco especial", "defensivo"],
+dificultad: 2,
+frase: "Equipo solo de Regis: Regieleki baja la velocidad rival, Regidrago pega fuerte y Registeel se sube la defensa para aguantar y rematar. Falta: habilidades, objetos, movimientos y puntos completos verificados.",
+frase_en: "An all-Regi team: Regieleki slows opponents, Regidrago hits hard and Registeel boosts its defense to hold on and finish. Missing: full verified abilities, items, moves and stat points.",
+salida: [],
+detras: [],
+equipo: `Regieleki
+
+Regidrago
+
+Regice
+
+Registeel
+
+Regirock
+
+Regigigas`
+}
+);
 EQUIPOS.forEach(function(e){e.id=String(e.id).toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-+|-+$/g,"");});
 (function(){var v={};EQUIPOS.forEach(function(e){var b=e.id,n=2;while(v[e.id]){e.id=b+"-"+n;n++;}v[e.id]=1;});})();
 
