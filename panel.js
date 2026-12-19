@@ -44,7 +44,7 @@ function panelAuto({root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,frecuentes4
   <li>Cada columna es el Pokémon que recibe el golpe. El daño es el % de su vida total.</li>
   <li><b>Verde</b> · Lo debilitas seguro.</li><li><b>Rojo</b> · Te debilita seguro.</li><li><b>Naranja</b> · Puede debilitar.</li>
   <li><b>≈</b> · Movimientos estimados.</li><li><b>✓ Movimiento rival en verde</b> · Confirmado: ya lo ha usado.</li><li><b>Movimiento rival en gris</b> · Solo es del set recomendado.</li>
-  <li><b>Atq +2, Def −1…</b> · Subidas y bajadas de cada Pokémon. El daño ya las cuenta.</li><li><b>Más rápido: Tú o Rival</b> · Quién tiene más velocidad ahora mismo. Con <b>≈</b> es lo más probable, porque los puntos del rival no se ven.</li></ul>
+  <li><b>Atq +2, Def −1…</b> · Subidas y bajadas de cada Pokémon. El daño ya las cuenta.</li><li><b>Reflejo, P. de Luz, Velo Aurora</b> · Ese lado tiene la pantalla puesta. El daño que recibe ya sale rebajado.</li><li><b>Más rápido: Tú o Rival</b> · Quién tiene más velocidad ahora mismo. Con <b>≈</b> es lo más probable, porque los puntos del rival no se ven.</li></ul>
   <p>Al empezar, los puntos y el objeto del rival se estiman con el set más usado. Con cada golpe, el panel los corrige solo.</p>
   <p>Para un directo vertical, añade en OBS otra fuente Navegador de 1080 × 480 con la URL <b>${PC}#panel?obs=1&amp;vertical=1</b>.</p></details>
   <details${abierto}><summary>Si algo falla</summary><p>Revisa el servidor WebSocket y comprueba que «Panel de combate» esté visible en OBS. Si has movido el juego, abre INSTALAR otra vez.</p>
@@ -105,7 +105,7 @@ function panelAuto({root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,frecuentes4
  }
 
  // ---------- Estado del combate
- const vacio=()=>({fase:'n',visto:0,yo:[],riv:[],act:[[],[]],campo:{},viento:[null,null],raro:null,turno:0});
+ const vacio=()=>({fase:'n',visto:0,yo:[],riv:[],act:[[],[]],campo:{},viento:[null,null],raro:null,turno:0,pan:[{},{}]});
  let E=vacio(),equipos=[],aviso='Conectando con el lector…',ultima=null,es;
  const nuevo=(s,x)=>({s,ps:100,vistos:[],...x});
  // Set del rival: el más usado que encaje con lo que ya ha enseñado y, en cuanto hay golpes, el que los explica
@@ -311,18 +311,34 @@ function panelAuto({root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,frecuentes4
  // SUYO: movimientos de estado. TRAS: solo si el golpe acierta
  const SUYO={swordsdance:[2],nastyplot:[0,0,2],calmmind:[0,0,1,1],bulkup:[1,1],dragondance:[1,0,0,0,1],quiverdance:[0,0,1,1,1],shellsmash:[2,-1,2,-1,2],shiftgear:[1,0,0,0,2],coil:[1,1],cosmicpower:[0,1,0,1],cottonguard:[0,3],irondefense:[0,2],acidarmor:[0,2],shelter:[0,2],amnesia:[0,0,0,2],agility:[0,0,0,0,2],rockpolish:[0,0,0,0,2],tidyup:[1,0,0,0,1],howl:[1],growth:[1,0,1],curse:[1,1,0,0,-1],charge:[0,0,0,1]},
   TRAS={closecombat:[0,-1,0,-1],headlongrush:[0,-1,0,-1],armorcannon:[0,-1,0,-1],superpower:[-1,-1],dracometeor:[0,0,-2],overheat:[0,0,-2],leafstorm:[0,0,-2],makeitrain:[0,0,-1],hammerarm:[0,0,0,0,-1],icehammer:[0,0,0,0,-1],clangingscales:[0,-1],scaleshot:[0,-1,0,0,1],flamecharge:[0,0,0,0,1],trailblaze:[0,0,0,0,1],aquastep:[0,0,0,0,1],rapidspin:[0,0,0,0,1],torchsong:[0,0,1],psyshieldbash:[0,1],noretreat:[1,1,1,1,1],clangoroussoul:[1,1,1,1,1],stockpile:[0,1,0,1]};
+ // Pantallas de cada lado. Se guarda el turno en que se acaban: duran 5, u 8 con Refleluz
+ const PANT={reflect:['r','Reflejo',/reflejo/i],lightscreen:['l','P. de Luz',/pantalla/i],auroraveil:['v','Velo Aurora',/aurora/i]};
+ const pone=(n,c,i)=>{const p=(E.pan??=[{},{}])[n];p[c]??=(E.turno||0)+(i!=null&&(n?setRival(de(n)[i]):setMio(de(n)[i])).i==='lightclay'?8:5)};
+ function pantallas(t,n){
+  const fin=/dejad|desapar|disip|desvan|termin|agotad/i.test(t),sube=/aument|proteg|refuerz|refor|resist|reduc/i.test(t);if(!fin&&!sube)return false;
+  const x=Object.values(PANT).find(([,,re])=>re.test(t));if(!x)return false;const c=x[0],p=E.pan??=[{},{}],con=[0,1].filter(m=>p[m][c]!=null);
+  const lado=n?1:/\btus?\b/i.test(t)?0:fin&&con.length===1?con[0]:null;if(lado===null)return true;
+  if(fin)delete p[lado][c];else pone(lado,c);return true
+ }
  function prepara(n,i,k){
+  E.pan??=[{},{}];
+  if(PANT[k]&&(k!=='auroraveil'||E.campo.w?.v==='Snow'))pone(n,PANT[k][0],i);   // Velo Aurora falla si no nieva
+  if(k==='defog')E.pan[1-n]={};
+  if(k==='courtchange'){E.pan.reverse();E.viento?.reverse()}
   const r=de(n)[i],t=SUYO[k]||TRAS[k];r.relevo=k==='batonpass';
   if(k==='haze')[0,1].forEach(m=>de(m).forEach(q=>{if(q)q.bo=null}));
   if(k==='tailwind')(E.viento??=[null,null])[n]??=E.turno||0;
   if(k==='trickroom')E.raro=E.raro==null?E.turno||0:null;
+  // Demolición y parecidos rompen las pantallas solo si llegan a dar
+  if(/^(brickbreak|psychicfangs|ragingbull)$/.test(k)){espera={n,i,s:r.s,v:[],leidos:[],rompe:true,js:vivos(1-n).map(j=>[j,de(1-n)[j].ps])};return}
   if(!t||k==='curse'&&P[r.s].t.includes('Ghost'))return;
   const x=k==='growth'&&E.campo.w?.v==='Sun'?2:1;
   espera={n,i,s:r.s,v:[0,...t.map(v=>v*x)],leidos:[],signo:0,seguro:!!SUYO[k],js:vivos(1-n).map(j=>[j,de(1-n)[j].ps])}
  }
  // Al llegar el siguiente movimiento o el menú: lo que no se ha leído y ha tenido que pasar, se aplica
  function cierra(){
-  const e=espera;espera=null;if(!e)return;const r=de(e.n)[e.i];if(r?.s!==e.s||!(r.ps>0)||!E.act[e.n].includes(e.i))return;
+  const e=espera;espera=null;if(!e)return;if(e.rompe){if(e.js.some(([j,ps])=>de(1-e.n)[j]?.ps<ps-1))E.pan[1-e.n]={};return}
+  const r=de(e.n)[e.i];if(r?.s!==e.s||!(r.ps>0)||!E.act[e.n].includes(e.i))return;
   if(!e.leidos.length&&!e.seguro&&!e.js.some(([j,ps])=>de(1-e.n)[j]?.ps<ps-1))return;
   const g=e.signo||((e.n?setRival(r):setMio(r)).a==='contrary'?-1:1);e.v.forEach((x,q)=>{if(x&&!e.leidos.includes(q))sube(e.n,e.i,q,x*g)})
  }
@@ -369,6 +385,7 @@ function panelAuto({root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,frecuentes4
   // El turno empieza en el menú de abajo. La ficha de los Pokémon, con «Info Pokémon» arriba, también sale al elegir sustituto
   cierra();E.turno??=0;E.viento??=[null,null];if(E.movido&&L.some(l=>l.y>300&&/historial|info pok/i.test(l.t))){E.turno++;E.movido=false}
   E.viento=E.viento.map(v=>v!=null&&E.turno-v>=4?null:v);if(E.raro!=null&&E.turno-E.raro>=5)E.raro=null;
+  for(const p of E.pan??=[{},{}])for(const c in p)if(E.turno>=p[c])delete p[c];
   if(E.raro==null&&L.some(l=>vale(l,290,700,45,95)&&/espacio\s*raro/i.test(l.t)))E.raro=E.turno
  }
  const DICE=[[/cubierto\s+de\s+hierba/i,'t','Grassy'],[/vuelto\s+muy\s+extra/i,'t','Psychic'],[/sol\s+pega\s+fuerte/i,'w','Sun'],[/empezado\s+a\s+llover/i,'w','Rain'],[/desatado\s+una\s+tormenta/i,'w','Sand'],[/empezado\s+a\s+nevar/i,'w','Snow']];
@@ -392,7 +409,7 @@ function panelAuto({root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,frecuentes4
   if((m=/u\W?[s5$]\W?[aàáâä@]\W?d\S?\W*(\S.+)$/i.exec(t))){
    const c=[0,1].flatMap(n=>vivos(n).flatMap(i=>{const k=mejor(m[1],movsDe(de(n)[i].s),.75);return k?[[n,i,k]]:[]}));if(c.length===1)usa(...c[0]);return true}
   for(const [e,c,v] of DICE)if(e.test(t))E.campo[c]={v,d:Date.now()};
-  if(cambio(t,n)||borrones(t,n)||entorno(t,n))return true;
+  if(pantallas(t,n)||cambio(t,n)||borrones(t,n)||entorno(t,n))return true;
   if(/golpe\s+cr[ií]tico/i.test(t)&&ultimo){
    const q=/contra\s+(.+)$/i.exec(t),i=q?buscaEn(1-ultimo.n,lim(q[1].replace(/\W+$/,''))):null;
    for(const j of ultimo.js)if(i===null||i===j)for(const a of [...(de(1-ultimo.n)[j].tras||[]),...(de(1-ultimo.n)[j].cand?.tras||[])])if(a.id===ultimo.id)a.A={...a.A,cr:1};
@@ -425,6 +442,7 @@ function panelAuto({root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,frecuentes4
    if(o&&n)r.i=o;else if(h)r.a=h;
    const c=a.t+b.t;if(repe('k'+norma(c)))continue;
    if(h==='intimidate'&&cuadro-cuadroBo>1)evento++;   // dos Intimidaciones seguidas dan el mismo mensaje
+   if(h==='screencleaner')E.pan=[{},{}];
    if(o==='whiteherb'){if(r.bo)r.bo=r.bo.map(v=>Math.max(0,v));if(espera?.n===n&&espera.i===i)espera=null}
    if(o&&GASTA.test(o))r.gasta=true;
    if(o&&!/^(occa|passho|wacan|rindo|yache|chople|kebia|shuca|coba|payapa|tanga|charti|kasib|haban|colbur|babiri|chilan|roseli)berry$/.test(o)&&o!=='rockyhelmet')pierde(r,n,i);
@@ -488,7 +506,7 @@ function panelAuto({root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,frecuentes4
  const ic=(s,cl='')=>`<img class="pa-ic ${cl}" src="${esc(icono(s))}" alt="">`;
  const color=v=>v<=20?'rojo':v<=50?'ambar':'';
  const SIGLAS=['','Atq','Def','At. E','Def. E','Vel'];
- const niveles=r=>r.bo?.some(Boolean)?`<div class="pa-bo">${r.bo.map((v,k)=>v?`<span class="${v>0?'pa-sube':'pa-baja'}">${SIGLAS[k]} ${v>0?'+':'−'}${Math.abs(v)}</span>`:'').join('')}</div>`:'';
+ const niveles=(r,n)=>{const p=Object.values(PANT).filter(([c])=>E.pan?.[n]?.[c]!=null);return r.bo?.some(Boolean)||p.length?`<div class="pa-bo">${p.map(([,s])=>`<span class="pa-pant">${s}</span>`).join('')}${(r.bo||[]).map((v,k)=>v?`<span class="${v>0?'pa-sube':'pa-baja'}">${SIGLAS[k]} ${v>0?'+':'−'}${Math.abs(v)}</span>`:'').join('')}</div>`:''};
  // Quién es más rápido, con subidas, objeto, habilidad, clima, parálisis y Viento Afín. Los puntos del rival no se ven:
  // solo es seguro si gana también contra su velocidad máxima o pierde también contra la mínima
  function rapidez(r,x,q,z){
@@ -501,12 +519,14 @@ function panelAuto({root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,frecuentes4
  // Una tarjeta por Pokémon: sus movimientos y el daño a cada contrario. «usados» solo llega con el rival: los que ya ha enseñado
  function tarjeta(cl,r,x,otros,Z,usados){
   const ms=x.m.filter(Boolean),seguro=usados?ms.every(m=>usados.includes(m)):x.real;
-  const f=(q,m)=>({w:E.campo.w?.v,t:E.campo.t?.v,sg:solo(usados?1:0,m),A:{hp:r.ps,mg:r.mega?1:0,bo:r.bo,st:r.st},B:{hp:q.ps,mg:q.mega?1:0,bo:q.bo}});
+  // Con un solo rival en pie, un golpe a varios va entero, pero la pantalla sigue quitando un tercio, como en dobles
+  const pan=E.pan?.[usados?0:1]||{},hayPan=pan.r||pan.l||pan.v;
+  const f=(q,m)=>({w:E.campo.w?.v,t:E.campo.t?.v,[hayPan?'uno':'sg']:solo(usados?1:0,m),A:{hp:r.ps,mg:r.mega?1:0,bo:r.bo,st:r.st},B:{hp:q.ps,mg:q.mega?1:0,bo:q.bo,rf:pan.r,lz:pan.l,av:pan.v}});
   const celda=(m,q,k)=>{
    if(D.moves[m]?.c==='-')return '<em class="est">–</em>';const g=golpe(x,Z[k],m,f(q,m));if(!g||!g.hi)return '<em class="cero">0</em>';
    return `<em class="${g.lo>=q.ps?'ko':g.hi>=q.ps?'casi':''}">${Math.floor(g.lo)}–${Math.ceil(g.hi)}%</em>`};
   return `<div class="${cl}"><div class="pa-cab">${ic(r.s)}<b>${esc(r.mega?nomx(x):nom(r.s))}${seguro?'':' <i title="Movimientos estimados">≈</i>'}</b>${otros.map(q=>ic(q.s,'mini')).join('')}</div>${ms.map(m=>{const si=usados?.includes(m);
-   return `<div class="pa-mov${si?' usado':usados?' supuesto':''}">${imT(D.moves[m]?.t||'Normal')}<span>${si?'✓ ':''}${esc(mov(m))}</span>${otros.map((q,k)=>celda(m,q,k)).join('')}</div>`}).join('')}${usados||!otros.length?'':filaVel(r,x,otros,Z)}${niveles(r)}</div>`
+   return `<div class="pa-mov${si?' usado':usados?' supuesto':''}">${imT(D.moves[m]?.t||'Normal')}<span>${si?'✓ ':''}${esc(mov(m))}</span>${otros.map((q,k)=>celda(m,q,k)).join('')}</div>`}).join('')}${usados||!otros.length?'':filaVel(r,x,otros,Z)}${niveles(r,usados?1:0)}</div>`
  }
  function pinta(){
   const el=root.querySelector('#pa');if(!el)return;

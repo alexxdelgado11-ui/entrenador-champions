@@ -145,7 +145,7 @@ const intim=(x,q)=>{const h=ha(x,q.mg!==0);if(['clearbody','whitesmoke','fullmet
 const opg=(f,dir)=>({w:f.w,t:f.t,sg:f.sg,gr:f.gr,fa:f.fa,mr:f.mr,wr:f.wr,A:dir?f.A:f.B,B:dir?f.B:f.A});
 const golpe=(a,d,k,f={},simple=false)=>{const v=D.moves[k];if(!v||v.c==='-')return null;try{const qa=f.A||{},qd=f.B||{},phys=v.c==='P';
  const A=spk(a,phys&&qd.it&&ha(d,qd.mg!==0)==='intimidate'?intim(a,qa):qa),B=spk(d,qd),bp=k==='lastrespects'?Math.min(200,50+50*(qa.ca||0)):v.p;
- const ov=bp?{basePower:bp,type:v.t,category:phys?'Physical':'Special'}:{type:v.t,category:phys?'Physical':'Special'};
+ const ov=bp?{basePower:bp,type:v.t,category:phys?'Physical':'Special'}:{type:v.t,category:phys?'Physical':'Special'};if(f.uno)ov.target='normal';
  const r=smogon.calculate(G(),A,B,new smogon.Move(G(),v.n,{isCrit:!!qa.cr,ability:A.ability,item:A.item,...(MULTI[k]&&qa.hi?{hits:Math.min(qa.hi,MULTI[k].at(-1))}:{}),overrides:ov}),new smogon.Field({gameType:f.sg?'Singles':'Doubles',weather:f.w||undefined,terrain:f.t||undefined,isGravity:!!f.gr,isFairyAura:!!f.fa,isMagicRoom:!!f.mr,isWonderRoom:!!f.wr,attackerSide:sid(qa),defenderSide:sid(qd)}));
  const [lo,hi]=r.range(),h=B.maxHP();if(simple)return {l:lo,h:hi,ps:h};let ko='',rc,cu;try{ko=hi?r.kochance():'';rc=r.recoil('%').recoil;cu=r.recovery().recovery}catch{}
  const dm=r.damage,ro=Array.isArray(dm)&&dm.length===16&&!Array.isArray(dm[0])?dm:[];
