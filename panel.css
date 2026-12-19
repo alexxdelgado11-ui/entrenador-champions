@@ -1,0 +1,50 @@
+/* Panel automático de combate. Medidas para una fuente de OBS de 1920 × 1080 puesta justo encima del juego. */
+.solo-panel,.solo-panel body{background:transparent!important;overflow:hidden!important;margin:0;padding:0}
+.solo-panel body>:not(main#cont),.solo-panel main>:not(#s-panel){display:none!important}
+.solo-panel body main#cont,.solo-panel #s-panel{margin:0!important;padding:0!important;max-width:none!important;width:100%!important}
+.solo-panel #pa{position:fixed;inset:0}
+#pa{color:#fff;font-family:Lexend,system-ui,sans-serif;font-size:24px;line-height:1.15;text-align:left;pointer-events:none}
+#pa b{font-weight:700}
+#pa .pa-ic{width:52px;height:52px;object-fit:contain;flex:none}
+#pa .pa-ic.mini{width:44px;height:44px;margin:-4px auto}
+/* Las cajas evitan las placas de vida, el menú de ataques y los mensajes del juego */
+#pa .pa-riv{position:absolute;left:14px;top:112px;width:430px;display:grid;gap:8px}
+#pa .pa-yo{position:absolute;left:14px;top:438px;width:430px;display:grid;gap:8px}
+#pa .pa-r,#pa .pa-m,#pa .pa-sel{background:rgb(12 6 30/.66);border-radius:14px}
+#pa .pa-r{display:flex;gap:8px;align-items:center;padding:6px 10px;border-left:5px solid #ff3d86;min-height:118px;box-sizing:border-box}
+#pa .pa-r>div{flex:1;min-width:0}
+#pa .pa-r ul{list-style:none;margin:4px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;font-size:20px}
+#pa .pa-r li{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#cfc6e6}
+#pa .pa-r li.si{color:#c1fa58;font-weight:700}
+#pa .pa-m{padding:4px 10px 6px;border-left:5px solid #8d6bff}
+#pa .pa-cab,#pa .pa-mov{display:grid;grid-template-columns:30px minmax(0,1fr) repeat(2,100px);gap:6px;align-items:center}
+#pa .pa-cab{grid-template-columns:44px minmax(0,1fr) repeat(2,100px);min-height:40px}
+#pa .pa-cab .pa-ic:first-child{width:44px;height:44px;margin:-4px 0}
+#pa .pa-cab b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pa .pa-cab i{font-size:15px;font-weight:400;color:#cfc6e6}
+#pa .pa-mov{height:38px;font-size:20px}
+#pa .pa-mov .ti{width:28px;height:28px}
+#pa .pa-mov span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pa .pa-mov em{font-style:normal;font-weight:700;text-align:center;font-size:19px;border-radius:8px;padding:4px 0;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.02em}
+#pa .pa-mov em.est,#pa .pa-mov em.cero{color:#a99fc6;font-weight:400}
+#pa .pa-mov em.casi{background:#ffb02e;color:#1b0a3d}
+#pa .pa-mov em.ko{background:#c1fa58;color:#1b0a3d}
+#pa .pa-sel{display:block;position:absolute;left:50%;bottom:70px;transform:translateX(-50%);padding:10px 16px;text-align:center}
+#pa .pa-sel>div{display:flex;gap:6px;margin-top:4px}
+#pa .pa-sel span{display:grid;justify-items:center;width:112px}
+#pa .pa-sel .pa-ic{width:72px;height:72px}
+#pa .pa-sel small{font-size:18px;color:#fff;max-width:112px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Vertical: las dos partes, una al lado de otra, para una fuente de 1080 × 480 */
+#pa.vertical .pa-riv{left:10px;top:10px;width:500px}
+#pa.vertical .pa-yo{left:auto;right:10px;top:10px;width:540px}
+#pa.vertical .pa-sel{bottom:auto;top:10px}
+/* Página de corrección en el ordenador */
+.pa-vista{position:relative;width:100%;max-width:960px;aspect-ratio:16/9;overflow:hidden;border-radius:16px;background:#0b0620;container-type:inline-size}
+.pa-vista canvas{width:100%;height:100%;display:block}
+.pa-vista #pa{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;transform:scale(calc(100cqw/1920px))}
+#pa-mesa{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.pa-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.pa-lista button{display:flex;align-items:center;gap:6px;text-align:left;min-height:48px}
+.pa-lista .pa-ic{width:40px;height:40px}
+.pa-lista span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.pa-lista small.ambar{color:#ffb02e}.pa-lista small.rojo{color:#ff6b6b}

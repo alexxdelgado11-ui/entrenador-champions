@@ -1,0 +1,265 @@
+// Panel automático de combate para OBS.
+// El lector del ordenador (127.0.0.1) manda cada segundo los textos de la pantalla y la foto del juego. Aquí se entiende qué pasa y se calcula el daño.
+// Las medidas son de la pantalla del juego a 1920 × 1080.
+function panelAuto({root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,frecuentes4,aSet,limpio,forma,stat,imT,elige,opMon,teams,codifica,descodifica}){
+ const params=new URLSearchParams(location.hash.split('?')[1]),obs=params.has('obs'),vertical=params.has('vertical');
+ const LOCAL=location.hostname==='127.0.0.1',PC='http://127.0.0.1:8771/';
+ const enviarEquipos=()=>PC+'#panel?equipos='+encodeURIComponent(JSON.stringify(teams.filter(t=>t.mons.length&&(t.reg||'M-D')===M.reg).slice(0,40).map(codifica)));
+
+ // ---------- En la web publicada: solo se explica y se mandan los equipos
+ if(!LOCAL){
+  root.innerHTML=`<div class="box"><h2>Panel automático para OBS</h2><p>Reconoce solo tus Pokémon, los del rival, la vida y los movimientos, y enseña cuánto daño haces. Necesita el lector instalado en tu ordenador.</p>
+  <p><b>Cada vez que cambies tu equipo</b>, pulsa este botón en el ordenador donde tienes OBS. Así el panel usa tus movimientos y puntos reales.</p>
+  <a class="bt go" id="pa-enviar" target="_blank" rel="noopener">Mandar mis equipos al panel</a><p id="pa-n"></p><a href="#directos">Ver el panel manual</a></div>`;
+  const a=root.querySelector('#pa-enviar'),n=teams.filter(t=>t.mons.length).length;
+  a.onclick=()=>{a.href=enviarEquipos()};a.href=PC;
+  root.querySelector('#pa-n').textContent=n?`Tienes ${n} ${n===1?'equipo guardado':'equipos guardados'} en este navegador.`:'Todavía no tienes equipos guardados en este navegador.';
+  return ()=>{root.innerHTML=''}
+ }
+
+ let fin=false;
+ // ---------- Comparar textos leídos con los nombres del juego
+ const norma=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+ function parecido(a,b){
+  if(!a||!b)return 0;if(a===b)return 1;if(Math.abs(a.length-b.length)>Math.max(a.length,b.length)/2)return 0;
+  let f=Array.from({length:b.length+1},(_,i)=>i);
+  for(let i=1;i<=a.length;i++){const g=[i];for(let j=1;j<=b.length;j++)g[j]=Math.min(f[j]+1,g[j-1]+1,f[j-1]+(a[i-1]!==b[j-1]));f=g}
+  return 1-f[b.length]/Math.max(a.length,b.length)
+ }
+ const mejor=(txt,ops,min)=>{const t=norma(txt);let m=null,v=min;for(const [id,...ns] of ops)for(const n of ns){const p=parecido(t,n);if(p>v||p===v&&!m){v=p;m=id}}return m};
+ const base=s=>P[s].e.replace(/ (de (Alola|Galar|Hisui)|Paldea.*|hembra)$/,'');
+ const bases=D.mons.filter(m=>!m.of&&!m.bo),ESP=bases.map(m=>[m.n,norma(m.e),norma(base(m.n))]);
+ const OBJ=Object.entries(D.items).map(([k,i])=>[k,norma(i.e),norma(i.n)]),HAB=Object.entries(D.abil).map(([k,a])=>[k,norma(a.e),norma(a.n)]);
+ const sabe=(s,k)=>P[s].m.includes(D.mk.indexOf(k));
+ const movsDe=s=>P[s].m.map(i=>D.mk[i]).map(k=>[k,norma(D.moves[k].e),norma(D.moves[k].n)]);
+ const TODOS=Object.entries(D.moves).map(([k,v])=>[k,norma(v.e),norma(v.n)]);
+
+ // ---------- Reconocer dibujos: se comparan con los iconos del propio juego
+ const N=32,CDN=['https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/','https://raw.githubusercontent.com/PokeAPI/sprites/master/'].map(u=>u+'sprites/pokemon/versions/generation-ix/champions/icons/');
+ const icono=n=>CDN[0]+(IMG.p[n]?.[1]||0)+'.png';
+ const lienzo=new OffscreenCanvas(N,N),lz=lienzo.getContext('2d',{willReadFrequently:true});lz.imageSmoothingQuality='high';
+ const trozo=(im,x,y,w,h)=>{lz.clearRect(0,0,N,N);lz.drawImage(im,x,y,w,h,0,0,N,N);return lz.getImageData(0,0,N,N).data.slice()};
+ const refs=new Map();let completos=false;   // hasta tener todos los dibujos no se adivina entre todos
+ async function ref(n){
+  if(refs.has(n))return;
+  for(const c of CDN)try{const i=new Image;i.crossOrigin='anonymous';i.src=c+IMG.p[n][1]+'.png';await i.decode();refs.set(n,trozo(i,0,0,i.width,i.height));return}catch{}
+ }
+ (async()=>{const L=bases.map(m=>m.n).filter(n=>IMG.p[n]);for(let k=0;k<L.length&&!fin;k+=16)await Promise.all(L.slice(k,k+16).map(ref));completos=refs.size>L.length*.9})();
+ // Con fondo (tarjeta lisa) cuenta toda la imagen; sin fondo, solo la parte pintada del dibujo
+ function error(p,r,f){
+  let e=0,s=0;
+  for(let k=0;k<p.length;k+=4){const a=r[k+3]/255;if(!f&&a<.5)continue;s+=3;for(let c=0;c<3;c++){const d=p[k+c]-(f?r[k+c]*a+f[c]*(1-a):r[k+c]);e+=d*d}}
+  return s?Math.sqrt(e/s):999
+ }
+ function reconoce(foto,cx,cy,t,fondo,lista,max,margen){
+  const v=[];
+  for(const dx of [-3,0,3])for(const dy of [-3,0,3]){const p=trozo(foto,cx-t/2+dx,cy-t/2+dy,t,t);for(const s of lista){const r=refs.get(s);if(r)v.push([error(p,r,fondo),s])}}
+  v.sort((a,b)=>a[0]-b[0]);const u=v[0],d=v.find(x=>x[1]!==u?.[1]);
+  return u&&u[0]<max&&(!d||d[0]-u[0]>margen)?u[1]:null
+ }
+
+ // ---------- Estado del combate
+ const vacio=()=>({fase:'n',visto:0,yo:[],riv:[],act:[[],[]],campo:{}});
+ let E=vacio(),equipos=[],aviso='Conectando con el lector…',ultima=null,es;
+ const nuevo=(s,x)=>({s,ps:100,vistos:[],...x});
+ // Set del rival: el más usado que encaje con lo que ya ha enseñado
+ function setRival(r){
+  const o=frecuentes4(r.s).map(o=>[r.vistos.filter(k=>o.m?.includes(k)).length*2+(r.i&&o.i===r.i?3:0)+(r.a&&o.a===r.a?1:0),o]).sort((a,b)=>b[0]-a[0])[0]?.[1];
+  const x=limpio(o?aSet(r.s,o):elegido4(r.s));
+  if(r.i!==undefined)x.i=r.i;if(r.a)x.a=r.a;
+  x.m=[...r.vistos,...x.m.filter(k=>k&&!r.vistos.includes(k))].slice(0,4);return x
+ }
+ // Mi Pokémon: el del equipo guardado que más se parezca al que sale en pantalla; si no hay, el set más usado
+ function miEquipo(){
+  const ss=E.yo.map(r=>r?.s);let top=null,v=0;
+  for(const t of equipos){const p=t.mons.filter(x=>ss.includes(x.s)).length+t.mons.filter(x=>E.yo.some(r=>r?.s===x.s&&r.i===x.i)).length*.1;if(p>v){v=p;top=t}}
+  return top
+ }
+ function setMio(r){
+  const g=miEquipo()?.mons.find(x=>x.s===r.s),x=limpio(g||elegido4(r.s));
+  if(r.i!==undefined)x.i=r.i;
+  if(r.m)x.m=[...r.m,'','','',''].slice(0,4);else if(!g)x.m=[...r.vistos,...x.m.filter(k=>k&&!r.vistos.includes(k))].slice(0,4);
+  x.real=!!(g||r.m);return x
+ }
+
+ // ---------- Entender cada foto
+ const fila=k=>212+126*k,PL=[[{x:102,y:984,b:180,n:160},{x:498,y:982,b:576,n:556}],[{x:1146,y:98,b:1226,n:1205},{x:1544,y:100,b:1622,n:1603}]],YB=[1003,121],YN=[942,60];
+ const vale=(l,x0,x1,y0,y1)=>l.x>=x0&&l.x<=x1&&l.y>=y0&&l.y<=y1;
+ // La barra de vida es color vivo + gris; si hay otra cosa, la placa no está en su sitio y no se lee
+ function barra(g,n,k){
+  // Color fijo de la placa: granate la del rival, azul la mía
+  const [pr,pv,pa]=g.getImageData(n?[1400,1795][k]:[350,746][k],n?90:972,1,1).data;
+  if(n?!(pr>110&&pr<180&&pv<30&&pa>40&&pa<90):!(pr>35&&pr<75&&pv>25&&pv<70&&pa>140&&pa<200))return null;
+  const d=g.getImageData(PL[n][k].b,YB[n],212,1).data;let color=0,gris=0;
+  for(let i=0;i<d.length;i+=4){const [r,v,a]=[d[i],d[i+1],d[i+2]];if(Math.max(r,v,a)-Math.min(r,v,a)>90)color++;else if(Math.abs(r-60)<16&&Math.abs(v-64)<16&&Math.abs(a-72)<20)gris++}
+  return color+gris>196?Math.round(color/(color+gris)*100):null
+ }
+ let vueltas=0;
+ function seleccion(foto,g,L){
+  if(E.fase!=='s')E={...vacio(),fase:'s'};
+  E.visto=Date.now();vueltas++;
+  for(let k=0;k<6;k++){
+   const y=fila(k),punto=(x,y)=>[...g.getImageData(x,y,1,1).data].slice(0,3);
+   const r=E.riv[k]??=nuevo('');
+   const [a,b,c]=punto(1840,y+38);
+   // Ya reconocido: basta con ver que sigue siendo el mismo. Si cambia, es que hay un rival nuevo
+   if(r.votos>=3&&vueltas%6===k)r.votos=2;
+   if(completos&&!r.fijo&&(r.votos||0)<3&&a>80&&b<60&&c<120){
+    const s=reconoce(foto,1672,y,108,punto(1600,y+38),[...refs.keys()],62,0);
+    if(s&&s===r.s)r.votos=(r.votos||0)+1;else if(s)E.riv[k]={...nuevo(s),votos:1}
+   }
+   const m=E.yo[k]??=nuevo('');
+   const mote=L.find(l=>vale(l,130,175,y-48,y-22)),ob=L.find(l=>vale(l,130,260,y,y+28));
+   if(mote)m.mote=norma(mote.t);
+   if(ob){const i=mejor(ob.t.replace(/^(\S{1,2} )+/,''),OBJ,.75);if(i)m.i=i}
+   // Si lleva megapiedra, solo puede ser el suyo. Si no, gana el más repetido
+   const piedra=m.i&&D.mons.find(x=>x.st===m.i)?.of;
+   if(piedra&&!m.fijo)m.s=piedra;
+   else if(!m.fijo&&(m.votos||0)<12){
+    const porNombre=m.mote&&mejor(m.mote,ESP,.85),cand=porNombre?bases.filter(x=>base(x.n)===base(porNombre)).map(x=>x.n):[...refs.keys()];
+    const s=cand.length===1?cand[0]:reconoce(foto,550,y,108,punto(488,y-6),cand,75,0);
+    if(s){m.c??={};m.c[s]=(m.c[s]||0)+1;m.votos=(m.votos||0)+1;m.s=Object.entries(m.c).sort((a,b)=>b[1]-a[1])[0][0]}
+   }
+  }
+ }
+ // Qué Pokémon es el de una placa: por el mote o el nombre y, si no, por el dibujo
+ function quien(n,k,foto,L){
+  const lista=n?E.riv:E.yo,ya=lista.map((r,i)=>[r,i]).filter(([r])=>r?.s),q=PL[n][k];
+  const l=L.find(l=>vale(l,q.n-8,q.n+60,YN[n]-6,YN[n]+8)),t=l&&norma(l.t);
+  if(t){
+   const i=mejor(t,ya.flatMap(([r,i])=>[r.mote&&[i,r.mote],[i,norma(P[r.s].e),norma(base(r.s))]].filter(Boolean)),.6);
+   if(i!==null)return i
+  }
+  const s=ya.length&&reconoce(foto,q.x,q.y,104,null,ya.map(([r])=>r.s),70,4);
+  if(s){const i=lista.findIndex(r=>r?.s===s);if(t&&t.length>2)lista[i].mote=t;return i}
+  // El panel se abrió a mitad de combate, o en la selección se leyó mal: vale el nombre escrito
+  const e=t&&mejor(t,ESP,.85)||completos&&reconoce(foto,q.x,q.y,104,null,[...refs.keys()],48,12);
+  if(!e)return -1;
+  if(lista.length<6){lista.push(nuevo(e));return lista.length-1}
+  let i=lista.findIndex(r=>!r?.s);if(i<0)i=lista.findIndex((r,j)=>!r.fijo&&!r.campo&&!E.act[n].includes(j));
+  if(i>=0)lista[i]=nuevo(e);return i
+ }
+ const buscaEn=(n,txt)=>{
+  const lista=n?E.riv:E.yo,ops=lista.flatMap((r,i)=>r?.s?[[i,norma(P[r.s].e),norma(base(r.s)),...(r.mote?[r.mote]:[])]]:[]);
+  return mejor(txt,ops.filter(([i])=>E.act[n].includes(i)),.5)??mejor(txt,ops,.6)
+ };
+ let anterior='';
+ function mensaje(L){
+  const t=L.filter(l=>vale(l,230,700,l.h>70?620:740,900)&&l.h<170).sort((a,b)=>a.y-b.y).map(l=>l.t).join(' ').trim();if(!t)return false;
+  const entero=/[!.]\W*$/.test(t)||t===anterior;anterior=t;
+  const rival=/\br[ií\\]+\S?[vy]?al\b|rival/i.test(t),n=rival?1:0,lim=s=>s.replace(/^\W*(?:[Ii¡l'"]*E[lI1]|[Ii¡]*La)\s+/,'').replace(/\W*riv?\S*\s*$/i,'');
+  let m;
+  if((m=/^(.*?)\s+(?:ha\s+)?us.{1,2}d?o\s+(.+?)\W*$/i.exec(t))&&entero){
+   const ops=n?E.riv:E.yo;let i=buscaEn(n,lim(m[1])),k=i!==null?mejor(m[2],movsDe(ops[i].s),.72):mejor(m[2],TODOS,.8);
+   if(i===null&&k){const c=E.act[n].filter(j=>ops[j]?.s&&sabe(ops[j].s,k));if(c.length===1)i=c[0]}
+   if(i!==null&&k&&!ops[i].vistos.includes(k)&&ops[i].vistos.length<4)ops[i].vistos.push(k);
+   return true
+  }
+  if((m=/^(.*?)\s+se\s+ha\s+deb/i.exec(t))){const i=buscaEn(n,lim(m[1]));if(i!==null)(n?E.riv:E.yo)[i].ps=0;return true}
+  if((m=/^\W*(?:\S*La\s+)?(.+?)\s+del\s+(.+?)\s+r\S*l\s+reacciona/i.exec(t))){
+   const i=buscaEn(1,m[2]);if(i!==null){const s=E.riv[i].s,o=mejor(m[1],OBJ.filter(([k])=>D.mons.some(x=>x.of===s&&x.st===k)),.5);if(o)E.riv[i].i=o}return true}
+  return rival||/adelante|usado|combate/i.test(t)
+ }
+ // Cartel lateral de objeto o habilidad: «Baya Zidra / de Farigiraf». A la derecha, el rival
+ function cartel(L){
+  const z=L.filter(l=>l.y>385&&l.y<500&&(l.x>1400||l.x<420)).sort((a,b)=>a.y-b.y);
+  for(const a of z){const b=z.find(b=>b!==a&&b.y>a.y&&b.y-a.y<60&&Math.abs(b.x-a.x)<120&&/^de /i.test(b.t));if(!b)continue;
+   const n=a.x>1400?1:0,i=buscaEn(n,b.t.slice(3));if(i===null)continue;const r=(n?E.riv:E.yo)[i],o=mejor(a.t,OBJ,.8),h=mejor(a.t,HAB.filter(([k])=>P[r.s].a.includes(k)),.8);
+   if(o&&n)r.i=o;else if(h)r.a=h}
+ }
+ const TER=[[/ps[ií]qu/i,'Psychic'],[/hierba/i,'Grassy'],[/el[eé]ctr/i,'Electric'],[/niebla/i,'Misty']],CLI=[[/^\W*sol\b/i,'Sun'],[/lluvia/i,'Rain'],[/arena/i,'Sand'],[/niev|nevad/i,'Snow']];
+ function combate(foto,g,L){
+  let hay=mensaje(L);cartel(L);
+  [0,1].forEach(n=>{
+   const escrito=k=>L.some(l=>vale(l,PL[n][k].n-8,PL[n][k].n+60,YN[n]-6,YN[n]+8));
+   const v=[0,1].map(k=>{const p=barra(g,n,k);return p===0&&!escrito(k)?null:p});if(v.every(x=>x===null))return;
+   hay=true;const act=[null,null];
+   v.forEach((ps,k)=>{if(ps===null)return;const i=quien(n,k,foto,L);if(i<0||act.includes(i))return;const r=(n?E.riv:E.yo)[i];r.campo=true;
+    const q=PL[n][k],num=L.find(l=>n?vale(l,q.b+70,q.b+150,122,140)&&/^\d{1,3}\s*%$/.test(l.t):vale(l,q.b+50,q.b+160,1005,1022)&&/\d+\s*\/\s*\d+/.test(l.t));
+    if(num){const [a,b]=num.t.match(/\d+/g).map(Number),p=n?a:a/b*100;if(Math.abs(p-ps)<12)ps=p}
+    r.ps=ps;act[k]=i});
+   // El juego esconde placas en las animaciones: el que no se ve sigue ahí, salvo que se haya debilitado
+   const lista=n?E.riv:E.yo;
+   E.act[n]=act.map((i,k)=>{if(i!==null)return i;const p=E.act[n][k]??null;return p!==null&&!act.includes(p)&&lista[p]?.ps>0?p:null})
+  });
+  if(!hay)return;
+  E.fase='c';E.visto=Date.now();
+  // Menú de ataques: los cuatro movimientos del Pokémon que está eligiendo
+  const menu=[572,708,837,966].map(y=>L.find(l=>l.x>1400&&l.x<1560&&Math.abs(l.y-y)<14)).map(l=>l&&mejor(l.t.replace(/^\W*(\S )?/,''),TODOS,.78));
+  if(menu.every(Boolean)&&new Set(menu).size===4){
+   const c=E.act[0].filter(i=>i!==null&&menu.every(k=>sabe(E.yo[i].s,k)));
+   const lima=k=>{const d=g.getImageData([60,456][k],1034,60,12).data;let s=0;for(let i=0;i<d.length;i+=4)if(d[i+1]>220&&d[i+2]<100&&d[i]>110)s++;return s};
+   const i=c.length>1?E.act[0][lima(1)>lima(0)?1:0]:c[0];if(i!=null&&E.yo[i])E.yo[i].m=menu
+  }
+  if(L.some(l=>/historial|info pok/i.test(l.t))){
+   const t=L.filter(l=>vale(l,290,700,45,95)).map(l=>l.t).join(' ');
+   for(const [c,ops] of [['t',TER],['w',CLI]]){const o=ops.find(([r])=>r.test(t));if(o)E.campo[c]={v:o[1],d:Date.now()};else if(Date.now()-(E.campo[c]?.d||0)>15000)delete E.campo[c]}
+  }
+ }
+ async function foto(m){
+  const b=await createImageBitmap(await (await fetch('/lector/foto?'+m.n)).blob()),c=new OffscreenCanvas(1920,1080),g=c.getContext('2d',{willReadFrequently:true});
+  g.drawImage(b,0,0,1920,1080);b.close();const L=m.l;
+  if(L.some(l=>/todo listo/i.test(l.t)&&vale(l,300,500,915,965)))seleccion(c,g,L);
+  else if(L.some(l=>/seguir combat|dejar de combat|buscando contr/i.test(l.t)))E.fase='n';
+  else combate(c,g,L);
+  if(E.fase!=='n'&&Date.now()-E.visto>25000)E.fase='n';
+  ultima=c
+ }
+
+ // ---------- Dibujar
+ const ic=(s,cl='')=>`<img class="pa-ic ${cl}" src="${esc(icono(s))}" alt="">`;
+ const color=v=>v<=20?'rojo':v<=50?'ambar':'';
+ function pinta(){
+  const el=root.querySelector('#pa');if(!el)return;
+  const yo=E.act[0].map(i=>E.yo[i]).filter(r=>r?.s&&r.ps>0),riv=E.act[1].map(i=>E.riv[i]).filter(r=>r?.s&&r.ps>0);let h='';
+  if(E.fase==='s'&&E.riv.some(r=>r?.s)){
+   h=`<section class="pa-sel"><b>Equipo rival</b><div>${E.riv.filter(r=>r?.s).map(r=>`<span>${ic(r.s)}<small>${esc(nom(r.s))}</small></span>`).join('')}</div></section>`
+  }else if(E.fase==='c'&&(yo.length||riv.length)){
+   const X=riv.map(setRival);
+   h=`<section class="pa-riv">${riv.map((r,k)=>`<div class="pa-r">${ic(r.s)}<div><b>${esc(nomx(X[k]))}</b><ul>${X[k].m.filter(Boolean).map(m=>`<li class="${r.vistos.includes(m)?'si':''}">${esc(mov(m))}</li>`).join('')}</ul></div></div>`).join('')}</section>
+   <section class="pa-yo">${yo.map(r=>{const x=setMio(r),f=k=>({w:E.campo.w?.v,t:E.campo.t?.v,A:{hp:r.ps},B:{hp:riv[k].ps}});
+    return `<div class="pa-m"><div class="pa-cab">${ic(r.s)}<b>${esc(nomx(x))}${x.real?'':' <i title="Movimientos estimados">≈</i>'}</b>${riv.map(q=>ic(q.s,'mini')).join('')}</div>${x.m.filter(Boolean).map(m=>`<div class="pa-mov">${imT(D.moves[m]?.t||'Normal')}<span>${esc(mov(m))}</span>${riv.map((q,k)=>{
+     if(D.moves[m]?.c==='-')return '<em class="est">–</em>';const g=golpe(x,X[k],m,f(k));if(!g||!g.hi)return '<em class="cero">0</em>';
+     return `<em class="${g.lo>=q.ps?'ko':g.hi>=q.ps?'casi':''}">${Math.floor(g.lo)}–${Math.ceil(g.hi)}%</em>`}).join('')}</div>`).join('')}</div>`}).join('')}</section>`
+  }
+  if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}
+  if(!obs)mesa()
+ }
+ function mesa(){
+  const z=root.querySelector('#pa-mesa'),c=root.querySelector('#pa-foto');
+  if(ultima)c.getContext('2d').drawImage(ultima,0,0,c.width,c.height);
+  root.querySelector('#pa-aviso').textContent=aviso||({n:'Leyendo. Esperando un combate.',s:'Leyendo la selección de equipos.',c:'Leyendo el combate.'})[E.fase];
+  const h=[0,1].map(n=>`<div><h3>${n?'Rival':'Yo'}</h3><div class="pa-lista">${(n?E.riv:E.yo).map((r,k)=>r?.s?`<button data-n="${n}" data-k="${k}">${ic(r.s)}<span>${esc(nom(r.s))}</span><small class="${color(r.ps)}">${Math.round(r.ps)} %</small></button>`:'').join('')||'<p>Todavía nada.</p>'}</div></div>`).join('');
+  if(z.dataset.h!==h){z.dataset.h=h;z.innerHTML=h;z.querySelectorAll('button').forEach(b=>b.onclick=()=>elige('¿Qué Pokémon es?',opMon(),s=>post('corregir',{n:+b.dataset.n,k:+b.dataset.k,s})))}
+ }
+ const post=(r,m)=>fetch('/lector/'+r,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(m)}).catch(()=>{});
+ function corrige({n,k,s}){const l=n?E.riv:E.yo,r=l[k];if(!P[s]||!r)return;l[k]=nuevo(s,{ps:r.ps,mote:r.mote,campo:r.campo,fijo:true})}
+ const abreEquipos=l=>{equipos=(l||[]).map(descodifica).filter(Boolean);const z=root.querySelector('#pa-eq');if(z)z.textContent=equipos.length?`Equipos guardados para el panel: ${equipos.map(t=>t.name).join(', ')}.`:'Aún no has mandado tus equipos. Mientras tanto, tus movimientos se leen del menú de ataques del juego.'};
+
+ // ---------- Arranque
+ root.innerHTML=obs?`<div id="pa" class="${vertical?'vertical':''}"></div>`:`<h2 class="x">Panel automático</h2><p id="pa-aviso" role="status"></p><p id="pa-eq"></p>
+ <div class="pa-vista"><canvas id="pa-foto" width="960" height="540"></canvas><div id="pa"></div></div>
+ <p>¿Ha leído mal un Pokémon? Tócalo y elige el correcto. Cambia al momento en OBS.</p><div id="pa-mesa"></div>`;
+ const llegan=params.get('equipos');
+ if(llegan){
+  let l=[];try{l=JSON.parse(llegan).filter(x=>descodifica(x))}catch{}
+  history.replaceState(history.state,'','#panel');
+  if(l.length)post('equipos',l)
+ }
+ let ocupado=false;
+ function conecta(){
+  es=new EventSource('/lector/eventos');
+  es.onerror=()=>{aviso='Sin conexión con el lector. Vuelvo a intentarlo…';if(!obs)mesa()};
+  es.onmessage=async e=>{
+   const m=JSON.parse(e.data);
+   if(m.t==='hola'){aviso=m.aviso;abreEquipos(m.equipos);if(m.memoria&&Date.now()-m.memoria.visto<600000)E=m.memoria}
+   else if(m.t==='equipos')abreEquipos(m.equipos);
+   else if(m.t==='aviso')aviso=m.texto;
+   else if(m.t==='corregir')corrige(m);
+   else if(m.t==='foto'){if(ocupado)return;ocupado=true;try{await foto(m);if(obs)post('estado',E)}catch(x){console.error(x)}ocupado=false}
+   if(!fin)pinta()
+  }
+ }
+ conecta();
+ return ()=>{fin=true;es?.close();root.innerHTML=''}
+}
