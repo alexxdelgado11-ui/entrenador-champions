@@ -1,6 +1,8 @@
 // Solo los enlaces del directorio pueden aparecer en Inicio.
 const Emisiones=(()=>{
+ const destacados=['aleexxdm','pokeflacovgc'];
  const canales=[
+  ...destacados.map(id=>[id,id,id]),
   ['Riopaser','Riopaser','riopaser'],
   ['PokeAlex','pokealexvgc','pokealexvgc'],
   ['LenVGC','lenvgc'],
@@ -17,13 +19,20 @@ const Emisiones=(()=>{
   const edad=ahora-datos.fecha;
   return edad>=0&&edad<20*60000&&Array.isArray(datos.youtube)?datos.youtube:[]
  }
+ function perfiles(){
+  return destacados.map(id=>{
+   const redes=[['Twitch','https://www.twitch.tv/'],['Kick','https://kick.com/'],['YouTube','https://www.youtube.com/@']];
+   return `<div><strong>${id}</strong>${redes.map(([red,base])=>`<a href="${base}${id}" target="_blank" rel="noopener" aria-label="${red} de ${id}">${red}</a>`).join('')}</div>`
+  }).join('')
+ }
  async function inicio(z,lista){
-  const activos=canales.filter(([nombre])=>lista.some(c=>c.nombre===nombre));
+  const activos=canales.filter(([nombre])=>destacados.includes(nombre)||lista.some(c=>c.nombre===nombre));
+  const twitch=activos.filter(c=>c[2]);
   z.textContent='Comprobando directos…';
   const enlaces=[];
   let respuestas=0;
   await Promise.allSettled([
-   ...activos.filter(c=>c[2]).map(async([nombre,,id])=>{
+   ...twitch.map(async([nombre,,id])=>{
     const respuesta=(await leer('https://decapi.me/twitch/uptime/'+id)).trim();
     if(/^\d+ (?:day|hour|minute|second)s?\b/i.test(respuesta)){
      enlaces.push([nombre+' · Twitch','https://www.twitch.tv/'+id]);respuestas++
@@ -45,9 +54,9 @@ const Emisiones=(()=>{
    const a=document.createElement('a');a.textContent='● Ver a '+nombre;a.href=url;a.target='_blank';a.rel='noopener';z.append(a)
   }
   const nota=document.createElement('small');
-  nota.textContent='Twitch y YouTube · '+(respuestas<3?'Comprobación parcial. ':'')+'TikTok y Kick pendientes de confirmar.';
+  nota.textContent='Twitch y YouTube · '+(respuestas<twitch.length+1?'Comprobación parcial. ':'')+'Sin comprobación automática en Kick ni TikTok.';
   z.append(nota)
  }
- return {canales,inicio,recientes}
+ return {canales,perfiles,inicio,recientes}
 })();
 if(typeof module!=='undefined')module.exports=Emisiones;
