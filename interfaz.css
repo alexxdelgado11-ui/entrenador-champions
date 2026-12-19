@@ -134,7 +134,6 @@ input[type=checkbox]{accent-color:var(--pri)}
 }
 @media(max-width:759px){
  body:not([data-tab=inicio]) :is(#saltos7,#bloques7>button){display:none}
- :root body[data-tab] #cont{padding-top:0}
  #eq2 .six .pk b{overflow-wrap:anywhere;white-space:normal}
  #eq2 .six .pk small{font-size:12px}
  #dl .editor4 .tabs4 button{font-size:13px}
@@ -144,6 +143,6 @@ input[type=checkbox]{accent-color:var(--pri)}
  #busca4 input::placeholder{font-size:13px}
  #in .hero .he button{font-size:12px}
 }
-@media(min-width:760px){
- :root body[data-tab] #cont{padding-top:0}
-}
+:root body[data-tab] #cont{padding-top:0}
+#modo svg{stroke:light-dark(#5525bc,var(--lima))}
+#rutas5{width:var(--lim);max-width:1216px;padding-inline:0}

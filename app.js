@@ -1442,7 +1442,7 @@ function sincroniza7(){
 }
 pantalla7.addEventListener('change',()=>{
  if(!arrancada||U.tab==='directos')return;
- $('#rutas5').hidden=movil7()||U.tab==='inicio';
+ $('#rutas5').hidden=U.tab==='inicio'||(movil7()&&U.tab==='equipo');
  if(movil7()){
   monta7();
   $('#abrir7-'+U.tab)?.scrollIntoView({block:'start'})
@@ -1461,7 +1461,7 @@ function ir(t,h){
  else if(U.tab!=='inicio'){
   monta7();sincroniza7()
  }
- $('#rutas5').hidden=movil7()||U.tab==='inicio';$('#duelo5').hidden=U.tab==='comparar';
+ $('#rutas5').hidden=U.tab==='inicio'||(movil7()&&U.tab==='equipo');$('#duelo5').hidden=U.tab==='comparar';
  $$('main>section').forEach(s=>s.classList.toggle('on',s.id==='s-'+U.tab));const nv=['chat','ayuda','copypaste'].includes(a)||['ruta','practica','directos','ia','aprende','combate','tablas','comparar'].includes(U.tab)?'mas':U.tab;$$('#nav button').forEach(b=>b.dataset.n===nv?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));document.title=(TIT[U.tab]?tr(TIT[U.tab])+' · ':'')+'Entrenador Champions'+(TIT[U.tab]?'':': '+tr('equipos, ID y calculadora de daño'));pintaTab();
  try{
   const x='#'+(ALI[a]||V[a]?a:'inicio'),cambia=!h&&location.hash!==x;
