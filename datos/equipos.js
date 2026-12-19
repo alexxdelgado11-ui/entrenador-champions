@@ -35,6 +35,516 @@
    ============================================================ */
 window.EQUIPOS = [
  {
+  id: "esm26-c1-victor-medina",
+  nombre: "ESM Madrid C1 #3: Gengar de Víctor Medina",
+  nombre_en: "ESM Madrid Q1 #3: Víctor Medina team with Gengar",
+  codigo: "",
+  autor: "Víctor Medina",
+  fuente: "Puesto 3 en el Clasificatorio n.º 1 de Esports Series Madrid Pokémon 2026 (320 jugadores, regulación M-C)",
+  enlace: "https://esm.victoryroad.pro/torneo/esm26-q1",
+  pais: "España",
+  fecha: "2026-10-10",
+  regulacion: "M-C",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Equipo del top 8 del Clasificatorio n.º 1 de la Esports Series Madrid, jugado en regulación M-C. Faltan: ID del juego, objetos, habilidades, movimientos y puntos; el equipo completo está enlazado en la fuente.",
+  frase_en: "Top 8 team from Esports Series Madrid Qualifier 1, played under Regulation M-C. Missing: in-game team ID, items, abilities, moves and stat points; the full team is linked at the source.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Esports Series Madrid Pokémon 2026 · Clasificatorio n.º 1",
+  puesto: 3,
+  resultado: "Puesto 3 de 320",
+  equipo: `Gengar
+
+Kingambit
+
+Volcarona
+
+Incineroar
+
+Kommo-o
+
+Rillaboom`
+ },
+ {
+  id: "esm26-c1-ivan-de-la-pena",
+  nombre: "ESM Madrid C1 #4: Froslass de Iván de la Peña",
+  nombre_en: "ESM Madrid Q1 #4: Iván de la Peña team with Froslass",
+  codigo: "",
+  autor: "Iván de la Peña",
+  fuente: "Puesto 4 en el Clasificatorio n.º 1 de Esports Series Madrid Pokémon 2026 (320 jugadores, regulación M-C)",
+  enlace: "https://esm.victoryroad.pro/torneo/esm26-q1",
+  pais: "España",
+  fecha: "2026-10-10",
+  regulacion: "M-C",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Equipo del top 8 del Clasificatorio n.º 1 de la Esports Series Madrid, jugado en regulación M-C. Faltan: ID del juego, objetos, habilidades, movimientos y puntos; el equipo completo está enlazado en la fuente.",
+  frase_en: "Top 8 team from Esports Series Madrid Qualifier 1, played under Regulation M-C. Missing: in-game team ID, items, abilities, moves and stat points; the full team is linked at the source.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Esports Series Madrid Pokémon 2026 · Clasificatorio n.º 1",
+  puesto: 4,
+  resultado: "Puesto 4 de 320",
+  equipo: `Froslass
+
+Dragonite
+
+Basculegion
+
+Kingambit
+
+Sneasler
+
+Garchomp`
+ },
+ {
+  id: "esm26-c1-mikel-bolanos",
+  nombre: "ESM Madrid C1 #7: Delphox de Mikel Bolaños",
+  nombre_en: "ESM Madrid Q1 #7: Mikel Bolaños team with Delphox",
+  codigo: "",
+  autor: "Mikel Bolaños",
+  fuente: "Puesto 7 en el Clasificatorio n.º 1 de Esports Series Madrid Pokémon 2026 (320 jugadores, regulación M-C)",
+  enlace: "https://esm.victoryroad.pro/torneo/esm26-q1",
+  pais: "España",
+  fecha: "2026-10-10",
+  regulacion: "M-C",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Equipo del top 8 del Clasificatorio n.º 1 de la Esports Series Madrid, jugado en regulación M-C. Faltan: ID del juego, objetos, habilidades, movimientos y puntos; el equipo completo está enlazado en la fuente.",
+  frase_en: "Top 8 team from Esports Series Madrid Qualifier 1, played under Regulation M-C. Missing: in-game team ID, items, abilities, moves and stat points; the full team is linked at the source.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Esports Series Madrid Pokémon 2026 · Clasificatorio n.º 1",
+  puesto: 7,
+  resultado: "Puesto 7 de 320",
+  equipo: `Delphox
+
+Raichu
+
+Kingambit
+
+Incineroar
+
+Sinistcha
+
+Kommo-o`
+ },
+ {
+  id: "esm26-c1-angel-otero",
+  nombre: "ESM Madrid C1 #8: Garchomp de Ángel Otero",
+  nombre_en: "ESM Madrid Q1 #8: Ángel Otero team with Garchomp",
+  codigo: "",
+  autor: "Ángel Otero",
+  fuente: "Puesto 8 en el Clasificatorio n.º 1 de Esports Series Madrid Pokémon 2026 (320 jugadores, regulación M-C)",
+  enlace: "https://esm.victoryroad.pro/torneo/esm26-q1",
+  pais: "España",
+  fecha: "2026-10-10",
+  regulacion: "M-C",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Equipo del top 8 del Clasificatorio n.º 1 de la Esports Series Madrid, jugado en regulación M-C. Faltan: ID del juego, objetos, habilidades, movimientos y puntos; el equipo completo está enlazado en la fuente.",
+  frase_en: "Top 8 team from Esports Series Madrid Qualifier 1, played under Regulation M-C. Missing: in-game team ID, items, abilities, moves and stat points; the full team is linked at the source.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Esports Series Madrid Pokémon 2026 · Clasificatorio n.º 1",
+  puesto: 8,
+  resultado: "Puesto 8 de 320",
+  equipo: `Garchomp
+
+Incineroar
+
+Sneasler
+
+Torkoal
+
+Farigiraf
+
+Sylveon`
+ },
+ {
+  id: "esm26-c2-enrique-schwartz",
+  nombre: "ESM Madrid C2 #3: Charizard de Enrique Schwartz",
+  nombre_en: "ESM Madrid Q2 #3: Enrique Schwartz team with Charizard",
+  codigo: "",
+  autor: "Enrique Schwartz",
+  fuente: "Puesto 3 en el Clasificatorio n.º 2 de Esports Series Madrid Pokémon 2026 (190 jugadores, regulación M-C)",
+  enlace: "https://esm.victoryroad.pro/torneo/esm26-q2",
+  pais: "España",
+  fecha: "2026-10-24",
+  regulacion: "M-C",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Equipo del top 8 del Clasificatorio n.º 2 de la Esports Series Madrid, jugado en regulación M-C. Faltan: ID del juego, objetos, habilidades, movimientos y puntos; el equipo completo está enlazado en la fuente.",
+  frase_en: "Top 8 team from Esports Series Madrid Qualifier 2, played under Regulation M-C. Missing: in-game team ID, items, abilities, moves and stat points; the full team is linked at the source.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Esports Series Madrid Pokémon 2026 · Clasificatorio n.º 2",
+  puesto: 3,
+  resultado: "Puesto 3 de 190",
+  equipo: `Charizard
+
+Staraptor
+
+Whimsicott
+
+Glimmora
+
+Garchomp
+
+Indeedee`
+ },
+ {
+  id: "esm26-c2-martin-pena",
+  nombre: "ESM Madrid C2 #4: Gengar de Martín Pena",
+  nombre_en: "ESM Madrid Q2 #4: Martín Pena team with Gengar",
+  codigo: "",
+  autor: "Martín Pena",
+  fuente: "Puesto 4 en el Clasificatorio n.º 2 de Esports Series Madrid Pokémon 2026 (190 jugadores, regulación M-C)",
+  enlace: "https://esm.victoryroad.pro/torneo/esm26-q2",
+  pais: "España",
+  fecha: "2026-10-24",
+  regulacion: "M-C",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Equipo del top 8 del Clasificatorio n.º 2 de la Esports Series Madrid, jugado en regulación M-C. Faltan: ID del juego, objetos, habilidades, movimientos y puntos; el equipo completo está enlazado en la fuente.",
+  frase_en: "Top 8 team from Esports Series Madrid Qualifier 2, played under Regulation M-C. Missing: in-game team ID, items, abilities, moves and stat points; the full team is linked at the source.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Esports Series Madrid Pokémon 2026 · Clasificatorio n.º 2",
+  puesto: 4,
+  resultado: "Puesto 4 de 190",
+  equipo: `Gengar
+
+Kingambit
+
+Incineroar
+
+Mimikyu
+
+Hippowdon
+
+Rillaboom`
+ },
+ {
+  id: "esm26-c2-david-lopez",
+  nombre: "ESM Madrid C2 #8: Gengar de David López",
+  nombre_en: "ESM Madrid Q2 #8: David López team with Gengar",
+  codigo: "",
+  autor: "David López",
+  fuente: "Puesto 8 en el Clasificatorio n.º 2 de Esports Series Madrid Pokémon 2026 (190 jugadores, regulación M-C)",
+  enlace: "https://esm.victoryroad.pro/torneo/esm26-q2",
+  pais: "España",
+  fecha: "2026-10-24",
+  regulacion: "M-C",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Equipo del top 8 del Clasificatorio n.º 2 de la Esports Series Madrid, jugado en regulación M-C. Faltan: ID del juego, objetos, habilidades, movimientos y puntos; el equipo completo está enlazado en la fuente.",
+  frase_en: "Top 8 team from Esports Series Madrid Qualifier 2, played under Regulation M-C. Missing: in-game team ID, items, abilities, moves and stat points; the full team is linked at the source.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Esports Series Madrid Pokémon 2026 · Clasificatorio n.º 2",
+  puesto: 8,
+  resultado: "Puesto 8 de 190",
+  equipo: `Gengar
+
+Primarina
+
+Incineroar
+
+Vivillon
+
+Kommo-o
+
+Rillaboom`
+ },
+ {
+  id: "esm26-c3-jaime-garcia",
+  nombre: "ESM Madrid C3 #1: Charizard de Jaime García",
+  nombre_en: "ESM Madrid Q3 #1: Jaime García team with Charizard",
+  codigo: "",
+  autor: "Jaime García",
+  fuente: "Puesto 1 en el Clasificatorio n.º 3 de Esports Series Madrid Pokémon 2026 (198 jugadores, regulación M-C)",
+  enlace: "https://esm.victoryroad.pro/torneo/esm26-q3",
+  pais: "España",
+  fecha: "2026-11-07",
+  regulacion: "M-C",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Equipo del top 8 del Clasificatorio n.º 3 de la Esports Series Madrid, jugado en regulación M-C. Faltan: ID del juego, objetos, habilidades, movimientos y puntos; el equipo completo está enlazado en la fuente.",
+  frase_en: "Top 8 team from Esports Series Madrid Qualifier 3, played under Regulation M-C. Missing: in-game team ID, items, abilities, moves and stat points; the full team is linked at the source.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Esports Series Madrid Pokémon 2026 · Clasificatorio n.º 3",
+  puesto: 1,
+  resultado: "Puesto 1 de 198",
+  equipo: `Charizard
+
+Alakazam
+
+Kingambit
+
+Sneasler
+
+Milotic
+
+Indeedee-F`
+ },
+ {
+  id: "esm26-c3-ander-bolanos",
+  nombre: "ESM Madrid C3 #3: Charizard de Ander Bolaños",
+  nombre_en: "ESM Madrid Q3 #3: Ander Bolaños team with Charizard",
+  codigo: "",
+  autor: "Ander Bolaños",
+  fuente: "Puesto 3 en el Clasificatorio n.º 3 de Esports Series Madrid Pokémon 2026 (198 jugadores, regulación M-C)",
+  enlace: "https://esm.victoryroad.pro/torneo/esm26-q3",
+  pais: "España",
+  fecha: "2026-11-07",
+  regulacion: "M-C",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Equipo del top 8 del Clasificatorio n.º 3 de la Esports Series Madrid, jugado en regulación M-C. Faltan: ID del juego, objetos, habilidades, movimientos y puntos; el equipo completo está enlazado en la fuente.",
+  frase_en: "Top 8 team from Esports Series Madrid Qualifier 3, played under Regulation M-C. Missing: in-game team ID, items, abilities, moves and stat points; the full team is linked at the source.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Esports Series Madrid Pokémon 2026 · Clasificatorio n.º 3",
+  puesto: 3,
+  resultado: "Puesto 3 de 198",
+  equipo: `Charizard
+
+Froslass
+
+Basculegion
+
+Sneasler
+
+Whimsicott
+
+Garchomp`
+ },
+ {
+  id: "esm26-c3-juan-ramon-martin",
+  nombre: "ESM Madrid C3 #7: Froslass de Juan Ramón Martín",
+  nombre_en: "ESM Madrid Q3 #7: Juan Ramón Martín team with Froslass",
+  codigo: "",
+  autor: "Juan Ramón Martín",
+  fuente: "Puesto 7 en el Clasificatorio n.º 3 de Esports Series Madrid Pokémon 2026 (198 jugadores, regulación M-C)",
+  enlace: "https://esm.victoryroad.pro/torneo/esm26-q3",
+  pais: "España",
+  fecha: "2026-11-07",
+  regulacion: "M-C",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Equipo del top 8 del Clasificatorio n.º 3 de la Esports Series Madrid, jugado en regulación M-C. Faltan: ID del juego, objetos, habilidades, movimientos y puntos; el equipo completo está enlazado en la fuente.",
+  frase_en: "Top 8 team from Esports Series Madrid Qualifier 3, played under Regulation M-C. Missing: in-game team ID, items, abilities, moves and stat points; the full team is linked at the source.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Esports Series Madrid Pokémon 2026 · Clasificatorio n.º 3",
+  puesto: 7,
+  resultado: "Puesto 7 de 198",
+  equipo: `Froslass
+
+Scovillain
+
+Basculegion
+
+Kingambit
+
+Sneasler
+
+Lycanroc-Dusk`
+ },
+ {
+  id: "esm26-c4-martin-pena",
+  nombre: "ESM Madrid C4 #2: Raichu de Martín Pena",
+  nombre_en: "ESM Madrid Q4 #2: Martín Pena team with Raichu",
+  codigo: "",
+  autor: "Martín Pena",
+  fuente: "Puesto 2 en el Clasificatorio n.º 4 de Esports Series Madrid Pokémon 2026 (155 jugadores, regulación M-C)",
+  enlace: "https://esm.victoryroad.pro/torneo/esm26-q4",
+  pais: "España",
+  fecha: "2026-11-21",
+  regulacion: "M-C",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Equipo del top 8 del Clasificatorio n.º 4 de la Esports Series Madrid, jugado en regulación M-C. Faltan: ID del juego, objetos, habilidades, movimientos y puntos; el equipo completo está enlazado en la fuente.",
+  frase_en: "Top 8 team from Esports Series Madrid Qualifier 4, played under Regulation M-C. Missing: in-game team ID, items, abilities, moves and stat points; the full team is linked at the source.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Esports Series Madrid Pokémon 2026 · Clasificatorio n.º 4",
+  puesto: 2,
+  resultado: "Puesto 2 de 155",
+  equipo: `Raichu
+
+Salamence
+
+Gholdengo
+
+Arcanine-Hisui
+
+Milotic
+
+Rillaboom`
+ },
+ {
+  id: "esm26-c4-hugo-soler",
+  nombre: "ESM Madrid C4 #4: Charizard de Hugo Soler",
+  nombre_en: "ESM Madrid Q4 #4: Hugo Soler team with Charizard",
+  codigo: "",
+  autor: "Hugo Soler",
+  fuente: "Puesto 4 en el Clasificatorio n.º 4 de Esports Series Madrid Pokémon 2026 (155 jugadores, regulación M-C)",
+  enlace: "https://esm.victoryroad.pro/torneo/esm26-q4",
+  pais: "España",
+  fecha: "2026-11-21",
+  regulacion: "M-C",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Equipo del top 8 del Clasificatorio n.º 4 de la Esports Series Madrid, jugado en regulación M-C. Faltan: ID del juego, objetos, habilidades, movimientos y puntos; el equipo completo está enlazado en la fuente.",
+  frase_en: "Top 8 team from Esports Series Madrid Qualifier 4, played under Regulation M-C. Missing: in-game team ID, items, abilities, moves and stat points; the full team is linked at the source.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Esports Series Madrid Pokémon 2026 · Clasificatorio n.º 4",
+  puesto: 4,
+  resultado: "Puesto 4 de 155",
+  equipo: `Charizard
+
+Gardevoir
+
+Basculegion
+
+Sneasler
+
+Whimsicott
+
+Indeedee-F`
+ },
+ {
+  id: "esm26-c4-ivan-de-la-pena",
+  nombre: "ESM Madrid C4 #5: Glimmora de Iván de la Peña",
+  nombre_en: "ESM Madrid Q4 #5: Iván de la Peña team with Glimmora",
+  codigo: "",
+  autor: "Iván de la Peña",
+  fuente: "Puesto 5 en el Clasificatorio n.º 4 de Esports Series Madrid Pokémon 2026 (155 jugadores, regulación M-C)",
+  enlace: "https://esm.victoryroad.pro/torneo/esm26-q4",
+  pais: "España",
+  fecha: "2026-11-21",
+  regulacion: "M-C",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Equipo del top 8 del Clasificatorio n.º 4 de la Esports Series Madrid, jugado en regulación M-C. Faltan: ID del juego, objetos, habilidades, movimientos y puntos; el equipo completo está enlazado en la fuente.",
+  frase_en: "Top 8 team from Esports Series Madrid Qualifier 4, played under Regulation M-C. Missing: in-game team ID, items, abilities, moves and stat points; the full team is linked at the source.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Esports Series Madrid Pokémon 2026 · Clasificatorio n.º 4",
+  puesto: 5,
+  resultado: "Puesto 5 de 155",
+  equipo: `Glimmora
+
+Salamence
+
+Kingambit
+
+Volcarona
+
+Garchomp
+
+Rillaboom`
+ },
+ {
+  id: "esm26-c4-fuqi-lin",
+  nombre: "ESM Madrid C4 #6: Blastoise de Fuqi Lin",
+  nombre_en: "ESM Madrid Q4 #6: Fuqi Lin team with Blastoise",
+  codigo: "",
+  autor: "Fuqi Lin",
+  fuente: "Puesto 6 en el Clasificatorio n.º 4 de Esports Series Madrid Pokémon 2026 (155 jugadores, regulación M-C)",
+  enlace: "https://esm.victoryroad.pro/torneo/esm26-q4",
+  pais: "España",
+  fecha: "2026-11-21",
+  regulacion: "M-C",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Equipo del top 8 del Clasificatorio n.º 4 de la Esports Series Madrid, jugado en regulación M-C. Faltan: ID del juego, objetos, habilidades, movimientos y puntos; el equipo completo está enlazado en la fuente.",
+  frase_en: "Top 8 team from Esports Series Madrid Qualifier 4, played under Regulation M-C. Missing: in-game team ID, items, abilities, moves and stat points; the full team is linked at the source.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Esports Series Madrid Pokémon 2026 · Clasificatorio n.º 4",
+  puesto: 6,
+  resultado: "Puesto 6 de 155",
+  equipo: `Blastoise
+
+Metagross
+
+Sneasler
+
+Armarouge
+
+Hydreigon
+
+Indeedee-F`
+ },
+ {
+  id: "esm26-c4-carlos-cabal",
+  nombre: "ESM Madrid C4 #7: Froslass de Carlos Cabal",
+  nombre_en: "ESM Madrid Q4 #7: Carlos Cabal team with Froslass",
+  codigo: "",
+  autor: "Carlos Cabal",
+  fuente: "Puesto 7 en el Clasificatorio n.º 4 de Esports Series Madrid Pokémon 2026 (155 jugadores, regulación M-C)",
+  enlace: "https://esm.victoryroad.pro/torneo/esm26-q4",
+  pais: "España",
+  fecha: "2026-11-21",
+  regulacion: "M-C",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Equipo del top 8 del Clasificatorio n.º 4 de la Esports Series Madrid, jugado en regulación M-C. Faltan: ID del juego, objetos, habilidades, movimientos y puntos; el equipo completo está enlazado en la fuente.",
+  frase_en: "Top 8 team from Esports Series Madrid Qualifier 4, played under Regulation M-C. Missing: in-game team ID, items, abilities, moves and stat points; the full team is linked at the source.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Esports Series Madrid Pokémon 2026 · Clasificatorio n.º 4",
+  puesto: 7,
+  resultado: "Puesto 7 de 155",
+  equipo: `Froslass
+
+Kingambit
+
+Incineroar
+
+Sneasler
+
+Toxapex
+
+Garchomp`
+ },
+ {
   id: "ibrahimm-london-corviknights-26",
   nombre: "Regidrago y Mega Metagross en campo psíquico",
   nombre_en: "Regidrago and Mega Metagross in Psychic Terrain",
