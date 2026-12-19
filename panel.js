@@ -161,7 +161,7 @@ function panelAuto({root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,frecuentes4
    const i=buscaEn(n,lim(m[1]));if(i!==null){const r=(n?E.riv:E.yo)[i],g=D.mons.filter(x=>x.of===r.s&&x.st),c=g.length>1?g.find(x=>x.st.slice(-1)===/([XY])\W*$/i.exec(t)?.[1].toLowerCase()):g[0];r.mega=true;if(c&&!g.some(x=>x.st===r.i))r.i=c.st}return true}
   if((m=/^\W*(?:\S*La\s+)?(.+?)\s+del?\s+(.+?)\s+reacciona/i.exec(t))){
    const i=buscaEn(n,lim(m[2]));if(i!==null){const r=(n?E.riv:E.yo)[i],s=r.s,o=mejor(m[1],OBJ.filter(([k])=>D.mons.some(x=>x.of===s&&x.st===k)),.5);if(o){r.i=o;r.mega=true}}return true}
-  return rival||/adelante|usado|combate/i.test(t)
+  return rival||/adelante|usado/i.test(t)
  }
  // Cartel lateral de objeto o habilidad: «Baya Zidra / de Farigiraf». A la derecha, el rival
  function cartel(L){
@@ -203,7 +203,8 @@ function panelAuto({root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,frecuentes4
   const b=await createImageBitmap(await (await fetch('/lector/foto?'+m.n)).blob()),c=new OffscreenCanvas(1920,1080),g=c.getContext('2d',{willReadFrequently:true});
   g.drawImage(b,0,0,1920,1080);b.close();const L=m.l;
   if(L.some(l=>/todo listo/i.test(l.t)&&vale(l,300,500,915,965)))seleccion(c,g,L);
-  else if(L.some(l=>/seguir combat|dejar de combat|buscando contr/i.test(l.t)))E.fase='n';
+  // Fuera del combate: la pregunta de seguir, o el botón «Menú» de abajo a la derecha
+  else if(L.some(l=>/seguir combat|dejar de combat|buscando contr/i.test(l.t))||L.some(l=>/\bmen[uú]/i.test(l.t)&&vale(l,1480,1720,985,1045)))E.fase='n';
   else combate(c,g,L);
   if(E.fase!=='n'&&Date.now()-E.visto>25000)E.fase='n';
   ultima=c
