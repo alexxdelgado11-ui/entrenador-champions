@@ -238,3 +238,46 @@ body:not([data-tab=inicio]) #in>.hero{display:none}
 .tp-r{margin:2px 0 0;font-size:14px}.tp-r .si{color:var(--ok);font-weight:700}.tp-eq{display:flex;flex-wrap:wrap;gap:2px;margin-top:4px}.tp-eq .et{font-size:12px}
 .tp-i .fu{display:block;margin-top:2px}.tp-m{justify-self:start}.tp-v{margin:0}.tp-d summary{cursor:pointer;font-weight:700;color:var(--pri);padding:4px 0}.tp-d[open]{display:grid;gap:8px}
 @media(min-width:760px){.tp-f{font-size:14px}}
+
+/* Práctica contra la máquina */
+#practica :is(h2,h3,p,.par8,.plantilla8){margin:0}
+#practica .intro8 small,#practica .guia8{color:var(--pri);font-weight:650}
+#practica .cab8,#practica .pasos8,#practica .pasos8 label{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#practica .pasos8>*{flex:1;min-width:0}
+#practica .pasos8 label{max-width:230px}
+#practica .pasos8 .go{flex:1.55}
+#practica button{white-space:normal;line-height:1.25;min-height:44px;border:1px solid var(--pri);background:var(--soft);color:var(--ink)}
+#practica button.go{background:#572ac4;color:white;border:1px solid #a692ff;font-weight:700;font-size:16px;min-height:50px}
+#practica button:disabled{opacity:.62;cursor:default}
+#practica button:enabled:hover{box-shadow:inset 0 0 0 2px var(--pri)}
+#practica .cab8 button{padding:6px 12px;color:var(--pri);min-height:38px}
+#practica .plantilla8{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#practica small:empty,#practica [hidden]{display:none}
+#practica .fichas8 button{align-content:start;gap:5px;justify-content:space-between}
+#practica .fichas8 b{color:var(--pri);font-size:13px}
+#practica .fichas8 [aria-pressed=true] b{color:inherit}
+#practica .accion8 span{background:var(--soft);font-weight:600}
+#practica .guia8{font-size:14px}
+#practica .par8:has(progress){margin-block:4px}
+@media(min-width:760px){
+ #practica .fichas8{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #practica{scroll-margin-top:78px}
+}
+@media(max-width:759px){
+ #cont #practica .box{gap:5px;padding:8px}
+ #practica .par8{gap:6px}
+ #practica .par8:has(input){grid-template-columns:minmax(0,1fr)}
+ #practica .plantilla8 span:not(.f){flex-direction:column;text-align:center;gap:1px;font-size:12px}
+ #practica .fichas8 button{padding:7px;gap:3px}
+ #practica .fichas8 small{font-size:12px;line-height:1.25}
+ #practica strong{flex-wrap:nowrap;font-size:13px;gap:4px}
+ #practica .pasos8 button{padding:8px;font-size:14px}
+ #practica .pasos8 label{display:grid;gap:0;font-size:13px}
+ #practica .accion8 span{padding:6px;font-size:14px}
+}
+@media(max-width:370px){
+ #practica .plantilla8{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #practica .plantilla8 span:not(.f){flex-direction:row;text-align:left;gap:4px;line-height:1.2}
+ #practica .par8:has(progress) small{font-size:12px;line-height:1.2}
+ #practica .accion8 span{line-height:1.2}
+}

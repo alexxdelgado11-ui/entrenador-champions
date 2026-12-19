@@ -80,7 +80,7 @@ function entrenar({M,D,esc,forma,ficha,stat,velo,lado,golpe,elegido4,mov,ha,nk,m
  const distinto=equipos.findIndex(e=>e.m.filter(x=>equipos[0].m.some(y=>y.s===x.s)).length<4);
  const seleccion=[0,distinto<0?Math.min(1,equipos.length-1):distinto],niveles=['Fácil','Normal','Difícil'];
  let nivel=1,elegidos=[],bandos,viento,raro,turno,cronica,claves;
- const titulo=`<h2>Practicar contra la máquina</h2><p>${M.reg} · Combate doble de 4 contra 4</p>`;
+ const titulo=`<div class="intro8"><small>1 de 2 · ${M.reg} · 4 contra 4</small><h2>Elige los equipos</h2><p>Puedes usar estos dos o cambiarlos.</p></div>`;
  const boton=(id,t)=>`<button id="${id}" class="go">${t}</button>`;
  const ver=(x,t=36)=>ficha(x.mundo||forma(x),t,!!(x.mundo||forma(x)).of)+esc((x.mundo||forma(x)).e);
  function vista(html){
@@ -90,18 +90,18 @@ function entrenar({M,D,esc,forma,ficha,stat,velo,lado,golpe,elegido4,mov,ha,nk,m
  function inicio(){
   elegidos=[];
   vista(`${titulo}<div class="par8">${['Tu equipo','Equipo rival'].map((n,i)=>`<article class="box">
-  <h3>${n}</h3><input type="search" aria-label="Buscar en ${n}" placeholder="Nombre, Pokémon o ID">
+  <div class="cab8"><h3>${n}</h3><button class="buscar8" aria-expanded="false">Buscar</button></div><input hidden type="search" aria-label="Buscar en ${n}" placeholder="Nombre, Pokémon o ID">
   <select aria-label="${n}"></select><div class="plantilla8"></div><small></small></article>`).join('')}</div>
-  <div class="row"><label>Nivel <select id="nivel8">${niveles.map((n,j)=>`<option value="${j}" ${nivel===j?'selected':''}>${n}</option>`).join('')}</select></label>${boton('elige8','Elegir mis cuatro')}</div>
-  <p class="mut">Práctica sencilla. Los ataques siempre aciertan y hacen daño medio. Los ataques de grupo solo alcanzan a los rivales. Se incluyen Protección, Sorpresa, Viento Afín y Espacio Raro. Se omiten otros efectos secundarios, cambios de clima y movimientos de apoyo. A los 30 turnos gana quien conserve más Pokémon.</p>`);
+  <div class="pasos8"><label>Nivel <select id="nivel8">${niveles.map((n,j)=>`<option value="${j}" ${nivel===j?'selected':''}>${n}</option>`).join('')}</select></label>${boton('elige8','Elegir mis 4 Pokémon →')}</div>
+  <details><summary>Cómo se juega</summary><p>Dos Pokémon salen juntos. Cuando uno cae, entra el siguiente de la reserva. Los ataques siempre aciertan y hacen daño medio. Los ataques de grupo solo alcanzan a los rivales. Se incluyen Protección, Sorpresa, Viento Afín y Espacio Raro. Se omiten otros efectos secundarios, cambios de clima y movimientos de apoyo. A los 30 turnos gana quien conserve más Pokémon.</p></details>`);
   const seguir=c.querySelector('#elige8');
   c.querySelectorAll('article').forEach((a,i)=>{
    const s=a.querySelector('select'),input=a.querySelector('input');
    function muestra(){
     const e=equipos[s.value];
     if(e)seleccion[i]=+s.value;
-    a.querySelector('div').innerHTML=e?e.m.map(x=>`<span>${ver(x,28)}</span>`).join(''):'Sin resultados';
-    a.querySelector('small').textContent=e?e.nombre+(e.faltas.some(f=>f.length)?' · Faltan datos. Usaremos valores orientativos.':''):'';
+    a.querySelector('.plantilla8').innerHTML=e?e.m.map(x=>`<span>${ver(x,28)}</span>`).join(''):'Sin resultados';
+    a.querySelector('small').textContent=e?.faltas.some(f=>f.length)?'Faltan datos. Usaremos valores aproximados.':'';
     seguir.disabled=[...c.querySelectorAll('article select')].some(z=>!z.value)
    }
    function filtra(){
@@ -109,17 +109,26 @@ function entrenar({M,D,esc,forma,ficha,stat,velo,lado,golpe,elegido4,mov,ha,nk,m
     s.innerHTML=equipos.map((e,j)=>indice[j].includes(q)?`<option value="${j}" ${j===seleccion[i]?'selected':''}>${j+1}. ${esc(e.nombre)} ${esc(e.codigo)}</option>`:'').join('');
     muestra()
    }
+   const buscar=a.querySelector('.buscar8');
+   buscar.onclick=()=>{
+    input.hidden=!input.hidden;
+    buscar.setAttribute('aria-expanded',String(!input.hidden));
+    buscar.textContent=input.hidden?'Buscar':'Cerrar';
+    if(input.hidden){input.value='';filtra()}else input.focus()
+   };
    input.oninput=filtra;s.onchange=muestra;filtra()
   });
   seguir.onclick=()=>{nivel=+c.querySelector('#nivel8').value;elige();c.scrollIntoView()}
  }
  function elige(){
   const [yo,rival]=seleccion.map(j=>equipos[j]),fichas=preparar(yo,0);
-  c.innerHTML=`<h2>Elige cuatro · ${elegidos.length}/4</h2><p>Los dos primeros salen juntos. Los otros dos entran en orden. Toca otra vez para quitar.</p>
-  <div class="box"><b>Rival · ${niveles[nivel]}</b><div class="plantilla8">${rival.m.map(x=>`<span>${ver(x,28)}</span>`).join('')}</div></div>
-  <div class="par8">${fichas.map((x,j)=>{const n=elegidos.indexOf(j)+1;return `<button data-pick="${j}" aria-pressed="${!!n}" ${!n&&elegidos.length===4?'disabled':''}>${ver(x)} <b>${n?(n<3?'Salida ':'Reserva ')+(n<3?n:n-2):''}</b><small>${esc(opcionesPrevias(x).map(mov).join(' · '))}</small></button>`}).join('')}</div>
-  <div class="row"><button id="volver8">Cambiar equipos</button>${boton('jugar8','Empezar combate')}</div>`;
-  c.querySelectorAll('[data-pick]').forEach((b,j)=>b.onclick=()=>{elegidos=elegidos.includes(j)?elegidos.filter(k=>k!==j):[...elegidos,j];elige()});
+  const n=elegidos.length;
+  c.innerHTML=`<div class="intro8" aria-live="polite"><small>2 de 2 · ${niveles[nivel]}</small><h2>Elige tus Pokémon · ${n}/4</h2>
+  <p>${['Elige quién sale primero.','Elige a su compañero de salida.','Elige tu primera reserva.','Elige tu última reserva.','¡Todo listo! Los dos primeros salen juntos.'][n]} ${n?'Toca de nuevo para quitar.':''}</p></div>
+  <div class="par8 fichas8">${fichas.map((x,j)=>{const pos=elegidos.indexOf(j)+1;return `<button data-pick="${j}" aria-pressed="${!!pos}" ${!pos&&n===4?'disabled':''}><strong>${ver(x,30)}</strong><b>${pos?(pos<3?'Salida '+pos:'Reserva '+(pos-2)):'+ Elegir'}</b><small>${esc(opcionesPrevias(x).map(mov).join(' · '))}</small></button>`}).join('')}</div>
+  <div class="pasos8"><button id="volver8">Cambiar equipos</button>${boton('jugar8',n===4?'Empezar combate':'Falta'+(n===3?'':'n')+' '+(4-n)+' por elegir')}</div>
+  <div class="box"><b>Equipo rival</b><div class="plantilla8">${rival.m.map(x=>`<span>${ver(x,28)}</span>`).join('')}</div></div>`;
+  c.querySelectorAll('[data-pick]').forEach((b,j)=>b.onclick=()=>{elegidos=elegidos.includes(j)?elegidos.filter(k=>k!==j):[...elegidos,j];elige();c.querySelectorAll('[data-pick]')[j].focus({preventScroll:true})});
   c.querySelector('#volver8').onclick=inicio;
   const b=c.querySelector('#jugar8');b.disabled=elegidos.length!==4;b.onclick=empezar
  }
@@ -255,7 +264,7 @@ function entrenar({M,D,esc,forma,ficha,stat,velo,lado,golpe,elegido4,mov,ha,nk,m
   cronica.unshift({turno,log});turno++;tablero()
  }
  let presentes;
- const historia=()=>cronica.map(({turno,log},i)=>`<details class="box" ${i?'':'open'}><summary>Turno ${turno}</summary>${log.map(t=>`<p>${esc(t)}</p>`).join('')}</details>`).join('');
+ const historia=()=>cronica.map(({turno,log},i)=>`<details class="box" ${i?'':'open'}><summary>Qué pasó en el turno ${turno}</summary>${log.map(t=>`<p>${esc(t)}</p>`).join('')}</details>`).join('');
  function tablero(){
   const a=vivos(0).length,b=vivos(1).length;
   if(!a||!b||turno>30){
@@ -266,18 +275,19 @@ function entrenar({M,D,esc,forma,ficha,stat,velo,lado,golpe,elegido4,mov,ha,nk,m
    ${bajas.length?`<p>Primera baja · ${esc(bajas[0])}</p>`:''}
    ${bajas.length>1?`<p>Última baja · ${esc(bajas.at(-1))}</p>`:''}
    <p>${a>b?'Prueba otra pareja de salida y compara cuántos Pokémon conservas.':'Revisa el primer turno. Prueba a proteger al más vulnerable o a cambiar quién sale primero.'}</p></article>
-   <div class="row">${boton('otra8','Repetir')}<button id="cambio8">Otra salida</button><button id="fin8">Cambiar equipos</button><a href="#ruta">Mi ruta</a></div>${historia()}`);
+   <div class="row">${boton('otra8','Repetir combate')}<button id="cambio8">Elegir otros 4</button><button id="fin8">Cambiar equipos</button><a href="#ruta">Mi ruta</a></div>${historia()}`);
    c.querySelector('#otra8').onclick=empezar;c.querySelector('#fin8').onclick=inicio;c.querySelector('#cambio8').onclick=()=>{elegidos=[];elige();c.scrollIntoView()};return
   }
   presentes=[...activos(0),...activos(1)];
   const menus=activos(0).map(opciones);
-  vista(`<div class="row"><h3 class="x">Turno ${turno} · ${niveles[nivel]}</h3><button id="salir8">Reiniciar</button></div>
-  <small>${raro?'Espacio Raro · '+raro+' turnos, lentos primero':'A igual prioridad, los rápidos van primero'}</small>
+  vista(`<div class="cab8"><h3>Turno ${turno} · ${niveles[nivel]}</h3><button id="salir8">Salir</button></div>
+  <small>${raro?'Espacio Raro · '+raro+' turnos, lentos primero':'A igual prioridad, va primero el más rápido.'}</small>
   ${[1,0].map(i=>`<div><b>${i?'Rival':'Tu lado'} · ${vivos(i).length} en pie ${viento[i]?'· Viento Afín ×2 ('+viento[i]+')':''}</b>
+  ${i?'':'<p class="guia8">Elige cada movimiento y su objetivo.</p>'}
   <div class="par8">${activos(i).map((x,j)=>`<article class="box"><strong>${ver(x,32)}</strong><progress aria-label="Vida de ${esc(x.mundo.e)}" max="${x.max}" value="${x.ps}"></progress><small>${x.ps}/${x.max} PS · Vel. ${velocidad(x)}</small>
-  ${i?'':`<label class="accion8"><select aria-label="Acción de ${esc(x.mundo.e)}">${menus[j].map(({k,y,grupo},n)=>`<option value="${n}">${esc(mov(k))}${y?' → '+esc(y.mundo.e):grupo?' → Todos':''}</option>`).join('')}</select><span aria-hidden="true"></span></label>`}</article>`).join('')}</div>
+  ${i?'':`<label class="accion8"><select aria-label="Acción de ${esc(x.mundo.e)}">${menus[j].map(({k,y,grupo},n)=>`<option value="${n}">${esc(mov(k))}${y?' → '+esc(y.mundo.e):grupo?' → Rivales':''}</option>`).join('')}</select><span aria-hidden="true"></span></label>`}</article>`).join('')}</div>
   <small>Reserva · ${vivos(i).slice(2).map(x=>esc(x.mundo.e)).join(', ')||'Ninguna'}</small></div>`).join('')}
-  ${boton('turno8','Jugar turno')}${historia()}`);
+  ${boton('turno8','Jugar turno '+turno+' →')}${historia()}`);
   const controles=[...c.querySelectorAll('select')];
   controles.forEach(s=>{s.onchange=()=>s.nextElementSibling.textContent=s.selectedOptions[0].text;s.onchange()});
   c.querySelector('#turno8').onclick=()=>jugar(controles.map((s,i)=>menus[i][s.value]));
