@@ -720,33 +720,39 @@ function nombreLibre(){
  let i=1;while(usados.has('equipo '+i))i++;
  return 'Equipo '+i
 }
-function equipo(){const z=$('#eq');z.style.cssText='display:grid;gap:16px';const q=U.eq||'mios';z.innerHTML='<button id="atrasEquipo">← Atrás</button>'+pest('eq',[['mios','Mi equipo'],['chat','Ayuda'],['copia','Importar / exportar']],q)+'<div id="eq2" style="display:grid;gap:16px"></div>';$$('[data-eq]',z).forEach(b=>b.onclick=()=>{ir(({mios:'equipo',chat:'chat',copia:'copypaste'})[b.dataset.eq])});$('#atrasEquipo').onclick=()=>$('#atras5').click();const c=$('#eq2');if(q==='chat')return chat(c);if(q==='copia')return copypaste(c);
+function equipo(){const z=$('#eq');z.style.cssText='display:grid;gap:16px';const q=U.eq||'mios';z.innerHTML='<button id="atrasEquipo">← Atrás</button>'+(q==='mios'?'':pest('eq',[['mios','Mi equipo'],['chat','Ayuda'],['copia','Importar / exportar']],q))+'<div id="eq2" style="display:grid;gap:16px"></div>';$$('[data-eq]',z).forEach(b=>b.onclick=()=>{ir(({mios:'equipo',chat:'chat',copia:'copypaste'})[b.dataset.eq])});$('#atrasEquipo').onclick=()=>$('#atras5').click();const c=$('#eq2');if(q==='chat')return chat(c);if(q==='copia')return copypaste(c);
 
+ const opciones=(contenido)=>'<details class="menuEquipo"><summary>Opciones</summary><div class="panelEquipo">'+contenido+'</div></details>';
+ const enlaces='<div class="grupoEquipo"><a class="bt" href="#chat">Ayuda</a><a class="bt" href="#copypaste">Importar / exportar</a></div>';
  const t=cur();
  if(!t){
-  c.innerHTML='<div class="box inicioEquipo"><h2>Crea tu primer equipo</h2>'+opcionesEquipo()+'</div>';
+  c.innerHTML='<div class="box primerEquipo"><h2>Crea tu primer equipo</h2>'+elegirEquipo+opciones('<div class="grupoEquipo">'+opcionesEquipo(false)+'</div>'+enlaces)+'</div>';
   conectaOpciones(c);return
  }
  toma(t);const inc=t.mons.some(x=>x.m.filter(Boolean).length<4||!x.p.some(v=>v));
  c.innerHTML=`<div class="row titulo4"><h2 class="x">Mi equipo</h2><span class="cuentaEq">${t.mons.length}/6</span>${estrella4('equipo',t.id)}</div><div class="dosc"><button id="seleccion5">Mis equipos · ${teams.length} ▾</button><label>Nombre<input id="q-nm" value="${esc(t.name)}" maxlength="40"></label></div>
  ${t.borrador?'<p class="box">Borrador de una ficha incompleta. Revisa los objetos, habilidades, naturaleza, puntos y movimientos. El editor usa valores iniciales cuando faltan datos.</p>':''}
- <div class="six">${t.mons.map((x,i)=>`<button class="pk" data-e="${i}" aria-label="${esc(nomx(x))}: editar" data-nt>${fx(x,58)}<b>${esc(nomx(x))}</b><small>${imO(x.i)}${esc(x.i?obj(x.i):tr('Sin objeto'))}</small></button>`).join('')}${t.mons.length<6?'<button class="pk" id="q-a"><span class="vac g">+</span><b>Añadir</b></button>':''}</div><div class="gestionEq"><button class="go" id="q-n">Crear equipo nuevo</button><button id="cajaActual">Mi caja</button></div><div class="acciones6"><button class="go" id="q-sd">Buscar combate</button><button id="q-c">Copiar Poképaste</button><button id="q-s">Compartir enlace</button><button id="q-pdf">Hoja de torneo PDF</button></div>
- ${t.mons.length===6?resumenEquipo(t):''}
+ <div class="six">${t.mons.map((x,i)=>`<button class="pk" data-e="${i}" aria-label="${esc(nomx(x))}: editar" data-nt>${fx(x,58)}<b>${esc(nomx(x))}</b><small>${imO(x.i)}${esc(x.i?obj(x.i):tr('Sin objeto'))}</small></button>`).join('')}${t.mons.length<6?'<button class="pk" id="q-a"><span class="vac g">+</span><b>Añadir</b></button>':''}</div>
+ ${opciones(`<div class="grupoEquipo"><button class="go" id="q-n">Crear equipo nuevo</button><button id="cajaActual">Mi caja</button>
+ <button class="go" id="q-sd">Buscar combate</button><button id="q-c">Copiar Poképaste</button><button id="q-s">Compartir enlace</button><button id="q-pdf">Hoja de torneo PDF</button>
+ ${UN[t.id]?.length?'<button id="q-u">Deshacer</button>':''}
+
+ ${inc&&t.mons.length?'<button id="q-r">Rellenar lo que falta con los mejores sets</button>':''}</div>
+ ${enlaces}
  <details class="pasos6"><summary>Showdown requiere pegar el equipo la primera vez</summary><p>«Buscar combate» copia el equipo y abre Showdown. Pulsa New Team → Import/Export, pega y pulsa Save. Elige [Champions] VGC 2026 Reg ${esc(M.reg)} en Format. En Home elige tu equipo y pulsa Battle.</p><a class="bt" href="https://play.pokemonshowdown.com/">Ya lo tengo guardado · Ir a combatir</a></details>
  <details class="box extrasEquipo"><summary>Consejos y coste de entrenamiento</summary>
  ${t.mons.length?ayuda4(t.mons,t.soloCaja?lista4('caja'):null):''}
  ${t.mons.some(x=>x.s===U.reciente4)?`<div class="resumen4">${explica4(U.reciente4)}${equiposTop4(U.reciente4)}</div>`:''}
 
  <details class="box"><summary>Coste de entrenamiento en PV</summary>${t.mons.map(precio3).join('')}</details></details>
- <div class="acc3">${UN[t.id]?.length?'<button id="q-u">Deshacer</button>':''}</div>
-
- ${inc&&t.mons.length?'<button id="q-r">Rellenar lo que falta con los mejores sets</button>':''}${t.mons.length?'<details class="box extrasEquipo"><summary>Legalidad, debilidades y velocidad</summary>'+avisosH(t)+'</details>':''}
- <details class="box extrasEquipo"><summary>Combates, IA y gestión del equipo</summary><div class="row"><a class="bt" href="#ia">Preparar prompt de IA</a><a class="bt" href="#directos">Para directos</a></div>
- ${t.mons.length?`<div class="row"><button id="q-m">Contra los más usados</button><button id="q-d">Calcular su daño</button><button id="q-h">Pedir ayuda con este equipo</button></div>`:''}<small>Se guarda solo en este navegador. Para no perderlo, copia el texto o el enlace.</small><button class="borrarEq" id="q-x">Borrar equipo</button></details>`;
+${t.mons.length?'<details class="box extrasEquipo"><summary>Legalidad, debilidades y velocidad</summary>'+avisosH(t)+'</details>':''}
+ <div class="grupoEquipo"><a class="bt" href="#ia">Preparar prompt de IA</a><a class="bt" href="#directos">Para directos</a>
+ ${t.mons.length?`<button id="q-m">Contra los más usados</button><button id="q-d">Calcular su daño</button><button id="q-h">Pedir ayuda con este equipo</button>`:''}</div><small>Se guarda solo en este navegador. Para no perderlo, copia el texto o el enlace.</small><button class="borrarEq" id="q-x">Borrar equipo</button>`)}
+ ${t.mons.length===6?resumenEquipo(t):''}`;
  $('#cajaActual').onclick=miCaja4;$('#q-c').disabled=!t.mons.length;
  $('#q-pdf').onclick=()=>hoja9(t.mons,t.reg,t.borrador);
  asistencia4(c,t);
- const completar=$('[data-auto4]',c);if(completar&&t.mons.length<6) $('.gestionEq',c).before(completar);
+ const completar=$('[data-auto4]',c);if(completar&&t.mons.length<6) $('#q-n',c).before(completar);
  $('#q-n').onclick=nuevoD;$('#seleccion5').onclick=()=>selector5();$('#q-nm').onchange=e=>{t.name=e.target.value.trim()||'Equipo';ls.s('teams',teams);guarda('teams',t);e.target.value=t.name};
  $$('[data-e]',c).forEach(b=>b.onclick=()=>{const i=+b.dataset.e;editor(t.mons[i],y=>{t.mons[i]=y;guardaT(t);equipo()},()=>{t.mons.splice(i,1);guardaT(t);equipo();toast('Pokémon quitado','Deshacer',()=>deshace(t))})});
  if($('#q-a'))$('#q-a').onclick=()=>elige('Pokémon',opMon().filter(o=>!t.mons.some(x=>mismo(x.s,o.v))),s=>{U.reciente4=s;anade(t,s)});if($('#q-u'))$('#q-u').onclick=()=>deshace(t);
@@ -760,8 +766,9 @@ function equipo(){const z=$('#eq');z.style.cssText='display:grid;gap:16px';const
  if($('#q-r'))$('#q-r').onclick=()=>{t.mons=t.mons.map(x=>{if(x.m.filter(Boolean).length>=4&&x.p.some(v=>v))return x;const o=x.i?tipico(x.s,x.i)||tipico(x.s):tipico(x.s);if(!o)return x;const vac=!x.m.some(Boolean);return limpio({s:x.s,i:x.i||(t.mons.some(q=>q!==x&&q.i===o.i)?'':o.i),a:vac?o.a:x.a,n:vac||x.n==='Hardy'?o.n:x.n,m:vac?o.m:x.m.filter(Boolean).concat((o.m||[]).filter(k=>!x.m.includes(k))).slice(0,4),p:x.p.some(v=>v)?x.p:o.p})});guardaT(t);equipo()}}
 const cero=()=>{const b=Array(6).fill(null);seis(b,()=>{if(b.some(Boolean))nuevoEq(nombreLibre(),montaSets(b.filter(Boolean)))})};
 // Mismas opciones al empezar y al crear otro equipo.
-function opcionesEquipo(){
- return '<button class="go" id="q-n1">Elegir Pokémon</button>'+
+const elegirEquipo='<button class="go" id="q-n1">Elegir Pokémon</button>';
+function opcionesEquipo(incluirElegir=true){
+ return (incluirElegir?elegirEquipo:'')+
  '<button id="montar4">Crear con sugerencias</button>'+
  '<button id="caja4">Mi caja</button>'+
  '<button id="q-n2">Equipos de la comunidad</button>'+
