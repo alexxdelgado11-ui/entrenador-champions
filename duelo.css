@@ -251,3 +251,39 @@ body:is([data-tab=inicio],[data-tab=dano]) #nav{bottom:0;background:#200a4d;bord
  .valorNat>span{display:block;position:relative;pointer-events:none;color:var(--ink);padding:0 10px;font-size:15px;z-index:1}
  .valorNat>span::after{content:"⌄";float:right}
 }
+
+/* Tarjeta de los dos Pokémon: arriba lo que es de los dos y en cada lado lo suyo */
+.tarjeta2{display:grid;gap:10px;padding:12px;border:1px solid var(--line);border-radius:22px;background:color-mix(in srgb,var(--soft) 55%,transparent)}
+.campo3{display:grid;gap:10px}
+.co2g{display:grid;gap:5px;min-width:0}.co2g>b{font-size:13px;color:var(--mut);font-weight:650}
+.co2g>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,118px),1fr));gap:6px}
+.campo3 .co2g>div{grid-template-columns:repeat(4,minmax(0,1fr))}
+#cont #da button.co2{min-height:44px;padding:5px 8px;font-size:14px;line-height:1.15;font-weight:600;border-radius:12px;border:1.5px solid var(--btnB,var(--line));background:var(--btn,var(--chip));color:var(--ink);overflow-wrap:anywhere}
+#cont #da button.co2[aria-pressed=true]{background:#bdf04f;border-color:#8fc52a;color:#1b0a3d;font-weight:800}
+#cont #da button.co2[aria-pressed=true]::before{content:"✓ "}
+#cambio2{font-weight:700}#cambio2:empty{display:none}
+@media(min-width:760px){.campo3{grid-template-columns:1fr 1fr}}
+@media(min-width:760px) and (min-height:600px){#cont #da #respuesta2{position:sticky;top:66px;z-index:4;box-shadow:0 8px 22px #0b041f66}}
+@media(max-width:759px){
+ .tarjeta2{padding:8px;gap:8px}
+ #cont #da button.co2{font-size:13px;padding:4px 3px}
+ .ladoPS .co2g>div{grid-template-columns:minmax(0,1fr)}
+ .ladoPS .co2g>div{gap:5px}
+}
+/* Daño acumulado: primero la respuesta y debajo la vida turno a turno */
+#acumulado .quees{line-height:1.45;max-width:60em}
+#acumulado .titular2{font:800 clamp(20px,5.4vw,30px)/1.15 var(--tit);letter-spacing:-.03em;color:var(--pri);margin:4px 0}
+#acumulado .empieza2{font-size:14px;line-height:1.7}
+#acumulado .pasos2{list-style:none;margin:6px 0 0;padding:0}
+#acumulado .pasoPS{font-size:16px}#acumulado .pasoPS p{margin:0;line-height:1.35}#acumulado .pasoPS small{display:block}
+#acumulado .pasoPS.cae p{color:var(--mal);font-weight:800}
+#acumulado .pistaPS{height:12px}
+#acumulado .notas2{margin:0;padding-left:1.2em;display:grid;gap:5px;font-size:14px;line-height:1.4}
+#acumulado .ajusta2{display:flex;flex-wrap:wrap;gap:8px;align-items:end}#acumulado .ajusta2 label{font-size:13px}#acumulado .ajusta2 select{width:5em}
+#golpes2 .min2{display:inline-block}#golpes2 .min2::first-letter{text-transform:lowercase}
+@media(max-width:759px){
+ #cont #da #respuesta2{padding:8px 11px;gap:3px}
+ #cont #da #respuesta2 #frase2{font-size:17px;line-height:1.15}
+ #respuesta2 :is(#golpes2,#cambio2,.vida2Lin,#rango2){font-size:13px;line-height:1.25}
+ #respuesta2 .leyendaVida{font-size:11px;gap:4px 8px;letter-spacing:-.01em}
+}
