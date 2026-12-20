@@ -42,3 +42,42 @@
 @media(max-width:420px){.pt-gente figure{width:66px}.pt-acc .go{width:100%}}
 /* Lectura de una grabación */
 .pt-lee{display:grid;gap:12px}.pt-lee canvas{width:100%;max-width:560px;border-radius:16px;background:#000;display:block}.pt-lee progress{width:100%;max-width:560px;height:14px;accent-color:var(--pri)}
+/* Las fichas y la ayuda se adaptan también a etiquetas largas. */
+#cb:has(.pt-traer,.pt-at,.pt-lee){grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+#cb :is(.pt-traer,.pt-caja,.pt-dos2,.pt-op,.pt-lee)>*{min-width:0}
+#cb :is(.pt-traer,.pt-acc,.pt-caja,.pt-lee) :is(button,.bt){max-width:100%;height:auto;white-space:normal;line-height:1.35;text-align:center;min-height:44px}
+.pt-traer .bt{justify-content:center}
+.pt-traer summary,.pt-giro summary,.pt-tt>summary{gap:10px;line-height:1.35}
+.pt-traer ol{padding-inline-start:1.4em}
+.pt-traer li+li{margin-top:8px}
+.pt-gente figure{width:auto;min-width:0;max-width:100%}
+.pt-gente>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.pt-sal>.pt-gente{flex:1 1 190px}
+.pt-gente figcaption{line-height:1.35}
+.pt-bar>div,.pt-bar b{min-width:0}
+.pt-bar em{white-space:nowrap}
+.pt-caja{grid-template-columns:minmax(0,1fr);align-items:center}
+.pt-cod svg{margin:auto;width:min(100%,480px)}
+#pt-qr{scroll-margin-block:14px 100px}
+#pt-qr:empty{display:none}
+@media(min-width:760px){
+ .pt-caja{grid-template-columns:minmax(0,480px) minmax(210px,1fr)}
+ .pt-traer:has(details[open]){align-items:start}
+ .pt-gente>div{grid-template-columns:repeat(2,minmax(0,140px))}
+}
+@media(max-width:759px){
+ #s-combate:has(.pt-traer,.pt-at,.pt-lee)>.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-radius:18px}
+ #s-combate:has(.pt-traer,.pt-at,.pt-lee)>.seg button{min-width:0;min-height:44px;height:auto;padding:5px 2px;white-space:normal;line-height:1.2;font-size:clamp(12px,3.55vw,15px);border-radius:14px}
+ #cb .pt-traer :is(.bt,.pt-sube),#cb .pt-acc button,#pt-l{width:100%;justify-self:stretch}
+ .pt-traer details summary{min-height:44px}
+ .pt-acc{gap:4px}
+ .pt-una .pt-fila{gap:2px}
+ .pt-una .pt-fila i{margin:0 2px}
+ .pt-una .f{--s:clamp(22px,6.8vw,32px)!important}
+ .pt-cab,.pt-giro{padding:14px}
+ .pt-giro h3{font-size:23px}
+ .pt-fr li{padding:10px;grid-template-columns:34px minmax(0,1fr);gap:8px}
+ .pt-sal{gap:14px}
+ .pt-turnos>div{padding:12px 10px}
+ .pt-tt summary h3{margin:0}
+}
