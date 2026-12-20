@@ -56,7 +56,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
   <li>Cada columna es el Pokémon que recibe el golpe. El daño es el % de su vida total.</li>
   <li><b>Verde</b> · Lo debilitas seguro.</li><li><b>Rojo</b> · Te debilita seguro.</li><li><b>Naranja</b> · Puede debilitar.</li>
   <li><b>1 PS</b> · Aguanta ese golpe con Banda Aguante o Robustez.</li><li><b>≈</b> · Dato estimado. En tus Pokémon solo sale si a tu equipo le falta algo, y dice qué es.</li><li><b>Se protegió: 33 %</b> · Probabilidad de que le salga otra protección seguida.</li><li><b>✓ Movimiento rival en verde</b> · Confirmado: ya lo ha usado.</li><li><b>Movimiento rival en gris</b> · Solo es del set recomendado.</li>
-  <li><b>Atq +2, Def −1…</b> · Subidas y bajadas de cada Pokémon. El daño ya las cuenta.</li><li><b>Reflejo, P. de Luz, Velo Aurora</b> · Ese lado tiene la pantalla puesta. El daño que recibe ya sale rebajado. El número son los turnos que quedan; con <b>+</b>, pueden ser más.</li><li><b>✓ Refleluz</b> · La pantalla ha durado más de 5 turnos, así que ese Pokémon lleva Refleluz y la pantalla dura 8.</li><li><b>Refuerzo</b> · Su compañero tiene Refuerzo. A la izquierda, el daño normal; debajo de «Refuerzo», el daño si lo usa en ese turno. Con <b>≈</b>, todavía no se sabe seguro que lo tenga.</li><li><b>Más rápido: Tú o Rival</b> · Quién tiene más velocidad ahora mismo. Con <b>≈</b> es lo más probable, porque los puntos del rival no se ven. Con <b>¿?</b> no está claro. Cuando los dos atacan en un turno, el panel aprende quién corre más.</li><li><b>Mueve antes</b> · El orden de todos los que están en el campo, con Viento Afín, Espacio Raro y las subidas y bajadas de velocidad. Con Espacio Raro pone <b>Lentos primero</b>. Debajo salen los turnos que quedan. No cuenta la prioridad de los movimientos. Si una Mega cambia el orden, sale debajo.</li><li><b>Sol, Lluvia, Campo de Hierba…</b> · El clima y el campo que hay ahora y los turnos que les quedan. Con <b>+</b>, pueden ser más, porque hay objetos que los alargan a 8. Con <b>≈</b>, los turnos son aproximados.</li><li><b>▲ verde o ▼ rojo en un daño</b> · El clima o el campo está subiendo o bajando ese golpe. El porcentaje ya lo cuenta, en tus ataques y en los del rival.</li></ul>
+  <li><b>Atq +2, Def −1…</b> · Subidas y bajadas de cada Pokémon. El daño ya las cuenta. También cuando Tatsugiri se mete en la boca de Dondozo.</li><li><b>Reflejo, P. de Luz, Velo Aurora</b> · Ese lado tiene la pantalla puesta. El daño que recibe ya sale rebajado. El número son los turnos que quedan; con <b>+</b>, pueden ser más.</li><li><b>✓ Refleluz</b> · La pantalla ha durado más de 5 turnos, así que ese Pokémon lleva Refleluz y la pantalla dura 8.</li><li><b>Refuerzo</b> · Su compañero tiene Refuerzo. A la izquierda, el daño normal; debajo de «Refuerzo», el daño si lo usa en ese turno. Con <b>≈</b>, todavía no se sabe seguro que lo tenga.</li><li><b>Más rápido: Tú o Rival</b> · Quién tiene más velocidad ahora mismo. Con <b>≈</b> es lo más probable, porque los puntos del rival no se ven. Con <b>¿?</b> no está claro. Cuando los dos atacan en un turno, el panel aprende quién corre más.</li><li><b>Mueve antes</b> · El orden de todos los que están en el campo, con Viento Afín, Espacio Raro y las subidas y bajadas de velocidad. Con Espacio Raro pone <b>Lentos primero</b>. Debajo salen los turnos que quedan. No cuenta la prioridad de los movimientos. Si una Mega cambia el orden, sale debajo.</li><li><b>Sol, Lluvia, Campo de Hierba…</b> · El clima y el campo que hay ahora y los turnos que les quedan. Con <b>+</b>, pueden ser más, porque hay objetos que los alargan a 8. Con <b>≈</b>, los turnos son aproximados.</li><li><b>▲ verde o ▼ rojo en un daño</b> · El clima o el campo está subiendo o bajando ese golpe. El porcentaje ya lo cuenta, en tus ataques y en los del rival.</li></ul>
   <p>Al empezar, los puntos y el objeto del rival se estiman con el set más usado. Con cada golpe, el panel los corrige solo.</p>
   <p>Para un directo vertical, añade en OBS otra fuente Navegador de 1080 × 480 con la URL <b>${PC}#panel?obs=1&amp;vertical=1</b>.</p></details>
   <details${abierto}><summary>El análisis de tus partidas</summary><p>El mismo lector guarda el registro al acabar cada partida. Abre <a href="#partidas">Partidas</a> y pulsa «Traer las partidas del panel». Desde ahí puedes pasarlas al móvil con un código QR.</p></details>
@@ -393,15 +393,39 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
  let evento=0,cuadroBo=-9,espera=null;const aplicado=new Map();
  function sube(n,i,q,x){
   const r=de(n)[i],v=Math.sign(x),c=[n,i,q,v].join(),a=aplicado.get(c),igual=a&&a.evento===evento&&cuadro-a.cuadro<4,ya=igual?a.x:0,d=Math.max(0,Math.abs(x)-ya);
-  aplicado.set(c,{evento,cuadro,x:ya+d});if(!d)return;   // «ha aumentado» y, en la foto siguiente, «ha aumentado mucho»: solo se suma lo que falta
+  if(v>0&&r.cmd===1)return;   // son los mensajes de Comandar, que ya está sumado
+  if(v>0)(r.pre??={})[q]=1;aplicado.set(c,{evento,cuadro,x:ya+d});if(!d)return;   // «ha aumentado» y, en la foto siguiente, «ha aumentado mucho»: solo se suma lo que falta
   r.bo??=[0,0,0,0,0,0];r.bo[q]=Math.max(-6,Math.min(6,r.bo[q]+v*d));log('b',{w:WQ(n,i),s:q,x:v*d})
+ }
+ // Comandar: Tatsugiri se mete en la boca de Dondozo y le sube 2 niveles todo, una vez por salida. No hace falta leer los cinco mensajes: basta con verlos juntos.
+ // cmd: 1 mientras pueden llegar sus mensajes, 2 después. pre: lo que ya se había leído antes de verlos juntos
+ function comanda(menu){
+  for(const n of [0,1]){
+   const l=vivos(n),i=l.find(i=>de(n)[i].s==='Dondozo'),j=l.find(i=>de(n)[i].s.startsWith('Tatsugiri'));if(i==null||j==null)continue;
+   const r=de(n)[i],t=de(n)[j];if(r.cmd||t.mega||!menu&&!(r.en>1&&t.en>1)||suSet(n,j).a!=='commander')continue;
+   for(const q of [1,2,3,4,5])if(!r.pre?.[q])sube(n,i,q,2);r.cmd=1
+  }
+ }
+ // Intimidación: si al llegar el siguiente movimiento o el menú no se ha leído a quién le bajó el Ataque, se aplica a los que no pueden evitarlo
+ const VALIENTES=['innerfocus','owntempo','oblivious','scrappy','guarddog','hypercutter'];
+ function intimida(n){
+  cierraInti();const bl=vivos(1-n).filter(j=>aplicado.get([1-n,j,1,-1].join())?.cuadro===cuadro);
+  E.inti={n,bl,js:E.turno?vivos(1-n):null}
+ }
+ function cierraInti(){
+  const e=E.inti;E.inti=null;if(!e)return;const m=1-e.n;
+  for(const j of vivos(m)){const r=de(m)[j];if(e.js&&!e.js.includes(j)||e.bl.includes(j))continue;
+   const x=suSet(m,j),as=r.mega?D.mons.filter(g=>g.of===r.s&&g.st&&g.st===(r.i||x.i)).flatMap(g=>g.a):r.a||!m&&!x.du.includes('a')?[r.a||x.a]:P[r.s].a;
+   if(as.some(a=>FIRMES.includes(a)||VALIENTES.includes(a))||x.i==='clearamulet'||r.s.startsWith('Tatsugiri')&&vivos(m).some(i=>de(m)[i].cmd))continue;
+   sube(m,j,1,-1)}
  }
  // Lo que cambia siempre quien usa el movimiento, por si el mensaje no se llega a leer.
  // SUYO: movimientos de estado. TRAS: solo si el golpe acierta
  const SUYO={swordsdance:[2],nastyplot:[0,0,2],calmmind:[0,0,1,1],bulkup:[1,1],dragondance:[1,0,0,0,1],quiverdance:[0,0,1,1,1],shellsmash:[2,-1,2,-1,2],shiftgear:[1,0,0,0,2],coil:[1,1],cosmicpower:[0,1,0,1],cottonguard:[0,3],irondefense:[0,2],acidarmor:[0,2],shelter:[0,2],amnesia:[0,0,0,2],agility:[0,0,0,0,2],rockpolish:[0,0,0,0,2],tidyup:[1,0,0,0,1],howl:[1],growth:[1,0,1],curse:[1,1,0,0,-1],charge:[0,0,0,1]},
   TRAS={closecombat:[0,-1,0,-1],headlongrush:[0,-1,0,-1],armorcannon:[0,-1,0,-1],superpower:[-1,-1],dracometeor:[0,0,-2],overheat:[0,0,-2],leafstorm:[0,0,-2],makeitrain:[0,0,-1],hammerarm:[0,0,0,0,-1],icehammer:[0,0,0,0,-1],clangingscales:[0,-1],scaleshot:[0,-1,0,0,1],flamecharge:[0,0,0,0,1],trailblaze:[0,0,0,0,1],aquastep:[0,0,0,0,1],rapidspin:[0,0,0,0,1],torchsong:[0,0,1],psyshieldbash:[0,1],noretreat:[1,1,1,1,1],clangoroussoul:[1,1,1,1,1],stockpile:[0,1,0,1]};
  // Pantallas de cada lado: t es el turno en que se ponen; n, i y s, quién la puso. Duran 5 turnos, u 8 con Refleluz (d=8: se sabe que dura 8)
- const BAJA={icywind:1,electroweb:1,rocktomb:1,bulldoze:1,lowsweep:1,mudshot:1,glaciate:1,drumbeating:1,pounce:1},FIRMES=['clearbody','whitesmoke','mirrorarmor','contrary','shielddust'];
+ // BAJA: lo que le baja siempre al que recibe el golpe, [característica, niveles]
+ const BAJA=Object.fromEntries([[5,1,'icywind electroweb rocktomb bulldoze lowsweep mudshot glaciate drumbeating pounce'],[3,1,'snarl strugglebug spiritbreak mysticalfire skittersmack'],[1,1,'breakingswipe lunge tropkick chillingwater bittermalice'],[2,1,'firelash gravapple'],[4,1,'appleacid'],[4,2,'acidspray luminacrash']].flatMap(([q,x,l])=>l.split(' ').map(k=>[k,[q,x]]))),FIRMES=['clearbody','whitesmoke','mirrorarmor','contrary','shielddust'];
  const PANT={reflect:['r','Reflejo',/reflejo/i],lightscreen:['l','P. de Luz',/pantalla/i],auroraveil:['v','Velo Aurora',/aurora/i]};
  const pone=(n,c,i,t=E.turno||0)=>{const p=(E.pan??=[{},{}])[n];if(!p[c]){p[c]={t,n,i:i??null,s:i!=null?de(n)[i].s:''};ultPone=[n,c]}};
  const claveP=c=>Object.keys(PANT).find(k=>PANT[k][0]===c);
@@ -547,8 +571,9 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
  }
  // Al llegar el siguiente movimiento o el menú: lo que no se ha leído y ha tenido que pasar, se aplica
  function cierra(){
+  cierraInti();for(const r of [...E.yo,...E.riv])if(r){delete r.pre;if(r.cmd)r.cmd=2}
   const e=espera;espera=null;if(!e)return;if(e.rompe){if(e.js.some(([j,ps])=>de(1-e.n)[j]?.ps<ps-1))E.pan[1-e.n]={};return}
-  if(e.baja){for(const [j,ps] of e.js){const d=de(1-e.n)[j];if(d?.ps>0&&d.ps<ps-1&&!e.bl.includes(j)&&E.act[1-e.n].includes(j)&&!(d.a?[d.a]:P[d.s].a).some(a=>FIRMES.includes(a)))sube(1-e.n,j,5,-e.baja)}return}
+  if(e.baja){for(const [j,ps] of e.js){const d=de(1-e.n)[j];if(d?.ps>0&&d.ps<ps-1&&!e.bl.includes(j)&&E.act[1-e.n].includes(j)&&!(d.a?[d.a]:P[d.s].a).some(a=>FIRMES.includes(a)||e.baja[0]===1&&a==='hypercutter'||e.baja[0]===2&&a==='bigpecks')&&!(suSet(1-e.n,j).i==='clearamulet'))sube(1-e.n,j,e.baja[0],-e.baja[1])}return}
   if(e.quita){if(E.campo.t===e.quita&&e.js.some(([j,ps])=>de(1-e.n)[j]?.ps<ps-1))delete E.campo.t;return}
   const r=de(e.n)[e.i];if(r?.s!==e.s||!(r.ps>0)||!E.act[e.n].includes(e.i))return;
   if(!e.leidos.length&&!e.seguro&&!e.js.some(([j,ps])=>de(1-e.n)[j]?.ps<ps-1))return;
@@ -573,7 +598,8 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
    if(!z.trim())continue;let l=n,i=buscaEn(n,z);if(i===null&&!n&&(i=buscaEn(1,z))!==null)l=1;if(i===null)continue;
    for(const q of qs){let x=top.no?0:top.x;const e=espera?.n===l&&espera.i===i&&espera.v[q]?espera:null;
     if(e){if(!e.leidos.includes(q))e.leidos.push(q);if(x){e.signo=Math.sign(x*e.v[q]);x=e.v[q]*e.signo}}
-    if(q===5&&espera?.baja&&l===1-espera.n)espera.bl.push(i);
+    if(q===espera?.baja?.[0]&&l===1-espera.n)espera.bl.push(i);
+    if(q===1&&E.inti&&l===1-E.inti.n&&x<=0)E.inti.bl.push(i);
     if(x)sube(l,i,q,x)}
   }
   return true
@@ -603,7 +629,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
   if(E.raro==null&&L.some(l=>vale(l,290,700,45,95)&&/espacio\s*raro/i.test(l.t)))E.raro=E.turno;
   veCampo(L);if(nuevoT)fotoTurno();vePantallas(L);rotulo(L)
  }
- function sale(n,i,j){const r=de(n)[i];if(!r)return;if(r.relevo&&j!=null&&de(n)[j])de(n)[j].bo=r.bo;r.relevo=false;r.bo=null;r.pro=null;olvida(r);r.base=r.ps;r.en=0}
+ function sale(n,i,j){const r=de(n)[i];if(!r)return;if(r.relevo&&j!=null&&de(n)[j])de(n)[j].bo=r.bo;r.relevo=false;r.bo=null;r.cmd=0;delete r.pre;r.pro=null;olvida(r);r.base=r.ps;r.en=0}
  let deja=[null,null];
  function cambioDe(t){
   let m;const limpia=s=>s.replace(/\s+del\s+comb.*$/i,'').replace(/\W+$/,'').replace(/^\W+/,'');
@@ -688,6 +714,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
    const c=a.t+b.t;if(repe('k'+norma(c)))continue;if(o)log('o',{w:WQ(n,i),i:o});else if(h)log('a',{w:WQ(n,i),a:h});
    const hc=mejor(a.t,HAB.filter(([k])=>quePone(k)),.75);if(hc&&puede(r,quePone(hc)))ponCampo(quePone(hc),n,i);   // también la de su Mega
    if(h==='intimidate'&&cuadro-cuadroBo>1)evento++;   // dos Intimidaciones seguidas dan el mismo mensaje
+   if(h==='intimidate')intimida(n);
    if(h==='screencleaner')E.pan=[{},{}];
    if(o==='whiteherb'){if(r.bo)r.bo=r.bo.map(v=>Math.max(0,v));if(espera?.n===n&&espera.i===i)espera=null}
    if(o==='focussash')resiste(n,i);
@@ -726,7 +753,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
    lista.forEach((r,i)=>{if(!r?.s)return;if(!E.act[n].includes(i))r.en=0;else if(act.includes(i)&&(r.en=(r.en||0)+1)===2)log('e',{w:WQ(n,i)})});
    act.forEach(i=>{if(i!==null)vida(n,i,menuT)})
   });
-  if(menuT)nuevoTurno(L);
+  comanda(menuT);if(menuT)nuevoTurno(L);
   if(!hay)return;
   E.fase='c';E.visto=ahora();
   // Menú de ataques: los cuatro movimientos del Pokémon que está eligiendo
