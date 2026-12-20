@@ -1,6 +1,6 @@
 // Panel de directos con dos escenas: selección de equipo y combate.
 // El enlace de OBS lleva una copia inicial para que la escena también funcione sin conexión al mando.
-function panelDirecto({root,elegido4,opMon,elige,nom,legal,listaMov,teams,cur,golpe,mov,nomx,fx,esc,reg,descodifica,codifica,estado,koTxt,imT,imO,obj,stat,forma,D}){
+function panelDirecto({root,elegido4,completaSet,opMon,elige,nom,legal,listaMov,teams,cur,golpe,mov,nomx,fx,esc,reg,descodifica,codifica,estado,koTxt,imT,imO,obj,stat,forma,D}){
  const get=id=>root.querySelector('#'+id);
  const params=new URLSearchParams(location.hash.split('?')[1]);
  const obs=params.has('obs'),mando=params.has('mando'),host=!obs&&!mando;
@@ -92,11 +92,12 @@ function panelDirecto({root,elegido4,opMon,elige,nom,legal,listaMov,teams,cur,go
   if(c){const r=restante(),t=Math.ceil(r/1000);c.querySelector('b').textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');c.style.setProperty('--w',(r/(partida.dur*1000)*100).toFixed(1)+'%');c.classList.toggle('poco',r<=15000)}
  }
  const cupo=()=>partida.dob?4:3;
- // Los equipos de ejemplo pueden venir sin movimientos: se completan con el set más usado.
- const cache=new WeakMap(),completo=x=>{if(!x||x.m?.some(Boolean))return x;if(!cache.has(x))cache.set(x,{...x,m:elegido4(x.s).m});return cache.get(x)};
+ // Un equipo puede venir sin algún dato: se respeta lo que trae, se completa lo que falta y se marca con ≈.
+ const cache=new WeakMap(),completo=x=>{if(!x)return x;if(!cache.has(x))cache.set(x,completaSet(x));return cache.get(x)};
+ const NOMF={a:'habilidad',n:'naturaleza',i:'objeto',p:'puntos',m:'movimientos'},supone=x=>[...completo(x).du].map(k=>NOMF[k]).join(', '),marcaS=x=>completo(x).du?`<i class="supuesto" title="${esc('Sin confirmar: '+supone(x))}"> ≈</i>`:'';
  const tipos=x=>`<span class="tipos">${forma(x).t.map(imT).join('')}</span>`;
  const psMax=x=>stat(forma(x),x,0);
- const vidaTxt=(n,k)=>{const x=lado[n].mons[k],v=partida.ps[n][k];return n?`${Math.round(v)} %`:`${Math.round(psMax(x)*v/100)}/${psMax(x)}`};
+ const vidaTxt=(n,k)=>{const x=completo(lado[n].mons[k]),v=partida.ps[n][k];return n?`${Math.round(v)} %`:`${Math.round(psMax(x)*v/100)}/${psMax(x)}`};
  const barra=v=>`<i class="ps${v<=20?' rojo':v<=50?' ambar':''}" style="--v:${v}%"></i>`;
  const activos=n=>{const a=n?[partida.j,partida.j2]:[partida.i,partida.i2];return (partida.dob?a:a.slice(0,1)).filter(k=>k>=0&&lado[n].mons[k])};
  const marca=()=>{const {a,b,ranked}=partida;return ranked?'<span class="marca"><small>Ranked</small></span>':`<span class="marca"><small>${a===2?'Gana mi equipo':b===2?'Gana el rival':'BO3 · '+esc(reg)}</small><b>${a} – ${b}</b></span>`};
@@ -115,22 +116,22 @@ function panelDirecto({root,elegido4,opMon,elige,nom,legal,listaMov,teams,cur,go
  }
  // Escena de combate: el centro queda libre para el juego.
  function combate(){
-  const mios=activos(0),suyos=activos(1),def=lado[0].mons[partida.i];
+  const mios=activos(0),suyos=activos(1),def=completo(lado[0].mons[partida.i]);
   // Tiras mínimas: dibujo y barra de vida, sin caja. El rival enseña sus seis hasta conocer sus elegidos.
   const tira=n=>{const lista=partida.el[n].length&&(!n||partida.el[n].length===cupo())?partida.el[n]:lado[n].mons.map((_,k)=>k);
    return `<div class="tira ${n?'rival':'yo'}">${lista.map(k=>{const x=lado[n].mons[k],v=partida.ps[n][k];
     return `<button data-lado="${n}" data-indice="${k}" aria-pressed="${activos(n).includes(k)}" aria-label="${esc(nomx(x))}" class="${v<=0?'ko':''}${n&&partida.el[1].includes(k)?' visto':''}">${fx(x,40)}${barra(v)}</button>`}).join('')}</div>`};
   const ficha=(n,k)=>{const x=lado[n].mons[k],v=partida.ps[n][k];
-   return `<div class="cab"><span class="dib">${fx(x,56)}</span><b>${esc(nomx(x))}</b>${tipos(x)}<strong>${vidaTxt(n,k)}</strong>${barra(v)}</div>`};
+   return `<div class="cab"><span class="dib">${fx(x,56)}</span><b>${esc(nomx(x))}${marcaS(x)}</b>${tipos(x)}<strong>${vidaTxt(n,k)}</strong>${barra(v)}</div>`};
   const tarjetaRival=k=>{const x=completo(lado[1].mons[k]),vistos=Array.isArray(partida.vistos?.[k])?partida.vistos[k]:[];
    const golpes=x.m.filter(m=>m&&!estado(m)).map(m=>[m,golpe(x,def,m)]).filter(([,g])=>g&&g.hi).sort((p,q)=>q[1].hi-p[1].hi);
    const peligro=golpes[0];
    return `<div class="activo rival">${ficha(1,k)}
    ${vistos.length?`<div class="vistos">${vistos.map(m=>`<span>✓ ${esc(mov(m))}</span>`).join('')}</div>`:''}
    ${peligro&&def?`<small class="peligro">Te puede hacer ${Math.floor(peligro[1].lo)}–${Math.ceil(peligro[1].hi)} % con ${esc(mov(peligro[0]))}</small>`:''}</div>`};
-  const atacante=completo(def);
+  const atacante=def;
   const movs=atacante?atacante.m.filter(Boolean).map(m=>{const t=D.moves[m]?.t||'Normal';
-   const cifras=estado(m)?'<span class="dano est">Estado</span>':suyos.map(k=>{const g=golpe(atacante,lado[1].mons[k],m);
+   const cifras=estado(m)?'<span class="dano est">Estado</span>':suyos.map(k=>{const g=golpe(atacante,completo(lado[1].mons[k]),m);
     if(!g||!g.hi)return '<span class="dano cero">0 %</span>';
     const ko=g.ko?.n===1&&g.ko.chance>0;
     return `<span class="dano${ko?' ko':''}" title="${esc(koTxt(g))}"><span>${Math.floor(g.lo)}–${Math.ceil(g.hi)}<i>%</i></span>${ko?`<em>KO${g.ko.chance<1?' '+Math.round(g.ko.chance*100)+'%':''}</em>`:''}</span>`}).join('');

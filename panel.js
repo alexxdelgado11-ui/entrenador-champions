@@ -1,10 +1,15 @@
 // Panel automático de combate para OBS.
 // El lector del ordenador (127.0.0.1) manda cada segundo los textos de la pantalla y la foto del juego. Aquí se entiende qué pasa y se calcula el daño.
 // Las medidas son de la pantalla del juego a 1920 × 1080.
-function panelAuto({root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,frecuentes4,aSet,limpio,forma,stat,velo,imT,elige,opMon,teams,codifica,descodifica,video}){
+function panelAuto({root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,frecuentes4,aSet,limpio,completaSet,forma,stat,velo,imT,elige,opMon,teams,codifica,descodifica,video}){
  const params=new URLSearchParams(location.hash.split('?')[1]),obs=params.has('obs'),vertical=params.has('vertical');
  const LOCAL=location.hostname==='127.0.0.1',PC='http://127.0.0.1:8771/';
  const enviarEquipos=()=>PC+'#panel?equipos='+encodeURIComponent(JSON.stringify(teams.filter(t=>t.mons.length&&(t.reg||'M-D')===M.reg).slice(0,40).map(codifica)));
+
+ // ---------- Los datos de un equipo, uno por uno, para comprobar que son los del juego. Lo supuesto lleva ≈
+ const naturaleza=n=>{const m=k=>Math.sign(stat({b:[0,90,90,90,90,90]},{n},k)-110),u=[1,2,3,4,5].find(k=>m(k)>0),d=[1,2,3,4,5].find(k=>m(k)<0),C=['PS','Ataque','Defensa','At. Esp.','Def. Esp.','Velocidad'];return u?'+'+C[u]+' −'+C[d]:'Neutra'};
+ const fichaDatos=x=>{const q=c=>x.du.includes(c)?'<i title="Sin confirmar">≈ </i>':'',e=x.du.includes('n')||x.du.includes('p')?'<i title="Sin confirmar">≈</i>':'',m=forma(x,!!x.mg);return `<div class="box pa-dato" data-s="${esc(x.s)}"><h4>${esc(nom(x.s))}</h4><p>${q('a')}<b>${esc(D.abil[x.a]?.e||'')}</b> · ${q('i')}${esc(D.items[x.i]?.e||'Sin objeto')}</p><p>${q('m')}${x.m.filter(Boolean).map(k=>esc(mov(k))).join(' · ')}</p><p>${q('n')}${naturaleza(x.n)}</p><dl>${['PS','Atq','Def','At. E','Def. E','Vel'].map((c,k)=>`<div><dt>${c}</dt><dd>${e}${stat(m,x,k)}</dd></div>`).join('')}</dl></div>`};
+ const fichasDe=t=>t.mons.map(x=>fichaDatos(completaSet(x))).join('');
 
  // ---------- En la web publicada: solo se explica y se mandan los equipos
  if(!LOCAL&&!video){
@@ -24,6 +29,7 @@ function panelAuto({root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,frecuentes4
    </div>
   </div>
   <p>Hazlo en el ordenador de OBS. Vuelve a enviar los equipos solo si los cambias.</p>
+  <div id="pa-previo"></div>
   <p>OBS ve el juego. El lector lee la imagen en tu ordenador. El panel muestra los Pokémon, la vida y el daño. Gratis, sin IA y sin claves.</p>
   <details${abierto}><summary>Qué necesitas</summary>
   <p>Windows 10 u 11 con el español instalado, OBS y el juego en español. La Switch ya debe verse en OBS a través de una capturadora.</p></details>
@@ -43,7 +49,7 @@ function panelAuto({root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,frecuentes4
   <li><b>Arriba, borde rosa</b> · Daño que te hace el rival.</li><li><b>Abajo, borde morado</b> · Daño que haces tú.</li>
   <li>Cada columna es el Pokémon que recibe el golpe. El daño es el % de su vida total.</li>
   <li><b>Verde</b> · Lo debilitas seguro.</li><li><b>Rojo</b> · Te debilita seguro.</li><li><b>Naranja</b> · Puede debilitar.</li>
-  <li><b>≈</b> · Movimientos estimados.</li><li><b>✓ Movimiento rival en verde</b> · Confirmado: ya lo ha usado.</li><li><b>Movimiento rival en gris</b> · Solo es del set recomendado.</li>
+  <li><b>≈</b> · Movimientos estimados. En tus Pokémon, «sin confirmar» es un dato que no viene en tu equipo.</li><li><b>✓ Movimiento rival en verde</b> · Confirmado: ya lo ha usado.</li><li><b>Movimiento rival en gris</b> · Solo es del set recomendado.</li>
   <li><b>Atq +2, Def −1…</b> · Subidas y bajadas de cada Pokémon. El daño ya las cuenta.</li><li><b>Reflejo, P. de Luz, Velo Aurora</b> · Ese lado tiene la pantalla puesta. El daño que recibe ya sale rebajado. El número son los turnos que quedan; con <b>+</b>, pueden ser más.</li><li><b>✓ Refleluz</b> · La pantalla ha durado más de 5 turnos, así que ese Pokémon lleva Refleluz y la pantalla dura 8.</li><li><b>Refuerzo</b> · Su compañero tiene Refuerzo. A la izquierda, el daño normal; debajo de «Refuerzo», el daño si lo usa en ese turno. Con <b>≈</b>, todavía no se sabe seguro que lo tenga.</li><li><b>Más rápido: Tú o Rival</b> · Quién tiene más velocidad ahora mismo. Con <b>≈</b> es lo más probable, porque los puntos del rival no se ven. Con <b>¿?</b> no está claro. Cuando los dos atacan en un turno, el panel aprende quién corre más.</li><li><b>Mueve antes</b> · El orden de todos los que están en el campo, con Viento Afín, Espacio Raro y las subidas y bajadas de velocidad. Con Espacio Raro pone <b>Lentos primero</b>. Debajo salen los turnos que quedan. No cuenta la prioridad de los movimientos. Si una Mega cambia el orden, sale debajo.</li><li><b>Sol, Lluvia, Campo de Hierba…</b> · El clima y el campo que hay ahora y los turnos que les quedan. Con <b>+</b>, pueden ser más, porque hay objetos que los alargan a 8. Con <b>≈</b>, los turnos son aproximados.</li><li><b>▲ verde o ▼ rojo en un daño</b> · El clima o el campo está subiendo o bajando ese golpe. El porcentaje ya lo cuenta, en tus ataques y en los del rival.</li></ul>
   <p>Al empezar, los puntos y el objeto del rival se estiman con el set más usado. Con cada golpe, el panel los corrige solo.</p>
   <p>Para un directo vertical, añade en OBS otra fuente Navegador de 1080 × 480 con la URL <b>${PC}#panel?obs=1&amp;vertical=1</b>.</p></details>
@@ -55,6 +61,8 @@ function panelAuto({root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,frecuentes4
   const a=root.querySelector('#pa-enviar'),n=teams.filter(t=>t.mons.length).length;
   a.onclick=()=>{a.href=enviarEquipos()};a.href=PC;
   root.querySelector('#pa-n').innerHTML=n?`Tienes ${n} ${n===1?'equipo guardado':'equipos guardados'} en este navegador.`:'Todavía no tienes equipos guardados en este navegador. <a href="#equipo">Crear mi equipo</a>';
+  const van=teams.filter(t=>t.mons.length&&(t.reg||'M-D')===M.reg).slice(0,40),mancos=van.filter(t=>t.mons.some(x=>completaSet(x).du));
+  if(van.length)root.querySelector('#pa-previo').innerHTML=`${mancos.length?`<div class="box"><p><b>${mancos.length===1?'Un equipo tiene':mancos.length+' equipos tienen'} datos sin confirmar.</b> El autor no los publicó. El panel pondrá lo más usado y lo marcará con ≈. Complétalos en <a href="#equipo">Mi equipo</a> antes de mandarlos.</p></div>`:''}<details><summary>Comprobar los datos que se mandan</summary>${van.map(t=>`<details><summary>${esc(t.name)}</summary><div class="pa-fichas">${fichasDe(t)}</div></details>`).join('')}</details>`;
   return ()=>{root.innerHTML=''}
  }
 
@@ -159,17 +167,20 @@ function panelAuto({root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,frecuentes4
  }
  // Mi Pokémon: el del equipo guardado que más se parezca al que sale en pantalla; si no hay, el set más usado
  function miEquipo(){
-  const ss=E.yo.map(r=>r?.s);let top=null,v=0;
-  for(const t of equipos){const p=t.mons.filter(x=>ss.includes(x.s)).length+t.mons.filter(x=>E.yo.some(r=>r?.s===x.s&&r.i===x.i)).length*.1;if(p>v){v=p;top=t}}
-  return top
+  const l=E.yo.filter(r=>r?.s);let top=null,v=0;
+  // Con dos equipos parecidos manda lo que se va viendo: objetos, movimientos del menú, habilidad y PS. Si siguen iguales, el que tenga más datos confirmados
+  for(const t of equipos){let p=0;for(const x of t.mons){const r=l.find(r=>r.s===x.s);if(!r)continue;p+=1+(r.i!==undefined&&r.i===x.i?.1:0)+(r.m&&r.m.every(k=>x.m.includes(k))?.1:0)+(r.a&&r.a===x.a&&!x.sc?.includes('a')?.05:0)+(r.max&&x.p.some(Boolean)&&r.max===stat(P[x.s],x,0)?.1:0)+(x.sc?0:.001)+(x.p.some(Boolean)?.001:0)}if(p>v){v=p;top=t}}
+  // Si no salen casi todos los míos, no es el equipo con el que se está jugando: sirve de orientación, pero nada es seguro
+  return top&&{...top,otro:l.filter(r=>top.mons.some(x=>x.s===r.s)).length<l.length-(l.length>4?1:0)}
  }
  function setMio(r){
-  const g=miEquipo()?.mons.find(x=>x.s===r.s),x=limpio(g||elegido4(r.s));
-  if(r.i!==undefined)x.i=r.i;
-  if(r.m)x.m=[...r.m,'','','',''].slice(0,4);else if(!g)x.m=[...r.vistos,...x.m.filter(k=>k&&!r.vistos.includes(k))].slice(0,4);
+  // Del equipo se usa todo tal cual. Solo se completa lo que no trae, y «du» dice qué es supuesto (a habilidad, n naturaleza, p puntos, i objeto, m movimientos)
+  const t=miEquipo(),g=t?.mons.find(x=>x.s===r.s),x=completaSet(g||elegido4(r.s));let du=g&&!t.otro?x.du:P[r.s].a.length>1?'anpim':'npim';const visto=k=>{du=du.replace(k,'')};
+  if(r.i!==undefined){x.i=r.i;visto('i')}if(r.a){x.a=r.a;visto('a')}if(r.m)visto('m');
+  if(r.m)x.m=[...r.m,'','','',''].slice(0,4);else if(!g||x.du.includes('m'))x.m=[...r.vistos,...x.m.filter(k=>k&&!r.vistos.includes(k))].slice(0,4);
   if(r.gasta)x.i='';
-  const con=g&&g.p?.some(Boolean);if(g&&!con){const o=elegido4(r.s);x.n=o.n;x.p=o.p}   // guardado sin puntos: los más usados, como estimación
-  x.real=!!(g||r.m);x.puntos=!!con&&!(r.maxv>1&&r.max!==stat(forma(x,!!r.mega),x,0));x.pv=r.max||stat(forma(x,!!r.mega),x,0);return x
+  if(r.maxv>1&&r.max!==stat(forma(x,!!r.mega),x,0)&&!du.includes('p'))du+='p';   // los PS del juego no son los de este equipo
+  x.du=du;x.real=!du.includes('m');x.puntos=!/[np]/.test(du);x.pv=r.max||stat(forma(x,!!r.mega),x,0);return x
  }
 
  // ---------- Entender cada foto
@@ -358,7 +369,7 @@ function panelAuto({root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,frecuentes4
  function luz(q){
   const r=quienPuso(q),o=q.o||'lightclay';if(q.d===5)return 0;if(q.d===8||r?.i===o)return 1;if(!r)return null;
   if(r.i!==undefined||r.gasta||r.mega||r.sin?.includes(o))return 0;
-  const g=!q.n&&miEquipo()?.mons.find(x=>x.s===r.s);if(g)return g.i===o?1:0;
+  const g=!q.n&&miEquipo()?.mons.find(x=>x.s===r.s);if(g&&!g.sc?.includes('i')&&!miEquipo().otro)return g.i===o?1:0;
   return de(q.n).some(z=>z&&z!==r&&z.i===o)?0:null
  }
  function tieneLuz(q){q.d=8;const r=quienPuso(q);if(r&&r.i===undefined){q.ded=1;r.i=r.luz=q.o||'lightclay'}}
@@ -687,7 +698,7 @@ function panelAuto({root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,frecuentes4
  const rapidez=(r,x,q,z)=>antesQue(velocidad(r,x,0),velocidad(q,z,1));
  // Dos movimientos con la misma prioridad en el mismo turno enseñan quién corre más: eso ya no es una estimación
  function prioridad(r,x,n,k){
-  const v=D.moves[k],mg=r.mega&&D.mons.find(m=>m.of===r.s&&m.st===(r.i||x.i)),as=mg?[mg.a[0]]:r.a||x.puntos?[r.a||x.a]:P[r.s].a;
+  const v=D.moves[k],mg=r.mega&&D.mons.find(m=>m.of===r.s&&m.st===(r.i||x.i)),as=mg?[mg.a[0]]:r.a||!n&&!x.du.includes('a')?[r.a||x.a]:P[r.s].a;
   if(as.some(a=>a==='quickdraw'||a==='stall')||r.i==='quickclaw'||x.puntos&&x.i==='quickclaw')return null;
   const da=as.filter(a=>a==='prankster'&&v.c==='-'||a==='galewings'&&v.t==='Flying'&&r.ps>99.5);if(da.length)return as.length>1?null:v.r+1;
   return v.r+(k==='grassyglide'&&E.campo.t?.v==='Grassy'&&!P[r.s].t.includes('Flying')?1:0)
@@ -725,7 +736,9 @@ function panelAuto({root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,frecuentes4
  function orden(yo,Y,riv,X){
   const l=[...yo.map((r,k)=>({r,n:0,x:Y[k],...velocidad(r,Y[k],0)})),...riv.map((r,k)=>({r,n:1,x:X[k],...velocidad(r,X[k],1)}))].sort((a,b)=>(b.v-a.v)*(E.raro!=null?-1:1));
   const raro=E.raro!=null;
-  return `<section class="pa-orden${raro?' raro':''}">${l.length<2?'':`<div><b>${raro?'Lentos<br>primero':'Mueve<br>antes'}</b>${l.map((a,k)=>{const c=k&&antesQue(l[k-1],a);return `${k?`<i>${c.v?c.seguro?'›':c.duda?'?':'≈':'='}</i>`:''}<span class="${a.n?'el':'tu'}">${ic(a.r.s)}<small>${a.n?'Rival':'Tú'}</small></span>`}).join('')}</div>`}${efectos(conMega(l))}</section>`
+  // Lo que no se sabe de los míos: se calcula con lo más usado, pero que no parezca seguro
+  const faltan=yo.map((r,k)=>[r,[...Y[k].du].filter(c=>c!=='m')]).filter(f=>f[1].length),dud=faltan.length?[`<span class="pa-du">≈ ${faltan.length>1?'Los dos':esc(nom(faltan[0][0].s))}: sin confirmar</span>`]:[];
+  return `<section class="pa-orden${raro?' raro':''}">${l.length<2?'':`<div><b>${raro?'Lentos<br>primero':'Mueve<br>antes'}</b>${l.map((a,k)=>{const c=k&&antesQue(l[k-1],a);return `${k?`<i>${c.v?c.seguro?'›':c.duda?'?':'≈':'='}</i>`:''}<span class="${a.n?'el':'tu'}">${ic(a.r.s)}<small>${a.n?'Rival':'Tú'}</small></span>`}).join('')}</div>`}${efectos([...conMega(l),...dud])}</section>`
  }
  const filaVel=(r,x,otros,Z)=>`<div class="pa-mov pa-vel"><b>»</b><span>${E.raro!=null?'Mueve antes':'Más rápido'}</span>${otros.map((q,k)=>{const {v,seguro,duda}=rapidez(r,x,q,Z[k]);return duda?'<em class="igual">¿?</em>':`<em class="${v>0?'tu':v<0?'el':'igual'}">${seguro?'':'≈ '}${v>0?'Tú':v<0?'Rival':'Igual'}</em>`}).join('')}</div>`;
  // Una tarjeta por Pokémon: sus movimientos y el daño a cada contrario. «usados» solo llega con el rival: los que ya ha enseñado.
@@ -758,7 +771,13 @@ function panelAuto({root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,frecuentes4
    <section class="pa-yo">${yo.map((r,k)=>tarjeta('pa-m',r,Y[k],riv,X,cp(yo,Y,k))).join('')}${vertical?'':orden(yo,Y,riv,X)}</section>${vertical?orden(yo,Y,riv,X):''}`
   }
   if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}
-  if(!obs)mesa()
+  if(!obs){mesa();datos()}
+ }
+ // En combate, los míos tal como los calcula el panel; si no, los equipos que se han mandado
+ function datos(){
+  const z=root.querySelector('#pa-datos');if(!z)return;const l=E.yo.filter(r=>r?.s),t=l.length&&miEquipo();
+  const h=l.length?(t&&!t.otro?`<h4>${esc(t.name)}</h4>`:'<p>No reconozco este equipo entre los que has mandado: los datos son supuestos.</p>')+`<div class="pa-fichas">${l.map(r=>fichaDatos({...setMio({...r,gasta:false}),mg:r.mega})).join('')}</div>`:equipos.map((t,k)=>`<details${k?'':' open'}><summary>${esc(t.name)}</summary><div class="pa-fichas">${fichasDe(t)}</div></details>`).join('')||'<p>Aún no has mandado ningún equipo.</p>';
+  if(z.dataset.h!==h){z.dataset.h=h;z.innerHTML=h}
  }
  function mesa(){
   const z=root.querySelector('#pa-mesa'),c=root.querySelector('#pa-foto');
@@ -769,13 +788,13 @@ function panelAuto({root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,frecuentes4
  }
  const post=(r,m)=>fetch('/lector/'+r,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(m)}).catch(()=>{});
  function corrige({n,k,s}){const l=n?E.riv:E.yo,r=l[k];if(!P[s]||!r)return;l[k]=nuevo(s,{ps:r.ps,mote:r.mote,campo:r.campo,fijo:true})}
- const abreEquipos=l=>{equipos=(l||[]).map(descodifica).filter(Boolean);const z=root.querySelector('#pa-eq');if(z)z.textContent=equipos.length?`Equipos guardados para el panel: ${equipos.map(t=>t.name).join(', ')}.`:'Aún no has mandado tus equipos. Mientras tanto, tus movimientos se leen del menú de ataques del juego.'};
+ const abreEquipos=l=>{equipos=(l||[]).map(descodifica).filter(Boolean);const z=root.querySelector('#pa-eq');if(z&&!obs)datos();if(z)z.textContent=equipos.length?`Equipos guardados para el panel: ${equipos.map(t=>t.name).join(', ')}.`:'Aún no has mandado tus equipos. Mientras tanto, tus movimientos se leen del menú de ataques del juego.'};
 
  // ---------- Arranque
  if(video)return {listo:async()=>{for(let k=0;k<400&&!completos&&!fin;k++)await new Promise(r=>setTimeout(r,100));return completos},equipos:l=>{equipos=l},cuadro:(c,g,L,ms)=>{reloj=ms;mira(c,g,L)},barra,estado:()=>E,fin:()=>{acabaReg('');fin=true}};
  root.innerHTML=obs?`<div id="pa" class="${vertical?'vertical':''}"></div>`:`<h2 class="x">Panel automático</h2><p id="pa-aviso" role="status"></p><p id="pa-eq"></p>
  <div class="pa-vista"><canvas id="pa-foto" width="960" height="540"></canvas><div id="pa"></div></div>
- <p>¿Ha leído mal un Pokémon? Tócalo y elige el correcto. Cambia al momento en OBS.</p><div id="pa-mesa"></div>`;
+ <p>¿Ha leído mal un Pokémon? Tócalo y elige el correcto. Cambia al momento en OBS.</p><div id="pa-mesa"></div><h3>Tus Pokémon, con los datos que usa el panel</h3><p>Lo que lleva <b>≈</b> no viene en tu equipo: es lo más usado. Complétalo en la web, en Mi equipo, y vuelve a mandarlo.</p><div id="pa-datos"></div>`;
  const llegan=params.get('equipos');
  if(llegan){
   let l=[];try{l=JSON.parse(llegan).filter(x=>descodifica(x))}catch{}

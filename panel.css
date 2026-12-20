@@ -159,3 +159,14 @@
 .pa-guia .pa-pasos h3{margin:0 0 6px;font-size:1rem}
 #panelauto .pa-pasos a.pa-accion{width:100%}
 @media(max-width:760px){.pa-guia .pa-pasos{grid-template-columns:minmax(0,1fr);gap:12px}}
+
+#pa .pa-orden p>.pa-du{color:#ffb02e}
+/* Datos de mis equipos, para comprobarlos */
+.pa-fichas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:10px;margin:10px 0}
+.pa-dato{margin:0;display:grid;gap:4px;align-content:start}
+.pa-dato h4,.pa-dato p,.pa-dato dl,.pa-dato dd{margin:0}
+.pa-dato p{font-size:14px;line-height:1.35}
+.pa-dato i{font-style:normal;font-weight:800;color:#d98200}
+.pa-dato dl{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;text-align:center}
+.pa-dato dt{font-size:11px}
+.pa-dato dd{font-weight:700;font-variant-numeric:tabular-nums}
