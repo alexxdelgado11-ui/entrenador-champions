@@ -205,7 +205,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
    const [a,b,c]=punto(1840,y+38);
    // Ya reconocido: basta con ver que sigue siendo el mismo. Si cambia, es que hay un rival nuevo
    if(r.votos>=3&&vueltas%6===k)r.votos=2;
-   if(completos&&!r.fijo&&(r.votos||0)<3&&a>80&&b<60&&c<120){
+   if(completos&&!r.fijo&&(r.votos||0)<3&&a>55&&b<60&&c<120&&a>c){
     const s=reconoce(foto,1672,y,108,punto(1600,y+38),TODAS,62,-1);   // -1: si dos formas comparten dibujo (Greninja), vale la primera
     if(s&&s===r.s)r.votos=(r.votos||0)+1;else if(s)E.riv[k]={...nuevo(s),votos:1}
    }
