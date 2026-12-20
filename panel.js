@@ -271,7 +271,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
   if(!e)return void log('h',{w:d[0],de:d[1],a:d[2]});if(l.length>1)d.push(1);(e.d??=[]).push(d)   // un 1 al final: no se sabe seguro de cuál de los golpes fue
  }
  const noDa=(i,v)=>{const e=ultEv,w=e&&WQ(e.w>9?0:1,i);if(e&&!e.x?.some(z=>z[0]===w))(e.x??=[]).push([w,v])};
- const megaYa=(r,n)=>{if(!r.mega){r.mega=true;log('g',{w:WQ(n,de(n).indexOf(r))})}};
+ const megaYa=(r,n)=>{if(!r.mega){noComanda(n,de(n).indexOf(r));r.mega=true;log('g',{w:WQ(n,de(n).indexOf(r))})}};
  function fotoTurno(){
   if(E.hecho||!E.reg&&!E.turno)return;if(!E.reg){log('i',{});E.reg.ev=[]}
   const l=[0,1].map(n=>de(n)),bo={},st={},mg=[];l.forEach((x,n)=>x.forEach((r,i)=>{if(!r?.s)return;if(r.bo?.some(Boolean))bo[WQ(n,i)]=[...r.bo];if(r.st)st[WQ(n,i)]=r.st;if(r.mega)mg.push(WQ(n,i))}));
@@ -359,7 +359,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
  function usa(n,i,k){
   if(repe([n,i,k].join()))return;const r=de(n)[i],w=WQ(n,i),llamado=E.llama?.w===w&&E.llama.t===(E.turno||0);   // el que sale de Copión o Sonámbulo no es uno de los suyos
   if(!llamado)aprende(r,k);
-  cierra();evento++;E.movido=true;(E.hizo??=[]).push(w);if(!llamado){aprendeVel(n,i,k);protege(r,k)}E.llama=LLAMA.test(k)?{w,t:E.turno||0}:null;
+  noComanda(n,i);cierra();evento++;E.movido=true;(E.hizo??=[]).push(w);if(!llamado){aprendeVel(n,i,k);protege(r,k)}E.llama=LLAMA.test(k)?{w,t:E.turno||0}:null;
   ultEv=evM=log('m',{w,k});ultPone=null;prepara(n,i,k);ataque(n,i,k);evM=null
  }
  const suSet=(n,i)=>n?setRival(de(1)[i]):setMio(de(0)[i]),yaUso=(w,f)=>E.reg?.ev.some(e=>e.q==='m'&&e.t===(E.turno||0)&&e.w===w&&f(e.k));
@@ -371,7 +371,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
  }
  // «Se está protegiendo» o «se ha protegido»: usó su movimiento de protección aunque no se llegara a leer. Va delante del ataque que ha parado
  function seProtege(n,i,tras){
-  const r=de(n)[i],w=WQ(n,i);if(yaUso(w,k=>PRO.test(k)||k==='wideguard'||k==='quickguard'))return;
+  noComanda(n,i);const r=de(n)[i],w=WQ(n,i);if(yaUso(w,k=>PRO.test(k)||k==='wideguard'||k==='quickguard'))return;
   const l=movsDe(r.s).map(([k])=>k).filter(k=>PRO.test(k)&&k!=='endure'),s=r.vistos.find(k=>l.includes(k))||suSet(n,i).m.find(k=>l.includes(k))||(l.length===1?l[0]:''),k=s||(l.includes('protect')?'protect':l[0]);if(!k)return;
   if(s)aprende(r,s);protege(r,k);(E.hizo??=[]).push(w);E.movido=true;const e=log('m',{w,k});if(!e)return;
   if(tras&&ultEv){const v=E.reg.ev;v.pop();const p=v.lastIndexOf(ultEv);v.splice(p<0?v.length:p,0,e)}else ultEv=e
@@ -393,17 +393,25 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
  let evento=0,cuadroBo=-9,espera=null;const aplicado=new Map();
  function sube(n,i,q,x){
   const r=de(n)[i],v=Math.sign(x),c=[n,i,q,v].join(),a=aplicado.get(c),igual=a&&a.evento===evento&&cuadro-a.cuadro<4,ya=igual?a.x:0,d=Math.max(0,Math.abs(x)-ya);
-  if(v>0&&r.cmd===1)return;   // son los mensajes de Comandar, que ya está sumado
+  if(v>0&&r.cmd===1){const t=tatsu(n);if(t)t.a='commander';return}   // son los mensajes de Comandar, que ya está sumado: queda confirmado
   if(v>0)(r.pre??={})[q]=1;aplicado.set(c,{evento,cuadro,x:ya+d});if(!d)return;   // «ha aumentado» y, en la foto siguiente, «ha aumentado mucho»: solo se suma lo que falta
   r.bo??=[0,0,0,0,0,0];r.bo[q]=Math.max(-6,Math.min(6,r.bo[q]+v*d));log('b',{w:WQ(n,i),s:q,x:v*d})
  }
  // Comandar: Tatsugiri se mete en la boca de Dondozo y le sube 2 niveles todo, una vez por salida. No hace falta leer los cinco mensajes: basta con verlos juntos.
  // cmd: 1 mientras pueden llegar sus mensajes, 2 después. pre: lo que ya se había leído antes de verlos juntos
+ const tatsu=n=>de(n)[vivos(n).find(i=>de(n)[i].s.startsWith('Tatsugiri'))];
+ // Dentro de la boca no puede atacar, cambiarse ni hacer la Mega. Si hace algo de eso con Dondozo en pie, no se lo ha tragado: lleva Colector y se quita el +2
+ function noComanda(n,i){
+  const t=de(n)[i],k=vivos(n).find(k=>de(n)[k].s==='Dondozo'),r=de(n)[k];if(!t?.s.startsWith('Tatsugiri')||!r?.cmd||!r.cq)return;
+  t.a='stormdrain';const ev=E.reg?.ev||[];
+  for(const q of r.cq){if(r.bo)r.bo[q]-=2;const e=ev.findLastIndex(e=>e.q==='b'&&e.w===WQ(n,k)&&e.s===q&&e.x===2);if(e>=0)ev.splice(e,1)}
+  if(r.obs)r.obs=r.obs.slice(0,r.co);r.cmd=0;r.cq=null   // los golpes medidos con el +2 tampoco valen
+ }
  function comanda(menu){
   for(const n of [0,1]){
    const l=vivos(n),i=l.find(i=>de(n)[i].s==='Dondozo'),j=l.find(i=>de(n)[i].s.startsWith('Tatsugiri'));if(i==null||j==null)continue;
-   const r=de(n)[i],t=de(n)[j];if(r.cmd||t.mega||!menu&&!(r.en>1&&t.en>1)||suSet(n,j).a!=='commander')continue;
-   for(const q of [1,2,3,4,5])if(!r.pre?.[q])sube(n,i,q,2);r.cmd=1
+   const r=de(n)[i],t=de(n)[j];if(!r.cmd&&!t.mega&&Object.keys(r.pre||{}).length>1)t.a='commander';if(r.cmd||t.mega||!menu&&!(r.en>1&&t.en>1)||suSet(n,j).a!=='commander')continue;
+   r.co=r.obs?.length||0;r.cq=[1,2,3,4,5].filter(q=>!r.pre?.[q]);for(const q of r.cq)sube(n,i,q,2);r.cmd=1
   }
  }
  // Intimidación: si al llegar el siguiente movimiento o el menú no se ha leído a quién le bajó el Ataque, se aplica a los que no pueden evitarlo
@@ -629,12 +637,12 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
   if(E.raro==null&&L.some(l=>vale(l,290,700,45,95)&&/espacio\s*raro/i.test(l.t)))E.raro=E.turno;
   veCampo(L);if(nuevoT)fotoTurno();vePantallas(L);rotulo(L)
  }
- function sale(n,i,j){const r=de(n)[i];if(!r)return;if(r.relevo&&j!=null&&de(n)[j])de(n)[j].bo=r.bo;r.relevo=false;r.bo=null;r.cmd=0;delete r.pre;r.pro=null;olvida(r);r.base=r.ps;r.en=0}
+ function sale(n,i,j){const r=de(n)[i];if(!r)return;if(r.relevo&&j!=null&&de(n)[j])de(n)[j].bo=r.bo;r.relevo=false;r.bo=null;r.cmd=0;r.cq=null;delete r.pre;r.pro=null;olvida(r);r.base=r.ps;r.en=0}
  let deja=[null,null];
  function cambioDe(t){
   let m;const limpia=s=>s.replace(/\s+del\s+comb.*$/i,'').replace(/\W+$/,'').replace(/^\W+/,'');
-  if((m=/\bretira\s+a\s+(.+)$/i.exec(t))){const i=buscaEn(1,limpia(m[1])),k=E.act[1].indexOf(i);if(i!==null&&k>=0)deja[1]=k;return true}
-  if((m=/^\W*(.+?)\W+ven\s+aqu/i.exec(t))){const i=buscaEn(0,limpia(m[1])),k=E.act[0].indexOf(i);if(i!==null&&k>=0)deja[0]=k;return true}
+  if((m=/\bretira\s+a\s+(.+)$/i.exec(t))){const i=buscaEn(1,limpia(m[1])),k=E.act[1].indexOf(i);if(i!==null&&k>=0){noComanda(1,i);deja[1]=k}return true}
+  if((m=/^\W*(.+?)\W+ven\s+aqu/i.exec(t))){const i=buscaEn(0,limpia(m[1])),k=E.act[0].indexOf(i);if(i!==null&&k>=0){noComanda(0,i);deja[0]=k}return true}
   const riv=/\bsa[ck]?[aoàvc]+\W?\s*a\s+(.+)$/i.exec(t),mio=/ade[l1I]\S{2,4}t\S{0,2}\W+(.+)$/i.exec(t);m=riv||mio;if(!m)return false;const n=riv?1:0;
   for(const z of limpia(m[1]).split(/\s+y\s+/i)){
    const ops=de(n).flatMap((r,i)=>r?.s&&!E.act[n].includes(i)&&r.ps>0?[[i,...nombres(r.s),...(r.mote?[r.mote]:[])]]:[]),i=mejor(z,ops,.6);if(i===null)continue;
@@ -714,6 +722,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
    const c=a.t+b.t;if(repe('k'+norma(c)))continue;if(o)log('o',{w:WQ(n,i),i:o});else if(h)log('a',{w:WQ(n,i),a:h});
    const hc=mejor(a.t,HAB.filter(([k])=>quePone(k)),.75);if(hc&&puede(r,quePone(hc)))ponCampo(quePone(hc),n,i);   // también la de su Mega
    if(h==='intimidate'&&cuadro-cuadroBo>1)evento++;   // dos Intimidaciones seguidas dan el mismo mensaje
+   if(h==='stormdrain')noComanda(n,i);
    if(h==='intimidate')intimida(n);
    if(h==='screencleaner')E.pan=[{},{}];
    if(o==='whiteherb'){if(r.bo)r.bo=r.bo.map(v=>Math.max(0,v));if(espera?.n===n&&espera.i===i)espera=null}
