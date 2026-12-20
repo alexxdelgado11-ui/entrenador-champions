@@ -148,7 +148,6 @@ body:is([data-tab=inicio],[data-tab=dano]) #nav{bottom:0;background:#200a4d;bord
 .st3 label{grid-area:e;display:flex;align-items:baseline;gap:5px;font-size:12px;min-width:0;cursor:pointer}
 .st3 label span{color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .st3 label b{font-size:16px;font-weight:750}
-.st3 i{font-style:normal;font-size:10px}.st3 i.sube{color:#37d6a0}.st3 i.baja{color:#ff7d8a}
 .st3.clave{background:color-mix(in srgb,var(--pri) 17%,transparent)}
 .st3.clave label span{color:var(--ink);font-weight:700}
 .st3 output{grid-area:o;font-size:12px;font-weight:700;min-width:2ch;text-align:right;color:var(--mut)}

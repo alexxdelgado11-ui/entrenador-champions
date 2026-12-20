@@ -1434,9 +1434,9 @@ const tj=(k,t,on,at='data-g')=>`<button class="tg" ${at}="${k}" aria-pressed="${
 // Tarjeta de cada Pokémon con sus seis estadísticas editables a la vista.
 const SUBE=[6,5,4,3,2,1,0,-1,-2,-3,-4,-5,-6];const KC=['PS','Atq.','Def.','At.E.','Df.E.','Vel.'];
 function filaStat(z,k,x,m,q,clave){
- const n=KE[k],nt=nat(x.n,k),v=x.p[k];
+ const n=KE[k],v=x.p[k];
  return `<div class="st3${clave?' clave':''}">
- <label for="pt-${z}${k}"><span class="lg">${n}</span><span class="ct" aria-hidden="true">${LG==="es"?KC[k]:["HP","Atk","Def","SpA","SpD","Spe"][k]}</span><b id="stat-${z}${k}">${stat(m,x,k)}</b>${k&&nt!==1?`<i class="${nt>1?'sube':'baja'}" title="${nt>1?'Su naturaleza la sube':'Su naturaleza la baja'}">${nt>1?'▲':'▼'}</i>`:''}</label>
+ <label for="pt-${z}${k}"><span class="lg">${n}</span><span class="ct" aria-hidden="true">${LG==="es"?KC[k]:["HP","Atk","Def","SpA","SpD","Spe"][k]}</span><b id="stat-${z}${k}">${stat(m,x,k)}</b>${marcaNaturaleza(x,k)}</label>
  ${k?`<select data-bo="${z}${k}" aria-label="Subidas o bajadas de ${V_(n)}" class="${q.bo[k]>0?'mas':q.bo[k]<0?'menos':''}">${SUBE.map(s=>`<option value="${s}"${q.bo[k]===s?' selected':''}>${s>0?'+'+s:s===0?'±0':s}</option>`).join('')}</select>`:'<span class="sinSube"></span>'}
  <input id="pt-${z}${k}" type="range" min="0" max="32" step="1" value="${v}" data-puntos="${z}${k}" style="--v:${v/32*100}%" aria-label="Puntos de ${V_(n)} de ${V_(esc(m.e))}">
  <output id="pts-${z}${k}" aria-hidden="true">${v}</output></div>`
@@ -1492,7 +1492,7 @@ function enlazaDuelo(f,re){
  const formaNum=n=>n.toLocaleString('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1});
  for(const sel of $$('[data-nat-duelo]',c))sel.onchange=()=>{
   const z=sel.dataset.natDuelo;
-  U[z]={...U[z],n:sel.value};U.consulta=false;
+  U[z]={...U[z],n:sel.value,sc:U[z].sc?.replace('n','')};U.consulta=false;
   re();$('[data-nat-duelo="'+z+'"]').focus({preventScroll:true})
  };
  const panel=$('#acumulado');
@@ -1793,7 +1793,7 @@ function comparar(){
  }).join('')}</div>
  <div class="veredicto5" role="status"><h3>${esc(frase)}</h3><p>${rapido===null?'Empatan en velocidad.':esc(nomx(par[rapido]))+' es más rápido.'} ${gana===0||gana===1?'Con '+esc(mov(golpes[gana].k))+' necesita '+(golpes[gana].lento===1?'un golpe.':'hasta '+golpes[gana].lento+' golpes.'):''}</p></div>
  <small>Estimación individual a nivel 50, con toda la vida y sin clima. Se repite el ataque de mayor daño mínimo si acierta. No simula cambios de estado, curación ni efectos de turnos posteriores.</small>
- <details class="box"><summary>Estadísticas y sets usados</summary><div class="pareja5">${par.map(x=>`<div><b>${esc(nomx(x))}</b>${KE.map((k,i)=>`<p>${k} · ${stat(forma(x),x,i)}</p>`).join('')}<small>${esc(obj(x.i))} · ${esc(hab(x.a))} · ${esc(NT[x.n][0])}</small></div>`).join('')}</div></details>
+ <details class="box"><summary>Estadísticas y sets usados</summary><div class="pareja5">${par.map(x=>`<div><b>${esc(nomx(x))}</b>${KE.map((k,i)=>`<p>${k} · ${stat(forma(x),x,i)}${marcaNaturaleza(x,i)}</p>`).join('')}<small>${esc(obj(x.i))} · ${esc(hab(x.a))} · ${esc(NT[x.n][0])}</small></div>`).join('')}</div></details>
  <button class="go" id="calcular5">Ver en Daño</button>`;
  $$('[data-elige5]',z).forEach(b=>b.onclick=()=>{
   const i=+b.dataset.elige5;
