@@ -755,7 +755,7 @@ const seisOk=b=>Array.from({length:6},(_,i)=>{const x=Array.isArray(b)?b[i]:null
 const torT=e=>{const p=e.ins&&new Date(e.ins)>new Date(),[a,b,h]=dd(p?e.ins:e.t),s=estado(e);return `<article class="po to1"><div class="to2"><span class="fe1"><b data-nt>${a}</b><span data-nt>${b}</span></span><div><small>${p?'Se abre la inscripción':'Próximo torneo'}</small><h3 data-nt>${esc(nomT(e.n))}</h3></div></div><p><b>${cuando(p?e.ins:e.t)}</b> · <span data-nt>${h}</span></p><span class="row">${paisT(e.pais)}<a class="bt v" href="${esc(e.url)}" target="_blank" rel="noopener">${s==='abierta'?'Apuntarme':'Ver torneo'}</a></span><button class="lk" data-ir="calendario">Ver todos los torneos</button></article>`};
 function inicio(){desmonta7();const c=$('#in'),bo=seisOk(U.bo??ls.g('borr',null)),hay=bo.filter(Boolean).length,six=bo.map(x=>{if(!x)return {m:null};const m=forma(deMon(x));return {m,ms:!!m.of}}),T=vivos(),ofi=T.find(e=>e.of&&e.ins&&new Date(e.ins)-Date.now()<4*864e5)||T.find(e=>e.of&&new Date(e.t)-Date.now()<8*864e5)||T.find(e=>estado(e)==='abierta')||T[0],n=NOT[0],id=resumenComunidad().codigos,top=M.uso.slice(0,5),pc=(NV.paises||[]).filter(p=>p.resumen);
  c.innerHTML=`<div class="hero"><div class="he"><h2>${hay===6?'Equipo completo':hay?`Van ${hay} de 6`:'Crea tu equipo'}</h2><p>La página fácil para jugar a Pokémon Champions: crea tu equipo, copia equipos con ID y mira cuánto daño haces. Sin palabras raras.</p><div class="row"><button class="go" id="i-a">${hay?'Seguir eligiendo':'Crear mi equipo'}</button><button class="gh" id="i-e">${hay?'Vaciar':'Copiar uno ya hecho'}</button></div></div><canvas id="i-c" aria-hidden="true"></canvas><div class="sr">${six.map((o,i)=>`<button data-mi="${i}">${o.m?esc(o.m.e):'Elegir Pokémon'}</button>`).join('')}</div></div>
- <div class="row pc7"><a class="bt v" href="#practica">Practicar contra la máquina</a><a class="bt" href="#ruta">Ruta a ranked</a><a class="bt entra-live" href="#directos">Ver daño en directo OBS</a><a class="bt" href="#velocidades">Velocidades</a><a class="bt" href="#pokedex">Pokédex</a></div>
+ <div class="row pc7"><a class="bt v" href="#practica">Practicar contra la máquina</a><a class="bt" href="#ranked">Ranked</a><a class="bt entra-live" href="#directos">Ver daño en directo OBS</a><a class="bt" href="#velocidades">Velocidades</a><a class="bt" href="#pokedex">Pokédex</a></div>
  <div class="mos">
  <article class="po lim an" id="i-comunidad" data-ir="copiar"><h3>Equipos de la comunidad</h3><p>${id?`<b>${id}</b> <span>códigos para copiar.</span>`:'Elige el que te guste y empieza a jugar.'}</p>
  <div id="i-seis"></div>
@@ -1452,7 +1452,7 @@ function mas(){const c=$('#ma');
   const activo=document.documentElement.classList.toggle('presentacion');
   e.target.setAttribute('aria-pressed',String(activo));toast(activo?'Modo directo activado. Vuelve a Más para salir.':'Modo directo desactivado')
  }};const grupos=[
- ['Entrenamiento',[['ruta','Ruta a ranked'],['practica','Contra la máquina'],['aprende','Aprende y diccionario'],['partidas','Tus partidas']]],
+ ['Entrenamiento',[['ranked','Ranked'],['ruta','Ruta a ranked'],['practica','Contra la máquina'],['aprende','Aprende y diccionario'],['partidas','Tus partidas']]],
  ['Equipos',[['equipo','Crear equipo'],['copiar','Comunidad'],['copypaste','Importar y exportar'],['dano','Calcular daño']]],
  ['Consultas',[['pokedex','Pokédex'],['tipos','Tabla de tipos'],['velocidades','Velocidades']]],
  ['Competición',[['calendario','Torneos'],['usados','Los más usados'],['paises','Por países'],['noticias','Noticias']]],
@@ -1962,15 +1962,15 @@ function directos(){
 function panel8(){salirDirecto=panelAuto({V_,root:$('#panelauto'),D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,frecuentes4,aSet,limpio,completaSet,forma,stat,velo,imT,elige,opMon,teams,codifica,descodifica})}
 function ia7(){consultaIA({z:$('#consulta7'),M,D,P,ha,TY,KE,U,teams,cur,esc,nomx,forma,stat,hab,obj,mov,golpe,opg,elige,opMon,elegido4,alPorta,WEB,ciclo})}
 function aprende7(){practicaVGC({z:$('#aprende7'),M,D,TY,esc,nk,ls,eff,nomx,mov,forma,golpe,fx})}
-const V={practica:()=>entrenar({M,D,esc,forma,ficha,stat,velo,lado,golpe,elegido4,mov,ha,nk,mejores}),ruta:()=>rutaVGC(M.reg,ls),ia:ia7,aprende:aprende7,comparar,directos,panel:panel8,inicio,combate,equipo,copiar,torneos,dano,tablas,mas},ZO={practica:'#practica',ruta:'#ruta',ia:'#consulta7',aprende:'#aprende7',comparar:'#comparar5',directos:'#directos',panel:'#panelauto',inicio:'#in',combate:'#cb',equipo:'#eq',copiar:'#co',torneos:'#to',dano:'#da',tablas:'#ta',mas:'#ma'};
+const V={ranked:()=>verRanked(document.getElementById('ranked'),esc,n=>{const m=P[busca(n)];return m?ficha(m,36,!!m.of):''}),practica:()=>entrenar({M,D,esc,forma,ficha,stat,velo,lado,golpe,elegido4,mov,ha,nk,mejores}),ruta:()=>rutaVGC(M.reg,ls),ia:ia7,aprende:aprende7,comparar,directos,panel:panel8,inicio,combate,equipo,copiar,torneos,dano,tablas,mas},ZO={ranked:'#ranked',practica:'#practica',ruta:'#ruta',ia:'#consulta7',aprende:'#aprende7',comparar:'#comparar5',directos:'#directos',panel:'#panelauto',inicio:'#in',combate:'#cb',equipo:'#eq',copiar:'#co',torneos:'#to',dano:'#da',tablas:'#ta',mas:'#ma'};
 const ALI={partidas:['combate','modo','partidas'],plantillas:['copiar'],chat:['equipo','eq','chat'],ayuda:['equipo','eq','chat'],copypaste:['equipo','eq','copia'],calendario:['torneos','to','proximos'],noticias:['torneos','to','noticias'],videos:['torneos','to','videos'],paises:['torneos','to','paises'],usados:['torneos','to','top'],pokedex:['tablas','sel2',2],tipos:['tablas','sel2',0],velocidades:['tablas','sel2',1]};
-const TIT={practica:'Practicar contra la máquina',ruta:'Ruta a ranked',ia:'Pregunta a una IA',aprende:'Aprende jugando',comparar:'Comparar Pokémon',directos:'Panel manual',panel:'Ver daño en directo OBS',inicio:'',equipo:'Mi equipo',copiar:'Equipos de la comunidad',dano:'Calculadora de daño',torneos:'Novedades',tablas:'Tablas',combate:'Tus partidas',mas:'Más'};
+const TIT={ranked:'Ranked',practica:'Practicar contra la máquina',ruta:'Ruta a ranked',ia:'Pregunta a una IA',aprende:'Aprende jugando',comparar:'Comparar Pokémon',directos:'Panel manual',panel:'Ver daño en directo OBS',inicio:'',equipo:'Mi equipo',copiar:'Equipos de la comunidad',dano:'Calculadora de daño',torneos:'Novedades',tablas:'Tablas',combate:'Tus partidas',mas:'Más'};
 const zona=()=>ZO[U.tab],vacia=()=>{const s=$('#s-'+U.tab),z=$(zona());return !s.classList.contains('on')||!z.childElementCount};
 function pintaTab(){try{V[U.tab]()}catch(e){console.error(e);['a','d','f2','bo','chat','res','det','fc'].forEach(k=>delete U[k]);U.f2=null;U.def=[];try{V[U.tab]()}catch(e2){console.error(e2);$(zona()).innerHTML=`<div class="box vacio"><h2>Este apartado no se ha podido abrir</h2><p>El resto de la página sigue funcionando.</p><button class="go" id="z-r">Reintentar</button><a class="bt" href="contacto.html">Avisar de este fallo</a><small data-nt>${esc(e2?.message||e2)}</small></div>`;$('#z-r').onclick=()=>ir(U.tab,1)}}}
 let arrancada=false;const repasa=()=>{if(arrancada&&!document.hidden&&!$('dialog[open]')&&vacia())ir(U.tab,1)};
 const pantalla7=matchMedia('(max-width:759px)');
 const movil7=()=>pantalla7.matches&&!['directos','panel'].includes(U.tab);
-const orden7={practica:'Practicar contra la máquina',ruta:'Ruta a ranked',equipo:'Mi equipo',dano:'Calculadora de daño',torneos:'Torneos, vídeos y noticias',copiar:'Equipos de la comunidad',velocidades:'Velocidades',pokedex:'Pokédex',comparar:'Comparar Pokémon',tablas:'Pokédex y tablas',combate:'Tus partidas',mas:'Más herramientas'};
+const orden7={practica:'Practicar contra la máquina',ranked:'Ranked',equipo:'Mi equipo',dano:'Calculadora de daño',torneos:'Torneos, vídeos y noticias',copiar:'Equipos de la comunidad',velocidades:'Velocidades',pokedex:'Pokédex',comparar:'Comparar Pokémon',tablas:'Pokédex y tablas',combate:'Tus partidas',mas:'Más herramientas'};
 function desmonta7(){
  const caja=$('#bloques7');if(!caja)return;
  for(const sec of $$('section',caja))$('#cont').append(sec);
@@ -1994,7 +1994,7 @@ function monta7(){
   boton.onclick=()=>{if(U.tab===id){ir('inicio');$('#abrir7-'+id).scrollIntoView({block:'center'})}else ir(id)};
   caja.append(boton,sec)
  }
- const saltos={practica:'Practicar',ruta:'Ruta',equipo:'Equipo',dano:'Daño',calendario:'Torneos',videos:'Vídeos',noticias:'Noticias',copiar:'Comunidad',velocidades:'Velocidades',pokedex:'Pokédex',tablas:'Tablas',partidas:'Partidas',directos:'Ver daño en directo OBS',mas:'Más'};
+ const saltos={practica:'Practicar',ranked:'Ranked',equipo:'Equipo',dano:'Daño',calendario:'Torneos',videos:'Vídeos',noticias:'Noticias',copiar:'Comunidad',velocidades:'Velocidades',pokedex:'Pokédex',tablas:'Tablas',partidas:'Partidas',directos:'Ver daño en directo OBS',mas:'Más'};
  for(const [id,nombre] of Object.entries(saltos)){
   const b=document.createElement('button');b.textContent=nombre;b.onclick=()=>ir(id);atajos.append(b)
  }
@@ -2035,7 +2035,7 @@ function ir(t,h){
   monta7();sincroniza7()
  }
  $('#rutas5').hidden=U.tab==='inicio';$('#duelo5').hidden=U.tab!=='equipo';
- $$('main>section').forEach(s=>s.classList.toggle('on',s.id==='s-'+U.tab));const nv=['chat','ayuda','copypaste'].includes(a)||['ruta','practica','directos','panel','ia','aprende','tablas'].includes(U.tab)?'mas':U.tab==='combate'?'partidas':U.tab==='comparar'?'equipo':U.tab;$$('#nav button').forEach(b=>b.dataset.n===nv?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));document.title=(TIT[U.tab]?tr(TIT[U.tab])+' · ':'')+'Entrenador Champions'+(TIT[U.tab]?'':': '+tr('equipos, ID y calculadora de daño'));U.lista=!h;pintaTab();U.lista=0;
+ $$('main>section').forEach(s=>s.classList.toggle('on',s.id==='s-'+U.tab));const nv=['chat','ayuda','copypaste'].includes(a)||['ranked','ruta','practica','directos','panel','ia','aprende','tablas'].includes(U.tab)?'mas':U.tab==='combate'?'partidas':U.tab==='comparar'?'equipo':U.tab;$$('#nav button').forEach(b=>b.dataset.n===nv?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));document.title=(TIT[U.tab]?tr(TIT[U.tab])+' · ':'')+'Entrenador Champions'+(TIT[U.tab]?'':': '+tr('equipos, ID y calculadora de daño'));U.lista=!h;pintaTab();U.lista=0;
  try{
   const x='#'+(ALI[a]||V[a]?a:'inicio'),cambia=!h&&location.hash!==x;
   const ec5={atras:cambia&&FUERA||!!antes?.atras,px:U.px,fx:U.fx,y:h?antes?.y||0:0};

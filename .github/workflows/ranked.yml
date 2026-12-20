@@ -1,0 +1,40 @@
+name: Actualizar Ranked
+on:
+  schedule:
+    - cron: '27 5 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/ranked.mjs', '.github/workflows/ranked.yml']
+permissions:
+  contents: write
+concurrency: ranked
+jobs:
+  actualizar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Recuperar la última clasificación y actualizar
+        run: |
+          if git ls-remote --exit-code origin refs/heads/estado-ranked; then
+            git fetch --depth=1 origin refs/heads/estado-ranked
+            git show FETCH_HEAD:ranked.json > ranked.json
+          fi
+          node scripts/ranked.mjs
+      - name: Publicar solo las clasificaciones en estado-ranked
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/indice"
+          parent=()
+          if git ls-remote --exit-code origin refs/heads/estado-ranked; then
+            parent=(-p FETCH_HEAD)
+          fi
+          git add -- ranked.json
+          commit=$(git commit-tree "$(git write-tree)" "${parent[@]}" -m "Actualizar Ranked")
+          git push origin "$commit:refs/heads/estado-ranked"
