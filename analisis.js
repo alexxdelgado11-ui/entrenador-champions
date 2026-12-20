@@ -28,7 +28,10 @@ function analizaPartida(R,{D,P,golpe,velo,stat,forma,elegido4,nom,mov,obj,tipo})
  const ms=ev.filter(e=>e.q==='m'),de=w=>ms.filter(e=>e.w===w),cae=w=>ev.find(e=>e.q==='k'&&e.w===w),quita=(e,l)=>(e.d||[]).filter(d=>ln(d[0])===l).reduce((a,d)=>a+d[1]-d[2],0);
  const por=w=>{const k=cae(w);if(!k)return null;const m=ms.filter(e=>e.t===k.t&&e.d?.some(d=>d[0]===w&&d[2]===0)).at(-1);return m?m.w:k.p??null};
  const cuenta=w=>{const l=ln(w);return {w,pega:de(w).reduce((a,e)=>a+quita(e,1-l),0),ko:todos(1-l).filter(z=>por(z)===w),usos:de(w).length}};
- const T1=ini(1),yo0=unicos(T1.a[0]),riv0=unicos(T1.a[1].map(i=>i+10)),dorso=mios.filter(w=>!yo0.includes(w));
+ const T1=ini(1),yo0=unicos(T1.a[0]),riv0=unicos(T1.a[1].map(i=>i+10));
+ // Siempre salen dos: si uno se leyó un momento tarde, es el primero que aparece en el turno 1
+ for(const e of ev)if(e.q==='e'&&e.t<2){const l=e.w>9?riv0:yo0;if(l.length<2&&!l.includes(e.w))l.push(e.w)}
+ const dorso=mios.filter(w=>!yo0.includes(w));
  // ---------- Ventaja: lo que queda vivo de cada lado. Los que aún no han salido cuentan enteros
  const valor=(T,k)=>{const l=k?suyos:mios;return l.reduce((a,w)=>{const p=psEn(T,w);return a+(p>0?.4+.6*p/100:0)},0)+Math.max(0,4-l.length)},ventaja=T=>valor(T,0)-valor(T,1)+.15*((T.v?.[0]||0)-(T.v?.[1]||0));
  const turnos=[];for(let t=1;t<=ult;t++){const a=ini(t),b=fin(t),e=ev.filter(x=>x.t===t);if(e.length)turnos.push({t,T:a,F:b,ev:e,dif:ventaja(b)-ventaja(a),van:ventaja(b)})}
