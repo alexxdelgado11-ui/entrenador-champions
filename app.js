@@ -678,7 +678,8 @@ function miniatura9(v){
  const id=u.hostname==='youtu.be'?u.pathname.slice(1):/(^|\.)youtube\.com$/.test(u.hostname)?u.searchParams.get('v')||u.pathname.match(/^\/(?:shorts|live|embed)\/([^/]+)/)?.[1]:'';
  return /^[a-zA-Z0-9_-]{11}$/.test(id)?imagen('mini9',['https://i.ytimg.com/vi/'+id+'/mqdefault.jpg','https://i.ytimg.com/vi/'+id+'/hqdefault.jpg'],' loading="lazy" referrerpolicy="no-referrer"'):''
 }
-const vidH=v=>`<article class="box vi"><a class="vl" href="${esc(v.enlace)}" target="_blank" rel="noopener"><span class="foto9">${miniatura9(v)}<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="38"/><path d="M32 24l26 16-26 16z"/></svg></span><b data-nt>${esc(txe(v,'titulo'))}</b></a><span class="row">${v.pais?paisT(v.pais):''}<small>${canalH(v.canal)}${v.fecha?` · <span data-nt>${fd(v.fecha)}</span>`:''}${v.idioma?` · <span>En ${esc(v.idioma)}</span>`:''}</small></span></article>`;
+const enlacesVideo=v=>(v.equipos||[]).map(e=>`<a class="bt" href="#eq-${esc(e.id)}">Ver equipo · <span data-nt>${esc(e.codigo||e.autor)}</span></a>`).join('');
+const vidH=v=>`<article class="box vi"><a class="vl" href="${esc(v.enlace)}" target="_blank" rel="noopener"><span class="foto9">${miniatura9(v)}<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="38"/><path d="M32 24l26 16-26 16z"/></svg></span><b data-nt>${esc(txe(v,'titulo'))}</b></a><span class="row">${v.pais?paisT(v.pais):''}<small>${canalH(v.canal)}${v.fecha?` · <span data-nt>${fd(v.fecha)}</span>`:''}${v.idioma?` · <span>En ${esc(v.idioma)}</span>`:''}</small></span>${enlacesVideo(v)}</article>`;
 const nomT=n=>LG==='es'?n.split(' / ')[0]:n.split(' / ').pop();
 const destaca=()=>(NV.destacados||[]).filter(o=>{const s=busca(o.pokemon);return s&&o.movimientos?.every(m=>P[s].m.includes(D.mk.indexOf(kde(D.moves,m))))}).map(o=>{const s=busca(o.pokemon);return s&&{o,x:deIA({pokemon:o.pokemon,objeto:o.objeto,habilidad:o.habilidad,naturaleza:o.naturaleza,movimientos:o.movimientos,puntos:o.puntos})}}).filter(x=>x&&x.x);
 let destacados7;
@@ -1117,7 +1118,7 @@ function ficha3(e){
  return `<div class="box ficha3"><div class="row">${origen3(e)}${paisT(e.pais)}</div>
  <b>${esc(e.autor||'Jugador pendiente')} · ${esc(e.resultado||'Resultado pendiente')}</b>
  <span>${esc(e.evento||'Evento pendiente')}</span>${e.balance?`<small>${esc(e.balance)}</small>`:""}${fuenteH(e.fuente,e.enlace,e.fecha)}
- <div class="row">${enlace(e.paste||(/pokepast.es\//.test(e.enlace)?e.enlace:''),'Poképaste')}${enlace(e.repeticion||(/replay.pokemonshowdown.com\//.test(e.enlace)?e.enlace:''),'Repetición')}</div>
+ <div class="row">${enlace(e.paste||(/pokepast.es\//.test(e.enlace)?e.enlace:''),'Poképaste')}${enlace(e.repeticion||(/replay.pokemonshowdown.com\//.test(e.enlace)?e.enlace:''),'Repetición')}${e.video?enlace(e.video,'Ver vídeo'):''}${e.referencia?enlace(e.referencia,'Fuente de los objetos'):''}</div>
  ${e.faltas.some(f=>f.length)?`<details><summary>Datos pendientes de confirmar · ${e.faltas.filter(f=>f.length).length} de 6 Pokémon</summary>${e.faltas.map((f,i)=>f.length?`<p><b>${esc(nomx(e.m[i]))}</b> · ${f.join(', ')}</p>`:'').join('')}<small>Las sugerencias cubren datos ausentes o incompatibles con la regulación. Consulta la fuente para contrastarlos.</small></details>`:''}
  ${estrella4('catalogo',e.id)}<button id="probar3">Probar contra mi equipo</button><div id="prueba3" hidden></div></div>${cruces3(e)}`
 }
@@ -2069,7 +2070,10 @@ function datosWeb(){destacados7=null;const N=NV,lis=x=>Array.isArray(x)?x:[];mal
  VID=lis(N.videos).filter(v=>v?.titulo&&vale(v.enlace)&&!v.enlace.includes(destacadoId)).map(v=>({...v,pais:v.pais||NV.canales?.find(x=>x.nombre===v.canal)?.pais||paisCanal[v.canal]||''})).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
  VID.unshift(destacado);
  CAL={rev:dia0(N.torneosRevisado),fu:lis(N.torneosFuentes).filter(f=>vale(f[1])),ev:lis(N.torneos).filter(e=>e?.nombre&&!isNaN(new Date(e.fecha))&&vale(e.enlace)).map(e=>({ti:CA_T[e.tipo]?e.tipo:'online',n:e.nombre,o:e.organiza,t:e.fecha,fin:e.fin,lu:e.lugar,pais:e.pais||'',es:e.inscripcion,ins:e.abre,cierre:Number.isFinite(Date.parse(e.cierre))?e.cierre:'',nacional:e.nacional,p:e.premio,j:e.apuntados,idi:e.idioma,eu:e.europa,of:e.oficial||e.tipo==='oficial',url:e.enlace}))};
- const vis=new Set;EQ=lis(window.EQUIPOS).filter(e=>e?.id&&!vis.has(e.id)&&vis.add(e.id)).map(conFichaPublicada).map(preparaEq);M.equipos=EQ.filter(e=>!e.arch);PL=M.equipos.filter(e=>e.pes)}
+ const vis=new Set;EQ=lis(window.EQUIPOS).filter(e=>e?.id&&!vis.has(e.id)&&vis.add(e.id)).map(conFichaPublicada).map(preparaEq);M.equipos=EQ.filter(e=>!e.arch);
+ const conVideo=M.equipos.filter(e=>e.video);
+ for(const v of VID)v.equipos=conVideo.filter(e=>e.video===v.enlace);
+ PL=M.equipos.filter(e=>e.pes)}
 function comprobarCiclo(){
  if(!ciclo.vigente||Date.now()>=ciclo.fin){
   document.documentElement.classList.remove('solo-obs','solo-mando','en-vivo');
