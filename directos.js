@@ -1,6 +1,6 @@
 // Panel de directos con dos escenas: selección de equipo y combate.
 // El enlace de OBS lleva una copia inicial para que la escena también funcione sin conexión al mando.
-function panelDirecto({root,elegido4,completaSet,opMon,elige,nom,legal,listaMov,teams,cur,golpe,mov,nomx,fx,esc,reg,descodifica,codifica,estado,koTxt,imT,imO,obj,stat,forma,D}){
+function panelDirecto({tr,root,elegido4,completaSet,opMon,elige,nom,legal,listaMov,teams,cur,golpe,mov,nomx,fx,esc,reg,descodifica,codifica,estado,koTxt,imT,imO,obj,stat,forma,D}){
  const get=id=>root.querySelector('#'+id);
  const params=new URLSearchParams(location.hash.split('?')[1]);
  const obs=params.has('obs'),mando=params.has('mando'),host=!obs&&!mando;
@@ -94,7 +94,7 @@ function panelDirecto({root,elegido4,completaSet,opMon,elige,nom,legal,listaMov,
  const cupo=()=>partida.dob?4:3;
  // Un equipo puede venir sin algún dato: se respeta lo que trae, se completa lo que falta y se marca con ≈.
  const cache=new WeakMap(),completo=x=>{if(!x)return x;if(!cache.has(x))cache.set(x,completaSet(x));return cache.get(x)};
- const NOMF={a:'habilidad',n:'naturaleza',i:'objeto',p:'puntos',m:'movimientos'},supone=x=>[...completo(x).du].map(k=>NOMF[k]).join(', '),marcaS=x=>completo(x).du?`<i class="supuesto" title="${esc('Sin confirmar: '+supone(x))}"> ≈</i>`:'';
+ const NOMF={a:'habilidad',n:'naturaleza',i:'objeto',p:'puntos',m:'movimientos'},supone=x=>[...completo(x).du].map(k=>tr(NOMF[k])).join(', '),marcaS=x=>completo(x).du?`<i class="supuesto" title="${esc(tr('Sin confirmar')+': '+supone(x))}"> ≈</i>`:'';
  const tipos=x=>`<span class="tipos">${forma(x).t.map(imT).join('')}</span>`;
  const psMax=x=>stat(forma(x),x,0);
  const vidaTxt=(n,k)=>{const x=completo(lado[n].mons[k]),v=partida.ps[n][k];return n?`${Math.round(v)} %`:`${Math.round(psMax(x)*v/100)}/${psMax(x)}`};
