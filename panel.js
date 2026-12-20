@@ -553,6 +553,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
   if(/has\s+perdid/i.test(t)){acabaReg('P');return true}
   let n=/\br[ií\\]+\S?[vy]?al\b|[rg]ival|\briv/i.test(t)?1:0;const rival=n===1,lim=s=>s.replace(/^\W*(?:[Ii¡l'"]*E[lI1]|[Ii¡]*La)\s+/,'').replace(/\W*\bri[vy]?\S*(\s+\S{1,2})?\s*$|\W*[rg]ival\S*\s*$/i,'');
   let m;
+  if((m=/^(.*?)\s+(?:[hn]a\s+)?us.{1,2}d?o\s.*resistir/i.exec(t))){const i=buscaEn(n,lim(m[1]));if(i!==null)resiste(n,i);return true}
   if((m=/^(.*?)\s+(?:ha\s+)?us.{1,2}d?o\s*(\S.*?)\W*$/i.exec(t))){
    let i=buscaEn(n,lim(m[1])),s;
    // El mensaje dice el nombre: si en la selección se leyó mal el Pokémon, aquí se ve
@@ -595,6 +596,11 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
  }
  // Pierde o gana vida por su cuenta. Si el golpe anterior ya se veía, se guarda como mínimo
  function pierde(r,n,i){if(r.cand)asienta(n,i,false);olvida(r)}
+ // Aguanta con 1 PS: ese golpe le ha quitado todo lo demás, aunque no se llegue a ver la barra
+ function resiste(n,i){
+  const r=de(n)[i];if(!r||r.cand||!(r.base>10)||!r.tras?.length)return;const t=r.tras,b=r.base;
+  anota(n,i,b,1,t);if(t.length===1)apunta(n,i,t[0],b-1,false);r.ps=1;olvida(r)
+ }
  // Cartel lateral de objeto o habilidad: «Baya Zidra / de Farigiraf». A la derecha, el rival
  function cartel(L){
   const z=L.filter(l=>l.y>385&&l.y<500&&(l.x>1400||l.x<420)).sort((a,b)=>a.y-b.y);
@@ -606,6 +612,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
    if(h==='intimidate'&&cuadro-cuadroBo>1)evento++;   // dos Intimidaciones seguidas dan el mismo mensaje
    if(h==='screencleaner')E.pan=[{},{}];
    if(o==='whiteherb'){if(r.bo)r.bo=r.bo.map(v=>Math.max(0,v));if(espera?.n===n&&espera.i===i)espera=null}
+   if(o==='focussash')resiste(n,i);
    if(o&&GASTA.test(o))r.gasta=true;
    if(o&&!/^(occa|passho|wacan|rindo|yache|chople|kebia|shuca|coba|payapa|tanga|charti|kasib|haban|colbur|babiri|chilan|roseli)berry$/.test(o)&&o!=='rockyhelmet')pierde(r,n,i);
    if((o==='rockyhelmet'||h==='roughskin'||h==='ironbarbs')&&ultimo?.n===1-n)pierde(de(1-n)[ultimo.i],1-n,ultimo.i)}
@@ -622,12 +629,13 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
   let hay=mensaje(L);if(p&&parcial===p){parcial=null;completa(p)}cartel(L);
   if(menuT)ayuda=null;
   [0,1].forEach(n=>{
-   const escrito=k=>L.some(l=>vale(l,PL[n][k].n-8,PL[n][k].n+60,YN[n]-6,YN[n]+8));
+   const numDe=k=>{const q=PL[n][k];return L.find(l=>n?vale(l,q.b+70,q.b+150,122,140)&&/^\d{1,3}\s*%$/.test(l.t):vale(l,q.b+50,q.b+160,1005,1022)&&/\d+\s*\/\s*\d+/.test(l.t))};
+   const escrito=k=>!!numDe(k)||L.some(l=>vale(l,PL[n][k].n-8,PL[n][k].n+60,YN[n]-6,YN[n]+8));
    const v=[0,1].map(k=>{const p=barra(g,n,k);return p===0&&!escrito(k)?null:p});if(v.every(x=>x===null))return;
    hay=true;const act=[null,null];
    v.forEach((ps,k)=>{if(ps===null)return;const i=quien(n,k,foto,L);if(i<0||act.includes(i))return;const r=(n?E.riv:E.yo)[i];if(!r.campo&&E.ini&&r.base==null)r.base=100;r.campo=true;
-    const q=PL[n][k],num=L.find(l=>n?vale(l,q.b+70,q.b+150,122,140)&&/^\d{1,3}\s*%$/.test(l.t):vale(l,q.b+50,q.b+160,1005,1022)&&/\d+\s*\/\s*\d+/.test(l.t));
-    if(num){const [a,b]=num.t.match(/\d+/g).map(Number),p=n?a:a/b*100;if(Math.abs(p-ps)<(n?3:12)){if(!n){ps=p;r.maxv=r.max===b?(r.maxv||0)+1:0;r.max=b}else if(a===100)ps=100}}
+    const num=numDe(k);
+    if(num){const [a,b]=num.t.match(/\d+/g).map(Number),p=n?a:a/b*100;if(Math.abs(p-ps)<(n?3:12)){if(!n){ps=p;r.maxv=r.max===b?(r.maxv||0)+1:0;r.max=b}else if(a===100)ps=100;else if(!ps)ps=a}}   // con un 1 % la barra casi no se ve: vale el número
     r.ps=ps;act[k]=i;esMega(r,n,k,foto)});
    // El juego esconde placas en las animaciones: el que no se ve sigue ahí, salvo que se haya debilitado
    const lista=n?E.riv:E.yo;
