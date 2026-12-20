@@ -358,9 +358,6 @@ input::placeholder,textarea::placeholder{color:var(--mut);opacity:1}
 /* Cambiar fondo y texto a la vez al seleccionar. */
 #nav button,.seg button,.tabs4 button,.tg{transition-property:scale,box-shadow,filter}
 @media(min-width:1000px){
- #cont #da #respuesta2{display:grid;grid-template-columns:1.55fr 1fr;column-gap:28px;align-items:center}
- #respuesta2>:not(#koVisual){grid-column:1}
- #respuesta2 #koVisual{grid-column:2;grid-row:1/4}
 }
 
 /* Equipo: acceso a las acciones secundarias */
