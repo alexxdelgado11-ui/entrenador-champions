@@ -1118,7 +1118,7 @@ function ficha3(e){
  <b>${esc(e.autor||'Jugador pendiente')} · ${esc(e.resultado||'Resultado pendiente')}</b>
  <span>${esc(e.evento||'Evento pendiente')}</span>${e.balance?`<small>${esc(e.balance)}</small>`:""}${fuenteH(e.fuente,e.enlace,e.fecha)}
  <div class="row">${enlace(e.paste||(/pokepast.es\//.test(e.enlace)?e.enlace:''),'Poképaste')}${enlace(e.repeticion||(/replay.pokemonshowdown.com\//.test(e.enlace)?e.enlace:''),'Repetición')}</div>
- ${e.faltas.some(f=>f.length)?`<details><summary>Sin publicar · ${e.faltas.filter(f=>f.length).length} de 6 Pokémon</summary>${e.faltas.map((f,i)=>f.length?`<p><b>${esc(nomx(e.m[i]))}</b> · ${f.join(', ')}</p>`:'').join('')}<small>En la vista con sugerencias puedes copiar y guardar una propuesta para estos campos.</small></details>`:''}
+ ${e.faltas.some(f=>f.length)?`<details><summary>Datos pendientes de confirmar · ${e.faltas.filter(f=>f.length).length} de 6 Pokémon</summary>${e.faltas.map((f,i)=>f.length?`<p><b>${esc(nomx(e.m[i]))}</b> · ${f.join(', ')}</p>`:'').join('')}<small>Las sugerencias cubren datos ausentes o incompatibles con la regulación. Consulta la fuente para contrastarlos.</small></details>`:''}
  ${estrella4('catalogo',e.id)}<button id="probar3">Probar contra mi equipo</button><div id="prueba3" hidden></div></div>${cruces3(e)}`
 }
 
@@ -1164,9 +1164,9 @@ function copiar(){const c=$('#co'),f=FC(),L=filtra(),op=(L,v)=>L.map(o=>`<option
  const eventos=[...new Map(EQ.filter(e=>e.arch===!!f.ar&&e.evento).map(e=>[nk(e.evento),e.evento])).values()].sort();
  const total=resumenComunidad(),vistas=f.top?Catalogo.clasifica(L,f.top):sinIdRepetido(L);
  const vacio=f.top==='regional'?'Podios regionales pendientes':f.or==='ladder'?'Equipos de clasificatorios pendientes':'No hay equipos así todavía';
- c.innerHTML=`<div><h2>Equipos de la comunidad</h2><p class="mut">${total.equipos} equipos visibles de la regulación ${V_(esc(M.reg))} · ${total.codigos} códigos para copiar. Abre una ficha para ver objetos, movimientos y estadísticas.</p></div>
+ c.innerHTML=`<div><h2>Equipos de la comunidad</h2><p class="mut">${total.equipos} equipos visibles de la regulación ${V_(esc(M.reg))} · ${total.codigos} códigos para copiar. Usa el ID en el juego o copia el texto para importarlo. Primero verás los equipos con más datos publicados.</p></div>
  <div class="seg" role="group" aria-label="Equipos de la comunidad"><button id="k-todos" aria-pressed="${!f.gana}">Todos</button><button id="k-gana" aria-pressed="${!!f.gana}">Ganadores de torneos</button></div>
- <label>Datos publicados<select id="k-calidad">${op([['','Todos, incluidas las sugerencias'],['1','Con movimientos y objetos publicados'],['2','Con todos los datos publicados']],f.calidad)}</select></label>
+ <div class="row"><label class="x" style="min-width:145px">Datos publicados<select id="k-calidad">${op([['','Todos, incluidas las sugerencias'],['1','Con movimientos y objetos publicados'],['2','Con todos los datos publicados']],f.calidad)}</select></label><button id="k-id" aria-pressed="${!!f.id}" class="tg">Solo con ID</button></div>
  <form id="bus3" class="bus3"><input type="search" aria-label="Buscar equipos" placeholder="Pokémon, jugador o ID" value="${esc(f.bus)}"><button>Buscar</button></form>
  <div class="acciones-co"><button class="go" id="k-az">Equipo al azar</button>
  ${pleg('kfi','Más filtros'+(nf?` <span class="hay">${nf}</span>`:''),`
@@ -1175,7 +1175,7 @@ function copiar(){const c=$('#co'),f=FC(),L=filtra(),op=(L,v)=>L.map(o=>`<option
  <label>Clasificación<select id="k-top">${op([['','Todos los equipos'],['evento','Top 3 por evento'],['regional','Top 3 por regional'],['estilo','Top 3 por estilo']],f.top)}</select></label>
  <label>Estilo de juego<select id="k-es">${op([['','Todos'],...ea.map(k=>[k,EST_T[k]])],f.es)}</select></label>
  ${selPais(EQ,'k-pa')}<label>Tipo<select id="k-ti">${op([['','Todos'],...Object.entries(TIP_T)],f.ti)}</select></label><label>Pokémon<button id="k-pk" data-nt>${f.pk?esc(nom(f.pk))+' ×':esc(tr('Elegir'))}</button></label><label>Mega<select id="k-mg">${op([['','Todas'],['0','Sin mega'],...mgs],f.mg)}</select></label><label>Dificultad<select id="k-df">${op([['','Todas'],[1,'Fácil'],[2,'Media'],[3,'Difícil']],f.df)}</select></label><label>Fecha<select id="k-fe">${op([['','Siempre'],[7,'Última semana'],[31,'Último mes'],[92,'Últimos 3 meses']],f.fe)}</select></label><label>Desde<input type="date" id="k-desde" value="${esc(f.desde)}"></label><label>Hasta<input type="date" id="k-hasta" value="${esc(f.hasta)}"></label></div>
- <div class="acc3"><button id="k-id" aria-pressed="${!!f.id}" class="tg">Solo con ID</button><button class="tg" id="k-ar" aria-pressed="${!!f.ar}">Ver equipos archivados</button></div>`)}</div>
+ <div class="acc3"><button class="tg" id="k-ar" aria-pressed="${!!f.ar}">Ver equipos archivados</button></div>`)}</div>
  ${nf||f.bus?'<div class="row activos-co"><button class="lk" id="k-no">Quitar filtros</button></div>':''}
  <p class="mut" role="status">${f.top?vistas.length+(vistas.length===1?' grupo':' grupos')+' · Solo puestos 1 a 3 publicados. En empates se muestran los más recientes.':vistas.length===1?'1 equipo':`${vistas.length} equipos`}</p><div class="grid">${(f.top?vistas.slice(0,f.n).map(({grupo,lista})=>`<section class="podio3"><h3>${esc(f.top==='estilo'?EST_T[grupo]||grupo:lista[0].evento)}</h3><div class="grid">${lista.map(carta).join('')}</div></section>`).join(''):vistas.slice(0,f.n).map(carta).join(''))||`<div class="box vacio"><h3>${vacio}</h3><p>Prueba a quitar algún filtro.</p><button id="k-no2">Quitar filtros</button></div>`}</div>${vistas.length>f.n?'<button class="mas" id="k-m">Ver más</button>':''}${ANUN()}
  <div class="box avs"><h3>Antes de copiar</h3><ul class="ul"><li>Copiar un equipo con ID cuesta puntos dentro del juego. Míralo bien antes.</li><li>Los ID caducan: si uno no funciona, seguramente ya no vale.</li><li>Cuando cambia la regulación, los equipos viejos dejan de servir y los archivamos.</li></ul></div><small>Cada equipo enlaza a su autor y a la fuente donde se publicó.</small>`;
@@ -1187,6 +1187,7 @@ function copiar(){const c=$('#co'),f=FC(),L=filtra(),op=(L,v)=>L.map(o=>`<option
    etiqueta.textContent=texto;
    activos.insertBefore(etiqueta,$('#k-no'));
   };
+  if(f.id)anade('Solo con ID');
   if(f.calidad)anade($('#k-calidad').selectedOptions[0].textContent);
   if(f.gana)anade('Ganadores de torneos');
   if(f.bus)anade('Buscar: '+f.bus);
@@ -1292,7 +1293,7 @@ function verEq(id,az){const e=EQ.find(x=>x.id===id),d=$('#dlg');if(!e){toast('Es
   const original=borrador&&!sugerir;
   const copia=original?'Copiar original incompleto':listo?'Copiar equipo completo':'Copiar datos disponibles';
   const guardar=original?'Guardar original como borrador':sugerir?'Guardar con sugerencias':'Guardar en mis equipos';
-  $('#nota-copia').textContent=original?'La fuente no publicó todos los datos.':sugerir?calidadFicha(e)+' · '+(listo?'Poképaste con sugerencias de ':'Faltan datos. Sugerencias de ')+[...new Set(e.faltas.flat())].join(', ')+'.':'Poképaste · Set completo publicado';
+  $('#nota-copia').textContent=original?'La ficha de origen tiene datos ausentes o incompatibles.':sugerir?calidadFicha(e)+' · '+(listo?'Poképaste con sugerencias de ':'Faltan datos. Sugerencias de ')+[...new Set(e.faltas.flat())].join(', ')+'.':'Poképaste · Set completo publicado';
   for(const b of $$('#z-t,#sug-copia',d))b.textContent=copia;
   for(const b of $$('#z-g,#sug-guarda',d))b.textContent=guardar
  }
