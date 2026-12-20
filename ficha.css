@@ -1,0 +1,101 @@
+/* Mi equipo */
+#eq2 .six .pk[aria-pressed=true]{border-color:var(--pri);box-shadow:inset 0 0 0 2px var(--pri);background:color-mix(in srgb,var(--pri) 13%,var(--bg))}
+#fichaEquipo{padding:12px;scroll-margin-top:74px;display:grid;gap:12px}
+#fichaEquipo[hidden],#listaFicha:empty{display:none}
+#fichaEquipo :is(button,input,select,.bt),.buscaFicha input{font-size:14px;min-height:36px;padding:6px 8px;line-height:1.2}
+#fichaEquipo label{font-size:13px;font-weight:600;display:grid;gap:4px;color:var(--mut)}
+#fichaEquipo :is(button,select){overflow-wrap:anywhere;white-space:normal}
+#fichaEquipo [data-campo].buscando{border-color:var(--pri);box-shadow:inset 0 0 0 1px var(--pri)}
+.barraFicha,#accionesFicha,.pieFicha,.lineaFicha,.retratoFicha,.buscaFicha,.puntosFicha>div{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.barraFicha,.puntosFicha>div{justify-content:space-between}
+.barraFicha>label{flex:1;max-width:230px}
+#quitarFicha{color:var(--mal)}
+.columnasFicha,.camposFicha,.datosFicha,.ataquesFicha,.puntosFicha{display:grid;gap:6px}
+.columnasFicha{grid-template-columns:32fr 19fr 21fr 28fr;gap:12px;border-block:1px solid var(--line);padding-block:12px;font-size:15px}
+.columnasFicha>div+div{border-left:1px solid var(--line);padding-left:10px}
+.identidadFicha{display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+.retratoFicha{justify-content:center;flex:1;background:var(--soft);border-radius:14px;padding:6px}
+.retratoFicha strong{max-width:50%;overflow-wrap:anywhere}
+.camposFicha{grid-template-columns:repeat(3,1fr)}
+#fichaEquipo .camposFicha button{padding:4px;font-size:13px;height:100%}
+.camposFicha label{grid-template-rows:auto 1fr}
+.datosFicha{align-content:space-between}
+.lineaFicha{justify-content:space-between}
+.lineaFicha b{display:grid;place-items:center;min-height:36px;color:var(--ink);font-size:16px}
+#brilloEq[aria-pressed=true]{background:var(--lima);color:#1d1530}
+#fichaEquipo .ataquesFicha button,.filaFicha b{display:flex;align-items:center;justify-content:flex-start;gap:6px;text-align:left}
+.ataquesFicha{grid-template-rows:auto repeat(4,1fr)}
+.puntosFicha{font-variant-numeric:tabular-nums;gap:3px}
+#sumaEq{color:var(--pri)}
+#fichaEquipo .puntosFicha label{grid-template-columns:62px 1fr 30px 39px;align-items:center}
+#fichaEquipo .puntosFicha input{padding:0;min-height:28px;width:100%;margin:0;text-align:center;appearance:textfield;accent-color:var(--pri)}
+#fichaEquipo .puntosFicha input::-webkit-inner-spin-button{appearance:none}
+.puntosFicha b{text-align:center;color:var(--ink)}
+.puntosFicha label:nth-child(even) input{accent-color:var(--ok)!important}
+#avanzadoEq{margin-right:auto}
+.buscaFicha{margin-bottom:8px}
+.buscaFicha input{flex:1}
+.resultadosFicha{max-height:430px;overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.resultadosFicha .filaFicha{display:grid;grid-template-columns:1.2fr 1.4fr 1.5fr repeat(7,.35fr);align-items:center;gap:4px;text-align:center}
+.resultadosFicha :is(button.filaFicha,button.opcionFicha,.cabFicha button){width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:6px;min-height:36px;font-size:13px;background:transparent;box-shadow:none;color:var(--ink);line-height:1.3}
+.resultadosFicha button:is(:hover,:focus-visible){background:var(--soft)}
+.resultadosFicha .cabFicha{position:sticky;top:0;z-index:2;background:var(--soft);padding-inline:6px}
+.resultadosFicha .cabFicha button{padding:2px;color:var(--pri)}
+.filaFicha span small{display:none}
+.filaFicha .t{font-size:11px;padding:3px}
+.resultadosFicha button.opcionFicha{display:block;text-align:left;padding:10px}
+.opcionFicha small{display:block;margin-top:3px}
+@media(max-width:899px){
+ #listaFicha{display:none}
+ #fichaEquipo{padding:9px;gap:8px}
+ .columnasFicha{grid-template-columns:1fr;padding-block:6px;gap:8px}
+ .columnasFicha>div+div{border:0;padding:0}
+ #fichaEquipo :is(button,select,input,.bt){min-height:44px}
+ .barraFicha>label{max-width:none;flex-basis:100%}
+ #accionesFicha{display:grid;grid-template-columns:1fr 1fr;width:100%}
+ .retratoFicha .f{--s:70px!important}
+ .datosFicha{grid-template-columns:1fr 1fr;align-items:end}
+ .datosFicha>strong{display:none}
+ .datosFicha>div:last-of-type{grid-column:1/-1}
+ .lineaFicha{gap:2px}
+ .ataquesFicha{grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr 1fr}
+ .ataquesFicha strong{grid-column:1/-1}
+ #fichaEquipo .puntosFicha input{min-height:34px}
+ #fichaEquipo .puntosFicha label{grid-template-columns:68px 1fr 34px 46px}
+ #dlg:has(.buscaFicha){width:100%;max-width:none;height:100dvh;max-height:100dvh;margin:0;border-radius:0}
+ #dlg .resultadosFicha{max-height:calc(100dvh - 106px)}
+ .resultadosFicha .filaFicha{grid-template-columns:repeat(7,1fr);gap:3px}
+ .filaFicha>:nth-child(1){grid-column:span 4}
+ .filaFicha>:nth-child(2){grid-column:span 3}
+ .filaFicha>:nth-child(3){grid-column:1/-1}
+ .filaFicha span small{display:block;font-size:10px}
+ .resultadosFicha .cabFicha button{font-size:12px}
+ .buscaFicha{flex-wrap:nowrap}
+ .buscaFicha input{font-size:16px}
+}
+@media(max-width:380px){
+ .datosFicha{grid-template-columns:1fr}
+ .lineaFicha{justify-content:space-around}
+ .buscaFicha{flex-wrap:wrap}
+ .buscaFicha strong{width:100%}
+}
+#fichaEquipo #natEq{white-space:nowrap;text-overflow:ellipsis}
+#fichaEquipo #combatirFicha{width:auto}
+#fichaEquipo .puntosFicha label{grid-template-columns:68px 1fr 30px 39px}
+@media(max-width:899px){
+ #fichaEquipo .barraFicha{display:contents}
+ #accionesFicha{order:1}
+ #fichaEquipo .pieFicha{order:2;justify-content:center}
+ #fichaEquipo #avanzadoEq{margin:0}
+ #eq2 .six .pk{padding:4px;min-height:0;gap:2px}
+ #eq2 .six .pk .f{--s:40px!important}
+ #eq2 .six .pk small{font-size:11px}
+ #eq2 .six .pk b{font-size:12px}
+ #fichaEquipo .puntosFicha label{grid-template-columns:68px 1fr 34px 46px}
+ #fichaEquipo .puntosFicha input{font-size:16px}
+}
+#dlg:has(.buscaFicha){overflow:hidden;padding:12px}
+#dlg #dl:has(.buscaFicha){display:grid;grid-template-rows:auto minmax(0,1fr);height:100%;gap:4px;padding:0}
+#dlg #dl .resultadosFicha{max-height:none;overflow-y:auto}
+#dlg .buscaFicha input{height:44px;min-height:44px}
+#dlg .buscaFicha button{height:44px;min-height:44px}
