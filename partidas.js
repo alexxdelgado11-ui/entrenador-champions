@@ -1,0 +1,123 @@
+// Partidas guardadas: las trae del panel de OBS, las pasa al móvil y enseña el análisis. Todo se queda en el navegador.
+// ---------- Código QR (solo nivel L, modo byte y modo numérico), para no depender de ninguna web
+function qrMatriz(partes){
+ const EC=[0,7,10,15,20,26,18,20,24,30,18,20,24,26,30,22,24,28,30,28,28,28,28,30,30,26,28,30,30,30,30,30,30,30,30,30,30,30,30,30,30],NB=[0,1,1,1,1,1,2,2,2,2,4,4,4,4,4,6,6,6,6,7,8,8,9,9,10,12,12,12,13,14,15,16,17,18,19,19,20,21,22,24,25];
+ const libres=v=>{let r=(16*v+128)*v+64;if(v>1){const n=Math.floor(v/7)+2;r-=(25*n-10)*n-55;if(v>6)r-=36}return r};
+ const bits=v=>{const b=[],pon=(x,n)=>{for(let i=n-1;i>=0;i--)b.push(x>>>i&1)};
+  for(const p of partes)if(/^\d+$/.test(p)){pon(1,4);pon(p.length,v<10?10:v<27?12:14);for(let i=0;i<p.length;i+=3){const t=p.slice(i,i+3);pon(+t,t.length*3+1)}}
+   else{const d=new TextEncoder().encode(p);pon(4,4);pon(d.length,v<10?8:16);d.forEach(x=>pon(x,8))}
+  return b};
+ let v=1,b,cap;for(;;v++){if(v>40)return null;cap=(libres(v)>>3)-EC[v]*NB[v];b=bits(v);if(b.length<=cap*8)break}
+ for(let i=0;i<4&&b.length<cap*8;i++)b.push(0);while(b.length%8)b.push(0);
+ const dat=[];for(let i=0;i<b.length;i+=8)dat.push(parseInt(b.slice(i,i+8).join(''),2));for(let x=236;dat.length<cap;x^=236^17)dat.push(x);
+ // Corrección de errores (Reed-Solomon)
+ const mul=(x,y)=>{let z=0;for(let i=7;i>=0;i--){z=z<<1^(z>>>7)*285;z^=(y>>>i&1)*x}return z},g=Array(EC[v]).fill(0);g[EC[v]-1]=1;for(let i=0,r=1;i<EC[v];i++,r=mul(r,2))for(let j=0;j<EC[v];j++){g[j]=mul(g[j],r);if(j+1<EC[v])g[j]^=g[j+1]}
+ const total=libres(v)>>3,nb=NB[v],cortos=nb-total%nb,largo=Math.floor(total/nb)-EC[v],B=[];for(let i=0,k=0;i<nb;i++){const d=dat.slice(k,k+=largo+(i<cortos?0:1)),r=Array(EC[v]).fill(0);for(const x of d){const f=x^r.shift();r.push(0);g.forEach((c,j)=>r[j]^=mul(c,f))}B.push([d,r])}
+ const cod=[];for(let i=0;i<=largo;i++)for(const [d] of B)if(i<d.length)cod.push(d[i]);for(let i=0;i<EC[v];i++)for(const [,r] of B)cod.push(r[i]);
+ // Dibujo
+ const n=v*4+17,M=[...Array(n)].map(()=>Array(n).fill(0)),F=[...Array(n)].map(()=>Array(n).fill(0)),s=(x,y,z)=>{if(x>=0&&y>=0&&x<n&&y<n){M[y][x]=z?1:0;F[y][x]=1}};
+ for(let i=0;i<n;i++){s(6,i,i%2===0);s(i,6,i%2===0)}
+ for(const [x,y] of [[3,3],[n-4,3],[3,n-4]])for(let a=-4;a<5;a++)for(let c=-4;c<5;c++){const d=Math.max(Math.abs(a),Math.abs(c));s(x+a,y+c,d!==2&&d!==4)}
+ const al=[];if(v>1){const k=Math.floor(v/7)+2,paso=v===32?26:Math.ceil((v*4+4)/(k*2-2))*2;al.push(6);for(let p=n-7;al.length<k;p-=paso)al.splice(1,0,p)}
+ al.forEach((y,i)=>al.forEach((x,j)=>{if(!i&&!j||!i&&j===al.length-1||i===al.length-1&&!j)return;for(let a=-2;a<3;a++)for(let c=-2;c<3;c++)s(x+a,y+c,Math.max(Math.abs(a),Math.abs(c))!==1)}));
+ if(v>6){let r=v;for(let i=0;i<12;i++)r=r<<1^(r>>>11)*7973;const z=v<<12|r;for(let i=0;i<18;i++){const c=z>>>i&1,a=n-11+i%3,o=Math.floor(i/3);s(a,o,c);s(o,a,c)}}
+ const formato=m=>{const d=1<<3|m;let r=d;for(let i=0;i<10;i++)r=r<<1^(r>>>9)*1335;const z=(d<<10|r)^21522,q=i=>z>>>i&1;for(let i=0;i<6;i++)s(8,i,q(i));s(8,7,q(6));s(8,8,q(7));s(7,8,q(8));for(let i=9;i<15;i++)s(14-i,8,q(i));for(let i=0;i<8;i++)s(n-1-i,8,q(i));for(let i=8;i<15;i++)s(8,n-15+i,q(i));s(8,n-8,1)};formato(0);
+ for(let i=0,d=n-1;d>0;d-=2){if(d===6)d=5;for(let k=0;k<n;k++)for(let j=0;j<2;j++){const x=d-j,y=(d+1&2)===0?n-1-k:k;if(!F[y][x]&&i<cod.length*8){M[y][x]=cod[i>>3]>>>(7-(i&7))&1;i++}}}
+ const MA=[(x,y)=>(x+y)%2,(x,y)=>y%2,x=>x%3,(x,y)=>(x+y)%3,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2,(x,y)=>x*y%2+x*y%3,(x,y)=>(x*y%2+x*y%3)%2,(x,y)=>((x+y)%2+x*y%3)%2],masca=m=>{for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(!F[y][x]&&MA[m](x,y)===0)M[y][x]^=1};
+ const pena=()=>{let p=0,osc=0;for(const f of [(i,j)=>M[i][j],(i,j)=>M[j][i]])for(let i=0;i<n;i++){let c=-1,l=0,t='';for(let j=0;j<n;j++){const z=f(i,j);t+=z;if(z===c){if(++l===5)p+=3;else if(l>5)p++}else{c=z;l=1}}for(const q of ['10111010000','00001011101'])for(let k=t.indexOf(q);k>=0;k=t.indexOf(q,k+1))p+=40}
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){osc+=M[y][x];if(y&&x&&M[y][x]===M[y-1][x]&&M[y][x]===M[y][x-1]&&M[y][x]===M[y-1][x-1])p+=3}return p+Math.floor(Math.abs(osc*20-n*n*10)/(n*n))*10};
+ let mejor=0,min=1/0;for(let m=0;m<8;m++){masca(m);formato(m);const p=pena();if(p<min){min=p;mejor=m}masca(m)}masca(mejor);formato(mejor);return M
+}
+const qrSvg=partes=>{const m=qrMatriz(partes);if(!m)return '';const n=m.length;let d='';m.forEach((f,y)=>{for(let x=0;x<n;x++)if(f[x]){let k=x;while(f[k+1])k++;d+=`M${x} ${y}h${k-x+1}v1h-${k-x+1}z`;x=k}});return `<svg viewBox="-4 -4 ${n+8} ${n+8}" role="img" aria-label="Código QR con la partida" shape-rendering="crispEdges"><path fill="#fff" d="M-4-4h${n+8}v${n+8}h-${n+8}z"/><path fill="#000" d="${d}"/></svg>`};
+
+// ---------- Guardar, comprobar y mover las partidas
+const Partidas=(()=>{
+ let D,P,limpio,ls,L=[];const MAX=80,EV={m:['k','d','x','c'],k:['p'],h:['de','a'],b:['s','x'],s:['st'],o:['i','f'],a:['a'],c:['v','f']};
+ const num=(x,a,b,d=0)=>Number.isFinite(+x)&&x!==null&&x!==''?Math.max(a,Math.min(b,Math.round(+x))):d,es=w=>Number.isInteger(w)&&(w>=0&&w<6||w>9&&w<16),lista=(x,n)=>Array.isArray(x)?x.slice(0,n):[];
+ // Todo lo que llega de fuera se comprueba: solo pasan datos que existen en el juego
+ function sana(p){
+  try{
+   if(p?.v!==1||!/^[a-z0-9]{6,20}$/i.test(p.id)||!(p.ts>1.6e12&&p.ts<4e12))return null;const mv=l=>lista(l,12).filter(k=>Object.hasOwn(D.moves,k)),it=i=>Object.hasOwn(D.items,i)?i:'';
+   const mon=(r,k)=>{if(!r||!Object.hasOwn(P,r.s)||P[r.s].of)return null;if(!r.m)return k?{s:r.s,v:[]}:null;const x=limpio({s:r.s,i:it(r.i),a:P[r.s].a.includes(r.a)||Object.hasOwn(D.abil,r.a)?r.a:'',n:r.n,m:mv(r.m).slice(0,4),p:lista(r.p,6).length===6?r.p:null});x.m=x.m.filter(Boolean);return {...x,v:mv(r.v),...(k?{ic:r.ic?1:0,ob:num(r.ob,0,99)}:{pt:r.pt?1:0,rl:r.rl?1:0})}};
+   const yo=[0,1,2,3,4,5].map(i=>mon(p.yo[i],0)),riv=[0,1,2,3,4,5].map(i=>mon(p.riv[i],1)),hay=w=>es(w)&&(w>9?riv[w-10]:yo[w]),W=['Sun','Rain','Sand','Snow','Grassy','Electric','Psychic','Misty'],ST=['par','brn','psn','tox','slp','frz'];
+   const ev=lista(p.ev,600).map(e=>{const t=num(e.t,0,99),w=hay(e.w)?e.w:null,b={t,q:e.q};if(e.q==='c')return W.includes(e.v)?{...b,v:e.v,...(e.f?{f:1}:{})}:null;if(w===null)return null;b.w=w;
+    if(e.q==='m'){const d=lista(e.d,6).filter(d=>hay(d?.[0])).map(d=>[d[0],num(d[1],0,100),num(d[2],0,100),...(d[3]?[1]:[])]),x=lista(e.x,6).filter(x=>hay(x?.[0])&&/^[pen]$/.test(x[1])).map(x=>[x[0],x[1]]),c=lista(e.c,4).filter(z=>z===-1||hay(z));return {...b,k:Object.hasOwn(D.moves,e.k)?e.k:'',...(d.length?{d}:{}),...(x.length?{x}:{}),...(c.length?{c}:{})}}
+    if(e.q==='k')return {...b,...(hay(e.p)?{p:e.p}:{})};if(e.q==='h')return {...b,de:num(e.de,0,100),a:num(e.a,0,100)};if(e.q==='b')return {...b,s:num(e.s,1,5),x:num(e.x,-6,6)};if(e.q==='s')return {...b,st:ST.includes(e.st)?e.st:''};
+    if(e.q==='o')return Object.hasOwn(D.items,e.i)?{...b,i:e.i,...(e.f?{f:1}:{})}:null;if(e.q==='a')return Object.hasOwn(D.abil,e.a)?{...b,a:e.a}:null;return /^[egr]$/.test(e.q)?b:null}).filter(Boolean);
+   const tu=lista(p.tu,60).map(x=>{const por=(o,f)=>Object.fromEntries(Object.entries(o||{}).filter(([w])=>hay(+w)).map(([w,v])=>[+w,f(v)]));return {t:num(x.t,0,99),a:[0,1].map(n=>lista(x.a?.[n],2).filter(i=>i>=0&&i<6&&(n?riv:yo)[i])),ps:[0,1].map(n=>[0,1,2,3,4,5].map(i=>num(x.ps?.[n]?.[i],0,100,100))),bo:por(x.bo,v=>[0,1,2,3,4,5].map(i=>num(v?.[i],-6,6))),st:por(x.st,v=>ST.includes(v)?v:''),mg:lista(x.mg,4).filter(hay),w:W.includes(x.w)?x.w:'',c:W.includes(x.c)?x.c:'',v:[0,1].map(n=>x.v?.[n]?1:0),r:x.r?1:0,p:[0,1].map(n=>String(x.p?.[n]||'').replace(/[^rlv]/g,'').slice(0,3))}});
+   if(yo.filter(Boolean).length<1||!riv.some(r=>r?.m)||!ev.some(e=>e.q==='m'))return null;
+   return {v:1,id:p.id,ts:p.ts,dur:num(p.dur,0,9999),res:p.res==='G'||p.res==='P'?p.res:'',...(p.ret?{ret:1}:{}),...(p.vi?{vi:1}:{}),reg:String(p.reg||'').replace(/[^\w-]/g,'').slice(0,8),eq:String(p.eq||'').slice(0,40),yo,riv,ev,tu}
+  }catch{return null}
+ }
+ // Forma corta para el enlace y el QR
+ const corta=p=>{let t=-1;const ev=[];for(const e of p.ev){if(e.t!==t)ev.push(t=e.t);const v=(EV[e.q]||[]).map(k=>e[k]??0);while(v.length&&v.at(-1)===0)v.pop();ev.push([e.q,e.w??-1,...v])}
+  return [1,p.id,p.ts,p.dur,p.res,p.ret||0,p.reg,p.eq,p.yo.map(r=>r?[r.s,r.i,r.a,r.n,r.m,r.p,r.v.map(k=>r.m.indexOf(k)),r.pt,r.rl]:0),p.riv.map(r=>r?r.m?[r.s,r.i,r.a,r.n,r.m,r.p,r.v.map(k=>r.m.indexOf(k)),r.ic,r.ob]:r.s:0),ev,p.tu.map(x=>[x.t,x.a,x.ps,Object.entries(x.bo).map(([w,b])=>[+w,...b.slice(1)]),Object.entries(x.st),x.mg,x.w,x.c,x.v[0]+2*x.v[1]+4*x.r,x.p]),p.vi||0]};
+ const larga=a=>{let t=0;const ev=[];for(const e of a[10]){if(typeof e==='number'){t=e;continue}const o={t,q:e[0]};if(e[1]>=0)o.w=e[1];(EV[e[0]]||[]).forEach((k,i)=>{const v=e[i+2];if(v!==undefined&&(v!==0||['de','a','x','s','p'].includes(k)&&!Array.isArray(v)&&e[0]!=='m'))o[k]=v});if(e[0]==='h'){o.de??=0;o.a??=0}ev.push(o)}
+  return {v:1,id:a[1],ts:a[2],dur:a[3],res:a[4],ret:a[5],reg:a[6],eq:a[7],yo:a[8].map(r=>r?{s:r[0],i:r[1],a:r[2],n:r[3],m:r[4],p:r[5],v:r[6].map(i=>r[4][i]),pt:r[7],rl:r[8]}:null),riv:a[9].map(r=>!r?null:typeof r==='string'?{s:r,v:[]}:{s:r[0],i:r[1],a:r[2],n:r[3],m:r[4],p:r[5],v:r[6].map(i=>r[4][i]),ic:r[7],ob:r[8]}),ev,tu:a[11].map(x=>({t:x[0],a:x[1],ps:x[2],bo:Object.fromEntries(x[3].map(([w,...b])=>[w,[0,...b]])),st:Object.fromEntries(x[4]),mg:x[5],w:x[6],c:x[7],v:[x[8]&1,x[8]>>1&1],r:x[8]>>2&1,p:x[9]})),vi:a[12]}};
+ const pasa=async(d,C)=>new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new C('deflate-raw'))).arrayBuffer());
+ const bytes=l=>pasa(new TextEncoder().encode(JSON.stringify(l.map(corta))),CompressionStream),abre=async b=>JSON.parse(new TextDecoder().decode(await pasa(b,DecompressionStream))).slice(0,MAX).map(larga);
+ const b64=b=>{let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},de64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+ // En el QR van solo cifras: ocupan menos que las letras. 7 bytes son 17 cifras y delante va cuántos bytes hay
+ const cifras=b=>{let s=String(b.length).padStart(5,'0');for(let i=0;i<b.length;i+=7){let x=0n;for(let j=0;j<7;j++)x=x<<8n|BigInt(b[i+j]||0);s+=String(x).padStart(17,'0')}return s},deCifras=s=>{const n=+s.slice(0,5),b=new Uint8Array(n+7);for(let i=0,k=5;i<n;i+=7,k+=17){let x=BigInt(s.slice(k,k+17));for(let j=6;j>=0;j--){b[i+j]=Number(x&255n);x>>=8n}}return b.slice(0,n)};
+ const escribe=()=>{L.sort((a,b)=>b.ts-a.ts);L=L.slice(0,MAX);ls.s('partidas',L)};
+ return {
+  inicia(d){({D,P,limpio,ls}=d);L=lista(ls.g('partidas',[]),MAX).map(sana).filter(Boolean);L.sort((a,b)=>b.ts-a.ts)},todas:()=>L,una:id=>L.find(p=>p.id===id),
+  mete(l){const n=[];for(const p of lista(l,MAX).map(sana).filter(Boolean)){const i=L.findIndex(x=>x.id===p.id);if(i<0){L.push(p);n.push(p)}else if(p.ev.length>L[i].ev.length)L[i]={...p,res:p.res||L[i].res}}escribe();return n},
+  cambia(id,o){const p=L.find(p=>p.id===id);if(p)Object.assign(p,o);escribe()},borra(id){L=L.filter(p=>p.id!==id);escribe()},
+  enlace:async l=>'partidas='+b64(await bytes(l)),qr:async p=>['p=',cifras(await bytes([p]))],abre:async h=>abre(h.startsWith('p=')?deCifras(h.slice(2).replace(/\D/g,'')):de64(h.slice(9)))
+ }
+})();
+
+// ---------- Pantalla
+function verPartidas({z,D,P,M,A,esc,nom,mov,tipo,ficha,ls,loc,toast,pregunta,comparte,BASE,LOCAL,PC,apunta,quita,ver,abre,video}){
+ const una=ver&&Partidas.una(ver),$=s=>z.querySelector(s),pt=v=>Math.round(v),dia=t=>new Date(t).toLocaleDateString(loc(),{day:'numeric',month:'short'})+', '+new Date(t).toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'});
+ const ic=(s,c='',t=34)=>`<span class="pt-ic ${c}" title="${esc(nom(s))}">${ficha(P[s],t)}</span>`,SAL={G:'Victoria',P:'Derrota','':'Sin resultado'};
+ if(!una)return portada();
+ return detalle(una);
+
+ function portada(){
+  const L=Partidas.todas();
+  z.innerHTML=`<div><h2>Tus partidas</h2><p class="mut">Qué pasó, por qué y qué cambiar contra ese equipo. Sale de los datos de la partida, sin IA.</p></div>
+  <div class="pt-traer">${LOCAL?'':`<div class="box"><h3>Si juegas con OBS</h3><p>El panel guarda cada partida al acabar. Pulsa esto en el ordenador del OBS.</p><a class="bt v" id="pt-pc" href="${PC}#traer?desde=${ls.g('partidas-pc',0)}">Traer las partidas del panel</a><small>Necesita el lector encendido. <a href="#panel">Cómo se instala</a></small></div>`}
+  ${video?`<div class="box"><h3>Si juegas en el móvil</h3><p>Graba la pantalla mientras juegas y sube aquí el vídeo. Se lee en tu móvil y no se envía a ningún sitio.</p><button class="go pt-sube" id="pt-vb">Subir una grabación</button><input type="file" id="pt-v" accept="video/*" hidden><details><summary>Cómo grabar la pantalla</summary><ol class="ul"><li><b>iPhone:</b> abre el Centro de control, toca el botón de grabar y entra al juego. Al acabar, toca la marca roja de arriba y «Detener».</li><li><b>Android:</b> baja los ajustes rápidos, toca «Grabar pantalla» y entra al juego. Al acabar, para la grabación desde el aviso.</li><li>El juego, en español. Empieza a grabar antes de elegir tus cuatro.</li></ol></details></div>`:''}</div>
+  ${L.length?`<h3>${L.length===1?'1 partida guardada':`${L.length} partidas guardadas`}</h3><div class="pt-lista" data-nt>${L.map(p=>{const s=p.riv.filter(r=>r?.m).map(r=>r.s),y=salen(p);return `<button class="hist pt-una" data-p="${esc(p.id)}"><span class="res ${p.res}">${p.res||'?'}</span><span class="pt-dos"><span class="pt-fila">${y.map(s=>ic(s,'',32)).join('')}<i>contra</i>${s.map(s=>ic(s,'',32)).join('')}</span><small>${esc(dia(p.ts))} · ${Math.max(1,...p.ev.map(e=>e.t))} turnos${p.ret?' · retirada':''}</small></span></button>`}).join('')}</div>`
+  :'<div class="box"><h3>Todavía no hay partidas</h3><p>Juega una con el panel de OBS o sube una grabación, y aquí saldrá su análisis.</p></div>'}`;
+  z.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>abre(b.dataset.p));
+  if($('#pt-v'))$('#pt-vb').onclick=()=>$('#pt-v').click(),$('#pt-v').onchange=e=>{const f=e.target.files[0];if(f)video(f,z)}
+ }
+ function salen(p){const l=[...new Set([...p.ev.filter(e=>e.q==='e'||e.q==='m').map(e=>e.w),...p.tu.flatMap(x=>x.a[0])])].filter(w=>w<10&&p.yo[w]);return l.map(w=>p.yo[w].s)}
+
+ function detalle(p){
+  let a;try{a=A(p)}catch(e){console.error(e)}
+  const at='<button class="lk pt-at" id="pt-at">‹ Todas las partidas</button>';
+  if(!a){z.innerHTML=at+'<div class="box"><h3>Esta partida no se ha podido analizar</h3><p>El registro está incompleto. Puedes borrarla.</p></div><button class="lk" id="pt-b">Borrar esta partida</button>';pie(p);return}
+  const n=a.n,S=w=>(w>9?p.riv[w-10]:p.yo[w]).s,cae=w=>p.ev.some(e=>e.q==='k'&&e.w===w),q=(w,t=44,v=0)=>ic(S(w),(w>9?'ri':'yo')+(!v&&cae(w)?' ko':''),t);
+  const gente=(l,t,v)=>`<div class="pt-gente"><small>${t}</small><div>${l.map(w=>`<figure>${q(w,44,v)}<figcaption>${esc(n(w))}</figcaption></figure>`).join('')||'<span class="mut">No llegó a salir</span>'}</div></div>`;
+  const barras=(l,tot)=>l.map(x=>{const ms=[...new Set(p.ev.filter(e=>e.q==='m'&&e.w===x.w&&e.d?.some(d=>(d[0]>9)!==(x.w>9))).map(e=>e.k).filter(Boolean))].map(mov);return `<div class="pt-bar">${q(x.w,36,1)}<div><span><b>${esc(n(x.w))}</b><em>${pt(x.pega)} %</em></span><i style="--w:${Math.round(x.pega/tot*100)}%"></i><small>${esc([ms.join(', '),x.ko.length?'tumbó a '+x.ko.map(n).join(' y '):''].filter(Boolean).join(' · ')||'No hizo daño')}</small></div></div>`}).join('');
+  const tot=Math.max(1,...a.tablaR.map(x=>x.pega),...a.tablaY.map(x=>x.pega)),frases=(l,c)=>`<ul class="pt-fr ${c}">${l.map(f=>`<li>${f.t?`<b>T${f.t}</b>`:'<b>·</b>'}<span>${esc(f.txt[0].toUpperCase()+f.txt.slice(1))}${/[.]$/.test(f.txt)?'':'.'}</span></li>`).join('')}</ul>`;
+  const g=a.giro,op=g?.op||[],SU={susto:'El turno en que peor lo pasaste',giro:'El turno en que se torció'};
+  const estado=v=>v>.4?['va','por delante']:v<-.4?['mal','por detrás']:['ig','igualada'];
+  const lin=x=>{if(x.nota)return `<li class="pt-no">${x.w!=null?q(x.w,24,1):''}<span>${x.w!=null?`<b>${esc(n(x.w))}</b> `:''}${esc(x.nota)}</span></li>`;
+   const d=x.d.map(d=>`<span class="pt-d${d.a===0?' k':''}">${esc(n(d.w))} <b>${d.a===0?'debilitado':'−'+pt(d.de-d.a)+' %'}</b>${d.a===0?'':` <i>queda ${pt(d.a)} %</i>`}</span>`),y=x.x.map(e=>`<span class="pt-d n">${esc(n(e.w))} <b>${({p:'se protege',e:'lo esquiva',n:'no le afecta'})[e.q]}</b></span>`);
+   return `<li>${q(x.w,30,1)}<span><b>${esc(n(x.w))}</b> · ${esc(x.txt)}${x.ok?' <em class="pt-ok" title="Movimiento confirmado">✓</em>':''}${x.ded?' <em class="pt-ded">deducido</em>':''}${x.crit?' <em class="pt-ded">crítico</em>':''}<span class="pt-ds">${d.join('')}${y.join('')}</span></span></li>`};
+  z.innerHTML=`${at}
+  <div class="pt-cab ${p.res||'N'}" data-nt><small>${esc(dia(p.ts))}${p.reg?' · Regulación '+esc(p.reg):''}${p.eq?' · '+esc(p.eq):''}</small><h2>${SAL[p.res]}${p.ret?' por retirada':''}</h2><p>${a.resumen.map(esc).join(' ')}</p></div>
+  ${p.res?'':`<div class="box"><h3>¿Cómo acabó?</h3><p>No se llegó a leer el final.</p><div class="seg" role="group" aria-label="Resultado"><button data-rs="G">Gané</button><button data-rs="P">Perdí</button></div></div>`}
+  <div class="pt-dos2" data-nt><div class="box"><h3>Lo que sacaste</h3>${gente(a.yo0,'De salida')}${gente(a.dorso,'Desde el banquillo')}</div><div class="box"><h3>Lo que sacó el rival</h3>${gente(a.riv0,'De salida')}${gente(a.suyos.filter(w=>!a.riv0.includes(w)),'Desde el banquillo')}</div></div>
+  ${g?`<div class="pt-giro" data-nt><small>${SU[g.tipo]}</small><h3>Turno ${g.t}</h3>${g.frases.length?`<p>${g.frases.map(esc).join('. ')}.</p>`:''}${g.tuyo.length?`<p>Tú: ${g.tuyo.map(esc).join('. ')}.</p>`:''}<p>${esc(g.queda)}</p>
+   ${op.length?`<details><summary>Qué podía hacer cada uno en ese turno</summary><div class="pt-op">${op.map(o=>`<div><span>${q(o.a,26,1)}${esc(n(o.a))} → ${q(o.r,26,1)}${esc(n(o.r))} <i>${pt(o.ps)} % de vida</i></span>${o.b?`<b class="${o.b.g.lo>=o.ps?'k':''}">${esc(a.mv(o.a,o.b.k))} ${Math.floor(o.b.g.lo)}–${Math.ceil(o.b.g.hi)} %</b>`:'<b>Nada le afecta</b>'}<small>${o.d?`Él a ti: ${esc(mov(o.d.k))} ${Math.floor(o.d.g.lo)}–${Math.ceil(o.d.g.hi)} %`:''}</small></div>`).join('')}</div></details>`:''}</div>`:''}
+  ${a.mal.length?`<div data-nt><h3>Lo que se te escapó</h3>${frases(a.mal,'m')}</div>`:''}
+  ${a.bien.length?`<div data-nt><h3>Lo que hiciste bien</h3>${frases(a.bien,'b')}</div>`:''}
+  <div class="pt-dos2" data-nt><div class="box"><h3>Quién te hizo más daño</h3>${barras(a.tablaR,tot)}</div><div class="box"><h3>Quién hizo más daño de los tuyos</h3>${barras(a.tablaY,tot)}</div></div>
+  ${a.suerte.length?`<div data-nt><h3>La suerte</h3>${frases(a.suerte.map(s=>({...s,txt:(s.mia?'A tu favor: ':'En contra: ')+s.txt})),'s')}</div>`:''}
+  ${a.cuatro?`<div class="box" data-nt><h3>¿Llevaste bien a los cuatro?</h3><p><b class="pt-nota ${a.cuatro.nota}">${{bien:'Sí, buena elección',regular:'Regular: había algo mejor',mal:'No: había un grupo mejor'}[a.cuatro.nota]}</b></p>${a.cuatro.vistos<4?`<p class="mut">Solo ${a.cuatro.vistos===1?'salió 1':'salieron '+a.cuatro.vistos} de tus cuatro, así que el resto se supone.</p>`:''}<ul class="ul">${a.cuatro.razon.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></div>`:''}
+  ${a.plan?`<div class="box pt-plan" data-nt><h3>La próxima vez contra este equipo</h3><div class="pt-sal">${gente(a.plan.delante,a.plan.igual?'Repite la salida':'De salida',1)}${gente(a.plan.detras,'Detrás',1)}</div><ul class="ul">${a.plan.pasos.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>${a.cambios.length?`<h4>Qué cambiar en tu equipo</h4><ul class="ul">${a.cambios.map(c=>`<li>${esc(c.txt)}</li>`).join('')}</ul>`:''}</div>`:''}
+  <details class="pt-tt" open><summary><h3>Turno a turno</h3></summary><div class="pt-turnos" data-nt>${a.paso.map(t=>{const e=t.t?estado(t.van):null;return `<div class="pt-t"><div class="pt-th"><b>${t.t?'Turno '+t.t:'Al empezar'}</b>${e?`<span class="${e[0]}">${e[1]}</span>`:''}</div><ul>${t.l.map(lin).join('')}</ul></div>`}).join('')}</div></details>
+  <p class="mut pt-fia" data-nt>${a.fiable.map(esc).join(' · ')}${p.vi?' · leída de una grabación':''}. Los porcentajes son de la vida total.</p>
+  <div class="pt-acc"><button class="go" id="pt-m">Pasar esta partida a otro dispositivo</button><button class="lk" id="pt-b">Borrar esta partida</button></div><div id="pt-qr"></div>`;
+  z.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{Partidas.cambia(p.id,{res:b.dataset.rs});apunta(Partidas.una(p.id));detalle(Partidas.una(p.id));scrollTo(0,0)});
+  $('#pt-m').onclick=async()=>{const c=$('#pt-qr');try{const u=BASE+'#'+await Partidas.enlace([p]),svg=qrSvg([BASE+'#',...await Partidas.qr(p)]);c.innerHTML=`<div class="box pt-caja"><div class="pt-cod">${svg}</div><div><h3>Ábrela en el móvil</h3><p>Apunta al código con la cámara del móvil y toca el enlace. El análisis se guarda en el navegador que se abra.</p><button id="pt-l">Enviar el enlace</button></div></div>`;$('#pt-l').onclick=()=>comparte('Análisis de mi partida',u);c.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){console.error(e);c.innerHTML='<p class="err">Este navegador no puede crear el código. Actualízalo y prueba otra vez.</p>'}};
+  pie(p)
+ }
+ function pie(p){$('#pt-at').onclick=()=>abre('');$('#pt-b').onclick=()=>pregunta('¿Borrar esta partida?','Borrar',()=>{Partidas.borra(p.id);quita(p.id);abre('')})}
+}

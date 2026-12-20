@@ -27,6 +27,7 @@ function lectorOBS({get,nombres,ataques,aplicar}){
     script.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
     script.onload=ok;script.onerror=fallo;document.head.append(script)
    });
+   window.Tesseract??=window.exports?.Tesseract;
    if(sesion!==turno)return;
    const worker=await Tesseract.createWorker('spa',1,{workerPath:'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js'});
    if(sesion!==turno){worker.terminate();return}
