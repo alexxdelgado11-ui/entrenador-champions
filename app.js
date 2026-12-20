@@ -959,6 +959,19 @@ ${t.mons.length?'<details class="box extrasEquipo"><summary>Legalidad, debilidad
  <div class="grupoEquipo"><a class="bt" href="#ia">Preparar prompt de IA</a><a class="bt" href="#directos">Ver daño en directo OBS</a>
  ${t.mons.length?`<button id="q-m">Contra los más usados</button><button id="q-d">Calcular su daño</button><button id="q-h">Pedir ayuda con este equipo</button>`:''}</div><small>Se guarda solo en este navegador. Para no perderlo, copia el texto o el enlace.</small><button class="borrarEq" id="q-x">Borrar equipo</button>`)}
  ${t.mons.length===6?resumenEquipo(t):''}`;
+ if(t.borrador&&inc&&t.mons.length===6&&t.reg===M.reg){
+  const faltas=t.mons.map(x=>[
+   ...[...(x.sc||'')].map(k=>FALTA[k]),...(!x.i?['objeto']:[]),
+   ...(!x.p.some(Boolean)?['puntos']:[]),...(x.m.some(k=>!k)?['movimientos']:[])
+  ]);
+  const copia=propuestaEquipo({m:t.mons,faltas});
+  if(listoParaCopiar(copia)){
+   const boton=document.createElement('button');
+   boton.className='go';boton.textContent='Crear copia completa con sugerencias';
+   boton.onclick=()=>nuevoEq('Propuesta · '+t.name,copia);
+   $('.accionesEquipo',c).after(boton)
+  }
+ }
  const siguiente=$('#siguienteEq');
  if(siguiente)siguiente.onclick=()=>$('[data-e="'+siguiente.dataset.ficha+'"]',c).click();
  $('#cajaActual').onclick=miCaja4;$('#q-c').disabled=!t.mons.length;
@@ -1015,11 +1028,23 @@ const EST_X={'viento afín':'Pon Viento Afín pronto: tu equipo va el doble de r
 const TIP_T={meta:'Del meta',raro:'Raro o divertido',facil:'Para empezar'},DIF=['Sin valorar','Fácil','Media','Difícil'],DIF_X=['','Para quien empieza.','Para quien ya sabe lo básico.','Para jugadores con experiencia.'];
 const deduce=m=>{const k=m.flatMap(x=>x.m),a=m.flatMap(x=>[x.a,ha(x)]),o=[],h=(...q)=>q.some(x=>k.includes(x)||a.includes(x));h('tailwind')&&o.push('viento afín');h('trickroom')&&o.push('espacio raro');h('drought','sunnyday')&&o.push('sol');h('drizzle','raindance')&&o.push('lluvia');h('snowwarning','snowscape','chillyreception')&&o.push('nieve');h('sandstream','sandspit')&&o.push('arena');h('psychicsurge')&&o.push('campo psíquico');h('reflect','lightscreen','auroraveil')&&o.push('pantallas');return o};
 const permitido=x=>Object.hasOwn(P,x.s)&&!(NV.prohibidos||[]).some(n=>busca(n)===x.s)&&(!x.i||Object.hasOwn(D.items,x.i))&&x.m.every(k=>!k||Object.hasOwn(D.moves,k)&&P[x.s].m.includes(D.mk.indexOf(k)));
+// Solo enriquecer listas de especies que sigan coincidiendo con la fuente.
+function conFichaPublicada(e){
+ const ficha=window.FICHAS_PUBLICADAS?.[e.id];
+ if(!Array.isArray(ficha)||e.regulacion!=='M-D')return e;
+ const [autor,fecha,seis,url,record,equipo]=ficha;
+ if(e.autor!==autor||e.fecha!==fecha||e.equipo.trim().split(/\n\s*\n/).join('|')!==seis)return e;
+ const [v,d,t]=record.split('-').map(Number);
+ const balance=record?[v+' victorias',d+' derrotas',t?t+' empates':''].filter(Boolean).join(' · '):'';
+ return {...e,enlace:url||e.enlace,equipo:equipo||e.equipo,balance}
+}
+const nivelFicha=e=>e.faltas.every(f=>!f.length)?2:e.faltas.every(f=>!f.includes('movimientos')&&!f.includes('objeto'))?1:0;
+const calidadFicha=e=>['Datos parciales','Movimientos y objetos publicados','Set completo publicado'][nivelFicha(e)];
 const preparaEq=(e,i)=>{
  const texto=String(e.equipo||''),{L:m,raros,fuera}=leeSD(texto),faltas=Catalogo.faltas(texto);
  // El nombre puede identificar la forma incluso si el autor no publica el objeto.
  texto.trim().split(/\r?\n\s*\r?\n/).forEach((b,j)=>{
-  const x=m[j];if(!x||x.i)return;if(faltas[j]?.includes('objeto'))x.sc=(x.sc||'')+'i';
+  const x=m[j];if(x?.s==='Ditto'&&x.m.includes('transform'))faltas[j]=faltas[j].filter(k=>k!=='movimientos');if(!x||x.i)return;if(faltas[j]?.includes('objeto'))x.sc=(x.sc||'')+'i';
   const nombre=b.split(/\r?\n/)[0].trim();
   const g=D.mons.find(a=>a.of===x.s&&a.st&&a.n===nombre);
   if(g)x.formaPublicada=g.n
@@ -1091,9 +1116,9 @@ function ficha3(e){
  const enlace=(url,t)=>/^https:\/\/[^\s]+$/i.test(url||'')?`<a class="bt" href="${esc(url)}" target="_blank" rel="noopener">${t}</a>`:`<small>${t} pendiente</small>`;
  return `<div class="box ficha3"><div class="row">${origen3(e)}${paisT(e.pais)}</div>
  <b>${esc(e.autor||'Jugador pendiente')} · ${esc(e.resultado||'Resultado pendiente')}</b>
- <span>${esc(e.evento||'Evento pendiente')}</span>${fuenteH(e.fuente,e.enlace,e.fecha)}
+ <span>${esc(e.evento||'Evento pendiente')}</span>${e.balance?`<small>${esc(e.balance)}</small>`:""}${fuenteH(e.fuente,e.enlace,e.fecha)}
  <div class="row">${enlace(e.paste||(/pokepast.es\//.test(e.enlace)?e.enlace:''),'Poképaste')}${enlace(e.repeticion||(/replay.pokemonshowdown.com\//.test(e.enlace)?e.enlace:''),'Repetición')}</div>
- ${e.faltas.some(f=>f.length)?`<details><summary>Datos pendientes · ${e.faltas.filter(f=>f.length).length} de 6 Pokémon</summary>${e.faltas.map((f,i)=>f.length?`<p><b>${esc(nomx(e.m[i]))}</b> · ${f.join(', ')}</p>`:'').join('')}<small>Al guardar podrás completar el borrador en el editor. Los valores iniciales del editor no son del autor.</small></details>`:''}
+ ${e.faltas.some(f=>f.length)?`<details><summary>Sin publicar · ${e.faltas.filter(f=>f.length).length} de 6 Pokémon</summary>${e.faltas.map((f,i)=>f.length?`<p><b>${esc(nomx(e.m[i]))}</b> · ${f.join(', ')}</p>`:'').join('')}<small>En la vista con sugerencias puedes copiar y guardar una propuesta para estos campos.</small></details>`:''}
  ${estrella4('catalogo',e.id)}<button id="probar3">Probar contra mi equipo</button><div id="prueba3" hidden></div></div>${cruces3(e)}`
 }
 
@@ -1118,7 +1143,7 @@ function hoja9(mons,reg,borrador,faltas=[]){
  });
  panelHoja(M.reg,filas,avisos,borrador,vigente,faltas.some(f=>f.length))
 }
-const carta=e=>`<button class="box" data-pl="${esc(e.id)}"><span class="row">${e.codigo?idB(e):''}${e.origen!=='pendiente'?origen3(e):''}</span>${tarj(e.m)}<b data-nt>${esc(txe(e,'nombre'))}</b>${datos3(e)}<span class="row ets">${e.dificultad?`<span class="et">${DIF[e.dificultad]}</span>`:''}${e.est.slice(0,2).map(k=>`<span class="et">${EST_T[k]||esc(k)}</span>`).join('')}${e.pais?paisT(e.pais):''}</span></button>`;
+const carta=e=>`<button class="box" data-pl="${esc(e.id)}"><span class="row">${e.codigo?idB(e):''}${e.origen!=='pendiente'?origen3(e):''}</span>${tarj(e.m)}<b data-nt>${esc(txe(e,'nombre'))}</b>${datos3(e)}${e.arch?"":`<small>${calidadFicha(e)}</small>`}<span class="row ets">${e.dificultad?`<span class="et">${DIF[e.dificultad]}</span>`:''}${e.est.slice(0,2).map(k=>`<span class="et">${EST_T[k]||esc(k)}</span>`).join('')}${e.pais?paisT(e.pais):''}</span></button>`;
 // Conservar la primera coincidencia por código después de buscar y filtrar.
 function sinIdRepetido(lista){
  const vistos=new Set;
@@ -1134,13 +1159,14 @@ function resumenComunidad(){
  return {equipos:visibles.length,codigos:visibles.filter(e=>e.codigo).length}
 }
 const FC=()=>U.fc??={es:'',ti:'',pk:'',mg:'',df:'',fe:'',id:0,ar:0,n:12};
-const filtra=()=>{const f=FC(),hace=f.fe?Date.now()-f.fe*864e5:0;return EQ.filter(e=>e.arch===!!f.ar&&(!f.gana||e.origen==='torneo'&&e.puesto===1)&&(!f.or||f.or===e.origen)&&(!f.ev||nk(e.evento)===nk(f.ev))&&(!f.desde||e.fecha&&e.fecha>=f.desde)&&(!f.hasta||e.fecha&&e.fecha<=f.hasta)&&(!f.bus||nk(e.nombre,e.codigo,e.autor,e.evento,e.fuente,...e.m.map(x=>nomx(x))).includes(nk(f.bus)))&&dePais(e.pais,U.pa)&&(!f.es||e.est.includes(f.es))&&(!f.ti||e.tipo===f.ti)&&(!f.pk||e.m.some(x=>x.s===f.pk))&&(!f.mg||(f.mg==='0'?!e.m.some(x=>forma(x).of):e.m.some(x=>forma(x).n===f.mg)))&&(!f.df||e.dificultad===+f.df)&&(!f.id||e.codigo)&&(!hace||e.fecha&&new Date(e.fecha)>=hace)).sort((a,b)=>(!f.gana&&!!b.codigo-!!a.codigo)||(b.fecha||'').localeCompare(a.fecha||'')||a.orden-b.orden)};
-function copiar(){const c=$('#co'),f=FC(),L=filtra(),op=(L,v)=>L.map(o=>`<option value="${esc(o[0])}"${String(v)===String(o[0])?' selected':''}>${esc(o[1])}</option>`).join(''),mgs=[...new Map(EQ.flatMap(e=>e.m.map(x=>forma(x).of?forma(x):null).filter(Boolean)).map(m=>[m.n,m.e]))].sort((a,b)=>a[1].localeCompare(b[1])),nf=[U.pa,f.gana,f.or,f.ev,f.desde,f.hasta,f.top,f.ti,f.pk,f.mg,f.df,f.fe,f.id,f.ar,f.es].filter(Boolean).length,ea=Object.keys(EST_T).filter(k=>EQ.some(e=>e.est.includes(k)));
+const filtra=()=>{const f=FC(),hace=f.fe?Date.now()-f.fe*864e5:0;return EQ.filter(e=>e.arch===!!f.ar&&(!f.calidad||nivelFicha(e)>=+f.calidad)&&(!f.gana||e.origen==='torneo'&&e.puesto===1)&&(!f.or||f.or===e.origen)&&(!f.ev||nk(e.evento)===nk(f.ev))&&(!f.desde||e.fecha&&e.fecha>=f.desde)&&(!f.hasta||e.fecha&&e.fecha<=f.hasta)&&(!f.bus||nk(e.nombre,e.codigo,e.autor,e.evento,e.fuente,...e.m.map(x=>nomx(x))).includes(nk(f.bus)))&&dePais(e.pais,U.pa)&&(!f.es||e.est.includes(f.es))&&(!f.ti||e.tipo===f.ti)&&(!f.pk||e.m.some(x=>x.s===f.pk))&&(!f.mg||(f.mg==='0'?!e.m.some(x=>forma(x).of):e.m.some(x=>forma(x).n===f.mg)))&&(!f.df||e.dificultad===+f.df)&&(!f.id||e.codigo)&&(!hace||e.fecha&&new Date(e.fecha)>=hace)).sort((a,b)=>(!f.gana&&(nivelFicha(b)-nivelFicha(a)||Number(!!b.codigo)-Number(!!a.codigo)))||(b.fecha||'').localeCompare(a.fecha||'')||a.orden-b.orden)};
+function copiar(){const c=$('#co'),f=FC(),L=filtra(),op=(L,v)=>L.map(o=>`<option value="${esc(o[0])}"${String(v)===String(o[0])?' selected':''}>${esc(o[1])}</option>`).join(''),mgs=[...new Map(EQ.flatMap(e=>e.m.map(x=>forma(x).of?forma(x):null).filter(Boolean)).map(m=>[m.n,m.e]))].sort((a,b)=>a[1].localeCompare(b[1])),nf=[U.pa,f.calidad,f.gana,f.or,f.ev,f.desde,f.hasta,f.top,f.ti,f.pk,f.mg,f.df,f.fe,f.id,f.ar,f.es].filter(Boolean).length,ea=Object.keys(EST_T).filter(k=>EQ.some(e=>e.est.includes(k)));
  const eventos=[...new Map(EQ.filter(e=>e.arch===!!f.ar&&e.evento).map(e=>[nk(e.evento),e.evento])).values()].sort();
  const total=resumenComunidad(),vistas=f.top?Catalogo.clasifica(L,f.top):sinIdRepetido(L);
  const vacio=f.top==='regional'?'Podios regionales pendientes':f.or==='ladder'?'Equipos de clasificatorios pendientes':'No hay equipos así todavía';
  c.innerHTML=`<div><h2>Equipos de la comunidad</h2><p class="mut">${total.equipos} equipos visibles de la regulación ${V_(esc(M.reg))} · ${total.codigos} códigos para copiar. Abre una ficha para ver objetos, movimientos y estadísticas.</p></div>
  <div class="seg" role="group" aria-label="Equipos de la comunidad"><button id="k-todos" aria-pressed="${!f.gana}">Todos</button><button id="k-gana" aria-pressed="${!!f.gana}">Ganadores de torneos</button></div>
+ <label>Datos publicados<select id="k-calidad">${op([['','Todos, incluidas las sugerencias'],['1','Con movimientos y objetos publicados'],['2','Con todos los datos publicados']],f.calidad)}</select></label>
  <form id="bus3" class="bus3"><input type="search" aria-label="Buscar equipos" placeholder="Pokémon, jugador o ID" value="${esc(f.bus)}"><button>Buscar</button></form>
  <div class="acciones-co"><button class="go" id="k-az">Equipo al azar</button>
  ${pleg('kfi','Más filtros'+(nf?` <span class="hay">${nf}</span>`:''),`
@@ -1161,6 +1187,7 @@ function copiar(){const c=$('#co'),f=FC(),L=filtra(),op=(L,v)=>L.map(o=>`<option
    etiqueta.textContent=texto;
    activos.insertBefore(etiqueta,$('#k-no'));
   };
+  if(f.calidad)anade($('#k-calidad').selectedOptions[0].textContent);
   if(f.gana)anade('Ganadores de torneos');
   if(f.bus)anade('Buscar: '+f.bus);
   for(const campo of $$('[data-pg="kfi"] select,[data-pg="kfi"] input',c)){
@@ -1173,8 +1200,8 @@ function copiar(){const c=$('#co'),f=FC(),L=filtra(),op=(L,v)=>L.map(o=>`<option
  $('#k-todos').onclick=()=>{f.gana=false;re()};
  $('#k-gana').onclick=()=>{f.gana=true;f.or='';f.top='';re()};
  $('#bus3').onsubmit=ev=>{ev.preventDefault();f.bus=$('#bus3 input').value.trim();re()};
- $('#k-pa').onchange=e=>{U.pa=e.target.value;re()};for(const k of ['ti','mg','df','fe','or','ev','desde','hasta','top','es'])$('#k-'+k).onchange=e=>{f[k]=e.target.value;if(k==='or'&&f.or!=='torneo')f.gana=false;re()};$('#k-pk').onclick=()=>{if(f.pk){f.pk='';return re()}const H=new Set(EQ.flatMap(e=>e.m.map(x=>x.s)));elige('Pokémon favorito',opMon().filter(o=>H.has(o.v)),s=>{f.pk=s;re()})};if($('#k-no'))$('#k-no').onclick=nofil;if($('#k-no2'))$('#k-no2').onclick=nofil;if($('#k-m'))$('#k-m').onclick=()=>{f.n+=24;const y=scrollY;copiar();scrollTo(0,y)}}
-// Se trabaja sobre copias. Las exportaciones conservan la ficha original.
+ $('#k-pa').onchange=e=>{U.pa=e.target.value;re()};for(const k of ['calidad','ti','mg','df','fe','or','ev','desde','hasta','top','es'])$('#k-'+k).onchange=e=>{f[k]=e.target.value;if(k==='or'&&f.or!=='torneo')f.gana=false;re()};$('#k-pk').onclick=()=>{if(f.pk){f.pk='';return re()}const H=new Set(EQ.flatMap(e=>e.m.map(x=>x.s)));elige('Pokémon favorito',opMon().filter(o=>H.has(o.v)),s=>{f.pk=s;re()})};if($('#k-no'))$('#k-no').onclick=nofil;if($('#k-no2'))$('#k-no2').onclick=nofil;if($('#k-m'))$('#k-m').onclick=()=>{f.n+=24;const y=scrollY;copiar();scrollTo(0,y)}}
+// Las propuestas se calculan sobre copias sin alterar la ficha ni los borradores.
 function propuestaEquipo(e){
  const base=e.m.map(limpio),usados=new Set(base.map(x=>x.i).filter(Boolean));
  return base.map((x,j)=>{
@@ -1184,18 +1211,37 @@ function propuestaEquipo(e){
   if(x.s==='Ditto'&&!opciones.length)opciones.push({i:'choicescarf',a:'imposter',n:'Relaxed',m:['transform'],p:[32,0,32,0,2,0]});
   const afinidad=o=>(x.i===o.i?10:0)+x.m.filter(k=>k&&o.m.includes(k)).length+(!f.includes('naturaleza')&&x.n===o.n?2:0);
   opciones.sort((a,b)=>afinidad(b)-afinidad(a));
-  const o=opciones.find(a=>x.i||!usados.has(a.i))||opciones[0];
+  const compatible=a=>x.i||!usados.has(a.i)&&!(a.i==='assaultvest'&&x.m.some(k=>D.moves[k]?.c==='-'));
+  const o=opciones.find(compatible)||opciones[0];
   if(!o)return x;
   if(f.includes('objeto')&&!x.i){
-   x.i=[o.i,'sitrusberry','leftovers','lumberry','focussash','mentalherb','covertcloak','rockyhelmet'].find(i=>D.items[i]&&!usados.has(i))||'';
+   x.i=[compatible(o)&&o.i,'sitrusberry','leftovers','lumberry','focussash','mentalherb','covertcloak','rockyhelmet'].find(i=>D.items[i]&&!usados.has(i))||'';
    usados.add(x.i)
   }
   if(f.includes('habilidad'))x.a=o.a;
   if(f.includes('naturaleza'))x.n=o.n;
-  if(f.includes('movimientos'))x.m=[...new Set([...x.m,...o.m].filter(Boolean))].slice(0,4);
+  if(f.includes('movimientos')){
+   const candidatos=[...o.m,...opciones.flatMap(a=>a.m),...mejores(x.s)].filter(k=>x.i!=='assaultvest'||D.moves[k]?.c!=='-');
+   x.m=[...new Set([...x.m,...candidatos].filter(Boolean))].slice(0,4)
+  }
   delete x.sc;
-  if(f.includes('puntos'))x.p=o.p?.some(Boolean)?[...o.p]:supuesto(x).p;
+  if(f.includes('puntos')){
+   x.p=o.p?.some(Boolean)?[...o.p]:supuesto(x).p;
+   let resto=66-x.p.reduce((a,b)=>a+b,0);
+   for(const k of [0,2,4,5,1,3]){
+    if(resto<=0)break;
+    const extra=Math.min(resto,32-x.p[k]);
+    x.p[k]+=extra;resto-=extra
+   }
+  }
   return limpio(x)
+ })
+}
+function listoParaCopiar(mons){
+ return mons.length===6&&new Set(mons.map(x=>x.i)).size===6&&mons.every(x=>{
+  const movs=x.m.filter(Boolean);
+  return x.i&&!x.sc&&permitido(x)&&P[x.s].a.includes(x.a)&&NT[x.n]&&x.p.some(Boolean)&&
+   x.p.reduce((a,b)=>a+b,0)<=66&&new Set(movs).size===Math.min(4,P[x.s].m.length)
  })
 }
 function cifrasEquipo(x,base=false){
@@ -1207,38 +1253,59 @@ function verEq(id,az){const e=EQ.find(x=>x.id===id),d=$('#dlg');if(!e){toast('Es
   $('#dl').innerHTML=`<button id="z-c">Cerrar</button><h2>Archivo · Equipo antiguo o sin verificar</h2><h3>${esc(e.nombre)}</h3><p>${esc(e.regulacion||PEND)} · ${esc(e.fecha||PEND)}</p><pre style="white-space:pre-wrap">${esc(e.equipo)}</pre>`;
   $('#z-c').onclick=()=>d.close();if(!d.open)d.showModal();return
  }
- const borrador=e.faltas.some(f=>f.length),propuesta=propuestaEquipo(e);
+ const borrador=e.faltas.some(f=>f.length),propuesta=propuestaEquipo(e),listo=listoParaCopiar(propuesta);
+ let sugerir=borrador;
  const fichas=sugerir=>L.map((x,i)=>{
   const f=e.faltas[i],y=propuesta[i];
   const usa=sugerir&&f.length&&!y.sc&&y.m.some(Boolean)&&y.p.some(Boolean)&&y.i;
   return usa?setL(y,[],cifrasEquipo(y),f):setL(x,f,cifrasEquipo(x,f.some(k=>k==='naturaleza'||k==='puntos')))
  }).join('');
  $('#dl').innerHTML=`<div class="hd"><div class="row"><h2 class="x chi" data-nt>${esc(txe(e,'nombre'))}</h2><button id="z-c">Cerrar</button></div></div>
- <button class="go" id="ver-sets">Ver movimientos, objetos y estadísticas</button>
- <button id="z-g">${borrador?"Guardar original como borrador":"Guardar en mis equipos"}</button>
- ${borrador?'<small>El borrador y el Poképaste original conservan los datos publicados.</small>':''}
+ <button class="go" id="z-t">Copiar equipo completo</button>
+ <small id="nota-copia"></small>
+ <button id="ver-sets">Ver movimientos, objetos y estadísticas</button>
+ <button id="z-g">Guardar en mis equipos</button>
+
  <div class="box idg">${e.codigo?`<small>ID del equipo</small><strong data-nt>${esc(e.codigo)}</strong><button class="go" id="z-i">Copiar ID</button><small>Copiarlo en el juego cuesta puntos, y los ID caducan.</small>`:'<small>ID del equipo</small><strong class="pen">Pendiente</strong><p class="mut">Este equipo aún no tiene ID. Puedes guardarlo aquí y montarlo a mano en el juego.</p>'}</div>
  ${tarj(e.m,60)}${ficha3(e)}
- <div class="acc3"><button id="z-t">${borrador?"Copiar Poképaste original":"Copiar Poképaste"}</button><button id="z-pdf">Hoja de torneo PDF</button><button id="z-s">Compartir</button>${az?'<button id="z-o">Otro al azar</button>':''}</div>
+ <div class="acc3"><button id="z-pdf">Hoja de torneo PDF</button><button id="z-s">Compartir</button>${az?'<button id="z-o">Otro al azar</button>':''}</div>
  <div class="box"><h3>Cómo se juega</h3>${comoE(e).map(x=>`<p data-nt>${esc(tr(x))}</p>`).join('')||'<p>Explicación pendiente.</p>'}${e.dificultad?`<p><b>${DIF_X[e.dificultad]}</b></p>`:''}<span class="row ets">${[...e.est.map(k=>EST_T[k]||esc(k)),TIP_T[e.tipo],...(e.dificultad?[`Dificultad: ${DIF[e.dificultad].toLowerCase()}`]:[])].filter(Boolean).map(x=>`<span class="et">${x}</span>`).join('')}</span></div>
  ${n(e.salida)?`<div class="sal"><div><h3>Delante</h3><div class="row">${n(e.salida)}</div></div><div><h3>Detrás</h3><div class="row">${n(e.detras)}</div></div></div>`:''}
- ${borrador?'<h3>Configuración de los Pokémon</h3><div class="seg"><button id="sug-si" aria-pressed="true">Con sugerencias</button><button id="sug-no" aria-pressed="false">Original</button></div><small>Las sugerencias completan los huecos con sets de referencia. El jugador no ha confirmado esos datos.</small><button id="sug-guarda">Guardar con sugerencias</button>':''}
+ ${borrador?'<h3>Configuración de los Pokémon</h3><div class="seg"><button id="sug-si" aria-pressed="true">Con sugerencias</button><button id="sug-no" aria-pressed="false">Original</button></div><div class="acc3"><button id="sug-copia"></button><button id="sug-guarda"></button></div>':''}
  <div class="grid" id="sets-equipo">${fichas(true)}</div>
  <div class="dat"><span><small>Autor</small><b data-nt>${esc(e.autor||tr('Pendiente'))}</b></span><span><small>País</small>${paisT(e.pais)}</span><span><small>Publicado</small><b data-nt>${e.fecha?fd(e.fecha):esc(tr('Pendiente'))}</b></span><span><small>Regulación</small><b data-nt>${esc(e.regulacion||PEND)}</b></span><span><small>Fuente</small>${e.enlace?`<a href="${esc(e.enlace)}" target="_blank" rel="noopener" data-nt>${esc(e.fuente||e.enlace)}</a>`:'<b>Pendiente</b>'}</span></div>`;
  $('#ver-sets').onclick=()=>($('#sug-si')?.parentElement||$('#sets-equipo')).scrollIntoView({block:'start'});
  if(borrador){
   const cambiar=activo=>{
+   sugerir=activo;
    $('#sug-si').setAttribute('aria-pressed',activo);
    $('#sug-no').setAttribute('aria-pressed',!activo);
-   $('#sug-guarda').hidden=!activo;
+   acciones();
    $('#sets-equipo').innerHTML=fichas(activo)
   };
   $('#sug-si').onclick=()=>cambiar(true);
   $('#sug-no').onclick=()=>cambiar(false);
-  $('#sug-guarda').onclick=()=>{d.close();nuevoEq('Propuesta · '+txe(e,'nombre'),propuesta)}
+  $('#sug-guarda').onclick=()=>$('#z-g').click();
+  $('#sug-copia').onclick=()=>$('#z-t').click()
  }
- $('#z-pdf').onclick=()=>hoja9(L,e.regulacion,false,e.faltas);
- $('#probar3').onclick=()=>comparar3(e);d.classList.add('an');$('#z-c').onclick=()=>d.close();if($('#z-i'))$('#z-i').onclick=()=>alPorta(e.codigo,0,'ID copiado');$('#z-g').onclick=()=>{d.close();nuevoEq(txe(e,'nombre'),L,borrador?e.id:null);toast(borrador?'Borrador guardado en Mis equipos':'Guardado en Mis equipos','Ver mis equipos',()=>selector5())};$('#z-t').onclick=()=>alPorta(e.equipo.trim(),0,'Poképaste copiado');$('#z-s').onclick=()=>comparte(txe(e,'nombre'),BASE+'#eq-'+e.id);if($('#z-o'))$('#z-o').onclick=()=>{const L=filtra(),top=FC().top,A=(top?Catalogo.clasifica(L,top).flatMap(g=>g.lista):sinIdRepetido(L)).filter(x=>x.id!==id);if(A.length)verEq(A[Math.floor(Math.random()*A.length)].id,1);else toast('No hay otro equipo con estos filtros.')};if(!d.open)d.showModal();d.scrollTop=0}
+ function acciones(){
+  const original=borrador&&!sugerir;
+  const copia=original?'Copiar original incompleto':listo?'Copiar equipo completo':'Copiar datos disponibles';
+  const guardar=original?'Guardar original como borrador':sugerir?'Guardar con sugerencias':'Guardar en mis equipos';
+  $('#nota-copia').textContent=original?'La fuente no publicó todos los datos.':sugerir?calidadFicha(e)+' · '+(listo?'Poképaste con sugerencias de ':'Faltan datos. Sugerencias de ')+[...new Set(e.faltas.flat())].join(', ')+'.':'Poképaste · Set completo publicado';
+  for(const b of $$('#z-t,#sug-copia',d))b.textContent=copia;
+  for(const b of $$('#z-g,#sug-guarda',d))b.textContent=guardar
+ }
+ acciones();
+ $('#z-t').onclick=()=>alPorta(sugerir?sdTxt({mons:propuesta}):e.equipo.trim(),0,sugerir?'Equipo copiado con sugerencias':'Poképaste copiado');
+ $('#z-g').onclick=()=>{
+  d.close();
+  const pendiente=borrador&&!sugerir;
+  nuevoEq((sugerir?'Propuesta · ':'')+txe(e,'nombre'),sugerir?propuesta:L,pendiente?e.id:null);
+  toast(pendiente?'Borrador guardado en Mis equipos':'Guardado en Mis equipos','Ver mis equipos',()=>selector5())
+ };
+ $('#z-pdf').onclick=()=>hoja9(sugerir?propuesta:L,e.regulacion,false,sugerir?[]:e.faltas);
+ $('#probar3').onclick=()=>comparar3(e);d.classList.add('an');$('#z-c').onclick=()=>d.close();if($('#z-i'))$('#z-i').onclick=()=>alPorta(e.codigo,0,'ID copiado');$('#z-s').onclick=()=>comparte(txe(e,'nombre'),BASE+'#eq-'+e.id);if($('#z-o'))$('#z-o').onclick=()=>{const L=filtra(),top=FC().top,A=(top?Catalogo.clasifica(L,top).flatMap(g=>g.lista):sinIdRepetido(L)).filter(x=>x.id!==id);if(A.length)verEq(A[Math.floor(Math.random()*A.length)].id,1);else toast('No hay otro equipo con estos filtros.')};if(!d.open)d.showModal();d.scrollTop=0}
 // ---------- novedades ----------
 function torneos(){const z=$('#to'),q=U.to||'portada';z.innerHTML=`<div class="row ch9" role="group" aria-label="Sección de novedades">${[['portada','Todo'],['proximos','Torneos'],['noticias','Noticias'],['videos','Vídeos'],['top','Más usados'],['paises','Por países']].map(o=>`<button data-to="${o[0]}" aria-pressed="${q===o[0]}">${o[1]}</button>`).join('')}</div><div id="to2"></div>`;$$('[data-to]',z).forEach(b=>b.onclick=()=>{ir(({portada:'torneos',top:'usados',paises:'paises',proximos:'calendario',noticias:'noticias',videos:'videos'})[b.dataset.to])});({portada:portada9,proximos:calendario,noticias,videos,paises,top:usados})[q]($('#to2'))}
 function portada9(c){
@@ -2001,7 +2068,7 @@ function datosWeb(){destacados7=null;const N=NV,lis=x=>Array.isArray(x)?x:[];mal
  VID=lis(N.videos).filter(v=>v?.titulo&&vale(v.enlace)&&!v.enlace.includes(destacadoId)).map(v=>({...v,pais:v.pais||NV.canales?.find(x=>x.nombre===v.canal)?.pais||paisCanal[v.canal]||''})).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
  VID.unshift(destacado);
  CAL={rev:dia0(N.torneosRevisado),fu:lis(N.torneosFuentes).filter(f=>vale(f[1])),ev:lis(N.torneos).filter(e=>e?.nombre&&!isNaN(new Date(e.fecha))&&vale(e.enlace)).map(e=>({ti:CA_T[e.tipo]?e.tipo:'online',n:e.nombre,o:e.organiza,t:e.fecha,fin:e.fin,lu:e.lugar,pais:e.pais||'',es:e.inscripcion,ins:e.abre,cierre:Number.isFinite(Date.parse(e.cierre))?e.cierre:'',nacional:e.nacional,p:e.premio,j:e.apuntados,idi:e.idioma,eu:e.europa,of:e.oficial||e.tipo==='oficial',url:e.enlace}))};
- const vis=new Set;EQ=lis(window.EQUIPOS).filter(e=>e?.id&&!vis.has(e.id)&&vis.add(e.id)).map(preparaEq);M.equipos=EQ.filter(e=>!e.arch);PL=M.equipos.filter(e=>e.pes)}
+ const vis=new Set;EQ=lis(window.EQUIPOS).filter(e=>e?.id&&!vis.has(e.id)&&vis.add(e.id)).map(conFichaPublicada).map(preparaEq);M.equipos=EQ.filter(e=>!e.arch);PL=M.equipos.filter(e=>e.pes)}
 function comprobarCiclo(){
  if(!ciclo.vigente||Date.now()>=ciclo.fin){
   document.documentElement.classList.remove('solo-obs','solo-mando','en-vivo');
