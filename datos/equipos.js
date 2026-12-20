@@ -9678,28 +9678,64 @@ nombre_en: "Mega Raichu Y with Dragonite and Kingambit",
 codigo: "",
 autor: "Kotori",
 fuente: "Ganó Single Elim Friday Night Tour (8 jugadores)",
-enlace: "https://www.pikalytics.com/tournaments?l=en",
-pais: "",
-fecha: "2026-12-18",
+enlace: "https://ptcgphub.com/champions/tournaments/6b20686c0b0fde77631de291/",
+pais: "Japón",
+fecha: "2026-12-19",
 regulacion: "M-D",
 tipo: "raro",
 estilos: ["ataque total", "equilibrado"],
 dificultad: 2,
-frase: "Mega Raichu Y y Dragonite pegan rápido, Rillaboom y Sneasler frenan con Sorpresa y Kingambit cierra al final. Falta: ID, habilidades, objetos, movimientos y puntos.",
-frase_en: "Mega Raichu Y and Dragonite hit fast, Rillaboom and Sneasler stop foes with Fake Out and Kingambit closes late. Missing: ID, abilities, items, moves and stat points.",
+frase: "Mega Raichu Y y Dragonite pegan rápido, Rillaboom y Sneasler frenan con Sorpresa y Kingambit cierra al final. Falta: ID y puntos.",
+frase_en: "Mega Raichu Y and Dragonite hit fast, Rillaboom and Sneasler stop foes with Fake Out and Kingambit closes late. Missing: team ID and stat points.",
 salida: [],
 detras: [],
-equipo: `Raichu-Mega-Y
+equipo: `Raichu @ Raichunite Y
+Ability: Lightning Rod
+Timid Nature
+- Zap Cannon
+- Focus Blast
+- Fake Out
+- Protect
 
-Dragonite
+Dragonite @ Life Orb
+Ability: Inner Focus
+Adamant Nature
+- Extreme Speed
+- Dragon Claw
+- Protect
+- Stomping Tantrum
 
-Basculegion
+Basculegion @ Focus Sash
+Ability: Adaptability
+Jolly Nature
+- Last Respects
+- Liquidation
+- Aqua Jet
+- Protect
 
-Sneasler
+Sneasler @ Grassy Seed
+Ability: Unburden
+Adamant Nature
+- Close Combat
+- Acrobatics
+- Protect
+- Coaching
 
-Rillaboom
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Wood Hammer
+- Grassy Glide
+- High Horsepower
+- Fake Out
 
-Kingambit`
+Kingambit @ Occa Berry
+Ability: Defiant
+Adamant Nature
+- Kowtow Cleave
+- Low Kick
+- Sucker Punch
+- Iron Head`
 },
 {
 id: "ttarstrongestsoldier-baxcalibur-26",
@@ -10536,4 +10572,644 @@ EQUIPOS.unshift(
    "frase": "Whimsicott puede usar Viento Afín para que tus atacantes se adelanten.",
    "equipo": "Staraptor @ Staraptite\nAbility: Intimidate\nAdamant Nature\n- Close Combat\n- Brave Bird\n- Roost\n- Protect\n\nGarchomp @ Choice Band\nAbility: Rough Skin\nJolly Nature\n- Dragon Claw\n- Earthquake\n- Stomping Tantrum\n- Rock Slide\n\nRaichu @ Raichunite Y\nAbility: Lightning Rod\nTimid Nature\n- Fake Out\n- Protect\n- Zap Cannon\n- Focus Blast\n\nWhimsicott @ Focus Sash\nAbility: Prankster\nBold Nature\n- Moonblast\n- Encore\n- Tailwind\n- Protect\n\nScizor @ Life Orb\nAbility: Technician\nAdamant Nature\n- Bug Bite\n- Bullet Punch\n- Dual Wingbeat\n- Protect\n\nIncineroar @ Sitrus Berry\nAbility: Intimidate\nAdamant Nature\n- Darkest Lariat\n- Fake Out\n- Parting Shot\n- Flare Blitz"
  },
+);
+
+/* Tanda 20 dic 2026: ganadores y top del 19 dic (crob.at, Pikalytics, PTCGP Hub) y equipos con ID de ReplicaDex. Con unshift quedan arriba. */
+window.EQUIPOS.unshift(
+{
+id: "tzegu-metavgc-arena-8-26",
+nombre: "Ganador del METAVGC Arena 8: arena con Mega Tyranitar",
+nombre_en: "METAVGC Arena 8 winner: sand with Mega Tyranitar",
+codigo: "",
+autor: "Tzegu",
+fuente: "Ganó METAVGC Arena #8 (72 jugadores), sets en crob.at",
+enlace: "https://crob.at/AZYXMO",
+pais: "Italia",
+fecha: "2026-12-19",
+regulacion: "M-D",
+tipo: "meta",
+estilos: ["arena", "equilibrado"],
+dificultad: 2,
+frase: "Mega Tyranitar pone la arena y Excadrill corre dentro. Mega Staraptor da Viento Afín y Milotic y Sinistcha aguantan. Falta: ID y puntos.",
+frase_en: "Mega Tyranitar sets sand and Excadrill runs inside it. Mega Staraptor gives Tailwind and Milotic and Sinistcha hold on. Missing: team ID and stat points.",
+salida: [],
+detras: [],
+equipo: `Tyranitar @ Tyranitarite
+Ability: Sand Stream
+Jolly Nature
+- Rock Slide
+- Knock Off
+- Dragon Dance
+- Protect
+
+Excadrill @ Focus Sash
+Ability: Sand Rush
+Jolly Nature
+- High Horsepower
+- Iron Head
+- Rock Slide
+- Protect
+
+Staraptor @ Staraptite
+Ability: Intimidate
+Jolly Nature
+- Close Combat
+- Brave Bird
+- Tailwind
+- Protect
+
+Milotic @ Sitrus Berry
+Ability: Competitive
+Modest Nature
+- Scald
+- Ice Beam
+- Icy Wind
+- Protect
+
+Gholdengo @ Life Orb
+Ability: Good as Gold
+Modest Nature
+- Make It Rain
+- Shadow Ball
+- Nasty Plot
+- Protect
+
+Sinistcha @ Rocky Helmet
+Ability: Hospitality
+Bold Nature
+- Matcha Gotcha
+- Strength Sap
+- Rage Powder
+- Protect`
+},
+{
+id: "beaverthor5-metavgc-arena-8-26",
+nombre: "3.º en METAVGC Arena 8: campo psíquico con Mega Metagross",
+nombre_en: "3rd at METAVGC Arena 8: Psychic Terrain with Mega Metagross",
+codigo: "",
+autor: "Beaverthor5",
+fuente: "3.º en METAVGC Arena #8, sets en crob.at",
+enlace: "https://crob.at/kRcXdm",
+pais: "Puerto Rico",
+fecha: "2026-12-19",
+regulacion: "M-D",
+tipo: "meta",
+estilos: ["campo psíquico", "espacio raro"],
+dificultad: 2,
+frase: "Indeedee pone el campo psíquico y Mega Metagross y Regidrago pegan dentro. Whimsicott da Viento Afín si hace falta ir rápido. Falta: ID y puntos.",
+frase_en: "Indeedee sets Psychic Terrain and Mega Metagross and Regidrago hit inside it. Whimsicott gives Tailwind when you need speed. Missing: team ID and stat points.",
+salida: [],
+detras: [],
+equipo: `Basculegion @ Focus Sash
+Ability: Adaptability
+Adamant Nature
+- Last Respects
+- Liquidation
+- Aqua Jet
+- Protect
+
+Heatran @ Assault Vest
+Ability: Flash Fire
+Modest Nature
+- Heat Wave
+- Flash Cannon
+- Earth Power
+- Power Gem
+
+Indeedee-F @ Psychic Seed
+Ability: Psychic Surge
+Relaxed Nature
+- Psychic
+- Helping Hand
+- Trick Room
+- Follow Me
+
+Metagross @ Metagrossite
+Ability: Clear Body
+Adamant Nature
+- Steel Roller
+- Stomping Tantrum
+- Psychic Fangs
+- Protect
+
+Regidrago @ Life Orb
+Ability: Dragon's Maw
+Modest Nature
+- Dragon Energy
+- Draco Meteor
+- Earth Power
+- Protect
+
+Whimsicott @ Fairy Feather
+Ability: Prankster
+Timid Nature
+- Moonblast
+- Tailwind
+- Encore
+- Protect`
+},
+{
+id: "aro-metavgc-arena-8-26",
+nombre: "Espacio Raro español con Mega Camerupt",
+nombre_en: "Spanish Trick Room with Mega Camerupt",
+codigo: "",
+autor: "Aro",
+fuente: "6.º en METAVGC Arena #8, sets en crob.at",
+enlace: "https://crob.at/fdhfRh",
+pais: "España",
+fecha: "2026-12-19",
+regulacion: "M-D",
+tipo: "raro",
+estilos: ["espacio raro", "equilibrado"],
+dificultad: 2,
+frase: "Farigiraf pone Espacio Raro y Mega Camerupt lento pega primero con Onda Ígnea. Primarina se sube con Paz Mental y aguanta. Falta: ID y puntos.",
+frase_en: "Farigiraf sets Trick Room and slow Mega Camerupt moves first with Heat Wave. Primarina boosts with Calm Mind and holds on. Missing: team ID and stat points.",
+salida: [],
+detras: [],
+equipo: `Incineroar @ Charcoal
+Ability: Intimidate
+Brave Nature
+- Flare Blitz
+- Throat Chop
+- Fake Out
+- Parting Shot
+
+Camerupt @ Cameruptite
+Ability: Solid Rock
+Quiet Nature
+- Heat Wave
+- Earth Power
+- Ancient Power
+- Protect
+
+Raichu @ Raichunite Y
+Ability: Lightning Rod
+Timid Nature
+- Zap Cannon
+- Focus Blast
+- Fake Out
+- Protect
+
+Farigiraf @ Sitrus Berry
+Ability: Armor Tail
+Calm Nature
+- Psychic
+- Helping Hand
+- Trick Room
+- Protect
+
+Primarina @ Leftovers
+Ability: Liquid Voice
+Modest Nature
+- Hyper Voice
+- Moonblast
+- Calm Mind
+- Protect
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Wood Hammer
+- Grassy Glide
+- Fake Out
+- U-turn`
+},
+{
+id: "pingualdo-metavgc-arena-8-26",
+nombre: "Espacio Raro raro: Zangoose y Mega Mawile",
+nombre_en: "Odd Trick Room: Zangoose and Mega Mawile",
+codigo: "",
+autor: "Pingualdo",
+fuente: "11.º en METAVGC Arena #8, sets en crob.at",
+enlace: "https://crob.at/Hh7pa1",
+pais: "Brasil",
+fecha: "2026-12-19",
+regulacion: "M-D",
+tipo: "raro",
+estilos: ["espacio raro", "truco especial"],
+dificultad: 2,
+frase: "Equipo muy distinto: Farigiraf pone Espacio Raro y Zangoose envenenado y Mega Mawile lentos pegan primero. Falta: ID y puntos.",
+frase_en: "A very different team: Farigiraf sets Trick Room and poisoned Zangoose and slow Mega Mawile move first. Missing: team ID and stat points.",
+salida: [],
+detras: [],
+equipo: `Zangoose @ Toxic Orb
+Ability: Toxic Boost
+Brave Nature
+- Facade
+- Fake Out
+- Shadow Claw
+- Detect
+
+Farigiraf @ Colbur Berry
+Ability: Armor Tail
+Relaxed Nature
+- Psychic
+- Thunderbolt
+- Trick Room
+- Nasty Plot
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Brave Nature
+- Wood Hammer
+- High Horsepower
+- Grassy Glide
+- Fake Out
+
+Mawile @ Mawilite
+Ability: Intimidate
+Brave Nature
+- Play Rough
+- Iron Head
+- Sucker Punch
+- Protect
+
+Heatran @ Heatranite
+Ability: Flash Fire
+Quiet Nature
+- Heat Wave
+- Earth Power
+- Protect
+- Flash Cannon
+
+Basculegion @ Choice Band
+Ability: Adaptability
+Brave Nature
+- Wave Crash
+- Last Respects
+- Aqua Jet
+- Protect`
+},
+{
+id: "charpie-indigo-open-3-26",
+nombre: "Ganador del VGCJer Indigo Open 3 con Volcarona",
+nombre_en: "VGCJer Indigo Open 3 winner with Volcarona",
+codigo: "",
+autor: "charpie",
+fuente: "Ganó VGCJer Indigo Open 3 (47 jugadores, 6-0)",
+enlace: "https://www.pikalytics.com/tournaments/limitless/vgcjer-indigo-open-3-4d6fbf",
+pais: "",
+fecha: "2026-12-19",
+regulacion: "M-D",
+tipo: "meta",
+estilos: ["equilibrado", "ataque total"],
+dificultad: 2,
+frase: "Volcarona se sube con Danza Aleteo y Floette Eterna pega con Brillo Mágico. Mega Raichu Y y Basculegion cierran rápido. Falta: ID y puntos.",
+frase_en: "Volcarona boosts with Quiver Dance and Eternal Floette hits with Dazzling Gleam. Mega Raichu Y and Basculegion close fast. Missing: team ID and stat points.",
+salida: [],
+detras: [],
+equipo: `Basculegion @ Choice Scarf
+Ability: Adaptability
+Jolly Nature
+- Flip Turn
+- Wave Crash
+- Last Respects
+- Aqua Jet
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Fake Out
+- Grassy Glide
+- Wood Hammer
+- High Horsepower
+
+Raichu @ Raichunite Y
+Ability: Lightning Rod
+Timid Nature
+- Protect
+- Focus Blast
+- Zap Cannon
+- Fake Out
+
+Incineroar @ Sitrus Berry
+Ability: Intimidate
+Careful Nature
+- Fake Out
+- Flare Blitz
+- Parting Shot
+- Throat Chop
+
+Volcarona @ Leftovers
+Ability: Flame Body
+Modest Nature
+- Protect
+- Heat Wave
+- Quiver Dance
+- Struggle Bug
+
+Floette-Eternal @ Floettite
+Ability: Flower Veil
+Timid Nature
+- Protect
+- Dazzling Gleam
+- Calm Mind
+- Moonblast`
+},
+{
+id: "lubum-nieve-viernes-26",
+nombre: "Nieve con Mega Froslass y Mega Staraptor",
+nombre_en: "Snow with Mega Froslass and Mega Staraptor",
+codigo: "",
+autor: "LuBum",
+fuente: "2.º en Single Elim Friday Night Tour",
+enlace: "https://ptcgphub.com/champions/tournaments/6b20686c0b0fde77631de291/",
+pais: "Estados Unidos",
+fecha: "2026-12-19",
+regulacion: "M-D",
+tipo: "meta",
+estilos: ["nieve", "viento afín"],
+dificultad: 2,
+frase: "Mega Froslass pone nieve y Velo Aurora, Regieleki baja la velocidad rival y Mega Staraptor da Viento Afín. Falta: ID y puntos.",
+frase_en: "Mega Froslass sets snow and Aurora Veil, Regieleki slows opponents and Mega Staraptor gives Tailwind. Missing: team ID and stat points.",
+salida: [],
+detras: [],
+equipo: `Regieleki @ Focus Sash
+Ability: Transistor
+Timid Nature
+- Thunderbolt
+- Electroweb
+- Protect
+- Volt Switch
+
+Froslass @ Froslassite
+Ability: Cursed Body
+Timid Nature
+- Blizzard
+- Aurora Veil
+- Shadow Ball
+- Protect
+
+Rillaboom @ Miracle Seed
+Ability: Grassy Surge
+Adamant Nature
+- Wood Hammer
+- Grassy Glide
+- Fake Out
+- High Horsepower
+
+Staraptor @ Staraptite
+Ability: Intimidate
+Jolly Nature
+- Close Combat
+- Brave Bird
+- Protect
+- Tailwind
+
+Heatran @ Shuca Berry
+Ability: Flash Fire
+Modest Nature
+- Heat Wave
+- Flash Cannon
+- Earth Power
+- Protect
+
+Grimmsnarl @ Roseli Berry
+Ability: Prankster
+Impish Nature
+- Spirit Break
+- Parting Shot
+- Fake Out
+- Sucker Punch`
+},
+{
+id: "hq2009-apexvgc-3-26",
+nombre: "Ganador del ApexVGC 3 con Mega Garchomp Z",
+nombre_en: "ApexVGC 3 winner with Mega Garchomp Z",
+codigo: "",
+autor: "Hq2009",
+fuente: "Ganó ApexVGC MD-TOUR 3 (29 jugadores)",
+enlace: "https://www.pikalytics.com/tournaments/limitless/apexvgc-md-tour-3-prize-shiny-heatran-669c99",
+pais: "",
+fecha: "2026-12-19",
+regulacion: "M-D",
+tipo: "meta",
+estilos: ["viento afín", "ataque total"],
+dificultad: 2,
+frase: "Whimsicott da velocidad y Mega Garchomp Z, Heatran y Mega Raichu Y pegan. Gholdengo se sube por detrás. Falta: ID, habilidades, objetos, movimientos y puntos.",
+frase_en: "Whimsicott gives speed and Mega Garchomp Z, Heatran and Mega Raichu Y hit. Gholdengo boosts behind them. Missing: team ID, abilities, items, moves and stat points.",
+salida: [],
+detras: [],
+equipo: `Whimsicott
+
+Garchomp-Mega-Z
+
+Heatran
+
+Rillaboom
+
+Gholdengo
+
+Raichu-Mega-Y`
+},
+{
+id: "jnrsalvador-dmv-open-4-26",
+nombre: "Ganador del DMV Open 4 sin perder",
+nombre_en: "Undefeated DMV Open 4 winner",
+codigo: "",
+autor: "jnrsalvador",
+fuente: "Ganó DMV Open 4 (19 jugadores, 8-0)",
+enlace: "https://www.pikalytics.com/tournaments/limitless/dmv-open-4-546c75",
+pais: "",
+fecha: "2026-12-19",
+regulacion: "M-D",
+tipo: "meta",
+estilos: ["ataque total", "equilibrado"],
+dificultad: 2,
+frase: "Equipo de pegar fuerte: Sneasler, Floette Eterna y Mega Garchomp Z, con Incineroar frenando y Basculegion cerrando. Falta: ID, habilidades, objetos, movimientos y puntos.",
+frase_en: "A hard-hitting team: Sneasler, Eternal Floette and Mega Garchomp Z, with Incineroar slowing foes and Basculegion closing. Missing: team ID, abilities, items, moves and stat points.",
+salida: [],
+detras: [],
+equipo: `Incineroar
+
+Rillaboom
+
+Basculegion
+
+Sneasler
+
+Floette-Mega
+
+Garchomp-Mega-Z`
+},
+{
+id: "shiun-charity-christmas-26",
+nombre: "Ganador del Christmas Charity con Volcarona",
+nombre_en: "Christmas Charity winner with Volcarona",
+codigo: "",
+autor: "Shiun",
+fuente: "Ganó Christmas Charity Tour (18 jugadores)",
+enlace: "https://www.pikalytics.com/tournaments/limitless/christmas-charity-tour-m-d-132-prize-pot-5-entry-04bd09",
+pais: "",
+fecha: "2026-12-19",
+regulacion: "M-D",
+tipo: "meta",
+estilos: ["equilibrado", "ataque total"],
+dificultad: 2,
+frase: "Floette Eterna y Volcarona se suben mientras Incineroar y Rillaboom frenan. Mega Raichu Y pega rápido. Falta: ID, habilidades, objetos, movimientos y puntos.",
+frase_en: "Eternal Floette and Volcarona boost while Incineroar and Rillaboom slow foes. Mega Raichu Y hits fast. Missing: team ID, abilities, items, moves and stat points.",
+salida: [],
+detras: [],
+equipo: `Floette-Mega
+
+Incineroar
+
+Rillaboom
+
+Basculegion
+
+Raichu-Mega-Y
+
+Volcarona`
+},
+{
+id: "jaydendt-rookidee-26",
+nombre: "Ganador del RookideeVGC Qualifier con sol",
+nombre_en: "RookideeVGC Qualifier winner with sun",
+codigo: "",
+autor: "Jaydendt",
+fuente: "Ganó RookideeVGC Qualifier (17 jugadores, 6-0)",
+enlace: "https://www.pikalytics.com/tournaments/limitless/rookideevgc-qualifier-prize-shiny-archaludon-4d1966",
+pais: "",
+fecha: "2026-12-19",
+regulacion: "M-D",
+tipo: "meta",
+estilos: ["sol", "viento afín"],
+dificultad: 2,
+frase: "Mega Charizard Y al sol con Whimsicott dando velocidad, Regidrago pegando y Sneasler frenando con Sorpresa. Falta: ID, habilidades, objetos, movimientos y puntos.",
+frase_en: "Mega Charizard Y in sun with Whimsicott giving speed, Regidrago hitting and Sneasler stopping foes with Fake Out. Missing: team ID, abilities, items, moves and stat points.",
+salida: [],
+detras: [],
+equipo: `Whimsicott
+
+Regidrago
+
+Sneasler
+
+Rillaboom
+
+Gholdengo
+
+Charizard-Mega-Y`
+},
+{
+id: "maxibon1334-raichu-rivalry-26",
+nombre: "Lluvia con Mega Raichu X y Mega Golisopod",
+nombre_en: "Rain with Mega Raichu X and Mega Golisopod",
+codigo: "",
+autor: "maxibon1334",
+fuente: "Ganó Raichu Rivalry (34 jugadores)",
+enlace: "https://www.pikalytics.com/tournaments/limitless/raichu-rivalry-6205fe",
+pais: "",
+fecha: "2026-12-20",
+regulacion: "M-D",
+tipo: "meta",
+estilos: ["lluvia", "ataque total"],
+dificultad: 2,
+frase: "Pelipper pone la lluvia y Archaludon, Mega Golisopod y Mega Raichu X atacan dentro. Basculegion cierra. Falta: ID, habilidades, objetos, movimientos y puntos.",
+frase_en: "Pelipper sets rain and Archaludon, Mega Golisopod and Mega Raichu X attack inside it. Basculegion closes. Missing: team ID, abilities, items, moves and stat points.",
+salida: [],
+detras: [],
+equipo: `Archaludon
+
+Pelipper
+
+Basculegion
+
+Sneasler
+
+Raichu-Mega-X
+
+Golisopod-Mega`
+},
+{
+id: "redluc-replicadex-19-26",
+nombre: "Mega Raichu Y y Mega Staraptor, con ID",
+nombre_en: "Mega Raichu Y and Mega Staraptor, with ID",
+codigo: "MUVKLTWTEM",
+autor: "2 Redluc",
+fuente: "ReplicaDex, equipo de comunidad con código",
+enlace: "https://www.replicadex.com.br/team/MUVKLTWTEM",
+pais: "",
+fecha: "2026-12-19",
+regulacion: "M-D",
+tipo: "meta",
+estilos: ["viento afín", "equilibrado"],
+dificultad: 2,
+frase: "Dos megas rápidas con Rillaboom y Basculegion apoyando, Heatran aguantando y Sylveon pegando a los dos rivales. Falta: habilidades, objetos, movimientos y puntos.",
+frase_en: "Two fast Megas with Rillaboom and Basculegion supporting, Heatran holding on and Sylveon hitting both opponents. Missing: abilities, items, moves and stat points.",
+salida: [],
+detras: [],
+equipo: `Raichu-Mega-Y
+
+Staraptor-Mega
+
+Rillaboom
+
+Basculegion
+
+Heatran
+
+Sylveon`
+},
+{
+id: "jaylun-replicadex-19-26",
+nombre: "Dondozo y Mega Tatsugiri, con ID",
+nombre_en: "Dondozo and Mega Tatsugiri, with ID",
+codigo: "WQT4NAD2NJ",
+autor: "Jaylun",
+fuente: "ReplicaDex, equipo de comunidad con código",
+enlace: "https://www.replicadex.com.br/team/WQT4NAD2NJ",
+pais: "",
+fecha: "2026-12-19",
+regulacion: "M-D",
+tipo: "raro",
+estilos: ["truco especial", "equilibrado"],
+dificultad: 2,
+frase: "El truco del sushi con Mega Tatsugiri dentro de Dondozo, y Talonflame, Glimmora, Garchomp y Meganium alrededor. Falta: habilidades, objetos, movimientos y puntos.",
+frase_en: "The sushi trick with Mega Tatsugiri inside Dondozo, with Talonflame, Glimmora, Garchomp and Meganium around it. Missing: abilities, items, moves and stat points.",
+salida: [],
+detras: [],
+equipo: `Dondozo
+
+Tatsugiri-Mega
+
+Talonflame
+
+Glimmora
+
+Garchomp
+
+Meganium`
+},
+{
+id: "denix-replicadex-20-26",
+nombre: "Lluvia con Gengar y Mega Golisopod, con ID",
+nombre_en: "Rain with Gengar and Mega Golisopod, with ID",
+codigo: "EC3A74LXXG",
+autor: "Denix",
+fuente: "ReplicaDex, equipo de comunidad con código",
+enlace: "https://www.replicadex.com.br/team/EC3A74LXXG",
+pais: "",
+fecha: "2026-12-20",
+regulacion: "M-D",
+tipo: "raro",
+estilos: ["lluvia", "equilibrado"],
+dificultad: 2,
+frase: "Politoed pone la lluvia para Archaludon y Mega Golisopod, con Gengar, Scrafty y Sinistcha apoyando. Falta: habilidades, objetos, movimientos y puntos.",
+frase_en: "Politoed sets rain for Archaludon and Mega Golisopod, with Gengar, Scrafty and Sinistcha supporting. Missing: abilities, items, moves and stat points.",
+salida: [],
+detras: [],
+equipo: `Gengar
+
+Scrafty
+
+Sinistcha
+
+Politoed
+
+Archaludon
+
+Golisopod-Mega`
+}
 );
