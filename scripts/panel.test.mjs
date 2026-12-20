@@ -116,6 +116,15 @@ test('las formas de Tatsugiri también, y con Colector no pasa nada',()=>{
  for(const t of ['Tatsugiri Droopy','Tatsugiri Stretchy'])assert.deepEqual(bo(nuevo([FAR,INC],[DON,[t,100]]),1,'Dondozo'),TODO,t);
  const c=new Combate([FAR,INC],[DON,TAT]);c.foto('',{cartel:['Colector','Tatsugiri',1]});c.foto('',{cartel:['Colector','Tatsugiri',1]});c.menu();assert.deepEqual(bo(c,1,'Dondozo'),CERO)
 });
+test('si Tatsugiri ataca, se protege, se retira o enseña Colector con Dondozo en pie, no se lo ha tragado: fuera el +2',()=>{
+ for(const [m,o] of [['¡El Tatsugiri rival ha usado Pulso Dragón!'],['¡El Tatsugiri rival se está protegiendo!'],['¡Rival retira a Tatsugiri!'],['',{cartel:['Colector','Tatsugiri',1]}]]){
+  const c=nuevo([FAR,INC],[DON,TAT]);assert.deepEqual(bo(c,1,'Dondozo'),TODO);c.foto(m,o);assert.deepEqual(bo(c,1,'Dondozo'),CERO,m);
+  c.menu();assert.deepEqual(bo(c,1,'Dondozo'),CERO,'no vuelve: '+m);assert.equal(c.E.riv.find(r=>r.s==='Tatsugiri').a,'stormdrain');assert(!c.E.reg?.ev.some(e=>e.q==='b'),'ni queda en el registro')}
+});
+test('con Comandar, si Dondozo cae, Tatsugiri ataca y sigue siendo Comandar; y otro cambio de Dondozo no se toca',()=>{
+ let c=nuevo([FAR,INC],[DON,TAT]);c.riv=[['Dondozo',0],TAT];c.foto('¡El Dondozo rival se ha debilitado!');c.riv=[null,TAT];c.turno('¡El Tatsugiri rival ha usado Pulso Dragón!','');assert.notEqual(c.E.riv.find(r=>r.s==='Tatsugiri').a,'stormdrain');
+ c=nuevo([FAR,INC],[DON,TAT]);c.foto('¡El Ataque del Dondozo rival ha disminuido!');c.foto();c.foto('¡El Tatsugiri rival ha usado Pulso Dragón!');assert.deepEqual(bo(c,1,'Dondozo'),[0,-1,0,0,0,0])
+});
 test('Intimidación baja el Ataque una vez, se lea o no el mensaje, y respeta a quien es inmune',()=>{
  for(const msg of [null,'¡El Ataque del Latias y el Garchomp rivales ha disminuido!']){
   const c=new Combate([FAR,INC],[LAT,['Garchomp',100]]);c.foto();for(let k=0;k<2;k++)c.foto('',{cartel:['Intimidación','Incineroar',0]});if(msg)for(let k=0;k<3;k++)c.foto(msg);c.menu();
