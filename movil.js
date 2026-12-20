@@ -116,15 +116,15 @@ async function leeGrabacion({f,z,mete,abre,esc,teams,M,...o}){
    return ids.flatMap(id=>memo[id].l)
   }
 
-  // ---------- Una foto por segundo
-  const base=(f.lastModified||Date.now())-dur*1000,cv=$('#lg-c'),cx=cv.getContext('2d'),t0=performance.now();cv.height=Math.round(560*ALTO/ancho);let visto=-99;
-  for(let t=Math.min(.5,dur/2),n=0;t<dur&&!para;t+=1,n++){
+  // ---------- Dos fotos por segundo mientras pasan cosas, para no perder mensajes cortos. En los menús y fuera del combate, una
+  const base=(f.lastModified||Date.now())-dur*1000,cv=$('#lg-c'),cx=cv.getContext('2d'),t0=performance.now();cv.height=Math.round(560*ALTO/ancho);let visto=-99,paso=1;
+  for(let t=Math.min(.5,dur/2),n=0;t<dur&&!para;t+=paso,n++){
    await pon(t);T.drawImage(C,izq,0,960,ALTO,0,0,960,ALTO);T.drawImage(C,ancho-der-960,0,960,ALTO,960,0,960,ALTO);
    if(altoB)T.drawImage(C,izq,880+altoB,960,200,0,880,960,200);if(altoA)T.drawImage(C,ancho-der-960,0,960,200+altoA,960,-altoA,960,200+altoA);
    if([0,1].some(n=>[0,1].some(k=>panel.barra(T,n,k)!==null)))visto=t;
    sel=MOVIL&&visto!==t?tarjetas():null;if(sel){T.drawImage(C,sel.m,0,960,ALTO,0,-sel.dy,960,ALTO);T.drawImage(C,ancho-sel.m-960,0,960,ALTO,960,-sel.dy,960,ALTO)}
    const lucha=t-visto<150;let L=await textos(sel?['seguir']:lucha?LUCHA:FUERA);if(sel)L.push({t:'¡Todo listo!',x:361,y:935,w:120,h:30});if(L.some(l=>/todo listo/i.test(l.t)))L=L.concat(await textos(SEL));
-   const ya=partidas.length;panel.cuadro(S,T,L,Math.round(base+t*1000));if(partidas.length>ya)visto=-999;   // ha acabado: hasta el próximo combate no hace falta leer tanto
+   paso=lucha&&!sel&&!L.some(l=>/historial|info pok/i.test(l.t))?.5:1;const ya=partidas.length;panel.cuadro(S,T,L,Math.round(base+t*1000));if(partidas.length>ya)visto=-999;   // ha acabado: hasta el próximo combate no hace falta leer tanto
    o.espia?.(t,L,panel.estado());
    if(n%3===0&&z.isConnected){const q=t/dur,s=(performance.now()-t0)/1000/q*(1-q);cx.drawImage(C,0,0,cv.width,cv.height);$('#lg-p').value=q*100;if(n>8)di(`${Math.round(q*100)} % · ${s>90?`quedan unos ${Math.round(s/60)} minutos`:`quedan unos ${Math.max(5,Math.round(s/5)*5)} segundos`}${partidas.length?` · ${partidas.length===1?'1 partida encontrada':`${partidas.length} partidas encontradas`}`:''}`)}
    if(!z.isConnected||!$('#lg-p'))para=true

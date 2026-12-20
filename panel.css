@@ -45,6 +45,16 @@
 #pa:not(.vertical) .pa-m .pa-mov{height:25px}
 #pa:not(.vertical) .pa-m .pa-mov .ti{width:23px;height:23px}
 #pa:not(.vertical) .pa-m .pa-mov em{padding:1px 0}
+/* Aguanta con 1 PS: ni verde ni rojo, porque no debilita */
+#pa em.banda{box-shadow:inset 0 0 0 2px #8fe3ff}
+#pa em.banda u{position:absolute;left:-4px;top:-5px;padding:1px 4px;border-radius:6px;background:#8fe3ff;color:#1b0a3d;font-size:12px;line-height:1.1;text-decoration:none;letter-spacing:0}
+/* Leyenda: encima del botón de salir, donde el juego no pone nada */
+#pa .pa-ley{position:absolute;left:14px;top:18px;display:flex;gap:11px;align-items:center;width:430px;box-sizing:border-box;margin:0;padding:4px 10px;border-radius:10px;background:rgb(12 6 30/.8);font-size:14px;line-height:1.2;color:#e6def8;white-space:nowrap}
+#pa .pa-ley span{display:flex;align-items:center;gap:5px}
+#pa .pa-ley :is(.ko,.mal,.casi)::before{content:'';width:12px;height:12px;border-radius:4px;background:#c1fa58}
+#pa .pa-ley .mal::before{background:#ff7088}
+#pa .pa-ley .casi::before{background:#ffb02e}
+#pa.vertical .pa-ley{left:10px;top:auto;bottom:54px;width:auto}
 /* El clima o el campo sube o baja ese golpe */
 #pa .pa-mov em,#pa .pa-ref em{position:relative}
 #pa em.pa-mas::after,#pa em.pa-menos::after{content:'▲';position:absolute;right:-3px;top:-1px;font-size:14px;line-height:1;color:#c1fa58;text-shadow:0 0 3px #0c061e,0 0 2px #0c061e}
@@ -60,6 +70,7 @@
 #pa .pa-bo span.pa-baja{color:#ff8fa2}
 #pa .pa-bo span.pa-pant{color:#8fe3ff}
 #pa .pa-bo span.pa-luz{color:#ffd84d}
+#pa .pa-bo span.pa-pro{color:#fff;font-size:16px}
 /* Quién mueve antes y, debajo, clima, campo, Espacio Raro y Viento Afín. Va debajo de mis Pokémon.
    Los mensajes del juego empiezan en x=300 por debajo de y=790: la lista de efectos no pasa de ahí */
 #pa .pa-orden{display:grid;gap:4px;justify-items:start}
@@ -170,3 +181,4 @@
 .pa-dato dl{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;text-align:center}
 .pa-dato dt{font-size:11px}
 .pa-dato dd{font-weight:700;font-variant-numeric:tabular-nums}
+.pa-dato .pa-dif{font-weight:600;border-left:3px solid #d98200;padding-left:8px}

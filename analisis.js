@@ -14,16 +14,20 @@ function analizaPartida(R,{D,P,golpe,velo,stat,forma,elegido4,nom,mov,obj,tipo})
  const lado=(T,w,def)=>{const p=T.p?.[ln(w)]||'';return {hp:psEn(T,w)||100,mg:T.mg?.includes(w)?1:0,bo:T.bo?.[w],st:T.st?.[w],...(def?{rf:p.includes('r'),lz:p.includes('l'),av:p.includes('v')}:{})}};
  const memo=new Map;
  function dano(a,d,k,T,mas={}){
-  const c=[a,d,k,T?.t,JSON.stringify(mas)].join();if(memo.has(c))return memo.get(c);
+  const c=[a,d,k,T&&tu.indexOf(T),JSON.stringify(mas)].join();if(memo.has(c))return memo.get(c);
   const q=w=>T&&sinObj(w,T.t)?{...set(w),i:''}:set(w),viv=T?T.a[ln(d)].length:2;
-  const g=golpe(q(a),q(d),k,T?{w:T.w||undefined,t:T.c||undefined,sg:amplio(k,T)&&viv===1,A:{...lado(T,a),...mas},B:lado(T,d,1)}:{A:{mg:mas.mg??1},B:{mg:1}});const z=g?.hi?g:null;memo.set(c,z);return z
+  const pan=T?.p?.[ln(d)];   // con un solo rival en pie el golpe va entero, pero las pantallas quitan un tercio, como siempre en dobles
+  const g=golpe(q(a),q(d),k,T?{w:T.w||undefined,t:T.c||undefined,[pan?'uno':'sg']:amplio(k,T)&&viv===1,A:{...lado(T,a),...mas},B:lado(T,d,1)}:{A:{mg:mas.mg??1},B:{mg:1}});const z=g?.hi?g:null;memo.set(c,z);return z
  }
  const mejor=(a,d,T,ms=set(a).m)=>ms.filter(k=>!ESTADO(k)&&!(k==='fakeout'||k==='firstimpression')).map(k=>({k,g:dano(a,d,k,T)})).filter(x=>x.g).sort((a,b)=>b.g.lo+b.g.hi-a.g.lo-a.g.hi)[0];
- // Un golpe que se vio pero cuyo mensaje no se leyó: si solo pudo ser de uno, se le apunta
- for(const e of ev)if(e.q==='h'&&e.de-e.a>=12){
-  const T=ini(e.t),c=T.a[1-ln(e.w)].map(i=>i+(ln(e.w)?0:10)).filter(w=>!ev.some(x=>x.t===e.t&&x.q==='m'&&x.w===w)&&!ev.some(x=>x.t===e.t&&x.q==='k'&&x.w===w&&ev.indexOf(x)<ev.indexOf(e)));if(c.length!==1)continue;
-  const v=set(c[0]).m.map(k=>({k,g:dano(c[0],e.w,k,T)})).filter(({g})=>g&&(e.a?g.lo-5<=e.de-e.a&&g.hi+5>=e.de-e.a:g.hi>=e.de-3)).sort((a,b)=>b.g.hi-a.g.hi);
-  Object.assign(e,{q:'m',k:v[0]?.k||'',d:[[e.w,e.de,e.a]],ded:1,w:c[0]})
+ // Vida que bajó sin un ataque apuntado. Primero se mira si encaja con un ataque ya leído que se quedó sin daño; si no, con alguien que aún no había hecho nada. Solo vale si el daño cuadra y no hay dos posibles
+ const cuadra=(g,e)=>g&&(e.a?g.lo*.85-3<=e.de-e.a&&g.hi*1.15+3>=e.de-e.a:g.hi*1.15>=e.de-3);
+ for(const e of ev)if(e.q==='h'&&e.de-e.a>=8){
+  const T=ini(e.t),i=ev.indexOf(e),l=ln(e.w),leido=ev.slice(0,i).filter(m=>m.q==='m'&&m.t===e.t&&ln(m.w)!==l&&!ESTADO(m.k)&&!m.f&&!m.x?.some(x=>x[0]===e.w)&&!m.d?.some(d=>d[0]===e.w)&&(!m.d?.length||amplio(m.k,T))).filter(m=>cuadra(dano(m.w,e.w,m.k,T),e)).at(-1);
+  if(leido){leido.d=[...(leido.d||[]),[e.w,e.de,e.a,1]];e.q='';continue}
+  if(e.de-e.a<12)continue;
+  const c=T.a[1-l].map(i=>i+(l?0:10)).filter(w=>!ev.some(x=>x.t===e.t&&x.q==='m'&&x.w===w)&&!ev.some(x=>x.t===e.t&&x.q==='k'&&x.w===w&&ev.indexOf(x)<i)).map(w=>({w,v:set(w).m.map(k=>({k,g:dano(w,e.w,k,T)})).filter(({g})=>cuadra(g,e)).sort((a,b)=>Math.abs((a.g.lo+a.g.hi)/2-e.de+e.a)-Math.abs((b.g.lo+b.g.hi)/2-e.de+e.a))})),z=c.filter(x=>x.v.length),q=z.length===1?z[0]:c.length===1?c[0]:null;
+  if(q)Object.assign(e,{q:'m',k:q.v[0]?.k||'',d:[[e.w,e.de,e.a]],ded:1,w:q.w})
  }
  const ms=ev.filter(e=>e.q==='m'),de=w=>ms.filter(e=>e.w===w),cae=w=>ev.find(e=>e.q==='k'&&e.w===w),quita=(e,l)=>(e.d||[]).filter(d=>ln(d[0])===l).reduce((a,d)=>a+d[1]-d[2],0);
  const por=w=>{const k=cae(w);if(!k)return null;const m=ms.filter(e=>e.t===k.t&&e.d?.some(d=>d[0]===w&&d[2]===0)).at(-1);return m?m.w:k.p??null};
@@ -37,9 +41,12 @@ function analizaPartida(R,{D,P,golpe,velo,stat,forma,elegido4,nom,mov,obj,tipo})
  const turnos=[];for(let t=1;t<=ult;t++){const a=ini(t),b=fin(t),e=ev.filter(x=>x.t===t);if(e.length)turnos.push({t,T:a,F:b,ev:e,dif:ventaja(b)-ventaja(a),van:ventaja(b)})}
  const peor=[...turnos].sort((a,b)=>a.dif-b.dif)[0],top=[...turnos].sort((a,b)=>b.dif-a.dif)[0];
  // ---------- Frases con lo que pasó
- const golpeTxt=(e,d)=>{const q=d[1]-d[2];return d[2]===0?`tumbó a ${n(d[0])}${d[1]<99?` (le quedaba un ${pc(d[1])})`:' de un golpe'}`:`le quitó ${pc(q)} a ${n(d[0])}`},con=e=>e.k?mov(e.k):'un golpe que no se llegó a leer';
- const accion=e=>`${n(e.w)} con ${con(e)} ${y((e.d||[]).filter(d=>ln(d[0])!==ln(e.w)).map(d=>golpeTxt(e,d)))}`;
- const F=[],pon=(tipo,peso,t,txt)=>F.push({tipo,peso,t,txt}),orden=(a,b,t)=>{const l=ms.filter(e=>e.t===t).map(e=>e.w),i=l.indexOf(a),j=l.indexOf(b);return i<0||j<0?0:i<j?1:-1};
+ const golpeTxt=(e,d)=>{const q=d[1]-d[2];return d[2]===0?`debilitó a ${n(d[0])}${d[1]<99?` (tenía un ${pc(d[1])})`:' desde la vida completa'}`:`quitó ${pc(q)} a ${n(d[0])}`},con=e=>e.k?mov(e.k):'un ataque sin leer';
+ const accion=e=>`${n(e.w)}: ${con(e)} ${y((e.d||[]).filter(d=>ln(d[0])!==ln(e.w)).map(d=>golpeTxt(e,d)))}`;
+ // Qué hizo cada uno en el turno. «sinleer» es que el lector no vio su acción: nunca se da por hecho que no hizo nada
+ const accionDe=(T,t,w)=>{const E=ev.filter(e=>e.t===t),F2=fin(t),l=ln(w);if(E.some(e=>e.q==='m'&&e.w===w))return 'actua';if(E.some(e=>e.q==='r'&&e.w===w))return 'retrocede';if(E.some(e=>e.q==='k'&&e.w===w))return 'cae';
+  if(F2!==T&&!F2.a[l].includes(w%10)&&psEn(F2,w)>0||E.some(e=>e.q==='e'&&ln(e.w)===l&&e.w!==w&&!T.a[l].includes(e.w%10)&&E.indexOf(e)<E.findIndex(x=>x.q==='m')&&!E.some(x=>x.q==='k'&&ln(x.w)===l)))return 'cambia';return t===ult?'fin':'sinleer'};
+ const F=[],pon=(tipo,peso,t,hecho,alt='')=>F.push({tipo,peso,t,hecho,alt,txt:hecho+(alt?' '+alt:'')}),orden=(a,b,t)=>{const l=ms.filter(e=>e.t===t).map(e=>e.w),i=l.indexOf(a),j=l.indexOf(b);return i<0||j<0?0:i<j?1:-1};
  const hizo=(w,t)=>ms.filter(e=>e.w===w&&e.t>=t),estragos=(w,t)=>{const l=hizo(w,t).filter(e=>quita(e,0)>0);return {quita:l.reduce((a,e)=>a+quita(e,0),0),ko:mios.filter(m=>por(m)===w&&cae(m).t>=t)}};
  const dichos=new Set;
  for(const {t,T,ev:E} of turnos){
@@ -49,42 +56,42 @@ function analizaPartida(R,{D,P,golpe,velo,stat,forma,elegido4,nom,mov,obj,tipo})
    const ps=psEn(T,r),c='resto'+r;if(ps>40||ps<=0||dichos.has(c)||cae(r)?.t===t)continue;const x=estragos(r,t);if(x.quita<30&&!x.ko.length)continue;
    if(mm.some(e=>e.w<10&&(e.d?.some(d=>d[0]===r)||e.x?.some(z=>z[0]===r&&z[1]!=='n'))))continue;dichos.add(c);
    const op=act.map(a=>({a,b:mejor(a,r,T)})).filter(o=>o.b&&o.b.g.lo>=ps).sort((a,b)=>b.b.g.lo-a.b.g.lo)[0],dentro=op&&E.some(e=>e.q==='m'&&e.w===op.a),fue=E.find(e=>e.q==='m'&&e.w===op?.a),otro=op&&!dentro&&!E.some(e=>e.q==='k'&&e.w===op.a)&&E.find(e=>e.q==='e'&&e.w<10&&e.w!==op.a&&E.indexOf(e)<E.findIndex(x=>x.q==='m'));
-   pon('mal',90+x.ko.length*25,t,`${n(r)} empezó el turno ${t} con solo un ${pc(ps)} y nadie lo remató. Después ${x.ko.length?`tumbó a ${y(x.ko.map(n))}`:`te quitó ${pc(x.quita)} de vida`}. `+(op?`${mv(op.a,op.b.k)} de ${n(op.a)} lo tumbaba seguro (${rango(op.b.g)})${dentro?` y elegiste ${con(fue)}`:otro?`, y en ese turno lo cambiaste por ${n(otro.w)}`:', pero ese turno no llegó a atacar'}.`:'Con los dos que tenías delante no había un remate seguro: ahí valía la pena cambiar o protegerse.'))
+   const quienQ=op&&!dentro&&accionDe(T,t,op.a);pon('mal',90+x.ko.length*25,t,`${n(r)} empezó el turno ${t} con un ${pc(ps)} y siguió en juego. Después ${x.ko.length?`debilitó a ${y(x.ko.map(n))}`:`hizo ${pc(x.quita)} de daño`}.`,op?`${mv(op.a,op.b.k)} de ${n(op.a)} debilitaba seguro a ${n(r)} (${rango(op.b.g)})${dentro?`; usaste ${con(fue)}`:otro?`; lo cambiaste por ${n(otro.w)}`:quienQ==='sinleer'?' (la acción de ese turno no se llegó a leer)':''}.`:'Sin remate seguro en el campo: cambiar o protegerse era lo más sólido.')
   }
   for(const e of mm.filter(e=>e.w<10)){
    // Sin efecto
    for(const [r] of (e.x||[]).filter(z=>z[1]==='n'&&z[0]>9)){const b=mejor(e.w,r,T,set(e.w).m.filter(k=>k!==e.k)),x=ms.find(z=>z.t===t&&z.w===r&&quita(z,0)>0),otro=(e.d||[]).find(d=>d[0]>9);
-    pon('mal',(x?70:40)-(otro?10:0),t,`En el turno ${t} usaste ${con(e)} con ${n(e.w)} y a ${n(r)} no le hace nada (es ${y(tipo(reg(r).s))}).${otro?` Solo le dio a ${n(otro[0])} (${pc(otro[1]-otro[2])}).`:''}${x?` ${n(r)} respondió con ${con(x)} y ${y(x.d.filter(d=>d[0]<10).map(d=>golpeTxt(x,d)))}.`:''}${b&&b.g.hi>15?` ${mv(e.w,b.k)} le quitaba ${rango(b.g)}.`:''}`)}
+    pon('mal',(x?70:40)-(otro?10:0),t,`${con(e)} de ${n(e.w)} no afecta a ${n(r)} (${y(tipo(reg(r).s))}).${otro?` Solo dañó a ${n(otro[0])} (${pc(otro[1]-otro[2])}).`:''}${x?` ${n(r)} respondió con ${con(x)}: ${y(x.d.filter(d=>d[0]<10).map(d=>golpeTxt(x,d)))}.`:''}`,b&&b.g.hi>15?`${mv(e.w,b.k)} hacía ${rango(b.g)}.`:'')}
    // Un ataque flojo teniendo otro mucho mejor contra el mismo rival
    const d=e.d?.length===1&&e.d[0][0]>9&&!e.ded&&!amplio(e.k,T)?e.d[0]:null;
-   if(d&&d[2]>0&&e.k!=='fakeout'&&e.k!=='knockoff'){const b=mejor(e.w,d[0],T,set(e.w).m.filter(k=>k!==e.k)),q=d[1]-d[2];if(b&&b.g.lo>q*1.5&&b.g.lo-q>15)pon('mal',(b.g.lo>=d[1]?65:35),t,`En el turno ${t}, ${con(e)} de ${n(e.w)} le quitó ${pc(q)} a ${n(d[0])}. ${mv(e.w,b.k)} le quitaba ${rango(b.g)}${b.g.lo>=d[1]?' y lo tumbaba':''}.`)}
+   if(d&&d[2]>0&&e.k!=='fakeout'&&e.k!=='knockoff'){const b=mejor(e.w,d[0],T,set(e.w).m.filter(k=>k!==e.k)),q=d[1]-d[2];if(b&&b.g.lo>q*1.5&&b.g.lo-q>15)pon('mal',(b.g.lo>=d[1]?65:35),t,`${con(e)} de ${n(e.w)} quitó ${pc(q)} a ${n(d[0])}.`,`${mv(e.w,b.k)} hacía ${rango(b.g)}${b.g.lo>=d[1]?` y debilitaba seguro a ${n(d[0])}`:''}.`)}
    // Golpes que tumban de una vez
-   for(const d of (e.d||[]).filter(d=>d[0]>9&&d[2]===0))pon('bien',d[1]>60?60:38,t,`${e.ded&&e.k?`Parece que ${con(e)}`:con(e)[0].toUpperCase()+con(e).slice(1)} de ${n(e.w)} tumbó a ${n(d[0])} en el turno ${t}${d[1]>98?' desde la vida completa':` cuando le quedaba un ${pc(d[1])}`}${orden(e.w,d[0],t)===0&&ms.every(z=>z.w!==d[0]||z.t!==t)?', antes de que pudiera atacar':''}.`)
+   for(const d of (e.d||[]).filter(d=>d[0]>9&&d[2]===0))pon('bien',d[1]>60?60:38,t,`${con(e)[0].toUpperCase()+con(e).slice(1)} de ${n(e.w)} debilitó a ${n(d[0])}${d[1]>98?' desde la vida completa':` con un ${pc(d[1])} de vida`}${orden(e.w,d[0],t)>0?', antes de que actuara':''}${e.ded?' (deducido por el daño)':''}.`)
   }
   // Cambiar y que el que entra se lleve el golpe
   for(const e of E.filter(e=>e.q==='e'&&e.w<10&&!act.includes(e.w)&&E.indexOf(e)<E.findIndex(x=>x.q==='m'))){const l=mm.filter(z=>z.w>9).flatMap(z=>(z.d||[]).filter(d=>d[0]===e.w).map(d=>[z,d])),q=l.reduce((a,[,d])=>a+d[1]-d[2],0);
-   if(q>=45)pon('mal',cae(e.w)?.t===t?75:45,t,`Meter a ${n(e.w)} en el turno ${t} salió caro: entró y perdió ${pc(q)} con ${y(l.map(([z])=>`${con(z)} de ${n(z.w)}`))}${cae(e.w)?.t===t?'. Cayó sin atacar':''}.`);
-   else if(!mm.some(z=>z.w>9&&z.d?.some(d=>d[0]===e.w)))pon('bien',22,t,`El cambio a ${n(e.w)} del turno ${t} salió limpio: entró sin perder vida.`)}
+   if(q>=45)pon('mal',cae(e.w)?.t===t?75:45,t,`El cambio a ${n(e.w)} costó ${pc(q)} de vida: recibió ${y(l.map(([z])=>`${con(z)} de ${n(z.w)}`))}${cae(e.w)?.t===t?' y cayó en ese turno':''}.`);
+   else if(!mm.some(z=>z.w>9&&z.d?.some(d=>d[0]===e.w)))pon('bien',22,t,`Cambio limpio: ${n(e.w)} entró sin recibir daño.`)}
   // Pudo protegerse
   for(const a of act){const k=E.find(e=>e.q==='k'&&e.w===a);if(!k||dichos.has('pro'+a)||E.some(e=>e.q==='m'&&e.w===a)||E.some(e=>e.q==='e'&&e.w===a))continue;const pr=set(a).m.find(esPro);if(!pr||!(reg(a).rl||es(reg(a),pr))||ms.some(e=>e.w===a&&e.t===t-1&&esPro(e.k)))continue;dichos.add('pro'+a);
-   pon('mal',psEn(T,a)<60?50:40,t,`${n(a)} cayó en el turno ${t} antes de moverse, con un ${pc(psEn(T,a))} al empezar. Lleva ${mov(pr)} y en ese turno no salió: le habría dado un turno más a ${n(act.find(b=>b!==a)??a)}.`)}
+   pon('mal',psEn(T,a)<60?50:40,t,`${n(a)} empezó el turno con un ${pc(psEn(T,a))} y cayó sin que se leyera ninguna acción suya.`,`${mov(pr)} evitaba ese KO y daba un turno más a ${n(act.find(b=>b!==a)??a)}.`)}
  }
  // Protecciones del rival en las que se perdió un ataque
- for(const r of suyos){const l=ms.filter(e=>e.w<10&&e.x?.some(z=>z[0]===r&&z[1]==='p'));if(l.length){const t=unicos(l.map(e=>e.t)),pr=de(r).filter(e=>esPro(e.k)).length;pon('mal',22+t.length*14,t[0],`${n(r)} se protegió de ${y(l.map(e=>`${con(e)} (turno ${e.t})`))}. ${t.length>1?'Repite la jugada: cuando vuelva a tener motivos para taparse, pega al otro.':pr===1&&de(r)[0]?.k&&esPro(de(r)[0].k)?`Fue lo primero que hizo al salir, algo normal en un Pokémon que quieres tumbar pronto.`:'Si ya sabes que lleva protección, reparte los dos ataques.'}`)}}
+ for(const r of suyos){const l=ms.filter(e=>e.w<10&&e.x?.some(z=>z[0]===r&&z[1]==='p'));if(l.length){const t=unicos(l.map(e=>e.t)),pr=de(r).filter(e=>esPro(e.k)).length;pon('mal',22+t.length*14,t[0],`${n(r)} bloqueó ${y(l.map(e=>`${con(e)} (T${e.t})`))} con su protección.`,t.length>1?'Repite el patrón: con amenaza de KO sobre él, ataca a su compañero.':pr===1&&de(r)[0]?.k&&esPro(de(r)[0].k)?'La usó en su primera acción: es la jugada más habitual al quedar amenazado.':'Con la protección ya vista, reparte los dos ataques entre objetivos.')}}
  // Suerte: se cuenta con lo que habría quitado el golpe
  const suerte=[];
  for(const e of ms){const T=ini(e.t);
-  for(const [w,q] of e.x||[])if(q==='e'&&ln(w)!==ln(e.w)){const g=e.k&&dano(e.w,w,e.k,T),ac=D.moves[e.k]?.q;if(!g||g.hi<12)continue;const mata=g.lo>=psEn(T,w);suerte.push({mia:w<10,peso:Math.min(100,(g.lo+g.hi)/2)+(mata?30:0),t:e.t,txt:`${con(e)} de ${n(e.w)} falló contra ${n(w)} en el turno ${e.t}${ac&&ac<100?` (acierta un ${ac} %)`:''}: le habría quitado ${rango(g)}${mata?' y lo tumbaba':''}`})}
-  for(const w0 of e.c||[]){const w=w0<0?e.d?.[0]?.[0]:w0,d=e.d?.find(d=>d[0]===w);if(!d||!e.k)continue;const g=dano(e.w,w,e.k,T);suerte.push({mia:w>9,peso:d[1]-d[2],t:e.t,txt:`${con(e)} de ${n(e.w)} fue crítico contra ${n(w)} en el turno ${e.t} y le quitó ${pc(d[1]-d[2])}${g?` (lo normal es ${rango(g)})`:''}`})}}
+  for(const [w,q] of e.x||[])if(q==='e'&&ln(w)!==ln(e.w)){const g=e.k&&dano(e.w,w,e.k,T),ac=D.moves[e.k]?.q;if(!g||g.hi<12)continue;const mata=g.lo>=psEn(T,w);suerte.push({mia:w<10,peso:Math.min(100,(g.lo+g.hi)/2)+(mata?30:0),t:e.t,txt:`${con(e)} de ${n(e.w)} falló contra ${n(w)}${ac&&ac<100?` (precisión: ${ac} %)`:''}. Daño perdido: ${rango(g)}${mata?', KO seguro':''}`})}
+  for(const w0 of e.c||[]){const w=w0<0?e.d?.[0]?.[0]:w0,d=e.d?.find(d=>d[0]===w);if(!d||!e.k)continue;const g=dano(e.w,w,e.k,T);suerte.push({mia:w>9,peso:d[1]-d[2],t:e.t,txt:`${con(e)} de ${n(e.w)} fue crítico contra ${n(w)}: ${pc(d[1]-d[2])}${g?` (sin crítico, ${rango(g)})`:''}`})}}
  suerte.sort((a,b)=>b.peso-a.peso);
  // Mega sin usar
  const mg=w=>{const r=reg(w);return D.mons.find(m=>m.of===r?.s&&m.st&&m.st===set(w).i)},usaMega=k=>todos(k).find(w=>tu.at(-1).mg?.includes(w));
- if(usaMega(0)===undefined){const a=mios.find(w=>mg(w)&&(reg(w).rl||reg(w).pt)&&de(w).length);if(a!==undefined)pon('mal',35,cae(a)?.t||ult,`${n(a)} llevaba su megapiedra, atacó ${de(a).length} ${uno(de(a).length,'vez','veces')} y no llegó a megaevolucionar.`)}
+ if(usaMega(0)===undefined){const a=mios.find(w=>mg(w)&&(reg(w).rl||reg(w).pt)&&de(w).length);if(a!==undefined)pon('mal',35,cae(a)?.t||ult,`${n(a)} actuó ${de(a).length} ${uno(de(a).length,'vez','veces')} con su megapiedra y no megaevolucionó.`)}
  // Control de velocidad
  const VEL=['tailwind','trickroom','icywind','electroweb','thunderwave','stringshot','scaryface','cottonspore'],cv=k=>ms.filter(e=>ln(e.w)===k&&VEL.includes(e.k)),antes1=(a,b)=>{let x=0,z=0;for(let t=a;t<=b;t++)for(const e of ms.filter(e=>e.t===t&&e.w>9&&!esPro(e.k)&&D.moves[e.k]?.r===0))for(const f of ms.filter(f=>f.t===t&&f.w<10&&D.moves[f.k]?.r===0)){z++;if(ms.indexOf(e)<ms.indexOf(f))x++}for(let t=a;t<=b;t++)for(const w of mios){const k=cae(w);if(k?.t===t&&!ms.some(e=>e.t===t&&e.w===w)){x++;z++}}return [x,z]};
  for(const e of cv(1).slice(0,1)){const [x,z]=antes1(e.t+1,Math.min(ult,e.t+(e.k==='trickroom'?4:3))),resp=todos(0).flatMap(w=>set(w).m.filter(k=>VEL.includes(k)||k==='taunt').map(k=>`${mov(k)} de ${n(w)}`)).slice(0,2);
-  if(z&&x/z>.5)pon('mal',40+x*8,e.t,`${mov(e.k)} de ${n(e.w)} (turno ${e.t}) te quitó la iniciativa: mientras duró, el rival se movió antes en ${x} de ${z} ${uno(z,'cruce','cruces')}. ${resp.length?`En tu equipo lo ${uno(resp.length,'contesta','contestan')} ${y(resp)}.`:'En tu equipo no hay nada que lo conteste: ni Viento Afín, ni Espacio Raro, ni Mofa.'}`)}
- for(const e of cv(0).filter(e=>e.k==='tailwind'||e.k==='trickroom').slice(0,1)){const h=ms.filter(x=>x.w<10&&x.t>=e.t&&x.t<e.t+(e.k==='trickroom'?5:4)),q=h.reduce((a,x)=>a+quita(x,1),0);pon(q>=90?'bien':'mal',q>=90?45:30,e.t,q>=90?`Aprovechaste ${mov(e.k)} de ${n(e.w)}: mientras duró hiciste ${pc(q)} de daño en total.`:`${mov(e.k)} de ${n(e.w)} (turno ${e.t}) no se aprovechó: mientras duró solo hiciste ${pc(q)} de daño en total.`)}
+  if(z&&x/z>.5)pon('mal',40+x*8,e.t,`${mov(e.k)} de ${n(e.w)} te quitó la iniciativa: el rival se movió antes en ${x} de ${z} ${uno(z,'cruce','cruces')} mientras duró.`,resp.length?`Respuesta en tu equipo: ${y(resp)}.`:'Tu equipo no tiene respuesta: ni Viento Afín, ni Espacio Raro, ni Mofa.')}
+ for(const e of cv(0).filter(e=>e.k==='tailwind'||e.k==='trickroom').slice(0,1)){const h=ms.filter(x=>x.w<10&&x.t>=e.t&&x.t<e.t+(e.k==='trickroom'?5:4)),q=h.reduce((a,x)=>a+quita(x,1),0);pon(q>=90?'bien':'mal',q>=90?45:30,e.t,q>=90?`${mov(e.k)} de ${n(e.w)} rindió: ${pc(q)} de daño mientras estuvo activo.`:`${mov(e.k)} de ${n(e.w)} rindió poco: ${pc(q)} de daño mientras estuvo activo.`)}
  // ---------- Quién hizo qué
  const tablaR=suyos.map(cuenta).sort((a,b)=>b.pega+b.ko.length*30-a.pega-a.ko.length*30),tablaY=mios.map(cuenta).sort((a,b)=>b.pega+b.ko.length*30-a.pega-a.ko.length*30),ver=tablaR[0]?.pega>0?tablaR[0]:null,clave=tablaY[0]?.pega>0?tablaY[0]:null;
  const verMov=ver?unicos(de(ver.w).filter(e=>quita(e,0)>0).map(e=>e.k)).filter(Boolean).map(k=>({k,q:de(ver.w).filter(e=>e.k===k).reduce((a,e)=>a+quita(e,0),0)})).sort((a,b)=>b.q-a.q):[];
@@ -101,56 +108,99 @@ function analizaPartida(R,{D,P,golpe,velo,stat,forma,elegido4,nom,mov,obj,tipo})
  if(mej&&actual&&puntos.length>1){
   const fuera=actual.l.filter(a=>!mej.l.includes(a)&&mios.includes(a)),dentro=mej.l.filter(a=>!actual.l.includes(a)),nota=hueco<.18||!fuera.length?'bien':hueco<.5?'regular':'mal';
   const mejorDe=a=>suyos.map(r=>({r,c:cruce.get(a+'-'+r)})).filter(x=>x.c.o).sort((a,b)=>b.c.n-a.c.n)[0],peorDe=a=>suyos.map(r=>({r,c:cruce.get(a+'-'+r)})).filter(x=>x.c.d).sort((a,b)=>a.c.n-b.c.n)[0];
-  const razon=[];for(const a of nota==='bien'?[]:fuera){const c=cuenta(a),p=peorDe(a);razon.push(`${n(a)} ${c.pega<1?'no llegó a quitar vida':`hizo ${pc(c.pega)} de daño`}${cae(a)?` y cayó en el turno ${cae(a).t}`:''}${p?`. Contra ${n(p.r)} lo tenía mal: ${mov(p.c.d.k)} le quita ${rango(p.c.d.g)}`:''}.`)}
-  for(const a of nota==='bien'?[]:dentro){const m=mejorDe(a);if(m)razon.push(`${n(a)} encajaba mejor: ${mv(a,m.c.o.k)} le quita ${rango(m.c.o.g)} a ${n(m.r)}${m.c.v>0?' y corre más':''}.`)}
-  if(nota==='bien')for(const a of mios.map(a=>({a,m:mejorDe(a)})).filter(x=>x.m&&x.m.c.o.g.lo>=50).sort((x,z)=>z.m.c.n-x.m.c.n).slice(0,2))razon.push(`${n(a.a)} tenía buen cruce con ${n(a.m.r)}: ${mv(a.a,a.m.c.o.k)} le quita ${rango(a.m.c.o.g)}.`);
+  const razon=[];for(const a of nota==='bien'?[]:fuera){const c=cuenta(a),p=peorDe(a);razon.push(`${n(a)} ${c.pega<1?'no hizo daño':`hizo ${pc(c.pega)} de daño`}${cae(a)?` y cayó en el turno ${cae(a).t}`:''}${p?`. Contra ${n(p.r)} estaba en desventaja: ${mov(p.c.d.k)} le hace ${rango(p.c.d.g)}`:''}.`)}
+  for(const a of nota==='bien'?[]:dentro){const m=mejorDe(a);if(m)razon.push(`${n(a)} mejoraba el grupo: ${mv(a,m.c.o.k)} hace ${rango(m.c.o.g)} a ${n(m.r)}${m.c.v>0?' y es más rápido':''}.`)}
+  if(nota==='bien')for(const a of mios.map(a=>({a,m:mejorDe(a)})).filter(x=>x.m&&x.m.c.o.g.lo>=50).sort((x,z)=>z.m.c.n-x.m.c.n).slice(0,2))razon.push(`${n(a.a)} tenía ventaja contra ${n(a.m.r)}: ${mv(a.a,a.m.c.o.k)} le hace ${rango(a.m.c.o.g)}.`);
   cuatro={nota,puesto:puntos.indexOf(actual)+1,de:puntos.length,fuera,dentro,razon,vistos:mios.length}
  }
  // ---------- La próxima vez
  let plan=null;
  if(mej&&riv0.length){
   const usar=cuatro?.nota==='bien'?actual.l:mej.l,par=[];for(let i=0;i<usar.length;i++)for(let j=i+1;j<usar.length;j++){const l=[usar[i],usar[j]];let s=0;for(const r of riv0){const v=l.map(a=>cruce.get(a+'-'+r).n).sort((a,b)=>b-a);s+=.7*v[0]+.3*v[1]}for(const [k,x] of AYUDA)if(l.some(a=>set(a).m.includes(k)))s+=x;par.push({l,s})}
-  const d=par.sort((a,b)=>b.s-a.s)[0].l,pasos=riv0.map(r=>{const o=d.map(a=>({a,c:cruce.get(a+'-'+r)})).filter(x=>x.c?.o).sort((a,b)=>b.c.o.g.lo-a.c.o.g.lo)[0];return o?{r,...o}:null}).filter(Boolean).sort((a,b)=>b.c.o.g.lo-a.c.o.g.lo).map(({r,a,c})=>`${n(r)}: ${mv(a,c.o.k)} de ${n(a)} le quita ${rango(c.o.g)}${c.v>0?', y atacas antes':c.v<0?', aunque se mueve antes que tú':''}.`);
-  const pro=riv0.filter(r=>de(r)[0]?.t===1&&esPro(de(r)[0].k));if(pro.length)pasos.push(`${y(pro.map(n))} se protegió en el turno 1: reparte los ataques en vez de ir los dos a por él.`);
+  const d=par.sort((a,b)=>b.s-a.s)[0].l,pasos=riv0.map(r=>{const o=d.map(a=>({a,c:cruce.get(a+'-'+r)})).filter(x=>x.c?.o).sort((a,b)=>b.c.o.g.lo-a.c.o.g.lo)[0];return o?{r,...o}:null}).filter(Boolean).sort((a,b)=>b.c.o.g.lo-a.c.o.g.lo).map(({r,a,c})=>`${n(r)}: ${mv(a,c.o.k)} de ${n(a)} hace ${rango(c.o.g)}${c.v>0?', y actúas antes':c.v<0?', pero actúa antes que tú':''}.`);
+  const pro=riv0.filter(r=>de(r)[0]?.t===1&&esPro(de(r)[0].k));if(pro.length)pasos.push(`${y(pro.map(n))} se protegió en el turno 1: reparte los dos ataques.`);
   plan={delante:d,detras:usar.filter(a=>!d.includes(a)),pasos,igual:d.every(a=>yo0.includes(a))}
  }
  // Cambios en el equipo: solo con movimientos que pueda aprender y con su porcentaje
  const cambios=[],RARO=/^(hyperbeam|gigaimpact|focuspunch|solarbeam|solarblade|skyattack|dreameater|selfdestruct|explosion|lastresort|futuresight|steelbeam|mindblown|belch|fakeout|firstimpression|suckerpunch|thunderclap|upperhand|meteorbeam|electroshot|skullbash|razorwind|blastburn|frenzyplant|hydrocannon|rockwrecker|roaroftime|prismaticlaser|eternabeam|meteorassault|synchronoise|finalgambit|memento|fling|naturalgift|snore|bounce|fly|dig|dive|phantomforce|shadowforce|beakblast|shelltrap|spitup|poltergeist|bloodmoon|gigatonhammer|doomdesire|outrage|petaldance|thrash|ragingfury|struggle)$/;
  for(const r of tablaR.filter(x=>x.pega>=40||x.ko.length).slice(0,2)){
   const l=T0.map(a=>({a,c:cruce.get(a+'-'+r.w)})).filter(x=>x.c.o).sort((a,b)=>b.c.o.g.lo-a.c.o.g.lo),m=l[0],bajo=m?(m.c.o.g.lo+m.c.o.g.hi)/2:0;
-  if(m&&bajo>=60){const usado=ms.some(e=>e.w===m.a&&e.k===m.c.o.k&&e.d?.some(d=>d[0]===r.w));if(!usado)cambios.push({w:m.a,txt:`Contra ${n(r.w)} ya tienes respuesta: ${mv(m.a,m.c.o.k)} de ${n(m.a)} le quita ${rango(m.c.o.g)}${D.moves[m.c.o.k].q<85&&D.moves[m.c.o.k].q?` (acierta un ${D.moves[m.c.o.k].q} %)`:''}${mios.includes(m.a)?' y en esta partida no llegó a usarse contra él':', pero no salió al campo'}.`});continue}
+  if(m&&bajo>=60){const usado=ms.some(e=>e.w===m.a&&e.k===m.c.o.k&&e.d?.some(d=>d[0]===r.w));if(!usado)cambios.push({w:m.a,txt:`Contra ${n(r.w)} ya tienes respuesta: ${mv(m.a,m.c.o.k)} de ${n(m.a)} hace ${rango(m.c.o.g)}${D.moves[m.c.o.k].q<85&&D.moves[m.c.o.k].q?` (acierta un ${D.moves[m.c.o.k].q} %)`:''}${mios.includes(m.a)?' y en esta partida no llegó a usarse contra él':', pero no salió al campo'}.`});continue}
   let b=null;for(const a of T0){const s=set(a);if(!(reg(a).rl||reg(a).pt))continue;for(const i of P[s.s].m){const k=D.mk[i],v=D.moves[k];if(!v||v.c==='-'||RARO.test(k)||s.m.includes(k)||v.q&&v.q<85)continue;const g=dano(a,r.w,k,null);if(g){const x=(g.lo+g.hi)/2;if(x>=55&&x>bajo+22&&(!b||x*(mios.includes(a)?1.15:1)>b.x))b={a,k,g,x:x*(mios.includes(a)?1.15:1)}}}}
   if(b&&!cambios.some(c=>c.w===b.a)){const s=set(b.a),cob=m=>todos(1).reduce((a,q)=>a+peso(q)*(mejor(b.a,q,null,m)?.g.hi||0),0),total=cob(s.m),q=s.m.filter(k=>!esPro(k)&&!ESTADO(k)&&k!=='fakeout').map(k=>({k,p:total-cob(s.m.filter(x=>x!==k))+(de(b.a).some(e=>e.k===k)?25:0)})).sort((a,b)=>a.p-b.p)[0];
-   if(q)cambios.push({w:b.a,txt:`Nadie de tus seis le quita más de ${m?Math.ceil(m.c.o.g.hi):0} % a ${n(r.w)}. Si ${n(b.a)} cambia ${mov(q.k)} por ${mov(b.k)}, le quita ${rango(b.g)}.`})}
+   if(q)cambios.push({w:b.a,txt:`Nadie de tus seis le quita más de ${m?Math.ceil(m.c.o.g.hi):0} % a ${n(r.w)}. Si ${n(b.a)} cambia ${mov(q.k)} por ${mov(b.k)}, hace ${rango(b.g)}.`})}
  }
  for(const a of mios.filter(a=>reg(a).pt)){const k=por(a);if(k===null||k===undefined||k<10)continue;const s=set(a),v=vel(a),vr=vel(k);if(v>vr||s.p[5]>=32)continue;
-  for(let p=s.p[5]+1;p<=32;p++)if(velo({...s,p:[...s.p.slice(0,5),p]},{},{bo:[0,0,0,0,0,0],mg:mg(a)?1:0})>vr){const f=p-s.p[5];if(f<=14){const de0=[0,2,4].sort((x,z)=>s.p[z]-s.p[x])[0];if(s.p[de0]>=f)cambios.push({w:a,txt:`${n(a)} se queda a ${vr-v+1} ${uno(vr-v+1,'punto','puntos')} de velocidad de ${n(k)}, que lo tumbó. Pasar ${f} ${uno(f,'punto','puntos')} de ${['PS','','Defensa','','Def. Esp.'][de0]} a Velocidad hace que ataque antes${reg(k).ic?'':' (si lleva el set más usado)'}.`})}break}}
+  for(let p=s.p[5]+1;p<=32;p++)if(velo({...s,p:[...s.p.slice(0,5),p]},{},{bo:[0,0,0,0,0,0],mg:mg(a)?1:0})>vr){const f=p-s.p[5];if(f<=14){const de0=[0,2,4].sort((x,z)=>s.p[z]-s.p[x])[0];if(s.p[de0]>=f)cambios.push({w:a,txt:`${n(a)} se queda a ${vr-v+1} ${uno(vr-v+1,'punto','puntos')} de velocidad de ${n(k)}, que lo debilitó. Pasar ${f} ${uno(f,'punto','puntos')} de ${['PS','','Defensa','','Def. Esp.'][de0]} a Velocidad hace que ataque antes${reg(k).ic?'':' (si lleva el set más usado)'}.`})}break}}
+ // ---------- Cifras del combate
+ const activos=x=>[...x.T.a[0],...x.T.a[1].map(i=>i+10)],suma=l=>l.reduce((a,b)=>a+b,0),estadoDe=x=>activos(x).map(w=>({w,q:accionDe(x.T,x.t,w)}));
+ const lectura=(()=>{const l=turnos.filter(x=>x.t>0).flatMap(estadoDe).filter(z=>['actua','sinleer'].includes(z.q));return {de:l.length,si:l.filter(z=>z.q==='actua').length}})();
+ const fallado=e=>e.f||!e.d?.length&&e.x?.some(x=>x[1]==='e'),parado=e=>!!e.x?.some(x=>x[1]==='p');
+ const ficha=w=>{const u=de(w),c=cuenta(w),mo=unicos(u.map(e=>e.k).filter(Boolean)).map(k=>({k,n:u.filter(e=>e.k===k).length}));return {...c,recibe:suma(ms.flatMap(e=>(e.d||[]).filter(d=>d[0]===w).map(d=>d[1]-d[2]))),cae:cae(w)?.t||0,campo:turnos.filter(x=>x.t>0&&(activos(x).includes(w)||x.ev.some(e=>e.w===w&&(e.q==='m'||e.q==='e')))).length,fallos:u.filter(fallado).length,parados:u.filter(parado).length,pro:u.filter(e=>esPro(e.k)).length,entra:ev.filter(e=>e.q==='e'&&e.w===w&&e.t>1).length,mo}};
+ const cifras={yo:tablaY.map(x=>ficha(x.w)),riv:tablaR.map(x=>ficha(x.w))},porTurno=turnos.filter(x=>x.t>0).map(x=>({t:x.t,hace:suma(x.ev.filter(e=>e.q==='m'&&e.w<10).map(e=>quita(e,1))),recibe:suma(x.ev.filter(e=>e.q==='m'&&e.w>9).map(e=>quita(e,0)))}));
+ const total={hace:suma(cifras.yo.map(x=>x.pega)),recibe:suma(cifras.riv.map(x=>x.pega)),ko:suyos.filter(cae).length,caen:mios.filter(cae).length};
+ // Iniciativa: solo cuentan los cruces con la misma prioridad, los que decide la velocidad
+ const cruces=turnos.flatMap(x=>{const m=ms.filter(e=>e.t===x.t&&e.k&&!e.ded);return m.filter(e=>e.w<10).flatMap(a=>m.filter(b=>b.w>9&&D.moves[b.k].r===D.moves[a.k].r&&!esPro(b.k)).map(b=>ms.indexOf(a)<ms.indexOf(b)))}),inicia={si:cruces.filter(Boolean).length,de:cruces.length};
+ const entero=x=>estadoDe(x).every(z=>z.q!=='sinleer');
+ // Cada protección mía: «para» si bloqueó algo, «vacia» si el rival fue a por el otro o no atacó. Con acciones sin leer no se juzga
+ const protes=ms.filter(e=>e.w<10&&esPro(e.k)&&!e.f).map(e=>{const x=turnos.find(x=>x.t===e.t),a=ms.filter(z=>z.t===e.t&&z.w>9&&!ESTADO(z.k)),para=a.some(z=>z.x?.some(q=>q[0]===e.w&&q[1]==='p')||amplio(z.k,x?.T));return {w:e.w,t:e.t,q:para?'para':x&&entero(x)&&a.every(z=>z.d?.length||z.x?.length)?'vacia':''}});
+ const golpesR=ms.filter(e=>e.w>9&&e.k).map(e=>({e,q:quita(e,0)})).filter(x=>x.q>0),fisico=suma(golpesR.filter(x=>D.moves[x.e.k].c==='P').map(x=>x.q)),especial=suma(golpesR.filter(x=>D.moves[x.e.k].c==='S').map(x=>x.q));
+ // ---------- Turnos decisivos: donde más cambió la ventaja, y qué había mejor si los datos lo dicen
+ const banca=T=>todos(0).filter(w=>mios.includes(w)&&!T.a[0].includes(w)&&psEn(T,w)>0&&(dorso.includes(w)||yo0.includes(w)));
+ function alternativa(x){
+  const f=F.filter(f=>f.tipo==='mal'&&f.t===x.t&&f.alt).sort((a,b)=>b.peso-a.peso)[0];if(f)return f.alt;
+  const malos=x.ev.filter(e=>e.q==='m'&&e.w>9&&e.k&&quita(e,0)>=20).sort((a,b)=>quita(b,0)-quita(a,0));
+  for(const e of malos){const ps=psEn(x.T,e.w);for(const a of x.T.a[0]){const b=mejor(a,e.w,x.T);if(b&&b.g.lo>=ps&&orden(a,e.w,x.t)>0&&!ms.some(m=>m.t===x.t&&m.w===a&&m.d?.some(d=>d[0]===e.w)))return `${mv(a,b.k)} de ${n(a)} debilitaba a ${n(e.w)} antes de que actuara (${rango(b.g)}).`}}
+  for(const e of malos){const d=e.d.filter(d=>d[0]<10).sort((a,b)=>b[1]-b[2]-a[1]+a[2])[0],w=d[0];if(!x.T.a[0].includes(w))continue;
+   const p=set(w).m.find(esPro);if(p&&!ms.some(m=>m.w===w&&esPro(m.k)&&(m.t===x.t-1||m.t===x.t))&&(reg(w).rl||es(reg(w),p)))return `${mov(p)} con ${n(w)} evitaba ${con(e)} de ${n(e.w)} (${pc(d[1]-d[2])}).`;
+   const z=banca(x.T).map(b=>({b,g:dano(e.w,b,e.k,x.T)})).map(o=>({...o,v:o.g?(o.g.lo+o.g.hi)/2:0})).sort((a,b)=>a.v-b.v)[0];if(z&&z.v<=35&&z.v<(d[1]-d[2])*.6)return `Cambiar ${n(w)} por ${n(z.b)} reducía el golpe de ${n(e.w)} a ${z.g?rango(z.g):'0 %'}.`}
+  return ''}
+ const opciones=x=>x.T.a[0].flatMap(a=>x.T.a[1].map(i=>i+10).map(r=>({a,r,b:mejor(a,r,x.T),d:mejor(r,a,x.T,reg(r).v||[])||mejor(r,a,x.T),ps:psEn(x.T,r)}))).filter(o=>o.b||o.d);
+ const claveT=[...turnos].filter(x=>x.t>0&&Math.abs(x.dif)>=.3).sort((a,b)=>Math.abs(b.dif)-Math.abs(a.dif)).slice(0,3).sort((a,b)=>a.t-b.t).map(x=>{const m=x.ev.filter(e=>e.q==='m'&&quita(e,ln(e.w)?0:1)>=8).sort((a,b)=>ms.indexOf(a)-ms.indexOf(b)),k=x.ev.filter(e=>e.q==='k'&&!m.some(z=>z.d.some(d=>d[0]===e.w&&!d[2])));
+  return {t:x.t,dif:x.dif,van:x.van,hechos:[...m.map(accion),...k.map(e=>`${n(e.w)} cayó`)],alt:x.dif<0?alternativa(x):'',op:x.dif<0?opciones(x):[]}});
+ // ---------- Claves para mejorar: de 3 a 5, cada una con la cifra de la que sale
+ const claves=[],clv=(peso,titulo,txt)=>claves.push({peso,titulo,txt});
+ {const tengo=(...k)=>todos(0).flatMap(w=>set(w).m.filter(m=>k.includes(m)).map(m=>`${mov(m)} de ${n(w)}`)),inti=todos(0).filter(w=>set(w).a==='intimidate').map(n);
+  for(const w of mios){const p=protes.filter(x=>x.w===w),v=p.filter(x=>x.q==='vacia');if(v.length&&(v.length>1||p.length===1))clv(38+v.length*16,'Protección sin ataque que parar',`Protegiste con ${n(w)} en ${v.length} de ${p.length} ${uno(p.length,'turno','turnos')} en los que el rival no lo atacó (T${v.map(x=>x.t).join(', T')}). Valora atacar o cambiar.`)}
+  const tp=fisico+especial,f=fisico>=especial,parte=tp?Math.round(Math.max(fisico,especial)/tp*100):0;
+  if(tp>=100&&parte>=60){const res=f?[...tengo('reflect','auroraveil','willowisp'),...(inti.length?[`Intimidación de ${y(inti)}`]:[])]:tengo('lightscreen','auroraveil','snarl');clv(48+(parte-60)/2,f?'Daño físico recibido':'Daño especial recibido',`El ${parte} % del daño recibido fue ${f?'físico':'especial'}. ${res.length?`En tu equipo lo reduce ${y(res.slice(0,2))}.`:f?'Considera Reflejo, Intimidación o quemar al atacante.':'Considera Pantalla de Luz, Chaleco Asalto o más puntos en Def. Esp.'}`)}
+  if(inicia.de>=4&&inicia.si/inicia.de<=.4){const v=tengo('tailwind','trickroom','icywind','electroweb');clv(60,'Iniciativa',`Actuaste después en ${inicia.de-inicia.si} de ${inicia.de} cruces de velocidad. ${v.length?`Control de velocidad disponible: ${y(v.slice(0,3))}.`:'Tu equipo no tiene control de velocidad: valora Viento Afín, Espacio Raro o Viento Hielo.'}`)}
+  const at=ms.filter(e=>e.w<10&&e.k&&!ESTADO(e.k)),pa=at.filter(parado);if(pa.length>1||at.length<7&&pa.length)clv(34+pa.length*10,'Ataques bloqueados',`${pa.length} de tus ${at.length} ataques ${uno(pa.length,'chocó','chocaron')} con una protección (T${unicos(pa.map(e=>e.t)).join(', T')}). Cuando un rival esté amenazado de KO, dirige uno de los dos ataques a su compañero.`);
+  const fa=at.filter(fallado);if(fa.length&&fa.some(e=>D.moves[e.k].q&&(D.moves[e.k].q<90||fa.length>1&&D.moves[e.k].q<100))){const k=unicos(fa.map(e=>e.k));clv(26+fa.length*9,'Precisión',`Fallaste ${fa.length} de ${at.length} ataques (${y(k.map(k=>`${mov(k)}, ${D.moves[k].q||100} %`))}). Si el turno es decisivo, prioriza un ataque con más precisión.`)}
+  const resto=F.filter(f=>f.tipo==='mal'&&f.peso>=90).sort((a,b)=>b.peso-a.peso)[0];if(resto)clv(82,'Remates pendientes',resto.txt);
+  if(ver&&total.recibe>=80&&ver.pega/total.recibe>=.45){const o=todos(0).map(a=>({a,c:cruce.get(a+'-'+ver.w)})).filter(x=>x.c.o).sort((a,b)=>(b.c.o.g.lo+(mios.includes(b.a)?20:0))-(a.c.o.g.lo+(mios.includes(a.a)?20:0)))[0];clv(58,'Amenaza principal',`${n(ver.w)} hizo el ${Math.round(ver.pega/total.recibe*100)} % del daño recibido. ${o?`Mejor respuesta: ${mv(o.a,o.c.o.k)} de ${n(o.a)} (${rango(o.c.o.g)}).`:'Ninguno de tus seis le hace daño: valora un cambio en el equipo.'}`)}
+  const caro=F.filter(f=>f.tipo==='mal'&&f.hecho.startsWith('El cambio a')).sort((a,b)=>b.peso-a.peso)[0];if(caro)clv(52,'Cambios',`${caro.hecho} Entra con protección del compañero o tras un KO.`);
+  const mega=F.find(f=>f.hecho.includes('no megaevolucionó'));if(mega)clv(46,'Megaevolución',mega.hecho+' Úsala en el primer turno en que ataque.');
+  const floj=F.filter(f=>f.tipo==='mal'&&f.alt.startsWith('')&&/ hacía /.test(f.alt)).sort((a,b)=>b.peso-a.peso)[0];if(floj)clv(50,'Elección de ataque',`Turno ${floj.t}: ${floj.txt}`);
+  if(cuatro&&cuatro.nota!=='bien'&&cuatro.dentro.length)clv(44,'Elección de los cuatro',`${y(cuatro.dentro.map(n))} por ${y(cuatro.fuera.map(n))} mejoraba los cruces contra este equipo.`);
+  // Con pocos fallos claros, lo siguiente que más se nota
+  const sinLeer=w=>turnos.filter(x=>x.t>0&&activos(x).includes(w)&&accionDe(x.T,x.t,w)==='sinleer').length,poco=cifras.yo.filter(x=>x.campo>=3&&x.usos&&sinLeer(x.w)<2).sort((a,b)=>a.pega/a.campo-b.pega/b.campo)[0];if(poco&&poco.pega<50&&poco.pega/poco.campo<15)clv(20,'Aportación baja',`${n(poco.w)} hizo ${pc(poco.pega)} de daño en ${poco.campo} turnos en el campo. Comprueba que su apoyo compensa ese hueco.`);
+  if(R.res==='G'&&(!total.caen||total.recibe<80))clv(8,'Plan que repetir',`Solo recibiste ${pc(total.recibe)} de daño. Repite esta salida contra equipos parecidos.`);
+  const bt=[...porTurno].sort((a,b)=>b.hace-a.hace)[0];if(bt?.hace>30)clv(6,'Mejor turno',`El turno ${bt.t} concentró ${pc(bt.hace)} de los ${pc(total.hace)} de daño. Busca esa misma posición antes en el combate.`);
+  const pt=[...porTurno].sort((a,b)=>b.recibe-a.recibe)[0];if(pt?.recibe>30)clv(7,'Turno más caro',`En el turno ${pt.t} recibiste ${pc(pt.recibe)} de daño, el máximo del combate. Antes de ese turno, valora proteger o cambiar.`);
+  if(plan)clv(5,'Salida recomendada',`Contra este equipo: ${y(plan.delante.map(n))} de salida${plan.detras.length?` y ${y(plan.detras.map(n))} detrás`:''}.`)}
+ claves.sort((a,b)=>b.peso-a.peso);const fuertes=claves.filter(c=>c.peso>=20).length;claves.splice(Math.max(3,Math.min(5,fuertes)));
  // ---------- Resumen
  const quedan=mios.filter(w=>psEn(tu.at(-1),w)>0&&!cae(w)).length+(4-mios.length),quedanR=suyos.filter(w=>psEn(tu.at(-1),w)>0&&!cae(w)).length+(4-suyos.length),resumen=[];
  const min=Math.min(...turnos.map(x=>x.van),0),dTurnos=`${ult} ${uno(ult,'turno','turnos')}`;
- if(R.res==='G')resumen.push(R.ret?`Ganaste en ${dTurnos}: el rival se retiró.`:`Ganaste en ${dTurnos} con ${quedan} de 4 en pie.`,min<-.6?'Llegaste a ir por detrás y le diste la vuelta.':'');
- else if(R.res==='P')resumen.push(R.ret?`Perdiste en ${dTurnos}: te retiraste cuando al rival le ${uno(quedanR,'quedaba','quedaban')} ${quedanR} Pokémon.`:`Perdiste en ${dTurnos}; al rival le quedaban ${quedanR}.`);else resumen.push(`Partida de ${dTurnos} sin final leído.`);
- if(clave&&(R.res!=='P'||clave.pega>120))resumen.push(`${n(clave.w)} fue ${R.res==='P'?'quien más aportó':'la clave'}: ${pc(clave.pega)} de daño${clave.ko.length?` y ${clave.ko.length} ${uno(clave.ko.length,'debilitado','debilitados')}`:''}.`);
- if(ver&&R.res!=='G')resumen.push(`El problema fue ${n(ver.w)}: te quitó ${pc(ver.pega)} de vida${ver.ko.length?` y tumbó a ${y(ver.ko.map(n))}`:''}.`);
+ if(R.res==='G')resumen.push(R.ret?`Victoria en ${dTurnos} por retirada del rival.`:`Victoria en ${dTurnos} con ${quedan} de 4 Pokémon en pie.`,min<-.6?'Remontada: llegaste a ir en desventaja.':'');
+ else if(R.res==='P')resumen.push(R.ret?`Derrota en ${dTurnos} por retirada, con ${quedanR} Pokémon rivales en pie.`:`Derrota en ${dTurnos}. Al rival le quedaban ${quedanR} Pokémon.`);else resumen.push(`Combate de ${dTurnos} sin resultado leído.`);
+ if(clave)resumen.push(`Mayor aportación: ${n(clave.w)} (${pc(clave.pega)} de daño${clave.ko.length?`, ${clave.ko.length} KO`:''}).`);
+ if(ver)resumen.push(`Mayor amenaza: ${n(ver.w)} (${pc(ver.pega)}${ver.ko.length?`, ${ver.ko.length} KO`:''}).`);
  const buena=suerte.filter(s=>s.mia),mala=suerte.filter(s=>!s.mia),sb=buena.reduce((a,s)=>a+s.peso,0),sm=mala.reduce((a,s)=>a+s.peso,0);
- if(R.res==='G'&&sb>sm+70)resumen.push('La suerte ayudó: mira los fallos del rival antes de repetir el plan tal cual.');if(R.res==='P'&&sm>sb+90)resumen.push('La suerte también pesó, y no fue solo cosa de tus jugadas.');
- // El turno clave
- let giro=null;const cruza=turnos.find((x,i)=>x.van<-.3&&turnos.slice(i).every(z=>z.van<-.15)),elige=R.res==='G'?(peor?.dif<-.35?peor:null):cruza||(peor?.dif<-.15?peor:null);
- const detalle=x=>{const malos=x.ev.filter(e=>e.q==='m'&&e.w>9&&quita(e,0)>=8).sort((a,b)=>quita(b,0)-quita(a,0)),b=x.ev.filter(e=>e.q==='m'&&e.w<10&&quita(e,1)>=8).sort((a,b)=>quita(b,1)-quita(a,1)),op=x.T.a[0].flatMap(a=>x.T.a[1].map(i=>i+10).map(r=>({a,r,b:mejor(a,r,x.T),d:mejor(r,a,x.T,reg(r).v||[])||mejor(r,a,x.T),ps:psEn(x.T,r),pa:psEn(x.T,a),v:orden(a,r,x.t)}))).filter(o=>o.b||o.d);return {malos:malos.map(accion),buenos:b.map(accion),op}};
- if(elige){const d=detalle(elige),v=elige.van;giro={t:elige.t,tipo:R.res==='G'?'susto':'giro',frases:d.malos,tuyo:d.buenos,op:d.op,queda:v<-.4?'Desde ahí ibas por detrás.':v>.4?'Aun así seguías por delante.':'La partida quedó igualada.'}}
- const mejorTurno=top?.dif>.3?{t:top.t,frases:detalle(top).buenos}:null;
+ if(R.res==='G'&&sb>sm+70)resumen.push('El azar te favoreció: revisa los fallos del rival antes de repetir el plan.');if(R.res==='P'&&sm>sb+90)resumen.push('El azar fue en contra y pesó en el resultado.');
  // ---------- Turno a turno
  const CL={Sun:'sol',Rain:'lluvia',Sand:'tormenta de arena',Snow:'nieve',Grassy:'Campo de Hierba',Electric:'Campo Eléctrico',Psychic:'Campo Psíquico',Misty:'Campo de Niebla'},ES=['','Ataque','Defensa','At. Esp.','Def. Esp.','Velocidad'];
  const linea=e=>{
-  if(e.q==='m'){const d=(e.d||[]).map(d=>({w:d[0],de:d[1],a:d[2],ap:d[3]})),x=(e.x||[]).map(([w,q])=>({w,q}));return {w:e.w,k:e.k,txt:e.k?mov(e.k):'Ataque sin leer',ok:e.w>9&&!!e.k&&!e.ded,ded:!!e.ded,crit:!!e.c,d,x}}
+  if(e.q==='m'){const d=(e.d||[]).map(d=>({w:d[0],de:d[1],a:d[2],ap:d[3]})),x=(e.x||[]).map(([w,q])=>({w,q}));return {w:e.w,k:e.k,txt:e.k?mov(e.k):'Ataque sin leer',ok:e.w>9&&!!e.k&&!e.ded,ded:!!e.ded,crit:!!e.c,falla:!!e.f,d,x}}
   if(e.q==='e')return e.t<2&&(yo0.includes(e.w)||riv0.includes(e.w))?null:{w:e.w,nota:'entra'};if(e.q==='g')return {w:e.w,nota:'megaevoluciona'};
   if(e.q==='o')return {w:e.w,nota:(e.f?'pierde ':'')+obj(e.i)};if(e.q==='s'&&e.st)return {w:e.w,nota:({par:'queda paralizado',brn:'se quema',psn:'se envenena'})[e.st]};
-  if(e.q==='c')return {nota:e.f?`Se acaba ${CL[e.v]}`:`Empieza ${CL[e.v]}`};if(e.q==='r')return {w:e.w,nota:'retrocede y no ataca'};
+  if(e.q==='c')return {nota:e.f?`Se acaba ${CL[e.v]}`:`Empieza ${CL[e.v]}`};if(e.q==='r')return {w:e.w,nota:'retrocede y pierde el turno'};
   if(e.q==='b'&&Math.abs(e.x))return {w:e.w,nota:`${e.x>0?'+':'−'}${Math.abs(e.x)} ${ES[e.s]}`};
   if(e.q==='k'&&!ms.some(m=>m.t===e.t&&m.d?.some(d=>d[0]===e.w&&!d[2])))return {w:e.w,nota:'cae'};
   if(e.q==='h'&&Math.abs(e.de-e.a)>=4)return {w:e.w,nota:e.a>e.de?`recupera ${pc(e.a-e.de)}`:`pierde ${pc(e.de-e.a)}`};return null};
- const paso=[{t:0,l:ev.filter(e=>e.t===0&&e.q!=='e').map(linea).filter(Boolean)},...turnos.map(x=>({t:x.t,l:x.ev.map(linea).filter(Boolean),van:x.van,dif:x.dif}))].filter(x=>x.l.length);
- F.sort((a,b)=>b.peso-a.peso);const usados=new Set,saca=(tipo,max)=>F.filter(f=>f.tipo===tipo).filter(f=>{const c=f.txt.slice(0,46);if(usados.has(c))return false;usados.add(c);return true}).slice(0,max);
- const conf=suyos.reduce((a,w)=>a+(reg(w).v?.length||0),0),fiable=[`${conf} ${uno(conf,'movimiento rival confirmado','movimientos rivales confirmados')} ✓`,mios.some(w=>!reg(w).pt)?'tus puntos son estimados (guarda este equipo en la web para afinar)':'con tus puntos reales','los puntos del rival son estimados'];
- return {R,resumen:resumen.filter(Boolean),yo0,riv0,dorso,mios,suyos,tablaR,tablaY,ver,verMov,giro,mejorTurno,mal:saca('mal',4),bien:saca('bien',3).filter((f,i)=>f.peso>30||!i),suerte:suerte.filter(s=>s.peso>=20).slice(0,3),cuatro,plan,cambios:cambios.slice(0,3),paso,fiable,n,mv}
+ const paso=[{t:0,l:ev.filter(e=>e.t===0&&e.q!=='e').map(linea).filter(Boolean)},...turnos.map(x=>({t:x.t,l:[...x.ev.map(linea).filter(Boolean),...(x.t>0?estadoDe(x).filter(z=>z.q==='sinleer').map(z=>({w:z.w,nota:'acción sin leer'})):[])],van:x.van,dif:x.dif}))].filter(x=>x.l.length);
+ F.sort((a,b)=>b.peso-a.peso);const usados=new Set,saca=(tipo,max)=>F.filter(f=>f.tipo===tipo).filter(f=>{const c=f.t+f.txt.slice(0,46);if(usados.has(c))return false;usados.add(c);return true}).slice(0,max);
+ const conf=suyos.reduce((a,w)=>a+(reg(w).v?.length||0),0),fiable=[...(lectura.de?[`${lectura.si} de ${lectura.de} acciones leídas (${Math.round(lectura.si/lectura.de*100)} %)`]:[]),`${conf} ${uno(conf,'movimiento rival confirmado','movimientos rivales confirmados')} ✓`,...(R.yo.some(r=>r?.dp)?R.yo.filter(r=>r?.dp).map(r=>`${nom(r.s)}: el juego marca ${r.dp[0]} PS y tu equipo guardado, ${r.dp[1]}; actualízalo en Mi equipo`):[mios.some(w=>!reg(w).pt&&!reg(w).p?.some(Boolean))?'faltan puntos en tu equipo guardado':mios.some(w=>!reg(w).pt)?`revisa en Mi equipo los puntos de ${y(mios.filter(w=>!reg(w).pt).map(n))}: los PS del juego no coincidían`:'con tus puntos reales']),'los puntos del rival son estimados'];
+ return {R,resumen:resumen.filter(Boolean),yo0,riv0,dorso,mios,suyos,cifras,total,porTurno,inicia,protes,lectura,claveT,claves,mal:saca('mal',4),bien:saca('bien',3).filter((f,i)=>f.peso>30||!i),suerte:suerte.filter(s=>s.peso>=20).slice(0,3),cuatro,plan,cambios:cambios.slice(0,3),paso,fiable,n,mv}
 }
