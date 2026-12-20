@@ -99,3 +99,10 @@
 #dlg #dl .resultadosFicha{max-height:none;overflow-y:auto}
 #dlg .buscaFicha input{height:44px;min-height:44px}
 #dlg .buscaFicha button{height:44px;min-height:44px}
+
+.marcaNat{display:inline-grid;place-items:center;vertical-align:middle;margin-left:2px;width:15px;height:15px;border-radius:4px;font:bold 10px/1 sans-serif}
+.marcaNat.sube{background:#37d6a0;color:#10261c}
+.marcaNat.baja{background:#ff7d8a;color:#33060d}
+#fichaEquipo .puntosFicha label{grid-template-columns:86px minmax(0,1fr) 30px 42px}
+#dl .editor4 .pt{grid-template-columns:86px 40px minmax(0,1fr) 40px 32px}
+@media(max-width:365px){#dl .editor4 .pt{grid-template-columns:82px 32px minmax(0,1fr) 32px 28px}}
