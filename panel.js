@@ -7,7 +7,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
  const enviarEquipos=()=>PC+'#panel?equipos='+encodeURIComponent(JSON.stringify(teams.filter(t=>t.mons.length&&(t.reg||'M-D')===M.reg).slice(0,40).map(codifica)));
 
  // ---------- Los datos de un equipo, uno por uno, para comprobar que son los del juego. Lo supuesto lleva ≈
- const naturaleza=n=>{const m=k=>Math.sign(stat({b:[0,90,90,90,90,90]},{n},k)-110),u=[1,2,3,4,5].find(k=>m(k)>0),d=[1,2,3,4,5].find(k=>m(k)<0),C=['PS','Ataque','Defensa','At. Esp.','Def. Esp.','Velocidad'];return u?'+<span>'+C[u]+'</span> −<span>'+C[d]+'</span>':'Neutra'};
+ const naturaleza=n=>{const m=k=>Math.sign(stat({b:[0,90,90,90,90,90]},{n},k)-110),u=[1,2,3,4,5].find(k=>m(k)>0),d=[1,2,3,4,5].find(k=>m(k)<0),C=['PS','Ataque','Defensa','At. Esp.','Def. Esp.','Velocidad'];return u?'<strong class="natMas">+<span>'+C[u]+'</span></strong> <strong class="natMenos">−<span>'+C[d]+'</span></strong>':'Neutra'};
  const fichaDatos=x=>{const q=c=>x.du.includes(c)?'<i title="Sin confirmar">≈ </i>':'',e=x.du.includes('n')||x.du.includes('p')?'<i title="Sin confirmar">≈</i>':'',m=forma(x,!!x.mg);return `<div class="box pa-dato" data-s="${esc(x.s)}"><h4>${esc(nom(x.s))}</h4><p>${q('a')}<b>${esc(D.abil[x.a]?.e||'')}</b> · ${q('i')}<span>${esc(D.items[x.i]?.e||'Sin objeto')}</span></p><p>${q('m')}${x.m.filter(Boolean).map(k=>esc(mov(k))).join(' · ')}</p><p>${q('n')}${naturaleza(x.n)}</p><dl>${['PS','Atq','Def','At. E','Def. E','Vel'].map((c,k)=>`<div><dt>${c}</dt><dd>${e}${stat(m,x,k)}</dd></div>`).join('')}</dl></div>`};
  const fichasDe=t=>t.mons.map(x=>fichaDatos(completaSet(x))).join('');
 
