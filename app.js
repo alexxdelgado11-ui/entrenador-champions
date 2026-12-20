@@ -755,7 +755,7 @@ const seisOk=b=>Array.from({length:6},(_,i)=>{const x=Array.isArray(b)?b[i]:null
 const torT=e=>{const p=e.ins&&new Date(e.ins)>new Date(),[a,b,h]=dd(p?e.ins:e.t),s=estado(e);return `<article class="po to1"><div class="to2"><span class="fe1"><b data-nt>${a}</b><span data-nt>${b}</span></span><div><small>${p?'Se abre la inscripción':'Próximo torneo'}</small><h3 data-nt>${esc(nomT(e.n))}</h3></div></div><p><b>${cuando(p?e.ins:e.t)}</b> · <span data-nt>${h}</span></p><span class="row">${paisT(e.pais)}<a class="bt v" href="${esc(e.url)}" target="_blank" rel="noopener">${s==='abierta'?'Apuntarme':'Ver torneo'}</a></span><button class="lk" data-ir="calendario">Ver todos los torneos</button></article>`};
 function inicio(){desmonta7();const c=$('#in'),bo=seisOk(U.bo??ls.g('borr',null)),hay=bo.filter(Boolean).length,six=bo.map(x=>{if(!x)return {m:null};const m=forma(deMon(x));return {m,ms:!!m.of}}),T=vivos(),ofi=T.find(e=>e.of&&e.ins&&new Date(e.ins)-Date.now()<4*864e5)||T.find(e=>e.of&&new Date(e.t)-Date.now()<8*864e5)||T.find(e=>estado(e)==='abierta')||T[0],n=NOT[0],id=resumenComunidad().codigos,top=M.uso.slice(0,5),pc=(NV.paises||[]).filter(p=>p.resumen);
  c.innerHTML=`<div class="hero"><div class="he"><h2>${hay===6?'Equipo completo':hay?`Van ${hay} de 6`:'Crea tu equipo'}</h2><p>La página fácil para jugar a Pokémon Champions: crea tu equipo, copia equipos con ID y mira cuánto daño haces. Sin palabras raras.</p><div class="row"><button class="go" id="i-a">${hay?'Seguir eligiendo':'Crear mi equipo'}</button><button class="gh" id="i-e">${hay?'Vaciar':'Copiar uno ya hecho'}</button></div></div><canvas id="i-c" aria-hidden="true"></canvas><div class="sr">${six.map((o,i)=>`<button data-mi="${i}">${o.m?esc(o.m.e):'Elegir Pokémon'}</button>`).join('')}</div></div>
- <div class="row pc7"><a class="bt v" href="#practica">Practicar contra la máquina</a><a class="bt" href="#ruta">Ruta a ranked</a><a class="bt entra-live" href="#directos">Ver daño en directo OBS</a><a class="bt" href="#ia">Pregunta a una IA</a><a class="bt" href="#aprende">Aprende jugando</a></div>
+ <div class="row pc7"><a class="bt v" href="#practica">Practicar contra la máquina</a><a class="bt" href="#ruta">Ruta a ranked</a><a class="bt entra-live" href="#directos">Ver daño en directo OBS</a><a class="bt" href="#velocidades">Velocidades</a><a class="bt" href="#pokedex">Pokédex</a></div>
  <div class="mos">
  <article class="po lim an" id="i-comunidad" data-ir="copiar"><h3>Equipos de la comunidad</h3><p>${id?`<b>${id}</b> <span>códigos para copiar.</span>`:'Elige el que te guste y empieza a jugar.'}</p>
  <div id="i-seis"></div>
@@ -1970,7 +1970,7 @@ function pintaTab(){try{V[U.tab]()}catch(e){console.error(e);['a','d','f2','bo',
 let arrancada=false;const repasa=()=>{if(arrancada&&!document.hidden&&!$('dialog[open]')&&vacia())ir(U.tab,1)};
 const pantalla7=matchMedia('(max-width:759px)');
 const movil7=()=>pantalla7.matches&&!['directos','panel'].includes(U.tab);
-const orden7={practica:'Practicar contra la máquina',ruta:'Ruta a ranked',equipo:'Mi equipo',dano:'Calculadora de daño',torneos:'Torneos, vídeos y noticias',copiar:'Equipos de la comunidad',ia:'Pregunta a una IA',aprende:'Aprende jugando y diccionario',comparar:'Comparar Pokémon',tablas:'Pokédex y tablas',combate:'Tus partidas',mas:'Más herramientas'};
+const orden7={practica:'Practicar contra la máquina',ruta:'Ruta a ranked',equipo:'Mi equipo',dano:'Calculadora de daño',torneos:'Torneos, vídeos y noticias',copiar:'Equipos de la comunidad',velocidades:'Velocidades',pokedex:'Pokédex',comparar:'Comparar Pokémon',tablas:'Pokédex y tablas',combate:'Tus partidas',mas:'Más herramientas'};
 function desmonta7(){
  const caja=$('#bloques7');if(!caja)return;
  for(const sec of $$('section',caja))$('#cont').append(sec);
@@ -1982,11 +1982,19 @@ function monta7(){
  caja.id='bloques7';atajos.id='saltos7';atajos.innerHTML='<summary>Accesos rápidos</summary>';
  for(const [id,titulo] of Object.entries(orden7)){
   const boton=document.createElement('button'),sec=$('#s-'+id);
-  boton.id='abrir7-'+id;boton.textContent=titulo;boton.setAttribute('aria-controls',sec.id);
+  boton.id='abrir7-'+id;boton.textContent=titulo;
+  // Los accesos a Velocidades y Pokédex comparten la sección de tablas.
+  if(ALI[id]){
+   boton.setAttribute('aria-controls','s-'+ALI[id][0]);
+   boton.onclick=()=>ir(id);
+   caja.append(boton);
+   continue
+  }
+  boton.setAttribute('aria-controls',sec.id);
   boton.onclick=()=>{if(U.tab===id){ir('inicio');$('#abrir7-'+id).scrollIntoView({block:'center'})}else ir(id)};
   caja.append(boton,sec)
  }
- const saltos={practica:'Practicar',ruta:'Ruta',equipo:'Equipo',dano:'Daño',calendario:'Torneos',videos:'Vídeos',noticias:'Noticias',copiar:'Comunidad',ia:'IA',aprende:'Aprende',tablas:'Tablas',partidas:'Partidas',directos:'Ver daño en directo OBS',mas:'Más'};
+ const saltos={practica:'Practicar',ruta:'Ruta',equipo:'Equipo',dano:'Daño',calendario:'Torneos',videos:'Vídeos',noticias:'Noticias',copiar:'Comunidad',velocidades:'Velocidades',pokedex:'Pokédex',tablas:'Tablas',partidas:'Partidas',directos:'Ver daño en directo OBS',mas:'Más'};
  for(const [id,nombre] of Object.entries(saltos)){
   const b=document.createElement('button');b.textContent=nombre;b.onclick=()=>ir(id);atajos.append(b)
  }
@@ -2000,6 +2008,7 @@ function sincroniza7(){
   $('#s-inicio').after($('#saltos7'),$('#bloques7'))
  }
  for(const id of Object.keys(orden7)){
+  if(ALI[id])continue;
   $('#abrir7-'+id).setAttribute('aria-expanded',String(id===U.tab));
   $('#s-'+id).classList.toggle('on',id===U.tab)
  }

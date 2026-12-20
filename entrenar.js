@@ -93,7 +93,7 @@ function entrenar({M,D,esc,forma,ficha,stat,velo,lado,golpe,elegido4,mov,ha,nk,m
   <div class="cab8"><h3>${n}</h3><button class="buscar8" aria-expanded="false">Buscar</button></div><input hidden type="search" aria-label="Buscar en ${n}" placeholder="Nombre, Pokémon o ID">
   <select aria-label="${n}"></select><div class="plantilla8"></div><small></small></article>`).join('')}</div>
   <div class="pasos8"><label>Nivel <select id="nivel8">${niveles.map((n,j)=>`<option value="${j}" ${nivel===j?'selected':''}>${n}</option>`).join('')}</select></label>${boton('elige8','Elegir mis 4 Pokémon →')}</div>
-  <details><summary>Cómo se juega</summary><p>Dos Pokémon salen juntos. Cuando uno cae, entra el siguiente de la reserva. Los ataques siempre aciertan y hacen daño medio. Los ataques de grupo solo alcanzan a los rivales. Se incluyen Protección, Sorpresa, Viento Afín y Espacio Raro. Se omiten otros efectos secundarios, cambios de clima y movimientos de apoyo. A los 30 turnos gana quien conserve más Pokémon.</p></details>`);
+  <details><summary>Cómo se juega</summary><p>Dos Pokémon salen juntos. Pulsa Cambiar para elegir una reserva en vez de atacar. Los cambios se hacen antes de los ataques. Si uno cae y hay dos reservas, eliges el relevo. Los ataques siempre aciertan y hacen daño medio. Los ataques de grupo solo alcanzan a los rivales. Se incluyen Protección, Sorpresa, Viento Afín y Espacio Raro. Se omiten otros efectos secundarios, cambios de clima y movimientos de apoyo. A los 30 turnos gana quien conserve más Pokémon.</p></details>`);
   const seguir=c.querySelector('#elige8');
   c.querySelectorAll('article').forEach((a,i)=>{
    const s=a.querySelector('select'),input=a.querySelector('input');
@@ -230,8 +230,26 @@ function entrenar({M,D,esc,forma,ficha,stat,velo,lado,golpe,elegido4,mov,ha,nk,m
   return plan
  }
  const nombre=x=>(x.bando?'Rival · ':'Tú · ')+x.mundo.e;
+ function aplicarCambios(cambios,log){
+  for(const [sale,entra] of cambios){
+   const lado=bandos[0],a=lado.indexOf(sale),b=lado.indexOf(entra);
+   lado[a]=entra;lado[b]=sale;
+   sale.protegido=false;entra.nuevo=true;
+   log.push(nombre(sale)+' vuelve a la reserva. Entra '+entra.mundo.e+'.')
+  }
+ }
  function jugar(acciones){
-  const cola=[...acciones,...decide()],log=[],bloqueados=new Set,escudos=new Set;
+  // La máquina elige antes del cambio. El ataque rival sigue dirigido a esa posición.
+  const rivales=decide(),log=[],bloqueados=new Set,escudos=new Set;
+  const cambios=new Map(acciones.filter(a=>a.entra).map(a=>[a.x,a.entra]));
+  if(new Set(cambios.values()).size!==cambios.size)return;
+  aplicarCambios(cambios,log);
+  const presentes=[...activos(0),...activos(1)];
+  for(const a of rivales){
+   if(a.y)a.y=cambios.get(a.y)||a.y;
+   if(a.grupo)a.grupo=a.grupo.map(y=>cambios.get(y)||y)
+  }
+  const cola=[...acciones.filter(a=>!a.entra),...rivales];
   for(const a of cola){
    a.prioridad=(D.moves[a.k]?.r||0)+Number(ha(a.x)==='prankster'&&!ataque(a.k));
    a.suerte=Math.random();a.x.protegido=false
@@ -261,9 +279,48 @@ function entrenar({M,D,esc,forma,ficha,stat,velo,lado,golpe,elegido4,mov,ha,nk,m
   }
   presentes.forEach(x=>x.nuevo=false);
   viento=viento.map(v=>Math.max(0,v-1));raro=Math.max(0,raro-1);
-  cronica.unshift({turno,log});turno++;tablero()
+  cronica.unshift({turno,log});turno++;
+  relevo(presentes,log)
  }
- let presentes;
+ function relevo(presentes,log){
+  const bajas=presentes.filter(x=>!x.bando&&!x.ps);
+  const reservas=vivos(0).filter(x=>!presentes.includes(x));
+  if(bajas.length===1&&reservas.length===2&&vivos(1).length&&turno<=30){
+   vista(`<div class="intro8"><h3>Elige el relevo</h3><p>${esc(bajas[0].mundo.e)} se ha debilitado. El relevo entra sin gastar una acción.</p></div>
+   <small>Rivales en el campo · ${activos(1).map(x=>esc(x.mundo.e)).join(', ')}</small>
+   <div class="par8 relevos8">${reservas.map((x,j)=>`<button data-relevo="${j}"><strong>${ver(x,42)}</strong>${vida(x)}</button>`).join('')}</div>${historia()}`);
+   c.querySelectorAll('[data-relevo]').forEach((b,j)=>b.onclick=()=>{
+    const entra=reservas[j];
+    bandos[0]=[...presentes.filter(x=>!x.bando).map(x=>x.ps?x:entra),reservas[1-j],bajas[0]];
+    log.push(nombre(entra)+' entra al campo.');tablero()
+   });
+   return
+  }
+  tablero()
+ }
+ function vida(x){
+  const pct=Math.max(1,Math.floor(100*x.ps/x.max));
+  return `<span class="vida8" data-estado="${pct<=20?'baja':pct<=50?'media':'alta'}">
+   <span class="datosVida8"><b>${pct}%</b><span>${x.ps} / ${x.max} PS</span></span>
+   <span class="pista8"><progress aria-label="Vida de ${esc(x.mundo.e)}" max="${x.max}" value="${x.ps}"></progress></span>
+  </span>`
+ }
+ function mando(x,menu,reservas){
+  const opciones=menu.map(({k,y,grupo},n)=>`<option value="${n}">${esc(mov(k))}${y?' → '+esc(y.mundo.e):grupo?' → Rivales':''}</option>`).join('');
+  return `<label class="accion8"><select aria-label="Acción de ${esc(x.mundo.e)}">${opciones}</select><span aria-hidden="true"></span></label>
+   ${reservas.length?`<span class="entra8" role="status"></span>
+   <button data-cambiar aria-expanded="false" aria-label="Cambiar a ${esc(x.mundo.e)}">Cambiar</button>
+   <div class="cambios8" hidden>${reservas.map((r,j)=>`<button data-reserva="${j}">${ver(r,28)}<small>${r.ps}/${r.max} PS</small></button>`).join('')}</div>`:''}`
+ }
+ function campo(i,menus,reservas){
+  const banco=vivos(i).slice(2);
+  return `<div class="campo8"><div class="cab8"><b>${i?'Rival':'Tu equipo'}</b><small>${viento[i]?'Viento Afín ×2 ('+viento[i]+') · ':''}${vivos(i).length} en pie</small></div>
+  <div class="par8">${activos(i).map((x,j)=>`<article class="box combatiente8"><strong>${ver(x,48)}</strong>
+   ${vida(x)}<small>Velocidad · ${velocidad(x)}</small>
+   ${i?'':mando(x,menus[j],reservas)}</article>`).join('')}</div>
+  <small class="reservas8">Reserva · ${banco.map(x=>`<span>${ver(x,24)}</span>`).join('')||'Ninguna'}</small></div>`
+ }
+
  const historia=()=>cronica.map(({turno,log},i)=>`<details class="box" ${i?'':'open'}><summary>Qué pasó en el turno ${turno}</summary>${log.map(t=>`<p>${esc(t)}</p>`).join('')}</details>`).join('');
  function tablero(){
   const a=vivos(0).length,b=vivos(1).length;
@@ -278,19 +335,45 @@ function entrenar({M,D,esc,forma,ficha,stat,velo,lado,golpe,elegido4,mov,ha,nk,m
    <div class="row">${boton('otra8','Repetir combate')}<button id="cambio8">Elegir otros 4</button><button id="fin8">Cambiar equipos</button><a href="#ruta">Mi ruta</a></div>${historia()}`);
    c.querySelector('#otra8').onclick=empezar;c.querySelector('#fin8').onclick=inicio;c.querySelector('#cambio8').onclick=()=>{elegidos=[];elige();c.scrollIntoView()};return
   }
-  presentes=[...activos(0),...activos(1)];
-  const menus=activos(0).map(opciones);
+  const menus=activos(0).map(opciones),reservas=vivos(0).slice(2);
   vista(`<div class="cab8"><h3>Turno ${turno} · ${niveles[nivel]}</h3><button id="salir8">Salir</button></div>
   <small>${raro?'Espacio Raro · '+raro+' turnos, lentos primero':'A igual prioridad, va primero el más rápido.'}</small>
-  ${[1,0].map(i=>`<div><b>${i?'Rival':'Tu lado'} · ${vivos(i).length} en pie ${viento[i]?'· Viento Afín ×2 ('+viento[i]+')':''}</b>
-  ${i?'':'<p class="guia8">Elige cada movimiento y su objetivo.</p>'}
-  <div class="par8">${activos(i).map((x,j)=>`<article class="box"><strong>${ver(x,48)}</strong><progress aria-label="Vida de ${esc(x.mundo.e)}" max="${x.max}" value="${x.ps}"></progress><small>${x.ps}/${x.max} PS · Vel. ${velocidad(x)}</small>
-  ${i?'':`<label class="accion8"><select aria-label="Acción de ${esc(x.mundo.e)}">${menus[j].map(({k,y,grupo},n)=>`<option value="${n}">${esc(mov(k))}${y?' → '+esc(y.mundo.e):grupo?' → Rivales':''}</option>`).join('')}</select><span aria-hidden="true"></span></label>`}</article>`).join('')}</div>
-  <small class="reservas8">Reserva · ${vivos(i).slice(2).map(x=>`<span>${ver(x,24)}</span>`).join('')||'Ninguna'}</small></div>`).join('')}
+  ${campo(1,menus,reservas)}${campo(0,menus,reservas)}
   ${boton('turno8','Jugar turno '+turno+' →')}${historia()}`);
-  const controles=[...c.querySelectorAll('select')];
-  controles.forEach(s=>{s.onchange=()=>s.nextElementSibling.textContent=s.selectedOptions[0].text;s.onchange()});
-  c.querySelector('#turno8').onclick=()=>jugar(controles.map((s,i)=>menus[i][s.value]));
+  conectarTurno(menus,reservas)
+ }
+ function conectarTurno(menus,reservas){
+  const controles=[...c.querySelectorAll('.accion8 select')],cambios=new Map;
+  function actualiza(){
+   controles.forEach((s,i)=>{
+    const card=s.closest('article'),entra=cambios.get(i),boton=card.querySelector('[data-cambiar]');
+    if(!boton)return;
+    s.parentElement.hidden=!!entra;
+    const lista=card.querySelector('.cambios8');
+    boton.textContent=entra?'Cancelar':lista.hidden?'Cambiar':'Cerrar';
+    boton.setAttribute('aria-expanded',String(!lista.hidden));
+    boton.setAttribute('aria-label',boton.textContent+' · '+activos(0)[i].mundo.e);
+    card.querySelector('.entra8').textContent=entra?'Entra '+entra.mundo.e:'';
+    card.querySelectorAll('[data-reserva]').forEach((b,j)=>b.disabled=cambios.get(1-i)===reservas[j])
+   })
+  }
+  controles.forEach((s,i)=>{
+   s.onchange=()=>s.nextElementSibling.textContent=s.selectedOptions[0].text;s.onchange();
+   const card=s.closest('article'),boton=card.querySelector('[data-cambiar]'),lista=card.querySelector('.cambios8');
+   if(!boton)return;
+   boton.onclick=()=>{
+    if(cambios.delete(i)){actualiza();return}
+    lista.hidden=!lista.hidden;
+    actualiza()
+   };
+   card.querySelectorAll('[data-reserva]').forEach((b,j)=>b.onclick=()=>{
+    cambios.set(i,reservas[j]);lista.hidden=true;actualiza()
+   })
+  });
+  c.querySelector('#turno8').onclick=()=>{
+   const titulares=activos(0);
+   jugar(controles.map((s,i)=>cambios.has(i)?{x:titulares[i],entra:cambios.get(i)}:menus[i][s.value]))
+  };
   c.querySelector('#salir8').onclick=()=>{if(confirm('¿Dejar este combate y elegir equipos de nuevo?'))inicio()}
  }
  inicio()

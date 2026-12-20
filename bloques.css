@@ -291,3 +291,41 @@ body:not([data-tab=inicio]) #in>.hero{display:none}
 @media(min-width:760px){
  #cont #practica .par8 article.box:has(progress){padding:10px;gap:5px}
 }
+
+/* Combate de práctica */
+#practica .combatiente8{min-width:0;align-content:start;grid-template-columns:minmax(0,1fr);gap:8px}
+#practica .combatiente8 strong{min-height:44px;overflow-wrap:anywhere;line-height:1.15}
+#practica .vida8{--ps:#13b578;display:grid;gap:4px;width:100%;font-variant-numeric:tabular-nums}
+#practica .vida8[data-estado=media]{--ps:#ec9811}
+#practica .vida8[data-estado=baja]{--ps:#ed485c}
+#practica .datosVida8{display:flex;align-items:baseline;justify-content:space-between;font-size:13px;font-weight:600;line-height:1.2}
+#practica .datosVida8 b{font-size:15px;font-weight:750;color:var(--ink)}
+#practica .pista8{position:relative;display:block}
+#practica .pista8::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 1px),#ffffff59 calc(25% - 1px) 25%);border-radius:20px;pointer-events:none}
+#practica .vida8 progress{appearance:none;display:block;width:100%;height:10px;border:none;border-radius:20px;overflow:hidden;background:color-mix(in srgb,var(--ink) 13%,transparent)}
+#practica .vida8 progress::-webkit-progress-bar{background:transparent}
+#practica .vida8 progress::-webkit-progress-value{background:var(--ps);border-radius:20px;box-shadow:inset 0 -2px #0001}
+#practica .vida8 progress::-moz-progress-bar{background:var(--ps);border-radius:20px}
+#practica .reservas8{flex-wrap:wrap;column-gap:9px}
+#practica .entra8:empty{display:none}
+#practica .entra8:not(:empty){display:flex;align-items:center;min-height:48px;color:var(--pri);font-weight:700;line-height:1.2;font-size:14px}
+#practica .cambios8:not([hidden]),#practica .relevos8 button{display:grid;gap:6px;min-width:0}
+#practica .cambios8 button{display:grid;justify-items:center;gap:3px;overflow-wrap:anywhere;padding:6px;font-size:13px}
+#practica .combatiente8 [data-cambiar]{min-height:40px;padding:5px;justify-content:center;text-align:center;color:var(--pri);border-color:var(--lineV);font-weight:650}
+#practica .combatiente8 [data-cambiar][aria-expanded=true]{border-color:var(--pri)}
+#practica .relevos8 button{padding:10px;justify-items:stretch}
+@media(max-width:480px){
+ #practica .datosVida8{font-size:11px}
+ #practica .datosVida8 b{font-size:13px}
+ #practica .combatiente8 strong{min-height:36px}
+ #practica .accion8 span{overflow-wrap:anywhere}
+}
+
+@media(min-width:760px){
+ #practica{scroll-margin-top:100px}
+ #practica .cambios8:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* Evitar que el escalado desenfoque las cifras al señalar una acción. */
+#practica :is(.combatiente8,.campo8 button,#turno8,.relevos8 button):is(:hover,:active){transform:none;filter:none}
+#practica .combatiente8 .accion8 span,#practica .entra8:not(:empty){min-height:52px}
