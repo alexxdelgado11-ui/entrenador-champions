@@ -1,9 +1,16 @@
 /* Partidas guardadas y su análisis */
-.pt-traer,.pt-dos2{display:grid;gap:12px}
-@media(min-width:760px){.pt-traer,.pt-dos2{grid-template-columns:1fr 1fr}.pt-traer>:only-child{grid-column:1/-1}}
-.pt-traer .bt{justify-self:start;display:inline-flex;align-items:center;min-height:48px;cursor:pointer}
-.pt-traer button.pt-sube{width:auto;justify-self:start;min-height:48px;padding-inline:22px}
-.pt-traer details summary{cursor:pointer;min-height:40px;display:flex;align-items:center;color:var(--pri);font-weight:600}
+.pt-dos2{display:grid;gap:12px}
+@media(min-width:760px){.pt-dos2{grid-template-columns:1fr 1fr}}
+.pt-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 14px}
+#cb .pt-est{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px;border-radius:99px;font-size:14px;font-weight:600}
+.pt-est::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--mut);flex:none}.pt-est[data-e=si]::before{background:var(--ok)}.pt-est:is([data-e=no],[data-e=veto])::before{background:var(--mal)}
+.pt-traer{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#cb .pt-traer>:is(a,button){display:grid;align-content:center;justify-items:center;gap:2px;width:100%;min-height:72px;padding:10px 12px 14px;border-radius:20px;font-size:17px;line-height:1.2;text-decoration:none}
+.pt-traer small{font-size:13px;font-weight:600;color:inherit;opacity:.8}
+.pt-ayuda{display:grid;gap:4px}.pt-ayuda summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;color:var(--pri);font-weight:600;font-size:15px}.pt-ayuda details[open]{background:var(--soft);border-radius:16px;padding:2px 14px 12px}.pt-ayuda p{margin:8px 0 0}
+.pt-otras{display:grid;gap:8px}.pt-otras h3{font-size:16px}
+#cb .pt-vis button{display:grid;justify-items:center;gap:1px;min-height:54px;line-height:1.2}.pt-vis small{font-size:12.5px;color:inherit}
+.pt-vista{display:grid;gap:16px;min-width:0;grid-template-columns:minmax(0,1fr)}.pt-vista[hidden]{display:none}.pt-mas8{justify-self:start}
 .pt-lista{display:grid;gap:8px}
 .pt-una{min-height:68px}.pt-una .res{background:var(--mut)}.pt-una .res.G{background:var(--ok)}.pt-una .res.P{background:var(--mal)}
 .pt-dos{display:grid;gap:4px;min-width:0;flex:1}.pt-fila{display:flex;flex-wrap:wrap;gap:3px;align-items:center}.pt-fila i{font-size:12px;font-style:normal;color:var(--mut);margin:0 5px}
@@ -46,10 +53,9 @@
 #cb:has(.pt-traer,.pt-at,.pt-lee){grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
 #cb :is(.pt-traer,.pt-caja,.pt-dos2,.pt-op,.pt-lee)>*{min-width:0}
 #cb :is(.pt-traer,.pt-acc,.pt-caja,.pt-lee) :is(button,.bt){max-width:100%;height:auto;white-space:normal;line-height:1.35;text-align:center;min-height:44px}
-.pt-traer .bt{justify-content:center}
-.pt-traer summary,.pt-giro summary,.pt-tt>summary{gap:10px;line-height:1.35}
-.pt-traer ol{padding-inline-start:1.4em}
-.pt-traer li+li{margin-top:8px}
+.pt-ayuda summary,.pt-giro summary,.pt-tt>summary{gap:10px;line-height:1.35}
+.pt-ayuda ol{padding-inline-start:1.4em}
+.pt-ayuda li+li{margin-top:8px}
 .pt-gente figure{width:auto;min-width:0;max-width:100%}
 .pt-gente>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
 .pt-sal>.pt-gente{flex:1 1 190px}
@@ -62,14 +68,11 @@
 #pt-qr:empty{display:none}
 @media(min-width:760px){
  .pt-caja{grid-template-columns:minmax(0,480px) minmax(210px,1fr)}
- .pt-traer:has(details[open]){align-items:start}
  .pt-gente>div{grid-template-columns:repeat(2,minmax(0,140px))}
 }
 @media(max-width:759px){
- #s-combate:has(.pt-traer,.pt-at,.pt-lee)>.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-radius:18px}
- #s-combate:has(.pt-traer,.pt-at,.pt-lee)>.seg button{min-width:0;min-height:44px;height:auto;padding:5px 2px;white-space:normal;line-height:1.2;font-size:clamp(12px,3.55vw,15px);border-radius:14px}
- #cb .pt-traer :is(.bt,.pt-sube),#cb .pt-acc button,#pt-l{width:100%;justify-self:stretch}
- .pt-traer details summary{min-height:44px}
+ #cb .pt-traer>:is(a,button){min-height:84px;font-size:15px;padding-inline:8px}
+ .pt-mas8,#cb .pt-acc button,#pt-l{width:100%;justify-self:stretch}
  .pt-acc{gap:4px}
  .pt-una .pt-fila{gap:2px}
  .pt-una .pt-fila i{margin:0 2px}

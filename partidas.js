@@ -68,22 +68,45 @@ const Partidas=(()=>{
  }
 })();
 
+// ---------- ¿Está encendido el lector en este ordenador? Solo se mira si contesta: no se lee nada de él
+let lector8='';
+const enMovil8=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
+async function buscaLector(PC,LOCAL,pulsa){
+ if(LOCAL)return fetch('/lector/partidas').then(r=>r.ok?'si':'no',()=>'no');
+ if(enMovil8)return 'no';
+ // Chrome pide permiso para hablar con programas del propio ordenador: no se lo pedimos a nadie hasta que pulse
+ let permiso='';for(const name of ['loopback-network','local-network-access'])try{permiso=(await navigator.permissions.query({name})).state;break}catch{}
+ if(permiso==='prompt'&&!pulsa)return 'duda';
+ try{await fetch(PC+'lector/hola',{mode:'no-cors',cache:'no-store',signal:AbortSignal.timeout(pulsa?30000:3000)});return 'si'}catch{return permiso==='denied'?'veto':'no'}
+}
+
 // ---------- Pantalla
-function verPartidas({z,D,P,M,A,esc,nom,mov,tipo,ficha,ls,loc,toast,pregunta,comparte,BASE,LOCAL,PC,apunta,quita,ver,abre,video}){
+function verPartidas({z,D,P,M,A,esc,nom,mov,tipo,ficha,ls,loc,toast,pregunta,comparte,BASE,LOCAL,PC,apunta,quita,ver,abre,video,otra,trae}){
  const una=ver&&Partidas.una(ver),$=s=>z.querySelector(s),pt=v=>Math.round(v),dia=t=>new Date(t).toLocaleDateString(loc(),{day:'numeric',month:'short'})+', '+new Date(t).toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'});
  const ic=(s,c='',t=34)=>`<span class="pt-ic ${c}" title="${esc(nom(s))}">${ficha(P[s],t)}</span>`,SAL={G:'Victoria',P:'Derrota','':'Sin resultado'};
  if(!una)return portada();
  return detalle(una);
 
- function portada(){
-  const L=Partidas.todas();
-  z.innerHTML=`<div><h2>Tus partidas</h2><p class="mut">Qué pasó, por qué y qué cambiar contra ese equipo. Sale de los datos de la partida, sin IA.</p></div>
-  <div class="pt-traer">${LOCAL?'':`<div class="box"><h3>Si juegas con OBS</h3><p>El panel guarda cada partida al acabar. Pulsa esto en el ordenador del OBS.</p><a class="bt v" id="pt-pc" href="${PC}#traer?desde=${ls.g('partidas-pc',0)}">Traer las partidas del panel</a><small>Necesita el lector encendido. <a href="#panel">Cómo se instala</a></small></div>`}
-  ${video?`<div class="box"><h3>Si juegas en el móvil</h3><p>Graba la pantalla mientras juegas y sube aquí el vídeo. Se lee en tu móvil y no se envía a ningún sitio.</p><button class="go pt-sube" id="pt-vb">Subir una grabación</button><input type="file" id="pt-v" accept="video/*" hidden><details><summary>Cómo grabar la pantalla</summary><ol class="ul"><li><b>iPhone:</b> abre el Centro de control, toca el botón de grabar y entra al juego. Al acabar, toca la marca roja de arriba y «Detener».</li><li><b>Android:</b> baja los ajustes rápidos, toca «Grabar pantalla» y entra al juego. Al acabar, para la grabación desde el aviso.</li><li>El juego, en español. Empieza a grabar antes de elegir tus cuatro.</li></ol></details></div>`:''}</div>
-  ${L.length?`<h3>${L.length===1?'1 partida guardada':`${L.length} partidas guardadas`}</h3><div class="pt-lista" data-nt>${L.map(p=>{const s=p.riv.filter(r=>r?.m).map(r=>r.s),y=salen(p);return `<button class="hist pt-una" data-p="${esc(p.id)}"><span class="res ${p.res}">${p.res||'?'}</span><span class="pt-dos"><span class="pt-fila">${y.map(s=>ic(s,'',32)).join('')}<i>contra</i>${s.map(s=>ic(s,'',32)).join('')}</span><small>${esc(dia(p.ts))} · ${Math.max(1,...p.ev.map(e=>e.t))} turnos${p.ret?' · retirada':''}</small></span></button>`}).join('')}</div>`
-  :'<div class="box"><h3>Todavía no hay partidas</h3><p>Juega una con el panel de OBS o sube una grabación, y aquí saldrá su análisis.</p></div>'}`;
-  z.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>abre(b.dataset.p));
-  if($('#pt-v'))$('#pt-vb').onclick=()=>$('#pt-v').click(),$('#pt-v').onchange=e=>{const f=e.target.files[0];if(f)video(f,z)}
+ function portada(todas){
+  const L=Partidas.todas(),href=`${PC}#traer?desde=${ls.g('partidas-pc',0)}`,TX={si:'Lector conectado',no:'Lector no encontrado',veto:'Lector no encontrado',duda:'Comprobar el lector','':'Buscando el lector…'};
+  const fila=p=>{const s=p.riv.filter(r=>r?.m).map(r=>r.s),y=salen(p);return `<button class="hist pt-una" data-p="${esc(p.id)}"><span class="res ${p.res}">${p.res||'?'}</span><span class="pt-dos"><span class="pt-fila">${y.map(s=>ic(s,'',32)).join('')}<i>contra</i>${s.map(s=>ic(s,'',32)).join('')}</span><small>${esc(dia(p.ts))} · ${Math.max(1,...p.ev.map(e=>e.t))} turnos${p.ret?' · retirada':''}</small></span></button>`};
+  z.innerHTML=`<div class="pt-top"><h2>Tus partidas</h2><button class="pt-est" id="pt-est" aria-live="polite"></button></div>
+  <div class="pt-traer"><a class="bt v" id="pt-pc" href="${href}"><b>Traer las partidas del panel</b><small>En el ordenador de OBS</small></a><button class="go" id="pt-vb"><b>Subir una grabación</b><small>Un vídeo del móvil</small></button><input type="file" id="pt-v" accept="video/*" hidden></div>
+  ${L.length?`<h3>${L.length===1?'1 partida guardada':`${L.length} partidas guardadas`}</h3><div class="pt-lista" data-nt>${L.slice(0,todas?999:10).map(fila).join('')}</div>${L.length>10&&!todas?'<button class="mas" id="pt-mas">Ver más</button>':''}`
+  :'<div class="box"><h3>Todavía no hay partidas</h3><p>Juega una con el panel encendido o sube una grabación.</p></div>'}
+  <div class="pt-ayuda"><details id="pt-ay"><summary>Cómo instalar el lector</summary><p>Se instala una vez en el ordenador de OBS y guarda cada partida al acabar.</p><p><a href="#panel">Ver cómo se instala</a></p>${LOCAL?'':`<p><a href="${href}">Abrir el lector de todas formas</a></p>`}</details>
+  <details><summary>Cómo grabar la pantalla</summary><ol class="ul"><li><b>iPhone:</b> abre el Centro de control, toca el botón de grabar y entra al juego. Al acabar, toca la marca roja de arriba y «Detener».</li><li><b>Android:</b> baja los ajustes rápidos, toca «Grabar pantalla» y entra al juego. Al acabar, para la grabación desde el aviso.</li><li>El juego, en español. Empieza a grabar antes de elegir tus cuatro.</li></ol><p>El vídeo se lee en tu dispositivo y no se envía a ningún sitio.</p></details></div>
+  <div class="pt-otras"><h3>Más herramientas</h3><div class="row"><button data-ot="antes">Elegir mis cuatro</button><button data-ot="despues">Apuntar un combate</button><button data-ot="historial">Mis datos</button></div></div>`;
+  const est=$('#pt-est'),pon=e=>{lector8=e;est.dataset.e=e;est.textContent=TX[e]},mira=async pulsa=>{if(pulsa)pon('');const e=await buscaLector(PC,LOCAL,pulsa);pon(e);return e};
+  pon(lector8);mira();est.onclick=()=>mira(1);
+  $('#pt-pc').onclick=async e=>{
+   if(LOCAL){e.preventDefault();return trae()}
+   if(lector8!=='no')return;
+   e.preventDefault();if(await mira(1)==='si'){location.href=href;return}
+   toast('No encuentro el lector. Ábrelo en el ordenador de OBS.');$('#pt-ay').open=true;$('#pt-ay').scrollIntoView({block:'center',behavior:'smooth'})};
+  z.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>abre(b.dataset.p));z.querySelectorAll('[data-ot]').forEach(b=>b.onclick=()=>otra(b.dataset.ot));
+  if($('#pt-mas'))$('#pt-mas').onclick=()=>portada(1);
+  $('#pt-vb').onclick=()=>$('#pt-v').click();$('#pt-v').onchange=e=>{const f=e.target.files[0];if(f)video(f,z)}
  }
  function salen(p){const l=[...new Set([...p.ev.filter(e=>e.q==='e'||e.q==='m').map(e=>e.w),...p.tu.flatMap(x=>x.a[0])])].filter(w=>w<10&&p.yo[w]);return l.map(w=>p.yo[w].s)}
 
@@ -103,18 +126,25 @@ function verPartidas({z,D,P,M,A,esc,nom,mov,tipo,ficha,ls,loc,toast,pregunta,com
   z.innerHTML=`${at}
   <div class="pt-cab ${p.res||'N'}" data-nt><small>${esc(dia(p.ts))}${p.reg?' · Regulación '+esc(p.reg):''}${p.eq?' · '+esc(p.eq):''}</small><h2>${SAL[p.res]}${p.ret?' por retirada':''}</h2><p>${a.resumen.map(esc).join(' ')}</p></div>
   ${p.res?'':`<div class="box"><h3>¿Cómo acabó?</h3><p>No se llegó a leer el final.</p><div class="seg" role="group" aria-label="Resultado"><button data-rs="G">Gané</button><button data-rs="P">Perdí</button></div></div>`}
+  <div class="seg pt-vis" role="group" aria-label="Antes y después"><button data-vi="antes"><b>Antes</b><small>A quién sacar</small></button><button data-vi="despues"><b>Después</b><small>Qué pasó</small></button></div>
+  <div class="pt-vista" data-v="antes">
   <div class="pt-dos2" data-nt><div class="box"><h3>Lo que sacaste</h3>${gente(a.yo0,'De salida')}${gente(a.dorso,'Desde el banquillo')}</div><div class="box"><h3>Lo que sacó el rival</h3>${gente(a.riv0,'De salida')}${gente(a.suyos.filter(w=>!a.riv0.includes(w)),'Desde el banquillo')}</div></div>
+  ${a.cuatro?`<div class="box" data-nt><h3>¿Llevaste bien a los cuatro?</h3><p><b class="pt-nota ${a.cuatro.nota}">${{bien:'Sí, buena elección',regular:'Regular: había algo mejor',mal:'No: había un grupo mejor'}[a.cuatro.nota]}</b></p>${a.cuatro.vistos<4?`<p class="mut">Solo ${a.cuatro.vistos===1?'salió 1':'salieron '+a.cuatro.vistos} de tus cuatro, así que el resto se supone.</p>`:''}<ul class="ul">${a.cuatro.razon.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></div>`:''}
+  ${a.plan?`<div class="box pt-plan" data-nt><h3>La próxima vez contra este equipo</h3><div class="pt-sal">${gente(a.plan.delante,a.plan.igual?'Repite la salida':'De salida',1)}${gente(a.plan.detras,'Detrás',1)}</div><ul class="ul">${a.plan.pasos.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>${a.cambios.length?`<h4>Qué cambiar en tu equipo</h4><ul class="ul">${a.cambios.map(c=>`<li>${esc(c.txt)}</li>`).join('')}</ul>`:''}</div>`:`<div class="box"><h3>La próxima vez contra este equipo</h3><p>No se vio tu equipo entero, así que no puedo decirte qué cuatro sacar. Empieza a grabar antes de elegir a tus Pokémon.</p></div>`}
+  <button class="pt-mas8" data-ot="antes">Elegir mis cuatro contra este equipo</button></div>
+  <div class="pt-vista" data-v="despues">
   ${g?`<div class="pt-giro" data-nt><small>${SU[g.tipo]}</small><h3>Turno ${g.t}</h3>${g.frases.length?`<p>${g.frases.map(esc).join('. ')}.</p>`:''}${g.tuyo.length?`<p>Tú: ${g.tuyo.map(esc).join('. ')}.</p>`:''}<p>${esc(g.queda)}</p>
    ${op.length?`<details><summary>Qué podía hacer cada uno en ese turno</summary><div class="pt-op">${op.map(o=>`<div><span>${q(o.a,26,1)}${esc(n(o.a))} → ${q(o.r,26,1)}${esc(n(o.r))} <i>${pt(o.ps)} % de vida</i></span>${o.b?`<b class="${o.b.g.lo>=o.ps?'k':''}">${esc(a.mv(o.a,o.b.k))} ${Math.floor(o.b.g.lo)}–${Math.ceil(o.b.g.hi)} %</b>`:'<b>Nada le afecta</b>'}<small>${o.d?`Él a ti: ${esc(mov(o.d.k))} ${Math.floor(o.d.g.lo)}–${Math.ceil(o.d.g.hi)} %`:''}</small></div>`).join('')}</div></details>`:''}</div>`:''}
   ${a.mal.length?`<div data-nt><h3>Lo que se te escapó</h3>${frases(a.mal,'m')}</div>`:''}
   ${a.bien.length?`<div data-nt><h3>Lo que hiciste bien</h3>${frases(a.bien,'b')}</div>`:''}
   <div class="pt-dos2" data-nt><div class="box"><h3>Quién te hizo más daño</h3>${barras(a.tablaR,tot)}</div><div class="box"><h3>Quién hizo más daño de los tuyos</h3>${barras(a.tablaY,tot)}</div></div>
   ${a.suerte.length?`<div data-nt><h3>La suerte</h3>${frases(a.suerte.map(s=>({...s,txt:(s.mia?'A tu favor: ':'En contra: ')+s.txt})),'s')}</div>`:''}
-  ${a.cuatro?`<div class="box" data-nt><h3>¿Llevaste bien a los cuatro?</h3><p><b class="pt-nota ${a.cuatro.nota}">${{bien:'Sí, buena elección',regular:'Regular: había algo mejor',mal:'No: había un grupo mejor'}[a.cuatro.nota]}</b></p>${a.cuatro.vistos<4?`<p class="mut">Solo ${a.cuatro.vistos===1?'salió 1':'salieron '+a.cuatro.vistos} de tus cuatro, así que el resto se supone.</p>`:''}<ul class="ul">${a.cuatro.razon.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></div>`:''}
-  ${a.plan?`<div class="box pt-plan" data-nt><h3>La próxima vez contra este equipo</h3><div class="pt-sal">${gente(a.plan.delante,a.plan.igual?'Repite la salida':'De salida',1)}${gente(a.plan.detras,'Detrás',1)}</div><ul class="ul">${a.plan.pasos.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>${a.cambios.length?`<h4>Qué cambiar en tu equipo</h4><ul class="ul">${a.cambios.map(c=>`<li>${esc(c.txt)}</li>`).join('')}</ul>`:''}</div>`:`<div class="box"><h3>La próxima vez contra este equipo</h3><p>No se vio tu equipo entero, así que no puedo decirte qué cuatro sacar. Empieza a grabar antes de elegir a tus Pokémon.</p></div>`}
   <details class="pt-tt" open><summary><h3>Turno a turno</h3></summary><div class="pt-turnos" data-nt>${a.paso.map(t=>{const e=t.t?estado(t.van):null;return `<div class="pt-t"><div class="pt-th"><b>${t.t?'Turno '+t.t:'Al empezar'}</b>${e?`<span class="${e[0]}">${e[1]}</span>`:''}</div><ul>${t.l.map(lin).join('')}</ul></div>`}).join('')}</div></details>
+  <button class="pt-mas8" data-ot="despues">Contar el combate a la IA</button></div>
   <p class="mut pt-fia" data-nt>${a.fiable.map(esc).join(' · ')}${p.vi?' · leída de una grabación':''}. Los porcentajes son de la vida total.</p>
   <div class="pt-acc"><button class="go" id="pt-m">Pasar esta partida a otro dispositivo</button><button class="lk" id="pt-b">Borrar esta partida</button></div><div id="pt-qr"></div>`;
+  const vista=v=>{z.querySelectorAll('[data-vi]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.vi===v));z.querySelectorAll('.pt-vista').forEach(d=>d.hidden=d.dataset.v!==v)};vista('despues');
+  z.querySelectorAll('[data-vi]').forEach(b=>b.onclick=()=>vista(b.dataset.vi));z.querySelectorAll('[data-ot]').forEach(b=>b.onclick=()=>otra(b.dataset.ot,p));
   z.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{Partidas.cambia(p.id,{res:b.dataset.rs});apunta(Partidas.una(p.id));detalle(Partidas.una(p.id));scrollTo(0,0)});
   $('#pt-m').onclick=async()=>{const c=$('#pt-qr');try{const u=BASE+'#'+await Partidas.enlace([p]),svg=qrSvg([BASE+'#',...await Partidas.qr(p)]);c.innerHTML=`<div class="box pt-caja" role="group" aria-label="Análisis de mi partida"><div class="pt-cod">${svg}</div><div><h3>Ábrela en el móvil</h3><p>Apunta al código con la cámara del móvil y toca el enlace. El análisis se guarda en el navegador que se abra.</p><button id="pt-l">Enviar el enlace</button></div></div>`;$('#pt-l').onclick=()=>comparte($('.pt-caja').getAttribute('aria-label'),u);c.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){console.error(e);c.innerHTML='<p class="err">Este navegador no puede crear el código. Actualízalo y prueba otra vez.</p>'}};
   pie(p)
