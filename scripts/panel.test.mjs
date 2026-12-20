@@ -100,6 +100,32 @@ test('leyendo dos veces por segundo, una barra a medio bajar no parte el golpe e
  for(const ps of [80,80,37,37,37,37]){c.riv=[['Latias',ps],GRI];c.foto()}
  assert.deepEqual([...movs(c)[0].d[0]],[10,100,37]);assert(!c.E.reg.ev.some(e=>e.q==='h'))
 });
+const DON=['Dondozo',100],TAT=['Tatsugiri',100],bo=(c,n,s)=>[...((n?c.E.riv:c.E.yo).find(r=>r?.s===s)?.bo||[0,0,0,0,0,0])],TODO=[0,2,2,2,2,2],CERO=[0,0,0,0,0,0];
+test('Tatsugiri en la boca de Dondozo: +2 a todo una sola vez, se lean o no los mensajes',()=>{
+ let c=nuevo([FAR,INC],[DON,TAT]);assert.deepEqual(bo(c,1,'Dondozo'),TODO);assert.deepEqual(bo(c,1,'Tatsugiri'),CERO);
+ c.turno('¡Farigiraf ha usado Protección!','');c.turno('¡Farigiraf ha usado Psíquico!','');assert.deepEqual(bo(c,1,'Dondozo'),TODO,'no se acumula');
+ c.riv=[DON,['Tatsugiri',0]];c.foto('¡El Tatsugiri rival se ha debilitado!');c.riv=[DON,null];c.menu();assert.deepEqual(bo(c,1,'Dondozo'),TODO,'sigue sin Tatsugiri');
+ c.riv=[LAT,null];c.foto();c.foto();c.menu();c.riv=[DON,null];c.foto();c.menu();assert.deepEqual(bo(c,1,'Dondozo'),CERO,'al salir lo pierde');
+ c=nuevo([DON,INC].map((m,k)=>k?m:[...m,257]),[LAT,GRI]);assert.deepEqual(bo(c,0,'Dondozo'),CERO);
+ c.foto('¡Incineroar, ven aquí!');c.yo=[['Dondozo',100,257],['Tatsugiri',100,175]];c.foto('¡Adelante, Tatsugiri!');
+ for(const s of ['El Ataque','La Defensa','El Ataque Especial','La Defensa Especial','La Velocidad'])for(let k=0;k<3;k++)c.foto('¡'+s+' de Dondozo ha aumentado mucho!');
+ assert.deepEqual(bo(c,0,'Dondozo'),TODO,'con los mensajes');c.menu();assert.deepEqual(bo(c,0,'Dondozo'),TODO);
+ c.turno('¡El Grimmsnarl rival ha usado Choque Anímico!',[()=>c.yo=[['Dondozo',70,257],['Tatsugiri',100,175]]],'');assert.deepEqual(bo(c,0,'Dondozo'),[0,2,2,1,2,2])
+});
+test('las formas de Tatsugiri también, y con Colector no pasa nada',()=>{
+ for(const t of ['Tatsugiri Droopy','Tatsugiri Stretchy'])assert.deepEqual(bo(nuevo([FAR,INC],[DON,[t,100]]),1,'Dondozo'),TODO,t);
+ const c=new Combate([FAR,INC],[DON,TAT]);c.foto('',{cartel:['Colector','Tatsugiri',1]});c.foto('',{cartel:['Colector','Tatsugiri',1]});c.menu();assert.deepEqual(bo(c,1,'Dondozo'),CERO)
+});
+test('Intimidación baja el Ataque una vez, se lea o no el mensaje, y respeta a quien es inmune',()=>{
+ for(const msg of [null,'¡El Ataque del Latias y el Garchomp rivales ha disminuido!']){
+  const c=new Combate([FAR,INC],[LAT,['Garchomp',100]]);c.foto();for(let k=0;k<2;k++)c.foto('',{cartel:['Intimidación','Incineroar',0]});if(msg)for(let k=0;k<3;k++)c.foto(msg);c.menu();
+  assert.deepEqual([bo(c,1,'Latias')[1],bo(c,1,'Garchomp')[1]],[-1,-1],String(msg))}
+ const c=new Combate([FAR,INC],[LAT,['Dragonite',100]]);c.foto();c.foto('',{cartel:['Intimidación','Incineroar',0]});c.menu();assert.equal(bo(c,1,'Dragonite')[1],-ctx.datos.mons.find(m=>m.n==='Dragonite').a.every(a=>a!=='innerfocus')||0)
+});
+test('los golpes que bajan siempre algo lo bajan aunque se escape el mensaje',()=>{
+ for(const [s,m,q] of [['Incineroar','Alarido',3],['Garchomp','Vasto Impacto',1]]){const c=nuevo([FAR,INC],[[s,100],GRI]);c.turno('¡El '+s+' rival ha usado '+m+'!',[()=>c.yo=[['Farigiraf',80,224],['Incineroar',80,202]]],'');assert.equal(movs(c).length,1,m);assert.equal(bo(c,0,'Farigiraf')[q],-1,m);assert.equal(bo(c,0,'Incineroar')[q],-1,m)}
+ const c=nuevo([FAR,INC],[LAT,GRI]);c.turno('¡El Grimmsnarl rival ha usado Choque Anímico!',[()=>c.yo=[['Farigiraf',60,224],INC]],'¡El Ataque Especial de Farigiraf ha disminuido!','');assert.equal(bo(c,0,'Farigiraf')[3],-1,'con mensaje no cuenta dos veces')
+});
 // ---------- Análisis: los mismos combates simulados, de principio a fin
 function jugada(){
  const c=nuevo([FAR,INC],[LAT,GRI]);

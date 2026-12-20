@@ -65,7 +65,8 @@
 #pa .pa-vel em.igual{color:#ffb02e}
 /* Subidas y bajadas: al lado de la tarjeta, sobre una zona libre del juego */
 #pa .pa-r,#pa .pa-m{position:relative}
-#pa .pa-bo{position:absolute;left:calc(100% + 4px);top:0;display:grid;gap:3px;justify-items:start}
+/* Con más de cuatro (Dondozo con Tatsugiri sube cinco) sigue en otra columna: así no pisa los de la tarjeta de abajo */
+#pa .pa-bo{position:absolute;left:calc(100% + 4px);top:0;width:max-content;display:grid;grid-template-rows:repeat(4,auto);grid-auto-flow:column;gap:3px;justify-items:start}
 #pa .pa-bo span{padding:2px 8px;border-radius:8px;font-size:18px;font-weight:700;white-space:nowrap;background:rgb(12 6 30/.84);color:#c1fa58}
 #pa .pa-bo span.pa-baja{color:#ff8fa2}
 #pa .pa-bo span.pa-pant{color:#8fe3ff}
@@ -126,7 +127,8 @@
 #pa.vertical .pa-ref>b{font-size:16px}
 #pa.vertical .pa-ref>div{grid-template-columns:repeat(2,69px);gap:4px;height:28px}
 #pa.vertical .pa-ref em{font-size:14px}
-#pa.vertical .pa-bo{position:static;display:flex;flex-wrap:wrap;margin-top:2px}
+#pa.vertical .pa-bo{position:static;width:auto;display:flex;flex-wrap:wrap;margin-top:2px}
+#pa.vertical .pa-bo span{padding:1px 5px;font-size:16px}
 #pa.vertical .pa-mov{height:28px}
 #pa.vertical .pa-mov em{padding:1px 0}
 #pa .pa-sel{display:block;position:absolute;left:50%;bottom:70px;transform:translateX(-50%);padding:10px 16px;text-align:center}
