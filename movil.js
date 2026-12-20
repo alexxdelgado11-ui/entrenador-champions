@@ -30,14 +30,20 @@ async function leeGrabacion({f,z,mete,abre,esc,teams,M,...o}){
   const [w,listo]=await Promise.all([Tesseract.createWorker('spa',1,{workerPath:'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js'}).catch(()=>{throw Error('red')}),panel.listo()]);lee=w;await lee.setParameters({tessedit_pageseg_mode:'6'});if(!listo)throw Error('red');
 
   // ---------- Márgenes: en el móvil el juego se aparta de los bordes. Se busca dónde caen las placas de vida, y eso dice también qué sitio es el bueno
-  let izq=0,der=0,A=null,B=null,fijo=false;const corre=n=>({getImageData:(x,y,a,b)=>G.getImageData(x+n,y,a,b)});
+  let izq=0,der=0,A=null,B=null;const corre=n=>({getImageData:(x,y,a,b)=>G.getImageData(x+n,y,a,b)});
   const busca=lado=>{const l=[],tope=ancho>1960?Math.min(320,ancho-1500):0;for(let q=0;q<=tope;q++){const d=lado?ancho-q-1920:q;if([0,1].some(k=>panel.barra(corre(d),lado,k)!==null))l.push(q)}return l.length&&l.at(-1)-l[0]<50?Math.round((l[0]+l.at(-1))/2):null};
-  for(let t=Math.min(2,dur/2);t<dur&&!(A!==null&&B!==null)&&!para;t+=4){
-   await pon(t);di('Buscando el combate en el vídeo…');if(fijo){A??=busca(0);B??=busca(1);continue}
-   let top=0,m;for(const r of sitios()){coloca(r);dibuja();const a=busca(0),b=busca(1),n=(a!==null)+(b!==null);if(n>top){top=n;m={r,a,b}}if(n===2)break}
-   if(m){fijo=true;coloca(m.r);A=m.a;B=m.b}}
+  // Una sola foto puede engañar: se da por bueno cuando el margen de un lado y el del otro concuerdan. Si no llega a pasar, vale lo más repetido
+  const votos=new Map(),cerca=(l,q)=>l.filter(z=>Math.abs(z-q)<=12),media=l=>Math.round(l.reduce((a,b)=>a+b,0)/l.length),gana=l=>l.map(q=>cerca(l,q)).sort((a,b)=>b.length-a.length)[0]||[];let sitio=null;
+  for(let t=Math.min(2,dur/2),quedan=1/0;t<dur&&!sitio&&quedan-->0&&!para;t+=4){
+   await pon(t);di('Buscando el combate en el vídeo…');
+   for(const r of sitios()){coloca(r);dibuja();const a=busca(0),b=busca(1);if(a===null&&b===null)continue;
+    quedan=Math.min(quedan,40);const k=[r.g,...['x','y','w','h'].map(k=>Math.round(r[k]/8))].join(),o=votos.get(k)||{r,l:[[],[]]};votos.set(k,o);if(a!==null)o.l[0].push(a);if(b!==null)o.l[1].push(b);
+    const par=o.l[0].flatMap(a=>o.l[1].filter(b=>Math.abs(a-b)<=25).map(b=>[cerca(o.l[0],a),cerca(o.l[1],b)])).sort((a,b)=>b[0].length+b[1].length-a[0].length-a[1].length)[0];
+    if(par){sitio={r:o.r,l:par};break}}}
+  if(!sitio&&votos.size)sitio=[...votos.values()].map(o=>({r:o.r,l:o.l.map(gana)})).sort((a,b)=>b.l[0].length+b.l[1].length-a.l[0].length-a.l[1].length)[0];
+  if(sitio){coloca(sitio.r);[A,B]=sitio.l.map(l=>l.length?media(l):null)}
   if(para){panel.fin();suelta();if(z.isConnected)abre('');return}
-  if(!fijo)throw Error(VW>VH&&VW/VH<1.7?'forma':Math.min(VW,VH)<MIN?'pequeno':'combate');
+  if(!sitio)throw Error(VW>VH&&VW/VH<1.7?'forma':Math.min(VW,VH)<MIN?'pequeno':'combate');
   if((R.g%180?R.w:R.h)<MIN)throw Error('pequeno');
   const CL=(R.g%180?R.w:R.h)<700?25:0;   // encogido, las letras finas pierden blanco: se pide menos
   const MOVIL=ancho>1960;if(MOVIL){izq=A??B;der=B??A}o.espia?.('margen',izq,der,R);
