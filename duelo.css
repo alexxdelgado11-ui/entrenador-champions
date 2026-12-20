@@ -217,3 +217,25 @@ body:is([data-tab=inicio],[data-tab=dano]) #nav{bottom:0;background:#200a4d;bord
  #i-perfiles strong{flex-basis:100%}
  #i-perfiles a{flex:1}
 }
+/* Progresión del duelo */
+#acumulado .secuencia{display:grid;grid-template-columns:auto repeat(2,minmax(0,1fr));align-items:center;gap:6px}
+#acumulado select{width:100%;text-overflow:ellipsis}
+#acumulado input{width:5em}
+#acumulado .pasoPS{padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+#acumulado .pasoPS strong{white-space:nowrap;color:var(--pri)}
+#acumulado .pistaPS{background:var(--chip);border-radius:8px;overflow:hidden;height:8px;position:relative;margin:6px 0}
+#acumulado .pistaPS>*{position:absolute;inset:0 auto 0 0;background:var(--ok)}
+#acumulado .pistaPS i{background:#e8a12b}
+#acumulado small{line-height:1.45}
+#acumulado #sustituto[aria-pressed=true]{background:var(--pri);color:var(--bg)}
+
+@media(max-width:500px){
+ #acumulado .secuencia{grid-template-columns:auto minmax(0,1fr)}
+ #acumulado .secuencia>b:not(.numT){display:none}
+ #acumulado .numT{grid-row:span 2}
+ #acumulado .secuencia select[data-lado="1"]{border-left:4px solid var(--pri);margin-bottom:5px}
+}
+#acumulado .secuencia label span{display:none}
+@media(max-width:500px){
+ #acumulado .secuencia label span{display:block;font-size:12px}
+}

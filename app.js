@@ -139,7 +139,7 @@ const mejores=s=>{const m=P[s];return (m.m||[]).map(i=>D.mk[i]).filter(k=>D.move
 // ---------- cálculo ----------
 const ob=a=>Object.fromEntries(K.map((k,i)=>[k,a[i]]));
 const MULTI={scaleshot:[2,3,4,5],bulletseed:[2,3,4,5],iciclespear:[2,3,4,5],rockblast:[2,3,4,5],pinmissile:[2,3,4,5],furyattack:[2,3,4,5],furyswipes:[2,3,4,5],tailslap:[2,3,4,5],watershuriken:[2,3,4,5],bonerush:[2,3,4,5],armthrust:[2,3,4,5],doubleslap:[2,3,4,5],cometpunch:[2,3,4,5],spikecannon:[2,3,4,5],barrage:[2,3,4,5],populationbomb:[1,2,3,4,5,6,7,8,9,10],tripleaxel:[1,2,3],triplekick:[1,2,3]};
-const spk=(x,q={})=>{const m=forma(x,q.mg!==0),n=m.n==='Aegislash'?'Aegislash-Shield':m.n;const b=ob(m.b),hk=ha(x,q.mg!==0),h=D.abil[hk]?.n,bo=q.bo||[0,0,0,0,0,0];const mh=stat(m,x,0);return new smogon.Pokemon(G(),n,{level:50,item:D.items[x.i]?.n,ability:h,abilityOn:hk==='slowstart'?!q.ab:!!q.ab,nature:x.n||'Hardy',evs:ob(x.p),boosts:{atk:bo[1],def:bo[2],spa:bo[3],spd:bo[4],spe:bo[5]},status:q.st||'',...(q.hp&&q.hp<100?{curHP:Math.max(1,Math.floor(mh*q.hp/100))}:{}),...(q.ca?{alliesFainted:q.ca}:{}),overrides:{name:n,types:m.t,baseStats:b,weightkg:m.w,abilities:{0:h}}})};
+const spk=(x,q={})=>{const m=forma(x,q.mg!==0),n=m.n==='Aegislash'?'Aegislash-Shield':m.n;const b=ob(m.b),hk=ha(x,q.mg!==0),h=D.abil[hk]?.n,bo=q.bo||[0,0,0,0,0,0];const mh=stat(m,x,0);return new smogon.Pokemon(G(),n,{level:50,item:D.items[x.i]?.n,ability:h,abilityOn:hk==='slowstart'?!q.ab:!!q.ab,nature:x.n||'Hardy',evs:ob(x.p),boosts:{atk:bo[1],def:bo[2],spa:bo[3],spd:bo[4],spe:bo[5]},status:q.st||'',...(q.actual?{curHP:q.actual}:q.hp&&q.hp<100?{curHP:Math.max(1,Math.floor(mh*q.hp/100))}:{}),...(q.ca?{alliesFainted:q.ca}:{}),overrides:{name:n,types:m.t,baseStats:b,weightkg:m.w,abilities:{0:h}}})};
 const sid=q=>({isHelpingHand:!!q.hh,isReflect:!!q.rf,isLightScreen:!!q.lz,isAuroraVeil:!!q.av,isTailwind:!!q.tw,isFriendGuard:!!q.fg,isSteelySpirit:!!q.ss,isCharge:!!q.cg,isPowerTrick:!!q.pt,isSR:!!q.sr,isSeeded:!!q.se,isSaltCured:!!q.sc,isProtected:!!q.pr,spikes:q.pu||0});
 const intim=(x,q)=>{const h=ha(x,q.mg!==0);if(['clearbody','whitesmoke','fullmetalbody','hypercutter','innerfocus','owntempo','oblivious','scrappy','mirrorarmor'].includes(h)||x.i==='clearamulet')return q;const b=[...(q.bo||[0,0,0,0,0,0])];b[1]=Math.max(-6,Math.min(6,b[1]+(['defiant','contrary','guarddog'].includes(h)?1:-1)));return {...q,bo:b}};
 const opg=(f,dir)=>({w:f.w,t:f.t,sg:f.sg,gr:f.gr,fa:f.fa,mr:f.mr,wr:f.wr,A:dir?f.A:f.B,B:dir?f.B:f.A});
@@ -1288,8 +1288,50 @@ function optimiza(ataca,f,k,o){
 function enlazaDuelo(f,re){
  const c=$('#da'),q=z=>z==='a'?f.A:f.B;
  const formaNum=n=>n.toLocaleString('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1});
+ const panel=$('#acumulado');
+ const clave=JSON.stringify([U.a.s,U.d.s]);
+ if(f.secuencia?.clave!==clave)f.secuencia={clave,plan:[['',''],['',''],['','']],sub:false,editar:false};
+ function acumulado(){
+  import('./turnos.js').then(({montar})=>{
+   if(!panel.isConnected)return;
+   const lados=['a','d'].map(z=>{
+    const x=U[z],o=q(z);
+    return {x,o,max:stat(forma(x,o.mg),x,0),hp:o.hp,habilidad:ha(x,o.mg),movs:x.m.filter(k=>D.moves[k]&&D.moves[k].c!=='-')}
+   });
+   function crear(k,l){
+    const a=lados[l],d=lados[1-l],campo=opg(f,!l);
+    const m=new smogon.Move(G(),D.moves[k].n,{ability:D.abil[a.habilidad]?.n,item:D.items[a.x.i]?.n});
+    const datos=golpe(a.x,d.x,k,campo);
+    if(!datos)return null;
+    const grupos=Duelo.tiradas(datos.danio),libre=a.habilidad==='magicguard';
+    const toca=m.flags?.contact&&!libre&&a.habilidad!=='longreach'&&(f.mr||a.x.i!=='protectivepads')&&!(m.flags.punch&&!f.mr&&a.x.i==='punchingglove');
+    const casco=!f.mr&&d.x.i==='rockyhelmet',piel=['roughskin','ironbarbs'].includes(d.habilidad);
+    const ataques=['eruption','waterspout','flail','reversal'].includes(k);
+    const defensas=['superfang','hardpress','crushgrip','endeavor'].includes(k);
+    const umbral=['overgrow','swarm','blaze','torrent'].includes(a.habilidad);
+    const entero=['multiscale','shadowshield'].includes(d.habilidad);
+    const cache=new Map();
+    function recalcula(origen,destino){
+     const id=(ataques||k==='endeavor'?origen:Number(umbral&&origen*3<=a.max))+':'+(defensas?destino:Number(entero&&destino===d.max));
+     if(!cache.has(id)){
+      const r=golpe(a.x,d.x,k,{...campo,A:{...a.o,actual:origen},B:{...d.o,actual:destino}});
+      cache.set(id,r?Duelo.tiradas(r.danio):grupos)
+     }
+     return cache.get(id)
+    }
+    const fraccion=par=>par?par[0]/par[1]:0;
+    const drena=fraccion(m.drain),lodo=d.habilidad==='liquidooze';
+    return {etiqueta:mov(k),grupos,recalcula:ataques||defensas||umbral||entero?recalcula:null,
+     atraviesa:m.flags?.sound||a.habilidad==='infiltrator',
+     contacto:toca?(casco?Math.floor(a.max/6):0)+(piel?Math.floor(a.max/8):0):0,
+     drena:lodo?0:drena,retro:libre?0:lodo&&drena?drena:a.habilidad==='rockhead'?0:m.recoil?.[0]===33?1/3:fraccion(m.recoil)}
+   }
+   montar(panel,{lados,seleccion:lados[0].movs.includes(U.a.m[U.mv])?U.a.m[U.mv]:null,config:f.secuencia,crear,nombre:mov,esc})
+  }).catch(()=>{panel.textContent='No se pudo calcular la secuencia. Vuelve a cargar la página.'})
+ }
  const golpesTxt=n=>n===1?'1 golpe':n+' golpes';
  function actualiza(){
+  acumulado();
   const R=U.a.m.map(k=>golpe(U.a,U.d,k,opg(f,true))),r=R[U.mv],k=U.a.m[U.mv],estado=!k||D.moves[k]?.c==='-';
   for(const z of ['a','d']){
    const x=U[z],m=forma(x,q(z).mg),max=stat(m,x,0),p=q(z).hp,ps=Duelo.vida(max,p),g=z==='d'?r:null;
@@ -1369,6 +1411,7 @@ function dano(){const c=$('#da');if(!U.a){U.a=deMon(opMon()[hoy*3%20].v)}if(!U.d
  const eq=(z,t,q)=>`<div><small>${t}</small><div class="row">${SD.map(o=>tj(z+o[0],o[1],q[o[0]])).join('')}</div></div>`;
  const mx=(z,t,q)=>`<div><small>${t}</small><div class="row">${SX.map(o=>tj(z+o[0],o[1],q[o[0]])).join('')}</div><div class="row" style="margin-top:8px"><label>Púas<select id="d-${z}p" data-pu="${z}">${[0,1,2,3].map(n=>`<option${(q.pu||0)===n?' selected':''}>${n}</option>`).join('')}</select></label><label>Compañeros debilitados<select id="d-${z}k" data-ca="${z}">${[0,1,2,3].map(n=>`<option${(q.ca||0)===n?' selected':''}>${n}</option>`).join('')}</select></label></div></div>`;
  if(!(Number.isInteger(U.mv)&&U.mv>=0&&RA[U.mv]!==undefined&&U.a.m[U.mv])){const b=RA.map((r,i)=>[r?.hi||0,i]).sort((x,y)=>y[0]-x[0])[0];U.mv=b?b[1]:0}const r0=RA[U.mv],k0=U.a.m[U.mv],na=V_(esc(forma(U.a,f.A.mg).e)),nd=V_(esc(forma(U.d,f.B.mg).e)),hayA=U.a.m.some(Boolean);
+ const impactos=MULTI[k0]?(f.A.hi?Math.min(f.A.hi,MULTI[k0].at(-1)):Duelo.tiradas(r0?.danio).length):0;
  const vk=D.moves[k0],dana=vk&&vk.c!=='-',fis=vk?.c==='P',claveA=dana?[k0==='bodypress'?2:fis?1:3]:[],claveD=dana?[0,fis||['psyshock','psystrike','secretsword'].includes(k0)?2:4]:[];
  const activo=[f.w&&CLIMA.find(o=>o[0]===f.w)?.[1],f.t&&'Campo '+CAMPO.find(o=>o[0]===f.t)?.[1],...[...SD,...SX].filter(o=>f.A[o[0]]||f.B[o[0]]).map(o=>o[1]),...[['sg','Individuales'],['gr','Gravedad'],['fa','Aura Feérica'],['mr','Zona Mágica'],['wr','Zona Extraña']].filter(o=>f[o[0]]).map(o=>o[1])].filter(Boolean);
  c.innerHTML=`<div class="row cab2"><h2 class="x">Calculadora de daño</h2><button id="d-re">Reiniciar</button><button id="d-ia7">Preguntar a una IA</button></div>
@@ -1379,6 +1422,8 @@ function dano(){const c=$('#da');if(!U.a){U.a=deMon(opMon()[hoy*3%20].v)}if(!U.d
  <div class="leyendaVida"><span><i aria-label="Verde" role="img"></i>Vida que conserva</span><span><i aria-label="Naranja" role="img"></i>Daño extra posible</span><span><i aria-label="Rojo" role="img"></i>Daño seguro</span></div></div><p id="rango2"></p></div>
  <div class="arena2">${tarjetasPS('a',f.A,'1 · Ataca',claveA)}<button id="d-sw" aria-label="Intercambiar los dos Pokémon" title="Intercambiar los dos Pokémon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18l-5-5M21 16H3l5 5"/></svg></button>${tarjetasPS('d',f.B,'2 · Recibe',claveD)}</div>
  <div class="mvs" role="group" aria-label="Movimiento">${U.a.m.map((k,i)=>k?`<button${D.moves[k].c==='-'?' class="estado"':''} data-mk="${i}" aria-pressed="${i===U.mv}"><b data-nt>${mvI(k)}</b><output></output><small>${tag(D.moves[k].t)} ${pot(k)}</small></button>`:'').join('')||'<p>Pulsa Editar set para elegir ataques.</p>'}</div>
+ ${MULTI[k0]?`<label class="row">Impactos por turno · ${esc(mov(k0))}<select data-hi="a">${MULTI[k0].map(n=>`<option ${n===impactos?'selected':''}>${n}</option>`).join('')}</select></label>`:''}
+ <div class="box" id="acumulado" role="region" aria-label="Daño acumulado"></div>
  <div class="justo2"><small id="vel2"></small><div class="row"><span>Puntos justos para</span><button id="d-ko">Tumbarlo</button><button id="d-ag">Aguantarlo</button></div><p id="d-o" role="status"></p></div>
  ${pleg('dca','Clima, campo y pantallas'+(activo.length?`<span class="hay">● ${activo.length}</span>`:''),`<div class="box">${sg('w',CLIMA,f.w)}${sg('t',CAMPO,f.t)}${eq('A','Lado del que ataca',f.A)}${eq('B','Lado del que recibe',f.B)}
  <details ${U.mas?'open':''} id="d-mas"><summary>Opciones poco habituales</summary><div style="display:grid;gap:12px;padding-top:10px"><div class="row">${tj('sg','Individuales',f.sg)}${tj('gr','Gravedad',f.gr)}${tj('fa','Aura Feérica',f.fa)}${tj('mr','Zona Mágica',f.mr)}${tj('wr','Zona Extraña',f.wr)}</div>${mx('A','El que ataca',f.A)}${mx('B','El que recibe',f.B)}</div></details></div>`)}
@@ -1396,7 +1441,7 @@ function dano(){const c=$('#da');if(!U.a){U.a=deMon(opMon()[hoy*3%20].v)}if(!U.d
  on('mg',(b,v)=>b.onclick=()=>{q(v).mg=q(v).mg?0:1;re()});on('bo',(b,v)=>b.onchange=()=>{q(v[0]).bo[+v[1]]=+b.value;re()});on('es',(b,v)=>b.onchange=()=>{q(v).st=b.value;re()});on('hp',(b,v)=>b.onchange=()=>{q(v).hp=+b.value;re()});
  on('dt',(b,v)=>b.onclick=()=>{U.det=U.det===v?'':v;re()});on('cr',(b,v)=>b.onclick=()=>{q(v).cr=q(v).cr?0:1;re()});on('hi',(b,v)=>b.onchange=()=>{q(v).hi=+b.value;re()});on('pu',(b,v)=>b.onchange=()=>{q(v).pu=+b.value;re()});on('ca',(b,v)=>b.onchange=()=>{q(v).ca=+b.value;re()});
  on('g',(b,v)=>b.onclick=()=>{const o=/^[AB]/.test(v)?q(v[0]):f,k=/^[AB]/.test(v)?v.slice(1):v;o[k]=o[k]?0:1;re()});$('#d-mas').ontoggle=e=>{U.mas=e.target.open};$('#d-ia7').onclick=()=>{U.desdeDano7=true;ir('ia')};$('#d-re').onclick=()=>{Object.assign(U,{a:null,d:null,mv:null,f2:null,det:'',pregunta:'',vs:'1',consulta:false});re()};
- if($('#d-sw'))$('#d-sw').onclick=()=>{U.consulta=false;U.mv=null;[U.a,U.d]=[U.d,U.a];[f.A,f.B]=[f.B,f.A];U.det='';re();$('#d-sw').focus({preventScroll:true})};
+ if($('#d-sw'))$('#d-sw').onclick=()=>{U.consulta=false;U.mv=null;[U.a,U.d]=[U.d,U.a];delete f.secuencia;[f.A,f.B]=[f.B,f.A];U.det='';re();$('#d-sw').focus({preventScroll:true})};
  enlazaDuelo(f,re)
 }
 // ---------- mejores sets ----------
