@@ -745,6 +745,20 @@ function nombreLibre(){
  let i=1;while(usados.has('equipo '+i))i++;
  return 'Equipo '+i
 }
+function lecturaEquipo(t){
+ const a=avisos(t),grupo=t.mons;
+ const falta=grupo.findIndex(x=>!x.i||x.m.filter(Boolean).length<4||!x.p.some(Boolean));
+ const riesgo=a.ty.filter(v=>v.d.length>=2).sort((a,b)=>b.d.length-a.d.length||a.r.length-b.r.length)[0];
+ const tareas=grupo.map(x=>!x.i?'objeto':x.m.filter(Boolean).length<4?'movimientos':!x.p.some(Boolean)?'puntos':'');
+ const control=[...new Set(a.ctl.flatMap(c=>c[0]))].map(x=>esc(nomx(x)));
+ return `<div class="vistaEq">
+ <div class="row"><b class="x">${grupo.length-tareas.filter(Boolean).length}/6 con objeto, movimientos y puntos</b>
+ ${falta>=0?`<button id="siguienteEq" data-ficha="${falta}">Revisar ${esc(nomx(grupo[falta]))} · ${tareas[falta]}</button>`:''}</div>
+ ${a.mal.length?`<div class="err">${a.mal[0]}</div>`:''}
+ ${riesgo?`<div>${tag(riesgo.y)} hace daño supereficaz a ${riesgo.d.length} · ${riesgo.d.map(x=>esc(nomx(x))).join(', ')}</div>`:''}
+ ${control.length?`<div>Control de velocidad · ${control.join(', ')}</div>`:''}
+ </div>`
+}
 function equipo(){const z=$('#eq');z.style.cssText='display:grid;gap:16px';const q=U.eq||'mios';z.innerHTML=(q==='mios'?'':pest('eq',[['mios','Mi equipo'],['chat','Ayuda'],['copia','Importar / exportar']],q))+'<div id="eq2" style="display:grid;gap:16px"></div>';$$('[data-eq]',z).forEach(b=>b.onclick=()=>{ir(({mios:'equipo',chat:'chat',copia:'copypaste'})[b.dataset.eq])});const c=$('#eq2');if(q==='chat')return chat(c);if(q==='copia')return copypaste(c);
 
  const crearEquipo='<button class="go" id="q-n">Crear equipo nuevo</button>';
@@ -752,13 +766,20 @@ function equipo(){const z=$('#eq');z.style.cssText='display:grid;gap:16px';const
  const enlaces='<div class="grupoEquipo"><a class="bt" href="#chat">Ayuda</a><a class="bt" href="#copypaste">Importar / exportar</a></div>';
  const t=cur();
  if(!t){
-  c.innerHTML='<div class="box primerEquipo"><h2>Crea tu primer equipo</h2>'+crearEquipo+elegirEquipo+opciones('<div class="grupoEquipo">'+opcionesEquipo(false)+'</div>'+enlaces)+'</div>';
+  const muestra=M.equipos.find(e=>e.codigo&&e.m.length===6&&e.m.every(x=>x.i&&x.m.filter(Boolean).length===4&&x.p.some(Boolean)));
+  c.innerHTML=`<div class="box primerEquipo"><h2>Crea tu primer equipo</h2>
+  ${crearEquipo}${elegirEquipo}
+  <div class="grupoEquipo">${opcionesEquipo(false)}</div>
+  ${muestra?`<button id="ejemploEq"><small>Equipo de la comunidad · ${esc(M.reg)}</small><span class="seisEq">${muestra.m.map(x=>fx(x,60)).join('')}</span><b>Ver ${esc(muestra.nombre)} →</b></button>`:''}
+  ${opciones(enlaces)}</div>`;
+  if(muestra)$('#ejemploEq').onclick=()=>verEq(muestra.id);
   $('#q-n').onclick=nuevoD;conectaOpciones(c);return
  }
  toma(t);const inc=t.mons.some(x=>x.m.filter(Boolean).length<4||!x.p.some(v=>v));
  c.innerHTML=`<div class="row titulo4"><h2 class="x">Mi equipo</h2><span class="cuentaEq">${t.mons.length}/6</span>${estrella4('equipo',t.id)}</div><div class="accionesEquipo"><button id="seleccion5">Mis equipos · ${teams.length} ▾</button>${crearEquipo}</div><label>Nombre<input id="q-nm" value="${esc(t.name)}" maxlength="40"></label>
  ${t.borrador?'<p class="box">Borrador de una ficha incompleta. Revisa los objetos, habilidades, naturaleza, puntos y movimientos. El editor usa valores iniciales cuando faltan datos.</p>':''}
  <div class="six">${t.mons.map((x,i)=>`<button class="pk" data-e="${i}" aria-label="${esc(nomx(x))}: editar" data-nt>${fx(x,58)}<b>${esc(nomx(x))}</b><small>${imO(x.i)}${esc(x.i?obj(x.i):tr('Sin objeto'))}</small></button>`).join('')}${t.mons.length<6?'<button class="pk" id="q-a"><span class="vac g">+</span><b>Añadir</b></button>':''}</div>
+ ${t.mons.length?lecturaEquipo(t):''}
  ${opciones(`<div class="grupoEquipo"><button id="cajaActual">Mi caja</button>
  <button class="go" id="q-sd">Buscar combate</button><button id="q-c">Copiar Poképaste</button><button id="q-s">Compartir enlace</button><button id="q-pdf">Hoja de torneo PDF</button>
  ${UN[t.id]?.length?'<button id="q-u">Deshacer</button>':''}
@@ -775,6 +796,8 @@ ${t.mons.length?'<details class="box extrasEquipo"><summary>Legalidad, debilidad
  <div class="grupoEquipo"><a class="bt" href="#ia">Preparar prompt de IA</a><a class="bt" href="#directos">Ver daño en directo OBS</a>
  ${t.mons.length?`<button id="q-m">Contra los más usados</button><button id="q-d">Calcular su daño</button><button id="q-h">Pedir ayuda con este equipo</button>`:''}</div><small>Se guarda solo en este navegador. Para no perderlo, copia el texto o el enlace.</small><button class="borrarEq" id="q-x">Borrar equipo</button>`)}
  ${t.mons.length===6?resumenEquipo(t):''}`;
+ const siguiente=$('#siguienteEq');
+ if(siguiente)siguiente.onclick=()=>$('[data-e="'+siguiente.dataset.ficha+'"]',c).click();
  $('#cajaActual').onclick=miCaja4;$('#q-c').disabled=!t.mons.length;
  $('#q-pdf').onclick=()=>hoja9(t.mons,t.reg,t.borrador);
  asistencia4(c,t);
@@ -1258,6 +1281,7 @@ function tarjetasPS(z,q,rol,clave=[]){
  const x=U[z],m=forma(x,q.mg),total=stat(m,x,0),ps=Duelo.vida(total,q.hp);
  return `<article class="ladoPS box" data-lado="${z}"><div class="cabPS"><small class="rol">${rol}</small><small class="suma" id="suma-${z}"></small></div>
  <div class="nombrePS">${ficha(m,48,!!m.of)}<div><h3 data-nt>${esc(m.e)}</h3><small>${imO(x.i)}${esc(obj(x.i)||'Sin objeto')}</small></div></div>
+ <label class="natDuelo">Naturaleza<span class="valorNat"><span aria-hidden="true">${esc(NT[x.n]?.[0]||NT.Hardy[0])}</span><select data-nat-duelo="${z}" aria-label="Naturaleza de ${esc(m.e)} · ${rol}">${Object.keys(NT).map(n=>`<option value="${n}"${n===(x.n||'Hardy')?' selected':''}>${esc(ntx(n))}</option>`).join('')}</select></span></label>
  <div class="stats3" role="group" aria-label="Estadísticas de ${V_(esc(m.e))}"><div class="st3Cab" aria-hidden="true"><span>Estadística</span><span>Subidas</span><span>Puntos (0–32)</span></div>${KE.map((_,k)=>filaStat(z,k,x,m,q,clave.includes(k))).join('')}</div>
  <div class="vidaNum"><b id="vida-${z}">${ps}/${total} PS</b><label>Vida <input type="number" min="1" max="100" inputmode="numeric" data-por="${z}" value="${q.hp}" aria-label="Vida en porcentaje de ${V_(esc(m.e))}"> %</label></div>
  <input class="vidaBar" aria-describedby="queda-${z}" type="range" min="1" max="100" value="${q.hp}" data-vida="${z}" aria-label="Vida de ${V_(esc(m.e))}">
@@ -1288,6 +1312,11 @@ function optimiza(ataca,f,k,o){
 function enlazaDuelo(f,re){
  const c=$('#da'),q=z=>z==='a'?f.A:f.B;
  const formaNum=n=>n.toLocaleString('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1});
+ for(const sel of $$('[data-nat-duelo]',c))sel.onchange=()=>{
+  const z=sel.dataset.natDuelo;
+  U[z]={...U[z],n:sel.value};U.consulta=false;
+  re();$('[data-nat-duelo="'+z+'"]').focus({preventScroll:true})
+ };
  const panel=$('#acumulado');
  const clave=JSON.stringify([U.a.s,U.d.s]);
  if(f.secuencia?.clave!==clave)f.secuencia={clave,plan:[['',''],['',''],['','']],sub:false,editar:false};

@@ -72,3 +72,15 @@ footer p{margin:0}
 /* 8. Sin hueco vacío entre el contenido y el pie */
 html:not(.solo-obs,.solo-mando,.en-vivo,.solo-panel,.presentacion) body[data-tab] main#cont{padding-bottom:4px}
 #instala-x{border:0}
+#eq2 .primerEquipo>.grupoEquipo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:7px}
+#eq2 #ejemploEq{display:grid;gap:10px;justify-items:center;min-width:0;background:var(--soft);border:1px solid var(--line);padding:14px 6px}
+#ejemploEq .seisEq{display:flex;align-items:center;justify-content:center;gap:clamp(2px,1vw,12px);max-width:100%}
+#ejemploEq .f{--s:clamp(32px,11vw,60px)!important}
+#eq2 .vistaEq{display:grid;gap:7px;font-size:14px;line-height:1.45;padding:12px 14px;border:1px solid var(--line);background:var(--soft);border-radius:16px;overflow-wrap:anywhere}
+#eq2 .vistaEq .row{align-items:center}
+#eq2 #siguienteEq{min-height:44px;font-size:14px;padding:8px 12px}
+@media(max-width:500px){
+ #eq2 .primerEquipo>.grupoEquipo{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #eq2 .primerEquipo>.grupoEquipo button:last-child{grid-column:1/-1}
+ #eq2 .vistaEq .row{display:grid}
+}

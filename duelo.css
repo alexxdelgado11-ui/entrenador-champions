@@ -239,3 +239,15 @@ body:is([data-tab=inicio],[data-tab=dano]) #nav{bottom:0;background:#200a4d;bord
 @media(max-width:500px){
  #acumulado .secuencia label span{display:block;font-size:12px}
 }
+#da .natDuelo{display:grid;gap:3px;font-size:12px;color:var(--mut);min-width:0}
+#da .natDuelo select{color:var(--ink);background:var(--chip);width:100%;max-width:100%;min-height:40px;padding:4px 6px;border:1px solid var(--line);border-radius:11px;text-overflow:ellipsis}
+@media(min-width:760px){#da .natDuelo{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;font-size:14px}}
+.valorNat{display:grid;min-width:0;align-items:center}
+.valorNat>*{grid-area:1/1}
+.valorNat>span{display:none}
+@media(max-width:759px){
+ #da .valorNat select{color:transparent}
+ #da .valorNat option{color:var(--ink);background:var(--chip)}
+ .valorNat>span{display:block;position:relative;pointer-events:none;color:var(--ink);padding:0 10px;font-size:15px;z-index:1}
+ .valorNat>span::after{content:"⌄";float:right}
+}
