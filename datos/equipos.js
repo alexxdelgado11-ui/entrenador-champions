@@ -11166,13 +11166,13 @@ regulacion: "M-D",
 tipo: "raro",
 estilos: ["truco especial", "equilibrado"],
 dificultad: 2,
-frase: "El truco del sushi con Mega Tatsugiri dentro de Dondozo, y Talonflame, Glimmora, Garchomp y Meganium alrededor. Falta: habilidades, objetos, movimientos y puntos.",
+frase: "El truco del sushi con Tatsugiri dentro de Dondozo, y Talonflame, Glimmora, Garchomp y Meganium alrededor. Forma de Tatsugiri sin confirmar. Falta: habilidades, objetos, movimientos y puntos.",
 frase_en: "The sushi trick with Mega Tatsugiri inside Dondozo, with Talonflame, Glimmora, Garchomp and Meganium around it. Missing: abilities, items, moves and stat points.",
 salida: [],
 detras: [],
 equipo: `Dondozo
 
-Tatsugiri-Mega
+Tatsugiri
 
 Talonflame
 
