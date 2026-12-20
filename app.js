@@ -118,12 +118,12 @@ const svgU=x=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w
 const imagen=(cl,[u,...f],x='')=>`<img class="${cl}" src="${esc(u)}" data-f="${esc(f.join('|'))}" alt="" draggable="false"${x}>`;
 document.addEventListener('error',e=>{const i=e.target;if(i.classList?.contains("mini9")&&!i.dataset.f){i.hidden=true;return}if(i.tagName!=='IMG'||!i.dataset.f)return;const [u,...r]=i.dataset.f.split('|');i.dataset.f=r.join('|');if(i.classList.contains('pkimg'))i.classList.toggle('mv',i.classList.contains('mv')||!/\.gif$/.test(u));i.src=u},true);
 const fotos=m=>{const [a,n,fija]=IMG.p[m.n]||[m.n.toLowerCase().replace(/[^a-z0-9-]/g,''),0],h=n?[PA1,PA2].map(b=>`${b}pokemon/other/home/${n}.png`):[];return [...(fija?[]:[SD+'ani/'+a+'.gif',...(n?[`${PA1}pokemon/other/showdown/${n}.gif`]:[])]),...h,...(fija?[SD+'ani/'+a+'.gif']:[]),SD+'gen5/'+a+'.png',letra(m.e)]};
-const imP=(m,ya)=>{const f=fotos(m);return imagen('pkimg'+(/\.gif$/.test(f[0])?'':' mv'),f,ya?'':' loading="lazy"')};
+const imP=(m,ya,shiny)=>{const f=fotos(m);if(shiny)f.unshift(...f.filter(u=>!u.startsWith('data:')).map(u=>u.replace('/ani/','/ani-shiny/').replace('/home/','/home/shiny/').replace('/showdown/','/showdown/shiny/').replace('/gen5/','/gen5-shiny/')));return imagen('pkimg'+(/\.gif$/.test(f[0])?'':' mv'),f,ya?'':' loading="lazy"')};
 const TN={Normal:1,Fighting:2,Flying:3,Poison:4,Ground:5,Rock:6,Bug:7,Ghost:8,Steel:9,Fire:10,Water:11,Grass:12,Electric:13,Psychic:14,Ice:15,Dragon:16,Dark:17,Fairy:18};
 const imT=t=>imagen('ti',[...[PA1,PA2].map(b=>`${b}types/generation-ix/champions/small/${TN[t]}.png`),SD+'typeicons/'+t+'.png',svgU(`<path fill="#fff" fill-rule="evenodd" d="${EM[t]}"/>`)]);
 const imO=k=>IMG.o[k]||D.items[k]?imagen('ob',[...(IMG.o[k]?[...[PA1,PA2].map(b=>`${b}items/${IMG.o[k]}.png`),SD+'itemicons/'+IMG.o[k]+'.png']:[]),svgU('<circle cx="12" cy="12" r="8" fill="#b9a7e6" stroke="#fff" stroke-width="2"/>')],' loading="lazy"'):'';
-const ficha=(m,s=44,ms,inmediata=false)=>{const c=m.t.map(t=>TY[t][1]);return `<span class="f${ms?' m':''}${c[1]?' d':''}" style="--s:${s}px;--a:${c[0]};--b:${c[1]||mez(c[0],-.28)}" aria-hidden="true">${imP(m,inmediata)}</span>`};
-const fx=(x,s)=>ficha(forma(x),s,!!mega(x.s,x.i));
+const ficha=(m,s=44,ms,inmediata=false,shiny=false)=>{const c=m.t.map(t=>TY[t][1]);return `<span class="f${ms?' m':''}${c[1]?' d':''}" style="--s:${s}px;--a:${c[0]};--b:${c[1]||mez(c[0],-.28)}" aria-hidden="true">${imP(m,inmediata,shiny)}</span>`};
+const fx=(x,s)=>ficha(forma(x),s,!!mega(x.s,x.i),false,x.shiny);
 const POT={counter:'Devuelve el daño',mirrorcoat:'Devuelve el daño',metalburst:'Devuelve el daño',comeuppance:'Devuelve el daño',nightshade:'Daño fijo',seismictoss:'Daño fijo',fissure:'KO directo',horndrill:'KO directo',sheercold:'KO directo',guillotine:'KO directo',superfang:'Quita la mitad de los PS',finalgambit:'Daño según los PS',endeavor:'Daño según los PS'};
 const pot=k=>{const v=D.moves[k];return v.c==='-'?'Movimiento de estado':v.p?`Potencia ${v.p}${MULTI[k]?' por golpe':''}`:POT[k]||'Potencia variable'};
 const tag=t=>`<span class="t${TY[t][2]?' k':''}" style="--c:${TY[t][1]}">${imT(t)}${TY[t][0]}</span>`;
@@ -133,7 +133,7 @@ const ha=(x,on=true)=>{if(x.a==='noability')return x.a;const m=on&&mega(x.s,x.i)
 const effx=(at,x,on)=>INM[ha(x,on)]===at?0:eff(at,forma(x,on).t);
 // «sc» apunta los datos que nadie ha dado (a habilidad, n naturaleza, i objeto). Se pone lo más usado para poder calcular, pero la marca no se pierde al guardar ni al mandar el equipo
 const habUsada=s=>{const l=P[s].a;return frecuentes4(s).map(o=>o.a).find(a=>l.includes(a))||[...(S[s]?.u?.a||[])].sort((a,b)=>b[1]-a[1]).map(u=>u[0]).find(a=>l.includes(a))||l[0]};
-const limpio=x=>{const l=P[x.s].a,i=x.i||x.formaPublicada&&D.mons.find(m=>m.n===x.formaPublicada)?.st||'',q=x.sc||'',sc=(l.length>1&&(!x.a||q.includes('a'))?'a':'')+(!NT[x.n]||q.includes('n')?'n':'')+(!i&&q.includes('i')?'i':'');return {s:x.s,i,a:x.a||habUsada(x.s),n:NT[x.n]?x.n:'Hardy',m:[...(x.m||[]),'','','',''].slice(0,4),p:(x.p||[0,0,0,0,0,0]).map(v=>Math.min(32,Math.max(0,+v||0))),...(sc?{sc}:{})}};
+const limpio=x=>{const l=P[x.s].a,i=x.i||x.formaPublicada&&D.mons.find(m=>m.n===x.formaPublicada)?.st||'',q=x.sc||'',sc=(l.length>1&&(!x.a||q.includes('a'))?'a':'')+(!NT[x.n]||q.includes('n')?'n':'')+(!i&&q.includes('i')?'i':'');return {...(x.shiny?{shiny:true}:{}),...(x.apodo?{apodo:apodoSeguro(x.apodo)}:{}),...(['M','F'].includes(x.sexo)?{sexo:x.sexo}:{}),s:x.s,i,a:x.a||habUsada(x.s),n:NT[x.n]?x.n:'Hardy',m:[...(x.m||[]),'','','',''].slice(0,4),p:(x.p||[0,0,0,0,0,0]).map(v=>Math.min(32,Math.max(0,+v||0))),...(sc?{sc}:{})}};
 // Para calcular: respeta todo lo que trae el equipo y completa solo lo que falta, con el set usado que más se le parece. «du» dice qué es supuesto: a, n, i, p puntos, m movimientos
 const completaSet=x=>{const y=limpio(x),q=y.sc||'',sp=!y.p.some(Boolean),sm=!y.m.some(Boolean),du=q+(sp?'p':'')+(sm?'m':'');delete y.sc;if(!du)return {...y,du};const va=o=>(y.i&&o.i===y.i?3:0)+(!q.includes('n')&&o.n===y.n?2:0)+(!q.includes('a')&&o.a===y.a?1:0)+y.m.filter(k=>k&&o.m?.includes(k)).length,o=frecuentes4(y.s).map(o=>[va(o),o]).sort((a,b)=>b[0]-a[0])[0]?.[1],u=o?aSet(y.s,o):elegido4(y.s);if(q.includes('a'))y.a=u.a;if(q.includes('n'))y.n=u.n;if(q.includes('i'))y.i=u.i;if(sp)y.p=u.p;if(sm)y.m=[...u.m];return {...y,du}};
 const FALTA={a:'habilidad',n:'naturaleza',i:'objeto',p:'puntos',m:'movimientos'},queFalta=x=>[...completaSet(x).du].map(k=>FALTA[k]);
@@ -300,7 +300,7 @@ function editor(x,done,quita,dan){const d=$('#dlg'),sabe=k=>{y.sc=(y.sc||'').rep
  $('summary',coste).textContent='Entrenar a '+V_(nomx(y))+' · '+Catalogo.coste(total,y.m.filter(Boolean).length,0,0)+' PV en puntos y movimientos';
  campo.dispatchEvent(new Event('input',{bubbles:true}))
  };$$('[data-d]',d).forEach(b=>b.onclick=()=>{const [i,s]=b.dataset.d.split(',').map(Number);pon(i,y.p[i]+s)});K.forEach((k,i)=>$('#e-p'+i).oninput=e=>pon(i,+e.target.value));$$('[data-rp]',d).forEach(b=>b.onclick=()=>{y.p=b.dataset.rp.split(',').map(Number);const t=d.scrollTop;p();d.scrollTop=t});
- $$('[data-st]',d).forEach(b=>b.onclick=()=>{y=aSet(y.s,S[y.s].s[b.dataset.st]);p();d.scrollTop=0});if(quita)$('#e-x').onclick=()=>{d.close();quita()}};p();if(!d.open)d.showModal();d.scrollTop=0}
+ $$('[data-st]',d).forEach(b=>b.onclick=()=>{y={...aSet(y.s,S[y.s].s[b.dataset.st]),apodo:y.apodo,sexo:y.sexo,shiny:y.shiny};p();d.scrollTop=0});if(quita)$('#e-x').onclick=()=>{d.close();quita()}};p();if(!d.open)d.showModal();d.scrollTop=0}
 function pregunta(t,si,cb){const d=$('#dlg');$('#dl').innerHTML=`<h3>${esc(t)}</h3><div class="row"><button class="x" id="dlg-n">Cancelar</button><button class="x" id="dlg-s" style="background:var(--mal);color:var(--bg)">${esc(si)}</button></div>`;$('#dlg-n').onclick=()=>d.close();$('#dlg-s').onclick=()=>{d.close();cb()};d.showModal()}
 // ---------- piezas comunes ----------
 const REPO='alexxdelgado11-ui/entrenador-champions',WEB='https://alexxdelgado11-ui.github.io/entrenador-champions/';
@@ -326,7 +326,7 @@ async function comparte(t,u,x){if(navigator.share&&matchMedia('(pointer:coarse)'
 // La versión privada se prepara antes de serializar o de dibujar.
 function preparar5(t,oculto){
  return {name:t.name,sinPuntos:oculto,mons:t.mons.map(x=>({
-  s:x.s,i:x.i,a:x.a,m:x.m.slice(),...(oculto?{}:{p:x.p.slice(),n:x.n})
+  s:x.s,i:x.i,a:x.a,apodo:x.apodo,sexo:x.sexo,shiny:x.shiny,m:x.m.slice(),...(oculto?{}:{p:x.p.slice(),n:x.n})
  }))}
 }
 function compartir5(t){
@@ -382,8 +382,8 @@ function compartir5(t){
  d.showModal();d.scrollTop=0
 }
 
-const codifica=t=>'e='+[encodeURIComponent(t.name).replace(/[~_]/g,'-'),...t.mons.map(x=>[encodeURIComponent(x.s),x.i||(x.sc?.includes('i')?'?':''),x.sc?.includes('a')?'':x.a,t.sinPuntos?'!':x.sc?.includes('n')?'':x.n,x.m.filter(Boolean).join('-'),!t.sinPuntos&&x.p.some(Boolean)?x.p.join('-'):''].join('~'))].join('_');
-const descodifica=h=>{try{const [n,...L]=h.slice(2).split('_'),vis=new Set;const mons=L.slice(0,6).map(z=>{const [s,i,a,na,m,p]=z.split('~'),q=decodeURIComponent(s);if(!P[q]||P[q].of||vis.has(q))return null;vis.add(q);return limpio({...sinDato({s:q,a:P[q].a.includes(a)?a:'',n:na,p:p?[1]:null}),i:D.items[i]?i:'',...(i==='?'?{sc:'i'}:{}),m:(m||'').split('-').filter(k=>D.moves[k]&&P[q].m.includes(D.mk.indexOf(k))),p:p?p.split('-').slice(0,6).map(Number):null})}).filter(Boolean);return mons.length?{sinPuntos:L.some(z=>z.split('~')[3]==='!'),name:decodeURIComponent(n).slice(0,40)||'Equipo compartido',mons}:null}catch{return null}};
+const codifica=t=>'e='+[encodeURIComponent(t.name).replace(/[~_]/g,'-'),...t.mons.map(x=>[encodeURIComponent(x.s),x.i||(x.sc?.includes('i')?'?':''),x.sc?.includes('a')?'':x.a,t.sinPuntos?'!':x.sc?.includes('n')?'':x.n,x.m.filter(Boolean).join('-'),!t.sinPuntos&&x.p.some(Boolean)?x.p.join('-'):'',...(x.apodo||x.sexo||x.shiny?[encodeURIComponent(x.apodo||'').replace(/_/g,'%5F').replace(/~/g,'%7E'),x.sexo||'',x.shiny?'1':'']:[])].join('~'))].join('_');
+const descodifica=h=>{try{const [n,...L]=h.slice(2).split('_'),vis=new Set;const mons=L.slice(0,6).map(z=>{const [s,i,a,na,m,p,ap,sexo,br]=z.split('~'),q=decodeURIComponent(s);if(!P[q]||P[q].of||vis.has(q))return null;vis.add(q);return limpio({apodo:decodeURIComponent(ap||""),sexo,shiny:br==="1",...sinDato({s:q,a:P[q].a.includes(a)?a:'',n:na,p:p?[1]:null}),i:D.items[i]?i:'',...(i==='?'?{sc:'i'}:{}),m:(m||'').split('-').filter(k=>D.moves[k]&&P[q].m.includes(D.mk.indexOf(k))),p:p?p.split('-').slice(0,6).map(Number):null})}).filter(Boolean);return mons.length?{sinPuntos:L.some(z=>z.split('~')[3]==='!'),name:decodeURIComponent(n).slice(0,40)||'Equipo compartido',mons}:null}catch{return null}};
 const enlaceT=t=>BASE+'#'+codifica(t);
 function recibe(h){const t=descodifica(h),d=$('#dlg');try{history.replaceState(null,'','#equipo')}catch{}if(!t){toast('Ese enlace no trae ningún equipo.');return}$('#dl').innerHTML=`<div class="hd"><div class="row"><h3 class="x">Te han pasado un equipo</h3><button id="z-c">Cerrar</button></div></div><h2 class="chi" data-nt>${esc(t.name)}</h2>${tarj(t.mons,56)}<button class="go" id="z-g">Guardar en mis equipos</button><button id="z-t">Copiar en texto</button>${t.sinPuntos?'<p>El autor ocultó los puntos y la naturaleza. Al guardar, puedes elegir los tuyos.</p>':''}${t.mons.map(x=>setL(x,t.sinPuntos?['naturaleza']:[])).join('')}`;d.classList.add('an');$('#z-c').onclick=()=>d.close();$('#z-g').onclick=()=>{d.close();nuevoEq(t.name,t.mons)};$('#z-t').onclick=()=>alPorta(t.sinPuntos?sdTxt(t).replace(/^.* Nature\n/gm,''):sdTxt(t));d.showModal();d.scrollTop=0}
 // ---------- leer equipos en texto ----------
@@ -392,7 +392,13 @@ const kde=(O,n)=>{const z=nk(n||'').trim(),m=ixm(O);return z&&(m.get(z)||m.get(z
 let IXP=null;const busca=n=>{if(!n)return null;if(!IXP){IXP=new Map;D.mons.forEach(m=>[m.n,m.es,m.e].forEach(x=>{if(x)for(const z of [nk(x).trim(),nk(x).replace(/[^a-z0-9]/g,'')])IXP.has(z)||IXP.set(z,m)}))}const z=nk(n).trim();let m=IXP.get(z)||IXP.get(z.replace(/[^a-z0-9]/g,''));if(!m){const q=z.replace(/^mega[ -]/,'').replace(/[ -](mega|gmax).*$/,'').split(' ')[0];m=IXP.get(q)||D.mons.find(m=>!m.of&&nk(m.e).split(' ')[0]===q)}return m?(m.of||m.n):null};
 function leeSD(t){const L=[],fuera=[],raros=[];for(const b of t.replace(/\r/g,'').split(/\n\s*\n/)){const l=b.split('\n').map(x=>x.trim()).filter(Boolean);if(!l[0]||/^===/.test(l[0])&&l.length<2)continue;if(/^===/.test(l[0]))l.shift();const [h,i]=l[0].split(/\s+@\s+/);let n=h.replace(/\((M|F)\)\s*$/,'').trim();const p=n.match(/\(([^)]+)\)\s*$/);if(p&&busca(p[1]))n=p[1];const s=busca(n);if(!s){if(l.some(x=>/^(-|Ability|EVs)/.test(x)))fuera.push(n);continue}
   if(i&&!kde(D.items,i))raros.push(i.trim());const a=l.find(x=>/^(Ability|Habilidad):/i.test(x))?.split(':')[1].trim(),na=l.find(x=>/Nature$/i.test(x))?.split(' ')[0],ev=l.find(x=>/^EVs:/i.test(x)),p6=[0,0,0,0,0,0];if(ev)ev.slice(4).split('/').forEach(x=>{const [v,k]=x.trim().split(/\s+/),j=['hp','atk','def','spa','spd','spe'].indexOf((k||'').toLowerCase());if(j>=0)p6[j]=+v||0});const vj=p6.some(v=>v>32);
-  const mv=l.filter(x=>x[0]==='-').map(x=>x.slice(1).trim().split(' / ')[0]);mv.forEach(x=>{const k=kde(D.moves,x);if(!k||!P[s].m.includes(D.mk.indexOf(k)))raros.push(`${nom(s)}: ${x}`)});const y=deIA({pokemon:P[s].n,objeto:i?.trim(),habilidad:a,naturaleza:na,movimientos:mv,puntos:vj?p6.map(v=>Math.min(32,Math.floor((v+4)/8))):p6});if(y&&!y.i){const g=D.mons.find(q=>q.of===s&&q.st&&q.n===n);if(g)y.formaPublicada=g.n}if(y)L.push(y)}return {L,fuera,raros}}
+  const mv=l.filter(x=>x[0]==='-').map(x=>x.slice(1).trim().split(' / ')[0]);mv.forEach(x=>{const k=kde(D.moves,x);if(!k||!P[s].m.includes(D.mk.indexOf(k)))raros.push(`${nom(s)}: ${x}`)});const y=deIA({pokemon:P[s].n,objeto:i?.trim(),habilidad:a,naturaleza:na,movimientos:mv,puntos:vj?p6.map(v=>Math.min(32,Math.floor((v+4)/8))):p6});if(y&&!y.i){const g=D.mons.find(q=>q.of===s&&q.st&&q.n===n);if(g)y.formaPublicada=g.n}if(y){
+ const sexo=h.match(/\(([MF])\)\s*$/)?.[1];
+ if(sexo)y.sexo=sexo;
+ if(p&&busca(p[1]))y.apodo=apodoSeguro(h.slice(0,p.index));
+ if(l.some(q=>/^Shiny:\s*Yes$/i.test(q)))y.shiny=true;
+ L.push(y)
+}}return {L,fuera,raros}}
 const showdown=t=>leeSD(t).L;
 const avisaImp=r=>{const a=[];if(r.fuera.length)a.push(`No se pueden usar en la Regulación ${V_(M.reg)}: ${V_(esc(r.fuera.join(', ')))}.`);if(r.raros.length)a.push(`No existe o no lo puede llevar: ${V_(esc(r.raros.slice(0,6).join(', ')))}.`);return a.map(x=>`<p class="err">${x}</p>`).join('')};
 // ---------- revisión del equipo en palabras normales ----------
@@ -785,6 +791,130 @@ function lecturaEquipo(t){
  ${control.length?`<div>Control de velocidad · ${control.join(', ')}</div>`:''}
  </div>`
 }
+// Editor en línea de Mi equipo. El diálogo clásico sigue disponible para sets y repartos.
+let seleccionFicha={};
+const sexoFijo=s=>G().species.get(s.toLowerCase().replace(/[^a-z0-9]/g,''))?.gender;
+const apodoSeguro=s=>String(s||'').toWellFormed().replace(/[()@|\[\]\r\n]/g,'').trim().slice(0,18).toWellFormed();
+function fichaEquipo(t,c){
+ const i=seleccionFicha.id===t.id?Math.min(seleccionFicha.i,t.mons.length-1):0;
+ const x=t.mons[i],zona=$('#fichaEquipo',c),estrecho=()=>matchMedia('(max-width: 899px)').matches;
+ const seleccionar=j=>{seleccionFicha={id:t.id,i:j}};
+ const volver=()=>$('#fichaEquipo')?.scrollIntoView({block:'nearest'});
+ const guardar=()=>{guardaT(t);equipo()};
+ $$('[data-e]',c).forEach(b=>{
+  b.setAttribute('aria-pressed',String(+b.dataset.e===i));
+  b.onclick=()=>{seleccionar(+b.dataset.e);equipo();$('#fichaEquipo').scrollIntoView({block:'start'})}
+ });
+ const agregar=$('#q-a',c);
+ if(agregar)agregar.onclick=()=>buscar('nuevo',agregar);
+ if(!x){zona.hidden=true;return}
+ const m=forma(x),base=P[x.s],fijo=sexoFijo(x.s);
+ const campo=(k,n,v)=>`<label>${n}<button data-campo="${k}">${v}</button></label>`;
+ const total=()=>x.p.reduce((a,b)=>a+b,0);
+ zona.innerHTML=`<div class="barraFicha">
+ <label>Apodo<input id="apodoEq" maxlength="18" placeholder="${esc(m.e)}" value="${esc(x.apodo)}"></label>
+ <div id="accionesFicha"><button id="copiarFicha">Copiar Poképaste</button><a class="bt" href="#copypaste">Importar / exportar</a><button id="masMov">Añadir movimiento</button><button id="quitarFicha">Borrar Pokémon</button></div></div>
+ <div class="columnasFicha">
+ <div class="identidadFicha"><div class="retratoFicha">${fx(x,100)}<strong>${esc(m.e)}</strong></div>
+ <div class="camposFicha">${campo('s','Pokémon',esc(base.e))}${campo('i','Objeto',x.sc?.includes('i')?'Sin confirmar':imO(x.i)+esc(obj(x.i)))}${campo('a','Habilidad',x.sc?.includes('a')?'Sin confirmar':esc(hab(x.a)))}</div></div>
+ <div class="datosFicha"><strong>Detalles</strong><div class="lineaFicha"><label>Nivel<b>50</b></label><label>Sexo${fijo?`<b>${({N:'—',M:'♂',F:'♀'})[fijo]}</b>`:`<select id="sexoEq"><option value="">—</option><option value="M">♂</option><option value="F">♀</option></select>`}</label>
+ <label>Shiny<button id="brilloEq" aria-pressed="${!!x.shiny}">${x.shiny?'Sí':'No'}</button></label></div>
+ <label>Naturaleza<select id="natEq">${x.sc?.includes('n')?'<option value="">Sin confirmar</option>':''}${Object.keys(NT).map(n=>`<option value="${n}">${NT[n][0]}</option>`).join('')}</select></label>
+ <div>${m.t.map(tag).join(' ')}</div>${m.of?`<small>Mega · ${esc(hab(m.a[0]))}</small>`:''}</div>
+ <div class="ataquesFicha"><strong>Movimientos</strong>${x.m.map((k,j)=>`<button data-campo="${j}" aria-label="Movimiento ${j+1} · ${esc(mov(k))}">${k?imT(D.moves[k].t)+esc(mov(k)):'＋ Elegir movimiento'}</button>`).join('')}</div>
+ <div class="puntosFicha"><div><strong>Estadísticas</strong><b id="sumaEq"></b></div>
+ ${KE.map((n,j)=>`<label>${n}<input aria-label="Puntos de ${n}" type="range" min="0" max="32" value="${x.p[j]}"><b></b><input type="number" aria-label="Repartir en ${n}" min="0" max="32" value="${x.p[j]}"></label>`).join('')}</div></div>
+ <div class="pieFicha"><button id="avanzadoEq">Sets, repartos y consejos</button><button id="compartirFicha">Compartir enlace</button><button class="go" id="combatirFicha">Buscar combate</button></div>`;
+ const quitar=()=>{t.mons.splice(i,1);guardar();toast('Pokémon quitado','Deshacer',()=>deshace(t))};
+ $('#quitarFicha').onclick=()=>pregunta('¿Quitar a '+m.e+' del equipo?','Quitar',quitar);
+ $('#avanzadoEq').onclick=()=>editor(x,y=>{t.mons[i]=y;guardar()},quitar);
+ $('#copiarFicha').onclick=e=>alPorta(sdTxt(t),e.currentTarget,'Equipo copiado en texto');
+ $('#compartirFicha').onclick=()=>$('#q-s').click();
+ $('#combatirFicha').onclick=()=>$('#q-sd').click();
+ $('#apodoEq').oninput=e=>{x.apodo=apodoSeguro(e.target.value);guardaT(t)};
+ if(!fijo){$('#sexoEq').value=x.sexo||'';$('#sexoEq').onchange=e=>{x.sexo=e.target.value;guardaT(t)}}
+ $('#brilloEq').onclick=()=>{x.shiny=!x.shiny;guardar()};
+ $('#natEq').value=x.sc?.includes('n')?'':x.n;
+ $('#natEq').onchange=e=>{if(e.target.value){x.n=e.target.value;confirmar('n');guardar()}};
+ function confirmar(k){if(x.sc)x.sc=x.sc.replace(k,'')}
+ $$('.puntosFicha label',zona).forEach((fila,j)=>{
+  const [barra,num]=$$('input',fila);
+  function actualizar(v,cambio=true){
+   if(cambio)x.p[j]=Math.max(0,Math.min(32,66-total()+x.p[j],Math.round(+v)||0));
+   num.value=barra.value=x.p[j];
+   $('b',fila).textContent=stat(m,x,j);
+   $('#sumaEq').textContent=total()+' / 66';
+  }
+  actualizar(x.p[j],false);
+  barra.oninput=()=>actualizar(barra.value);
+  barra.onchange=()=>{guardar();$$('.puntosFicha input[type=range]')[j].focus({preventScroll:true})};
+  num.onchange=()=>{actualizar(num.value);guardar()}
+ });
+ $$('[data-campo]',zona).forEach(b=>b.onclick=()=>buscar(b.dataset.campo,b));
+ $('#masMov').onclick=()=>{
+  const j=x.m.indexOf('');
+  if(j<0){toast('Ya hay cuatro. Elige cuál quieres cambiar.');return $('.ataquesFicha',zona).scrollIntoView({block:'center'})}
+  $('[data-campo="'+Math.max(0,j)+'"]',zona).click()
+ };
+ if(!estrecho())buscar('s',null);
+ function buscar(k,boton){
+  const nuevo=k==='nuevo',esMon=nuevo||k==='s',esMov=/^[0-3]$/.test(k);
+  const movil=estrecho(),d=$('#dlg'),panel=movil?$('#dl'):$('#listaFicha',c);
+  if(movil) d.addEventListener('close',()=>{if(!d.open&&$('.buscaFicha',panel))panel.replaceChildren();if(boton?.isConnected)boton.focus({preventScroll:true})},{once:true});
+  if(!movil)$$('[data-campo]',zona).forEach(b=>b.classList.toggle('buscando',b.dataset.campo===k));
+  function elegir(v){
+   if(movil)d.close();
+   if(nuevo){seleccionar(t.mons.length);U.reciente4=v;anade(t,v)}
+   else{
+    if(esMon){
+     if(v===x.s)return;
+     const y=elegido4(v);
+     if(y.i&&t.mons.some(r=>r!==x&&r.i===y.i))y.i='';
+     t.mons[i]=y
+    }else if(esMov)x.m[+k]=v;
+    else{x[k]=v;confirmar(k);if(k==='i')delete x.formaPublicada}
+    guardar()
+   }
+   if(movil)volver()
+  }
+  const titulo=nuevo?'Añadir Pokémon':esMon?'Pokémon':esMov?'Movimiento '+(+k+1):k==='i'?'Objeto':'Habilidad';
+  panel.innerHTML=`<div class="buscaFicha"><strong>${titulo}</strong><input type="search" placeholder="Buscar…" aria-label="Buscar ${titulo}">${movil?'<button>Cerrar</button>':''}</div><div class="resultadosFicha"></div>`;
+  const input=$('input',panel),lista=$('.resultadosFicha',panel);
+  if(movil){$('.buscaFicha button',panel).onclick=()=>d.close();d.showModal();d.scrollTop=0}
+  if(boton){input.focus({preventScroll:true});if(!movil)panel.scrollIntoView({block:'nearest'})}
+  let opciones;
+  if(esMon)opciones=opMon().filter(o=>!t.mons.some((r,j)=>(nuevo||j!==i)&&mismo(r.s,o.v))).map(o=>{
+   const p=!nuevo&&o.v===x.s?m:P[o.v],habilidades=p.a.map(hab).join(', '),tipos=p.t.map(t=>TY[t][0]).join(' ');
+   return {...o,p,k:nk(o.k,p.e,p.n,habilidades,tipos),val:[p.e,tipos,habilidades,...p.b,p.b.reduce((a,b)=>a+b,0)]}
+  });
+  else if(esMov)opciones=[{v:'',k:'quitar',h:'Quitar movimiento'},...movimientosDisponibles(x)];
+  else if(k==='i')opciones=opObj(x.s);
+  else opciones=base.a.map(v=>({v,k:nk(hab(v),D.abil[v]?.n),h:`<span><b>${esc(hab(v))}</b><small>${esc(D.abil[v]?.d)}</small></span>`}));
+  let orden=-1,dir=1;
+  function pintar(limite=30){
+   const filtro=nk(input.value).trim().split(/\s+/),res=opciones.filter(o=>filtro.every(f=>o.k.includes(f)));
+   if(orden<0&&input.value.trim())res.sort((a,b)=>Number(b.k.startsWith(filtro[0]))-Number(a.k.startsWith(filtro[0])));
+   const cab=['Nombre','Tipos','Habilidades','PS','Atk','Def','AtE','DefE','Vel','Total'];
+   lista.innerHTML=(esMon?`<div class="filaFicha cabFicha">${cab.map((n,j)=>`<button data-orden="${j}">${n}${orden===j?dir===1?' ↑':' ↓':''}</button>`).join('')}</div>`:'')+res.slice(0,limite).map((o,j)=>{
+    const p=o.p;
+    return `<button data-fila="${j}" class="${p?'filaFicha':'opcionFicha'}">${p?`<b>${ficha(p,32,!!p.of)}${esc(p.e)}</b><span>${p.t.map(tag).join(' ')}</span><span>${esc(o.val[2])}</span>${o.val.slice(3).map((v,l)=>`<span><small>${cab[l+3]} </small>${v}</span>`).join('')}`:o.h}</button>`
+   }).join('')+(res.length>limite?'<button data-mas class="opcionFicha">Ver más resultados</button>':res.length?'':'<p>Sin resultados</p>');
+   lista.scrollTop=0;
+   lista.onclick=e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.hasAttribute('data-mas')){const y=lista.scrollTop;pintar(limite+40);lista.scrollTop=y;return}
+    if(b.dataset.fila!==undefined)return elegir(res[+b.dataset.fila].v);
+    const j=+b.dataset.orden;
+    dir=orden===j?-dir:j<3?1:-1;orden=j;
+    opciones.sort((a,b)=>dir*(j<3?a.val[j].localeCompare(b.val[j],LG):a.val[j]-b.val[j]));pintar()
+   }
+  }
+  input.oninput=()=>pintar();
+  input.onkeydown=e=>{if(e.key==='Enter')$('[data-fila]',lista)?.click()};pintar()
+ }
+}
+
+
 function equipo(){const z=$('#eq');z.style.cssText='display:grid;gap:16px';const q=U.eq||'mios';z.innerHTML=(q==='mios'?'':pest('eq',[['mios','Mi equipo'],['chat','Ayuda'],['copia','Importar / exportar']],q))+'<div id="eq2" style="display:grid;gap:16px"></div>';$$('[data-eq]',z).forEach(b=>b.onclick=()=>{ir(({mios:'equipo',chat:'chat',copia:'copypaste'})[b.dataset.eq])});const c=$('#eq2');if(q==='chat')return chat(c);if(q==='copia')return copypaste(c);
 
  const crearEquipo='<button class="go" id="q-n">Crear equipo nuevo</button>';
@@ -805,6 +935,7 @@ function equipo(){const z=$('#eq');z.style.cssText='display:grid;gap:16px';const
  c.innerHTML=`<div class="row titulo4"><h2 class="x">Mi equipo</h2><span class="cuentaEq">${t.mons.length}/6</span>${estrella4('equipo',t.id)}</div><div class="accionesEquipo"><button id="seleccion5">Mis equipos · ${teams.length} ▾</button>${crearEquipo}</div><label>Nombre<input id="q-nm" value="${esc(t.name)}" maxlength="40"></label>
  ${dud.length?`<details class="box"><summary>Datos sin confirmar · ${dud.length} de ${t.mons.length}</summary>${dud.map(([x,f])=>`<p><b data-nt>${esc(nomx(x))}</b> · ${f.map(k=>`<span>${k}</span>`).join(', ')}</p>`).join('')}<small>Para calcular, el panel de OBS pone lo más usado y lo marca con ≈. Toca cada Pokémon y pon los datos reales.</small></details>`:''}
  <div class="six">${t.mons.map((x,i)=>`<button class="pk" data-e="${i}" aria-label="${esc(nomx(x))}: ${esc(tr('editar'))}" data-nt>${fx(x,58)}<b>${esc(nomx(x))}</b><small>${imO(x.i)}${esc(x.i?obj(x.i):tr('Sin objeto'))}</small></button>`).join('')}${t.mons.length<6?'<button class="pk" id="q-a"><span class="vac g">+</span><b>Añadir</b></button>':''}</div>
+ <div id="fichaEquipo" class="box"></div><div id="listaFicha"></div>
  ${t.mons.length?lecturaEquipo(t):''}
  ${opciones(`<div class="grupoEquipo"><button id="cajaActual">Mi caja</button>
  <button class="go" id="q-sd">Buscar combate</button><button id="q-c">Copiar Poképaste</button><button id="q-s">Compartir enlace</button><button id="q-pdf">Hoja de torneo PDF</button>
@@ -829,8 +960,8 @@ ${t.mons.length?'<details class="box extrasEquipo"><summary>Legalidad, debilidad
  asistencia4(c,t);
  const completar=$('[data-auto4]',c);if(completar&&t.mons.length<6) $('#cajaActual',c).before(completar);
  $('#q-n').onclick=nuevoD;$('#seleccion5').onclick=()=>selector5();$('#q-nm').onchange=e=>{t.name=e.target.value.trim()||'Equipo';ls.s('teams',teams);guarda('teams',t);e.target.value=t.name};
- $$('[data-e]',c).forEach(b=>b.onclick=()=>{const i=+b.dataset.e;editor(t.mons[i],y=>{t.mons[i]=y;guardaT(t);equipo()},()=>{t.mons.splice(i,1);guardaT(t);equipo();toast('Pokémon quitado','Deshacer',()=>deshace(t))})});
- if($('#q-a'))$('#q-a').onclick=()=>elige('Pokémon',opMon().filter(o=>!t.mons.some(x=>mismo(x.s,o.v))),s=>{U.reciente4=s;anade(t,s)});if($('#q-u'))$('#q-u').onclick=()=>deshace(t);
+ fichaEquipo(t,c);
+ if($('#q-u'))$('#q-u').onclick=()=>deshace(t);
  $('#q-sd').disabled=!t.mons.length;
  $('#q-sd').onclick=async()=>{
   if(await alPorta(sdTxt(t),null,'Equipo copiado'))location.assign('https://play.pokemonshowdown.com/teambuilder');
@@ -838,12 +969,13 @@ ${t.mons.length?'<details class="box extrasEquipo"><summary>Legalidad, debilidad
  };
  $('#q-c').onclick=()=>alPorta(sdTxt(t),$('#q-c'),'Equipo copiado en texto');$('#q-s').disabled=!t.mons.length;$('#q-s').onclick=()=>compartir5(t);
  $('#q-x').onclick=()=>borrarEquipo(t);if($('#q-m'))$('#q-m').onclick=()=>contra(t);if($('#q-h'))$('#q-h').onclick=()=>{ir('chat')};if($('#q-d'))$('#q-d').onclick=()=>{U.a=supuesto(t.mons[0]);U.mv=null;ir('dano')};
- if($('#q-r'))$('#q-r').onclick=()=>{t.mons=t.mons.map(x=>{if(!x.sc&&x.m.filter(Boolean).length>=4&&x.p.some(v=>v))return x;const o=x.i?tipico(x.s,x.i)||tipico(x.s):tipico(x.s);if(!o)return x;const vac=!x.m.some(Boolean),z=completaSet(x);return limpio({s:x.s,i:x.i||(t.mons.some(q=>q!==x&&q.i===o.i)?'':o.i),a:z.a,n:z.n==='Hardy'&&z.du.includes('p')?o.n:z.n,m:vac?z.m:x.m.filter(Boolean).concat((o.m||[]).filter(k=>!x.m.includes(k))).slice(0,4),p:z.p})});guardaT(t);equipo()}}
+ if($('#q-r'))$('#q-r').onclick=()=>{t.mons=t.mons.map(x=>{if(!x.sc&&x.m.filter(Boolean).length>=4&&x.p.some(v=>v))return x;const o=x.i?tipico(x.s,x.i)||tipico(x.s):tipico(x.s);if(!o)return x;const vac=!x.m.some(Boolean),z=completaSet(x);return limpio({...x,s:x.s,i:x.i||(t.mons.some(q=>q!==x&&q.i===o.i)?'':o.i),a:z.a,n:z.n==='Hardy'&&z.du.includes('p')?o.n:z.n,m:vac?z.m:x.m.filter(Boolean).concat((o.m||[]).filter(k=>!x.m.includes(k))).slice(0,4),p:z.p})});guardaT(t);equipo()}}
 const cero=()=>{const b=Array(6).fill(null);seis(b,()=>{if(b.some(Boolean))nuevoEq(nombreLibre(),montaSets(b.filter(Boolean)))})};
 // Mismas opciones al empezar y al crear otro equipo.
 const elegirEquipo='<button class="go" id="q-n1">Elegir Pokémon</button>';
 function opcionesEquipo(incluirElegir=true){
  return (incluirElegir?elegirEquipo:'')+
+ '<button id="unoEq">Crear uno a uno</button>'+
  '<button id="montar4">Crear con sugerencias</button>'+
  '<button id="caja4">Mi caja</button>'+
  '<button id="q-n2">Equipos de la comunidad</button>'+
@@ -851,7 +983,7 @@ function opcionesEquipo(incluirElegir=true){
  '<button id="azarEquipo" class="azar3">Equipo al azar</button>'
 }
 function conectaOpciones(z){
- const acciones={'q-n1':cero,montar4:()=>nuevoEq('Equipo automático',montar4([])),caja4:miCaja4,
+ const acciones={'q-n1':cero,unoEq:()=>elige('Primer Pokémon',opMon(),s=>nuevoEq(nombreLibre(),[elegido4(s)])),montar4:()=>nuevoEq('Equipo automático',montar4([])),caja4:miCaja4,
   'q-n2':()=>ir('copiar'),'q-n3':importa,azarEquipo:crearAzar,ayudaNuevo:()=>ir('chat')};
  for(const [id,accion] of Object.entries(acciones)){
   const b=z.querySelector('#'+id);if(!b)continue;
@@ -1579,7 +1711,8 @@ function verSets(s,cb){const d=$('#dlg'),m=P[s];$('#dl').innerHTML=`<div class="
 const nuevoEq=(name,mons,borrador,soloCaja=false)=>{const n={soloCaja,...(borrador?{borrador}:{}),id:uidn(),reg:M.reg,name:name.slice(0,40),ts:Date.now(),rev:1,mons:mons.map(limpio)};U.team=n.id;ls.s('team',n.id);guarda('teams',n);U.eq='mios';ir('equipo');return n};
 const tarj=(L,s=42)=>`<span class="tj" data-nt>${L.map(x=>`<span>${fx(x,s)}${(n=>`<small style="--n:${Math.max(8.6,Math.min(11,90/n.length)).toFixed(1)}px">${esc(n)}</small>`)(forma(x).e.replace(/^Mega\s+/,''))}</span>`).join('')}</span>`;
 const setL=(x,ausentes=[])=>{const falta=k=>Array.isArray(ausentes)&&ausentes.includes(k)||!!x.sc&&[...x.sc].some(c=>FALTA[c]===k);return `<div class="box se"><div class="row">${fx(x,46)}<div class="x"><h3 data-nt>${esc(nomx(x))}</h3><small data-nt>${falta('objeto')?'':imO(x.i)}${esc([falta('objeto')?tr('Objeto pendiente'):x.i?obj(x.i):tr('Sin objeto'),falta('habilidad')?tr('Habilidad pendiente'):hab(x.a),falta('naturaleza')?tr('Naturaleza pendiente'):NT[x.n]?.[0]].filter(Boolean).join(' · '))}</small></div></div><ul class="mv">${x.m.filter(Boolean).map(k=>`<li>${cati(D.moves[k].c)}<span data-nt>${esc(mov(k))}${prioridades(k)}</span>${tag(D.moves[k].t)}</li>`).join('')}</ul>${x.p.some(v=>v)?`<small><span data-nt>${KE.map((k,j)=>x.p[j]?`${x.p[j]} ${k}`:'').filter(Boolean).join(' · ')}</span>${x.pe?' · <span>puntos estimados</span>':''}</small>`:'<small>Puntos pendientes</small>'}${falta('movimientos')?'<small>Movimientos pendientes</small>':''}${x.p.some(Boolean)&&!falta('movimientos')?precio3(x):''}</div>`};
-const sdTxt=t=>t.mons.map(x=>`${P[x.s].n.replace(/’/g,"'")}${x.i?' @ '+D.items[x.i].n:''}\nAbility: ${D.abil[x.a].n}\nLevel: 50\n${x.p.some(v=>v)?`EVs: ${x.p.map((v,i)=>v?v+' '+['HP','Atk','Def','SpA','SpD','Spe'][i]:'').filter(Boolean).join(' / ')}\n`:''}${x.n} Nature\n${x.m.filter(Boolean).map(k=>'- '+D.moves[k].n).join('\n')}`).join('\n\n');
+const nombreSD=x=>{const n=P[x.s].n.replace(/’/g,"'");return (x.apodo?apodoSeguro(x.apodo)+" ("+n+")":n)+(x.sexo?" ("+x.sexo+")":"")};
+const sdTxt=t=>t.mons.map(x=>`${nombreSD(x)}${x.i?' @ '+D.items[x.i].n:''}\nAbility: ${D.abil[x.a].n}\nLevel: 50\n${x.shiny?"Shiny: Yes\n":""}${x.p.some(v=>v)?`EVs: ${x.p.map((v,i)=>v?v+' '+['HP','Atk','Def','SpA','SpD','Spe'][i]:'').filter(Boolean).join(' / ')}\n`:''}${x.n} Nature\n${x.m.filter(Boolean).map(k=>'- '+D.moves[k].n).join('\n')}`).join('\n\n');
 const copia=async(s,b)=>{const o=b.textContent;try{await navigator.clipboard.writeText(s);b.textContent='Copiado'}catch{const t=$('#p-t');if(t){t.focus();t.select()}b.textContent='Cópialo a mano'}setTimeout(()=>b.isConnected&&(b.textContent=o),1800)};
 function copypaste(c){const t=cur();c.innerHTML=`${t?selT():''}<label>Equipo en texto<textarea id="p-t" spellcheck="false" style="min-height:340px;font:14px/1.5 ui-monospace,monospace" placeholder="Garchomp @ Life Orb&#10;Ability: Rough Skin&#10;…"></textarea></label><div class="row"><button class="x" id="p-c" style="background:var(--lima);color:#1d1530;font-weight:600">Copiar</button><button class="x" id="p-g">Guardar como equipo nuevo</button></div><p class="err" id="p-e" role="status"></p>
  ${pleg('cps','Llevarlo a Pokémon Showdown',`<div class="box"><ol class="ul"><li>Copia el texto de arriba.</li><li>Abre el creador de equipos de Showdown y crea un equipo con el formato de abajo.</li><li>Pulsa Import, pega el texto y guarda.</li></ol><p><small>Formato</small><br><b data-nt>[Gen 9 Champions] VGC 2026 Reg ${esc(M.reg)}</b></p><a class="bt" href="https://play.pokemonshowdown.com/teambuilder" target="_blank" rel="noopener">Abrir Showdown</a><small>También funciona al revés: pega aquí un equipo de Showdown o de Pokepaste y guárdalo.</small></div>`)}`;
