@@ -2,16 +2,18 @@
    1. Al abrir la página, los iconos de la barra se dibujan trazo a trazo, uno detrás de otro.
    2. Al elegir una sección (o al pasar el ratón en ordenador), su icono hace un gesto propio.
    3. Otros iconos sueltos: modo claro/oscuro y el botón de intercambiar de la calculadora.
-   Si el sistema pide menos movimiento, no se anima nada. iconos.js prepara los SVG. */
-@media(prefers-reduced-motion:no-preference){
+   Se anima aunque el sistema pida menos movimiento (estilos.css lo apaga todo con !important):
+   son iconos pequeños y gestos cortos, por eso aquí se usa !important.
+   iconos.js prepara los SVG y repite el gesto del icono de la sección actual cada pocos segundos. */
+@media all{
  #nav svg :is(path,circle,rect),#modo svg>*,#d-sw svg,.vl .foto9 svg path{transform-box:fill-box;transform-origin:center}
 
  /* 1. Dibujo de entrada */
  @keyframes ic-dibuja{from{stroke-dashoffset:1.5}to{stroke-dashoffset:0}}
- :root.ic-entra #nav svg :is(path,circle,rect){stroke-dasharray:1 2;animation:ic-dibuja .65s cubic-bezier(.65,0,.25,1) calc(var(--i,0)*70ms + 120ms) both}
- :root.ic-entra #nav svg circle:nth-child(2){animation-delay:calc(var(--i,0)*70ms + 180ms)}
- :root.ic-entra #nav svg circle:nth-child(3){animation-delay:calc(var(--i,0)*70ms + 240ms)}
- :root.ic-entra #nav svg circle:nth-child(4){animation-delay:calc(var(--i,0)*70ms + 300ms)}
+ :root.ic-entra #nav svg :is(path,circle,rect){stroke-dasharray:1 2;animation:ic-dibuja .65s cubic-bezier(.65,0,.25,1) calc(var(--i,0)*70ms + 120ms) both!important}
+ :root.ic-entra #nav svg circle:nth-child(2){animation-delay:calc(var(--i,0)*70ms + 180ms)!important}
+ :root.ic-entra #nav svg circle:nth-child(3){animation-delay:calc(var(--i,0)*70ms + 240ms)!important}
+ :root.ic-entra #nav svg circle:nth-child(4){animation-delay:calc(var(--i,0)*70ms + 300ms)!important}
 
  /* 2. Gesto de cada sección */
  @keyframes ic-casa{0%,100%{translate:0;scale:1}30%{translate:0 -3px;scale:1.04 .94}55%{translate:0;scale:1.06 .92}75%{translate:0 -1px;scale:.98 1.03}}
@@ -24,45 +26,45 @@
  @keyframes ic-copa{0%,100%{rotate:0deg}20%{rotate:-14deg}45%{rotate:10deg}65%{rotate:-5deg}85%{rotate:2deg}}
  @keyframes ic-punto{0%,100%{translate:0}40%{translate:0 -4px}}
 
- #nav [data-n=inicio][aria-current] path{animation:ic-casa .55s ease-out}
- #nav [data-n=equipo][aria-current] circle{animation:ic-sale .45s cubic-bezier(.3,1.4,.6,1) both}
- #nav [data-n=equipo][aria-current] circle:nth-child(2){animation-delay:60ms}
- #nav [data-n=equipo][aria-current] circle:nth-child(3){animation-delay:120ms}
- #nav [data-n=equipo][aria-current] circle:nth-child(4){animation-delay:180ms}
- #nav [data-n=copiar][aria-current] rect{animation:ic-copia .5s cubic-bezier(.3,1.3,.6,1)}
- #nav [data-n=copiar][aria-current] path{animation:ic-detras .3s ease-out}
- #nav [data-n=dano][aria-current] path{stroke-dasharray:1 2;animation:ic-rayo .6s ease-out}
- #nav [data-n=partidas][aria-current] path{animation:ic-play .6s ease-out}
- #nav [data-n=partidas][aria-current] rect{animation:ic-pantalla .45s ease-out}
- #nav [data-n=torneos][aria-current] path{transform-origin:50% 0;animation:ic-copa .8s ease-out}
- #nav [data-n=mas][aria-current] path{animation:ic-punto .45s ease-out both}
- #nav [data-n=mas][aria-current] path:nth-child(2){animation-delay:80ms}
- #nav [data-n=mas][aria-current] path:nth-child(3){animation-delay:160ms}
+ #nav [data-n=inicio][aria-current] path{animation:ic-casa .55s ease-out!important}
+ #nav [data-n=equipo][aria-current] circle{animation:ic-sale .45s cubic-bezier(.3,1.4,.6,1) both!important}
+ #nav [data-n=equipo][aria-current] circle:nth-child(2){animation-delay:60ms!important}
+ #nav [data-n=equipo][aria-current] circle:nth-child(3){animation-delay:120ms!important}
+ #nav [data-n=equipo][aria-current] circle:nth-child(4){animation-delay:180ms!important}
+ #nav [data-n=copiar][aria-current] rect{animation:ic-copia .5s cubic-bezier(.3,1.3,.6,1)!important}
+ #nav [data-n=copiar][aria-current] path{animation:ic-detras .3s ease-out!important}
+ #nav [data-n=dano][aria-current] path{stroke-dasharray:1 2;animation:ic-rayo .6s ease-out!important}
+ #nav [data-n=partidas][aria-current] path{animation:ic-play .6s ease-out!important}
+ #nav [data-n=partidas][aria-current] rect{animation:ic-pantalla .45s ease-out!important}
+ #nav [data-n=torneos][aria-current] path{transform-origin:50% 0;animation:ic-copa .8s ease-out!important}
+ #nav [data-n=mas][aria-current] path{animation:ic-punto .45s ease-out both!important}
+ #nav [data-n=mas][aria-current] path:nth-child(2){animation-delay:80ms!important}
+ #nav [data-n=mas][aria-current] path:nth-child(3){animation-delay:160ms!important}
 
  /* En ordenador, el mismo gesto al pasar el ratón por una sección que no es la actual */
  @media(hover:hover) and (pointer:fine){
-  #nav [data-n=inicio]:hover path{animation:ic-casa .55s ease-out}
-  #nav [data-n=equipo]:hover circle{animation:ic-sale .45s cubic-bezier(.3,1.4,.6,1) both}
-  #nav [data-n=equipo]:hover circle:nth-child(2){animation-delay:60ms}
-  #nav [data-n=equipo]:hover circle:nth-child(3){animation-delay:120ms}
-  #nav [data-n=equipo]:hover circle:nth-child(4){animation-delay:180ms}
-  #nav [data-n=copiar]:hover rect{animation:ic-copia .5s cubic-bezier(.3,1.3,.6,1)}
-  #nav [data-n=copiar]:hover path{animation:ic-detras .3s ease-out}
-  #nav [data-n=dano]:hover path{stroke-dasharray:1 2;animation:ic-rayo .6s ease-out}
-  #nav [data-n=partidas]:hover path{animation:ic-play .6s ease-out}
-  #nav [data-n=partidas]:hover rect{animation:ic-pantalla .45s ease-out}
-  #nav [data-n=torneos]:hover path{transform-origin:50% 0;animation:ic-copa .8s ease-out}
-  #nav [data-n=mas]:hover path{animation:ic-punto .45s ease-out both}
-  #nav [data-n=mas]:hover path:nth-child(2){animation-delay:80ms}
-  #nav [data-n=mas]:hover path:nth-child(3){animation-delay:160ms}
-  .vl:hover .foto9 svg path{animation:ic-sale .4s cubic-bezier(.3,1.4,.6,1)}
+  #nav [data-n=inicio]:hover path{animation:ic-casa .55s ease-out!important}
+  #nav [data-n=equipo]:hover circle{animation:ic-sale .45s cubic-bezier(.3,1.4,.6,1) both!important}
+  #nav [data-n=equipo]:hover circle:nth-child(2){animation-delay:60ms!important}
+  #nav [data-n=equipo]:hover circle:nth-child(3){animation-delay:120ms!important}
+  #nav [data-n=equipo]:hover circle:nth-child(4){animation-delay:180ms!important}
+  #nav [data-n=copiar]:hover rect{animation:ic-copia .5s cubic-bezier(.3,1.3,.6,1)!important}
+  #nav [data-n=copiar]:hover path{animation:ic-detras .3s ease-out!important}
+  #nav [data-n=dano]:hover path{stroke-dasharray:1 2;animation:ic-rayo .6s ease-out!important}
+  #nav [data-n=partidas]:hover path{animation:ic-play .6s ease-out!important}
+  #nav [data-n=partidas]:hover rect{animation:ic-pantalla .45s ease-out!important}
+  #nav [data-n=torneos]:hover path{transform-origin:50% 0;animation:ic-copa .8s ease-out!important}
+  #nav [data-n=mas]:hover path{animation:ic-punto .45s ease-out both!important}
+  #nav [data-n=mas]:hover path:nth-child(2){animation-delay:80ms!important}
+  #nav [data-n=mas]:hover path:nth-child(3){animation-delay:160ms!important}
+  .vl:hover .foto9 svg path{animation:ic-sale .4s cubic-bezier(.3,1.4,.6,1)!important}
  }
 
  /* 3. Iconos sueltos */
  /* Sol y luna: entran girando cada vez que se cambia de modo */
  @keyframes ic-modo{from{rotate:-120deg;scale:.4;opacity:0}to{rotate:0deg;scale:1;opacity:1}}
- #modo svg>*{transform-box:view-box;animation:ic-modo .5s cubic-bezier(.3,1.3,.6,1)}
+ #modo svg>*{transform-box:view-box;animation:ic-modo .5s cubic-bezier(.3,1.3,.6,1)!important}
  /* Intercambiar Pokémon en la calculadora: las flechas dan media vuelta */
- #d-sw svg{transition:rotate .35s cubic-bezier(.3,1.3,.6,1)}
+ #d-sw svg{transition:rotate .35s cubic-bezier(.3,1.3,.6,1)!important}
  #d-sw:is(:hover,:active,:focus-visible) svg{rotate:180deg}
 }

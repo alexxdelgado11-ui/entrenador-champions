@@ -22,7 +22,13 @@
  // El dibujo de entrada solo se hace una vez, al abrir la página.
  // Se quita al acabar el último trazo (la página tarda en arrancar y un reloj fijo se lo saltaría).
  raiz.classList.add('ic-entra');
- const fin=()=>raiz.classList.remove('ic-entra'),ultimo=[...nav.querySelectorAll('svg :is(path,circle,rect)')].pop();
- if(ultimo)ultimo.addEventListener('animationend',fin,{once:true});
+ // Se escucha en la barra entera porque puede volver a pintarse (idioma) mientras se dibuja.
+ const fin=()=>raiz.classList.remove('ic-entra');
+ nav.addEventListener('animationend',e=>{if(e.animationName==='ic-dibuja'&&e.target===[...nav.querySelectorAll('svg :is(path,circle,rect)')].pop())fin()});
  setTimeout(fin,5000);
+ // Vuelve a hacer el gesto de un icono (al tocarlo, aunque ya sea la sección actual).
+ const gesto=b=>{if(raiz.classList.contains('ic-entra'))return;const t=b?[...b.querySelectorAll('svg *')]:[];t.forEach(e=>e.style.setProperty('animation','none','important'));t[0]?.getBoundingClientRect();t.forEach(e=>e.style.removeProperty('animation'))};
+ nav.addEventListener('click',e=>{const b=e.target.closest('button');setTimeout(()=>gesto(b),30)});
+ // El icono de la sección actual repite su gesto cada 4 segundos, para que la barra tenga vida.
+ setInterval(()=>{if(!document.hidden)gesto(nav.querySelector('button[aria-current]'))},4000);
 })();
