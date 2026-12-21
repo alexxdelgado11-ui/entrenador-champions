@@ -41,6 +41,13 @@ const Combates = (() => {
     const contenedor = (h) => {
       if (activo()) raiz.innerHTML = '<h2>Combates</h2><p id="ar-aviso" role="status"></p>' + h
     }
+    // En pleno combate el campo se queda en pantalla y solo se avisa del corte.
+    const esperando = (titulo, detalle) => {
+      if (!activo()) return
+      if (s.pagina !== 'combate' || !$('.ar-escena')) return contenedor(UI.carga(titulo, detalle))
+      if (!$('.ar-corte')) raiz.insertAdjacentHTML('beforeend', '<p class="ar-corte" role="status"></p>')
+      $('.ar-corte').textContent = 'Reconectando… El reloj de la partida sigue en marcha.'
+    }
     const guardar = () => {
       try {
         if (sesion) sessionStorage.setItem('ec-combates', JSON.stringify(sesion))
@@ -232,7 +239,7 @@ const Combates = (() => {
           if (ws !== socket || !activo()) return
           desconectar()
           espera = Date.now()
-          contenedor(UI.carga('Reconectando…', 'El reloj de la partida sigue en marcha.'))
+          esperando('Reconectando…', 'El reloj de la partida sigue en marcha.')
           reintento = setTimeout(despertar, 2000)
         }
         await new Promise((ok, no) => {
@@ -292,14 +299,12 @@ const Combates = (() => {
         return
       }
       espera = Date.now()
-      contenedor(UI.carga('Conectando…', 'Preparando tu sala de combate.'))
+      esperando('Conectando…', 'Preparando tu sala de combate.')
       const lento = setTimeout(
         () =>
-          contenedor(
-            UI.carga(
-              'Despertando el servidor…',
-              'El primer arranque puede tardar un minuto. Volveremos a intentarlo automáticamente.',
-            ),
+          esperando(
+            'Despertando el servidor…',
+            'El primer arranque puede tardar un minuto. Volveremos a intentarlo automáticamente.',
           ),
         1300,
       )
@@ -555,7 +560,8 @@ const Combates = (() => {
           break
         case 'repeticion':
           s.rep = await pedir('repeticion', { id: v })
-          s.paso = 0
+          // Empieza en la salida al campo: en la selección aún no hay nada que ver.
+          s.paso = Math.max(0, s.rep.pasos.findIndex((x) => x.fase !== 'seleccion'))
           pintar(a)
           break
         case 'paso':

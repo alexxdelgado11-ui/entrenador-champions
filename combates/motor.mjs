@@ -355,7 +355,7 @@ function traducir(g, lineas, fotos) {
       }
       case '-heal': {
         const por = origen && causa !== 'drain' ? ' por ' + nombreEfecto(origen) : ''
-        de(a, 'cura', mudo ? '' : nombre(a) + ' recupera PS' + por, psDe((secreta || p)[2]))
+        de(a, 'cura', nombre(a) + ' recupera PS' + por, psDe((secreta || p)[2]))
         break
       }
       case '-sethp':

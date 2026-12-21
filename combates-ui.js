@@ -1089,11 +1089,15 @@ const VistaArena = (() => {
   }
   // Muñeco que ocupa el sitio de quien usa Sustituto.
   const MUNECO = '<svg class="ar-muneco" viewBox="0 0 60 60" aria-hidden="true"><path d="M18 14 12 5l12 5h12l12-5-6 9c5 5 6 13 3 18 4 4 6 9 5 15-1 7-8 9-20 9S11 54 10 47c-1-6 1-11 5-15-3-5-2-13 3-18z" fill="#7fc98a" stroke="#2f6b3c" stroke-width="2.5" stroke-linejoin="round"/><path d="M23 24v5M37 24v5M25 35h10" stroke="#1d3a24" stroke-width="3" stroke-linecap="round"/></svg>'
-  function puesto(x, l, k, pos, vista) {
-    // Tres escalas visuales, con el mismo punto de apoyo al cambiar de forma.
-    const tam = x.altura < 0.9 ? 'pequeno' : x.altura >= 1.7 ? 'grande' : 'mediano'
+  // Tres escalas visuales, con el mismo punto de apoyo al cambiar de forma.
+  const tamDe = (x) => (x.altura < 0.9 ? 'pequeno' : x.altura >= 1.7 ? 'grande' : 'mediano')
+  const clasePuesto = (x) => {
     const vol = x.vol || []
-    return `<div class="ar-puesto ${x.mega || x.transformado ? 'ar-transformado' : ''} ${vol.includes('sustituto') ? 'ar-con-sustituto' : ''} ${vol.includes('oculto') || vol.includes('comandando') ? 'ar-oculto' : ''}" data-tam="${tam}" data-pos="${pos}" data-lado="${l}" data-puesto="${k}" data-ficha="${x.i}" data-imagen="${e(x.especieId)}" data-nombre="${e(x.nombre)}" style="--t:${tipoDe(x.tipos).c}">
+    return `ar-puesto ${x.mega || x.transformado ? 'ar-transformado' : ''} ${vol.includes('sustituto') ? 'ar-con-sustituto' : ''} ${vol.includes('oculto') || vol.includes('comandando') ? 'ar-oculto' : ''}`
+  }
+  function puesto(x, l, k, pos, vista) {
+    const tam = tamDe(x)
+    return `<div class="${clasePuesto(x)}" data-tam="${tam}" data-pos="${pos}" data-lado="${l}" data-puesto="${k}" data-ficha="${x.i}" data-imagen="${e(x.especieId)}" data-nombre="${e(x.nombre)}" style="--t:${tipoDe(x.tipos).c}">
     <i class="ar-sombra"></i><div class="ar-sprite">${criatura(x, vista).replace('loading="lazy"', '')}</div>${MUNECO}</div>`
   }
   // Los seis Pokémon de cada entrenador, en pequeño, dentro del campo.
@@ -1206,18 +1210,17 @@ const VistaArena = (() => {
         const x = ocupante(V, l, k),
           pos = fila + k
         const viejo = $(`[data-pos="${pos}"]`, caja)
-        const nuevo = document.createElement('div')
-        nuevo.innerHTML = x ? puesto(x, l, k, pos, fila === 'r' ? 'frente' : 'espalda') : hueco(V, c, l, k, pos, enCurso)
-        const n = nuevo.firstElementChild
-        if (viejo && n && x && viejo.dataset.ficha === n.dataset.ficha && viejo.dataset.imagen === n.dataset.imagen) {
+        if (viejo && x && viejo.dataset.ficha === String(x.i) && viejo.dataset.imagen === x.especieId) {
           const actua = viejo.classList.contains('ar-actua')
-          viejo.className = n.className
+          viejo.className = clasePuesto(x)
           viejo.classList.toggle('ar-actua', actua)
-          viejo.style.cssText = n.style.cssText
-          viejo.dataset.tam = n.dataset.tam
-        } else if (viejo && n) viejo.replaceWith(n)
-        else if (n) caja.append(n)
-        else viejo?.remove()
+          viejo.style.setProperty('--t', tipoDe(x.tipos).c)
+          viejo.dataset.tam = tamDe(x)
+        } else {
+          // Solo se crea el sprite cuando cambia: cada imagen animada nueva ocupa mucha memoria.
+          viejo?.remove()
+          caja.insertAdjacentHTML('beforeend', x ? puesto(x, l, k, pos, fila === 'r' ? 'frente' : 'espalda') : hueco(V, c, l, k, pos, enCurso))
+        }
         const h = $(`[data-hud="${l}${k}"]`, esc),
           p = $('.ar-placa', h)
         if (!x) h.replaceChildren()
@@ -1617,16 +1620,20 @@ const VistaArena = (() => {
     return `<div class="ar-combate"><div class="ar-pantalla" data-clave="${e(clave)}" ${altoPantalla ? `style="--ar-alto:${altoPantalla}px"` : ''}>${marcador}
      <div class="ar-tablero ${enCurso || (c.yo >= 0 && !['entre', 'fin'].includes(c.fase)) ? 'ar-con-mando' : ''}">
       <div class="ar-campo-b">${escenario(enCurso ? escenaInicial(c) : estadoFinal(c), c, clave, enCurso)}</div>
-      <div class="ar-bajo">${enCurso ? viendo : mando(c, s) + turnos}</div>
+      <div class="ar-bajo">${enCurso ? viendo : mando(c, s) + salida(c, modo) + turnos}</div>
      </div></div>
      ${hojaCajon(c, arriba, s, 'ar-cajon-' + arriba)}${hojaCajon(c, abajo, s, 'ar-cajon-' + abajo)}
      ${enCurso ? '' : pie(c, s, modo)}</div>`
   }
+  // Al acabar (o mirando a otros), los botones de salida van junto al campo, sin bajar la página.
+  function salida(c, modo) {
+    if (modo === 'repeticion') return ''
+    if (c.fase === 'fin') return `<div class="ar-fila ar-fin-acc">${botonH('volver', `${ico('atras')}Volver a la sala`, '', 'class="go"')}${botonH('repeticion', `${ico('play')}Ver repetición`, c.id, 'class="ar-sec"')}</div>`
+    return c.yo < 0 ? `<div class="ar-fila ar-fin-acc">${botonH('volver', `${ico('atras')}Dejar de observar`, '', 'class="ar-sec"')}</div>` : ''
+  }
   function pie(c, s, modo) {
     if (modo === 'repeticion') return ''
-    if (c.fase === 'fin')
-      return `<div class="ar-fila ar-fin-acc">${botonH('volver', `${ico('atras')}Volver a la sala`, '', 'class="go"')}${botonH('repeticion', `${ico('play')}Ver repetición`, c.id, 'class="ar-sec"')}</div>${guia(s.cat)}`
-    if (c.yo < 0) return `<div class="ar-fila ar-fin-acc">${botonH('volver', `${ico('atras')}Dejar de observar`, '', 'class="ar-sec"')}</div>${guia(s.cat)}`
+    if (c.fase === 'fin' || c.yo < 0) return guia(s.cat)
     return `<div class="ar-extra">${info(
       'Compartir y rendición',
       '<p>Comparte este identificador solo con quien pueda observar</p><code>' +
@@ -1981,19 +1988,25 @@ const VistaArena = (() => {
       else if (st.position === 'fixed' || st.position === 'sticky') arriba = (parseFloat(st.top) || 0) + r.height + 8
     }
     arriba = Math.max(arriba, 6)
-    altoPantalla = Math.max(440, Math.round(innerHeight - abajo - arriba - 6))
+    // En una repetición, su barra de mandos va encima y también tiene que verse.
+    const marco = p.closest('.ar-rep') || p
+    const barra = Math.round(p.getBoundingClientRect().top - marco.getBoundingClientRect().top)
+    const tumbado = innerHeight <= 520 && innerWidth > innerHeight
+    altoPantalla = Math.max(tumbado ? 280 : 440, Math.round(innerHeight - abajo - arriba - 6 - barra))
     p.style.setProperty('--ar-alto', altoPantalla + 'px')
     p.style.setProperty('--ar-arriba', arriba + 'px')
     // La primera vez que se ve un combate, se coloca entero en pantalla.
     if (vistaClave !== p.dataset.clave) {
       vistaClave = p.dataset.clave
       requestAnimationFrame(() => {
-        const top = p.getBoundingClientRect().top + scrollY - parseFloat(p.style.getPropertyValue('--ar-arriba'))
+        const top = marco.getBoundingClientRect().top + scrollY - parseFloat(p.style.getPropertyValue('--ar-arriba'))
         if (Math.abs(top - scrollY) > 4) scrollTo({ top, behavior: 'instant' })
       })
     }
   }
   addEventListener('resize', () => requestAnimationFrame(ajustarAlto))
+  // Al girar el móvil, el combate vuelve a quedar entero en pantalla.
+  matchMedia('(orientation: portrait)').addEventListener('change', () => (vistaClave = ''))
   function montar() {
     const app = $('.ar-app')
     if (foco && Date.now() - foco.t < 4000 && (!document.activeElement || document.activeElement === document.body)) {
@@ -2168,19 +2181,20 @@ const VistaArena = (() => {
     const seguir = () => !r.cancelado && esc.isConnected
     let prisa = 1 // los golpes repetidos de un mismo movimiento van más seguidos
     const vel = () => (pref.anim === 'rapida' ? 1.8 : 1) * (r.cola.length ? 1.8 : 1) * prisa
-    // Espera con el reloj de pantalla: se para sola si la pestaña no se ve.
+    // Espera en tramos cortos: se puede saltar, cambia de velocidad al momento y se para si la pestaña no se ve.
+    // No usa requestAnimationFrame: obligaría a redibujar el estadio entero en cada fotograma.
     const espera = (ms) =>
       new Promise((ok) => {
         let queda = ms,
           antes = performance.now()
-        const tic = (t) => {
-          if (r.saltar || !seguir()) return ok()
-          queda -= Math.max(0, Math.min(120, t - antes)) * vel()
+        const tic = () => {
+          const t = performance.now()
+          if (!document.hidden) queda -= Math.min(200, t - antes) * vel()
           antes = t
-          if (queda <= 0) ok()
-          else requestAnimationFrame(tic)
+          if (queda <= 2 || r.saltar || !seguir()) ok()
+          else setTimeout(tic, document.hidden ? 250 : Math.min(60, queda / vel()))
         }
-        requestAnimationFrame(tic)
+        setTimeout(tic, Math.min(60, ms / vel()))
       })
     const leer = (ms) => espera(Math.max(T_LEER, ms))
     const quieto = () => r.saltar || sinMovimiento()
@@ -2371,7 +2385,7 @@ const VistaArena = (() => {
         await (sigue && !quieto() ? espera(300) : leer(grupo.some((q) => q.crit || q.ef) ? 860 : 700))
         continue
       }
-      decir(frase(p, c))
+      if (p.k !== 'entra' || pasos[n + 1]?.k !== 'entra' || pasos[n + 1].l !== p.l || pasos[n + 1].p === p.p) decir(frase(p, c))
       switch (p.k) {
         case 'usa': {
           if (p.quieto && !p.t) break
@@ -2401,7 +2415,10 @@ const VistaArena = (() => {
           // Si había alguien, primero se retira.
           const entran = [p]
           while (pasos[n + 1]?.k === 'entra' && pasos[n + 1].l === p.l && !entran.some((q) => q.p === pasos[n + 1].p)) entran.push(pasos[++n])
-          if (entran.length > 1) decir(`Salen al campo ${entran.map((q) => c.lados[q.l].equipo[q.i].nombre).join(' y ')} (${ladoDe(c, p.l)}).`)
+          if (entran.length > 1) {
+            const [a, b] = entran.map((q) => c.lados[q.l].equipo[q.i].nombre)
+            decir(`Salen al campo ${a} ${/^h?i(?!e)/i.test(b) ? 'e' : 'y'} ${b} (${ladoDe(c, p.l)}).`)
+          }
           activar()
           uso = null
           const salen = entran.filter((q) => V.lados[q.l].puestos[q.p]).map((q) => sitio(q.l, q.p))
