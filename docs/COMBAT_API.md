@@ -1,0 +1,49 @@
+# Contrato de Combates
+
+Solo el navegador se comunica con Supabase Auth y Render. PostgreSQL es privado. Para instalarlo consulta [despliegue](COMBAT_DESPLIEGUE.md).
+
+## HTTP
+
+- GET /salud en Render despierta el proceso y devuelve `{"listo":true,"supabase":"https://ejemplo.supabase.co","publica":"sb_publishable_ejemplo"}`. Solo se sirve una vez preparada la base.
+- Supabase recibe POST /auth/v1/signup y POST /auth/v1/token?grant_type=password con `{email,password}`. Si el alta devuelve un usuario sin sesión se requiere confirmar el correo y entrar. El acceso devuelve `access_token,refresh_token,expires_in`. Renovación mediante POST /auth/v1/token?grant_type=refresh_token con refresh_token. POST /auth/v1/logout?scope=local cierra la sesión. Todas usan la cabecera apikey con la clave publicable. El cierre y GET /auth/v1/user incluyen Authorization Bearer. Render usa este último para verificar el token y el correo.
+
+## WebSocket /jugar
+
+[Mensajes y reconexión](COMBAT_EVENTS.md) · [Tipos](COMBAT_DATA.md). Enviar `{"n":1,"op":"estado","d":{}}`. Cada fila indica operación, cuerpo d y resultado datos. Los parámetros con ? son opcionales.
+
+| Operación | Parámetros | Resultado |
+| --- | --- | --- |
+| sesion | token de acceso | yo (null si necesita alta) y catalogo |
+| alta | nombre, avatar | yo y catalogo |
+| avatar | avatar | usuario público |
+| perfil | nombre? | usuario, victorias, derrotas, empates, porcentaje, ligas e historial de las 50 últimas series |
+| amigos | vacío | usuarios con estado recibida, enviada o amigos |
+| amistad | nombre, quitar? | solicita, acepta una recibida o elimina con quitar=true. Devuelve amigos |
+| equipos | vacío | lista de equipos propios con id, nombre y datos |
+| generar | vacío | seis fichas |
+| validar | datos | seis fichas normalizadas |
+| guardar | id?, nombre, datos | id y equipos. Sin id crea |
+| duplicar | id | id y equipos |
+| eliminar | id | lista restante |
+| entrar | modo, liga, hoja, bo, equipo? (id), invitado?, seleccion?, turno?, duracion?, transformacion? | estado |
+| entrar | codigo, equipo? | estado. Hereda las reglas del anfitrión |
+| cancelarSala | vacío | estado |
+| estado | anterior? (UUID de serie que acaba de cerrarse) | yo, combate o null, sala o null, invitaciones y solicitudes |
+| orden | id, version, orden | estado |
+| rendir | id | estado con resultado de toda la serie |
+| ranking | liga, mes? (AAAA-MM) | liga, mes, top, yo, temporadas |
+| directos | vacío | lista de {id,liga,a,b} de salas públicas en juego |
+| observar | id de combate | vista pública y suscripción a cambios |
+| repeticion | id de combate cerrado | jugadores, pasos (vistas públicas ordenadas) |
+
+Ejemplo de cola clasificatoria con equipos generados
+
+```json
+{"n":8,"op":"entrar","d":{"modo":"clasificatorio","liga":"aleatorio","hoja":"CTS","bo":1}}
+```
+
+Ejemplo de acceso antes de buscar partida
+
+```json
+{"n":7,"ahora":1800000000000,"datos":{"yo":{"nombre":"Rio","avatar":"🦉","conectado":true},"sala":null,"combate":null,"invitaciones":[],"solicitudes":0}}
+```

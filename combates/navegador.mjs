@@ -1,0 +1,202 @@
+import { chromium } from 'playwright-core'
+import { entorno } from './entorno-prueba.mjs'
+import { fileURLToPath } from 'node:url'
+import { readFile } from 'node:fs/promises'
+import assert from 'node:assert/strict'
+import { createServer } from 'node:http'
+
+const config = {
+  origen: 'http://127.0.0.1:8080',
+  supabase: 'https://demo.invalid',
+  publica: 'sb_publishable_demo',
+}
+const html = await readFile(new URL('../index.html', import.meta.url))
+const web = createServer((req, res) => {
+  res.setHeader('content-type', 'text/html')
+  res.end(html)
+})
+await new Promise((ok) => web.listen(0, '127.0.0.1', ok))
+config.origen = 'http://127.0.0.1:' + web.address().port
+const env = await entorno(config)
+let navegador
+const errores = []
+const accion = (p, a) => p.locator('#arena [data-accion="' + a + '"]').first()
+const campo = (p, k) => p.locator('#arena [name="' + k + '"]')
+async function foto(p, k) {
+  const ancho = p.viewportSize().width
+  const d = await p
+    .locator('#arena')
+    .evaluate((el) => ({ ancho: el.clientWidth, contenido: el.scrollWidth }))
+  if (d.contenido > d.ancho + 2)
+    console.log(
+      await p
+        .locator('#arena')
+        .evaluate((el) =>
+          [...el.querySelectorAll('*')]
+            .filter((x) => x.getBoundingClientRect().right > el.getBoundingClientRect().right + 2)
+            .map((x) => [x.tagName, x.className, x.offsetWidth]),
+        ),
+    )
+  assert(d.ancho > 0 && d.contenido <= d.ancho + 2, JSON.stringify(d))
+  if (process.env.CAPTURAS) await p.screenshot({ path: process.env.CAPTURAS + '/' + k + ancho + '.png' })
+  console.log(k, ancho, d)
+}
+async function abrir(ancho, nombre) {
+  await env.cuenta(nombre)
+  const p = await navegador.newPage({
+    viewport: { width: ancho, height: 850 },
+    locale: 'es-ES',
+    isMobile: ancho < 760,
+    hasTouch: ancho < 760,
+  })
+  p.setDefaultTimeout(7500)
+  p.on('requestfailed', (r) => {
+    if (r.url().includes('salud')) console.log(r.failure())
+  })
+  p.on('console', (m) => {
+    if (m.type() === 'error' && !m.text().includes('ERR_FAILED')) console.log(m.text().slice(0, 200))
+  })
+  p.on('pageerror', (err) => errores.push(err.message))
+  p.on('dialog', (d) => d.accept())
+  let llamadas = 0
+  await p.route('**/*', async (r) => {
+    const u = new URL(r.request().url())
+    if (u.origin === env.url) {
+      console.log('salud', r.request().headers().origin)
+      if (++llamadas === 1 && ancho === 320)
+        return r.fulfill({
+          status: 503,
+          headers: { 'Access-Control-Allow-Origin': config.origen },
+          body: 'Arrancando',
+        })
+      return r.continue()
+    }
+    if (u.origin === config.supabase) {
+      if (u.pathname.endsWith('/logout')) return r.fulfill({ json: {} })
+      assert.equal(r.request().postDataJSON().email, nombre + '@example.invalid')
+      return r.fulfill({ json: { access_token: nombre, refresh_token: 'solo-pruebas', expires_in: 3600 } })
+    }
+    if (u.origin !== config.origen) return r.abort()
+    if (u.pathname === '/') return r.continue()
+    const ruta = u.pathname.slice(1) || 'index.html'
+    if (ruta === 'combates-config.js')
+      return r.fulfill({
+        contentType: 'text/javascript',
+        body: 'window.SERVIDOR_COMBATES=' + JSON.stringify(env.url),
+      })
+    if (
+      !/^(?:(?:datos|fuentes|juego)\/)?[\w.-]+\.(?:html|css|js|json|woff2|webmanifest|svg|png)$/.test(ruta)
+    )
+      return r.abort()
+    try {
+      return await r.fulfill({ path: fileURLToPath(new URL('../' + ruta, import.meta.url)) })
+    } catch {
+      return r.abort()
+    }
+  })
+  await p.goto(config.origen + '/#mas')
+  await p.locator('#ma [data-ir=combates]').waitFor()
+  assert.equal(llamadas, 0)
+  await p.locator('#ma [data-ir=combates]').click()
+  if (ancho === 320) {
+    await p.getByText('Despertando el servidor…').waitFor()
+    await foto(p, 'cargando')
+  }
+  await campo(p, 'email').fill(nombre + '@example.invalid')
+  if (ancho === 320) assert.equal(llamadas, 2)
+  await campo(p, 'clave').fill('SoloPrueba888')
+  await accion(p, 'registro').click()
+  await campo(p, 'nombre').fill(nombre)
+  await accion(p, 'alta').click()
+  await accion(p, 'entrar').waitFor()
+  if (ancho === 390) {
+    await accion(p, 'salir').click()
+    await campo(p, 'email').fill(nombre + '@example.invalid')
+    await campo(p, 'clave').fill('SoloPrueba888')
+    await p.getByRole('button', { name: 'Iniciar sesión' }).click()
+    await accion(p, 'entrar').waitFor()
+    await p.locator('#modo').click()
+  }
+  await foto(p, 'inicio')
+  return p
+}
+try {
+  navegador = await chromium.launch({ channel: 'msedge', headless: true })
+  const a = await abrir(320, 'Luz'),
+    b = await abrir(1366, 'Roca')
+  await accion(a, 'equipos').click()
+  await accion(a, 'nuevo').click()
+  await accion(a, 'validar').click()
+  await a.getByText('Equipo válido.').waitFor()
+  await accion(a, 'exportar').click()
+  assert.equal(JSON.parse(await campo(a, 'texto').inputValue()).length, 6)
+  await accion(a, 'importar').click()
+  await a.locator('#arena [name=nombre][value=Importado]').waitFor()
+  await foto(a, 'editor')
+  await accion(a, 'guardar').click()
+  await a.getByText('Importado', { exact: true }).click()
+  await accion(a, 'editar').waitFor()
+  await accion(a, 'jugar').click()
+  for (const p of [a, b]) {
+    await campo(p, 'modo').selectOption('clasificatorio')
+    await accion(p, 'entrar').click()
+  }
+  for (const p of [a, b]) {
+    await accion(p, 'elegir').waitFor()
+    await foto(p, 'seleccion')
+    for (let i = 0; i < 4; i++) await p.locator('#arena [data-accion=elegir]').nth(i).click()
+    await accion(p, 'confirmar').click()
+  }
+  for (const p of [a, b]) {
+    await campo(p, 'accion0').waitFor()
+    await foto(p, 'turno')
+    for (const i of [0, 1]) await campo(p, 'accion' + i).selectOption({ index: 1 })
+    await accion(p, 'confirmar').click()
+    if (p === a) {
+      await accion(p, 'anular').click()
+      for (const i of [0, 1]) await campo(p, 'accion' + i).selectOption({ index: 1 })
+      await accion(p, 'confirmar').click()
+    }
+  }
+  await a
+    .getByText('Turno 2', { exact: true })
+    .or(a.getByText('Relevos', { exact: true }))
+    .first()
+    .waitFor()
+  await b.reload()
+  await b.getByText('Tiempo, espectador y rendición').click()
+  await accion(b, 'rendir').click()
+  await accion(a, 'volver').click()
+  await accion(a, 'clasificacion').click()
+  await a.getByText(/Tu posición · 1 · 1016/).waitFor()
+  await foto(a, 'ranking')
+  await accion(a, 'perfil').click()
+  await accion(a, 'repeticion').click()
+  await a.locator('#arena [data-accion=paso]').last().click()
+  await foto(a, 'repeticion')
+  const c = await abrir(390, 'Cielo')
+  await accion(c, 'entrar').click()
+  await accion(c, 'elegir').waitFor()
+  await c.locator('#nav [data-n=equipo]').click()
+  await c.locator('#s-equipo.on').waitFor()
+  assert.deepEqual(errores, [])
+  console.log('Correcto. Auth sustituido por fixture, PostgreSQL en memoria y WebSocket real.')
+} catch (error) {
+  for (const ctx of navegador?.contexts() || [])
+    for (const p of ctx.pages())
+      console.log(
+        p.url(),
+        (
+          await p
+            .locator('#arena')
+            .innerText({ timeout: 500 })
+            .catch(() => '')
+        ).slice(0, 350),
+      )
+  console.error(errores)
+  throw error
+} finally {
+  web.close()
+  await navegador?.close()
+  await env.cerrar()
+}

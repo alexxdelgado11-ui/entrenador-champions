@@ -1838,7 +1838,7 @@ function mas(){const c=$('#ma');
  }};
  // Un nombre por sección (el mismo que su título). Lo que ya está en la barra de abajo o en el pie no se repite aquí.
  const grupos=[
- ['Entrenar',[['practica','Practicar contra la máquina'],['ranked','Ranked'],['ruta','Ruta a ranked'],['aprende','Aprende jugando']]],
+ ['Entrenar',[['combates','Combates'],['practica','Practicar contra la máquina'],['ranked','Ranked'],['ruta','Ruta a ranked'],['aprende','Aprende jugando']]],
  ['Consultas',[['pokedex','Pokédex'],['tipos','Tabla de tipos'],['velocidades','Velocidades'],['comparar','Comparar Pokémon']]],
  ['Lo nuevo',[['calendario','Torneos'],['usados','Los más usados'],['paises','Por países'],['noticias','Noticias'],['videos','Vídeos']]],
  ['Vídeos y directos',[['panel','Ver daño en directo OBS']],`<button id="pantalla" aria-pressed="${document.documentElement.classList.contains('presentacion')}">Pantalla para vídeo</button>`],
@@ -2355,9 +2355,9 @@ function directos(){
 function panel8(){salirDirecto=panelAuto({V_,root:$('#panelauto'),D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,frecuentes4,aSet,limpio,completaSet,forma,stat,velo,imT,elige,opMon,teams,codifica,descodifica})}
 function ia7(){consultaIA({z:$('#consulta7'),M,D,P,ha,TY,KE,U,teams,cur,esc,nomx,forma,stat,hab,obj,mov,golpe,opg,elige,opMon,elegido4,alPorta,WEB,ciclo})}
 function aprende7(){practicaVGC({z:$('#aprende7'),M,D,TY,esc,nk,ls,eff,nomx,mov,forma,golpe,fx})}
-const V={ranked:()=>verRanked(document.getElementById('ranked'),esc,n=>{const m=P[busca(n==='Sinistcha-Masterpiece'?'Sinistcha':n)];return m?ficha(m,36,!!m.of):''},fichaRanked),practica:()=>entrenar({M,D,esc,forma,ficha,stat,velo,lado,golpe,elegido4,mov,ha,nk,mejores}),ruta:()=>rutaVGC(M.reg,ls),ia:ia7,aprende:aprende7,comparar,directos,panel:panel8,inicio,combate,equipo,copiar,torneos,dano,tablas,mas},ZO={ranked:'#ranked',practica:'#practica',ruta:'#ruta',ia:'#consulta7',aprende:'#aprende7',comparar:'#comparar5',directos:'#directos',panel:'#panelauto',inicio:'#in',combate:'#cb',equipo:'#eq',copiar:'#co',torneos:'#to',dano:'#da',tablas:'#ta',mas:'#ma'};
+const V={combates:()=>Combates.abrir(),ranked:()=>verRanked(document.getElementById('ranked'),esc,n=>{const m=P[busca(n==='Sinistcha-Masterpiece'?'Sinistcha':n)];return m?ficha(m,36,!!m.of):''},fichaRanked),practica:()=>entrenar({M,D,esc,forma,ficha,stat,velo,lado,golpe,elegido4,mov,ha,nk,mejores}),ruta:()=>rutaVGC(M.reg,ls),ia:ia7,aprende:aprende7,comparar,directos,panel:panel8,inicio,combate,equipo,copiar,torneos,dano,tablas,mas},ZO={combates:'#arena',ranked:'#ranked',practica:'#practica',ruta:'#ruta',ia:'#consulta7',aprende:'#aprende7',comparar:'#comparar5',directos:'#directos',panel:'#panelauto',inicio:'#in',combate:'#cb',equipo:'#eq',copiar:'#co',torneos:'#to',dano:'#da',tablas:'#ta',mas:'#ma'};
 const ALI={partidas:['combate','modo','partidas'],plantillas:['copiar'],chat:['equipo','eq','chat'],ayuda:['equipo','eq','chat'],copypaste:['equipo','eq','copia'],calendario:['torneos','to','proximos'],noticias:['torneos','to','noticias'],videos:['torneos','to','videos'],paises:['torneos','to','paises'],usados:['torneos','to','top'],pokedex:['tablas','sel2',2],tipos:['tablas','sel2',0],velocidades:['tablas','sel2',1]};
-const TIT={ranked:'Ranked',practica:'Practicar contra la máquina',ruta:'Ruta a ranked',ia:'Pregunta a una IA',aprende:'Aprende jugando',comparar:'Comparar Pokémon',directos:'Panel manual',panel:'Ver daño en directo OBS',inicio:'',equipo:'Mi equipo',copiar:'Equipos de la comunidad',dano:'Calculadora de daño',torneos:'Lo nuevo',tablas:'Tablas',combate:'Tus partidas',mas:'Más',
+const TIT={combates:'Combates',ranked:'Ranked',practica:'Practicar contra la máquina',ruta:'Ruta a ranked',ia:'Pregunta a una IA',aprende:'Aprende jugando',comparar:'Comparar Pokémon',directos:'Panel manual',panel:'Ver daño en directo OBS',inicio:'',equipo:'Mi equipo',copiar:'Equipos de la comunidad',dano:'Calculadora de daño',torneos:'Lo nuevo',tablas:'Tablas',combate:'Tus partidas',mas:'Más',
  // Apartados dentro de otra sección: la pestaña del navegador dice el nombre del apartado.
  partidas:'Tus partidas',chat:'Ayuda para tu equipo',copypaste:'Importar y exportar',calendario:'Torneos',noticias:'Noticias',videos:'Vídeos',paises:'Por países',usados:'Los más usados',pokedex:'Pokédex',tipos:'Tabla de tipos',velocidades:'Velocidades'};
 const zona=()=>ZO[U.tab],vacia=()=>{const s=$('#s-'+U.tab),z=$(zona());return !s.classList.contains('on')||!z.childElementCount};
@@ -2416,6 +2416,7 @@ pantalla7.addEventListener('change',()=>{
  }
 });
 function ir(t,h){
+ if(U.tab==='combates'&&t!=='combates')Combates.cerrar();
  if(!$('#toast button'))$('#toast')?.classList.remove('on');
  const antes=history.state?.ec5;
  if(!h&&FUERA&&location.hash!=='#'+t){
@@ -2427,7 +2428,7 @@ function ir(t,h){
   monta7();sincroniza7()
  }
  $('#rutas5').hidden=U.tab==='inicio';$('#duelo5').hidden=U.tab!=='equipo';
- $$('main>section').forEach(s=>s.classList.toggle('on',s.id==='s-'+U.tab));const nv=['chat','ayuda','copypaste'].includes(a)||['ranked','ruta','practica','directos','panel','ia','aprende','tablas'].includes(U.tab)?'mas':U.tab==='combate'?'partidas':U.tab==='comparar'?'equipo':U.tab;$$('#nav button').forEach(b=>b.dataset.n===nv?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));const tt=TIT[a]||TIT[U.tab];document.title=(tt?tr(tt)+' · ':'')+'Entrenador Champions'+(tt?'':': '+tr('equipos, ID y calculadora de daño'));U.lista=!h;pintaTab();U.lista=0;
+ $$('main>section').forEach(s=>s.classList.toggle('on',s.id==='s-'+U.tab));const nv=['chat','ayuda','copypaste'].includes(a)||['combates','ranked','ruta','practica','directos','panel','ia','aprende','tablas'].includes(U.tab)?'mas':U.tab==='combate'?'partidas':U.tab==='comparar'?'equipo':U.tab;$$('#nav button').forEach(b=>b.dataset.n===nv?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));const tt=TIT[a]||TIT[U.tab];document.title=(tt?tr(tt)+' · ':'')+'Entrenador Champions'+(tt?'':': '+tr('equipos, ID y calculadora de daño'));U.lista=!h;pintaTab();U.lista=0;
  try{
   const x='#'+(ALI[a]||V[a]?a:'inicio'),cambia=!h&&location.hash!==x;
   const ec5={atras:cambia&&FUERA||!!antes?.atras,px:U.px,fx:U.fx,y:h?antes?.y||0:0};

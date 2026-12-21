@@ -1,0 +1,128 @@
+#arena {
+  display: grid;
+  gap: 14px;
+  overflow-wrap: anywhere;
+}
+#arena .ar-rejilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  gap: 12px;
+  align-items: start;
+}
+#arena .ar-fila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+#arena .ar-duo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+#arena .ar-estadisticas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+#arena details {
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+#arena summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+#arena details[open] > summary {
+  margin-bottom: 10px;
+}
+#arena .ar-lista {
+  display: grid;
+  gap: 10px;
+}
+#arena .ar-carga {
+  min-height: 32vh;
+  place-content: center;
+  justify-items: center;
+  text-align: center;
+  padding: 24px;
+}
+#arena .ar-barra {
+  height: 8px;
+  width: 100%;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--line);
+}
+#arena .ar-barra i {
+  display: block;
+  height: 100%;
+  background: var(--ok);
+}
+#arena button[aria-pressed='true'] {
+  background: var(--pri);
+  color: var(--bg);
+}
+#arena button,
+#arena select {
+  white-space: normal;
+  max-width: 100%;
+}
+#arena .ar-campo {
+  border: 1px solid var(--line);
+  padding: 10px;
+  border-radius: 12px;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+#arena #ar-aviso:empty {
+  display: none;
+}
+#arena #ar-aviso {
+  color: var(--mal);
+}
+#arena .ar-tiempo {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+#arena .ar-cuadro {
+  display: grid;
+  gap: 6px;
+}
+#arena input[type='checkbox'] {
+  width: 20px;
+  min-height: 20px;
+}
+#arena textarea {
+  font: 14px/1.5 monospace;
+}
+#arena .ar-elo {
+  border-bottom: 1px solid var(--line);
+  padding: 8px 0;
+}
+#arena .ar-log {
+  max-height: 14rem;
+  overflow: auto;
+}
+@media (max-width: 500px) {
+  #arena .ar-duo {
+    font-size: 14px;
+  }
+  #arena .box {
+    padding: 10px;
+  }
+  #arena .ar-fila button {
+    padding: 8px 10px;
+  }
+}
+#arena,
+#arena .box,
+#arena .ar-lista,
+#arena .ar-cuadro {
+  grid-template-columns: minmax(0, 1fr);
+}
+#arena .box:hover {
+  transform: none;
+}
