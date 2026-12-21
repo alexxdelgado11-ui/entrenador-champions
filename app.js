@@ -555,38 +555,82 @@ function usarCaja(x){
 }
 function miCaja4(){
  const d=$('#dlg'),z=$('#dl'),ops=opMon(),caja=new Set(lista4('caja').filter(s=>ops.some(o=>o.v===s)));
- z.innerHTML=`<div class="hd"><div class="row"><h2 class="x">Mi caja</h2><button id="finCaja4">Cerrar</button></div>
- <div class="gestionEq"><button id="equiposCaja">Mis equipos · ${teams.length}</button><button class="go" id="nuevoCaja">Crear equipo</button></div>
- <input id="filtroCaja4" type="search" aria-label="Buscar en mi caja" placeholder="Buscar por nombre o tipo">
- <div class="row"><button id="soloCaja4" aria-pressed="${!!caja.size}">Solo marcados</button><button class="go" id="crearCaja4">Montar con marcados</button></div>
- <small id="cuantos4" role="status"></small></div><div class="rej" id="listaCaja4"></div>`;
+ const sets=setsCaja(),seleccion=[],fichas=new Map();
+ let catalogo=false;
+ z.innerHTML=`<div class="hd cabCaja">
+ <div class="row"><h2 class="x">Mi caja</h2><button id="finCaja4">Cerrar</button></div>
+ <div id="huecosCaja"></div>
+ <div class="filaCaja"><button id="soloCaja4">Gestionar caja</button><button id="crearCaja4">Crear equipo</button></div>
+ <small id="cuantos4" role="status"></small></div>
+ <input id="filtroCaja4" type="search" aria-label="Buscar por nombre o tipo" placeholder="Buscar por nombre o tipo">
+ <div id="listaCaja4"></div>
+ <div class="gestionEq"><button id="autoCaja">Montar automáticamente</button><button id="equiposCaja">Mis equipos · ${teams.length}</button><button id="nuevoCaja">Más formas de crear</button></div>`;
  const q=$('#filtroCaja4'),lista=$('#listaCaja4'),solo=$('#soloCaja4'),crear=$('#crearCaja4');
+ function actualizar(){
+  crear.disabled=!seleccion.length;
+  crear.textContent='Crear equipo · '+seleccion.length+'/6';
+  $('#autoCaja').disabled=!caja.size;
+  $('#huecosCaja').innerHTML=Array.from({length:6},(_,i)=>{
+   const x=seleccion[i];
+   return x?`<button data-quitar="${i}" aria-label="Quitar a ${esc(nomx(x))} de la selección">${fx(x,36)}</button>`:'<span aria-hidden="true">+</span>'
+  }).join('');
+  $$('[data-quitar]',z).forEach(b=>b.onclick=()=>{seleccion.splice(+b.dataset.quitar,1);actualizar()});
+  $$('[data-elegir]',lista).forEach(b=>{
+   const n=seleccion.indexOf(fichas.get(b.dataset.elegir));
+   b.setAttribute('aria-pressed',n>=0);b.querySelector('i').textContent=n<0?'+':n+1
+  });
+  $('#cuantos4').textContent=catalogo?'Marca o desmarca para cambiar tu caja.':!caja.size?'Guarda sets de Inicio o añade Pokémon aquí.':seleccion.length===6?'Equipo completo. Toca uno para quitarlo.':'Toca los Pokémon que quieras para tu equipo.'
+ }
  function render(){
-  const filtro=nk(q.value.trim()),elegidos=solo.getAttribute('aria-pressed')==='true';
-  solo.textContent=elegidos?'Ver todos':'Solo marcados';
-  lista.classList.toggle('rej',!elegidos);
-  if(elegidos){
-   const sets=setsCaja(),visibles=[];
-   for(const o of ops.filter(o=>caja.has(o.v)&&o.k.includes(filtro))){
-    const propios=sets.filter(x=>x.s===o.v);
-    visibles.push(...(propios.length?propios:[elegido4(o.v)]))
+  const filtro=nk(q.value.trim());
+  solo.textContent=catalogo?'Volver a Mi caja':caja.size?'Gestionar caja':'Añadir Pokémon';
+  lista.classList.toggle('rej',catalogo);
+  q.hidden=!catalogo&&!caja.size;
+  if(catalogo){
+   lista.innerHTML=ops.filter(o=>o.k.includes(filtro)).map(o=>`<button data-en4="${esc(o.v)}" aria-pressed="${caja.has(o.v)}">${ficha(P[o.v],44)}<span>${esc(nom(o.v))}</span></button>`).join('')||'<p>Sin coincidencias.</p>'
+  }else{
+   const t=cur(),tarjetas=[];
+   for(const s of [...caja].reverse()){
+    if(!ops.some(o=>o.v===s&&o.k.includes(filtro)))continue;
+    const propios=sets.filter(x=>x.s===s);
+    (propios.length?propios:[elegido4(s)]).forEach((set,j)=>{
+     const id=s+'-'+j;
+     if(!fichas.has(id))fichas.set(id,set);
+     const x=fichas.get(id);
+     tarjetas.push(`<article class="setCaja">
+      <button data-elegir="${esc(id)}">${fx(x,48)}<span><b>${esc(nomx(x))}</b><small>${esc(obj(x.i)||'Sin objeto')} · ${esc(NT[x.n][0])}</small></span><i aria-hidden="true"></i></button>
+      <details><summary>Ver set</summary><small>${esc(hab(x.a))} · ${x.m.filter(Boolean).map(k=>esc(mov(k))).join(' · ')}</small>
+      ${t?`<button data-usar="${esc(id)}">${t.mons.length===6||t.mons.some(m=>mismo(m.s,x.s))?'Sustituir en':'Añadir a'} mi equipo actual</button>`:''}</details></article>`)
+    })
    }
-   const t=cur();
-   lista.innerHTML=visibles.map((x,i)=>`<div class="box setCaja"><div class="row">${fx(x,44)}<b class="x">${esc(nomx(x))}</b><button class="go" data-usar="${i}">${!t?'Crear equipo':t.mons.length===6||t.mons.some(m=>mismo(m.s,x.s))?'Sustituir':'Añadir'}</button></div>
-   <small>${esc(obj(x.i))} · ${esc(NT[x.n][0])} · ${esc(hab(x.a))}</small>
-   <p>${x.m.filter(Boolean).map(k=>esc(mov(k))).join(' · ')}</p></div>`).join('')||'<p>Sin coincidencias. Pulsa Ver todos para marcar Pokémon.</p>';
-   $$('[data-usar]',lista).forEach(b=>b.onclick=()=>usarCaja(visibles[b.dataset.usar]))
-  }else lista.innerHTML=ops.filter(o=>o.k.includes(filtro)).map(o=>`<button data-en4="${esc(o.v)}" aria-pressed="${caja.has(o.v)}">${ficha(P[o.v],44)}<span>${esc(nom(o.v))}</span></button>`).join('')||'<p>Sin coincidencias.</p>';
-  crear.disabled=!caja.size;
-  $('#cuantos4').textContent=caja.size+(caja.size===1?' marcado.':' marcados.')+(elegidos?' Elige uno o monta un equipo nuevo con hasta seis.':' Marca los que quieras guardar en este navegador.')
+   lista.innerHTML=tarjetas.join('')||(caja.size?'<p>Sin coincidencias.</p>':'<p>Tu caja está vacía.</p>')
+  }
+  actualizar()
  }
  lista.onclick=e=>{
-  const b=e.target.closest('[data-en4]');if(!b)return;
-  const s=b.dataset.en4;if(caja.has(s))caja.delete(s);else caja.add(s);
-  ls.s(clave4('caja'),[...caja]);render()
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.usar)return usarCaja(fichas.get(b.dataset.usar));
+  if(b.dataset.elegir){
+   const x=fichas.get(b.dataset.elegir),i=seleccion.findIndex(y=>mismo(y.s,x.s));
+   if(i>=0&&seleccion[i]===x)seleccion.splice(i,1);
+   else if(i>=0)seleccion[i]=x;
+   else if(seleccion.length<6)seleccion.push(x);
+   else return $('#cuantos4').textContent='Quita uno antes de elegir otro.';
+   actualizar();return
+  }
+  const s=b.dataset.en4;if(!s)return;
+  if(caja.has(s)){
+   caja.delete(s);
+   const i=seleccion.findIndex(x=>x.s===s);if(i>=0)seleccion.splice(i,1)
+  }else caja.add(s);
+  ls.s(clave4('caja'),[...caja]);b.setAttribute('aria-pressed',caja.has(s));actualizar()
  };
- q.oninput=render;solo.onclick=()=>{solo.setAttribute('aria-pressed',solo.getAttribute('aria-pressed')!=='true');render()};
+ q.oninput=render;solo.onclick=()=>{catalogo=!catalogo;q.value='';render();d.scrollTop=0};
  crear.onclick=()=>{
+  if(!seleccion.length)return;
+  d.close();nuevoEq('Equipo de mi caja',seleccion,null,true)
+ };
+ $('#autoCaja').onclick=()=>{
   const mons=montar4([],[...caja]);
   if(!mons.length)return toast('No hay Pokémon disponibles en tu caja.');
   d.close();nuevoEq('Equipo de mi caja',mons,null,true)
