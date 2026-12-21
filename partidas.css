@@ -85,3 +85,40 @@
  .pt-turnos>div{padding:12px 10px}
  .pt-tt summary h3{margin:0}
 }
+/* Partida más clara: veredicto, marcador, claves y ritmo arriba; lo largo, plegado */
+.pt-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.pt-pill{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:5px 12px 5px 10px;border-radius:99px;background:#2c1760;color:#fff;font-size:14px;line-height:1.2;max-width:100%}
+.pt-pill small{color:#cbb5ff;font-size:12.5px;font-weight:600}.pt-pill b{font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.pt-pill.b{box-shadow:inset 0 0 0 2px #bdf04f}.pt-pill.m{box-shadow:inset 0 0 0 2px #ff7088}
+.pt-marca{display:grid;gap:10px}
+.pt-tira-l{display:flex;justify-content:space-between;gap:12px}.pt-tira-l>span{display:grid;gap:1px}.pt-tira-l>span:last-child{text-align:right}
+.pt-tira-l small{font-size:13px;color:var(--mut)}.pt-tira-l b{font:800 26px/1.1 var(--tit);font-variant-numeric:tabular-nums}
+.pt-tira-l>span:first-child b{color:light-dark(#3f6e00,#bdf04f)}.pt-tira-l>span:last-child b{color:light-dark(#c42a4d,#ff7088)}
+.pt-tira{display:flex;gap:3px;height:12px;border-radius:99px;overflow:hidden}.pt-tira i{display:block;min-width:4px}
+.pt-tira .b,.pt-ley .b,.pt-c .up i{background:light-dark(#5a8f10,#bdf04f)}.pt-tira .m,.pt-ley .m,.pt-c .dn i{background:light-dark(#d6365b,#ff7088)}.pt-ley .s{background:light-dark(#7a5bd6,#ab94fd)}
+.pt-marca .pt-kpi{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}.pt-marca .pt-kpi>div{background:var(--chip)}
+.pt-claves h3{margin:0}.pt-claves li.ok::before{background:var(--ok)}
+.pt-ley{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mut)}.pt-ley>span{display:inline-flex;align-items:center;gap:6px}.pt-ley i{width:11px;height:11px;border-radius:3px;display:inline-block}
+.pt-ritmo{display:grid;gap:8px}.pt-ritmo .pt-th{margin:0;flex-wrap:wrap}.pt-ritmo .pt-th span{background:none;padding:0;font-weight:500}
+.pt-cols{display:flex;gap:4px;overflow-x:auto;padding-bottom:2px}
+#cb .pt-c{flex:1 0 34px;max-width:76px;display:grid;grid-template-rows:64px auto 64px 12px;justify-items:center;gap:2px;padding:6px 2px 4px;border-radius:12px;background:var(--bg);min-height:0;line-height:1;cursor:pointer}
+#cb .pt-c:hover{outline:2px solid var(--pri)}
+.pt-c>b{font-weight:700}.pt-c.ig>b{background:var(--chip)}
+.pt-c>span{display:flex;width:16px;height:100%}.pt-c .up{align-items:flex-end}.pt-c .dn{align-items:flex-start}
+.pt-c>span i{display:block;width:100%;height:var(--h);min-height:2px;border-radius:4px}
+.pt-c>b{font-size:13px;font-variant-numeric:tabular-nums;padding:2px 6px;border-radius:99px}.pt-c.va>b{background:var(--ok);color:var(--bg)}.pt-c.mal>b{background:var(--mal);color:var(--bg)}
+.pt-c.sd{opacity:.45}.pt-c em{display:flex;gap:2px}.pt-c s{width:8px;height:8px;border-radius:50%;text-decoration:none}.pt-c s.b{background:light-dark(#5a8f10,#bdf04f)}.pt-c s.m{background:light-dark(#d6365b,#ff7088)}
+.pt-jug{display:grid;gap:8px}.pt-jug .pt-fr{margin:0}.pt-fr li.s>b{background:light-dark(#7a5bd6,#ab94fd);color:var(--bg)}.pt-fr li.m>b{background:var(--mal);color:var(--bg)}.pt-fr li.b>b{background:var(--ok);color:var(--bg)}
+.pt-tt{background:var(--soft);border-radius:18px;padding:4px 14px}.pt-tt[open]{padding-bottom:14px}.pt-tt>summary h3{margin:0;font-size:17px}.pt-tt .pt-turnos>div{background:var(--bg)}.pt-tt .box{background:var(--bg)}
+.pt-t{scroll-margin:90px}.pt-t.ve{outline:3px solid var(--pri);outline-offset:2px}
+.pt-rec{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;background:var(--soft);border-radius:18px;padding:12px 16px}
+.pt-rec>div{display:grid;gap:1px}.pt-rec b{font:800 24px/1.1 var(--tit);font-variant-numeric:tabular-nums}.pt-rec small{font-size:12.5px;color:var(--mut)}
+.pt-rec .pt-forma{display:flex;gap:4px;margin-left:auto}.pt-forma i{width:12px;height:22px;border-radius:4px;background:var(--mut)}.pt-forma i.G{background:var(--ok)}.pt-forma i.P{background:var(--mal)}
+@media(max-width:759px){
+ .pt-pill{font-size:13px;min-height:36px;padding:4px 10px 4px 8px}
+ #cb .pt-c{flex-basis:30px;grid-template-rows:52px auto 52px 12px}
+ .pt-tira-l b{font-size:22px}
+ .pt-rec{gap:6px 16px;padding:10px 12px}.pt-rec b{font-size:20px}.pt-rec .pt-forma{margin-left:0;width:100%}
+ .pt-tt{padding:2px 10px}
+}
+@media(max-width:759px){.pt-marca .pt-kpi{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.pt-marca .pt-kpi>div{padding:8px}.pt-marca .pt-kpi dt{font-size:12px}.pt-marca .pt-kpi dd{font-size:19px}}
