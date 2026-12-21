@@ -11,11 +11,11 @@ function consultaIA({z,M,D,ha,TY,KE,U,teams,cur,esc,nomx,forma,stat,hab,obj,mov,
  <div id="seis7" class="mut"></div>
  <div class="row"><button id="elige7">Elegir Pokémon rival</button><button id="rival7">Buscar equipo rival</button><button id="quita7" hidden>Quitar rival</button></div><p id="versus7"></p></div>
  <p id="calculo7"></p>
- <button class="go" id="genera7">Preparar prompt</button><p role="status" id="alerta7"></p>
+ <button class="go" id="genera7">Preparar pregunta para la IA</button><p role="status" id="alerta7"></p>
  <div id="salida7" hidden><label>Texto listo para pegar<textarea readonly id="texto7" rows="9"></textarea></label>
- <div class="row"><button class="go" id="copia7">Copiar prompt</button><button id="ficha7">Descargar datos del cálculo</button></div></div></div>
+ <div class="row"><button class="go" id="copia7">Copiar pregunta</button><button id="ficha7">Descargar datos del cálculo</button></div></div></div>
  <details class="box"><summary>Cómo usar los datos en Claude o ChatGPT</summary>
- <ol class="ul"><li>Elige tu equipo y un rival. Para usar el campo y los puntos de un duelo, abre <a href="#dano">Daño</a>, ajusta el cálculo y vuelve aquí. Elige la última pregunta.</li><li>Pulsa «Preparar prompt», revisa el texto y cópialo en tu chat.</li><li>Si la IA no puede leer enlaces, adjunta el archivo de la consulta. También puedes descargar el catálogo vigente. Pídele que indique la fuente de cada cifra.</li></ol>
+ <ol class="ul"><li>Elige tu equipo y un rival. Para usar el campo y los puntos de un duelo, abre <a href="#dano">Daño</a>, ajusta el cálculo y vuelve aquí. Elige la última pregunta.</li><li>Pulsa «Preparar pregunta para la IA», revisa el texto y cópialo en tu chat.</li><li>Si la IA no puede leer enlaces, adjunta el archivo de la consulta. También puedes descargar el catálogo vigente. Pídele que indique la fuente de cada cifra.</li></ol>
  <p>La página no envía tu equipo al chat. El archivo de la consulta incluye los puntos y los movimientos. El catálogo público no incluye tus equipos privados.</p>
  <button id="datos7">Descargar catálogo vigente · JSON</button>
  <h3>Enlaces de datos</h3><p>Los archivos originales pueden incluir datos antiguos. Usa solo ${esc(M.reg)} dentro de sus fechas. El motor es código. Los resultados calculados están en tu consulta.</p>
@@ -51,7 +51,7 @@ function consultaIA({z,M,D,ha,TY,KE,U,teams,cur,esc,nomx,forma,stat,hab,obj,mov,
  const meta={regulacion:M.reg,actualizado:M.rev,vigencia:ciclo.reglas,orden:KE,nivel:50};
  el('datos').onclick=()=>descargar({...meta,pokemon:D.mons,indicesMovimientos:D.mk,movimientos:D.moves,habilidades:D.abil,objetos:D.items,equipos:M.equipos.map(({id,nombre,autor,fecha,fuente,enlace,equipo,faltas})=>({id,nombre,autor,fecha,fuente,enlace,equipo,faltas}))},'catalogo');
  z.querySelectorAll('[data-url7]').forEach(b=>b.onclick=()=>alPorta(WEB+b.dataset.url7,0,'Enlace copiado'));
- el('copia').onclick=async()=>{if(await alPorta(el('texto').value,0,'Prompt copiado'))el('alerta').textContent='Prompt copiado. Ya puedes pegarlo en tu chat.'};
+ el('copia').onclick=async()=>{if(await alPorta(el('texto').value,0,'Pregunta copiada'))el('alerta').textContent='Pregunta copiada. Ya puedes pegarla en tu chat.'};
  el('ficha').onclick=()=>descargar(datos,'consulta');
  el('genera').onclick=()=>{
   refresca();

@@ -71,7 +71,10 @@ footer p{margin:0}
 
 /* 8. Sin hueco vacío entre el contenido y el pie */
 html:not(.solo-obs,.solo-mando,.en-vivo,.solo-panel,.presentacion) body[data-tab] main#cont{padding-bottom:4px}
-#instala-x{border:0}
+.aviso-app{background:var(--lima);color:#1d1530;border-radius:16px;padding:12px 14px;margin:14px 0;position:relative;z-index:1;display:flex;gap:10px;align-items:start}
+.aviso-app>div{flex:1}
+#instala-p{margin-top:4px}
+#instala-x{border:0;background:rgb(0 0 0/.12);min-height:36px;padding:4px 10px}
 #eq2 .primerEquipo>.grupoEquipo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:7px}
 #eq2 #ejemploEq{display:grid;gap:10px;justify-items:center;min-width:0;background:var(--soft);border:1px solid var(--line);padding:14px 6px}
 #ejemploEq .seisEq{display:flex;align-items:center;justify-content:center;gap:clamp(2px,1vw,12px);max-width:100%}
@@ -87,8 +90,8 @@ html:not(.solo-obs,.solo-mando,.en-vivo,.solo-panel,.presentacion) body[data-tab
 
 /* Barra principal con siete apartados: cada botón ocupa lo que mide su nombre, así caben todos sin cortarse */
 #nav button,#nav [data-n=copiar]{flex:1 1 auto;min-width:0}
-@media(max-width:759px){#nav button{font-size:clamp(9px,2.9vw,12px);padding-inline:1px}}
+@media(max-width:759px){#nav button,#nav [data-n=copiar]{min-width:44px;font-size:12px;letter-spacing:-.025em;padding-inline:0}#nav [data-n=torneos]{flex-basis:44px}#nav button span{white-space:normal;line-height:1.1;overflow-wrap:anywhere}}
 /* «Calculadora de daño» se lee entero, en dos líneas */
 #nav [data-n=dano] span{white-space:normal;overflow:visible;overflow-wrap:normal;word-break:normal;line-height:1.05;text-align:center}
-@media(max-width:759px){#nav [data-n=dano]{flex-shrink:0}#nav [data-n=dano] span{width:min-content;max-width:none;word-break:keep-all}}
-@media(max-width:350px){#nav button{padding-inline:0}:root body[data-tab] #nav{padding-inline:1px}:lang(fr) #nav button{letter-spacing:-.03em;font-size:9px}}
+@media(max-width:759px){#nav [data-n=dano]{flex-shrink:0;max-width:calc(100% - 264px);grid-template-columns:minmax(0,1fr)}#nav [data-n=dano] span{width:min-content;max-width:100%;word-break:keep-all;overflow-wrap:break-word}}
+@media(max-width:350px){#nav button{padding-inline:0}:root body[data-tab] #nav{padding-inline:1px}}

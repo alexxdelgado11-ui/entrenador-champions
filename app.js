@@ -40,7 +40,7 @@ new MutationObserver(L=>{if(LG==='es')return;for(const m of L){if(m.type==='char
 let cambioIdioma=0;
 async function idioma(l,ini){const turno=++cambioIdioma;const x=extraL[l];if(l!=='es'&&!x&&!IDI.some(i=>i[0]===l))l='es';
  ORI??={e:D.mons.map(m=>m.e),M:Object.fromEntries(Object.entries(D.moves).map(([k,v])=>[k,[v.e,v.d]])),I:Object.fromEntries(Object.entries(D.items).map(([k,v])=>[k,[v.e,v.d]])),A:Object.fromEntries(Object.entries(D.abil).map(([k,v])=>[k,[v.e,v.d]])),T:Object.fromEntries(Object.entries(TY).map(([k,v])=>[k,v[0]])),N:Object.fromEntries(Object.entries(NT).map(([k,v])=>[k,v[0]])),K:[...KE]};
- let d={},n=null;if(l!=='es')try{const nf=x?'en':l;[d,n]=await Promise.all([x?x.d:fetch('juego/'+l+'.json').then(r=>r.json()),fetch('juego/nombres-'+nf+'.json').then(r=>r.json())])}catch{l='es';d={};n=null}
+ let d={},n=null;if(l!=='es')try{const nf=x?'en':l;[d,n]=await Promise.all([x?x.d:fetch('juego/'+l+'.json?v=63').then(r=>r.json()),fetch('juego/nombres-'+nf+'.json').then(r=>r.json())])}catch{l='es';d={};n=null}
  if(turno!==cambioIdioma)return;
  D.mons.forEach((m,i)=>{m.e=n?.P[m.n]||ORI.e[i];m.es=ORI.e[i]});for(const [O,q] of [[D.moves,'M'],[D.items,'I'],[D.abil,'A']])for(const k in O){const v=n?.[q][k]||ORI[q][k];O[k].e=v[0];O[k].d=v[1]||(n?'':ORI[q][k][1]);O[k].es=ORI[q][k][0]}
  const ut=l==='pt-BR'||x;for(const k in TY)TY[k][0]=ut?d[ORI.T[k]]||n.T[k]||k:n?.T[k]||ORI.T[k];for(const k in NT)NT[k][0]=n?.N[k]||ORI.N[k];KE.forEach((_,i)=>KE[i]=ut?d[ORI.K[i]]||n.S[K[i]]||ORI.K[i]:n?.S[K[i]]||ORI.K[i]);
@@ -836,7 +836,7 @@ function miniatura9(v){
  return /^[a-zA-Z0-9_-]{11}$/.test(id)?imagen('mini9',['https://i.ytimg.com/vi/'+id+'/mqdefault.jpg','https://i.ytimg.com/vi/'+id+'/hqdefault.jpg'],' loading="lazy" referrerpolicy="no-referrer"'):''
 }
 const enlacesVideo=v=>(v.equipos||[]).map(e=>`<a class="bt" href="#eq-${esc(e.id)}">Ver equipo · <span data-nt>${esc(e.codigo||e.autor)}</span></a>`).join('');
-const vidH=v=>`<article class="box vi"><a class="vl" href="${esc(v.enlace)}" target="_blank" rel="noopener"><span class="foto9">${miniatura9(v)}<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="38"/><path d="M32 24l26 16-26 16z"/></svg></span><b data-nt>${esc(txe(v,'titulo'))}</b></a><span class="row">${v.pais?paisT(v.pais):''}<small>${canalH(v.canal)}${v.fecha?` · <span data-nt>${fd(v.fecha)}</span>`:''}${v.idioma?` · <span>En ${esc(v.idioma)}</span>`:''}</small></span>${enlacesVideo(v)}</article>`;
+const vidH=v=>`<article class="box vi"><a class="vl" href="${esc(v.enlace)}" target="_blank" rel="noopener"><span class="foto9">${miniatura9(v)}<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="38"/><path d="M32 24l26 16-26 16z"/></svg></span><b data-nt>${esc(txe(v,'titulo'))}</b></a><span class="row">${v.pais?paisT(v.pais):''}<small>${canalH(v.canal)} · ${v.fecha?`<span data-nt>${fd(v.fecha)}</span>`:'<span>Fecha pendiente</span>'}${v.idioma?` · <span>En ${esc(v.idioma)}</span>`:''}</small></span>${enlacesVideo(v)}</article>`;
 const nomT=n=>LG==='es'?n.split(' / ')[0]:n.split(' / ').pop();
 const destaca=()=>(NV.destacados||[]).filter(o=>{const s=busca(o.pokemon);return s&&o.movimientos?.every(m=>P[s].m.includes(D.mk.indexOf(kde(D.moves,m))))}).map(o=>{const s=busca(o.pokemon);return s&&{o,x:deIA({pokemon:o.pokemon,objeto:o.objeto,habilidad:o.habilidad,naturaleza:o.naturaleza,movimientos:o.movimientos,puntos:o.puntos})}}).filter(x=>x&&x.x);
 let destacados7;
@@ -1140,7 +1140,7 @@ function equipo(){const z=$('#eq');z.style.cssText='display:grid;gap:16px';const
 
  <details class="box"><summary>Coste de entrenamiento en PV</summary>${t.mons.map(precio3).join('')}</details></details>
 ${t.mons.length?'<details class="box extrasEquipo"><summary>Legalidad, debilidades y velocidad</summary>'+avisosH(t)+'</details>':''}
- <div class="grupoEquipo"><a class="bt" href="#ia">Preparar prompt de IA</a><a class="bt" href="#directos">Ver daño en directo OBS</a>
+ <div class="grupoEquipo"><a class="bt" href="#ia">Preparar pregunta para la IA</a><a class="bt" href="#directos">Ver daño en directo OBS</a>
  ${t.mons.length?`<button id="q-m">Contra los más usados</button><button id="q-d">Calcular su daño</button><button id="q-h">Pedir ayuda con este equipo</button>`:''}</div><small>Se guarda solo en este navegador. Para no perderlo, copia el texto o el enlace.</small><button class="borrarEq" id="q-x">Borrar equipo</button>`)}
  ${t.mons.length===6?resumenEquipo(t):''}`;
  if(t.borrador&&inc&&t.mons.length===6&&t.reg===M.reg){
@@ -2195,12 +2195,12 @@ const orden7={practica:'Practicar contra la máquina',ranked:'Ranked',equipo:'Mi
 function desmonta7(){
  const caja=$('#bloques7');if(!caja)return;
  for(const sec of $$('section',caja))$('#cont').append(sec);
- caja.remove();$('#saltos7')?.remove()
+ caja.remove()
 }
 function monta7(){
  if($('#bloques7'))return;
- const caja=document.createElement('div'),atajos=document.createElement('details');
- caja.id='bloques7';atajos.id='saltos7';atajos.innerHTML='<summary>Accesos rápidos</summary>';
+ const caja=document.createElement('div');
+ caja.id='bloques7';
  for(const [id,titulo] of Object.entries(orden7)){
   const boton=document.createElement('button'),sec=$('#s-'+id);
   boton.id='abrir7-'+id;boton.textContent=titulo;
@@ -2215,18 +2215,14 @@ function monta7(){
   boton.onclick=()=>{if(U.tab===id){ir('inicio');$('#abrir7-'+id).scrollIntoView({block:'center'})}else ir(id)};
   caja.append(boton,sec)
  }
- const saltos={practica:'Practicar contra la máquina',ranked:'Ranked',equipo:'Mi equipo',dano:'Calculadora de daño',calendario:'Torneos',videos:'Vídeos',noticias:'Noticias',copiar:'Equipos de la comunidad',velocidades:'Velocidades',pokedex:'Pokédex',tablas:'Tablas',partidas:'Tus partidas',panel:'Ver daño en directo OBS',mas:'Más'};
- for(const [id,nombre] of Object.entries(saltos)){
-  const b=document.createElement('button');b.textContent=nombre;b.onclick=()=>ir(id);atajos.append(b)
- }
- if(U.tab==='inicio')$('#in .hero').after(atajos,caja);
- else $('#s-inicio').after(atajos,caja);
+ if(U.tab==='inicio')$('#in .hero').after(caja);
+ else $('#s-inicio').after(caja);
  sincroniza7()
 }
 function sincroniza7(){
  // Al salir de Inicio, conserva la navegación móvil fuera de la portada oculta.
  if(U.tab!=='inicio'&&$('#s-inicio').contains($('#bloques7'))){
-  $('#s-inicio').after($('#saltos7'),$('#bloques7'))
+  $('#s-inicio').after($('#bloques7'))
  }
  for(const id of Object.keys(orden7)){
   if(ALI[id])continue;
