@@ -334,6 +334,15 @@ body:not([data-tab=inicio]) #in>.hero{display:none}
  background:#ffe15b;color:#201438;border:2px solid #201438;box-shadow:0 3px 0 #201438;font-weight:800
 }
 #in #i-d #i-caja:hover,#dl .cabCaja #crearCaja4:not(:disabled):hover{background:#ffed97}
+#dl #listaCaja4 + .gestionEq{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
+#dl #listaCaja4 + .gestionEq button{width:100%;overflow-wrap:normal}
+#in #i-d #i-caja.enCaja,#eq2 #cajaActual,#eq2 #caja4,#dl #caja4,#dl .hd.cabCaja,#dl #listaCaja4 .setCaja [aria-pressed=true],#dl #listaCaja4 [data-en4][aria-pressed=true]{
+ background:var(--vio);background-image:linear-gradient(115deg,#2354cf,transparent 85%);color:white
+}
+#dl #avisoCaja:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px}
+#dl #listaCaja4 .quitarCaja{float:right;position:relative;margin:0 6px 0 0;background:none;color:var(--pri);font-size:12px;box-shadow:none;border:0;text-decoration:underline;text-underline-offset:3px}
+#dl .setCaja summary{display:flex;align-items:center;min-height:44px;width:fit-content}
+#dl .setCaja details small{display:block;clear:both}
 #dl .cabCaja{display:grid;gap:8px;padding:10px}
 #dl .cabCaja h2{margin:0}
 #dl .cabCaja button,#dl .setCaja button{min-height:44px;padding:5px 8px;font-size:14px}
