@@ -1,0 +1,565 @@
+import { randomBytes, randomUUID } from 'node:crypto'
+import { catalogo, generar, validar, exigir } from './catalogo.mjs'
+import { crear, decidir, reloj, rendir, vista, ia } from './motor.mjs'
+
+const json = JSON.stringify,
+  leer = JSON.parse
+const ligas = ['aleatorio', 'personalizado']
+const temporada = (t) => new Date(t).toISOString().slice(0, 7)
+const normal = { seleccion: 90, turno: 60, duracion: 1200, transformacion: true }
+function opciones(d, competitivo) {
+  const { hoja, bo } = d
+  exigir(['OTS', 'CTS'].includes(hoja) && [1, 3].includes(bo), 'Formato no válido')
+  const reglas = { hoja, bo, ...normal }
+  if (!competitivo) {
+    for (const [k, min, max] of [
+      ['seleccion', 10, 300],
+      ['turno', 10, 300],
+      ['duracion', 60, 3600],
+    ]) {
+      const n = d[k] ?? normal[k]
+      exigir(Number.isInteger(n) && n >= min && n <= max, 'Tiempo no válido · ' + k)
+      reglas[k] = n
+    }
+    reglas.transformacion = d.transformacion !== false
+  }
+  return reglas
+}
+
+// Una transacción por comando. Los avisos salen únicamente tras el COMMIT.
+export function servicio(transaccion, avisar = () => {}, tiempo = Date.now) {
+  async function ejecutar(op, cuenta, d = {}) {
+    const cambios = new Set()
+    const salida = await transaccion(async (db) => {
+      const q = async (sql, ...args) => (await db.query(sql, args)).rows
+      const uno = async (...args) => (await q(...args))[0]
+      await q('SET LOCAL search_path = arena, pg_catalog')
+      // Una sola instancia de juego. Serializa escrituras también durante despliegues solapados.
+      if (
+        ![
+          'ranking',
+          'perfil',
+          'observar',
+          'equipos',
+          'directos',
+          'amigos',
+          'repeticion',
+          'estado',
+        ].includes(op)
+      )
+        await q('SELECT pg_advisory_xact_lock(621021)')
+      const t = tiempo(),
+        mes = temporada(t)
+      const publicar = (u) => ({
+        nombre: u.nombre,
+        avatar: u.avatar,
+        conectado: t - Number(u.visto) < 40000,
+      })
+      const maquina = { nombre: 'Máquina', avatar: '⚙️', conectado: true }
+      async function jugadores(c) {
+        const us = await q('SELECT * FROM usuarios WHERE id IN ($1,$2)', c.a, c.b)
+        return [c.a, c.b].map((n) => (n ? publicar(us.find((u) => u.id === n)) : maquina))
+      }
+      async function buscar(n) {
+        exigir(typeof n === 'string')
+        const u = await uno('SELECT * FROM usuarios WHERE lower(nombre)=lower($1)', n.trim())
+        exigir(u, 'No se encontró ese jugador')
+        return u
+      }
+      async function ranking(id, liga, periodo = mes) {
+        exigir(ligas.includes(liga) && typeof periodo === 'string' && /^\d{4}-\d{2}$/.test(periodo))
+        const filas = await q(
+          `WITH puestos AS (
+          SELECT row_number() OVER(ORDER BY elo DESC,victorias DESC,usuario)::int puesto,*
+          FROM clasificaciones WHERE liga=$1 AND temporada=$2)
+          SELECT p.*,u.nombre,u.avatar,u.visto FROM puestos p JOIN usuarios u ON p.usuario=u.id
+          WHERE puesto<=100 OR usuario=$3 ORDER BY puesto`,
+          liga,
+          periodo,
+          id,
+        )
+        const tabla = filas.map((f) => {
+          const { puesto, elo, victorias, derrotas, empates, racha } = f
+          return {
+            ...publicar(f),
+            puesto,
+            elo,
+            victorias,
+            derrotas,
+            empates,
+            racha,
+            porcentaje: Math.round((100 * victorias) / (victorias + derrotas + empates)),
+            insignia: puesto <= 3 ? ['🥇', '🥈', '🥉'][puesto - 1] : puesto <= 100 ? '🏅' : '',
+          }
+        })
+        return {
+          liga,
+          mes: periodo,
+          top: tabla.slice(0, 100),
+          yo: tabla[filas.findIndex((f) => f.usuario === id)] ?? {
+            elo: 1000,
+            puesto: null,
+            victorias: 0,
+            derrotas: 0,
+            empates: 0,
+            racha: 0,
+            porcentaje: 0,
+            insignia: '',
+          },
+          temporadas: [
+            ...new Set([mes, ...(await q('SELECT id FROM temporadas ORDER BY id DESC')).map((x) => x.id)]),
+          ],
+        }
+      }
+      async function puntuar(c, g) {
+        const ids = [c.a, c.b]
+        const datos = await q(
+          'SELECT usuario,elo FROM clasificaciones WHERE temporada=$1 AND liga=$2 AND usuario IN ($3,$4)',
+          c.temporada,
+          c.liga,
+          ...ids,
+        )
+        const puntos = ids.map((id) => datos.find((x) => x.usuario === id)?.elo ?? 1000)
+        const delta = Math.round(
+          32 *
+            ((g.ganador === null ? 0.5 : g.ganador === 0 ? 1 : 0) -
+              1 / (1 + 10 ** ((puntos[1] - puntos[0]) / 400))),
+        )
+        for (const [i, id] of ids.entries()) {
+          const gana = +(g.ganador === i),
+            pierde = +(g.ganador === 1 - i)
+          await q(
+            `INSERT INTO clasificaciones AS p VALUES($1,$2,$3,1000+$4,$5,$6,$7,$5)
+            ON CONFLICT(temporada,liga,usuario) DO UPDATE SET elo=p.elo+$4,victorias=p.victorias+$5,
+            derrotas=p.derrotas+$6,empates=p.empates+$7,racha=(p.racha+1)*$5`,
+            c.temporada,
+            c.liga,
+            id,
+            i ? -delta : delta,
+            gana,
+            pierde,
+            +(!gana && !pierde),
+          )
+        }
+      }
+      async function persistir(c, g, anterior) {
+        if (!c.b && ['seleccion', 'turno', 'relevo'].includes(g.fase) && !g.pendientes[1]) {
+          const registro = g.log
+          decidir(g, 1, g.version, ia(g, 1), t)
+          if (g.fase === 'turno' && !g.pendientes[1]) {
+            // Si el único relevo era de la máquina, conservar también los golpes del turno.
+            g.log = registro.concat(g.log)
+            decidir(g, 1, g.version, ia(g, 1), t)
+          }
+        }
+        c.estado = json(g)
+        const fin = g.fase === 'fin'
+        const actualizado = await uno(
+          'UPDATE combates SET estado=$1,cerrado=$2,ganador=$3 WHERE id=$4 AND cerrado IS NULL RETURNING id',
+          c.estado,
+          fin ? t : null,
+          fin ? ([c.a, c.b][g.ganador] ?? null) : null,
+          c.id,
+        )
+        exigir(actualizado, 'La serie ya terminó')
+        if (g.version === anterior) return
+        await q(
+          'INSERT INTO turnos VALUES($1,$2,$3,$4,$5,$6)',
+          c.id,
+          g.version,
+          g.partida,
+          g.turno,
+          g.fase,
+          t,
+        )
+        await q('INSERT INTO repeticiones VALUES($1,$2,$3)', c.id, g.version, json(vista(g)))
+        if (fin) {
+          await q('DELETE FROM activos WHERE combate=$1', c.id)
+          if (c.modo === 'clasificatorio') await puntuar(c, g)
+        }
+        cambios.add(c.a)
+        if (c.b) cambios.add(c.b)
+        cambios.add(c.id)
+      }
+      async function iniciar(s, r) {
+        const c = {
+          id: randomUUID(),
+          a: s.usuario,
+          b: r?.usuario ?? null,
+          temporada: mes,
+          modo: s.modo,
+          liga: s.liga,
+        }
+        const g = crear([leer(s.equipo), r ? leer(r.equipo) : generar()], leer(s.reglas), t)
+        await q('INSERT INTO temporadas VALUES($1,$2) ON CONFLICT DO NOTHING', mes, t)
+        await q(
+          'INSERT INTO combates(id,a,b,modo,liga,temporada,creado,estado) VALUES($1,$2,$3,$4,$5,$6,$7,$8)',
+          c.id,
+          c.a,
+          c.b,
+          c.modo,
+          c.liga,
+          mes,
+          t,
+          json(g),
+        )
+        await q('DELETE FROM salas WHERE usuario IN ($1,$2)', c.a, c.b)
+        for (const u of [c.a, c.b].filter(Boolean)) await q('INSERT INTO activos VALUES($1,$2)', u, c.id)
+        await persistir(c, g)
+        return c.id
+      }
+      async function emparejar(s) {
+        const r = await uno(
+          `SELECT s.* FROM salas s JOIN usuarios u ON u.id=s.usuario
+          WHERE s.usuario<>$1 AND s.modo=$2 AND s.liga=$3 AND s.reglas=$4 AND u.visto>$5 AND s.creada>$6
+          AND abs(s.elo-$7)<=100+50*(($8::bigint-least(s.creada,$9::bigint))/15000)
+          ORDER BY abs(s.elo-$7),s.creada LIMIT 1`,
+          s.usuario,
+          s.modo,
+          s.liga,
+          s.reglas,
+          t - 40000,
+          t - 600000,
+          s.elo,
+          t,
+          s.creada,
+        )
+        if (r) return iniciar(r, s)
+      }
+      if (op === 'inicializar') {
+        for (const tabla of ['criaturas', 'objetos', 'movimientos', 'habilidades'])
+          await q(
+            'INSERT INTO ' +
+              tabla +
+              ' SELECT key,value::text FROM jsonb_each($1::jsonb) ON CONFLICT(nombre) DO UPDATE SET datos=excluded.datos',
+            json(catalogo[tabla]),
+          )
+        return
+      }
+      if (op === 'reloj') {
+        for (const s of await q(
+          'DELETE FROM salas WHERE creada<=$1 OR (codigo IS NULL AND usuario IN (SELECT id FROM usuarios WHERE visto<=$2)) RETURNING *',
+          t - 600000,
+          t - 40000,
+        )) {
+          cambios.add(s.usuario)
+          if (s.invitado) cambios.add(s.invitado)
+        }
+        for (const s of await q('SELECT * FROM salas WHERE codigo IS NULL ORDER BY creada')) {
+          if (!cambios.has(s.usuario)) await emparejar(s)
+        }
+        for (const c of await q(
+          "SELECT * FROM combates WHERE cerrado IS NULL AND (estado::jsonb->>'limite')::bigint<=$1",
+          t,
+        )) {
+          const g = leer(c.estado)
+          if (reloj(g, t)) await persistir(c, g)
+        }
+        return
+      }
+      exigir(typeof cuenta === 'string' && d && typeof d === 'object' && !Array.isArray(d))
+      if (op === 'alta') {
+        exigir(
+          typeof d.nombre === 'string' && /^[a-zA-Z0-9_]{3,20}$/.test(d.nombre),
+          'Usa de 3 a 20 letras sin tildes, números o guion bajo',
+        )
+        exigir(catalogo.avatares.includes(d.avatar), 'Elige un avatar')
+        exigir(
+          await uno(
+            'INSERT INTO usuarios(cuenta,nombre,avatar,visto) VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING RETURNING id',
+            cuenta,
+            d.nombre,
+            d.avatar,
+            t,
+          ),
+          'Nombre en uso o perfil ya creado',
+        )
+      }
+      const yo = await uno('SELECT * FROM usuarios WHERE cuenta=$1', cuenta)
+      if (op === 'sesion' || op === 'alta')
+        return { id: yo?.id, yo: yo ? publicar({ ...yo, visto: t }) : null, catalogo }
+      exigir(yo, 'Crea tu perfil primero')
+      const id = yo.id
+      if (t - Number(yo.visto) > 10000) await q('UPDATE usuarios SET visto=$1 WHERE id=$2', t, id)
+      const lista = async () =>
+        (await q('SELECT id,nombre,datos FROM equipos WHERE usuario=$1 ORDER BY id DESC', id)).map((e) => ({
+          ...e,
+          datos: leer(e.datos),
+        }))
+      async function equipo(n) {
+        exigir(Number.isSafeInteger(n), 'Elige un equipo guardado')
+        const e = await uno('SELECT * FROM equipos WHERE usuario=$1 AND id=$2', id, n)
+        exigir(e, 'Equipo no encontrado')
+        return e
+      }
+      async function guardar({ nombre, datos, id: n }) {
+        datos = validar(datos)
+        exigir(
+          typeof nombre === 'string' && nombre.trim() && nombre.length <= 40,
+          'Escribe un nombre de hasta 40 caracteres',
+        )
+        if (n != null) {
+          await equipo(n)
+          await q('UPDATE equipos SET nombre=$1,datos=$2 WHERE id=$3', nombre.trim(), json(datos), n)
+          await q('DELETE FROM miembros WHERE equipo=$1', n)
+        } else {
+          exigir(
+            (await uno('SELECT count(*) n FROM equipos WHERE usuario=$1', id)).n < 100,
+            'Máximo de 100 equipos',
+          )
+          n = (
+            await uno(
+              'INSERT INTO equipos(usuario,nombre,datos) VALUES($1,$2,$3) RETURNING id',
+              id,
+              nombre.trim(),
+              json(datos),
+            )
+          ).id
+        }
+        await q(
+          `INSERT INTO miembros SELECT $1,i-1,x->>'nombre',x->>'objeto',x->>'habilidad'
+          FROM jsonb_array_elements($2::jsonb) WITH ORDINALITY AS e(x,i)`,
+          n,
+          json(datos),
+        )
+        await q(
+          `INSERT INTO tecnicas SELECT $1,i-1,jsonb_array_elements_text(x->'movs')
+          FROM jsonb_array_elements($2::jsonb) WITH ORDINALITY AS e(x,i)`,
+          n,
+          json(datos),
+        )
+        return { id: n, equipos: await lista() }
+      }
+      const actual = () =>
+        uno('SELECT c.* FROM combates c JOIN activos x ON x.combate=c.id WHERE x.usuario=$1', id)
+      const sala = () => uno('SELECT * FROM salas WHERE usuario=$1', id)
+      async function presentar(c, espectador = false) {
+        return {
+          id: c.id,
+          jugadores: await jugadores(c),
+          modo: c.modo,
+          liga: c.liga,
+          ...vista(leer(c.estado), espectador ? -1 : [c.a, c.b].indexOf(id)),
+        }
+      }
+      async function estado(anterior) {
+        const s = await sala()
+        let c = await actual()
+        if (!c && typeof anterior === 'string')
+          c = await uno('SELECT * FROM combates WHERE id=$1 AND (a=$2 OR b=$2)', anterior, id)
+        const invitaciones = await q(
+          'SELECT nombre AS de,codigo,liga,reglas FROM salas JOIN usuarios ON usuario=id WHERE invitado=$1',
+          id,
+        )
+        return {
+          yo: publicar({ ...yo, visto: t }),
+          combate: c ? await presentar(c) : null,
+          sala: s
+            ? {
+                codigo: s.codigo,
+                modo: s.modo,
+                liga: s.liga,
+                reglas: leer(s.reglas),
+                caduca: Number(s.creada) + 600000,
+              }
+            : null,
+          invitaciones: invitaciones.map((x) => ({ ...x, reglas: leer(x.reglas) })),
+          solicitudes: (
+            await uno('SELECT count(*)::int n FROM amistades WHERE destino=$1 AND aceptada=0', id)
+          ).n,
+        }
+      }
+      async function entrar() {
+        exigir(!(await actual()) && !(await sala()), 'Ya estás en una sala o combate')
+        const alinear = async (liga) =>
+          json(liga === 'aleatorio' ? generar() : validar(leer((await equipo(d.equipo)).datos)))
+        if (d.codigo !== undefined) {
+          exigir(typeof d.codigo === 'string')
+          const s = await uno('SELECT * FROM salas WHERE codigo=$1', d.codigo.trim().toUpperCase())
+          exigir(
+            s && (!s.invitado || s.invitado === id) && s.usuario !== id && Number(s.creada) > t - 600000,
+            'Código no disponible',
+          )
+          return iniciar(s, { usuario: id, equipo: await alinear(s.liga) })
+        }
+        const { modo, liga } = d
+        exigir(['clasificatorio', 'amistoso', 'privado', 'ia'].includes(modo) && ligas.includes(liga))
+        const reglas = json(opciones(d, modo === 'clasificatorio'))
+        const eq = await alinear(liga)
+        if (modo === 'ia') return iniciar({ usuario: id, equipo: eq, modo, liga, reglas }, null)
+        const elo =
+          (
+            await uno(
+              'SELECT elo FROM clasificaciones WHERE usuario=$1 AND liga=$2 AND temporada=$3',
+              id,
+              liga,
+              mes,
+            )
+          )?.elo ?? 1000
+        const codigo = modo === 'privado' ? randomBytes(6).toString('hex').toUpperCase() : null
+        const invitado = codigo && d.invitado ? (await buscar(d.invitado)).id : null
+        if (invitado) {
+          exigir(
+            await uno(
+              'SELECT 1 FROM amistades WHERE aceptada=1 AND ((origen=$1 AND destino=$2) OR (destino=$1 AND origen=$2))',
+              id,
+              invitado,
+            ),
+            'Solo puedes desafiar a tus amigos',
+          )
+          cambios.add(invitado)
+        }
+        const s = await uno(
+          'INSERT INTO salas VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *',
+          id,
+          codigo,
+          invitado,
+          modo,
+          liga,
+          reglas,
+          eq,
+          elo,
+          t,
+        )
+        if (!codigo) await emparejar(s)
+      }
+      switch (op) {
+        case 'avatar':
+          exigir(catalogo.avatares.includes(d.avatar))
+          await q('UPDATE usuarios SET avatar=$1 WHERE id=$2', d.avatar, id)
+          return publicar({ ...yo, avatar: d.avatar, visto: t })
+        case 'perfil': {
+          const u = d.nombre ? await buscar(d.nombre) : yo
+          const historial = await q(
+            `SELECT c.id,c.a,c.b,c.ganador,c.modo,c.liga,c.cerrado,c.estado::jsonb->>'ganador' lado,r.nombre rival,
+            count(*) OVER()::int total,count(*) FILTER(WHERE ganador=$1) OVER()::int victorias,
+            count(*) FILTER(WHERE c.estado::jsonb->>'ganador' IS NULL) OVER()::int empates
+            FROM combates c LEFT JOIN usuarios r ON r.id=CASE WHEN c.a=$1 THEN c.b ELSE c.a END
+            WHERE (a=$1 OR b=$1) AND cerrado IS NOT NULL ORDER BY cerrado DESC LIMIT 50`,
+            u.id,
+          )
+          const { total = 0, victorias = 0, empates = 0 } = historial[0] || {}
+          const balances = []
+          for (const liga of ligas) balances.push({ liga, ...(await ranking(u.id, liga)).yo })
+          return {
+            ...publicar(u),
+            victorias,
+            derrotas: total - victorias - empates,
+            empates,
+            porcentaje: Math.round((100 * victorias) / (total || 1)),
+            ligas: balances,
+            historial: historial.map((c) => ({
+              id: id === u.id || c.modo === 'clasificatorio' ? c.id : undefined,
+              rival: c.rival ?? maquina.nombre,
+              resultado: c.ganador === u.id ? 'Victoria' : c.lado === null ? 'Empate' : 'Derrota',
+              modo: c.modo,
+              liga: c.liga,
+              fecha: Number(c.cerrado),
+            })),
+          }
+        }
+        case 'ranking':
+          return ranking(id, d.liga, d.mes)
+        case 'amistad':
+        case 'amigos': {
+          if (op === 'amistad') {
+            const otro = (await buscar(d.nombre)).id
+            exigir(otro !== id, 'Elige otro usuario')
+            if (d.quitar === true)
+              await q(
+                'DELETE FROM amistades WHERE (origen=$1 AND destino=$2) OR (origen=$2 AND destino=$1)',
+                id,
+                otro,
+              )
+            else if (
+              !(await uno(
+                'UPDATE amistades SET aceptada=1 WHERE origen=$1 AND destino=$2 RETURNING origen',
+                otro,
+                id,
+              ))
+            )
+              await q(
+                'INSERT INTO amistades(origen,destino) VALUES($1,$2) ON CONFLICT DO NOTHING',
+                id,
+                otro,
+              )
+            cambios.add(otro)
+          }
+          return (
+            await q(
+              `SELECT u.*,a.origen,a.aceptada FROM amistades a JOIN usuarios u
+            ON u.id=CASE WHEN origen=$1 THEN destino ELSE origen END WHERE origen=$1 OR destino=$1`,
+              id,
+            )
+          ).map((f) => ({
+            ...publicar(f),
+            estado: f.aceptada ? 'amigos' : f.origen === id ? 'enviada' : 'recibida',
+          }))
+        }
+        case 'equipos':
+          return lista()
+        case 'generar':
+          return generar()
+        case 'validar':
+          return validar(d.datos)
+        case 'guardar':
+          return guardar(d)
+        case 'duplicar': {
+          const e = await equipo(d.id)
+          return guardar({ nombre: ('Copia de ' + e.nombre).slice(0, 40), datos: leer(e.datos) })
+        }
+        case 'eliminar':
+          await equipo(d.id)
+          await q('DELETE FROM equipos WHERE id=$1 AND usuario=$2', d.id, id)
+          return lista()
+        case 'estado':
+          return estado(d.anterior)
+        case 'entrar':
+          await entrar()
+          return estado()
+        case 'cancelarSala': {
+          const s = await uno('DELETE FROM salas WHERE usuario=$1 RETURNING invitado', id)
+          if (s?.invitado) cambios.add(s.invitado)
+          return estado()
+        }
+        case 'orden':
+        case 'rendir': {
+          const c = await actual()
+          exigir(c && d.id === c.id, 'No hay un combate activo con ese código')
+          const g = leer(c.estado),
+            antes = g.version,
+            lado = c.a === id ? 0 : 1
+          if (!reloj(g, t)) {
+            if (op === 'rendir') rendir(g, lado, t)
+            else decidir(g, lado, d.version, d.orden, t)
+          }
+          await persistir(c, g, antes)
+          return estado(c.id)
+        }
+        case 'directos':
+          return await q(`SELECT c.id,c.liga,u.nombre a,v.nombre b FROM combates c
+          JOIN usuarios u ON u.id=c.a JOIN usuarios v ON v.id=c.b
+          WHERE cerrado IS NULL AND modo IN ('amistoso','clasificatorio') LIMIT 100`)
+        case 'observar':
+        case 'repeticion': {
+          exigir(typeof d.id === 'string')
+          const c = await uno('SELECT * FROM combates WHERE id=$1', d.id)
+          exigir(c, 'Combate no encontrado')
+          if (op === 'observar') return presentar(c, true)
+          exigir(c.cerrado !== null, 'La serie sigue en juego')
+          return {
+            jugadores: await jugadores(c),
+            pasos: (await q('SELECT vista FROM repeticiones WHERE combate=$1 ORDER BY version', c.id)).map(
+              (x) => leer(x.vista),
+            ),
+          }
+        }
+        default:
+          exigir(false, 'Operación desconocida')
+      }
+    })
+    if (cambios.size) avisar(cambios)
+    return salida
+  }
+  return ejecutar
+}

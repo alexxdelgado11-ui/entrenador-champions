@@ -1,0 +1,137 @@
+import { createServer } from 'node:http'
+import { WebSocketServer } from 'ws'
+import { servicio } from './servicio.mjs'
+import { exigir } from './catalogo.mjs'
+
+const operaciones = new Set(
+  'alta avatar perfil ranking amigos amistad equipos generar validar guardar duplicar eliminar estado entrar cancelarSala orden rendir directos observar repeticion'.split(
+    ' ',
+  ),
+)
+export async function verificar(token, config) {
+  exigir(typeof token === 'string' && token.length < 12000, 'Sesión incorrecta')
+  const r = await fetch(config.supabase + '/auth/v1/user', {
+    headers: { apikey: config.publica, Authorization: 'Bearer ' + token },
+    signal: AbortSignal.timeout(12000),
+  })
+  if (!r.ok) throw Object.assign(Error('Vuelve a iniciar sesión'), { publico: true, codigo: 401 })
+  const u = await r.json()
+  exigir(u.id && u.email_confirmed_at && !u.is_anonymous, 'Confirma el correo para continuar')
+  const { exp } = JSON.parse(Buffer.from(token.split('.')[1], 'base64url'))
+  exigir(exp * 1000 > Date.now(), 'Sesión caducada')
+  return { cuenta: u.id, vence: exp * 1000 }
+}
+export async function abrir({ transaccion, config, identificar = verificar, tiempo = Date.now }) {
+  const http = createServer((req, res) => {
+    const permitida = req.headers.origin === config.origen
+    if (permitida) res.setHeader('Access-Control-Allow-Origin', config.origen)
+    res.setHeader('Cache-Control', 'no-store')
+    res.setHeader('Content-Type', 'application/json')
+    if (req.url !== '/salud' || req.method !== 'GET') {
+      res.writeHead(404)
+      res.end('{}')
+      return
+    }
+    res.end(JSON.stringify({ listo: true, supabase: config.supabase, publica: config.publica }))
+  })
+  const wss = new WebSocketServer({
+    server: http,
+    path: '/jugar',
+    maxPayload: 32768,
+    verifyClient: ({ origin }) => origin === config.origen,
+  })
+  const enviar = (w, d) => {
+    if (w.readyState === 1) w.send(JSON.stringify({ ...d, ahora: tiempo() }))
+  }
+  const ejecutar = servicio(
+    transaccion,
+    (cambios) => {
+      for (const w of wss.clients)
+        if (w.usuario && (cambios.has(w.usuario) || cambios.has(w.observado)))
+          enviar(w, { evento: 'actualizar' })
+    },
+    tiempo,
+  )
+  await ejecutar('inicializar')
+  await ejecutar('reloj')
+  let ocupado = false
+  const tick = setInterval(async () => {
+    if (ocupado) return
+    ocupado = true
+    try {
+      await ejecutar('reloj')
+    } catch (e) {
+      console.error('Fallo del reloj', e.code)
+    } finally {
+      ocupado = false
+    }
+  }, 2000)
+  const ping = setInterval(() => {
+    for (const w of wss.clients) {
+      if (!w.vivo || w.vence < Date.now()) w.terminate()
+      else {
+        w.vivo = false
+        w.ping()
+      }
+    }
+  }, 20000)
+  wss.on('connection', (w) => {
+    w.vivo = true
+    w.vence = Date.now() + 20000
+    w.on('pong', () => (w.vivo = true))
+    w.on('error', () => w.terminate())
+    let cola = Promise.resolve(),
+      inicio = Date.now(),
+      cantidad = 0
+    w.on('message', (raw) => {
+      if (Date.now() - inicio > 10000) {
+        inicio = Date.now()
+        cantidad = 0
+      }
+      if (++cantidad > 100) {
+        w.close(1008, 'Demasiadas peticiones')
+        return
+      }
+      cola = cola.then(async () => {
+        if (w.readyState !== 1) return
+        let n
+        try {
+          const msg = JSON.parse(raw.toString())
+          n = msg.n
+          exigir(Number.isSafeInteger(n))
+          const { op, d } = msg
+          if (op === 'sesion') {
+            const { cuenta, vence } = await identificar(d?.token, config)
+            exigir(!w.cuenta || w.cuenta === cuenta)
+            Object.assign(w, { cuenta, vence })
+          } else exigir(operaciones.has(op) && w.cuenta && Date.now() < w.vence, 'Operación no disponible')
+          const datos = await ejecutar(op, w.cuenta, d)
+          if (op === 'sesion' || op === 'alta') {
+            w.usuario = datos.id
+            delete datos.id
+          }
+          if (op === 'observar') w.observado = datos.id
+          enviar(w, { n, datos })
+        } catch (e) {
+          if (!e.publico) console.error('Error de operación', e.code || e.name)
+          enviar(w, {
+            n,
+            error: e.publico ? e.message : 'No se pudo completar la operación',
+            codigo: e.codigo,
+          })
+        }
+      })
+    })
+  })
+  return {
+    http,
+    ejecutar,
+    cerrar: async () => {
+      clearInterval(tick)
+      clearInterval(ping)
+      for (const w of wss.clients) w.terminate()
+      wss.close()
+      await new Promise((resolve) => http.close(resolve))
+    },
+  }
+}
