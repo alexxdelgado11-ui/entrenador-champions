@@ -55,7 +55,10 @@ async function verRanked(root,esc,icon,details){
   root.querySelectorAll('details[data-rank]').forEach(el=>{
    el.ontoggle=()=>{
     const z=el.querySelector('.rk-info')
-    if(el.open&&!z.hasChildNodes())details(rows.find(r=>r.rank===Number(el.dataset.rank)).team,z)
+    if(el.open&&!z.hasChildNodes()){
+     const fila=rows.find(r=>r.rank===Number(el.dataset.rank))
+     details(fila.team,z,fila.name)
+    }
    }
   })
  }

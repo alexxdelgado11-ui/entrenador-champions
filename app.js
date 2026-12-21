@@ -477,10 +477,11 @@ function candidatos4(mons,permitidos){
  }
  const rapidos=Object.values(CTRL).flat(),control=mons.some(x=>x.m.some(k=>rapidos.includes(k)));
  const debiles=Object.keys(TY).filter(t=>mons.filter(x=>effx(t,x)>1).length>=2);
- const lista=permitidos||Object.keys(S);
+ const lista=permitidos||Object.keys(S),guardados=permitidos?setsCaja():[];
  return lista.filter(s=>P[s]&&!P[s].bo&&!P[s].of&&!ya.some(a=>mismo(a,s))&&!(NV.prohibidos||[]).some(n=>busca(n)===s)).map(s=>{
   const sets=frecuentes4(s),o=sets.find(x=>!x.i||!mons.some(y=>y.i===x.i))||sets[0];
-  const x=o?aSet(s,o):limpio({s});
+  const set=guardados.find(x=>x.s===s);
+  const x=set?limpio(set):o?aSet(s,o):limpio({s});
   if(mons.some(y=>y.i&&y.i===x.i))x.i='';
   const n=cuenta.get(s)||0,vel=!control&&x.m.some(k=>rapidos.includes(k)),resiste=debiles.filter(t=>effx(t,x)<1);
   const valor=(o?10:0)+Math.log2(1+n)*3+(uso.get(s)||0)/10+(vel?12:0)+resiste.length*8+(x.i?2:0);
@@ -530,19 +531,54 @@ function asistencia4(z,t){
   else elige('¿A quién sustituye '+nom(s)+'?',t.mons.map((x,i)=>({v:i,k:nk(nomx(x)),h:fx(x,40)+esc(nomx(x))})),pon)
  })
 }
+function setsCaja(){
+ const sets=ls.g(clave4('setsCaja'),[]);
+ return Array.isArray(sets)?sets.filter(x=>x&&P[x.s]&&Array.isArray(x.m)&&Array.isArray(x.p)):[]
+}
+function usarCaja(x){
+ const t=cur(),d=$('#dlg');
+ if(!t){d.close();nuevoEq(nombreLibre(),[x]);return}
+ const usar=i=>{
+  const y=limpio(x),repetido=y.i&&t.mons.some((m,j)=>j!==i&&m.i===y.i);
+  if(repetido)y.i='';
+  toma(t);t.mons[i]=y;seleccionFicha={id:t.id,i};guardaT(t);d.close();
+  if(U.tab==='equipo')equipo();else ir('equipo');
+  if(repetido)toast('Objeto repetido. Elige otro para '+nomx(y))
+ };
+ const pos=t.mons.findIndex(m=>mismo(m.s,x.s));
+ if(pos<0&&t.mons.length<6)return usar(t.mons.length);
+ $('#dl').innerHTML=`<div class="hd"><h3>¿A quién sustituye ${esc(nomx(x))}?</h3><button id="volverCaja">Volver a Mi caja</button></div>
+ <div class="rej">${t.mons.map((m,i)=>pos>=0&&pos!==i?'':`<button data-cambio="${i}">${fx(m,44)}<span>${esc(nomx(m))}</span></button>`).join('')}</div>`;
+ $('#volverCaja').onclick=miCaja4;
+ $$('[data-cambio]',$('#dl')).forEach(b=>b.onclick=()=>usar(+b.dataset.cambio));
+ d.scrollTop=0
+}
 function miCaja4(){
  const d=$('#dlg'),z=$('#dl'),ops=opMon(),caja=new Set(lista4('caja').filter(s=>ops.some(o=>o.v===s)));
  z.innerHTML=`<div class="hd"><div class="row"><h2 class="x">Mi caja</h2><button id="finCaja4">Cerrar</button></div>
  <div class="gestionEq"><button id="equiposCaja">Mis equipos · ${teams.length}</button><button class="go" id="nuevoCaja">Crear equipo</button></div>
- <input id="filtroCaja4" type="search" aria-label="Buscar en mi caja" placeholder="Escribe un nombre para marcarlo">
- <div class="row"><button id="soloCaja4" aria-pressed="false">Solo marcados</button><button class="go" id="crearCaja4">Montar con marcados</button></div>
+ <input id="filtroCaja4" type="search" aria-label="Buscar en mi caja" placeholder="Buscar por nombre o tipo">
+ <div class="row"><button id="soloCaja4" aria-pressed="${!!caja.size}">Solo marcados</button><button class="go" id="crearCaja4">Montar con marcados</button></div>
  <small id="cuantos4" role="status"></small></div><div class="rej" id="listaCaja4"></div>`;
  const q=$('#filtroCaja4'),lista=$('#listaCaja4'),solo=$('#soloCaja4'),crear=$('#crearCaja4');
  function render(){
   const filtro=nk(q.value.trim()),elegidos=solo.getAttribute('aria-pressed')==='true';
-  lista.innerHTML=ops.filter(o=>(!elegidos||caja.has(o.v))&&o.k.includes(filtro)).map(o=>`<button data-en4="${esc(o.v)}" aria-pressed="${caja.has(o.v)}">${ficha(P[o.v],44)}<span>${esc(nom(o.v))}</span></button>`).join('')||'<p>Sin coincidencias.</p>';
+  solo.textContent=elegidos?'Ver todos':'Solo marcados';
+  lista.classList.toggle('rej',!elegidos);
+  if(elegidos){
+   const sets=setsCaja(),visibles=[];
+   for(const o of ops.filter(o=>caja.has(o.v)&&o.k.includes(filtro))){
+    const propios=sets.filter(x=>x.s===o.v);
+    visibles.push(...(propios.length?propios:[elegido4(o.v)]))
+   }
+   const t=cur();
+   lista.innerHTML=visibles.map((x,i)=>`<div class="box setCaja"><div class="row">${fx(x,44)}<b class="x">${esc(nomx(x))}</b><button class="go" data-usar="${i}">${!t?'Crear equipo':t.mons.length===6||t.mons.some(m=>mismo(m.s,x.s))?'Sustituir':'Añadir'}</button></div>
+   <small>${esc(obj(x.i))} · ${esc(NT[x.n][0])} · ${esc(hab(x.a))}</small>
+   <p>${x.m.filter(Boolean).map(k=>esc(mov(k))).join(' · ')}</p></div>`).join('')||'<p>Sin coincidencias. Pulsa Ver todos para marcar Pokémon.</p>';
+   $$('[data-usar]',lista).forEach(b=>b.onclick=()=>usarCaja(visibles[b.dataset.usar]))
+  }else lista.innerHTML=ops.filter(o=>o.k.includes(filtro)).map(o=>`<button data-en4="${esc(o.v)}" aria-pressed="${caja.has(o.v)}">${ficha(P[o.v],44)}<span>${esc(nom(o.v))}</span></button>`).join('')||'<p>Sin coincidencias.</p>';
   crear.disabled=!caja.size;
-  $('#cuantos4').textContent=caja.size+(caja.size===1?' marcado.':' marcados.')+' Se guardan en este navegador. Se creará un equipo nuevo solo con ellos, hasta seis distintos.'
+  $('#cuantos4').textContent=caja.size+(caja.size===1?' marcado.':' marcados.')+(elegidos?' Elige uno o monta un equipo nuevo con hasta seis.':' Marca los que quieras guardar en este navegador.')
  }
  lista.onclick=e=>{
   const b=e.target.closest('[data-en4]');if(!b)return;
@@ -719,7 +755,13 @@ function rotaciones(){
   if(!lista.length)return;
   U.indiceComunidad=((U.indiceComunidad??ls.g('vis',0))+paso+lista.length)%lista.length;
   $('#i-seis').innerHTML=tarj(lista[U.indiceComunidad].m,36);
-  $('#i-guarda').innerHTML=lista[U.indiceComunidad].id?estrella4('catalogo',lista[U.indiceComunidad].id):''
+  const e=lista[U.indiceComunidad];
+  $('#i-guarda').onclick=ev=>{
+   ev.stopPropagation();
+   const pendiente=e.faltas.some(f=>f.length);
+   nuevoEq(txe(e,'nombre'),e.m,pendiente?e.id:null);
+   toast(pendiente?'Borrador guardado en Mis equipos':'Guardado en Mis equipos','Ver mis equipos',()=>selector5())
+  }
  }
  pasarEquipo(0);
  const torneo=$('#i-torneo'),TL=vivos();let iTor=Math.max(0,U.torIni||0);
@@ -760,7 +802,16 @@ function rotaciones(){
  },30000)
 }
 function tDest(){const z=$('#i-d'),L=seleccionInicio();if(!z)return;if(!L.length){z.remove();return}U.de=((U.de??ls.g('vis',0))+L.length)%L.length;const {o,x}=L[U.de];
- z.innerHTML=`<span class="gra">${fx(x,104)}</span><div class="set"><small>Set destacado</small><strong data-nt>${esc(nomx(x))}</strong><p data-nt>${esc(txe(o,'motivo')||'')}</p><span>${x.m.filter(Boolean).map(k=>`<em style="--c:${TY[D.moves[k].t][1]}">${cati(D.moves[k].c)}${imT(D.moves[k].t)}${esc(mov(k))}${prioridades(k)}</em>`).join('')}</span><small>${imO(x.i)}<span data-nt>${esc(obj(x.i))}</span> · <span data-nt>${NT[x.n][0]}</span></small>${fuenteH(o.fuente,o.enlace,o.fecha)}<span class="row"><button id="i-ds">Ver sus sets</button><button class="fl" id="i-d1" aria-label="Set anterior">‹</button><button class="fl" id="i-d2" aria-label="Set siguiente">›</button></span></div>`;
+ z.innerHTML=`<span class="gra">${fx(x,104)}</span><div class="set"><small>Set destacado</small><strong data-nt>${esc(nomx(x))}</strong><p data-nt>${esc(txe(o,'motivo')||'')}</p><span>${x.m.filter(Boolean).map(k=>`<em style="--c:${TY[D.moves[k].t][1]}">${cati(D.moves[k].c)}${imT(D.moves[k].t)}${esc(mov(k))}${prioridades(k)}</em>`).join('')}</span><small>${imO(x.i)}<span data-nt>${esc(obj(x.i))}</span> · <span data-nt>${NT[x.n][0]}</span></small>${fuenteH(o.fuente,o.enlace,o.fecha)}<span class="row"><button class="go" id="i-caja">Guardar en Mi caja</button><button id="i-ds">Ver sus sets</button><button class="fl" id="i-d1" aria-label="Set anterior">‹</button><button class="fl" id="i-d2" aria-label="Set siguiente">›</button></span></div>`;
+ const boton=$('#i-caja'),set=limpio(x),sets=setsCaja();
+ const existe=sets.some(y=>JSON.stringify(y)===JSON.stringify(set));
+ const guardado=()=>{boton.textContent='✓ Ver en Mi caja';boton.onclick=miCaja4};
+ if(existe&&lista4('caja').includes(x.s))guardado();
+ else boton.onclick=()=>{
+  if(!existe)ls.s(clave4('setsCaja'),[set,...sets]);
+  if(!lista4('caja').includes(x.s))alterna4('caja',x.s);
+  guardado();toast(nomx(x)+' guardado en Mi caja')
+ };
  $('#i-ds').onclick=()=>{U.px=x.s;U.pq='';ir('pokedex')};$('#i-d1').onclick=()=>{U.de--;tDest();$('#i-d1').focus()};$('#i-d2').onclick=()=>{U.de++;tDest();$('#i-d2').focus()}}
 const seisOk=b=>Array.from({length:6},(_,i)=>{const x=Array.isArray(b)?b[i]:null;return typeof x==='string'&&P[x]?x:null});
 const torT=e=>{const p=e.ins&&new Date(e.ins)>new Date(),[a,b,h]=dd(p?e.ins:e.t),s=estado(e);return `<div class="to2"><span class="fe1"><b data-nt>${a}</b><span data-nt>${b}</span></span><div><small>${p?'Se abre la inscripción':'Próximo torneo'}</small><h3 data-nt>${esc(nomT(e.n))}</h3></div></div><p><b>${cuando(p?e.ins:e.t)}</b> · <span data-nt>${h}</span></p><span class="row">${paisT(e.pais)}<a class="bt v" href="${esc(e.url)}" target="_blank" rel="noopener">${s==='abierta'?'Apuntarme':'Ver torneo'}</a></span><span class="row"><button class="lk" data-ir="calendario">Ver todos los torneos</button><button class="fl" data-tor="-1" aria-label="Torneo anterior">‹</button><button class="fl" data-tor="1" aria-label="Torneo siguiente">›</button></span>`};
@@ -770,7 +821,7 @@ function inicio(){desmonta7();const c=$('#in'),bo=seisOk(U.bo??ls.g('borr',null)
  <div class="mos">
  <article class="po lim an" id="i-comunidad" data-ir="copiar"><h3>Equipos de la comunidad</h3><p>${id?`<b>${id}</b> <span>códigos para copiar.</span>`:'Elige el que te guste y empieza a jugar.'}</p>
  <div id="i-seis"></div>
- <div class="row"><button>Ver equipos</button><span id="i-guarda"></span><button class="fl" data-paso="-1" aria-label="Equipo anterior">‹</button><button class="fl" data-paso="1" aria-label="Equipo siguiente">›</button></div></article>
+ <div class="row"><button>Ver equipos</button><button id="i-guarda" class="go">Guardar en mis equipos</button><button class="fl" data-paso="-1" aria-label="Equipo anterior">‹</button><button class="fl" data-paso="1" aria-label="Equipo siguiente">›</button></div></article>
  ${ofi&&(U.torIni=T.indexOf(ofi),1)?`<article class="po to1" id="i-torneo">${torT(ofi)}</article>`:`<article class="po to1"><h3>Torneos</h3><p>Ahora no hay torneos en la lista.</p></article>`}
  <article class="po vio"><h3>Los más usados</h3><ol class="top">${top.map(u=>{const m=P[u[0]];return `<li>${ficha(m,34,!!m.of)}<span data-nt>${esc(m.e)}</span><b data-nt>${Math.round(u[1])}%</b></li>`}).join('')}</ol>${fuenteH(M.fu1,M.fu2,M.fechaUso)}<button data-ir="usados">Ver más</button></article>
  <div class="po pap an"><article id="i-d"></article><button id="i-pausa">Pausar rotación</button></div>
@@ -950,12 +1001,12 @@ function equipo(){const z=$('#eq');z.style.cssText='display:grid;gap:16px';const
   $('#q-n').onclick=nuevoD;if($('#seleccion5'))$('#seleccion5').onclick=()=>selector5();conectaOpciones(c);return
  }
  toma(t);const inc=t.mons.some(x=>x.sc||x.m.filter(Boolean).length<4||!x.p.some(v=>v)),dud=t.mons.map(x=>[x,queFalta(x)]).filter(d=>d[1].length);
- c.innerHTML=`<div class="row titulo4"><h2 class="x">Mi equipo</h2><span class="cuentaEq">${t.mons.length}/6</span>${estrella4('equipo',t.id)}</div><div class="accionesEquipo"><button id="seleccion5">Mis equipos · ${teams.length+favCom5().length} ▾</button>${crearEquipo}</div><label>Nombre<input id="q-nm" value="${esc(t.name)}" maxlength="40"></label>
+ c.innerHTML=`<div class="row titulo4"><h2 class="x">Mi equipo</h2><span class="cuentaEq">${t.mons.length}/6</span>${estrella4('equipo',t.id)}<button id="cajaActual">Mi caja</button></div><div class="accionesEquipo"><button id="seleccion5">Mis equipos · ${teams.length+favCom5().length} ▾</button>${crearEquipo}</div><label>Nombre<input id="q-nm" value="${esc(t.name)}" maxlength="40"></label>
  ${dud.length?`<details class="box"><summary>Datos sin confirmar · ${dud.length} de ${t.mons.length}</summary>${dud.map(([x,f])=>`<p><b data-nt>${esc(nomx(x))}</b> · ${f.map(k=>`<span>${k}</span>`).join(', ')}</p>`).join('')}<small>Para calcular, el panel de OBS pone lo más usado y lo marca con ≈. Toca cada Pokémon y pon los datos reales.</small></details>`:''}
  <div class="six">${t.mons.map((x,i)=>`<button class="pk" data-e="${i}" aria-label="${esc(nomx(x))}: ${esc(tr('editar'))}" data-nt>${fx(x,58)}<b>${esc(nomx(x))}</b><small>${imO(x.i)}${esc(x.i?obj(x.i):tr('Sin objeto'))}</small></button>`).join('')}${t.mons.length<6?'<button class="pk" id="q-a"><span class="vac g">+</span><b>Añadir</b></button>':''}</div>
  <div id="fichaEquipo" class="box"></div><div id="listaFicha"></div>
  ${t.mons.length?lecturaEquipo(t):''}
- ${opciones(`<div class="grupoEquipo"><button id="cajaActual">Mi caja</button>
+ ${opciones(`<div class="grupoEquipo">
  <button class="go" id="q-sd">Buscar combate</button><button id="q-c">Copiar Poképaste</button><button id="q-s">Compartir enlace</button><button id="q-pdf">Hoja de torneo PDF</button>
  ${UN[t.id]?.length?'<button id="q-u">Deshacer</button>':''}
 
@@ -989,7 +1040,7 @@ ${t.mons.length?'<details class="box extrasEquipo"><summary>Legalidad, debilidad
  $('#cajaActual').onclick=miCaja4;$('#q-c').disabled=!t.mons.length;
  $('#q-pdf').onclick=()=>hoja9(t.mons,t.reg,t.borrador);
  asistencia4(c,t);
- const completar=$('[data-auto4]',c);if(completar&&t.mons.length<6) $('#cajaActual',c).before(completar);
+ const completar=$('[data-auto4]',c);if(completar&&t.mons.length<6) $('#q-sd',c).before(completar);
  $('#q-n').onclick=nuevoD;$('#seleccion5').onclick=()=>selector5();$('#q-nm').onchange=e=>{t.name=e.target.value.trim()||'Equipo';ls.s('teams',teams);guarda('teams',t);e.target.value=t.name};
  fichaEquipo(t,c);
  if($('#q-u'))$('#q-u').onclick=()=>deshace(t);
@@ -1273,19 +1324,22 @@ function prepararRanked(team){
  const propuesta=propuestaEquipo({m,faltas})
  return {m,faltas,propuesta,listo:listoParaCopiar(propuesta)}
 }
-function fichaRanked(team,z){
+function fichaRanked(team,z,jugador){
  const datos=prepararRanked(team)
  if(!datos){z.textContent='Falta una especie en el catálogo. Consulta la fuente del equipo.';return}
  const {m,faltas,propuesta,listo}=datos
  const parcial=faltas.some(f=>f.length)
- z.innerHTML=`<div class="rk-actions"><button class="go">${listo?'Copiar equipo':'Copiar datos disponibles'}</button>
- <small>${parcial?'La copia incluye sugerencias para los datos que faltan. Los movimientos confirmados se indican en cada ficha.':'Datos publicados por el jugador.'}</small></div>
+ z.innerHTML=`<div class="rk-actions"><button class="go">Añadir a mis equipos</button>
+ <small>${parcial?'El equipo incluye sugerencias para los datos que faltan. Los movimientos confirmados se indican en cada ficha.':'Datos publicados por el jugador.'}</small></div>
  <div class="rk-sets">${propuesta.map((x,j)=>{
   const vistos=m[j].m.filter(Boolean).map(k=>mov(k))
   const nota=faltas[j].includes('movimientos')?`<small>Movimientos confirmados · ${esc(vistos.join(', ')||'Ninguno')}</small>`:''
   return setL(x,[],nota+cifrasEquipo(x),faltas[j])
  }).join('')}</div>`
- z.querySelector('button').onclick=e=>alPorta(sdTxt({mons:propuesta}),e.currentTarget,parcial?'Copiado con sugerencias':'Equipo copiado')
+ z.querySelector('button').onclick=()=>{
+  nuevoEq((parcial?'Propuesta · ':'')+'Ranked · '+jugador,propuesta,listo?null:'ranked');
+  toast('Añadido a Mis equipos')
+ }
 }
 function cifrasEquipo(x,base=false){
  const m=forma(x);
