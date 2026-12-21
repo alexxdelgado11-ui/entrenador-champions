@@ -11213,3 +11213,287 @@ Archaludon
 Golisopod-Mega`
 }
 );
+
+/* Tanda 21 dic 2026: podio de Victory Road December Challenge #2 y ganador de VGC Trainer School #3 (VR Pastes, Limitless). Con unshift quedan arriba. */
+window.EQUIPOS.unshift(
+{
+id: "james-katsaros-vr-diciembre-2-26",
+nombre: "Ganador de Victory Road: Mega Salamence con Viento Afín",
+nombre_en: "Victory Road winner: Mega Salamence with Tailwind",
+codigo: "",
+autor: "James Katsaros",
+fuente: "Ganó invicto (10-0) el December Challenge #2 de Victory Road, 252 jugadores; sets en VR Pastes",
+enlace: "https://www.vrpastes.com/eMTikqkV",
+pais: "Australia",
+fecha: "2026-12-20",
+regulacion: "M-D",
+tipo: "meta",
+estilos: ["viento afín", "equilibrado"],
+dificultad: 2,
+frase: "Mega Salamence pone Viento Afín y pega a los dos con Vozarrón. Basculegion y Sneasler cierran rápido, y Primarina se sube con Paz Mental si le dejan. Falta: ID y puntos.",
+frase_en: "Mega Salamence sets Tailwind and hits both foes with Hyper Voice. Basculegion and Sneasler close fast, and Primarina boosts with Calm Mind if left alone. Missing: team ID and stat points.",
+salida: [],
+detras: [],
+origen: "torneo",
+evento: "Victory Road December Challenge #2",
+puesto: 1,
+resultado: "Puesto 1 de 252 (10-0)",
+equipo: `Salamence @ Salamencite
+Ability: Intimidate
+Timid Nature
+- Tailwind
+- Hyper Voice
+- Draco Meteor
+- Protect
+
+Basculegion @ Focus Sash
+Ability: Adaptability
+Jolly Nature
+- Wave Crash
+- Last Respects
+- Aqua Jet
+- Protect
+
+Primarina @ Leftovers
+Ability: Liquid Voice
+Modest Nature
+- Moonblast
+- Hyper Voice
+- Calm Mind
+- Protect
+
+Kingambit @ Life Orb
+Ability: Defiant
+Adamant Nature
+- Kowtow Cleave
+- Iron Head
+- Sucker Punch
+- Protect
+
+Sneasler @ White Herb
+Ability: Unburden
+Jolly Nature
+- Close Combat
+- Gunk Shot
+- Fake Out
+- Protect
+
+Archaludon @ Assault Vest
+Ability: Stamina
+Modest Nature
+- Draco Meteor
+- Electro Shot
+- Snarl
+- Aura Sphere`
+},
+{
+id: "wataru-igarashi-vr-diciembre-2-26",
+nombre: "2.º en Victory Road: arena con Mega Tyranitar y Mega Salamence",
+nombre_en: "2nd at Victory Road: sand with Mega Tyranitar and Mega Salamence",
+codigo: "",
+autor: "Wataru Igarashi",
+fuente: "2.º en el December Challenge #2 de Victory Road, 252 jugadores; sets en VR Pastes",
+enlace: "https://www.vrpastes.com/ZjZhFRqY",
+pais: "Japón",
+fecha: "2026-12-20",
+regulacion: "M-D",
+tipo: "meta",
+estilos: ["arena", "viento afín"],
+dificultad: 2,
+frase: "Dos megas para elegir: Mega Tyranitar pone la arena para Excadrill, o Mega Salamence pone Viento Afín. Milotic y Sinistcha aguantan el ritmo lento. Falta: ID y puntos.",
+frase_en: "Two Megas to choose from: Mega Tyranitar sets sand for Excadrill, or Mega Salamence sets Tailwind. Milotic and Sinistcha hold the slow pace. Missing: team ID and stat points.",
+salida: [],
+detras: [],
+origen: "torneo",
+evento: "Victory Road December Challenge #2",
+puesto: 2,
+resultado: "Puesto 2 de 252 (9-1)",
+equipo: `Tyranitar @ Tyranitarite
+Ability: Sand Stream
+Jolly Nature
+- Rock Slide
+- Knock Off
+- Dragon Dance
+- Protect
+
+Salamence @ Salamencite
+Ability: Intimidate
+Timid Nature
+- Draco Meteor
+- Hyper Voice
+- Tailwind
+- Protect
+
+Sneasler @ White Herb
+Ability: Unburden
+Adamant Nature
+- Close Combat
+- Gunk Shot
+- Fake Out
+- Protect
+
+Milotic @ Rindo Berry
+Ability: Competitive
+Calm Nature
+- Scald
+- Ice Beam
+- Icy Wind
+- Protect
+
+Sinistcha @ Kasib Berry
+Ability: Hospitality
+Calm Nature
+- Matcha Gotcha
+- Strength Sap
+- Rage Powder
+- Protect
+
+Excadrill @ Focus Sash
+Ability: Sand Rush
+Adamant Nature
+- High Horsepower
+- Iron Head
+- Rock Slide
+- Protect`
+},
+{
+id: "elias-el-hani-vr-diciembre-2-26",
+nombre: "3.º en Victory Road: arena y Sneasler con Refuerzo",
+nombre_en: "3rd at Victory Road: sand and Sneasler with Coaching",
+codigo: "",
+autor: "Elías El Hani",
+fuente: "3.º en el December Challenge #2 de Victory Road, 252 jugadores; sets en VR Pastes",
+enlace: "https://www.vrpastes.com/eG5Js0hX",
+pais: "Marruecos",
+fecha: "2026-12-20",
+regulacion: "M-D",
+tipo: "meta",
+estilos: ["arena", "viento afín"],
+dificultad: 2,
+frase: "Arena con Mega Tyranitar y Excadrill, o Viento Afín con Mega Salamence. Lo raro: Sneasler lleva Refuerzo para subir a su compañero. Falta: ID y puntos.",
+frase_en: "Sand with Mega Tyranitar and Excadrill, or Tailwind with Mega Salamence. The twist: Sneasler runs Coaching to boost its partner. Missing: team ID and stat points.",
+salida: [],
+detras: [],
+origen: "torneo",
+evento: "Victory Road December Challenge #2",
+puesto: 3,
+resultado: "Puesto 3 de 252 (8-2)",
+equipo: `Tyranitar @ Tyranitarite
+Ability: Sand Stream
+Jolly Nature
+- Rock Slide
+- Knock Off
+- Dragon Dance
+- Protect
+
+Salamence @ Salamencite
+Ability: Intimidate
+Timid Nature
+- Hyper Voice
+- Draco Meteor
+- Tailwind
+- Protect
+
+Primarina @ Leftovers
+Ability: Liquid Voice
+Modest Nature
+- Hyper Voice
+- Moonblast
+- Calm Mind
+- Protect
+
+Sneasler @ White Herb
+Ability: Unburden
+Adamant Nature
+- Close Combat
+- Gunk Shot
+- Coaching
+- Protect
+
+Excadrill @ Focus Sash
+Ability: Sand Rush
+Adamant Nature
+- High Horsepower
+- Iron Head
+- Rock Slide
+- Protect
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Wood Hammer
+- Grassy Glide
+- High Horsepower
+- Fake Out`
+},
+{
+id: "cyanvg-vgc-trainer-school-3-26",
+nombre: "Ganador de VGC Trainer School: Mega Salamence y Kingambit con Danza Espada",
+nombre_en: "VGC Trainer School winner: Mega Salamence and Swords Dance Kingambit",
+codigo: "",
+autor: "cyanVG",
+fuente: "Ganó el VGC Trainer School M-D #3 de Limitless (12-1), 192 jugadores; sets en Limitless",
+enlace: "https://play.limitlesstcg.com/tournament/6b1ff595d3a8bbad63669793/player/cyanvg/teamlist",
+pais: "India",
+fecha: "2026-12-20",
+regulacion: "M-D",
+tipo: "meta",
+estilos: ["viento afín", "equilibrado"],
+dificultad: 2,
+frase: "Mega Salamence pone Viento Afín y Kingambit se sube con Danza Espada para cerrar con Golpe Bajo. Heatran con Sustituto aguanta detrás. Falta: ID y puntos.",
+frase_en: "Mega Salamence sets Tailwind and Kingambit boosts with Swords Dance to close with Sucker Punch. Substitute Heatran holds on behind them. Missing: team ID and stat points.",
+salida: [],
+detras: [],
+origen: "torneo",
+evento: "VGC Trainer School M-D #3",
+puesto: 1,
+resultado: "Puesto 1 de 192 (12-1)",
+equipo: `Salamence @ Salamencite
+Ability: Intimidate
+Timid Nature
+- Draco Meteor
+- Hyper Voice
+- Tailwind
+- Protect
+
+Heatran @ Shuca Berry
+Ability: Flash Fire
+Modest Nature
+- Magma Storm
+- Earth Power
+- Substitute
+- Protect
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Fake Out
+- Grassy Glide
+- Wood Hammer
+- High Horsepower
+
+Sneasler @ White Herb
+Ability: Unburden
+Adamant Nature
+- Dire Claw
+- Close Combat
+- Fake Out
+- Protect
+
+Basculegion @ Choice Scarf
+Ability: Adaptability
+Jolly Nature
+- Wave Crash
+- Aqua Jet
+- Last Respects
+- Flip Turn
+
+Kingambit @ Life Orb
+Ability: Defiant
+Adamant Nature
+- Kowtow Cleave
+- Sucker Punch
+- Swords Dance
+- Protect`
+}
+);
