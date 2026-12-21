@@ -332,3 +332,7 @@ body:not([data-tab=inicio]) #in>.hero{display:none}
 #i-guarda{display:contents}
 #i-comunidad .estrella4{white-space:nowrap}
 @media (max-width:480px){#i-comunidad .estrella4{order:9;flex:1 0 100%}}
+#mis5 .favCom5{grid-column:1/-1;margin:8px 0 0}
+#i-torneo .row{gap:6px;align-items:center}
+#i-torneo .fl{width:44px;height:44px;padding:0;font-size:24px;flex:none}
+#i-torneo .fl[hidden]{display:none}
