@@ -477,6 +477,13 @@ function avisos(t){const A=t.mons,n=L=>V_(esc(LEN(L.map(x=>typeof x==='string'?x
  const ty=Object.keys(TY).map(y=>({y,d:A.filter(x=>effx(y,x)>1),r:A.filter(x=>effx(y,x)<1)})),deb=ty.filter(v=>v.d.length>1&&v.d.length>v.r.length).sort((a,b)=>(b.d.length-b.r.length)-(a.d.length-a.r.length)).slice(0,4),cub=ty.filter(v=>v.r.length>2&&v.r.length>v.d.length).sort((a,b)=>b.r.length-a.r.length).slice(0,4);
  const ve=x=>stat(forma(x),x,5)*(x.i==='choicescarf'?1.5:1),rap=A.filter(x=>ve(x)>=140),len=A.filter(x=>ve(x)<=90),ctl=[[tiene(CTRL.viento),'tailwind','dobla la velocidad de tu equipo'],[tiene(CTRL.raro),'trickroom','hace que los lentos vayan primero'],[tiene(CTRL.frena),null,'baja la velocidad del rival']].filter(x=>x[0].length);
  return {mal,falta,bien,ap,ty,deb,cub,rap,len,ctl,n}}
+// Recuadro pequeño: a qué tipos es débil el equipo y cuáles aguanta (dos o más Pokémon).
+function tiposEquipo(t){
+ const a=avisos(t),ico=(v,k)=>`<span class="tipoMini" style="--c:${TY[v.y][1]}" title="${esc(TY[v.y][0])}: ${v.d.length} débiles, ${v.r.length} aguantan">${imT(v.y)}<b>${v[k].length}</b></span>`;
+ const deb=a.ty.filter(v=>v.d.length>=2&&v.d.length>v.r.length).sort((x,y)=>(y.d.length-y.r.length)-(x.d.length-x.r.length)).slice(0,6);
+ const agu=a.ty.filter(v=>v.r.length>=2&&v.r.length>v.d.length).sort((x,y)=>(y.r.length-y.d.length)-(x.r.length-x.d.length)).slice(0,6);
+ return `<aside id="tiposEq" aria-label="Debilidades y resistencias del equipo"><div><b>Débil</b><span>${deb.map(v=>ico(v,'d')).join('')||'<small>Nada</small>'}</span></div><div><b>Aguanta</b><span>${agu.map(v=>ico(v,'r')).join('')||'<small>Poco</small>'}</span></div></aside>`
+}
 function resumenEquipo(t){
  const a=avisos(t),A=t.mons;
  const tipos=(lista,clave)=>lista.map(v=>`<span>${tag(v.y)} <b>${v[clave].length}</b></span>`).join(' ');
@@ -1268,7 +1275,7 @@ function equipo(){const z=$('#eq');z.style.cssText='display:grid;gap:16px';const
   $('#q-n').onclick=nuevoD;if($('#seleccion5'))$('#seleccion5').onclick=()=>selector5();conectaOpciones(c);return
  }
  toma(t);const inc=t.mons.some(x=>x.sc||x.m.filter(Boolean).length<4||!x.p.some(v=>v)),dud=t.mons.map(x=>[x,queFalta(x)]).filter(d=>d[1].length);
- c.innerHTML=`<div class="row titulo4"><h2 class="x">Mi equipo</h2><span class="cuentaEq">${t.mons.length}/6</span><span class="row" style="margin-left:auto;gap:6px;flex-wrap:nowrap">${estrella4('equipo',t.id)}<button id="cajaActual">Mi caja</button></span></div><div class="accionesEquipo"><button id="seleccion5">Mis equipos · ${teams.length+favCom5().length} ▾</button>${crearEquipo}</div><label>Nombre<input id="q-nm" value="${esc(t.name)}" maxlength="40"></label>
+ c.innerHTML=`<div class="cabEquipo"><div class="cabEquipoIzq"><div class="row titulo4"><h2 class="x">Mi equipo</h2><span class="cuentaEq">${t.mons.length}/6</span><span class="row" style="margin-left:auto;gap:6px;flex-wrap:nowrap">${estrella4('equipo',t.id)}<button id="cajaActual">Mi caja</button></span></div><div class="accionesEquipo"><button id="seleccion5">Mis equipos · ${teams.length+favCom5().length} ▾</button>${crearEquipo}</div><label>Nombre<input id="q-nm" value="${esc(t.name)}" maxlength="40"></label></div>${t.mons.length?tiposEquipo(t):''}</div>
  ${dud.length?`<details class="box"><summary>Datos sin confirmar · ${dud.length} de ${t.mons.length}</summary>${dud.map(([x,f])=>`<p><b data-nt>${esc(nomx(x))}</b> · ${f.map(k=>`<span>${k}</span>`).join(', ')}</p>`).join('')}<small>Para calcular, el panel de OBS pone lo más usado y lo marca con ≈. Toca cada Pokémon y pon los datos reales.</small></details>`:''}
  <div class="six">${t.mons.map((x,i)=>`<button class="pk" data-e="${i}" aria-label="${esc(nomx(x))}: ${esc(tr('editar'))}" data-nt>${fx(x,58)}<b>${esc(nomx(x))}</b><small>${imO(x.i)}${esc(x.i?obj(x.i):tr('Sin objeto'))}</small></button>`).join('')}${t.mons.length<6?'<button class="pk" id="q-a"><span class="vac g">+</span><b>Añadir</b></button>':''}</div>
  <div id="fichaEquipo" class="box"></div><div id="listaFicha"></div>
