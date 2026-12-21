@@ -16,6 +16,48 @@ function check(rows){
  if(rows.length!==100||rows.some((r,i)=>r.rank!==i+1||!r.name||!(r.score>0)||i&&r.score>rows[i-1].score))throw Error('Top 100 incompleto o desordenado')
  return rows
 }
+// Solo hechos de esta partida. Los datos no revelados se completan en la interfaz.
+function revealed(lines,side,mons){
+ const sets=mons.map(()=>({moves:[]}))
+ const find=name=>sets[mons.findIndex(n=>id(n)===id(name))]
+ const sheet=lines.find(l=>l.startsWith('|showteam|'+side+'|'))
+ if(sheet){
+  for(const entry of sheet.slice(13).split(']')){
+   const [name,species,item,ability,moves,nature,evs]=entry.split('|')
+   const set=find(species||name)
+   if(!set||!moves)continue
+   const points=evs?.split(',').map(Number)
+   if(points?.length===6&&points.every(v=>Number.isInteger(v)&&v>=0&&v<=32)&&points.reduce((a,b)=>a+b,0)<=66)set.points=points
+   Object.assign(set,{item,ability,nature,moves:moves.split(',')})
+  }
+ }
+ const field=new Map(),changed=new Set()
+ for(const line of lines){
+  const [,event,actor='',value='',extra='',...tags]=line.split('|')
+  if(event==='-fieldstart'&&value.startsWith('[from] ability: ')){
+   const source=field.get(extra.replace('[of] ',''))
+   if(source)source.ability||=value.slice(16)
+  }
+  if(!actor.startsWith(side))continue
+  if(event==='switch'||event==='drag'){
+   const set=find(value.split(',')[0])
+   field.set(actor,set)
+   continue
+  }
+  const set=field.get(actor)
+  if(!set)continue
+  if(event==='replace'){field.delete(actor);continue}
+  if(event==='-transform'){field.delete(actor);continue}
+  if(event==='move'&&!tags.some(t=>t.startsWith('[from]'))&&value!=='Struggle'&&set.moves.length<4&&!set.moves.some(m=>id(m)===id(value)))set.moves.push(value)
+  if(event==='-mega')set.item||=extra
+  if(event==='-ability'&&!line.includes('[from]'))set.ability||=value
+  if(event==='-item')changed.add(set)
+  if(changed.has(set))continue
+  if(event==='-enditem')set.item||=value
+  if(['-damage','-heal'].includes(event)&&extra.startsWith('[from] item: ')&&!tags.some(t=>t.startsWith('[of]')))set.item||=extra.slice(13)
+ }
+ return sets
+}
 async function showdown(){
  const url='https://pokemonshowdown.com/ladder/'+format
  const data=await read(url+'.json')
@@ -33,7 +75,7 @@ async function showdown(){
    const results=await read(replay+'search.json?user='+user+'&format='+format)
    for(const game of results.filter(g=>g.private===0&&!g.password&&g.id.startsWith(format+'-')&&/^[a-z0-9-]+$/.test(g.id)).slice(0,4)){
     const link=replay+game.id
-    if(previous?.url===link){row.team=previous;break}
+    if(previous?.sets&&previous.url===link){row.team=previous;break}
     if(!cache.has(link)){
      await wait(350)
      const {log}=await read(link+'.json')
@@ -44,7 +86,7 @@ async function showdown(){
     const side=lines.find(l=>l.startsWith('|player|')&&id(l.split('|')[3])===user)?.split('|')[2]
     if(!side)continue
     const mons=lines.filter(l=>l.startsWith('|poke|'+side+'|')).map(l=>l.split('|')[3].split(',')[0])
-    if(mons.length===6){row.team={mons,url:link,date:new Date(game.uploadtime*1000).toISOString()};break}
+    if(mons.length===6){row.team={mons,sets:revealed(lines,side,mons),url:link,date:new Date(game.uploadtime*1000).toISOString()};break}
    }
    errors=0
   }catch(e){

@@ -1257,6 +1257,36 @@ function listoParaCopiar(mons){
    x.p.reduce((a,b)=>a+b,0)<=66&&new Set(movs).size===Math.min(4,P[x.s].m.length)
  })
 }
+function prepararRanked(team){
+ const piedras={'ライチュウナイトＹ':'Raichunite Y','ルカリオナイトＺ':'Lucarionite Z'}
+ const m=team.mons.map((n,j)=>{
+  const o=team.sets?.[j]||{}
+  return deIA({pokemon:n==='Sinistcha-Masterpiece'?'Sinistcha':n,objeto:piedras[team.items?.[j]]||team.items?.[j]||o.item,habilidad:o.ability,naturaleza:o.nature,puntos:o.points,movimientos:o.moves})
+ })
+ if(m.some(x=>!x))return null
+ const faltas=m.map(x=>{
+  const f=queFalta(x)
+  if(!x.i)f.push('objeto')
+  if(x.m.filter(Boolean).length<Math.min(4,P[x.s].m.length)&&!f.includes('movimientos'))f.push('movimientos')
+  return f
+ })
+ const propuesta=propuestaEquipo({m,faltas})
+ return {m,faltas,propuesta,listo:listoParaCopiar(propuesta)}
+}
+function fichaRanked(team,z){
+ const datos=prepararRanked(team)
+ if(!datos){z.textContent='Falta una especie en el catálogo. Consulta la fuente del equipo.';return}
+ const {m,faltas,propuesta,listo}=datos
+ const parcial=faltas.some(f=>f.length)
+ z.innerHTML=`<div class="rk-actions"><button class="go">${listo?'Copiar equipo':'Copiar datos disponibles'}</button>
+ <small>${parcial?'La copia incluye sugerencias para los datos que faltan. Los movimientos confirmados se indican en cada ficha.':'Datos publicados por el jugador.'}</small></div>
+ <div class="rk-sets">${propuesta.map((x,j)=>{
+  const vistos=m[j].m.filter(Boolean).map(k=>mov(k))
+  const nota=faltas[j].includes('movimientos')?`<small>Movimientos confirmados · ${esc(vistos.join(', ')||'Ninguno')}</small>`:''
+  return setL(x,[],nota+cifrasEquipo(x),faltas[j])
+ }).join('')}</div>`
+ z.querySelector('button').onclick=e=>alPorta(sdTxt({mons:propuesta}),e.currentTarget,parcial?'Copiado con sugerencias':'Equipo copiado')
+}
 function cifrasEquipo(x,base=false){
  const m=forma(x);
  return `<div class="cifras-eq"><small>${base?'Estadísticas base':'Estadísticas al nivel 50'}</small>${KE.map((k,j)=>`<span><small>${k}</small><b>${base?m.b[j]:stat(m,x,j)}${base?'':marcaNaturaleza(x,j)}</b></span>`).join('')}</div>`
@@ -1978,7 +2008,7 @@ function directos(){
 function panel8(){salirDirecto=panelAuto({V_,root:$('#panelauto'),D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,frecuentes4,aSet,limpio,completaSet,forma,stat,velo,imT,elige,opMon,teams,codifica,descodifica})}
 function ia7(){consultaIA({z:$('#consulta7'),M,D,P,ha,TY,KE,U,teams,cur,esc,nomx,forma,stat,hab,obj,mov,golpe,opg,elige,opMon,elegido4,alPorta,WEB,ciclo})}
 function aprende7(){practicaVGC({z:$('#aprende7'),M,D,TY,esc,nk,ls,eff,nomx,mov,forma,golpe,fx})}
-const V={ranked:()=>verRanked(document.getElementById('ranked'),esc,n=>{const m=P[busca(n)];return m?ficha(m,36,!!m.of):''}),practica:()=>entrenar({M,D,esc,forma,ficha,stat,velo,lado,golpe,elegido4,mov,ha,nk,mejores}),ruta:()=>rutaVGC(M.reg,ls),ia:ia7,aprende:aprende7,comparar,directos,panel:panel8,inicio,combate,equipo,copiar,torneos,dano,tablas,mas},ZO={ranked:'#ranked',practica:'#practica',ruta:'#ruta',ia:'#consulta7',aprende:'#aprende7',comparar:'#comparar5',directos:'#directos',panel:'#panelauto',inicio:'#in',combate:'#cb',equipo:'#eq',copiar:'#co',torneos:'#to',dano:'#da',tablas:'#ta',mas:'#ma'};
+const V={ranked:()=>verRanked(document.getElementById('ranked'),esc,n=>{const m=P[busca(n==='Sinistcha-Masterpiece'?'Sinistcha':n)];return m?ficha(m,36,!!m.of):''},fichaRanked),practica:()=>entrenar({M,D,esc,forma,ficha,stat,velo,lado,golpe,elegido4,mov,ha,nk,mejores}),ruta:()=>rutaVGC(M.reg,ls),ia:ia7,aprende:aprende7,comparar,directos,panel:panel8,inicio,combate,equipo,copiar,torneos,dano,tablas,mas},ZO={ranked:'#ranked',practica:'#practica',ruta:'#ruta',ia:'#consulta7',aprende:'#aprende7',comparar:'#comparar5',directos:'#directos',panel:'#panelauto',inicio:'#in',combate:'#cb',equipo:'#eq',copiar:'#co',torneos:'#to',dano:'#da',tablas:'#ta',mas:'#ma'};
 const ALI={partidas:['combate','modo','partidas'],plantillas:['copiar'],chat:['equipo','eq','chat'],ayuda:['equipo','eq','chat'],copypaste:['equipo','eq','copia'],calendario:['torneos','to','proximos'],noticias:['torneos','to','noticias'],videos:['torneos','to','videos'],paises:['torneos','to','paises'],usados:['torneos','to','top'],pokedex:['tablas','sel2',2],tipos:['tablas','sel2',0],velocidades:['tablas','sel2',1]};
 const TIT={ranked:'Ranked',practica:'Practicar contra la máquina',ruta:'Ruta a ranked',ia:'Pregunta a una IA',aprende:'Aprende jugando',comparar:'Comparar Pokémon',directos:'Panel manual',panel:'Ver daño en directo OBS',inicio:'',equipo:'Mi equipo',copiar:'Equipos de la comunidad',dano:'Calculadora de daño',torneos:'Novedades',tablas:'Tablas',combate:'Tus partidas',mas:'Más'};
 const zona=()=>ZO[U.tab],vacia=()=>{const s=$('#s-'+U.tab),z=$(zona());return !s.classList.contains('on')||!z.childElementCount};

@@ -20,7 +20,7 @@
 #ranked .rk-open:after{content:' ＋'}
 #ranked details[open] .rk-open:after{content:' −'}
 #ranked details[open],#ranked summary:hover{background:var(--soft)}
-#ranked .rk-info{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:14px 0;font-size:14px}
+#ranked .rk-sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:10px;margin-top:12px}
 @media(max-width:720px){
  #ranked .rk-player{flex-basis:100%}
  #ranked .rk-six{flex:1 1 0;max-width:260px}
@@ -30,3 +30,8 @@
  #ranked button{font-size:13px;padding:8px 6px}
 }
 #ranked summary::before{content:none}
+#ranked .rk-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+#ranked .rk-actions small{flex:1 1 220px}
+#ranked details.rk-line>a{display:inline-block;margin-top:12px;font-size:14px}
+#ranked .rk-sets .se{margin:0;padding:12px;display:grid;align-content:start;gap:8px}
+#ranked .rk-sets .sugeridos{color:var(--pri)}
