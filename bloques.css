@@ -329,3 +329,6 @@ body:not([data-tab=inicio]) #in>.hero{display:none}
 /* Evitar que el escalado desenfoque las cifras al señalar una acción. */
 #practica :is(.combatiente8,.campo8 button,#turno8,.relevos8 button):is(:hover,:active){transform:none;filter:none}
 #practica .combatiente8 .accion8 span,#practica .entra8:not(:empty){min-height:52px}
+#i-guarda{display:contents}
+#i-comunidad .estrella4{white-space:nowrap}
+@media (max-width:480px){#i-comunidad .estrella4{order:9;flex:1 0 100%}}
