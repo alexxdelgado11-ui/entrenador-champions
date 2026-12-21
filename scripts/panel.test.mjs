@@ -2,21 +2,12 @@
 // node --test scripts/panel.test.mjs
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import vm from 'node:vm';
-import path from 'node:path';
-import {fileURLToPath} from 'node:url';
+import {carga} from './carga.mjs';
 
-const W=path.join(path.dirname(fileURLToPath(import.meta.url)),'..'),lee=f=>fs.readFileSync(path.join(W,f),'utf8');
-const L=lee('app.js').split(/\r?\n/),linea=re=>{const l=L.find(l=>re.test(l));if(!l)throw new Error('falta '+re);return l},g=L.findIndex(l=>/^const golpe=/.test(l));
-export const ctx={console,Response,Blob,CompressionStream,DecompressionStream,TextDecoder,Uint8Array,btoa,atob,BigInt,URLSearchParams,TextEncoder,setTimeout,clearTimeout,performance,window:{},location:{hash:'#panel',hostname:'127.0.0.1'},navigator:{userAgent:'prueba'},Image:class{decode(){return Promise.reject(new Error('sin red'))}},OffscreenCanvas:class{getContext(){return {clearRect(){},drawImage(){},getImageData:(x,y,w,h)=>({data:new Uint8ClampedArray(w*h*4)})}}}};
-ctx.globalThis=ctx;vm.createContext(ctx);
-ctx.datos=JSON.parse(lee('juego/datos.json'));for(const f of ['juego/calc.js','datos/sets.js'])vm.runInContext(lee(f),ctx);
-vm.runInContext(`var D=datos,P={};D.mons.forEach(m=>P[m.n]=m);var S=window.SETS,M={equipos:[],reg:'M-D'},IMG={p:{},o:{}};const apodoSeguro=x=>x;const uT=1;`+['K=\\[\'hp\'','TY=','NT=','frecuentes4=','mega=','forma=','nat=','stat=','nom=','G=','ha=','habUsada=','limpio=','completaSet=','sinDato=','tipico=','supuesto=','deMon=','mejores=','ob=','MULTI=','spk=','sid=','intim=','aSet=','elegido4=','VEL=','velo='].map(x=>linea(new RegExp('^const '+x))).join('\n')+'\n'+L.slice(g,g+7).join('\n')+'\n'+lee('panel.js')+'\n'+lee('partidas.js')+'\n'+lee('analisis.js')+`
- const esc=s=>String(s),descodifica=h=>{const [n,...L]=h.slice(2).split('_');return {name:decodeURIComponent(n),mons:L.map(z=>{const [s,i,a,na,m,p]=z.split('~');return limpio({s:decodeURIComponent(s),i,a,n:na,m:m.split('-'),p:p?p.split('-').map(Number):null})})}};
- globalThis.hazPanel=(partida)=>panelAuto({V_:x=>x,root:{},D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,frecuentes4,aSet,limpio,completaSet,forma,stat,velo,imT:()=>'',elige(){},opMon(){},teams:[],codifica(){},descodifica,video:{partida}});
- globalThis.analiza=R=>analizaPartida(R,{D,P,golpe,velo,stat,forma,elegido4,nom,mov,obj,tipo:s=>P[s].t.map(t=>TY[t][0])});Object.assign(globalThis,{descodifica,golpe,elegido4,aSet,limpio,tonoGolpe,Partidas});Partidas.inicia({D,P,limpio,ls:{g:(k,d)=>d,s(){}}})`,ctx);
-
+const ctx=carga(['panel.js','partidas.js','analisis.js']);
+ctx.corre(`{const descodifica=h=>{const [n,...L]=h.slice(2).split('_');return {name:decodeURIComponent(n),mons:L.map(z=>{const [s,i,a,na,m,p]=z.split('~');return limpio({s:decodeURIComponent(s),i,a,n:na,m:m.split('-'),p:p?p.split('-').map(Number):null})})}};
+ globalThis.hazPanel=(partida)=>panelAuto({V_:x=>x,root:{},D,P,S,IMG,M,esc:s=>String(s),nom,nomx,mov,golpe,elegido4,frecuentes4,aSet,limpio,completaSet,forma,stat,velo,imT:t=>'<i '+t+'>',elige(){},opMon(){},teams:[],codifica(){},descodifica,video:{partida}});
+ globalThis.analiza=R=>analizaPartida(R,{D,P,golpe,velo,stat,forma,elegido4,nom,mov,obj,tipo:s=>P[s].t.map(t=>TY[t][0])});Object.assign(globalThis,{descodifica,tonoGolpe,Partidas});Partidas.inicia({D,P,limpio,ls:{g:(k,d)=>d,s(){}}})}`);
 const EQ='e=Equipo%201_Farigiraf~sitrusberry~armortail~Calm~psychic-helpinghand-trickroom-protect~29-0-14-0-23-0_Camerupt~cameruptite~solidrock~Quiet~protect-ancientpower-earthpower-heatwave~30-0-11-25-0-0_Regieleki~choicespecs~transistor~Timid~electroweb-voltswitch-thunderbolt-electroball~0-12-0-32-0-22_Floette-Eternal~floettite~flowerveil~Modest~calmmind-protect-drainingkiss-dazzlinggleam~20-0-22-5-0-19_Incineroar~lifeorb~intimidate~Adamant~fakeout-flareblitz-throatchop-closecombat~32-32-2-0-0-0_Rillaboom~assaultvest~grassysurge~Adamant~fakeout-woodhammer-grassyglide-uturn~30-16-1-0-19-0';
 // Un combate: yo y riv son [[nombre en la placa, % de vida, PS máximos]]. Cada mensaje es una foto; '' es una foto sin mensaje
 class Combate{
