@@ -158,7 +158,7 @@ const MULTI={scaleshot:[2,3,4,5],bulletseed:[2,3,4,5],iciclespear:[2,3,4,5],rock
 // Formas que cambian en pleno combate. filo: Aegislash en Forma Filo. heroe: Palafin ya transformado. tipo: el que tiene ahora (Mutatipo, Líbero, Anegar)
 const formaViva=(m,q)=>m.n==='Aegislash'&&q.filo?P['Aegislash-Blade']:m.n==='Palafin'&&q.heroe?{...m,b:[100,160,97,106,87,100]}:m;
 // habya: la subida de Descarga o Special Order ya está contada en «bo», y el motor no debe sumarla otra vez. ult: 1 si actúa el último, 0 si no (Cálculo Final)
-const spk=(x,q={})=>{const f0=formaViva(forma(x,q.mg!==0),q),m=q.tipo?{...f0,t:[q.tipo]}:f0,n=m.n==='Aegislash'?'Aegislash-Shield':m.n==='Morpeko'&&q.voraz?'Morpeko-Hangry':m.n;const b=ob(m.b),h0=ha(x,q.mg!==0),hk=q.habya&&['download','specialorder'].includes(h0)||q.tipo&&['protean','libero'].includes(h0)||q.ult===0&&h0==='analytic'?'noability':h0,h=hk==='noability'?'No Ability':D.abil[hk]?.n,bo=q.bo||[0,0,0,0,0,0];const mh=stat(m,x,0);return new smogon.Pokemon(G(),n,{level:50,item:D.items[x.i]?.n,ability:h,abilityOn:hk==='slowstart'?!q.ab:!!q.ab||!!q.ult&&hk==='analytic',nature:x.n||'Hardy',evs:ob(x.p),boosts:{atk:bo[1],def:bo[2],spa:bo[3],spd:bo[4],spe:bo[5]},status:q.st||'',...(q.actual?{curHP:q.actual}:q.hp&&q.hp<100?{curHP:Math.max(1,Math.floor(mh*q.hp/100))}:{}),...(q.ca?{alliesFainted:q.ca}:{}),overrides:{name:n,types:m.t,baseStats:b,weightkg:m.w,abilities:{0:h}}})};
+const spk=(x,q={})=>{const f0=formaViva(forma(x,q.mg!==0),q),m=q.tipo?{...f0,t:[q.tipo]}:f0,n=m.n==='Aegislash'?'Aegislash-Shield':m.n==='Morpeko'&&q.voraz?'Morpeko-Hangry':m.n;const b=ob(m.b),h0=ha(x,q.mg!==0),hk=q.habya&&['download','specialorder'].includes(h0)||q.tipo&&['protean','libero'].includes(h0)||q.ult===0&&h0==='analytic'?'noability':h0,h=hk==='noability'?'No Ability':D.abil[hk]?.n,bo=q.bo||[0,0,0,0,0,0];const mh=stat(m,x,0);return new smogon.Pokemon(G(),n,{level:50,gender:x.sexo||'N',item:D.items[x.i]?.n,ability:h,abilityOn:hk==='slowstart'?!q.ab:!!q.ab||!!q.ult&&hk==='analytic',nature:x.n||'Hardy',evs:ob(x.p),boosts:{atk:bo[1],def:bo[2],spa:bo[3],spd:bo[4],spe:bo[5]},status:q.st||'',...(q.actual?{curHP:q.actual}:q.hp&&q.hp<100?{curHP:Math.max(1,Math.floor(mh*q.hp/100))}:{}),...(q.ca?{alliesFainted:q.ca}:{}),overrides:{name:n,types:m.t,baseStats:b,weightkg:m.w,abilities:{0:h}}})};
 const sid=q=>({isHelpingHand:!!q.hh,isReflect:!!q.rf,isLightScreen:!!q.lz,isAuroraVeil:!!q.av,isTailwind:!!q.tw,isFriendGuard:!!q.fg,isSteelySpirit:!!q.ss,isCharge:!!q.cg,isPowerTrick:!!q.pt,isSR:!!q.sr,isSeeded:!!q.se,isSaltCured:!!q.sc,isProtected:!!q.pr,spikes:q.pu||0});
 const intim=(x,q)=>{const h=ha(x,q.mg!==0);if(['clearbody','whitesmoke','fullmetalbody','hypercutter','innerfocus','owntempo','oblivious','scrappy','mirrorarmor'].includes(h)||x.i==='clearamulet')return q;const b=[...(q.bo||[0,0,0,0,0,0])];b[1]=Math.max(-6,Math.min(6,b[1]+(['defiant','contrary','guarddog'].includes(h)?1:-1)));return {...q,bo:b}};
 const opg=(f,dir)=>({w:f.w,t:f.t,sg:f.sg,gr:f.gr,fa:f.fa,mr:f.mr,wr:f.wr,A:dir?f.A:f.B,B:dir?f.B:f.A});
@@ -205,12 +205,12 @@ function potDano(k,r){
  return r?.bp!=null&&!MULTI[k]&&!POT[k]?'Potencia '+r.bp:pot(k)
 }
 // No se puede saber con lo que hay: devuelven el golpe recibido o debilitan de una vez si aciertan. «na» lo dice, para no enseñar un 0 falso
-const SIN_CUENTA=/^(counter|mirrorcoat|metalburst|comeuppance|fissure|horndrill|sheercold|guillotine)$/,textoNa=k=>/^(fissure|horndrill|sheercold|guillotine)$/.test(k)?'Debilita de un golpe si acierta.':'Depende del golpe que haya recibido. No se puede calcular antes.';
+const SIN_CUENTA=/^(counter|mirrorcoat|metalburst|comeuppance|fissure|horndrill|sheercold|guillotine)$/,textoNa=k=>/^(fissure|horndrill|sheercold|guillotine)$/.test(k)?'Debilita de un golpe si acierta.':/^(bounce|fly|flyingpress|highjumpkick|jumpkick)$/.test(k)?'No se puede usar con Gravedad.':'Depende del golpe que haya recibido. No se puede calcular antes.';
 const golpe=(a,d,k,f={},simple=false)=>{const v=D.moves[k];if(!v||v.c==='-')return null;try{const qd=f.B||{},phys=v.c==='P',carga1=(k==='electroshot'||k==='meteorbeam')&&f.A?.cargado&&f.A.bo;
  // Aegislash siempre ataca en Forma Filo. Con la carga ya hecha, el motor vuelve a sumar su +1: se le quita antes
  const qa={...f.A,filo:1,...(carga1?{bo:carga1.map((x,i)=>i===3?x-1:x)}:{})};
  const A=spk(a,phys&&qd.it&&ha(d,qd.mg!==0)==='intimidate'?intim(a,qa):qa),B=spk(d,qd),bp=potenciaElegida(k,qa);
- if(SIN_CUENTA.test(k)){const ps=B.maxHP();return simple?{l:0,h:0,ps}:{k,na:1,lo:0,hi:0,l:0,h:0,ps,danio:0,rolls:[],ko:'',rc:[0,0],cu:[0,0]}}
+ if(SIN_CUENTA.test(k)||f.gr&&/^(bounce|fly|flyingpress|highjumpkick|jumpkick)$/.test(k)){const ps=B.maxHP();return simple?{l:0,h:0,ps}:{k,na:1,lo:0,hi:0,l:0,h:0,ps,danio:0,rolls:[],ko:'',rc:[0,0],cu:[0,0]}}
  if(k==='spitup'&&!bp){
   const ps=B.maxHP();
   return simple?{l:0,h:0,ps}:{k,lo:0,hi:0,l:0,h:0,ps,bp,danio:0,rolls:[]}
@@ -228,6 +228,10 @@ const golpe=(a,d,k,f={},simple=false)=>{const v=D.moves[k];if(!v||v.c==='-')retu
  const tapa=x=>{if(!qd.disfraz||A.ability==='Mold Breaker'||!x.range()[1])return x;const t=Math.floor(B.maxHP()/8),g=Duelo.tiradas(x.damage);x.damage=g.length>1?[Array(16).fill(t),...g.slice(1)]:t;return x};
  if((mitad||esfuerzo)&&r.range()[1])r.damage=mitad?Math.max(1,Math.floor(B.curHP()/2)):Math.max(0,B.curHP()-A.curHP());
  if(paliza?.length>1)r.damage=paliza.map((p,i)=>Duelo.tiradas((i?calcular(p):r).damage)[0]);
+ // Amor Filial no repite los ataques de carga ni las explosiones. Con Humedad en el que recibe, nada explota
+ if(A.ability==='Parental Bond'&&/^(solarbeam|solarblade|dig|dive|fly|bounce|phantomforce|skullbash|skyattack|meteorbeam|electroshot|explosion|selfdestruct|mistyexplosion|futuresight|rollout)$/.test(k)&&Array.isArray(r.damage?.[0]))r.damage=r.damage[0];
+ if(B.ability==='Damp'&&A.ability!=='Mold Breaker'&&/^(explosion|selfdestruct|mistyexplosion)$/.test(k))r.damage=0;
+ if(k==='dragondarts'&&f.dos&&Array.isArray(r.damage?.[0]))r.damage=r.damage[0];   // con dos rivales en pie, un impacto a cada uno
  tapa(r);const menos=veces?.length>1&&tapa(calcular(undefined,veces[0]));
  const [lo0,hi]=r.range(),lo=menos?menos.range()[0]:lo0,h=B.maxHP();if(simple)return {l:lo,h:hi,ps:h};let ko='',rc,cu;try{ko=hi?r.kochance():'';rc=r.recoil('%').recoil;cu=r.recovery().recovery}catch{}
  const dm=r.damage,ro=Array.isArray(dm)&&dm.length===16&&!Array.isArray(dm[0])?dm:[];

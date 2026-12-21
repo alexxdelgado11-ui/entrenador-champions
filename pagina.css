@@ -1843,6 +1843,26 @@ input::placeholder,textarea::placeholder{color:var(--mut);opacity:1}
 @media(max-width:760px){.pa-guia .pa-pasos{grid-template-columns:minmax(0,1fr);gap:12px}}
 
 #pa .pa-orden p>.pa-du{color:#ffb02e}
+/* Panel: más contraste sobre cualquier fondo, el mejor ataque con un filo claro y la probabilidad en los naranjas */
+#pa :is(.pa-r,.pa-m){background:rgb(12 6 30/.92);box-shadow:0 0 0 1px rgb(255 255 255/.1)}
+#pa :is(.pa-mov,.pa-ref) em{font-size:20px;line-height:1.15;color:#fff}
+#pa :is(.pa-mov,.pa-ref) em.pa-ancho{font-size:18px}
+#pa :is(.pa-mov,.pa-ref) em:is(.casi,.ko){color:#1b0a3d}
+#pa :is(.pa-mov,.pa-ref) em:is(.est,.cero){color:#a99fc6}
+#pa .pa-mov em.pa-top:not(.ko,.casi,.banda){box-shadow:inset 0 0 0 1.5px rgb(255 255 255/.6)}
+#pa .pa-mov em.pa-top:is(.ko,.casi){box-shadow:0 0 0 2px #fff}
+#pa .pa-mov em.casi:has(u){display:flex;align-items:center;justify-content:center;gap:2px;font-size:16px;letter-spacing:-.05em}
+#pa .pa-mov em.casi:has(u).pa-ancho{font-size:15px}
+#pa .pa-mov em.casi u{padding:2px 3px;border-radius:5px;background:#1b0a3d;color:#ffd58a;font-size:11.5px;line-height:1;text-decoration:none;letter-spacing:-.02em}
+#pa .pa-vel em.tu{color:#c1fa58}#pa .pa-vel em.el{color:#ff8fa2}#pa .pa-vel em.igual{color:#ffb02e}#pa .pa-mov em.pa-da{color:#ffd84d}
+#pa .pa-bo span.pa-fx{display:flex;align-items:center;gap:5px;color:#ffd84d}
+#pa .pa-bo .pa-fx .ti,#pa .pa-orden p .ti{width:19px;height:19px;flex:none}
+#pa .pa-cab .pa-quien{display:flex;align-items:center;justify-content:center;position:relative}#pa .pa-cab .pa-quien i{position:absolute;right:10px;font-style:normal}
+#pa:not(.vertical) .pa-orden p{grid-template-rows:repeat(5,auto);grid-auto-flow:column;max-width:none}
+#pa .pa-orden p>span:has(.ti){display:flex;align-items:center;gap:5px}
+#pa .pa-ref em.pa-ancho{font-size:17px}
+#pa.vertical .pa-ref em{font-size:14px}#pa.vertical .pa-ref em.pa-ancho{font-size:13px;letter-spacing:-.06em}#pa.vertical .con-ref .pa-mov em.pa-ancho{font-size:14px;letter-spacing:-.05em}
+#pa.vertical .con-ref .pa-mov em:is(.casi):has(u){font-size:13px;gap:1px}#pa.vertical .con-ref .pa-mov em.casi u{font-size:10px;padding:1px 2px}
 /* Datos de mis equipos, para comprobarlos */
 .pa-fichas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:10px;margin:10px 0}
 .pa-dato{margin:0;display:grid;gap:4px;align-content:start}
