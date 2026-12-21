@@ -5030,3 +5030,42 @@
     bottom: calc(8px + 42px + 6px);
   }
 }
+
+/* Móviles pequeños (320–400 px): la cámara se aleja para que el campo respire. */
+@media (max-width: 400px) {
+  #arena .ar-escena {
+    --r0x: 47%;
+    --r0y: 23%;
+    --r1x: 73%;
+    --r1y: 19%;
+    --rw: 22%;
+    --p0x: 4%;
+    --p0y: 60%;
+    --p1x: 34%;
+    --p1y: 64%;
+    --pw: 28%;
+  }
+  #arena .ar-placa {
+    font-size: 0.86em;
+  }
+}
+/* Tus Pokémon se ven de espaldas con su propia imagen (no reflejada). */
+#arena .ar-pk-back img {
+  transform: none;
+}
+#arena .ar-mega-t .ar-mega-n {
+  margin-left: 4px;
+  color: var(--ar-acento, #c6f432);
+}
+#arena .ar-mega-pista {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+#arena .ar-pagina {
+  margin-bottom: 14px;
+}
+#arena .ar-pagina > h4 {
+  margin: 0 0 10px;
+}

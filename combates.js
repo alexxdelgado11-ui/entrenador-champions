@@ -325,17 +325,17 @@ const Combates = (() => {
     function leerEditor() {
       s.edicion.nombre = valor('nombre')
       s.edicion.datos.forEach((x, i) => {
-        for (const k of ['habilidad', 'objeto', 'naturaleza', 'forma']) x[k] = valor(k + i)
+        for (const k of ['habilidad', 'objeto', 'naturaleza']) x[k] = valor(k + i)
+        delete x.forma
         x.movs = x.movs.map((_, j) => valor('mov' + i + '-' + j))
         x.puntos = (x.puntos || [0, 0, 0, 0, 0, 0]).map((_, j) => input('puntos' + i + '-' + j).valueAsNumber || 0)
         if (x.nombre !== valor('especie' + i)) {
           x.nombre = valor('especie' + i)
           const c = s.cat.criaturas[x.nombre],
             lista = Object.keys(s.cat.movimientos)
-          // Al cambiar de Pokémon: sus mejores ataques que ya funcionan y su primera habilidad que ya funciona.
+          // Al cambiar de Pokémon: sus mejores ataques y su primera habilidad.
           const movs = c.movimientos
             .map((n) => lista[n] ?? n)
-            .filter((m) => !s.cat.movimientos[m].pendiente)
             .sort((a, b) => {
               const v = (m) => {
                 const d = s.cat.movimientos[m]
@@ -344,8 +344,7 @@ const Combates = (() => {
               return v(b) - v(a)
             })
           x.movs = movs.slice(0, 4)
-          x.habilidad = c.habilidades.find((h) => !s.cat.habilidades[h].pendiente) || c.habilidades[0]
-          x.forma = c.tipos[0]
+          x.habilidad = c.habilidades[0]
           s.abierto = i
         }
       })
@@ -355,10 +354,8 @@ const Combates = (() => {
       return [0, 1].map((i) => {
         const a = valor('accion' + i)
         if (!a) return null
-        const forma = !!input('forma' + i)?.checked
-        return a[0] === 'c'
-          ? { cambio: Number(a[1]), forma }
-          : { mov: Number(a[1]), obj: Number(a[2]), forma }
+        const mega = !!input('mega' + i)?.checked
+        return a[0] === 'c' ? { cambio: Number(a[1]) } : { mov: Number(a[1]), obj: Number(a[2]), mega }
       })
     }
     async function actuar(a, v) {
@@ -423,7 +420,6 @@ const Combates = (() => {
                   seleccion: Number(valor('seleccion')),
                   turno: Number(valor('turno')),
                   duracion: Number(valor('duracion')),
-                  transformacion: input('transformacion').checked,
                 }
           recibir(await pedir('entrar', d), true)
           break
@@ -465,6 +461,29 @@ const Combates = (() => {
           pintar('editor')
           if (antiguo) aviso('Este equipo usaba criaturas inventadas. Te proponemos seis Pokémon reales: cámbialos y guarda.')
           break
+        case 'crearApp':
+          // El creador de equipos es el mismo de la pestaña Equipos: allí se crea y aquí se usa.
+          location.hash = '#equipo'
+          break
+        case 'deApp': {
+          const t = (() => {
+            try {
+              return JSON.parse(localStorage.getItem('ec-teams'))?.[Number(v)]
+            } catch {}
+          })()
+          if (!t) break
+          s.edicion = VistaArena.aCombate(s.cat, t)
+          s.abierto = 0
+          try {
+            s.equipos = (await pedir('guardar', s.edicion)).equipos
+            aviso('Equipo listo para Combates: elígelo al buscar combate en «Mis equipos».')
+            pintar('equipos')
+          } catch (err) {
+            pintar('editor')
+            aviso('Revisa el equipo antes de guardarlo: ' + err.message)
+          }
+          break
+        }
         case 'duplicar':
         case 'eliminar':
           if (a === 'eliminar' && !confirm('¿Eliminar este equipo?')) return
@@ -582,7 +601,7 @@ const Combates = (() => {
         }
         if (ev.target.name === 'modo') {
           const fijo = ev.target.value === 'clasificatorio'
-          for (const k of ['seleccion', 'turno', 'duracion', 'transformacion']) {
+          for (const k of ['seleccion', 'turno', 'duracion']) {
             const x = input(k)
             if (fijo) {
               x.value = x.defaultValue

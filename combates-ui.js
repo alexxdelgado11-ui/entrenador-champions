@@ -166,11 +166,24 @@ const VistaArena = (() => {
   const IMG = window.IMG || { p: {} },
     SD = 'https://play.pokemonshowdown.com/sprites/',
     PA = ['https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/', 'https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/']
-  function fotos(nombre) {
-    const id = ultimo?.cat?.criaturas?.[nombre]?.id || nombre
-    const dato = IMG.p[id]
+  // Nombre de archivo de Showdown para formas que no están en la lista (por ejemplo, Aegislash-Blade → aegislash-blade).
+  const archivoSD = (id) => {
+    const [base, ...resto] = String(id).toLowerCase().replace(/[^a-z0-9-]/g, '').split('-')
+    return resto.length ? base + '-' + resto.join('') : base
+  }
+  function fotos(x, espalda = false) {
+    const nombre = typeof x === 'string' ? x : x.nombre
+    const id = (typeof x === 'object' && x.especieId) || ultimo?.cat?.criaturas?.[nombre]?.id || nombre
+    const dato = IMG.p[id] || (typeof x === 'object' && x.especieId ? [archivoSD(x.especieId), 0] : null)
     if (!dato) return []
     const [a, n, fija] = dato
+    if (espalda)
+      // Como en los juegos y en Showdown: tus Pokémon se ven de espaldas.
+      return [
+        ...(fija ? [] : [SD + 'ani-back/' + a + '.gif', ...(n ? [`${PA[0]}pokemon/other/showdown/back/${n}.gif`] : [])]),
+        SD + 'gen5-back/' + a + '.png',
+        ...(n ? [`${PA[0]}pokemon/back/${n}.png`] : []),
+      ]
     const home = n ? PA.map((b) => `${b}pokemon/other/home/${n}.png`) : []
     return [
       ...(fija ? [] : [SD + 'ani/' + a + '.gif', ...(n ? [`${PA[0]}pokemon/other/showdown/${n}.gif`] : [])]),
@@ -182,9 +195,9 @@ const VistaArena = (() => {
     `<span class="ar-hueco-img" style="--t:${tipoDe(x.tipos).c}" aria-hidden="true">${e((x.nombre || '?')[0])}</span>`
   // vista: 'frente' (rival, mira a la izquierda) o 'espalda' (tus Pokémon, se refleja para mirar al rival).
   function criatura(x, vista = 'frente', clase = '') {
-    const l = fotos(x.nombre)
+    const l = fotos(x, vista === 'espalda')
     if (!l.length) return `<span class="ar-pk ${clase}">${marcador(x)}</span>`
-    return `<span class="ar-pk ${vista === 'espalda' ? 'ar-pk-espalda' : ''} ${clase}"><img src="${e(l[0])}" data-r="${e(l.slice(1).join('|'))}" alt="" loading="lazy" decoding="async" draggable="false"></span>`
+    return `<span class="ar-pk ${vista === 'espalda' ? 'ar-pk-back' : ''} ${clase}"><img src="${e(l[0])}" data-r="${e(l.slice(1).join('|'))}" alt="" loading="lazy" decoding="async" draggable="false"></span>`
   }
   // Si una imagen falla se prueba la siguiente de la lista; si fallan todas, queda un marcador (sin buscar en otras webs).
   document.addEventListener(
@@ -202,18 +215,92 @@ const VistaArena = (() => {
   )
 
   // ---------- Escenarios originales ----------
+  // Escenarios de retransmisión: luz de estadio, profundidad de campo, suelo brillante y viñeta.
   const ESCENAS = [
-    ['estadio', 'Estadio competitivo'],
-    ['nocturno', 'Estadio nocturno'],
-    ['bosque', 'Bosque'],
-    ['playa', 'Playa tropical'],
-    ['volcan', 'Volcán'],
-    ['nieve', 'Montañas nevadas'],
-    ['ciudad', 'Ciudad futurista'],
-    ['pradera', 'Campo de hierba'],
-    ['ruinas', 'Ruinas antiguas'],
-    ['mundial', 'Campeonato mundial'],
+    ['arena', 'Arena Champions'],
+    ['final', 'Gran final'],
+    ['carmesi', 'Estadio carmesí'],
+    ['atardecer', 'Coliseo al atardecer'],
+    ['pradera', 'Campo abierto'],
+    ['glaciar', 'Pabellón glaciar'],
   ]
+  // Paletas: cielo/pared, público, luz principal, acento LED, suelo (dos tonos), líneas.
+  const PRO = {
+    arena: { cielo: ['#02030d', '#0a1236', '#18245e'], gente: ['#141b3d', '#1c2550', '#222d62', '#101633'], luz: '#bfe3ff', led: ['#2b7bff', '#35e0ff'], suelo: ['#0f1b3f', '#050913'], linea: '#7cc4ff', techo: 1 },
+    final: { cielo: ['#060404', '#1d1405', '#3a2708'], gente: ['#241a0c', '#2e2210', '#3a2b13', '#1a1208'], luz: '#fff1c9', led: ['#ffb020', '#ffe27a'], suelo: ['#2a1d08', '#0b0703'], linea: '#ffd77a', techo: 1 },
+    carmesi: { cielo: ['#08020a', '#2a0614', '#4d0b22'], gente: ['#2a0a16', '#36101e', '#421526', '#1e0610'], luz: '#ffd6de', led: ['#ff2e63', '#ff8fab'], suelo: ['#2b0813', '#0a0205'], linea: '#ff8fab', techo: 1 },
+    atardecer: { cielo: ['#1c1240', '#a2405a', '#ff9e5e'], gente: ['#2a1730', '#35203a', '#402645', '#20122a'], luz: '#ffe0b8', led: ['#ff7b39', '#ffd29a'], suelo: ['#5a3a2c', '#1f120d'], linea: '#ffe2c4', techo: 0 },
+    pradera: { cielo: ['#2a6fd6', '#7fb8f0', '#d9efff'], gente: [], luz: '#fffbe6', led: ['#4bd17a', '#c9ff8a'], suelo: ['#3f8f3a', '#17421a'], linea: '#f4ffe8', techo: 0, campo: 1 },
+    glaciar: { cielo: ['#061420', '#0f3550', '#2a6f8f'], gente: ['#0f2a3a', '#153646', '#1b4254', '#0b2130'], luz: '#e6fbff', led: ['#5ee7ff', '#d6fbff'], suelo: ['#1d4a5e', '#061722'], linea: '#bdf3ff', techo: 1 },
+  }
+  function pro(nombre, r) {
+    const P = PRO[nombre]
+    const [a, b, c, d, f, v, h] = [nuevoId(), nuevoId(), nuevoId(), nuevoId(), nuevoId(), nuevoId(), nuevoId()]
+    let out = `<defs>${grad(a, P.cielo.map((col, i) => [i / (P.cielo.length - 1), col]))}${grad(b, [
+      [0, P.suelo[0]],
+      [1, P.suelo[1]],
+    ])}${grad(c, [
+      [0, P.luz, 0.42],
+      [1, P.luz, 0],
+    ])}${grad(d, [
+      [0, P.led[0]],
+      [0.5, P.led[1]],
+      [1, P.led[0]],
+    ], false)}
+    <filter id="${f}" x="-5%" y="-20%" width="110%" height="140%"><feGaussianBlur stdDeviation="2.4"/></filter>
+    <radialGradient id="${v}" cx="50%" cy="55%" r="75%"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".72"/></radialGradient>
+    <radialGradient id="${h}" cx="50%" cy="70%" r="45%"><stop offset="0" stop-color="${P.luz}" stop-opacity=".3"/><stop offset="1" stop-color="${P.luz}" stop-opacity="0"/></radialGradient></defs>
+    <rect width="1600" height="900" fill="url(#${a})"/>`
+    if (P.campo) {
+      // Exterior: nubes suaves, colinas por capas con bruma y árboles lejanos.
+      const colinas = (y, amp, n, col, op = 1) => {
+        let dd = `M0 ${y}`
+        for (let i = 0; i < n; i++) {
+          const x0 = (1600 / n) * i,
+            x1 = (1600 / n) * (i + 1)
+          dd += ` Q${r1((x0 + x1) / 2)} ${r1(y - amp * (0.5 + r() * 0.5))} ${r1(x1)} ${r1(y - amp * 0.1 * r())}`
+        }
+        return `<path d="${dd} L1600 900 L0 900Z" fill="${col}" opacity="${op}"/>`
+      }
+      const nubes = Array.from({ length: 7 }, () => {
+        const x = r() * 1600,
+          y = 50 + r() * 170,
+          w = 120 + r() * 160
+        return `<ellipse cx="${r1(x)}" cy="${r1(y)}" rx="${r1(w)}" ry="${r1(w * 0.22)}"/><ellipse cx="${r1(x + w * 0.3)}" cy="${r1(y - w * 0.12)}" rx="${r1(w * 0.5)}" ry="${r1(w * 0.2)}"/>`
+      }).join('')
+      out +=
+        `<filter id="${f}n" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="14"/></filter><g fill="#fff" opacity=".8" filter="url(#${f}n)">${nubes}</g>` +
+        colinas(H - 30, 170, 4, '#9cc1de', 0.6) +
+        colinas(H - 8, 110, 6, '#6c9a78', 0.9) +
+        colinas(H + 4, 60, 9, '#467d47') +
+        `<rect y="${H - 60}" width="1600" height="80" fill="#ffffff" opacity=".12" filter="url(#${f})"/>`
+    } else {
+      // Gradas: público en silueta, desenfocado como en una retransmisión, con flashes de cámaras.
+      if (P.techo)
+        out += `<path d="M0 0 H1600 V120 Q800 60 0 120Z" fill="#000" opacity=".55"/>${[1, 2, 3, 4, 5, 6, 7].map((i) => `<rect x="${i * 200 - 40}" y="58" width="80" height="10" rx="5" fill="${P.luz}" opacity=".85"/><ellipse cx="${i * 200}" cy="70" rx="70" ry="22" fill="${P.luz}" opacity=".12"/>`).join('')}`
+      out +=
+        `<g filter="url(#${f})" opacity=".9">${publico(r, 150, H - 60, 8, P.gente, 'ar-publico-pro')}</g>` +
+        particulas(r, 18, 'ar-p-flash', '#ffffff', [0, 1600, 150, H - 70], [1.5, 3]) +
+        // Pantallas LED: banda corrida y dos videomarcadores.
+        `<rect y="${H - 58}" width="1600" height="42" fill="#000" opacity=".8"/><rect y="${H - 52}" width="1600" height="30" fill="url(#${d})" opacity=".85" class="ar-led"/>` +
+        `<rect y="${H - 52}" width="1600" height="30" fill="none" stroke="#fff" stroke-opacity=".15"/>` +
+        [330, 1270]
+          .map((x) => `<g><rect x="${x - 120}" y="128" width="240" height="120" rx="6" fill="#000" stroke="${P.led[1]}" stroke-opacity=".5" stroke-width="3"/><rect x="${x - 110}" y="138" width="220" height="100" rx="3" fill="url(#${d})" opacity=".35"/><path d="M${x - 70} 214 l30 -36 25 22 30 -42 45 56" stroke="${P.led[1]}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/></g>`)
+          .join('')
+    }
+    // Suelo de la pista: brillo, líneas de juego, zonas de entrenador y reflejo de los focos.
+    out +=
+      `<rect y="${H - 16}" width="1600" height="${916 - H}" fill="url(#${b})"/>` +
+      suelo(nuevoId(), P.suelo[0], P.suelo[1], P.linea, P.campo ? 0.06 : 0.1, H - 16).replace(/<rect[^>]*\/>/, '') +
+      `<rect y="${H - 16}" width="1600" height="${916 - H}" fill="url(#${h})"/>` +
+      `<g fill="none" stroke="${P.linea}" stroke-opacity="${P.campo ? 0.55 : 0.5}" stroke-width="4"><path d="M330 ${H + 14} L1270 ${H + 14} L1560 880 L40 880Z"/><line x1="185" y1="647" x2="1415" y2="647"/><ellipse cx="800" cy="647" rx="230" ry="66"/><ellipse cx="800" cy="647" rx="40" ry="12" fill="${P.linea}" fill-opacity=".35"/></g>` +
+      `<g opacity=".5"><path d="M1060 ${H + 30} L1240 ${H + 30} L1300 560 L1080 560Z" fill="${P.led[0]}" opacity=".18"/><path d="M180 760 L560 760 L520 880 L100 880Z" fill="${P.led[0]}" opacity=".18"/></g>` +
+      (P.campo
+        ? ''
+        : `<g class="ar-haz">${[220, 800, 1380].map((x, i) => `<path d="M${x - 30} -20 L${x + 30} -20 L${x + (i - 1) * 220 + 240} 900 L${x + (i - 1) * 220 - 240} 900Z" fill="url(#${c})" opacity=".5"/>`).join('')}</g>`) +
+      `<rect width="1600" height="900" fill="url(#${v})"/>`
+    return out
+  }
   const H = 430 // horizonte
   const grad = (id, paradas, vertical = true) =>
     `<linearGradient id="${id}" x1="0" y1="0" x2="${vertical ? 0 : 1}" y2="${vertical ? 1 : 0}">${paradas.map(([o, c, op = 1]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${op}"/>`).join('')}</linearGradient>`
@@ -283,6 +370,7 @@ const VistaArena = (() => {
       c = nuevoId()
     const vivos = ['#ffd166', '#ef476f', '#06d6a0', '#4cc9f0', '#f8f9fa', '#c0a2ff', '#bdf04f', '#ff9f43']
     let s = ''
+    if (PRO[nombre]) return `<svg class="ar-fondo ar-fondo-pro" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${pro(nombre, r)}</svg>`
     switch (nombre) {
       case 'nocturno':
         s =
@@ -522,7 +610,7 @@ const VistaArena = (() => {
   }
   function escenarioDe(c, clave) {
     if (pref.escenario !== 'auto' && ESCENAS.some(([k]) => k === pref.escenario)) return pref.escenario
-    if (c?.modo === 'clasificatorio') return 'mundial'
+    if (c?.modo === 'clasificatorio') return 'final'
     return ESCENAS[semilla(clave || 'x') % ESCENAS.length][0]
   }
 
@@ -668,7 +756,7 @@ const VistaArena = (() => {
       'Reglas y tiempos',
       `<small>En clasificatorio se aplican los valores iniciales. En amistoso debes coincidir con las reglas de tu rival.</small>
      <div class="ar-cuadro3">${campo('seleccion', 'Selección en segundos', 90, 'type="number" min="10" max="300"')}${campo('turno', 'Turno en segundos', 60, 'type="number" min="10" max="300"')}${campo('duracion', 'Partida en segundos', 1200, 'type="number" min="60" max="3600"')}</div>
-     <label class="ar-check"><input type="checkbox" name="transformacion" checked>Una transformación por jugador</label>`,
+     <small>Una megaevolución por jugador y partida, con el Pokémon que lleve su megapiedra.</small>`,
     )}
     <p class="ar-resumen" aria-live="polite"></p>
     ${botonH('entrar', `${ico('espadas')}<span class="ar-entrar-t">Buscar combate</span>`, '', 'class="go ar-buscar"')}
@@ -698,6 +786,8 @@ const VistaArena = (() => {
     propio: 'Solo el usuario',
     lado: 'Tu lado del campo',
     campo: 'Todo el campo',
+    ladoRival: 'El lado rival',
+    azar: 'Un rival al azar',
   }
   const NOMBRE_ST = { 1: 'Ataque', 2: 'Defensa', 3: 'At. esp.', 4: 'Def. esp.', 5: 'Velocidad', puntería: 'Precisión', evasión: 'Evasión' }
   // Frase sencilla con lo que hace un movimiento de estado en este simulador.
@@ -725,8 +815,8 @@ const VistaArena = (() => {
       `<p>Son combates dobles a nivel 50 con Pokémon reales de Pokémon Champions. Elige en orden dos titulares y dos reservas. Cada turno das una orden a cada Pokémon en el campo.</p>
    <p>Primero entran los cambios. Después actúa quien tenga más prioridad y, a igualdad, el más rápido. Con Espacio Raro van antes los más lentos.</p>
    <p>Las estadísticas siguen la fórmula de Champions: 66 puntos para repartir, 32 como máximo en cada una, y la naturaleza sube un 10 % una estadística y baja otra.</p>
-   <p>La transformación es una regla propia de esta sección: una vez por partida, un Pokémon pasa a tener solo el tipo elegido y sus ataques de ese tipo pegan más.</p>
-   <p>Lo marcado como <span class="ar-pend">pendiente</span> aún no funciona en el simulador y no se puede elegir.</p>
+   <p>Un Pokémon que lleve su megapiedra puede megaevolucionar una vez por partida: marca «Megaevolucionar» al darle la orden.</p>
+   <p>El combate lo simula el motor de Pokémon Showdown con las reglas de Champions: todos los movimientos, habilidades, objetos y efectos funcionan como en el juego.</p>
    <div class="ar-tabla-tipos">${Object.entries(cat.tabla)
      .map(([k, v]) => {
        const g = (n) => Object.keys(v).filter((t) => v[t] === n)
@@ -763,14 +853,13 @@ const VistaArena = (() => {
   function fichaEspecie(cat, nombre) {
     const c = cat.criaturas[nombre]
     const movs = aprende(cat, nombre)
-    const ok = movs.filter((m) => !cat.movimientos[m].pendiente)
     return `<div class="ar-especie">
       <div class="ar-especie-st"><h4>Estadísticas base <span>Total ${c.base.reduce((a, b) => a + b)}</span></h4>${barras(c.base, 160)}</div>
       <div class="ar-especie-hab"><h4>Habilidades</h4>${c.habilidades
         .map((h) => `<p><b>${e(h)}</b> · ${e(cat.habilidades[h].desc)}${cat.habilidades[h].pendiente ? ' <span class="ar-pend" title="El simulador aún no aplica su efecto">efecto pendiente</span>' : ''}</p>`)
         .join('')}</div>
       ${info(
-        `Movimientos que aprende (${movs.length}; ${ok.length} ya funcionan)`,
+        `Movimientos que aprende (${movs.length})`,
         `<ul class="ar-movlista">${movs
           .map((m) => {
             const a = cat.movimientos[m]
@@ -824,7 +913,7 @@ const VistaArena = (() => {
           Object.entries(cat.naturalezas).map(([n, [a, b]]) => [n, n + (a ? ' · +' + claves[a] + ' −' + claves[b] : ' · neutra')]),
           x.naturaleza,
         )}
-        ${select('forma' + i, 'Transformación', cat.tipos, x.forma)}</div>
+        ${(c.megas || []).length ? `<p class="ar-desc ar-mega-pista">${ico('forma')}Puede megaevolucionar con ${c.megas.map((m) => '<b>' + e(m.piedra) + '</b>').join(' o ')}.</p>` : ''}</div>
         <p class="ar-desc" data-desc-hab="${i}">${e(cat.habilidades[x.habilidad]?.desc || '')}</p>
         <p class="ar-desc" data-desc-obj="${i}">${e(cat.objetos[x.objeto]?.desc || '')}</p>
         <div class="ar-ed-movs">${x.movs
@@ -859,9 +948,55 @@ const VistaArena = (() => {
    )}
    ${guia(s.cat)}</div>`
   }
+  // Equipos guardados en la pestaña Equipos de la página (mismo navegador), pasados al formato de Combates.
+  function equiposPagina() {
+    try {
+      return JSON.parse(localStorage.getItem('ec-teams')) || []
+    } catch {
+      return []
+    }
+  }
+  function aCombate(cat, t) {
+    const por = (o, idc) => Object.keys(o).find((k) => o[k].id === idc)
+    const nat = (n) => (cat.naturalezas[n] ? n : (typeof NT !== 'undefined' && NT[n]?.[0]) || 'Fuerte')
+    return {
+      nombre: (t.name || 'Equipo de la página').slice(0, 40),
+      datos: (t.mons || []).filter((m) => m && m.s).map((m) => {
+        const nombre = por(cat.criaturas, m.s) || m.s
+        const c = cat.criaturas[nombre]
+        return {
+          nombre,
+          objeto: por(cat.objetos, m.i) || '',
+          habilidad: por(cat.habilidades, m.a) || c?.habilidades[0] || '',
+          naturaleza: nat(m.n),
+          puntos: (m.p || [0, 0, 0, 0, 0, 0]).map((v) => Math.min(32, Math.max(0, +v || 0))),
+          movs: (m.m || []).filter(Boolean).map((id) => por(cat.movimientos, id) || id),
+        }
+      }),
+    }
+  }
+  function deLaPagina(s) {
+    const lista = equiposPagina()
+    if (!lista.length)
+      return `<p class="box ar-vacio">En la pestaña Equipos aún no tienes equipos guardados. Pulsa «Crear equipo» para hacer uno igual que allí; al volver aparecerá aquí para usarlo.</p>`
+    return `<div class="box ar-pagina"><h4>Tus equipos de la pestaña Equipos</h4><div class="ar-equipos-l">${lista
+      .map((t, i) => {
+        const x = aCombate(s.cat, t)
+        const listo = x.datos.length === 6
+        return `<article class="ar-equipo ar-equipo-p"><h4>${e(x.nombre)}</h4><div class="ar-seis">${x.datos
+          .map((d) => `<span title="${e(d.nombre)}"><span class="ar-mini">${criatura(d)}</span><small>${e(d.nombre)}</small></span>`)
+          .join('')}</div>${listo ? botonH('deApp', `${ico('espadas')}Usar en Combates`, i, 'class="go"') : '<small>Necesita seis Pokémon para combatir.</small>'}</article>`
+      })
+      .join('')}</div></div>`
+  }
+  const megaNombre = (x) => {
+    const m = (ultimo?.cat?.criaturas?.[x.nombre]?.megas || []).find((y) => y.piedra === x.objeto)
+    return m ? `<b class="ar-mega-n">${e(m.nombre)}</b>` : ''
+  }
   function equipos(s) {
     return `<section class="ar-equipos" aria-labelledby="ar-eq-t">
-   <div class="ar-sec-cab"><div><h3 id="ar-eq-t">Mis equipos de Combates</h3><p>Empieza con seis Pokémon de Champions ya preparados y cambia lo que quieras. Puedes importar texto desde el editor.</p></div>${botonH('nuevo', `${ico('mas')}Crear equipo`, '', 'class="go"')}</div>
+   <div class="ar-sec-cab"><div><h3 id="ar-eq-t">Mis equipos de Combates</h3><p>Crea el equipo con el mismo creador de la pestaña Equipos y úsalo aquí, o empieza con seis Pokémon ya preparados.</p></div><div class="ar-fila">${botonH('crearApp', `${ico('mas')}Crear equipo`, '', 'class="go"')}${botonH('nuevo', `${ico('espadas')}Equipo preparado`, '', 'class="ar-sec"')}</div></div>
+   ${deLaPagina(s)}
    <div class="ar-equipos-l">${
      s.equipos
        .map(
@@ -981,9 +1116,21 @@ const VistaArena = (() => {
     viento: 'Viento Afín',
     reflejo: 'Reflejo',
     pantalla: 'Pantalla de Luz',
+    arena: 'Tormenta de arena',
+    nieve: 'Nieve',
+    turbulencia: 'Turbulencias',
+    psíquico: 'Campo Psíquico',
+    niebla: 'Campo de Niebla',
+    velo: 'Velo Aurora',
+    rocas: 'Trampa Rocas',
+    púas: 'Púas',
+    toxipúas: 'Púas Tóxicas',
+    red: 'Red Viscosa',
+    velosagrado: 'Velo Sagrado',
+    neblina: 'Neblina',
   }
   // Las clases de CSS de clima y terreno usan nombres sin tildes.
-  const claseCond = (n) => ({ hierba: 'pradera', eléctrico: 'carga' })[n] || n
+  const claseCond = (n) => ({ hierba: 'pradera', eléctrico: 'carga', psíquico: 'psiquico', púas: 'puas', toxipúas: 'toxipuas' })[n] || n
   function placa(x, l, k, antes, propio) {
     const mods = Object.entries(x.mod || {}).filter(([, v]) => v)
     const v = x.vida ?? 0
@@ -993,10 +1140,10 @@ const VistaArena = (() => {
     <div class="ar-placa-pie"><span class="ar-pct" data-v="${v}">${antes ?? v} %</span>${x.stats ? `<span class="ar-ps">${x.ps}/${x.stats[0]} PS</span>` : ''}
     ${x.estado ? `<span class="ar-alt ar-alt-${e(x.estado.normalize('NFD').replace(/[^a-z]/gi, ''))}">${e(x.estado)}</span>` : ''}
     ${mods.map(([kk, vv]) => `<span class="ar-mod ${vv > 0 ? 'sube' : 'baja'}" title="${e(NOMBRE_ST[kk] || kk)} ${vv > 0 ? '+' : ''}${vv}">${e(cortas[kk] || kk)} ${vv > 0 ? '▲' : '▼'}${Math.abs(vv)}</span>`).join('')}
-    ${x.transformado ? `<span class="ar-forma-chip">${ico('forma')}${e(x.forma || 'Transformado')}</span>` : ''}</div></div>`
+    ${x.mega ? `<span class="ar-forma-chip">${ico('forma')}Mega</span>` : x.transformado ? `<span class="ar-forma-chip">${ico('forma')}Transformado</span>` : ''}</div></div>`
   }
   function puesto(x, l, k, pos, vista, extra = '') {
-    return `<div class="ar-puesto ${x.transformado ? 'ar-transformado' : ''} ${extra}" data-pos="${pos}" data-lado="${l}" data-puesto="${k}" data-nombre="${e(x.nombre)}" style="--t:${tipoDe(x.tipos).c}">
+    return `<div class="ar-puesto ${x.mega || x.transformado ? 'ar-transformado' : ''} ${extra}" data-pos="${pos}" data-lado="${l}" data-puesto="${k}" data-nombre="${e(x.nombre)}" style="--t:${tipoDe(x.tipos).c}">
     <i class="ar-sombra"></i><div class="ar-sprite">${criatura(x, vista)}</div></div>`
   }
   // Los seis Pokémon de cada entrenador, en pequeño, dentro del campo.
@@ -1118,7 +1265,7 @@ const VistaArena = (() => {
         const h = x.habilidad && s.cat.habilidades[x.habilidad]
         return `<article class="ar-hoja-f" style="--t:${tipoDe(x.tipos).c}">
         <div class="ar-hoja-cab"><span class="ar-mini">${criatura(x)}</span><div><b>${e(x.nombre)}</b><span class="ar-tipos">${insigniaTipo(x.tipos)}</span>${x.vida !== undefined ? `<small>${x.vida} % de PS${x.estado ? ' · ' + e(x.estado) : ''}</small>` : ''}</div></div>
-        <dl><dt>Objeto</dt><dd>${e(x.objeto || 'Sin revelar')}${x.objUsado ? ' (gastado)' : ''}</dd><dt>Habilidad</dt><dd>${e(x.habilidad || 'Sin revelar')}${h?.pendiente ? ' ' + pendienteMarca : ''}</dd>${x.naturaleza ? `<dt>Naturaleza</dt><dd>${e(x.naturaleza)}${nat?.length ? ' · +' + claves[nat[0]] + ' −' + claves[nat[1]] : ''}</dd>` : ''}<dt>Transformación</dt><dd>${x.forma ? insigniaTipo(x.forma) : 'Sin revelar'}</dd></dl>
+        <dl><dt>Objeto</dt><dd>${e(x.objeto || 'Sin revelar')}${x.objUsado ? ' (gastado)' : ''}</dd><dt>Habilidad</dt><dd>${e(x.habilidad || 'Sin revelar')}${h?.pendiente ? ' ' + pendienteMarca : ''}</dd>${x.naturaleza ? `<dt>Naturaleza</dt><dd>${e(x.naturaleza)}${nat?.length ? ' · +' + claves[nat[0]] + ' −' + claves[nat[1]] : ''}</dd>` : ''}${x.especie && x.especie !== x.nombre ? `<dt>Forma</dt><dd>${e(x.especie)}</dd>` : ''}</dl>
         <ul class="ar-hoja-movs">${[0, 1, 2, 3]
           .map((i) => {
             const m = movs[i],
@@ -1205,7 +1352,7 @@ const VistaArena = (() => {
     const ef = eficacias(a, rival, s)
       .map(([n, f]) => palabraEf(f) + ' contra ' + n + ' (×' + String(f).replace('.', ',') + ')')
       .join(' · ')
-    const nota = a.extra ? 'Efecto adicional: pendiente en el simulador, solo se aplica el daño.' : ''
+    const nota = ''
     return `<b>${e(m)}</b><span>${datos.map(e).join(' · ')}</span><span>${e(a.clase === 'estado' ? efectoEstado(a) : a.desc)}</span>${nota ? `<span class="ar-pend-t">${e(nota)}</span>` : ''}${ef ? `<span class="ar-ef">${e(ef)}</span>` : ''}`
   }
   const MOTIVO = ['Elección: tiene que repetir el mismo movimiento', 'No disponible este turno']
@@ -1246,7 +1393,7 @@ const VistaArena = (() => {
          .join('')}</div>${botonH('confirmar', `${ico('escudo')}Confirmar relevos`, '', 'class="go"')}</div></section>`
     }
     const activos = propio.campo.map((n, i) => (n === null ? null : i)).filter((i) => i !== null)
-    const forma = c.reglas.transformacion && !propio.usada
+    const mega = !propio.usada
     const pasos = activos
       .map((i, q) => {
         const x = propio.equipo[propio.campo[i]]
@@ -1269,7 +1416,7 @@ const VistaArena = (() => {
         return `<div class="ar-paso-p" data-i="${i}" ${q ? 'hidden' : ''}>
         <div class="ar-movs" role="group" aria-label="Movimientos de ${e(x.nombre)}">${movs}</div>
         <div class="ar-objetivos" hidden><h4>¿Contra quién?</h4><div class="ar-objetivos-l"></div>${local('anular-obj', 'Volver', 'class="ar-sec"')}</div>
-        <div class="ar-mando-extra">${forma ? `<label class="ar-check ar-forma-t"><input name="forma${i}" type="checkbox"><span>Transformar a</span>${insigniaTipo(x.forma)}</label>` : ''}
+        <div class="ar-mando-extra">${mega && x.megable ? `<label class="ar-check ar-forma-t ar-mega-t"><input name="mega${i}" type="checkbox"><span>Megaevolucionar</span>${megaNombre(x)}</label>` : ''}
         ${cambiar(i, 'Cambiar por')}</div></div>`
       })
       .join('')
@@ -1292,7 +1439,7 @@ const VistaArena = (() => {
           if (n === null) return ''
           const x = propio.equipo[n]
           const movs = x.movs.flatMap((m, j) => {
-            const a = s.cat.movimientos[m]
+            const a = { ...s.cat.movimientos[m], objetivo: x.objetivos?.[j] || s.cat.movimientos[m]?.objetivo }
             if (a.objetivo !== 'aliado' && a.objetivo !== 'rival') return [['m' + j, m + ' · ' + (OBJETIVOS[a.objetivo] || a.objetivo)]]
             const lado = a.objetivo === 'aliado' ? propio : rival
             return lado.campo.flatMap((p, k) =>
@@ -1335,7 +1482,7 @@ const VistaArena = (() => {
     if ((m = t.match(/^(.+) es inmune$/))) return 'A ' + m[1] + ' no le afecta.'
     if ((m = t.match(/^Fallo frente a (.+)$/))) return 'El ataque falla contra ' + m[1] + '.'
     if ((m = t.match(/^(.+) activa (.+)$/))) return m[1] + ' usa su ' + m[2] + '.'
-    if ((m = t.match(/^(.+) adopta (.+)$/))) return m[1] + ' se transforma en tipo ' + m[2] + '.'
+    if ((m = t.match(/^(.+) megaevoluciona en (.+)$/))) return m[1] + ' megaevoluciona en ' + m[2] + '.'
     if (/ lado \d$/.test(t)) return t.replace(/ (del |al )?lado (\d)$/, (_, p, n) => ' (' + lado(+n - 1) + ')') + '.'
     return t + (/[.:!?]$/.test(t) ? '' : '.')
   }
@@ -1484,7 +1631,7 @@ const VistaArena = (() => {
     if (!panel) return
     for (const b of $$('[data-ar="mov"]', panel)) b.setAttribute('aria-pressed', v[0] === 'm' && v[1] === b.dataset.j)
     for (const b of $$('[data-ar="banco"]', panel)) b.setAttribute('aria-pressed', v === 'c' + b.dataset.n)
-    const f = $(`[name="forma${i}"]`)
+    const f = $(`[name="mega${i}"]`)
     if (f) {
       f.disabled = v[0] === 'c'
       if (f.disabled) f.checked = false
@@ -1533,7 +1680,7 @@ const VistaArena = (() => {
       rival = c.lados[1 - c.yo]
     const x = propio.equipo[propio.campo[i]],
       m = x.movs[j],
-      a = ultimo.cat.movimientos[m]
+      a = { ...ultimo.cat.movimientos[m], objetivo: x.objetivos?.[j] || ultimo.cat.movimientos[m]?.objetivo }
     if (a.objetivo !== 'rival' && a.objetivo !== 'aliado') return ponAccion(i, 'm' + j)
     const lado = a.objetivo === 'rival' ? rival : propio,
       l = a.objetivo === 'rival' ? 1 - c.yo : c.yo
@@ -1722,8 +1869,8 @@ const VistaArena = (() => {
       }
       if (/^(modo|liga|hoja|bo)$/.test(t.name)) sincronizarJugar()
       if (/^accion\d$/.test(t.name)) resumen(t.name.slice(6))
-      if (/^forma\d$/.test(t.name) && t.checked)
-        for (const f of $$('[name^="forma"]')) if (f !== t) f.checked = false
+      if (/^mega\d$/.test(t.name) && t.checked)
+        for (const f of $$('[name^="mega"]')) if (f !== t) f.checked = false
       if (/^(naturaleza|habilidad|objeto|mov)\d/.test(t.name)) editorVivo(t.closest('.ar-puesto-ed'))
     })
     raiz.addEventListener('input', (ev) => {
@@ -1848,7 +1995,7 @@ const VistaArena = (() => {
       if ((m = t.match(/^(.+) es inmune$/))) return { k: 'inmune', n: m[1], t }
       if ((m = t.match(/^Fallo frente a (.+)$/))) return { k: 'fallo', n: m[1], t }
       if ((m = t.match(/^(.+) sufre (.+)$/))) return { k: 'sufre', n: m[1], estado: m[2], t }
-      if ((m = t.match(/^(.+) adopta (.+)$/))) return { k: 'forma', n: m[1], tipo: m[2], t }
+      if ((m = t.match(/^(.+) megaevoluciona en (.+)$/))) return { k: 'forma', n: m[1], tipo: m[2], t }
       if ((m = t.match(/^(.+) no puede actuar$/))) return { k: 'para', n: m[1], t }
       if ((m = t.match(/^(.+) activa (.+)$/))) return { k: 'activa', n: m[1], que: m[2], t }
       if (t === 'La protección falla') return { k: 'falla', t }
@@ -2091,5 +2238,5 @@ const VistaArena = (() => {
       }
     }
   }
-  return { pintar, carga, boton, e }
+  return { pintar, carga, boton, e, aCombate, escena }
 })()

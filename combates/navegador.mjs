@@ -130,7 +130,7 @@ async function abrir(ancho, nombre) {
   return p
 }
 try {
-  navegador = await chromium.launch({ channel: 'msedge', headless: true })
+  navegador = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : { channel: 'msedge', headless: true })
   const a = await abrir(320, 'Luz'),
     b = await abrir(1366, 'Roca')
   await accion(a, 'equipos').click()
