@@ -55,7 +55,7 @@ header>div>div:before{content:'';position:absolute;inset:0 auto 0 0;margin:auto;
 :root #in .hero .he h2{font-size:clamp(23px,6.85vw,38px);max-width:100%!important}
 :root #in .hero .he p{font-size:14px;line-height:1.42;max-width:34em}
 #in .hero .he .row{width:100%;gap:7px}#in .hero .he button{font-size:13px;min-height:45px;padding:0 6px;gap:5px;flex:auto;border-radius:13px}
-#in .pc7{display:none}#in{gap:12px}#saltos7 button{border:1px solid var(--lineV);font-size:13px}
+#in .pc7{display:none}#in{gap:12px}
 #bloques7>button{justify-content:flex-start;background:var(--soft);border:1px solid var(--lineV);gap:8px;font-size:13px;min-height:48px}
 #bloques7>button:after{margin-left:auto;color:var(--mut)}
 #bloques7>button[aria-expanded=true]{background:var(--chip);color:var(--ink)}
@@ -163,7 +163,7 @@ input[type=checkbox]{accent-color:var(--pri)}
  #busca4 input,#pick #pq{font-size:16px}
 }
 @media(max-width:759px){
- body:not([data-tab=inicio]) :is(#saltos7,#bloques7>button){display:none}
+ body:not([data-tab=inicio]) #bloques7>button{display:none}
  #eq2 .six .pk b{overflow-wrap:anywhere;white-space:normal}
  #eq2 .six .pk small{font-size:12px}
  #dl .editor4 .tabs4 button{font-size:13px}
@@ -179,11 +179,8 @@ input[type=checkbox]{accent-color:var(--pri)}
 
 /* Navegación sin cubrir los controles del escritorio */
 html{scroll-padding-bottom:calc(84px + env(safe-area-inset-bottom))}
-#saltos7 summary,.guia6 summary,#tipos6 summary{cursor:pointer;min-height:40px;padding:9px;font-weight:600;font-size:14px}
+.guia6 summary,#tipos6 summary{cursor:pointer;min-height:40px;padding:9px;font-weight:600;font-size:14px}
 @media(max-width:759px){
- body[data-tab=inicio] #saltos7{display:block;overflow:visible;padding:0}
- #saltos7 summary{color:var(--pri)}
- #saltos7 button{margin:2px;font-size:13px;padding:6px 10px}
  :root body[data-tab] #nav{width:100%;border-radius:16px 16px 0 0;background:var(--surface)}
  :root body[data-tab] #barra4{padding-bottom:8px}
  #busca4 input,#busca4 button{min-height:44px;padding-block:6px}

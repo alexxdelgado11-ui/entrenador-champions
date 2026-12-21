@@ -93,18 +93,19 @@ function verPartidas({z,balance,D,P,M,A,esc,nom,mov,tipo,ficha,ls,loc,toast,preg
   const rec=()=>{const c=balance.resultados,g=c.filter(p=>p.res==='G').length;if(c.length<2)return '';let r=0;for(const p of c){if(p.res!==c[0].res)break;r++}
    return `<div class="pt-rec"><div><b>${g} – ${c.length-g}</b><small>ganadas y perdidas</small></div><div><b>${Math.round(g/c.length*100)} %</b><small>de victorias</small></div>${r>1?`<div><b>${r}</b><small>${c[0].res==='G'?'victorias seguidas':'derrotas seguidas'}</small></div>`:''}<div class="pt-forma" role="img" aria-label="Últimas partidas">${c.slice(0,10).reverse().map(p=>`<i class="${p.res}"></i>`).join('')}</div></div>`};
   const fila=p=>{const s=p.riv.filter(r=>r?.m).map(r=>r.s),y=salen(p);return `<button class="hist pt-una" data-p="${esc(p.id)}"><span class="res ${p.res}">${p.res||'?'}</span><span class="pt-dos"><span class="pt-fila">${y.map(s=>ic(s,'',32)).join('')}<i>contra</i>${s.map(s=>ic(s,'',32)).join('')}</span><small>${esc(dia(p.ts))} · ${Math.max(1,...p.ev.map(e=>e.t))} turnos${p.ret?' · retirada':''}</small></span></button>`};
-  z.innerHTML=`<div class="pt-top"><h2>Tus partidas</h2><button class="pt-est" id="pt-est" aria-live="polite"></button></div>
+  const usado=LOCAL||ls.g('partidas-pc',null)!==null||L.some(p=>!p.vi);
+  z.innerHTML=`<div class="pt-top"><h2>Tus partidas</h2>${usado?'<button class="pt-est" id="pt-est" aria-live="polite"></button>':''}</div>
   <div class="pt-traer"><a class="bt v" id="pt-pc" href="${href}"><b>Traer las partidas del panel</b><small>En el ordenador de OBS</small></a><button class="go" id="pt-vb"><b>Subir una grabación</b><small>Un vídeo del móvil</small></button><input type="file" id="pt-v" accept="video/*" hidden></div>
   ${rec()}${balance.html}${L.length?`<h3>${L.length===1?'1 partida guardada':`${L.length} partidas guardadas`}</h3><div class="pt-lista" data-nt>${L.slice(0,todas?999:10).map(fila).join('')}</div>${L.length>10&&!todas?'<button class="mas" id="pt-mas">Ver más</button>':''}`
   :'<div class="box"><h3>Todavía no hay partidas del panel o de vídeo</h3><p>Juega una con el panel encendido o sube una grabación.</p></div>'}
   <div class="pt-ayuda"><details id="pt-ay"><summary>Cómo instalar el lector</summary><p>Se instala una vez en el ordenador de OBS y guarda cada partida al acabar.</p><p><a href="#panel">Ver cómo se instala</a></p>${LOCAL?'':`<p><a href="${href}">Abrir el lector de todas formas</a></p>`}</details>
   <details><summary>Cómo grabar la pantalla</summary><ol class="ul"><li><b>iPhone:</b> abre el Centro de control, toca el botón de grabar y entra al juego. Al acabar, toca la marca roja de arriba y «Detener».</li><li><b>Android:</b> baja los ajustes rápidos, toca «Grabar pantalla» y entra al juego. Al acabar, para la grabación desde el aviso.</li><li>Graba tal como juegas, también con el móvil en vertical. No hace falta girar ni recortar el vídeo.</li><li>El juego, en español. Empieza a grabar antes de elegir tus cuatro.</li></ol><p>El vídeo se lee en tu dispositivo y no se envía a ningún sitio.</p></details></div>
   <div class="pt-otras"><h3>Más herramientas</h3><div class="row"><button data-ot="antes">Elegir mis cuatro</button><button data-ot="despues">Apuntar un combate</button><button data-ot="historial">Mis datos</button></div></div>`;
-  const est=$('#pt-est'),pon=e=>{lector8=e;est.dataset.e=e;est.textContent=TX[e]},mira=async pulsa=>{if(pulsa)pon('');const e=await buscaLector(PC,LOCAL,pulsa);pon(e);return e};
-  pon(lector8);mira();est.onclick=()=>mira(1);
+  const est=$('#pt-est'),pon=e=>{lector8=e;if(!est)return;est.dataset.e=e;est.textContent=TX[e]},mira=async pulsa=>{if(pulsa)pon('');const e=await buscaLector(PC,LOCAL,pulsa);pon(e);return e};
+  if(est){pon(lector8);mira();est.onclick=()=>mira(1)}
   $('#pt-pc').onclick=async e=>{
    if(LOCAL){e.preventDefault();return trae()}
-   if(lector8!=='no')return;
+   if(est&&lector8!=='no')return;
    e.preventDefault();if(await mira(1)==='si'){location.href=href;return}
    toast('No encuentro el lector. Ábrelo en el ordenador de OBS.');$('#pt-ay').open=true;$('#pt-ay').scrollIntoView({block:'center',behavior:'smooth'})};
   z.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>abre(b.dataset.p));z.querySelectorAll('[data-ot]').forEach(b=>b.onclick=()=>otra(b.dataset.ot));
