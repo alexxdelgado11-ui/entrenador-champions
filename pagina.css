@@ -2268,3 +2268,22 @@ html:not(.solo-obs,.solo-mando,.en-vivo,.solo-panel,.presentacion) body[data-tab
 #dlg:has(#editaCaja):has(.buscaFicha){width:min(1100px,calc(100vw - 12px));height:auto;max-height:96dvh;margin:auto;border-radius:var(--rad);overflow:auto;padding:0}
 #dlg #dl:has(#editaCaja){display:block;height:auto;padding:clamp(8px,2vw,20px)}
 #dlg #editaCaja .resultadosFicha{max-height:min(430px,60dvh);overflow-y:auto}
+
+/* Mi equipo: recuadro compacto de debilidades y resistencias arriba a la derecha */
+#eq2 .cabEquipo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start}
+#eq2 .cabEquipoIzq{display:grid;gap:12px;min-width:0}
+#tiposEq{display:grid;gap:6px;padding:8px 10px;border-radius:14px;background:linear-gradient(160deg,#6634d6,#572ac4 45%,#3f1d9c);color:white;border:1px solid #8a63f0;max-width:230px}
+#tiposEq>div{display:grid;gap:4px}
+#tiposEq>div>b{font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+#tiposEq>div:first-child>b{color:#ffb3b3}
+#tiposEq>div:last-child>b{color:#b8f5a6}
+#tiposEq>div>span{display:flex;flex-wrap:wrap;gap:4px}
+#tiposEq small{color:#e6dcff;font-size:12px}
+.tipoMini{position:relative;display:grid;place-items:center;width:26px;height:26px;border-radius:7px;background:var(--c);box-shadow:inset 0 0 0 1px #ffffff40}
+.tipoMini img{width:18px;height:18px}
+.tipoMini b{position:absolute;right:-4px;bottom:-4px;min-width:14px;height:14px;padding:0 2px;border-radius:7px;background:#1b0f3f;color:white;font:700 10px/14px system-ui;text-align:center}
+@media(max-width:600px){
+ #eq2 .cabEquipo{grid-template-columns:1fr}
+ #tiposEq{max-width:none;grid-template-columns:1fr 1fr;gap:8px}
+
+}
