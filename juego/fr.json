@@ -3528,6 +3528,8 @@
  "falta su objeto": "objet manquant",
  "faltan datos": "données manquantes",
  "Equipo no enviado al panel": "Équipe non envoyée au panneau",
+ "No reconozco tu equipo": "Équipe non reconnue",
+ ": no está en tu equipo enviado": ": absent de l’équipe envoyée",
  "A los dos les faltan datos": "Données manquantes pour les deux",
  "El juego marca {} PS y tu equipo guardado, {}. Corrige sus puntos en Mi equipo.": "Le jeu affiche {} PV et votre équipe enregistrée, {}. Corrigez ses points dans Mon équipe.",
  "En el juego lleva": "Dans le jeu, il a",

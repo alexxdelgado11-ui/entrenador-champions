@@ -61,7 +61,7 @@ header{background:none;color:var(--ink);position:relative;z-index:2}header>div{p
 #idi{background:var(--soft);color:var(--ink);border:0;border-radius:99px;padding:6px 10px 6px 14px;font-size:14px}body[data-tab=inicio]:has(.hero) header{position:absolute;inset:0 0 auto;color:#fff}body[data-tab=inicio]:has(.hero) header small{color:#d9caff}body[data-tab=inicio]:has(.hero) #idi{background:#3f17ad;color:#fff}
 /* botones con cuerpo */
 button{border-radius:14px}button.go,a.bt.v,.po.lim button{background:var(--lima);color:#1b0a3d;font-weight:800;border-radius:99px;box-shadow:inset 0 -5px 0 #8fc52a,inset 0 2px 0 #e4ffa6;padding-bottom:12px;transition:transform .08s,box-shadow .08s}
-button.go:active,a.bt.v:active,.po.lim button:active{transform:translateY(3px);box-shadow:inset 0 -2px 0 #8fc52a}.box button.go{background:var(--lima)}
+.box button.go{background:var(--lima)}
 .box button,a.bt{background:var(--chip)}a.bt{border-radius:99px}a.bt.v{background:var(--lima)}.box button.lk{background:none}.tg{border-radius:99px}.et{border-radius:99px;background:var(--chip)}
 .box input,.box select,.box textarea,input,select,textarea{background:var(--bg);border-radius:14px}
 .seg{border-radius:99px;padding:5px;gap:2px}.seg.wr{border-radius:26px}.seg button{border-radius:99px}.seg button[aria-pressed=true],.ch button[aria-pressed=true]{background:var(--plum);color:#fff}.box .seg{background:var(--chip)}.ch button{border-radius:99px;background:var(--soft)}
@@ -166,8 +166,8 @@ button,a.bt,.box,.card,[role="button"]{transition:transform .18s ease,box-shadow
  button.go:not(:disabled):hover{transform:translateY(-3px) scale(1.03)}
  .box:hover,.card:hover{transform:translateY(-3px) scale(1.01);box-shadow:0 12px 26px rgb(0 0 0/.14)}
 }
-button:not(:disabled):active,a.bt:active,.box:active,.card:active{transform:scale(.93);filter:brightness(1.12);box-shadow:0 2px 8px rgb(0 0 0/.22)}
-@media(prefers-reduced-motion:reduce){button,a.bt,.box,.card,[role="button"]{transition:none}button:hover,a.bt:hover,.box:hover,.card:hover,button:active,a.bt:active,.box:active,.card:active{transform:none}}
+
+@media(prefers-reduced-motion:reduce){button,a.bt,.box,.card,[role="button"]{transition:none}button:hover,a.bt:hover,.box:hover,.card:hover{transform:none}}
 
 /* Imágenes: Pokémon en la canica, logos de tipo y categoría, y objetos */
 .f .pkimg{position:absolute;inset:0;margin:auto;width:92%;height:92%}

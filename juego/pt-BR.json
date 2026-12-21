@@ -3528,6 +3528,8 @@
  "falta su objeto": "falta o item",
  "faltan datos": "faltam dados",
  "Equipo no enviado al panel": "Equipe não enviada ao painel",
+ "No reconozco tu equipo": "Equipe não reconhecida",
+ ": no está en tu equipo enviado": ": não está na equipe enviada",
  "A los dos les faltan datos": "Faltam dados dos dois",
  "El juego marca {} PS y tu equipo guardado, {}. Corrige sus puntos en Mi equipo.": "O jogo mostra {} PS e sua equipe salva, {}. Corrija os pontos em Minha equipe.",
  "En el juego lleva": "No jogo ele tem",
