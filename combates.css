@@ -1840,48 +1840,30 @@
 #arena .ar-transformado .ar-sombra {
   background: radial-gradient(closest-side, color-mix(in srgb, var(--t) 70%, #000), #0000);
 }
-#arena .ar-espera-entrada {
-  opacity: 0;
-}
-#arena .ar-fantasma {
-  z-index: 6;
-}
 #arena .ar-a-entra .ar-sprite {
   animation:
     ar-entra calc(0.65s * var(--vel)) cubic-bezier(0.2, 1.4, 0.4, 1) both,
     ar-espera 2.8s 0.65s ease-in-out infinite;
-}
-#arena .ar-a-retira .ar-sprite {
-  animation: ar-retira calc(0.4s * var(--vel)) ease-in forwards;
-}
-#arena .ar-a-cae .ar-sprite {
-  animation: ar-cae calc(0.9s * var(--vel)) ease-in forwards;
-}
-#arena .ar-a-cae .ar-sombra,
-#arena .ar-a-retira .ar-sombra {
-  animation: ar-fuera 0.5s forwards;
 }
 #arena .ar-a-forma .ar-sprite {
   animation:
     ar-forma calc(1.1s * var(--vel)) ease-out both,
     ar-espera 2.8s 1.1s ease-in-out infinite;
 }
-#arena .ar-sale {
-  animation: ar-fuera calc(0.6s * var(--vel)) forwards;
-}
-#arena .ar-apuntable .ar-sprite {
-  filter: drop-shadow(0 0 6px var(--lima)) drop-shadow(0 0 14px var(--lima));
-}
-#arena .ar-diana {
+/* El objetivo se puede pulsar directamente sin anillos ni destellos. */
+#arena .ar-escena button.ar-diana,
+#arena .ar-escena button.ar-diana:hover,
+#arena .ar-escena button.ar-diana:active {
   position: absolute;
-  inset: 4%;
-  min-height: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   padding: 0;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, transparent 70%, #bdf04f55 72%, transparent 76%);
-  border: 3px solid var(--lima);
-  cursor: crosshair;
-  animation: ar-diana 1s ease-in-out infinite;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  opacity: 0;
+  cursor: pointer;
 }
 
 /* Placas de nombre, nivel y vida sobre cada criatura */
@@ -2102,6 +2084,7 @@
   opacity: 0;
   pointer-events: none;
 }
+#arena .ar-texto:empty {display:none}
 #arena .ar-texto.ver {
   animation: ar-texto 0.25s ease-out forwards;
 }
@@ -3358,11 +3341,11 @@
     transform: scale(1);
   }
 }
-@keyframes ar-diana {
-  50% {
-    transform: scale(0.92);
-    opacity: 0.7;
-  }
+@keyframes ar-actualiza-ps {
+  from { width: var(--desde); }
+}
+#arena .ar-vida i {
+  animation: ar-actualiza-ps .45s ease-out;
 }
 @keyframes ar-texto {
   from {
@@ -4218,12 +4201,6 @@
 }
 
 /* Quién recibe la orden y quién actúa */
-#arena .ar-puesto.ar-ordena .ar-sprite {
-  filter: drop-shadow(0 0 6px var(--lima)) drop-shadow(0 6px 4px #0005);
-}
-#arena .ar-puesto.ar-ordena .ar-sombra {
-  background: radial-gradient(closest-side, #bdf04fb0, #bdf04f00);
-}
 #arena .ar-hud .ar-placa.ar-ordena,
 #arena .ar-hud:has(.ar-ordena) .ar-placa {
   border-color: var(--lima);
@@ -4232,7 +4209,7 @@
     0 4px 14px #0005;
 }
 #arena .ar-puesto.ar-actua .ar-sprite {
-  filter: drop-shadow(0 0 8px #fff) drop-shadow(0 0 18px #ffd166);
+  filter: drop-shadow(0 0 6px #ffffff80);
 }
 #arena .ar-hud.ar-actua {
   transform: scale(1.04);
@@ -4787,21 +4764,24 @@
     right: 8px;
     bottom: calc(8px + var(--hud-h) + 6px);
   }
-  #arena [data-pos='r0'],
-  #arena [data-pos='r1'] {
-    bottom: auto;
-    top: max(calc(8px + var(--hud-h) + 4px), calc(58cqh - var(--rs)));
+  #arena .ar-escena .ar-puesto[data-pos^="p"] {
+    left: 2cqw;
+    bottom: calc(var(--hud-h) + 14px);
+    width: min(22cqw, 33cqh);
   }
-  #arena [data-pos='r1'] {
-    top: max(calc(var(--hud-h)), calc(54cqh - var(--rs)));
+  #arena .ar-escena .ar-puesto[data-pos="p1"] {left: 25cqw}
+  #arena .ar-escena .ar-puesto[data-pos^="r"] {
+    left: 52cqw;
+    bottom: min(47cqh, calc(100cqh - var(--hud-h) - 14px - min(21cqw, 32cqh)));
+    width: min(21cqw, 32cqh);
   }
-  #arena [data-pos='p0'],
-  #arena [data-pos='p1'] {
-    bottom: calc(var(--hud-h) - 4px);
-  }
-  #arena [data-pos='p1'] {
-    bottom: calc(var(--hud-h) - 12px);
-  }
+  #arena .ar-escena .ar-puesto[data-pos="r1"] {left: 76cqw}
+  #arena .ar-lado {max-width: 46cqw; padding-inline: 3px}
+  #arena .ar-lado :is(.ar-avatar, b, .ar-tu) {display:none}
+  #arena .ar-ficha {width: min(6.6cqw, 23px); height: min(6.6cqw, 23px)}
+  #arena .ar-ficha .ar-mini {width: 100%;height:100%}
+  #arena .ar-texto {font-size:12px; padding: 5px 8px; max-width: 44cqw; left: 26%; top: 43%}
+  #arena .ar-escena .ar-lado .ar-fichas {gap:2px; margin:0}
   #arena .ar-condiciones {
     left: auto;
     right: 8px;
@@ -5079,9 +5059,68 @@
   gap: 6px;
   align-items: center;
 }
-#arena .ar-pagina {
-  margin-bottom: 14px;
+/* Equipos locales y copias online */
+#arena .ar-equipos .ar-sec-cab > .ar-fila {
+  display: flex;
+  flex: 0 1 auto;
+  gap: 8px;
+}
+#arena .ar-equipos .ar-equipos-l {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+  gap: 16px;
+}
+#arena .ar-equipos .ar-equipos-l:empty {display:none}
+#arena .ar-equipos .ar-equipo {
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 14px;
+  padding: clamp(12px, 1.6vw, 20px);
+  border: 1px solid var(--lineV);
+  background: var(--soft);
+  border-radius: 18px;
+}
+#arena .ar-equipos .ar-seis {gap: 8px}
+#arena .ar-equipos .ar-seis small {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  text-align: center;
+}
+#arena .ar-equipos .ar-seis .ar-mini {max-width: 64px}
+#arena .ar-equipos h4 {margin: 0}
+#arena .ar-titulo-equipo {display:flex; align-items:center; justify-content:space-between; gap:8px}
+#arena .ar-titulo-equipo h4 {font-size: 19px; overflow-wrap:anywhere}
+#arena .ar-titulo-equipo small {flex:none; padding: 4px 10px; border-radius: 12px; background:var(--chip)}
+#arena .ar-equipo-p .go {width:100%; min-height:44px}
+#arena .ar-equipos .ar-equipo {container-type: inline-size}
+@container (max-width: 420px) {
+  #arena .ar-equipos .ar-seis {grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 #arena .ar-pagina > h4 {
   margin: 0 0 10px;
 }
+
+/* El espacio de cada puesto limita la escala, incluso en pantallas bajas. */
+#arena .ar-puesto[data-pos^="p"] {width:min(var(--ps), 23cqw)}
+#arena .ar-puesto[data-pos^="r"] {width:min(var(--rs), 22cqw)}
+#arena .ar-puesto[data-tam="pequeno"] {--escala: .58}
+#arena .ar-puesto[data-tam="mediano"] {--escala: .8}
+#arena .ar-puesto[data-tam="grande"] {--escala: 1}
+#arena .ar-puesto .ar-sprite .ar-pk, #arena .ar-puesto .ar-sombra {
+  scale: var(--escala, 1);
+  transform-origin: 50% 100%;
+}
+#arena .ar-mando .ar-cambiar {display:grid; grid-template-columns:minmax(0,1fr)}
+#arena .ar-mando .ar-cambiar-l {
+  display:grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(115px, 100%), 1fr));
+  overflow:visible;
+}
+#arena .ar-mando .ar-banco {min-width:0; min-height:44px; width:100%}
+#arena .ar-relevos .ar-banco {min-height:52px}
+#arena .ar-mando .ar-banco b {white-space:normal; overflow-wrap:anywhere}
+#arena .ar-relevos [data-resumen] {font-size:12px; color:var(--mut)}
+#arena .ar-relevos .ar-banco[aria-pressed=true] {outline:2px solid currentColor; outline-offset:-3px}
+#arena .ar-relevos .ar-paso-p {min-width:0}

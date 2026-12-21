@@ -909,11 +909,11 @@ const VistaArena = (() => {
     const lista = s.app.equipos()
     if (!lista.length)
       return `<p class="box ar-vacio">En la pestaña Equipos aún no tienes equipos guardados. Pulsa «Crear equipo» para hacer uno igual que allí; al volver aparecerá aquí para usarlo.</p>`
-    return `<div class="box ar-pagina"><h4>Tus equipos de la pestaña Equipos</h4><div class="ar-equipos-l">${lista
+    return `<div class="ar-pagina"><h4>Guardados en Equipo</h4><div class="ar-equipos-l">${lista
       .map((t, i) => {
         const x = aCombate(s.cat, t, s.app)
         const listo = x.datos.length === 6
-        return `<article class="ar-equipo ar-equipo-p"><h4>${e(x.nombre)}</h4><div class="ar-seis">${x.datos
+        return `<article class="box ar-equipo ar-equipo-p"><div class="ar-titulo-equipo"><h4>${e(x.nombre)}</h4><small>${x.datos.length} / 6</small></div><div class="ar-seis">${x.datos
           .map((d) => `<span title="${e(d.nombre)}"><span class="ar-mini">${criatura(d)}</span><small>${e(d.nombre)}</small></span>`)
           .join('')}</div>${listo ? botonH('deApp', `${ico('espadas')}Usar en Combates`, i, 'class="go"') : '<small>Necesita seis Pokémon para combatir.</small>'}</article>`
       })
@@ -925,8 +925,9 @@ const VistaArena = (() => {
   }
   function equipos(s) {
     return `<section class="ar-equipos" aria-labelledby="ar-eq-t">
-   <div class="ar-sec-cab"><div><h3 id="ar-eq-t">Mis equipos de Combates</h3><p>Crea el equipo con el mismo creador de la pestaña Equipos y úsalo aquí, o empieza con seis Pokémon ya preparados.</p></div><div class="ar-fila">${botonH('crearApp', `${ico('mas')}Crear equipo`, '', 'class="go"')}${botonH('nuevo', `${ico('espadas')}Equipo preparado`, '', 'class="ar-sec"')}</div></div>
+   <div class="ar-sec-cab"><div><h3 id="ar-eq-t">Mis equipos de Combates</h3><p>Elige un equipo para jugar. Los cambios en Combates se guardan en una copia.</p></div><div class="ar-fila">${botonH('crearApp', `${ico('mas')}Crear equipo`, '', 'class="go"')}${botonH('nuevo', `${ico('espadas')}Equipo preparado`, '', 'class="ar-sec"')}</div></div>
    ${deLaPagina(s)}
+   ${s.equipos.length ? '<h4>Guardados en Combates</h4>' : ''}
    <div class="ar-equipos-l">${
      s.equipos
        .map(
@@ -936,7 +937,7 @@ const VistaArena = (() => {
      <div class="ar-seis">${x.datos.map((d) => `<span title="${e(d.nombre)}"><span class="ar-mini">${criatura(d)}</span><small>${e(d.nombre)}</small></span>`).join('')}</div>
      <div class="ar-fila">${x.datos.every(d => s.cat.criaturas[d.nombre]) ? boton('usar', 'Jugar con este equipo', x.id, 'class="go"') : ''}${boton('editar', 'Editar', x.id, 'class="ar-sec"')}${boton('duplicar', 'Duplicar', x.id, 'class="ar-sec"')}${boton('eliminar', 'Eliminar', x.id, 'class="ar-sec ar-peligro"')}</div></article>`,
        )
-       .join('') || '<p class="box ar-vacio">Aún no tienes equipos. Crea el primero.</p>'
+       .join('')
    }</div></section>`
   }
   function social(s) {
@@ -1066,14 +1067,16 @@ const VistaArena = (() => {
     const v = x.vida ?? 0
     return `<div class="ar-placa ${propio ? 'ar-placa-yo' : ''}" data-lado="${l}" data-puesto="${k}" data-nombre="${e(x.nombre)}">
     <div class="ar-placa-cab"><b>${e(x.especie || x.nombre)}</b>${insigniaTipo(x.tipos, true)}<span class="ar-nv">Nv. 50</span></div>
-    <div class="ar-vida" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}" aria-label="PS de ${e(x.nombre)}" data-nivel="${barra(antes ?? v)}"><i style="width:${antes ?? v}%" data-v="${v}"></i></div>
-    <div class="ar-placa-pie"><span class="ar-pct" data-v="${v}">${antes ?? v} %</span>${x.stats ? `<span class="ar-ps">${x.ps}/${x.stats[0]} PS</span>` : ''}
+    <div class="ar-vida" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}" aria-label="PS de ${e(x.nombre)}" data-nivel="${barra(v)}"><i style="width:${v}%;--desde:${antes ?? v}%"></i></div>
+    <div class="ar-placa-pie"><span class="ar-pct">${v} %</span>${x.stats ? `<span class="ar-ps">${x.ps}/${x.stats[0]} PS</span>` : ''}
     ${x.estado ? `<span class="ar-alt ar-alt-${e(x.estado.normalize('NFD').replace(/[^a-z]/gi, ''))}">${e(x.estado)}</span>` : ''}
     ${mods.map(([kk, vv]) => `<span class="ar-mod ${vv > 0 ? 'sube' : 'baja'}" title="${e(NOMBRE_ST[kk] || kk)} ${vv > 0 ? '+' : ''}${vv}">${e(cortas[kk] || kk)} ${vv > 0 ? '▲' : '▼'}${Math.abs(vv)}</span>`).join('')}
     ${x.mega ? `<span class="ar-forma-chip">${ico('forma')}Mega</span>` : x.transformado ? `<span class="ar-forma-chip">${ico('forma')}Transformado</span>` : ''}</div></div>`
   }
   function puesto(x, l, k, pos, vista, extra = '') {
-    return `<div class="ar-puesto ${x.mega || x.transformado ? 'ar-transformado' : ''} ${extra}" data-pos="${pos}" data-lado="${l}" data-puesto="${k}" data-nombre="${e(x.nombre)}" style="--t:${tipoDe(x.tipos).c}">
+    // Tres escalas visuales, con el mismo punto de apoyo al cambiar de forma.
+    const tam = x.altura < 0.9 ? 'pequeno' : x.altura >= 1.7 ? 'grande' : 'mediano'
+    return `<div class="ar-puesto ${x.mega || x.transformado ? 'ar-transformado' : ''} ${extra}" data-tam="${tam}" data-pos="${pos}" data-lado="${l}" data-puesto="${k}" data-nombre="${e(x.nombre)}" style="--t:${tipoDe(x.tipos).c}">
     <i class="ar-sombra"></i><div class="ar-sprite">${criatura(x, vista)}</div></div>`
   }
   // Los seis Pokémon de cada entrenador, en pequeño, dentro del campo.
@@ -1117,12 +1120,7 @@ const VistaArena = (() => {
         const pos = fila + k,
           vista = fila === 'r' ? 'frente' : 'espalda'
         const pn = prev ? prev.campo[k] : n
-        // El Pokémon que se va o cae se queda un momento para poder animar su salida.
-        if (anterior && pn !== null && pn !== n) {
-          const vieja = prev.equipo[pn]
-          sprites += puesto(vieja, l, k, pos, vista, 'ar-fantasma')
-          placas += `<div class="ar-hud ar-hud-${pos} ar-fantasma">${placa(vieja, l, k, vieja.vida, l === c.yo)}</div>`
-        }
+        // La escena refleja la última versión, incluso si se interrumpe el registro.
         if (n === null) {
           if (c.fase === 'relevo' && lado.faltan?.includes(k)) sprites += `<div class="ar-vacio-p" data-pos="${pos}" aria-hidden="true"></div>`
           return
@@ -1130,8 +1128,8 @@ const VistaArena = (() => {
         const x = lado.equipo[n],
           antes = anterior && pn === n ? prev.equipo[n].vida : undefined
         const nuevo = anterior && pn !== n
-        sprites += puesto(x, l, k, pos, vista, nuevo ? 'ar-espera-entrada' : '')
-        placas += `<div class="ar-hud ar-hud-${pos} ${nuevo ? 'ar-espera-entrada' : ''}">${placa(x, l, k, antes, l === c.yo)}</div>`
+        sprites += puesto(x, l, k, pos, vista, nuevo ? 'ar-a-entra' : '')
+        placas += `<div class="ar-hud ar-hud-${pos}">${placa(x, l, k, antes, l === c.yo)}</div>`
       })
     }
     const cambioClima = anterior && anterior.clima?.nombre !== c.clima?.nombre
@@ -1258,7 +1256,7 @@ const VistaArena = (() => {
     </section>`
   }
   function esperando(c, propio) {
-    return `<div class="box ar-espera-rival" role="status"><span class="ar-puntos" aria-hidden="true"><i></i><i></i><i></i></span><p>Órdenes enviadas. Esperando al rival…</p>${c.fase === 'relevo' && !propio.faltan.length ? '' : botonH('anular', `${ico('atras')}Cambiar mis órdenes`, '', 'class="ar-sec"')}</div>`
+    return `<div class="box ar-espera-rival" role="status"><span class="ar-puntos" aria-hidden="true"><i></i><i></i><i></i></span><p>${propio.espera ? 'El rival está eligiendo su relevo…' : 'Órdenes enviadas. Esperando al rival…'}</p>${c.fase === 'relevo' && !propio.faltan.length ? '' : botonH('anular', `${ico('atras')}Cambiar mis órdenes`, '', 'class="ar-sec"')}</div>`
   }
   // Eficacia de un ataque contra cada rival en el campo, en palabras sencillas.
   function eficacias(a, rival, s) {
@@ -1306,11 +1304,11 @@ const VistaArena = (() => {
             .join('')}</div></div>`
         : `<p class="ar-sin-reserva">No quedan reservas para cambiar.</p>`
     if (c.fase === 'relevo') {
-      return `<section class="ar-mando" aria-labelledby="ar-mando-t"><div class="ar-mando-cab"><h3 id="ar-mando-t">¿Quién entra al campo?</h3></div>
+      return `<section class="ar-mando ar-relevos" aria-labelledby="ar-mando-t"><div class="ar-mando-cab"><h3 id="ar-mando-t">Elige ${propio.faltan.length === 1 ? 'un relevo' : 'dos relevos'}</h3></div>
        ${propio.campo
          .map((n, i) =>
            propio.faltan.includes(i)
-             ? `<div class="ar-paso-p" data-i="${i}">${cambiar(i, 'Relevo para el puesto ' + (i === 0 ? 'izquierdo' : 'derecho'))}</div>`
+             ? `<div class="ar-paso-p" data-i="${i}">${cambiar(i, i === 0 ? 'Puesto izquierdo' : 'Puesto derecho')}<small data-resumen="${i}" aria-live="polite"></small></div>`
              : '',
          )
          .join('')}
@@ -1322,7 +1320,7 @@ const VistaArena = (() => {
          )
          .join('')}</div>${botonH('confirmar', `${ico('escudo')}Confirmar relevos`, '', 'class="go"')}</div></section>`
     }
-    const activos = propio.campo.map((n, i) => (n === null ? null : i)).filter((i) => i !== null)
+    const activos = propio.campo.map((n, i) => (n === null || propio.equipo[n].pasivo ? null : i)).filter((i) => i !== null)
     const mega = !propio.usada
     const pasos = activos
       .map((i, q) => {
@@ -1330,15 +1328,16 @@ const VistaArena = (() => {
         const bloq = x.bloqueados || []
         const movs = x.movs
           .map((m, j) => {
-            const a = s.cat.movimientos[m],
+            const a = { clase: 'estado', ...s.cat.movimientos[m], objetivo: x.objetivos?.[j] || s.cat.movimientos[m]?.objetivo },
               t = tipoDe(a.tipo),
               pid = `ar-pop-${i}-${j}`
             const efs = eficacias(a, rival, s)
             const mejor = efs.length ? Math.max(...efs.map(([, f]) => f)) : null
             const pista =
               mejor == null ? '' : mejor >= 2 ? '<span class="ar-pista sube">Muy eficaz</span>' : mejor === 0 ? '<span class="ar-pista baja">No afecta</span>' : mejor < 1 ? '<span class="ar-pista baja">Poco eficaz</span>' : ''
-            const no = bloq.includes(j)
-            return `<div class="ar-celda"><button type="button" class="ar-mov" data-ar="mov" data-i="${i}" data-j="${j}" aria-pressed="false" aria-describedby="${pid}" style="--t:${t.c}" ${no ? `disabled title="${e(x.objeto?.includes('Elección') ? MOTIVO[0] : MOTIVO[1])}"` : ''}>
+            const sinAliado = a.objetivo === 'aliado' && propio.campo[1 - i] == null
+            const no = bloq.includes(j) || sinAliado
+            return `<div class="ar-celda"><button type="button" class="ar-mov" data-ar="mov" data-i="${i}" data-j="${j}" aria-pressed="false" aria-describedby="${pid}" style="--t:${t.c}" ${no ? `disabled title="${e(sinAliado ? 'No hay compañero en el campo' : x.objeto?.includes('Elección') ? MOTIVO[0] : MOTIVO[1])}"` : ''}>
             <b>${e(m)}</b><span class="ar-mov-pie"><span class="ar-tipo" style="--t:${t.c}">${e(a.tipo)}</span><span class="ar-cat">${e(a.clase[0].toUpperCase() + a.clase.slice(1))}${a.potencia ? ' · ' + a.potencia : ''}</span>${pista}</span></button>
             <div class="ar-pop" role="tooltip" id="${pid}">${detalleMov(m, a, rival, s)}</div></div>`
           })
@@ -1347,7 +1346,7 @@ const VistaArena = (() => {
         <div class="ar-movs" role="group" aria-label="Movimientos de ${e(x.nombre)}">${movs}</div>
         <div class="ar-objetivos" hidden><h4>¿Contra quién?</h4><div class="ar-objetivos-l"></div>${local('anular-obj', 'Volver', 'class="ar-sec"')}</div>
         <div class="ar-mando-extra">${mega && x.megable ? `<label class="ar-check ar-forma-t ar-mega-t"><input name="mega${i}" type="checkbox"><span>Megaevolucionar</span>${megaNombre(x)}</label>` : ''}
-        ${cambiar(i, 'Cambiar por')}</div></div>`
+        ${x.atrapado ? '<small>No puede cambiar mientras esté atrapado.</small>' : cambiar(i, 'Cambiar por')}</div></div>`
       })
       .join('')
     const pestañas = activos
@@ -1366,7 +1365,7 @@ const VistaArena = (() => {
       ${pasos}
       <div class="ar-revision" aria-label="Confirmar órdenes"><div class="ar-selects" hidden>${propio.campo
         .map((n, i) => {
-          if (n === null) return ''
+          if (!activos.includes(i)) return ''
           const x = propio.equipo[n]
           const movs = x.movs.flatMap((m, j) => {
             const a = { ...s.cat.movimientos[m], objetivo: x.objetivos?.[j] || s.cat.movimientos[m]?.objetivo }
@@ -1570,6 +1569,8 @@ const VistaArena = (() => {
     const otros = $$('[name^="accion"]').filter((x) => x !== sel).map((x) => x.value)
     for (const b of $$('[data-ar="banco"]', panel))
       if (!b.hasAttribute('title')) b.disabled = otros.includes('c' + b.dataset.n)
+    const confirmar = $('.ar-relevos [data-accion="confirmar"]')
+    if (confirmar) confirmar.disabled = !v || otros.includes('') || otros.includes(v)
     $$('.ar-paso-t').forEach((b) => b.classList.toggle('hecho', !!accionSel(b.dataset.v)?.value))
   }
   function verPaso(i, enfocar = false) {
@@ -1584,10 +1585,9 @@ const VistaArena = (() => {
     const c = ultimo?.estado?.combate
     for (const el of $$('.ar-escena .ar-ordena')) el.classList.remove('ar-ordena')
     if (!c || c.yo < 0 || c.fase !== 'turno' || c.confirmado || i == null) return
-    for (const el of $$(`.ar-escena [data-lado="${c.yo}"][data-puesto="${i}"]:not(.ar-fantasma)`)) el.classList.add('ar-ordena')
+    for (const el of $$(`.ar-escena [data-lado="${c.yo}"][data-puesto="${i}"]`)) el.classList.add('ar-ordena')
   }
   function quitarDianas() {
-    $$('.ar-escena .ar-apuntable').forEach((p) => p.classList.remove('ar-apuntable'))
     $$('.ar-diana').forEach((d) => d.remove())
     for (const o of $$('.ar-objetivos')) o.hidden = true
   }
@@ -1595,7 +1595,7 @@ const VistaArena = (() => {
     const sel = accionSel(i)
     if (!sel) return
     sel.value = v
-    sel.dispatchEvent(new Event('change', { bubbles: true }))
+    for (const campo of $$('[name^="accion"]')) resumen(campo.name.slice(6))
     quitarDianas()
     sonar('clic')
     if (!v) return
@@ -1629,9 +1629,8 @@ const VistaArena = (() => {
       )
       .join('')
     for (const [k] of lista) {
-      const p = $(`.ar-escena .ar-puesto[data-lado="${l}"][data-puesto="${k}"]:not(.ar-fantasma)`)
+      const p = $(`.ar-escena .ar-puesto[data-lado="${l}"][data-puesto="${k}"]`)
       if (!p) continue
-      p.classList.add('ar-apuntable')
       p.insertAdjacentHTML(
         'beforeend',
         `<button type="button" class="ar-diana" data-ar="obj" data-i="${i}" data-v="m${j}${k}" tabindex="-1" aria-hidden="true"></button>`,
@@ -1686,7 +1685,7 @@ const VistaArena = (() => {
       else if (ar === 'mov') {
         if (b.dataset.largo) return delete b.dataset.largo
         elegirMov(i, Number(j))
-      } else if (ar === 'obj' || ar === 'banco') ponAccion(i, ar === 'banco' ? 'c' + n : v)
+      } else if (ar === 'obj' || ar === 'banco') ponAccion(i, ar === 'banco' ? (accionSel(i)?.value === 'c' + n ? '' : 'c' + n) : v)
       else if (ar === 'anular-obj') {
         quitarDianas()
         $(`.ar-paso-p:not([hidden]) .ar-mov`)?.focus()
@@ -1896,23 +1895,13 @@ const VistaArena = (() => {
       return [b.left - a.left + b.width / 2, b.top - a.top + b.height * 0.55, b.width]
     }
     const busca = (n, lado, evitar) => {
-      const l = $$('.ar-puesto', esc).filter((p) => p.dataset.nombre === n && !p.classList.contains('ar-ido'))
-      if (lado != null) return l.find((p) => p.dataset.lado === String(lado)) || l[0]
+      const l = $$('.ar-puesto', esc).filter((p) => p.dataset.nombre === n)
+      if (lado != null) return l.find((p) => p.dataset.lado === String(lado))
       return l.find((p) => p.dataset.lado !== evitar) || l[0]
     }
     const placaDe = (p) =>
       p && $(`.ar-placa[data-lado="${p.dataset.lado}"][data-puesto="${p.dataset.puesto}"][data-nombre="${CSS.escape(p.dataset.nombre)}"]`, esc)
     const hud = (p) => placaDe(p)?.parentElement
-    const vida = (p) => {
-      const pl = placaDe(p)
-      if (!pl) return
-      const i = $('.ar-vida i', pl),
-        pct = $('.ar-pct', pl),
-        v = Number(i.dataset.v)
-      i.style.width = v + '%'
-      i.parentElement.dataset.nivel = barra(v)
-      pct.textContent = v + ' %'
-    }
     const efecto = (clase, x, y, n = 10, ms = 1100, tam = 120) => {
       const d = document.createElement('div')
       d.className = 'ar-fx ' + clase
@@ -1940,18 +1929,6 @@ const VistaArena = (() => {
         { transform: 'translateX(-5px)', filter: 'brightness(1.8)' },
         { transform: 'translateX(0)', filter: 'brightness(1)' },
       ], { duration: D * 0.6 })
-    const revelar = (p) => {
-      p?.classList.remove('ar-espera-entrada')
-      hud(p)?.classList.remove('ar-espera-entrada')
-    }
-    const fantasmaEn = (lado, puesto) =>
-      $(`.ar-puesto.ar-fantasma[data-lado="${lado}"][data-puesto="${puesto}"]:not(.ar-ido)`, esc)
-    const quitarFantasma = (f, cae) => {
-      if (!f) return
-      f.classList.add(cae ? 'ar-a-cae' : 'ar-a-retira', 'ar-ido')
-      const h = $(`.ar-hud.ar-fantasma .ar-placa[data-lado="${f.dataset.lado}"][data-puesto="${f.dataset.puesto}"]`, esc)?.parentElement
-      if (h) h.classList.add('ar-sale')
-    }
     animando++
     let actor = null,
       mov = null
@@ -1974,10 +1951,6 @@ const VistaArena = (() => {
         if (p.k === 'entra') {
           const el = busca(p.n, p.lado)
           if (el) {
-            quitarFantasma(fantasmaEn(el.dataset.lado, el.dataset.puesto), false)
-            await pausa(D * 0.3)
-            revelar(el)
-            el.classList.add('ar-a-entra')
             const [x, y, w] = centro(el)
             efecto('ar-fx-entra', x, y, 12, 900, w)
             sonar('entra')
@@ -2035,7 +2008,6 @@ const VistaArena = (() => {
                 letrero('¡Golpe crítico!', obj, 'crit')
               }
               if (p.ef) letrero(p.ef === 'muy eficaz' ? '¡Muy eficaz!' : 'Poco eficaz', obj, p.ef === 'muy eficaz' ? 'eficaz' : 'poco')
-              vida(obj)
               sonar(p.crit ? 'critico' : 'golpe')
             } else if (p.k === 'protege') {
               efecto('ar-fx-escudo', x, y, 1, 900, w * 1.3)
@@ -2052,7 +2024,6 @@ const VistaArena = (() => {
           if (el) {
             const [x, y, w] = centro(el)
             efecto('ar-fx-cura', x, y, 12, 1300, w)
-            vida(el)
             letrero('Recupera PS', el, 'cura')
             sonar('cura')
           }
@@ -2069,16 +2040,10 @@ const VistaArena = (() => {
           const el = busca(p.n)
           if (el) {
             sacude(el, false)
-            vida(el)
           }
           await pausa(D * 0.6)
         } else if (p.k === 'cae') {
-          const el = busca(p.n)
-          if (el) {
-            el.classList.add('ar-a-cae', 'ar-ido')
-            hud(el)?.classList.add('ar-sale')
-            sonar('cae')
-          }
+          sonar('cae')
           await pausa(D * 1.1)
         } else if (p.k === 'forma') {
           const el = busca(p.n)
@@ -2110,9 +2075,6 @@ const VistaArena = (() => {
       animando--
       if (vigente()) {
         for (const el of $$('.ar-actua', esc)) el.classList.remove('ar-actua')
-        for (const f of $$('.ar-puesto.ar-fantasma:not(.ar-ido)', esc)) quitarFantasma(f, false)
-        for (const el of $$('.ar-espera-entrada', esc)) el.classList.remove('ar-espera-entrada')
-        for (const el of $$('.ar-puesto:not(.ar-fantasma)', esc)) vida(el)
         for (const z of $$('.ar-tras', esc)) z.classList.add('ver')
         texto.classList.remove('ver')
       }

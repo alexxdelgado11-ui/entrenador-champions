@@ -85,6 +85,8 @@ async function abrir(ancho, nombre) {
       assert.equal(r.request().postDataJSON().email, nombre + '@example.invalid')
       return r.fulfill({ json: { access_token: nombre, refresh_token: 'solo-pruebas', expires_in: 3600 } })
     }
+    if (process.env.IMAGENES && r.request().resourceType() === 'image' &&
+        ['play.pokemonshowdown.com', 'raw.githubusercontent.com', 'cdn.jsdelivr.net'].includes(u.hostname)) return r.continue()
     if (u.origin !== config.origen) return r.abort()
     if (u.pathname === '/') return r.continue()
     const ruta = u.pathname.slice(1) || 'index.html'
@@ -112,6 +114,20 @@ async function abrir(ancho, nombre) {
       {id:'prueba', rev:1, reg:'M-D', name:'Sol', mons}
     ])), mons)
   }
+  if (ancho !== 390) {
+    const mons = [
+      ['Farigiraf', 'sitrusberry', 'armortail', 'Calm', 'psychic helpinghand trickroom protect'],
+      ['Camerupt', '', 'solidrock', 'Quiet', 'protect ancientpower earthpower heatwave'],
+      ['Regieleki', 'choicespecs', 'transistor', 'Timid', 'explosion electroweb voltswitch thunderbolt'],
+      ['Floette-Eternal', '', 'flowerveil', 'Timid', 'protect psychic'],
+      ['Incineroar', '', 'intimidate', 'Adamant', 'protect fakeout'],
+      ['Rillaboom', '', 'overgrow', 'Impish', 'knockoff protect'],
+    ].map(([s,i,a,n,m]) => ({s,i,a,n,m:m.split(' '),p:[32,0,32,0,2,0]}))
+    await p.addInitScript(mons => localStorage.setItem('ec-teams', JSON.stringify([
+      {id:'equipo1', rev:1, reg:'M-D', name:'Equipo 1', mons},
+      {id:'equipo2', rev:1, reg:'M-D', name:'Equipo 2', mons:[...mons].reverse()},
+    ])), mons)
+  }
   await p.goto(config.origen + '/#mas')
   await p.locator('#ma [data-ir=combates]').waitFor()
   assert.equal(llamadas, 0)
@@ -119,6 +135,10 @@ async function abrir(ancho, nombre) {
   const entrada = p.locator('#in .pc7 a[href="#combates"]')
   await entrada.waitFor()
   assert(await entrada.evaluate(el => {
+    const obs = el.nextElementSibling
+    if (obs.hash !== '#panel' || obs.nextElementSibling.hash !== '#ranked' ||
+        obs.getBoundingClientRect().right > visualViewport.width + 1 ||
+        Math.abs(obs.getBoundingClientRect().top - el.getBoundingClientRect().top) > 2) return false
     const rect = el.getBoundingClientRect()
     return getComputedStyle(el).backgroundColor === 'rgb(255, 152, 107)' &&
       rect.left >= 0 && rect.right <= visualViewport.width + 1 && el.scrollWidth <= el.clientWidth + 1
@@ -166,24 +186,39 @@ try {
   await accion(a, 'editar').waitFor()
   await accion(a, 'jugar').click()
   for (const p of [a, b]) {
-    await campo(p, 'liga').selectOption('aleatorio')
+    await accion(p, 'equipos').click()
+    await foto(p, 'equipos')
+    await accion(p, 'deApp').click()
+    await campo(p, 'liga').waitFor()
+    assert.equal(await campo(p, 'liga').inputValue(), 'personalizado')
+    assert.equal(await campo(p, 'equipo').locator('option:checked').innerText(), 'Equipo 1')
     await campo(p, 'modo').selectOption('clasificatorio')
     await accion(p, 'entrar').click()
   }
   for (const p of [a, b]) {
     await accion(p, 'elegir').waitFor()
     await foto(p, 'seleccion')
-    for (let i = 0; i < 4; i++) await p.locator('#arena [data-accion=elegir]').nth(i).click()
+    for (const i of (p === a ? [2,0,1,4] : [5,3,1,4])) await p.locator('#arena [data-accion=elegir]').nth(i).click()
     await accion(p, 'confirmar').click()
+  }
+  async function turno(p) {
+    const mov = (i,j) => p.locator('.ar-mov[data-i="' + i + '"][data-j="' + j + '"]')
+    await mov(0,0).click()
+    if (p === b) {
+      const diana = p.locator('.ar-diana').first()
+      assert.equal(await diana.evaluate(el => getComputedStyle(el).opacity), '0')
+      await p.locator('.ar-obj').last().click()
+    }
+    await mov(1,p === a ? 3 : 0).click()
   }
   for (const p of [a, b]) {
     await p.locator('#arena .ar-paso-t').first().waitFor()
     await foto(p, 'turno')
-    await ordenar(p)
+    await turno(p)
     await accion(p, 'confirmar').click()
     if (p === a) {
       await accion(p, 'anular').click()
-      await ordenar(p)
+      await turno(p)
       await accion(p, 'confirmar').click()
     }
   }
@@ -192,11 +227,53 @@ try {
     .or(a.getByText('Relevos', { exact: true }))
     .first()
     .waitFor()
+  const opciones = a.locator('.ar-relevos .ar-banco')
+  await opciones.first().waitFor()
+  await foto(a, 'relevo')
+  assert.equal(await opciones.count(), 2)
+  assert(await accion(a, 'confirmar').isDisabled())
+  await opciones.last().click()
+  assert(await accion(a, 'confirmar').isEnabled())
+  await accion(a, 'confirmar').click()
+  for (const p of [a, b]) {
+    await p.locator('.ar-puesto[data-nombre="Incineroar"]').waitFor()
+    await p.locator('.ar-paso-t').first().waitFor()
+    assert.equal(await p.locator('.ar-puesto').count(), 4)
+    assert.equal(await p.locator('.ar-placa').count(), 4)
+    const barra = p.locator('.ar-placa[data-nombre="Rillaboom"] .ar-vida')
+    const vida = Number(await barra.getAttribute('aria-valuenow'))
+    assert(vida > 0 && vida < 100)
+    assert.equal(await barra.evaluate(el => el.firstElementChild.style.width), vida + '%')
+    assert.equal(await p.locator('.ar-puesto[data-nombre="Floette Eterna"],.ar-puesto[data-nombre="Floette Eternal"]').first().getAttribute('data-tam'), 'pequeno')
+    await foto(p,'relevado')
+  }
+  // Cambio voluntario en el segundo puesto. La reserva se libera al desmarcarla.
+  const segundo = a.locator('.ar-paso-t').nth(1)
+  await segundo.click()
+  const reserva = a.locator('.ar-paso-p[data-i="1"] .ar-banco').first()
+  await reserva.click()
+  assert(await a.locator('.ar-paso-p[data-i="0"] .ar-banco').first().isDisabled())
+  await segundo.click()
+  await reserva.click()
+  assert(await a.locator('.ar-paso-p[data-i="0"] .ar-banco').first().isEnabled())
+  await reserva.click()
+  await a.locator('.ar-mov[data-i="0"][data-j="0"]').click()
+  await accion(a, 'confirmar').click()
+  await b.locator('.ar-mov[data-i="0"][data-j="1"]').click()
+  await b.locator('.ar-mov[data-i="1"][data-j="0"]').click()
+  await accion(b, 'confirmar').click()
+  for (const p of [a,b]) {
+    await p.locator('.ar-puesto[data-nombre="Camerupt"]').waitFor()
+    assert.equal(await p.locator('.ar-puesto').count(), 4)
+    assert.equal(await p.locator('.ar-placa[data-nombre="Farigiraf"]').count(), 0)
+  }
   await b.reload()
   await b.getByText('Compartir y rendición').click()
   await accion(b, 'rendir').click()
   await accion(a, 'volver').click()
   await accion(a, 'clasificacion').click()
+  await campo(a, 'liga').selectOption('personalizado')
+  await accion(a, 'tabla').click()
   await a.getByText(/Tu posición · 1 · 1016/).waitFor()
   await foto(a, 'ranking')
   await accion(a, 'perfil').click()

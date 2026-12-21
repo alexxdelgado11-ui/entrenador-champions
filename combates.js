@@ -136,6 +136,9 @@ const Combates = (() => {
         await auth('token?grant_type=refresh_token', { refresh_token: sesion.renovar })
     }
     function recibir(estado, forzar = false) {
+      // Una consulta de estado anterior a la confirmación no debe reabrir el turno.
+      if (estado.combate && estado.combate.id === s.estado?.combate?.id &&
+          estado.combate.version < s.estado.combate.version) return
       const previo = s.estado,
         antes = previo?.combate,
         c = estado.combate
@@ -334,7 +337,11 @@ const Combates = (() => {
       if (c.fase === 'seleccion') return s.seleccion
       return [0, 1].map((i) => {
         const a = valor('accion' + i)
-        if (!a) return null
+        if (!a) {
+          if (c.fase === 'relevo' && c.lados[c.yo].faltan.includes(i))
+            throw Error('Elige el relevo del puesto ' + (i ? 'derecho' : 'izquierdo') + '.')
+          return null
+        }
         const mega = !!input('mega' + i)?.checked
         return a[0] === 'c' ? { cambio: Number(a[1]) } : { mov: Number(a[1]), obj: Number(a[2]), mega }
       })
@@ -564,6 +571,7 @@ const Combates = (() => {
       try {
         await actuar(a, v)
       } catch (e) {
+        if (a === 'confirmar' || a === 'anular') cambio = true
         aviso(e instanceof TypeError ? 'No se pudo conectar. Inténtalo otra vez.' : e.message)
       } finally {
         ocupado = false

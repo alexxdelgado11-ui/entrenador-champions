@@ -142,14 +142,13 @@ export function servicio(transaccion, avisar = () => {}, tiempo = Date.now) {
         }
       }
       async function persistir(c, g, anterior) {
-        if (!c.b && ['seleccion', 'turno', 'relevo'].includes(g.fase) && !g.pendientes[1]) {
+        // Puede encadenar varios relevos (p. ej. ida y vuelta y una baja por trampas).
+        while (!c.b && ['seleccion', 'turno', 'relevo'].includes(g.fase) && !g.pendientes[1]) {
           const registro = g.log
-          decidir(g, 1, g.version, ia(g, 1), t)
-          if (g.fase === 'turno' && !g.pendientes[1]) {
-            // Si el único relevo era de la máquina, conservar también los golpes del turno.
-            g.log = registro.concat(g.log)
-            decidir(g, 1, g.version, ia(g, 1), t)
-          }
+          const version = g.version
+          decidir(g, 1, version, ia(g, 1), t)
+          if (g.version === version) break
+          if (g.log !== registro) g.log = registro.concat(g.log)
         }
         c.estado = json(g)
         const fin = g.fase === 'fin'
