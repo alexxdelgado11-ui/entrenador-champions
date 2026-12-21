@@ -38,6 +38,8 @@ export async function abrir({ transaccion, config, identificar = verificar, tiem
     server: http,
     path: '/jugar',
     maxPayload: 32768,
+    // El catálogo de Pokémon reales pesa unos 260 KB: se comprime al enviarlo.
+    perMessageDeflate: { threshold: 4096 },
     verifyClient: ({ origin }) => origin === config.origen,
   })
   const enviar = (w, d) => {

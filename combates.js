@@ -327,12 +327,25 @@ const Combates = (() => {
       s.edicion.datos.forEach((x, i) => {
         for (const k of ['habilidad', 'objeto', 'naturaleza', 'forma']) x[k] = valor(k + i)
         x.movs = x.movs.map((_, j) => valor('mov' + i + '-' + j))
-        for (const k of ['ev', 'iv']) x[k] = x[k].map((_, j) => input(k + i + '-' + j).valueAsNumber)
+        x.puntos = (x.puntos || [0, 0, 0, 0, 0, 0]).map((_, j) => input('puntos' + i + '-' + j).valueAsNumber || 0)
         if (x.nombre !== valor('especie' + i)) {
           x.nombre = valor('especie' + i)
-          const c = s.cat.criaturas[x.nombre]
-          x.movs = c.movimientos.slice(0, 4)
-          x.habilidad = c.habilidades[0]
+          const c = s.cat.criaturas[x.nombre],
+            lista = Object.keys(s.cat.movimientos)
+          // Al cambiar de Pokémon: sus mejores ataques que ya funcionan y su primera habilidad que ya funciona.
+          const movs = c.movimientos
+            .map((n) => lista[n] ?? n)
+            .filter((m) => !s.cat.movimientos[m].pendiente)
+            .sort((a, b) => {
+              const v = (m) => {
+                const d = s.cat.movimientos[m]
+                return (d.potencia || 0) * (c.tipos.includes(d.tipo) ? 1.5 : 1) - (d.primer ? 999 : 0)
+              }
+              return v(b) - v(a)
+            })
+          x.movs = movs.slice(0, 4)
+          x.habilidad = c.habilidades.find((h) => !s.cat.habilidades[h].pendiente) || c.habilidades[0]
+          x.forma = c.tipos[0]
           s.abierto = i
         }
       })
@@ -446,7 +459,11 @@ const Combates = (() => {
               ? { nombre: 'Mi equipo', datos: await pedir('generar') }
               : structuredClone(s.equipos.find((x) => x.id === Number(v)))
           s.abierto = 0
+          // Equipos guardados antes del cambio a Pokémon reales: se proponen seis nuevos y se avisa.
+          const antiguo = s.edicion.datos.some((x) => !s.cat.criaturas[x.nombre] || !Array.isArray(x.puntos))
+          if (antiguo) s.edicion.datos = await pedir('generar')
           pintar('editor')
+          if (antiguo) aviso('Este equipo usaba criaturas inventadas. Te proponemos seis Pokémon reales: cámbialos y guarda.')
           break
         case 'duplicar':
         case 'eliminar':
