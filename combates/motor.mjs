@@ -43,6 +43,8 @@ for (const [n, c] of Object.entries(criaturas)) {
   ES.esp[c.id] = n
   for (const m of c.megas || []) ES.esp[m.id] = m.nombre
 }
+// Formas que solo aparecen durante el combate.
+Object.assign(ES.esp, { 'Mimikyu-Busted': 'Mimikyu descubierto', 'Morpeko-Hangry': 'Morpeko Voraz', 'Palafin-Hero': 'Palafin Heroico', 'Aegislash-Blade': 'Aegislash Filo' })
 const TIPO = Object.fromEntries(catalogo.tiposEn.map((t, i) => [t, catalogo.tipos[i]]))
 const ESTADO = { brn: 'quemadura', par: 'parálisis', psn: 'veneno', tox: 'tóxico', slp: 'sueño', frz: 'congelación' }
 const STAT = { atk: 1, def: 2, spa: 3, spd: 4, spe: 5, accuracy: 'puntería', evasion: 'evasión' }
@@ -95,71 +97,232 @@ function batalla(g) {
   for (const [l, c] of g.sd.entradas) b.choose('p' + (l + 1), c)
   return b
 }
-const deIdent = (t) => {
-  const m = /^p([12])[ab]?: P(\d)/.exec(t || '')
-  return m ? [+m[1] - 1, +m[2]] : null
+// ---- Registro: pasa el protocolo de Showdown a pasos que la interfaz reproduce en orden ----
+// Cada paso lleva lo que cambia (lado, puesto, Pokémon, vida, estado…) y su frase en español.
+// En las frases, un Pokémon va como ⟦lado.ficha.real⟧: «real» solo difiere con Ilusión y no sale hacia el rival.
+const COMBATE = { struggle: 'Combate', recharge: 'Recarga' }
+const PROTEGEN = ['protect', 'detect', 'kingsshield', 'spikyshield', 'banefulbunker', 'silktrap', 'burningbulwark', 'obstruct', 'maxguard']
+const EQUIPO_PROTEGE = ['wideguard', 'quickguard', 'matblock', 'craftyshield']
+// Efectos que duran y que los dos jugadores ven.
+const VOLATIL = {
+  substitute: 'sustituto', confusion: 'confuso', leechseed: 'drenadoras', taunt: 'mofa', encore: 'otra vez', disable: 'anulación',
+  attract: 'enamorado', torment: 'tormento', yawn: 'bostezo', perishsong: 'canto mortal', saltcure: 'salazón', curse: 'maldición',
+  focusenergy: 'concentrado', dragoncheer: 'concentrado', healblock: 'anticura', throatchop: 'sin sonido', ingrain: 'arraigo', aquaring: 'acua aro',
+  partiallytrapped: 'atrapado', syrupbomb: 'caramelo', magnetrise: 'levitón', commanding: 'comandando', mustrecharge: 'recarga',
+  fly: 'oculto', bounce: 'oculto', dig: 'oculto', dive: 'oculto', phantomforce: 'oculto', shadowforce: 'oculto',
 }
-
-// ---- Registro: pasa el protocolo de Showdown a frases en español (las que entiende la interfaz) ----
-function traducir(g, lineas) {
+const EMPIEZA = {
+  confusion: ' está confuso', taunt: ' cae en la Mofa', substitute: ' crea un sustituto', encore: ' tiene que repetir movimiento (Otra Vez)',
+  disable: ' no puede usar un movimiento', leechseed: ' queda plantado', yawn: ' tiene sueño', attract: ' se enamora', torment: ' sufre Tormento',
+  healblock: ' no puede curarse', focusenergy: ' se concentra', dragoncheer: ' se anima', saltcure: ' queda en salazón', futuresight: ' prevé un ataque', doomdesire: ' prevé un ataque',
+  curse: ' queda maldito', ingrain: ' echa raíces', aquaring: ' se rodea de agua', magnetrise: ' levita', charge: ' se carga de energía', imprison: ' sella movimientos',
+  flashfire: ' absorbe el fuego', slowstart: ' no rinde al máximo', smackdown: ' cae al suelo', uproar: ' arma un alboroto', octolock: ' queda inmovilizado', noretreat: ' ya no puede retirarse',
+  autotomize: ' se aligera', syrupbomb: ' queda cubierto de caramelo', tarshot: ' queda cubierto de alquitrán', throatchop: ' no puede usar movimientos de sonido',
+}
+const TERMINA = {
+  confusion: ' ya no está confuso', substitute: ': su sustituto se rompe', taunt: ' se libra de la Mofa', encore: ' ya puede cambiar de movimiento', disable: ' recupera su movimiento',
+  futuresight: ' recibe el ataque previsto', doomdesire: ' recibe el ataque previsto', leechseed: ' se libra de las Drenadoras', attract: ' ya no está enamorado',
+  slowstart: ' ya rinde al máximo', stockpile: ' gasta sus reservas', uproar: ' se calma',
+}
+const DANA = {
+  brn: ['la quemadura', 'Fuego'], psn: ['el veneno', 'Veneno'], tox: ['el veneno', 'Veneno'], recoil: ['el retroceso', 'Normal'], sandstorm: ['la tormenta de arena', 'Roca'],
+  confusion: ['la confusión', 'Psíquico'], leechseed: ['las Drenadoras', 'Planta'], saltcure: ['la salazón', 'Roca'], curse: ['la maldición', 'Fantasma'], stealthrock: ['Trampa Rocas', 'Roca'],
+  spikes: ['las Púas', 'Tierra'], baddreams: ['Mal Sueño', 'Siniestro'], mimikyubusted: ['su disfraz roto', 'Fantasma'],
+}
+const deIdent = (t) => {
+  const m = /^p([12])([ab])?: P(\d)/.exec(t || '')
+  return m ? { l: +m[1] - 1, p: m[2] ? 'ab'.indexOf(m[2]) : null, i: +m[3] } : null
+}
+const porcentaje = (hp, max) => (hp ? Math.max(1, Math.ceil((100 * hp) / max)) : 0)
+const retratoCampo = (b) => {
+  const w = id(b.field.weather),
+    t = id(b.field.terrain),
+    tr = b.field.pseudoWeather.trickroom
+  return {
+    clima: CLIMA[w] ? { nombre: CLIMA[w], restan: b.field.weatherState.duration || '∞' } : null,
+    terreno: TERRENO[t] ? { nombre: TERRENO[t], restan: b.field.terrainState.duration || '∞' } : null,
+    espacio: tr ? { restan: tr.duration } : null,
+  }
+}
+const condiciones = (s) =>
+  Object.fromEntries(Object.entries(s.sideConditions).filter(([k]) => COND[k]).map(([k, v]) => [COND[k], v.duration || v.layers || 1]))
+const cambios = (p) => Object.fromEntries(Object.entries(p.boosts).filter(([, v]) => v).map(([k, v]) => [STAT[k], v]))
+const efectos = (p) => [...new Set(Object.keys(p.volatiles).filter((k) => VOLATIL[k]).map((k) => (k === 'perishsong' ? 'canto mortal ' + p.volatiles[k].duration : VOLATIL[k])))]
+// Lo que se ve de un Pokémon en el campo. Con Ilusión se ve el disfraz.
+function aspecto(p, disfraz = true) {
+  // El disfraz no cambia aunque el imitado se transforme a su lado.
+  const e = (disfraz && p.illusion?.baseSpecies) || p.species
+  return {
+    especie: ES.esp[e.name] || e.name,
+    especieId: e.name,
+    // Respiro quita el tipo Volador solo mientras dura el turno y sin avisar: no se enseña.
+    tipos: (disfraz && p.illusion ? p.illusion.baseSpecies.types : p.volatiles.roost ? p.types : p.getTypes(true)).filter((y) => y !== '???').map((y) => TIPO[y] || y),
+    altura: e.heightm,
+    vida: porcentaje(p.hp, p.maxhp),
+    estado: ESTADO[p.status] || '',
+    mod: cambios(p),
+    vol: efectos(p),
+    transformado: !!p.transformed,
+    mega: !!e.isMega,
+  }
+}
+// Mientras se resuelve una decisión, guarda cómo está el campo en el momento de cada línea del registro.
+function vigilar(b) {
+  const fotos = []
+  let diferido = null
+  const cerrar = () => {
+    if (!diferido) return
+    const { f, p } = diferido
+    if (p) Object.assign(f, { modDespues: cambios(p), volDespues: efectos(p), tiposDespues: aspecto(p).tipos })
+    f.condDespues = b.sides.map(condiciones)
+    diferido = null
+  }
+  const push = b.log.push,
+    splice = b.log.splice
+  b.log.push = function (...lineas) {
+    for (const linea of lineas) {
+      cerrar()
+      const r = deIdent(linea.split('|')[2])
+      const p = r && (r.p !== null ? b.sides[r.l].active[r.p] : b.sides[r.l].pokemon.find((x) => x.ec === r.i))
+      const f = {
+        ...retratoCampo(b),
+        cond: b.sides.map(condiciones),
+        reales: b.sides.map((s) => s.active.map((x) => x?.ec ?? null)),
+        tipo: TIPO[b.activeMove?.type],
+        clase: { Physical: 'físico', Special: 'especial', Status: 'estado' }[b.activeMove?.category],
+      }
+      if (p) Object.assign(f, { real: p.ec, visto: aspecto(p), propio: aspecto(p, false), ps: p.hp })
+      fotos.push(f)
+      diferido = { f, p }
+    }
+    return push.apply(this, lineas)
+  }
+  // Showdown puede retirar la línea de una animación que al final no ocurre.
+  const base = b.log.length
+  b.log.splice = function (a, n, ...x) {
+    fotos.splice(a - base, n)
+    return splice.call(this, a, n, ...x)
+  }
+  return () => {
+    cerrar()
+    delete b.log.push
+    delete b.log.splice
+    return fotos
+  }
+}
+function traducir(g, lineas, fotos) {
   const out = []
+  let f, sujeto, actorDe = null, golpe = {}
+  // Efectos duraderos de quien ocupa cada puesto, para mandar solo lo que cambia.
+  const vol = g.lados.map((s) => s.campo.map((n) => JSON.stringify((n !== null && s.equipo[n].vol) || [])))
   const nombre = (t) => {
     const r = deIdent(t)
-    return r ? g.equipos[r[0]][r[1]].nombre : String(t || '').replace(/^p\d[ab]?: /, '')
+    if (!r) return String(t || '').replace(/^p\d[ab]?: /, '')
+    const real = r.p !== null ? (f.reales[r.l][r.p] ?? r.i) : r.i
+    return `⟦${r.l}.${r.i}.${real}⟧`
   }
   const ver = (t, k, v) => {
     const r = deIdent(t)
     if (!r) return
-    const o = g.visto[r[0]][r[1]]
+    const o = g.visto[r.l][r.i]
     if (k === 'movs') o.movs.includes(v) || o.movs.push(v)
     else o[k] = true
   }
-  const desde = (partes, quien) => {
-    const f = partes.find((p) => p.startsWith('[from]'))
-    if (!f) return ''
-    const of = partes.find((p) => p.startsWith('[of]'))
-    const src = f.slice(7).trim()
-    const duenio = of ? of.slice(5).trim() : quien
-    if (/^ability:/.test(src)) ver(duenio, 'habilidad')
-    if (/^item:/.test(src)) ver(duenio, 'objeto')
-    return src
+  // Paso referido a un Pokémon.
+  const de = (t, k, texto, extra = {}) => {
+    const r = deIdent(t)
+    const paso = { k, t: texto, ...(r || {}), ...extra }
+    const real = r && r.p !== null ? f.reales[r.l][r.p] : null
+    if (real !== null && real !== r.i && extra.i === undefined) paso.r = real
+    // La foto de los efectos es del primer Pokémon que nombra la línea.
+    if (r && r.p !== null && t === sujeto) {
+      let ahora = f.volDespues || []
+      // Al anunciar un movimiento, lo que este crea (Sustituto, Vuelo…) todavía no se ve.
+      if (k === 'usa') ahora = ahora.filter((x) => (vol[r.l][r.p] || '').includes(JSON.stringify(x)))
+      const v = JSON.stringify(ahora)
+      if (v !== vol[r.l][r.p] || k === 'entra' || k === 'revela') paso.vol = ahora
+      vol[r.l][r.p] = v
+    }
+    out.push(paso)
+    return paso
   }
-  let golpe = {}
-  let saltar = false
-  for (const linea of lineas) {
-    if (saltar) {
-      saltar = false
-      continue
+  const otro = (t) => {
+    const r = deIdent(t)
+    return r && r.p !== null ? [r.l, r.p] : undefined
+  }
+  const psDe = (cond) => {
+    const m = /^(\d+)(?:\/(\d+))?/.exec(cond || '')
+    return m ? { ps: +m[1], vida: m[2] ? porcentaje(+m[1], +m[2]) : 0 } : {}
+  }
+  for (let n = 0; n < lineas.length; n++) {
+    let linea = lineas[n]
+    f = fotos[n]
+    let secreta
+    if (linea.startsWith('|split|')) {
+      // Dos versiones de la misma línea: la primera trae los PS exactos y la segunda es la pública.
+      secreta = lineas[n + 1].split('|').slice(1)
+      f = fotos[n + 2]
+      linea = lineas[n + 2]
+      n += 2
     }
     const p = linea.split('|').slice(1)
     const [tipo, a, b, c] = p
+    sujeto = a
+    const mudo = p.includes('[silent]')
+    const ofrece = p.find((x) => x.startsWith('[of]'))?.slice(5).trim()
+    const origen = p.find((x) => x.startsWith('[from]'))?.slice(7).trim() || ''
+    const causa = id(origen.replace(/^(move|ability|item|pokemon): */, ''))
+    if (/^ability:/.test(origen)) ver(tipo === '-immune' || tipo === '-ability' ? a : ofrece || a, 'habilidad')
+    if (/^item:/.test(origen)) ver(ofrece || a, 'objeto')
+    const x = f.visto && { visto: f.visto, propio: f.propio }
     switch (tipo) {
-      case 'split':
-        saltar = true
+      case '':
+      case 'upkeep':
+        // Final del turno: lo que venga ya no es de quien actuó por última vez.
+        actorDe = null
+        golpe = {}
         break
       case 'switch':
       case 'drag':
       case 'replace': {
         const r = deIdent(a)
-        if (r) g.visto[r[0]][r[1]].campo = true
-        out.push('Entra ' + nombre(a) + ' · lado ' + (r ? r[0] + 1 : 1))
+        g.visto[r.l][r.i].campo = true
+        const texto = tipo === 'replace' ? nombre(a) + ' se descubre' : (tipo === 'drag' ? 'Es arrastrado al campo ' : 'Entra ') + nombre(a) + ' · lado ' + (r.l + 1)
+        de(a, tipo === 'replace' ? 'revela' : 'entra', texto, { x, ps: f.ps })
         break
       }
+      case 'swap':
+        de(a, 'permuta', nombre(a) + ' cambia de sitio con su compañero')
+        vol[deIdent(a).l].reverse()
+        break
       case 'move': {
-        const m = ES.mov[id(b)] || b
+        const m = ES.mov[id(b)] || COMBATE[id(b)] || b
         ver(a, 'movs', m)
-        const f = desde(p, a)
-        out.push(nombre(a) + ' usa ' + m + (f && !/lockedmove/.test(f) ? ' (' + nombreEfecto(f) + ')' : ''))
+        actorDe = otro(a)
+        golpe = {}
+        const reparto = p.find((z) => z.startsWith('[spread]'))?.slice(9).trim()
+        const obj = reparto
+          ? reparto.split(',').filter(Boolean).map((z) => [+z[1] - 1, 'ab'.indexOf(z[2])])
+          : otro(c) ? [otro(c)] : []
+        de(a, 'usa', nombre(a) + ' usa ' + m + (origen && causa !== 'lockedmove' ? ' (' + nombreEfecto(origen) + ')' : ''), {
+          mov: m, tipo: f.tipo, clase: f.clase, obj, ...(p.includes('[still]') ? { quieto: true } : {}),
+        })
         break
       }
-      case 'cant':
-        if (b === 'flinch') out.push(nombre(a) + ' retrocede')
-        else if (b === 'par') out.push(nombre(a) + ' no puede actuar')
-        else if (b === 'slp') out.push(nombre(a) + ' sigue dormido')
-        else if (b === 'frz') out.push(nombre(a) + ' está congelado')
-        else if (b === 'recharge') out.push(nombre(a) + ' tiene que recargar')
-        else out.push(nombre(a) + ' no puede usar el movimiento (' + nombreEfecto(c || b) + ')')
+      case '-anim':
+        de(a, 'usa', '', { mov: ES.mov[id(b)] || b, tipo: f.tipo, clase: f.clase, obj: otro(c) ? [otro(c)] : [] })
         break
+      case 'cant': {
+        const q = nombre(a)
+        const t = {
+          flinch: ' retrocede', par: ' no puede actuar', slp: ' sigue dormido', frz: ' está congelado', recharge: ' tiene que recargar', nopp: ' no tiene PP',
+          attract: ' está enamorado y no ataca', focuspunch: ' pierde la concentración', shelltrap: ' no puede activar su trampa', truant: ' holgazanea',
+        }[id(String(b).replace(/^(move|ability): */, ''))]
+        if (/^ability:/.test(b)) ver(a, 'habilidad')
+        if (/^ability:/.test(b) && c) de(a, 'para', nombreEfecto(b) + ' de ' + q + ' impide usar ' + nombreEfecto(c), { motivo: 'habilidad' })
+        else de(a, 'para', q + (t || ' no puede usar ' + (c ? nombreEfecto(c) : 'el movimiento') + ' (' + nombreEfecto(b) + ')'), { motivo: id(b) })
+        break
+      }
       case '-crit':
         golpe[a] = { ...golpe[a], crit: 1 }
         break
@@ -170,200 +333,246 @@ function traducir(g, lineas) {
         golpe[a] = { ...golpe[a], ef: ' poco eficaz' }
         break
       case '-damage': {
-        const f = desde(p, a)
-        if (!f) {
-          const x = golpe[a] || {}
-          out.push(nombre(a) + ' recibe daño' + (x.crit ? ' crítico' : '') + (x.ef || ''))
+        const { ps, vida } = psDe((secreta || p)[2])
+        const ultimo = out.at(-1)
+        if (!origen && actorDe && String(actorDe) === String(otro(a))) {
+          // Coste del propio movimiento (Sustituto, Barriga Tambor…): no es un golpe.
+          if (ultimo?.k === 'efecto' && ultimo.que === 'sustituto') Object.assign(ultimo, { ps, vida })
+          else de(a, 'herido', mudo ? '' : nombre(a) + ' gasta parte de sus PS', { ps, vida, tipo: f.tipo })
+        } else if (!origen) {
+          const z = golpe[a] || {}
           delete golpe[a]
+          // El golpe que se lleva el Disfraz no quita PS: ya lo cuenta la línea anterior.
+          const roto = ultimo?.k === 'activa' && ultimo.que === 'Disfraz' && String([ultimo.l, ultimo.p]) === String(otro(a))
+          de(a, 'daño', mudo || roto ? '' : nombre(a) + ' recibe daño' + (z.crit ? ' crítico' : '') + (z.ef || ''), {
+            ps, vida, tipo: f.tipo, clase: f.clase, a: actorDe || undefined, crit: z.crit, ef: z.ef?.trim(),
+          })
         } else {
-          const n = nombreEfecto(f)
-          const motivo = { quemadura: 'la quemadura', veneno: 'el veneno', tóxico: 'el veneno', Recoil: 'el retroceso', recoil: 'el retroceso', sandstorm: 'la tormenta de arena', confusion: 'la confusión' }[n] || n
-          out.push(nombre(a) + ' pierde PS por ' + motivo)
+          const [motivo, t] = DANA[causa] || [nombreEfecto(origen), TIPO[SD.moves.get(causa).type] || 'Normal']
+          de(a, 'herido', mudo ? '' : nombre(a) + ' pierde PS por ' + motivo, { ps, vida, tipo: t })
         }
         break
       }
-      case '-heal':
-        desde(p, a)
-        out.push(nombre(a) + ' recupera PS')
+      case '-heal': {
+        const por = origen && causa !== 'drain' ? ' por ' + nombreEfecto(origen) : ''
+        de(a, 'cura', mudo ? '' : nombre(a) + ' recupera PS' + por, psDe((secreta || p)[2]))
         break
+      }
       case '-sethp':
-        out.push(nombre(a) + ' reparte sus PS')
+        de(a, 'cura', mudo ? '' : nombre(a) + ' reparte sus PS', { ...psDe((secreta || p)[2]), reparte: true })
         break
-      case 'faint':
-        out.push(nombre(a) + ' cae')
+      case 'faint': {
+        const r = deIdent(a),
+          real = r.p === null ? r.i : (f.reales[r.l][r.p] ?? r.i)
+        if (real !== r.i) {
+          // Al caer se acaba la Ilusión: se ve quién era.
+          g.visto[r.l][real].campo = true
+          const q = `⟦${r.l}.${real}.${real}⟧`
+          de(a, 'revela', q + ' se descubre', { i: real, x: { visto: f.propio, propio: f.propio }, ps: 0 })
+          de(a, 'cae', q + ' cae', { i: real })
+        } else de(a, 'cae', nombre(a) + ' cae')
         break
+      }
       case '-miss':
-        out.push('Fallo frente a ' + nombre(b || a))
+        if (b) de(b, 'fallo', 'Fallo frente a ' + nombre(b), { a: otro(a) })
+        else de(a, 'falla', nombre(a) + ' falla su ataque')
         break
       case '-immune':
-        desde(p, a)
-        out.push(nombre(a) + ' es inmune')
+        de(a, 'inmune', nombre(a) + ' es inmune' + (origen ? ' por ' + nombreEfecto(origen) : ''))
         break
-      case '-fail':
-        out.push(nombre(a) + ': el movimiento falla')
+      case '-ohko':
+        out.push({ k: 'texto', t: '¡K.O. de un golpe!' })
         break
+      case '-block':
+        if (/^ability:/.test(b || '')) ver(ofrece || a, 'habilidad')
+        de(a, 'resiste', nombreEfecto(b) + ' protege a ' + nombre(a))
+        break
+      case '-fail': {
+        const que = id(String(b || '').replace(/^move: */, ''))
+        const q = nombre(a)
+        if (que === 'unboost') {
+          const st = c && !c.startsWith('[') ? c.split(',').map((s) => NOMBRE_STAT[{ attack: 'atk', defense: 'def', specialattack: 'spa', specialdefense: 'spd', speed: 'spe' }[id(s)] || id(s)] || s).join(' y ') : ''
+          de(a, 'resiste', q + ' evita que baje ' + (st || 'sus estadísticas') + (origen ? ' por ' + nombreEfecto(origen) : ''))
+        } else
+          de(a, 'falla', que === 'heal' ? q + ' ya tiene todos sus PS'
+            : ESTADO[que] ? q + ' ya tiene un problema de estado'
+              : que === 'substitute' ? q + (p.includes('[weak]') ? ' no tiene PS suficientes para el sustituto' : ' ya tiene un sustituto')
+                : q + ': el movimiento falla')
+        break
+      }
       case '-notarget':
-        out.push('No hay objetivo')
+        out.push({ k: 'texto', t: 'No hay objetivo' })
         break
       case '-nothing':
-        out.push('No pasa nada')
+        out.push({ k: 'texto', t: 'No pasa nada' })
         break
       case '-status':
-        desde(p, a)
-        out.push(nombre(a) + ' sufre ' + (ESTADO[b] || b))
+        de(a, 'sufre', nombre(a) + ' sufre ' + (ESTADO[b] || b) + (/^(ability|item)/.test(origen) ? ' por ' + nombreEfecto(origen) : ''), { estado: ESTADO[b] || b, a: actorDe || undefined })
         break
       case '-curestatus':
-        out.push(nombre(a) + ' se cura de ' + (ESTADO[b] || b))
+        de(a, 'sana', mudo ? '' : nombre(a) + ' se cura de ' + (ESTADO[b] || b))
         break
       case '-cureteam':
-        out.push('Se curan los problemas de estado del equipo')
+        de(a, 'sanaTodos', 'Se curan los problemas de estado del equipo')
         break
       case '-boost':
       case '-unboost': {
-        desde(p, a)
-        const n = Number(c)
-        if (!n) break
-        out.push(nombre(a) + (tipo === '-boost' ? ' sube ' : ' baja ') + (NOMBRE_STAT[b] || b) + (n > 1 ? ' mucho' : ''))
+        const v = Number(c),
+          sube = tipo === '-boost'
+        const st = NOMBRE_STAT[b] || b
+        de(a, 'mod', mudo ? '' : v ? nombre(a) + (sube ? ' sube ' : ' baja ') + st + (v > 1 ? ' mucho' : '') : st + ' de ' + nombre(a) + ' no puede ' + (sube ? 'subir' : 'bajar') + ' más', { que: st, v: sube ? v : -v, mod: f.visto.mod })
         break
       }
       case '-setboost':
-        out.push(nombre(a) + ' sube ' + (NOMBRE_STAT[b] || b) + ' al máximo')
+        de(a, 'mod', nombre(a) + ' sube ' + (NOMBRE_STAT[b] || b) + ' al máximo', { que: NOMBRE_STAT[b] || b, v: 6, mod: f.modDespues })
         break
       case '-clearallboost':
-        out.push('Se anulan todos los cambios de estadísticas')
+        out.push({ k: 'modTodos', t: 'Se anulan todos los cambios de estadísticas' })
         break
       case '-clearboost':
       case '-clearnegativeboost':
-        out.push('Se anulan los cambios de estadísticas de ' + nombre(a))
+      case '-clearpositiveboost':
+        de(a, 'mod', mudo ? '' : 'Se anulan los cambios de estadísticas de ' + nombre(a), { v: 0, mod: f.modDespues })
         break
       case '-copyboost':
       case '-swapboost':
-      case '-invertboost':
-        out.push('Cambian las estadísticas de ' + nombre(a))
+      case '-invertboost': {
+        de(a, 'mod', 'Cambian las estadísticas de ' + nombre(a), { v: 0, mod: f.modDespues })
+        const o = tipo === '-invertboost' ? null : deIdent(b)
+        if (tipo === '-swapboost' && o) out.push({ k: 'mod', t: '', ...o, v: 0, otro: true })
         break
+      }
       case '-weather': {
-        if (p.includes('[upkeep]')) break
         const k = CLIMA[id(a)]
-        desde(p, p.find((x) => x.startsWith('[of]'))?.slice(5))
-        out.push(k ? TEXTO_CLIMA[k] : 'El tiempo vuelve a la normalidad')
+        if (p.includes('[upkeep]')) out.push({ k: 'sigue', t: '', clima: f.clima })
+        else if (k) {
+          if (/^ability:/.test(origen)) out.push({ k: 'activa', t: nombre(ofrece) + ' activa ' + nombreEfecto(origen), ...deIdent(ofrece), que: nombreEfecto(origen) })
+          out.push({ k: 'clima', t: TEXTO_CLIMA[k], clima: f.clima })
+        } else out.push({ k: 'clima', t: 'El tiempo vuelve a la normalidad', clima: null })
         break
       }
       case '-fieldstart': {
         const k = id(a.replace('move: ', ''))
-        if (TERRENO[k]) out.push(TEXTO_TERRENO[TERRENO[k]])
-        else if (k === 'trickroom') out.push('Se crea un Espacio Raro: los más lentos van primero')
-        else out.push('Empieza ' + nombreEfecto(a))
+        if (/^ability:/.test(origen) && ofrece) out.push({ k: 'activa', t: nombre(ofrece) + ' activa ' + nombreEfecto(origen), ...deIdent(ofrece), que: nombreEfecto(origen) })
+        if (TERRENO[k]) out.push({ k: 'terreno', t: TEXTO_TERRENO[TERRENO[k]], terreno: f.terreno })
+        else if (k === 'trickroom') out.push({ k: 'espacio', t: 'Se crea un Espacio Raro: los más lentos van primero', espacio: f.espacio })
+        else out.push({ k: 'texto', t: 'Empieza ' + nombreEfecto(a) })
         break
       }
       case '-fieldend': {
         const k = id(a.replace('move: ', ''))
-        out.push(TERRENO[k] ? 'El campo vuelve a la normalidad' : k === 'trickroom' ? 'El Espacio Raro desaparece' : 'Se acaba ' + nombreEfecto(a))
+        if (TERRENO[k]) out.push({ k: 'terreno', t: 'El campo vuelve a la normalidad', terreno: null })
+        else if (k === 'trickroom') out.push({ k: 'espacio', t: 'El Espacio Raro desaparece', espacio: null })
+        else out.push({ k: 'texto', t: 'Se acaba ' + nombreEfecto(a) })
         break
       }
-      case '-sidestart': {
-        const l = a.startsWith('p1') ? 1 : 2
-        out.push(nombreEfecto(b) + ' se activa en el lado ' + l)
+      case '-fieldactivate':
+        out.push({ k: 'texto', t: id(a) === 'moveperishsong' ? 'Quien ha oído el Canto Mortal caerá en tres turnos' : nombreEfecto(a) + ' afecta a todo el campo' })
         break
-      }
+      case '-sidestart':
       case '-sideend': {
-        const l = a.startsWith('p1') ? 1 : 2
-        out.push('Se acaba ' + nombreEfecto(b) + ' del lado ' + l)
+        const l = a.startsWith('p1') ? 0 : 1,
+          empieza = tipo === '-sidestart'
+        out.push({ k: 'lado', l, empieza, que: nombreEfecto(b), cond: (empieza ? f.cond : f.condDespues)[l], t: mudo ? '' : empieza ? nombreEfecto(b) + ' se activa en el lado ' + (l + 1) : 'Se acaba ' + nombreEfecto(b) + ' del lado ' + (l + 1) })
         break
       }
       case '-swapsideconditions':
-        out.push('Se intercambian los efectos de cada lado')
+        for (const l of [0, 1]) out.push({ k: 'lado', l, cond: f.condDespues[l], t: l ? '' : 'Se intercambian los efectos de cada lado' })
         break
       case '-ability':
         ver(a, 'habilidad')
-        out.push(nombre(a) + ' activa ' + (ES.hab[id(b)] || b))
+        de(a, 'activa', mudo ? '' : nombre(a) + (causa === 'trace' ? ' copia ' : ' activa ') + (ES.hab[id(b)] || b), { que: ES.hab[id(b)] || b })
         break
       case '-endability':
-        out.push(nombre(a) + ' pierde su habilidad')
+        de(a, 'texto', mudo ? '' : nombre(a) + ' pierde su habilidad')
         break
       case '-item':
         ver(a, 'objeto')
-        desde(p, a)
-        out.push(nombre(a) + ' muestra ' + (ES.obj[id(b)] || b))
+        de(a, 'activa', mudo ? '' : nombre(a) + (causa === 'frisk' || !origen ? ' lleva ' : ' consigue ') + (ES.obj[id(b)] || b), { que: ES.obj[id(b)] || b })
         break
-      case '-enditem':
+      case '-enditem': {
         ver(a, 'objeto')
-        out.push(nombre(a) + ' activa ' + (ES.obj[id(b)] || b))
-        break
-      case '-mega':
-        break
-      case 'detailschange': {
-        const especie = b.split(',')[0]
-        const r = deIdent(a)
-        if (/-Mega/.test(especie)) {
-          if (r) g.lados[r[0]].usada = true
-          out.push(nombre(a) + ' megaevoluciona en ' + (ES.esp[especie] || especie))
-        } else out.push(nombre(a) + ' cambia a ' + (ES.esp[especie] || especie))
+        const ob = ES.obj[id(b)] || b
+        const quitado = /^move:|stealeat/.test(origen) && causa !== 'fling'
+        de(a, 'activa', mudo ? '' : nombre(a) + (p.includes('[eat]') ? ' come ' : quitado ? ' pierde ' : ' activa ') + ob, { que: ob })
         break
       }
+      case 'detailschange':
       case '-formechange': {
         const especie = b.split(',')[0]
-        out.push(nombre(a) + ' cambia a ' + (ES.esp[especie] || especie))
+        const forma = SD.species.get(especie)
+        const y = { especie: ES.esp[especie] || especie, especieId: especie, tipos: forma.types.map((z) => TIPO[z] || z), altura: forma.heightm, mega: !!forma.isMega }
+        if (forma.isMega) g.lados[deIdent(a).l].usada = true
+        de(a, 'forma', mudo ? '' : nombre(a) + (forma.isMega ? ' megaevoluciona en ' : ' cambia a ') + y.especie, { x: { visto: y, propio: y }, mega: y.mega || undefined })
         break
       }
       case '-transform':
-        out.push(nombre(a) + ' se transforma en ' + nombre(b))
+        de(a, 'forma', nombre(a) + ' se transforma en ' + nombre(b), { x, transforma: true })
         break
       case '-start': {
-        desde(p, a)
         const k = id(b.replace(/^(move|ability|item): /, ''))
-        const t = {
-          confusion: ' está confuso',
-          taunt: ' cae en la Mofa',
-          substitute: ' crea un sustituto',
-          encore: ' tiene que repetir movimiento (Otra Vez)',
-          disable: ' no puede usar un movimiento',
-          leechseed: ' queda plantado',
-          yawn: ' tiene sueño',
-          perishsong: ' oye el Canto Mortal',
-          typechange: ' cambia de tipo',
-          attract: ' se enamora',
-          torment: ' sufre Tormento',
-          healblock: ' no puede curarse',
-          focusenergy: ' se concentra',
-          saltcure: ' queda en salazón',
-          dynamax: ' crece',
-        }[k]
-        if (k.startsWith('perish')) out.push(nombre(a) + ': cuenta atrás ' + k.slice(-1))
-        else if (k === 'typechange') out.push(nombre(a) + ' ahora es de tipo ' + String(c || '').split('/').map((x) => TIPO[x] || x).join('/'))
-        else out.push(nombre(a) + (t || ' queda afectado por ' + nombreEfecto(b)))
+        const quien = ['futuresight', 'doomdesire'].includes(k)
+        if (/^perish/.test(k)) de(a, 'efecto', mudo ? '' : nombre(a) + ': cuenta atrás ' + k.slice(-1))
+        else if (k === 'typechange' || k === 'typeadd') {
+          const tipos = f.tiposDespues
+          de(a, 'efecto', mudo ? '' : nombre(a) + (tipos.length ? ' ahora es de tipo ' + tipos.join('/') : ' se queda sin tipo'), { tipos })
+        } else de(a, 'efecto', mudo ? '' : nombre(a) + (EMPIEZA[k] || ' queda afectado por ' + nombreEfecto(b)), { empieza: !quien, que: VOLATIL[k] })
         break
       }
-      case '-end':
-        if (!p.includes('[silent]')) out.push(nombre(a) + ' ya no está afectado por ' + nombreEfecto(b))
-        break
-      case '-singleturn':
-      case '-activate': {
-        const k = id((tipo === '-activate' ? b : b) || '').replace(/^(move|ability|item)/, '')
-        if (['protect', 'detect', 'kingsshield', 'spikyshield', 'banefulbunker', 'silktrap', 'burningbulwark', 'obstruct', 'maxguard'].includes(k)) {
-          if (tipo === '-activate') out.push(nombre(a) + ' se protege')
+      case '-end': {
+        const k = id(b.replace(/^(move|ability|item): /, ''))
+        if (['futuresight', 'doomdesire'].includes(k)) actorDe = null
+        // Ilusión ya se cuenta al descubrirse.
+        if (k === 'substitute' && actorDe && String(actorDe) !== String(otro(a))) {
+          delete golpe[a]
+          de(a, 'sustituto', nombre(a) + ': su sustituto se rompe', { tipo: f.tipo, clase: f.clase, a: actorDe, roto: true })
           break
         }
+        de(a, 'efecto', mudo || k === 'illusion' ? '' : nombre(a) + (TERMINA[k] || ' ya no está afectado por ' + nombreEfecto(b)), k === 'typechange' ? { tipos: f.tiposDespues } : {})
+        break
+      }
+      case '-singleturn':
+      case '-singlemove':
+      case '-activate': {
+        const q = nombre(a)
+        const k = id(b).replace(/^(move|ability|item)/, '')
+        const activa = tipo === '-activate'
         if (/^ability:/.test(b || '')) ver(a, 'habilidad')
         if (/^item:/.test(b || '')) ver(a, 'objeto')
-        if (['followme', 'ragepowder', 'spotlight'].includes(k)) out.push(nombre(a) + ' atrae la atención')
-        else if (k === 'helpinghand') out.push(nombre(a) + ' ayuda a su compañero')
-        else if (k === 'wideguard' || k === 'quickguard') out.push(nombre(a) + ' se protege')
-        else if (k === 'confusion') out.push(nombre(a) + ' está confuso')
-        else if (k === 'substitute') out.push('El sustituto de ' + nombre(a) + ' recibe el golpe')
-        else if (k && tipo === '-activate') out.push(nombre(a) + ' activa ' + nombreEfecto(b))
+        if (mudo) {
+          de(a, 'efecto', '')
+          break
+        }
+        if (PROTEGEN.includes(k)) {
+          const roto = p.includes('[broken]')
+          de(a, 'protege', q + (roto ? ' pierde su protección' : activa ? ' se protege del ataque' : ' se protege'), { empieza: !activa })
+        } else if (EQUIPO_PROTEGE.includes(k)) de(a, 'protege', activa ? q + ' se protege del ataque' : q + ' protege a su equipo', { empieza: !activa, equipo: !activa || undefined })
+        else if (['followme', 'ragepowder', 'spotlight'].includes(k)) de(a, 'activa', q + ' atrae la atención', { que: 'Atrae ataques' })
+        else if (k === 'helpinghand') {
+          if (ofrece) de(a, 'activa', nombre(ofrece) + ' ayuda a ' + q, { que: 'Refuerzo' })
+          else de(a, 'activa', q + ' ayuda a su compañero', { que: 'Refuerzo' })
+        } else if (k === 'confusion') de(a, 'efecto', q + ' está confuso', { que: 'confuso', empieza: true })
+        else if (k === 'substitute') {
+          delete golpe[a]
+          de(a, 'sustituto', 'El sustituto de ' + q + ' recibe el golpe', { tipo: f.tipo, clase: f.clase, a: actorDe || undefined })
+        } else if (k === 'trapped') de(a, 'texto', q + ' no puede escapar')
+        else if (k === 'endure') de(a, 'protege', q + (activa ? ' aguanta el golpe' : ' se prepara para aguantar'), { empieza: !activa })
+        else if (k === 'focuspunch' || k === 'beakblast' || k === 'shelltrap') de(a, 'texto', q + ' se concentra')
+        else if (k === 'destinybond') de(a, 'texto', activa ? q + ' se lleva consigo a su rival' : q + ' quiere llevarse a su rival')
+        else if (k === 'roost') break
+        else if (SD.moves.get(k).volatileStatus === 'partiallytrapped') de(a, 'efecto', q + ' queda atrapado por ' + nombreEfecto(b), { que: 'atrapado', empieza: true })
+        else if (/terrain$/.test(k)) de(a, 'resiste', nombreEfecto(b) + ' protege a ' + q)
+        else if (k) de(a, 'activa', q + ' activa ' + nombreEfecto(b), { que: nombreEfecto(b) })
         break
       }
       case '-hitcount':
-        out.push('Golpea ' + b + ' veces')
+        if (+b > 1) out.push({ k: 'golpes', t: 'Golpea ' + b + ' veces', n: +b })
         break
       case '-prepare':
-        out.push(nombre(a) + ' se prepara para ' + (ES.mov[id(b)] || b))
+        de(a, 'prepara', nombre(a) + ' se prepara para ' + (ES.mov[id(b)] || b), { tipo: f.tipo })
         break
       case '-mustrecharge':
-        out.push(nombre(a) + ' tendrá que recargar')
-        break
-      case '-message':
-        out.push(a)
+        de(a, 'efecto', nombre(a) + ' tendrá que recargar')
         break
       default:
         break
@@ -371,52 +580,55 @@ function traducir(g, lineas) {
   }
   return out
 }
+const nombreEn = (g, t) => t.replace(/⟦(\d)\.(\d)\.\d⟧/g, (_, l, i) => g.equipos[l][i].nombre)
+const aLog = (g, pasos) => pasos.filter((p) => p.t).map((p) => nombreEn(g, p.t))
 
 // ---- Retrato de la batalla: lo que hace falta para pintar la vista ----
 function retrato(g, b) {
   g.turno = b.turn
-  const w = id(b.field.weather)
-  g.clima = CLIMA[w] ? { nombre: CLIMA[w], restan: b.field.weatherState.duration || '∞' } : null
-  const t = id(b.field.terrain)
-  g.terreno = TERRENO[t] ? { nombre: TERRENO[t], restan: b.field.terrainState.duration || '∞' } : null
-  const tr = b.field.pseudoWeather.trickroom
-  g.espacio = tr ? { restan: tr.duration } : null
+  Object.assign(g, retratoCampo(b))
   g.peticiones = b.sides.map((s) => s.activeRequest || null)
   b.sides.forEach((s, l) => {
     const lado = g.lados[l]
     const de = (i) => s.pokemon.find((p) => p.ec === i)
     lado.campo = s.active.map((p) => (p && !p.fainted && p.hp ? p.ec : null))
     if (b.requestState !== 'teampreview' && s.pokemon.length <= 4) lado.elegidos = s.pokemon.map((p) => p.ec)
-    lado.cond = {}
-    for (const [k, v] of Object.entries(s.sideConditions)) if (COND[k]) lado.cond[COND[k]] = v.duration || v.layers || 1
+    lado.cond = condiciones(s)
+    // Con Ilusión, el rival ve otro Pokémon del equipo hasta que se descubre.
+    lado.disfraz = Object.fromEntries(s.active.filter((p) => p?.illusion && !p.fainted).map((p) => [p.ec, { i: p.illusion.ec, ...aspecto(p) }]))
     lado.equipo = g.equipos[l].map((x, i) => {
       const p = de(i)
       const base = criaturas[x.nombre]
       if (!p)
         return { nombre: x.nombre, especie: x.nombre, especieId: base.id, tipos: base.tipos, movs: x.movs, objeto: x.objeto, habilidad: x.habilidad, ps: 0, max: 0, vida: 100, estado: '', mod: {} }
-      const mod = {}
-      for (const [k, v] of Object.entries(p.boosts)) if (v) mod[STAT[k]] = v
       return {
         nombre: x.nombre,
-        especie: ES.esp[p.species.name] || p.species.name,
-        especieId: p.species.name,
-        tipos: p.getTypes(true).map((y) => TIPO[y] || y),
+        ...aspecto(p, false),
         movs: p.moveSlots.map((m) => ES.mov[m.id] || m.move),
         objeto: ES.obj[p.item] || '',
         objUsado: !p.item && !!x.objeto,
         habilidad: ES.hab[p.ability] || ES.hab[p.baseAbility] || x.habilidad,
         ps: p.hp,
         max: p.maxhp,
-        vida: p.hp ? Math.max(1, Math.ceil((100 * p.hp) / p.maxhp)) : 0,
-        estado: ESTADO[p.status] || '',
-        mod,
         stats: [p.maxhp, ...['atk', 'def', 'spa', 'spd', 'spe'].map((k) => p.storedStats[k])],
-        transformado: !!p.transformed,
-        mega: !!p.species.isMega,
       }
     })
   })
 }
+// Lo visible justo antes de una resolución: la interfaz parte de aquí y aplica los pasos en orden.
+const VISIBLE = ['especie', 'especieId', 'tipos', 'altura', 'vida', 'estado', 'mod', 'vol', 'transformado', 'mega']
+const visible = (x) => Object.fromEntries(VISIBLE.map((k) => [k, x[k]]))
+const recordar = (g) => ({
+  clima: g.clima,
+  terreno: g.terreno,
+  espacio: g.espacio,
+  lados: g.lados.map((s, l) => ({
+    campo: s.campo,
+    cond: s.cond,
+    disfraz: s.disfraz,
+    equipo: s.equipo.map((x, i) => ({ ...visible(x), ps: x.ps, visto: !!g.visto[l][i].campo })),
+  })),
+})
 function faltan(g, l) {
   const r = g.peticiones?.[l]
   if (g.fase !== 'relevo' || !r?.forceSwitch) return []
@@ -437,6 +649,8 @@ function comenzar(g, ahora) {
   g.partida++
   g.turno = 0
   g.log = ['Partida ' + g.partida + ' · Elige dos titulares y dos reservas']
+  g.pasos = []
+  g.antes = null
   g.sd = { semilla: PRNG.generateSeed(), entradas: [] }
   g.visto = [0, 1].map(() => g.equipos[0].map(() => ({ movs: [] })))
   g.lados = [0, 1].map(() => ({ campo: [null, null], elegidos: null, usada: false, cond: {}, equipo: [] }))
@@ -512,7 +726,9 @@ export function validarOrden(g, lado, orden) {
 }
 function resultado(g, ganador, motivo, ahora, definitivo = false) {
   if (ganador !== null) g.marcador[ganador]++
-  g.log.push(motivo + ' · ' + (ganador === null ? 'Empate' : 'Gana el lado ' + (ganador + 1)))
+  const paso = { k: 'final', l: ganador ?? undefined, t: motivo + ' · ' + (ganador === null ? 'Empate' : 'Gana el lado ' + (ganador + 1)) }
+  g.log.push(paso.t)
+  g.pasos.push(paso)
   g.pendientes = [null, null]
   g.version++
   if (!definitivo && g.partida < g.reglas.bo && Math.max(...g.marcador) < (g.reglas.bo + 1) / 2) {
@@ -526,8 +742,15 @@ function resultado(g, ganador, motivo, ahora, definitivo = false) {
     g.limite = null
   }
 }
+// Rendirse o agotar el tiempo cierra la partida sin repetir lo que pasó en el turno anterior.
+function sinJugar(g) {
+  g.log = []
+  g.pasos = []
+  g.antes = recordar(g)
+}
 export function rendir(g, lado, ahora) {
   exigir(g.fase !== 'fin')
+  sinJugar(g)
   resultado(g, 1 - lado, 'Rendición', ahora, true)
 }
 const vivos = (s) => (s.elegidos || [0, 1, 2, 3]).filter((i) => s.equipo[i].ps > 0 || !s.equipo[i].max)
@@ -542,6 +765,7 @@ export function reloj(g, ahora) {
     const puntos = g.lados.map((s) => vivos(s).reduce((t, i) => t + 10 + (s.equipo[i].max ? s.equipo[i].ps / s.equipo[i].max : 1), 0))
     if (puntos[0] !== puntos[1]) ganador = puntos[0] > puntos[1] ? 0 : 1
   } else if (g.pendientes.some(Boolean)) ganador = g.pendientes[0] ? 0 : 1
+  sinJugar(g)
   resultado(g, ganador, 'Tiempo agotado', ahora)
   return true
 }
@@ -570,15 +794,20 @@ export function decidir(g, lado, version, orden, ahora) {
   const antes = b.log.length
   const fase = g.fase,
     turno = b.turn
+  const previo = recordar(g)
+  const soltar = vigilar(b)
   for (const l of [0, 1]) {
     const c = g.pendientes[l]
     if (c === 'espera') continue
     g.sd.entradas.push([l, c])
     b.choose('p' + (l + 1), c)
   }
-  g.log = fase === 'turno' ? ['Turno ' + turno] : []
-  g.log.push(...traducir(g, b.log.slice(antes)))
+  g.antes = previo
+  g.pasos = [...(fase === 'turno' ? [{ k: 'turno', t: 'Turno ' + turno }] : []), ...traducir(g, b.log.slice(antes), soltar())]
+  g.log = aLog(g, g.pasos)
   retrato(g, b)
+  // Al intercambiar estadísticas, las del otro Pokémon se conocen al final.
+  for (const p of g.pasos) if (p.otro) p.mod = g.lados[p.l].equipo[p.i].mod
   if (b.ended) {
     const ganador = b.winner === 'Lado 1' ? 0 : b.winner === 'Lado 2' ? 1 : null
     return resultado(g, ganador, 'Fin del combate', ahora)
@@ -638,6 +867,45 @@ export function ia(g, lado) {
   return orden
 }
 
+// La máquina puede resolver un relevo suyo sin esperar: se enseña todo como un solo registro.
+export function encadenar(g, previo) {
+  g.log = previo.log.concat(g.log)
+  g.pasos = (previo.pasos || []).concat(g.pasos)
+  g.antes = previo.antes || g.antes
+}
+
+// Cada jugador ve los PS exactos y el Pokémon real de su lado. Del rival solo lo público.
+function pasosPara(g, yo) {
+  const limpiar = (t) => t.replace(/⟦(\d)\.(\d)\.(\d)⟧/g, (_, l, i, r) => `⟦${l}.${+l === yo ? r : i}⟧`)
+  return (g.pasos || []).map(({ r, ps, x, otro, ...p }) => {
+    const propio = p.l === yo
+    p.t = limpiar(p.t)
+    if (propio && r !== undefined) p.i = r
+    if (propio && ps !== undefined) p.ps = ps
+    if (x) p.x = propio ? x.propio : x.visto
+    return p
+  })
+}
+// Quién se ve en cada puesto. Con Ilusión, el rival ve el disfraz, aunque el imitado también esté en el campo.
+const ocupantes = (s, propio) =>
+  s.campo.map((n) => {
+    if (n === null) return null
+    const x = s.equipo[n]
+    return propio ? { i: n, ...visible(x), ps: x.ps } : { i: n, ...visible(x), ...s.disfraz?.[n] }
+  })
+function antesPara(g, yo) {
+  if (!g.antes) return null
+  const { lados, ...campo } = g.antes
+  return {
+    ...campo,
+    lados: lados.map((s, l) => {
+      const propio = l === yo
+      const puestos = ocupantes(s, propio)
+      return { campo: puestos.map((x) => x?.i ?? null), cond: s.cond, puestos, vidas: s.equipo.map((x) => (propio || x.visto ? x.vida : undefined)) }
+    }),
+  }
+}
+
 // Lista explícita de campos públicos. Ni los IDs del banco ni las órdenes viajan al rival.
 export function vista(g, yo = -1) {
   const { reglas, fase, limite, turno, partida, version, marcador, clima, terreno, espacio, log, ganador, motivo, fin } = g
@@ -653,6 +921,8 @@ export function vista(g, yo = -1) {
     terreno,
     espacio,
     log,
+    pasos: pasosPara(g, yo),
+    antes: antesPara(g, yo),
     ganador,
     motivo,
     fin,
@@ -661,12 +931,16 @@ export function vista(g, yo = -1) {
     lados: g.lados.map((s, l) => {
       const propio = yo === l
       const r = propio ? g.peticiones?.[l] : null
+      const puestos = ocupantes(s, propio)
+      const enCampo = (i) => puestos.find((x) => x?.i === i)
       return {
-        campo: s.campo,
+        campo: puestos.map((x) => x?.i ?? null),
+        puestos,
         usada: s.usada,
         cond: s.cond,
         ...(propio ? { elegidos: s.elegidos || [], banco: banco(g, l), faltan: faltan(g, l), espera: g.pendientes[l] === 'espera' } : {}),
-        equipo: s.equipo.map((x, i) => {
+        equipo: s.equipo.map((y, i) => {
+          const x = propio ? y : { ...y, ...enCampo(i) }
           const ots = propio || reglas.hoja === 'OTS',
             v = g.visto?.[l]?.[i] || x.visto || { movs: [] }
           const ficha = { nombre: x.nombre, especie: v.campo || propio ? x.especie : x.nombre, especieId: v.campo || propio ? x.especieId : criaturas[x.nombre].id, tipos: v.campo || propio ? x.tipos : criaturas[x.nombre].tipos }
@@ -674,7 +948,7 @@ export function vista(g, yo = -1) {
           if (ots || v.objeto) ficha.objeto = x.objeto
           if (ots || v.habilidad) ficha.habilidad = x.habilidad
           if (propio || v.campo)
-            Object.assign(ficha, { altura: SD.species.get(ficha.especieId || criaturas[x.nombre].id).heightm, vida: x.vida, estado: x.estado, mod: x.mod, transformado: !!x.transformado, mega: !!x.mega })
+            Object.assign(ficha, { altura: SD.species.get(ficha.especieId || criaturas[x.nombre].id).heightm, vida: x.vida, estado: x.estado, mod: x.mod, vol: x.vol || [], transformado: !!x.transformado, mega: !!x.mega })
           if (propio) {
             const orig = g.equipos[l][i]
             const puesto = s.campo.indexOf(i)

@@ -4,9 +4,10 @@ import { WebSocket } from 'ws'
 import { once } from 'node:events'
 import { createServer } from 'node:http'
 import { entorno } from './entorno-prueba.mjs'
-import { crear, decidir, vista, ia, reloj } from './motor.mjs'
+import { readFileSync } from 'node:fs'
+import { crear, decidir, vista, ia, reloj, rendir } from './motor.mjs'
 import { createRequire } from 'node:module'
-import { generar, validar, eficacia, criaturas, habilidades, objetos } from './catalogo.mjs'
+import { generar, validar, eficacia, criaturas, habilidades, objetos, movimientos } from './catalogo.mjs'
 import { verificar } from './red.mjs'
 
 const reglas = { hoja: 'CTS', bo: 1, seleccion: 45, turno: 30, duracion: 600 }
@@ -257,6 +258,103 @@ function acciones(c) {
         : { mov: 0, obj: r.campo.findIndex((v) => v !== null) },
   )
 }
+// ---------- La página reproduce el turno paso a paso ----------
+// Se carga la interfaz real sin navegador: solo hacen falta sus dos funciones puras.
+const interfaz = new Function(
+  'window',
+  'document',
+  'matchMedia',
+  'localStorage',
+  'addEventListener',
+  readFileSync(new URL('../combates-ui.js', import.meta.url), 'utf8') + ';return VistaArena',
+)({}, { getElementById: () => null, addEventListener() {} }, () => ({ matches: false, addEventListener() {} }), { getItem: () => null }, () => {})
+const comprobarPasos = (g, yo) => {
+  const c = JSON.parse(JSON.stringify(vista(g, yo)))
+  if (!c.antes) return
+  const V = interfaz.escenaInicial(c)
+  for (const p of c.pasos) interfaz.aplicar(V, p)
+  const que = 'yo ' + yo + ' · ' + g.pasos.map((p) => p.k + ':' + p.t).join(' / ')
+  assert.equal(V.clima?.nombre, c.clima?.nombre, que)
+  assert.equal(V.terreno?.nombre, c.terreno?.nombre, que)
+  assert.equal(!!V.espacio, !!c.espacio, que)
+  c.lados.forEach((s, l) => {
+    const v = V.lados[l]
+    assert.deepEqual(v.puestos.map((x) => x?.i ?? null), s.campo, que)
+    assert.deepEqual(Object.keys(v.cond).sort(), Object.keys(s.cond).sort(), que)
+    s.puestos.forEach((y, k) => {
+      if (!y) return
+      for (const d of ['vida', 'ps', 'estado', 'especieId', 'tipos', 'mega', 'transformado', 'mod', 'vol']) assert.deepEqual(v.puestos[k][d], y[d], d + ' · ' + que)
+    })
+  })
+  // Los PS exactos solo se ven en el lado propio.
+  assert(!c.pasos.some((p) => p.l !== undefined && p.l !== yo && 'ps' in p), que)
+  assert(!/undefined|null|NaN/.test(c.pasos.map((p) => p.t).join()), que)
+}
+test('los pasos del turno llevan la escena de antes a la de después, para los dos jugadores y quien mira', () => {
+  const n = (k) => Math.floor(Math.random() * k)
+  // Equipos con muchos movimientos de estado, Ditto y Zoroark para que salga de todo.
+  const variado = () => {
+    const e = generar()
+    for (const x of e) {
+      const m = criaturas[x.nombre].movimientos.filter((y) => movimientos[y].clase === 'estado').sort(() => Math.random() - 0.5)
+      x.movs = [...new Set([x.movs[0], ...m, ...x.movs])].slice(0, 4)
+    }
+    if (n(2) && !e.some((x) => x.nombre === 'Ditto')) Object.assign(e[0], { nombre: 'Ditto', habilidad: 'Impostor', movs: ['Transformación'] })
+    if (n(2) && !e.some((x) => x.nombre === 'Zoroark')) Object.assign(e[1], { nombre: 'Zoroark', habilidad: 'Ilusión', movs: criaturas.Zoroark.movimientos.slice(5, 9) })
+    return e
+  }
+  for (let k = 0; k < 14; k++) {
+    const g = crear([variado(), variado()], reglas, 0)
+    for (const l of [0, 1]) decidir(g, l, 1, elegir, 1)
+    for (let t = 0; t < 40; t++) {
+      for (const yo of [0, 1, -1]) comprobarPasos(g, yo)
+      if (g.fase === 'fin') break
+      const l = g.pendientes[0] ? 1 : 0
+      const orden = ia(g, l)
+      if (g.fase === 'turno')
+        orden.forEach((o, i) => {
+          const x = g.lados[l].campo[i] != null && vista(g, l).lados[l].equipo[g.lados[l].campo[i]]
+          const libres = o?.mov !== undefined && x ? x.movs.map((_, j) => j).filter((j) => !x.bloqueados.includes(j)) : []
+          if (libres.length) Object.assign(o, { mov: libres[n(libres.length)], obj: n(2) })
+        })
+      decidir(g, l, g.version, orden, 2)
+    }
+  }
+})
+const mas = [set('Milotic', '', 'Escama Especial', ['Surf', 'Recuperación', 'Rayo Hielo', 'Protección']), set('Raichu', '', 'Electricidad Estática', ['Rayo', 'Onda Trueno', 'Sorpresa', 'Protección'])]
+test('con el mismo Pokémon en los dos lados, cada golpe y cada cambio van a su puesto', () => {
+  const chomp = set('Garchomp', '', 'Piel Tosca', ['Danza Espada', 'Garra Dragón', 'Terremoto', 'Protección'], 'Alegre')
+  const g = partida([chomp, set('Whimsicott', '', 'Bromista', ['Viento Afín', 'Protección', 'Fuerza Lunar', 'Otra Vez']), ...mas], [chomp, set('Talonflame', '', 'Cuerpo Llama', ['Protección', 'Viento Afín', 'Pájaro Osado', 'Fuego Fatuo']), ...mas])
+  decidir(g, 0, g.version, [{ mov: 0 }, { mov: 0 }], 2)
+  decidir(g, 1, g.version, [{ mov: 1, obj: 0 }, { mov: 0 }], 2)
+  const sube = g.pasos.find((p) => p.k === 'mod')
+  assert.deepEqual([sube.l, sube.p, sube.v], [0, 0, 2])
+  const golpe = g.pasos.find((p) => p.k === 'daño')
+  assert.deepEqual([golpe.l, golpe.p, golpe.a], [0, 0, [1, 0]])
+  assert.equal(golpe.ef, 'muy eficaz')
+  assert.deepEqual([golpe.tipo, golpe.clase], ['Dragón', 'físico'])
+  assert(g.pasos.findIndex((p) => p.k === 'usa' && p.l === 1 && p.p === 0) < g.pasos.indexOf(golpe))
+  assert.equal(g.pasos.find((p) => p.k === 'lado').l, 0)
+  for (const yo of [0, 1, -1]) comprobarPasos(g, yo)
+})
+test('el Sustituto se paga con PS y recibe los golpes; rendirse o agotar el tiempo no repite el turno', () => {
+  const g = partida(
+    [set('Clefable', '', 'Ignorante', ['Sustituto', 'Señuelo', 'Fuerza Lunar', 'Protección']), set('Whimsicott', '', 'Bromista', ['Protección', 'Viento Afín', 'Fuerza Lunar', 'Otra Vez']), ...mas],
+    [set('Torkoal', '', 'Caparazón', ['Lanzallamas', 'Protección', 'Fuego Fatuo', 'Onda Ígnea']), set('Whimsicott', '', 'Bromista', ['Protección', 'Viento Afín', 'Fuerza Lunar', 'Otra Vez']), ...mas],
+  )
+  decidir(g, 0, g.version, [{ mov: 0 }, { mov: 0 }], 2)
+  decidir(g, 1, g.version, [{ mov: 0, obj: 0 }, { mov: 0 }], 2)
+  const crea = g.pasos.find((p) => p.que === 'sustituto')
+  assert(crea.vida < 100 && crea.empieza)
+  assert(!g.pasos.some((p) => p.k === 'daño' && p.l === 0 && p.p === 0))
+  assert(g.pasos.some((p) => p.k === 'sustituto' && p.l === 0 && p.p === 0))
+  for (const yo of [0, 1, -1]) comprobarPasos(g, yo)
+  const otra = structuredClone(g)
+  rendir(g, 0, 3)
+  assert.deepEqual(g.pasos.map((p) => p.k), ['final'])
+  reloj(otra, 1e9)
+  assert.equal(otra.pasos.filter((p) => p.k === 'usa').length, 0)
+})
 test(
   'PostgreSQL y WebSocket · dos perfiles, cola, reconexión, Elo y repetición',
   { timeout: 60000 },
