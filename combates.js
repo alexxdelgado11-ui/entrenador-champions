@@ -32,14 +32,10 @@ const Combates = (() => {
     const $ = (sel) => raiz.querySelector(sel)
     const input = (k) => $('[name="' + k + '"]')
     const valor = (k) => input(k)?.value ?? ''
-    const aviso = (msg) => {
-      if (activo() && $('#ar-aviso')) {
-        $('#ar-aviso').textContent = msg
-        $('#ar-aviso').scrollIntoView({ block: 'nearest' })
-      }
-    }
+    // Los avisos flotan sobre la página: ni ocupan sitio ni la mueven.
+    const aviso = (msg) => activo() && UI.avisar(msg)
     const contenedor = (h) => {
-      if (activo()) raiz.innerHTML = '<h2>Combates</h2><p id="ar-aviso" role="status"></p>' + h
+      if (activo()) raiz.innerHTML = '<h2>Combates</h2><p id="ar-aviso" role="status" aria-live="polite"></p>' + h
     }
     // En pleno combate el campo se queda en pantalla y solo se avisa del corte.
     const esperando = (titulo, detalle) => {
@@ -66,11 +62,15 @@ const Combates = (() => {
     }
     const pulso = setInterval(reloj, 500)
     function pintar(p = s.pagina) {
+      const misma = s.pagina === p
       s.pagina = p
-      if (activo()) {
-        contenedor(UI.pintar(s))
-        reloj()
-      }
+      if (!activo()) return
+      // En pleno combate solo se cambia lo que ha cambiado; el campo y sus imágenes siguen siendo los mismos.
+      if (!misma || !UI.refrescar(s)) contenedor(UI.pintar(s))
+      // Al pasar a otra pantalla se empieza por arriba. En la misma, la página no se mueve nunca.
+      if (!misma && !$('.ar-juego') && raiz.getBoundingClientRect().top < 0) raiz.scrollIntoView({ block: 'start', behavior: 'instant' })
+      $('.ar-corte')?.remove()
+      reloj()
     }
     function desconectar() {
       clearInterval(intervalo)
@@ -142,6 +142,8 @@ const Combates = (() => {
       if (sesion.vence < Date.now() + 60000)
         await auth('token?grant_type=refresh_token', { refresh_token: sesion.renovar })
     }
+    // Lo que se ve en la portada. Que un amigo se conecte no es motivo para repintarla.
+    const portadaDe = (x) => JSON.stringify([x?.sala, x?.invitaciones, x?.solicitudes, x?.yo?.avatar])
     function recibir(estado, forzar = false) {
       // Una consulta de estado anterior a la confirmación no debe reabrir el turno.
       if (estado.combate && estado.combate.id === s.estado?.combate?.id &&
@@ -161,11 +163,12 @@ const Combates = (() => {
             c.confirmado !== antes?.confirmado
           )
             pintar('combate')
+          if (c.fase === 'fin') cerrarResumen(c)
           return
         }
       }
       if (forzar || s.pagina === 'combate') pintar('jugar')
-      else if (s.pagina === 'jugar' && JSON.stringify(estado) !== JSON.stringify(previo)) {
+      else if (s.pagina === 'jugar' && portadaDe(estado) !== portadaDe(previo)) {
         const campos = [...raiz.querySelectorAll('[name]')].map((x) => [x.name, x.value, x.checked])
         pintar()
         for (const [k, v, marcado] of campos)
@@ -174,6 +177,52 @@ const Combates = (() => {
             input(k).checked = marcado
           }
       }
+    }
+    // Al terminar se pide la repetición para contar cuál fue el turno clave.
+    async function cerrarResumen(c) {
+      if (s.resumen?.id === c.id) return
+      s.resumen = { id: c.id }
+      if (c.reglas.guiado) recordar('guiado', true)
+      try {
+        s.resumen = { id: c.id, ...UI.resumir(await pedir('repeticion', { id: c.id }), c.yo) }
+        if (s.pagina === 'combate' && s.estado.combate?.id === c.id) pintar()
+      } catch {}
+    }
+    // Lo último que se usó, para tenerlo ya puesto la próxima vez.
+    const MEMORIA = 'ec-combates-ultimo'
+    const recordado = (() => {
+      try {
+        return JSON.parse(localStorage.getItem(MEMORIA)) || {}
+      } catch {
+        return {}
+      }
+    })()
+    function recordar(k, v) {
+      recordado[k] = v
+      if (k === 'guiado') s.guiadoVisto = v
+      if (k === 'equipo') s.ultimoEquipo = v
+      if (k === 'nombre') s.ultimoNombre = v
+      if (k === 'partida') s.partida = v
+      try {
+        localStorage.setItem(MEMORIA, JSON.stringify(recordado))
+      } catch {}
+    }
+    Object.assign(s, { ultimoEquipo: recordado.equipo, ultimoNombre: recordado.nombre, guiadoVisto: !!recordado.guiado, partida: recordado.partida, modo: recordado.partida?.modo, hoja: recordado.partida?.hoja, bo: recordado.partida?.bo })
+    // Deja listo en el servidor el equipo marcado. Los de la pestaña Equipos se copian la primera vez.
+    async function equipoMarcado() {
+      if (s.elegido === 'azar') return recordar('equipo', 'azar'), null
+      const x = UI.disponibles(s).find((y) => y.clave === s.elegido)
+      if (!x) throw Error('Elige un equipo.')
+      let id = Number(x.clave.slice(2))
+      if (x.pagina) {
+        const r = await pedir('guardar', { nombre: x.nombre, datos: x.datos })
+        id = r.id
+        s.equipos = r.equipos
+        s.elegido = 's:' + id
+      }
+      recordar('equipo', 's:' + id)
+      recordar('nombre', x.nombre)
+      return id
     }
     async function actualizar() {
       if (ocupado || conectando) {
@@ -336,20 +385,7 @@ const Combates = (() => {
     async function guardarEquipo() {
       const { id, equipos } = await pedir('guardar', s.edicion)
       s.equipos = equipos
-      s.elegido = id
-    }
-    function orden(c) {
-      if (c.fase === 'seleccion') return s.seleccion
-      return [0, 1].map((i) => {
-        const a = valor('accion' + i)
-        if (!a) {
-          if (c.fase === 'relevo' && c.lados[c.yo].faltan.includes(i))
-            throw Error('Elige el relevo del puesto ' + (i ? 'derecho' : 'izquierdo') + '.')
-          return null
-        }
-        const mega = !!input('mega' + i)?.checked
-        return a[0] === 'c' ? { cambio: Number(a[1]) } : { mov: Number(a[1]), obj: Number(a[2]), mega }
-      })
+      s.elegido = 's:' + id
     }
     async function actuar(a, v) {
       const c = s.estado?.combate
@@ -397,49 +433,61 @@ const Combates = (() => {
           s.equipos = await pedir('equipos')
           recibir(await pedir('estado'), true)
           break
-        case 'entrar':
-        case 'unirse': {
-          const equipo = Number(valor('equipo')) || null
-          if (a === 'entrar' && valor('liga') === 'personalizado' && !equipo) {
-            input('equipo').focus()
-            return aviso('Elige un equipo guardado o abre Equipos para importar uno.')
-          }
-          const d =
-            a === 'unirse'
-              ? { codigo: v || valor('codigo'), equipo }
-              : {
-                  modo: valor('modo'),
-                  liga: valor('liga'),
-                  hoja: valor('hoja'),
-                  bo: Number(valor('bo')),
-                  equipo,
-                  invitado: valor('invitado'),
-                  seleccion: Number(valor('seleccion')),
-                  turno: Number(valor('turno')),
-                  duracion: Number(valor('duracion')),
-                }
+        case 'entrar': {
+          const d = UI.datosEntrar()
+          d.equipo = await equipoMarcado()
+          d.liga = d.equipo ? 'personalizado' : 'aleatorio'
+          const nombre = s.estado.yo.nombre
           recibir(await pedir('entrar', d), true)
+          recordar('partida', { ...d, nombre })
           break
         }
+        case 'unirse': {
+          const codigo = v || valor('codigo').trim()
+          if (!codigo) {
+            input('codigo').focus()
+            return aviso('Escribe el código de la sala.')
+          }
+          const equipo = s.elegido && s.elegido !== 'azar' ? await equipoMarcado() : null
+          recibir(await pedir('entrar', { codigo, equipo }), true)
+          s.partida = null
+          break
+        }
+        case 'revancha': {
+          const d = { ...s.partida, revancha: c?.id }
+          if (d.modo === 'privado') {
+            d.invitado = c.jugadores[1 - c.yo].nombre
+            try {
+              recibir(await pedir('entrar', d), true)
+            } catch {
+              // Si no sois amigos no se le puede invitar: se abre la sala y se comparte el código.
+              recibir(await pedir('entrar', { ...d, invitado: '' }), true)
+            }
+          } else recibir(await pedir('entrar', d), true)
+          break
+        }
+        case 'guiado':
+          recibir(await pedir('entrar', { modo: 'ia', guiado: true }), true)
+          break
+        case 'sinGuiado':
+          recordar('guiado', true)
+          pintar()
+          break
         case 'cancelarSala':
           recibir(await pedir(a), true)
           break
-        case 'elegir': {
-          const n = Number(v)
-          if (s.seleccion.includes(n)) s.seleccion = s.seleccion.filter((i) => i !== n)
-          else if (s.seleccion.length < 4) s.seleccion.push(n)
-          pintar()
+        case 'elegir':
+          UI.elegir(Number(v))
           break
-        }
         case 'confirmar':
         case 'anular':
           recibir(
-            await pedir('orden', { id: c.id, version: c.version, orden: a === 'anular' ? null : orden(c) }),
+            await pedir('orden', { id: c.id, version: c.version, orden: a === 'anular' ? null : UI.orden(c) }),
             true,
           )
           break
         case 'rendir':
-          if (confirm('¿Rendirte y perder toda la serie?')) recibir(await pedir(a, { id: c.id }), true)
+          if (confirm(c.reglas.bo > 1 ? '¿Rendirte? Pierdes toda la serie.' : '¿Rendirte? Pierdes el combate.')) recibir(await pedir(a, { id: c.id }), true)
           break
         case 'equipos':
           s.equipos = await pedir(a)
@@ -462,24 +510,23 @@ const Combates = (() => {
           location.hash = '#equipo'
           break
         case 'usar':
-          s.elegido = Number(v)
+          s.elegido = v
           pintar('jugar')
+          aviso('Equipo elegido. Ahora el modo y a jugar.')
           break
-        case 'deApp': {
-          const t = app.equipos()[Number(v)]
-          if (!t) break
-          s.edicion = UI.aCombate(s.cat, t, app)
-          try {
-            const guardado = s.equipos.find(x => x.nombre === s.edicion.nombre &&
-              JSON.stringify(x.datos) === JSON.stringify(s.edicion.datos))
-            if (guardado) s.elegido = guardado.id
-            else await guardarEquipo()
-            pintar('jugar')
-            aviso('Equipo seleccionado · ' + s.edicion.nombre)
-          } catch (err) {
-            pintar('editor')
-            aviso('Revisa el equipo antes de guardarlo: ' + err.message)
+        case 'arreglar': {
+          const x = UI.disponibles(s).find((y) => y.clave === v)
+          if (!x) return
+          const f = x.faltas[0]
+          // Con menos de seis se completa donde se crean los equipos; lo demás se corrige aquí, en ese mismo Pokémon.
+          if (f.faltan && x.pagina) {
+            app.abrir(app.equipos()[x.i])
+            break
           }
+          s.edicion = { id: x.pagina ? undefined : Number(x.clave.slice(2)), nombre: x.nombre, datos: structuredClone(x.datos) }
+          pintar('editor')
+          aviso(f.t)
+          if (s.cat.criaturas[x.datos[f.i]?.nombre]) await actuar('editarPokemon', f.i)
           break
         }
         case 'duplicar':
@@ -573,7 +620,7 @@ const Combates = (() => {
     async function ejecutar(a, v) {
       if (ocupado) return
       ocupado = true
-      if ($('#ar-aviso')) $('#ar-aviso').textContent = ''
+      if (a !== 'elegir') UI.avisar('')
       try {
         await actuar(a, v)
       } catch (e) {
@@ -601,23 +648,6 @@ const Combates = (() => {
       (ev) => {
         ev.preventDefault()
         ejecutar('acceso')
-      },
-      opciones,
-    )
-    raiz.addEventListener(
-      'change',
-      (ev) => {
-        if (ev.target.name === 'modo') {
-          const fijo = ev.target.value === 'clasificatorio'
-          for (const k of ['seleccion', 'turno', 'duracion']) {
-            const x = input(k)
-            if (fijo) {
-              x.value = x.defaultValue
-              x.checked = x.defaultChecked
-            }
-            x.disabled = fijo
-          }
-        }
       },
       opciones,
     )

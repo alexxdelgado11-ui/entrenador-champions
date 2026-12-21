@@ -55,7 +55,7 @@ const partida = (a, b) => {
 }
 test('catálogo completo y megaevoluciones de ambos lados', () => {
   const require = createRequire(import.meta.url)
-  const dex = require('pokemon-showdown').Dex.mod('champions')
+  const dex = require('./showdown-md').Dex.mod('champions') // el simulador que usa el motor
   const datos = require('../juego/datos.json')
   for (const [tabla, origen, motor] of [[objetos, datos.items, dex.items], [habilidades, datos.abil, dex.abilities]]) {
     const ids = new Set(Object.values(tabla).map(x => x.id))
@@ -464,6 +464,17 @@ test(
       })).combate
     }
     assert.equal(partidaIA.fase, 'fin')
+    // Revancha con el mismo equipo aleatorio, y solo con partidas propias.
+    const mios = (x) => x.lados[0].equipo.map((y) => y.nombre)
+    const otra = (await a('entrar', { ...cfgPartida, modo: 'ia', revancha: bot.id })).combate
+    assert.deepEqual(mios(otra), mios(bot))
+    await a('rendir', { id: otra.id })
+    const ajena = (await z('entrar', { ...cfgPartida, modo: 'ia', revancha: bot.id })).combate
+    assert.notDeepEqual(mios(ajena), mios(bot))
+    await z('rendir', { id: ajena.id })
+    const guiada = (await z('entrar', { modo: 'ia', guiado: true })).combate
+    assert(guiada.reglas.guiado && guiada.lados[0].equipo[0].nombre === 'Charizard')
+    await z('rendir', { id: guiada.id })
     await a('entrar', { ...cfgPartida, modo: 'amistoso' })
     assert.equal((await a('cancelarSala')).sala, null)
     const liga = 'personalizado'

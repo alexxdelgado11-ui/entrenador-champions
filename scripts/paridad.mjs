@@ -2,7 +2,7 @@
 //   node scripts/paridad.mjs                 todo, repartido en varios procesos
 //   node scripts/paridad.mjs --rapido        una muestra (lo que corre en GitHub con cada cambio)
 //   node scripts/paridad.mjs --azar 60000    cuántas combinaciones de clima, campo, pantallas, subidas, crítico, estados, objetos y objetivos
-// Necesita pokemon-showdown: npm ci --omit=dev --prefix combates
+// Usa el simulador con la regulación M-D de combates/showdown-md (npm ci --omit=dev --prefix combates para sus dependencias)
 import {createRequire} from 'node:module';
 import {fork} from 'node:child_process';
 import os from 'node:os';
@@ -14,17 +14,12 @@ const arg=(n,d)=>{const i=process.argv.indexOf('--'+n);return i<0?d:process.argv
 
 // Diferencias conocidas. Cada una dice quién tiene razón y por qué; la prueba falla si aparece otra
 export const SABIDAS=[
- ['cuchillada',x=>x.k==='slash','Cuchillada: 80 de potencia en Champions (Serebii, «Updated Attacks»); Showdown 0.11.11 aún usa 70'],
- ['asalto',x=>x.k==='meteorassault','Asalto Estelar: 170 de potencia en Champions (Serebii); Showdown 0.11.11 usa 150'],
  ['electropalmas',x=>x.k==='doubleshock'&&x.A.a==='ironfist','Electropalmas con Puño Férreo: la calculadora de Smogon lo cuenta como puñetazo y Showdown no. Sin confirmar en el juego: el panel lo marca con ≈'],
 ];
 
 // ---------- Un Showdown en el que solo se da un golpe cada vez
 function motorSD(){
- const {Battle,Dex}=createRequire(path.join(WEB,'combates','package.json'))('pokemon-showdown'),SD=Dex.mod('champions');
- // Megas de la regulación M-D cuyas habilidades todavía no están en esta versión: las mismas que registra combates/motor.mjs
- SD.data.Abilities.auraguard??={name:'Aura Guard',flags:{breakable:1},onSourceModifyDamage(d,s,t,m){if(m.flags.contact)return this.chainModify(.5)}};
- SD.data.Abilities.specialorder??={name:'Special Order',flags:{}};
+ const {Battle,Dex}=createRequire(path.join(WEB,'combates','package.json'))('./showdown-md'),SD=Dex.mod('champions');
  const FALSO={choice:'move',priority:0,move:{category:'Physical',priority:0,id:'tackle',flags:{}}};
  let b=null,clave='';
  const limpiaMon=(p,z)=>{
@@ -37,9 +32,9 @@ function motorSD(){
  return (A,D,k,o={})=>{
   const c=JSON.stringify([A.n,A.p,A.na,D.n,D.p,D.na]);
   if(c!==clave){
-   clave=c;b=new Battle({formatid:'gen9championsvgc2026regmb',seed:[1,2,3,4],p1:{name:'A',team:[mon(A),mon(RELLENO)]},p2:{name:'B',team:[mon(D),mon(RELLENO)]}});
+   clave=c;b=new Battle({formatid:'gen9championsvgc2026regmd',seed:[1,2,3,4],p1:{name:'A',team:[mon(A),mon(RELLENO)]},p2:{name:'B',team:[mon(D),mon(RELLENO)]}});
    if(b.requestState==='teampreview'){b.choose('p1','team 12');b.choose('p2','team 12')}
-   b.add=()=>{};b.faintMessages=()=>false;b.random=(m,n)=>n===undefined?(m?m-1:.99):n-1;b.randomChance=()=>false;
+   b.add=()=>{};b.faintMessages=b.resolveFaints=()=>false;b.random=(m,n)=>n===undefined?(m?m-1:.99):n-1;b.randomChance=()=>false;
    const g=b.actions.getDamage.bind(b.actions);b.suma=0;b.actions.getDamage=(s,t,m,q)=>{const d=g(s,t,m,q);if(t===b.blanco&&typeof d==='number')b.suma+=d;return d};
    for(const s of b.sides)for(const p of s.active)p.damage=d=>{p.hp=Math.max(1,p.hp-d);return d};
   }

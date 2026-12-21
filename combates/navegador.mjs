@@ -41,15 +41,16 @@ async function foto(p, k) {
   if (process.env.CAPTURAS) await p.screenshot({ path: process.env.CAPTURAS + '/' + k + ancho + '.png' })
   console.log(k, ancho, d)
 }
-// Da una orden a cada Pokémon con los botones: primer movimiento disponible y, si pide objetivo, el primero.
-async function ordenar(p) {
-  for (const pestaña of await p.locator('#arena .ar-paso-t').all()) {
-    await pestaña.click()
-    await p.locator('#arena .ar-paso-p:not([hidden]) .ar-mov:not([disabled])').first().click()
-    const obj = p.locator('#arena .ar-paso-p .ar-objetivos:not([hidden]) .ar-obj').first()
-    if (await obj.isVisible().catch(() => false)) await obj.click()
+// Da una orden a cada Pokémon con los botones: el ataque pedido (o el primero que se pueda) y, si pregunta, el objetivo pedido.
+async function ordenar(p, movs = [0, 0], objetivo = 'first') {
+  for (const j of movs) {
+    const m = p.locator('#arena .ar-mov').nth(j)
+    await ((await m.getAttribute('aria-disabled')) ? p.locator('#arena .ar-mov:not([aria-disabled])').first() : m).click()
+    if ((await p.locator('.ar-mando').getAttribute('data-vista')) === 'objetivo') await p.locator('#arena .ar-obj:not(.ar-obj-a)')[objetivo]().click()
+    if ((await p.locator('.ar-mando').getAttribute('data-vista')) === 'resumen') return
   }
 }
+const confirmar = (p) => p.locator('#arena .ar-juego [data-accion=confirmar]').click()
 async function abrir(ancho, nombre) {
   await env.cuenta(nombre)
   const p = await navegador.newPage({
@@ -96,7 +97,7 @@ async function abrir(ancho, nombre) {
         body: 'window.SERVIDOR_COMBATES=' + JSON.stringify(env.url),
       })
     if (
-      !/^(?:(?:datos|fuentes|juego)\/)?[\w.-]+\.(?:html|css|js|json|woff2|webmanifest|svg|png)$/.test(ruta)
+      !/^(?:(?:datos|fuentes|juego|combates-fondos|combates-fx)\/)?[\w.-]+\.(?:html|css|js|json|woff2|webmanifest|svg|png|webp)$/.test(ruta)
     )
       return r.abort()
     try {
@@ -188,91 +189,111 @@ try {
   for (const p of [a, b]) {
     await accion(p, 'equipos').click()
     await foto(p, 'equipos')
-    await accion(p, 'deApp').click()
-    await campo(p, 'liga').waitFor()
-    assert.equal(await campo(p, 'liga').inputValue(), 'personalizado')
-    assert.equal(await campo(p, 'equipo').locator('option:checked').innerText(), 'Equipo 1')
-    await campo(p, 'modo').selectOption('clasificatorio')
+    await p.locator('#arena .ar-equipo', { hasText: 'Equipo 1' }).locator('[data-accion=usar]').click()
+    // Lo primero de la portada son los equipos propios, con el elegido ya marcado y «aleatorio» al final.
+    assert.equal(await p.locator('.ar-eq-b[aria-pressed=true] b').innerText(), 'Equipo 1')
+    assert.match(await p.locator('.ar-p3 .ar-eq').last().innerText(), /aleatorio/i)
+    assert.equal(await p.locator('.ar-avanzadas').getAttribute('open'), null)
+    await p.locator('[data-ar=modo][data-v=clasificatorio]').click()
+    assert(await campo(p, 'turno').isDisabled())
     await accion(p, 'entrar').click()
   }
   for (const p of [a, b]) {
     await accion(p, 'elegir').waitFor()
     await foto(p, 'seleccion')
-    for (const i of (p === a ? [2,0,1,4] : [5,3,1,4])) await p.locator('#arena [data-accion=elegir]').nth(i).click()
-    await accion(p, 'confirmar').click()
-  }
-  async function turno(p) {
-    const mov = (i,j) => p.locator('.ar-mov[data-i="' + i + '"][data-j="' + j + '"]')
-    await mov(0,0).click()
-    if (p === b) {
-      const diana = p.locator('.ar-diana').first()
-      assert.equal(await diana.evaluate(el => getComputedStyle(el).opacity), '0')
-      await p.locator('.ar-obj').last().click()
-    }
-    await mov(1,p === a ? 3 : 0).click()
+    // Elegir, quitar, reordenar, deshacer o vaciar no mueve la página ni vuelve a crear las imágenes.
+    await p.evaluate(() => {
+      window.__img = [...document.querySelectorAll('.ar-e4 img')]
+      window.__y = []
+      addEventListener('scroll', () => window.__y.push(scrollY))
+    })
+    const tarjeta = (i) => p.locator('#arena [data-accion=elegir]').nth(i)
+    for (const i of [0, 1, 2, 3]) await tarjeta(i).click()
+    await p.locator('[data-ar=hueco]').nth(0).click()
+    await p.locator('[data-ar=hueco]').nth(3).click()
+    assert.deepEqual(await p.locator('.ar-hueco').evaluateAll((l) => l.map((x) => x.dataset.i)), ['3', '1', '2', '0'])
+    await tarjeta(3).click()
+    await p.locator('[data-ar=deshacer]').click()
+    assert.equal(await p.locator('.ar-contador').innerText(), '2/4')
+    await p.locator('[data-ar=vaciar]').click()
+    for (const i of p === a ? [2, 0, 1, 4] : [5, 3, 1, 4]) await tarjeta(i).click()
+    const { iguales, movida, dentro } = await p.evaluate(() => ({
+      iguales: [...document.querySelectorAll('.ar-e4 img')].every((x, i) => x === window.__img[i]),
+      movida: window.__y.length,
+      dentro: [...document.querySelectorAll('.ar-e4,.ar-hueco,.ar-vs-pie .go')].every((x) => {
+        const r = x.getBoundingClientRect()
+        return r.top >= 0 && r.bottom <= innerHeight + 1
+      }),
+    }))
+    assert(iguales && !movida && dentro, JSON.stringify({ iguales, movida, dentro }))
+    await confirmar(p)
   }
   for (const p of [a, b]) {
-    await p.locator('#arena .ar-paso-t').first().waitFor()
+    await p.locator('#arena .ar-mov').first().waitFor()
     await foto(p, 'turno')
-    await turno(p)
-    await accion(p, 'confirmar').click()
+    const n = await p.locator('.ar-mov').evaluateAll((l) => l.map((x) => x.offsetHeight))
+    assert(n.every((h) => h >= 44), 'botones ' + n)
     if (p === a) {
+      await ordenar(p, [0, 3])
+      await confirmar(p)
       await accion(p, 'anular').click()
-      await turno(p)
-      await accion(p, 'confirmar').click()
+      // Al anular se vuelve al resumen con las dos órdenes: se puede corregir solo una.
+      await p.locator('.ar-rev').waitFor()
+      await p.locator('[data-ar=editar-orden]').last().click()
+      await p.locator('#arena .ar-mov').nth(3).click()
+    } else {
+      // Desarme pregunta: también se puede tocar al rival en el campo.
+      await p.locator('#arena .ar-mov').nth(0).click()
+      assert.equal(await p.locator('.ar-diana').count(), 2)
+      await p.locator('.ar-diana').last().click()
+      await p.locator('#arena .ar-mov').nth(0).click()
     }
+    assert.equal(await p.locator('.ar-rev-f').count(), 2)
+    await confirmar(p)
   }
-  await a
-    .getByText('Turno 2', { exact: true })
-    .or(a.getByText('Relevos', { exact: true }))
-    .first()
-    .waitFor()
-  const opciones = a.locator('.ar-relevos .ar-banco')
-  await opciones.first().waitFor()
+  const reservas = a.locator('.ar-mando[data-vista=cambiar] .ar-banco')
+  await reservas.first().waitFor()
   await foto(a, 'relevo')
-  assert.equal(await opciones.count(), 2)
-  assert(await accion(a, 'confirmar').isDisabled())
-  await opciones.last().click()
-  assert(await accion(a, 'confirmar').isEnabled())
-  await accion(a, 'confirmar').click()
+  assert.equal(await reservas.count(), 2)
+  await reservas.last().click()
+  await confirmar(a)
   for (const p of [a, b]) {
-    await p.locator('.ar-puesto[data-nombre="Incineroar"]').waitFor()
-    await p.locator('.ar-paso-t').first().waitFor()
+    await p.locator('.ar-puesto[data-nombre="Incineroar"] .ar-cuerpo').waitFor()
+    await p.locator('.ar-mov').first().waitFor()
     assert.equal(await p.locator('.ar-puesto').count(), 4)
     assert.equal(await p.locator('.ar-placa').count(), 4)
     const barra = p.locator('.ar-placa[data-nombre="Rillaboom"] .ar-vida')
     const vida = Number(await barra.getAttribute('aria-valuenow'))
     assert(vida > 0 && vida < 100)
-    assert.equal(await barra.evaluate(el => el.firstElementChild.style.width), vida + '%')
-    assert.equal(await p.locator('.ar-puesto[data-nombre="Floette Eterna"],.ar-puesto[data-nombre="Floette Eternal"]').first().getAttribute('data-tam'), 'pequeno')
-    await foto(p,'relevado')
+    assert.equal(await barra.evaluate((el) => el.firstElementChild.style.width), vida + '%')
+    // Los pies de cada uno tocan el suelo y ninguno queda tapado por su barra de vida.
+    const pies = await p.locator('.ar-puesto').evaluateAll((l) => l.map((x) => [x._caja.y, x.closest('.ar-escena').clientHeight]))
+    assert(pies.every(([y, h]) => y > h * 0.45 && y < h))
+    await foto(p, 'relevado')
   }
-  // Cambio voluntario en el segundo puesto. La reserva se libera al desmarcarla.
-  const segundo = a.locator('.ar-paso-t').nth(1)
-  await segundo.click()
-  const reserva = a.locator('.ar-paso-p[data-i="1"] .ar-banco').first()
-  await reserva.click()
-  assert(await a.locator('.ar-paso-p[data-i="0"] .ar-banco').first().isDisabled())
-  await segundo.click()
-  await reserva.click()
-  assert(await a.locator('.ar-paso-p[data-i="0"] .ar-banco').first().isEnabled())
-  await reserva.click()
-  await a.locator('.ar-mov[data-i="0"][data-j="0"]').click()
-  await accion(a, 'confirmar').click()
-  await b.locator('.ar-mov[data-i="0"][data-j="1"]').click()
-  await b.locator('.ar-mov[data-i="1"][data-j="0"]').click()
-  await accion(b, 'confirmar').click()
-  for (const p of [a,b]) {
-    await p.locator('.ar-puesto[data-nombre="Camerupt"]').waitFor()
-    assert.equal(await p.locator('.ar-puesto').count(), 4)
+  // Cambio voluntario en el segundo puesto. La reserva queda bloqueada para el primero hasta que se libera.
+  await a.locator('.ar-ord').nth(1).click()
+  await a.locator('[data-ar=vista][data-v=cambiar]').click()
+  await a.locator('.ar-banco').first().click()
+  await a.locator('[data-ar=vista][data-v=cambiar]').click()
+  assert.equal(await a.locator('.ar-banco').first().getAttribute('aria-disabled'), 'true')
+  await a.locator('[data-ar=vista][data-v=atacar]').click()
+  await a.locator('.ar-mov').first().click()
+  if (await a.locator('.ar-objs').count()) await a.locator('.ar-obj').first().click()
+  await confirmar(a)
+  await ordenar(b, [1, 0])
+  await confirmar(b)
+  for (const p of [a, b]) {
+    await p.locator('.ar-puesto[data-nombre="Camerupt"] .ar-cuerpo').waitFor()
     assert.equal(await p.locator('.ar-placa[data-nombre="Farigiraf"]').count(), 0)
   }
   await b.reload()
-  await b.getByText('Compartir y rendición').click()
-  await accion(b, 'rendir').click()
-  await accion(a, 'volver').click()
+  await b.locator('.ar-b-menu').click()
+  await b.locator('dialog[open] [data-accion=rendir]').click()
+  await a.locator('.ar-fin').waitFor()
+  await a.locator('.ar-fin [data-accion=volver]').click()
   await accion(a, 'clasificacion').click()
-  await accion(a, 'tabla').waitFor() // la sala también tiene un selector de liga
+  await accion(a, 'tabla').waitFor()
   await campo(a, 'liga').selectOption('personalizado')
   await accion(a, 'tabla').click()
   await a.getByText(/Tu posición · 1 · 1016/).waitFor()
@@ -283,43 +304,42 @@ try {
   await foto(a, 'repeticion')
   const c = await abrir(390, 'Cielo')
   await accion(c, 'equipos').click()
-  await accion(c, 'deApp').click()
-  assert.equal(await campo(c, 'liga').inputValue(), 'personalizado')
-  assert.equal(await campo(c, 'equipo').locator('option:checked').innerText(), 'Sol')
-  await accion(c, 'equipos').click()
-  await accion(c, 'editar').click()
-  await accion(c, 'editarPokemon').click()
-  await c.locator('#dl .editor4').waitFor()
-  assert.equal(await c.locator('#dl [data-obj4="charizarditey"]').count(), 1)
-  await c.locator('#dl [data-obj4="charizarditex"]').click()
-  await c.locator('#e-ok').click()
-  await accion(c, 'exportar').click()
-  const fijo = JSON.parse(await campo(c, 'texto').inputValue())[0]
-  assert.equal(fijo.naturaleza,'Miedosa')
-  assert.equal(fijo.objeto,'Charizardite X')
-  await accion(c, 'guardar').click()
   await accion(c, 'usar').click()
+  assert.equal(await c.locator('.ar-eq-b[aria-pressed=true] b').innerText(), 'Sol')
+  await accion(c, 'equipos').click()
+  await c.locator('.ar-equipo', { hasText: 'Sol' }).first().waitFor()
+  const megas = []
+  c.on('request', (req) => {
+    if (req.url().includes('charizard-megay')) megas.push(req.url())
+  })
+  await accion(c, 'jugar').click()
+  await c.locator('[data-ar=modo][data-v=ia]').click()
   await accion(c, 'entrar').click()
   await accion(c, 'elegir').waitFor()
-  const megas = []
-  c.on('request', req => {
-    if (req.url().includes('charizard-megax')) megas.push(req.url())
-  })
   for (let i = 0; i < 4; i++) await c.locator('#arena [data-accion=elegir]').nth(i).click()
-  await accion(c, 'confirmar').click()
-  await campo(c, 'mega0').check()
+  await confirmar(c)
+  await c.locator('[data-ar=mega]').click()
+  assert.equal(await c.locator('[data-ar=mega]').getAttribute('aria-pressed'), 'true')
   await ordenar(c)
-  await accion(c, 'confirmar').click()
-  await c.locator('.ar-placa .ar-forma-chip').first().waitFor()
-  await c.locator('.ar-puesto.ar-transformado[data-nombre="Charizard"]').first().waitFor()
-  assert(megas.some(u => u.includes('back/charizard-megax')))
+  assert.match(await c.locator('.ar-rev').innerText(), /Mega \+ /)
+  await confirmar(c)
+  await c.locator('.ar-puesto.ar-transformado[data-nombre="Charizard"] .ar-cuerpo').first().waitFor()
+  assert(megas.some((u) => u.includes('back/charizard-megay')))
+  await c.locator('.ar-mov,.ar-banco').first().waitFor()
+  // El equipo usado queda recordado y ya está copiado en Combates, sin salir dos veces.
+  await c.locator('.ar-b-menu').click()
+  await c.locator('dialog[open] a[href="#mas"]').click()
+  await c.locator('#s-mas.on').waitFor()
+  assert.equal(await c.evaluate(() => document.documentElement.classList.contains('ar-inmersivo')), false)
   await c.locator('#nav [data-n=equipo]').click()
   await c.locator('#s-equipo.on').waitFor()
   assert.deepEqual(errores, [])
   console.log('Correcto. Auth sustituido por fixture, PostgreSQL en memoria y WebSocket real.')
 } catch (error) {
+  let n = 0
   for (const ctx of navegador?.contexts() || [])
-    for (const p of ctx.pages())
+    for (const p of ctx.pages()) {
+      if (process.env.CAPTURAS) await p.screenshot({ path: process.env.CAPTURAS + '/fallo' + ++n + '.png' }).catch(() => {})
       console.log(
         p.url(),
         (
@@ -329,6 +349,7 @@ try {
             .catch(() => '')
         ).slice(0, 350),
       )
+    }
   console.error(errores)
   throw error
 } finally {

@@ -1,37 +1,48 @@
 import { createRequire } from 'node:module'
 import { criaturas, movimientos, habilidades, objetos, naturalezas, eficacia, exigir, catalogo } from './catalogo.mjs'
 
-// Motor de dobles de Pokémon Champions. Cada turno lo simula Pokémon Showdown (mod Champions, VGC Reg M-B):
+// Motor de dobles de Pokémon Champions. Cada turno lo simula Pokémon Showdown (mod Champions, VGC Reg M-D):
 // todos los movimientos, habilidades, efectos extra, objetos, megaevoluciones, formas de combate y Ditto.
 // El estado que se guarda es JSON: la semilla y las órdenes de la partida. La batalla se rehace al recibir órdenes
 // (es determinista) y aquí solo se guarda un retrato público y privado para pintar la vista.
-const { Battle, PRNG, Dex } = createRequire(import.meta.url)('pokemon-showdown')
-const FORMATO = 'gen9championsvgc2026regmb'
-const SD = Dex.mod('champions')
+const requerir = createRequire(import.meta.url)
 const id = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9]/g, '')
+const FORMATO = 'gen9championsvgc2026regmd'
+// Showdown con M-D (ver showdown-md/LEEME.md): la versión de npm todavía termina en M-B.
+const MD = requerir('./showdown-md')
+const { PRNG } = MD
+const SD = MD.Dex.mod('champions')
 
-// La versión instalada del mod conserva habilidades antiguas en algunas megas.
-// Registrar las dos ausentes antes de que Showdown almacene las especies en caché.
-SD.data.Abilities.auraguard ??= {
-  name: 'Aura Guard', flags: { breakable: 1 },
-  onSourceModifyDamage(damage, source, target, move) {
-    if (move.flags.contact) return this.chainModify(0.5)
-  },
-}
-SD.data.Abilities.specialorder ??= {
-  name: 'Special Order', flags: {},
-  onStart(pokemon) {
-    this.boost({ spa: 1 }, pokemon)
-  },
-}
-for (const c of Object.values(criaturas)) {
-  for (const m of c.megas || []) {
-    const key = id(m.id)
-    const especie = SD.data.Pokedex[key]
-    const habilidad = SD.abilities.get(habilidades[m.habilidad].id)
-    if (especie && habilidad.exists && especie.abilities[0] !== habilidad.name)
-      SD.data.Pokedex[key] = { ...especie, abilities: { 0: habilidad.name } }
+// Una partida empezada con el simulador anterior se termina con él: al rehacerla con otras reglas cambiaría lo ya jugado.
+// Solo se carga si hace falta, porque ocupa memoria.
+let anterior
+function simulador(g) {
+  if (g.sd.formato) return MD
+  if (anterior) return anterior
+  const viejo = requerir('pokemon-showdown')
+  const dex = viejo.Dex.mod('champions')
+  dex.data.Abilities.auraguard ??= {
+    name: 'Aura Guard', flags: { breakable: 1 },
+    onSourceModifyDamage(damage, source, target, move) {
+      if (move.flags.contact) return this.chainModify(0.5)
+    },
   }
+  dex.data.Abilities.specialorder ??= {
+    name: 'Special Order', flags: {},
+    onStart(pokemon) {
+      this.boost({ spa: 1 }, pokemon)
+    },
+  }
+  for (const c of Object.values(criaturas)) {
+    for (const m of c.megas || []) {
+      const key = id(m.id)
+      const especie = dex.data.Pokedex[key]
+      const habilidad = dex.abilities.get(habilidades[m.habilidad].id)
+      if (especie && habilidad.exists && especie.abilities[0] !== habilidad.name)
+        dex.data.Pokedex[key] = { ...especie, abilities: { 0: habilidad.name } }
+    }
+  }
+  return (anterior = viejo)
 }
 
 // ---- Nombres en español a partir del catálogo ----
@@ -53,7 +64,7 @@ const CLIMA = { sunnyday: 'sol', desolateland: 'sol', raindance: 'lluvia', primo
 const TERRENO = { grassyterrain: 'hierba', electricterrain: 'eléctrico', psychicterrain: 'psíquico', mistyterrain: 'niebla' }
 const COND = { tailwind: 'viento', reflect: 'reflejo', lightscreen: 'pantalla', auroraveil: 'velo', stealthrock: 'rocas', spikes: 'púas', toxicspikes: 'toxipúas', stickyweb: 'red', safeguard: 'velosagrado', mist: 'neblina' }
 const OBJETIVO = {
-  normal: 'rival', any: 'rival', adjacentFoe: 'rival', randomNormal: 'azar', adjacentAlly: 'aliado', adjacentAllyOrSelf: 'aliado',
+  normal: 'rival', any: 'rival', adjacentFoe: 'rival', randomNormal: 'azar', adjacentAlly: 'aliado', adjacentAllyOrSelf: 'aliadoyo',
   allAdjacentFoes: 'ambos', allAdjacent: 'todos', self: 'propio', allySide: 'lado', allies: 'aliados', foeSide: 'ladoRival', all: 'campo', scripted: 'propio',
 }
 const TEXTO_CLIMA = { sol: 'El sol pega fuerte', lluvia: 'Empieza a llover', arena: 'Se levanta una tormenta de arena', nieve: 'Empieza a nevar', turbulencia: 'Soplan unas turbulencias misteriosas' }
@@ -87,8 +98,9 @@ function conjunto(x, i) {
 }
 // Rehace la batalla de la partida actual con la misma semilla y las mismas órdenes.
 function batalla(g) {
+  const { Battle } = simulador(g)
   const b = new Battle({
-    formatid: FORMATO,
+    formatid: g.sd.formato || 'gen9championsvgc2026regmb',
     seed: g.sd.semilla,
     p1: { name: 'Lado 1', team: g.equipos[0].map(conjunto) },
     p2: { name: 'Lado 2', team: g.equipos[1].map(conjunto) },
@@ -122,6 +134,7 @@ const EMPIEZA = {
 const TERMINA = {
   confusion: ' ya no está confuso', substitute: ': su sustituto se rompe', taunt: ' se libra de la Mofa', encore: ' ya puede cambiar de movimiento', disable: ' recupera su movimiento',
   futuresight: ' recibe el ataque previsto', doomdesire: ' recibe el ataque previsto', leechseed: ' se libra de las Drenadoras', attract: ' ya no está enamorado',
+  healblock: ' ya puede curarse', torment: ' se libra del Tormento', throatchop: ' ya puede usar movimientos de sonido', magnetrise: ' deja de levitar', syrupbomb: ' se quita el caramelo', embargo: ' ya puede usar su objeto',
   slowstart: ' ya rinde al máximo', stockpile: ' gasta sus reservas', uproar: ' se calma',
 }
 const DANA = {
@@ -172,7 +185,8 @@ function vigilar(b) {
   let diferido = null
   const cerrar = () => {
     if (!diferido) return
-    const { f, p } = diferido
+    const { f, p, q } = diferido
+    if (q) f.modOtro = cambios(q)
     if (p) Object.assign(f, { modDespues: cambios(p), volDespues: efectos(p), tiposDespues: aspecto(p).tipos })
     f.condDespues = b.sides.map(condiciones)
     diferido = null
@@ -184,6 +198,7 @@ function vigilar(b) {
       cerrar()
       const r = deIdent(linea.split('|')[2])
       const p = r && (r.p !== null ? b.sides[r.l].active[r.p] : b.sides[r.l].pokemon.find((x) => x.ec === r.i))
+      const r2 = deIdent(linea.split('|')[3])
       const f = {
         ...retratoCampo(b),
         cond: b.sides.map(condiciones),
@@ -193,7 +208,7 @@ function vigilar(b) {
       }
       if (p) Object.assign(f, { real: p.ec, visto: aspecto(p), propio: aspecto(p, false), ps: p.hp })
       fotos.push(f)
-      diferido = { f, p }
+      diferido = { f, p, q: r2 && r2.p !== null ? b.sides[r2.l].active[r2.p] : null }
     }
     return push.apply(this, lineas)
   }
@@ -439,7 +454,7 @@ function traducir(g, lineas, fotos) {
       case '-invertboost': {
         de(a, 'mod', 'Cambian las estadísticas de ' + nombre(a), { v: 0, mod: f.modDespues })
         const o = tipo === '-invertboost' ? null : deIdent(b)
-        if (tipo === '-swapboost' && o) out.push({ k: 'mod', t: '', ...o, v: 0, otro: true })
+        if (tipo === '-swapboost' && o) out.push({ k: 'mod', t: '', ...o, v: 0, mod: f.modOtro })
         break
       }
       case '-weather': {
@@ -583,6 +598,87 @@ function traducir(g, lineas, fotos) {
 const nombreEn = (g, t) => t.replace(/⟦(\d)\.(\d)\.\d⟧/g, (_, l, i) => g.equipos[l][i].nombre)
 const aLog = (g, pasos) => pasos.filter((p) => p.t).map((p) => nombreEn(g, p.t))
 
+// ---- Ayudas para dar órdenes: PP, por qué no se puede usar un movimiento y eficacia contra cada rival ----
+// La eficacia sale del propio motor (Meteorobola, Piel Feérica, Liofilización…), pero solo con lo que el jugador ya ve:
+// el tipo visible del rival y su habilidad si se conoce.
+const ABSORBE = {
+  Ground: ['levitate', 'eartheater'], Fire: ['flashfire', 'wellbakedbody'], Water: ['waterabsorb', 'stormdrain', 'dryskin'],
+  Electric: ['voltabsorb', 'lightningrod', 'motordrive'], Grass: ['sapsipper'],
+}
+const ROMPEMOLDES = ['moldbreaker', 'teravolt', 'turboblaze']
+const PORQUE = {
+  taunt: 'Mofa: solo puede usar ataques', encore: 'Otra Vez: tiene que repetir movimiento', disable: 'Anulación: no puede usar este movimiento', torment: 'Tormento: no puede repetir movimiento',
+  imprison: 'Sellado por el rival', healblock: 'Anticura: no puede curarse', throatchop: 'Golpe Mordaza: no puede usar movimientos de sonido', gravity: 'Gravedad: no se puede usar',
+  fakeout: 'Solo funciona en el primer turno en el campo', firstimpression: 'Solo funciona en el primer turno en el campo', lastresort: 'Antes tiene que usar sus otros movimientos',
+  belch: 'Antes tiene que comerse una baya', stuffcheeks: 'Necesita llevar una baya',
+  assaultvest: 'Chaleco Asalto: solo puede usar ataques', choicelock: 'Elección: tiene que repetir el mismo movimiento',
+}
+function ayudas(g, b, l, p, puesto, req) {
+  const dex = b.dex
+  const rivales = b.sides[1 - l].active
+  const sabe = (y) => y.ec !== undefined && (g.reglas.hoja === 'OTS' || g.visto[1 - l][y.ec].habilidad)
+  const contra = (slot) => {
+    const m = dex.getActiveMove(slot.id)
+    let tipo = m.type
+    const efs = rivales.map((y) => {
+      if (!y || y.fainted || !y.hp) return null
+      const a = dex.getActiveMove(slot.id)
+      b.singleEvent('ModifyType', a, null, p, y, a, a)
+      b.runEvent('ModifyType', p, y, a, a)
+      tipo = a.type
+      if (a.category === 'Status') return null
+      const vistos = aspecto(y).tipos.map((t) => Object.keys(TIPO).find((k) => TIPO[k] === t) || t)
+      const rompe = ROMPEMOLDES.includes(p.ability) || a.ignoreAbility
+      const hab = sabe(y) && !y.illusion && !rompe ? y.ability : ''
+      const nombreHab = ES.hab[hab]
+      if (ABSORBE[a.type]?.includes(hab) && !(a.id === 'thousandarrows')) return { x: 0, por: nombreHab }
+      if ((hab === 'soundproof' && a.flags.sound) || (hab === 'bulletproof' && a.flags.bullet)) return { x: 0, por: nombreHab }
+      const punza = ['scrappy', 'mindseye'].includes(p.ability) && ['Normal', 'Fighting'].includes(a.type)
+      const ignora = a.ignoreImmunity === true || a.ignoreImmunity?.[a.type]
+      let x = 1
+      for (const t of vistos) {
+        if (!ignora && !(punza && t === 'Ghost') && !dex.getImmunity(a.type, t)) {
+          // Gravedad, Bola Férrea… bajan al suelo a los de tipo Volador.
+          if (a.type === 'Ground' && t === 'Flying' && y.isGrounded()) continue
+          return { x: 0 }
+        }
+        const base = dex.getEffectiveness(a.type, t)
+        const e = b.singleEvent('Effectiveness', a, null, y, t, a, base)
+        x *= 2 ** (typeof e === 'number' ? e : base)
+      }
+      return { x }
+    })
+    if (tipo === m.type && !efs.some(Boolean)) {
+      const a = dex.getActiveMove(slot.id)
+      b.singleEvent('ModifyType', a, null, p, null, a, a)
+      tipo = a.type
+    }
+    return { tipo: TIPO[tipo] || tipo, ef: efs }
+  }
+  const lista = (req?.moves || []).map((m) => {
+    const slot = p.moveSlots.find((x) => x.id === m.id)
+    const fuente = id(slot?.disabledSource?.name || slot?.disabledSource)
+    const porque = !m.disabled ? '' : m.pp === 0 ? 'No le quedan PP' : p.volatiles.choicelock && slot?.id !== p.volatiles.choicelock.move ? PORQUE.choicelock
+      : PORQUE[fuente] || ES.mov[fuente] || Object.keys(PORQUE).filter((k) => p.volatiles[k]).map((k) => PORQUE[k])[0] || 'No disponible este turno'
+    return { pp: m.pp, max: m.maxpp, porque, ...contra(m) }
+  })
+  if (req?.canMegaEvo) {
+    // Si al megaevolucionar cambia el tipo de sus ataques, también se dice.
+    const hab = dex.abilities.get(dex.species.get(req.canMegaEvo === true ? p.canMegaEvo : req.canMegaEvo).abilities[0])
+    const antes = [p.ability, p.abilityState]
+    if (hab.exists && hab.onModifyType) {
+      p.ability = hab.id
+      p.abilityState = { id: hab.id, target: p }
+      ;(req.moves || []).forEach((m, j) => {
+        const z = contra(m)
+        if (z.tipo !== lista[j].tipo) lista[j].mega = z
+      })
+      ;[p.ability, p.abilityState] = antes
+    }
+  }
+  return lista
+}
+
 // ---- Retrato de la batalla: lo que hace falta para pintar la vista ----
 function retrato(g, b) {
   g.turno = b.turn
@@ -594,8 +690,27 @@ function retrato(g, b) {
     lado.campo = s.active.map((p) => (p && !p.fainted && p.hp ? p.ec : null))
     if (b.requestState !== 'teampreview' && s.pokemon.length <= 4) lado.elegidos = s.pokemon.map((p) => p.ec)
     lado.cond = condiciones(s)
+    const act = s.activeRequest?.active
+    lado.ayudas = s.active.map((p, k) => {
+      if (!act?.[k] || !p || p.fainted) return null
+      try {
+        return ayudas(g, b, l, p, k, act[k])
+      } catch (err) {
+        // Es solo información: si algo falla, se juega igual sin ella.
+        console.error('Ayudas de órdenes', err.message)
+        return null
+      }
+    })
     // Con Ilusión, el rival ve otro Pokémon del equipo hasta que se descubre.
-    lado.disfraz = Object.fromEntries(s.active.filter((p) => p?.illusion && !p.fainted).map((p) => [p.ec, { i: p.illusion.ec, ...aspecto(p) }]))
+    // El disfraz es el aspecto que tenía al entrar: no megaevoluciona porque lo haga el Pokémon imitado.
+    const previo = lado.disfraz || {}
+    lado.disfraz = Object.fromEntries(
+      s.active.filter((p) => p?.illusion && !p.fainted).map((p) => {
+        const entra = (g.pasos || []).some((q) => q.k === 'entra' && q.l === l && (q.r ?? q.i) === p.ec)
+        const { especie, especieId, altura, mega, tipos } = previo[p.ec] || {}
+        return [p.ec, { i: p.illusion.ec, ...aspecto(p), ...(!entra && previo[p.ec]?.i === p.illusion.ec ? { especie, especieId, altura, mega, ...(mega !== aspecto(p).mega ? { tipos } : {}) } : {}) }]
+      }),
+    )
     lado.equipo = g.equipos[l].map((x, i) => {
       const p = de(i)
       const base = criaturas[x.nombre]
@@ -651,7 +766,7 @@ function comenzar(g, ahora) {
   g.log = ['Partida ' + g.partida + ' · Elige dos titulares y dos reservas']
   g.pasos = []
   g.antes = null
-  g.sd = { semilla: PRNG.generateSeed(), entradas: [] }
+  g.sd = { formato: FORMATO, semilla: PRNG.generateSeed(), entradas: [] }
   g.visto = [0, 1].map(() => g.equipos[0].map(() => ({ movs: [] })))
   g.lados = [0, 1].map(() => ({ campo: [null, null], elegidos: null, usada: false, cond: {}, equipo: [] }))
   const b = batalla(g)
@@ -706,7 +821,10 @@ function aTexto(g, lado, orden) {
     if (movs.length > 1 || !['recharge'].includes(m.id)) {
       const ob = OBJETIVO[m.target]
       const destino = g.lados[ob === 'aliado' ? lado : 1 - lado]
-      if (ob === 'rival' || ob === 'aliado') {
+      if (ob === 'aliadoyo') t = ' -' + ((a.obj === 1 - i && g.lados[lado].campo[1 - i] !== null ? 1 - i : i) + 1)
+      // Casi todos los movimientos de un solo objetivo también pueden dirigirse al compañero (Pulso Cura, por ejemplo).
+      else if (ob === 'rival' && a.aliado === true && ['normal', 'any'].includes(m.target) && g.lados[lado].campo[1 - i] !== null) t = ' -' + (2 - i)
+      else if (ob === 'rival' || ob === 'aliado') {
         let k = [0, 1].includes(a.obj) ? a.obj : destino.campo.findIndex((x, j) => x !== null && (ob === 'rival' || j !== i))
         if (k < 0) k = ob === 'aliado' ? 1 - i : 0
         t = ' ' + (ob === 'aliado' ? -(k + 1) : k + 1)
@@ -806,8 +924,6 @@ export function decidir(g, lado, version, orden, ahora) {
   g.pasos = [...(fase === 'turno' ? [{ k: 'turno', t: 'Turno ' + turno }] : []), ...traducir(g, b.log.slice(antes), soltar())]
   g.log = aLog(g, g.pasos)
   retrato(g, b)
-  // Al intercambiar estadísticas, las del otro Pokémon se conocen al final.
-  for (const p of g.pasos) if (p.otro) p.mod = g.lados[p.l].equipo[p.i].mod
   if (b.ended) {
     const ganador = b.winner === 'Lado 1' ? 0 : b.winner === 'Lado 2' ? 1 : null
     return resultado(g, ganador, 'Fin del combate', ahora)
@@ -877,7 +993,7 @@ export function encadenar(g, previo) {
 // Cada jugador ve los PS exactos y el Pokémon real de su lado. Del rival solo lo público.
 function pasosPara(g, yo) {
   const limpiar = (t) => t.replace(/⟦(\d)\.(\d)\.(\d)⟧/g, (_, l, i, r) => `⟦${l}.${+l === yo ? r : i}⟧`)
-  return (g.pasos || []).map(({ r, ps, x, otro, ...p }) => {
+  return (g.pasos || []).map(({ r, ps, x, ...p }) => {
     const propio = p.l === yo
     p.t = limpiar(p.t)
     if (propio && r !== undefined) p.i = r
@@ -966,6 +1082,7 @@ export function vista(g, yo = -1) {
               ficha.movs = act.moves.map((m) => ES.mov[m.id] || m.move)
               ficha.bloqueados = act.moves.map((m, j) => (m.disabled ? j : -1)).filter((j) => j >= 0)
               ficha.objetivos = act.moves.map((m) => OBJETIVO[m.target] || 'rival')
+              ficha.ayudas = s.ayudas?.[puesto] || null
               ficha.atrapado = !!act.trapped
               ficha.pasivo = !!r.side.pokemon[puesto]?.commanding
             }

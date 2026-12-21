@@ -6,7 +6,32 @@ export function exigir(ok, mensaje = 'Datos incorrectos') {
 }
 export const azar = () => randomInt(1 << 24) / (1 << 24)
 const elegir = (lista) => lista[randomInt(lista.length)]
-export const avatares = ['🦊', '🦉', '🐙', '🐝', '🐢', '🐺', '🐯', '🦈']
+// Entrenadores de Pokémon Showdown (play.pokemonshowdown.com/sprites/trainers/<nombre>.png). La imagen la pide el navegador.
+export const avatares = (
+  'red blue leaf-gen3 yellow ethan lyra kris silver brendan may wally lucas dawn barry hilbert hilda n cheren bianca nate ' +
+  'rosa hugh calem serena shauna tierno trevor elio selene hau lillie gladion chase elaine trace victor gloria hop marnie ' +
+  'bede florian-s juliana-s nemona-s arven-s penny kieran carmine urbain taunie rei akari liko ash ash-kalos serena-anime ' +
+  'cynthia-anime teamrocket brock misty ltsurge erika koga sabrina blaine giovanni falkner bugsy whitney morty chuck ' +
+  'jasmine pryce clair roxanne brawly wattson flannery norman winona tate liza juan roark gardenia maylene crasherwake ' +
+  'fantina byron candice volkner cilan chili cress lenora burgh elesa clay skyla brycen drayden roxie marlon viola grant ' +
+  'korrina ramos clemont valerie olympia wulfric milo nessa kabu bea allister opal gordie melony piers raihan katy ' +
+  'brassius iono kofu larry ryme tulip grusha will karen bruno lance steven wallace sidney-gen3 phoebe-gen6 glacia ' +
+  'drake-gen3 aaron bertha flint lucian cynthia shauntal marshal grimsley caitlin alder iris malva siebold wikstrom drasna ' +
+  'diantha acerola kahili olivia hala molayne kukui leon mustard peony geeta rika poppy hassel drayton lacey crispin ' +
+  'amarys archie-gen6 maxie-gen6 cyrus mars jupiter saturn ghetsis colress lysandre guzma plumeria lusamine rose oleana ' +
+  'giacomo mela atticus ortega eri ariana archer petrel proton rocketgrunt rocketgruntf plasmagrunt galacticgrunt ' +
+  'skullgrunt skullgruntf yellgrunt oak-gen3 elm birch rowan juniper sycamore burnet magnolia sonia laventon jacq sada ' +
+  'turo zinnia az volo adaman irida ingo emmet palmer riley mina lana mallow kiawe sophocles ilima hapu klara avery lisia ' +
+  'youngster lass bugcatcher camper picnicker hiker fisherman swimmer swimmerf sailor blackbelt battlegirl psychic ' +
+  'psychicf acetrainer acetrainerf veteran veteranf pokemonbreeder pokemonbreederf pokemonranger pokemonrangerf ' +
+  'backpacker backpackerf scientist scientistf birdkeeper dragontamer ninjaboy kimonogirl clown guitarist dancer ' +
+  'harlequin artist baker nurse doctor maid pokekid pokemaniac hexmaniac-gen6 furisodegirl-pink ruinmaniac ballguy beauty ' +
+  'gentleman richboy lady roughneck punkgirl punkguy '
+).trim().split(' ')
+// Los perfiles creados con los emojis de antes se ven con un entrenador fijo. En la base no se cambia nada.
+const ANTIGUOS = { '🦊': 'red', '🦉': 'cynthia', '🐙': 'steven', '🐝': 'lyra', '🐢': 'lucas', '🐺': 'n', '🐯': 'leon', '🦈': 'marnie' }
+export const avatarValido = (a) => avatares.includes(a) || Object.hasOwn(ANTIGUOS, a)
+export const avatarDe = (a) => (avatares.includes(a) ? a : ANTIGUOS[a] || 'red')
 
 // Pokémon, movimientos, habilidades, objetos, tipos y naturalezas reales de Pokémon Champions.
 // Se genera con scripts/combates-juego.mjs a partir de los datos que ya usa la página.
@@ -144,6 +169,27 @@ export function generar() {
   while (elegidos.size < 6) elegidos.add(elegir(nombres))
   return validar([...elegidos].map((n) => ficha(n, usados)))
 }
+// Equipos del combate guiado: el tuyo enseña clima, mega, apoyo y ataques a dos; el rival va sin objetos ni puntos para que sea corto.
+const guia = (nombre, objeto, habilidad, naturaleza, puntos, movs) => ({ nombre, objeto, habilidad, naturaleza, puntos, movs })
+const sin = [0, 0, 0, 0, 0, 0]
+export const GUIADO = [
+  [
+    guia('Charizard', 'Charizardite Y', 'Mar Llamas', 'Miedosa', [2, 0, 0, 32, 0, 32], ['Onda Ígnea', 'Rayo Solar', 'Tajo Aéreo', 'Protección']),
+    guia('Incineroar', 'Baya Zidra', 'Intimidación', 'Firme', [32, 32, 2, 0, 0, 0], ['Sorpresa', 'Envite Ígneo', 'Lariat Oscuro', 'Protección']),
+    guia('Garchomp', 'Vidasfera', 'Piel Tosca', 'Alegre', [2, 32, 0, 0, 0, 32], ['Garra Dragón', 'Avalancha', 'Terremoto', 'Protección']),
+    guia('Milotic', 'Restos', 'Tenacidad', 'Modesta', [32, 0, 2, 32, 0, 0], ['Escaldar', 'Rayo Hielo', 'Surf', 'Protección']),
+    guia('Venusaur', 'Semilla Milagro', 'Clorofila', 'Modesta', [2, 0, 0, 32, 0, 32], ['Bomba Lodo', 'Energibola', 'Gigadrenado', 'Protección']),
+    guia('Raichu', 'Banda Aguante', 'Pararrayos', 'Miedosa', [2, 0, 0, 32, 0, 32], ['Rayo', 'Electrotela', 'Sorpresa', 'Protección']),
+  ],
+  [
+    guia('Scizor', '', 'Enjambre', 'Fuerte', sin, ['Tijera X']),
+    guia('Leafeon', '', 'Defensa Hoja', 'Fuerte', sin, ['Hoja Aguda']),
+    guia('Beartic', '', 'Manto Níveo', 'Fuerte', sin, ['Chuzos']),
+    guia('Glaceon', '', 'Manto Níveo', 'Fuerte', sin, ['Rayo Hielo']),
+    guia('Audino', '', 'Regeneración', 'Fuerte', sin, ['Golpe Cuerpo']),
+    guia('Flareon', '', 'Absorbe Fuego', 'Fuerte', sin, ['Lanzallamas']),
+  ],
+]
 // Fórmula de Pokémon Champions a nivel 50: PS = base + puntos + 75; resto = (base + puntos + 20) × naturaleza.
 export function estadisticas(x) {
   const [sube, baja] = naturalezas[x.naturaleza]
