@@ -55,14 +55,14 @@ const VistaArena = (() => {
 
   // ---------- Preferencias guardadas en este navegador ----------
   const AJ = 'ec-combates-ajustes'
+  const menosMovimiento = matchMedia('(prefers-reduced-motion: reduce)')
   const pref = (() => {
     let p = {}
     try {
       p = JSON.parse(localStorage.getItem(AJ)) || {}
     } catch {}
-    const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches
     return {
-      anim: ['normal', 'rapida', 'no'].includes(p.anim) ? p.anim : quieto ? 'no' : 'normal',
+      anim: ['normal', 'rapida', 'no'].includes(p.anim) ? p.anim : menosMovimiento.matches ? 'no' : 'normal',
       sonido: !!p.sonido,
       escenario: p.escenario || 'auto',
     }
@@ -76,27 +76,27 @@ const VistaArena = (() => {
   // ---------- Tipos, colores e iconos ----------
   // Colores de los 18 tipos, los mismos que usa el resto de la página.
   const TIPOS = {
-    Normal: ['#8a8a74', 'impacto'],
+    Normal: ['#8a8a74', 'normal'],
     Fuego: ['#d9541e', 'fuego'],
     Agua: ['#3a6fd8', 'agua'],
     Eléctrico: ['#f5c518', 'electricidad'],
     Planta: ['#3f8f2f', 'planta'],
-    Hielo: ['#7fd3d6', 'agua'],
-    Lucha: ['#b02a22', 'impacto'],
+    Hielo: ['#7fd3d6', 'hielo'],
+    Lucha: ['#b02a22', 'lucha'],
     Veneno: ['#94369a', 'veneno'],
     Tierra: ['#b08a35', 'tierra'],
     Volador: ['#7d74d6', 'viento'],
-    Psíquico: ['#d93a70', 'estado'],
-    Bicho: ['#7f8f14', 'planta'],
-    Roca: ['#8f7c2c', 'tierra'],
-    Fantasma: ['#5c4683', 'estado'],
-    Dragón: ['#5526d9', 'fuego'],
-    Siniestro: ['#54433a', 'impacto'],
-    Acero: ['#777793', 'impacto'],
-    Hada: ['#e79ab0', 'estado'],
+    Psíquico: ['#d93a70', 'psiquico'],
+    Bicho: ['#7f8f14', 'bicho'],
+    Roca: ['#8f7c2c', 'roca'],
+    Fantasma: ['#5c4683', 'fantasma'],
+    Dragón: ['#5526d9', 'dragon'],
+    Siniestro: ['#54433a', 'siniestro'],
+    Acero: ['#777793', 'acero'],
+    Hada: ['#e79ab0', 'hada'],
   }
   const tipoDe = (t) => {
-    const [c, fx] = TIPOS[[].concat(t)[0]] || ['#a493d6', 'impacto']
+    const [c, fx] = TIPOS[[].concat(t)[0]] || ['#a493d6', 'normal']
     return { c, fx }
   }
   const ICONO = {
@@ -172,6 +172,12 @@ const VistaArena = (() => {
     return resto.length ? base + '-' + resto.join('') : base
   }
   function fotos(x, espalda = false) {
+    const l = fotosDe(x, espalda)
+    // Una forma sin foto propia usa la de su especie como último recurso.
+    const forma = typeof x === 'object' && x.especieId && !IMG.p[x.especieId] && IMG.p[ultimo?.cat?.criaturas?.[x.nombre]?.id]
+    return forma ? [...l, ...fotosDe(x.nombre, espalda)] : l
+  }
+  function fotosDe(x, espalda) {
     const nombre = typeof x === 'string' ? x : x.nombre
     const id = (typeof x === 'object' && x.especieId) || ultimo?.cat?.criaturas?.[nombre]?.id || nombre
     const dato = IMG.p[id] || (typeof x === 'object' && x.especieId ? [archivoSD(x.especieId), 0] : null)
@@ -1034,9 +1040,9 @@ const VistaArena = (() => {
   }
 
   // ---------- Combate ----------
-  // memoria guarda la última vista animada para animar solo lo que cambia entre versiones.
+  // memoria guarda la última vista recibida para reproducir solo lo que cambia entre versiones.
   let memoria = { clave: null, version: -1, vista: null },
-    pendiente = null,
+    ultimaVista = null,
     turnosAbierto = false
   const barra = (v) => (v > 50 ? 'alta' : v > 20 ? 'media' : 'baja')
   const NOMBRE_COND = {
@@ -1062,36 +1068,53 @@ const VistaArena = (() => {
   }
   // Las clases de CSS de clima y terreno usan nombres sin tildes.
   const claseCond = (n) => ({ hierba: 'pradera', eléctrico: 'carga', psíquico: 'psiquico', púas: 'puas', toxipúas: 'toxipuas' })[n] || n
-  function placa(x, l, k, antes, propio) {
+  const NOMBRE_VOL = { 'otra vez': 'Otra Vez', comandando: 'Al mando', oculto: 'Oculto' }
+  // Pie de la placa: vida, estado, cambios y efectos activos. Lo que no cabe se resume en «+n» (ver ajustarChips).
+  function pieDePlaca(x) {
     const mods = Object.entries(x.mod || {}).filter(([, v]) => v)
-    const v = x.vida ?? 0
-    return `<div class="ar-placa ${propio ? 'ar-placa-yo' : ''}" data-lado="${l}" data-puesto="${k}" data-nombre="${e(x.nombre)}">
-    <div class="ar-placa-cab"><b>${e(x.especie || x.nombre)}</b>${insigniaTipo(x.tipos, true)}<span class="ar-nv">Nv. 50</span></div>
-    <div class="ar-vida" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}" aria-label="PS de ${e(x.nombre)}" data-nivel="${barra(v)}"><i style="width:${v}%;--desde:${antes ?? v}%"></i></div>
-    <div class="ar-placa-pie"><span class="ar-pct">${v} %</span>${x.stats ? `<span class="ar-ps">${x.ps}/${x.stats[0]} PS</span>` : ''}
-    ${x.estado ? `<span class="ar-alt ar-alt-${e(x.estado.normalize('NFD').replace(/[^a-z]/gi, ''))}">${e(x.estado)}</span>` : ''}
-    ${mods.map(([kk, vv]) => `<span class="ar-mod ${vv > 0 ? 'sube' : 'baja'}" title="${e(NOMBRE_ST[kk] || kk)} ${vv > 0 ? '+' : ''}${vv}">${e(cortas[kk] || kk)} ${vv > 0 ? '▲' : '▼'}${Math.abs(vv)}</span>`).join('')}
-    ${x.mega ? `<span class="ar-forma-chip">${ico('forma')}Mega</span>` : x.transformado ? `<span class="ar-forma-chip">${ico('forma')}Transformado</span>` : ''}</div></div>`
+    return `<span class="ar-pct">${x.vida ?? 0} %</span>${x.stats ? `<span class="ar-ps">${x.ps}/${x.stats[0]}</span>` : ''}${
+      x.estado ? `<span class="ar-alt ar-alt-${e(x.estado.normalize('NFD').replace(/[^a-z]/gi, ''))}">${e(x.estado)}</span>` : ''
+    }${mods.map(([kk, vv]) => `<span class="ar-mod ${vv > 0 ? 'sube' : 'baja'}" title="${e(NOMBRE_ST[kk] || kk)} ${vv > 0 ? '+' : ''}${vv}">${e(cortas[kk] || kk)} ${vv > 0 ? '▲' : '▼'}${Math.abs(vv)}</span>`).join('')}${(x.vol || [])
+      .map((v) => `<span class="ar-vol">${e(NOMBRE_VOL[v] || v)}</span>`)
+      .join('')}${x.mega ? `<span class="ar-forma-chip">${ico('forma')}Mega</span>` : x.transformado ? `<span class="ar-forma-chip">${ico('forma')}Transformado</span>` : ''}`
   }
-  function puesto(x, l, k, pos, vista, extra = '') {
-    // Tres escalas visuales, con el mismo punto de apoyo al cambiar de forma.
-    const tam = x.altura < 0.9 ? 'pequeno' : x.altura >= 1.7 ? 'grande' : 'mediano'
-    return `<div class="ar-puesto ${x.mega || x.transformado ? 'ar-transformado' : ''} ${extra}" data-tam="${tam}" data-pos="${pos}" data-lado="${l}" data-puesto="${k}" data-nombre="${e(x.nombre)}" style="--t:${tipoDe(x.tipos).c}">
-    <i class="ar-sombra"></i><div class="ar-sprite">${criatura(x, vista)}</div></div>`
+  // Un Ditto transformado sigue llamándose Ditto: así se distingue de su copia.
+  const cabDePlaca = (x) => `<b>${e((!x.transformado && x.especie) || x.nombre)}</b>${insigniaTipo(x.tipos, true)}<span class="ar-nv">Nv. 50</span>`
+  function placa(x, l, k, propio) {
+    const v = x.vida ?? 0
+    return `<div class="ar-placa ${propio ? 'ar-placa-yo' : ''}" data-lado="${l}" data-puesto="${k}" data-ficha="${x.i}" data-nombre="${e(x.nombre)}">
+    <div class="ar-placa-cab">${cabDePlaca(x)}</div>
+    <div class="ar-vida" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}" aria-label="PS de ${e(x.nombre)}" data-nivel="${barra(v)}"><i style="width:${v}%"></i></div>
+    <div class="ar-placa-pie">${pieDePlaca(x)}</div></div>`
+  }
+  // Muñeco que ocupa el sitio de quien usa Sustituto.
+  const MUNECO = '<svg class="ar-muneco" viewBox="0 0 60 60" aria-hidden="true"><path d="M18 14 12 5l12 5h12l12-5-6 9c5 5 6 13 3 18 4 4 6 9 5 15-1 7-8 9-20 9S11 54 10 47c-1-6 1-11 5-15-3-5-2-13 3-18z" fill="#7fc98a" stroke="#2f6b3c" stroke-width="2.5" stroke-linejoin="round"/><path d="M23 24v5M37 24v5M25 35h10" stroke="#1d3a24" stroke-width="3" stroke-linecap="round"/></svg>'
+  // Tres escalas visuales, con el mismo punto de apoyo al cambiar de forma.
+  const tamDe = (x) => (x.altura < 0.9 ? 'pequeno' : x.altura >= 1.7 ? 'grande' : 'mediano')
+  const clasePuesto = (x) => {
+    const vol = x.vol || []
+    return `ar-puesto ${x.mega || x.transformado ? 'ar-transformado' : ''} ${vol.includes('sustituto') ? 'ar-con-sustituto' : ''} ${vol.includes('oculto') || vol.includes('comandando') ? 'ar-oculto' : ''}`
+  }
+  function puesto(x, l, k, pos, vista) {
+    const tam = tamDe(x)
+    return `<div class="${clasePuesto(x)}" data-tam="${tam}" data-pos="${pos}" data-lado="${l}" data-puesto="${k}" data-ficha="${x.i}" data-imagen="${e(x.especieId)}" data-nombre="${e(x.nombre)}" style="--t:${tipoDe(x.tipos).c}">
+    <i class="ar-sombra"></i><div class="ar-sprite">${criatura(x, vista).replace('loading="lazy"', '')}</div>${MUNECO}</div>`
   }
   // Los seis Pokémon de cada entrenador, en pequeño, dentro del campo.
-  function lateral(c, l, j, pos) {
-    const lado = c.lados[l]
+  function lateral(V, c, l, pos) {
+    const lado = V.lados[l],
+      j = c.jugadores[l]
+    const enCampo = lado.puestos.map((x) => x?.i)
     const fichas = lado.equipo
       .map((x, i) => {
-        const fuera = x.vida === 0,
-          campo = lado.campo.includes(i)
+        const fuera = lado.vidas[i] === 0,
+          campo = enCampo.includes(i)
         const elegido = !lado.elegidos || lado.elegidos.includes(i)
         const estado = fuera ? 'debilitado' : campo ? 'en el campo' : elegido ? 'en reserva' : 'no elegido'
-        return `<span class="ar-ficha ${fuera ? 'fuera' : ''} ${campo ? 'campo' : ''} ${elegido ? '' : 'banquillo'}" title="${e(x.nombre)} · ${estado}" style="--t:${tipoDe(x.tipos).c}"><span class="ar-mini">${criatura(x)}</span></span>`
+        return `<span class="ar-ficha ${fuera ? 'fuera' : ''} ${campo ? 'campo' : ''} ${elegido ? '' : 'banquillo'}" title="${e(x.nombre)} · ${estado}" style="--t:${tipoDe(x.tipos).c}"><span class="ar-mini">${criatura(x.nombre)}</span></span>`
       })
       .join('')
-    const vivos = lado.equipo.filter((x, i) => x.vida !== 0 && (!lado.elegidos || lado.elegidos.includes(i))).length
+    const vivos = lado.equipo.filter((x, i) => lado.vidas[i] !== 0 && (!lado.elegidos || lado.elegidos.includes(i))).length
     return `<div class="ar-lado ar-lado-${pos}" aria-label="Equipo de ${e(j.nombre)}: ${vivos} en pie">${avatar(j)}<b>${e(j.nombre)}</b>${c.yo === l ? '<span class="ar-tu">Tú</span>' : ''}<div class="ar-fichas">${fichas}</div></div>`
   }
   function condiciones(c, abajo) {
@@ -1100,67 +1123,172 @@ const VistaArena = (() => {
     if (c.terreno) l.push([claseCond(c.terreno.nombre), NOMBRE_COND[c.terreno.nombre] + ' · ' + c.terreno.restan])
     if (c.espacio) l.push(['espacio', 'Espacio Raro · ' + c.espacio.restan])
     c.lados.forEach((s, i) =>
-      Object.entries(s.cond || {}).forEach(([k, n]) => l.push([k, NOMBRE_COND[k] + (c.yo >= 0 ? (i === abajo ? ' (tuyo)' : ' (rival)') : ' (lado ' + (i + 1) + ')') + ' · ' + n])),
+      Object.entries(s.cond || {}).forEach(([k, n]) => l.push([claseCond(k), NOMBRE_COND[k] + (c.yo >= 0 ? (i === abajo ? ' (tuyo)' : ' (rival)') : ' (lado ' + (i + 1) + ')') + (CAPAS.includes(k) ? (n > 1 ? ' ×' + n : '') : ' · ' + n)])),
     )
     return l
   }
-  function escenario(c, s, anterior, clave) {
-    const abajo = c.yo >= 0 ? c.yo : 0,
-      arriba = 1 - abajo
+  // Trampas: no se agotan con los turnos, se acumulan por capas.
+  const CAPAS = ['rocas', 'púas', 'toxipúas', 'red']
+  // Lo que hay en el campo según la última vista del servidor.
+  function estadoFinal(c) {
+    return {
+      ...c,
+      lados: c.lados.map((s) => ({
+        ...s,
+        puestos: s.puestos || s.campo.map((n) => (n === null ? null : { i: n, ...s.equipo[n] })),
+        vidas: s.equipo.map((x) => x.vida),
+      })),
+    }
+  }
+  const ocupante = (V, l, k) => {
+    const s = V.lados[l],
+      x = s.puestos[k]
+    return x && { nombre: s.equipo[x.i].nombre, stats: s.equipo[x.i].stats, ...x }
+  }
+  const filas = (c) => {
+    const abajo = c.yo >= 0 ? c.yo : 0
+    return [
+      [1 - abajo, 'r'],
+      [abajo, 'p'],
+    ]
+  }
+  const capaClima = (V) => (V.clima ? `ar-clima ar-clima-${e(claseCond(V.clima.nombre))}` : '')
+  const capaTerreno = (V) => (V.terreno ? `ar-terreno ar-terreno-${e(claseCond(V.terreno.nombre))}` : '')
+  const capaEspacio = (V) => (V.espacio ? 'ar-espacio-raro' : '')
+  const chipsCond = (V, c) =>
+    condiciones({ ...V, yo: c.yo }, c.yo >= 0 ? c.yo : 0)
+      .map(([k, t]) => `<span class="ar-cond ar-cond-${e(k)}">${e(t)}</span>`)
+      .join('')
+  const hueco = (V, c, l, k, pos, enCurso) => (!enCurso && c.fase === 'relevo' && V.lados[l].faltan?.includes(k) ? `<div class="ar-vacio-p" data-pos="${pos}" aria-hidden="true"></div>` : '')
+  function cartelFinal(c, enCurso) {
+    if (c.fase === 'fin') {
+      const gana = c.ganador,
+        propio = c.yo >= 0
+      const t = gana == null ? 'Empate' : propio ? (gana === c.yo ? '¡Victoria!' : 'Derrota') : 'Gana ' + c.jugadores[gana].nombre
+      const clase = gana == null ? 'empate' : propio && gana !== c.yo ? 'derrota' : 'victoria'
+      return `<div class="ar-final ar-final-${clase} ${enCurso ? 'ar-tras' : ''}"><div class="ar-confeti" aria-hidden="true">${Array.from({ length: clase === 'victoria' ? 24 : 0 }, (_, i) => `<i style="--i:${i}"></i>`).join('')}</div>${gana != null ? avatar(c.jugadores[gana], 'ar-avatar-xl') : ''}<strong>${e(t)}</strong><span>${e(c.motivo || '')}</span></div>`
+    }
+    if (c.fase === 'entre')
+      return `<div class="ar-final ar-final-entre ${enCurso ? 'ar-tras' : ''}"><strong>Partida ${c.partida} terminada</strong><span>Marcador ${c.marcador[c.yo === 1 ? 1 : 0]} – ${c.marcador[c.yo === 1 ? 0 : 1]} · La siguiente empieza en <span data-fin="${c.limite}"></span></span></div>`
+    return ''
+  }
+  function escenario(V, c, clave, enCurso) {
     const nombreEsc = escenarioDe(c, clave)
     let sprites = '',
       placas = ''
-    for (const [l, fila] of [
-      [arriba, 'r'],
-      [abajo, 'p'],
-    ]) {
-      const lado = c.lados[l],
-        prev = anterior?.lados[l]
-      lado.campo.forEach((n, k) => {
-        const pos = fila + k,
-          vista = fila === 'r' ? 'frente' : 'espalda'
-        const pn = prev ? prev.campo[k] : n
-        // La escena refleja la última versión, incluso si se interrumpe el registro.
-        if (n === null) {
-          if (c.fase === 'relevo' && lado.faltan?.includes(k)) sprites += `<div class="ar-vacio-p" data-pos="${pos}" aria-hidden="true"></div>`
-          return
-        }
-        const x = lado.equipo[n],
-          antes = anterior && pn === n ? prev.equipo[n].vida : undefined
-        const nuevo = anterior && pn !== n
-        sprites += puesto(x, l, k, pos, vista, nuevo ? 'ar-a-entra' : '')
-        placas += `<div class="ar-hud ar-hud-${pos}">${placa(x, l, k, antes, l === c.yo)}</div>`
-      })
-    }
-    const cambioClima = anterior && anterior.clima?.nombre !== c.clima?.nombre
-    const cambioTerreno = anterior && anterior.terreno?.nombre !== c.terreno?.nombre
-    const final =
-      c.fase === 'fin'
-        ? (() => {
-            const gana = c.ganador,
-              propio = c.yo >= 0
-            const t =
-              gana == null ? 'Empate' : propio ? (gana === c.yo ? '¡Victoria!' : 'Derrota') : 'Gana ' + c.jugadores[gana].nombre
-            const clase = gana == null ? 'empate' : propio && gana !== c.yo ? 'derrota' : 'victoria'
-            return `<div class="ar-final ar-final-${clase} ${anterior ? 'ar-tras' : ''}" aria-hidden="true"><div class="ar-confeti">${Array.from({ length: clase === 'victoria' ? 24 : 0 }, (_, i) => `<i style="--i:${i}"></i>`).join('')}</div>${gana != null ? avatar(c.jugadores[gana], 'ar-avatar-xl') : ''}<strong>${e(t)}</strong><span>${e(c.motivo || '')}</span></div>`
-          })()
-        : c.fase === 'entre'
-          ? `<div class="ar-final ar-final-entre ${anterior ? 'ar-tras' : ''}"><strong>Partida ${c.partida} terminada</strong><span>Marcador ${c.marcador[abajo]} – ${c.marcador[arriba]} · La siguiente empieza en <span data-fin="${c.limite}"></span></span></div>`
-          : ''
+    for (const [l, fila] of filas(c))
+      for (const k of [0, 1]) {
+        const x = ocupante(V, l, k),
+          pos = fila + k
+        sprites += x ? puesto(x, l, k, pos, fila === 'r' ? 'frente' : 'espalda') : hueco(V, c, l, k, pos, enCurso)
+        placas += `<div class="ar-hud ar-hud-${pos}" data-hud="${l}${k}">${x ? placa(x, l, k, l === c.yo) : ''}</div>`
+      }
+    const [[arriba], [abajo]] = filas(c)
     return `<div class="ar-escena ${pref.anim === 'no' ? 'ar-quieto' : ''} ${pref.anim === 'rapida' ? 'ar-rapido' : ''}" data-escenario="${nombreEsc}">
     ${escena(nombreEsc, clave)}
-    ${c.terreno ? `<div class="ar-terreno ar-terreno-${e(claseCond(c.terreno.nombre))} ${cambioTerreno ? 'ar-tras' : ''}" aria-hidden="true"></div>` : ''}
+    ${['terreno', 'espacio', 'clima'].map((k) => `<div data-capa="${k}" class="${{ terreno: capaTerreno, espacio: capaEspacio, clima: capaClima }[k](V)}" aria-hidden="true"><i></i><i></i></div>`).join('')}
     <div class="ar-sprites">${sprites}</div>
-    ${c.clima ? `<div class="ar-clima ar-clima-${e(claseCond(c.clima.nombre))} ${cambioClima ? 'ar-tras' : ''}" aria-hidden="true"><i></i><i></i></div>` : ''}
     <div class="ar-placas">${placas}</div>
-    ${lateral(c, arriba, c.jugadores[arriba], 'arriba')}${lateral(c, abajo, c.jugadores[abajo], 'abajo')}
-    <div class="ar-condiciones">${condiciones(c, abajo)
-      .map(([k, t]) => `<span class="ar-cond ar-cond-${e(k)}">${e(t)}</span>`)
-      .join('')}</div>
+    ${lateral(V, c, arriba, 'arriba')}${lateral(V, c, abajo, 'abajo')}
+    <div class="ar-condiciones">${chipsCond(V, c)}</div>
     <div class="ar-capa-fx" aria-hidden="true"></div>
     <div class="ar-texto" aria-hidden="true"></div>
-    ${final}
+    <div class="ar-cartel">${cartelFinal(c, enCurso)}</div>
     </div>`
+  }
+  // Lleva la escena viva al estado V cambiando solo lo distinto: ni parpadeos ni imágenes que se recargan.
+  function sincronizar(esc, V, c, enCurso = false) {
+    const cambia = (el, h) => {
+      if (el && el._html !== h) {
+        el._html = h
+        el.innerHTML = h
+      }
+    }
+    const caja = $('.ar-sprites', esc)
+    for (const [l, fila] of filas(c))
+      for (const k of [0, 1]) {
+        const x = ocupante(V, l, k),
+          pos = fila + k
+        const viejo = $(`[data-pos="${pos}"]`, caja)
+        if (viejo && x && viejo.dataset.ficha === String(x.i) && viejo.dataset.imagen === x.especieId) {
+          const actua = viejo.classList.contains('ar-actua')
+          viejo.className = clasePuesto(x)
+          viejo.classList.toggle('ar-actua', actua)
+          viejo.style.setProperty('--t', tipoDe(x.tipos).c)
+          viejo.dataset.tam = tamDe(x)
+        } else {
+          // Solo se crea el sprite cuando cambia: cada imagen animada nueva ocupa mucha memoria.
+          viejo?.remove()
+          caja.insertAdjacentHTML('beforeend', x ? puesto(x, l, k, pos, fila === 'r' ? 'frente' : 'espalda') : hueco(V, c, l, k, pos, enCurso))
+        }
+        const h = $(`[data-hud="${l}${k}"]`, esc),
+          p = $('.ar-placa', h)
+        if (!x) h.replaceChildren()
+        else if (!p || p.dataset.ficha !== String(x.i)) {
+          for (const a of h.getAnimations()) a.cancel()
+          h.innerHTML = placa(x, l, k, l === c.yo)
+        } else {
+          const b = $('.ar-vida', p),
+            v = x.vida ?? 0
+          b.setAttribute('aria-valuenow', v)
+          b.dataset.nivel = barra(v)
+          b.firstElementChild.style.width = v + '%'
+          cambia($('.ar-placa-cab', p), cabDePlaca(x))
+          cambia($('.ar-placa-pie', p), pieDePlaca(x))
+        }
+      }
+    for (const [k, f] of [['terreno', capaTerreno], ['espacio', capaEspacio], ['clima', capaClima]]) {
+      const el = $(`[data-capa="${k}"]`, esc),
+        clase = f(V)
+      if (el.className === clase) continue
+      // El que se va se desvanece encima del que llega.
+      if (el.className && !sinMovimiento()) {
+        const adios = el.cloneNode(true)
+        adios.removeAttribute('data-capa')
+        el.after(adios)
+        const a = adios.animate([{ opacity: 1 }, { opacity: 0 }], 500)
+        a.onfinish = a.oncancel = () => adios.remove()
+      }
+      el.className = clase
+      if (clase && !sinMovimiento()) el.animate([{ opacity: 0 }, { opacity: 1 }], 600)
+    }
+    const [[arriba], [abajo]] = filas(c)
+    for (const [l, pos] of [[arriba, 'arriba'], [abajo, 'abajo']]) {
+      const el = $('.ar-lado-' + pos, esc),
+        h = lateral(V, c, l, pos)
+      if (el._html !== h) {
+        const t = document.createElement('div')
+        t.innerHTML = h
+        t.firstElementChild._html = h
+        // La primera vez ya está bien pintado: solo se apunta.
+        if (el._html || el.outerHTML !== t.firstElementChild.outerHTML) el.replaceWith(t.firstElementChild)
+        else el._html = h
+      }
+    }
+    cambia($('.ar-condiciones', esc), chipsCond(V, c))
+    const cartel = $('.ar-cartel', esc),
+      visto = $('.ar-final.ver', cartel)
+    if (enCurso) cambia(cartel, cartelFinal(c, true))
+    else if (!visto || cartel._fase !== c.fase + c.version) cambia(cartel, cartelFinal(c, false))
+    cartel._fase = c.fase + c.version
+    esc.classList.toggle('ar-quieto', pref.anim === 'no')
+    ajustarChips(esc)
+  }
+  // Los efectos que no caben en la placa se cuentan en «+n»; el detalle está en la hoja del equipo.
+  function ajustarChips(esc) {
+    for (const pie of $$('.ar-placa-pie', esc)) {
+      $('.ar-mas-n', pie)?.remove()
+      const chips = $$('.ar-alt,.ar-mod,.ar-vol,.ar-forma-chip', pie)
+      for (const x of chips) x.hidden = false
+      if (pie.scrollWidth <= pie.clientWidth + 1) continue
+      const n = document.createElement('span')
+      n.className = 'ar-mas-n'
+      pie.append(n)
+      for (let i = chips.length; i-- > 1 && pie.scrollWidth > pie.clientWidth + 1; ) {
+        chips[i].hidden = true
+        n.textContent = '+' + (chips.length - i)
+      }
+    }
   }
   function ajustesCombate() {
     return `<details class="ar-ajustes"><summary aria-label="Ajustes">${ico('ajustes')}<span class="ar-sr">Ajustes</span></summary><div class="ar-ajustes-p">
@@ -1381,37 +1509,44 @@ const VistaArena = (() => {
       ${botonH('confirmar', `${ico('escudo')}Confirmar turno`, '', 'class="go"')}</div></section>`
   }
   const iconoLinea = (t) =>
-    /recibe daño/.test(t)
+    /recibe (daño|un golpe)/.test(t)
       ? 'golpe'
-      : / cae$/.test(t)
+      : / (cae|se debilita)\.?$/.test(t)
         ? 'cae'
-        : /^Entra /.test(t)
+        : /^(Entra|Sale al campo) /.test(t)
           ? 'entra'
           : / usa /.test(t)
             ? 'usa'
-            : /^Turno \d+$/.test(t)
+            : /^Turno \d+\.?$/.test(t)
               ? 'turno'
-              : / · (Empate|Gana)/.test(t)
+              : /( · (Empate|Gana)|: (empate|gana ))/.test(t)
                 ? 'final'
                 : / (sube|recupera) /.test(t)
                   ? 'bien'
-                  : / (baja|pierde PS|sufre) /.test(t)
+                  : / (baja|pierde PS|sufre|se quema|queda|se duerme|se congela)\b/.test(t)
                     ? 'mal'
                     : ''
   // Explicador: pasa cada línea del registro del servidor a una frase sencilla.
+  const ladoDe = (c, n) => (c.yo >= 0 ? (n === c.yo ? 'tu equipo' : 'el rival') : c.jugadores[n].nombre)
+  const SUFRE = { quemadura: 'se quema', parálisis: 'queda paralizado', veneno: 'queda envenenado', tóxico: 'queda gravemente envenenado', sueño: 'se duerme', congelación: 'se congela' }
   function explica(t, c, nombres) {
-    const lado = (n) => (c.yo >= 0 ? (n === c.yo ? 'tu equipo' : 'el rival') : nombres[n])
+    const lado = (n) => ladoDe(c, n)
     let m
     if ((m = t.match(/^Entra (.+) · lado (\d)$/))) return 'Sale al campo ' + m[1] + ' (' + lado(+m[2] - 1) + ').'
+    if ((m = t.match(/^Es arrastrado al campo (.+) · lado (\d)$/))) return m[1] + ' es arrastrado al campo (' + lado(+m[2] - 1) + ').'
     if ((m = t.match(/^(.+) recibe daño( crítico)?( muy eficaz| poco eficaz)?$/)))
       return m[1] + ' recibe un golpe' + (m[3] ? (m[3].includes('muy') ? ' muy eficaz' : ' poco eficaz') : '') + (m[2] ? ' y es crítico' : '') + '.'
     if ((m = t.match(/^(.+) · (Empate|Gana el lado (\d))$/))) return m[1] + ': ' + (m[3] ? 'gana ' + nombres[+m[3] - 1] : 'empate') + '.'
+    const zona = (n) => (c.yo < 0 ? 'el lado de ' + nombres[n] : n === c.yo ? 'tu lado' : 'el lado rival')
+    if ((m = t.match(/^(.+) se activa en el lado (\d)$/))) return m[1] + ' se activa en ' + zona(+m[2] - 1) + '.'
+    if ((m = t.match(/^Se acaba (.+) del lado (\d)$/))) return 'Se acaba ' + m[1] + ' en ' + zona(+m[2] - 1) + '.'
     if ((m = t.match(/^(.+) usa (.+)$/))) return m[1] + ' usa ' + m[2] + '.'
     if ((m = t.match(/^(.+) cae$/))) return m[1] + ' se debilita.'
     if ((m = t.match(/^(.+) es inmune$/))) return 'A ' + m[1] + ' no le afecta.'
     if ((m = t.match(/^Fallo frente a (.+)$/))) return 'El ataque falla contra ' + m[1] + '.'
     if ((m = t.match(/^(.+) activa (.+)$/))) return m[1] + ' usa su ' + m[2] + '.'
     if ((m = t.match(/^(.+) megaevoluciona en (.+)$/))) return m[1] + ' megaevoluciona en ' + m[2] + '.'
+    if ((m = t.match(/^(.+) sufre (\S+)( por .+)?$/)) && SUFRE[m[2]]) return m[1] + ' ' + SUFRE[m[2]] + (m[3] || '') + '.'
     if (/ lado \d$/.test(t)) return t.replace(/ (del |al )?lado (\d)$/, (_, p, n) => ' (' + lado(+n - 1) + ')') + '.'
     return t + (/[.:!?]$/.test(t) ? '' : '.')
   }
@@ -1436,14 +1571,28 @@ const VistaArena = (() => {
   }
   function combate(c, s, modo = 'vivo') {
     const clave = modo === 'repeticion' ? 'rep:' + c.jugadores.map((x) => x.nombre).join('-') : c.id
-    const anterior =
-      pref.anim !== 'no' && memoria.clave === clave && c.version > memoria.version && memoria.vista ? memoria.vista : null
-    pendiente = { c, anterior, clave }
-    const { jugadores: j, marcador: m, reglas: r } = c
+    // Otro combate, o un paso atrás en la repetición: se enseña tal cual, sin animar.
+    const nueva = memoria.clave === clave && c.version > memoria.version
+    if (!nueva && (memoria.clave !== clave || c.version < memoria.version)) detener()
+    if (nueva) {
+      const x = c.pasos ? c : pasosAntiguos(c, memoria.vista)
+      if (modo === 'repeticion') detener()
+      if (x.antes && x.pasos.length) encolar({ ...x, jugadores: c.jugadores }, clave)
+    }
+    memoria = { clave, version: c.version, vista: c }
+    ultimaVista = c
+    const enCurso = !!repro
+    if (enCurso) c = repro.c
+    const { jugadores: j, reglas: r } = c
+    const m = [...c.marcador]
+    // El marcador no adelanta el resultado.
+    const cierre = enCurso && c.pasos.find((p) => p.k === 'final')
+    if (cierre && cierre.l != null) m[cierre.l]--
     const nombres = j.map((x) => x.nombre)
     const abajo = c.yo >= 0 ? c.yo : 0,
       arriba = 1 - abajo
-    const fase = {
+    const turnoVisto = enCurso && (c.pasos[0].k === 'turno' ? c.pasos[0].t : c.turno > 1 || c.fase !== 'turno' ? 'Relevos' : 'Salida al campo')
+    const fase = turnoVisto || {
       seleccion: 'Selección',
       relevo: 'Relevos',
       turno: 'Turno ' + c.turno,
@@ -1453,33 +1602,38 @@ const VistaArena = (() => {
     const herramientas = `<div class="ar-herr">
       ${local('cajon', `${ico('equipos')}<span>${c.yo >= 0 ? 'Mi equipo' : e(nombres[abajo])}</span>`, `data-v="ar-cajon-${abajo}" class="ar-sec" title="Ver equipo completo"`)}
       ${local('cajon', `${ico('hoja')}<span>${c.yo >= 0 ? 'Rival' : e(nombres[arriba])}</span>`, `data-v="ar-cajon-${arriba}" class="ar-sec" title="${r.hoja === 'OTS' ? 'Hoja abierta del rival' : 'Lo que ya ha mostrado el rival'}"`)}
-      ${modo === 'vivo' && c.yo >= 0 && c.fase !== 'fin' ? botonH('rendir', `${ico('bandera')}<span>Rendirse</span>`, '', 'class="ar-sec ar-peligro"') : ''}
+      ${modo === 'vivo' && c.yo >= 0 && ultimaVista.fase !== 'fin' ? botonH('rendir', `${ico('bandera')}<span>Rendirse</span>`, '', 'class="ar-sec ar-peligro"') : ''}
       ${ajustesCombate()}</div>`
     const marcador = `<div class="ar-marcador">
      <div class="ar-mj">${avatar(j[abajo])}<b>${e(nombres[abajo])}</b></div>
      <div class="ar-mc"><span class="ar-score" aria-label="Marcador ${m[abajo]} a ${m[arriba]}">${m[abajo]}–${m[arriba]}</span><b class="ar-fase-v">${e(fase)}</b></div>
      <div class="ar-mj ar-mj-b"><b>${e(nombres[arriba])}</b>${avatar(j[arriba])}</div>
-     ${modo === 'repeticion' ? '' : reloj(c)}${herramientas}</div>`
-    if (c.fase === 'seleccion' && modo !== 'repeticion')
+     ${modo === 'repeticion' ? '' : reloj(ultimaVista)}${herramientas}</div>`
+    if (!enCurso && c.fase === 'seleccion' && modo !== 'repeticion')
       return `<div class="ar-combate ar-en-seleccion">${marcador}${enfrentamiento(c, s)}${pie(c, s, modo)}</div>`
+    const lineas = c.pasos ? c.pasos.map((p) => frase(p, c)).filter(Boolean) : c.log.map((t) => explica(t, c, nombres))
     const turnos = `<details class="ar-turnos" ${turnosAbierto ? 'open' : ''}><summary><span class="ar-turnos-t">${ico('historial')}<b>Turnos</b><span>${e(fase)}</span></span><small>Contador y explicación de lo que ha pasado</small></summary>
       <div class="ar-turnos-c">${contador(c)}
-      <div class="ar-log" role="log" aria-label="Qué ha pasado en el último turno">${c.log
-        .map((t) => `<p class="ar-l-${iconoLinea(t)}">${e(explica(t, c, nombres))}</p>`)
-        .join('')}</div></div></details>`
+      <div class="ar-log" role="log" aria-label="Qué ha pasado en el último turno">${lineas.map((t) => `<p class="ar-l-${iconoLinea(t)}">${e(t)}</p>`).join('')}</div></div></details>`
+    // Mientras se ve el turno, el mando deja su sitio a lo que va pasando y al botón de saltar.
+    const viendo = `<section class="ar-mando ar-viendo" aria-label="Turno en curso"><div class="ar-narra" role="log" aria-live="polite">${[...(repro?.dicho || [])].reverse().map((t) => `<p>${e(t)}</p>`).join('')}</div>${local('saltar', `${ico('flecha')}Saltar animación`, 'class="ar-sec"')}</section>`
     return `<div class="ar-combate"><div class="ar-pantalla" data-clave="${e(clave)}" ${altoPantalla ? `style="--ar-alto:${altoPantalla}px"` : ''}>${marcador}
-     <div class="ar-tablero ${c.yo >= 0 && !['entre', 'fin'].includes(c.fase) ? 'ar-con-mando' : ''}">
-      <div class="ar-campo-b">${escenario(c, s, anterior, clave)}</div>
-      <div class="ar-bajo">${mando(c, s)}${turnos}</div>
+     <div class="ar-tablero ${enCurso || (c.yo >= 0 && !['entre', 'fin'].includes(c.fase)) ? 'ar-con-mando' : ''}">
+      <div class="ar-campo-b">${escenario(enCurso ? escenaInicial(c) : estadoFinal(c), c, clave, enCurso)}</div>
+      <div class="ar-bajo">${enCurso ? viendo : mando(c, s) + salida(c, modo) + turnos}</div>
      </div></div>
      ${hojaCajon(c, arriba, s, 'ar-cajon-' + arriba)}${hojaCajon(c, abajo, s, 'ar-cajon-' + abajo)}
-     ${pie(c, s, modo)}</div>`
+     ${enCurso ? '' : pie(c, s, modo)}</div>`
+  }
+  // Al acabar (o mirando a otros), los botones de salida van junto al campo, sin bajar la página.
+  function salida(c, modo) {
+    if (modo === 'repeticion') return ''
+    if (c.fase === 'fin') return `<div class="ar-fila ar-fin-acc">${botonH('volver', `${ico('atras')}Volver a la sala`, '', 'class="go"')}${botonH('repeticion', `${ico('play')}Ver repetición`, c.id, 'class="ar-sec"')}</div>`
+    return c.yo < 0 ? `<div class="ar-fila ar-fin-acc">${botonH('volver', `${ico('atras')}Dejar de observar`, '', 'class="ar-sec"')}</div>` : ''
   }
   function pie(c, s, modo) {
     if (modo === 'repeticion') return ''
-    if (c.fase === 'fin')
-      return `<div class="ar-fila ar-fin-acc">${botonH('volver', `${ico('atras')}Volver a la sala`, '', 'class="go"')}${botonH('repeticion', `${ico('play')}Ver repetición`, c.id, 'class="ar-sec"')}</div>${guia(s.cat)}`
-    if (c.yo < 0) return `<div class="ar-fila ar-fin-acc">${botonH('volver', `${ico('atras')}Dejar de observar`, '', 'class="ar-sec"')}</div>${guia(s.cat)}`
+    if (c.fase === 'fin' || c.yo < 0) return guia(s.cat)
     return `<div class="ar-extra">${info(
       'Compartir y rendición',
       '<p>Comparte este identificador solo con quien pueda observar</p><code>' +
@@ -1516,13 +1670,26 @@ const VistaArena = (() => {
   const $ = (q, b = raiz) => b?.querySelector(q)
   const $$ = (q, b = raiz) => [...(b?.querySelectorAll(q) || [])]
   let foco = null,
-    auto = null
+    auto = null,
+    abierto = null // hoja de equipo abierta: sigue abierta aunque la página se repinte
   function repintar() {
     const app = $('.ar-app')
     if (!app || !ultimo) return
     const t = document.createElement('div')
     t.innerHTML = pintar(ultimo)
-    app.replaceWith(t.firstElementChild)
+    // Los relojes conservan su texto hasta el próximo tic.
+    const relojes = $$('[data-fin]', app)
+    for (const z of $$('[data-fin]', t)) z.textContent = relojes.find((x) => x.dataset.fin === z.dataset.fin)?.textContent || ''
+    const mia = $('.ar-pantalla', app),
+      otra = $('.ar-pantalla', t)
+    if (!escViva || !mia?.contains(escViva) || otra?.dataset.clave !== mia.dataset.clave || !$('.ar-escena', otra)) return app.replaceWith(t.firstElementChild)
+    // Mismo combate: el campo no se toca y se cambia lo de alrededor.
+    $('.ar-tablero', mia).className = $('.ar-tablero', otra).className
+    for (const q of ['.ar-marcador', '.ar-bajo']) $(q, mia).replaceWith($(q, otra))
+    $('.ar-rep-barra', app)?.replaceWith($('.ar-rep-barra', t))
+    while (mia.nextSibling) mia.nextSibling.remove()
+    while (otra.nextSibling) mia.parentElement.append(otra.nextSibling)
+    montar()
   }
   function pararAuto() {
     clearInterval(auto)
@@ -1584,7 +1751,7 @@ const VistaArena = (() => {
   function marcarActor(i) {
     const c = ultimo?.estado?.combate
     for (const el of $$('.ar-escena .ar-ordena')) el.classList.remove('ar-ordena')
-    if (!c || c.yo < 0 || c.fase !== 'turno' || c.confirmado || i == null) return
+    if (!c || c.yo < 0 || c.fase !== 'turno' || c.confirmado || repro || i == null) return
     for (const el of $$(`.ar-escena [data-lado="${c.yo}"][data-puesto="${i}"]`)) el.classList.add('ar-ordena')
   }
   function quitarDianas() {
@@ -1640,7 +1807,10 @@ const VistaArena = (() => {
   }
   function abrirCajon(id) {
     const d = document.getElementById(id)
-    if (!d) return
+    if (!d) return (abierto = null)
+    if (d.open) return
+    abierto = id
+    d.addEventListener('close', () => d.isConnected && (abierto = null), { once: true })
     if (d.showModal) d.showModal()
     else d.setAttribute('open', '')
   }
@@ -1689,7 +1859,8 @@ const VistaArena = (() => {
       else if (ar === 'anular-obj') {
         quitarDianas()
         $(`.ar-paso-p:not([hidden]) .ar-mov`)?.focus()
-      } else if (ar === 'cajon') abrirCajon(v)
+      } else if (ar === 'saltar') saltar()
+      else if (ar === 'cajon') abrirCajon(v)
       else if (ar === 'cerrar') b.closest('dialog')?.close()
       else if (ar === 'subir' || ar === 'bajar') {
         const k = Number(v),
@@ -1709,6 +1880,7 @@ const VistaArena = (() => {
         const esc = $('.ar-escena')
         esc?.classList.toggle('ar-quieto', v === 'no')
         esc?.classList.toggle('ar-rapido', v === 'rapida')
+        if (v === 'no') guiadas(esc).forEach((a) => a.finish())
       } else if (ar === 'sonido') {
         pref.sonido = v === '1'
         guardarPref()
@@ -1718,12 +1890,12 @@ const VistaArena = (() => {
         if (auto) pararAuto()
         else
           auto = setInterval(() => {
-            if (animando) return
+            if (repro) return
             const sig = $('[data-accion="paso"][data-valor="1"]')
             const s = ultimo
             if (!sig || !s?.rep || s.paso >= s.rep.pasos.length - 1) return pararAuto(), repintar()
             sig.click()
-          }, 2600)
+          }, 1000)
         repintar()
       }
     })
@@ -1789,12 +1961,15 @@ const VistaArena = (() => {
           total = Number(z.dataset.total) || 60
         z.style.setProperty('--p', Math.max(0, Math.min(1, seg / total)))
         z.classList.toggle('urge', seg <= 10)
+        // Si se acaba el tiempo para decidir, el turno se resume para poder dar la orden.
+        if (repro && ultimaVista.yo >= 0 && !ultimaVista.confirmado && ['seleccion', 'turno', 'relevo'].includes(ultimaVista.fase) && seg <= Math.min(15, total / 3)) saltar()
       }
     }, 500)
   }
   // ---------- Vista de un vistazo ----------
   // La pantalla del combate (marcador, campo y mando) ocupa justo el alto visible, sin contar la barra de navegación.
-  let vistaClave = null,
+  let altoMando = 0,
+    vistaClave = null,
     altoPantalla = 0
   function ajustarAlto() {
     const p = $('.ar-pantalla')
@@ -1813,19 +1988,25 @@ const VistaArena = (() => {
       else if (st.position === 'fixed' || st.position === 'sticky') arriba = (parseFloat(st.top) || 0) + r.height + 8
     }
     arriba = Math.max(arriba, 6)
-    altoPantalla = Math.max(440, Math.round(innerHeight - abajo - arriba - 6))
+    // En una repetición, su barra de mandos va encima y también tiene que verse.
+    const marco = p.closest('.ar-rep') || p
+    const barra = Math.round(p.getBoundingClientRect().top - marco.getBoundingClientRect().top)
+    const tumbado = innerHeight <= 520 && innerWidth > innerHeight
+    altoPantalla = Math.max(tumbado ? 280 : 440, Math.round(innerHeight - abajo - arriba - 6 - barra))
     p.style.setProperty('--ar-alto', altoPantalla + 'px')
     p.style.setProperty('--ar-arriba', arriba + 'px')
     // La primera vez que se ve un combate, se coloca entero en pantalla.
     if (vistaClave !== p.dataset.clave) {
       vistaClave = p.dataset.clave
       requestAnimationFrame(() => {
-        const top = p.getBoundingClientRect().top + scrollY - parseFloat(p.style.getPropertyValue('--ar-arriba'))
+        const top = marco.getBoundingClientRect().top + scrollY - parseFloat(p.style.getPropertyValue('--ar-arriba'))
         if (Math.abs(top - scrollY) > 4) scrollTo({ top, behavior: 'instant' })
       })
     }
   }
   addEventListener('resize', () => requestAnimationFrame(ajustarAlto))
+  // Al girar el móvil, el combate vuelve a quedar entero en pantalla.
+  matchMedia('(orientation: portrait)').addEventListener('change', () => (vistaClave = ''))
   function montar() {
     const app = $('.ar-app')
     if (foco && Date.now() - foco.t < 4000 && (!document.activeElement || document.activeElement === document.body)) {
@@ -1833,7 +2014,7 @@ const VistaArena = (() => {
       if (x) x.focus({ preventScroll: true })
       foco = null
     }
-    if (!app) return
+    if (!app) return prepararEscena()
     const pag = app.dataset.pagina
     if (pag === 'jugar') {
       sincronizarJugar()
@@ -1842,243 +2023,624 @@ const VistaArena = (() => {
         modo.dispatchEvent(new Event('change', { bubbles: true }))
     }
     $$('[name^="accion"]').forEach((x) => resumen(x.name.slice(6)))
+    // En móvil el panel del turno mide lo mismo que el mando: el campo no salta.
+    const bajo = $('.ar-bajo')
+    if (bajo && !repro && ultimaVista?.fase === 'turno' && !ultimaVista.confirmado) {
+      const t = $('.ar-turnos', bajo)
+      altoMando = bajo.scrollHeight - (t?.open ? t.offsetHeight - t.firstElementChild.offsetHeight : 0)
+    }
+    if (bajo && altoMando) bajo.style.setProperty('--alto-mando', altoMando + 'px')
     ajustarAlto()
+    prepararEscena()
     marcarActor($('.ar-paso-t[aria-pressed="true"]')?.dataset.v)
-    if (pendiente) {
-      const p = pendiente
-      pendiente = null
-      memoria = { clave: p.clave, version: p.c.version, vista: p.c }
-      const esc = $('.ar-escena')
-      if (esc) reproducir(esc, p.c, p.anterior)
-      else if (p.c.fase === 'seleccion') sonar('clic')
+    if (abierto) abrirCajon(abierto)
+  }
+
+  // ---------- Estado de la escena ----------
+  // El servidor manda el campo tal como estaba («antes») y la lista ordenada de pasos.
+  // «escenaInicial» prepara ese punto de partida y «aplicar» añade un paso. Al acabar, coincide con el motor.
+  // Los que están en el campo van por puesto («puestos»), porque con Ilusión dos pueden parecer el mismo.
+  function escenaInicial(c) {
+    const a = c.antes
+    return {
+      ...c,
+      clima: a.clima,
+      terreno: a.terreno,
+      espacio: a.espacio,
+      lados: c.lados.map((s, l) => ({
+        ...s,
+        cond: { ...a.lados[l].cond },
+        puestos: a.lados[l].puestos.map((x) => x && { ...x }),
+        vidas: [...a.lados[l].vidas],
+      })),
+    }
+  }
+  function aplicar(V, p) {
+    const s = V.lados[p.l]
+    if (p.k === 'entra' || p.k === 'revela') s.puestos[p.p] = { i: p.i }
+    else if (p.k === 'permuta') s.puestos.reverse()
+    else if (p.k === 'clima' || p.k === 'sigue') V.clima = p.clima
+    else if (p.k === 'terreno') V.terreno = p.terreno
+    else if (p.k === 'espacio') V.espacio = p.espacio
+    else if (p.k === 'lado') s.cond = p.cond
+    else if (p.k === 'modTodos') {
+      for (const l of V.lados) for (const y of l.puestos) if (y) y.mod = {}
+    } else if (p.k === 'sanaTodos') for (const y of s.puestos) if (y) y.estado = ''
+    const x = s && p.p != null && s.puestos[p.k === 'permuta' ? 1 - p.p : p.p]
+    if (!x) return
+    if (p.x) Object.assign(x, p.x)
+    for (const k of ['vida', 'ps', 'mod', 'vol', 'tipos']) if (p[k] !== undefined) x[k] = p[k]
+    if (p.k === 'sufre') x.estado = p.estado
+    else if (p.k === 'sana') x.estado = ''
+    if (p.k === 'cae') {
+      s.vidas[x.i] = 0
+      s.puestos[p.p] = null
     }
   }
 
-  // ---------- Animaciones guiadas por el registro real del servidor ----------
-  let animando = 0,
-    turnoAnim = 0
-  const pausa = (ms) => new Promise((ok) => setTimeout(ok, ms))
-  function guion(log) {
-    return log.map((t) => {
-      let m
-      if ((m = t.match(/^Entra (.+) · lado (\d)$/))) return { k: 'entra', n: m[1], lado: +m[2] - 1, t }
-      if ((m = t.match(/^(.+) recibe daño( crítico)?( muy eficaz| poco eficaz)?$/)))
-        return { k: 'daño', n: m[1], crit: !!m[2], ef: (m[3] || '').trim(), t }
-      if ((m = t.match(/^(.+) usa (.+)$/))) return { k: 'usa', n: m[1], mov: m[2], t }
-      if ((m = t.match(/^(.+) cae$/))) return { k: 'cae', n: m[1], t }
-      if ((m = t.match(/^(.+) se protege$/))) return { k: 'protege', n: m[1], t }
-      if ((m = t.match(/^(.+) es inmune$/))) return { k: 'inmune', n: m[1], t }
-      if ((m = t.match(/^Fallo frente a (.+)$/))) return { k: 'fallo', n: m[1], t }
-      if ((m = t.match(/^(.+) sufre (.+)$/))) return { k: 'sufre', n: m[1], estado: m[2], t }
-      if ((m = t.match(/^(.+) megaevoluciona en (.+)$/))) return { k: 'forma', n: m[1], tipo: m[2], t }
-      if ((m = t.match(/^(.+) no puede actuar$/))) return { k: 'para', n: m[1], t }
-      if ((m = t.match(/^(.+) activa (.+)$/))) return { k: 'activa', n: m[1], que: m[2], t }
-      if (t === 'La protección falla') return { k: 'falla', t }
-      if ((m = t.match(/^(.+) recupera PS$/))) return { k: 'cura', n: m[1], t }
-      if ((m = t.match(/^(.+) (sube|baja) (.+?)( mucho| al máximo)?$/))) return { k: 'mod', n: m[1], sube: m[2] === 'sube', que: m[3], t }
-      if ((m = t.match(/^(.+) pierde PS por (.+)$/))) return { k: 'herido', n: m[1], t }
-      if ((m = t.match(/^(.+) retrocede$/))) return { k: 'para', n: m[1], t, texto: 'Retrocede' }
-      if ((m = t.match(/ · (Empate|Gana el lado (\d))$/))) return { k: 'final', lado: m[2] ? +m[2] - 1 : null, t }
-      return { k: 'texto', t }
+  // ---------- Reproductor del turno ----------
+  // Reproduce los pasos del motor sobre una escena viva: la página puede repintarse alrededor sin cortarla.
+  // Si llegan más turnos mientras tanto, esperan en la cola. Con la pestaña oculta se queda en pausa.
+  let repro = null, // { clave, cola, c, V, saltar, cancelado }
+    escViva = null // la escena que se conserva entre repintados del mismo combate
+  const sinMovimiento = () => pref.anim === 'no' || menosMovimiento.matches
+  const T_LEER = 640 // tiempo mínimo de lectura de una frase
+  function encolar(c, clave) {
+    // Rendirse no obliga a ver el resto del turno.
+    if (repro && c.motivo === 'Rendición') repro.saltar = true
+    if (repro) repro.cola.push(c)
+    else repro = { clave, cola: [], c }
+  }
+  const guiadas = (el) => (el?.getAnimations?.({ subtree: true }) || []).filter((a) => !(a instanceof CSSAnimation) && !(a instanceof CSSTransition))
+  const parar = (el) => guiadas(el).forEach((a) => a.cancel())
+  // Nada queda colgado: ni efectos, ni textos, ni sprites a medio mover.
+  function limpiar(esc) {
+    if (!esc) return
+    parar(esc)
+    $('.ar-capa-fx', esc).replaceChildren()
+    $('.ar-texto', esc).classList.remove('ver')
+    for (const el of $$('.ar-actua', esc)) el.classList.remove('ar-actua')
+  }
+  function detener() {
+    if (!repro) return
+    repro.cancelado = true
+    repro = null
+    limpiar(escViva)
+  }
+  function saltar() {
+    if (!repro) return
+    repro.saltar = true
+    guiadas(escViva).forEach((a) => a.finish())
+  }
+  // Coloca la escena viva en la página recién pintada y arranca lo que esté pendiente.
+  function prepararEscena() {
+    const nueva = $('.ar-escena')
+    if (!nueva) {
+      escViva = null
+      return detener()
+    }
+    const clave = nueva.closest('.ar-pantalla').dataset.clave
+    const c = repro ? repro.c : ultimaVista
+    if (escViva && escViva.dataset.clave === clave) nueva.replaceWith(escViva)
+    else escViva = nueva
+    escViva.dataset.clave = clave
+    if (!repro) return sincronizar(escViva, estadoFinal(c), c)
+    if (!repro.V) correr(repro)
+  }
+  async function correr(r) {
+    for (;;) {
+      precargar(r.c)
+      r.V = escenaInicial(r.c)
+      r.saltar = false
+      sincronizar(escViva, r.V, r.c, true)
+      try {
+        await reproducir(r, escViva)
+      } catch (err) {
+        // Un fallo al animar nunca deja el turno a medias: se enseña el resultado.
+        console.error(err)
+      }
+      if (r.cancelado) return
+      limpiar(escViva)
+      if (!r.cola.length) break
+      r.c = r.cola.shift()
+      r.dicho = []
+      repintar()
+    }
+    repro = null
+    repintar()
+  }
+  // Las imágenes de quien entra o cambia de forma se piden antes, para que no salga un hueco.
+  const pedidas = new Set()
+  function precargar(c) {
+    for (const p of c.pasos)
+      if (p.x) {
+        const lista = fotos({ ...p.x, nombre: c.lados[p.l].equipo[p.i].nombre }, p.l === (c.yo >= 0 ? c.yo : 0))
+        if (!lista.length || pedidas.has(lista[0])) continue
+        pedidas.add(lista[0])
+        const im = new Image()
+        im.onerror = () => lista.length && (im.src = lista.shift())
+        im.src = lista.shift()
+      }
+  }
+  // Nombre de un Pokémon en una frase. Se distingue al rival, que puede llevar el mismo.
+  function nombrar(t, c, sinLado) {
+    return t.replace(/⟦(\d)\.(\d)⟧/g, (_, l, i) => {
+      const n = c.lados[l].equipo[i].nombre
+      if (sinLado) return n
+      if (c.yo >= 0) return +l === c.yo ? n : n + ' rival'
+      return c.lados[1 - l].equipo.some((x) => x.nombre === n) ? n + ' de ' + c.jugadores[l].nombre : n
     })
   }
-  const FX_ESTADO = { veneno: 'veneno', tóxico: 'veneno', quemadura: 'fuego', parálisis: 'electricidad' }
-  async function reproducir(esc, c, anterior) {
-    const mio = ++turnoAnim
-    const vigente = () => mio === turnoAnim && esc.isConnected
-    const D = pref.anim === 'rapida' ? 540 : 1300
-    const capa = $('.ar-capa-fx', esc),
-      texto = $('.ar-texto', esc)
+  const frase = (p, c) => (p.t ? explica(nombrar(p.t, c, p.k === 'entra'), c, c.jugadores.map((x) => x.nombre)) : '')
+  const MOTIVO_PARA = { flinch: 'Retrocede', par: 'Paralizado', slp: 'Dormido', frz: 'Congelado', recharge: 'Recargando', attract: 'Enamorado', habilidad: 'Bloqueado' }
+  const ESTADO_L = { veneno: ['Envenenado', 'Veneno'], tóxico: ['Muy envenenado', 'Veneno'], quemadura: ['Quemado', 'Fuego'], parálisis: ['Paralizado', 'Eléctrico'], sueño: ['Dormido', 'Psíquico'], congelación: ['Congelado', 'Hielo'] }
+
+  async function reproducir(r, esc) {
+    const { c, V } = r
+    const capa = $('.ar-capa-fx', esc)
+    const seguir = () => !r.cancelado && esc.isConnected
+    let prisa = 1 // los golpes repetidos de un mismo movimiento van más seguidos
+    const vel = () => (pref.anim === 'rapida' ? 1.8 : 1) * (r.cola.length ? 1.8 : 1) * prisa
+    // Espera en tramos cortos: se puede saltar, cambia de velocidad al momento y se para si la pestaña no se ve.
+    // No usa requestAnimationFrame: obligaría a redibujar el estadio entero en cada fotograma.
+    const espera = (ms) =>
+      new Promise((ok) => {
+        let queda = ms,
+          antes = performance.now()
+        const tic = () => {
+          const t = performance.now()
+          if (!document.hidden) queda -= Math.min(200, t - antes) * vel()
+          antes = t
+          if (queda <= 2 || r.saltar || !seguir()) ok()
+          else setTimeout(tic, document.hidden ? 250 : Math.min(60, queda / vel()))
+        }
+        setTimeout(tic, Math.min(60, ms / vel()))
+      })
+    const leer = (ms) => espera(Math.max(T_LEER, ms))
+    const quieto = () => r.saltar || sinMovimiento()
+    const mueve = (el, cuadros, ms, op = {}) => (el && !quieto() ? el.animate(cuadros, { duration: ms / vel(), ...op }) : null)
+    const poner = () => sincronizar(esc, V, c, true)
+    const paso = (p) => {
+      aplicar(V, p)
+      poner()
+    }
+    const sitio = (l, k) => $(`.ar-puesto[data-lado="${l}"][data-puesto="${k}"]`, esc)
+    const hud = (l, k) => $(`.ar-placa[data-lado="${l}"][data-puesto="${k}"]`, esc)?.parentElement
+    const sprite = (el) => el && $('.ar-sprite', el)
+    // Centro del cuerpo en reposo (sin contar el movimiento que lleve en ese momento).
     const centro = (el) => {
-      const a = esc.getBoundingClientRect(),
-        b = ($('.ar-sprite', el) || el).getBoundingClientRect()
-      return [b.left - a.left + b.width / 2, b.top - a.top + b.height * 0.55, b.width]
+      const h = el.offsetWidth * (parseFloat(getComputedStyle(el).getPropertyValue('--escala')) || 1)
+      return { x: el.offsetLeft + el.offsetWidth / 2, y: el.offsetTop + el.offsetHeight - h / 2, w: h }
     }
-    const busca = (n, lado, evitar) => {
-      const l = $$('.ar-puesto', esc).filter((p) => p.dataset.nombre === n)
-      if (lado != null) return l.find((p) => p.dataset.lado === String(lado))
-      return l.find((p) => p.dataset.lado !== evitar) || l[0]
-    }
-    const placaDe = (p) =>
-      p && $(`.ar-placa[data-lado="${p.dataset.lado}"][data-puesto="${p.dataset.puesto}"][data-nombre="${CSS.escape(p.dataset.nombre)}"]`, esc)
-    const hud = (p) => placaDe(p)?.parentElement
-    const efecto = (clase, x, y, n = 10, ms = 1100, tam = 120) => {
+    const nodo = (clase, estilo, ms, html = '') => {
       const d = document.createElement('div')
-      d.className = 'ar-fx ' + clase
-      d.style.cssText = `left:${x}px;top:${y}px;--tam:${tam}px`
-      d.innerHTML = Array.from({ length: n }, (_, i) => `<i style="--i:${i};--n:${n}"></i>`).join('')
+      d.className = clase
+      d.style.cssText = estilo
+      d.innerHTML = html
       capa.append(d)
-      setTimeout(() => d.remove(), ms)
+      if (ms) setTimeout(() => d.remove(), ms / vel())
+      return d
     }
-    const letrero = (txt, p, clase = '') => {
-      if (!p) return
-      const [x, y] = centro(p)
-      const d = document.createElement('div')
-      d.className = 'ar-flota-t ' + clase
+    const efecto = (fx, el, { n = 10, color, tam = 1, ms = 850 } = {}) => {
+      if (!el || quieto()) return
+      const { x, y, w } = centro(el)
+      nodo('ar-fx ar-fx-' + fx, `left:${x}px;top:${y}px;--tam:${Math.max(56, w * tam)}px;--c:${color || '#fff'}`, ms, Array.from({ length: n }, (_, i) => `<i style="--i:${i};--n:${n}"></i>`).join(''))
+    }
+    const letrero = (txt, el, clase = '') => {
+      if (!el || r.saltar) return
+      const { x, y, w } = centro(el)
+      const lugar = el.dataset.lado + el.dataset.puesto
+      const otros = $$(`.ar-flota-t[data-lugar="${lugar}"]`, capa).length
+      const d = nodo('ar-flota-t ' + clase, '', 1150)
+      d.dataset.lugar = lugar
       d.textContent = txt
-      d.style.cssText = `left:${x}px;top:${y - 40}px`
-      capa.append(d)
-      setTimeout(() => d.remove(), 1400)
+      const medio = d.offsetWidth / 2 + 6
+      d.style.left = Math.max(medio, Math.min(esc.clientWidth - medio, x)) + 'px'
+      d.style.top = Math.max(4, y - w / 2 - 14 - otros * 26) + 'px'
     }
-    const anima = (el, k, op) => (el && el.animate ? el.animate(k, op) : null)
-    const sacude = (el, fuerte) =>
-      anima($('.ar-sprite', el), [
+    let dicho = ''
+    const decir = (t) => {
+      if (!t || t === dicho) return
+      dicho = t
+      const texto = $('.ar-texto', esc)
+      texto.textContent = t
+      texto.classList.add('ver')
+      narrar(t)
+    }
+    const activar = (l, k) => {
+      for (const el of $$('.ar-actua', esc)) el.classList.remove('ar-actua')
+      if (l === undefined) return
+      sitio(l, k)?.classList.add('ar-actua')
+      hud(l, k)?.classList.add('ar-actua')
+    }
+    const golpear = (cuerpo, fuerte) =>
+      mueve(cuerpo, [
         { transform: 'translateX(0)', filter: 'brightness(1)' },
-        { transform: `translateX(${fuerte ? -14 : -8}px)`, filter: 'brightness(2.4)' },
-        { transform: `translateX(${fuerte ? 12 : 7}px)`, filter: 'brightness(1)' },
-        { transform: 'translateX(-5px)', filter: 'brightness(1.8)' },
+        { transform: `translateX(${fuerte ? -13 : -7}px)`, filter: 'brightness(2.2)', offset: 0.2 },
+        { transform: `translateX(${fuerte ? 11 : 6}px)`, filter: 'brightness(1)', offset: 0.45 },
+        { transform: 'translateX(-4px)', filter: 'brightness(1.6)', offset: 0.7 },
         { transform: 'translateX(0)', filter: 'brightness(1)' },
-      ], { duration: D * 0.6 })
-    animando++
-    let actor = null,
-      mov = null
-    try {
-      if (!anterior) {
-        esc.classList.add('ar-aparece')
-        return
+      ], 420)
+    // Del atacante a sus objetivos. Se resuelve en el momento del impacto.
+    async function atacar(desde, blancos, { tipo, clase }, corto = false) {
+      const t = tipoDe(tipo),
+        a = sitio(...desde)
+      const destinos = blancos.map(([l, k]) => sitio(l, k)).filter((el) => el && el !== a)
+      if (!a || quieto()) return espera(quieto() ? 0 : 200)
+      const o = centro(a)
+      if (!destinos.length) {
+        // Sobre sí mismo, su lado o todo el campo.
+        efecto('aura', a, { n: 3, color: t.c, tam: 1.15 })
+        mueve(sprite(a), [{ filter: 'brightness(1)' }, { filter: `brightness(1.5) drop-shadow(0 0 14px ${t.c})` }, { filter: 'brightness(1)' }], 520)
+        return espera(corto ? 160 : 380)
       }
-      const pasos = guion(c.log)
-      for (const [q, p] of pasos.entries()) {
-        if (!vigente()) return
-        if (/^(El sol pega|Empieza a |Se levanta una tormenta|Soplan unas)/.test(p.t))
-          $('.ar-clima', esc)?.classList.add('ver')
-        if (/^(El campo se |Se electrifica|Una niebla)/.test(p.t))
-          $('.ar-terreno', esc)?.classList.add('ver')
-        if (p.k !== 'texto' || q) texto.textContent = explica(p.t, c, c.jugadores.map((x) => x.nombre))
-        texto.classList.remove('ver')
-        void texto.offsetWidth
-        texto.classList.add('ver')
-        if (p.k === 'entra') {
-          const el = busca(p.n, p.lado)
-          if (el) {
-            const [x, y, w] = centro(el)
-            efecto('ar-fx-entra', x, y, 12, 900, w)
-            sonar('entra')
+      if (clase === 'físico') {
+        // Se lanza hacia el objetivo (o al centro si son varios) y vuelve mientras se ve el golpe.
+        const d = destinos.map(centro)
+        const x = (d.reduce((s, q) => s + q.x, 0) / d.length - o.x) * 0.74,
+          y = (d.reduce((s, q) => s + q.y, 0) / d.length - o.y) * 0.74
+        const ms = corto ? 380 : 620
+        mueve(sprite(a), [
+          { transform: 'translate(0,0)', easing: 'cubic-bezier(.5,0,.9,.4)' },
+          { transform: `translate(${-x * 0.06}px,${-y * 0.06}px)`, offset: 0.16, easing: 'cubic-bezier(.6,0,.9,.6)' },
+          { transform: `translate(${x}px,${y}px)`, offset: 0.46, easing: 'ease-out' },
+          { transform: 'translate(0,0)' },
+        ], ms)
+        return espera(ms * 0.46)
+      }
+      if (!corto) mueve(sprite(a), [{ filter: 'brightness(1)' }, { filter: `brightness(1.6) drop-shadow(0 0 16px ${t.c})` }, { filter: 'brightness(1)' }], 520)
+      const estado = clase === 'estado'
+      if (destinos.length > 1) nodo('ar-onda-t', `left:${o.x}px;top:${o.y}px;--c:${t.c};--tam:${o.w}px`, 700)
+      if (!corto) await espera(estado ? 90 : 150)
+      const ms = corto ? 220 : 340
+      for (const el of destinos) {
+        const q = centro(el),
+          dx = q.x - o.x,
+          dy = q.y - o.y
+        if (!estado) {
+          const largo = Math.hypot(dx, dy)
+          const rayo = nodo('ar-rayo', `left:${o.x}px;top:${o.y}px;width:${largo}px;--c:${t.c};rotate:${Math.atan2(dy, dx)}rad`, ms * 2.2)
+          mueve(rayo, [{ transform: 'translateY(-50%) scaleX(0)', opacity: 0.2 }, { transform: 'translateY(-50%) scaleX(1)', opacity: 0.95, offset: 0.5 }, { transform: 'translateY(-50%) scaleX(1) scaleY(.2)', opacity: 0 }], ms * 2, { fill: 'both' })
+        }
+        for (let i = 0; i < (estado ? 1 : 3); i++) {
+          const bola = nodo('ar-proyectil ar-fx-' + t.fx, `left:${o.x}px;top:${o.y}px;--c:${t.c}`, ms + i * 70 + 60)
+          mueve(bola, [
+            { transform: 'translate(-50%,-50%) scale(.4)', opacity: 0.4 },
+            { transform: `translate(calc(${dx}px - 50%),calc(${dy}px - 50%)) scale(${estado ? 0.9 : 1.15})`, opacity: 1 },
+          ], ms, { delay: (i * 70) / vel(), easing: 'ease-in', fill: 'both' })
+        }
+      }
+      return espera(ms)
+    }
+    // Lo que recibe cada objetivo. Los de un mismo ataque a varios van a la vez, como en el juego.
+    function impacto(p) {
+      const el = sitio(p.l, p.p),
+        t = tipoDe(p.tipo)
+      if (p.k === 'daño') {
+        paso(p)
+        efecto(t.fx, el, { n: 12, color: t.c })
+        if (p.clase === 'físico') efecto('golpe', el, { n: 1, color: t.c, tam: 0.9, ms: 420 })
+        golpear(sprite(el), p.crit)
+        if (p.crit) {
+          mueve($('.ar-sprites', esc), [{ transform: 'none' }, { transform: 'translate(-6px,3px)' }, { transform: 'translate(5px,-4px)' }, { transform: 'translate(-3px,2px)' }, { transform: 'none' }], 380)
+          letrero('¡Golpe crítico!', el, 'crit')
+        }
+        if (p.ef) letrero(p.ef === 'muy eficaz' ? '¡Muy eficaz!' : 'Poco eficaz', el, p.ef === 'muy eficaz' ? 'eficaz' : 'poco')
+        sonar(p.crit ? 'critico' : 'golpe')
+      } else if (p.k === 'sustituto') {
+        paso(p)
+        efecto(t.fx, el, { n: 8, color: t.c })
+        golpear($('.ar-muneco', el), false)
+        letrero(p.roto ? 'Sustituto roto' : 'Sustituto', el, 'poco')
+      } else if (p.k === 'protege') {
+        paso(p)
+        efecto('escudo', el, { n: 1, tam: 1.3, ms: 800 })
+        letrero('Protegido', el, 'poco')
+        sonar('escudo')
+      } else if (p.k === 'inmune') {
+        paso(p)
+        letrero('No le afecta', el, 'poco')
+      } else if (p.k === 'fallo') {
+        paso(p)
+        mueve(sprite(el), [{ transform: 'translateX(0)' }, { transform: `translateX(${el?.dataset.pos[0] === 'r' ? 18 : -18}px)` }, { transform: 'translateX(0)' }], 420)
+        letrero('Falla', el, 'poco')
+      }
+    }
+    const IMPACTO = ['daño', 'sustituto', 'protege', 'inmune', 'fallo']
+    const esImpacto = (p) => IMPACTO.includes(p?.k) && !p.empieza
+
+    const pasos = c.pasos
+    let uso = null, // el movimiento en marcha
+      yendo = new Set() // objetivos a los que ya ha llegado la animación y esperan su golpe
+    for (let n = 0; n < pasos.length; n++) {
+      if (!seguir()) return
+      const p = pasos[n],
+        el = p.p != null ? sitio(p.l, p.p) : null
+      if (p.k === 'turno') {
+        narrar(p.t)
+        continue
+      }
+      if (r.saltar) {
+        aplicar(V, p)
+        if (p.t) narrar(frase(p, c))
+        continue
+      }
+      if (['usa', 'golpes', 'cae', 'para', 'entra', 'sigue'].includes(p.k)) prisa = 1
+      if (esImpacto(p)) {
+        const grupo = [p]
+        while (esImpacto(pasos[n + 1]) && !grupo.some((q) => q.l === pasos[n + 1].l && q.p === pasos[n + 1].p)) grupo.push(pasos[++n])
+        // Golpes siguientes de un movimiento múltiple u objetivo que ha cambiado por el camino.
+        if (p.k === 'daño' && !p.a) uso = null
+        const falta = grupo.filter((q) => !yendo.has(q.l + '.' + q.p))
+        if (uso && falta.length) prisa = 1.6
+        if (uso && falta.length && p.k !== 'protege') await atacar([uso.l, uso.p], falta.map((q) => [q.l, q.p]), uso, true)
+        for (const q of grupo) yendo.delete(q.l + '.' + q.p)
+        if (r.saltar || !seguir()) {
+          for (const q of grupo) aplicar(V, q), narrar(frase(q, c))
+          continue
+        }
+        decir(grupo.map((q) => frase(q, c)).join(' '))
+        for (const q of grupo) impacto(q)
+        const sigue = esImpacto(pasos[n + 1])
+        await (sigue && !quieto() ? espera(300) : leer(grupo.some((q) => q.crit || q.ef) ? 860 : 700))
+        continue
+      }
+      if (p.k !== 'entra' || pasos[n + 1]?.k !== 'entra' || pasos[n + 1].l !== p.l || pasos[n + 1].p === p.p) decir(frase(p, c))
+      switch (p.k) {
+        case 'usa': {
+          if (p.quieto && !p.t) break
+          uso = p
+          yendo = new Set()
+          activar(p.l, p.p)
+          await (p.t ? espera(sinMovimiento() ? T_LEER : 430) : 0)
+          if (r.saltar || p.quieto) {
+            paso(p)
+            if (p.quieto) await espera(200)
+            break
           }
-          await pausa(D)
-        } else if (p.k === 'usa') {
-          // Quién actúa: se resalta mientras usa su movimiento.
-          for (const el of $$('.ar-actua', esc)) el.classList.remove('ar-actua')
-          actor = busca(p.n)
-          actor?.classList.add('ar-actua')
-          hud(actor)?.classList.add('ar-actua')
-          mov = ultimo?.cat?.movimientos?.[p.mov]
-          if (actor && mov) {
-            const [x, y, w] = centro(actor)
-            if (['bloqueo', 'vasta', 'anticipo'].includes(mov.efecto)) {
-              if (pasos[q + 1]?.k !== 'falla') efecto('ar-fx-escudo', x, y, 1, 1200, w * 1.3), sonar('escudo')
-            } else if (mov.clima || mov.terreno) {
-              const fx = { sol: 'fuego', lluvia: 'agua', hierba: 'planta', eléctrico: 'electricidad' }[mov.clima || mov.terreno]
-              efecto('ar-fx-' + fx, x, y - w * 0.4, 12, 1100, w)
-              for (const z of $$('.ar-clima.ar-tras,.ar-terreno.ar-tras', esc)) z.classList.add('ver')
-            } else if (mov.clase === 'estado') {
-              anima($('.ar-sprite', actor), [{ filter: 'brightness(1)' }, { filter: `brightness(1.6) drop-shadow(0 0 16px ${tipoDe(mov.tipo).c})` }, { filter: 'brightness(1)' }], { duration: D * 0.6 })
-            } else {
-              const lunge = mov.clase === 'físico'
-              const arriba = actor.dataset.pos[0] === 'r'
-              anima($('.ar-sprite', actor), lunge
-                ? [{ transform: 'translate(0,0)' }, { transform: `translate(${arriba ? -30 : 34}px,${arriba ? 26 : -30}px) scale(1.06)` }, { transform: 'translate(0,0)' }]
-                : [{ filter: 'brightness(1)' }, { filter: `brightness(1.7) drop-shadow(0 0 18px ${tipoDe(mov.tipo).c})` }, { filter: 'brightness(1)' }], { duration: D * 0.55, easing: 'ease-out' })
-            }
+          // Objetivos reales: los que dice el motor o, si no, los que reciben algo a continuación.
+          let blancos = p.obj || []
+          const golpeados = []
+          for (let k = n + 1; pasos[k] && !['usa', 'para', 'entra', 'sigue', 'turno', 'final'].includes(pasos[k].k); k++)
+            if (esImpacto(pasos[k]) && (pasos[k].k !== 'daño' || (pasos[k].a && pasos[k].a[0] === p.l && pasos[k].a[1] === p.p))) golpeados.push([pasos[k].l, pasos[k].p])
+          if (golpeados.length) blancos = [...blancos.filter(([l, k]) => V.lados[l]?.puestos[k]), ...golpeados].filter(([l, k], i, t) => t.findIndex((z) => z[0] === l && z[1] === k) === i)
+          paso(p)
+          blancos = blancos.filter(([l, k]) => V.lados[l].puestos[k])
+          yendo = new Set(blancos.map((b) => b.join('.')))
+          await atacar([p.l, p.p], blancos, p)
+          if (p.clase === 'estado' && !golpeados.length) for (const [l, k] of blancos) if (l !== p.l || k !== p.p) efecto('aura', sitio(l, k), { n: 2, color: tipoDe(p.tipo).c })
+          break
+        }
+        case 'entra': {
+          // Si había alguien, primero se retira.
+          const entran = [p]
+          while (pasos[n + 1]?.k === 'entra' && pasos[n + 1].l === p.l && !entran.some((q) => q.p === pasos[n + 1].p)) entran.push(pasos[++n])
+          if (entran.length > 1) {
+            const [a, b] = entran.map((q) => c.lados[q.l].equipo[q.i].nombre)
+            decir(`Salen al campo ${a} ${/^h?i(?!e)/i.test(b) ? 'e' : 'y'} ${b} (${ladoDe(c, p.l)}).`)
           }
-          await pausa(D * 0.5)
-        } else if (['daño', 'protege', 'inmune', 'fallo', 'sufre'].includes(p.k)) {
-          const obj = busca(p.n, null, actor?.dataset.lado)
-          if (obj) {
-            const [x, y, w] = centro(obj)
-            if (actor && mov && p.k !== 'protege') {
-              const fx = mov.tipo ? tipoDe(mov.tipo).fx : FX_ESTADO[p.estado] || 'estado'
-              if (mov.clase === 'especial' || !mov.potencia) {
-                const [ax, ay] = centro(actor)
-                const bola = document.createElement('div')
-                bola.className = 'ar-proyectil ar-fx-' + fx
-                bola.style.cssText = `left:${ax}px;top:${ay}px`
-                capa.append(bola)
-                await anima(bola, [{ transform: 'translate(-50%,-50%) scale(.6)' }, { transform: `translate(calc(${x - ax}px - 50%),calc(${y - ay}px - 50%)) scale(1.2)` }], { duration: D * 0.45, easing: 'ease-in' })?.finished.catch(() => {})
-                bola.remove()
-              }
-              if (p.k === 'daño' || p.k === 'sufre') efecto('ar-fx-' + (p.k === 'sufre' ? FX_ESTADO[p.estado] || 'estado' : fx), x, y, 12, 1100, w)
-            }
-            if (p.k === 'daño') {
-              sacude(obj, p.crit)
-              if (p.crit) {
-                esc.classList.remove('ar-temblor')
-                void esc.offsetWidth
-                esc.classList.add('ar-temblor')
-                letrero('¡Golpe crítico!', obj, 'crit')
-              }
-              if (p.ef) letrero(p.ef === 'muy eficaz' ? '¡Muy eficaz!' : 'Poco eficaz', obj, p.ef === 'muy eficaz' ? 'eficaz' : 'poco')
-              sonar(p.crit ? 'critico' : 'golpe')
-            } else if (p.k === 'protege') {
-              efecto('ar-fx-escudo', x, y, 1, 900, w * 1.3)
-              letrero('Se protege', obj)
-            } else if (p.k === 'inmune') letrero('No le afecta', obj, 'poco')
-            else if (p.k === 'fallo') {
-              anima($('.ar-sprite', obj), [{ transform: 'translateX(0)' }, { transform: 'translateX(26px)' }, { transform: 'translateX(0)' }], { duration: D * 0.5 })
-              letrero('Falla', obj, 'poco')
-            } else letrero(p.estado[0].toUpperCase() + p.estado.slice(1), obj, 'estado')
+          activar()
+          uso = null
+          const salen = entran.filter((q) => V.lados[q.l].puestos[q.p]).map((q) => sitio(q.l, q.p))
+          if (salen.length) {
+            for (const s of salen) mueve(sprite(s), [{ transform: 'scale(1)', opacity: 1, filter: 'brightness(1)' }, { transform: 'scale(.15)', opacity: 0, filter: 'brightness(3)' }], 300, { fill: 'forwards', easing: 'ease-in' })
+            await espera(300)
           }
-          await pausa(D * 0.85)
-        } else if (p.k === 'cura') {
-          const el = busca(p.n, actor?.dataset.lado)
-          if (el) {
-            const [x, y, w] = centro(el)
-            efecto('ar-fx-cura', x, y, 12, 1300, w)
-            letrero('Recupera PS', el, 'cura')
-            sonar('cura')
+          for (const q of entran) aplicar(V, q)
+          poner()
+          for (const q of entran) {
+            const z = sitio(q.l, q.p)
+            efecto('entra', z, { n: 12 })
+            mueve(sprite(z), [{ transform: 'scale(.15)', opacity: 0, filter: 'brightness(3)' }, { transform: 'scale(1.06)', opacity: 1, filter: 'brightness(1.6)', offset: 0.65 }, { transform: 'scale(1)', filter: 'brightness(1)' }], 460, { easing: 'ease-out' })
           }
-          await pausa(D * 0.8)
-        } else if (p.k === 'mod') {
-          const el = busca(p.n)
-          if (el) {
-            const [x, y, w] = centro(el)
-            if (p.sube) efecto('ar-fx-sube', x, y, 10, 1200, w)
-            letrero((p.sube ? '▲ ' : '▼ ') + p.que, el, p.sube ? 'eficaz' : 'poco')
+          sonar('entra')
+          await leer(720)
+          break
+        }
+        case 'revela':
+        case 'forma': {
+          const mega = p.mega
+          efecto('forma', el, { n: mega ? 14 : 8, ms: 900 })
+          mueve(sprite(el), [{ filter: 'brightness(1)', transform: 'scale(1)' }, { filter: 'brightness(4) saturate(0)', transform: 'scale(1.08)' }], mega ? 420 : 260, { fill: 'forwards' })
+          await espera(mega ? 420 : 260)
+          parar(sprite(el))
+          paso(p)
+          mueve(sprite(sitio(p.l, p.p)), [{ filter: 'brightness(4)', transform: 'scale(1.08)' }, { filter: 'brightness(1)', transform: 'scale(1)' }], 380)
+          letrero(mega ? 'Megaevolución' : p.transforma ? 'Transformación' : 'Cambia de forma', sitio(p.l, p.p), 'habilidad')
+          sonar('forma')
+          await leer(mega ? 900 : 700)
+          break
+        }
+        case 'permuta': {
+          const a = sitio(p.l, 0),
+            b = sitio(p.l, 1)
+          if (a && b) {
+            const d = b.offsetLeft - a.offsetLeft
+            mueve(sprite(a), [{ transform: 'translateX(0)' }, { transform: `translateX(${d}px)` }], 380, { fill: 'forwards', easing: 'ease-in-out' })
+            mueve(sprite(b), [{ transform: 'translateX(0)' }, { transform: `translateX(${-d}px)` }], 380, { fill: 'forwards', easing: 'ease-in-out' })
+            await espera(380)
           }
-          await pausa(D * 0.6)
-        } else if (p.k === 'herido') {
-          const el = busca(p.n)
-          if (el) {
-            sacude(el, false)
-          }
-          await pausa(D * 0.6)
-        } else if (p.k === 'cae') {
+          paso(p)
+          await leer(400)
+          break
+        }
+        case 'herido': {
+          paso(p)
+          const t = tipoDe(p.tipo)
+          efecto(t.fx, el, { n: 8, color: t.c })
+          golpear(sprite(el), false)
+          await leer(720)
+          break
+        }
+        case 'cura':
+          paso(p)
+          if (p.reparte) efecto('aura', el, { n: 2, color: '#ff9ad5' })
+          else efecto('cura', el, { n: 10 })
+          if (p.t && !p.reparte) letrero('Recupera PS', el, 'cura')
+          sonar('cura')
+          await (p.t ? leer(700) : espera(350))
+          break
+        case 'cae':
           sonar('cae')
-          await pausa(D * 1.1)
-        } else if (p.k === 'forma') {
-          const el = busca(p.n)
-          if (el) {
-            const [x, y, w] = centro(el)
-            efecto('ar-fx-forma', x, y, 14, 1500, w)
-            el.classList.add('ar-a-forma')
-            sonar('forma')
+          mueve(sprite(el), [
+            { transform: 'none', opacity: 1, filter: 'brightness(1)' },
+            { transform: 'translateY(4%)', opacity: 1, filter: 'brightness(1.8) grayscale(.6)', offset: 0.25 },
+            { transform: 'translateY(38%) scaleY(.45)', opacity: 0, filter: 'grayscale(1) brightness(.5)' },
+          ], 620, { fill: 'forwards', easing: 'ease-in' })
+          mueve(hud(p.l, p.p), [{ opacity: 1 }, { opacity: 1, offset: 0.5 }, { opacity: 0 }], 620, { fill: 'forwards' })
+          await leer(620)
+          paso(p)
+          await espera(180)
+          break
+        case 'mod': {
+          paso(p)
+          if (p.v) {
+            efecto(p.v > 0 ? 'sube' : 'baja', el, { n: 8, ms: 800 })
+            letrero((p.v > 0 ? '▲ ' : '▼ ') + p.que + (Math.abs(p.v) > 1 ? ' ×' + Math.abs(p.v) : ''), el, p.v > 0 ? 'sube' : 'baja')
           }
-          await pausa(D * 1.2)
-        } else if (p.k === 'activa') {
-          letrero(p.que, busca(p.n), 'habilidad')
-          await pausa(D * 0.7)
-        } else if (p.k === 'para') {
-          const el = busca(p.n)
-          if (el) {
-            const [x, y, w] = centro(el)
-            efecto('ar-fx-electricidad', x, y, 8, 900, w)
-            letrero(p.texto || 'No puede actuar', el, 'poco')
-          }
-          await pausa(D * 0.8)
-        } else if (p.k === 'final') {
-          await pausa(D * 0.4)
-          const gana = p.lado
-          sonar(c.yo < 0 || gana == null || gana === c.yo ? 'victoria' : 'derrota')
-        } else await pausa(D * (p.k === 'falla' ? 0.85 : 0.8))
-      }
-    } finally {
-      animando--
-      if (vigente()) {
-        for (const el of $$('.ar-actua', esc)) el.classList.remove('ar-actua')
-        for (const z of $$('.ar-tras', esc)) z.classList.add('ver')
-        texto.classList.remove('ver')
+          await (p.t ? leer(600) : 0)
+          break
+        }
+        case 'sufre': {
+          paso(p)
+          const [nombre, t] = ESTADO_L[p.estado] || [p.estado, 'Normal']
+          efecto(tipoDe(t).fx, el, { n: 10, color: tipoDe(t).c })
+          letrero(nombre, el, 'estado')
+          await leer(720)
+          break
+        }
+        case 'para':
+          activar(p.l, p.p)
+          uso = null
+          paso(p)
+          if (p.motivo === 'par') efecto('electricidad', el, { n: 6 })
+          mueve(sprite(el), [{ transform: 'translateX(0)' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(0)' }], 320)
+          letrero(MOTIVO_PARA[p.motivo] || 'No puede actuar', el, 'poco')
+          await leer(720)
+          break
+        case 'falla':
+        case 'resiste':
+          paso(p)
+          letrero(p.k === 'falla' ? 'Falla' : 'Lo evita', el, 'poco')
+          await leer(660)
+          break
+        case 'protege':
+          paso(p)
+          if (p.equipo) for (const k of [0, 1]) efecto('escudo', sitio(p.l, k), { n: 1, tam: 1.3, ms: 800 })
+          else efecto('escudo', el, { n: 1, tam: 1.3, ms: 800 })
+          sonar('escudo')
+          await leer(660)
+          break
+        case 'activa':
+          paso(p)
+          letrero(p.que, el, 'habilidad')
+          await (p.t ? leer(680) : 0)
+          break
+        case 'efecto':
+        case 'prepara':
+          paso(p)
+          if (p.empieza || p.k === 'prepara') efecto('aura', el, { n: 2, color: tipoDe(p.tipo || 'Psíquico').c })
+          if (p.que && p.empieza) letrero(p.que[0].toUpperCase() + p.que.slice(1), el, 'estado')
+          await (p.t ? leer(680) : 0)
+          break
+        case 'clima':
+        case 'terreno':
+        case 'espacio':
+          paso(p)
+          await leer(p[p.k] ? 950 : 700)
+          break
+        case 'lado':
+          paso(p)
+          if (p.empieza) for (const k of [0, 1]) efecto('aura', sitio(p.l, k), { n: 2, color: '#9fe8ff', tam: 1.2 })
+          await (p.t ? leer(720) : 0)
+          break
+        case 'final':
+          await espera(350)
+          paso(p)
+          $('.ar-final', esc)?.classList.add('ver')
+          sonar(c.yo < 0 || p.l == null || p.l === c.yo ? 'victoria' : 'derrota')
+          await espera(1100)
+          break
+        default:
+          paso(p)
+          await (p.t ? leer(640) : 0)
       }
     }
+    // Fin del turno: nada queda colgado.
+    poner()
+    if (!r.saltar) await espera(180)
   }
-  return { pintar, carga, boton, e, aCombate, escena }
+  // Lo que va pasando, junto al campo: lo último arriba.
+  function narrar(t) {
+    const lista = $('.ar-narra')
+    if (!lista || !t) return
+    repro.dicho = [...(repro.dicho || []), t]
+    lista.insertAdjacentHTML('afterbegin', `<p>${e(t)}</p>`)
+    lista.scrollTop = 0
+  }
+
+  // Partidas guardadas antes de que el servidor enviara los pasos: se deducen del registro de texto.
+  function pasosAntiguos(c, previa) {
+    const antes = estadoFinal(previa)
+    const lados = antes.lados.map((s) => ({ campo: s.campo, cond: s.cond || {}, puestos: s.puestos.map((x) => x && { ...x }), vidas: s.vidas }))
+    const quien = lados.map((s) => s.puestos.map((x) => x?.i))
+    const donde = (n, evita) => {
+      const l = [0, 1].flatMap((z) => [0, 1].map((k) => [z, k])).filter(([z, k]) => quien[z][k] != null && c.lados[z].equipo[quien[z][k]].nombre === n)
+      const x = l.find(([z]) => z !== evita) || l[0]
+      return x ? { l: x[0], p: x[1], i: quien[x[0]][x[1]] } : null
+    }
+    let usa = null
+    const pasos = c.log.map((t) => {
+      let m
+      const con = (k, n, extra = {}, evita) => {
+        const d = donde(n, evita)
+        return d ? { k, t, ...d, ...extra } : { k: 'texto', t }
+      }
+      if ((m = t.match(/^Entra (.+) · lado (\d)$/))) {
+        const l = +m[2] - 1,
+          i = c.lados[l].equipo.findIndex((x) => x.nombre === m[1])
+        let p = c.lados[l].campo.indexOf(i)
+        if (p < 0) p = Math.max(0, quien[l].findIndex((x) => x == null))
+        quien[l][p] = i
+        return { k: 'entra', t, l, p, i, x: { ...c.lados[l].equipo[i], vida: c.lados[l].equipo[i].vida || 100 } }
+      }
+      if ((m = t.match(/^(.+) usa (.+)$/))) {
+        const d = ultimo?.cat?.movimientos?.[m[2]] || {}
+        usa = con('usa', m[1], { mov: m[2], tipo: d.tipo, clase: d.clase, obj: [] })
+        return usa
+      }
+      const danio = { tipo: usa?.tipo, clase: usa?.clase }
+      if ((m = t.match(/^(.+) recibe daño( crítico)?( muy eficaz| poco eficaz)?$/))) return con('daño', m[1], { crit: !!m[2], ef: m[3]?.trim(), ...danio }, usa?.l)
+      if ((m = t.match(/^(.+) cae$/))) {
+        const x = con('cae', m[1])
+        if (x.k === 'cae') quien[x.l][x.p] = null
+        return x
+      }
+      if ((m = t.match(/^(.+) se protege$/))) return con('protege', m[1])
+      if ((m = t.match(/^(.+) es inmune$/))) return con('inmune', m[1], {}, usa?.l)
+      if ((m = t.match(/^Fallo frente a (.+)$/))) return con('fallo', m[1], {}, usa?.l)
+      if ((m = t.match(/^(.+) sufre (.+)$/))) return con('sufre', m[1], { estado: m[2] }, usa?.l)
+      if ((m = t.match(/^(.+) megaevoluciona en (.+)$/))) return con('forma', m[1], { mega: true })
+      if ((m = t.match(/^(.+) activa (.+)$/))) return con('activa', m[1], { que: m[2] })
+      if ((m = t.match(/^(.+) recupera PS$/))) return con('cura', m[1])
+      if ((m = t.match(/^(.+) (sube|baja) (.+?)( mucho| al máximo)?$/))) return con('mod', m[1], { v: m[2] === 'sube' ? 1 : -1, que: m[3] })
+      if ((m = t.match(/^(.+) pierde PS por (.+)$/))) return con('herido', m[1])
+      if ((m = t.match(/^(.+) (retrocede|no puede actuar)$/))) return con('para', m[1], { motivo: m[2] === 'retrocede' ? 'flinch' : 'par' })
+      if ((m = t.match(/ · (Empate|Gana el lado (\d))$/))) return { k: 'final', t, l: m[2] ? +m[2] - 1 : undefined }
+      return { k: /^Turno \d+$/.test(t) ? 'turno' : 'texto', t }
+    })
+    // La vida intermedia no se guardaba: cada uno llega a su valor final en su último cambio.
+    const vistos = new Set()
+    for (const p of [...pasos].reverse()) {
+      const k = p.l + '.' + p.i
+      if (p.k === 'cae') vistos.add(k + 'x')
+      if (['daño', 'herido', 'cura'].includes(p.k) && !vistos.has(k)) {
+        vistos.add(k)
+        p.vida = vistos.has(k + 'x') ? 0 : c.lados[p.l].equipo[p.i].vida
+      }
+      if (p.k === 'forma') p.x = c.lados[p.l].equipo[p.i]
+    }
+    return { ...c, pasos, antes: { clima: antes.clima, terreno: antes.terreno, espacio: antes.espacio, lados } }
+  }
+  return { pintar, carga, boton, e, aCombate, escena, escenaInicial, aplicar }
 })()

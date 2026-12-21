@@ -58,7 +58,7 @@ async function abrir(ancho, nombre) {
     isMobile: ancho < 760,
     hasTouch: ancho < 760,
   })
-  p.setDefaultTimeout(7500)
+  p.setDefaultTimeout(25000) // el turno se ve entero antes de devolver los botones
   p.on('requestfailed', (r) => {
     if (r.url().includes('salud')) console.log(r.failure())
   })
@@ -272,6 +272,7 @@ try {
   await accion(b, 'rendir').click()
   await accion(a, 'volver').click()
   await accion(a, 'clasificacion').click()
+  await accion(a, 'tabla').waitFor() // la sala también tiene un selector de liga
   await campo(a, 'liga').selectOption('personalizado')
   await accion(a, 'tabla').click()
   await a.getByText(/Tu posición · 1 · 1016/).waitFor()

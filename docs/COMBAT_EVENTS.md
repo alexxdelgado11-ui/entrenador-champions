@@ -13,3 +13,18 @@
 - relevo → turno. Enviar por ejemplo `[null,{"cambio":5}]`. Los lados sin necesidad de relevo esperan automáticamente.
 - Anular con la misma version y `orden:null` mientras la fase siga abierta. La versión cambia al resolver. El servidor rechaza mensajes atrasados, acciones incompletas y reservas duplicadas.
 - entre → seleccion tras cinco segundos. fin es definitivo. Se gana al alcanzar dos victorias en BO3 o al liderar tras la última partida. Una rendición cierra la serie. Al agotar el turno pierde quien no confirmó, con empate si faltan ambos. Al agotar la partida cuentan supervivientes y después proporción de PS. El reloj se revisa también al recibir una orden.
+
+## Pasos del turno
+
+Cada vista lleva `antes` y `pasos`. La página parte de `antes`, reproduce los pasos en orden y termina en lo mismo que dice el motor. Nunca deduce la animación del texto.
+
+- Todos los pasos llevan `k` (qué pasa) y `t` (frase, vacía si el cambio es silencioso). En `t` los Pokémon van como `⟦lado.índice⟧`: así dos iguales no se confunden.
+- Si se refiere a un Pokémon en el campo lleva `l` (lado), `p` (puesto) e `i` (índice en su equipo).
+- `usa` anuncia el movimiento con `mov`, `tipo`, `clase` y `obj` (objetivos `[lado,puesto]`). `daño`, `sustituto` y `fallo` llevan en `a` quién ataca. `daño` lleva también `vida`, `crit` y `ef`. `golpes` cierra un movimiento múltiple.
+- `herido` es la vida que se pierde sin ser un golpe (estado, clima, retroceso, coste) y `cura`, la que se recupera. `cae` deja el puesto vacío.
+- `entra`, `revela`, `forma` y `permuta` cambian quién se ve; el aspecto va en `x`.
+- `mod`, `modTodos`, `sufre`, `sana`, `sanaTodos`, `efecto`, `prepara`, `para`, `falla`, `inmune`, `resiste`, `protege` y `activa` cubren cambios, estados, habilidades y objetos. `vol` viene cuando cambian los efectos activos.
+- `clima`, `terreno`, `espacio` y `lado` avisan al empezar y al acabar con su valor nuevo (null al acabar). `sigue` actualiza los turnos del clima.
+- `turno` abre la lista y `final` la cierra. Una rendición o un tiempo agotado solo trae `final`.
+- Los PS exactos solo van en los pasos del lado propio.
+- Las repeticiones guardadas antes de este cambio no tienen `pasos`: la página los deduce del `log`.

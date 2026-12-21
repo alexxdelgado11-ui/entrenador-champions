@@ -49,6 +49,28 @@
 #arena .box:hover {
   transform: none;
 }
+/* En Combates los botones no se mueven ni brillan al pasar o al pulsar: solo cambia el borde. */
+#arena :is(button, summary, a):hover {
+  transform: none;
+  filter: none;
+}
+#arena .ar-corte {
+  position: fixed;
+  z-index: 60;
+  top: 12px;
+  left: 50%;
+  translate: -50% 0;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  margin: 0;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: var(--soft);
+  border: 1px solid var(--lima);
+  color: var(--ink);
+  font-weight: 700;
+  text-align: center;
+}
 #arena h3,
 #arena h4,
 #arena p {
@@ -1941,7 +1963,7 @@
   border-radius: 6px;
   background: linear-gradient(180deg, #8dff9e, #2fcf57);
   transition:
-    width calc(0.8s * var(--vel, 1)) cubic-bezier(0.3, 0.7, 0.4, 1),
+    width calc(0.5s * var(--vel, 1)) cubic-bezier(0.3, 0.7, 0.4, 1),
     background 0.3s;
 }
 #arena [data-nivel='media'] i {
@@ -2062,25 +2084,31 @@
   background: #fff07a;
 }
 #arena .ar-texto {
+  display: none;
   position: absolute;
   z-index: 8;
-  left: 50%;
-  bottom: 3%;
-  max-width: 92%;
-  transform: translateX(-50%);
+  right: 8px;
+  bottom: calc(8px + var(--lado-h, 34px) + (var(--hud-h, 54px) + 6px) * 2 + 10px);
+  max-width: 48cqw;
   padding: 6px 14px;
   border-radius: 12px;
   background: #0d0626d9;
   color: #fff;
   font-weight: 700;
   font-size: 14px;
-  text-align: center;
+  text-align: right;
   opacity: 0;
+  transition: opacity 0.15s;
   pointer-events: none;
 }
-#arena .ar-texto:empty {display:none}
+/* En campos anchos el texto va en el hueco entre los rivales y tus placas. En el móvil se lee en el panel de abajo. */
+@container (min-width: 560px) and (min-height: 400px) {
+  #arena .ar-texto:not(:empty) {
+    display: block;
+  }
+}
 #arena .ar-texto.ver {
-  animation: ar-texto 0.25s ease-out forwards;
+  opacity: 1;
 }
 #arena .ar-aparece .ar-sprite {
   animation:
@@ -2108,6 +2136,9 @@
 }
 #arena .ar-tras:not(.ver) {
   opacity: 0;
+}
+#arena .ar-tras:not(.ver) * {
+  animation: none;
 }
 #arena .ar-clima i {
   position: absolute;
@@ -2423,7 +2454,7 @@
   font-weight: 900;
   font-size: clamp(13px, 2.4vw, 18px);
   white-space: nowrap;
-  animation: ar-letrero 1.3s ease-out forwards;
+  animation: ar-letrero calc(1.15s * var(--vel, 1)) ease-out forwards;
 }
 #arena .ar-flota-t.crit {
   color: #ffe14a;
@@ -2551,12 +2582,9 @@
 }
 #arena .ar-elige {
   cursor: pointer;
-  transition:
-    transform 0.15s,
-    box-shadow 0.15s;
 }
 #arena .ar-elige:hover {
-  transform: translateY(-2px);
+  border-color: var(--pri);
 }
 #arena .ar-elige[aria-pressed='true'] {
   border-color: var(--lima);
@@ -2776,7 +2804,7 @@
   line-height: 1.15;
 }
 #arena .ar-mov:hover {
-  transform: translateY(-1px);
+  border-color: var(--ink);
 }
 #arena .ar-mov[aria-pressed='true'] {
   background: color-mix(in srgb, var(--t) 55%, var(--bg));
@@ -3174,7 +3202,7 @@
 #arena .ar-sol-halo {
   animation: ar-pulsoop 3.5s ease-in-out infinite;
 }
-#arena .ar-pantalla {
+#arena rect.ar-pantalla {
   animation: ar-pantalla 6s linear infinite;
 }
 #arena .ar-gira {
@@ -3214,7 +3242,7 @@
   transition: none !important;
 }
 #arena .ar-rapido {
-  --vel: 0.45;
+  --vel: 0.55;
 }
 @media (prefers-reduced-motion: reduce) {
   #arena *,
@@ -3333,22 +3361,6 @@
   }
   100% {
     transform: scale(1);
-  }
-}
-@keyframes ar-actualiza-ps {
-  from { width: var(--desde); }
-}
-#arena .ar-vida i {
-  animation: ar-actualiza-ps .45s ease-out;
-}
-@keyframes ar-texto {
-  from {
-    opacity: 0;
-    transform: translate(-50%, 8px);
-  }
-  to {
-    opacity: 1;
-    transform: translate(-50%, 0);
   }
 }
 @keyframes ar-temblor {
@@ -4305,11 +4317,6 @@
 #arena .ar-cond-pantalla {
   background: #ffe7a8;
 }
-#arena .ar-texto {
-  top: 50%;
-  bottom: auto;
-  transform: translate(-50%, -50%);
-}
 
 /* ----- Mando: botones grandes y claros ----- */
 #arena .ar-mando {
@@ -4528,6 +4535,8 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  flex: none;
+  max-width: 100%;
   min-width: 0;
 }
 #arena .ar-turnos-t .ar-ico {
@@ -4538,6 +4547,8 @@
   font-size: 14.5px;
 }
 #arena .ar-turnos-t > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
   padding: 1px 8px;
   border-radius: 99px;
   background: color-mix(in srgb, var(--pri) 14%, transparent);
@@ -4774,7 +4785,6 @@
   #arena .ar-lado :is(.ar-avatar, b, .ar-tu) {display:none}
   #arena .ar-ficha {width: min(6.6cqw, 23px); height: min(6.6cqw, 23px)}
   #arena .ar-ficha .ar-mini {width: 100%;height:100%}
-  #arena .ar-texto {font-size:12px; padding: 5px 8px; max-width: 44cqw; left: 26%; top: 43%}
   #arena .ar-escena .ar-lado .ar-fichas {gap:2px; margin:0}
   #arena .ar-condiciones {
     left: auto;
@@ -4987,7 +4997,7 @@
 }
 @media (max-width: 979px) and (max-height: 720px) {
   #arena .ar-pantalla {
-    --escena-min: 156px;
+    --escena-min: 200px;
   }
 }
 /* Campo muy bajo: placas finas y sin la fila de fichas, para que se vean los Pokémon */
@@ -5017,7 +5027,11 @@
     display: none;
   }
   #arena .ar-condiciones {
-    bottom: calc(8px + 42px + 6px);
+    top: calc(8px + 42px + 4px);
+    bottom: auto;
+    left: 8px;
+    right: auto;
+    justify-items: start;
   }
 }
 
@@ -5118,3 +5132,324 @@
 #arena .ar-relevos [data-resumen] {font-size:12px; color:var(--mut)}
 #arena .ar-relevos .ar-banco[aria-pressed=true] {outline:2px solid currentColor; outline-offset:-3px}
 #arena .ar-relevos .ar-paso-p {min-width:0}
+
+/* ----- Turno en curso ----- */
+/* Quien actúa pasa por delante; su sitio no se mueve. */
+#arena .ar-puesto.ar-actua {
+  z-index: 8;
+}
+#arena .ar-muneco {
+  display: none;
+  position: absolute;
+  left: 18%;
+  bottom: 2%;
+  width: 64%;
+  filter: drop-shadow(0 4px 3px #0005);
+}
+#arena .ar-con-sustituto .ar-muneco {
+  display: block;
+}
+#arena .ar-con-sustituto .ar-sprite .ar-pk {
+  opacity: 0.3;
+}
+#arena .ar-sprite .ar-pk,
+#arena .ar-sombra {
+  transition: opacity 0.25s;
+}
+#arena .ar-oculto .ar-sprite .ar-pk {
+  opacity: 0;
+}
+#arena .ar-oculto .ar-sombra {
+  opacity: 0.35;
+}
+#arena .ar-vol,
+#arena .ar-mas-n {
+  flex: none;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: #ffffff26;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.6;
+}
+#arena .ar-vol::first-letter {
+  text-transform: uppercase;
+}
+#arena .ar-placa-pie > * {
+  flex: none;
+}
+#arena .ar-placa-pie > [hidden] {
+  display: none;
+}
+#arena .ar-alt-toxico {
+  background: #6f2596;
+}
+#arena .ar-alt-paralisis {
+  background: #d6a400;
+  color: #1d1530;
+}
+#arena .ar-alt-sueno {
+  background: #5b6b8c;
+}
+#arena .ar-alt-congelacion {
+  background: #4fb3d9;
+}
+#arena .ar-espacio-raro {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, #e6b3ff2e 0 1px, transparent 1px 34px),
+    repeating-linear-gradient(90deg, #e6b3ff2e 0 1px, transparent 1px 34px),
+    #7a2bd01f;
+  animation: ar-pulsoop 3s ease-in-out infinite;
+}
+#arena .ar-viendo {
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 150px;
+}
+#arena .ar-narra {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+#arena .ar-narra p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--mut);
+}
+#arena .ar-narra p:first-child {
+  padding-bottom: 5px;
+  margin-bottom: 3px;
+  border-bottom: 1px solid var(--line);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+}
+#arena .ar-viendo > button {
+  justify-self: stretch;
+  min-height: 44px;
+}
+/* En el móvil el panel guarda siempre el alto del mando: el campo no crece ni encoge entre fases. */
+@media (max-width: 979px) and (min-height: 521px) {
+  #arena .ar-con-mando .ar-bajo {
+    min-height: var(--alto-mando, min(390px, 46vh));
+  }
+  #arena .ar-viendo {
+    height: var(--alto-mando, min(390px, 46vh));
+  }
+}
+@media (min-width: 980px), (orientation: landscape) and (max-height: 520px) {
+  #arena .ar-viendo {
+    height: 100%;
+    max-height: 460px;
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  #arena .ar-viendo {
+    min-height: 0;
+  }
+}
+
+/* Efectos por tipo. --c es el color del movimiento. */
+#arena .ar-fx-normal i {
+  background: radial-gradient(circle, #fff, #fff0 70%);
+}
+#arena .ar-fx-golpe i {
+  width: 100%;
+  height: 100%;
+  margin: -50% 0 0 -50%;
+  border-radius: 0;
+  background: radial-gradient(circle, #fff 20%, var(--c));
+  clip-path: polygon(50% 0, 60% 34%, 93% 18%, 70% 46%, 100% 62%, 66% 64%, 72% 100%, 50% 72%, 28% 100%, 34% 64%, 0 62%, 30% 46%, 7% 18%, 40% 34%);
+  animation: ar-choque calc(0.4s * var(--vel, 1)) ease-out forwards;
+}
+#arena .ar-fx-lucha i {
+  width: 34%;
+  height: 34%;
+  margin: -17% 0 0 -17%;
+  border-radius: 0;
+  background: linear-gradient(#ffe1c7, #e2452f);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+}
+#arena .ar-fx-bicho i {
+  width: 15%;
+  height: 15%;
+  background: radial-gradient(circle, #f6ffb0, #a7c41b 60%, transparent 70%);
+  animation-name: ar-enjambre;
+}
+#arena .ar-fx-roca i {
+  border-radius: 0;
+  background: linear-gradient(135deg, #cdbb7c, #6d5c25);
+  clip-path: polygon(30% 0, 85% 12%, 100% 60%, 62% 100%, 10% 80%, 0 30%);
+  animation-name: ar-derrumbe;
+}
+#arena .ar-fx-fantasma i {
+  background: radial-gradient(circle at 50% 40%, #cfa8ff, #5c3aa6 55%, transparent 70%);
+  animation-name: ar-espectro;
+}
+#arena .ar-fx-dragon i {
+  background: radial-gradient(circle, #d3f3ff, #6a4bff 45%, #2b0fa8 65%, transparent 70%);
+  animation-name: ar-espiral;
+}
+#arena .ar-fx-siniestro i {
+  background: radial-gradient(circle, #b04a7a, #1c1020 55%, transparent 70%);
+  animation-name: ar-espectro;
+}
+#arena .ar-fx-acero i {
+  width: 5%;
+  height: 50%;
+  margin: -50% 0 0 -2.5%;
+  border-radius: 4px;
+  background: linear-gradient(#fff, #aebad0);
+  transform-origin: 50% 100%;
+  animation-name: ar-rayos;
+}
+#arena .ar-fx-hada i {
+  width: 20%;
+  height: 20%;
+  border-radius: 0;
+  background: linear-gradient(#fff, #ff9fca);
+  clip-path: polygon(50% 0, 61% 36%, 100% 50%, 61% 64%, 50% 100%, 39% 64%, 0 50%, 39% 36%);
+}
+#arena .ar-fx-aura i {
+  width: 100%;
+  height: 100%;
+  margin: -50% 0 0 -50%;
+  border: 4px solid var(--c);
+  background: radial-gradient(circle, transparent 45%, color-mix(in srgb, var(--c) 45%, transparent));
+  animation: ar-anillo calc(0.7s * var(--vel, 1)) ease-out calc(var(--i) * 0.1s) both;
+}
+#arena .ar-fx-baja i {
+  border-radius: 0;
+  background: linear-gradient(#7fb4ff, #2f62d0);
+  clip-path: polygon(50% 100%, 100% 45%, 70% 45%, 70% 0, 30% 0, 30% 45%, 0 45%);
+  animation-name: ar-bajada;
+}
+#arena .ar-capa-fx .ar-proyectil {
+  background: radial-gradient(circle, #fff, var(--c) 48%, transparent 72%);
+  box-shadow: 0 0 22px 6px color-mix(in srgb, var(--c) 60%, transparent);
+}
+#arena .ar-capa-fx .ar-proyectil:is(.ar-fx-roca, .ar-fx-tierra) {
+  border-radius: 30%;
+  background: linear-gradient(135deg, #e0bf8f, #7a5232);
+  box-shadow: none;
+}
+#arena .ar-rayo {
+  position: absolute;
+  height: 12px;
+  border-radius: 12px;
+  transform: translateY(-50%);
+  transform-origin: 0 50%;
+  translate: 0 -6px;
+  background: linear-gradient(transparent, var(--c) 25%, #fff 50%, var(--c) 75%, transparent);
+}
+#arena .ar-onda-t {
+  position: absolute;
+  width: calc(var(--tam) * 2.4);
+  height: calc(var(--tam) * 2.4);
+  margin: calc(var(--tam) * -1.2);
+  border-radius: 50%;
+  border: 6px solid var(--c);
+  animation: ar-anillo calc(0.65s * var(--vel, 1)) ease-out both;
+}
+#arena .ar-flota-t.sube,
+#arena .ar-flota-t.baja {
+  background: #e06a1c;
+  text-transform: none;
+}
+#arena .ar-flota-t.baja {
+  background: #2f62d0;
+}
+#arena .ar-flota-t.cura {
+  background: #1f8f45;
+}
+@keyframes ar-choque {
+  from {
+    transform: scale(0.2) rotate(-12deg);
+    opacity: 1;
+  }
+  45% {
+    transform: scale(1) rotate(4deg);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.15) rotate(8deg);
+    opacity: 0;
+  }
+}
+@keyframes ar-enjambre {
+  from {
+    transform: rotate(var(--a)) translateY(calc(var(--tam) * -0.55));
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  to {
+    transform: rotate(calc(var(--a) + 260deg)) translateY(calc(var(--tam) * -0.12));
+    opacity: 0;
+  }
+}
+@keyframes ar-derrumbe {
+  from {
+    transform: translate(calc((var(--i) - var(--n) / 2) * 24%), -190%) rotate(0);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  75% {
+    transform: translate(calc((var(--i) - var(--n) / 2) * 24%), 60%) rotate(150deg);
+    opacity: 1;
+  }
+  to {
+    transform: translate(calc((var(--i) - var(--n) / 2) * 34%), 40%) rotate(200deg);
+    opacity: 0;
+  }
+}
+@keyframes ar-espectro {
+  from {
+    transform: rotate(var(--a)) translateY(calc(var(--tam) * -0.6)) scale(1.2);
+    opacity: 0;
+  }
+  45% {
+    opacity: 1;
+  }
+  to {
+    transform: rotate(calc(var(--a) + 70deg)) translateY(0) scale(0.3);
+    opacity: 0;
+  }
+}
+@keyframes ar-espiral {
+  from {
+    transform: rotate(var(--a)) translateY(0) scale(0.4);
+    opacity: 1;
+  }
+  to {
+    transform: rotate(calc(var(--a) + 200deg)) translateY(calc(var(--tam) * -0.6)) scale(1.2);
+    opacity: 0;
+  }
+}
+@keyframes ar-bajada {
+  from {
+    transform: translate(calc((var(--i) - var(--n) / 2) * 30%), -180%) scale(0.6);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(calc((var(--i) - var(--n) / 2) * 30%), 100%) scale(1);
+    opacity: 0;
+  }
+}
+#arena .ar-bajo > .ar-fin-acc {
+  margin: 0;
+}

@@ -1,6 +1,6 @@
 import { randomBytes, randomUUID } from 'node:crypto'
 import { catalogo, generar, validar, exigir } from './catalogo.mjs'
-import { crear, decidir, reloj, rendir, vista, ia } from './motor.mjs'
+import { crear, decidir, reloj, rendir, vista, ia, encadenar } from './motor.mjs'
 
 const json = JSON.stringify,
   leer = JSON.parse
@@ -144,11 +144,11 @@ export function servicio(transaccion, avisar = () => {}, tiempo = Date.now) {
       async function persistir(c, g, anterior) {
         // Puede encadenar varios relevos (p. ej. ida y vuelta y una baja por trampas).
         while (!c.b && ['seleccion', 'turno', 'relevo'].includes(g.fase) && !g.pendientes[1]) {
-          const registro = g.log
+          const { log, pasos, antes } = g
           const version = g.version
           decidir(g, 1, version, ia(g, 1), t)
           if (g.version === version) break
-          if (g.log !== registro) g.log = registro.concat(g.log)
+          if (g.log !== log) encadenar(g, { log, pasos, antes })
         }
         c.estado = json(g)
         const fin = g.fase === 'fin'
