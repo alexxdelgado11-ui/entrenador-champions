@@ -330,8 +330,31 @@ body:not([data-tab=inicio]) #in>.hero{display:none}
 #practica :is(.combatiente8,.campo8 button,#turno8,.relevos8 button):is(:hover,:active){transform:none;filter:none}
 #practica .combatiente8 .accion8 span,#practica .entra8:not(:empty){min-height:52px}
 #i-guarda{white-space:nowrap}
-#listaCaja4 .setCaja{margin:8px 0;padding:12px}
-#listaCaja4 .setCaja p{margin:5px 0;font-size:14px}
+#in #i-d #i-caja,#dl .cabCaja #crearCaja4:not(:disabled){
+ background:#ffe15b;color:#201438;border:2px solid #201438;box-shadow:0 3px 0 #201438;font-weight:800
+}
+#in #i-d #i-caja:hover,#dl .cabCaja #crearCaja4:not(:disabled):hover{background:#ffed97}
+#dl .cabCaja{display:grid;gap:8px;padding:10px}
+#dl .cabCaja h2{margin:0}
+#dl .cabCaja button,#dl .setCaja button{min-height:44px;padding:5px 8px;font-size:14px}
+#dl .filaCaja{display:grid;grid-template-columns:1fr 1.2fr;gap:6px}
+#dl #huecosCaja{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+#dl #huecosCaja>*{display:grid;place-items:center;min-width:0;height:44px;border-radius:12px;padding:0;background:#ffffff20;border:1px dashed #ffffff80}
+#dl #huecosCaja button{background:#fff;border:2px solid #ffe15b}
+#dl #filtroCaja4{width:100%;margin-bottom:10px}
+#listaCaja4:not(.rej){display:grid;gap:9px;margin-bottom:14px}
+#dl .setCaja{border:1px solid var(--chip);border-radius:16px;background:var(--soft);overflow:hidden}
+#dl .setCaja [data-elegir]{display:grid;grid-template-columns:48px minmax(0,1fr) 28px;align-items:center;text-align:left;gap:8px;width:100%;padding:8px;background:transparent;color:var(--ink);border:0;box-shadow:none}
+#dl .setCaja [data-elegir] small{display:block;color:inherit;font-weight:500;overflow-wrap:anywhere}
+#dl .setCaja i{display:grid;place-items:center;border-radius:50%;height:28px;background:var(--chip);font:700 18px var(--tit)}
+#dl .setCaja [aria-pressed=true]{opacity:1;background:#412384;color:white}
+#dl .cabCaja #crearCaja4:not(:disabled){opacity:1;font-size:13px}
+@media(max-width:370px){#dl .cabCaja #crearCaja4:not(:disabled){font-size:11px}}
+#dl .setCaja [aria-pressed=true] i{background:#ffe15b;color:#201438}
+#dl .setCaja details{margin:0;padding:0 12px 6px}
+#dl .setCaja summary{padding:5px 0;font-size:14px}
+#dl .setCaja details button{width:100%;margin-top:6px}
+@media(max-width:370px){#dl .cabCaja button{padding:4px;font-size:12px}#dl .cabCaja{padding:7px}}
 #eq2 .titulo4 #cajaActual{margin:0}
 @media(max-width:480px){#i-guarda{order:9;flex:1 0 100%}}
 #i-comunidad .estrella4{white-space:nowrap}
