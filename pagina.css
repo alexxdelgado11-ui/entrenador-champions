@@ -1163,47 +1163,91 @@ body:not([data-tab=inicio]) #in>.hero{display:none}
 #in #i-d #i-caja,#dl #enviarCaja:not(:disabled){background:#ffe15b;color:#201438;border:2px solid #201438;box-shadow:0 3px 0 #201438;font-weight:800}
 #in #i-d #i-caja:hover,#dl #enviarCaja:not(:disabled):hover{background:#ffed97}
 #in #i-d #i-caja.enCaja,#eq2 #cajaActual,#eq2 #caja4,#dl #caja4,#dl #listaCaja4 [data-en4][aria-pressed=true]{background:linear-gradient(115deg,#2354cf,var(--vio));color:white}
-#dlg:has(#almacen){width:min(980px,calc(100vw - 12px));max-width:none;max-height:96dvh;background:#101b40;color:white;border:1px solid #5474c4}
+/* Mi caja: aspecto de caja de consola (equipo · rejilla · ficha) */
+#dlg:has(#almacen){width:min(1000px,calc(100vw - 12px));max-width:none;max-height:96dvh;background:linear-gradient(160deg,#e4e2ff,#c9c4f6 55%,#d9d5ff);color:#211a5c;border:1px solid #fff}
 #dlg:has(#almacen) #dl{padding:clamp(8px,2vw,20px)}
-#almacen{display:grid;gap:12px}
+#almacen{display:grid;gap:12px;--mor:#3c2fb0;--mor2:#5446d6;--lav:#f3f2ff;--lima:#c8f03c}
 #almacen [hidden]{display:none!important}
-#almacen h2,#almacen h3,#almacen p{margin:0;color:white}
+#almacen h2,#almacen h3,#almacen p{margin:0;color:inherit}
 #almacen h2{font-size:clamp(16px,4vw,25px)}
-#almacen button,#almacen select,#almacen input{min-height:44px;background:#23396d;color:white;border:1px solid #5372b4;padding:8px 12px;border-radius:12px}
-#almacen small{color:#d5e5ff}
-#almacen input{width:100%;font-size:16px}
-#almacen input::placeholder{color:#c3d6fd}
-#avisoCaja{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px}
-#vistaCaja{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,1fr);gap:14px}
-.bandejaCaja{background:linear-gradient(145deg,#176bd6,#3448cf 65%,var(--vio));padding:12px;border-radius:20px;align-self:start;box-shadow:inset 0 1px 0 #ffffff60}
-.navCaja{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font:700 18px var(--tit)}
-#almacen .navCaja button{height:44px;width:44px;min-height:0;font:700 28px/1 system-ui;padding:0;background:#11296080}
-#casillasCaja{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
-#almacen #casillasCaja>*{display:grid;place-items:center;aspect-ratio:1;min-width:0;min-height:0;width:100%;padding:0;border-radius:18%;background:#c9ecff24;border:1px solid #ffffff36;box-shadow:inset 0 3px 6px #051e5726}
-#almacen #casillasCaja button{background:#e5f7ff55}
-#almacen #casillasCaja button:is(:hover,[aria-pressed=true]){background:#fff1a7;border-color:#ffc424;box-shadow:inset 0 0 0 3px #ffc424;opacity:1}
-#casillasCaja .f{--s:clamp(32px,8.9vw,64px)!important}
-@media(min-width:741px) and (max-width:930px){#casillasCaja .f{--s:6.5vw!important}}
-#detalleCaja{display:flex;flex-direction:column;justify-content:center;gap:12px;min-width:0;border-radius:20px;background:#192d5a;padding:16px;overflow-wrap:anywhere}
-#detalleCaja .x{min-width:0}
-#detalleCaja h3{font-size:18px}
-.movCaja{display:grid;grid-template-columns:1fr 1fr;gap:5px}
-.movCaja span{padding:8px;border-radius:9px;background:#294276;font-size:14px}
-#almacen #sacarCaja{color:#ffced4;background:transparent;border-color:transparent;text-decoration:underline;text-underline-offset:3px}
-#almacen #listaCaja4 button{padding:4px}
+#almacen button,#almacen select,#almacen input{min-height:44px;background:var(--mor);color:white;border:1px solid #fff6;padding:8px 12px;border-radius:12px}
+#almacen input{width:100%;font-size:16px;background:white;color:#211a5c;border:2px solid var(--mor2);border-radius:999px;padding:8px 16px}
+#almacen input::placeholder{color:#7a74b8}
+#almacen small{color:#4a4390}
+.cabCaja{align-items:center}
+.cuentaCaja{margin-left:auto;padding:6px 14px;border-radius:999px;background:var(--mor);color:white;font:700 15px var(--tit)}
+#avisoCaja{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;background:white;border-radius:12px;padding:6px 6px 6px 12px}
+#vistaCaja{display:grid;grid-template-columns:200px minmax(0,1fr) 330px;gap:14px;align-items:start;width:100%}
+/* Columna del equipo */
+.equipoCaja{display:grid;gap:8px;padding:10px;border-radius:20px;background:#ffffff70;box-shadow:inset 0 0 0 2px #fff}
+.navCaja{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px;border-radius:999px;background:white;font:700 16px var(--tit);color:#211a5c;box-shadow:0 2px 0 #9d96de}
+#almacen .navCaja button{height:36px;width:36px;min-height:0;padding:0;border-radius:50%;font:700 24px/1 system-ui;background:#e3e0ff;color:var(--mor);border:0}
+#slotsCaja{display:grid;gap:7px}
+#almacen #slotsCaja button,.vacioCaja{position:relative;display:block;height:70px;padding:0;border-radius:14px;background:linear-gradient(170deg,#fff,#eceaff);border:2px solid #fff;box-shadow:0 3px 0 #9d96de;color:#211a5c;text-align:left;overflow:hidden}
+.vacioCaja{background:#ffffff55;border:2px dashed #9d96de;box-shadow:none}
+#slotsCaja .nomSlot{position:absolute;left:10px;top:6px;font:700 13px var(--tit);max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#slotsCaja button .f{position:absolute;right:4px;bottom:2px;--s:56px!important}
+#slotsCaja button>i{position:absolute;left:10px;bottom:6px;width:24px;height:24px}
+#slotsCaja button>i img{width:100%;height:100%}
+#almacen #slotsCaja button[aria-pressed=true],#almacen #slotsCaja button:hover{background:linear-gradient(120deg,#e3ff6a,#9fe02c);border-color:#f7ff8c;box-shadow:0 0 0 3px #ffe600,0 3px 0 #6c9b13}
+#nombreEqCaja{text-align:center;font-weight:700;overflow-wrap:anywhere}
+/* Rejilla */
+.bandejaCaja{display:grid;gap:10px;padding:12px;border-radius:20px;background:#ffffff70;box-shadow:inset 0 0 0 2px #fff}
+.pildorasCaja{display:flex;gap:8px}
+.pildorasCaja span{flex:1;min-width:0;padding:7px 14px;border-radius:999px;background:var(--mor);color:white;font:700 14px var(--tit);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#casillasCaja{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+#almacen #casillasCaja>*{position:relative;display:grid;place-items:center;aspect-ratio:1;min-width:0;min-height:0;width:100%;padding:0;border-radius:14px;background:#ffffff55;border:2px solid #ffffff90}
+#almacen #casillasCaja button{background:linear-gradient(170deg,#fff,#efeeff);border-color:#fff;box-shadow:0 3px 0 #9d96de}
+#almacen #casillasCaja button:is(:hover,[aria-pressed=true]){background:#fdffd8;border-color:var(--lima);box-shadow:0 0 0 3px #ffe600,0 3px 0 #9d96de}
+#casillasCaja .f{--s:clamp(40px,86%,70px)!important}
+.enEqCaja{position:absolute;right:5px;bottom:5px;width:14px;height:14px;border-radius:4px;background:#ffcf1a;border:2px solid white;box-shadow:0 1px 2px #0005}
+/* Ficha */
+#detalleCaja{display:grid;gap:8px;min-width:0;overflow-wrap:anywhere}
+#detalleCaja>h3,#detalleCaja>p{background:white;border-radius:14px;padding:12px}
+.cabFicha{display:flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:14px;background:linear-gradient(90deg,var(--mor),var(--mor2));color:white}
+.cabFicha .f{--s:52px!important}
+.cabFicha .x{min-width:0}
+.cabFicha h3{font-size:19px}
+#almacen .cabFicha small{display:flex;align-items:center;gap:4px;color:#e4e0ff}
+.cabFicha small img{width:20px;height:20px}
+.tiposCaja{display:flex;gap:6px}
+.tiposCaja span{display:flex;align-items:center;gap:5px;padding:3px 10px 3px 4px;border-radius:8px;background:#201a4d;color:white;font:700 13px var(--tit);text-transform:uppercase;box-shadow:inset 4px 0 0 var(--c)}
+.tiposCaja img{width:18px;height:18px}
+.statsCaja{display:grid;border-radius:12px;overflow:hidden;box-shadow:0 0 0 2px #fff}
+.statsCaja>div{display:grid;grid-template-columns:78px 46px 1fr 24px;align-items:center;gap:8px;padding:5px 10px;background:var(--mor);color:white;font-size:14px}
+.statsCaja>div:nth-child(even){background:var(--mor2)}
+.statsCaja b{text-align:right;font-variant-numeric:tabular-nums}
+.statsCaja i{height:7px;border-radius:9px;background:linear-gradient(90deg,#ff7a1a var(--v),#ffffff30 var(--v))}
+.statsCaja em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;color:#ffe5c9}
+.statsCaja .marcaNat{font-size:10px;margin-right:3px}
+.movsCaja{display:grid;gap:5px}
+.movsCaja>div{display:flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:10px;background:var(--mor);color:white;font-size:14px;font-weight:700}
+.movsCaja img{width:26px;height:26px;padding:3px;border-radius:7px;background:var(--c)}
+.movsCaja span{flex:1;min-width:0}
+.movsCaja em{font-style:normal;opacity:.85;font-variant-numeric:tabular-nums}
+.habCaja{display:grid;grid-template-columns:auto 1fr;border-radius:999px;overflow:hidden;background:var(--mor);color:white;font-size:14px}
+.habCaja span{padding:7px 14px;background:#7064e0}
+.habCaja b{padding:7px 14px;text-align:center}
+.accionesCaja{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.accionesCaja small{flex:1 0 100%}
+.accionesCaja>*{flex:1 1 auto}
+#almacen #sacarCaja{color:#a3122a;background:transparent;border-color:transparent;text-decoration:underline;text-underline-offset:3px}
+#almacen #listaCaja4 button{padding:4px;background:white;color:#211a5c}
+#almacen #listaCaja4 button[aria-pressed=true]{background:var(--mor);color:white}
+/* Móvil: la caja entera se aleja (zoom por JS); «Acercar» la apila en una columna */
+#almacen #cercaCaja{background:white;color:var(--mor);border:2px solid var(--mor2)}
+#almacen.cerca #vistaCaja{grid-template-columns:1fr;gap:8px}
+#almacen.cerca .equipoCaja{grid-template-columns:1fr}
+#almacen.cerca #slotsCaja{grid-template-columns:repeat(3,minmax(0,1fr))}
+#almacen.cerca #slotsCaja :is(button,.vacioCaja){height:62px}
+#almacen.cerca #slotsCaja button .f{--s:46px!important}
+#almacen.cerca #casillasCaja{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
 @media(max-width:740px){
- #vistaCaja{grid-template-columns:1fr;gap:8px}
  #almacen{gap:8px}
- #almacen>.row{gap:5px}
- #almacen>.row button{font-size:12px;padding:5px 7px}
- .bandejaCaja{padding:7px;border-radius:14px}
- .navCaja{font-size:15px;margin-bottom:5px}
- #casillasCaja{gap:3px}
- #detalleCaja{padding:10px;gap:7px}
- #detalleCaja .f{--s:44px!important}
- #detalleCaja h3{font-size:16px}
- #detalleCaja p,.movCaja span{font-size:12px}
- .movCaja span{padding:5px}
+ #almacen .cabCaja{gap:5px;flex-wrap:wrap}
+ #almacen .cabCaja h2{flex:1 0 100%}
+ #almacen .cabCaja button{font-size:12px;padding:5px 8px}
+ .cuentaCaja{font-size:12px;padding:4px 10px}
 }
 
 #eq2 .titulo4 #cajaActual{margin:0}
