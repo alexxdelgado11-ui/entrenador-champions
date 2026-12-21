@@ -155,7 +155,10 @@ const mejores=s=>{const m=P[s];return (m.m||[]).map(i=>D.mk[i]).filter(k=>D.move
 // ---------- cálculo ----------
 const ob=a=>Object.fromEntries(K.map((k,i)=>[k,a[i]]));
 const MULTI={scaleshot:[2,3,4,5],bulletseed:[2,3,4,5],iciclespear:[2,3,4,5],rockblast:[2,3,4,5],pinmissile:[2,3,4,5],furyattack:[2,3,4,5],furyswipes:[2,3,4,5],tailslap:[2,3,4,5],watershuriken:[2,3,4,5],bonerush:[2,3,4,5],armthrust:[2,3,4,5],doubleslap:[2,3,4,5],cometpunch:[2,3,4,5],spikecannon:[2,3,4,5],barrage:[2,3,4,5],populationbomb:[1,2,3,4,5,6,7,8,9,10],tripleaxel:[1,2,3],triplekick:[1,2,3]};
-const spk=(x,q={})=>{const m=forma(x,q.mg!==0),n=m.n==='Aegislash'?'Aegislash-Shield':m.n;const b=ob(m.b),hk=ha(x,q.mg!==0),h=hk==='noability'?'No Ability':D.abil[hk]?.n,bo=q.bo||[0,0,0,0,0,0];const mh=stat(m,x,0);return new smogon.Pokemon(G(),n,{level:50,item:D.items[x.i]?.n,ability:h,abilityOn:hk==='slowstart'?!q.ab:!!q.ab,nature:x.n||'Hardy',evs:ob(x.p),boosts:{atk:bo[1],def:bo[2],spa:bo[3],spd:bo[4],spe:bo[5]},status:q.st||'',...(q.actual?{curHP:q.actual}:q.hp&&q.hp<100?{curHP:Math.max(1,Math.floor(mh*q.hp/100))}:{}),...(q.ca?{alliesFainted:q.ca}:{}),overrides:{name:n,types:m.t,baseStats:b,weightkg:m.w,abilities:{0:h}}})};
+// Formas que cambian en pleno combate. filo: Aegislash en Forma Filo. heroe: Palafin ya transformado. tipo: el que tiene ahora (Mutatipo, Líbero, Anegar)
+const formaViva=(m,q)=>m.n==='Aegislash'&&q.filo?P['Aegislash-Blade']:m.n==='Palafin'&&q.heroe?{...m,b:[100,160,97,106,87,100]}:m;
+// habya: la subida de Descarga o Special Order ya está contada en «bo», y el motor no debe sumarla otra vez. ult: 1 si actúa el último, 0 si no (Cálculo Final)
+const spk=(x,q={})=>{const f0=formaViva(forma(x,q.mg!==0),q),m=q.tipo?{...f0,t:[q.tipo]}:f0,n=m.n==='Aegislash'?'Aegislash-Shield':m.n==='Morpeko'&&q.voraz?'Morpeko-Hangry':m.n;const b=ob(m.b),h0=ha(x,q.mg!==0),hk=q.habya&&['download','specialorder'].includes(h0)||q.tipo&&['protean','libero'].includes(h0)||q.ult===0&&h0==='analytic'?'noability':h0,h=hk==='noability'?'No Ability':D.abil[hk]?.n,bo=q.bo||[0,0,0,0,0,0];const mh=stat(m,x,0);return new smogon.Pokemon(G(),n,{level:50,item:D.items[x.i]?.n,ability:h,abilityOn:hk==='slowstart'?!q.ab:!!q.ab||!!q.ult&&hk==='analytic',nature:x.n||'Hardy',evs:ob(x.p),boosts:{atk:bo[1],def:bo[2],spa:bo[3],spd:bo[4],spe:bo[5]},status:q.st||'',...(q.actual?{curHP:q.actual}:q.hp&&q.hp<100?{curHP:Math.max(1,Math.floor(mh*q.hp/100))}:{}),...(q.ca?{alliesFainted:q.ca}:{}),overrides:{name:n,types:m.t,baseStats:b,weightkg:m.w,abilities:{0:h}}})};
 const sid=q=>({isHelpingHand:!!q.hh,isReflect:!!q.rf,isLightScreen:!!q.lz,isAuroraVeil:!!q.av,isTailwind:!!q.tw,isFriendGuard:!!q.fg,isSteelySpirit:!!q.ss,isCharge:!!q.cg,isPowerTrick:!!q.pt,isSR:!!q.sr,isSeeded:!!q.se,isSaltCured:!!q.sc,isProtected:!!q.pr,spikes:q.pu||0});
 const intim=(x,q)=>{const h=ha(x,q.mg!==0);if(['clearbody','whitesmoke','fullmetalbody','hypercutter','innerfocus','owntempo','oblivious','scrappy','mirrorarmor'].includes(h)||x.i==='clearamulet')return q;const b=[...(q.bo||[0,0,0,0,0,0])];b[1]=Math.max(-6,Math.min(6,b[1]+(['defiant','contrary','guarddog'].includes(h)?1:-1)));return {...q,bo:b}};
 const opg=(f,dir)=>({w:f.w,t:f.t,sg:f.sg,gr:f.gr,fa:f.fa,mr:f.mr,wr:f.wr,A:dir?f.A:f.B,B:dir?f.B:f.A});
@@ -201,8 +204,13 @@ function potDano(k,r){
  if(k==='spitup'&&r?.bp===0)return 'Sin Reserva · falla';
  return r?.bp!=null&&!MULTI[k]&&!POT[k]?'Potencia '+r.bp:pot(k)
 }
-const golpe=(a,d,k,f={},simple=false)=>{const v=D.moves[k];if(!v||v.c==='-')return null;try{const qa=f.A||{},qd=f.B||{},phys=v.c==='P';
+// No se puede saber con lo que hay: devuelven el golpe recibido o debilitan de una vez si aciertan. «na» lo dice, para no enseñar un 0 falso
+const SIN_CUENTA=/^(counter|mirrorcoat|metalburst|comeuppance|fissure|horndrill|sheercold|guillotine)$/,textoNa=k=>/^(fissure|horndrill|sheercold|guillotine)$/.test(k)?'Debilita de un golpe si acierta.':'Depende del golpe que haya recibido. No se puede calcular antes.';
+const golpe=(a,d,k,f={},simple=false)=>{const v=D.moves[k];if(!v||v.c==='-')return null;try{const qd=f.B||{},phys=v.c==='P',carga1=(k==='electroshot'||k==='meteorbeam')&&f.A?.cargado&&f.A.bo;
+ // Aegislash siempre ataca en Forma Filo. Con la carga ya hecha, el motor vuelve a sumar su +1: se le quita antes
+ const qa={...f.A,filo:1,...(carga1?{bo:carga1.map((x,i)=>i===3?x-1:x)}:{})};
  const A=spk(a,phys&&qd.it&&ha(d,qd.mg!==0)==='intimidate'?intim(a,qa):qa),B=spk(d,qd),bp=potenciaElegida(k,qa);
+ if(SIN_CUENTA.test(k)){const ps=B.maxHP();return simple?{l:0,h:0,ps}:{k,na:1,lo:0,hi:0,l:0,h:0,ps,danio:0,rolls:[],ko:'',rc:[0,0],cu:[0,0]}}
  if(k==='spitup'&&!bp){
   const ps=B.maxHP();
   return simple?{l:0,h:0,ps}:{k,lo:0,hi:0,l:0,h:0,ps,bp,danio:0,rolls:[]}
@@ -212,12 +220,18 @@ const golpe=(a,d,k,f={},simple=false)=>{const v=D.moves[k];if(!v||v.c==='-')retu
  const ov=bp?{basePower:bp,type:v.t,category:phys?'Physical':'Special'}:{type:v.t,category:phys?'Physical':'Special'};if(f.uno)ov.target='normal';
  // Con orden manual no se debe aplicar además el modificador automático del motor.
  if(k==='lashout'||k==='payback'&&qa.payback!=null)ov.name=v.e;
- const calcular=pot=>smogon.calculate(G(),A,B,new smogon.Move(G(),v.n,{isCrit:!!qa.cr,ability:A.ability,item:A.item,...(MULTI[k]&&qa.hi?{hits:Math.min(qa.hi,MULTI[k].at(-1))}:{}),overrides:pot?{...ov,basePower:pot}:ov}),new smogon.Field({gameType:f.sg?'Singles':'Doubles',weather:f.w||undefined,terrain:f.t||undefined,isGravity:!!f.gr,isFairyAura:!!f.fa,isMagicRoom:!!f.mr,isWonderRoom:!!f.wr,attackerSide:sid(qa),defenderSide:sid(qd)}));
- const r=calcular(paliza?.[0]);
+ const mitad=k==='superfang',esfuerzo=k==='endeavor';if(mitad||esfuerzo)ov.basePower=1;
+ const calcular=(pot,veces=qa.hi)=>smogon.calculate(G(),A,B,new smogon.Move(G(),v.n,{isCrit:!!qa.cr,ability:A.ability,item:A.item,...(MULTI[k]&&veces?{hits:Math.min(veces,MULTI[k].at(-1))}:{}),overrides:pot?{...ov,basePower:pot}:ov}),new smogon.Field({gameType:f.sg?'Singles':'Doubles',weather:f.w||undefined,terrain:f.t||undefined,isGravity:!!f.gr,isFairyAura:!!f.fa,isMagicRoom:!!f.mr,isWonderRoom:!!f.wr,attackerSide:{...sid(qa),isFireBoost:!!(qa.fuego||qa.ab&&ha(a,qa.mg!==0)==='flashfire')},defenderSide:sid(qd)}));
+ // «rango»: de cuántos golpes a cuántos puede dar. Encadenado siempre da el máximo y Dado Trucado, de 4 en adelante
+ const M_=f.rango&&!qa.hi&&MULTI[k],veces=M_&&(A.ability==='Skill Link'?[M_.at(-1)]:a.i==='loadeddice'?M_.filter(n=>n>3):M_),r=calcular(paliza?.[0],veces?.at(-1)||qa.hi);
+ // El Disfraz de Mimikyu para el primer impacto: solo pierde 1/8
+ const tapa=x=>{if(!qd.disfraz||A.ability==='Mold Breaker'||!x.range()[1])return x;const t=Math.floor(B.maxHP()/8),g=Duelo.tiradas(x.damage);x.damage=g.length>1?[Array(16).fill(t),...g.slice(1)]:t;return x};
+ if((mitad||esfuerzo)&&r.range()[1])r.damage=mitad?Math.max(1,Math.floor(B.curHP()/2)):Math.max(0,B.curHP()-A.curHP());
  if(paliza?.length>1)r.damage=paliza.map((p,i)=>Duelo.tiradas((i?calcular(p):r).damage)[0]);
- const [lo,hi]=r.range(),h=B.maxHP();if(simple)return {l:lo,h:hi,ps:h};let ko='',rc,cu;try{ko=hi?r.kochance():'';rc=r.recoil('%').recoil;cu=r.recovery().recovery}catch{}
+ tapa(r);const menos=veces?.length>1&&tapa(calcular(undefined,veces[0]));
+ const [lo0,hi]=r.range(),lo=menos?menos.range()[0]:lo0,h=B.maxHP();if(simple)return {l:lo,h:hi,ps:h};let ko='',rc,cu;try{ko=hi?r.kochance():'';rc=r.recoil('%').recoil;cu=r.recovery().recovery}catch{}
  const dm=r.damage,ro=Array.isArray(dm)&&dm.length===16&&!Array.isArray(dm[0])?dm:[];
- return {k,bp:paliza?paliza.join(" + "):r.rawDesc.moveBP??(bp||undefined),lo:lo/h*100,hi:hi/h*100,l:lo,h:hi,ps:h,danio:dm,ko,rolls:ro,rc:[].concat(rc||0,0).slice(0,2).map(Number),cu:[].concat(cu||0,0).slice(0,2)}}catch(e){return null}};
+ return {k,...(veces?{golpes:[veces[0],veces.at(-1)],con:n=>{const x=n===veces.at(-1)?r:tapa(calcular(undefined,n)),[l,h]=x.range();return {l,h,danio:x.damage}}}:{}),bp:paliza?paliza.join(" + "):r.rawDesc.moveBP??(bp||undefined),lo:lo/h*100,hi:hi/h*100,l:lo,h:hi,ps:h,danio:dm,ko,rolls:ro,rc:[].concat(rc||0,0).slice(0,2).map(Number),cu:[].concat(cu||0,0).slice(0,2)}}catch(e){return null}};
 const koTxt=r=>{if(!r||!r.hi)return 'No hace daño';const c=r.ko;if(!c||!c.n||c.n>1&&c.chance>0&&c.chance<.0005)return c?.n?`KO posible en ${c.n} golpes`:'Necesita muchos golpes';const g=c.n===1?'1 golpe':c.n+' golpes';return c.chance>=1?`KO seguro en ${g}`:c.chance?`${(c.chance*100).toFixed(c.chance<.1?1:0)}% de KO en ${g}`:`KO posible en ${g}`};
 const mejorG=(a,d)=>a.m.map(k=>golpe(a,d,k)).filter(r=>r&&r.hi).sort((x,y)=>y.hi-x.hi)[0];
 // ---------- guardado ----------
@@ -1935,7 +1949,7 @@ const opCal=()=>[...(cur()?.mons||[]).map((x,i)=>({v:['t',i],k:nk(nomx(x),'mio')
 const lado=()=>({bo:[0,0,0,0,0,0],hp:100,st:'',mg:1});const HON=['flashfire','plus','minus','slowstart','stakeout','electromorphosis','supremeoverlord','analytic','windpower','cudchew'];
 const CLIMA=[['','Ninguno'],['Sun','Sol'],['Rain','Lluvia'],['Sand','Arena'],['Snow','Nieve']],CAMPO=[['','Ninguno'],['Grassy','Hierba'],['Electric','Eléctrico'],['Psychic','Psíquico'],['Misty','Niebla']],EST=[['','Sano'],['brn','Quemado'],['par','Paralizado'],['psn','Envenenado'],['tox','Gravemente envenenado'],['slp','Dormido'],['frz','Congelado']];
 const VEL={swiftswim:'Rain',chlorophyll:'Sun',sandrush:'Sand',slushrush:'Snow',surgesurfer:'Electric'};
-const velo=(x,f,q)=>{const m=forma(x,q.mg),b=q.bo[5];let v=stat(m,x,5);v=Math.floor(b>=0?v*(2+b)/2:v*2/(2-b));const h=ha(x,q.mg);let z=1;if(VEL[h]&&(VEL[h]===f.w||VEL[h]===f.t)||h==='unburden'&&q.un)z*=2;if(h==='quickfeet'&&q.st)z*=1.5;if(x.i==='choicescarf')z*=1.5;if(x.i==='ironball')z/=2;if(q.tw)z*=2;v=Math.ceil(v*z-.5);if(q.st==='par'&&h!=='quickfeet')v=Math.floor(v/2);return v};
+const velo=(x,f,q)=>{const m=forma(x,q.mg),b=q.bo[5];let v=stat(m,x,5);v=Math.floor(b>=0?v*(2+b)/2:v*2/(2-b));const h=ha(x,q.mg);let z=1;if(VEL[h]&&(VEL[h]===f.w||VEL[h]===f.t)||h==='unburden'&&q.un)z*=2;if(h==='quickfeet'&&q.st)z*=1.5;if(x.i==='choicescarf')z*=1.5;if(x.i==='ironball')z/=2;if(h==='slowstart'&&!q.ab)z/=2;if(q.tw)z*=2;v=Math.ceil(v*z-.5);if(q.st==='par'&&h!=='quickfeet')v=Math.floor(v/2);return v};
 const tj=(k,t,on,at='data-g')=>`<button class="tg" ${at}="${k}" aria-pressed="${!!on}">${t}</button>`;
 // Tarjeta de cada Pokémon con sus seis estadísticas editables a la vista.
 const SUBE=[6,5,4,3,2,1,0,-1,-2,-3,-4,-5,-6];const KC=['PS','Atq.','Def.','At.E.','Df.E.','Vel.'];
@@ -2080,12 +2094,13 @@ function enlazaDuelo(f,re){
    const suma=x.p.reduce((a,b)=>a+b,0),s=$('#suma-'+z);s.textContent=suma+'/66 puntos'+(suma>66?' · sobran '+(suma-66):'');s.classList.toggle('err',suma>66);
    KE.forEach((_,i)=>{$('#stat-'+z+i).textContent=stat(m,x,i);$('#pts-'+z+i).textContent=x.p[i];const e=$('#pt-'+z+i);e.value=x.p[i];e.style.setProperty('--v',x.p[i]/32*100+'%')})
   }
-  $$('[data-mk]',c).forEach(b=>{const g=R[b.dataset.mk];b.querySelector('.potencia-mov').textContent=potDano(U.a.m[b.dataset.mk],g);b.querySelector('output').textContent=g?formaNum(g.lo)+'–'+formaNum(g.hi)+' %':D.moves[U.a.m[b.dataset.mk]].c==='-'?'Estado':'Pendiente'});
+  $$('[data-mk]',c).forEach(b=>{const g=R[b.dataset.mk];b.querySelector('.potencia-mov').textContent=potDano(U.a.m[b.dataset.mk],g);b.querySelector('output').textContent=g?.na?'—':g?formaNum(g.lo)+'–'+formaNum(g.hi)+' %':D.moves[U.a.m[b.dataset.mk]].c==='-'?'Estado':'Pendiente'});
   // Veredicto: KO o aguanta, en cuántos golpes y barra de vida del que recibe.
   const mD=forma(U.d,f.B.mg),maxD=stat(mD,U.d,0),ps=Duelo.vida(maxD,f.B.hp),prob=r&&!estado?Duelo.probabilidad(r,ps):null;
   let t,sub='',cl='n';aguanta=!!r&&!estado&&r.h>0&&r.h<ps;
   if(estado){t='Movimiento de estado: no hace daño directo.'}
   else if(!r){t='No hay cálculo disponible para este ataque.'}
+  else if(r.na){t=textoNa(k)}
   else if(!r.h){t='No le hace daño.'}
   else if(r.l>=ps){t='KO de un golpe, seguro.';cl='s';sub='Le sobran al menos '+(r.l-ps)+' PS de daño.'}
   else if(r.h>=ps){t='Puede tumbarlo de un golpe: '+Duelo.porcentaje(prob).replace(/ %/,'\u00a0%')+'.';cl='m';sub=r.l?'Seguro en '+golpesTxt(Math.ceil(ps/r.l))+'.':''}
