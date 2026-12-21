@@ -2,6 +2,23 @@
 
 La web conserva el enrutador de app.js y la sección de partidas anteriores. La nueva ruta es #combates, accesible desde Más. El frontend debe funcionar como archivos estáticos en Pages, sin compilación. El único ajuste público es la URL de Render en combates-config.js.
 
-## Mensaje para Claude Code
+## Archivos
 
-> En Entrenador Champions, haz el diseño definitivo de la sección Combates. Puedes modificar solo combates-ui.js y combates.css. Conserva los eventos data-accion, nombres de campos, identificadores, accesibilidad, textos en español y las funciones de la interfaz. Respeta los temas claro y oscuro, el resto de rutas, el contrato de combates.js y el filtrado por rol. No toques datos, servidor, configuración, migraciones, autenticación ni archivos de Muse. Lee docs/COMBAT_API.md, COMBAT_EVENTS.md y COMBAT_DATA.md. Comprueba en móvil a 320 y 390 px y ordenador a 1366 px el arranque en frío, acceso, equipo, selección de cuatro, dos órdenes, cancelar, relevo, final, clasificación y repetición. Verifica foco, teclado, barras fijas y ausencia de desbordes en los dos temas. Repite en Pages cuando esté conectado y distingue lo probado en local de lo probado en producción.
+| Archivo | Qué hace |
+| --- | --- |
+| combates.js | Conexión, acceso y acciones que hablan con el servidor. |
+| combates-ui.js | Pinta las pantallas, el mando y el reproductor del turno. |
+| combates-campo.js | Cámara, suelo, tamaño y sombras de los Pokémon. |
+| combates-anim.js | Adapta las animaciones de Showdown a este campo. |
+| combates-movimientos.js, combates-fx/ | Animaciones e imágenes de Showdown (MIT y CC0). Se generan con `scripts/animaciones.mjs`; no se editan a mano. Solo se descargan al entrar en un combate. |
+| combates-medidas.js | Margen transparente de cada sprite. Se genera con `scripts/medidas.py`. |
+| combates-fondos/ | Estadios renderizados con `scripts/estadio/estadio.py` (Blender). |
+
+## Reglas para no estropearlo
+
+- **La página no se mueve al tocar.** En la elección y en el mando solo cambia el trozo tocado (`pintarSeleccion`, `pintarMando`). No llames a `pintar()` en esos casos ni uses `scrollIntoView`. Los avisos flotan.
+- En el móvil el combate ocupa la pantalla entera (clase `ar-inmersivo` en `html`). En el ordenador, el alto visible.
+- La cámara de `combates-campo.js` y la de `estadio.py` tienen los mismos números. Si cambias una, cambia la otra y vuelve a renderizar.
+- Un `.ar-puesto` mide 0×0: es el punto del suelo. El dibujo es `.ar-cuerpo`.
+- La animación nunca decide el resultado: se aplican los pasos del motor y, si un dibujo falla, el turno sigue.
+- Prueba con `npm --prefix combates test` y `CHROMIUM=ruta npm --prefix combates run test:ui`.

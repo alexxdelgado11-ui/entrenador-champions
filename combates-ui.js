@@ -1255,7 +1255,9 @@ const VistaArena = (() => {
        <div class="ar-fin-acc">${c.yo >= 0 && c.reglas.guiado ? botonH('volver', `${ico('espadas')}Jugar con mi equipo`, '', 'class="go"') : c.yo >= 0 && s.partida ? botonH('revancha', `${ico('espadas')}${c.modo === 'ia' || c.modo === 'privado' ? 'Revancha' : 'Jugar otra vez'}`, '', 'class="go"') : ''}
        ${botonH('repeticion', `${ico('play')}Ver repetición`, c.id, 'class="ar-sec"')}${botonH('volver', `${ico('atras')}Volver a la sala`, '', 'class="ar-sec"')}</div></section>`
     }
-    return modo === 'observar' ? `<div class="ar-mira"><p>${c.fase === 'entre' ? 'Descanso entre partidas.' : 'Estás viendo el combate en directo.'}</p>${botonH('volver', `${ico('atras')}Dejar de observar`, '', 'class="ar-sec"')}</div>` : c.fase === 'entre' ? '<div class="ar-mira"><p>La siguiente partida empieza enseguida.</p></div>' : ''
+    if (modo !== 'observar') return c.fase === 'entre' ? '<div class="ar-mira"><p>La siguiente partida empieza enseguida.</p></div>' : ''
+    const t = cronica.turnos.at(-1)
+    return `<div class="ar-mira"><p>${c.fase === 'entre' ? 'Descanso entre partidas.' : 'Estás viendo el combate en directo.'}</p><div class="ar-narra">${t ? `<p>${e(t.titulo)}</p>` + t.l.map((x) => `<p>${e(x)}</p>`).join('') : ''}</div>${botonH('volver', `${ico('atras')}Dejar de observar`, '', 'class="ar-sec"')}</div>`
   }
   function mandosRep(s) {
     const { pasos } = s.rep
@@ -1927,7 +1929,7 @@ const VistaArena = (() => {
         st = nav && getComputedStyle(nav)
       const z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1
       const arriba = st && ['fixed', 'sticky'].includes(st.position) && st.display !== 'none' ? (parseFloat(st.top) || 0) + nav.offsetHeight + 10 : 10
-      p.style.setProperty('--ar-alto', Math.max(520, Math.floor(innerHeight / z - arriba - 14)) + 'px')
+      p.style.setProperty('--ar-alto', Math.max(520, Math.min(p.offsetWidth * 0.56, Math.floor(innerHeight / z - arriba - 14))) + 'px')
       // La primera vez que se ve un combate, se coloca entero en pantalla. Después ya no se mueve.
       if (vistaClave !== p.dataset.clave) requestAnimationFrame(() => scrollTo({ top: Math.max(0, p.getBoundingClientRect().top + scrollY - arriba * z), behavior: 'instant' }))
     }
@@ -1941,7 +1943,7 @@ const VistaArena = (() => {
     for (const b of $$('.ar-mov > b, .ar-ord b, .ar-placa-cab b, .ar-e4 b, .ar-hueco b, .ar-vs-f b, .ar-banco b, .ar-obj b, .ar-fin-m dd, .ar-mega b')) {
       b.style.fontSize = ''
       let t = parseFloat(getComputedStyle(b).fontSize)
-      while (t > 9 && (b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 2)) b.style.fontSize = (t -= 0.5) + 'px'
+      while (t > 8 && (b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 2)) b.style.fontSize = (t -= 0.5) + 'px'
     }
   }
   let medidor

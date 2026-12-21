@@ -134,6 +134,7 @@ const EMPIEZA = {
 const TERMINA = {
   confusion: ' ya no está confuso', substitute: ': su sustituto se rompe', taunt: ' se libra de la Mofa', encore: ' ya puede cambiar de movimiento', disable: ' recupera su movimiento',
   futuresight: ' recibe el ataque previsto', doomdesire: ' recibe el ataque previsto', leechseed: ' se libra de las Drenadoras', attract: ' ya no está enamorado',
+  healblock: ' ya puede curarse', torment: ' se libra del Tormento', throatchop: ' ya puede usar movimientos de sonido', magnetrise: ' deja de levitar', syrupbomb: ' se quita el caramelo', embargo: ' ya puede usar su objeto',
   slowstart: ' ya rinde al máximo', stockpile: ' gasta sus reservas', uproar: ' se calma',
 }
 const DANA = {

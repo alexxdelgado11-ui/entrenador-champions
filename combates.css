@@ -1948,17 +1948,19 @@
 
 /* ----- Entrenadores ----- */
 #arena .ar-avatar {
+  position: relative;
   overflow: hidden;
   background: linear-gradient(160deg, #cfe0ff, #b7a2f3);
   box-shadow: 0 0 0 2px var(--pri);
 }
 #arena .ar-avatar img {
-  width: 118%;
-  height: 118%;
+  position: absolute;
+  top: -3%;
+  left: 50%;
+  width: 172%;
+  height: 172%;
   max-width: none;
-  object-fit: contain;
-  object-position: 50% 20%;
-  translate: 0 8%;
+  translate: -50% 0;
 }
 #arena .ar-avatar-xl {
   box-shadow: 0 0 0 3px var(--lima);
@@ -2249,7 +2251,7 @@ html.ar-inmersivo main {
   mask-image: radial-gradient(90% 90% at 80% -10%, #000, transparent 75%);
 }
 #arena .ar-clima-lluvia {
-  background: linear-gradient(#10264a99, #17335c55);
+  background: linear-gradient(#10264a80, #17335c38);
 }
 #arena .ar-clima-lluvia > i {
   background:
@@ -2263,7 +2265,7 @@ html.ar-inmersivo main {
   mask-position: 0 29px;
 }
 #arena .ar-clima-arena {
-  background: linear-gradient(#c79a5a66, #a9763a80);
+  background: linear-gradient(#c79a5a5c, #a9763a4d);
 }
 #arena .ar-clima-arena > i:first-child {
   background: repeating-linear-gradient(176deg, transparent 0 14px, #f5dcaa2e 14px 17px, transparent 17px 41px);
@@ -3690,6 +3692,12 @@ html[data-modo='dark'] #arena .ar-ord[aria-pressed='true'] {
 }
 #arena .ar-mira {
   text-align: center;
+  align-content: stretch;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 300px;
+}
+#arena .ar-mira .ar-narra {
+  text-align: left;
 }
 #arena .ar-rep-m {
   height: 340px;
@@ -4169,7 +4177,11 @@ html[data-modo='dark'] #arena .ar-ord[aria-pressed='true'] {
 /* ----- Ordenador: campo a la izquierda y mando a la derecha ----- */
 @media (min-width: 980px) and (min-height: 521px) {
   body main#cont:has(#arena .ar-juego) {
-    max-width: min(1560px, 97vw);
+    width: min(1560px, calc(100% - 28px));
+    max-width: none;
+    margin-inline: auto;
+    padding-inline: 0;
+    box-sizing: border-box;
   }
   #arena .ar-mando:is([data-vista='objetivo'], [data-vista='resumen']) .ar-m-cuerpo {
     height: auto;
@@ -4250,7 +4262,8 @@ html[data-modo='dark'] #arena .ar-ord[aria-pressed='true'] {
   #arena .ar-fase-v {
     font-size: 15px;
   }
-  #arena .ar-rep-m {
+  #arena .ar-rep-m,
+  #arena .ar-mira {
     height: auto;
   }
   #arena .ar-fin {
@@ -4465,7 +4478,8 @@ html[data-modo='dark'] #arena .ar-ord[aria-pressed='true'] {
   #arena .ar-m-pista {
     display: none;
   }
-  #arena .ar-rep-m {
+  #arena .ar-rep-m,
+  #arena .ar-mira {
     height: 100%;
   }
   /* Selección en tres zonas: rival, tus seis y el orden con su botón. */
