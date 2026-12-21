@@ -57,7 +57,8 @@
 #pa.vertical .pa-ley{left:10px;top:auto;bottom:54px;width:auto}
 /* El clima o el campo sube o baja ese golpe */
 #pa .pa-mov em,#pa .pa-ref em{position:relative}
-#pa em.pa-mas::after,#pa em.pa-menos::after{content:'▲';position:absolute;right:-3px;top:-1px;font-size:14px;line-height:1;color:#c1fa58;text-shadow:0 0 3px #0c061e,0 0 2px #0c061e}
+/* Etiqueta oscura en la esquina: se ve igual sobre una casilla verde, roja o naranja, y no tapa el número */
+#pa em.pa-mas::after,#pa em.pa-menos::after{content:'▲';position:absolute;right:-5px;top:-5px;padding:1px 2px;border-radius:4px;background:#0c061e;font-size:10px;line-height:1;font-weight:700;color:#c1fa58}
 #pa em.pa-menos::after{content:'▼';color:#ff8fa2}
 #pa .pa-vel b{text-align:center;color:#cfc6e6}
 #pa .pa-vel em.tu{color:#c1fa58}

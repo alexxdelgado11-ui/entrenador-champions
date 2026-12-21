@@ -155,3 +155,15 @@ test('siempre hay de 3 a 5 claves y ninguna frase sale rota',()=>{
 test('la partida guarda el fallo y los PS distintos al pasarla a otro dispositivo',async()=>{
  const p=jugada(),u=await ctx.Partidas.enlace([p]),[q]=await ctx.Partidas.abre(u);assert.equal(q.ev.filter(e=>e.f&&e.q==='m').length,p.ev.filter(e=>e.f&&e.q==='m').length);assert.equal(q.ev.length,p.ev.length);assert.equal(ctx.Partidas.mete([q]).length,1)
 });
+// El daño del panel cuenta todo lo que hay en el campo: cada efecto cambia el golpe en la proporción del juego (con un poco de margen por el redondeo)
+test('el clima, los campos, las pantallas, Refuerzo, los cambios y la quemadura cambian el daño lo que toca',()=>{
+ const set=s=>ctx.limpio({s,i:'',a:ctx.P[s].a[0],n:'Hardy',m:[],p:[0,0,0,0,0,0]}),f=o=>({w:o.w,t:o.t,[o.pan?'uno':'sg']:!!o.sg,A:{hp:100,mg:0,bo:o.boA,st:o.st,hh:o.hh},B:{hp:100,mg:0,bo:o.boB,rf:o.rf,lz:o.lz,av:o.av}});
+ const media=(a,d,k,o)=>{const r=ctx.golpe(set(a),set(d),k,f(o));return r?(r.l+r.h)/2:0},T=2732/4096;
+ for(const [q,a,d,k,o,x] of [['Sol baja el agua','Basculegion','Incineroar','wavecrash',{w:'Sun'},.5],['Sol sube el fuego','Incineroar','Garchomp','flareblitz',{w:'Sun'},1.5],['Lluvia sube el agua','Basculegion','Incineroar','wavecrash',{w:'Rain'},1.5],['Lluvia baja el fuego','Incineroar','Garchomp','flareblitz',{w:'Rain'},.5],
+  ['Arena protege a la roca del especial','Hatterene','Tyranitar','dazzlinggleam',{w:'Sand',sg:1},2/3],['Nieve protege al hielo del físico','Garchomp','Glalie','dragonclaw',{w:'Snow'},2/3],['Campo de Hierba sube la planta','Rillaboom','Garchomp','woodhammer',{t:'Grassy'},1.3],['Campo de Hierba baja Terremoto','Garchomp','Incineroar','earthquake',{t:'Grassy',sg:1},.5],
+  ['Campo Eléctrico','Raichu','Incineroar','thunderbolt',{t:'Electric'},1.3],['Campo Psíquico','Hatterene','Garchomp','psychic',{t:'Psychic'},1.3],['Campo de Niebla baja el dragón','Garchomp','Incineroar','dragonclaw',{t:'Misty'},.5],['Campo de Niebla no protege al que vuela','Garchomp','Charizard','dragonclaw',{t:'Misty'},1],
+  ['Reflejo','Garchomp','Incineroar','dragonclaw',{rf:1,pan:1},T],['Pantalla de Luz','Hatterene','Garchomp','psychic',{lz:1,pan:1},T],['Velo Aurora','Garchomp','Incineroar','dragonclaw',{av:1,pan:1},T],['Refuerzo','Garchomp','Incineroar','dragonclaw',{hh:1},1.5],
+  ['Ataque +2','Garchomp','Incineroar','dragonclaw',{boA:[0,2,0,0,0,0]},2],['Def. Esp. rival +2','Hatterene','Garchomp','psychic',{boB:[0,0,0,0,2,0]},.5],['Quemado','Garchomp','Incineroar','dragonclaw',{st:'brn'},.5]]){
+  const sin=media(a,d,k,{sg:o.sg,pan:o.pan}),r=media(a,d,k,o)/sin;assert(Math.abs(r-x)<=.04*x+.02,`${q}: esperado ${x.toFixed(2)}, sale ${r.toFixed(2)}`)}
+ const r=media('Garchomp','Incineroar','earthquake',{})/media('Garchomp','Incineroar','earthquake',{sg:1});assert(Math.abs(r-.75)<.03,'un ataque a varios en dobles: '+r.toFixed(2))
+});

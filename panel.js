@@ -61,6 +61,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
   <p>Para un directo vertical, añade en OBS otra fuente Navegador de 1080 × 480 con la URL <b>${PC}#panel?obs=1&amp;vertical=1</b>.</p></details>
   <details${abierto}><summary>El análisis de tus partidas</summary><p>El mismo lector guarda el registro al acabar cada partida. Abre <a href="#partidas">Partidas</a> y pulsa «Traer las partidas del panel». Desde ahí puedes pasarlas al móvil con un código QR.</p></details>
   <details${abierto}><summary>Si algo falla</summary><p>Revisa el servidor WebSocket y comprueba que «Panel de combate» esté visible en OBS. Si has movido el juego, abre INSTALAR otra vez.</p>
+  <p>Si el panel desaparece a mitad de combate, el lector se ha cerrado. Ábrelo otra vez y el panel vuelve con lo que ya sabía.</p>
   <p>Para corregir un Pokémon, abre <a href="${PC}#panel" target="_blank" rel="noopener">${PC}#panel</a> y tócalo.</p></details>
   <details${abierto}><summary>Cómo quitarlo</summary><p>Abre QUITAR y borra la fuente «Panel de combate» de OBS.</p></details>
   <small><a href="#directos?manual=1">Usar el panel manual</a></small></div>`;
@@ -291,6 +292,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
  async function entrega(p){
   if(video)return video.partida(p);
   for(let k=0;k<5;k++){try{const r=await fetch('/lector/partida',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)});E.guardada=r.ok?1:2;return}catch{await new Promise(r=>setTimeout(r,2000))}}
+  E.guardada=3   // el lector no contesta: que se vea, para no dar la partida por guardada
  }
  // ---------- Medir los golpes: cada bajada de vida se apunta al ataque que la ha hecho. Si hay dudas, no se apunta
  const de=n=>n?E.riv:E.yo,vivos=n=>E.act[n].filter(i=>i!=null&&de(n)[i]?.ps>0);
@@ -859,7 +861,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
   if(E.raro!=null)ef.push(`<span class="raro">Espacio Raro · ${tur(falta(E.raro,5))}</span>`);
   if(v.length===2)ef.push(`<span class="tu">Viento Afín · tú ${falta(E.viento[0],4)} · <span class="el">rival ${falta(E.viento[1],4)}</span></span>`);
   else if(v.length)ef.push(`<span class="${v[0]?'el':'tu'}">Viento Afín ${v[0]?'rival':'tuyo'} · ${tur(falta(E.viento[v[0]],4))}</span>`);
-  ef.push(...mas0);if(E.hecho&&E.guardada)ef.push(`<span class="tu">${E.guardada===1?'✓ Partida guardada':'Actualiza el lector para guardar las partidas'}</span>`);
+  ef.push(...mas0);if(E.hecho&&E.guardada)ef.push(E.guardada===1?'<span class="tu">✓ Partida guardada</span>':`<span class="el">${E.guardada===3?'No se ha podido guardar la partida':'Actualiza el lector para guardar las partidas'}</span>`);
   return ef.length?`<p>${ef.join('')}</p>`:''
  }
  function orden(yo,Y,riv,X){
@@ -932,7 +934,10 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
   history.replaceState(history.state,'','#panel');
   if(l.length)post('equipos',l)
  }
- let ocupado=false;
+ let ocupado=false,ultFoto=Date.now();const CALLA='El lector no manda imágenes. Comprueba que sigue abierto.';
+ // El lector manda una foto cada segundo, también en los menús. Si deja de llegar (se ha cerrado o colgado), el panel no se queda congelado en el directo:
+ // se oculta y, en cuanto vuelven las fotos, sale otra vez con lo que ya sabía. Las fotos perdidas cuentan como turno a ciegas
+ const vigila=setInterval(()=>{if(fin||Date.now()-ultFoto<20000||E.fase==='n')return;E.fase='n';E.ciego=true;aviso=CALLA;pinta()},5000);
  function conecta(){
   es=new EventSource('/lector/eventos');
   es.onerror=()=>{aviso='Sin conexión con el lector. Vuelvo a intentarlo…';if(!obs)mesa()};
@@ -942,10 +947,10 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
    else if(m.t==='equipos')abreEquipos(m.equipos);
    else if(m.t==='aviso')aviso=m.texto;
    else if(m.t==='corregir')corrige(m);
-   else if(m.t==='foto'){if(ocupado)return;ocupado=true;try{await foto(m);if(obs)post('estado',E)}catch(x){console.error(x)}ocupado=false}
+   else if(m.t==='foto'){ultFoto=Date.now();if(aviso===CALLA)aviso='';if(ocupado)return;ocupado=true;try{await foto(m);if(obs)post('estado',E)}catch(x){console.error(x)}ocupado=false}
    if(!fin)pinta()
   }
  }
  conecta();
- return ()=>{fin=true;es?.close();root.innerHTML=''}
+ return ()=>{fin=true;clearInterval(vigila);es?.close();root.innerHTML=''}
 }
