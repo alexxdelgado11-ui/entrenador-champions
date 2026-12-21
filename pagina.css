@@ -2287,3 +2287,7 @@ html:not(.solo-obs,.solo-mando,.en-vivo,.solo-panel,.presentacion) body[data-tab
  #tiposEq{max-width:none;grid-template-columns:1fr 1fr;gap:8px}
 
 }
+
+/* Mi caja: colores de naturaleza sobre las dos franjas moradas. */
+.statsCaja>div:has(.marcaNat.sube)>:is(span,b){color:#ffccd2}
+.statsCaja>div:has(.marcaNat.baja)>:is(span,b){color:#a6e4ff}
