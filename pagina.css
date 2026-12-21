@@ -2023,11 +2023,24 @@ html:not(.solo-obs,.solo-mando,.en-vivo,.solo-panel,.presentacion) body[data-tab
 
 /* Barra principal con siete apartados: cada botón ocupa lo que mide su nombre, así caben todos sin cortarse */
 #nav button,#nav [data-n=copiar]{flex:1 1 auto;min-width:0}
-@media(max-width:759px){#nav button,#nav [data-n=copiar]{min-width:44px;font-size:12px;letter-spacing:-.025em;padding-inline:0}#nav [data-n=torneos]{flex-basis:44px}#nav button span{white-space:normal;line-height:1.1;overflow-wrap:anywhere}}
-/* «Calculadora de daño» se lee entero, en dos líneas */
-#nav [data-n=dano] span{white-space:normal;overflow:visible;overflow-wrap:normal;word-break:normal;line-height:1.05;text-align:center}
-@media(max-width:759px){#nav [data-n=dano]{flex-shrink:0;max-width:calc(100% - 264px);grid-template-columns:minmax(0,1fr)}#nav [data-n=dano] span{width:min-content;max-width:100%;word-break:keep-all;overflow-wrap:break-word}}
-@media(max-width:350px){#nav button{padding-inline:0}:root body[data-tab] #nav{padding-inline:1px}}
+#nav .dano-corto{display:none}
+@media(min-width:760px){
+ #nav [data-n=dano] span{white-space:normal;overflow:visible;overflow-wrap:normal;word-break:normal;line-height:1.05;text-align:center}
+}
+@media(max-width:759px){
+ #nav button,#nav [data-n=copiar]{
+  grid-template-rows:24px auto;align-content:center;align-items:center;
+  min-width:0;padding-inline:0;font-size:clamp(10px,3vw,12px);letter-spacing:-.025em
+ }
+ #nav button span{white-space:nowrap;line-height:1.2}
+ #nav [data-n=dano] span:first-of-type{display:none}
+ #nav button:hover{transform:none}
+ #nav .dano-corto{display:block}
+ #co .grid:has(>[data-pl]){grid-template-columns:repeat(2,minmax(0,1fr))}
+ #co>.grid{scroll-margin-top:12px}
+ #co .paginas-co{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;font-size:13px;font-variant-numeric:tabular-nums}
+ #co .paginas-co button{padding-inline:4px;min-height:44px}
+}
 
 /* ===== Fichas de Pokémon (antes ficha.css) ===== */
 /* Mi equipo */
