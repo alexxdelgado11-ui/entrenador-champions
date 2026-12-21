@@ -838,26 +838,22 @@ function miniatura9(v){
 const enlacesVideo=v=>(v.equipos||[]).map(e=>`<a class="bt" href="#eq-${esc(e.id)}">Ver equipo · <span data-nt>${esc(e.codigo||e.autor)}</span></a>`).join('');
 const vidH=v=>`<article class="box vi"><a class="vl" href="${esc(v.enlace)}" target="_blank" rel="noopener"><span class="foto9">${miniatura9(v)}<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="38"/><path d="M32 24l26 16-26 16z"/></svg></span><b data-nt>${esc(txe(v,'titulo'))}</b></a><span class="row">${v.pais?paisT(v.pais):''}<small>${canalH(v.canal)} · ${v.fecha?`<span data-nt>${fd(v.fecha)}</span>`:'<span>Fecha pendiente</span>'}${v.idioma?` · <span>En ${esc(v.idioma)}</span>`:''}</small></span>${enlacesVideo(v)}</article>`;
 const nomT=n=>LG==='es'?n.split(' / ')[0]:n.split(' / ').pop();
-const destaca=()=>(NV.destacados||[]).filter(o=>{const s=busca(o.pokemon);return s&&o.movimientos?.every(m=>P[s].m.includes(D.mk.indexOf(kde(D.moves,m))))}).map(o=>{const s=busca(o.pokemon);return s&&{o,x:deIA({pokemon:o.pokemon,objeto:o.objeto,habilidad:o.habilidad,naturaleza:o.naturaleza,movimientos:o.movimientos,puntos:o.puntos})}}).filter(x=>x&&x.x);
 let destacados7;
 function seleccionInicio(){
  if(destacados7)return destacados7;
- const vistos=new Map(),especies=new Set();
+ // Cada forma conserva una ficha por combinación, aunque cambie el orden.
+ const sets=new Map(),sinMovimientos=new Map(),conMovimientos=new Set();
  for(const e of M.equipos)for(const [i,x] of e.m.entries()){
-  especies.add(x.s);
-  if(e.faltas[i]?.length!==0||!x.m.every(Boolean)||!NT[x.n])continue;
-  const opciones=vistos.get(x.s)||[];
-  opciones.push({x,o:{fecha:e.fecha,fuente:e.fuente||e.nombre,enlace:e.enlace}});
-  vistos.set(x.s,opciones)
+  const nombre=forma(x).n,movs=x.m.filter(Boolean).sort();
+  const lista=movs.length?sets:sinMovimientos;
+  const clave=movs.length?nombre+'|'+movs.join('|'):nombre;
+  if(movs.length)conMovimientos.add(nombre);
+  const faltas=e.faltas[i];
+  if(lista.get(clave)?.faltas.length<=faltas.length)continue;
+  lista.set(clave,{x,faltas,o:{fecha:e.fecha,fuente:e.fuente||e.nombre,enlace:e.enlace}})
  }
- for(const v of destaca())if(!vistos.has(v.x.s))vistos.set(v.x.s,[v]);
- // Un set semanal es una referencia independiente, nunca se atribuye al jugador.
- for(const k of especies){
-  if(vistos.has(k)||!S[k]?.s.length)continue;
-  const sets=S[k].s.filter(o=>o.m.filter(Boolean).length===4&&o.i&&NT[o.n]);
-  if(sets.length)vistos.set(k,sets.map(o=>({x:aSet(k,o),o:{motivo:'Set de referencia semanal',fecha:window.SETS_FECHA,fuente:o.f?.join(', ')||'Sets semanales'}})))
- }
- const ronda=[...vistos.values()].map(l=>l[hoy%l.length]);
+ const ronda=[...sets.values()];
+ for(const [nombre,v] of sinMovimientos)if(!conMovimientos.has(nombre))ronda.push(v);
  for(let i=ronda.length-1;i>0;i--){
   const j=Math.floor(Math.random()*(i+1));[ronda[i],ronda[j]]=[ronda[j],ronda[i]]
  }
@@ -922,8 +918,8 @@ function rotaciones(){
   if(!leyendo(videos)&&!leyendo(canales)&&canales.getBoundingClientRect().bottom>0){turno+=2;pintar()}
  },30000)
 }
-function tDest(){const z=$('#i-d'),L=seleccionInicio();if(!z)return;if(!L.length){z.remove();return}U.de=((U.de??ls.g('vis',0))+L.length)%L.length;const {o,x}=L[U.de];
- z.innerHTML=`<span class="gra">${fx(x,104)}</span><div class="set"><small>Set destacado</small><strong data-nt>${esc(nomx(x))}</strong><p data-nt>${esc(txe(o,'motivo')||'')}</p><span>${x.m.filter(Boolean).map(k=>`<em style="--c:${TY[D.moves[k].t][1]}">${cati(D.moves[k].c)}${imT(D.moves[k].t)}${esc(mov(k))}${prioridades(k)}</em>`).join('')}</span><small>${imO(x.i)}<span data-nt>${esc(obj(x.i))}</span> · <span data-nt>${NT[x.n][0]}</span></small>${fuenteH(o.fuente,o.enlace,o.fecha)}<span class="row"><button class="go" id="i-caja">Guardar en Mi caja</button><button id="i-ds">Ver sus sets</button><button class="fl" id="i-d1" aria-label="Set anterior">‹</button><button class="fl" id="i-d2" aria-label="Set siguiente">›</button></span></div>`;
+function tDest(){const z=$('#i-d'),L=seleccionInicio();if(!z)return;if(!L.length){z.remove();return}U.de=((U.de??ls.g('vis',0))+L.length)%L.length;const {o,x,faltas}=L[U.de];
+ z.innerHTML=`<span class="gra">${fx(x,104)}</span><div class="set"><small>Set destacado</small><strong data-nt>${esc(nomx(x))}</strong><p data-nt>${esc(faltas.includes('movimientos')?(x.m.some(Boolean)?'Movimientos publicados (lista parcial)':'Sin movimientos publicados'):'')}</p><span>${x.m.filter(Boolean).map(k=>`<em style="--c:${TY[D.moves[k].t][1]}">${cati(D.moves[k].c)}${imT(D.moves[k].t)}${esc(mov(k))}${prioridades(k)}</em>`).join('')}</span><small>${faltas.includes('objeto')?'Objeto pendiente':imO(x.i)+esc(obj(x.i))} · <span data-nt>${faltas.includes('naturaleza')?'Naturaleza pendiente':NT[x.n][0]}</span></small>${fuenteH(o.fuente,o.enlace,o.fecha)}<span class="row"><button class="go" id="i-caja">Guardar en Mi caja</button><button id="i-ds">Ver sus sets</button><button class="fl" id="i-d1" aria-label="Set anterior">‹</button><button class="fl" id="i-d2" aria-label="Set siguiente">›</button></span></div>`;
  const boton=$('#i-caja'),set=limpio(x),sets=setsCaja();
  const existe=sets.some(y=>JSON.stringify(y)===JSON.stringify(set));
  const guardado=()=>{boton.classList.add('enCaja');boton.textContent='✓ Ver en Mi caja';boton.onclick=()=>miCaja4(set)};
