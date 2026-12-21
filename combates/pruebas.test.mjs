@@ -5,7 +5,7 @@ import { once } from 'node:events'
 import { createServer } from 'node:http'
 import { entorno } from './entorno-prueba.mjs'
 import { crear, decidir, vista, ia, reloj } from './motor.mjs'
-import { generar, validar, eficacia } from './catalogo.mjs'
+import { generar, validar, eficacia, criaturas } from './catalogo.mjs'
 import { verificar } from './red.mjs'
 
 const reglas = { hoja: 'CTS', bo: 1, seleccion: 45, turno: 30, duracion: 600, transformacion: true }
@@ -24,7 +24,7 @@ test('100 equipos legales y partidas completas, hojas sin datos privados', () =>
   for (let i = 0; i < 100; i++) {
     const g = preparar()
     for (const s of g.lados) validar(s.equipo)
-    assert.deepEqual(Object.keys(vista(g, 0).lados[1].equipo[5]), ['nombre', 'tipo'])
+    assert.deepEqual(Object.keys(vista(g, 0).lados[1].equipo[5]), ['nombre', 'tipos'])
     while (g.fase !== 'fin' && g.turno < 80) {
       const lado = g.pendientes[0] ? 1 : 0
       decidir(g, lado, g.version, ia(g, lado), 2)
@@ -32,7 +32,7 @@ test('100 equipos legales y partidas completas, hojas sin datos privados', () =>
         assert(!s.banco && !s.elegidos)
         assert(
           s.equipo.every(
-            (x) => !('ps' in x || 'stats' in x || 'ev' in x || 'iv' in x || 'naturaleza' in x),
+            (x) => !('ps' in x || 'stats' in x || 'puntos' in x || 'naturaleza' in x),
           ),
         )
       }
@@ -40,73 +40,78 @@ test('100 equipos legales y partidas completas, hojas sin datos privados', () =>
     assert.equal(g.fase, 'fin')
   }
 })
-test('prioridad, ataques múltiples, protección, cambio, transformación y tiempos', () => {
+// Pone a mano un Pokémon real con sus datos, para probar reglas concretas.
+const poner = (x, nombre, movs, extra = {}) => {
+  const c = criaturas[nombre]
+  Object.assign(x, { nombre, tipos: c.tipos, movs, mod: {}, estado: '', hab: null, obj: null, ...extra })
+  x.stats = c.base.map((b, i) => (i ? b + 20 : b + 75))
+  x.ps = x.stats[0]
+}
+test('datos reales de Champions: tipos dobles, eficacias y puntos', () => {
+  assert.equal(eficacia('Eléctrico', ['Agua', 'Volador']), 4)
+  assert.equal(eficacia('Tierra', ['Fuego', 'Volador']), 0)
+  assert.equal(eficacia('Fuego', ['Planta', 'Acero']), 4)
+  assert.deepEqual(criaturas.Garchomp.tipos, ['Dragón', 'Tierra'])
+  for (const c of Object.values(criaturas)) assert(c.tipos.length && c.base.length === 6)
+  assert.throws(() => validar(generar().map((x, i) => (i ? x : { ...x, puntos: [32, 32, 32, 0, 0, 0] }))))
+  assert.throws(() => validar(generar().map((x, i) => (i ? x : { ...x, movs: ['Transformación', ...x.movs.slice(1)] }))))
+})
+test('prioridad, ataques en área, protección, clima, campo, inmunidad y tiempos', () => {
   const g = preparar()
   const a = g.lados[0].equipo,
     b = g.lados[1].equipo
-  for (const x of [...a, ...b]) {
-    x.movs = ['Ráfaga de Marea', 'Amparo', 'Sembrar', 'Mediodía']
-    x.objeto = 'Lente'
-  }
-  a[0].stats[3] = 165
-  a[0].forma = 'Marea'
-  b[1].stats[4] = 130
-  const orden = [{ mov: 0, forma: true }, { mov: 3 }]
+  poner(a[0], 'Charizard', ['Onda Ígnea', 'Protección', 'Día Soleado', 'Lanzallamas'])
+  poner(a[1], 'Venusaur', ['Bomba Lodo', 'Protección', 'Campo de Hierba', 'Energibola'])
+  poner(b[0], 'Garchomp', ['Terremoto', 'Protección', 'Garra Dragón', 'Roca Afilada'])
+  poner(b[1], 'Scizor', ['Puño Bala', 'Protección', 'Tijera X', 'Ala de Acero'])
+  a[0].forma = 'Volador'
+  const rng = () => 0.5
   assert.throws(() => decidir(g, 0, 2, [{ cambio: 2 }, { cambio: 2 }], 2))
-  assert.throws(() =>
-    decidir(
-      g,
-      0,
-      2,
-      [
-        { mov: 0, forma: true },
-        { mov: 2, forma: true },
-      ],
-      2,
-    ),
-  )
-  decidir(g, 0, 2, orden, 2)
-  decidir(g, 1, 2, [{ mov: 1 }, { mov: 2 }], 2, () => 0.5)
-  assert.equal(b[0].ps, b[0].stats[0])
-  assert(b[1].ps < b[1].stats[0])
+  assert.throws(() => decidir(g, 0, 2, [{ mov: 0, forma: true }, { mov: 3, obj: 0, forma: true }], 2))
+  decidir(g, 0, 2, [{ mov: 2 }, { mov: 2 }], 2)
+  decidir(g, 1, 2, [{ mov: 1 }, { mov: 0, obj: 0 }], 2, rng)
+  assert(g.log.indexOf('Scizor usa Puño Bala') < g.log.indexOf('Charizard usa Día Soleado'))
+  assert(a[0].ps < a[0].stats[0])
   assert.equal(g.clima.nombre, 'sol')
-  assert.equal(g.terreno.nombre, 'pradera')
-  assert.throws(() => decidir(g, 0, 3, orden, 3))
-  decidir(g, 0, 3, [{ cambio: 2 }, { cambio: 3 }], 3)
-  decidir(g, 1, 3, [{ mov: 2 }, { mov: 3 }], 3)
-  assert.deepEqual(g.lados[0].campo, [2, 3])
-  decidir(g, 0, 4, [{ mov: 2 }, { mov: 3 }], 4)
+  assert.equal(g.terreno.nombre, 'hierba')
+  decidir(g, 0, 3, [{ mov: 0, forma: true }, { mov: 1 }], 3)
+  decidir(g, 1, 3, [{ mov: 0 }, { mov: 1 }], 3, rng)
+  assert(a[0].transformado)
+  assert(g.log.includes('Charizard es inmune'))
+  assert(g.log.includes('Venusaur se protege'))
+  assert(g.log.includes('Scizor se protege'))
+  assert(b[0].ps < b[0].stats[0])
+  decidir(g, 0, 4, [{ mov: 1 }, { mov: 1 }], 4)
   assert(reloj(g, 40000))
   assert.equal(g.ganador, 0)
-  assert.equal(eficacia('Rayo', 'Roca'), 0)
 })
-test('veneno, crítico, fallo, cambios de estadísticas y relevo', () => {
+test('estados, crítico, fallo, cambios de estadísticas y relevo', () => {
   const g = preparar()
   const a = g.lados[0].equipo,
     b = g.lados[1].equipo
-  for (const x of [...a, ...b]) x.movs = ['Esporas', 'Enfoque', 'Pulso de Marea', 'Polvo']
-  const pasar = [{ mov: 1 }, { mov: 1 }]
-  const turno = (orden, n) => {
+  poner(a[0], 'Gengar', ['Fuego Fatuo', 'Bola Sombra', 'Protección', 'Onda Certera'])
+  poner(a[1], 'Gardevoir', ['Fuerza Lunar', 'Brillo Mágico', 'Protección', 'Psíquico'])
+  poner(b[0], 'Gyarados', ['Cascada', 'Danza Dragón', 'Protección', 'Colmillo Hielo'])
+  poner(b[1], 'Snorlax', ['Golpe Cuerpo', 'Terremoto', 'Protección', 'Fuerza Bruta'])
+  const turno = (orden, n, contra = [{ mov: 1 }, { mov: 2 }]) => {
     decidir(g, 0, g.version, orden, 3)
-    decidir(g, 1, g.version, pasar, 3, () => n)
+    decidir(g, 1, g.version, contra, 3, () => n)
   }
-  turno(
-    [
-      { mov: 0, obj: 0 },
-      { mov: 3, obj: 1 },
-    ],
-    0.1,
-  )
-  assert.equal(b[0].estado, 'veneno')
-  assert.equal(b[1].mod.puntería, -1)
-  assert.equal(b[0].mod[3], 1)
-  a[0].objeto = 'Ascua'
-  a[0].mod.puntería = -2
-  turno([{ mov: 2, obj: 1 }, { mov: 1 }], 0.999)
-  assert(g.log.some((l) => l.includes('Fallo')))
+  turno([{ mov: 0, obj: 0 }, { mov: 2 }], 0.1)
+  assert.equal(b[0].estado, 'quemadura')
+  assert.equal(b[0].mod[1], 1)
+  assert.equal(b[0].mod[5], 1)
+  const antes = b[0].ps
+  turno([{ mov: 1, obj: 0 }, { mov: 2 }], 0.999)
+  assert(b[0].ps < antes)
+  a[0].mod.puntería = -6
+  turno([{ mov: 3, obj: 1 }, { mov: 2 }], 0.99)
+  assert(g.log.includes('Fallo frente a Snorlax'))
+  a[0].mod.puntería = 0
   b[1].ps = 1
-  turno([{ mov: 2, obj: 1 }, { mov: 1 }], 0)
+  turno([{ mov: 3, obj: 1 }, { mov: 2 }], 0, [{ mov: 1 }, { mov: 0, obj: 0 }])
   assert(g.log.some((l) => l.includes('crítico')))
+  assert(g.log.includes('Snorlax cae'))
   assert.equal(g.fase, 'relevo')
   decidir(g, 1, g.version, [null, { cambio: 3 }], 5)
   assert.equal(g.lados[1].campo[1], 3)
@@ -175,7 +180,7 @@ test(
     assert((await a('entrar', cfgPartida)).sala)
     const id = (await b('entrar', cfgPartida)).combate.id
     assert.equal((await z('directos'))[0].id, id)
-    assert.deepEqual(Object.keys((await z('observar', { id })).lados[0].equipo[0]), ['nombre', 'tipo'])
+    assert.deepEqual(Object.keys((await z('observar', { id })).lados[0].equipo[0]), ['nombre', 'tipos'])
     await assert.rejects(z('orden', { id, orden: elegir, version: 1 }))
     await assert.rejects(a('orden', { id, orden: [0, 0, 1, 2], version: 1 }))
     const sel = { id, orden: elegir, version: 1 }

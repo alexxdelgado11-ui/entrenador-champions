@@ -41,6 +41,15 @@ async function foto(p, k) {
   if (process.env.CAPTURAS) await p.screenshot({ path: process.env.CAPTURAS + '/' + k + ancho + '.png' })
   console.log(k, ancho, d)
 }
+// Da una orden a cada Pokémon con los botones: primer movimiento disponible y, si pide objetivo, el primero.
+async function ordenar(p) {
+  for (const pestaña of await p.locator('#arena .ar-paso-t').all()) {
+    await pestaña.click()
+    await p.locator('#arena .ar-paso-p:not([hidden]) .ar-mov:not([disabled])').first().click()
+    const obj = p.locator('#arena .ar-paso-p .ar-objetivos:not([hidden]) .ar-obj').first()
+    if (await obj.isVisible().catch(() => false)) await obj.click()
+  }
+}
 async function abrir(ancho, nombre) {
   await env.cuenta(nombre)
   const p = await navegador.newPage({
@@ -148,13 +157,13 @@ try {
     await accion(p, 'confirmar').click()
   }
   for (const p of [a, b]) {
-    await campo(p, 'accion0').waitFor()
+    await p.locator('#arena .ar-paso-t').first().waitFor()
     await foto(p, 'turno')
-    for (const i of [0, 1]) await campo(p, 'accion' + i).selectOption({ index: 1 })
+    await ordenar(p)
     await accion(p, 'confirmar').click()
     if (p === a) {
       await accion(p, 'anular').click()
-      for (const i of [0, 1]) await campo(p, 'accion' + i).selectOption({ index: 1 })
+      await ordenar(p)
       await accion(p, 'confirmar').click()
     }
   }
@@ -164,7 +173,7 @@ try {
     .first()
     .waitFor()
   await b.reload()
-  await b.getByText('Tiempo, espectador y rendición').click()
+  await b.getByText('Compartir y rendición').click()
   await accion(b, 'rendir').click()
   await accion(a, 'volver').click()
   await accion(a, 'clasificacion').click()

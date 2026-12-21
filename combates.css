@@ -3781,3 +3781,1252 @@
 #arena section[hidden] {
   display: none;
 }
+
+/* =====================================================================
+   Combate de un vistazo (diciembre 2026). Lo de abajo manda sobre lo anterior.
+   Pokémon reales con sus imágenes, campo + mando en una sola pantalla y turnos plegables.
+   ===================================================================== */
+
+/* ----- Imágenes de los Pokémon ----- */
+#arena .ar-pk {
+  display: grid;
+  place-items: end center;
+  width: 100%;
+  height: 100%;
+}
+#arena .ar-pk img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  image-rendering: auto;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+#arena .ar-sprite .ar-pk img {
+  width: 100%;
+  height: 100%;
+}
+#arena .ar-pk-espalda img {
+  transform: scaleX(-1);
+}
+#arena .ar-mini .ar-pk {
+  place-items: center;
+}
+#arena .ar-mini .ar-pk img {
+  width: 100%;
+  height: 100%;
+}
+#arena .ar-hueco-img {
+  display: grid;
+  place-items: center;
+  width: 78%;
+  aspect-ratio: 1;
+  margin: auto;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--t, #8c7ab8) 35%, #ffffff22);
+  border: 2px dashed color-mix(in srgb, var(--t, #8c7ab8) 70%, #fff);
+  color: #fff;
+  font-weight: 800;
+  font-size: clamp(11px, 40%, 40px);
+  text-shadow: 0 1px 2px #0008;
+}
+
+/* ----- Tipos, marcas de pendiente y avisos ----- */
+#arena .ar-tipo-c {
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--t);
+  border: 1.5px solid #ffffffcc;
+  box-shadow: 0 1px 2px #0006;
+}
+#arena .ar-placa .ar-tipo-c {
+  margin-left: 0;
+  padding: 0;
+}
+#arena .ar-placa-cab .ar-tipo-c:first-of-type {
+  margin-left: auto;
+}
+#arena .ar-pend {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 6px;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.6;
+  color: #6b4a00;
+  background: #ffe39a;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+#arena .ar-pend-t {
+  color: #ffd76a;
+  font-style: italic;
+}
+#arena .ar-nota-mal {
+  margin: 6px 0 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 13px;
+  background: color-mix(in srgb, var(--mal) 12%, var(--soft));
+  border: 1px solid color-mix(in srgb, var(--mal) 40%, transparent);
+}
+
+/* ----- Barras de estadísticas y ficha de especie ----- */
+#arena .ar-barras {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  font-size: 12px;
+}
+#arena .ar-barras > div {
+  display: grid;
+  grid-template-columns: 5.2em minmax(0, 1fr) 2.6em;
+  align-items: center;
+  gap: 6px;
+}
+#arena .ar-barras dt {
+  color: var(--mut);
+  font-weight: 700;
+}
+#arena .ar-barras dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+#arena .ar-barras .ar-barra {
+  height: 7px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--line) 70%, transparent);
+  overflow: hidden;
+}
+#arena .ar-barras .ar-barra i {
+  display: block;
+  height: 100%;
+  border-radius: 7px;
+  background: linear-gradient(90deg, #8a6cf0, #5a2be0);
+}
+#arena .ar-barras .sube dt,
+#arena .ar-stat.sube {
+  color: #c2410c;
+}
+#arena .ar-barras .baja dt,
+#arena .ar-stat.baja {
+  color: #1d5fbf;
+}
+#arena .ar-barras .sube .ar-barra i {
+  background: linear-gradient(90deg, #ffb35c, #e9731c);
+}
+#arena .ar-barras .baja .ar-barra i {
+  background: linear-gradient(90deg, #8cc0ff, #3d7bd6);
+}
+#arena .ar-especie {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+#arena .ar-movlista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr));
+  gap: 4px;
+  max-height: 14rem;
+  overflow: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+#arena .ar-movlista li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border-radius: 8px;
+  border-left: 4px solid var(--t, var(--line));
+  background: color-mix(in srgb, var(--t, var(--line)) 10%, var(--bg));
+}
+
+/* ----- La pantalla del combate: ocupa justo lo visible ----- */
+#arena .ar-pantalla {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: var(--ar-alto, 0);
+  scroll-margin-top: var(--ar-arriba, 8px);
+}
+#arena .ar-combate {
+  gap: 12px;
+}
+
+/* Marcador compacto */
+#arena .ar-marcador {
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-areas: 'a c b' 'r r h';
+  gap: 4px 8px;
+  padding: 6px 8px;
+  border-radius: 14px;
+  background: linear-gradient(100deg, #24104f, #3b1d8a 50%, #24104f);
+  box-shadow: 0 6px 18px #1b0a3d33, inset 0 0 0 1px #ffffff14;
+}
+#arena .ar-mj .ar-avatar {
+  width: 28px;
+  height: 28px;
+  font-size: 16px;
+}
+#arena .ar-mj b {
+  font-size: 13.5px;
+}
+#arena .ar-score {
+  font-size: 19px;
+  line-height: 1.1;
+}
+#arena .ar-fase-v {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #ffffffd0;
+  white-space: nowrap;
+}
+#arena .ar-marcador > .ar-reloj {
+  grid-area: r;
+  font-size: 13px;
+}
+#arena .ar-herr {
+  grid-area: h;
+  display: flex;
+  gap: 4px;
+  justify-content: flex-end;
+  align-items: center;
+}
+#arena .ar-marcador:not(:has(> .ar-reloj)) {
+  grid-template-areas: 'a c b' 'h h h';
+}
+#arena .ar-herr > button,
+#arena .ar-herr .ar-ajustes > summary {
+  min-height: 36px;
+  min-width: 36px;
+  padding: 0 9px;
+  gap: 5px;
+  border-radius: 11px;
+  font-size: 13px;
+  font-weight: 700;
+  background: #ffffff1c;
+  border: 1px solid #ffffff22;
+  color: #fff;
+  box-shadow: none;
+}
+#arena .ar-herr > button:hover,
+#arena .ar-herr .ar-ajustes > summary:hover {
+  background: #ffffff30;
+}
+#arena .ar-herr .ar-peligro {
+  background: #ff5c5c26;
+  border-color: #ff8f8f55;
+}
+#arena .ar-herr .ar-ico {
+  width: 17px;
+  height: 17px;
+}
+#arena .ar-herr .ar-ajustes {
+  grid-area: auto;
+}
+@media (max-width: 520px) {
+  #arena .ar-herr > button > span:not(.ar-ico) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  #arena .ar-herr > button {
+    padding: 0;
+    width: 36px;
+    justify-content: center;
+  }
+}
+@media (min-width: 760px) {
+  #arena .ar-marcador {
+    grid-template-columns: minmax(0, 1fr) auto auto auto minmax(0, 1fr) auto;
+    grid-template-areas: 'a r c x b h';
+    gap: 8px 12px;
+    padding: 6px 10px;
+  }
+  #arena .ar-marcador:not(:has(> .ar-reloj)) {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
+    grid-template-areas: 'a c b h';
+  }
+  #arena .ar-marcador > .ar-reloj {
+    width: 150px;
+  }
+}
+
+/* Tablero: en móvil campo arriba y mando abajo; en ordenador, dos columnas */
+#arena .ar-tablero {
+  min-height: 0;
+  gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas: 'campo' 'bajo';
+  align-items: stretch;
+}
+#arena .ar-campo-b {
+  display: block;
+  min-height: 0;
+  height: 100%;
+}
+#arena .ar-bajo {
+  gap: 8px;
+  align-content: start;
+  min-height: 0;
+}
+#arena .ar-tablero:not(.ar-con-mando) .ar-bajo {
+  align-content: end;
+}
+#arena .ar-escena {
+  height: 100%;
+  min-height: 200px;
+  max-height: none;
+  aspect-ratio: auto;
+  border-radius: 16px;
+  container-type: size;
+  /* Rivales a la derecha y arriba, tus Pokémon abajo a la izquierda. Las fichas, en las esquinas libres. */
+  --rs: min(25cqw, 36cqh);
+  --ps: min(30cqw, 47cqh);
+  --hud-h: 54px;
+  --r0x: 49cqw;
+  --r1x: 72cqw;
+  --rpie0: 41cqh;
+  --rpie1: 45cqh;
+  --p0x: 1cqw;
+  --p1x: 25cqw;
+  --ppie0: 5cqh;
+  --ppie1: 2cqh;
+}
+#arena [data-pos='r0'],
+#arena [data-pos='r1'],
+#arena [data-pos='p0'],
+#arena [data-pos='p1'] {
+  top: auto;
+}
+#arena [data-pos='r0'] {
+  left: var(--r0x);
+  bottom: var(--rpie0);
+  width: var(--rs);
+}
+#arena [data-pos='r1'] {
+  left: var(--r1x);
+  bottom: var(--rpie1);
+  width: var(--rs);
+}
+#arena [data-pos='p0'] {
+  left: var(--p0x);
+  bottom: var(--ppie0);
+  width: var(--ps);
+}
+#arena [data-pos='p1'] {
+  left: var(--p1x);
+  bottom: var(--ppie1);
+  width: var(--ps);
+}
+#arena .ar-sprite {
+  inset: 0;
+}
+
+/* Placas de vida: las del rival arriba a la izquierda, las tuyas abajo a la derecha */
+#arena .ar-hud {
+  width: min(44cqw, 210px);
+  transition:
+    opacity 0.3s,
+    transform 0.2s;
+}
+#arena .ar-hud-r0,
+#arena .ar-hud-r1 {
+  left: 8px;
+  right: auto;
+  top: 8px;
+  bottom: auto;
+}
+#arena .ar-hud-r1 {
+  top: calc(8px + var(--hud-h, 50px) + 6px);
+}
+#arena .ar-hud-p0,
+#arena .ar-hud-p1 {
+  left: auto;
+  right: 8px;
+  top: auto;
+  bottom: calc(8px + var(--lado-h, 34px) + 6px);
+}
+#arena .ar-hud-p0 {
+  bottom: calc(8px + var(--lado-h, 34px) + 6px + var(--hud-h, 50px) + 6px);
+}
+#arena .ar-placa {
+  gap: 3px;
+  padding: 5px 8px 6px;
+  border-radius: 11px;
+  background: color-mix(in srgb, #0d0626 70%, transparent);
+  border: 1px solid #ffffff2a;
+  box-shadow: 0 4px 14px #0005;
+  height: var(--hud-h, 54px);
+  align-content: center;
+  overflow: hidden;
+}
+#arena .ar-placa-pie {
+  flex-wrap: nowrap;
+  overflow: hidden;
+  white-space: nowrap;
+}
+#arena .ar-placa-cab b {
+  font-size: 13px;
+}
+#arena .ar-placa .ar-nv {
+  display: none;
+}
+#arena .ar-vida {
+  height: 8px;
+}
+#arena .ar-placa-pie {
+  gap: 3px 5px;
+  font-size: 11px;
+}
+#arena .ar-placa-yo {
+  border-color: #bdf04f55;
+}
+
+/* Quién recibe la orden y quién actúa */
+#arena .ar-puesto.ar-ordena .ar-sprite {
+  filter: drop-shadow(0 0 6px var(--lima)) drop-shadow(0 6px 4px #0005);
+}
+#arena .ar-puesto.ar-ordena .ar-sombra {
+  background: radial-gradient(closest-side, #bdf04fb0, #bdf04f00);
+}
+#arena .ar-hud .ar-placa.ar-ordena,
+#arena .ar-hud:has(.ar-ordena) .ar-placa {
+  border-color: var(--lima);
+  box-shadow:
+    0 0 0 2px var(--lima),
+    0 4px 14px #0005;
+}
+#arena .ar-puesto.ar-actua .ar-sprite {
+  filter: drop-shadow(0 0 8px #fff) drop-shadow(0 0 18px #ffd166);
+}
+#arena .ar-hud.ar-actua {
+  transform: scale(1.04);
+}
+#arena .ar-hud.ar-actua .ar-placa {
+  border-color: #ffd166;
+  box-shadow:
+    0 0 0 2px #ffd166,
+    0 6px 18px #0006;
+}
+
+/* Fichas de cada entrenador dentro del campo */
+#arena .ar-lado {
+  position: absolute;
+  z-index: 7;
+  height: var(--lado-h, 34px);
+  padding: 3px 8px 3px 4px;
+  gap: 6px;
+  border-radius: 99px;
+  background: color-mix(in srgb, #0d0626 62%, transparent);
+  backdrop-filter: blur(6px);
+  border: 1px solid #ffffff22;
+  color: #fff;
+  flex-direction: row;
+  text-align: left;
+}
+#arena .ar-lado-arriba {
+  right: 8px;
+  top: 8px;
+  left: auto;
+  bottom: auto;
+}
+#arena .ar-lado-abajo {
+  right: 8px;
+  bottom: 8px;
+  left: auto;
+  top: auto;
+}
+#arena .ar-lado .ar-avatar {
+  width: 26px;
+  height: 26px;
+  font-size: 15px;
+}
+#arena .ar-lado > b {
+  max-width: 9em;
+  font-size: 12px;
+}
+#arena .ar-lado .ar-tu {
+  padding: 1px 6px;
+  font-size: 9.5px;
+}
+#arena .ar-fichas {
+  display: flex;
+  gap: 1px;
+  margin: 0 0 0 2px;
+}
+#arena .ar-ficha {
+  width: 24px;
+  height: 24px;
+  background: #ffffff1a;
+}
+#arena .ar-ficha .ar-mini {
+  width: 22px;
+  height: 22px;
+}
+@media (max-width: 460px) {
+  #arena .ar-lado > b,
+  #arena .ar-lado .ar-tu {
+    display: none;
+  }
+  #arena .ar-ficha {
+    width: 21px;
+    height: 21px;
+  }
+  #arena .ar-ficha .ar-mini {
+    width: 19px;
+    height: 19px;
+  }
+}
+
+/* Clima, terreno y lados: bajo las placas del rival */
+#arena .ar-condiciones {
+  left: 8px;
+  top: calc(8px + (var(--hud-h, 50px) + 6px) * 2);
+  gap: 3px;
+}
+#arena .ar-cond {
+  padding: 1px 8px;
+  font-size: 10.5px;
+  box-shadow: 0 2px 6px #0004;
+}
+#arena .ar-cond-espacio {
+  background: #e6b3ff;
+}
+#arena .ar-cond-viento {
+  background: #c6f1ff;
+}
+#arena .ar-cond-reflejo,
+#arena .ar-cond-pantalla {
+  background: #ffe7a8;
+}
+#arena .ar-texto {
+  top: 50%;
+  bottom: auto;
+  transform: translate(-50%, -50%);
+}
+
+/* ----- Mando: botones grandes y claros ----- */
+#arena .ar-mando {
+  gap: 8px;
+  padding: 8px;
+  border-radius: 16px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  box-shadow: 0 4px 14px #1b0a3d12;
+}
+#arena .ar-mando-cab h3 {
+  font-size: 15px;
+  margin: 0;
+}
+#arena .ar-pasos {
+  gap: 6px;
+}
+#arena .ar-paso-t {
+  min-height: 44px;
+  padding: 3px 8px 3px 4px;
+  gap: 6px;
+  border-radius: 12px;
+  border-width: 2px;
+}
+#arena .ar-paso-t b {
+  font-size: 13.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#arena .ar-paso-t .ar-mini {
+  width: 36px;
+  height: 36px;
+}
+#arena .ar-paso-t[aria-pressed='true'] {
+  border-color: var(--lima);
+  box-shadow: 0 0 0 2px var(--lima);
+  background: color-mix(in srgb, var(--lima) 14%, var(--bg));
+}
+#arena .ar-movs {
+  gap: 6px;
+}
+#arena .ar-mov {
+  min-height: 58px;
+  padding: 6px 8px 6px 10px;
+  gap: 3px;
+  border-radius: 12px;
+  border-left-width: 6px;
+}
+#arena .ar-mov > b {
+  font-size: 14.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#arena .ar-mov-pie {
+  gap: 3px 6px;
+  font-size: 11px;
+  align-items: center;
+}
+#arena .ar-mov-pie .ar-tipo {
+  padding: 0 7px;
+  font-size: 10.5px;
+}
+#arena .ar-mov:disabled {
+  opacity: 0.45;
+  filter: grayscale(0.7);
+  cursor: not-allowed;
+  transform: none;
+}
+#arena .ar-pista {
+  padding: 0 6px;
+  border-radius: 6px;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.6;
+}
+#arena .ar-pista.sube {
+  background: #1c7a3d;
+  color: #fff;
+}
+#arena .ar-pista.baja {
+  background: color-mix(in srgb, var(--mut) 28%, transparent);
+  color: var(--ink);
+}
+#arena .ar-mando-extra {
+  display: grid;
+  gap: 6px;
+}
+#arena .ar-mando-extra:empty {
+  display: none;
+}
+#arena .ar-cambiar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+#arena .ar-cambiar h4 {
+  flex: none;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--mut);
+}
+#arena .ar-cambiar-l {
+  display: flex;
+  flex: 1;
+  gap: 6px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+#arena .ar-banco {
+  flex: 1 1 0;
+  min-width: 120px;
+  min-height: 44px;
+  grid-template-columns: 30px minmax(0, 1fr);
+  padding: 3px 8px 3px 4px;
+  gap: 0 6px;
+  border-radius: 12px;
+}
+#arena .ar-banco .ar-mini {
+  width: 30px;
+  height: 30px;
+  grid-row: span 2;
+}
+#arena .ar-banco b {
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#arena .ar-banco .ar-vida-m {
+  grid-column: 2;
+  height: 4px;
+}
+#arena .ar-banco > span:nth-child(2) small {
+  display: none;
+}
+#arena .ar-sin-reserva {
+  margin: 0;
+  font-size: 12px;
+  color: var(--mut);
+}
+#arena .ar-paso-p > .ar-cambiar {
+  flex-wrap: wrap;
+}
+#arena .ar-forma-t {
+  min-height: 36px;
+  padding: 4px 10px;
+  font-size: 13px;
+}
+#arena .ar-objetivos {
+  gap: 6px;
+  padding: 8px;
+}
+#arena .ar-objetivos h4 {
+  margin: 0;
+  font-size: 14px;
+}
+#arena .ar-obj {
+  min-height: 48px;
+}
+#arena .ar-revision .go,
+#arena .ar-mando .go {
+  width: 100%;
+  min-height: 48px;
+  font-size: 16px;
+  border-radius: 14px;
+}
+#arena .ar-espera-rival {
+  margin: 0;
+  padding: 12px;
+}
+
+/* ----- Turnos: contador y explicación, plegados por defecto ----- */
+#arena .ar-turnos {
+  border-radius: 14px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+#arena .ar-turnos > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 42px;
+  padding: 4px 12px;
+  cursor: pointer;
+  list-style: none;
+  border-radius: 14px;
+}
+#arena .ar-turnos > summary::-webkit-details-marker {
+  display: none;
+}
+#arena .ar-turnos > summary::after {
+  content: '';
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-right: 2.5px solid currentColor;
+  border-bottom: 2.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 0.2s;
+  opacity: 0.7;
+}
+#arena .ar-turnos[open] > summary::after {
+  transform: translateY(2px) rotate(-135deg);
+}
+#arena .ar-turnos > summary:hover {
+  background: color-mix(in srgb, var(--pri) 7%, transparent);
+}
+#arena .ar-turnos-t {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+#arena .ar-turnos-t .ar-ico {
+  width: 18px;
+  height: 18px;
+}
+#arena .ar-turnos-t b {
+  font-size: 14.5px;
+}
+#arena .ar-turnos-t > span:last-child {
+  padding: 1px 8px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--pri) 14%, transparent);
+  color: var(--pri);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+#arena .ar-turnos > summary small {
+  margin-left: auto;
+  font-size: 11.5px;
+  color: var(--mut);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+#arena .ar-turnos-c {
+  display: grid;
+  gap: 8px;
+  padding: 0 12px 12px;
+}
+#arena .ar-contador-t {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 4px;
+  margin: 0;
+}
+#arena .ar-contador-t > div {
+  padding: 5px 8px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+#arena .ar-contador-t dt {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--mut);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+#arena .ar-contador-t dd {
+  margin: 0;
+  font-weight: 800;
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+#arena .ar-turnos .ar-log {
+  max-height: 13rem;
+  font-size: 13.5px;
+  padding: 6px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+#arena .ar-log .ar-l-bien {
+  color: var(--ok);
+}
+#arena .ar-log .ar-l-mal {
+  color: var(--mal);
+}
+
+/* ----- Ordenador: campo a la izquierda y mando a la derecha ----- */
+@media (min-width: 980px) {
+  #arena .ar-tablero {
+    grid-template-columns: minmax(0, 1fr) clamp(340px, 31vw, 410px);
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-areas: 'campo bajo';
+    gap: 10px;
+  }
+  #arena .ar-bajo {
+    height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    grid-template-rows: auto auto;
+    padding-right: 2px;
+  }
+  #arena .ar-tablero:not(.ar-con-mando) .ar-bajo {
+    align-content: start;
+  }
+  #arena .ar-mando {
+    padding: 10px;
+    gap: 10px;
+  }
+  #arena .ar-mov {
+    min-height: 66px;
+  }
+  #arena .ar-mov > b {
+    font-size: 15.5px;
+  }
+  #arena .ar-cambiar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  #arena .ar-escena {
+    --rs: min(22cqw, 36cqh);
+    --ps: min(28cqw, 47cqh);
+    --hud-h: 54px;
+  }
+  #arena .ar-hud {
+    width: min(36cqw, 230px);
+  }
+  #arena .ar-placa-cab b {
+    font-size: 14px;
+  }
+}
+@media (min-width: 1400px) {
+  #arena .ar-tablero {
+    grid-template-columns: minmax(0, 1fr) 430px;
+  }
+}
+
+/* Pantallas muy bajas (móvil en horizontal): el mando a la derecha y el campo lo que quede */
+@media (orientation: landscape) and (max-height: 520px) {
+  #arena .ar-tablero {
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 42%);
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-areas: 'campo bajo';
+  }
+  #arena .ar-bajo {
+    height: 100%;
+    overflow-y: auto;
+  }
+  #arena .ar-escena {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+}
+
+/* Ajustes tras revisar en móvil y ordenador */
+#arena .ar-marcador .ar-herr {
+  flex-wrap: nowrap;
+  gap: 4px;
+}
+#arena .ar-marcador .ar-herr > button {
+  flex: none;
+}
+#arena .ar-turnos > summary::before,
+#arena .ar-turnos[open] > summary::before {
+  content: none;
+  display: none;
+}
+#arena .ar-turnos-t b {
+  white-space: nowrap;
+}
+@media (max-width: 520px) {
+  #arena .ar-turnos > summary small {
+    display: none;
+  }
+  #arena .ar-turnos-t {
+    flex: 1;
+  }
+}
+/* Las imágenes son pequeñas: no se agrandan tanto que se vean borrosas. */
+#arena .ar-escena {
+  --rs: min(25cqw, 36cqh, 150px);
+  --ps: min(30cqw, 45cqh, 185px);
+}
+@media (min-width: 980px) {
+  #arena .ar-escena {
+    --rs: min(22cqw, 36cqh, 175px);
+    --ps: min(28cqw, 45cqh, 215px);
+  }
+}
+#arena .ar-sprite .ar-pk {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+#arena .ar-sprite .ar-pk img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+  object-position: 50% 100%;
+}
+#arena .ar-sprite .ar-hueco-img {
+  position: absolute;
+  inset: 12%;
+  width: auto;
+}
+
+/* Campo estrecho (móvil): placas en fila arriba (rival) y abajo (tú), como en los juegos. */
+@container (max-width: 559px) {
+  #arena .ar-hud {
+    width: calc(50cqw - 12px);
+  }
+  #arena .ar-hud-r0,
+  #arena .ar-hud-p0 {
+    left: 8px;
+    right: auto;
+  }
+  #arena .ar-hud-r1,
+  #arena .ar-hud-p1 {
+    left: auto;
+    right: 8px;
+  }
+  #arena .ar-hud-r0,
+  #arena .ar-hud-r1 {
+    top: 8px;
+  }
+  #arena .ar-hud-p0,
+  #arena .ar-hud-p1 {
+    top: auto;
+    bottom: 8px;
+  }
+  #arena .ar-lado-arriba {
+    left: 8px;
+    right: auto;
+    top: calc(8px + var(--hud-h) + 6px);
+  }
+  #arena .ar-lado-abajo {
+    right: 8px;
+    bottom: calc(8px + var(--hud-h) + 6px);
+  }
+  #arena [data-pos='r0'],
+  #arena [data-pos='r1'] {
+    bottom: auto;
+    top: max(calc(8px + var(--hud-h) + 4px), calc(58cqh - var(--rs)));
+  }
+  #arena [data-pos='r1'] {
+    top: max(calc(var(--hud-h)), calc(54cqh - var(--rs)));
+  }
+  #arena [data-pos='p0'],
+  #arena [data-pos='p1'] {
+    bottom: calc(var(--hud-h) - 4px);
+  }
+  #arena [data-pos='p1'] {
+    bottom: calc(var(--hud-h) - 12px);
+  }
+  #arena .ar-condiciones {
+    left: auto;
+    right: 8px;
+    top: auto;
+    bottom: calc(8px + var(--hud-h) + 6px + var(--lado-h, 34px) + 6px);
+    justify-items: end;
+  }
+}
+
+@media (max-width: 520px) {
+  #arena .ar-mov {
+    min-height: 54px;
+  }
+}
+/* Relevos: la lista de reservas va debajo del título */
+#arena .ar-paso-p > .ar-cambiar .ar-cambiar-l {
+  flex-basis: 100%;
+}
+/* Con los turnos abiertos en móvil, el campo no se encoge: la página crece hacia abajo. */
+@media (max-width: 979px) {
+  #arena .ar-pantalla:has(.ar-turnos[open]) .ar-escena {
+    min-height: min(52vh, 380px);
+  }
+}
+/* Barras de estadísticas (hoja de equipo y ficha de especie) */
+#arena .ar-barras > span {
+  display: grid;
+  grid-template-columns: 5.4em minmax(0, 1fr) 2.6em;
+  align-items: center;
+  gap: 8px;
+}
+#arena .ar-barras > span > small {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--mut);
+}
+#arena .ar-barras > span > i {
+  position: relative;
+  height: 7px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--line) 70%, transparent);
+  overflow: hidden;
+}
+#arena .ar-barras > span > i::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--w);
+  border-radius: 7px;
+  background: linear-gradient(90deg, #8a6cf0, #5a2be0);
+}
+#arena .ar-barras > span > b {
+  text-align: right;
+  font-size: 12.5px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+#arena .ar-barras > .sube > small {
+  color: #e9731c;
+}
+#arena .ar-barras > .baja > small {
+  color: #3d7bd6;
+}
+#arena .ar-barras > .sube > i::after {
+  background: linear-gradient(90deg, #ffb35c, #e9731c);
+}
+#arena .ar-barras > .baja > i::after {
+  background: linear-gradient(90deg, #8cc0ff, #3d7bd6);
+}
+#arena .ar-hoja-st {
+  display: grid;
+  gap: 4px;
+}
+#arena .ar-hoja-movs li,
+#arena .ar-movlista li {
+  display: grid;
+  gap: 1px;
+  align-content: center;
+}
+#arena .ar-hoja-movs li small,
+#arena .ar-movlista li small {
+  font-size: 11px;
+  color: var(--mut);
+}
+#arena .ar-movlista li {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+#arena .ar-movlista li small {
+  grid-column: 1;
+}
+#arena .ar-movlista li .ar-pend {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+}
+#arena .ar-especie h4 {
+  margin: 0 0 6px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+}
+#arena .ar-especie h4 span {
+  color: var(--mut);
+  font-weight: 700;
+  font-size: 12px;
+}
+#arena .ar-especie-hab p {
+  margin: 0 0 4px;
+  font-size: 13px;
+}
+/* Miniaturas: la imagen siempre dentro de su hueco */
+#arena .ar-mini {
+  position: relative;
+}
+#arena .ar-mini > .ar-pk {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+#arena .ar-mini > .ar-pk img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+}
+#arena .ar-mini > .ar-pk .ar-hueco-img {
+  position: absolute;
+  inset: 8%;
+  width: auto;
+  font-size: 13px;
+}
+/* Marcador en pantallas estrechas: reloj a la izquierda y botones a la derecha, sin salirse */
+@media (max-width: 759px) {
+  #arena .ar-marcador {
+    grid-template-areas: 'a c b' 'r h h';
+  }
+}
+/* El campo se estira por la rejilla (no por porcentaje) para que sus medidas internas sean siempre fiables */
+#arena .ar-campo-b {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-areas: none;
+  height: auto;
+}
+#arena .ar-escena {
+  grid-area: auto;
+  width: auto;
+  height: auto;
+  align-self: stretch;
+  justify-self: stretch;
+}
+/* Móviles bajos: mando más compacto */
+@media (max-width: 979px) and (max-height: 760px) {
+  #arena .ar-escena {
+    min-height: 170px;
+  }
+  #arena .ar-mov {
+    min-height: 48px;
+    padding-block: 4px;
+  }
+  #arena .ar-paso-t {
+    min-height: 40px;
+  }
+  #arena .ar-paso-t .ar-mini {
+    width: 30px;
+    height: 30px;
+  }
+  #arena .ar-banco {
+    min-height: 40px;
+  }
+  #arena .ar-revision .go,
+  #arena .ar-mando .go {
+    min-height: 44px;
+  }
+  #arena .ar-turnos > summary {
+    min-height: 38px;
+  }
+  #arena .ar-mando,
+  #arena .ar-mando-extra {
+    gap: 6px;
+  }
+}
+/* El alto mínimo del campo va en la fila de la rejilla: así el campo siempre conoce su tamaño. */
+#arena .ar-escena,
+#arena .ar-pantalla:has(.ar-turnos[open]) .ar-escena {
+  min-height: 0;
+}
+@media (max-width: 979px) {
+  #arena .ar-tablero {
+    grid-template-rows: minmax(var(--escena-min, 210px), 1fr) auto;
+  }
+  #arena .ar-pantalla:has(.ar-turnos[open]) {
+    --escena-min: min(52vh, 380px);
+  }
+}
+@media (max-width: 979px) and (max-height: 760px) {
+  #arena .ar-pantalla {
+    --escena-min: 180px;
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  #arena .ar-tablero {
+    grid-template-rows: minmax(0, 1fr);
+  }
+}
+@media (max-width: 979px) and (max-height: 720px) {
+  #arena .ar-pantalla {
+    --escena-min: 156px;
+  }
+}
+/* Campo muy bajo: placas finas y sin la fila de fichas, para que se vean los Pokémon */
+@container (max-height: 270px) {
+  #arena .ar-hud {
+    --hud-h: 42px;
+  }
+  #arena .ar-escena * {
+    --hud-h: 42px;
+  }
+  #arena .ar-placa {
+    padding: 3px 7px;
+    gap: 2px;
+  }
+  #arena .ar-placa-pie .ar-ps,
+  #arena .ar-placa-pie .ar-mod,
+  #arena .ar-placa-pie .ar-forma-chip {
+    display: none;
+  }
+  #arena .ar-placa-cab b {
+    font-size: 11.5px;
+  }
+  #arena .ar-vida {
+    height: 6px;
+  }
+  #arena .ar-lado {
+    display: none;
+  }
+  #arena .ar-condiciones {
+    bottom: calc(8px + 42px + 6px);
+  }
+}
