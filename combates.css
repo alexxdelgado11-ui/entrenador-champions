@@ -647,12 +647,6 @@
     0 6px 0 #7fb02b,
     0 10px 24px #7fb02b55;
 }
-#arena .ar-buscar:active {
-  transform: translateY(3px);
-  box-shadow:
-    0 3px 0 #7fb02b,
-    0 6px 14px #7fb02b55;
-}
 #arena .ar-resumen {
   font-size: 13px;
   color: var(--mut);

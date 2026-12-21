@@ -3528,6 +3528,8 @@
  "falta su objeto": "도구 없음",
  "faltan datos": "정보 부족",
  "Equipo no enviado al panel": "팀이 패널로 전송되지 않음",
+ "No reconozco tu equipo": "팀을 인식할 수 없음",
+ ": no está en tu equipo enviado": ": 보낸 팀에 없음",
  "A los dos les faltan datos": "둘 다 정보 부족",
  "El juego marca {} PS y tu equipo guardado, {}. Corrige sus puntos en Mi equipo.": "게임에서는 HP {}, 저장한 팀에서는 {}입니다. 내 팀에서 포인트를 고쳐 주세요.",
  "En el juego lleva": "게임에서는",

@@ -184,7 +184,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
   for(const t of equipos){let p=0;for(const x of t.mons){const r=l.find(r=>r.s===x.s);if(!r)continue;p+=1+(r.i!==undefined&&r.i===x.i?.1:0)+(r.m&&r.m.every(k=>x.m.includes(k))?.1:0)+(r.a&&r.a===x.a&&!x.sc?.includes('a')?.05:0)+(r.max&&x.p.some(Boolean)&&r.max===stat(P[x.s],x,0)?.1:0)+(x.sc?0:.001)+(x.p.some(Boolean)?.001:0)}if(p>v){v=p;top=t}}
   // Si no sale ni la mitad de los míos, no es el equipo con el que se está jugando: sirve de orientación, pero nada es seguro.
   // Leer mal uno o dos en la selección no quita la confianza en los demás
-  return top&&{...top,otro:l.filter(r=>top.mons.some(x=>x.s===r.s)).length*2<=l.length}
+  return top&&{...top,otro:l.filter(r=>top.mons.some(x=>x.s===r.s)).length*2<l.length}
  }
  function setMio(r){
   // Del equipo se usa todo tal cual. Solo se completa lo que no trae, y «du» dice qué es supuesto (a habilidad, n naturaleza, p puntos, i objeto, m movimientos)
@@ -868,9 +868,9 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
   const l=[...yo.map((r,k)=>({r,n:0,x:Y[k],...velocidad(r,Y[k],0)})),...riv.map((r,k)=>({r,n:1,x:X[k],...velocidad(r,X[k],1)}))].sort((a,b)=>(b.v-a.v)*(E.raro!=null?-1:1));
   const raro=E.raro!=null;
   // Lo que no se sabe de los míos: se calcula con lo más usado, pero que no parezca seguro
-  const FALTA={a:'falta su habilidad',n:'falta su naturaleza',p:'faltan sus puntos',i:'falta su objeto'},faltan=yo.map((r,k)=>[r,[...Y[k].du].filter(c=>c!=='m'),Y[k].ajeno]).filter(f=>f[1].length);
+  const FALTA={a:'falta su habilidad',n:'falta su naturaleza',p:'faltan sus puntos',i:'falta su objeto'},faltan=yo.map((r,k)=>[r,[...Y[k].du].filter(c=>c!=='m'),Y[k].ajeno]).filter(f=>f[1].length),ajeno=faltan.find(f=>f[2]),t=ajeno&&miEquipo();
   // «≈» dice que el dato no está en el equipo mandado al panel, y cuál es. Con el equipo completo no sale nunca
-  const dud=!faltan.length?[]:[`<span class="pa-du">≈ <span>${faltan.some(f=>f[2])?'Equipo no enviado al panel':faltan.length>1?'A los dos les faltan datos':'<span data-nt>'+esc(nom(faltan[0][0].s))+'</span>: '+(faltan[0][1].length>1?'faltan datos':FALTA[faltan[0][1][0]])}</span></span>`];
+  const dud=!faltan.length?[]:[`<span class="pa-du">≈ <span>${ajeno?!equipos.length?'Equipo no enviado al panel':!t||t.otro?'No reconozco tu equipo':'<span data-nt>'+esc(nom(ajeno[0].s))+'</span>: no está en tu equipo enviado':faltan.length>1?'A los dos les faltan datos':'<span data-nt>'+esc(nom(faltan[0][0].s))+'</span>: '+(faltan[0][1].length>1?'faltan datos':FALTA[faltan[0][1][0]])}</span></span>`];
   return `<section class="pa-orden${raro?' raro':''}">${l.length<2?'':`<div><b>${raro?'Lentos<br>primero':'Mueve<br>antes'}</b>${l.map((a,k)=>{const c=k&&antesQue(l[k-1],a);return `${k?`<i>${c.v?c.seguro?'›':c.duda?'?':'≈':'='}</i>`:''}<span class="${a.n?'el':'tu'}">${ic(a.r.s)}<small>${a.n?'Rival':'Tú'}</small></span>`}).join('')}</div>`}${efectos([...conMega(l),...dud])}</section>`
  }
  const filaVel=(r,x,otros,Z)=>`<div class="pa-mov pa-vel"><b>»</b><span>${E.raro!=null?'Mueve antes':'Más rápido'}</span>${otros.map((q,k)=>{const {v,seguro,duda}=rapidez(r,x,q,Z[k]);return duda?'<em class="igual">¿?</em>':`<em class="${v>0?'tu':v<0?'el':'igual'}">${seguro?'':'≈ '}${v>0?'Tú':v<0?'Rival':'Igual'}</em>`}).join('')}</div>`;

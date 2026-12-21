@@ -3528,6 +3528,8 @@
  "falta su objeto": "持ち物が未入力",
  "faltan datos": "情報が不足",
  "Equipo no enviado al panel": "チームがパネルに未送信",
+ "No reconozco tu equipo": "チームを認識できません",
+ ": no está en tu equipo enviado": ": 送信したチームにいません",
  "A los dos les faltan datos": "2匹とも情報が不足",
  "El juego marca {} PS y tu equipo guardado, {}. Corrige sus puntos en Mi equipo.": "ゲームではHP{}、保存したチームでは{}です。マイチームでポイントを直してください。",
  "En el juego lleva": "ゲームでは",

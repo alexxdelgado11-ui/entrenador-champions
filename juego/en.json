@@ -3529,6 +3529,8 @@
  "falta su objeto": "item missing",
  "faltan datos": "data missing",
  "Equipo no enviado al panel": "Team not sent to the panel",
+ "No reconozco tu equipo": "Team not recognized",
+ ": no está en tu equipo enviado": ": not in the team you sent",
  "A los dos les faltan datos": "Both are missing data",
  "El juego marca {} PS y tu equipo guardado, {}. Corrige sus puntos en Mi equipo.": "The game shows {} HP and your saved team, {}. Correct its points in My team.",
  "En el juego lleva": "In the game it has",

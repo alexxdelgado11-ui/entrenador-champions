@@ -726,7 +726,7 @@ body[data-tab] #nav{bottom:0;padding-bottom:max(8px,env(safe-area-inset-bottom,0
   :is(button:not(:disabled),a.bt,a.po,summary):hover{transform:translateY(-2px);filter:brightness(1.09)}
   :is(button.box,a.po,button.pk,.rej button):hover{box-shadow:0 6px 16px #0f042333}
  }
- :is(button:not(:disabled),a.bt,a.po,summary):active{transform:scale(.97);filter:brightness(1.16)}
+
 }
 #mis5,.envio5,#vista5,#comparar5{display:grid;gap:12px;min-width:0}
 #mis5 button{display:grid;gap:8px;grid-template-columns:minmax(0,1fr);text-align:left;padding:14px;border:2px solid transparent;overflow-wrap:anywhere}
@@ -1427,9 +1427,9 @@ input[type=checkbox]{accent-color:var(--pri)}
 }
 @media(prefers-reduced-motion:no-preference){
  :is(button,.bt,summary,input){transition:scale .14s ease-out,box-shadow .18s,background-color .18s,filter .14s}
- :is(button:enabled,.bt,summary):active{scale:.965}
+
  @keyframes confirma{from{scale:.9;opacity:.65}65%{scale:1.035}}
- :is(#modo svg,#nav button[aria-current] svg,button[aria-pressed=true],button[aria-expanded=true],input:checked,.copiado,#toast.on){animation:confirma .23s ease-out}
+ #toast.on{animation:confirma .23s ease-out}
 }
 @media(max-width:759px){
  :root body[data-tab=inicio] #in .hero{padding-top:0}

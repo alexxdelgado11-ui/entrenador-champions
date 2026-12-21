@@ -10,6 +10,8 @@ function marcaNaturaleza(x,k){
  const sube=valor>1,texto=tr(sube?'Su naturaleza la sube':'Su naturaleza la baja');
  return `<i class="marcaNat ${sube?'sube':'baja'}" role="img" aria-label="${esc(texto)}" title="${esc(texto)}">${sube?'▲':'▼'}</i>`;
 }
+// Naturalezas por orden alfabético del nombre que se ve, en el idioma elegido
+const ntOrden=()=>Object.keys(NT).sort((a,b)=>NT[a][0].localeCompare(NT[b][0],loc()));
 const ntx=n=>NT[n]?NT[n][0]+(NT[n][1]?` (+${KE[NT[n][1]]}, −${KE[NT[n][2]]})`:''):'';
 let D,M,S={},PL=[],CAL={ev:[],fu:[]},NOT=[],web=false,P={},teams=[],fights=[],db=null,uid=null,sample=null,imgs=false;
 const ls={g(k,d){try{return JSON.parse(localStorage.getItem('ec-'+k))??d}catch{return d}},s(k,v){try{localStorage.setItem('ec-'+k,JSON.stringify(k==='teams'?[...v,...equiposAnteriores]:v))}catch{}}};
@@ -40,7 +42,7 @@ new MutationObserver(L=>{if(LG==='es')return;for(const m of L){if(m.type==='char
 let cambioIdioma=0;
 async function idioma(l,ini){const turno=++cambioIdioma;const x=extraL[l];if(l!=='es'&&!x&&!IDI.some(i=>i[0]===l))l='es';
  ORI??={e:D.mons.map(m=>m.e),M:Object.fromEntries(Object.entries(D.moves).map(([k,v])=>[k,[v.e,v.d]])),I:Object.fromEntries(Object.entries(D.items).map(([k,v])=>[k,[v.e,v.d]])),A:Object.fromEntries(Object.entries(D.abil).map(([k,v])=>[k,[v.e,v.d]])),T:Object.fromEntries(Object.entries(TY).map(([k,v])=>[k,v[0]])),N:Object.fromEntries(Object.entries(NT).map(([k,v])=>[k,v[0]])),K:[...KE]};
- let d={},n=null;if(l!=='es')try{const nf=x?'en':l;[d,n]=await Promise.all([x?x.d:fetch('juego/'+l+'.json?v=63').then(r=>r.json()),fetch('juego/nombres-'+nf+'.json').then(r=>r.json())])}catch{l='es';d={};n=null}
+ let d={},n=null;if(l!=='es')try{const nf=x?'en':l;[d,n]=await Promise.all([x?x.d:fetch('juego/'+l+'.json?v=64').then(r=>r.json()),fetch('juego/nombres-'+nf+'.json').then(r=>r.json())])}catch{l='es';d={};n=null}
  if(turno!==cambioIdioma)return;
  D.mons.forEach((m,i)=>{m.e=n?.P[m.n]||ORI.e[i];m.es=ORI.e[i]});for(const [O,q] of [[D.moves,'M'],[D.items,'I'],[D.abil,'A']])for(const k in O){const v=n?.[q][k]||ORI[q][k];O[k].e=v[0];O[k].d=v[1]||(n?'':ORI[q][k][1]);O[k].es=ORI[q][k][0]}
  const ut=l==='pt-BR'||x;for(const k in TY)TY[k][0]=ut?d[ORI.T[k]]||n.T[k]||k:n?.T[k]||ORI.T[k];for(const k in NT)NT[k][0]=n?.N[k]||ORI.N[k];KE.forEach((_,i)=>KE[i]=ut?d[ORI.K[i]]||n.S[K[i]]||ORI.K[i]:n?.S[K[i]]||ORI.K[i]);
@@ -329,7 +331,7 @@ function botonesObjeto4(y){
 
 function editor(x,done,quita,dan,enCaja){const d=$('#dlg'),sabe=k=>{y.sc=(y.sc||'').replace(k,'')};let y=limpio(x),tab=dan?'stats':'objeto';const p=()=>{const m=forma(y),b=P[y.s],tot=y.p.reduce((a,c)=>a+c,0),mg=mega(y.s,y.i);
  const ob=`<div class="grid" style="grid-template-columns:1fr 1fr"><label>Pokémon<button id="e-s">${esc(b.e)}</button></label><label>Objeto<button id="e-i">${imO(y.i)}${esc(y.sc?.includes('i')?tr('Sin confirmar'):obj(y.i))}</button></label>
- <label>Habilidad<select id="e-a">${y.sc?.includes('a')?`<option value="" selected>≈ ${esc(hab(y.a))} · ${esc(tr('sin confirmar'))}</option>`:''}${b.a.map(a=>`<option value="${a}"${a===y.a&&!y.sc?.includes('a')?' selected':''}>${esc(hab(a))}</option>`).join('')}</select></label><label>Naturaleza<select id="e-n">${y.sc?.includes('n')?`<option value="" selected>${esc(tr('Sin confirmar'))}</option>`:''}${Object.keys(NT).map(n=>`<option value="${n}"${n===y.n&&!y.sc?.includes('n')?' selected':''}>${ntx(n)}</option>`).join('')}</select></label></div>
+ <label>Habilidad<select id="e-a">${y.sc?.includes('a')?`<option value="" selected>≈ ${esc(hab(y.a))} · ${esc(tr('sin confirmar'))}</option>`:''}${b.a.map(a=>`<option value="${a}"${a===y.a&&!y.sc?.includes('a')?' selected':''}>${esc(hab(a))}</option>`).join('')}</select></label><label>Naturaleza<select id="e-n">${y.sc?.includes('n')?`<option value="" selected>${esc(tr('Sin confirmar'))}</option>`:''}${ntOrden().map(n=>`<option value="${n}"${n===y.n&&!y.sc?.includes('n')?' selected':''}>${ntx(n)}</option>`).join('')}</select></label></div>
  <small><span data-nt>${esc(D.abil[y.a]?.d||'')}</span>${mg?` <b>Al megaevolucionar, ${V_(esc(hab(mg.a[0])))}:</b> <span data-nt>${esc(D.abil[mg.a[0]]?.d||'')}</span>`:''}</small>`,mo=`<div class="grid" style="grid-template-columns:1fr 1fr;gap:8px">${y.m.map((k,i)=>`<button data-mv="${i}" style="line-height:1.25">${k?esc(mov(k))+'<br>'+tag(D.moves[k].t)+lin(k):'Elegir movimiento'}</button>`).join('')}</div>`,se=`${S[y.s]?.s.length?`<details ${y.m.some(Boolean)?'':'open'}><summary>Mejores sets de torneo</summary><div style="display:grid;gap:8px;padding-top:10px">${opSet(y.s,y.i)}</div></details>`:''}`,pu=`<div class="row"><h3 class="x">Estadísticas</h3><b id="total4" class="${tot>66?'err':''}">${tot} de 66</b></div><small>Repartes 66 puntos, 32 como máximo en cada estadística. El número grande es el valor final en combate.</small>
  <b style="font-size:14px;font-weight:600">Repartos rápidos</b><div class="row" style="margin-top:-6px">${[['Físico rápido',[2,32,0,0,0,32]],['Especial rápido',[2,0,0,32,0,32]],['Físico con PS',[32,32,2,0,0,0]],['Especial con PS',[32,0,2,32,0,0]]].map(r=>`<button data-rp="${r[1]}" style="font-size:14px">${r[0]}</button>`).join('')}</div>
  ${K.map((k,i)=>`<div class="pt"><span>${KE[i]}${marcaNaturaleza(y,i)}</span><button data-d="${i},-1" aria-label="Quitar punto de ${V_(KE[i])}">−</button><input type="range" id="e-p${i}" min="0" max="32" value="${y.p[i]}" aria-label="Puntos de ${V_(KE[i])}"><button data-d="${i},1" aria-label="Sumar punto a ${V_(KE[i])}">+</button><b>${stat(m,y,i)}<small style="display:block">${y.p[i]}</small></b></div>`).join('')}`,arr=d.open?d.scrollTop:0;
@@ -1161,7 +1163,7 @@ function fichaEquipo(t,c,ctx){
  <div class="camposFicha">${campo('s','Pokémon',esc(base.e))}${campo('i','Objeto',x.sc?.includes('i')?'Sin confirmar':imO(x.i)+esc(obj(x.i)))}${campo('a','Habilidad',x.sc?.includes('a')?'Sin confirmar':esc(hab(x.a)))}</div></div>
  <div class="datosFicha"><strong>Detalles</strong><div class="lineaFicha"><label>Nivel<b>50</b></label><label>Sexo${fijo?`<b>${({N:'—',M:'♂',F:'♀'})[fijo]}</b>`:`<select id="sexoEq"><option value="">—</option><option value="M">♂</option><option value="F">♀</option></select>`}</label>
  <label>Shiny<button id="brilloEq" aria-pressed="${!!x.shiny}">${x.shiny?'Sí':'No'}</button></label></div>
- <label>Naturaleza<select id="natEq">${x.sc?.includes('n')?'<option value="">Sin confirmar</option>':''}${Object.keys(NT).map(n=>`<option value="${n}">${ntx(n)}</option>`).join('')}</select></label>
+ <label>Naturaleza<select id="natEq">${x.sc?.includes('n')?'<option value="">Sin confirmar</option>':''}${ntOrden().map(n=>`<option value="${n}">${ntx(n)}</option>`).join('')}</select></label>
  <div>${m.t.map(tag).join(' ')}</div>${m.of?`<small>Mega · ${esc(hab(m.a[0]))}</small>`:''}</div>
  <div class="ataquesFicha"><strong>Movimientos</strong>${x.m.map((k,j)=>`<button data-campo="${j}" aria-label="Movimiento ${j+1} · ${esc(mov(k))}">${k?imT(D.moves[k].t)+esc(mov(k)):'＋ Elegir movimiento'}</button>`).join('')}</div>
  <div class="puntosFicha"><div><strong>Estadísticas</strong><b id="sumaEq"></b></div>
@@ -1962,7 +1964,7 @@ function cabeceraPS(z,q,rol){
 function tarjetasPS(z,q,rol,clave=[]){
  const x=U[z],m=forma(x,q.mg),total=stat(m,x,0),ps=Duelo.vida(total,q.hp);
  return `<article class="ladoPS box" data-lado="${z}"><div class="cabPS"><b data-nt>${esc(m.e)}</b><small class="suma" id="suma-${z}"></small></div>
- <label class="natDuelo">Naturaleza<span class="valorNat"><span aria-hidden="true">${esc(NT[x.n]?.[0]||NT.Hardy[0])}</span><select data-nat-duelo="${z}" aria-label="Naturaleza de ${esc(m.e)} · ${rol}">${Object.keys(NT).map(n=>`<option value="${n}"${n===(x.n||'Hardy')?' selected':''}>${esc(ntx(n))}</option>`).join('')}</select></span></label>
+ <label class="natDuelo">Naturaleza<span class="valorNat"><span aria-hidden="true">${esc(NT[x.n]?.[0]||NT.Hardy[0])}</span><select data-nat-duelo="${z}" aria-label="Naturaleza de ${esc(m.e)} · ${rol}">${ntOrden().map(n=>`<option value="${n}"${n===(x.n||'Hardy')?' selected':''}>${esc(ntx(n))}</option>`).join('')}</select></span></label>
  <div class="stats3" role="group" aria-label="Estadísticas de ${V_(esc(m.e))}"><div class="st3Cab" aria-hidden="true"><span>Estadística</span><span>Subidas</span><span>Puntos (0–32)</span></div>${KE.map((_,k)=>filaStat(z,k,x,m,q,clave.includes(k))).join('')}</div>
  <div class="vidaNum"><b id="vida-${z}">${ps}/${total} PS</b><label>Vida <input type="number" min="1" max="100" inputmode="numeric" data-por="${z}" value="${q.hp}" aria-label="Vida en porcentaje de ${V_(esc(m.e))}"> %</label></div>
  <input class="vidaBar" aria-describedby="queda-${z}" type="range" min="1" max="100" value="${q.hp}" data-vida="${z}" aria-label="Vida de ${V_(esc(m.e))}">
