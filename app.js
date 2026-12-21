@@ -724,7 +724,8 @@ function miCaja4(inicial){
    }).join('');
    if(enEquipo>=0){
     const m=t.mons[enEquipo],y=limpio(m),guardado=sets.some(z=>clave(z)===clave(y));
-    detalle.innerHTML=detalleSet(m,`<small>En tu equipo · ${esc(t.name)}</small><button id="verEqCaja">Abrir en Mi equipo</button>${guardado?'':'<button id="guardaEqCaja">Guardar copia en Mi caja</button>'}`);
+    detalle.innerHTML=detalleSet(m,`<small>En tu equipo · ${esc(t.name)}</small><button id="editarEqCaja">Editar set</button><button id="verEqCaja">Abrir en Mi equipo</button>${guardado?'':'<button id="guardaEqCaja">Guardar copia en Mi caja</button>'}`);
+    $('#editarEqCaja').onclick=()=>{const i=enEquipo;editor(m,z=>{toma(t);t.mons[i]=z;guardaT(t);if(U.tab==='equipo')equipo();miCaja4()})};
     $('#verEqCaja').onclick=()=>{seleccionFicha={id:t.id,i:enEquipo};d.close();if(U.tab==='equipo')equipo();else ir('equipo')};
     const g=$('#guardaEqCaja');
     if(g)g.onclick=()=>{deshacer=null;sets.unshift(y);caja.add(y.s);actual=insertar(y,clave(y),pagina*tam);pagina=Math.floor(actual/tam);enEquipo=-1;q.value='';guardar();render();toast(nomx(y)+' guardado en Mi caja')};
@@ -736,9 +737,15 @@ function miCaja4(inicial){
    }
    detalle.innerHTML=detalleSet(x,`<small>${t?`Equipo actual · ${esc(t.name)} (${t.mons.length}/6)`:'Necesitas un equipo activo para enviar Pokémon.'}</small>
    <button id="enviarCaja" ${t?'':'disabled'}>Enviar a mi equipo</button>
+   <button id="editarCaja">Editar set</button>
    <select id="moverCaja" aria-label="Mover a otra caja"><option value="">Mover a otra caja</option>${Array.from({length:total()},(_,i)=>i===Math.floor(actual/tam)?'':`<option value="${i}" ${huecos.slice(i*tam,i*tam+tam).filter(Boolean).length===tam?'disabled':''}>Caja ${i+1}</option>`).join('')}</select>
    <button id="sacarCaja">Quitar de Mi caja</button>`);
    $('#enviarCaja').onclick=()=>usarCaja(x,mostrar);
+   $('#editarCaja').onclick=()=>editor(x,y=>{
+    const k=clave(y),pos=sets.indexOf(x);
+    if(pos>=0)sets[pos]=y;else sets.unshift(y);
+    huecos[actual]={x:y,k};sitios.set(k,actual);guardar();miCaja4(y)
+   });
    $('#moverCaja').onchange=e=>{
     if(!e.target.value)return;
     const h=huecos[actual];huecos[actual]=null;pagina=+e.target.value;
