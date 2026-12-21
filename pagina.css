@@ -1174,7 +1174,17 @@ body:not([data-tab=inicio]) #in>.hero{display:none}
 #almacen input{width:100%;font-size:16px;background:white;color:#211a5c;border:2px solid var(--mor2);border-radius:999px;padding:8px 16px}
 #almacen input::placeholder{color:#7a74b8}
 #almacen small{color:#4a4390}
-.cabCaja{align-items:center}
+.cabCaja{align-items:center;flex-wrap:nowrap}
+#almacen .cabCaja input{flex:1 1 220px;width:auto;min-width:0;padding:6px 16px}
+#almacen .cabCaja h2{flex:none}
+.cuentaCaja{margin-left:0!important}
+.pildorasCaja .navCaja{flex:1.6;min-width:0}
+.pildorasCaja .navCaja strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#almacen .pildorasCaja .navCaja button{width:32px;height:32px}
+.pildorasCaja span{align-self:center}
+#nombreEqCaja{flex:1;min-width:0;text-align:center;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#almacen #misEqCaja{min-height:38px;padding:6px 10px;font-size:14px}
+#almacen .navCaja button:disabled{opacity:.35}
 .cuentaCaja{margin-left:auto;padding:6px 14px;border-radius:999px;background:var(--mor);color:white;font:700 15px var(--tit)}
 #avisoCaja{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;background:white;border-radius:12px;padding:6px 6px 6px 12px}
 #vistaCaja{display:grid;grid-template-columns:200px minmax(0,1fr) 330px;gap:14px;align-items:start;width:100%}
@@ -1190,7 +1200,6 @@ body:not([data-tab=inicio]) #in>.hero{display:none}
 #slotsCaja button>i{position:absolute;left:10px;bottom:6px;width:24px;height:24px}
 #slotsCaja button>i img{width:100%;height:100%}
 #almacen #slotsCaja button[aria-pressed=true],#almacen #slotsCaja button:hover{background:linear-gradient(120deg,#e3ff6a,#9fe02c);border-color:#f7ff8c;box-shadow:0 0 0 3px #ffe600,0 3px 0 #6c9b13}
-#nombreEqCaja{text-align:center;font-weight:700;overflow-wrap:anywhere}
 /* Rejilla */
 .bandejaCaja{display:grid;gap:10px;padding:12px;border-radius:20px;background:#ffffff70;box-shadow:inset 0 0 0 2px #fff}
 .pildorasCaja{display:flex;gap:8px}
@@ -1245,6 +1254,7 @@ body:not([data-tab=inicio]) #in>.hero{display:none}
 @media(max-width:740px){
  #almacen{gap:8px}
  #almacen .cabCaja{gap:5px;flex-wrap:wrap}
+ #almacen .cabCaja input{order:9;flex:1 0 100%}
  #almacen .cabCaja h2{flex:1 0 100%}
  #almacen .cabCaja button{font-size:12px;padding:5px 8px}
  .cuentaCaja{font-size:12px;padding:4px 10px}

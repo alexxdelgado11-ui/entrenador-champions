@@ -325,7 +325,7 @@ function botonesObjeto4(y){
  return lista.length?`<div class="objetos4"><b>Objetos de sus sets</b>${lista.map(([k,v])=>`<button data-obj4="${esc(k)}" aria-pressed="${k===y.i}">${obI(k)}<small>${porque(y.s,k,v)}</small></button>`).join('')}</div>`:'<small>Uso de objetos pendiente.</small>'
 }
 
-function editor(x,done,quita,dan){const d=$('#dlg'),sabe=k=>{y.sc=(y.sc||'').replace(k,'')};let y=limpio(x),tab=dan?'stats':'objeto';const p=()=>{const m=forma(y),b=P[y.s],tot=y.p.reduce((a,c)=>a+c,0),mg=mega(y.s,y.i);
+function editor(x,done,quita,dan,enCaja){const d=$('#dlg'),sabe=k=>{y.sc=(y.sc||'').replace(k,'')};let y=limpio(x),tab=dan?'stats':'objeto';const p=()=>{const m=forma(y),b=P[y.s],tot=y.p.reduce((a,c)=>a+c,0),mg=mega(y.s,y.i);
  const ob=`<div class="grid" style="grid-template-columns:1fr 1fr"><label>Pokémon<button id="e-s">${esc(b.e)}</button></label><label>Objeto<button id="e-i">${imO(y.i)}${esc(y.sc?.includes('i')?tr('Sin confirmar'):obj(y.i))}</button></label>
  <label>Habilidad<select id="e-a">${y.sc?.includes('a')?`<option value="" selected>≈ ${esc(hab(y.a))} · ${esc(tr('sin confirmar'))}</option>`:''}${b.a.map(a=>`<option value="${a}"${a===y.a&&!y.sc?.includes('a')?' selected':''}>${esc(hab(a))}</option>`).join('')}</select></label><label>Naturaleza<select id="e-n">${y.sc?.includes('n')?`<option value="" selected>${esc(tr('Sin confirmar'))}</option>`:''}${Object.keys(NT).map(n=>`<option value="${n}"${n===y.n&&!y.sc?.includes('n')?' selected':''}>${ntx(n)}</option>`).join('')}</select></label></div>
  <small><span data-nt>${esc(D.abil[y.a]?.d||'')}</span>${mg?` <b>Al megaevolucionar, ${V_(esc(hab(mg.a[0])))}:</b> <span data-nt>${esc(D.abil[mg.a[0]]?.d||'')}</span>`:''}</small>`,mo=`<div class="grid" style="grid-template-columns:1fr 1fr;gap:8px">${y.m.map((k,i)=>`<button data-mv="${i}" style="line-height:1.25">${k?esc(mov(k))+'<br>'+tag(D.moves[k].t)+lin(k):'Elegir movimiento'}</button>`).join('')}</div>`,se=`${S[y.s]?.s.length?`<details ${y.m.some(Boolean)?'':'open'}><summary>Mejores sets de torneo</summary><div style="display:grid;gap:8px;padding-top:10px">${opSet(y.s,y.i)}</div></details>`:''}`,pu=`<div class="row"><h3 class="x">Estadísticas</h3><b id="total4" class="${tot>66?'err':''}">${tot} de 66</b></div><small>Repartes 66 puntos, 32 como máximo en cada estadística. El número grande es el valor final en combate.</small>
@@ -339,7 +339,7 @@ function editor(x,done,quita,dan){const d=$('#dlg'),sabe=k=>{y.sc=(y.sc||'').rep
  <div data-panel4="moves">${mo}<p>Elige un movimiento para cambiarlo. Una prioridad mayor actúa antes.</p></div>
  <div class="resumen4">${explica4(y.s)}</div>${se}
  <div id="precio4">${precio3(y)}</div></div>
- ${quita?'<button class="lk" id="e-x">Quitar del equipo</button>':''}`;d.scrollTop=arr;
+ <div class="row">${enCaja?'':'<button id="e-caja">Guardar en Mi caja</button>'}${quita?'<button class="lk" id="e-x">Quitar del equipo</button>':''}</div>`;d.scrollTop=arr;
  const cambia4=k=>{
   tab=k;$$('[data-panel4]',d).forEach(z=>z.hidden=z.dataset.panel4!==tab);
   $$('[data-ed4]',d).forEach(b=>b.setAttribute('aria-pressed',b.dataset.ed4===tab))
@@ -358,7 +358,7 @@ function editor(x,done,quita,dan){const d=$('#dlg'),sabe=k=>{y.sc=(y.sc||'').rep
  $('summary',coste).textContent='Entrenar a '+V_(nomx(y))+' · '+Catalogo.coste(total,y.m.filter(Boolean).length,0,0)+' PV en puntos y movimientos';
  campo.dispatchEvent(new Event('input',{bubbles:true}))
  };$$('[data-d]',d).forEach(b=>b.onclick=()=>{const [i,s]=b.dataset.d.split(',').map(Number);pon(i,y.p[i]+s)});K.forEach((k,i)=>$('#e-p'+i).oninput=e=>pon(i,+e.target.value));$$('[data-rp]',d).forEach(b=>b.onclick=()=>{y.p=b.dataset.rp.split(',').map(Number);const t=d.scrollTop;p();d.scrollTop=t});
- $$('[data-st]',d).forEach(b=>b.onclick=()=>{y={...aSet(y.s,S[y.s].s[b.dataset.st]),apodo:y.apodo,sexo:y.sexo,shiny:y.shiny};p();d.scrollTop=0});if(quita)$('#e-x').onclick=()=>{d.close();quita()}};p();if(!d.open)d.showModal();d.scrollTop=0}
+ $$('[data-st]',d).forEach(b=>b.onclick=()=>{y={...aSet(y.s,S[y.s].s[b.dataset.st]),apodo:y.apodo,sexo:y.sexo,shiny:y.shiny};p();d.scrollTop=0});if(quita)$('#e-x').onclick=()=>{d.close();quita()};if($('#e-caja'))$('#e-caja').onclick=()=>guardaEnCaja(y)};p();if(!d.open)d.showModal();d.scrollTop=0}
 function pregunta(t,si,cb){const d=$('#dlg');$('#dl').innerHTML=`<h3>${esc(t)}</h3><div class="row"><button class="x" id="dlg-n">Cancelar</button><button class="x" id="dlg-s" style="background:var(--mal);color:var(--bg)">${esc(si)}</button></div>`;$('#dlg-n').onclick=()=>d.close();$('#dlg-s').onclick=()=>{d.close();cb()};d.showModal()}
 // ---------- piezas comunes ----------
 const REPO='alexxdelgado11-ui/entrenador-champions',WEB='https://alexxdelgado11-ui.github.io/entrenador-champions/';
@@ -583,6 +583,13 @@ function asistencia4(z,t){
   else elige('¿A quién sustituye '+nom(s)+'?',t.mons.map((x,i)=>({v:i,k:nk(nomx(x)),h:fx(x,40)+esc(nomx(x))})),pon)
  })
 }
+// Guarda cualquier set en Mi caja, venga o no de los sets destacados.
+function guardaEnCaja(x){
+ const y=limpio(x),sets=setsCaja(),k=JSON.stringify(y);
+ if(!sets.some(z=>JSON.stringify(limpio(z))===k))ls.s(clave4('setsCaja'),[y,...sets]);
+ if(!lista4('caja').includes(y.s))alterna4('caja',y.s);
+ toast(nomx(y)+' guardado en Mi caja')
+}
 function setsCaja(){
  const sets=ls.g(clave4('setsCaja'),[]);
  return Array.isArray(sets)?sets.filter(x=>x&&P[x.s]&&Array.isArray(x.m)&&Array.isArray(x.p)):[]
@@ -631,7 +638,7 @@ function miCaja4(inicial){
  recordar();
  actual=sitios.get(clave(inicial))??huecos.findIndex(Boolean);
  if(actual>=0)pagina=Math.floor(actual/tam);
- const total=()=>Math.max(3,Math.floor(huecos.length/tam)+1);
+ const total=()=>Math.max(34,Math.ceil(huecos.length/tam));// 34 cajas de 30: unos 1000 Pokémon
  function guardar(){
   recordar();ls.s(clave4('setsCaja'),sets);ls.s(clave4('caja'),[...caja]);
   if(U.tab==='inicio')tDest()
@@ -639,17 +646,16 @@ function miCaja4(inicial){
  function mostrar(){
   if(roCaja)roCaja.disconnect();
   z.innerHTML=`<div id="almacen">
-   <div class="row cabCaja"><h2 class="x">Mi caja</h2><span class="cuentaCaja" id="cuentaCaja"></span><button id="cercaCaja" hidden></button><button id="soloCaja4">Añadir Pokémon</button><button id="finCaja4">Cerrar</button></div>
-   <div class="buscaCaja"><input id="filtroCaja4" type="search" placeholder="Buscar por nombre o tipo" aria-label="Buscar por nombre o tipo"></div>
+   <div class="row cabCaja"><h2 class="x">Mi caja</h2><input id="filtroCaja4" type="search" placeholder="Buscar por nombre o tipo" aria-label="Buscar por nombre o tipo"><span class="cuentaCaja" id="cuentaCaja"></span><button id="cercaCaja" hidden></button><button id="soloCaja4">Añadir Pokémon</button><button id="finCaja4">Cerrar</button></div>
    <div id="avisoCaja" role="status" hidden></div>
    <div id="vistaCaja">
     <aside class="equipoCaja" aria-label="Equipo elegido">
-     <div class="navCaja"><button aria-label="Caja anterior" id="cajaPrev">‹</button><strong id="numCaja"></strong><button aria-label="Caja siguiente" id="cajaNext">›</button></div>
+     <div class="navCaja"><button aria-label="Equipo anterior" id="eqPrev">‹</button><strong id="nombreEqCaja"></strong><button aria-label="Equipo siguiente" id="eqNext">›</button></div>
      <div id="slotsCaja"></div>
-     <small id="nombreEqCaja"></small>
+     <button id="misEqCaja">Mis equipos</button>
     </aside>
     <div class="bandejaCaja">
-     <div class="pildorasCaja"><span id="tituloCaja"></span><span id="filtroEstado"></span></div>
+     <div class="pildorasCaja"><div class="navCaja"><button aria-label="Caja anterior" id="cajaPrev">‹</button><strong id="numCaja"></strong><button aria-label="Caja siguiente" id="cajaNext">›</button></div><span id="filtroEstado"></span></div>
      <div id="casillasCaja"></div>
     </div>
     <div id="detalleCaja"></div>
@@ -659,16 +665,21 @@ function miCaja4(inicial){
   const rejilla=$('#casillasCaja'),detalle=$('#detalleCaja'),slots=$('#slotsCaja'),almacen=$('#almacen'),vista=$('#vistaCaja'),cerca=$('#cercaCaja');
   // En pantallas estrechas la caja entera se aleja para verse completa, como en la consola.
   const BASE=940;
+  // En ordenador también se aleja lo justo para que quepa entera en la ventana, sin usar la rueda.
   const ajusta=()=>{
-   if(!almacen.isConnected)return roCaja&&roCaja.disconnect();
+   if(!almacen.isConnected){removeEventListener('resize',ajusta);return roCaja&&roCaja.disconnect()}
    const w=almacen.clientWidth,junto=almacen.classList.contains('cerca');
-   vista.style.zoom=junto?'':String(Math.min(1,w/BASE));
+   if(junto){vista.style.zoom='';cerca.hidden=w>=BASE*.8;cerca.textContent='Ver caja entera';return}
+   vista.style.zoom='1';
+   const pad=parseFloat(getComputedStyle(z).paddingBottom)||0,arriba=vista.getBoundingClientRect().top-d.getBoundingClientRect().top;
+   const libre=innerHeight*.96-arriba-pad-4,alto=vista.offsetHeight;
+   vista.style.zoom=String(Math.min(1,w/BASE,Math.max(.55,libre/alto)));
    cerca.hidden=w>=BASE*.8;
    cerca.textContent=junto?'Ver caja entera':'Acercar';
   };
   almacen.classList.toggle('cerca',!!ls.g('cajaCerca',false));
   cerca.onclick=()=>{const v=!almacen.classList.contains('cerca');almacen.classList.toggle('cerca',v);ls.s('cajaCerca',v);ajusta()};
-  roCaja=new ResizeObserver(ajusta);roCaja.observe(almacen);
+  roCaja=new ResizeObserver(ajusta);roCaja.observe(almacen);addEventListener('resize',ajusta);
   const detalleSet=(x,acciones)=>{
    const m=forma(x);
    return `<div class="cabFicha">${fx(x,52)}<div class="x"><h3 data-nt>${esc(nomx(x))}</h3><small>${x.i?imO(x.i):''}${esc(obj(x.i))} · ${esc(NT[x.n]?.[0]||'')}</small></div></div>
@@ -679,7 +690,9 @@ function miCaja4(inicial){
    <div class="accionesCaja">${acciones}</div>`
   };
   function equipoCaja(t){
-   $('#nombreEqCaja').textContent=t?t.name:'Sin equipo elegido';
+   $('#nombreEqCaja').textContent=t?t.name:'Sin equipo';
+   $('#eqPrev').disabled=$('#eqNext').disabled=teams.length<2;
+   $('#misEqCaja').textContent='Mis equipos · '+teams.length;
    slots.innerHTML=Array.from({length:6},(_,i)=>{
     const m=t?.mons[i];
     if(!m)return '<span class="vacioCaja" aria-hidden="true"></span>';
@@ -713,8 +726,7 @@ function miCaja4(inicial){
    pagina=(pagina+paginas)%paginas;
    const indices=Array.from({length:tam},(_,j)=>resultados?resultados[pagina*tam+j]:pagina*tam+j);
    if(!indices.includes(actual)||!huecos[actual])actual=indices.find(i=>huecos[i])??-1;
-   $('#numCaja').textContent=resultados?`${pagina+1}/${paginas}`:`Caja ${pagina+1}`;
-   $('#tituloCaja').textContent=resultados?`Resultados · ${resultados.length}`:`${indices.filter(i=>huecos[i]).length}/30 en esta caja`;
+   $('#numCaja').textContent=resultados?`Resultados · ${pagina+1}/${paginas}`:`Caja ${pagina+1} · ${indices.filter(i=>huecos[i]).length}/30`;
    $('#filtroEstado').textContent=filtro?'Filtro: '+q.value.trim():'Sin filtros';
    rejilla.innerHTML=indices.map(i=>{
     const h=huecos[i];
@@ -725,7 +737,7 @@ function miCaja4(inicial){
    if(enEquipo>=0){
     const m=t.mons[enEquipo],y=limpio(m),guardado=sets.some(z=>clave(z)===clave(y));
     detalle.innerHTML=detalleSet(m,`<small>En tu equipo · ${esc(t.name)}</small><button id="editarEqCaja">Editar set</button><button id="verEqCaja">Abrir en Mi equipo</button>${guardado?'':'<button id="guardaEqCaja">Guardar copia en Mi caja</button>'}`);
-    $('#editarEqCaja').onclick=()=>{const i=enEquipo;editor(m,z=>{toma(t);t.mons[i]=z;guardaT(t);if(U.tab==='equipo')equipo();miCaja4()})};
+    $('#editarEqCaja').onclick=()=>{const i=enEquipo;editor(m,z=>{toma(t);t.mons[i]=z;guardaT(t);if(U.tab==='equipo')equipo();miCaja4()},null,false,true)};
     $('#verEqCaja').onclick=()=>{seleccionFicha={id:t.id,i:enEquipo};d.close();if(U.tab==='equipo')equipo();else ir('equipo')};
     const g=$('#guardaEqCaja');
     if(g)g.onclick=()=>{deshacer=null;sets.unshift(y);caja.add(y.s);actual=insertar(y,clave(y),pagina*tam);pagina=Math.floor(actual/tam);enEquipo=-1;q.value='';guardar();render();toast(nomx(y)+' guardado en Mi caja')};
@@ -745,7 +757,7 @@ function miCaja4(inicial){
     const k=clave(y),pos=sets.indexOf(x);
     if(pos>=0)sets[pos]=y;else sets.unshift(y);
     huecos[actual]={x:y,k};sitios.set(k,actual);guardar();miCaja4(y)
-   });
+   },null,false,true);
    $('#moverCaja').onchange=e=>{
     if(!e.target.value)return;
     const h=huecos[actual];huecos[actual]=null;pagina=+e.target.value;
@@ -759,6 +771,14 @@ function miCaja4(inicial){
     guardar();render()
    }
   }
+  const cambiaEq=paso=>{
+   if(teams.length<2)return;
+   const i=Math.max(0,teams.indexOf(cur())),n=teams[(i+paso+teams.length)%teams.length];
+   U.team=n.id;ls.s('team',U.team);U.sel=[];U.reciente4=null;enEquipo=-1;
+   if(U.tab==='equipo')equipo();render()
+  };
+  $('#eqPrev').onclick=()=>cambiaEq(-1);$('#eqNext').onclick=()=>cambiaEq(1);
+  $('#misEqCaja').onclick=()=>selector5(true);
   slots.onclick=e=>{
    const b=e.target.closest('[data-eqc]');if(!b)return;
    enEquipo=+b.dataset.eqc;render();$('[data-eqc="'+enEquipo+'"]',slots).focus({preventScroll:true})
@@ -1125,12 +1145,12 @@ function fichaEquipo(t,c){
  <div class="ataquesFicha"><strong>Movimientos</strong>${x.m.map((k,j)=>`<button data-campo="${j}" aria-label="Movimiento ${j+1} · ${esc(mov(k))}">${k?imT(D.moves[k].t)+esc(mov(k)):'＋ Elegir movimiento'}</button>`).join('')}</div>
  <div class="puntosFicha"><div><strong>Estadísticas</strong><b id="sumaEq"></b></div>
  ${KE.map((n,j)=>`<label><span>${n}${marcaNaturaleza(x,j)}</span><input aria-label="Puntos de ${n}" type="range" min="0" max="32" value="${x.p[j]}"><b></b><input type="number" aria-label="Repartir en ${n}" min="0" max="32" value="${x.p[j]}"></label>`).join('')}</div></div>
- <div class="pieFicha"><button id="avanzadoEq">Sets, repartos y consejos</button><button id="compartirFicha">Compartir enlace</button><button class="go" id="combatirFicha">Buscar combate</button></div>`;
+ <div class="pieFicha"><button id="avanzadoEq">Sets, repartos y consejos</button><button id="cajaFicha">Guardar en Mi caja</button><button id="compartirFicha">Compartir enlace</button><button class="go" id="combatirFicha">Buscar combate</button></div>`;
  const quitar=()=>{t.mons.splice(i,1);guardar();toast('Pokémon quitado','Deshacer',()=>deshace(t))};
  $('#quitarFicha').onclick=()=>pregunta('¿Quitar a '+m.e+' del equipo?','Quitar',quitar);
  $('#avanzadoEq').onclick=()=>editor(x,y=>{t.mons[i]=y;guardar()},quitar);
  $('#copiarFicha').onclick=e=>alPorta(sdTxt(t),e.currentTarget,'Equipo copiado en texto');
- $('#compartirFicha').onclick=()=>$('#q-s').click();
+ $('#compartirFicha').onclick=()=>$('#q-s').click();$('#cajaFicha').onclick=()=>guardaEnCaja(x);
  $('#combatirFicha').onclick=()=>$('#q-sd').click();
  $('#apodoEq').oninput=e=>{x.apodo=apodoSeguro(e.target.value);guardaT(t)};
  if(!fijo){$('#sexoEq').value=x.sexo||'';$('#sexoEq').onchange=e=>{x.sexo=e.target.value;guardaT(t)}}
