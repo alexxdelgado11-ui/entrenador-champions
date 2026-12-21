@@ -2251,3 +2251,20 @@ html:not(.solo-obs,.solo-mando,.en-vivo,.solo-panel,.presentacion) body[data-tab
 #ranked details.rk-line>a{display:inline-block;margin-top:12px;font-size:14px}
 #ranked .rk-sets .se{margin:0;padding:12px;display:grid;align-content:start;gap:8px}
 #ranked .rk-sets .sugeridos{color:var(--pri)}
+
+/* Editar set desde Mi caja: la misma ficha de Mi equipo dentro de la ventana */
+#dlg:has(#editaCaja){width:min(1100px,calc(100vw - 12px));max-width:none}
+#editaCaja{display:grid;gap:12px}
+#editaCaja .cabEdCaja{align-items:center;gap:8px}
+#editaCaja .cabEdCaja h2{margin:0;font-size:clamp(18px,4vw,24px)}
+@media(max-width:740px){#editaCaja .cabEdCaja{flex-wrap:wrap}#editaCaja .cabEdCaja h2{flex:1 0 100%}}
+/* Ficha de edición en morado de «Mis equipos» para que destaque (Mi equipo y Editar set de Mi caja) */
+#cont #fichaEquipo.box,#dl #fichaEquipo.box,#fichaEquipo.box{background:linear-gradient(160deg,#6634d6,#572ac4 45%,#3f1d9c);color:white;border-color:#8a63f0}
+#fichaEquipo.box :is(strong,h3,.retratoFicha strong){color:white}
+#fichaEquipo.box label,#fichaEquipo.box small{color:#e6dcff}
+#fichaEquipo.box #sumaEq{color:#fff1a7}
+/* En Editar set de Mi caja la lista de búsqueda va bajo la ficha, también en móvil */
+#editaCaja #listaFicha:not(:empty){display:block}
+#dlg:has(#editaCaja):has(.buscaFicha){width:min(1100px,calc(100vw - 12px));height:auto;max-height:96dvh;margin:auto;border-radius:var(--rad);overflow:auto;padding:0}
+#dlg #dl:has(#editaCaja){display:block;height:auto;padding:clamp(8px,2vw,20px)}
+#dlg #editaCaja .resultadosFicha{max-height:min(430px,60dvh);overflow-y:auto}
