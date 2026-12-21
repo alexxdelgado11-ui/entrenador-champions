@@ -380,7 +380,7 @@ export function servicio(transaccion, avisar = () => {}, tiempo = Date.now) {
           )
           return iniciar(s, { usuario: id, equipo: await alinear(s.liga) })
         }
-        const { modo, liga } = d
+        const { modo, liga = d.guiado ? 'aleatorio' : undefined } = d
         exigir(['clasificatorio', 'amistoso', 'privado', 'ia'].includes(modo) && ligas.includes(liga))
         const ia = modo === 'ia'
         // Combate guiado: equipos fijos, sin prisa y con las explicaciones en pantalla.

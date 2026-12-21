@@ -44,7 +44,7 @@ const OBJETIVO = {
   adjacentFoe: 'rival',
   randomNormal: 'azar',
   adjacentAlly: 'aliado',
-  adjacentAllyOrSelf: 'aliado',
+  adjacentAllyOrSelf: 'aliadoyo',
   allAdjacentFoes: 'ambos',
   allAdjacent: 'todos',
   self: 'propio',
@@ -65,7 +65,8 @@ const ponMov = (id, nombre, desc) => {
     potencia: m ? m.p || 0 : c.basePower,
     precision: m ? m.q || null : c.accuracy === true ? null : c.accuracy,
     prioridad: m ? m.r || 0 : c.priority,
-    desc: desc || m.d,
+    // Algún texto sigue en inglés en los datos de la página.
+    desc: desc || (/^No additional effect/i.test(m.d) ? 'Hace daño, sin efectos extra.' : m.d),
     objetivo: OBJETIVO[c.target] || 'rival',
   }
   movimientos[nombre] = base

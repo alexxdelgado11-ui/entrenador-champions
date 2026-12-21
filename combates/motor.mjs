@@ -64,7 +64,7 @@ const CLIMA = { sunnyday: 'sol', desolateland: 'sol', raindance: 'lluvia', primo
 const TERRENO = { grassyterrain: 'hierba', electricterrain: 'eléctrico', psychicterrain: 'psíquico', mistyterrain: 'niebla' }
 const COND = { tailwind: 'viento', reflect: 'reflejo', lightscreen: 'pantalla', auroraveil: 'velo', stealthrock: 'rocas', spikes: 'púas', toxicspikes: 'toxipúas', stickyweb: 'red', safeguard: 'velosagrado', mist: 'neblina' }
 const OBJETIVO = {
-  normal: 'rival', any: 'rival', adjacentFoe: 'rival', randomNormal: 'azar', adjacentAlly: 'aliado', adjacentAllyOrSelf: 'aliado',
+  normal: 'rival', any: 'rival', adjacentFoe: 'rival', randomNormal: 'azar', adjacentAlly: 'aliado', adjacentAllyOrSelf: 'aliadoyo',
   allAdjacentFoes: 'ambos', allAdjacent: 'todos', self: 'propio', allySide: 'lado', allies: 'aliados', foeSide: 'ladoRival', all: 'campo', scripted: 'propio',
 }
 const TEXTO_CLIMA = { sol: 'El sol pega fuerte', lluvia: 'Empieza a llover', arena: 'Se levanta una tormenta de arena', nieve: 'Empieza a nevar', turbulencia: 'Soplan unas turbulencias misteriosas' }
@@ -184,7 +184,8 @@ function vigilar(b) {
   let diferido = null
   const cerrar = () => {
     if (!diferido) return
-    const { f, p } = diferido
+    const { f, p, q } = diferido
+    if (q) f.modOtro = cambios(q)
     if (p) Object.assign(f, { modDespues: cambios(p), volDespues: efectos(p), tiposDespues: aspecto(p).tipos })
     f.condDespues = b.sides.map(condiciones)
     diferido = null
@@ -196,6 +197,7 @@ function vigilar(b) {
       cerrar()
       const r = deIdent(linea.split('|')[2])
       const p = r && (r.p !== null ? b.sides[r.l].active[r.p] : b.sides[r.l].pokemon.find((x) => x.ec === r.i))
+      const r2 = deIdent(linea.split('|')[3])
       const f = {
         ...retratoCampo(b),
         cond: b.sides.map(condiciones),
@@ -205,7 +207,7 @@ function vigilar(b) {
       }
       if (p) Object.assign(f, { real: p.ec, visto: aspecto(p), propio: aspecto(p, false), ps: p.hp })
       fotos.push(f)
-      diferido = { f, p }
+      diferido = { f, p, q: r2 && r2.p !== null ? b.sides[r2.l].active[r2.p] : null }
     }
     return push.apply(this, lineas)
   }
@@ -451,7 +453,7 @@ function traducir(g, lineas, fotos) {
       case '-invertboost': {
         de(a, 'mod', 'Cambian las estadísticas de ' + nombre(a), { v: 0, mod: f.modDespues })
         const o = tipo === '-invertboost' ? null : deIdent(b)
-        if (tipo === '-swapboost' && o) out.push({ k: 'mod', t: '', ...o, v: 0, otro: true })
+        if (tipo === '-swapboost' && o) out.push({ k: 'mod', t: '', ...o, v: 0, mod: f.modOtro })
         break
       }
       case '-weather': {
@@ -699,7 +701,15 @@ function retrato(g, b) {
       }
     })
     // Con Ilusión, el rival ve otro Pokémon del equipo hasta que se descubre.
-    lado.disfraz = Object.fromEntries(s.active.filter((p) => p?.illusion && !p.fainted).map((p) => [p.ec, { i: p.illusion.ec, ...aspecto(p) }]))
+    // El disfraz es el aspecto que tenía al entrar: no megaevoluciona porque lo haga el Pokémon imitado.
+    const previo = lado.disfraz || {}
+    lado.disfraz = Object.fromEntries(
+      s.active.filter((p) => p?.illusion && !p.fainted).map((p) => {
+        const entra = (g.pasos || []).some((q) => q.k === 'entra' && q.l === l && (q.r ?? q.i) === p.ec)
+        const { especie, especieId, altura, mega, tipos } = previo[p.ec] || {}
+        return [p.ec, { i: p.illusion.ec, ...aspecto(p), ...(!entra && previo[p.ec]?.i === p.illusion.ec ? { especie, especieId, altura, mega, ...(mega !== aspecto(p).mega ? { tipos } : {}) } : {}) }]
+      }),
+    )
     lado.equipo = g.equipos[l].map((x, i) => {
       const p = de(i)
       const base = criaturas[x.nombre]
@@ -810,7 +820,10 @@ function aTexto(g, lado, orden) {
     if (movs.length > 1 || !['recharge'].includes(m.id)) {
       const ob = OBJETIVO[m.target]
       const destino = g.lados[ob === 'aliado' ? lado : 1 - lado]
-      if (ob === 'rival' || ob === 'aliado') {
+      if (ob === 'aliadoyo') t = ' -' + ((a.obj === 1 - i && g.lados[lado].campo[1 - i] !== null ? 1 - i : i) + 1)
+      // Casi todos los movimientos de un solo objetivo también pueden dirigirse al compañero (Pulso Cura, por ejemplo).
+      else if (ob === 'rival' && a.aliado === true && ['normal', 'any'].includes(m.target) && g.lados[lado].campo[1 - i] !== null) t = ' -' + (2 - i)
+      else if (ob === 'rival' || ob === 'aliado') {
         let k = [0, 1].includes(a.obj) ? a.obj : destino.campo.findIndex((x, j) => x !== null && (ob === 'rival' || j !== i))
         if (k < 0) k = ob === 'aliado' ? 1 - i : 0
         t = ' ' + (ob === 'aliado' ? -(k + 1) : k + 1)
@@ -910,8 +923,6 @@ export function decidir(g, lado, version, orden, ahora) {
   g.pasos = [...(fase === 'turno' ? [{ k: 'turno', t: 'Turno ' + turno }] : []), ...traducir(g, b.log.slice(antes), soltar())]
   g.log = aLog(g, g.pasos)
   retrato(g, b)
-  // Al intercambiar estadísticas, las del otro Pokémon se conocen al final.
-  for (const p of g.pasos) if (p.otro) p.mod = g.lados[p.l].equipo[p.i].mod
   if (b.ended) {
     const ganador = b.winner === 'Lado 1' ? 0 : b.winner === 'Lado 2' ? 1 : null
     return resultado(g, ganador, 'Fin del combate', ahora)
@@ -981,7 +992,7 @@ export function encadenar(g, previo) {
 // Cada jugador ve los PS exactos y el Pokémon real de su lado. Del rival solo lo público.
 function pasosPara(g, yo) {
   const limpiar = (t) => t.replace(/⟦(\d)\.(\d)\.(\d)⟧/g, (_, l, i, r) => `⟦${l}.${+l === yo ? r : i}⟧`)
-  return (g.pasos || []).map(({ r, ps, x, otro, ...p }) => {
+  return (g.pasos || []).map(({ r, ps, x, ...p }) => {
     const propio = p.l === yo
     p.t = limpiar(p.t)
     if (propio && r !== undefined) p.i = r

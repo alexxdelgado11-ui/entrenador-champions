@@ -310,3 +310,27 @@ test('los equipos del combate guiado son legales y la partida es corta', () => {
   }
   assert(total / 12 <= 6, 'media de turnos ' + total / 12)
 })
+test('Ilusión: el disfraz no megaevoluciona con el imitado y los intercambios van al Pokémon real', () => {
+  const z = set('Zoroark', ['Triturar', PRO], { habilidad: 'Ilusión' })
+  const s = set('Scizor', ['Danza Espada', PRO], { objeto: 'Scizorita', habilidad: 'Experto' })
+  s.objeto = criaturas.Scizor.megas[0].piedra
+  const g = partida([z, set('Umbreon', [PRO]), set('Milotic', [PRO]), s], [set('Snorlax', [PRO]), set('Corviknight', [PRO])])
+  assert.equal(vista(g, 1).lados[0].puestos[0].especieId, 'Scizor')
+  juega(g, [PRO, { cambio: 3 }], [PRO, PRO])
+  juega(g, [PRO, ['Danza Espada', undefined, true]], [PRO, PRO])
+  const v = vista(g, 1).lados[0].puestos
+  assert.deepEqual([v[0].especieId, v[0].mega, v[1].especieId, v[1].mega], ['Scizor', false, 'Scizor-Mega', true])
+  assert.equal(vista(g, 0).lados[0].puestos[0].especieId, 'Zoroark')
+})
+test('un movimiento de un solo objetivo también puede dirigirse al compañero', () => {
+  const cura = Object.keys(movimientos).find((m) => movimientos[m].id === 'healpulse')
+  const quien = Object.keys(criaturas).find((k) => criaturas[k].movimientos.includes(cura))
+  const g = partida([set(quien, [cura, PRO]), saco('Snorlax')], [set('Garchomp', ['Garra Dragón', PRO]), saco('Umbreon')])
+  juega(g, [PRO, quieto(saco('Snorlax'))], [['Garra Dragón', 1], PRO])
+  const antes = ps(g, 0, 1)
+  const j = vista(g, 0).lados[0].equipo[0].movs.indexOf(cura)
+  decidir(g, 0, g.version, [{ mov: j, obj: 1, aliado: true }, { mov: 0 }], 2)
+  decidir(g, 1, g.version, [{ mov: 1 }, { mov: 0 }], 2)
+  assert(g.pasos.some((p) => p.k === 'usa' && p.mov === cura && p.obj[0][0] === 0 && p.obj[0][1] === 1))
+  assert(ps(g, 0, 1) >= antes)
+})

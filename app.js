@@ -2383,6 +2383,7 @@ const editorCombates={
  equipos:()=>teams,
  preparar:x=>P[x.s]?limpio(x):x,
  naturaleza:n=>NT[n]?.[0],
+ abrir(t){U.team=t.id;U.eq='mios';ls.s('team',t.id);location.hash='#equipo'},
  editar(cat,x,done){
   const s=cat.criaturas[x.nombre]?.id;
   if(!P[s])throw Error('Este Pokémon ya no está disponible en Equipos.');
