@@ -10,7 +10,7 @@ export const avatares = ['🦊', '🦉', '🐙', '🐝', '🐢', '🐺', '🐯',
 
 // Pokémon, movimientos, habilidades, objetos, tipos y naturalezas reales de Pokémon Champions.
 // Se genera con scripts/combates-juego.mjs a partir de los datos que ya usa la página.
-// Lo que el motor aún no simula lleva pendiente: 1 y no se puede elegir.
+// El combate lo simula Pokémon Showdown (mod Champions): todos los movimientos, habilidades, objetos y megas funcionan.
 const juego = JSON.parse(readFileSync(new URL('./juego.json', import.meta.url), 'utf8'))
 export const { tipos, tabla, naturalezas, movimientos, habilidades, objetos } = juego
 const lista = Object.keys(movimientos)
@@ -33,14 +33,13 @@ export function validar(equipo) {
   const especies = new Set(),
     items = new Set()
   return equipo.map((x, i) => {
-    const { nombre, objeto, habilidad, naturaleza, forma, puntos, movs } = x || {}
+    const { nombre, objeto, habilidad, naturaleza, puntos, movs } = x || {}
     const comprobar = (ok, msg) => exigir(ok, 'Puesto ' + (i + 1) + ' · ' + msg)
     comprobar(
       typeof nombre === 'string' &&
         Object.hasOwn(criaturas, nombre) &&
-        !criaturas[nombre].pendiente &&
         !especies.has(nombre),
-      'Pokémon desconocido, repetido o pendiente',
+      'Pokémon desconocido o repetido',
     )
     especies.add(nombre)
     const ficha = criaturas[nombre]
@@ -51,10 +50,9 @@ export function validar(equipo) {
     items.add(objeto)
     comprobar(
       ficha.habilidades.includes(habilidad) &&
-        tipos.includes(forma) &&
         typeof naturaleza === 'string' &&
         Object.hasOwn(naturalezas, naturaleza),
-      'Revisa habilidad, naturaleza y transformación',
+      'Revisa habilidad y naturaleza',
     )
     comprobar(
       vector(puntos) && puntos.reduce((a, b) => a + b) <= MAX_PUNTOS,
@@ -62,13 +60,13 @@ export function validar(equipo) {
     )
     comprobar(
       Array.isArray(movs) &&
-        movs.length === 4 &&
-        new Set(movs).size === 4 &&
-        movs.every((m) => ficha.movimientos.includes(m) && !movimientos[m].pendiente) &&
-        movs.some((m) => movimientos[m].potencia),
-      'Elige cuatro movimientos distintos que aprenda, que ya funcionen en el simulador y con al menos un ataque',
+        movs.length >= 1 &&
+        movs.length <= 4 &&
+        new Set(movs).size === movs.length &&
+        movs.every((m) => ficha.movimientos.includes(m)),
+      'Elige de uno a cuatro movimientos distintos que aprenda',
     )
-    return { nombre, objeto, habilidad, naturaleza, forma, puntos, movs }
+    return { nombre, objeto, habilidad, naturaleza, puntos, movs }
   })
 }
 
@@ -80,7 +78,7 @@ function ficha(nombre, usados) {
     rapido = c.base[5] >= 85
   const valor = (m) => {
     const a = movimientos[m]
-    if (a.pendiente || !a.potencia || a.primer) return 0
+    if (!a.potencia || ['fakeout', 'firstimpression', 'hyperbeam', 'gigaimpact', 'explosion', 'selfdestruct', 'solarbeam', 'skyattack', 'focuspunch'].includes(a.id)) return 0
     const golpes = a.golpes ? a.golpes[a.golpes.length - 1] * 0.7 : 1
     return (
       a.potencia *
@@ -118,10 +116,13 @@ function ficha(nombre, usados) {
     rapido ? 'Pañuelo Elección' : 'Chaleco Asalto',
     fisico ? 'Cinta Fuerte' : 'Gafas Especiales',
   ].filter((o) => !(estado && /Elección|Chaleco/.test(o)))
+  // Si puede megaevolucionar, a veces lleva su megapiedra (solo una por equipo).
+  const piedra = c.megas?.find((m) => !usados.has(m.piedra) && ![...usados].some((o) => objetos[o]?.mega))
+  if (piedra && randomInt(2)) preferidos.unshift(piedra.piedra)
   const libres = preferidos.filter((o) => objetos[o] && !usados.has(o))
   const objeto = libres.length
     ? libres[randomInt(Math.min(4, libres.length))]
-    : elegir(Object.keys(objetos).filter((o) => !usados.has(o)))
+    : elegir(Object.keys(objetos).filter((o) => !usados.has(o) && !objetos[o].mega))
   usados.add(objeto)
   const ataca = fisico ? 1 : 3
   return {
@@ -129,7 +130,6 @@ function ficha(nombre, usados) {
     objeto,
     habilidad: hab.length ? elegir(hab) : c.habilidades[0],
     naturaleza: rapido ? (fisico ? 'Alegre' : 'Miedosa') : fisico ? 'Firme' : 'Modesta',
-    forma: elegir([...c.tipos, ...movs.map((m) => movimientos[m].tipo).filter((t) => t !== 'Normal')]),
     // Rápido: ataque y velocidad al máximo. Lento: ataque y PS al máximo. Los 2 restantes, a PS o defensa.
     puntos: [0, 1, 2, 3, 4, 5].map((i) =>
       i === ataca ? 32 : rapido ? { 5: 32, 0: 2 }[i] || 0 : { 0: 32, 2: 2 }[i] || 0,
@@ -138,7 +138,7 @@ function ficha(nombre, usados) {
   }
 }
 export function generar() {
-  const nombres = Object.keys(criaturas).filter((n) => !criaturas[n].pendiente),
+  const nombres = Object.keys(criaturas).filter((n) => n !== 'Ditto'),
     elegidos = new Set(),
     usados = new Set()
   while (elegidos.size < 6) elegidos.add(elegir(nombres))

@@ -6,7 +6,7 @@ const json = JSON.stringify,
   leer = JSON.parse
 const ligas = ['aleatorio', 'personalizado']
 const temporada = (t) => new Date(t).toISOString().slice(0, 7)
-const normal = { seleccion: 90, turno: 60, duracion: 1200, transformacion: true }
+const normal = { seleccion: 90, turno: 60, duracion: 1200 }
 function opciones(d, competitivo) {
   const { hoja, bo } = d
   exigir(['OTS', 'CTS'].includes(hoja) && [1, 3].includes(bo), 'Formato no válido')
@@ -21,7 +21,6 @@ function opciones(d, competitivo) {
       exigir(Number.isInteger(n) && n >= min && n <= max, 'Tiempo no válido · ' + k)
       reglas[k] = n
     }
-    reglas.transformacion = d.transformacion !== false
   }
   return reglas
 }
