@@ -12,6 +12,15 @@
 #cb .pt-vis button{display:grid;justify-items:center;gap:1px;min-height:54px;line-height:1.2}.pt-vis small{font-size:12.5px;color:inherit}
 .pt-vista{display:grid;gap:16px;min-width:0;grid-template-columns:minmax(0,1fr)}.pt-vista[hidden]{display:none}.pt-mas8{justify-self:start}
 .pt-lista{display:grid;gap:8px}
+.pt-equipos{display:grid;gap:8px}
+.pt-equipo{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 10px;background:var(--soft);border-radius:16px;padding:12px 14px}
+.pt-equipo b{overflow-wrap:anywhere}
+.pt-equipo .pt-fila{margin-top:4px;gap:1px}
+.pt-equipo strong{font:800 22px/1 var(--tit);font-variant-numeric:tabular-nums}
+.pt-equipo small,.pt-progreso{grid-column:1/-1}
+.pt-progreso{height:6px;border-radius:6px;background:var(--chip);overflow:hidden}
+.pt-progreso i{display:block;height:100%;background:var(--ok);border-radius:inherit}
+@media(max-width:420px){.pt-equipo{padding:10px;gap:5px}.pt-equipo strong{font-size:18px}.pt-equipo small{font-size:12px}}
 .pt-una{min-height:68px}.pt-una .res{background:var(--mut)}.pt-una .res.G{background:var(--ok)}.pt-una .res.P{background:var(--mal)}
 .pt-dos{display:grid;gap:4px;min-width:0;flex:1}.pt-fila{display:flex;flex-wrap:wrap;gap:3px;align-items:center}.pt-fila i{font-size:12px;font-style:normal;color:var(--mut);margin:0 5px}
 .pt-ic{display:inline-grid;position:relative;flex:none;border-radius:50%}
