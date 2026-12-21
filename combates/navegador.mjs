@@ -103,10 +103,29 @@ async function abrir(ancho, nombre) {
       return r.abort()
     }
   })
+  if (ancho === 390) {
+    const mons = ['Charizard', 'Venusaur', 'Blastoise', 'Garchomp', 'Scizor', 'Raichu'].map((s, i) => ({
+      s, i: i ? '' : 'charizarditey', a: ['blaze','overgrow','torrent','roughskin','technician','static'][i],
+      n: 'Timid', p: [2,0,0,32,0,32], m: ['protect','','',''],
+    }))
+    await p.addInitScript(mons => localStorage.setItem('ec-teams', JSON.stringify([
+      {id:'prueba', rev:1, reg:'M-D', name:'Sol', mons}
+    ])), mons)
+  }
   await p.goto(config.origen + '/#mas')
   await p.locator('#ma [data-ir=combates]').waitFor()
   assert.equal(llamadas, 0)
-  await p.locator('#ma [data-ir=combates]').click()
+  await p.goto(config.origen + '/#inicio')
+  const entrada = p.locator('#in .pc7 a[href="#combates"]')
+  await entrada.waitFor()
+  assert(await entrada.evaluate(el => {
+    const rect = el.getBoundingClientRect()
+    return getComputedStyle(el).backgroundColor === 'rgb(255, 152, 107)' &&
+      rect.left >= 0 && rect.right <= visualViewport.width + 1 && el.scrollWidth <= el.clientWidth + 1
+  }))
+  await entrada.click()
+  await p.locator('#s-combates.on').waitFor()
+
   if (ancho === 320) {
     await p.getByText('Despertando el servidor…').waitFor()
     await foto(p, 'cargando')
@@ -147,6 +166,7 @@ try {
   await accion(a, 'editar').waitFor()
   await accion(a, 'jugar').click()
   for (const p of [a, b]) {
+    await campo(p, 'liga').selectOption('aleatorio')
     await campo(p, 'modo').selectOption('clasificatorio')
     await accion(p, 'entrar').click()
   }
@@ -184,8 +204,37 @@ try {
   await a.locator('#arena [data-accion=paso]').last().click()
   await foto(a, 'repeticion')
   const c = await abrir(390, 'Cielo')
+  await accion(c, 'equipos').click()
+  await accion(c, 'deApp').click()
+  assert.equal(await campo(c, 'liga').inputValue(), 'personalizado')
+  assert.equal(await campo(c, 'equipo').locator('option:checked').innerText(), 'Sol')
+  await accion(c, 'equipos').click()
+  await accion(c, 'editar').click()
+  await accion(c, 'editarPokemon').click()
+  await c.locator('#dl .editor4').waitFor()
+  assert.equal(await c.locator('#dl [data-obj4="charizarditey"]').count(), 1)
+  await c.locator('#dl [data-obj4="charizarditex"]').click()
+  await c.locator('#e-ok').click()
+  await accion(c, 'exportar').click()
+  const fijo = JSON.parse(await campo(c, 'texto').inputValue())[0]
+  assert.equal(fijo.naturaleza,'Miedosa')
+  assert.equal(fijo.objeto,'Charizardite X')
+  await accion(c, 'guardar').click()
+  await accion(c, 'usar').click()
   await accion(c, 'entrar').click()
   await accion(c, 'elegir').waitFor()
+  const megas = []
+  c.on('request', req => {
+    if (req.url().includes('charizard-megax')) megas.push(req.url())
+  })
+  for (let i = 0; i < 4; i++) await c.locator('#arena [data-accion=elegir]').nth(i).click()
+  await accion(c, 'confirmar').click()
+  await campo(c, 'mega0').check()
+  await ordenar(c)
+  await accion(c, 'confirmar').click()
+  await c.locator('.ar-placa .ar-forma-chip').first().waitFor()
+  await c.locator('.ar-puesto.ar-transformado[data-nombre="Charizard"]').first().waitFor()
+  assert(megas.some(u => u.includes('back/charizard-megax')))
   await c.locator('#nav [data-n=equipo]').click()
   await c.locator('#s-equipo.on').waitFor()
   assert.deepEqual(errores, [])

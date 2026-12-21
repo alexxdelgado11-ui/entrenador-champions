@@ -32,7 +32,7 @@ export async function abrir({ transaccion, config, identificar = verificar, tiem
       res.end('{}')
       return
     }
-    res.end(JSON.stringify({ listo: true, supabase: config.supabase, publica: config.publica }))
+    res.end(JSON.stringify({ listo: true, version: process.env.RENDER_GIT_COMMIT?.slice(0, 7), supabase: config.supabase, publica: config.publica }))
   })
   const wss = new WebSocketServer({
     server: http,

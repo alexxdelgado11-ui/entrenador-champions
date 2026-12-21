@@ -214,10 +214,12 @@ body[data-tab=directos] #directos{padding-bottom:0}
 .vertical .esc-com{grid-template-columns:1fr;grid-template-areas:"riv" "eq" "." "act" "mov"}
 .vertical .c-riv{width:auto;justify-self:stretch}
 
+#in .pc7 a.entra-live,
 #cont :is(a.bt.entra-live,.grupoEquipo a[href="#directos"],.accionesMas button[data-ir="directos"]){
  background:#ff986b;color:#290e26;border:2px solid #aa3715;font-weight:800;
  box-shadow:0 3px 0 #aa3715
 }
+#in .pc7 a.entra-live:hover,
 #cont :is(a.bt.entra-live,.grupoEquipo a[href="#directos"],.accionesMas button[data-ir="directos"]):hover{background:#ffb08a}
 #cont :is(a.bt.entra-live,.grupoEquipo a[href="#directos"],.accionesMas button[data-ir="directos"]):focus-visible{outline:3px solid currentColor;outline-offset:-6px}
 
@@ -1327,7 +1329,10 @@ header>div>div:before{content:'';position:absolute;inset:0 auto 0 0;margin:auto;
 :root #in .hero .he h2{font-size:clamp(23px,6.85vw,38px);max-width:100%!important}
 :root #in .hero .he p{font-size:14px;line-height:1.42;max-width:34em}
 #in .hero .he .row{width:100%;gap:7px}#in .hero .he button{font-size:13px;min-height:45px;padding:0 6px;gap:5px;flex:auto;border-radius:13px}
-#in .pc7{display:none}#in{gap:12px}
+#in .pc7{display:grid;grid-template-columns:1fr}
+#in .pc7 a:not([href="#combates"]){display:none}
+#in .pc7 a[href="#combates"]{min-height:44px}
+#in{gap:12px}
 #bloques7>button{justify-content:flex-start;background:var(--soft);border:1px solid var(--lineV);gap:8px;font-size:13px;min-height:48px}
 #bloques7>button:after{margin-left:auto;color:var(--mut)}
 #bloques7>button[aria-expanded=true]{background:var(--chip);color:var(--ink)}
