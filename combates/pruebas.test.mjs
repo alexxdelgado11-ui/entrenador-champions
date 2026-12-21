@@ -162,6 +162,59 @@ test('estados, efectos extra, cambios de estadísticas, Ditto y relevo', () => {
   decidir(g, 0, g.version, orden, 5)
   assert.equal(g.fase, 'turno')
 })
+test('relevos a la izquierda, a la derecha y dobles sin repetir reserva', () => {
+  const grupo = [
+    set('Regieleki', 'Gafas Elección', 'Transistor', ['Explosión', 'Protección'], 'Miedosa'),
+    set('Camerupt', '', 'Roca Sólida', ['Autodestrucción', 'Protección'], 'Mansa'),
+    set('Farigiraf', 'Restos', 'Cola Armadura', ['Protección'], 'Serena'),
+    set('Rillaboom', '', 'Espesura', ['Protección']),
+  ]
+  for (const puestos of [[0],[1],[0,1]]) {
+    const g = partida(grupo, grupo)
+    decidir(g, 0, 2, [0,1].map(i => ({mov: puestos.includes(i) ? 0 : 1})), 2)
+    decidir(g, 1, 2, [{mov:1},{mov:1}], 2)
+    assert.equal(g.fase, 'relevo')
+    assert.deepEqual(vista(g, 0).lados[0].faltan, puestos)
+    assert(vista(g,1).confirmado)
+    assert.throws(() => decidir(g,0,3,[null,null],3), /reserva/)
+    if (puestos.length === 2)
+      assert.throws(() => decidir(g,0,3,[{cambio:3},{cambio:3}],3), /repetida/)
+    decidir(g, 0, 3, [0,1].map(i => puestos.includes(i) ? {cambio:3-i} : null), 3)
+    assert.equal(g.fase, 'turno')
+    for (const yo of [0,1])
+      assert.deepEqual(vista(g,yo).lados[0].campo, [0,1].map(i => puestos.includes(i) ? 3-i : i))
+    assert(!vista(g,1).confirmado)
+  }
+})
+test('Voltiocambio e Ida y Vuelta encadenan relevos y reanudan el turno', () => {
+  const grupo = [
+    set('Regieleki', '', 'Transistor', ['Voltiocambio']),
+    set('Scizor', '', 'Experto', ['Ida y Vuelta']),
+    set('Farigiraf', '', 'Cola Armadura', ['Protección']),
+    set('Camerupt', '', 'Roca Sólida', ['Protección']),
+  ]
+  const rival = [
+    set('Rillaboom', '', 'Espesura', ['Desarme']),
+    set('Raichu', '', 'Electricidad Estática', ['Protección']),
+    grupo[2], grupo[3],
+  ]
+  const g = partida(grupo, rival)
+  decidir(g, 0, 2, [{mov:0,obj:0},{mov:0,obj:0}], 2)
+  decidir(g, 1, 2, [{mov:0,obj:0},{mov:0}], 2)
+  assert.deepEqual(vista(g,0).lados[0].faltan,[0])
+  decidir(g, 0, 3, [{cambio:3},null], 3)
+  assert.deepEqual(vista(g,0).lados[0].faltan,[1])
+  decidir(g, 0, 4, [null,{cambio:2}], 4)
+  // Una tirada alta de Ida y Vuelta puede debilitar también al rival.
+  if (!g.lados[1].equipo[0].ps) {
+    assert.deepEqual(vista(g,1).lados[1].faltan,[0])
+    assert(vista(g,0).confirmado)
+    decidir(g, 1, 5, [{cambio:2},null], 5)
+  }
+  assert.equal(g.fase,'turno')
+  assert.deepEqual(g.lados[0].campo,[3,2])
+  assert.equal(g.turno,2)
+})
 async function cliente(url, token) {
   const w = new WebSocket(url.replace('http', 'ws') + '/jugar', { origin: cfg.origen })
   await once(w, 'open')

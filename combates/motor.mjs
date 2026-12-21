@@ -472,12 +472,12 @@ function aTexto(g, lado, orden) {
   const pos = (k) => r.side.pokemon.findIndex((p) => p.ident.endsWith(': P' + k)) + 1
   const usados = new Set()
   const partes = orden.map((a, i) => {
-    const debe = g.fase === 'relevo' ? !!r.forceSwitch?.[i] : !!r.active?.[i] && !r.side.pokemon[i]?.commanding && !r.side.pokemon[i]?.condition.endsWith(' fnt')
-    if (!debe || (g.fase === 'relevo' && a == null)) {
+    const debe = g.fase === 'relevo' ? faltan(g, lado).includes(i) : !!r.active?.[i] && !r.side.pokemon[i]?.commanding && !r.side.pokemon[i]?.condition.endsWith(' fnt')
+    if (!debe) {
       exigir(a == null, 'Ese puesto no actúa')
       return 'pass'
     }
-    exigir(a && typeof a === 'object', 'Falta una acción')
+    exigir(a && typeof a === 'object', g.fase === 'relevo' ? 'Elige una reserva para el puesto ' + (i + 1) : 'Falta una acción')
     if (a.cambio !== undefined) {
       exigir(Number.isInteger(a.cambio) && banco(g, lado).includes(a.cambio) && !usados.has(a.cambio), 'Reserva no válida o repetida')
       usados.add(a.cambio)
@@ -668,13 +668,13 @@ export function vista(g, yo = -1) {
         ...(propio ? { elegidos: s.elegidos || [], banco: banco(g, l), faltan: faltan(g, l), espera: g.pendientes[l] === 'espera' } : {}),
         equipo: s.equipo.map((x, i) => {
           const ots = propio || reglas.hoja === 'OTS',
-            v = g.visto[l][i]
+            v = g.visto?.[l]?.[i] || x.visto || { movs: [] }
           const ficha = { nombre: x.nombre, especie: v.campo || propio ? x.especie : x.nombre, especieId: v.campo || propio ? x.especieId : criaturas[x.nombre].id, tipos: v.campo || propio ? x.tipos : criaturas[x.nombre].tipos }
-          if (ots || v.movs.length) ficha.movs = ots ? x.movs : v.movs
+          if (ots || v.movs?.length) ficha.movs = ots ? x.movs : v.movs
           if (ots || v.objeto) ficha.objeto = x.objeto
           if (ots || v.habilidad) ficha.habilidad = x.habilidad
           if (propio || v.campo)
-            Object.assign(ficha, { vida: x.vida, estado: x.estado, mod: x.mod, transformado: !!x.transformado, mega: !!x.mega })
+            Object.assign(ficha, { altura: SD.species.get(ficha.especieId || criaturas[x.nombre].id).heightm, vida: x.vida, estado: x.estado, mod: x.mod, transformado: !!x.transformado, mega: !!x.mega })
           if (propio) {
             const orig = g.equipos[l][i]
             const puesto = s.campo.indexOf(i)
@@ -692,7 +692,8 @@ export function vista(g, yo = -1) {
               ficha.movs = act.moves.map((m) => ES.mov[m.id] || m.move)
               ficha.bloqueados = act.moves.map((m, j) => (m.disabled ? j : -1)).filter((j) => j >= 0)
               ficha.objetivos = act.moves.map((m) => OBJETIVO[m.target] || 'rival')
-              ficha.atrapado = !!(act.trapped || act.maybeTrapped)
+              ficha.atrapado = !!act.trapped
+              ficha.pasivo = !!r.side.pokemon[puesto]?.commanding
             }
           }
           return ficha
