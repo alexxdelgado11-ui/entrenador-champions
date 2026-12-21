@@ -556,12 +556,13 @@ function usarCaja(x){
 function miCaja4(){
  const d=$('#dlg'),z=$('#dl'),ops=opMon(),caja=new Set(lista4('caja').filter(s=>ops.some(o=>o.v===s)));
  const sets=setsCaja(),seleccion=[],fichas=new Map();
+ const claves=new Map(sets.map((x,i)=>[x,i]));
  let catalogo=false;
  z.innerHTML=`<div class="hd cabCaja">
  <div class="row"><h2 class="x">Mi caja</h2><button id="finCaja4">Cerrar</button></div>
  <div id="huecosCaja"></div>
  <div class="filaCaja"><button id="soloCaja4">Gestionar caja</button><button id="crearCaja4">Crear equipo</button></div>
- <small id="cuantos4" role="status"></small></div>
+ <small id="cuantos4" role="status"></small><div id="avisoCaja" role="status" hidden></div></div>
  <input id="filtroCaja4" type="search" aria-label="Buscar por nombre o tipo" placeholder="Buscar por nombre o tipo">
  <div id="listaCaja4"></div>
  <div class="gestionEq"><button id="autoCaja">Montar automáticamente</button><button id="equiposCaja">Mis equipos · ${teams.length}</button><button id="nuevoCaja">Más formas de crear</button></div>`;
@@ -579,7 +580,7 @@ function miCaja4(){
    const n=seleccion.indexOf(fichas.get(b.dataset.elegir));
    b.setAttribute('aria-pressed',n>=0);b.querySelector('i').textContent=n<0?'+':n+1
   });
-  $('#cuantos4').textContent=catalogo?'Marca o desmarca para cambiar tu caja.':!caja.size?'Guarda sets de Inicio o añade Pokémon aquí.':seleccion.length===6?'Equipo completo. Toca uno para quitarlo.':'Toca los Pokémon que quieras para tu equipo.'
+  $('#cuantos4').textContent=catalogo?'Marca o desmarca para cambiar tu caja.':!caja.size?'Guarda sets de Inicio o añade Pokémon aquí.':seleccion.length===6?'Equipo completo. Toca uno para quitarlo.':cur()?'Elige para un equipo nuevo o abre «Ver set» para usarlo en el actual.':'Toca los Pokémon que quieras para tu equipo.'
  }
  function render(){
   const filtro=nk(q.value.trim());
@@ -593,12 +594,13 @@ function miCaja4(){
    for(const s of [...caja].reverse()){
     if(!ops.some(o=>o.v===s&&o.k.includes(filtro)))continue;
     const propios=sets.filter(x=>x.s===s);
-    (propios.length?propios:[elegido4(s)]).forEach((set,j)=>{
-     const id=s+'-'+j;
+    (propios.length?propios:[elegido4(s)]).forEach(set=>{
+     const id=s+'-'+(claves.get(set)??'base');
      if(!fichas.has(id))fichas.set(id,set);
      const x=fichas.get(id);
      tarjetas.push(`<article class="setCaja">
       <button data-elegir="${esc(id)}">${fx(x,48)}<span><b>${esc(nomx(x))}</b><small>${esc(obj(x.i)||'Sin objeto')} · ${esc(NT[x.n][0])}</small></span><i aria-hidden="true"></i></button>
+      <button class="quitarCaja" data-sacar="${esc(id)}" aria-label="Quitar de Mi caja a ${esc(nomx(x))}">Quitar de Mi caja</button>
       <details><summary>Ver set</summary><small>${esc(hab(x.a))} · ${x.m.filter(Boolean).map(k=>esc(mov(k))).join(' · ')}</small>
       ${t?`<button data-usar="${esc(id)}">${t.mons.length===6||t.mons.some(m=>mismo(m.s,x.s))?'Sustituir en':'Añadir a'} mi equipo actual</button>`:''}</details></article>`)
     })
@@ -609,6 +611,27 @@ function miCaja4(){
  }
  lista.onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.sacar){
+   const x=fichas.get(b.dataset.sacar),pos=sets.indexOf(x),i=seleccion.indexOf(x);
+   if(pos>=0)sets.splice(pos,1);
+   if(i>=0)seleccion.splice(i,1);
+   if(!sets.some(y=>y.s===x.s))caja.delete(x.s);
+   const guardar=()=>{
+    ls.s(clave4('setsCaja'),sets);ls.s(clave4('caja'),[...caja]);
+    render();if(U.tab==='inicio')tDest()
+   };
+   guardar();
+   const aviso=$('#avisoCaja');
+   aviso.hidden=false;
+   aviso.innerHTML=`<span>${esc(nomx(x))} fuera de Mi caja</span><button>Deshacer</button>`;
+   $('button',aviso).onclick=()=>{
+    if(pos>=0)sets.splice(pos,0,x);
+    caja.add(x.s);
+    if(i>=0&&seleccion.length<6&&!seleccion.some(y=>mismo(y.s,x.s)))seleccion.splice(i,0,x);
+    aviso.hidden=true;guardar()
+   };
+   return
+  }
   if(b.dataset.usar)return usarCaja(fichas.get(b.dataset.usar));
   if(b.dataset.elegir){
    const x=fichas.get(b.dataset.elegir),i=seleccion.findIndex(y=>mismo(y.s,x.s));
@@ -619,6 +642,7 @@ function miCaja4(){
    actualizar();return
   }
   const s=b.dataset.en4;if(!s)return;
+  $('#avisoCaja').hidden=true;
   if(caja.has(s)){
    caja.delete(s);
    const i=seleccion.findIndex(x=>x.s===s);if(i>=0)seleccion.splice(i,1)
@@ -889,7 +913,7 @@ function tDest(){const z=$('#i-d'),L=seleccionInicio();if(!z)return;if(!L.length
  z.innerHTML=`<span class="gra">${fx(x,104)}</span><div class="set"><small>Set destacado</small><strong data-nt>${esc(nomx(x))}</strong><p data-nt>${esc(txe(o,'motivo')||'')}</p><span>${x.m.filter(Boolean).map(k=>`<em style="--c:${TY[D.moves[k].t][1]}">${cati(D.moves[k].c)}${imT(D.moves[k].t)}${esc(mov(k))}${prioridades(k)}</em>`).join('')}</span><small>${imO(x.i)}<span data-nt>${esc(obj(x.i))}</span> · <span data-nt>${NT[x.n][0]}</span></small>${fuenteH(o.fuente,o.enlace,o.fecha)}<span class="row"><button class="go" id="i-caja">Guardar en Mi caja</button><button id="i-ds">Ver sus sets</button><button class="fl" id="i-d1" aria-label="Set anterior">‹</button><button class="fl" id="i-d2" aria-label="Set siguiente">›</button></span></div>`;
  const boton=$('#i-caja'),set=limpio(x),sets=setsCaja();
  const existe=sets.some(y=>JSON.stringify(y)===JSON.stringify(set));
- const guardado=()=>{boton.textContent='✓ Ver en Mi caja';boton.onclick=miCaja4};
+ const guardado=()=>{boton.classList.add('enCaja');boton.textContent='✓ Ver en Mi caja';boton.onclick=miCaja4};
  if(existe&&lista4('caja').includes(x.s))guardado();
  else boton.onclick=()=>{
   if(!existe)ls.s(clave4('setsCaja'),[set,...sets]);
