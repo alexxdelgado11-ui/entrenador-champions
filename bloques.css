@@ -329,7 +329,11 @@ body:not([data-tab=inicio]) #in>.hero{display:none}
 /* Evitar que el escalado desenfoque las cifras al señalar una acción. */
 #practica :is(.combatiente8,.campo8 button,#turno8,.relevos8 button):is(:hover,:active){transform:none;filter:none}
 #practica .combatiente8 .accion8 span,#practica .entra8:not(:empty){min-height:52px}
-#i-guarda{display:contents}
+#i-guarda{white-space:nowrap}
+#listaCaja4 .setCaja{margin:8px 0;padding:12px}
+#listaCaja4 .setCaja p{margin:5px 0;font-size:14px}
+#eq2 .titulo4 #cajaActual{margin:0}
+@media(max-width:480px){#i-guarda{order:9;flex:1 0 100%}}
 #i-comunidad .estrella4{white-space:nowrap}
 @media (max-width:480px){#i-comunidad .estrella4{order:9;flex:1 0 100%}}
 #mis5 .favCom5{grid-column:1/-1;margin:8px 0 0}
