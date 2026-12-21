@@ -34,7 +34,7 @@ for (const t of Object.keys(TY)) {
 const naturalezas = Object.fromEntries(Object.values(NT).map(([n, a, b]) => [n, a ? [a, b] : []]))
 
 // ---- Movimientos, habilidades y objetos: los simula Pokémon Showdown (mod Champions), así que todos funcionan ----
-const { Dex } = createRequire(new URL('combates/package.json', raiz))('pokemon-showdown')
+const { Dex } = createRequire(new URL('combates/package.json', raiz))('./showdown-md')
 const SD = Dex.mod('champions')
 const clases = { P: 'físico', S: 'especial', '-': 'estado' }
 // Objetivos de Showdown pasados a los nombres de la interfaz.

@@ -1,0 +1,8 @@
+{
+  "name": "showdown-md",
+  "private": true,
+  "type": "commonjs",
+  "main": "sim/index.js",
+  "license": "MIT",
+  "commit": "74a9e01ef58fcef28058118cd5a6c46ee94af934"
+}

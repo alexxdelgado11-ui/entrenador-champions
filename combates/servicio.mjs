@@ -1,5 +1,5 @@
 import { randomBytes, randomUUID } from 'node:crypto'
-import { catalogo, generar, validar, exigir } from './catalogo.mjs'
+import { GUIADO, avatarDe, avatarValido, catalogo, generar, validar, exigir } from './catalogo.mjs'
 import { crear, decidir, reloj, rendir, vista, ia, encadenar } from './motor.mjs'
 
 const json = JSON.stringify,
@@ -51,10 +51,10 @@ export function servicio(transaccion, avisar = () => {}, tiempo = Date.now) {
         mes = temporada(t)
       const publicar = (u) => ({
         nombre: u.nombre,
-        avatar: u.avatar,
+        avatar: avatarDe(u.avatar),
         conectado: t - Number(u.visto) < 40000,
       })
-      const maquina = { nombre: 'Máquina', avatar: '⚙️', conectado: true }
+      const maquina = { nombre: 'Máquina', avatar: 'scientist', conectado: true }
       async function jugadores(c) {
         const us = await q('SELECT * FROM usuarios WHERE id IN ($1,$2)', c.a, c.b)
         return [c.a, c.b].map((n) => (n ? publicar(us.find((u) => u.id === n)) : maquina))
@@ -179,7 +179,7 @@ export function servicio(transaccion, avisar = () => {}, tiempo = Date.now) {
         if (c.b) cambios.add(c.b)
         cambios.add(c.id)
       }
-      async function iniciar(s, r) {
+      async function iniciar(s, r, maq = generar) {
         const c = {
           id: randomUUID(),
           a: s.usuario,
@@ -188,7 +188,7 @@ export function servicio(transaccion, avisar = () => {}, tiempo = Date.now) {
           modo: s.modo,
           liga: s.liga,
         }
-        const g = crear([leer(s.equipo), r ? leer(r.equipo) : generar()], leer(s.reglas), t)
+        const g = crear([leer(s.equipo), r ? leer(r.equipo) : maq()], leer(s.reglas), t)
         await q('INSERT INTO temporadas VALUES($1,$2) ON CONFLICT DO NOTHING', mes, t)
         await q(
           'INSERT INTO combates(id,a,b,modo,liga,temporada,creado,estado) VALUES($1,$2,$3,$4,$5,$6,$7,$8)',
@@ -261,13 +261,13 @@ export function servicio(transaccion, avisar = () => {}, tiempo = Date.now) {
           typeof d.nombre === 'string' && /^[a-zA-Z0-9_]{3,20}$/.test(d.nombre),
           'Usa de 3 a 20 letras sin tildes, números o guion bajo',
         )
-        exigir(catalogo.avatares.includes(d.avatar), 'Elige un avatar')
+        exigir(avatarValido(d.avatar), 'Elige un avatar')
         exigir(
           await uno(
             'INSERT INTO usuarios(cuenta,nombre,avatar,visto) VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING RETURNING id',
             cuenta,
             d.nombre,
-            d.avatar,
+            avatarDe(d.avatar),
             t,
           ),
           'Nombre en uso o perfil ya creado',
@@ -382,9 +382,20 @@ export function servicio(transaccion, avisar = () => {}, tiempo = Date.now) {
         }
         const { modo, liga } = d
         exigir(['clasificatorio', 'amistoso', 'privado', 'ia'].includes(modo) && ligas.includes(liga))
+        const ia = modo === 'ia'
+        // Combate guiado: equipos fijos, sin prisa y con las explicaciones en pantalla.
+        if (ia && d.guiado === true)
+          return iniciar(
+            { usuario: id, equipo: json(GUIADO[0]), modo, liga: 'aleatorio', reglas: json({ hoja: 'OTS', bo: 1, seleccion: 300, turno: 300, duracion: 3600, guiado: true }) },
+            null,
+            () => GUIADO[1],
+          )
         const reglas = json(opciones(d, modo === 'clasificatorio'))
-        const eq = await alinear(liga)
-        if (modo === 'ia') return iniciar({ usuario: id, equipo: eq, modo, liga, reglas }, null)
+        // Revancha contra la IA con un equipo aleatorio: se repite el mismo que se acaba de usar.
+        const previo = ia && liga === 'aleatorio' && typeof d.revancha === 'string' &&
+          (await uno('SELECT * FROM combates WHERE id=$1 AND a=$2 AND cerrado IS NOT NULL', d.revancha, id))
+        const eq = previo ? json(leer(previo.estado).equipos[0]) : await alinear(liga)
+        if (ia) return iniciar({ usuario: id, equipo: eq, modo, liga, reglas }, null)
         const elo =
           (
             await uno(
@@ -423,8 +434,8 @@ export function servicio(transaccion, avisar = () => {}, tiempo = Date.now) {
       }
       switch (op) {
         case 'avatar':
-          exigir(catalogo.avatares.includes(d.avatar))
-          await q('UPDATE usuarios SET avatar=$1 WHERE id=$2', d.avatar, id)
+          exigir(avatarValido(d.avatar), 'Elige un avatar')
+          await q('UPDATE usuarios SET avatar=$1 WHERE id=$2', avatarDe(d.avatar), id)
           return publicar({ ...yo, avatar: d.avatar, visto: t })
         case 'perfil': {
           const u = d.nombre ? await buscar(d.nombre) : yo
