@@ -12,9 +12,9 @@ const Combates = (() => {
     apagar = null
     raiz.replaceChildren()
   }
-  function abrir() {
+  function abrir(app) {
     if (apagar) return
-    const s = { pagina: 'acceso', seleccion: [], equipos: [] }
+    const s = { app, pagina: 'acceso', seleccion: [], equipos: [] }
     const pendientes = new Map(),
       fin = new AbortController()
     let config,
@@ -324,30 +324,11 @@ const Combates = (() => {
     }
     function leerEditor() {
       s.edicion.nombre = valor('nombre')
-      s.edicion.datos.forEach((x, i) => {
-        for (const k of ['habilidad', 'objeto', 'naturaleza']) x[k] = valor(k + i)
-        delete x.forma
-        x.movs = x.movs.map((_, j) => valor('mov' + i + '-' + j))
-        x.puntos = (x.puntos || [0, 0, 0, 0, 0, 0]).map((_, j) => input('puntos' + i + '-' + j).valueAsNumber || 0)
-        if (x.nombre !== valor('especie' + i)) {
-          x.nombre = valor('especie' + i)
-          const c = s.cat.criaturas[x.nombre],
-            lista = Object.keys(s.cat.movimientos)
-          // Al cambiar de Pokémon: sus mejores ataques y su primera habilidad.
-          const movs = c.movimientos
-            .map((n) => lista[n] ?? n)
-            .sort((a, b) => {
-              const v = (m) => {
-                const d = s.cat.movimientos[m]
-                return (d.potencia || 0) * (c.tipos.includes(d.tipo) ? 1.5 : 1) - (d.primer ? 999 : 0)
-              }
-              return v(b) - v(a)
-            })
-          x.movs = movs.slice(0, 4)
-          x.habilidad = c.habilidades[0]
-          s.abierto = i
-        }
-      })
+    }
+    async function guardarEquipo() {
+      const { id, equipos } = await pedir('guardar', s.edicion)
+      s.equipos = equipos
+      s.elegido = id
     }
     function orden(c) {
       if (c.fase === 'seleccion') return s.seleccion
@@ -407,6 +388,10 @@ const Combates = (() => {
         case 'entrar':
         case 'unirse': {
           const equipo = Number(valor('equipo')) || null
+          if (a === 'entrar' && valor('liga') === 'personalizado' && !equipo) {
+            input('equipo').focus()
+            return aviso('Elige un equipo guardado o abre Equipos para importar uno.')
+          }
           const d =
             a === 'unirse'
               ? { codigo: v || valor('codigo'), equipo }
@@ -454,7 +439,6 @@ const Combates = (() => {
             a === 'nuevo'
               ? { nombre: 'Mi equipo', datos: await pedir('generar') }
               : structuredClone(s.equipos.find((x) => x.id === Number(v)))
-          s.abierto = 0
           // Equipos guardados antes del cambio a Pokémon reales: se proponen seis nuevos y se avisa.
           const antiguo = s.edicion.datos.some((x) => !s.cat.criaturas[x.nombre] || !Array.isArray(x.puntos))
           if (antiguo) s.edicion.datos = await pedir('generar')
@@ -465,19 +449,21 @@ const Combates = (() => {
           // El creador de equipos es el mismo de la pestaña Equipos: allí se crea y aquí se usa.
           location.hash = '#equipo'
           break
+        case 'usar':
+          s.elegido = Number(v)
+          pintar('jugar')
+          break
         case 'deApp': {
-          const t = (() => {
-            try {
-              return JSON.parse(localStorage.getItem('ec-teams'))?.[Number(v)]
-            } catch {}
-          })()
+          const t = app.equipos()[Number(v)]
           if (!t) break
-          s.edicion = VistaArena.aCombate(s.cat, t)
-          s.abierto = 0
+          s.edicion = UI.aCombate(s.cat, t, app)
           try {
-            s.equipos = (await pedir('guardar', s.edicion)).equipos
-            aviso('Equipo listo para Combates: elígelo al buscar combate en «Mis equipos».')
-            pintar('equipos')
+            const guardado = s.equipos.find(x => x.nombre === s.edicion.nombre &&
+              JSON.stringify(x.datos) === JSON.stringify(s.edicion.datos))
+            if (guardado) s.elegido = guardado.id
+            else await guardarEquipo()
+            pintar('jugar')
+            aviso('Equipo seleccionado · ' + s.edicion.nombre)
           } catch (err) {
             pintar('editor')
             aviso('Revisa el equipo antes de guardarlo: ' + err.message)
@@ -500,12 +486,24 @@ const Combates = (() => {
           pintar()
           break
         }
+        case 'editarPokemon': {
+          leerEditor()
+          const i = Number(v)
+          const equipo = s.edicion
+          app.editar(s.cat, equipo.datos[i], mon => {
+            if (!activo() || s.edicion !== equipo || s.pagina !== 'editor') return
+            equipo.datos[i] = UI.aCombate(s.cat, { mons: [mon] }, app).datos[0]
+            pintar()
+            raiz.querySelectorAll('[data-accion="editarPokemon"]')[i]?.focus()
+          })
+          break
+        }
         case 'validar':
         case 'guardar':
         case 'exportar':
           leerEditor()
           if (a === 'guardar') {
-            s.equipos = (await pedir('guardar', s.edicion)).equipos
+            await guardarEquipo()
             pintar('equipos')
             break
           }
@@ -595,10 +593,6 @@ const Combates = (() => {
     raiz.addEventListener(
       'change',
       (ev) => {
-        if (ev.target.name.startsWith('especie')) {
-          leerEditor()
-          pintar()
-        }
         if (ev.target.name === 'modo') {
           const fijo = ev.target.value === 'clasificatorio'
           for (const k of ['seleccion', 'turno', 'duracion']) {

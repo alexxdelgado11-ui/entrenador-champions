@@ -2197,6 +2197,22 @@
   animation: ar-chisporroteo 0.25s steps(2) infinite;
 }
 
+#arena .ar-terreno-psiquico {
+  background: repeating-radial-gradient(ellipse at 50% 70%, #e783ff55 0 5%, #861cbb70 6% 10%);
+  animation: ar-pulsoop 4s ease-in-out infinite;
+}
+#arena .ar-terreno-niebla {
+  background: radial-gradient(ellipse at 25% 60%, #ffe1f8aa, transparent 52%),
+    linear-gradient(transparent, #ff95cc99 70%, #ffeffacc);
+}
+#arena .ar-clima-turbulencia {
+  background: repeating-linear-gradient(-15deg, transparent 0 36px, #bfffee66 38px, transparent 43px);
+  animation: ar-pulsoop 2s ease-in-out infinite;
+}
+#arena .ar-terreno { top: 32%; mask-image: linear-gradient(transparent, black 28%); }
+#arena .ar-terreno-pradera { background-color: #4bc93766; }
+#arena .ar-terreno-carga { background-color: #ffda2744; animation-duration: 1.4s; }
+
 /* Final de partida y de serie */
 #arena .ar-final {
   position: absolute;

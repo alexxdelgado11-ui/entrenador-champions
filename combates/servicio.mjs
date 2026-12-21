@@ -316,7 +316,7 @@ export function servicio(transaccion, avisar = () => {}, tiempo = Date.now) {
           ).id
         }
         await q(
-          `INSERT INTO miembros SELECT $1,i-1,x->>'nombre',x->>'objeto',x->>'habilidad'
+          `INSERT INTO miembros SELECT $1,i-1,x->>'nombre',NULLIF(x->>'objeto',''),x->>'habilidad'
           FROM jsonb_array_elements($2::jsonb) WITH ORDINALITY AS e(x,i)`,
           n,
           json(datos),

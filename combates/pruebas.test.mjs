@@ -5,7 +5,8 @@ import { once } from 'node:events'
 import { createServer } from 'node:http'
 import { entorno } from './entorno-prueba.mjs'
 import { crear, decidir, vista, ia, reloj } from './motor.mjs'
-import { generar, validar, eficacia, criaturas } from './catalogo.mjs'
+import { createRequire } from 'node:module'
+import { generar, validar, eficacia, criaturas, habilidades, objetos } from './catalogo.mjs'
 import { verificar } from './red.mjs'
 
 const reglas = { hoja: 'CTS', bo: 1, seleccion: 45, turno: 30, duracion: 600 }
@@ -51,6 +52,38 @@ const partida = (a, b) => {
   for (const i of [0, 1]) decidir(g, i, 1, elegir, 1)
   return g
 }
+test('catálogo completo y megaevoluciones de ambos lados', () => {
+  const require = createRequire(import.meta.url)
+  const dex = require('pokemon-showdown').Dex.mod('champions')
+  const datos = require('../juego/datos.json')
+  for (const [tabla, origen, motor] of [[objetos, datos.items, dex.items], [habilidades, datos.abil, dex.abilities]]) {
+    const ids = new Set(Object.values(tabla).map(x => x.id))
+    for (const k of Object.keys(origen)) {
+      assert(ids.has(k), k)
+      assert(motor.get(k).exists, k)
+    }
+  }
+  const apoyo = ['Raichu', 'Blastoise', 'Venusaur', 'Scizor', 'Garchomp', 'Charizard']
+  const protege = n => set(n, '', criaturas[n].habilidades[0], ['Protección'])
+  for (const [n, c] of Object.entries(criaturas)) for (const m of c.megas || []) {
+    const grupo = [n, ...apoyo.filter(x => x !== n).slice(0, 3)].map(protege)
+    grupo[0].objeto = m.piedra
+    const grupoRival = apoyo.slice(0, 4).map(protege)
+    const g = partida(grupo, grupoRival)
+    assert(vista(g, 0).lados[0].equipo[0].megable, m.id)
+    decidir(g, 0, 2, [{mov:0, mega:true}, {mov:0}], 2)
+    decidir(g, 1, 2, [{mov:0}, {mov:0}], 2)
+    for (const yo of [0,1]) {
+      const x = vista(g, yo).lados[0].equipo[0]
+      assert.equal(x.especieId, m.id, m.id)
+      assert(x.mega, m.id)
+      if (!yo) {
+        if (m.habilidad === 'Calco') assert(grupoRival.slice(0, 2).some(p => p.habilidad === x.habilidad))
+        else assert.equal(x.habilidad, m.habilidad, m.id)
+      }
+    }
+  }
+})
 test('datos reales de Champions: tipos dobles, eficacias y puntos', () => {
   assert.equal(eficacia('Eléctrico', ['Agua', 'Volador']), 4)
   assert.equal(eficacia('Tierra', ['Fuego', 'Volador']), 0)

@@ -182,7 +182,8 @@ const VistaArena = (() => {
       return [
         ...(fija ? [] : [SD + 'ani-back/' + a + '.gif', ...(n ? [`${PA[0]}pokemon/other/showdown/back/${n}.gif`] : [])]),
         SD + 'gen5-back/' + a + '.png',
-        ...(n ? [`${PA[0]}pokemon/back/${n}.png`] : []),
+        ...(n ? [`${PA[0]}pokemon/back/${n}.png`, ...PA.map(b => `${b}pokemon/other/home/${n}.png`)] : []),
+        SD + 'gen5/' + a + '.png',
       ]
     const home = n ? PA.map((b) => `${b}pokemon/other/home/${n}.png`) : []
     return [
@@ -724,6 +725,7 @@ const VistaArena = (() => {
     const { sala, invitaciones } = s.estado
     if (sala) return buscando(s, sala)
     const inicial = s.desafio ? 'privado' : 'ia'
+    const elegido = s.equipos.find(x => x.id === s.elegido)?.id
     const equipos = [['', 'Elige un equipo'], ...s.equipos.map((x) => [x.id, x.nombre])]
     return `<div class="ar-portada">
    <section class="ar-hero" aria-labelledby="ar-hero-t">
@@ -742,14 +744,14 @@ const VistaArena = (() => {
         ['privado', 'Sala privada'],
       ],
       inicial,
-    )}${select('liga', 'Equipo', ligas)}${select('hoja', 'Hoja rival', [
+    )}${select('liga', 'Equipo', ligas, elegido ? 'personalizado' : 'aleatorio')}${select('hoja', 'Hoja rival', [
       ['OTS', 'Abierta · OTS'],
       ['CTS', 'Cerrada · CTS'],
     ])}${select('bo', 'Serie', [
       [1, 'Una · BO1'],
       [3, 'Al mejor de 3'],
     ])}</div>
-    ${select('equipo', 'Equipo guardado para partidas personalizadas', equipos)}
+    ${select('equipo', 'Equipo guardado para partidas personalizadas', equipos, elegido)}
     ${!s.equipos.length ? botonH('equipos', `${ico('mas')}Crear mi primer equipo`, '', 'class="ar-sec"') : ''}
     <div class="ar-invitado">${campo('invitado', 'Amigo invitado (solo sala privada)', s.desafio || '', 'maxlength="20"')}</div>
     ${info(
@@ -834,14 +836,6 @@ const VistaArena = (() => {
   // Lista de movimientos que aprende un Pokémon (en el catálogo vienen como posiciones).
   const nombresMov = (cat) => (cat._lista ||= Object.keys(cat.movimientos))
   const aprende = (cat, n) => (cat.criaturas[n]?.movimientos || []).map((i) => (typeof i === 'number' ? nombresMov(cat)[i] : i))
-  // Fórmula de Pokémon Champions a nivel 50.
-  function finales(cat, x) {
-    const c = cat.criaturas[x.nombre],
-      [sube, baja] = cat.naturalezas[x.naturaleza] || []
-    return c.base.map((b, i) =>
-      i ? Math.floor((b + x.puntos[i] + 20) * (i === sube ? 1.1 : i === baja ? 0.9 : 1) + 1e-9) : b + x.puntos[0] + 75,
-    )
-  }
   const barras = (vals, max = 200, nat) =>
     `<div class="ar-barras">${vals
       .map(
@@ -870,77 +864,20 @@ const VistaArena = (() => {
   }
   function editor(s) {
     const { datos, nombre, id } = s.edicion
-    const activo = Math.min(5, Math.max(0, s.abierto ?? 0))
-    const cat = s.cat
-    const pestañas = datos
-      .map((x, i) =>
-        local(
-          'puesto',
-          `<span class="ar-mini">${criatura(x)}</span><span><b>${e(x.nombre)}</b>${insigniaTipo(cat.criaturas[x.nombre]?.tipos)}</span>`,
-          `data-v="${i}" aria-pressed="${i === activo}" aria-controls="ar-puesto-${i}" class="ar-pestaña"`,
-        ),
-      )
-      .join('')
-    const especies = Object.keys(cat.criaturas)
-      .sort((a, b) => a.localeCompare(b, 'es'))
-      .map((n) => [n, n + ' · ' + cat.criaturas[n].tipos.join('/') + (cat.criaturas[n].pendiente ? ' · pendiente' : '')])
-    const paneles = datos
-      .map((x, i) => {
-        const c = cat.criaturas[x.nombre]
-        const st = finales(cat, x),
-          nat = cat.naturalezas[x.naturaleza]
-        const suma = x.puntos.reduce((a, b) => a + b)
-        const repartir = claves
-          .map(
-            (n, j) => `<div class="ar-reparto">
-          <span class="ar-reparto-n">${n}</span>
-          <input type="range" min="0" max="32" step="1" value="${x.puntos[j]}" data-ar-rango="puntos${i}-${j}" aria-label="Puntos de ${n}" tabindex="-1">
-          ${campo('puntos' + i + '-' + j, `<span class="ar-sr">Puntos de ${n}</span>`, x.puntos[j], 'type="number" min="0" max="32"')}
-          <b class="ar-stat ${nat && j === nat[0] ? 'sube' : nat && j === nat[1] ? 'baja' : ''}" data-final="${j}" style="--w:${Math.min(100, (st[j] / 260) * 100)}%">${st[j]}</b></div>`,
-          )
-          .join('')
-        const movs = aprende(cat, x.nombre).sort((a, b) => a.localeCompare(b, 'es'))
-        return `<section class="ar-puesto-ed" id="ar-puesto-${i}" data-i="${i}" ${i === activo ? '' : 'hidden'} aria-label="Puesto ${i + 1}">
-        <div class="ar-ed-cab"><div class="ar-ed-arte">${criatura(x)}</div><div><h3>${i + 1} · ${e(x.nombre)}</h3>${insigniaTipo(c.tipos)}</div></div>
-        <div class="ar-ed-busca"><label class="ar-campo-f">Buscar Pokémon<input type="search" data-ar-busca="${i}" placeholder="Nombre o tipo" autocomplete="off"></label></div>
-        <div class="ar-cuadro3">
-        ${select('especie' + i, 'Pokémon', especies, x.nombre).replace(/(<option value="[^"]*"[^>]*)>([^<]* · pendiente)</g, '$1 disabled>$2<')}
-        ${select('habilidad' + i, 'Habilidad', c.habilidades.map((h) => [h, h + (cat.habilidades[h].pendiente ? ' · efecto pendiente' : '')]), x.habilidad)}
-        ${select('objeto' + i, 'Objeto', Object.keys(cat.objetos).sort((a, b) => a.localeCompare(b, 'es')), x.objeto)}
-        ${select(
-          'naturaleza' + i,
-          'Naturaleza',
-          Object.entries(cat.naturalezas).map(([n, [a, b]]) => [n, n + (a ? ' · +' + claves[a] + ' −' + claves[b] : ' · neutra')]),
-          x.naturaleza,
-        )}
-        ${(c.megas || []).length ? `<p class="ar-desc ar-mega-pista">${ico('forma')}Puede megaevolucionar con ${c.megas.map((m) => '<b>' + e(m.piedra) + '</b>').join(' o ')}.</p>` : ''}</div>
-        <p class="ar-desc" data-desc-hab="${i}">${e(cat.habilidades[x.habilidad]?.desc || '')}</p>
-        <p class="ar-desc" data-desc-obj="${i}">${e(cat.objetos[x.objeto]?.desc || '')}</p>
-        <div class="ar-ed-movs">${x.movs
-          .map((m, j) =>
-            select(
-              'mov' + i + '-' + j,
-              'Movimiento ' + (j + 1),
-              movs.map((n) => {
-                const a = cat.movimientos[n]
-                return [n, n + ' · ' + a.tipo + (a.potencia ? ' ' + a.potencia : '') + (a.pendiente ? ' · pendiente' : '')]
-              }),
-              m,
-              `style="--t:${tipoDe(cat.movimientos[m]?.tipo).c}"`,
-            ).replace(/(<option value="[^"]*"[^>]*)>([^<]* · pendiente)</g, '$1 disabled>$2<'),
-          )
-          .join('')}</div>
-        <div class="ar-ed-puntos">
-         <div class="ar-ed-bloque"><h4>Puntos <span class="ar-total ${suma > 66 ? 'mal' : ''}" data-total="${i}">${suma} / 66</span></h4><div class="ar-medidor"><i style="width:${Math.min(100, (suma / 66) * 100)}%"></i></div>${repartir}<small>Máximo 32 por estadística. El número de la derecha es la estadística final a nivel 50.</small></div>
-         ${fichaEspecie(cat, x.nombre)}
-        </div></section>`
-      })
-      .join('')
+    const paneles = datos.map((x, i) => `
+      <article class="box ar-equipo">
+        <div class="ar-ed-cab"><div class="ar-ed-arte">${criatura(x)}</div>
+          <div><h3>${i + 1} · ${e(x.nombre)}</h3>${megaNombre(x)}
+          <p>${e(x.objeto || 'Sin objeto')} · ${e(x.habilidad)} · ${e(x.naturaleza)}</p></div>
+        </div>
+        <p>${e(x.movs.join(' · ') || 'Elige al menos un movimiento')}</p>
+        ${boton('editarPokemon', 'Editar ' + x.nombre, i, 'class="ar-sec"')}
+        ${s.cat.criaturas[x.nombre] ? info('Ficha y movimientos', fichaEspecie(s.cat, x.nombre)) : ''}
+      </article>`).join('')
     return `<div class="ar-editor">
    <div class="box ar-ed-nombre">${campo('nombre', 'Nombre del equipo', nombre, 'maxlength="40"')}
    <div class="ar-fila ar-acciones">${botonH('validar', `${ico('escudo')}Validar`, '', 'class="ar-sec"')}${botonH('guardar', `${ico('hoja')}${id ? 'Guardar cambios' : 'Guardar equipo'}`, '', 'class="go"')}${botonH('equipos', `${ico('atras')}Volver`, '', 'class="ar-sec"')}</div></div>
-   <div class="ar-pestañas" role="group" aria-label="Seis puestos del equipo">${pestañas}</div>
-   <div class="box ar-ed-panel">${paneles}</div>
+   <div class="ar-equipos-l">${paneles}</div>
    ${caja(
      '<h3>Importar y exportar</h3><label class="ar-campo-f">Texto del equipo<textarea name="texto" spellcheck="false"></textarea></label>' +
        fila(boton('exportar', 'Exportar a texto', '', 'class="ar-sec"') + boton('importar', 'Importar texto', '', 'class="ar-sec"')),
@@ -949,19 +886,12 @@ const VistaArena = (() => {
    ${guia(s.cat)}</div>`
   }
   // Equipos guardados en la pestaña Equipos de la página (mismo navegador), pasados al formato de Combates.
-  function equiposPagina() {
-    try {
-      return JSON.parse(localStorage.getItem('ec-teams')) || []
-    } catch {
-      return []
-    }
-  }
-  function aCombate(cat, t) {
+  function aCombate(cat, t, app) {
     const por = (o, idc) => Object.keys(o).find((k) => o[k].id === idc)
-    const nat = (n) => (cat.naturalezas[n] ? n : (typeof NT !== 'undefined' && NT[n]?.[0]) || 'Fuerte')
+    const nat = (n) => (cat.naturalezas[n] ? n : app.naturaleza(n) || 'Fuerte')
     return {
       nombre: (t.name || 'Equipo de la página').slice(0, 40),
-      datos: (t.mons || []).filter((m) => m && m.s).map((m) => {
+      datos: (t.mons || []).filter((m) => m && m.s).map(app.preparar).map((m) => {
         const nombre = por(cat.criaturas, m.s) || m.s
         const c = cat.criaturas[nombre]
         return {
@@ -976,12 +906,12 @@ const VistaArena = (() => {
     }
   }
   function deLaPagina(s) {
-    const lista = equiposPagina()
+    const lista = s.app.equipos()
     if (!lista.length)
       return `<p class="box ar-vacio">En la pestaña Equipos aún no tienes equipos guardados. Pulsa «Crear equipo» para hacer uno igual que allí; al volver aparecerá aquí para usarlo.</p>`
     return `<div class="box ar-pagina"><h4>Tus equipos de la pestaña Equipos</h4><div class="ar-equipos-l">${lista
       .map((t, i) => {
-        const x = aCombate(s.cat, t)
+        const x = aCombate(s.cat, t, s.app)
         const listo = x.datos.length === 6
         return `<article class="ar-equipo ar-equipo-p"><h4>${e(x.nombre)}</h4><div class="ar-seis">${x.datos
           .map((d) => `<span title="${e(d.nombre)}"><span class="ar-mini">${criatura(d)}</span><small>${e(d.nombre)}</small></span>`)
@@ -1004,7 +934,7 @@ const VistaArena = (() => {
      <h4>${e(x.nombre)}</h4>
      ${x.datos.some((d) => !s.cat.criaturas[d.nombre]) ? '<p class="ar-nota-mal">Equipo antiguo con criaturas inventadas. Ábrelo con «Editar» para cambiarlo por Pokémon reales.</p>' : ''}
      <div class="ar-seis">${x.datos.map((d) => `<span title="${e(d.nombre)}"><span class="ar-mini">${criatura(d)}</span><small>${e(d.nombre)}</small></span>`).join('')}</div>
-     <div class="ar-fila">${boton('editar', 'Editar', x.id, 'class="ar-sec"')}${boton('duplicar', 'Duplicar', x.id, 'class="ar-sec"')}${boton('eliminar', 'Eliminar', x.id, 'class="ar-sec ar-peligro"')}</div></article>`,
+     <div class="ar-fila">${x.datos.every(d => s.cat.criaturas[d.nombre]) ? boton('usar', 'Jugar con este equipo', x.id, 'class="go"') : ''}${boton('editar', 'Editar', x.id, 'class="ar-sec"')}${boton('duplicar', 'Duplicar', x.id, 'class="ar-sec"')}${boton('eliminar', 'Eliminar', x.id, 'class="ar-sec ar-peligro"')}</div></article>`,
        )
        .join('') || '<p class="box ar-vacio">Aún no tienes equipos. Crea el primero.</p>'
    }</div></section>`
@@ -1135,7 +1065,7 @@ const VistaArena = (() => {
     const mods = Object.entries(x.mod || {}).filter(([, v]) => v)
     const v = x.vida ?? 0
     return `<div class="ar-placa ${propio ? 'ar-placa-yo' : ''}" data-lado="${l}" data-puesto="${k}" data-nombre="${e(x.nombre)}">
-    <div class="ar-placa-cab"><b>${e(x.nombre)}</b>${insigniaTipo(x.tipos, true)}<span class="ar-nv">Nv. 50</span></div>
+    <div class="ar-placa-cab"><b>${e(x.especie || x.nombre)}</b>${insigniaTipo(x.tipos, true)}<span class="ar-nv">Nv. 50</span></div>
     <div class="ar-vida" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}" aria-label="PS de ${e(x.nombre)}" data-nivel="${barra(antes ?? v)}"><i style="width:${antes ?? v}%" data-v="${v}"></i></div>
     <div class="ar-placa-pie"><span class="ar-pct" data-v="${v}">${antes ?? v} %</span>${x.stats ? `<span class="ar-ps">${x.ps}/${x.stats[0]} PS</span>` : ''}
     ${x.estado ? `<span class="ar-alt ar-alt-${e(x.estado.normalize('NFD').replace(/[^a-z]/gi, ''))}">${e(x.estado)}</span>` : ''}
@@ -1715,41 +1645,6 @@ const VistaArena = (() => {
     if (d.showModal) d.showModal()
     else d.setAttribute('open', '')
   }
-  function editorVivo(panel) {
-    if (!panel || !ultimo?.cat) return
-    const i = panel.dataset.i
-    const num = (n) => $(`[name="${n}"]`, panel)?.valueAsNumber || 0
-    const x = {
-      nombre: $(`[name="especie${i}"]`, panel).value,
-      naturaleza: $(`[name="naturaleza${i}"]`, panel).value,
-      puntos: [0, 1, 2, 3, 4, 5].map((j) => num(`puntos${i}-${j}`)),
-    }
-    if (!ultimo.cat.criaturas[x.nombre]) return
-    const st = finales(ultimo.cat, x),
-      nat = ultimo.cat.naturalezas[x.naturaleza] || []
-    for (const b of $$('[data-final]', panel)) {
-      const j = Number(b.dataset.final)
-      b.textContent = st[j]
-      b.style.setProperty('--w', Math.min(100, (st[j] / 260) * 100) + '%')
-      b.classList.toggle('sube', j === nat[0])
-      b.classList.toggle('baja', j === nat[1])
-    }
-    const suma = x.puntos.reduce((a, b) => a + b),
-      t = $(`[data-total="${i}"]`, panel)
-    if (t) {
-      t.textContent = suma + ' / 66'
-      t.classList.toggle('mal', suma > 66)
-      t.closest('.ar-ed-bloque').querySelector('.ar-medidor i').style.width = Math.min(100, (suma / 66) * 100) + '%'
-    }
-    const h = $(`[name="habilidad${i}"]`, panel),
-      o = $(`[name="objeto${i}"]`, panel)
-    $(`[data-desc-hab="${i}"]`, panel).textContent = ultimo.cat.habilidades[h.value]?.desc || ''
-    $(`[data-desc-obj="${i}"]`, panel).textContent = ultimo.cat.objetos[o.value]?.desc || ''
-    for (let j = 0; j < 4; j++) {
-      const m = $(`[name="mov${i}-${j}"]`, panel)
-      m?.style.setProperty('--t', tipoDe(ultimo.cat.movimientos[m.value]?.tipo).c)
-    }
-  }
   const firma = (el) =>
     el.dataset.accion
       ? `[data-accion="${el.dataset.accion}"][data-valor="${CSS.escape(el.dataset.valor || '')}"]`
@@ -1797,11 +1692,7 @@ const VistaArena = (() => {
         $(`.ar-paso-p:not([hidden]) .ar-mov`)?.focus()
       } else if (ar === 'cajon') abrirCajon(v)
       else if (ar === 'cerrar') b.closest('dialog')?.close()
-      else if (ar === 'puesto') {
-        for (const p of $$('.ar-puesto-ed')) p.hidden = p.dataset.i !== v
-        for (const x of $$('[data-ar="puesto"]')) x.setAttribute('aria-pressed', x === b)
-        if (ultimo) ultimo.abierto = Number(v)
-      } else if (ar === 'subir' || ar === 'bajar') {
+      else if (ar === 'subir' || ar === 'bajar') {
         const k = Number(v),
           o = ar === 'subir' ? k - 1 : k + 1,
           l = ultimo.seleccion
@@ -1867,27 +1758,12 @@ const VistaArena = (() => {
         if (esc?.dataset.escenario) esc.dataset.escenario = nuevo
         return
       }
-      if (/^(modo|liga|hoja|bo)$/.test(t.name)) sincronizarJugar()
+      if (t.name === 'equipo') $('[name="liga"]').value = t.value ? 'personalizado' : 'aleatorio'
+      if (t.name === 'liga' && t.value === 'aleatorio') $('[name="equipo"]').value = ''
+      if (/^(modo|liga|hoja|bo|equipo)$/.test(t.name)) sincronizarJugar()
       if (/^accion\d$/.test(t.name)) resumen(t.name.slice(6))
       if (/^mega\d$/.test(t.name) && t.checked)
         for (const f of $$('[name^="mega"]')) if (f !== t) f.checked = false
-      if (/^(naturaleza|habilidad|objeto|mov)\d/.test(t.name)) editorVivo(t.closest('.ar-puesto-ed'))
-    })
-    raiz.addEventListener('input', (ev) => {
-      const t = ev.target
-      if (t.dataset.arRango) {
-        const n = $(`[name="${t.dataset.arRango}"]`)
-        if (n) n.value = t.value
-        editorVivo(t.closest('.ar-puesto-ed'))
-      } else if (/^puntos\d-\d$/.test(t.name)) {
-        const r = $(`[data-ar-rango="${t.name}"]`)
-        if (r) r.value = t.value
-        editorVivo(t.closest('.ar-puesto-ed'))
-      } else if (t.dataset.arBusca !== undefined) {
-        const q = t.value.trim().toLowerCase()
-        const sel = $(`[name="especie${t.dataset.arBusca}"]`)
-        for (const o of sel.options) o.hidden = !!q && !o.textContent.toLowerCase().includes(q) && !o.selected
-      }
     })
     // Mantener pulsado un ataque en pantallas táctiles muestra su ficha.
     let pulsado
@@ -2011,7 +1887,7 @@ const VistaArena = (() => {
   async function reproducir(esc, c, anterior) {
     const mio = ++turnoAnim
     const vigente = () => mio === turnoAnim && esc.isConnected
-    const D = pref.anim === 'rapida' ? 360 : 820
+    const D = pref.anim === 'rapida' ? 540 : 1300
     const capa = $('.ar-capa-fx', esc),
       texto = $('.ar-texto', esc)
     const centro = (el) => {
@@ -2087,6 +1963,10 @@ const VistaArena = (() => {
       const pasos = guion(c.log)
       for (const [q, p] of pasos.entries()) {
         if (!vigente()) return
+        if (/^(El sol pega|Empieza a |Se levanta una tormenta|Soplan unas)/.test(p.t))
+          $('.ar-clima', esc)?.classList.add('ver')
+        if (/^(El campo se |Se electrifica|Una niebla)/.test(p.t))
+          $('.ar-terreno', esc)?.classList.add('ver')
         if (p.k !== 'texto' || q) texto.textContent = explica(p.t, c, c.jugadores.map((x) => x.nombre))
         texto.classList.remove('ver')
         void texto.offsetWidth
@@ -2224,7 +2104,7 @@ const VistaArena = (() => {
           await pausa(D * 0.4)
           const gana = p.lado
           sonar(c.yo < 0 || gana == null || gana === c.yo ? 'victoria' : 'derrota')
-        } else await pausa(D * (p.k === 'falla' ? 0.6 : 0.45))
+        } else await pausa(D * (p.k === 'falla' ? 0.85 : 0.8))
       }
     } finally {
       animando--

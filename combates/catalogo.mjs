@@ -44,10 +44,10 @@ export function validar(equipo) {
     especies.add(nombre)
     const ficha = criaturas[nombre]
     comprobar(
-      typeof objeto === 'string' && Object.hasOwn(objetos, objeto) && !items.has(objeto),
+      objeto === '' || (typeof objeto === 'string' && Object.hasOwn(objetos, objeto) && !items.has(objeto)),
       'Objeto desconocido o repetido',
     )
-    items.add(objeto)
+    if (objeto) items.add(objeto)
     comprobar(
       ficha.habilidades.includes(habilidad) &&
         typeof naturaleza === 'string' &&

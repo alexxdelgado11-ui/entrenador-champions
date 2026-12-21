@@ -10,6 +10,30 @@ const FORMATO = 'gen9championsvgc2026regmb'
 const SD = Dex.mod('champions')
 const id = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9]/g, '')
 
+// La versión instalada del mod conserva habilidades antiguas en algunas megas.
+// Registrar las dos ausentes antes de que Showdown almacene las especies en caché.
+SD.data.Abilities.auraguard ??= {
+  name: 'Aura Guard', flags: { breakable: 1 },
+  onSourceModifyDamage(damage, source, target, move) {
+    if (move.flags.contact) return this.chainModify(0.5)
+  },
+}
+SD.data.Abilities.specialorder ??= {
+  name: 'Special Order', flags: {},
+  onStart(pokemon) {
+    this.boost({ spa: 1 }, pokemon)
+  },
+}
+for (const c of Object.values(criaturas)) {
+  for (const m of c.megas || []) {
+    const key = id(m.id)
+    const especie = SD.data.Pokedex[key]
+    const habilidad = SD.abilities.get(habilidades[m.habilidad].id)
+    if (especie && habilidad.exists && especie.abilities[0] !== habilidad.name)
+      SD.data.Pokedex[key] = { ...especie, abilities: { 0: habilidad.name } }
+  }
+}
+
 // ---- Nombres en español a partir del catálogo ----
 const ES = { mov: {}, hab: {}, obj: {}, esp: { ...catalogo.formas } }
 for (const [n, m] of Object.entries(movimientos)) ES.mov[m.id] = n
