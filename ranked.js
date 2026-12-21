@@ -1,4 +1,4 @@
-async function verRanked(root,esc,icon){
+async function verRanked(root,esc,icon,details){
  const remote='https://raw.githubusercontent.com/alexxdelgado11-ui/entrenador-champions/estado-ranked/ranked.json'
  const date=value=>new Date(value).toLocaleString('es-ES',{dateStyle:'short',timeStyle:'short'})
  const link=(url,label)=>/^https:\/\//.test(url)?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`:''
@@ -14,7 +14,7 @@ async function verRanked(root,esc,icon){
  try{data=await load(remote).catch(()=>load('ranked.json'))}
  catch{
   root.innerHTML='<div class="box">No se pudo cargar el ranking. <button>Reintentar</button></div>'
-  root.querySelector('button').onclick=()=>verRanked(root,esc,icon)
+  root.querySelector('button').onclick=()=>verRanked(root,esc,icon,details)
   return
  }
  const seasons=['champions','previous'].filter(k=>data[k]?.rows.some(r=>r.team))
@@ -48,10 +48,16 @@ async function verRanked(root,esc,icon){
   q('.rk-list').innerHTML=rows.map(({rank,name,score,team})=>{
    const player=`<div class="rk-player"><b>#${rank}</b><strong data-nt>${esc(name)}</strong><span>${score.toLocaleString('es-ES',{minimumFractionDigits:key==='showdown'?0:3})} ${key==='showdown'?'Elo':'pts'}</span></div>`
    if(!team)return `<div class="rk-line">${player}${key==='showdown'?'<small>Sin equipo público</small>':''}</div>`
-   return `<details class="rk-line"><summary>${player}<span class="rk-six">${team.mons.map(n=>`<span title="${esc(n)}">${icon(n)||'?'}</span>`).join('')}</span><span class="rk-open">Equipo</span></summary>
-    <div class="rk-info" data-nt>${team.mons.map((n,i)=>`<span>${esc(n)}${team.items?.[i]?' · '+esc(team.items[i]):''}</span>`).join('')}</div>
-    ${link(team.url,team.date?'Ver partida · '+date(team.date):'Informe del equipo')}</details>`
+   return `<details class="rk-line" data-rank="${rank}"><summary>${player}<span class="rk-six">${team.mons.map(n=>`<span title="${esc(n)}">${icon(n)||'?'}</span>`).join('')}</span><span class="rk-open">Equipo</span></summary>
+    ${link(team.url,team.date?'Ver partida · '+date(team.date):'Informe del equipo')}
+    <div class="rk-info"></div></details>`
   }).join('')||'<p class="box">No hay coincidencias con estos filtros.</p>'
+  root.querySelectorAll('details[data-rank]').forEach(el=>{
+   el.ontoggle=()=>{
+    const z=el.querySelector('.rk-info')
+    if(el.open&&!z.hasChildNodes())details(rows.find(r=>r.rank===Number(el.dataset.rank)).team,z)
+   }
+  })
  }
  render()
 }
