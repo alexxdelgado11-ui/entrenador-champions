@@ -2,7 +2,7 @@
 // Prueba cada pareja de acciones mías contra las respuestas probables del rival, resuelve el turno (prioridad, velocidad, protecciones, debilitados)
 // y se queda con la que deja mejor el combate. Mira un turno: no adivina lo que el rival no ha enseñado; reparte lo que puede hacer según lo que suele hacer.
 // Cada Pokémon (u): {id, n: 0 yo · 1 rival, ps, st, tipos, h: habilidad, i: objeto, movs: [{k, p: lo seguro que es que lo tenga}], nuevo: acaba de entrar, pro: protecciones seguidas, fijo: movimiento al que está atado}
-// C: {M: movimientos, lados: [[ids], [ids]], reserva: [ids míos que pueden entrar], quedan: [míos, suyos], u: {id: u}, golpe(a, t, k, refuerzo), antes(a, t, vientoMio, vientoSuyo), campo, raro, viento: [,], pan: [,]}
+// C: {M: movimientos, lados: [[ids], [ids]], reserva: [ids míos que pueden entrar], quedan: [míos, suyos], u: {id: u}, golpe(a, t, k, refuerzo), antes(a, t, vientoMio, vientoSuyo), campo, raro, queda: turnos de Espacio Raro después de este, viento: [,], pan: [,]}
 const Jugada=(()=>{
  const l=t=>new Set(t.split(' ')),PRO=l('protect detect spikyshield kingsshield banefulbunker silktrap burningbulwark obstruct'),SENUELO=l('followme ragepowder'),
   // Un turno preparando y otro golpeando: aquí solo cuenta la promesa del golpe
@@ -51,7 +51,7 @@ const Jugada=(()=>{
    if(PRO.has(k)){L.push({...base,q:'p'});continue}
    if(k==='helpinghand'){if(cp)L.push({...base,q:'e',cp});continue}
    if(ESTADO[k]||MOLESTA[k]&&!C.amplio(k)){for(const t of otros)if(MOLESTA[k]||entra(C,u,C.u[t],k))L.push({...base,q:'e',ts:[t]});continue}
-   if(k==='tailwind'&&C.viento[u.n]||k==='reflect'&&C.pan[u.n].r||k==='lightscreen'&&C.pan[u.n].l||k==='auroraveil'&&(C.pan[u.n].v||C.campo.w!=='Snow')||SENUELO.has(k)&&!cp)continue;
+   if(k==='tailwind'&&C.viento[u.n]||k==='reflect'&&C.pan[u.n].r||k==='lightscreen'&&C.pan[u.n].l||k==='trickroom'&&C.raro&&C.queda===0||k==='auroraveil'&&(C.pan[u.n].v||C.campo.w!=='Snow')||SENUELO.has(k)&&!cp)continue;
    L.push({...base,q:'e',ts:[]})}
   if(u.n===0&&!u.atrapado)for(const r of C.reserva)L.push({q:'c',r,p:1,pr:9,k:''});
   return L.length?L:[{q:'n',p:1,pr:0,k:''}]
@@ -116,7 +116,8 @@ const Jugada=(()=>{
   // ---------- Cómo queda
   const val=[0,0],am=[0,0],viv={};for(const x in e){const u=C.u[x];let s=0;for(const [h,w] of e[x].v)if(h>0)s+=w*(1-PESO.vida+PESO.vida*h/100);viv[x]=vivo(x);val[u.n]+=s;ex+=signo(x)*e[x].x*viv[x]}
   for(const n of [0,1])for(const a of campo[n])am[n]+=viv[a]*Math.max(0,...campo[1-n].map(t=>viv[t]*(C.amenaza[a+'|'+t]||0)));
-  let ra=0;for(const a of campo[0])for(const t of campo[1]){const q=C.antes(a,t,viento[0],viento[1]),pr=raro!==C.raro?1-q:q;ra+=(pr*2-1)*viv[a]*viv[t]}
+  // Espacio Raro solo cuenta por los turnos que le quedan: en el último se acaba solo y quitarlo no gana nada
+  const sigue=raro?C.raro?(C.queda??4)/4:1:0;let ra=0;for(const a of campo[0])for(const t of campo[1]){const q=C.antes(a,t,viento[0],viento[1]),normal=C.raro?1-q:q,pr=sigue*(1-normal)+(1-sigue)*normal;ra+=(pr*2-1)*viv[a]*viv[t]}
   let v=val[0]-val[1]+PESO.amenaza*(am[0]-am[1])+PESO.rapidez*ra+ex;
   if(C.quedan[1]<=C.lados[1].length)v+=PESO.fin*campo[1].reduce((s,t)=>s*(1-viv[t]),1);if(C.quedan[0]<=campo[0].length)v-=PESO.fin*campo[0].reduce((s,t)=>s*(1-viv[t]),1);
   return {v,viv,ps:e}

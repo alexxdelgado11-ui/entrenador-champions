@@ -1098,7 +1098,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
   // Quién va antes, con y sin Viento Afín de cada lado
   const V=new Map(),vel=(w,tw)=>{const c=w+'|'+tw;if(!V.has(c)){const n=lado(w),v=E.viento;E.viento=[null,null];E.viento[n]=tw?t:null;try{V.set(c,velocidad(de1(w),suSet(n,num(w)),n).l)}finally{E.viento=v}}return V.get(c)},A=new Map();
   const antes=(a,b,t0,t1)=>{const c=a+'|'+b+'|'+(t0?1:0)+(t1?1:0);let p=A.get(c);if(p===undefined){p=0;for(const [x,w] of vel(a,lado(a)?t1:t0))for(const [y,z] of vel(b,lado(b)?t1:t0))p+=x>y?w*z:x===y?w*z/2:0;if(E.raro!=null)p=1-p;A.set(c,p)}return p};
-  const C={M:D.moves,lados:dentro.map((l,n)=>l.map(i=>WQ(n,i))),reserva:res.map(i=>WQ(0,i)),quedan:[0,1].map(n=>4-caidos(n)),u,golpe:golpe1,antes,campo:{w:clima(),t:E.campo.t?.v},raro:E.raro!=null,viento:[0,1].map(n=>E.viento?.[n]!=null),pan:[0,1].map(n=>E.pan?.[n]||{}),amplio};
+  const C={M:D.moves,lados:dentro.map((l,n)=>l.map(i=>WQ(n,i))),reserva:res.map(i=>WQ(0,i)),quedan:[0,1].map(n=>4-caidos(n)),u,golpe:golpe1,antes,campo:{w:clima(),t:E.campo.t?.v},raro:E.raro!=null,queda:E.raro!=null?Math.max(0,Math.min(4,4-(t-E.raro))):0,viento:[0,1].map(n=>E.viento?.[n]!=null),pan:[0,1].map(n=>E.pan?.[n]||{}),amplio};
   const j=Jugada.mejor(C,previa);if(j)j.mega=mg??null;return j
  }
  let ultJ=null;
