@@ -34,7 +34,7 @@ function motorSD(){
   if(c!==clave){
    clave=c;b=new Battle({formatid:'gen9championsvgc2026regmd',seed:[1,2,3,4],p1:{name:'A',team:[mon(A),mon(RELLENO)]},p2:{name:'B',team:[mon(D),mon(RELLENO)]}});
    if(b.requestState==='teampreview'){b.choose('p1','team 12');b.choose('p2','team 12')}
-   b.add=()=>{};b.faintMessages=b.resolveFaints=()=>false;b.random=(m,n)=>n===undefined?(m?m-1:.99):n-1;b.randomChance=()=>false;
+   b.add=()=>{};b.faintMessages=b.resolveFaints=()=>false;b.random=(m,n)=>n===undefined?(m?m-1:.99):n-1;b.randomChance=(n,d)=>n>=d;   // solo lo seguro: Ensañamiento es crítico siempre contra un envenenado
    const g=b.actions.getDamage.bind(b.actions);b.suma=0;b.actions.getDamage=(s,t,m,q)=>{const d=g(s,t,m,q);if(t===b.blanco&&typeof d==='number')b.suma+=d;return d};
    for(const s of b.sides)for(const p of s.active)p.damage=d=>{p.hp=Math.max(1,p.hp-d);return d};
   }
