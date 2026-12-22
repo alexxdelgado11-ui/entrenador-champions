@@ -44,7 +44,7 @@ new MutationObserver(L=>{if(LG==='es')return;for(const m of L){if(m.type==='char
 let cambioIdioma=0;
 async function idioma(l,ini){const turno=++cambioIdioma;const x=extraL[l];if(l!=='es'&&!x&&!IDI.some(i=>i[0]===l))l='es';
  ORI??={e:D.mons.map(m=>m.e),M:Object.fromEntries(Object.entries(D.moves).map(([k,v])=>[k,[v.e,v.d]])),I:Object.fromEntries(Object.entries(D.items).map(([k,v])=>[k,[v.e,v.d]])),A:Object.fromEntries(Object.entries(D.abil).map(([k,v])=>[k,[v.e,v.d]])),T:Object.fromEntries(Object.entries(TY).map(([k,v])=>[k,v[0]])),N:Object.fromEntries(Object.entries(NT).map(([k,v])=>[k,v[0]])),K:[...KE]};
- let d={},n=null;if(l!=='es')try{const nf=x?'en':l;[d,n]=await Promise.all([x?x.d:fetch('juego/'+l+'.json?v=portada1').then(r=>r.json()),fetch('juego/nombres-'+nf+'.json').then(r=>r.json())])}catch{l='es';d={};n=null}
+ let d={},n=null;if(l!=='es')try{const nf=x?'en':l;[d,n]=await Promise.all([x?x.d:fetch('juego/'+l+'.json?v=orden1').then(r=>r.json()),fetch('juego/nombres-'+nf+'.json').then(r=>r.json())])}catch{l='es';d={};n=null}
  if(turno!==cambioIdioma)return;
  D.mons.forEach((m,i)=>{m.e=n?.P[m.n]||ORI.e[i];m.es=ORI.e[i]});for(const [O,q] of [[D.moves,'M'],[D.items,'I'],[D.abil,'A']])for(const k in O){const v=n?.[q][k]||ORI[q][k];O[k].e=v[0];O[k].d=v[1]||(n?'':ORI[q][k][1]);O[k].es=ORI[q][k][0]}
  const ut=l==='pt-BR'||x;for(const k in TY)TY[k][0]=ut?d[ORI.T[k]]||n.T[k]||k:n?.T[k]||ORI.T[k];for(const k in NT)NT[k][0]=n?.N[k]||ORI.N[k];KE.forEach((_,i)=>KE[i]=ut?d[ORI.K[i]]||n.S[K[i]]||ORI.K[i]:n?.S[K[i]]||ORI.K[i]);
@@ -731,7 +731,7 @@ function miCaja4(inicial){
    <div id="vistaCaja">
     <aside class="equipoCaja" aria-label="Equipo elegido">
      <div class="navCaja"><button aria-label="Equipo anterior" id="eqPrev">‹</button><strong id="nombreEqCaja"></strong><button aria-label="Equipo siguiente" id="eqNext">›</button></div>
-     <div id="slotsCaja"></div>
+     <div id="slotsCaja"></div><div id="pistaCaja"></div>
      <button id="misEqCaja">Mis equipos</button>
     </aside>
     <div class="bandejaCaja">
@@ -778,7 +778,14 @@ function miCaja4(inicial){
     if(!m)return '<span class="vacioCaja" aria-hidden="true"></span>';
     const n=esc(nomx(m));
     return `<button data-eqc="${i}" aria-pressed="${enEquipo===i}" aria-label="${n}"><span class="nomSlot">${n}</span>${fx(m,56)}<i>${m.i?imO(m.i):''}</i></button>`
-   }).join('')
+   }).join('');
+   $('#pistaCaja').innerHTML=Ordenar.pista(t?.mons.length||0);
+   Ordenar.activar(slots,{celda:'button,.vacioCaja',libre:'.vacioCaja',nombre:(b,i)=>nomx(cur().mons[i]),mover:o=>{
+    const t=cur();toma(t);t.mons=Ordenar.aplicar(t.mons,o).filter(Boolean);
+    if(enEquipo>=0)enEquipo=o.indexOf(enEquipo);
+    if(seleccionFicha.id===t.id)seleccionFicha={id:t.id,i:o.indexOf(seleccionFicha.i)};
+    guardaT(t);if(U.tab==='equipo')equipo();render()
+   }})
   }
   function render(){
    const filtro=nk(q.value.trim()),t=cur();
@@ -893,9 +900,10 @@ function miCaja4(inicial){
 
 
 function seis(bo,fin,ini,liga){const d=$('#dlg'),favoritos5=lista4('mon'),O=opMon().sort((a,b)=>favoritos5.includes(b.v)-favoritos5.includes(a.v));let sel=Number.isInteger(ini)&&bo[ini]?ini:-1,cam=Number.isInteger(ini)&&!bo[ini]?ini:-1,ultimo=bo[sel];
- $('#dl').innerHTML=`<div class="hd"><div class="row"><h3 class="x">Elige Pokémon <small id="cuenta6" aria-live="polite"></small></h3><button class="go" id="s-ok" style="width:auto;min-height:46px">Listo</button></div><div class="ban" id="s-b" role="group" aria-label="Tu equipo"></div><div id="s-a"></div>${pistaModo(liga,[])?'<p id="modo6" class="mut" role="status"></p>':''}<input id="s-q" type="search" placeholder="Nombre, tipo, habilidad o movimiento" aria-label="Buscar Pokémon" autocomplete="off" enterkeyhint="done"><details id="tipos6"><summary>Filtrar por tipo <span></span></summary><div class="ch" id="s-t">${Object.entries(TY).map(([k,v])=>`<button data-ty="${k}" aria-pressed="false" aria-label="${v[0]}" title="${v[0]}" style="--c:${v[1]}">${imT(k)}</button>`).join('')}</div></details></div><div id="vivo4"></div><div class="rej" id="s-r"></div>`;
+ $('#dl').innerHTML=`<div class="hd"><div class="row"><h3 class="x">Elige Pokémon <small id="cuenta6" aria-live="polite"></small></h3><button class="go" id="s-ok" style="width:auto;min-height:46px">Listo</button></div><div class="ban" id="s-b" role="group" aria-label="Tu equipo"></div><div id="s-p"></div><div id="s-a"></div>${pistaModo(liga,[])?'<p id="modo6" class="mut" role="status"></p>':''}<input id="s-q" type="search" placeholder="Nombre, tipo, habilidad o movimiento" aria-label="Buscar Pokémon" autocomplete="off" enterkeyhint="done"><details id="tipos6"><summary>Filtrar por tipo <span></span></summary><div class="ch" id="s-t">${Object.entries(TY).map(([k,v])=>`<button data-ty="${k}" aria-pressed="false" aria-label="${v[0]}" title="${v[0]}" style="--c:${v[1]}">${imT(k)}</button>`).join('')}</div></details></div><div id="vivo4"></div><div class="rej" id="s-r"></div>`;
  const otros6=()=>bo.filter((x,i)=>x&&i!==cam),todo=()=>{pb();liga?pr():mar()},mar=()=>$$('[data-v]',d).forEach(b=>b.setAttribute('aria-pressed',bo.includes(b.dataset.v)));
  const pb=()=>{if($('#modo6'))$('#modo6').textContent=pistaModo(liga,otros6());$('#cuenta6').textContent=bo.filter(Boolean).length+'/6';$('#s-b').innerHTML=bo.map((x,i)=>x?`<button data-q="${i}" class="hue${i===sel?' on':''}" aria-pressed="${i===sel}" aria-label="${esc(P[x].e)}: cambiar o quitar" data-nt>${ficha(P[x],40)}<span>${esc(P[x].e)}</span></button>`:`<button class="hue v${i===cam?' on':''}" data-va="${i}" aria-label="Hueco libre"><span class="vac">+</span><span>Libre</span></button>`).join('');
+  $('#s-p').innerHTML=Ordenar.pista(bo.filter(Boolean).length);Ordenar.activar($('#s-b'),{celda:'button',libre:'[data-va]',huecos:true,nombre:(b,i)=>nom(bo[i]),mover:o=>{const l=Ordenar.aplicar(bo,o),mueve=i=>i<0?-1:o.indexOf(i);l.forEach((v,i)=>bo[i]=v);sel=mueve(sel);cam=mueve(cam);pb()}});
   $('#s-a').innerHTML=sel>=0&&bo[sel]?`<div class="row acc"><b class="x" data-nt>${esc(P[bo[sel]].e)}</b><button id="s-ca">Cambiar</button><button id="s-qu">Quitar</button></div>`:cam>=0?`<p class="mut">${bo[cam]?`Cambias a ${V_(esc(P[bo[cam]].e))}. Elige otro de la lista.`:'Elige un Pokémon de la lista.'}</p>`:bo.every(Boolean)?'<p class="si">Equipo completo. Toca uno de arriba para cambiarlo o pulsa Listo.</p>':'<button id="s-c">Complétalo por mí</button>';
   const zona=$('#vivo4'),activos=bo.filter(Boolean),actual=bo[sel]||(activos.includes(ultimo)?ultimo:null);
   const abierto=zona.querySelector('details')?.open;
@@ -970,6 +978,7 @@ function combate(){const c=$('#cb');const v=$('#cb-v');v.hidden=!!SEC8[U.modo]||
 // Partidas guardadas por el panel o leídas de una grabación
 // T_`…` busca la frase entera en el idioma elegido, con {} en cada hueco. En español la deja igual
 const T_=(s,...v)=>{const k=s.join('{}');if(LG!=='es'&&Object.hasOwn(DIC,k))return pon(DIC[k],v);if(LG!=='es')window.__falta?.add(k);return s.reduce((a,b,i)=>a+v[i-1]+b)};
+Ordenar.T=T_;
 const analiza8=p=>analizaPartida(p,{D,P,golpe,velo,stat,forma,elegido4,nom,mov,obj,tipo:s=>P[s].t.map(t=>TY[t][0]),T_,...(LG==='es'?{}:{une:l=>new Intl.ListFormat(loc(),{type:'conjunction'}).format(l),del:(m,q)=>T_`Movimiento de Pokémon: ${m} de ${q}`.replace(/^Movimiento de Pokémon: /,'')})});
 function equipoPartida(p){
  const mons=p.yo.filter(Boolean),nombre=teams.filter(t=>t.name===p.eq);
@@ -1411,7 +1420,7 @@ function equipo(){const z=$('#eq');z.style.cssText='display:grid;gap:16px';const
  c.innerHTML=`<div class="cabEquipo"><div class="cabEquipoIzq"><div class="row titulo4"><h2 class="x">Mi equipo</h2><span class="cuentaEq">${t.mons.length}/6</span><span class="row" style="margin-left:auto;gap:6px;flex-wrap:nowrap">${estrella4('equipo',t.id)}<button id="cajaActual">Mi caja</button></span></div><div class="accionesEquipo"><button id="seleccion5">Mis equipos · ${teams.length+favCom5().length} ▾</button>${crearEquipo}</div><label>Nombre<input id="q-nm" value="${esc(t.name)}" maxlength="40"></label>${t.codigo?`<div class="row idMio">${idB(t)}<button id="copiaMiId">Copiar ID</button></div>`:''}</div>${t.mons.length?tiposEquipo(t):''}</div>
  ${sug.length?`<details class="box"><summary>Sugerencias sin confirmar · ${sug.length} de ${t.mons.length}</summary>${sug.map(x=>`<p><b data-nt>${esc(nomx(x))}</b> · ${t.sug[x.s].map(k=>`<span>${k}</span>`).join(', ')}</p>`).join('')}<small>Estos datos no salen de la ficha del equipo. Son lo más usado. Compruébalos en el juego.</small><p><button id="sugVistas">Ya los he comprobado</button></p></details>`:''}
  ${dud.length?`<details class="box"><summary>Datos sin confirmar · ${dud.length} de ${t.mons.length}</summary>${dud.map(([x,f])=>`<p><b data-nt>${esc(nomx(x))}</b> · ${f.map(k=>`<span>${k}</span>`).join(', ')}</p>`).join('')}<small>Para calcular, el panel de OBS pone lo más usado y lo marca con ≈. Toca cada Pokémon y pon los datos reales.</small></details>`:''}
- <div class="six">${t.mons.map((x,i)=>`<button class="pk" data-e="${i}" aria-label="${esc(nomx(x))}: ${esc(tr('editar'))}" data-nt>${fx(x,58)}<b>${esc(nomx(x))}</b><small>${imO(x.i)}${esc(x.i?obj(x.i):tr('Sin objeto'))}</small></button>`).join('')}${t.mons.length<6?'<button class="pk" id="q-a"><span class="vac g">+</span><b>Añadir</b></button>':''}</div>
+ <div class="six">${t.mons.map((x,i)=>`<button class="pk" data-e="${i}" aria-label="${esc(nomx(x))}: ${esc(tr('editar'))}" data-nt>${fx(x,58)}<b>${esc(nomx(x))}</b><small>${imO(x.i)}${esc(x.i?obj(x.i):tr('Sin objeto'))}</small></button>`).join('')}${t.mons.length<6?'<button class="pk" id="q-a"><span class="vac g">+</span><b>Añadir</b></button>':''}</div>${Ordenar.pista(t.mons.length)}
  <div id="fichaEquipo" class="box"></div><div id="listaFicha"></div>
  ${t.mons.length?lecturaEquipo(t):''}
  ${opciones(`<div class="grupoEquipo">
@@ -1454,6 +1463,7 @@ ${t.mons.length?'<details class="box extrasEquipo"><summary>Legalidad, debilidad
  const completar=$('[data-auto4]',c);if(completar&&t.mons.length<6) $('#q-sd',c).before(completar);
  $('#q-n').onclick=nuevoD;$('#seleccion5').onclick=()=>selector5();$('#q-nm').onchange=e=>{t.name=e.target.value.trim()||'Equipo';ls.s('teams',teams);guarda('teams',t);e.target.value=t.name};
  fichaEquipo(t,c);
+ Ordenar.activar($('.six',c),{celda:'.pk',libre:'#q-a',busca:()=>$('#eq2 .six'),nombre:(b,i)=>nomx(t.mons[i]),mover:o=>{const i=seleccionFicha.id===t.id?Math.min(seleccionFicha.i,t.mons.length-1):0;t.mons=Ordenar.aplicar(t.mons,o).filter(Boolean);seleccionFicha={id:t.id,i:o.indexOf(i)};guardaT(t);equipo()}});
  if($('#q-u'))$('#q-u').onclick=()=>deshace(t);
  $('#q-sd').disabled=!t.mons.length;
  $('#q-sd').onclick=async()=>{
@@ -2386,12 +2396,13 @@ function aplica(a,fin){let t=cur();if(a.k==='equipo'){const n={id:uidn(),name:a.
  const d=$('#dlg');$('#dl').innerHTML=`<div class="hd"><div class="row"><h3 class="x">Tu equipo ya tiene seis</h3><button id="z-c">Cerrar</button></div></div><p><span>¿A quién quitas para meter a</span> <b data-nt>${esc(nomx(y))}</b>?</p>${tira(t,'data-su')}`;$('#z-c').onclick=()=>d.close();$$('[data-su]',d).forEach(b=>b.onclick=()=>{d.close();t.mons[+b.dataset.su]=y;ok('Cambio aplicado')});d.showModal()}
 function chat(c){U.chat??=ls.g('chat2',[]);const t=cur();if(t)toma(t);const fa=f=>`<details class="pg"><summary>${f[0]}</summary><div><p>${f[2]}</p><button data-ir="${f[3]}" style="justify-self:start">${f[4]}</button></div></details>`;
  c.innerHTML=`<div><h2>Ayuda para tu equipo</h2><p class="mut">Mira las dudas típicas o pregunta a una IA. Lo que te recomiende se añade con un botón.</p></div>
- <div class="box pegado"><div class="row"><h3 class="x" data-nt>${t?esc(t.name):esc(tr('Tu equipo'))}</h3>${t&&UN[t.id]?.length?'<button id="h-u">Deshacer</button>':''}<button id="h-v">Ver equipo</button></div>${tira(t||{mons:[]},'data-te')}</div>
+ <div class="box pegado"><div class="row"><h3 class="x" data-nt>${t?esc(t.name):esc(tr('Tu equipo'))}</h3>${t&&UN[t.id]?.length?'<button id="h-u">Deshacer</button>':''}<button id="h-v">Ver equipo</button></div>${tira(t||{mons:[]},'data-te')}${Ordenar.pista(t?.mons.length||0)}</div>
  ${U.chat.length?`<div class="msgs">${U.chat.map((m,i)=>`<div class="ms ${m.r}"><p data-nt>${esc(m.t)}</p>${m.f!=null&&FAQ[m.f]?`<button data-ir="${FAQ[m.f][3]}">${FAQ[m.f][4]}</button>`:''}${(m.ac||[]).map((a,j)=>accH(a,i,j)).join('')}</div>`).join('')}</div>`:''}
  <div class="box">${sample?`<small class="si">${IAN?`Conectado a ${V_(esc(IAN))}`:'IA conectada'}</small>`:'<h3>Para hablar con una IA tienes que conectarla</h3><p>Esta página no trae una IA gratis. Sin conectarla, te contesto con las respuestas preparadas.</p>'}<label>Tu pregunta<textarea id="h-t" style="min-height:74px" placeholder="Ej.: ¿qué le falta a mi equipo?"></textarea></label><button class="go" id="h-g">${U.pens?'Pensando…':'Preguntar'}</button><p class="err" id="h-e" role="status"></p><div class="row">${sample?.ext?'<button id="h-d">Desconectar la IA</button>':sample?'':'<button id="h-c">Conectar una IA</button>'}${sample?'':'<button id="h-p">Usar mi IA copiando y pegando</button>'}${U.chat.length?'<button class="lk" id="h-x">Borrar conversación</button>':''}</div></div>
  <h3>Dudas típicas</h3><div style="display:grid;gap:8px">${FAQ.map(fa).join('')}</div>`;
  const a=$('#h-t');a.value=ls.g('chatborr','')||'';a.oninput=()=>ls.s('chatborr',a.value);const vuelve=()=>{if(U.tab==='equipo'&&U.eq==='chat'){chat(c);const z=$('.msgs')?.lastElementChild;z?.scrollIntoView({block:'nearest'})}};$('#h-g').disabled=!!U.pens;
  $$('[data-ir]',c).forEach(b=>b.onclick=()=>{if(b.textContent==='Ver equipos fáciles'||b.dataset.ir==='copiar'&&/fácil|easy/i.test(b.textContent))FC().df='1';ir(b.dataset.ir)});$('#h-v').onclick=()=>{U.eq='mios';equipo();scrollTo(0,0)};if($('#h-u'))$('#h-u').onclick=()=>deshace(t);
+ if(t)Ordenar.activar($('.pegado .ban',c),{celda:'.hue',libre:'.v',busca:()=>$('.pegado .ban',c),nombre:(b,i)=>nomx(t.mons[i]),mover:o=>{t.mons=Ordenar.aplicar(t.mons,o).filter(Boolean);guardaT(t);chat(c)}});
  $$('[data-te]',c).forEach(b=>b.onclick=()=>{const i=+b.dataset.te;editor(t.mons[i],y=>{t.mons[i]=y;guardaT(t);chat(c)},()=>{t.mons.splice(i,1);guardaT(t);chat(c)})});
  $$('[data-ac]',c).forEach(b=>b.onclick=()=>{const [i,j]=b.dataset.ac.split('|').map(Number),x=U.chat[i].ac[j];aplica(x,(m,un)=>{x.ok=1;ls.s('chat2',U.chat.slice(-20));const y=scrollY;chat(c);if(innerWidth<760)$('.pegado').scrollIntoView({block:'start'});else scrollTo(0,y);toast(m,un?'Deshacer':'',()=>{x.ok=0;un();})})});
  $('#h-g').onclick=async()=>{const q=a.value.trim();if(!q||U.pens)return;U.chat.push({r:'u',t:q});ls.s('chatborr','');if(!sample){const f=CERT(q);U.chat.push(f?{r:'a',t:tr(f[2]),f:FAQ.indexOf(f)}:{r:'a',t:tr('No tengo una respuesta preparada para eso. Mira las dudas típicas de abajo o conecta una IA para preguntarle lo que quieras.')});ls.s('chat2',U.chat.slice(-20));return vuelve()}
@@ -3034,11 +3045,11 @@ function llegaronEquipos(){
  })
 }
 // Espera a que no haya una ventana abierta ni nadie escribiendo. El margen deja terminar la pulsación que ha soltado el campo
-const libre=()=>!$('dialog[open]')&&!document.activeElement?.matches('textarea,input,select');
+const libre=()=>!$('dialog[open]')&&!Ordenar.activo()&&!document.activeElement?.matches('textarea,input,select');
 let paraLuego=[];
 function alLibre(fn){if(libre())fn();else paraLuego.push(fn)}
 const sueltaLuego=()=>setTimeout(()=>{if(!paraLuego.length||!libre())return;const L=paraLuego;paraLuego=[];for(const fn of L)fn()},400);
-document.addEventListener('focusout',sueltaLuego);document.addEventListener('close',sueltaLuego,true);
+document.addEventListener('focusout',sueltaLuego);document.addEventListener('orden-fin',sueltaLuego);document.addEventListener('close',sueltaLuego,true);
 // Trabajan con todo el catálogo desde que se abren
 const ESPERA_EQ=new Set(['directos','ia','practica']);
 // En el directo de OBS no se enseña ningún aviso: los equipos vienen en el enlace
