@@ -137,7 +137,7 @@ async function abrir(ancho, nombre) {
   await entrada.waitFor()
   assert(await entrada.evaluate(el => {
     const obs = el.nextElementSibling
-    if (obs.hash !== '#panel' || obs.nextElementSibling.hash !== '#ranked' ||
+    if (obs.hash !== '#partidas' || obs.nextElementSibling.hash !== '#ranked' ||
         obs.getBoundingClientRect().right > visualViewport.width + 1 ||
         Math.abs(obs.getBoundingClientRect().top - el.getBoundingClientRect().top) > 2) return false
     const rect = el.getBoundingClientRect()

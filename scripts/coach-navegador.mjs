@@ -105,8 +105,8 @@ await prueba('flujos','fila de una partida a mano con seis rivales: todos los ic
   assert.equal((await mide('#pt-li','lista'))[0].n,ancho>800?10:8,ancho+' iconos');await p.click('#pt-se');await mide('#pt-li','seleccionar');await foto(p,'sel-seis-'+ancho);await p.click('#pt-se');
   await va(p,'#estadisticas');await p.selectOption('[data-f=reg]','*');await p.waitForFunction(()=>/^2 de 2/.test(document.querySelector('.co-mu')?.innerText||''));await p.locator('.tb-podio button').first().click();await p.waitForSelector('#coach-dl .tb-fila');await mide('#coach-dl','ventana');await foto(p,'dlg-seis-'+ancho)}
 });
-await prueba('flujos','en un móvil no sale nada del lector; en un ordenador sí',async abre=>{
- for(const [ua,n] of [['Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',0],['Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36',0],['',1]])for(const ls of [DATOS,{}]){const p=await abre({ua,ls,hash:'#partidas',ancho:n?1280:390});await listo(p);assert.equal(await p.locator('#pt-pc').count(),n);assert.equal(await p.locator('#pt-est').count(),n&&ls.teams?1:0);assert.equal(await p.locator('.pt-ayuda a[href*="127.0.0.1"]').count(),n);assert(await p.isVisible('#pt-vb'));await cabe(p,'portada');if(!n)await foto(p,'iphone-'+(ls.teams?'con':'sin'))}
+await prueba('flujos','en un móvil no se busca el lector, pero sale el tutorial; en un ordenador, todo',async abre=>{
+ for(const [ua,n] of [['Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',0],['Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36',0],['',1]])for(const ls of [DATOS,{}]){const p=await abre({ua,ls,hash:'#partidas',ancho:n?1280:390});await listo(p);assert.equal(await p.locator('#pt-pc').count(),n);assert.equal(await p.locator('#pt-est').count(),n);assert.equal(await p.locator('.pa-guia').count(),1);assert.equal(await p.locator('a[href*="#traer"]').count(),n*2);assert.equal(await p.locator('#pt-mandar').count(),ls.teams?1:0);assert(await p.isVisible('#pt-vb'));await cabe(p,'portada');if(!n)await foto(p,'iphone-'+(ls.teams?'con':'sin'))}
 });
 await prueba('flujos','sin partidas: estados vacíos y ningún dato inventado',async abre=>{const p=await abre({hash:'#partidas'});await listo(p);assert.match(await p.textContent('#cb'),/Todavía no hay partidas/);for(const h of ['#estadisticas','#coach','#evolucion','#almacen']){await va(p,h);await p.waitForTimeout(80);assert(!/NaN|undefined|\d+ % de/.test(await p.innerText('#cb')),h)}await cabe(p,'vacío');await foto(p,'vacio-390')});
 
@@ -126,6 +126,17 @@ await prueba('regresion','pasar una partida a otro dispositivo sigue dando el QR
 await prueba('regresion','ordenador del lector: entran solas, no se repiten y las borradas no vuelven',async abre=>{
  const l=[partida(ctx,{id:'dellect01'}),partida(ctx,{id:'dellect02',ts:T0+36e5,semilla:5,r:'P'})],p=await abre({base:BASE.replace('localhost','127.0.0.1'),hash:'#partidas',lector:l});await p.waitForFunction(()=>/2 partidas guardadas/.test(document.querySelector('#cb').textContent));await p.click('#pt-pc');await p.waitForTimeout(400);assert.equal(await totalDB(p),2);
  await p.locator('#pt-li [data-p]').first().click();await p.waitForSelector('#pt-b');await p.click('#pt-b');await p.click('#dlg-s');await p.waitForFunction(()=>/1 partida guardada/.test(document.querySelector('#cb').textContent));await p.reload();await listo(p);await p.waitForTimeout(600);assert.equal(await totalDB(p),1)
+});
+
+await prueba('flujos','127.0.0.1: manda los equipos al lector y lo confirma solo si contesta',async abre=>{
+ const p=await abre({ancho:1280,base:BASE.replace('localhost','127.0.0.1'),ls:DATOS,hash:'#partidas',lector:[]});let llega=null,bien=false;
+ await p.route('**/lector/equipos',r=>{llega=r.request().postDataJSON();return r.fulfill({status:bien?204:503})});await listo(p);
+ await p.click('#pt-mandar');await p.waitForSelector('#pt-env[data-e=mal]');bien=true;await p.click('#pt-mandar');await p.waitForSelector('#pt-env[data-e=ok]');assert.equal(llega.length,1);assert.match(llega[0],/^e=/);assert.match(p.url(),/#partidas$/);
+ await va(p,'#panel?equipos='+encodeURIComponent(JSON.stringify(llega)));await p.waitForSelector('#pt-panel #pa-foto');await p.waitForSelector('#pt-env[data-e=ok]');assert.match(p.url(),/#partidas$/)
+});
+await prueba('flujos','al girar el móvil, «Ver daño en directo» no se sale de su apartado',async abre=>{
+ const p=await abre({ancho:1000,ls:DATOS,hash:'#partidas'});await listo(p);for(const width of [600,1000,600,1000]){await p.setViewportSize({width,height:800});await p.waitForTimeout(150);assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('#pt-vivo')].map(e=>e.parentElement.id)),['cb'],'ancho '+width)}
+ await va(p,'#mas');assert.equal(await p.isVisible('#pt-vivo'),false)
 });
 
 console.log(`\n${hechas} bien, ${fallos.length} mal${fallos.length?': '+fallos.join(' | '):''}`);await b.close();srv.close();process.exit(fallos.length?1:0);

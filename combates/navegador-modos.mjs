@@ -163,6 +163,7 @@ try {
   await a.locator('dialog[open] [data-accion=rendir]').click()
   await a.locator('.ar-fin [data-accion=volver]').click()
   await a.locator('[data-accion=equipos]').first().click()
+  await a.locator('.ar-equipo').nth(2).waitFor()
   assert.equal(await a.locator('.ar-equipo').count(), 3)
   await foto(a, 'equipos')
   const c = await abrir('Pez', 320, 'dark')

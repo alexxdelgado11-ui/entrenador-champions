@@ -7,39 +7,30 @@ const tonoGolpe=(g,ps,aguanta=0)=>!g?.hi?'cero':g.hi<ps?'':aguanta===1?'banda':g
 // Otros nombres con los que puede salir un Pokémon o una forma. Para añadir uno: 'Nombre interno de juego/datos.json':['Otro nombre']. Las tildes, las mayúsculas y los guiones dan igual.
 // El nombre en español, el inglés, el nombre sin la forma («Rotom») y los de sus Megas («Mega-Floette») ya valen solos
 const ALIAS_PANEL={'Floette-Eternal':['Floette Eterna','Floette Flor Eterna'],'Raichu-Alola':['Raichu forma Alola'],'Basculegion-F':['Basculegion femenino'],'Indeedee-F':['Indeedee femenino'],'Rotom-Heat':['Rotom Calor'],'Rotom-Wash':['Rotom Lavado'],'Rotom-Frost':['Rotom Frío'],'Rotom-Fan':['Rotom Ventilador'],'Rotom-Mow':['Rotom Corte'],'Lycanroc-Midnight':['Lycanroc Nocturno'],'Lycanroc-Dusk':['Lycanroc Crepuscular'],'Toxtricity-Low-Key':['Toxtricity Grave'],'Greninja-Bond':['Greninja Ash']};
-function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,frecuentes4,aSet,limpio,completaSet,forma,stat,velo,imT,elige,opMon,teams,codifica,descodifica,video}){
- const params=new URLSearchParams(location.hash.split('?')[1]),obs=params.has('obs'),vertical=params.has('vertical');
- const LOCAL=location.hostname==='127.0.0.1',PC='http://127.0.0.1:8771/';
- const enviarEquipos=()=>PC+'#panel?equipos='+encodeURIComponent(JSON.stringify(teams.filter(t=>t.mons.length&&(t.reg||'M-D')===M.reg).slice(0,40).map(codifica)));
-
- // ---------- Los datos de un equipo, uno por uno, para comprobar que son los del juego. Lo supuesto lleva ≈
+// ---------- Lo que comparten «Analizar combate» y el panel
+// El lector sirve la página en PC_LECTOR y no sirve archivos .zip: el tutorial y los equipos guardados están en la web publicada
+const PC_LECTOR='http://127.0.0.1:8771/',WEB_LECTOR='https://alexxdelgado11-ui.github.io/entrenador-champions/';
+// Los equipos que se mandan: de la regulación actual, con algún Pokémon y 40 como mucho, que son los que guarda el lector
+const equiposLector=(teams,reg)=>teams.filter(t=>t.mons.length&&(t.reg||'M-D')===reg).slice(0,40);
+const enlaceLector=l=>PC_LECTOR+'#panel?equipos='+encodeURIComponent(JSON.stringify(l));
+// Solo funciona desde 127.0.0.1. Devuelve true cuando el lector contesta que los ha guardado
+const mandaLector=l=>fetch('/lector/equipos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(l),signal:AbortSignal.timeout(8000)}).then(r=>r.ok,()=>false);
+// Los datos de un equipo, uno por uno, para comprobar que son los del juego. Lo supuesto lleva ≈
+function fichasPanel({D,esc,nom,mov,forma,stat,completaSet}){
  const naturaleza=n=>{const m=k=>Math.sign(stat({b:[0,90,90,90,90,90]},{n},k)-110),u=[1,2,3,4,5].find(k=>m(k)>0),d=[1,2,3,4,5].find(k=>m(k)<0),C=['PS','Ataque','Defensa','At. Esp.','Def. Esp.','Velocidad'];return u?'<strong class="natMas">+<span>'+C[u]+'</span></strong> <strong class="natMenos">−<span>'+C[d]+'</span></strong>':'Neutra'};
  const fichaDatos=x=>{const q=c=>x.du.includes(c)?'<i title="Sin confirmar">≈ </i>':'',e=x.du.includes('n')||x.du.includes('p')?'<i title="Sin confirmar">≈</i>':'',m=forma(x,!!x.mg);return `<div class="box pa-dato" data-s="${esc(x.s)}"><h4>${esc(nom(x.s))}</h4><p>${q('a')}<b>${esc(D.abil[x.a]?.e||'')}</b> · ${q('i')}<span>${esc(D.items[x.i]?.e||'Sin objeto')}</span></p><p>${q('m')}${x.m.filter(Boolean).map(k=>esc(mov(k))).join(' · ')}</p><p>${q('n')}${naturaleza(x.n)}</p><dl>${['PS','Atq','Def','At. E','Def. E','Vel'].map((c,k)=>`<div><dt>${c}</dt><dd>${e}${stat(m,x,k)}</dd></div>`).join('')}</dl>${x.difPS?`<p class="pa-dif">El juego marca ${x.difPS[0]} PS y tu equipo guardado, ${x.difPS[1]}. Corrige sus puntos en Mi equipo.</p>`:''}${x.difM?.length?`<p class="pa-dif">En el juego lleva <span>${x.difM.map(k=>esc(mov(k))).join(', ')}</span> y en tu equipo guardado, no.</p>`:''}</div>`};
  const fichasDe=t=>t.mons.map(x=>fichaDatos(completaSet(x))).join('');
-
- // ---------- En la web publicada: solo se explica y se mandan los equipos
- if(!LOCAL&&!video){
-  if(obs){root.innerHTML='';return ()=>{}}
-  const abierto=matchMedia('(min-width: 761px)').matches?' open':'';
-  root.innerHTML=`<div class="box pa-guia">
-  <h2>Ver daño en directo OBS</h2>
+ return {fichaDatos,fichasDe}
+}
+// El tutorial de instalación. Es la única copia: «Analizar combate» lo enseña en la web, en el móvil y en 127.0.0.1
+const guiaLector=()=>`<div class="pa-guia">
   <p><b>En pruebas</b> · Solo se ha probado en un ordenador.</p>
-  <div class="pa-pasos">
-   <div><h3>1 · Instala el lector</h3>
-    <a class="bt pa-accion" href="descargas/lector-panel.zip" download>Descargar el lector para Windows</a>
-    <small>ZIP · 14 kB · Si ya lo tenías, descárgalo y abre INSTALAR otra vez: ahora se reinicia solo si se queda parado</small>
-   </div>
-   <div><h3>2 · Envía tus equipos</h3>
-    <a class="bt pa-accion" id="pa-enviar" target="_blank" rel="noopener">Mandar mis equipos al panel</a>
-    <small id="pa-n"></small>
-   </div>
-  </div>
-  <p>Hazlo en el ordenador de OBS. Vuelve a enviar los equipos solo si los cambias.</p>
-  <div id="pa-previo"></div>
   <p>OBS ve el juego. El lector lee la imagen en tu ordenador. El panel muestra los Pokémon, la vida y el daño. Gratis, sin IA y sin claves.</p>
-  <details${abierto}><summary>Qué necesitas</summary>
+  <details><summary>Qué necesitas</summary>
   <p>Windows 10 u 11 con el español instalado, OBS y el juego en español. La Switch ya debe verse en OBS a través de una capturadora.</p></details>
-  <details${abierto}><summary>Cómo instalarlo</summary>
+  <details open><summary>Cómo instalarlo</summary>
+  <a class="bt pa-accion" href="${WEB_LECTOR}descargas/lector-panel.zip" download>Descargar el lector para Windows</a>
+  <small>ZIP · 14 kB · Si ya lo tenías, descárgalo y abre INSTALAR otra vez: ahora se reinicia solo si se queda parado</small>
   <p>Si tienes poca experiencia con la informática, puedes pedirle a tu asistente de IA que te ayude a instalar el lector y a configurar el panel en OBS.</p>
   <ol>
   <li>Descarga el ZIP en el ordenador de OBS. Haz clic derecho y elige «Extraer todo».</li>
@@ -48,31 +39,31 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
   <li>Abre <b>INSTALAR</b> en la carpeta extraída. Si Windows no reconoce el archivo, elige «Más información» → «Ejecutar de todas formas» solo si lo has descargado de esta web.</li>
   <li>Si te pide Node.js, instálalo desde <a href="https://nodejs.org/" target="_blank" rel="noopener">nodejs.org</a> y vuelve a abrir INSTALAR.</li>
   <li>Si pregunta cuál es la Switch o la escena, escribe el número y pulsa Intro.</li>
-  <li>Crea tu equipo con los movimientos y puntos del juego. Pulsa «Mandar mis equipos al panel» en el paso 2.</li>
+  <li>Crea tu equipo con los movimientos y puntos del juego. Pulsa «Mandar mis equipos al lector», arriba en esta página.</li>
   </ol></details>
-  <details${abierto}><summary>Cada vez que juegues</summary><p>Enciende la Switch, abre OBS en tu escena y juega. El panel aparece en la selección y en combate. Se oculta en los menús.</p></details>
-  <details${abierto}><summary>Cómo leer el panel</summary><ul>
+  <details><summary>Cada vez que juegues</summary><p>Enciende la Switch, abre OBS en tu escena y juega. El panel aparece en la selección y en combate. Se oculta en los menús.</p></details>
+  <details><summary>Cómo leer el panel</summary><ul>
   <li><b>Arriba, borde rosa</b> · Daño que te hace el rival.</li><li><b>Abajo, borde morado</b> · Daño que haces tú.</li>
   <li>Cada columna es el Pokémon que recibe el golpe. El daño es el % de su vida total.</li>
   <li><b>Verde</b> · Lo debilitas seguro.</li><li><b>Rojo</b> · Te debilita seguro.</li><li><b>Naranja</b> · Puede debilitar. El número pequeño es la probabilidad.</li><li><b>Filo blanco</b> · Su ataque que más quita.</li><li><b>Mejor jugada</b> · Lo que mejor sale este turno para tus dos Pokémon. Prueba tus ataques, protecciones, cambios y movimientos de estado contra lo que el rival suele hacer. «Clara» gana con diferencia; con «Ajustada» hay otra casi igual de buena. Es una ayuda, no una garantía: el rival puede hacer otra cosa.</li><li><b>Peligro</b> · Los ataques del rival que te pueden debilitar este turno.</li><li><b>Número y barra junto a cada dibujo</b> · La vida que le queda.</li><li><b>≈ junto al dibujo del rival</b> · Sus puntos y su objeto son estimados. Se quita cuando el panel ya ha medido dos golpes.</li><li><b>—</b> · No se puede calcular antes de que pase.</li><li><b>Iconos amarillos</b> · Lo que cambia su daño ahora: Absorbe Fuego, Carga, tipo nuevo, golpes recibidos, compañeros caídos…</li>
   <li><b>1 PS</b> · Aguanta ese golpe con Banda Aguante o Robustez.</li><li><b>≈</b> · Dato estimado. En tus Pokémon solo sale si a tu equipo le falta algo, y dice qué es.</li><li><b>Se protegió: 33 %</b> · Probabilidad de que le salga otra protección seguida.</li><li><b>✓ Movimiento rival en blanco</b> · Confirmado: ya lo ha usado.</li><li><b>Movimiento rival en gris</b> · Solo es del set recomendado.</li>
   <li><b>Quemado, Paralizado, Envenenado…</b> · Problema de estado de ese Pokémon. El daño y la velocidad ya lo cuentan, también con Agallas o Ímpetu Tóxico.</li><li><b>▲ rojo o ▼ azul</b> · Subidas y bajadas de cada Pokémon. El daño ya las cuenta. También cuando Tatsugiri se mete en la boca de Dondozo.</li><li><b>Reflejo, P. de Luz, Velo Aurora</b> · Ese lado tiene la pantalla puesta. El daño que recibe ya sale rebajado. El número son los turnos que quedan; con <b>+</b>, pueden ser más.</li><li><b>✓ o ≈ en el objeto y la habilidad del rival</b> · Con ✓ ya se ha visto en este combate. Con ≈ es lo que suele llevar.</li><li><b>Arriba, los dibujos pequeños</b> · Los rivales que ya han salido y están en la reserva, con su vida y los tipos de los ataques que han enseñado.</li><li><b>Refuerzo</b> · Su compañero tiene Refuerzo. A la izquierda, el daño normal; debajo de «Refuerzo», el daño si lo usa en ese turno. Con <b>≈</b>, todavía no se sabe seguro que lo tenga.</li><li><b>Mueve antes</b> · El orden de todos los que están en el campo, con Viento Afín, Espacio Raro y las subidas y bajadas de velocidad. Con Espacio Raro pone <b>Lentos primero</b>. Debajo salen los turnos que quedan. No cuenta la prioridad de los movimientos. Si una Mega cambia el orden, sale debajo.</li><li><b>≈ o ? en el orden</b> · Con ≈ es lo más probable, porque los puntos del rival no se ven. Con ? no está claro. Cuando los dos atacan en un turno, el panel aprende quién corre más.</li><li><b>Sol, Lluvia, Campo de Hierba…</b> · El clima y el campo que hay ahora y los turnos que les quedan. Con <b>+</b>, pueden ser más, porque hay objetos que los alargan a 8. Con <b>≈</b>, los turnos son aproximados.</li><li><b>▲ rojo o ▼ azul en un daño</b> · El clima o el campo está subiendo o bajando ese golpe. El porcentaje ya lo cuenta, en tus ataques y en los del rival.</li></ul>
   <p>Al empezar, los puntos y el objeto del rival se estiman con el set más usado. Con cada golpe, el panel los corrige solo.</p>
-  <p>Para un directo vertical, añade en OBS otra fuente Navegador de 1080 × 480 con la URL <b>${PC}#panel?obs=1&amp;vertical=1</b>.</p>
+  <p>Para un directo vertical, añade en OBS otra fuente Navegador de 1080 × 480 con la URL <b>${PC_LECTOR}#panel?obs=1&amp;vertical=1</b>.</p>
   <p>Para que en el directo no salga la jugada propuesta, añade <b data-nt>&amp;jugada=0</b> al final de la URL de la fuente en OBS.</p></details>
-  <details${abierto}><summary>El análisis de tus partidas</summary><p>El mismo lector guarda el registro al acabar cada partida. Abre <a href="#partidas">Partidas</a> y pulsa «Traer las partidas del panel». Desde ahí puedes pasarlas al móvil con un código QR.</p></details>
-  <details${abierto}><summary>Si algo falla</summary><p>Revisa el servidor WebSocket y comprueba que «Panel de combate» esté visible en OBS. Si has movido el juego, abre INSTALAR otra vez.</p>
+  <details><summary>El análisis de tus partidas</summary><p>El mismo lector guarda el registro al acabar cada partida. Pulsa arriba «Traer las partidas del panel». Desde ahí puedes pasarlas al móvil con un código QR.</p></details>
+  <details><summary>Si algo falla</summary><p>Revisa el servidor WebSocket y comprueba que «Panel de combate» esté visible en OBS. Si has movido el juego, abre INSTALAR otra vez.</p>
   <p>Si el panel desaparece a mitad de combate, el lector se ha cerrado. Ábrelo otra vez y el panel vuelve con lo que ya sabía.</p>
-  <p>Para corregir un Pokémon, abre <a href="${PC}#panel" target="_blank" rel="noopener">${PC}#panel</a> y tócalo.</p></details>
-  <details${abierto}><summary>Cómo quitarlo</summary><p>Abre QUITAR y borra la fuente «Panel de combate» de OBS.</p></details>
-  <small><a href="#directos?manual=1">Usar el panel manual</a></small></div>`;
-  const a=root.querySelector('#pa-enviar'),n=teams.filter(t=>t.mons.length).length;
-  a.onclick=()=>{a.href=enviarEquipos()};a.href=PC;
-  root.querySelector('#pa-n').innerHTML=n?`Tienes ${n} ${n===1?'equipo guardado':'equipos guardados'} en este navegador.`:'Todavía no tienes equipos guardados en este navegador. <a href="#equipo">Crear mi equipo</a>';
-  const van=teams.filter(t=>t.mons.length&&(t.reg||'M-D')===M.reg).slice(0,40),mancos=van.filter(t=>t.mons.some(x=>completaSet(x).du));
-  if(van.length)root.querySelector('#pa-previo').innerHTML=`${mancos.length?`<div class="box"><p><b>${mancos.length===1?'Un equipo tiene':mancos.length+' equipos tienen'} datos sin confirmar.</b> El autor no los publicó. El panel pondrá lo más usado y lo marcará con ≈. Complétalos en <a href="#equipo">Mi equipo</a> antes de mandarlos.</p></div>`:''}<details><summary>Comprobar los datos que se mandan</summary>${van.map(t=>`<details><summary>${esc(t.name)}</summary><div class="pa-fichas">${fichasDe(t)}</div></details>`).join('')}</details>`;
-  return ()=>{root.innerHTML=''}
- }
+  <p>Para corregir un Pokémon, abre <a href="${PC_LECTOR}#panel" target="_blank" rel="noopener">${PC_LECTOR}#panel</a> y tócalo.</p></details>
+  <details><summary>Cómo quitarlo</summary><p>Abre QUITAR y borra la fuente «Panel de combate» de OBS.</p></details></div>`;
+function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,frecuentes4,aSet,limpio,completaSet,forma,stat,velo,imT,elige,opMon,teams,codifica,descodifica,video}){
+ const params=new URLSearchParams(location.hash.split('?')[1]),obs=params.has('obs'),vertical=params.has('vertical');
+ const LOCAL=location.hostname==='127.0.0.1';
+
+ const {fichaDatos,fichasDe}=fichasPanel({D,esc,nom,mov,forma,stat,completaSet});
+
+ // En la web publicada no hay lector que escuchar: el panel solo funciona servido desde 127.0.0.1
+ if(!LOCAL&&!video){root.innerHTML='';return ()=>{}}
 
  let fin=false,cuadro=0,reloj=null;const ahora=()=>reloj??Date.now();   // en una grabación, la hora es la del vídeo
  // ---------- Comparar textos leídos con los nombres del juego
@@ -1168,15 +1159,9 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
 
  // ---------- Arranque
  if(video)return {listo:async()=>{for(let k=0,n=0;k<300&&!completos&&!fin;k++){if(refs.size>n){n=refs.size;k=0}await new Promise(r=>setTimeout(r,100))}return completos},equipos:l=>{equipos=l},cuadro:(c,g,L,ms)=>{reloj=ms;mira(c,g,L)},barra,norma,parecido,estado:()=>E,dano,escena,jugada,previa,pon:x=>{E={...vacio(),...x};ultJ=null},posibles,recuerda,set:suSet,dibujos:{refs,reconoce,TODAS},fin:()=>{acabaReg('');fin=true}};
- root.innerHTML=obs?`<div id="pa" class="${vertical?'vertical':''}"></div>`:`<h2 class="x">Panel automático</h2><p id="pa-aviso" role="status"></p><p id="pa-eq"></p>
+ root.innerHTML=obs?`<div id="pa" class="${vertical?'vertical':''}"></div>`:`<p id="pa-aviso" role="status"></p><p id="pa-eq"></p>
  <div class="pa-vista"><canvas id="pa-foto" width="960" height="540"></canvas><div id="pa"></div></div>
- <p>¿Ha leído mal un Pokémon? Tócalo y elige el correcto. Cambia al momento en OBS.</p><div id="pa-mesa"></div><h3>Tus Pokémon, con los datos que usa el panel</h3><p>Lo que lleva <b>≈</b> no viene en tu equipo: es lo más usado. Complétalo en la web, en Mi equipo, y vuelve a mandarlo.</p><div id="pa-datos"></div>`;
- const llegan=params.get('equipos');
- if(llegan){
-  let l=[];try{l=JSON.parse(llegan).filter(x=>descodifica(x))}catch{}
-  history.replaceState(history.state,'','#panel');
-  if(l.length)post('equipos',l)
- }
+ <p>¿Ha leído mal un Pokémon? Tócalo y elige el correcto. Cambia al momento en OBS.</p><div id="pa-mesa"></div><h4>Tus Pokémon, con los datos que usa el panel</h4><p>Lo que lleva <b>≈</b> no viene en tu equipo: es lo más usado. Complétalo en la web, en Mi equipo, y vuelve a mandarlo.</p><div id="pa-datos"></div>`;
  let ocupado=false,espera1=null,ultHecha=Date.now(),ultAviso=Date.now(),intentos=0,vuelve=0;const CALLA='El lector no manda imágenes. Comprueba que sigue abierto.';
  // Una foto cada vez. Si llega otra mientras tanto, se guarda solo la más nueva. Pase lo que pase, «ocupado» se suelta
  async function procesa(m){
