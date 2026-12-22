@@ -74,6 +74,8 @@ const Partidas=(()=>{
 
 // ---------- ¿Está encendido el lector en este ordenador? Solo se mira si contesta: no se lee nada de él
 let lector8='';
+// Qué pasó con el último envío de equipos: se enseña aunque la lista se vuelva a pintar. va · ok · mal · vacio · abierto · copiado
+let envio8=null;const ponEnvio8=(e,n=0)=>{envio8={e,n,ts:Date.now()}};
 const enMovil8=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
 async function buscaLector(PC,LOCAL,pulsa){
  if(LOCAL)return fetch('/lector/partidas').then(r=>r.ok?'si':'no',()=>'no');
@@ -85,7 +87,7 @@ async function buscaLector(PC,LOCAL,pulsa){
 }
 
 // ---------- Pantalla
-function verPartidas({z,una:fi,L,dudas,pag,barra,ata,extras,exporta,informe,ir,balance,D,P,M,A,T_,V_,esc,nom,mov,tipo,ficha,ls,loc,toast,pregunta,comparte,BASE,LOCAL,PC,apunta,quita,ver,abre,video,otra,trae,tr,copiar}){
+function verPartidas({z,una:fi,L,dudas,pag,barra,ata,extras,exporta,informe,ir,balance,D,P,M,A,T_,V_,esc,nom,mov,tipo,ficha,ls,loc,toast,pregunta,comparte,BASE,LOCAL,PC,apunta,quita,ver,abre,video,otra,trae,tr,copiar,envio,vivo}){
  const ve=f=>{const p=CoachModelo.aplica(f,{D,P});return {...p,res:CoachModelo.resultado(f,p).v}};
  const $=s=>z.querySelector(s),pt=v=>Math.round(v),dia=t=>new Date(t).toLocaleDateString(loc(),{day:'numeric',month:'short'})+', '+new Date(t).toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'});
  const ic=(s,c='',t=34)=>`<span class="pt-ic ${c}" title="${esc(nom(s))}">${ficha(P[s],t)}</span>`,SAL={G:'Victoria',P:'Derrota',E:'Empate','':'Sin resultado'};
@@ -110,16 +112,25 @@ function verPartidas({z,una:fi,L,dudas,pag,barra,ata,extras,exporta,informe,ir,b
   const filas=l=>{let s=null;return l.map(r=>{const q=DE.get(r.id)?.[0],h=q&&q!==s?cabS(q):'';s=q;return h+fila(r)}).join('')};
   // Texto con las partidas destacadas de una sesión, para mandárselo a quien corta los vídeos
   const clips=s=>[`${tr('Partidas destacadas')} · ${dia(s.ini)}`,...s.l.map((r,i)=>[r,i+1]).filter(([r])=>T.destacada(r)).map(([r,i])=>{const x=T.interes(r);return `${T_`Partida ${i}`} · ${hora(r.ts)} · ${tr(T.RES[r.res])} · ${'★'.repeat(x.n)}${x.por.length?' · '+x.por.map(tr).join(', '):''}`})].join('\n');
-  // El lector vive en el ordenador de OBS: desde un móvil no se puede llegar a él, así que ahí no se enseña
-  const mov8=enMovil8&&!LOCAL,usado=!mov8&&(LOCAL||ls.g('partidas-pc',null)!==null||L.some(r=>r.ori==='lector'));
-  z.innerHTML=`${barra()}<div class="pt-top"><h2>Tus partidas</h2>${usado?'<button class="pt-est" id="pt-est" aria-live="polite"></button>':''}</div>
+  // El lector vive en el ordenador de OBS: desde un móvil no se puede llegar a él. Ahí no se busca y los equipos se pasan con un enlace
+  const mov8=enMovil8&&!LOCAL,{van,mancos,fichas}=envio,nv=van.length;
+  // El botón principal cambia según dónde se abre la página: móvil, 127.0.0.1 (con equipos o sin ellos) o la web en el ordenador
+  const botonEnvio=mov8?nv?'<button class="go" id="pt-mandar">Compartir mis equipos con el lector</button>':'':LOCAL?'<button class="go" id="pt-mandar">Mandar mis equipos al lector</button>':nv?`<a class="bt go" id="pt-mandar" href="${esc(enlaceLector(envio.codigos))}" target="_blank" rel="noopener">Mandar mis equipos al lector</a>`:'';
+  const textoEnvio=nv?`<p class="an-n">${nv===1?'Se manda 1 equipo de este navegador.':`Se mandan ${nv} equipos de este navegador.`}</p><p>${mov8?'El lector está en el ordenador de OBS. Comparte este enlace y ábrelo en ese ordenador.':'Hazlo en el ordenador de OBS. Vuelve a enviar los equipos solo si los cambias.'}</p>${LOCAL?`<p><a href="${WEB_LECTOR}#mandar-equipos">Recoger los equipos de la web publicada</a></p>`:''}`
+   :LOCAL?'<p class="an-n">Tus equipos están guardados en la web publicada.</p><p>Al pulsar, los recoge allí y vuelve aquí con ellos.</p>':'<p class="an-n">Todavía no tienes equipos de la regulación actual en este navegador.</p><a class="bt go" href="#equipo">Crear mi equipo</a>';
+  const EST={ok:n=>[n===1?'Equipos enviados. El lector ha recibido 1.':`Equipos enviados. El lector ha recibido ${n}.`,'ok'],va:()=>['Enviando los equipos al lector…',''],mal:()=>['El lector no ha contestado y no se ha enviado nada. Ábrelo en este ordenador y pulsa otra vez. Si sigue igual, abre INSTALAR de nuevo.','mal'],vacio:()=>['No hay equipos que mandar. Crea uno y vuelve a pulsar.','mal'],abierto:()=>['Se ha abierto el lector en otra pestaña. Allí pondrá «Equipos enviados». Si esa pestaña no carga, abre el lector en este ordenador y pulsa otra vez.',''],copiado:()=>['Enlace listo. Ábrelo en el ordenador de OBS con el lector encendido: allí pondrá «Equipos enviados».','']};
+  z.innerHTML=`${barra()}<div class="pt-top"><h2>Analizar combate</h2>${mov8?'':'<button class="pt-est" id="pt-est" aria-live="polite"></button>'}</div>
+  <div class="box an-envio" id="an-envio">${botonEnvio}<div>${textoEnvio}<button class="lk" id="pt-guia">Cómo instalar el lector</button></div><div class="an-res" id="pt-env" role="status"></div>
+  ${nv?`${mancos?`<p class="an-aviso"><b>${mancos===1?'Un equipo tiene datos sin confirmar.':`${mancos} equipos tienen datos sin confirmar.`}</b> <span>El autor no los publicó. El panel pondrá lo más usado y lo marcará con ≈. Complétalos en</span> <a href="#equipo">Mi equipo</a> <span>antes de mandarlos.</span></p>`:''}<details class="an-previo"><summary>Comprobar los datos que se mandan</summary>${fichas()}</details>`:''}</div>
+  <div class="pt-traer${L.length?' fina':''}${mov8?' uno':''}">${mov8?'':`<a class="bt" id="pt-pc" href="${href}"><b>Traer las partidas del panel</b><small>En el ordenador de OBS</small></a>`}<button id="pt-vb"><b>Subir una grabación</b><small>Un vídeo del móvil</small></button><input type="file" id="pt-v" accept="video/*" hidden></div>
+  <section class="an-vivo" id="pt-vivo"><h3>Ver daño en directo</h3>${LOCAL?'<div id="pt-panel"></div>':mov8?'<p>Se ve en el ordenador de OBS, con el lector encendido.</p>':`<p>OBS lo enseña solo en cada combate. Para ver la foto, corregir un Pokémon y repasar los datos de los tuyos, abre la vista del lector en este ordenador.</p><p><a class="bt" href="${PC}#panel" target="_blank" rel="noopener">Abrir la vista en directo</a></p>`}<small><a href="#directos?manual=1">Usar el panel manual</a></small></section>
+  <h3 class="an-mias">Mis partidas</h3>
   ${panel()}
-  <div class="pt-traer${L.length?' fina':''}${mov8?' uno':''}">${mov8?'':`<a class="bt v" id="pt-pc" href="${href}"><b>Traer las partidas del panel</b><small>En el ordenador de OBS</small></a>`}<button class="go" id="pt-vb"><b>Subir una grabación</b><small>Un vídeo del móvil</small></button><input type="file" id="pt-v" accept="video/*" hidden></div>
   ${L.length?`<div class="pt-copia"><button id="pt-copia" class="bt">Guardar copia de mis partidas</button><small id="pt-ultima" role="status">${esc(ultimaCopia())}</small><a href="#almacen">Recuperar una copia</a></div>`:""}
   ${Almacen.aviso?`<p class="co-aviso" role="status">${esc(Almacen.aviso)}</p>`:''}${dudas.length?`<div class="box co-dudas"><h3>${dudas.length===1?'1 posible partida repetida':`${dudas.length} posibles partidas repetidas`}</h3><p>Se parecen mucho, pero no es seguro. Hasta que decidas, cuentan las dos.</p>${dudas.slice(0,5).map(d=>`<div class="co-duda">${[d.A,d.B].map(r=>`<div><span class="res ${r.res}">${r.res||'?'}</span><span>${esc(dia(r.ts))}<small>${r.turnos?r.ori==='video'?'Leída de un vídeo':'Leída por el lector':'Apuntada a mano'}</small><span class="pt-fila">${(r.turnos?r.sr:r.riv).slice(0,6).map(s=>ic(s,'',26)).join('')}</span></span></div>`).join('')}<div class="row"><button data-du="1" data-id="${esc(d.id)}">Es la misma: unir</button><button data-du="" data-id="${esc(d.id)}">Son distintas</button></div></div>`).join('')}</div>`:''}
   ${L.length?`<div class="tb-tit"><h3 id="pt-ti"></h3><button class="lk" id="pt-se">Seleccionar</button></div><div class="co-acc" id="pt-ac" hidden></div><div class="tb-lista" id="pt-li"></div><button class="mas" id="pt-mas" hidden>Ver más</button>${balance.html}`
   :'<div class="box"><h3>Todavía no hay partidas</h3><p>Juega una con el panel encendido, sube una grabación o apunta un combate a mano.</p></div>'}
-  <div class="pt-ayuda"><details id="pt-ay"><summary>Cómo instalar el lector</summary><p>Se instala una vez en el ordenador de OBS y guarda cada partida al acabar.</p><p><a href="#panel">Ver cómo se instala</a></p>${LOCAL||mov8?'':`<p><a href="${href}">Abrir el lector de todas formas</a></p>`}</details>
+  <div class="pt-ayuda"><details id="pt-ay"><summary>Cómo instalar el lector</summary><p>Se instala una vez en el ordenador de OBS y guarda cada partida al acabar.</p>${LOCAL||mov8?'':`<p><a href="${href}">Abrir el lector de todas formas</a></p>`}${guiaLector()}</details>
   <details><summary>Cómo grabar la pantalla</summary><ol class="ul"><li><b>iPhone:</b> abre el Centro de control, toca el botón de grabar y entra al juego. Al acabar, toca la marca roja de arriba y «Detener».</li><li><b>Android:</b> baja los ajustes rápidos, toca «Grabar pantalla» y entra al juego. Al acabar, para la grabación desde el aviso.</li><li>Graba tal como juegas, también con el móvil en vertical. No hace falta girar ni recortar el vídeo.</li><li>El juego, en español. Empieza a grabar antes de elegir tus cuatro.</li></ol><p>El vídeo se lee en tu dispositivo y no se envía a ningún sitio.</p></details></div>
   <div class="pt-otras"><h3>Más herramientas</h3><div class="row"><button data-ot="antes">Elegir mis cuatro</button><button data-ot="despues">Apuntar un combate</button><a class="bt" href="#almacen">Copias y almacenamiento</a></div></div>`;
   function ultimaCopia(){
@@ -142,11 +153,23 @@ function verPartidas({z,una:fi,L,dudas,pag,barra,ata,extras,exporta,informe,ir,b
   };
   const est=$('#pt-est'),pon=e=>{lector8=e;if(!est)return;est.dataset.e=e;est.textContent=TX[e]},mira=async pulsa=>{if(pulsa)pon('');const e=await buscaLector(PC,LOCAL,pulsa);pon(e);return e};
   if(est){pon(lector8);mira();est.onclick=()=>mira(1)}
+  // Abre el tutorial y lo pone a la vista
+  const guia=()=>{const d=$('#pt-ay');d.open=true;d.scrollIntoView({block:'start',behavior:'smooth'})};
+  const cuenta=(e,n)=>{if(e)ponEnvio8(e,n);const c=$('#pt-env'),x=envio8&&Date.now()-envio8.ts<3e5&&EST[envio8.e]?.(envio8.n);c.dataset.e=x?.[1]||'';c.innerHTML=x?`<p>${x[0]}</p>${envio8.e==='mal'&&!LOCAL&&nv?`<a href="${esc(enlaceLector(envio.codigos))}" target="_blank" rel="noopener">Abrir el lector de todas formas</a>`:''}`:''};
+  cuenta();$('#pt-guia').onclick=guia;
+  const bm=$('#pt-mandar');if(bm)bm.onclick=async e=>{
+   if(mov8){if(await envio.comparte(enlaceLector(envio.codigos))!==false)cuenta('copiado');return}
+   if(LOCAL){if(!nv)return void(location.href=WEB_LECTOR+'#mandar-equipos');bm.disabled=true;const ok=await mandaLector(envio.codigos);bm.disabled=false;cuenta(ok?'ok':'mal',nv);return void mira()}
+   // En la web se abre el lector en otra pestaña. Si ya se sabe que está apagado, se vuelve a mirar antes de abrir una pestaña que no va a cargar
+   if(lector8!=='no')return cuenta('abierto');
+   e.preventDefault();if(await mira(1)==='si'){if(!window.open(bm.href,'_blank'))return void(location.href=bm.href);return cuenta('abierto')}
+   cuenta('mal')};
   if($('#pt-pc'))$('#pt-pc').onclick=async e=>{
    if(LOCAL){e.preventDefault();return trae()}
    if(est&&lector8!=='no')return;
    e.preventDefault();if(await mira(1)==='si'){location.href=href;return}
-   toast('No encuentro el lector. Ábrelo en el ordenador de OBS.');$('#pt-ay').open=true;$('#pt-ay').scrollIntoView({block:'center',behavior:'smooth'})};
+   toast('No encuentro el lector. Ábrelo en el ordenador de OBS.');guia()};
+  if(LOCAL)vivo($('#pt-panel'));
   ata(z);z.querySelectorAll('[data-ot]').forEach(b=>b.onclick=()=>otra(b.dataset.ot));
   z.querySelectorAll('[data-du]').forEach(b=>b.onclick=async()=>{b.disabled=true;await Almacen.resuelve(b.dataset.id,!!b.dataset.du);toast(b.dataset.du?'Partidas unidas':'Anotado: son distintas');abre('')});
   const li=$('#pt-li');if(li){

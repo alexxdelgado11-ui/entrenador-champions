@@ -340,7 +340,7 @@ const Combates = (() => {
     }
     function fallo(mensaje) {
       contenedor(
-        '<div class="box"><p>' +
+        '<div class="box" role="alert"><h3>No se puede entrar en Combates</h3><p>' +
           UI.e(mensaje) +
           '</p>' +
           UI.boton('reintentar', 'Reintentar') +
@@ -367,7 +367,9 @@ const Combates = (() => {
           ),
         1300,
       )
-      while (activo() && Date.now() - espera < 100000) {
+      // Un servidor dormido no contesta o da un 5xx mientras arranca. Si rechaza la petición o no hay internet, esperar no lo arregla
+      let motivo = ''
+      while (activo() && !motivo && Date.now() - espera < 100000) {
         try {
           const r = await fetch(base + '/salud', {
             cache: 'no-store',
@@ -379,13 +381,15 @@ const Combates = (() => {
               config = c
               break
             }
-          }
-        } catch {}
-        if (activo()) await new Promise((ok) => setTimeout(ok, 2500))
+          } else if (r.status >= 400 && r.status < 500 && r.status !== 429) motivo = 'El servidor ha rechazado la conexión (' + r.status + ').'
+        } catch {
+          if (navigator.onLine === false) motivo = 'No hay conexión a internet. Compruébala y reintenta.'
+        }
+        if (activo() && !motivo) await new Promise((ok) => setTimeout(ok, 2500))
       }
       clearTimeout(lento)
       if (!activo()) return
-      if (!config) return fallo('El servidor sigue sin responder. Puedes reintentar o volver a Más.')
+      if (!config) return fallo(motivo || 'El servidor no ha respondido en 100 segundos. Puedes reintentar o volver a Más.')
       if (sesion) await conectar()
       else pintar('acceso')
     }

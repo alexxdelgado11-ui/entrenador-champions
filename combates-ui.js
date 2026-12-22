@@ -2029,7 +2029,8 @@ const VistaArena = (() => {
       const nav = document.getElementById('nav'),
         st = nav && getComputedStyle(nav)
       const z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1
-      const arriba = st && ['fixed', 'sticky'].includes(st.position) && st.display !== 'none' ? (parseFloat(st.top) || 0) + nav.offsetHeight + 10 : 10
+      // En el ordenador el menú es una columna a la izquierda: no quita alto
+      const arriba = st && ['fixed', 'sticky'].includes(st.position) && st.display !== 'none' && nav.offsetWidth > nav.offsetHeight ? (parseFloat(st.top) || 0) + nav.offsetHeight + 10 : 10
       p.style.setProperty('--ar-alto', Math.max(520, Math.min(p.offsetWidth * 0.56, Math.floor(innerHeight / z - arriba - 14))) + 'px')
       // La primera vez que se ve un combate, se coloca entero en pantalla. Después ya no se mueve.
       if (vistaClave !== p.dataset.clave) requestAnimationFrame(() => scrollTo({ top: Math.max(0, p.getBoundingClientRect().top + scrollY - arriba * z), behavior: 'instant' }))

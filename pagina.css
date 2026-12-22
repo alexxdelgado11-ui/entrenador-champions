@@ -215,13 +215,13 @@ body[data-tab=directos] #directos{padding-bottom:0}
 .vertical .c-riv{width:auto;justify-self:stretch}
 
 #in .pc7 a.entra-live,
-#cont :is(a.bt.entra-live,.grupoEquipo a[href="#directos"],.accionesMas button[data-ir="directos"]){
+#cont :is(a.bt.entra-live,.grupoEquipo a[href="#partidas"]){
  background:#ff986b;color:#290e26;border:2px solid #aa3715;font-weight:800;
  box-shadow:0 3px 0 #aa3715
 }
 #in .pc7 a.entra-live:hover,
-#cont :is(a.bt.entra-live,.grupoEquipo a[href="#directos"],.accionesMas button[data-ir="directos"]):hover{background:#ffb08a}
-#cont :is(a.bt.entra-live,.grupoEquipo a[href="#directos"],.accionesMas button[data-ir="directos"]):focus-visible{outline:3px solid currentColor;outline-offset:-6px}
+#cont :is(a.bt.entra-live,.grupoEquipo a[href="#partidas"]):hover{background:#ffb08a}
+#cont :is(a.bt.entra-live,.grupoEquipo a[href="#partidas"]):focus-visible{outline:3px solid currentColor;outline-offset:-6px}
 
 /* ===== Comparar Pokémon (antes duelo.css) ===== */
 /* El área de juego se adapta al ancho útil, sin reducir el tamaño de los controles. */
@@ -334,7 +334,6 @@ button,input,summary,select,a{touch-action:manipulation}
 
 /* Reservar el borde inferior para la navegación y el área segura del teléfono. */
 body:is([data-tab=inicio],[data-tab=dano]){padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
-body:is([data-tab=inicio],[data-tab=dano]) #nav{bottom:0;background:#200a4d;border-radius:22px 22px 0 0;padding-bottom:max(6px,env(safe-area-inset-bottom,0px))}
 #da input,#da select,#da button,#in button,#in a{scroll-margin-block:14px}
 #da input,#da select{font-size:max(16px,1rem)}
 #in .fl{min-width:44px;min-height:44px}
@@ -710,7 +709,6 @@ body[data-tab=inicio] #barra4{background:var(--vio);max-width:none;padding-inlin
 html{scroll-padding-bottom:var(--margen5)}
 html:not(.solo-obs,.solo-mando,.en-vivo) body[data-tab]{padding-bottom:var(--margen5)}
 body[data-tab] footer{margin-bottom:16px}
-body[data-tab] #nav{bottom:0;padding-bottom:max(8px,env(safe-area-inset-bottom,0px));border-radius:24px 24px 0 0}
 #rutas5{display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:1060px;padding:0 16px 8px;margin:auto}
 #rutas5[hidden],#duelo5[hidden],:is(.solo-obs,.solo-mando,.en-vivo) #rutas5,#vista5[hidden]{display:none}
 #rutas5 button{font-size:14px;min-height:44px;padding:9px 16px}
@@ -853,8 +851,8 @@ body[data-tab] #nav{bottom:0;padding-bottom:max(8px,env(safe-area-inset-bottom,0
 @media(min-width:760px){.grid7{grid-template-columns:1.25fr 1fr;align-items:start}#consulta7{max-width:880px;margin:auto}}
 @media(max-width:759px){
  #s-inicio,#in,#bloques7,#bloques7>section,#bloques7>section>*{min-width:0;grid-template-columns:minmax(0,1fr)}
- #in .pc7,#in>.mos>:not(.vio,.pap,.lim),#in>.rotar,#in>#i-videos,#in>#i-canales,#in>details{display:none}
- #in>.mos>:is(.vio,.pap,.lim){grid-column:1/-1}
+ #in .pc7,#in>.mos>:not(.vio,.pap,.lim,.lil),#in>.rotar,#in>#i-videos,#in>#i-canales,#in>details{display:none}
+ #in>.mos>:is(.vio,.pap,.lim,.lil){grid-column:1/-1}
  #bloques7{display:grid;gap:8px}
  #bloques7>section.on{padding:8px 0 16px}
  body:has(#bloques7){container-type:inline-size}
@@ -1001,7 +999,6 @@ body[data-tab] #nav{bottom:0;padding-bottom:max(8px,env(safe-area-inset-bottom,0
 #in{gap:10px}
 #in .mos .po{min-height:0;padding:14px;gap:8px}
 #cont section.on .box{padding:12px;gap:8px;border-radius:16px}
-#nav [data-n=copiar]{flex:1.55}
 #eq,#eq #eq2{gap:8px!important}
 #eq2 .acc3:empty{display:none}
 .inicioEquipo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
@@ -1019,7 +1016,6 @@ body[data-tab] #nav{bottom:0;padding-bottom:max(8px,env(safe-area-inset-bottom,0
  #bloques7{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
  #bloques7>section{grid-column:1/-1}
  #bloques7>section.on{padding:4px 0 10px}
- #nav button{min-width:0;font-size:clamp(10px,3vw,12px)}
 }
 
 /* Gestión de equipos */
@@ -1275,8 +1271,6 @@ header>div>div:before{content:'';position:absolute;inset:0 auto 0 0;margin:auto;
 #busca4{gap:10px}#busca4 input,#busca4 button{border:1px solid var(--lineV);border-radius:15px;min-height:48px;font-size:15px}
 #busca4 input::placeholder{color:var(--mut)}#busca4 input{padding-left:45px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239783cd' stroke-width='2'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='M15 15l6 6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:21px;background-position:15px center}
 #busca4 button:first-of-type{background:var(--chip);color:var(--ink);padding-inline:26px}
-:root body[data-tab] #nav{border:1px solid #e8ddff33;border-radius:22px;bottom:12px;padding:6px;box-shadow:0 10px 38px #09001e66;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(20px)}
-#nav button{border-radius:16px;color:#ddd5f7}#nav button[aria-current]{background:var(--key);color:#1e0e40}
 #in{gap:18px}#s-inicio.on{margin-top:0}
 :root body[data-tab=inicio] #in .hero{margin:0;border-radius:var(--rad);background:var(--decor),linear-gradient(115deg,var(--highlight),var(--dye));box-shadow:inset 0 0 0 1px #ffffff25,var(--lift);min-height:clamp(310px,27vw,380px);height:auto;padding-block:22px;display:flex;align-items:center;isolation:isolate;--cw:48%;--ch:90%;--cx:2%;--cy:5%}
 .hero:after,.hero:before{display:none}
@@ -1322,8 +1316,6 @@ header>div>div:before{content:'';position:absolute;inset:0 auto 0 0;margin:auto;
 #in .pc7 a.entra-live{min-height:48px;min-width:0;padding:7px;font-size:13px;text-align:center}
 #in{gap:12px}
 #in .mos .po{padding:15px}#in .mos h3{font-size:18px}
-:root body[data-tab] #nav{bottom:0;border-radius:19px 19px 0 0;padding:5px 3px max(5px,env(safe-area-inset-bottom))}
-#nav button{font-size:clamp(9px,2.7vw,12px);padding-inline:0}
 #cont section.on .box,#dl .editor4 [data-panel4],#dl .resumen4{padding:10px;gap:8px;border-radius:min(16px,var(--rad))}
 #dl .hd{padding:10px}#dl .editor4 [data-mv],#dl .editor4 [data-rp],#dl .editor4 select,#dl .editor4 #e-s,#dl .editor4 #e-i{padding:7px;font-size:14px}
 }
@@ -1442,26 +1434,15 @@ input[type=checkbox]{accent-color:var(--pri)}
 html{scroll-padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 .guia6 summary,#tipos6 summary{cursor:pointer;min-height:40px;padding:9px;font-weight:600;font-size:14px}
 @media(max-width:759px){
- :root body[data-tab] #nav{width:100%;border-radius:16px 16px 0 0;background:var(--surface)}
  :root body[data-tab] #barra4{padding-bottom:8px}
  #busca4 input,#busca4 button{min-height:44px;padding-block:6px}
 }
 @media(min-width:760px){
  html{scroll-padding:76px 0 16px}
- :root body[data-tab] #nav{position:sticky;top:6px;bottom:auto;width:var(--lim);max-width:1216px;margin:0 auto 12px;border-radius:17px;box-shadow:0 4px 14px #12063726;background:var(--surface);padding:4px}
- #nav button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;max-width:none;font-size:14px;padding-inline:5px;border-radius:13px}
- #nav button svg{width:20px;height:20px;flex:none}
- #nav [data-n=copiar]{flex:1.2}
  :root body[data-tab] header{padding:10px 0}
  :root body[data-tab] #barra4{padding-bottom:10px}
  body[data-tab]{padding-bottom:20px}
  body>#toast{bottom:18px}
-}
-@media(min-width:760px) and (max-width:945px){
- #nav button{font-size:13px;gap:4px}
-}
-@media(max-height:500px) and (min-width:760px){
- :root body[data-tab] #nav{position:relative;top:auto}
 }
 
 /* Un solo menú para todas las formas de crear un equipo */
@@ -1614,7 +1595,7 @@ input::placeholder,textarea::placeholder{color:var(--mut);opacity:1}
 #cont .ty button:not(.k){background:color-mix(in srgb,var(--c) 78%,black);color:white;opacity:1}
 #cont .ty button.k{background:color-mix(in srgb,var(--c) 88%,white);color:#170f2a;opacity:1}
 /* Cambiar fondo y texto a la vez al seleccionar. */
-#nav button,.seg button,.tabs4 button,.tg{transition-property:scale,box-shadow,filter}
+.seg button,.tabs4 button,.tg{transition-property:scale,box-shadow,filter}
 
 
 /* Equipo: acceso a las acciones secundarias */
@@ -1641,12 +1622,8 @@ input::placeholder,textarea::placeholder{color:var(--mut);opacity:1}
 #eq2 .menuEquipo :is(summary,button,.bt):hover:not(:disabled){filter:brightness(1.09)}
 #eq2 :focus-visible{outline:3px solid light-dark(#381a8a,#d6ff80);outline-offset:2px}
 
-@media(min-width:760px){
- :root body[data-tab=copiar] #nav{position:relative;top:auto}
-}
 @media(max-width:759px){
  body[data-tab=copiar]{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
- :root body[data-tab=copiar] #nav{border-radius:0}
 }
 
 /* ===== Panel de OBS (antes panel.css) ===== */
@@ -1865,27 +1842,34 @@ input::placeholder,textarea::placeholder{color:var(--mut);opacity:1}
 .pa-lista span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .pa-lista small.ambar{color:#ffb02e}.pa-lista small.rojo{color:#ff6b6b}
 
-/* Guía de instalación en la web */
-#panelauto .pa-guia{max-width:780px;margin:auto;line-height:1.5;overflow-wrap:anywhere}
-.pa-guia h3{margin:1.2em 0 .6em}
-.pa-guia details{margin:.5em 0;border-bottom:1px solid currentColor}
+/* Tutorial de instalación */
+.pa-guia{line-height:1.5;overflow-wrap:anywhere}
+.pa-guia details{margin:.5em 0;border-bottom:1px solid var(--lineV)}
 .pa-guia summary{padding:12px 0;font-weight:700;cursor:pointer}
 .pa-guia li{margin-bottom:.55em}
+.pa-guia :is(ol,ul){padding-inline-start:1.4em}
 .pa-guia small{display:block;margin-top:6px}
-#panelauto a.pa-accion{
- display:inline-flex;align-items:center;justify-content:center;text-align:center;
- padding:12px 16px;min-height:50px;box-sizing:border-box;white-space:normal;
- font-size:16px;font-weight:800;background:#4526ad;color:white;border:2px solid #ab9aff
-}
-#panelauto #pa-enviar{background:#bbff56;color:#192509;border-color:#48701a}
-#panelauto a.pa-accion:focus-visible{outline:3px solid currentColor;outline-offset:-6px}
-#panelauto a.pa-accion:hover{text-decoration:underline}
-@media(max-width:760px){#panelauto a.pa-accion{width:100%}.pa-guia ol,.pa-guia ul{padding-left:1.4em}}
+#cb a.pa-accion{display:inline-flex;align-items:center;justify-content:center;text-align:center;padding:12px 16px;min-height:50px;box-sizing:border-box;white-space:normal;font-size:16px;font-weight:800;background:#4526ad;color:white;border:2px solid #ab9aff}
+#cb a.pa-accion:hover{text-decoration:underline}
+@media(max-width:760px){#cb a.pa-accion{width:100%}}
 
-.pa-guia .pa-pasos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:16px 0}
-.pa-guia .pa-pasos h3{margin:0 0 6px;font-size:1rem}
-#panelauto .pa-pasos a.pa-accion{width:100%}
-@media(max-width:760px){.pa-guia .pa-pasos{grid-template-columns:minmax(0,1fr);gap:12px}}
+/* Analizar combate: mandar los equipos al lector y vista en directo */
+#cb .an-envio{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);align-items:center;gap:12px 20px;border-color:var(--aura)}
+.an-envio>:not(#pt-mandar,#pt-mandar+div){grid-column:1/-1}
+.an-envio p{margin:0;line-height:1.4}.an-envio .an-n{font-weight:700}
+#cb .an-envio .go{width:100%;min-height:64px;padding:10px 16px 14px;border-radius:20px;font-size:18px;font-weight:800;line-height:1.2;white-space:normal;text-align:center;text-decoration:none;box-sizing:border-box;margin-block:4px;background:var(--key);color:#1d1530}
+.an-envio .lk{justify-self:start;font-size:15px;padding:6px 0;min-height:36px}
+#cb .pt-traer>:is(a,button){background:var(--btn);border:1px solid var(--btnB);color:var(--ink)}
+#cb .pt-traer>:is(a,button):hover{background:var(--btnH)}
+.an-res:empty{display:none}
+.an-res{display:grid;gap:6px;padding:10px 14px;border-left:4px solid var(--aura);border-radius:10px;background:var(--chip)}
+.an-res[data-e=ok]{border-color:var(--ok)}.an-res[data-e=mal]{border-color:var(--mal)}
+.an-aviso{padding-left:12px;border-left:3px solid #d98200;font-size:15px}
+.an-previo summary{font-size:15px}
+.an-vivo{display:grid;gap:10px;min-width:0}.an-vivo p{margin:0}
+#pt-panel,#pt-panel #panelauto{display:grid;gap:12px;min-width:0}
+#cb .an-mias{font-size:clamp(20px,2vw,26px);margin-top:6px}
+@media(max-width:759px){#cb .an-envio{grid-template-columns:minmax(0,1fr)}}
 
 /* Datos de mis equipos, para comprobarlos */
 .pa-fichas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:10px;margin:10px 0}
@@ -2113,21 +2097,54 @@ html:not(.solo-obs,.solo-mando,.en-vivo,.solo-panel,.presentacion) body[data-tab
  #eq2 .vistaEq .row{display:grid}
 }
 
-/* Barra principal con siete apartados: cada botón ocupa lo que mide su nombre, así caben todos sin cortarse */
-#nav button,#nav [data-n=copiar]{flex:1 1 auto;min-width:0}
-#nav .dano-corto{display:none}
+/* ===== Menú principal: todas sus reglas están aquí =====
+   Móvil (hasta 759 px): barra fija abajo. De 760 a 1023 px: barra arriba. Desde 1024 px: columna fija a la izquierda. */
+#nav{position:fixed;inset:auto 0 0;z-index:5;display:flex;justify-content:center;margin:auto;width:100%;padding:5px 3px max(5px,env(safe-area-inset-bottom));border:1px solid #e8ddff33;border-radius:16px 16px 0 0;background:var(--surface);box-shadow:0 10px 38px #09001e66;backdrop-filter:blur(20px)}
+body[data-tab=copiar] #nav{border-radius:0}
+#nav button{flex:1 1 auto;min-width:0;max-width:150px;min-height:54px;padding:4px 0;display:grid;grid-template-rows:24px auto;place-items:center;align-content:center;gap:2px;border-radius:16px;background:none;color:#ddd5f7;font-size:clamp(10px,3vw,12px);letter-spacing:-.025em;transition-property:scale,box-shadow,filter}
+#nav button[aria-current]{background:var(--key);color:#1e0e40;font-weight:800}
+#nav button:hover{transform:none}
+#nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#nav span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.2}
+/* Donde no cabe el nombre entero, sale el corto */
+#nav span:has(+.corto){display:none}
 @media(min-width:760px){
- #nav [data-n=dano] span{white-space:normal;overflow:visible;overflow-wrap:normal;word-break:normal;line-height:1.05;text-align:center}
+ #nav{position:sticky;inset:6px auto auto;width:var(--lim);max-width:1216px;margin:0 auto 12px;padding:4px;border-radius:17px;box-shadow:0 4px 14px #12063726}
+ body[data-tab=copiar] #nav{position:relative;top:auto;border-radius:17px}
+ #nav button{display:flex;align-items:center;justify-content:center;gap:7px;max-width:none;min-height:44px;padding:4px 5px;border-radius:13px;font-size:14px;letter-spacing:normal}
+ #nav svg{width:20px;height:20px;flex:none}
+ #nav span{line-height:1.5}
+ #nav [data-n=dano] span{display:block;white-space:normal;overflow:visible;line-height:1.05;text-align:center}
+ #nav [data-n=dano] .corto{display:none}
+}
+@media(min-width:760px) and (max-width:945px){#nav button{font-size:13px;gap:4px}}
+@media(min-width:760px) and (max-height:500px){body[data-tab] #nav{position:relative;top:auto}}
+@media(min-width:1024px){
+ /* --lado: lo que ocupa la columna. El resto de la página se centra en lo que queda */
+ :root{--lado:112px}
+ html:not(.solo-obs,.solo-mando,.en-vivo,.solo-panel) body[data-tab]{padding-left:var(--lado)}
+ html{scroll-padding-top:16px}
+ body[data-tab] #nav{position:fixed;inset:0 auto 0 0;width:var(--lado);max-width:none;margin:0;padding:14px 8px;flex-direction:column;justify-content:flex-start;gap:6px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;border-width:0 1px 0 0;border-radius:0}
+ #nav button{flex:none;width:100%;display:grid;grid-template-rows:24px auto;place-items:center;gap:4px;min-height:60px;padding:7px 4px;font-size:13px}
+ #nav svg{width:23px;height:23px}
+ #nav span,#nav [data-n=dano] span{white-space:normal;overflow:visible;line-height:1.15;text-align:center}
+ #nav span:has(+.corto){display:block}
+ #nav .corto{display:none}
+ #nav button:not([aria-current]):hover{background:#ffffff14}
+ body>#toast{left:calc(50% + var(--lado)/2)}
+}
+@media(min-width:1280px){
+ :root{--lado:218px}
+ body[data-tab] #nav{padding:18px 12px}
+ #nav button{display:flex;justify-content:flex-start;gap:12px;min-height:50px;padding:7px 14px;font-size:15px}
+ #nav span,#nav [data-n=dano] span{text-align:left}
+}
+/* Pantallas bajas: botones más juntos. Si aun así no caben, la columna se desplaza */
+@media(min-width:1024px) and (max-height:620px){
+ body[data-tab] #nav{padding-block:8px;gap:3px}
+ #nav button{min-height:44px;padding-block:4px}
 }
 @media(max-width:759px){
- #nav button,#nav [data-n=copiar]{
-  grid-template-rows:24px auto;align-content:center;align-items:center;
-  min-width:0;padding-inline:0;font-size:clamp(10px,3vw,12px);letter-spacing:-.025em
- }
- #nav button span{white-space:nowrap;line-height:1.2}
- #nav [data-n=dano] span:first-of-type{display:none}
- #nav button:hover{transform:none}
- #nav .dano-corto{display:block}
  #co .grid:has(>[data-pl]){grid-template-columns:repeat(2,minmax(0,1fr))}
  #co>.grid{scroll-margin-top:12px}
  #co .paginas-co{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;font-size:13px;font-variant-numeric:tabular-nums}
@@ -2513,3 +2530,21 @@ html:not(.solo-obs,.solo-mando,.en-vivo,.solo-panel,.presentacion) body[data-tab
 #avance-co{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:14px;color:var(--mut)}
 #avance-co[hidden]{display:none}
 #avance-co progress{flex:1;min-width:90px;max-width:260px;height:6px;accent-color:var(--pri)}
+
+/* Inicio: lo que se juega en cada país. Ocupa la fila entera; al lado de «¿Lo tumbo o no?» queda la noticia */
+#in .po.lil{gap:12px}
+.paises8{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#in .pais8{display:grid;grid-template-rows:auto auto auto auto 1fr;gap:9px;align-content:start;justify-items:stretch;text-align:left;min-width:0;padding:13px 14px;border:1px solid #1b0a3d26;border-radius:16px;background:#ffffffb8;color:#1b0a3d;font-weight:400;font-size:15px;line-height:1.3;box-shadow:none}
+#in .pais8:hover{background:#fff}
+.pais8 small{font-size:13px;color:#4a3575}
+.p8-t{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:2px 8px}.p8-t b{font:800 18px/1.2 var(--tit);letter-spacing:-.03em}
+.p8-u{display:grid;gap:1px;min-width:0}.p8-u>span,.p8-s>span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.p8-g{overflow-wrap:anywhere}
+.p8-e{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;max-width:270px}.p8-e .f{--s:100%!important;width:100%;height:auto;aspect-ratio:1}
+.p8-s{display:grid;align-self:end;padding-top:8px;border-top:1px solid #1b0a3d26}
+@media(min-width:760px){
+ .po.lil,.po.ayu{grid-column:1/-1!important}
+ .mos:not(:has(>.not))>.ayu{grid-column:span 3!important}
+}
+@media(min-width:1280px){.paises8{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}}
+@media(max-width:759px){.paises8{grid-template-columns:minmax(0,1fr)}.pais8:nth-child(n+3){display:none!important}}
