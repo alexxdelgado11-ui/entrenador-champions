@@ -3589,5 +3589,13 @@
 "Sugerencias sin confirmar": "확인하지 않은 추천",
 "Estos datos no salen de la ficha del equipo. Son lo más usado. Compruébalos en el juego.": "원본 팀의 정보가 아니라 가장 많이 쓰는 구성입니다. 게임에서 확인하세요.",
 "Ya los he comprobado": "확인했습니다",
-"Set completo publicado": "전체 구성 공개됨"
+"Set completo publicado": "전체 구성 공개됨",
+"Equipo para Combates": "배틀용 팀",
+"Guardar y volver a Combates": "저장하고 배틀로 돌아가기",
+"Listo para jugar. Cambia lo que quieras y vuelve.": "준비 완료. 원하는 대로 바꾸고 돌아가세요.",
+"Clasificatorio": "랭크",
+"Un solo tipo": "단일 타입",
+"Solo Megas": "메가만",
+"Solo Pokémon que pueden megaevolucionar.": "메가진화할 수 있는 포켓몬만.",
+"Los seis tienen que compartir un tipo.": "여섯 마리가 같은 타입을 공유해야 합니다."
 }

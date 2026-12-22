@@ -1494,8 +1494,10 @@
 }
 #arena .ar-mini > .ar-pk .ar-hueco-img {
   position: absolute;
-  inset: 8%;
+  inset: 0;
   width: auto;
+  height: 84%;
+  max-width: 84%;
   font-size: 13px;
 }
 /* Equipos locales y copias online */
@@ -4596,4 +4598,26 @@ html[data-modo='dark'] #arena .ar-ord[aria-pressed='true'] {
   to {
     transform: rotate(360deg);
   }
+}
+
+/* ---------- Modos de combate ---------- */
+#arena .ar-eq-no .ar-seis6 {
+  opacity: 0.6;
+}
+#arena .ar-nomodo {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 2px solid var(--mal);
+  border-radius: 14px;
+}
+#arena .ar-nomodo[hidden] {
+  display: none;
+}
+#arena .ar-nomodo ul {
+  margin: 0;
+  padding-left: 18px;
+}
+#arena .ar-podio-p > small {
+  color: #d9ccff;
 }

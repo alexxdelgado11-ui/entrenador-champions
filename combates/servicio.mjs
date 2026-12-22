@@ -1,15 +1,17 @@
 import { randomBytes, randomUUID } from 'node:crypto'
-import { GUIADO, avatarDe, avatarValido, catalogo, generar, validar, exigir } from './catalogo.mjs'
+import { GUIADO, MODOS, avatarDe, avatarValido, catalogo, fallosModo, generar, validar, exigir } from './catalogo.mjs'
 import { crear, decidir, reloj, rendir, vista, ia, encadenar } from './motor.mjs'
 
 const json = JSON.stringify,
   leer = JSON.parse
-const ligas = ['aleatorio', 'personalizado']
+// Cada modo de combate es una liga: su cola, su Elo y su Top 100 van aparte.
+const ligas = Object.keys(MODOS)
 const temporada = (t) => new Date(t).toISOString().slice(0, 7)
 const normal = { seleccion: 90, turno: 60, duracion: 1200 }
 function opciones(d, competitivo) {
   const { hoja, bo } = d
   exigir(['OTS', 'CTS'].includes(hoja) && [1, 3].includes(bo), 'Formato no válido')
+  exigir(!competitivo || bo === 1, 'Los combates con puntos son siempre a una partida')
   const reglas = { hoja, bo, ...normal }
   if (!competitivo) {
     for (const [k, min, max] of [
@@ -188,7 +190,7 @@ export function servicio(transaccion, avisar = () => {}, tiempo = Date.now) {
           modo: s.modo,
           liga: s.liga,
         }
-        const g = crear([leer(s.equipo), r ? leer(r.equipo) : maq()], leer(s.reglas), t)
+        const g = crear([leer(s.equipo), r ? leer(r.equipo) : maq(s.liga)], leer(s.reglas), t)
         await q('INSERT INTO temporadas VALUES($1,$2) ON CONFLICT DO NOTHING', mes, t)
         await q(
           'INSERT INTO combates(id,a,b,modo,liga,temporada,creado,estado) VALUES($1,$2,$3,$4,$5,$6,$7,$8)',
@@ -369,8 +371,15 @@ export function servicio(transaccion, avisar = () => {}, tiempo = Date.now) {
       }
       async function entrar() {
         exigir(!(await actual()) && !(await sala()), 'Ya estás en una sala o combate')
-        const alinear = async (liga) =>
-          json(liga === 'aleatorio' ? generar() : validar(leer((await equipo(d.equipo)).datos)))
+        // El equipo se comprueba siempre aquí, aunque la página ya lo haya hecho.
+        const alinear = async (liga) => {
+          if (liga === 'aleatorio') return json(generar())
+          exigir(Number.isSafeInteger(d.equipo), 'Elige un equipo guardado que valga para ' + MODOS[liga])
+          const datos = validar(leer((await equipo(d.equipo)).datos))
+          const mal = fallosModo(liga, datos)
+          exigir(!mal.length, 'Este equipo no vale para ' + MODOS[liga] + ' · ' + mal.join(' · '))
+          return json(datos)
+        }
         if (d.codigo !== undefined) {
           exigir(typeof d.codigo === 'string')
           const s = await uno('SELECT * FROM salas WHERE codigo=$1', d.codigo.trim().toUpperCase())

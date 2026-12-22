@@ -42,7 +42,7 @@ new MutationObserver(L=>{if(LG==='es')return;for(const m of L){if(m.type==='char
 let cambioIdioma=0;
 async function idioma(l,ini){const turno=++cambioIdioma;const x=extraL[l];if(l!=='es'&&!x&&!IDI.some(i=>i[0]===l))l='es';
  ORI??={e:D.mons.map(m=>m.e),M:Object.fromEntries(Object.entries(D.moves).map(([k,v])=>[k,[v.e,v.d]])),I:Object.fromEntries(Object.entries(D.items).map(([k,v])=>[k,[v.e,v.d]])),A:Object.fromEntries(Object.entries(D.abil).map(([k,v])=>[k,[v.e,v.d]])),T:Object.fromEntries(Object.entries(TY).map(([k,v])=>[k,v[0]])),N:Object.fromEntries(Object.entries(NT).map(([k,v])=>[k,v[0]])),K:[...KE]};
- let d={},n=null;if(l!=='es')try{const nf=x?'en':l;[d,n]=await Promise.all([x?x.d:fetch('juego/'+l+'.json?v=65').then(r=>r.json()),fetch('juego/nombres-'+nf+'.json').then(r=>r.json())])}catch{l='es';d={};n=null}
+ let d={},n=null;if(l!=='es')try{const nf=x?'en':l;[d,n]=await Promise.all([x?x.d:fetch('juego/'+l+'.json?v=66').then(r=>r.json()),fetch('juego/nombres-'+nf+'.json').then(r=>r.json())])}catch{l='es';d={};n=null}
  if(turno!==cambioIdioma)return;
  D.mons.forEach((m,i)=>{m.e=n?.P[m.n]||ORI.e[i];m.es=ORI.e[i]});for(const [O,q] of [[D.moves,'M'],[D.items,'I'],[D.abil,'A']])for(const k in O){const v=n?.[q][k]||ORI[q][k];O[k].e=v[0];O[k].d=v[1]||(n?'':ORI[q][k][1]);O[k].es=ORI[q][k][0]}
  const ut=l==='pt-BR'||x;for(const k in TY)TY[k][0]=ut?d[ORI.T[k]]||n.T[k]||k:n?.T[k]||ORI.T[k];for(const k in NT)NT[k][0]=n?.N[k]||ORI.N[k];KE.forEach((_,i)=>KE[i]=ut?d[ORI.K[i]]||n.S[K[i]]||ORI.K[i]:n?.S[K[i]]||ORI.K[i]);
@@ -90,8 +90,12 @@ const frecuentes4=s=>[...(S[s]?.s||[])].sort((a,b)=>(b.k||0)-(a.k||0));
 const elegido4=s=>{const o=frecuentes4(s)[0];return o?aSet(s,o):limpio(deMon(s))};
 const montaSets=L=>{const us=new Set();let mg=0;return L.map(s=>{const O=frecuentes4(s),o=O.find(o=>(!o.i||!us.has(o.i))&&!(mega(s,o.i)&&mg>1))||null,x=o?supuesto({s,i:o.i,a:o.a,n:o.n,m:o.m,p:o.p}):deMon(s);if(us.has(x.i))x.i='';if(x.i)us.add(x.i);if(mega(s,x.i))mg++;return x})};
 const bas=n=>P[n]?.of||n;
-function completa(bo){const eq=[...M.equipos.map(e=>e.m),...PL.map(p=>p.m)].map(m=>m.map(x=>x.s));while(bo.some(x=>!x)){const ya=bo.filter(Boolean),v={},su=(k,n)=>{k=bas(k);if(P[k]&&!ya.includes(k)&&!ya.some(y=>y.split('-')[0]===k.split('-')[0]))v[k]=(v[k]||0)+n};ya.forEach(y=>(S[y]?.u?.t||[]).forEach(([k,n])=>su(k,n)));eq.forEach(m=>{const c=ya.filter(y=>m.includes(y)).length;if(c)m.forEach(k=>su(k,c*c*22))});M.uso.forEach(u=>su(u[0],ya.length?u[1]*.35:u[1]*(.6+((hoy*7+u[0].length*13)%10)/10)));
-  const tp=k=>P[k].t.filter(t=>ya.filter(y=>P[y].t.includes(t)).length>1).length;const b=Object.entries(v).map(([k,n])=>[k,n/(1+tp(k))]).sort((a,b)=>b[1]-a[1])[0];if(!b)break;bo[bo.findIndex(x=>!x)]=b[0]}}
+function completa(bo,liga){const eq=[...M.equipos.map(e=>e.m),...PL.map(p=>p.m)].map(m=>m.map(x=>x.s));while(bo.some(x=>!x)){const ya=bo.filter(Boolean),v={},su=(k,n)=>{k=bas(k);if(P[k]&&!ya.includes(k)&&!ya.some(y=>y.split('-')[0]===k.split('-')[0])&&cabeModo(liga,ya,k))v[k]=(v[k]||0)+n};ya.forEach(y=>(S[y]?.u?.t||[]).forEach(([k,n])=>su(k,n)));eq.forEach(m=>{const c=ya.filter(y=>m.includes(y)).length;if(c)m.forEach(k=>su(k,c*c*22))});M.uso.forEach(u=>su(u[0],ya.length?u[1]*.35:u[1]*(.6+((hoy*7+u[0].length*13)%10)/10)));
+  const tp=k=>P[k].t.filter(t=>ya.filter(y=>P[y].t.includes(t)).length>1).length;const b=Object.entries(v).map(([k,n])=>[k,n/(1+tp(k))]).sort((a,b)=>b[1]-a[1])[0]||opMon().filter(o=>!ya.some(y=>mismo(y,o.v))&&cabeModo(liga,ya,o.v)).map(o=>[o.v])[0];if(!b)break;bo[bo.findIndex(x=>!x)]=b[0]}}
+// ---------- modos de Combates ----------
+const fichaModo=s=>({nombre:P[s].e,tipos:P[s].t.map(t=>TY[t][0]),mega:D.mons.some(m=>m.of===s&&m.st)});
+const cabeModo=(liga,otros,s)=>!liga||ModosArena.cabe(liga,otros.filter(o=>P[o]).map(fichaModo),fichaModo(s));
+const pistaModo=(liga,otros)=>{const c=liga==='tipo'?ModosArena.comunes(otros.filter(o=>P[o]).map(fichaModo)):[];return liga==='megas'?'Solo Pokémon que pueden megaevolucionar.':liga==='tipo'?c.length?'Solo Pokémon de tipo '+c.join(' o ')+'.':'Los seis tienen que compartir un tipo.':''};
 // ---------- datos ----------
 const mega=(s,i)=>D.mons.find(m=>m.of===s&&m.st&&m.st===i);
 const forma=(x,on=true)=>(on&&(x.formaPublicada?D.mons.find(a=>a.n===x.formaPublicada&&a.of===x.s):mega(x.s,x.i)))||P[x.s];
@@ -347,7 +351,7 @@ function botonesObjeto4(y){
  return megas+(lista.length?`<div class="objetos4"><b>Objetos de sus sets</b>${lista.map(([k,v])=>`<button data-obj4="${esc(k)}" aria-pressed="${k===y.i}">${obI(k)}<small>${porque(y.s,k,v)}</small></button>`).join('')}</div>`:megas?'':'<small>Uso de objetos pendiente.</small>')
 }
 
-function editor(x,done,quita,dan,enCaja){const d=$('#dlg'),sabe=k=>{y.sc=(y.sc||'').replace(k,'')};let y=limpio(x),tab=dan?'stats':'objeto';const p=()=>{const m=forma(y),b=P[y.s],tot=y.p.reduce((a,c)=>a+c,0),mg=mega(y.s,y.i);
+function editor(x,done,quita,dan,enCaja,modo){const d=$('#dlg'),sabe=k=>{y.sc=(y.sc||'').replace(k,'')};let y=limpio(x),tab=dan?'stats':'objeto';const p=()=>{const m=forma(y),b=P[y.s],tot=y.p.reduce((a,c)=>a+c,0),mg=mega(y.s,y.i);
  const ob=`<div class="grid" style="grid-template-columns:1fr 1fr"><label>Pokémon<button id="e-s">${esc(b.e)}</button></label><label>Objeto<button id="e-i">${imO(y.i)}${esc(y.sc?.includes('i')?tr('Sin confirmar'):obj(y.i))}</button></label>
  <label>Habilidad<select id="e-a">${y.sc?.includes('a')?`<option value="" selected>≈ ${esc(hab(y.a))} · ${esc(tr('sin confirmar'))}</option>`:''}${b.a.map(a=>`<option value="${a}"${a===y.a&&!y.sc?.includes('a')?' selected':''}>${esc(hab(a))}</option>`).join('')}</select></label><label>Naturaleza<select id="e-n">${y.sc?.includes('n')?`<option value="" selected>${esc(tr('Sin confirmar'))}</option>`:''}${ntOrden().map(n=>`<option value="${n}"${n===y.n&&!y.sc?.includes('n')?' selected':''}>${ntx(n)}</option>`).join('')}</select></label></div>
  <small><span data-nt>${esc(D.abil[y.a]?.d||'')}</span>${mg?` <b>Al megaevolucionar, ${V_(esc(hab(mg.a[0])))}:</b> <span data-nt>${esc(D.abil[mg.a[0]]?.d||'')}</span>`:''}</small>`,mo=`<div class="grid" style="grid-template-columns:1fr 1fr;gap:8px">${y.m.map((k,i)=>`<button data-mv="${i}" style="line-height:1.25">${k?esc(mov(k))+'<br>'+tag(D.moves[k].t)+lin(k):'Elegir movimiento'}</button>`).join('')}</div>`,se=`${S[y.s]?.s.length?`<details ${y.m.some(Boolean)?'':'open'}><summary>Mejores sets de torneo</summary><div style="display:grid;gap:8px;padding-top:10px">${opSet(y.s,y.i)}</div></details>`:''}`,pu=`<div class="row"><h3 class="x">Estadísticas</h3><b id="total4" class="${tot>66?'err':''}">${tot} de 66</b></div><small>Repartes 66 puntos, 32 como máximo en cada estadística. El número grande es el valor final en combate.</small>
@@ -368,7 +372,7 @@ function editor(x,done,quita,dan,enCaja){const d=$('#dlg'),sabe=k=>{y.sc=(y.sc||
  };
  cambia4(tab);$$('[data-ed4]',d).forEach(b=>b.onclick=()=>{cambia4(b.dataset.ed4);d.scrollTop=0});
  $$('[data-obj4]',d).forEach(b=>b.onclick=()=>{y.i=b.dataset.obj4;sabe('i');p()});
- $('#e-ok').onclick=()=>{if(y.p.reduce((a,c)=>a+c,0)>66)return;d.close();done(y)};$('#e-s').onclick=()=>elige('Pokémon',opMon(),s=>{y=elegido4(s);p()});$('#e-i').onclick=()=>elige('Objeto',opObj(y.s),i=>{y.i=i;sabe('i');p()});
+ $('#e-ok').onclick=()=>{if(y.p.reduce((a,c)=>a+c,0)>66)return;d.close();done(y)};$('#e-s').onclick=()=>elige('Pokémon',modo?opMon().filter(o=>cabeModo(modo.liga,modo.otros,o.v)):opMon(),s=>{y=elegido4(s);p()});$('#e-i').onclick=()=>elige('Objeto',opObj(y.s),i=>{y.i=i;sabe('i');p()});
  $('#e-a').onchange=e=>{if(!e.target.value)return;y.a=e.target.value;sabe('a');p()};$('#e-n').onchange=e=>{if(!e.target.value)return;y.n=e.target.value;sabe('n');p()};$$('[data-mv]',d).forEach(b=>b.onclick=()=>elige('Movimiento',movimientosDisponibles(y),k=>{y.m[b.dataset.mv]=k;p()}));
  const pon=(i,v)=>{const r=66-y.p.reduce((a,c,j)=>a+(j===i?0:c),0);y.p[i]=Math.max(0,Math.min(32,r,v));const barra=$('#e-p'+i),valor=barra.parentElement.querySelector('b'),total=y.p.reduce((a,b)=>a+b,0);
  barra.value=y.p[i];valor.innerHTML=stat(forma(y),y,i)+'<small style="display:block">'+y.p[i]+'</small>';
@@ -852,14 +856,14 @@ function miCaja4(inicial){
 
 
 
-function seis(bo,fin,ini){const d=$('#dlg'),favoritos5=lista4('mon'),O=opMon().sort((a,b)=>favoritos5.includes(b.v)-favoritos5.includes(a.v));let t='',sel=Number.isInteger(ini)&&bo[ini]?ini:-1,cam=Number.isInteger(ini)&&!bo[ini]?ini:-1,ultimo=bo[sel];
- $('#dl').innerHTML=`<div class="hd"><div class="row"><h3 class="x">Elige Pokémon <small id="cuenta6" aria-live="polite"></small></h3><button class="go" id="s-ok" style="width:auto;min-height:46px">Listo</button></div><div class="ban" id="s-b" role="group" aria-label="Tu equipo"></div><div id="s-a"></div><input id="s-q" type="search" placeholder="Buscar por nombre" aria-label="Buscar Pokémon" autocomplete="off" enterkeyhint="done"><details id="tipos6"><summary>Filtrar por tipo <span></span></summary><div class="ch" id="s-t">${Object.entries(TY).map(([k,v])=>`<button data-ty="${k}" aria-pressed="false" aria-label="${v[0]}" title="${v[0]}" style="--c:${v[1]}">${imT(k)}</button>`).join('')}</div></details></div><div id="vivo4"></div><div class="rej" id="s-r"></div>`;
- const todo=()=>{pb();mar()},mar=()=>$$('[data-v]',d).forEach(b=>b.setAttribute('aria-pressed',bo.includes(b.dataset.v)));
- const pb=()=>{$('#cuenta6').textContent=bo.filter(Boolean).length+'/6';$('#s-b').innerHTML=bo.map((x,i)=>x?`<button data-q="${i}" class="hue${i===sel?' on':''}" aria-pressed="${i===sel}" aria-label="${esc(P[x].e)}: cambiar o quitar" data-nt>${ficha(P[x],40)}<span>${esc(P[x].e)}</span></button>`:`<button class="hue v${i===cam?' on':''}" data-va="${i}" aria-label="Hueco libre"><span class="vac">+</span><span>Libre</span></button>`).join('');
+function seis(bo,fin,ini,liga){const d=$('#dlg'),favoritos5=lista4('mon'),O=opMon().sort((a,b)=>favoritos5.includes(b.v)-favoritos5.includes(a.v));let t='',sel=Number.isInteger(ini)&&bo[ini]?ini:-1,cam=Number.isInteger(ini)&&!bo[ini]?ini:-1,ultimo=bo[sel];
+ $('#dl').innerHTML=`<div class="hd"><div class="row"><h3 class="x">Elige Pokémon <small id="cuenta6" aria-live="polite"></small></h3><button class="go" id="s-ok" style="width:auto;min-height:46px">Listo</button></div><div class="ban" id="s-b" role="group" aria-label="Tu equipo"></div><div id="s-a"></div>${pistaModo(liga,[])?'<p id="modo6" class="mut" role="status"></p>':''}<input id="s-q" type="search" placeholder="Buscar por nombre" aria-label="Buscar Pokémon" autocomplete="off" enterkeyhint="done"><details id="tipos6"><summary>Filtrar por tipo <span></span></summary><div class="ch" id="s-t">${Object.entries(TY).map(([k,v])=>`<button data-ty="${k}" aria-pressed="false" aria-label="${v[0]}" title="${v[0]}" style="--c:${v[1]}">${imT(k)}</button>`).join('')}</div></details></div><div id="vivo4"></div><div class="rej" id="s-r"></div>`;
+ const otros6=()=>bo.filter((x,i)=>x&&i!==cam),todo=()=>{pb();liga?pr():mar()},mar=()=>$$('[data-v]',d).forEach(b=>b.setAttribute('aria-pressed',bo.includes(b.dataset.v)));
+ const pb=()=>{if($('#modo6'))$('#modo6').textContent=pistaModo(liga,otros6());$('#cuenta6').textContent=bo.filter(Boolean).length+'/6';$('#s-b').innerHTML=bo.map((x,i)=>x?`<button data-q="${i}" class="hue${i===sel?' on':''}" aria-pressed="${i===sel}" aria-label="${esc(P[x].e)}: cambiar o quitar" data-nt>${ficha(P[x],40)}<span>${esc(P[x].e)}</span></button>`:`<button class="hue v${i===cam?' on':''}" data-va="${i}" aria-label="Hueco libre"><span class="vac">+</span><span>Libre</span></button>`).join('');
   $('#s-a').innerHTML=sel>=0&&bo[sel]?`<div class="row acc"><b class="x" data-nt>${esc(P[bo[sel]].e)}</b><button id="s-ca">Cambiar</button><button id="s-qu">Quitar</button></div>`:cam>=0?'<p class="mut">Elige un Pokémon de la lista.</p>':bo.every(Boolean)?'<p class="si">Equipo completo. Toca uno de arriba para cambiarlo o pulsa Listo.</p>':'<button id="s-c">Complétalo por mí</button>';
   const zona=$('#vivo4'),activos=bo.filter(Boolean),actual=bo[sel]||(activos.includes(ultimo)?ultimo:null);
   const abierto=zona.querySelector('details')?.open;
-  zona.innerHTML=activos.length&&!$('#s-q').value.trim()?`<details class="guia6" ${abierto?'open':''}><summary>Consejos y compañeros sugeridos</summary>${actual?`<div class="resumen4">${explica4(actual)}${equiposTop4(actual)}${estrella4('mon',actual)}</div>`:''}${ayuda4(montaSets(activos))}</details>`:'';
+  zona.innerHTML=!pistaModo(liga,[])&&activos.length&&!$('#s-q').value.trim()?`<details class="guia6" ${abierto?'open':''}><summary>Consejos y compañeros sugeridos</summary>${actual?`<div class="resumen4">${explica4(actual)}${equiposTop4(actual)}${estrella4('mon',actual)}</div>`:''}${ayuda4(montaSets(activos))}</details>`:'';
   $$('[data-aliado4]',zona).forEach(b=>b.onclick=()=>{
    if(bo.every(Boolean)&&cam<0){
     const s=b.dataset.aliado4;elige('¿A quién sustituye '+nom(s)+'?',bo.map((v,i)=>({v:i,k:nk(nom(v)),h:ficha(P[v],36)+esc(nom(v))})),i=>{cam=i;pon(s)})
@@ -867,8 +871,8 @@ function seis(bo,fin,ini){const d=$('#dlg'),favoritos5=lista4('mon'),O=opMon().s
   });
   const completar=$('[data-auto4]',zona);if(completar)completar.onclick=()=>{completa(bo);cam=sel=-1;todo()};
   $$('[data-q]',d).forEach(b=>b.onclick=()=>{const i=+b.dataset.q;sel=sel===i?-1:i;cam=-1;pb();$(`[data-q="${i}"]`)?.focus()});$$('[data-va]',d).forEach(b=>b.onclick=()=>{cam=+b.dataset.va;sel=-1;pb();$('#s-q').focus()});
-  if($('#s-c'))$('#s-c').onclick=()=>{completa(bo);cam=sel=-1;todo();d.scrollTop=0};if($('#s-ca'))$('#s-ca').onclick=()=>{cam=sel;sel=-1;pb();$('#s-q').focus()};if($('#s-qu'))$('#s-qu').onclick=()=>{bo[sel]=null;sel=-1;todo()}};
- const pr=()=>{const z=nk($('#s-q').value).trim(),L=O.filter(o=>(!z||o.k.includes(z))&&(!t||P[o.v].t.includes(t)));if(z)L.sort((a,b)=>b.k.startsWith(z)-a.k.startsWith(z));$('#s-r').innerHTML=L.map(o=>`<button data-v="${esc(o.v)}" data-nt>${ficha(P[o.v],50)}<span>${esc(P[o.v].e)}</span><small class="tiposRej5">${favoritos5.includes(o.v)?'★ ':''}${P[o.v].t.map(t=>TY[t][0]).join(' · ')}</small></button>`).join('')||'<p class="mut">Sin resultados. Revisa el nombre o el tipo.</p>';mar()};
+  if($('#s-c'))$('#s-c').onclick=()=>{completa(bo,liga);cam=sel=-1;todo();d.scrollTop=0};if($('#s-ca'))$('#s-ca').onclick=()=>{cam=sel;sel=-1;pb();if(liga)pr();$('#s-q').focus()};if($('#s-qu'))$('#s-qu').onclick=()=>{bo[sel]=null;sel=-1;todo()}};
+ const pr=()=>{const z=nk($('#s-q').value).trim(),L=O.filter(o=>(!z||o.k.includes(z))&&(!t||P[o.v].t.includes(t))&&(!liga||bo.includes(o.v)||cabeModo(liga,otros6(),o.v)));if(z)L.sort((a,b)=>b.k.startsWith(z)-a.k.startsWith(z));$('#s-r').innerHTML=L.map(o=>`<button data-v="${esc(o.v)}" data-nt>${ficha(P[o.v],50)}<span>${esc(P[o.v].e)}</span><small class="tiposRej5">${favoritos5.includes(o.v)?'★ ':''}${P[o.v].t.map(t=>TY[t][0]).join(' · ')}</small></button>`).join('')||'<p class="mut">Sin resultados. Revisa el nombre o el tipo.</p>';mar()};
  const pon=v=>{const i=bo.indexOf(v);if(i>=0&&cam<0){sel=i;pb();$('.hd',d).scrollIntoView({block:'nearest'});return}if(i>=0)return toast('Ese Pokémon ya está en tu equipo.');const h=cam>=0?cam:bo.findIndex(x=>!x);if(h<0){toast('Ya tienes seis. Toca arriba el que quieras cambiar.');return}if(bo.some((x,j)=>j!==h&&mismo(x,v))){toast('No puedes llevar dos veces el mismo Pokémon.');return}bo[h]=v;ultimo=v;cam=-1;sel=-1;d.scrollTop=0;const q=$('#s-q');if(q.value){q.value='';pr();d.scrollTop=0}todo()};
  pb();pr();$('#s-q').oninput=()=>{pr();pb();d.scrollTop=0};$('#s-q').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(e.target.value)$('#s-r [data-v]')?.click()}};$('#s-r').onclick=e=>{const b=e.target.closest('[data-v]');if(b)pon(b.dataset.v)};
  $$('[data-ty]',d).forEach(b=>b.onclick=()=>{t=t===b.dataset.ty?'':b.dataset.ty;$('#tipos6 span').textContent=t?' · '+TY[t][0]:'';$('#tipos6').open=false;d.scrollTop=0;$$('[data-ty]',d).forEach(x=>x.setAttribute('aria-pressed',x.dataset.ty===t));pr()});$('#s-ok').onclick=()=>d.close();d.addEventListener('close',()=>fin(),{once:true});d.showModal();d.scrollTop=0;if(matchMedia('(pointer:fine)').matches)$('#s-q').focus();else $('#s-ok').focus()}
@@ -1248,7 +1252,7 @@ function fichaEquipo(t,c,ctx){
   if(movil){$('.buscaFicha button',panel).onclick=()=>d.close();d.showModal();d.scrollTop=0}
   if(boton){input.focus({preventScroll:true});if(!movil)panel.scrollIntoView({block:'nearest'})}
   let opciones;
-  if(esMon)opciones=opMon().filter(o=>!t.mons.some((r,j)=>(nuevo||j!==i)&&mismo(r.s,o.v))).map(o=>{
+  if(esMon)opciones=opMon().filter(o=>!t.mons.some((r,j)=>(nuevo||j!==i)&&mismo(r.s,o.v))&&cabeModo(U.vuelta?.liga,t.mons.filter((r,j)=>nuevo||j!==i).map(r=>r.s),o.v)).map(o=>{
    const p=!nuevo&&o.v===x.s?m:P[o.v],habilidades=p.a.map(hab).join(', '),tipos=p.t.map(t=>TY[t][0]).join(' ');
    return {...o,p,k:nk(o.k,p.e,p.n,habilidades,tipos),val:[p.e,tipos,habilidades,...p.b,p.b.reduce((a,b)=>a+b,0)]}
   });
@@ -1337,6 +1341,7 @@ ${t.mons.length?'<details class="box extrasEquipo"><summary>Legalidad, debilidad
  if(siguiente)siguiente.onclick=()=>$('[data-e="'+siguiente.dataset.ficha+'"]',c).click();
  if(t.codigo)$('#copiaMiId').onclick=()=>alPorta(t.codigo,$('#copiaMiId'),'ID copiado');
  if(sug.length)$('#sugVistas').onclick=()=>{delete t.sug;guardaT(t);equipo()};
+ if(U.vuelta)barraCombates(t,c);
  $('#cajaActual').onclick=miCaja4;$('#q-c').disabled=!t.mons.length;
  $('#q-pdf').onclick=()=>hoja9(t.mons,t.reg,t.borrador);
  asistencia4(c,t);
@@ -1352,6 +1357,14 @@ ${t.mons.length?'<details class="box extrasEquipo"><summary>Legalidad, debilidad
  $('#q-c').onclick=()=>alPorta(sdTxt(t),$('#q-c'),'Equipo copiado en texto');$('#q-s').disabled=!t.mons.length;$('#q-s').onclick=()=>compartir5(t);
  $('#q-x').onclick=()=>borrarEquipo(t);if($('#q-m'))$('#q-m').onclick=()=>contra(t);if($('#q-h'))$('#q-h').onclick=()=>{ir('chat')};if($('#q-d'))$('#q-d').onclick=()=>{U.a=supuesto(t.mons[0]);U.mv=null;ir('dano')};
  if($('#q-r'))$('#q-r').onclick=()=>{t.mons=t.mons.map(x=>{if(!x.sc&&x.m.filter(Boolean).length>=4&&x.p.some(v=>v))return x;const o=x.i?tipico(x.s,x.i)||tipico(x.s):tipico(x.s);if(!o)return x;const vac=!x.m.some(Boolean),z=completaSet(x);return limpio({...x,s:x.s,i:x.i||(t.mons.some(q=>q!==x&&q.i===o.i)?'':o.i),a:z.a,n:z.n==='Hardy'&&z.du.includes('p')?o.n:z.n,m:vac?z.m:x.m.filter(Boolean).concat((o.m||[]).filter(k=>!x.m.includes(k))).slice(0,4),p:z.p})});guardaT(t);equipo()}}
+// Equipo que se está haciendo para Combates: qué le falta para ese modo y el botón de volver.
+function barraCombates(t,c){
+ const {liga,modo}=U.vuelta,mal=[...(t.mons.length<6?['Faltan '+(6-t.mons.length)+' Pokémon']:[]),...ModosArena.fallos(liga,t.mons.map(x=>fichaModo(x.s))).map(f=>f.t),...t.mons.filter(x=>!x.m.some(Boolean)).map(x=>P[x.s].e+' no tiene movimientos')];
+ const b=document.createElement('div');b.className='box vueltaCombates';b.setAttribute('role','status');
+ b.innerHTML=`<div><b>Equipo para Combates · ${ModosArena.nombre(liga)}</b><small${mal.length?' class="err"':''}>${mal.length?esc(mal.join(' · ')):'Listo para jugar. Cambia lo que quieras y vuelve.'}</small></div><button class="go">Guardar y volver a Combates</button>`;
+ c.prepend(b);
+ $('button',b).onclick=()=>{ls.s('teams',teams);guarda('teams',t);Combates.preparar({equipo:t.id,nombre:t.name,liga,modo});U.vuelta=null;ir('combates')}
+}
 const cero=()=>{const b=Array(6).fill(null);seis(b,()=>{if(b.some(Boolean))nuevoEq(nombreLibre(),montaSets(b.filter(Boolean)))})};
 // Mismas opciones al empezar y al crear otro equipo.
 const elegirEquipo='<button class="go" id="q-n1">Elegir Pokémon</button>';
@@ -2448,13 +2461,18 @@ const editorCombates={
  equipos:()=>teams,
  preparar:x=>P[x.s]?limpio(x):x,
  naturaleza:n=>NT[n]?.[0],
- abrir(t){U.team=t.id;U.eq='mios';ls.s('team',t.id);location.hash='#equipo'},
- editar(cat,x,done){
+ abrir(t,vuelta){U.team=t.id;ls.s('team',t.id);U.vuelta=vuelta||null;ir('equipo')},
+ // Se elige con el buscador de siempre y se termina en Mi equipo, que guarda solo y tiene el botón de volver.
+ crear(vuelta){
+  const bo=Array(6).fill(null);
+  seis(bo,()=>{const l=bo.filter(Boolean);if(!l.length)return;U.vuelta=vuelta;nuevoEq(nombreLibre(),montaSets(l))},null,vuelta.liga)
+ },
+ editar(cat,x,modo,done){
   const s=cat.criaturas[x.nombre]?.id;
   if(!P[s])throw Error('Este Pokémon ya no está disponible en Equipos.');
   const n=Object.keys(NT).find(k=>NT[k][0]===x.naturaleza);
   editor({s,n,i:cat.objetos[x.objeto]?.id||'',a:cat.habilidades[x.habilidad]?.id,
-   p:[...x.puntos],m:x.movs.map(m=>cat.movimientos[m]?.id||'')},done);
+   p:[...x.puntos],m:x.movs.map(m=>cat.movimientos[m]?.id||'')},done,null,0,0,modo);
  }
 };
 const V={combates:()=>Combates.abrir(editorCombates),ranked:()=>verRanked(document.getElementById('ranked'),esc,n=>{const m=P[busca(n==='Sinistcha-Masterpiece'?'Sinistcha':n)];return m?ficha(m,36,!!m.of):''},fichaRanked),practica:()=>entrenar({M,D,esc,forma,ficha,stat,velo,lado,golpe,elegido4,mov,ha,nk,mejores}),ruta:()=>rutaVGC(M.reg,ls),ia:ia7,aprende:aprende7,comparar,directos,panel:panel8,inicio,combate,equipo,copiar,torneos,dano,tablas,mas},ZO={combates:'#arena',ranked:'#ranked',practica:'#practica',ruta:'#ruta',ia:'#consulta7',aprende:'#aprende7',comparar:'#comparar5',directos:'#directos',panel:'#panelauto',inicio:'#in',combate:'#cb',equipo:'#eq',copiar:'#co',torneos:'#to',dano:'#da',tablas:'#ta',mas:'#ma'};
@@ -2506,7 +2524,7 @@ function ir(t,h){
  if(!h&&FUERA&&location.hash!=='#'+t){
   try{history.replaceState({...history.state,ec5:{...antes,y:scrollY}},'')}catch{}
  }
- panel4();$('#nombre4').value='';clearInterval(reloj3);clearInterval(relojInicio);if(salirDirecto){salirDirecto();salirDirecto=null}if(/^directos\?/.test(t))t='directos';if(/^panel\?/.test(t))t='panel';if(/^combate\?/.test(t))t='combate';if(/^traer\b/.test(t)&&location.hostname==='127.0.0.1')return void traer8(t);if(/^(p=\d|partidas=)/.test(t)){U.modo='partidas';ir('combate',1);return void recibe8(t)}if(/^e=/.test(t)){ir('equipo',1);return recibe(t)}if(/^eq-/.test(t)){const i=t.slice(3);ir('copiar',1);return verEq(i)}let a=t;if(t==='torneos')U.to='portada';if(ALI[t]){const q=ALI[t];if(q[1])U[q[1]]=q[2];t=q[0]}else if(t==='equipo'&&!h)U.eq='mios';U.tab=V[t]?t:'inicio';document.body.dataset.tab=U.tab;
+ panel4();$('#nombre4').value='';clearInterval(reloj3);clearInterval(relojInicio);if(salirDirecto){salirDirecto();salirDirecto=null}if(/^directos\?/.test(t))t='directos';if(/^panel\?/.test(t))t='panel';if(/^combate\?/.test(t))t='combate';if(/^traer\b/.test(t)&&location.hostname==='127.0.0.1')return void traer8(t);if(/^(p=\d|partidas=)/.test(t)){U.modo='partidas';ir('combate',1);return void recibe8(t)}if(/^e=/.test(t)){ir('equipo',1);return recibe(t)}if(/^eq-/.test(t)){const i=t.slice(3);ir('copiar',1);return verEq(i)}let a=t;if(t==='torneos')U.to='portada';if(ALI[t]){const q=ALI[t];if(q[1])U[q[1]]=q[2];t=q[0]}else if(t==='equipo'&&!h)U.eq='mios';U.tab=V[t]?t:'inicio';if(U.tab!=='equipo')U.vuelta=null;document.body.dataset.tab=U.tab;
  if(!movil7())desmonta7();
  else if(U.tab!=='inicio'){
   monta7();sincroniza7()

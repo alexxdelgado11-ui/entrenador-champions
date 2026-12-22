@@ -266,7 +266,7 @@ const interfaz = new Function(
   'matchMedia',
   'localStorage',
   'addEventListener',
-  readFileSync(new URL('../combates-ui.js', import.meta.url), 'utf8') + ';return VistaArena',
+  readFileSync(new URL('../combates-modos.js', import.meta.url), 'utf8') + readFileSync(new URL('../combates-ui.js', import.meta.url), 'utf8') + ';return VistaArena',
 )({}, { getElementById: () => null, addEventListener() {} }, () => ({ matches: false, addEventListener() {} }), { getItem: () => null }, () => {})
 const comprobarPasos = (g, yo) => {
   const c = JSON.parse(JSON.stringify(vista(g, yo)))

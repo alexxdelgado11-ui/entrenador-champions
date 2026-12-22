@@ -2346,3 +2346,8 @@ html:not(.solo-obs,.solo-mando,.en-vivo,.solo-panel,.presentacion) body[data-tab
 /* Mi equipo ya muestra el resumen de tipos en la cabecera.
    Conserva el desglose por Pokémon y los consejos. */
 #resumenEquipo>:has(~ .extrasEquipo){display:none}
+
+/* Equipo que se está haciendo para Combates */
+.vueltaCombates{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border:2px solid var(--pri)}
+.vueltaCombates>div{display:grid;gap:2px;flex:1 1 220px;min-width:0}.vueltaCombates button{flex:0 1 auto;max-width:100%}
+#dl .hd #modo6{color:#e3d8ff;font-size:14px;margin:0}

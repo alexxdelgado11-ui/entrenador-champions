@@ -32,13 +32,10 @@ const VistaArena = (() => {
   const info = (titulo, h, abierto = false, clase = '') =>
     `<details class="ar-det ${clase}" ${abierto ? 'open' : ''}><summary>${e(titulo)}</summary><div class="ar-lista">${h}</div></details>`
   const oculto = (t) => `<span class="ar-sr">${e(t)}</span>`
-  const ligas = [
-    ['personalizado', 'Con tu equipo'],
-    ['aleatorio', 'Equipos aleatorios'],
-  ]
-  const nombreLiga = (l) => Object.fromEntries(ligas)[l] || l
+  // El modo de combate se llama «liga» en el servidor. «modo» es contra quién se juega.
+  const nombreLiga = ModosArena.nombre
   const nombreModo = (m) =>
-    ({ clasificatorio: 'Clasificatorio', amistoso: 'Rival al azar', privado: 'Con un amigo', ia: 'Contra la IA' })[
+    ({ clasificatorio: 'Por puntos', amistoso: 'Sin puntos', privado: 'Con un amigo', ia: 'Contra la IA' })[
       m
     ] || m
   const menu = [
@@ -232,7 +229,7 @@ const VistaArena = (() => {
   function criatura(x, vista = 'frente', clase = '') {
     const l = fotos(x, vista === 'espalda')
     if (!l.length) return `<span class="ar-pk ${clase}">${marcador(x)}</span>`
-    return `<span class="ar-pk ${vista === 'espalda' ? 'ar-pk-back' : ''} ${clase}"><img src="${e(l[0])}" data-r="${e(l.slice(1).join('|'))}" alt="" loading="lazy" decoding="async" draggable="false"></span>`
+    return `<span class="ar-pk ${vista === 'espalda' ? 'ar-pk-back' : ''} ${clase}"><img src="${e(l[0])}" data-r="${e(l.slice(1).join('|'))}" data-letra="${e((x.nombre || '?')[0])}" alt="" loading="lazy" decoding="async" draggable="false"></span>`
   }
   // Si una imagen falla se prueba la siguiente de la lista; si fallan todas, queda un marcador (sin buscar en otras webs).
   document.addEventListener(
@@ -248,7 +245,7 @@ const VistaArena = (() => {
         i.dataset.r = resto.join('|')
         if (!/other\/showdown/.test(sig)) delete i.dataset.m
         i.src = sig
-      } else i.outerHTML = `<span class="ar-hueco-img" aria-hidden="true">${e((i.closest('[data-nombre]')?.dataset.nombre || '?')[0])}</span>`
+      } else i.outerHTML = `<span class="ar-hueco-img" aria-hidden="true">${e(i.dataset.letra || (i.closest('[data-nombre]')?.dataset.nombre || '?')[0])}</span>`
     },
     true,
   )
@@ -330,7 +327,7 @@ const VistaArena = (() => {
   function eloConocido(s) {
     const yo = s.estado.yo
     if (s.perfil?.nombre === yo.nombre) {
-      const l = s.perfil.ligas.find((x) => x.puesto) || s.perfil.ligas[0]
+      const l = s.perfil.ligas.find((x) => x.puesto && x.liga === s.liga) || s.perfil.ligas.find((x) => x.puesto) || s.perfil.ligas[0]
       if (l) return { elo: l.elo, puesto: l.puesto, liga: l.liga }
     }
     if (s.ranking?.yo) return { elo: s.ranking.yo.elo, puesto: s.ranking.yo.puesto, liga: s.ranking.liga }
@@ -357,8 +354,8 @@ const VistaArena = (() => {
   }
   const MODOS = [
     ['ia', 'Contra la IA', 'Practica sin presión', 'robot'],
-    ['clasificatorio', 'Clasificatorio', 'Sube en el ranking', 'trofeo'],
-    ['amistoso', 'Rival al azar', 'No puntúa', 'espadas'],
+    ['clasificatorio', 'Rival por puntos', 'Cuenta para el Top 100', 'trofeo'],
+    ['amistoso', 'Rival sin puntos', 'No cambia tu Elo', 'espadas'],
     ['privado', 'Con un amigo', 'Sala con código', 'amigos'],
   ]
   function buscando(s, sala) {
@@ -366,7 +363,7 @@ const VistaArena = (() => {
    <div class="ar-radar" aria-hidden="true"><i></i><i></i><i></i>${avatar(s.estado.yo, 'ar-avatar-xl')}</div>
    <h3 id="ar-busca-t">${sala.codigo ? 'Esperando a tu rival' : 'Buscando rival…'}</h3>
    <p class="ar-chips"><span>${e(nombreModo(sala.modo))}</span><span>${e(nombreLiga(sala.liga))}</span><span>${sala.reglas.bo === 3 ? 'Al mejor de 3' : 'Una partida'}</span></p>
-   ${sala.codigo ? `<p>Pásale este código a tu rival</p><strong class="ar-codigo">${e(sala.codigo)}</strong>${local('copiar', `${ico('hoja')}Copiar código`, `data-v="${e(sala.codigo)}" class="ar-sec"`)}` : '<p>Empezamos por rivales de tu nivel y ampliamos poco a poco.</p>'}
+   ${sala.codigo ? `<p>Pásale este código a tu rival</p><strong class="ar-codigo">${e(sala.codigo)}</strong>${local('copiar', `${ico('hoja')}Copiar código`, `data-v="${e(sala.codigo)}" class="ar-sec"`)}` : '<p>Solo te cruzas con quien busca en este mismo modo. Empezamos por rivales de tu nivel y ampliamos poco a poco.</p>'}
    <p>Caduca en <span data-fin="${sala.caduca}"></span></p>${botonH('cancelarSala', `${ico('cerrar')}Cancelar`, '', 'class="ar-sec"')}</section>`
   }
 
@@ -381,8 +378,9 @@ const VistaArena = (() => {
       const c = cat.criaturas[x.nombre],
         pon = (t) => l.push({ i, t: x.nombre + ': ' + t })
       if (!c) return pon('no está en Pokémon Champions')
-      if (vistos.has(x.nombre)) pon('está repetido')
-      vistos.add(x.nombre)
+      const especie = c.id.split('-')[0]
+      if (vistos.has(especie)) pon('está repetido')
+      vistos.add(especie)
       if (x.objeto && !cat.objetos[x.objeto]) pon('ese objeto no existe en el juego')
       else if (x.objeto && objetos.has(x.objeto)) pon('repite el objeto ' + x.objeto)
       objetos.add(x.objeto)
@@ -400,60 +398,94 @@ const VistaArena = (() => {
     })
     return l
   }
+  const fichas = (cat, datos) => datos.map((x) => ({ nombre: x.nombre, tipos: cat.criaturas[x.nombre]?.tipos || [], mega: !!cat.criaturas[x.nombre]?.megas?.length }))
+  const valeYa = (x) => !x.faltas.length && !x.modo.length
   // Todos los equipos en una sola lista: los de Combates y los de la pestaña Equipos que aún no estén copiados.
   function disponibles(s) {
-    const mios = s.equipos.map((x) => ({ clave: 's:' + x.id, nombre: x.nombre, datos: x.datos }))
-    const ya = new Set(mios.map((x) => x.nombre + JSON.stringify(x.datos)))
     const pagina = s.app
       .equipos()
       .map((t, i) => ({ clave: 'a:' + (t.id || i), i, ...aCombate(s.cat, t, s.app), pagina: true }))
-      .filter((x) => x.datos.length && !ya.has(x.nombre + JSON.stringify(x.datos)))
-    const l = [...pagina, ...mios].map((x) => ({ ...x, faltas: faltas(s.cat, x.datos) }))
+      .filter((x) => x.datos.length)
+    // Un equipo de la página y su copia en el servidor son el mismo: manda el de la página.
+    const ya = new Set(pagina.map((x) => x.nombre + JSON.stringify(x.datos))),
+      copias = new Set(pagina.map((x) => s.copias?.[x.clave]))
+    const mios = s.equipos
+      .map((x) => ({ clave: 's:' + x.id, nombre: x.nombre, datos: x.datos, id: x.id }))
+      .filter((x) => !copias.has(x.id) && !ya.has(x.nombre + JSON.stringify(x.datos)))
+    const l = [...pagina, ...mios].map((x) => {
+      const mal = faltas(s.cat, x.datos)
+      return { ...x, faltas: mal, modo: mal.length ? [] : ModosArena.fallos(s.liga, fichas(s.cat, x.datos)) }
+    })
+    if (['tipo', 'megas'].includes(s.liga)) l.sort((a, b) => !valeYa(a) - !valeYa(b))
     const u = l.findIndex((x) => x.clave === s.ultimoEquipo || (s.ultimoNombre && x.nombre === s.ultimoNombre))
-    if (u > 0) l.unshift(...l.splice(u, 1))
+    if (u > 0 && valeYa(l[u])) l.unshift(...l.splice(u, 1))
     return l
   }
   // El marcado: lo que se ha tocado, si no el último usado y si no el primero que esté listo.
   function marcado(s, lista) {
-    if (s.elegido === 'azar' || lista.some((x) => x.clave === s.elegido && !x.faltas.length)) return s.elegido
-    return lista.find((x) => !x.faltas.length)?.clave || (s.ultimoEquipo === 'azar' || !lista.length ? 'azar' : '')
+    if (s.liga === 'aleatorio') return 'azar'
+    // Si se ha tocado uno que no vale para el modo, sigue marcado y se explica por qué no vale.
+    if (lista.some((x) => x.clave === s.elegido && !x.faltas.length && (!x.modo.length || s.tocado === x.clave))) return s.elegido
+    return lista.find(valeYa)?.clave || ''
   }
   const seis = (datos) => `<span class="ar-seis6">${Array.from({ length: 6 }, (_, i) => (datos[i] ? `<span class="ar-mini" title="${e(datos[i].nombre)}">${criatura(datos[i])}</span>` : '<span class="ar-mini ar-mini-v" aria-hidden="true">+</span>')).join('')}</span>`
-  function tarjetaEquipo(x, sel) {
-    const mal = x.faltas.length
-    return `<div class="ar-eq ${mal ? 'ar-eq-mal' : ''}">
+  function tarjetaEquipo(x, sel, s) {
+    const mal = x.faltas.length,
+      no = x.modo.length,
+      vale = s.liga === 'tipo' ? 'Vale · Tipo ' + ModosArena.comunes(fichas(s.cat, x.datos))[0] : s.liga === 'megas' ? 'Vale para Solo Megas' : x.ultimo ? 'Último usado' : 'Listo para jugar'
+    return `<div class="ar-eq ${mal ? 'ar-eq-mal' : no ? 'ar-eq-no' : ''}">
      <button type="button" class="ar-eq-b" ${mal ? `data-accion="arreglar" data-valor="${e(x.clave)}"` : `data-ar="equipo" data-v="${e(x.clave)}" aria-pressed="${sel === x.clave}"`}>
-      <span class="ar-eq-n"><b>${e(x.nombre)}</b><small>${mal ? `<span class="ar-eq-f">${ico('aviso')}${e(x.faltas[0].t)}${mal > 1 ? ` y ${mal - 1} más` : ''}</span>` : `<span class="ar-eq-ok">${x.ultimo ? 'Último usado' : 'Listo para jugar'}</span>`}</small></span>
+      <span class="ar-eq-n"><b>${e(x.nombre)}</b><small>${mal ? `<span class="ar-eq-f">${ico('aviso')}${e(x.faltas[0].t)}${mal > 1 ? ` y ${mal - 1} más` : ''}</span>` : no ? `<span class="ar-eq-f">${ico('aviso')}No vale: ${e(x.modo[0].t)}${no > 1 ? ` y ${no - 1} más` : ''}</span>` : `<span class="ar-eq-ok">${vale}</span>`}</small></span>
       ${seis(x.datos)}
       <span class="ar-eq-m" aria-hidden="true">${mal ? 'Arreglar' : ico('visto')}</span>${mal ? oculto(' · Arreglar') : ''}</button></div>`
+  }
+  // Paso 2. Se repinta solo al cambiar de modo.
+  function pasoEquipo(s) {
+    const lista = disponibles(s)
+    s.elegido = marcado(s, lista)
+    const sel = s.elegido
+    for (const x of lista) x.ultimo = x.clave === s.ultimoEquipo
+    const corte = s.todos ? lista.length : 4,
+      reglado = ['tipo', 'megas'].includes(s.liga)
+    if (s.liga === 'aleatorio')
+      return `<section class="box ar-p3 ar-p-eq" aria-labelledby="ar-p2"><h3 id="ar-p2"><i>2</i>Tu equipo</h3>
+    <div class="ar-eq-nada"><p><b>No hay que elegir equipo.</b> El servidor os da a cada uno seis Pokémon al azar, con objeto, movimientos y puntos. Lo ves al empezar.</p></div></section>`
+    const azar = `<div class="ar-eq ar-eq-azar"><button type="button" class="ar-eq-b" data-ar="equipo" data-v="azar" aria-pressed="${sel === 'azar'}"><span class="ar-eq-n"><b>${lista.length ? 'Equipo aleatorio' : 'Probar con uno aleatorio'}</b><small>Seis Pokémon al azar, listos para jugar</small></span><span class="ar-eq-m" aria-hidden="true">${ico('visto')}</span></button></div>`
+    return `<section class="box ar-p3 ar-p-eq" aria-labelledby="ar-p2"><h3 id="ar-p2"><i>2</i>Elige tu equipo</h3>
+    ${lista.length ? '' : '<div class="ar-eq-nada"><p>Todavía no tienes equipos.</p></div>'}
+    ${reglado && lista.length && !lista.some(valeYa) ? `<p class="ar-eq-nada">Ninguno de tus equipos vale para ${nombreLiga(s.liga)}. Crea uno: el buscador solo te enseña los Pokémon que valen.</p>` : ''}
+    <div class="ar-fila">${botonH('crearApp', `${ico('mas')}Crear equipo`, '', `class="${lista.some(valeYa) ? 'ar-sec' : 'go'}"`)}${lista.length ? botonH('equipos', `${ico('equipos')}Gestionar`, '', 'class="ar-sec"') : ''}</div>
+    <div class="ar-eqs">${lista.slice(0, corte).map((x) => tarjetaEquipo(x, sel, s)).join('')}</div>
+    ${lista.length > corte ? local('todos', `Ver los ${lista.length} equipos`, 'class="ar-sec"') : ''}
+    ${reglado ? '' : azar}
+   </section>`
+  }
+  // Por qué el equipo marcado no puede entrar en la cola, con un botón para editarlo.
+  function noVale(s) {
+    const x = s.liga !== 'aleatorio' && disponibles(s).find((y) => y.clave === s.elegido)
+    if (!x || !x.modo.length) return null
+    return { x, t: `«${x.nombre}» no vale para ${nombreLiga(s.liga)}` }
   }
   function portada(s) {
     const { sala, invitaciones } = s.estado
     if (sala) return buscando(s, sala)
-    const lista = disponibles(s),
-      sel = marcado(s, lista),
-      modo = s.desafio ? 'privado' : s.modo || 'ia'
-    s.elegido = sel
-    for (const x of lista) x.ultimo = x.clave === s.ultimoEquipo
-    const corte = s.todos ? lista.length : 4
-    const azar = `<div class="ar-eq ar-eq-azar"><button type="button" class="ar-eq-b" data-ar="equipo" data-v="azar" aria-pressed="${sel === 'azar'}"><span class="ar-eq-n"><b>${lista.length ? 'Equipo aleatorio' : 'Probar con uno aleatorio'}</b><small>Seis Pokémon al azar, listos para jugar</small></span><span class="ar-eq-m" aria-hidden="true">${ico('visto')}</span></button></div>`
+    const modo = s.desafio ? 'privado' : s.modo || 'ia'
+    // Sin equipos propios se empieza por Aleatorio, que no los necesita.
+    s.liga ||= s.app.equipos().length || s.equipos.length ? 'personalizado' : 'aleatorio'
     return `<div class="ar-portada" data-modo="${modo}">
    <div class="ar-pasos3">
    ${s.guiadoVisto ? '' : `<section class="ar-guiado"><div><b>¿Primera vez?</b><p>Un combate corto con explicaciones en cada paso.</p></div>${botonH('guiado', `${ico('play')}Combate guiado`, '', 'class="go"')}${botonH('sinGuiado', `${ico('cerrar')}<span class="ar-sr">Ocultar</span>`, '', 'class="ar-guiado-x"')}</section>`}
-   <section class="box ar-p3" aria-labelledby="ar-p1"><h3 id="ar-p1"><i>1</i>Elige tu equipo</h3>
-    ${lista.length ? '' : `<div class="ar-eq-nada"><p>Todavía no tienes equipos.</p>${botonH('crearApp', `${ico('mas')}Crear equipo`, '', 'class="go"')}</div>`}
-    <div class="ar-eqs">${lista.slice(0, corte).map((x) => tarjetaEquipo(x, sel)).join('')}</div>
-    ${lista.length > corte ? local('todos', `Ver los ${lista.length} equipos`, 'class="ar-sec"') : ''}
-    ${azar}
-    ${lista.length ? `<div class="ar-fila">${botonH('crearApp', `${ico('mas')}Crear equipo`, '', 'class="ar-sec"')}${botonH('equipos', `${ico('equipos')}Gestionar`, '', 'class="ar-sec"')}</div>` : ''}
+   <section class="box ar-p3" aria-labelledby="ar-p1"><h3 id="ar-p1"><i>1</i>Elige el modo</h3>
+    <div class="ar-modos" role="group" aria-label="Modo de combate">${ModosArena.MODOS.map(([v, t, d, ic]) => local('liga', `${ico(ic)}<span><b>${t}</b><small>${d}</small></span>`, `data-v="${v}" aria-pressed="${v === s.liga}" class="ar-modo-t"`)).join('')}</div>
+    <small>Todos son dobles, a una partida si hay puntos. Cada modo tiene su cola y su Top 100.</small>
    </section>
-   <section class="box ar-p3" aria-labelledby="ar-p2"><h3 id="ar-p2"><i>2</i>Elige el modo</h3>
+   ${pasoEquipo(s)}
+   <section class="box ar-p3 ar-p3-fin" aria-labelledby="ar-p3"><h3 id="ar-p3"><i>3</i>Contra quién</h3>
     <input type="hidden" name="modo" value="${modo}">
-    <div class="ar-modos" role="group" aria-label="Modo">${MODOS.map(([v, t, d, ic]) => local('modo', `${ico(ic)}<span><b>${t}</b><small>${d}</small></span>`, `data-v="${v}" aria-pressed="${v === modo}" class="ar-modo-t"`)).join('')}</div>
+    <div class="ar-modos" role="group" aria-label="Contra quién juegas">${MODOS.map(([v, t, d, ic]) => local('modo', `${ico(ic)}<span><b>${t}</b><small>${d}</small></span>`, `data-v="${v}" aria-pressed="${v === modo}" class="ar-modo-t"`)).join('')}</div>
     <div class="ar-invitado" ${modo === 'privado' ? '' : 'hidden'}>${campo('invitado', 'Invitar a un amigo (opcional)', s.desafio || '', 'maxlength="20" autocomplete="off"')}<small>Si lo dejas vacío, te damos un código para compartir.</small></div>
-   </section>
-   <section class="box ar-p3 ar-p3-fin" aria-labelledby="ar-p3"><h3 id="ar-p3"><i>3</i>A jugar</h3>
     <p class="ar-resumen" aria-live="polite"></p>
+    <div class="ar-nomodo" role="status" hidden></div>
     ${botonH('entrar', `${ico('espadas')}<span class="ar-entrar-t">Jugar</span>`, '', 'class="go ar-buscar"')}
     ${info(
       'Opciones avanzadas',
@@ -606,15 +638,16 @@ const VistaArena = (() => {
     const lista = disponibles(s)
     const una = (x) => {
       const id = x.clave.slice(2),
-        mal = x.faltas.length
+        mal = x.faltas.length,
+        no = x.modo.length
       return `<article class="box ar-equipo"><div class="ar-titulo-equipo"><h4>${e(x.nombre)}</h4><small>${x.pagina ? 'De la pestaña Equipos' : 'Guardado en Combates'}</small></div>
      <div class="ar-seis">${x.datos.map((d) => `<span title="${e(d.nombre)}"><span class="ar-mini">${criatura(d)}</span><small>${e(d.nombre)}</small></span>`).join('')}</div>
-     ${mal ? `<ul class="ar-faltas">${x.faltas.slice(0, 4).map((f) => `<li>${e(f.t)}</li>`).join('')}</ul>` : ''}
-     <div class="ar-fila">${mal ? boton('arreglar', 'Arreglar', x.clave, 'class="go"') : boton('usar', 'Jugar con este', x.clave, 'class="go"')}${x.pagina ? '' : boton('editar', 'Editar', id, 'class="ar-sec"') + boton('duplicar', 'Duplicar', id, 'class="ar-sec"') + boton('eliminar', 'Eliminar', id, 'class="ar-sec ar-peligro"')}</div></article>`
+     ${mal || no ? `<ul class="ar-faltas">${[...x.faltas, ...x.modo.map((f) => ({ t: 'No vale para ' + nombreLiga(s.liga) + ': ' + f.t }))].slice(0, 4).map((f) => `<li>${e(f.t)}</li>`).join('')}</ul>` : ''}
+     <div class="ar-fila">${mal ? boton('arreglar', 'Arreglar', x.clave, 'class="go"') : boton('usar', 'Jugar con este', x.clave, 'class="go"')}${x.pagina ? boton('editarEquipo', 'Editar', x.clave, 'class="ar-sec"') : boton('editar', 'Editar', id, 'class="ar-sec"') + boton('duplicar', 'Duplicar', id, 'class="ar-sec"') + boton('eliminar', 'Eliminar', id, 'class="ar-sec ar-peligro"')}</div></article>`
     }
     return `<section class="ar-equipos" aria-labelledby="ar-eq-t">
    <div class="ar-sec-cab"><div><h3 id="ar-eq-t">Mis equipos</h3><p>Los de la pestaña Equipos y los que guardas aquí.</p></div><div class="ar-fila">${botonH('crearApp', `${ico('mas')}Crear equipo`, '', 'class="go"')}${botonH('nuevo', `${ico('espadas')}Equipo ya hecho`, '', 'class="ar-sec"')}</div></div>
-   <div class="ar-equipos-l">${lista.map(una).join('') || '<p class="box ar-vacio">Todavía no tienes equipos. Pulsa «Crear equipo»: lo haces en la pestaña Equipos y aparece aquí para jugar.</p>'}</div></section>`
+   <div class="ar-equipos-l">${lista.map(una).join('') || '<p class="box ar-vacio">Todavía no tienes equipos. Pulsa «Crear equipo» y lo tendrás aquí y en la pestaña Equipo.</p>'}</div></section>`
   }
   function social(s) {
     return `<section class="ar-social">
@@ -676,15 +709,16 @@ const VistaArena = (() => {
       .filter(Boolean)
       .map(
         (f) => `<div class="ar-podio-p ar-podio-${f.puesto} ${f.nombre === yo ? 'yo' : ''}">
-       <span class="ar-corona" aria-hidden="true">${e(f.insignia)}</span>${avatar(f, 'ar-avatar-g')}<b>${e(f.nombre)}</b><span>${f.elo} Elo</span>
+       <span class="ar-corona" aria-hidden="true">${e(f.insignia)}</span>${avatar(f, 'ar-avatar-g')}<b>${e(f.nombre)}</b><span>${f.elo} Elo</span><small>${f.victorias} V · ${f.derrotas} D</small>
        <div class="ar-peana"><strong>${f.puesto}</strong></div>${boton('perfil', 'Perfil', f.nombre, 'class="ar-enlace"')}</div>`,
       )
       .join('')
     return `<section class="ar-ranking" aria-labelledby="ar-rk-t">
-   <div class="box ar-rk-filtros"><h3 id="ar-rk-t">Clasificación mundial</h3>
-   <div class="ar-cuadro3">${select('liga', 'Liga', ligas, r.liga)}${select('mes', 'Temporada', r.temporadas, r.mes)}${botonH('tabla', `${ico('lupa')}Consultar`, '', 'class="ar-sec"')}</div></div>
+   <div class="box ar-rk-filtros"><h3 id="ar-rk-t">Top 100 Rank</h3>
+   <div class="ar-cuadro3">${select('liga', 'Modo', ModosArena.MODOS.map(([v, n]) => [v, n + ' BO1']), r.liga)}${select('mes', 'Temporada', r.temporadas, r.mes)}${botonH('tabla', `${ico('lupa')}Actualizar`, '', 'class="ar-sec"')}</div>
+   <small>Cada modo tiene su Elo. Ganar en uno no cambia los demás.</small></div>
    <div class="box ar-tu-puesto"><strong>Tu posición · ${r.yo.puesto ?? 'Sin clasificar'} · ${r.yo.elo} Elo ${r.yo.insignia}</strong><span>${balance(r.yo)}</span></div>
-   ${r.top.length ? `<div class="ar-podio">${podio}</div>` : '<p class="box ar-vacio">Aún no hay resultados en esta liga.</p>'}
+   ${r.top.length ? `<div class="ar-podio">${podio}</div>` : '<p class="box ar-vacio">Aún no hay jugadores</p>'}
    ${
      r.top.length > 3
        ? `<ol class="box ar-tabla" start="4">${r.top
@@ -1702,14 +1736,39 @@ const VistaArena = (() => {
       if (fijo) x.value = x.defaultValue
       x.disabled = fijo
     }
+    const bo = $('[name="bo"]')
+    if (bo) {
+      if (fijo) bo.value = '1'
+      bo.disabled = fijo
+    }
     const nota = $('.ar-nota-t')
-    if (nota) nota.textContent = fijo ? 'En clasificatorio los tiempos son siempre los mismos.' : v === 'amistoso' ? 'Solo te cruzas con quien haya elegido estas mismas opciones.' : ''
+    if (nota) nota.textContent = fijo ? 'Por puntos se juega siempre a una partida y con los mismos tiempos.' : v === 'amistoso' ? 'Solo te cruzas con quien haya elegido estas mismas opciones.' : ''
     const t = $('.ar-entrar-t')
     if (t) t.textContent = { ia: 'Jugar', clasificatorio: 'Buscar rival', amistoso: 'Buscar rival', privado: 'Crear sala' }[v]
-    const eq = $('.ar-eq-b[aria-pressed="true"] b')?.textContent
+    const s = ultimo,
+      azar = s.liga === 'aleatorio'
+    const eq = azar ? 'Equipo al azar' : $('.ar-eq-b[aria-pressed="true"] b')?.textContent
+    const mal = noVale(s),
+      z = $('.ar-nomodo')
+    if (z) {
+      z.hidden = !mal
+      z.innerHTML = mal ? `<b>${e(mal.t)}</b><ul>${mal.x.modo.map((f) => `<li>${e(f.t)}</li>`).join('')}</ul>${boton('editarEquipo', 'Editar este equipo', mal.x.clave, 'class="ar-sec"')}` : ''
+    }
     const res = $('.ar-resumen')
-    if (res) res.innerHTML = eq ? `<b>${e(eq)}</b> · ${e(nombreModo(v))}${$('[name="bo"]')?.value === '3' ? ' · Al mejor de 3' : ''}` : 'Elige un equipo arriba.'
+    if (res) res.innerHTML = eq ? `<b>${e(nombreLiga(s.liga))}</b> · ${e(eq)} · ${e(nombreModo(v))}${$('[name="bo"]')?.value === '3' ? ' · Al mejor de 3' : ''}` : 'Elige un equipo arriba.'
     $('.ar-buscar')?.setAttribute('aria-disabled', !eq)
+  }
+  // Cambiar de modo repinta solo la lista de equipos: lo escrito en el resto se queda.
+  function ponerLiga(v) {
+    const s = ultimo
+    s.liga = v
+    s.tocado = null
+    s.recordar?.('liga', v)
+    for (const b of $$('[data-ar="liga"]')) b.setAttribute('aria-pressed', b.dataset.v === v)
+    const t = document.createElement('div')
+    t.innerHTML = pasoEquipo(s)
+    $('.ar-p-eq').replaceWith(t.firstElementChild)
+    sincronizarJugar()
   }
   // Lo que se envía al pulsar Jugar.
   function datosEntrar() {
@@ -1778,14 +1837,17 @@ const VistaArena = (() => {
         $('[name="modo"]').value = ultimo.modo = v
         sincronizarJugar()
       } else if (ar === 'equipo') {
-        ultimo.elegido = v
+        if (v === 'azar') return ponerLiga('aleatorio')
+        ultimo.elegido = ultimo.tocado = v
         for (const x of $$('.ar-eq-b[data-ar="equipo"]')) x.setAttribute('aria-pressed', x === b)
         sincronizarJugar()
+      } else if (ar === 'liga') {
+        ponerLiga(v)
       } else if (ar === 'todos') {
         const s = ultimo,
           lista = disponibles(s)
         s.todos = true
-        $('.ar-eqs').insertAdjacentHTML('beforeend', lista.slice(4).map((x) => tarjetaEquipo(x, s.elegido)).join(''))
+        $('.ar-eqs').insertAdjacentHTML('beforeend', lista.slice(4).map((x) => tarjetaEquipo(x, s.elegido, s)).join(''))
         b.remove()
       } else if (ar === 'avatar') {
         $('[name="avatar"]').value = v
@@ -2628,5 +2690,5 @@ const VistaArena = (() => {
     }
     return { ...c, pasos, antes: { clima: antes.clima, terreno: antes.terreno, espacio: antes.espacio, lados } }
   }
-  return { pintar, refrescar, avisar, elegir, orden, datosEntrar, disponibles, resumir, carga, boton, e, aCombate, escenaInicial, aplicar }
+  return { pintar, refrescar, avisar, noVale, elegir, orden, datosEntrar, disponibles, resumir, carga, boton, e, aCombate, escenaInicial, aplicar }
 })()

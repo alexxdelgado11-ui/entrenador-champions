@@ -31,12 +31,23 @@ Solo el navegador se comunica con Supabase Auth y Render. PostgreSQL es privado.
 | estado | anterior? (UUID de serie que acaba de cerrarse) | yo, combate o null, sala o null, invitaciones y solicitudes |
 | orden | id, version, orden | estado |
 | rendir | id | estado con resultado de toda la serie |
-| ranking | liga, mes? (AAAA-MM) | liga, mes, top, yo, temporadas |
+| ranking | liga, mes? (AAAA-MM) | liga, mes, top, yo, temporadas. Una tabla por modo |
 | directos | vacío | lista de {id,liga,a,b} de salas públicas en juego |
 | observar | id de combate | vista pública y suscripción a cambios |
 | repeticion | id de combate cerrado | jugadores, pasos (vistas públicas ordenadas) |
 
-Ejemplo de cola clasificatoria con equipos generados
+`liga` es el modo de combate y `modo` es contra quién se juega:
+
+| liga | Nombre en la página | Equipo |
+| --- | --- | --- |
+| personalizado | Clasificatorio | Uno guardado |
+| aleatorio | Aleatorio | Lo da el servidor. `equipo` se ignora |
+| tipo | Un solo tipo | Uno guardado. Los seis comparten un tipo, antes de megaevolucionar |
+| megas | Solo Megas | Uno guardado. Las seis especies pueden megaevolucionar |
+
+Con `modo: clasificatorio` (por puntos) `bo` tiene que ser 1. El servidor comprueba el equipo al entrar y, si no vale, responde qué Pokémon falla y no crea la sala. Cada liga tiene su cola: nunca se cruzan.
+
+Ejemplo de cola por puntos con equipos generados
 
 ```json
 {"n":8,"op":"entrar","d":{"modo":"clasificatorio","liga":"aleatorio","hoja":"CTS","bo":1}}

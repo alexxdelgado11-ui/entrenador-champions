@@ -3589,5 +3589,13 @@
 "Sugerencias sin confirmar": "未確認的建議",
 "Estos datos no salen de la ficha del equipo. Son lo más usado. Compruébalos en el juego.": "這些不是原隊伍的資料，而是最常用的配置。請在遊戲中確認。",
 "Ya los he comprobado": "我已確認",
-"Set completo publicado": "完整配置已公開"
+"Set completo publicado": "完整配置已公開",
+"Equipo para Combates": "對戰用隊伍",
+"Guardar y volver a Combates": "儲存並返回對戰",
+"Listo para jugar. Cambia lo que quieras y vuelve.": "準備好了。想改就改，改完再返回。",
+"Clasificatorio": "排名賽",
+"Un solo tipo": "單一屬性",
+"Solo Megas": "僅限超級進化",
+"Solo Pokémon que pueden megaevolucionar.": "僅限能超級進化的寶可夢。",
+"Los seis tienen que compartir un tipo.": "六隻必須有共同屬性。"
 }
