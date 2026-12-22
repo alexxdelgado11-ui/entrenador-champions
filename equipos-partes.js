@@ -2,7 +2,7 @@
 // suckerpunch.json: ruta, jugador, evento, día, puesto, victorias, derrotas, empates y hoja. limitless.json: fichas.
 // detalles.json: hoja publicada de equipos que en datos/ solo llevan los seis nombres. Lo usa también revisar.html.
 const EquiposPartes=(()=>{
- const V='4',trae1=async n=>{const r=await fetch('equipos-partes/'+n+'.json?v='+V);if(!r.ok)throw Error(n+' '+r.status);return r.json()};
+ const V='5',trae1=async n=>{const r=await fetch('equipos-partes/'+n+'.json?v='+V);if(!r.ok)throw Error(n+' '+r.status);return r.json()};
  async function trae(){
   const [listas,fichas,detalles]=await Promise.all(['suckerpunch','limitless','detalles'].map(trae1));
   return {listas,fichas,detalles}

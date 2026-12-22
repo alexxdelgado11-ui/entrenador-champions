@@ -318,17 +318,73 @@ const VistaArena = (() => {
   function carga(titulo, detalle) {
     return `<div class="ar-carga" role="status"><canvas class="ar-bola" width="480" height="480" aria-hidden="true"></canvas><h3>${e(titulo)}</h3><p>${e(detalle)}</p><span id="ar-espera"></span><a href="#mas">Volver a Más</a></div>`
   }
-  // Los cuatro de la portada: dos contra dos. Si falta el dibujo grande, se prueba el animado.
+  // Ilustraciones de la portada: archivo en combates-retratos/, color de su fondo, ancho y alto.
   const PORTADA = [
-    ['regidrago', 'regidrago'],
-    ['charizard-megay', 'charizard-megay'],
-    ['sneasler', 'sneasler'],
-    ['rillaboom', 'rillaboom'],
+    ['cintia', '#7ccdf8', 951, 801],
+    ['atanasio', '#d1afe2', 929, 888],
+    ['sabrina', '#ff99b6', 496, 564],
+    ['guzman', '#99e4ce', 1157, 1257],
+    ['lance', '#bce6ea', 828, 760],
+    ['n', '#d9f09d', 723, 704],
+    ['chandelure', '#9fa0e5', 535, 866],
+    ['rojo', '#d9494b', 733, 685],
+    ['misty', '#3edfcc', 656, 671],
+    ['lectro', '#fef3d3', 637, 591],
+    ['iris', '#ffa566', 1060, 1103],
+    ['kissera', '#d5b6e0', 751, 610],
+    ['roxy', '#d7a1a7', 519, 829],
+    ['azul', '#a0c3dd', 987, 952],
+    ['giovanni', '#626844', 567, 613],
+    ['maximo', '#c1c4cb', 841, 501],
+    ['eco', '#fce686', 652, 529],
+    ['lionel', '#ffd0b2', 726, 708],
+    ['brock', '#e6dac4', 831, 1009],
   ]
+  let turnoPortada = Math.floor(Math.random() * PORTADA.length)
+  const ilustra = ([n, color, w, h]) => `<div class="ar-ilus" style="--fondo:${color}"><img src="combates-retratos/${n}.webp" alt="" width="${w}" height="${h}" decoding="async" draggable="false"></div>`
+  // Cambia de ilustración cada 6 segundos. La siguiente se descarga entera antes de enseñarla: si falla, se queda la que hay
+  // y a la próxima se prueba otra. Si falla la primera, se cambia al momento y nunca se ve una imagen rota.
+  function rotaPortada(raiz) {
+    const z = raiz.querySelector('.ar-galeria')
+    if (!z) return
+    let cambiando = false
+    const cambia = async () => {
+      if (cambiando) return false
+      cambiando = true
+      turnoPortada = (turnoPortada + 1) % PORTADA.length
+      const t = document.createElement('div')
+      t.innerHTML = ilustra(PORTADA[turnoPortada])
+      const el = t.firstChild
+      let bien = true
+      try {
+        await el.firstChild.decode()
+      } catch {
+        bien = false
+      }
+      cambiando = false
+      if (!bien || !z.isConnected) return false
+      const antes = [...z.children]
+      el.classList.add('ar-entra')
+      z.append(el)
+      setTimeout(() => antes.forEach((x) => x.remove()), 900)
+      return true
+    }
+    const primera = z.querySelector('img'),
+      rota = async () => {
+        primera.hidden = true
+        for (let i = 0; i < 3 && z.isConnected; i++) if (await cambia()) return
+      }
+    if (primera.complete && !primera.naturalWidth) rota()
+    else primera.addEventListener('error', rota, { once: true })
+    if (menosMovimiento.matches) return
+    const reloj = setInterval(() => {
+      if (!z.isConnected) return clearInterval(reloj)
+      if (!document.hidden) cambia()
+    }, 6000)
+  }
   function entrada() {
-    const pk = ([a, b], i) => `<span class="ar-pk ar-cara${i}"><img src="${SD}home/${a}.png" data-r="${SD}ani/${b}.gif" data-letra="${a[0].toUpperCase()}" alt="" width="256" height="256" decoding="async" draggable="false"></span>`
     return `<div class="ar-acceso">
-   <div class="ar-acceso-arte"><div class="ar-acceso-esc" aria-hidden="true">${CampoArena.fondo('arena')}<div class="ar-duelo">${PORTADA.map(pk).join('')}<b class="ar-contra">VS</b></div></div>
+   <div class="ar-acceso-arte"><div class="ar-galeria" aria-hidden="true">${ilustra(PORTADA[turnoPortada])}</div>
    <div class="ar-acceso-lema"><h3>Dobles competitivos en tiempo real</h3><ul><li>${ico('trofeo')}Por puntos</li><li>${ico('amigos')}Con amigos</li><li>${ico('espadas')}Contra la IA</li></ul></div></div>
    <div class="ar-acceso-form"><h3>Accede para jugar</h3>
    <form id="ar-acceso">${campo('email', 'Correo electrónico', '', 'type="email" autocomplete="email" inputmode="email" placeholder="tu@correo.com" required')}
@@ -2800,5 +2856,5 @@ const VistaArena = (() => {
     }
   }
 
-  return { rivalComunidad, pintar, refrescar, avisar, noVale, elegir, orden, datosEntrar, disponibles, resumir, carga, boton, e, aCombate, escenaInicial, aplicar }
+  return { rivalComunidad, pintar, refrescar, avisar, noVale, elegir, orden, datosEntrar, disponibles, resumir, carga, rotaPortada, boton, e, aCombate, escenaInicial, aplicar }
 })()

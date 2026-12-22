@@ -97,7 +97,7 @@ async function abrir(ancho, nombre) {
         body: 'window.SERVIDOR_COMBATES=' + JSON.stringify(env.url),
       })
     if (
-      !/^(?:(?:datos|fuentes|juego|combates-fondos|combates-fx)\/)?[\w.-]+\.(?:html|css|js|json|woff2|webmanifest|svg|png|webp)$/.test(ruta)
+      !/^(?:(?:datos|fuentes|juego|combates-fondos|combates-retratos|combates-fx)\/)?[\w.-]+\.(?:html|css|js|json|woff2|webmanifest|svg|png|webp)$/.test(ruta)
     )
       return r.abort()
     try {

@@ -414,83 +414,51 @@
   background: var(--soft);
 }
 #arena .ar-acceso-arte {
-  position: relative;
   display: grid;
-  align-content: end;
-  min-height: 296px;
-  overflow: hidden;
-  isolation: isolate;
+  grid-template-rows: minmax(0, 1fr) auto;
   background: #130a28;
   color: #fff;
 }
-#arena .ar-acceso-esc {
+#arena .ar-galeria {
+  position: relative;
+  height: clamp(230px, 34vh, 300px);
+  overflow: hidden;
+}
+#arena .ar-ilus {
   position: absolute;
   inset: 0;
-  z-index: -1;
+  padding: 10px 12px;
+  background: var(--fondo);
 }
-#arena .ar-acceso-esc .ar-fondo::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(#130a2833 0, transparent 30%, #130a28b3 66%, #130a28 100%);
-}
-#arena .ar-acceso-esc .ar-fondo {
-  position: absolute;
-  inset: 0;
-}
-#arena .ar-duelo {
-  position: absolute;
-  inset: 0 0 84px;
-  max-width: 620px;
-  margin: auto;
-}
-#arena .ar-duelo .ar-pk {
-  position: absolute;
-  bottom: 0;
-  width: 41%;
-  height: auto;
-  aspect-ratio: 1;
-  filter: drop-shadow(0 10px 10px #0009);
-}
-#arena .ar-duelo .ar-pk img {
+#arena .ar-ilus img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
 }
-#arena .ar-duelo .ar-cara0 {
-  left: 13%;
-  bottom: 24%;
-  width: 34%;
+#arena .ar-ilus img[hidden] {
+  display: none;
 }
-#arena .ar-duelo .ar-cara1 {
-  left: -1%;
+#arena .ar-entra {
+  animation: ar-aparece 0.8s ease both;
 }
-#arena .ar-duelo .ar-cara2 {
-  right: 14%;
-  bottom: 24%;
-  width: 32%;
+#arena .ar-entra img {
+  animation: ar-sube 0.8s cubic-bezier(0.2, 0.8, 0.3, 1) both;
 }
-#arena .ar-duelo .ar-cara3 {
-  right: -1%;
+@keyframes ar-aparece {
+  from {
+    opacity: 0;
+  }
 }
-#arena .ar-duelo :is(.ar-cara0, .ar-cara1) img {
-  transform: scaleX(-1);
-}
-#arena .ar-contra {
-  position: absolute;
-  left: 50%;
-  bottom: 9%;
-  z-index: 1;
-  translate: -50% 0;
-  font: 900 34px/1 Unbounded, Lexend, sans-serif;
-  color: #c4ff54;
-  -webkit-text-stroke: 6px #130a28;
-  paint-order: stroke fill;
+@keyframes ar-sube {
+  from {
+    transform: translateY(14px) scale(0.97);
+  }
 }
 #arena .ar-acceso-lema {
   display: grid;
   gap: 10px;
-  padding: 0 18px 16px;
+  padding: 16px 18px;
 }
 #arena .ar-acceso-lema h3 {
   font: 800 21px/1.15 Unbounded, Lexend, sans-serif;
@@ -574,16 +542,15 @@
   #arena .ar-acceso {
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
   }
-  #arena .ar-acceso-arte {
-    min-height: 540px;
+  #arena .ar-galeria {
+    height: auto;
+    min-height: 430px;
   }
-  #arena .ar-duelo {
-    inset: 0 0 116px;
-    height: 380px;
-    margin: auto auto 0;
+  #arena .ar-ilus {
+    padding: 28px;
   }
   #arena .ar-acceso-lema {
-    padding: 0 28px 26px;
+    padding: 22px 28px 26px;
   }
   #arena .ar-acceso-lema h3 {
     font-size: 28px;

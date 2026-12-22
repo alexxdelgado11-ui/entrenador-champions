@@ -76,7 +76,10 @@ const Combates = (() => {
       s.pagina = p
       if (!activo()) return
       // En pleno combate solo se cambia lo que ha cambiado; el campo y sus imágenes siguen siendo los mismos.
-      if (!misma || !UI.refrescar(s)) contenedor(UI.pintar(s))
+      if (!misma || !UI.refrescar(s)) {
+        contenedor(UI.pintar(s))
+        if (p === 'acceso') UI.rotaPortada(raiz)
+      }
       // Al pasar a otra pantalla se empieza por arriba. En la misma, la página no se mueve nunca.
       if (!misma && !$('.ar-juego') && raiz.getBoundingClientRect().top < 0) raiz.scrollIntoView({ block: 'start', behavior: 'instant' })
       $('.ar-corte')?.remove()
