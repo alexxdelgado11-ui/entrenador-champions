@@ -1688,10 +1688,25 @@ function hoja9(mons,reg,borrador,faltas=[]){
  panelHoja(M.reg,filas,avisos,borrador,vigente,faltas.some(f=>f.length))
 }
 const carta=e=>`<button class="box" data-pl="${esc(e.id)}"><span class="row">${e.codigo?idB(e):''}${e.origen!=='pendiente'?origen3(e):''}</span>${tarj(e.m)}<b data-nt>${esc(txe(e,'nombre'))}</b>${datos3(e)}${e.arch?"":`<small>${calidadFicha(e)}</small>`}<span class="row ets">${e.dificultad?`<span class="et">${DIF[e.dificultad]}</span>`:''}${e.est.slice(0,2).map(k=>`<span class="et">${EST_T[k]||esc(k)}</span>`).join('')}${e.pais?paisT(e.pais):''}</span></button>`;
+// El mismo equipo, del mismo jugador y torneo, publicado por dos fuentes: se enseña una vez, con lo que sepan las dos.
+// El otro no se borra: sus enlaces y favoritos siguen abriendo su ficha
+function juntaRepetidos(L){
+ const de=new Map,valor=e=>8*!!e.codigo+4*nivelFicha(e)+2*!!e.pes+!!e.pais;
+ for(const e of L){
+  if(e.arch||!e.autor||!e.evento)continue;
+  const k=[junta(e.autor),junta(e.evento.replace(/\[[^\]]*\]/g,'')),...e.m.map(x=>x.s).sort()].join('|'),o=de.get(k);
+  if(!o){de.set(k,e);continue}
+  if(e.codigo&&o.codigo&&e.codigo!==o.codigo)continue;
+  const [a,b]=valor(e)>valor(o)?[e,o]:[o,e];
+  for(const c of ['codigo','puesto','resultado','pais','balance','paste','repeticion','video'])if(!a[c]&&b[c])a[c]=b[c];
+  b.repe=a.id;de.set(k,a)
+ }
+}
 // Conservar la primera coincidencia por código después de buscar y filtrar.
 function sinIdRepetido(lista){
  const vistos=new Set;
  return lista.filter(e=>{
+  if(e.repe)return false;
   if(!e.codigo)return true;
   const id=e.codigo.trim().toUpperCase();
   if(vistos.has(id))return false;
@@ -1761,7 +1776,7 @@ function filtra(sin){
  si('mg',f.mg,f.mg==='0'?e=>!e.m.some(x=>forma(x).of):e=>e.m.some(x=>forma(x).n===f.mg));
  si('calidad',f.calidad,e=>nivelFicha(e)>=+f.calidad);
  si('bus',w.length,e=>{const t=textoEq(e);return w.every(p=>t.includes(p))});
- return EQ.filter(e=>e.arch===arch&&L.every(p=>p(e)))
+ return EQ.filter(e=>!e.repe&&e.arch===arch&&L.every(p=>p(e)))
 }
 const puestoDe=e=>e.puesto||+(/^Top (\d+)$/.exec(e.resultado||'')?.[1]||0)||1e6;
 const ORDEN_CO={
@@ -2888,7 +2903,7 @@ function datosWeb(){destacados7=null;const N=NV,lis=x=>Array.isArray(x)?x:[];mal
  VID=lis(N.videos).filter(v=>v?.titulo&&vale(v.enlace)&&!v.enlace.includes(destacadoId)).map(v=>({...v,pais:v.pais||NV.canales?.find(x=>x.nombre===v.canal)?.pais||paisCanal[v.canal]||''})).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
  VID.unshift(destacado);
  CAL={rev:dia0(N.torneosRevisado),fu:lis(N.torneosFuentes).filter(f=>vale(f[1])),ev:lis(N.torneos).filter(e=>e?.nombre&&!isNaN(new Date(e.fecha))&&vale(e.enlace)).map(e=>({ti:CA_T[e.tipo]?e.tipo:'online',n:e.nombre,o:e.organiza,t:e.fecha,fin:e.fin,lu:e.lugar,pais:e.pais||'',es:e.inscripcion,ins:e.abre,cierre:Number.isFinite(Date.parse(e.cierre))?e.cierre:'',nacional:e.nacional,p:e.premio,j:e.apuntados,idi:e.idioma,eu:e.europa,of:e.oficial||e.tipo==='oficial',url:e.enlace}))};
- const vis=new Set;EQ=lis(window.EQUIPOS).filter(e=>e?.id&&!vis.has(e.id)&&vis.add(e.id)).map(conFichaPublicada).map(preparaEq);M.equipos=EQ.filter(e=>!e.arch);
+ const vis=new Set;EQ=lis(window.EQUIPOS).filter(e=>e?.id&&!vis.has(e.id)&&vis.add(e.id)).map(conFichaPublicada).map(preparaEq);juntaRepetidos(EQ);M.equipos=EQ.filter(e=>!e.arch);
  const conVideo=M.equipos.filter(e=>e.video);
  for(const v of VID)v.equipos=conVideo.filter(e=>e.video===v.enlace);
  PL=M.equipos.filter(e=>e.pes)}
