@@ -1,10 +1,10 @@
 // Combate simulado, foto a foto, con los textos que escribe el juego. Lo usan todas las pruebas del panel
 import {carga} from './carga.mjs';
 
-export const ctx=carga(['panel.js','partidas.js','analisis.js']);
+export const ctx=carga(['panel.js','coach-modelo.js','storage-partidas.js','partidas.js','analisis.js']);
 ctx.corre(`{const descodifica=h=>{const [n,...L]=h.slice(2).split('_');return {name:decodeURIComponent(n),mons:L.map(z=>{const [s,i,a,na,m,p]=z.split('~');return limpio({s:decodeURIComponent(s),i,a,n:na,m:m.split('-'),p:p?p.split('-').map(Number):null})})}};
  globalThis.hazPanel=(partida)=>panelAuto({V_:x=>x,root:{},D,P,S,IMG,M,esc:s=>String(s),nom,nomx,mov,golpe,elegido4,frecuentes4,aSet,limpio,completaSet,forma,stat,velo,imT:t=>'<i '+t+'>',elige(){},opMon(){},teams:[],codifica(){},descodifica,video:{partida}});
- globalThis.analiza=R=>analizaPartida(R,{D,P,golpe,velo,stat,forma,elegido4,nom,mov,obj,tipo:s=>P[s].t.map(t=>TY[t][0])});Object.assign(globalThis,{descodifica,tonoGolpe,Partidas});Partidas.inicia({D,P,limpio,ls:{g:(k,d)=>d,s(){}}})}`);
+ globalThis.analiza=R=>analizaPartida(R,{D,P,golpe,velo,stat,forma,elegido4,nom,mov,obj,tipo:s=>P[s].t.map(t=>TY[t][0])});Object.assign(globalThis,{descodifica,tonoGolpe,Partidas});Partidas.inicia({D,P,limpio,ls:{g:(k,d)=>d,s(){},crudo:()=>null,pon(){},quita(){}}})}`);
 export const EQ='e=Equipo%201_Farigiraf~sitrusberry~armortail~Calm~psychic-helpinghand-trickroom-protect~29-0-14-0-23-0_Camerupt~cameruptite~solidrock~Quiet~protect-ancientpower-earthpower-heatwave~30-0-11-25-0-0_Regieleki~choicespecs~transistor~Timid~electroweb-voltswitch-thunderbolt-electroball~0-12-0-32-0-22_Floette-Eternal~floettite~flowerveil~Modest~calmmind-protect-drainingkiss-dazzlinggleam~20-0-22-5-0-19_Incineroar~lifeorb~intimidate~Adamant~fakeout-flareblitz-throatchop-closecombat~32-32-2-0-0-0_Rillaboom~assaultvest~grassysurge~Adamant~fakeout-woodhammer-grassyglide-uturn~30-16-1-0-19-0';
 // Un combate: yo y riv son [[nombre en la placa, % de vida, PS máximos]]. Cada mensaje es una foto; '' es una foto sin mensaje
 export class Combate{

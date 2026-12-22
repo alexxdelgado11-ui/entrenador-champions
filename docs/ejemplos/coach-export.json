@@ -1,0 +1,3776 @@
+{
+ "schemaVersion": "1.0",
+ "application": "Entrenador Champions",
+ "game": "Pokemon Champions",
+ "purpose": "Datos de combates para que los analice una IA. No es una copia de seguridad. EJEMPLO CON DATOS INVENTADOS.",
+ "exportedAt": "2026-12-22T02:08:22.900Z",
+ "language": "es",
+ "detailLevel": "balanced",
+ "includedData": [
+  "Equipos propios",
+  "Versiones de equipos",
+  "Movimientos",
+  "Objetos",
+  "Naturaleza y puntos",
+  "Equipos rivales observados",
+  "Selecciones iniciales",
+  "Registro de turnos",
+  "Porcentajes de vida",
+  "Daños observados",
+  "Cálculos estimados",
+  "Análisis individual",
+  "Estadísticas globales",
+  "Patrones detectados",
+  "Fiabilidad del lector"
+ ],
+ "filters": {},
+ "sample": {
+  "battles": 6,
+  "victories": 3,
+  "defeats": 3,
+  "draws": 0,
+  "unknownResult": 0,
+  "winRatePercent": 50,
+  "confidenceInterval95": [
+   18.8,
+   81.2
+  ],
+  "sampleLevel": "baja",
+  "from": "2026-12-05T18:00:00.000Z",
+  "to": "2026-12-10T18:00:00.000Z",
+  "completeRecords": 6,
+  "partialRecords": 0,
+  "withoutTurnLog": 0
+ },
+ "dataQuality": {
+  "averageScore": 100,
+  "battlesWithScore": 6,
+  "byLevel": {
+   "high": 6,
+   "good": 0,
+   "partial": 0,
+   "insufficient": 0,
+   "unknown": 0
+  },
+  "correctedByUser": 0
+ },
+ "regulations": [
+  {
+   "id": "M-D",
+   "battles": 6,
+   "victories": 3,
+   "defeats": 3,
+   "draws": 0,
+   "unknownResult": 0,
+   "winRatePercent": 50,
+   "confidenceInterval95": [
+    18.8,
+    81.2
+   ],
+   "sampleLevel": "baja"
+  }
+ ],
+ "teams": [
+  {
+   "ref": "E1",
+   "name": "Equipo de ejemplo",
+   "battles": 6,
+   "victories": 3,
+   "defeats": 3,
+   "draws": 0,
+   "unknownResult": 0,
+   "winRatePercent": 50,
+   "confidenceInterval95": [
+    18.8,
+    81.2
+   ],
+   "sampleLevel": "baja"
+  }
+ ],
+ "teamVersions": [
+  {
+   "ref": "E1-V1",
+   "team": "E1",
+   "number": 1,
+   "date": "2026-12-22T02:08:22.518Z",
+   "regulation": null,
+   "pokemon": [
+    {
+     "pokemon": "Farigiraf",
+     "speciesId": "Farigiraf",
+     "ability": "Rumia",
+     "item": "Baya Zidra",
+     "moves": [
+      "Espacio Raro",
+      "Psíquico",
+      "Protección",
+      "Refuerzo"
+     ],
+     "nature": "Modesta (+At. Esp., −Ataque)",
+     "statPoints": [
+      20,
+      0,
+      10,
+      26,
+      4,
+      6
+     ]
+    },
+    {
+     "pokemon": "Incineroar",
+     "speciesId": "Incineroar",
+     "ability": "Mar Llamas",
+     "item": "Vidasfera",
+     "moves": [
+      "Sorpresa",
+      "Envite Ígneo",
+      "Última Palabra",
+      "Golpe Mordaza"
+     ],
+     "nature": "Modesta (+At. Esp., −Ataque)",
+     "statPoints": [
+      20,
+      0,
+      10,
+      26,
+      4,
+      6
+     ]
+    },
+    {
+     "pokemon": "Rillaboom",
+     "speciesId": "Rillaboom",
+     "ability": "Espesura",
+     "item": "Chaleco Asalto",
+     "moves": [
+      "Sorpresa",
+      "Mazazo",
+      "Fitoimpulso",
+      "Ida y Vuelta"
+     ],
+     "nature": "Modesta (+At. Esp., −Ataque)",
+     "statPoints": [
+      20,
+      0,
+      10,
+      26,
+      4,
+      6
+     ]
+    },
+    {
+     "pokemon": "Pelipper",
+     "speciesId": "Pelipper",
+     "ability": "Vista Lince",
+     "item": "Restos",
+     "moves": [
+      "Viento Afín",
+      "Vendaval",
+      "Protección",
+      "Meteorobola"
+     ],
+     "nature": "Modesta (+At. Esp., −Ataque)",
+     "statPoints": [
+      20,
+      0,
+      10,
+      26,
+      4,
+      6
+     ]
+    },
+    {
+     "pokemon": "Archaludon",
+     "speciesId": "Archaludon",
+     "ability": "Firmeza",
+     "item": "Restos",
+     "moves": [
+      "Protección",
+      "Cañón Resplandor",
+      "Pulso Dragón",
+      "Electrorrayo"
+     ],
+     "nature": "Modesta (+At. Esp., −Ataque)",
+     "statPoints": [
+      20,
+      0,
+      10,
+      26,
+      4,
+      6
+     ]
+    },
+    {
+     "pokemon": "Camerupt",
+     "speciesId": "Camerupt",
+     "ability": "Escudo Magma",
+     "item": "Restos",
+     "moves": [
+      "Protección",
+      "Tierra Viva",
+      "Onda Ígnea",
+      "Poder Pasado"
+     ],
+     "nature": "Modesta (+At. Esp., −Ataque)",
+     "statPoints": [
+      20,
+      0,
+      10,
+      26,
+      4,
+      6
+     ]
+    }
+   ],
+   "battles": 6,
+   "victories": 3,
+   "defeats": 3,
+   "draws": 0,
+   "unknownResult": 0,
+   "winRatePercent": 50,
+   "confidenceInterval95": [
+    18.8,
+    81.2
+   ],
+   "sampleLevel": "baja"
+  }
+ ],
+ "globalStatistics": {
+  "battles": 6,
+  "victories": 3,
+  "defeats": 3,
+  "draws": 0,
+  "unknownResult": 0,
+  "winRatePercent": 50,
+  "confidenceInterval95": [
+   18.8,
+   81.2
+  ],
+  "sampleLevel": "baja",
+  "currentStreak": {
+   "result": "defeat",
+   "length": 2
+  },
+  "bestWinStreak": 2,
+  "worstLossStreak": 2,
+  "averageTurns": 3,
+  "averageDurationSeconds": 420,
+  "lastGames": {
+   "battles": 3,
+   "victories": 1,
+   "defeats": 2,
+   "draws": 0,
+   "unknownResult": 0,
+   "winRatePercent": 33.3,
+   "confidenceInterval95": [
+    6.1,
+    79.2
+   ],
+   "sampleLevel": "nula"
+  },
+  "previousGames": {
+   "battles": 3,
+   "victories": 2,
+   "defeats": 1,
+   "draws": 0,
+   "unknownResult": 0,
+   "winRatePercent": 66.7,
+   "confidenceInterval95": [
+    20.8,
+    93.9
+   ],
+   "sampleLevel": "nula"
+  },
+  "byWeek": [
+   {
+    "weekStart": "2026-11-30",
+    "battles": 2,
+    "victories": 1,
+    "defeats": 1,
+    "draws": 0,
+    "unknownResult": 0,
+    "winRatePercent": 50,
+    "confidenceInterval95": [
+     9.5,
+     90.5
+    ],
+    "sampleLevel": "nula"
+   },
+   {
+    "weekStart": "2026-12-07",
+    "battles": 4,
+    "victories": 2,
+    "defeats": 2,
+    "draws": 0,
+    "unknownResult": 0,
+    "winRatePercent": 50,
+    "confidenceInterval95": [
+     15,
+     85
+    ],
+    "sampleLevel": "nula"
+   }
+  ]
+ },
+ "pokemonStatistics": [
+  {
+   "pokemon": "Farigiraf",
+   "inTeam": 6,
+   "chosen": 6,
+   "notChosen": 0,
+   "selectionUnknown": 0,
+   "selectionRatePercent": 100,
+   "asLead": 6,
+   "battles": 6,
+   "victories": 3,
+   "defeats": 3,
+   "draws": 0,
+   "unknownResult": 0,
+   "winRatePercent": 50,
+   "confidenceInterval95": [
+    18.8,
+    81.2
+   ],
+   "sampleLevel": "baja",
+   "knockouts": 0,
+   "fainted": 3,
+   "survivalRatePercent": 50,
+   "averageDamageDealtPercent": 82.2,
+   "averageDamageTakenPercent": 80.5,
+   "moves": [
+    {
+     "move": "Psíquico",
+     "uses": 17,
+     "averageDamagePercent": 29
+    }
+   ],
+   "bestPartner": {
+    "pokemon": "Incineroar",
+    "battles": 6,
+    "victories": 3,
+    "defeats": 3,
+    "draws": 0,
+    "unknownResult": 0,
+    "winRatePercent": 50,
+    "confidenceInterval95": [
+     18.8,
+     81.2
+    ],
+    "sampleLevel": "baja"
+   }
+  },
+  {
+   "pokemon": "Incineroar",
+   "inTeam": 6,
+   "chosen": 6,
+   "notChosen": 0,
+   "selectionUnknown": 0,
+   "selectionRatePercent": 100,
+   "asLead": 6,
+   "battles": 6,
+   "victories": 3,
+   "defeats": 3,
+   "draws": 0,
+   "unknownResult": 0,
+   "winRatePercent": 50,
+   "confidenceInterval95": [
+    18.8,
+    81.2
+   ],
+   "sampleLevel": "baja",
+   "knockouts": 3,
+   "fainted": 0,
+   "survivalRatePercent": 100,
+   "averageDamageDealtPercent": 81.3,
+   "averageDamageTakenPercent": 52,
+   "moves": [
+    {
+     "move": "Sorpresa",
+     "uses": 9,
+     "averageDamagePercent": 26.1
+    },
+    {
+     "move": "Envite Ígneo",
+     "uses": 5,
+     "averageDamagePercent": 25.4
+    },
+    {
+     "move": "Golpe Mordaza",
+     "uses": 4,
+     "averageDamagePercent": 31.5
+    }
+   ],
+   "bestPartner": {
+    "pokemon": "Farigiraf",
+    "battles": 6,
+    "victories": 3,
+    "defeats": 3,
+    "draws": 0,
+    "unknownResult": 0,
+    "winRatePercent": 50,
+    "confidenceInterval95": [
+     18.8,
+     81.2
+    ],
+    "sampleLevel": "baja"
+   }
+  },
+  {
+   "pokemon": "Rillaboom",
+   "inTeam": 6,
+   "chosen": 3,
+   "notChosen": 0,
+   "selectionUnknown": 3,
+   "selectionRatePercent": 100,
+   "asLead": 0,
+   "battles": 3,
+   "victories": 0,
+   "defeats": 3,
+   "draws": 0,
+   "unknownResult": 0,
+   "winRatePercent": 0,
+   "confidenceInterval95": [
+    0,
+    56.2
+   ],
+   "sampleLevel": "nula",
+   "knockouts": 0,
+   "fainted": 0,
+   "survivalRatePercent": 100,
+   "averageDamageDealtPercent": 5,
+   "averageDamageTakenPercent": 17.7,
+   "moves": [
+    {
+     "move": "Fitoimpulso",
+     "uses": 1,
+     "averageDamagePercent": 15
+    }
+   ],
+   "bestPartner": null
+  },
+  {
+   "pokemon": "Pelipper",
+   "inTeam": 6,
+   "chosen": 0,
+   "notChosen": 0,
+   "selectionUnknown": 6,
+   "selectionRatePercent": null,
+   "asLead": 0,
+   "battles": 0,
+   "victories": 0,
+   "defeats": 0,
+   "draws": 0,
+   "unknownResult": 0,
+   "winRatePercent": null,
+   "confidenceInterval95": null,
+   "sampleLevel": "nula",
+   "knockouts": 0,
+   "fainted": 0,
+   "survivalRatePercent": null,
+   "averageDamageDealtPercent": null,
+   "averageDamageTakenPercent": null,
+   "moves": [],
+   "bestPartner": null
+  },
+  {
+   "pokemon": "Archaludon",
+   "inTeam": 6,
+   "chosen": 0,
+   "notChosen": 0,
+   "selectionUnknown": 6,
+   "selectionRatePercent": null,
+   "asLead": 0,
+   "battles": 0,
+   "victories": 0,
+   "defeats": 0,
+   "draws": 0,
+   "unknownResult": 0,
+   "winRatePercent": null,
+   "confidenceInterval95": null,
+   "sampleLevel": "nula",
+   "knockouts": 0,
+   "fainted": 0,
+   "survivalRatePercent": null,
+   "averageDamageDealtPercent": null,
+   "averageDamageTakenPercent": null,
+   "moves": [],
+   "bestPartner": null
+  },
+  {
+   "pokemon": "Camerupt",
+   "inTeam": 6,
+   "chosen": 0,
+   "notChosen": 0,
+   "selectionUnknown": 6,
+   "selectionRatePercent": null,
+   "asLead": 0,
+   "battles": 0,
+   "victories": 0,
+   "defeats": 0,
+   "draws": 0,
+   "unknownResult": 0,
+   "winRatePercent": null,
+   "confidenceInterval95": null,
+   "sampleLevel": "nula",
+   "knockouts": 0,
+   "fainted": 0,
+   "survivalRatePercent": null,
+   "averageDamageDealtPercent": null,
+   "averageDamageTakenPercent": null,
+   "moves": [],
+   "bestPartner": null
+  }
+ ],
+ "leadStatistics": [
+  {
+   "lead": [
+    "Farigiraf",
+    "Incineroar"
+   ],
+   "usagePercent": 100,
+   "battles": 6,
+   "victories": 3,
+   "defeats": 3,
+   "draws": 0,
+   "unknownResult": 0,
+   "winRatePercent": 50,
+   "confidenceInterval95": [
+    18.8,
+    81.2
+   ],
+   "sampleLevel": "baja",
+   "lostPokemonOnTurn1Percent": 0
+  }
+ ],
+ "matchups": {
+  "rivalPokemonPlayed": [
+   {
+    "pokemon": "Garchomp",
+    "battles": 4,
+    "victories": 3,
+    "defeats": 1,
+    "draws": 0,
+    "unknownResult": 0,
+    "winRatePercent": 75,
+    "confidenceInterval95": [
+     30.1,
+     95.4
+    ],
+    "sampleLevel": "nula"
+   },
+   {
+    "pokemon": "Latias",
+    "battles": 2,
+    "victories": 2,
+    "defeats": 0,
+    "draws": 0,
+    "unknownResult": 0,
+    "winRatePercent": 100,
+    "confidenceInterval95": [
+     34.2,
+     100
+    ],
+    "sampleLevel": "nula"
+   },
+   {
+    "pokemon": "Grimmsnarl",
+    "battles": 2,
+    "victories": 2,
+    "defeats": 0,
+    "draws": 0,
+    "unknownResult": 0,
+    "winRatePercent": 100,
+    "confidenceInterval95": [
+     34.2,
+     100
+    ],
+    "sampleLevel": "nula"
+   },
+   {
+    "pokemon": "Whimsicott",
+    "battles": 2,
+    "victories": 1,
+    "defeats": 1,
+    "draws": 0,
+    "unknownResult": 0,
+    "winRatePercent": 50,
+    "confidenceInterval95": [
+     9.5,
+     90.5
+    ],
+    "sampleLevel": "nula"
+   },
+   {
+    "pokemon": "Pelipper",
+    "battles": 2,
+    "victories": 0,
+    "defeats": 2,
+    "draws": 0,
+    "unknownResult": 0,
+    "winRatePercent": 0,
+    "confidenceInterval95": [
+     0,
+     65.8
+    ],
+    "sampleLevel": "nula"
+   },
+   {
+    "pokemon": "Archaludon",
+    "battles": 2,
+    "victories": 0,
+    "defeats": 2,
+    "draws": 0,
+    "unknownResult": 0,
+    "winRatePercent": 0,
+    "confidenceInterval95": [
+     0,
+     65.8
+    ],
+    "sampleLevel": "nula"
+   },
+   {
+    "pokemon": "Tyranitar",
+    "battles": 1,
+    "victories": 1,
+    "defeats": 0,
+    "draws": 0,
+    "unknownResult": 0,
+    "winRatePercent": 100,
+    "confidenceInterval95": [
+     20.7,
+     100
+    ],
+    "sampleLevel": "nula"
+   }
+  ],
+  "rivalPokemonSeenInPreview": [
+   {
+    "pokemon": "Garchomp",
+    "battles": 4,
+    "victories": 3,
+    "defeats": 1,
+    "draws": 0,
+    "unknownResult": 0,
+    "winRatePercent": 75,
+    "confidenceInterval95": [
+     30.1,
+     95.4
+    ],
+    "sampleLevel": "nula"
+   },
+   {
+    "pokemon": "Incineroar",
+    "battles": 4,
+    "victories": 1,
+    "defeats": 3,
+    "draws": 0,
+    "unknownResult": 0,
+    "winRatePercent": 25,
+    "confidenceInterval95": [
+     4.6,
+     69.9
+    ],
+    "sampleLevel": "nula"
+   },
+   {
+    "pokemon": "Rillaboom",
+    "battles": 4,
+    "victories": 1,
+    "defeats": 3,
+    "draws": 0,
+    "unknownResult": 0,
+    "winRatePercent": 25,
+    "confidenceInterval95": [
+     4.6,
+     69.9
+    ],
+    "sampleLevel": "nula"
+   },
+   {
+    "pokemon": "Latias",
+    "battles": 2,
+    "victories": 2,
+    "defeats": 0,
+    "draws": 0,
+    "unknownResult": 0,
+    "winRatePercent": 100,
+    "confidenceInterval95": [
+     34.2,
+     100
+    ],
+    "sampleLevel": "nula"
+   },
+   {
+    "pokemon": "Grimmsnarl",
+    "battles": 2,
+    "victories": 2,
+    "defeats": 0,
+    "draws": 0,
+    "unknownResult": 0,
+    "winRatePercent": 100,
+    "confidenceInterval95": [
+     34.2,
+     100
+    ],
+    "sampleLevel": "nula"
+   },
+   {
+    "pokemon": "Sylveon",
+    "battles": 2,
+    "victories": 2,
+    "defeats": 0,
+    "draws": 0,
+    "unknownResult": 0,
+    "winRatePercent": 100,
+    "confidenceInterval95": [
+     34.2,
+     100
+    ],
+    "sampleLevel": "nula"
+   },
+   {
+    "pokemon": "Torkoal",
+    "battles": 2,
+    "victories": 2,
+    "defeats": 0,
+    "draws": 0,
+    "unknownResult": 0,
+    "winRatePercent": 100,
+    "confidenceInterval95": [
+     34.2,
+     100
+    ],
+    "sampleLevel": "nula"
+   },
+   {
+    "pokemon": "Hatterene",
+    "battles": 2,
+    "victories": 2,
+    "defeats": 0,
+    "draws": 0,
+    "unknownResult": 0,
+    "winRatePercent": 100,
+    "confidenceInterval95": [
+     34.2,
+     100
+    ],
+    "sampleLevel": "nula"
+   },
+   {
+    "pokemon": "Whimsicott",
+    "battles": 2,
+    "victories": 1,
+    "defeats": 1,
+    "draws": 0,
+    "unknownResult": 0,
+    "winRatePercent": 50,
+    "confidenceInterval95": [
+     9.5,
+     90.5
+    ],
+    "sampleLevel": "nula"
+   },
+   {
+    "pokemon": "Tyranitar",
+    "battles": 2,
+    "victories": 1,
+    "defeats": 1,
+    "draws": 0,
+    "unknownResult": 0,
+    "winRatePercent": 50,
+    "confidenceInterval95": [
+     9.5,
+     90.5
+    ],
+    "sampleLevel": "nula"
+   },
+   {
+    "pokemon": "Excadrill",
+    "battles": 2,
+    "victories": 1,
+    "defeats": 1,
+    "draws": 0,
+    "unknownResult": 0,
+    "winRatePercent": 50,
+    "confidenceInterval95": [
+     9.5,
+     90.5
+    ],
+    "sampleLevel": "nula"
+   },
+   {
+    "pokemon": "Pelipper",
+    "battles": 2,
+    "victories": 0,
+    "defeats": 2,
+    "draws": 0,
+    "unknownResult": 0,
+    "winRatePercent": 0,
+    "confidenceInterval95": [
+     0,
+     65.8
+    ],
+    "sampleLevel": "nula"
+   },
+   {
+    "pokemon": "Archaludon",
+    "battles": 2,
+    "victories": 0,
+    "defeats": 2,
+    "draws": 0,
+    "unknownResult": 0,
+    "winRatePercent": 0,
+    "confidenceInterval95": [
+     0,
+     65.8
+    ],
+    "sampleLevel": "nula"
+   },
+   {
+    "pokemon": "Basculegion",
+    "battles": 2,
+    "victories": 0,
+    "defeats": 2,
+    "draws": 0,
+    "unknownResult": 0,
+    "winRatePercent": 0,
+    "confidenceInterval95": [
+     0,
+     65.8
+    ],
+    "sampleLevel": "nula"
+   },
+   {
+    "pokemon": "Sinistcha",
+    "battles": 2,
+    "victories": 0,
+    "defeats": 2,
+    "draws": 0,
+    "unknownResult": 0,
+    "winRatePercent": 0,
+    "confidenceInterval95": [
+     0,
+     65.8
+    ],
+    "sampleLevel": "nula"
+   }
+  ],
+  "rivalLeads": [
+   {
+    "lead": [
+     "Grimmsnarl",
+     "Latias"
+    ],
+    "battles": 2,
+    "victories": 2,
+    "defeats": 0,
+    "draws": 0,
+    "unknownResult": 0,
+    "winRatePercent": 100,
+    "confidenceInterval95": [
+     34.2,
+     100
+    ],
+    "sampleLevel": "nula"
+   },
+   {
+    "lead": [
+     "Garchomp",
+     "Whimsicott"
+    ],
+    "battles": 2,
+    "victories": 1,
+    "defeats": 1,
+    "draws": 0,
+    "unknownResult": 0,
+    "winRatePercent": 50,
+    "confidenceInterval95": [
+     9.5,
+     90.5
+    ],
+    "sampleLevel": "nula"
+   },
+   {
+    "lead": [
+     "Archaludon",
+     "Pelipper"
+    ],
+    "battles": 2,
+    "victories": 0,
+    "defeats": 2,
+    "draws": 0,
+    "unknownResult": 0,
+    "winRatePercent": 0,
+    "confidenceInterval95": [
+     0,
+     65.8
+    ],
+    "sampleLevel": "nula"
+   }
+  ],
+  "rivalCores": [
+   {
+    "core": [
+     "Garchomp",
+     "Grimmsnarl"
+    ],
+    "battles": 2,
+    "victories": 2,
+    "defeats": 0,
+    "draws": 0,
+    "unknownResult": 0,
+    "winRatePercent": 100,
+    "confidenceInterval95": [
+     34.2,
+     100
+    ],
+    "sampleLevel": "nula"
+   },
+   {
+    "core": [
+     "Garchomp",
+     "Latias"
+    ],
+    "battles": 2,
+    "victories": 2,
+    "defeats": 0,
+    "draws": 0,
+    "unknownResult": 0,
+    "winRatePercent": 100,
+    "confidenceInterval95": [
+     34.2,
+     100
+    ],
+    "sampleLevel": "nula"
+   },
+   {
+    "core": [
+     "Grimmsnarl",
+     "Latias"
+    ],
+    "battles": 2,
+    "victories": 2,
+    "defeats": 0,
+    "draws": 0,
+    "unknownResult": 0,
+    "winRatePercent": 100,
+    "confidenceInterval95": [
+     34.2,
+     100
+    ],
+    "sampleLevel": "nula"
+   },
+   {
+    "core": [
+     "Garchomp",
+     "Whimsicott"
+    ],
+    "battles": 2,
+    "victories": 1,
+    "defeats": 1,
+    "draws": 0,
+    "unknownResult": 0,
+    "winRatePercent": 50,
+    "confidenceInterval95": [
+     9.5,
+     90.5
+    ],
+    "sampleLevel": "nula"
+   },
+   {
+    "core": [
+     "Archaludon",
+     "Pelipper"
+    ],
+    "battles": 2,
+    "victories": 0,
+    "defeats": 2,
+    "draws": 0,
+    "unknownResult": 0,
+    "winRatePercent": 0,
+    "confidenceInterval95": [
+     0,
+     65.8
+    ],
+    "sampleLevel": "nula"
+   }
+  ],
+  "repeatedTeams": [
+   {
+    "team": [
+     "Garchomp",
+     "Grimmsnarl",
+     "Hatterene",
+     "Latias",
+     "Sylveon",
+     "Torkoal"
+    ],
+    "battles": 2,
+    "victories": 2,
+    "defeats": 0,
+    "draws": 0,
+    "unknownResult": 0,
+    "winRatePercent": 100,
+    "confidenceInterval95": [
+     34.2,
+     100
+    ],
+    "sampleLevel": "nula"
+   },
+   {
+    "team": [
+     "Excadrill",
+     "Garchomp",
+     "Incineroar",
+     "Rillaboom",
+     "Tyranitar",
+     "Whimsicott"
+    ],
+    "battles": 2,
+    "victories": 1,
+    "defeats": 1,
+    "draws": 0,
+    "unknownResult": 0,
+    "winRatePercent": 50,
+    "confidenceInterval95": [
+     9.5,
+     90.5
+    ],
+    "sampleLevel": "nula"
+   },
+   {
+    "team": [
+     "Archaludon",
+     "Basculegion",
+     "Incineroar",
+     "Pelipper",
+     "Rillaboom",
+     "Sinistcha"
+    ],
+    "battles": 2,
+    "victories": 0,
+    "defeats": 2,
+    "draws": 0,
+    "unknownResult": 0,
+    "winRatePercent": 0,
+    "confidenceInterval95": [
+     0,
+     65.8
+    ],
+    "sampleLevel": "nula"
+   }
+  ],
+  "rivalStrategies": [
+   {
+    "strategy": "Espacio Raro",
+    "confirmedUse": {
+     "battles": 3,
+     "victories": 1,
+     "defeats": 2,
+     "draws": 0,
+     "unknownResult": 0,
+     "winRatePercent": 33.3,
+     "confidenceInterval95": [
+      6.1,
+      79.2
+     ],
+     "sampleLevel": "nula"
+    },
+    "unconfirmedBattles": 0,
+    "possibleByTeamBattles": 3
+   },
+   {
+    "strategy": "Bajar velocidad",
+    "confirmedUse": {
+     "battles": 1,
+     "victories": 1,
+     "defeats": 0,
+     "draws": 0,
+     "unknownResult": 0,
+     "winRatePercent": 100,
+     "confidenceInterval95": [
+      20.7,
+      100
+     ],
+     "sampleLevel": "nula"
+    },
+    "unconfirmedBattles": 0,
+    "possibleByTeamBattles": 5
+   },
+   {
+    "strategy": "Viento Afín",
+    "confirmedUse": {
+     "battles": 0,
+     "victories": 0,
+     "defeats": 0,
+     "draws": 0,
+     "unknownResult": 0,
+     "winRatePercent": null,
+     "confidenceInterval95": null,
+     "sampleLevel": "nula"
+    },
+    "unconfirmedBattles": 0,
+    "possibleByTeamBattles": 6
+   },
+   {
+    "strategy": "Lluvia",
+    "confirmedUse": {
+     "battles": 0,
+     "victories": 0,
+     "defeats": 0,
+     "draws": 0,
+     "unknownResult": 0,
+     "winRatePercent": null,
+     "confidenceInterval95": null,
+     "sampleLevel": "nula"
+    },
+    "unconfirmedBattles": 0,
+    "possibleByTeamBattles": 6
+   },
+   {
+    "strategy": "Sol",
+    "confirmedUse": {
+     "battles": 0,
+     "victories": 0,
+     "defeats": 0,
+     "draws": 0,
+     "unknownResult": 0,
+     "winRatePercent": null,
+     "confidenceInterval95": null,
+     "sampleLevel": "nula"
+    },
+    "unconfirmedBattles": 0,
+    "possibleByTeamBattles": 6
+   },
+   {
+    "strategy": "Arena",
+    "confirmedUse": {
+     "battles": 0,
+     "victories": 0,
+     "defeats": 0,
+     "draws": 0,
+     "unknownResult": 0,
+     "winRatePercent": null,
+     "confidenceInterval95": null,
+     "sampleLevel": "nula"
+    },
+    "unconfirmedBattles": 0,
+    "possibleByTeamBattles": 4
+   },
+   {
+    "strategy": "Nieve",
+    "confirmedUse": {
+     "battles": 0,
+     "victories": 0,
+     "defeats": 0,
+     "draws": 0,
+     "unknownResult": 0,
+     "winRatePercent": null,
+     "confidenceInterval95": null,
+     "sampleLevel": "nula"
+    },
+    "unconfirmedBattles": 0,
+    "possibleByTeamBattles": 2
+   },
+   {
+    "strategy": "Campo de Hierba",
+    "confirmedUse": {
+     "battles": 0,
+     "victories": 0,
+     "defeats": 0,
+     "draws": 0,
+     "unknownResult": 0,
+     "winRatePercent": null,
+     "confidenceInterval95": null,
+     "sampleLevel": "nula"
+    },
+    "unconfirmedBattles": 0,
+    "possibleByTeamBattles": 4
+   },
+   {
+    "strategy": "Campo Psíquico",
+    "confirmedUse": {
+     "battles": 0,
+     "victories": 0,
+     "defeats": 0,
+     "draws": 0,
+     "unknownResult": 0,
+     "winRatePercent": null,
+     "confidenceInterval95": null,
+     "sampleLevel": "nula"
+    },
+    "unconfirmedBattles": 0,
+    "possibleByTeamBattles": 2
+   },
+   {
+    "strategy": "Campo de Niebla",
+    "confirmedUse": {
+     "battles": 0,
+     "victories": 0,
+     "defeats": 0,
+     "draws": 0,
+     "unknownResult": 0,
+     "winRatePercent": null,
+     "confidenceInterval95": null,
+     "sampleLevel": "nula"
+    },
+    "unconfirmedBattles": 0,
+    "possibleByTeamBattles": 4
+   },
+   {
+    "strategy": "Redirección",
+    "confirmedUse": {
+     "battles": 0,
+     "victories": 0,
+     "defeats": 0,
+     "draws": 0,
+     "unknownResult": 0,
+     "winRatePercent": null,
+     "confidenceInterval95": null,
+     "sampleLevel": "nula"
+    },
+    "unconfirmedBattles": 0,
+    "possibleByTeamBattles": 2
+   },
+   {
+    "strategy": "Intimidación",
+    "confirmedUse": {
+     "battles": 0,
+     "victories": 0,
+     "defeats": 0,
+     "draws": 0,
+     "unknownResult": 0,
+     "winRatePercent": null,
+     "confidenceInterval95": null,
+     "sampleLevel": "nula"
+    },
+    "unconfirmedBattles": 0,
+    "possibleByTeamBattles": 4
+   },
+   {
+    "strategy": "Prioridad",
+    "confirmedUse": {
+     "battles": 0,
+     "victories": 0,
+     "defeats": 0,
+     "draws": 0,
+     "unknownResult": 0,
+     "winRatePercent": null,
+     "confidenceInterval95": null,
+     "sampleLevel": "nula"
+    },
+    "unconfirmedBattles": 0,
+    "possibleByTeamBattles": 6
+   },
+   {
+    "strategy": "Pantallas",
+    "confirmedUse": {
+     "battles": 0,
+     "victories": 0,
+     "defeats": 0,
+     "draws": 0,
+     "unknownResult": 0,
+     "winRatePercent": null,
+     "confidenceInterval95": null,
+     "sampleLevel": "nula"
+    },
+    "unconfirmedBattles": 0,
+    "possibleByTeamBattles": 6
+   },
+   {
+    "strategy": "Aguante y curación",
+    "confirmedUse": {
+     "battles": 0,
+     "victories": 0,
+     "defeats": 0,
+     "draws": 0,
+     "unknownResult": 0,
+     "winRatePercent": null,
+     "confidenceInterval95": null,
+     "sampleLevel": "nula"
+    },
+    "unconfirmedBattles": 0,
+    "possibleByTeamBattles": 6
+   },
+   {
+    "strategy": "Subir estadísticas",
+    "confirmedUse": {
+     "battles": 0,
+     "victories": 0,
+     "defeats": 0,
+     "draws": 0,
+     "unknownResult": 0,
+     "winRatePercent": null,
+     "confidenceInterval95": null,
+     "sampleLevel": "nula"
+    },
+    "unconfirmedBattles": 0,
+    "possibleByTeamBattles": 6
+   }
+  ]
+ },
+ "moveStatistics": {
+  "battlesUsed": 6,
+  "excluded": {},
+  "protectUses": 0,
+  "supportMoves": 0,
+  "speedControlMoves": 0,
+  "misses": 0,
+  "switches": 3,
+  "rarelyUsed": [
+   {
+    "pokemon": "Farigiraf",
+    "move": "Espacio Raro",
+    "battlesUsed": 0,
+    "battlesPlayed": 6
+   },
+   {
+    "pokemon": "Farigiraf",
+    "move": "Protección",
+    "battlesUsed": 0,
+    "battlesPlayed": 6
+   },
+   {
+    "pokemon": "Farigiraf",
+    "move": "Refuerzo",
+    "battlesUsed": 0,
+    "battlesPlayed": 6
+   },
+   {
+    "pokemon": "Incineroar",
+    "move": "Última Palabra",
+    "battlesUsed": 0,
+    "battlesPlayed": 6
+   },
+   {
+    "pokemon": "Rillaboom",
+    "move": "Sorpresa",
+    "battlesUsed": 0,
+    "battlesPlayed": 3
+   },
+   {
+    "pokemon": "Rillaboom",
+    "move": "Mazazo",
+    "battlesUsed": 0,
+    "battlesPlayed": 3
+   },
+   {
+    "pokemon": "Rillaboom",
+    "move": "Ida y Vuelta",
+    "battlesUsed": 0,
+    "battlesPlayed": 3
+   }
+  ]
+ },
+ "detectedPatterns": [
+  {
+   "title": "Se repite: Amenaza principal",
+   "kind": "training_opportunity",
+   "explanation": "Sale en el análisis de 5 de 6 partidas (83 %).",
+   "suggestion": "Ten pensada una respuesta para el rival que más daño te hace.",
+   "battles": 5,
+   "winRatePercent": 40,
+   "overallWinRatePercent": 50,
+   "confidenceInterval95": [
+    11.8,
+    76.9
+   ],
+   "sampleLevel": "baja",
+   "evidence": [
+    "P6",
+    "P5",
+    "P4",
+    "P3",
+    "P2"
+   ]
+  },
+  {
+   "title": "Se repite: Selección de los cuatro",
+   "kind": "training_opportunity",
+   "explanation": "Sale en el análisis de 3 de 6 partidas (50 %).",
+   "suggestion": "Usa «Elegir mis cuatro» contra los equipos que más se repiten.",
+   "battles": 3,
+   "winRatePercent": 0,
+   "overallWinRatePercent": 50,
+   "confidenceInterval95": [
+    0,
+    56.2
+   ],
+   "sampleLevel": "nula",
+   "evidence": [
+    "P6",
+    "P5",
+    "P2"
+   ]
+  }
+ ],
+ "battles": [
+  {
+   "ref": "P6",
+   "id": "ejempl5a",
+   "date": "2026-12-10T18:00:00.000Z",
+   "result": {
+    "value": "defeat",
+    "source": "observed"
+   },
+   "regulation": {
+    "id": "M-D",
+    "source": "observed"
+   },
+   "format": {
+    "value": "doubles",
+    "source": "observed"
+   },
+   "matchType": null,
+   "recordedBy": "automatic_reader",
+   "team": {
+    "ref": "E1",
+    "name": "Equipo de ejemplo",
+    "version": "E1-V1",
+    "versionStatus": "exact"
+   },
+   "recordQuality": {
+    "score": 100,
+    "level": "alta",
+    "byCategory": {
+     "result": 100,
+     "pokemon": 100,
+     "moves": 100,
+     "hp": 100,
+     "turns": 100
+    },
+    "notes": [
+     "Resultado reconocido",
+     "Todos los Pokémon propios identificados",
+     "Todos los Pokémon rivales identificados",
+     "Todas las acciones leídas",
+     "Todo el daño atribuido",
+     "Turnos seguidos, sin saltos"
+    ]
+   },
+   "durationSeconds": 420,
+   "turns": 3,
+   "own": {
+    "lead": [
+     "Farigiraf",
+     "Incineroar"
+    ],
+    "pokemon": [
+     {
+      "pokemon": "Farigiraf",
+      "selection": "played",
+      "faintedOnTurn": 2,
+      "damageDealtPercent": 39,
+      "damageTakenPercent": 100
+     },
+     {
+      "pokemon": "Incineroar",
+      "selection": "played",
+      "damageDealtPercent": 45,
+      "damageTakenPercent": 34
+     },
+     {
+      "pokemon": "Rillaboom",
+      "selection": "played",
+      "damageDealtPercent": 15,
+      "damageTakenPercent": 53
+     },
+     {
+      "pokemon": "Pelipper",
+      "selection": "unknown"
+     },
+     {
+      "pokemon": "Archaludon",
+      "selection": "unknown"
+     },
+     {
+      "pokemon": "Camerupt",
+      "selection": "unknown"
+     }
+    ]
+   },
+   "rival": {
+    "teamPreview": [
+     "Whimsicott",
+     "Garchomp",
+     "Tyranitar",
+     "Excadrill",
+     "Incineroar",
+     "Rillaboom"
+    ],
+    "lead": [
+     "Garchomp",
+     "Whimsicott"
+    ],
+    "pokemon": [
+     {
+      "pokemon": "Whimsicott",
+      "speciesId": "Whimsicott",
+      "moves": [
+       {
+        "name": "Espacio Raro",
+        "source": "observed"
+       },
+       {
+        "name": "Vendaval",
+        "source": "observed"
+       },
+       {
+        "name": "Bola Sombra",
+        "source": "observed"
+       },
+       {
+        "name": "Brillo Mágico",
+        "source": "estimated"
+       }
+      ],
+      "item": {
+       "value": "Vidasfera",
+       "source": "estimated"
+      },
+      "ability": {
+       "value": "Bromista",
+       "source": "estimated"
+      },
+      "nature": {
+       "value": "Fuerte",
+       "source": "estimated"
+      },
+      "statPoints": {
+       "value": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "source": "estimated"
+      }
+     },
+     {
+      "pokemon": "Garchomp",
+      "speciesId": "Garchomp",
+      "moves": [
+       {
+        "name": "Excavar",
+        "source": "observed"
+       },
+       {
+        "name": "Roca Afilada",
+        "source": "observed"
+       },
+       {
+        "name": "Enfado",
+        "source": "observed"
+       },
+       {
+        "name": "Golpe Aéreo",
+        "source": "estimated"
+       }
+      ],
+      "item": {
+       "value": "Vidasfera",
+       "source": "estimated"
+      },
+      "ability": {
+       "value": "Velo Arena",
+       "source": "estimated"
+      },
+      "nature": {
+       "value": "Fuerte",
+       "source": "estimated"
+      },
+      "statPoints": {
+       "value": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "source": "estimated"
+      }
+     }
+    ]
+   },
+   "strategies": {
+    "own": {
+     "used": [
+      "Prioridad"
+     ],
+     "unconfirmed": [],
+     "possible": [
+      "Espacio Raro",
+      "Viento Afín"
+     ]
+    },
+    "rival": {
+     "used": [
+      "Espacio Raro"
+     ],
+     "unconfirmed": [],
+     "possible": [
+      "Viento Afín",
+      "Lluvia",
+      "Sol",
+      "Arena",
+      "Campo de Hierba",
+      "Campo de Niebla",
+      "Bajar velocidad",
+      "Intimidación",
+      "Prioridad",
+      "Pantallas",
+      "Aguante y curación",
+      "Subir estadísticas"
+     ]
+    }
+   },
+   "turnLog": [
+    {
+     "turn": 1,
+     "events": [
+      {
+       "type": "enter",
+       "side": "own",
+       "pokemon": "Farigiraf"
+      },
+      {
+       "type": "enter",
+       "side": "own",
+       "pokemon": "Incineroar"
+      },
+      {
+       "type": "enter",
+       "side": "rival",
+       "pokemon": "Whimsicott"
+      },
+      {
+       "type": "enter",
+       "side": "rival",
+       "pokemon": "Garchomp"
+      },
+      {
+       "type": "move",
+       "side": "rival",
+       "pokemon": "Whimsicott",
+       "move": "Espacio Raro"
+      },
+      {
+       "type": "move",
+       "side": "rival",
+       "pokemon": "Garchomp",
+       "move": "Excavar",
+       "targets": [
+        {
+         "side": "own",
+         "pokemon": "Farigiraf",
+         "hpBefore": 100,
+         "hpAfter": 44,
+         "damagePercent": 56
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "turn": 2,
+     "field": {
+      "trickRoom": true
+     },
+     "events": [
+      {
+       "type": "move",
+       "side": "rival",
+       "pokemon": "Whimsicott",
+       "move": "Vendaval",
+       "targets": [
+        {
+         "side": "own",
+         "pokemon": "Farigiraf",
+         "hpBefore": 44,
+         "hpAfter": 0,
+         "damagePercent": 44,
+         "fainted": true
+        }
+       ]
+      },
+      {
+       "type": "faint",
+       "side": "own",
+       "pokemon": "Farigiraf"
+      },
+      {
+       "type": "move",
+       "side": "rival",
+       "pokemon": "Garchomp",
+       "move": "Roca Afilada",
+       "targets": [
+        {
+         "side": "own",
+         "pokemon": "Incineroar",
+         "hpBefore": 100,
+         "hpAfter": 66,
+         "damagePercent": 34
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "turnLogNote": "Solo los momentos importantes: KO, golpes de 30 % o más, clima, campo, pantallas y control de velocidad.",
+   "individualAnalysis": {
+    "mainPoints": [
+     "Amenaza principal",
+     "Daño físico recibido",
+     "Elección de ataque",
+     "Selección de los cuatro"
+    ],
+    "turningTurns": [
+     2
+    ],
+    "teamSelection": "improvable"
+   },
+   "keyDecisions": [
+    {
+     "turn": 3,
+     "type": "possible_missed_ko",
+     "own": "Incineroar",
+     "rival": "Whimsicott",
+     "targetHpPercent": 78,
+     "used": "Golpe Mordaza",
+     "observedDamagePercent": 0,
+     "alternative": "Envite Ígneo",
+     "accuracyPercent": 100,
+     "movesFirst": "yes",
+     "estimatedDamagePercent": [
+      148,
+      177
+     ],
+     "certainty": "holds_for_all_common_sets",
+     "source": "calculated",
+     "assumption": "Calculado con 1 set habitual del rival. Sus puntos reales no se conocen."
+    },
+    {
+     "turn": 3,
+     "type": "stronger_move_available",
+     "own": "Rillaboom",
+     "rival": "Whimsicott",
+     "targetHpPercent": 78,
+     "used": "Fitoimpulso",
+     "observedDamagePercent": 15,
+     "alternative": "Mazazo",
+     "accuracyPercent": 100,
+     "movesFirst": "yes",
+     "estimatedDamagePercent": [
+      30,
+      37
+     ],
+     "certainty": "holds_for_all_common_sets",
+     "source": "calculated",
+     "assumption": "Calculado con 1 set habitual del rival. Sus puntos reales no se conocen."
+    }
+   ]
+  },
+  {
+   "ref": "P5",
+   "id": "ejempl4a",
+   "date": "2026-12-09T18:00:00.000Z",
+   "result": {
+    "value": "defeat",
+    "source": "observed"
+   },
+   "regulation": {
+    "id": "M-D",
+    "source": "observed"
+   },
+   "format": {
+    "value": "doubles",
+    "source": "observed"
+   },
+   "matchType": null,
+   "recordedBy": "automatic_reader",
+   "team": {
+    "ref": "E1",
+    "name": "Equipo de ejemplo",
+    "version": "E1-V1",
+    "versionStatus": "exact"
+   },
+   "recordQuality": {
+    "score": 100,
+    "level": "alta",
+    "byCategory": {
+     "result": 100,
+     "pokemon": 100,
+     "moves": 100,
+     "hp": 100,
+     "turns": 100
+    },
+    "notes": [
+     "Resultado reconocido",
+     "Todos los Pokémon propios identificados",
+     "Todos los Pokémon rivales identificados",
+     "Todas las acciones leídas",
+     "Todo el daño atribuido",
+     "Turnos seguidos, sin saltos"
+    ]
+   },
+   "durationSeconds": 420,
+   "turns": 3,
+   "own": {
+    "lead": [
+     "Farigiraf",
+     "Incineroar"
+    ],
+    "pokemon": [
+     {
+      "pokemon": "Farigiraf",
+      "selection": "played",
+      "faintedOnTurn": 3,
+      "damageDealtPercent": 67,
+      "damageTakenPercent": 100
+     },
+     {
+      "pokemon": "Incineroar",
+      "selection": "played",
+      "damageDealtPercent": 48,
+      "damageTakenPercent": 92
+     },
+     {
+      "pokemon": "Rillaboom",
+      "selection": "played",
+      "damageDealtPercent": 0,
+      "damageTakenPercent": 0
+     },
+     {
+      "pokemon": "Pelipper",
+      "selection": "unknown"
+     },
+     {
+      "pokemon": "Archaludon",
+      "selection": "unknown"
+     },
+     {
+      "pokemon": "Camerupt",
+      "selection": "unknown"
+     }
+    ]
+   },
+   "rival": {
+    "teamPreview": [
+     "Pelipper",
+     "Archaludon",
+     "Basculegion",
+     "Rillaboom",
+     "Incineroar",
+     "Sinistcha"
+    ],
+    "lead": [
+     "Archaludon",
+     "Pelipper"
+    ],
+    "pokemon": [
+     {
+      "pokemon": "Pelipper",
+      "speciesId": "Pelipper",
+      "moves": [
+       {
+        "name": "Hiperrayo",
+        "source": "observed"
+       },
+       {
+        "name": "Cascada",
+        "source": "observed"
+       },
+       {
+        "name": "Acróbata",
+        "source": "estimated"
+       },
+       {
+        "name": "Golpe Aéreo",
+        "source": "estimated"
+       }
+      ],
+      "item": {
+       "value": "Vidasfera",
+       "source": "estimated"
+      },
+      "ability": {
+       "value": "Vista Lince",
+       "source": "estimated"
+      },
+      "nature": {
+       "value": "Fuerte",
+       "source": "estimated"
+      },
+      "statPoints": {
+       "value": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "source": "estimated"
+      }
+     },
+     {
+      "pokemon": "Archaludon",
+      "speciesId": "Archaludon",
+      "moves": [
+       {
+        "name": "Rayo Meteórico",
+        "source": "observed"
+       },
+       {
+        "name": "Cola Dragón",
+        "source": "observed"
+       },
+       {
+        "name": "Esfera Aural",
+        "source": "estimated"
+       },
+       {
+        "name": "Golpe Cuerpo",
+        "source": "estimated"
+       }
+      ],
+      "item": {
+       "value": "Vidasfera",
+       "source": "estimated"
+      },
+      "ability": {
+       "value": "Firmeza",
+       "source": "estimated"
+      },
+      "nature": {
+       "value": "Fuerte",
+       "source": "estimated"
+      },
+      "statPoints": {
+       "value": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "source": "estimated"
+      }
+     }
+    ]
+   },
+   "strategies": {
+    "own": {
+     "used": [
+      "Prioridad"
+     ],
+     "unconfirmed": [],
+     "possible": [
+      "Espacio Raro",
+      "Viento Afín"
+     ]
+    },
+    "rival": {
+     "used": [],
+     "unconfirmed": [],
+     "possible": [
+      "Espacio Raro",
+      "Viento Afín",
+      "Lluvia",
+      "Sol",
+      "Nieve",
+      "Campo de Hierba",
+      "Bajar velocidad",
+      "Redirección",
+      "Intimidación",
+      "Prioridad",
+      "Pantallas",
+      "Aguante y curación",
+      "Subir estadísticas"
+     ]
+    }
+   },
+   "turnLog": [
+    {
+     "turn": 1,
+     "events": [
+      {
+       "type": "enter",
+       "side": "own",
+       "pokemon": "Farigiraf"
+      },
+      {
+       "type": "enter",
+       "side": "own",
+       "pokemon": "Incineroar"
+      },
+      {
+       "type": "enter",
+       "side": "rival",
+       "pokemon": "Pelipper"
+      },
+      {
+       "type": "enter",
+       "side": "rival",
+       "pokemon": "Archaludon"
+      },
+      {
+       "type": "move",
+       "side": "rival",
+       "pokemon": "Pelipper",
+       "move": "Hiperrayo",
+       "targets": [
+        {
+         "side": "own",
+         "pokemon": "Farigiraf",
+         "hpBefore": 100,
+         "hpAfter": 60,
+         "damagePercent": 40
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "turn": 2,
+     "events": [
+      {
+       "type": "move",
+       "side": "rival",
+       "pokemon": "Archaludon",
+       "move": "Cola Dragón",
+       "targets": [
+        {
+         "side": "own",
+         "pokemon": "Incineroar",
+         "hpBefore": 100,
+         "hpAfter": 54,
+         "damagePercent": 46
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "turn": 3,
+     "events": [
+      {
+       "type": "move",
+       "side": "rival",
+       "pokemon": "Pelipper",
+       "move": "Cascada",
+       "targets": [
+        {
+         "side": "own",
+         "pokemon": "Farigiraf",
+         "hpBefore": 10,
+         "hpAfter": 0,
+         "damagePercent": 10,
+         "fainted": true
+        }
+       ]
+      },
+      {
+       "type": "faint",
+       "side": "own",
+       "pokemon": "Farigiraf"
+      },
+      {
+       "type": "move",
+       "side": "rival",
+       "pokemon": "Archaludon",
+       "move": "Rayo Meteórico",
+       "targets": [
+        {
+         "side": "own",
+         "pokemon": "Incineroar",
+         "hpBefore": 54,
+         "hpAfter": 8,
+         "damagePercent": 46
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "turnLogNote": "Solo los momentos importantes: KO, golpes de 30 % o más, clima, campo, pantallas y control de velocidad.",
+   "individualAnalysis": {
+    "mainPoints": [
+     "Amenaza principal",
+     "Elección de ataque",
+     "Selección de los cuatro"
+    ],
+    "turningTurns": [
+     3
+    ],
+    "teamSelection": "improvable"
+   }
+  },
+  {
+   "ref": "P4",
+   "id": "ejempl3a",
+   "date": "2026-12-08T18:00:00.000Z",
+   "result": {
+    "value": "victory",
+    "source": "observed"
+   },
+   "regulation": {
+    "id": "M-D",
+    "source": "observed"
+   },
+   "format": {
+    "value": "doubles",
+    "source": "observed"
+   },
+   "matchType": null,
+   "recordedBy": "automatic_reader",
+   "team": {
+    "ref": "E1",
+    "name": "Equipo de ejemplo",
+    "version": "E1-V1",
+    "versionStatus": "exact"
+   },
+   "recordQuality": {
+    "score": 100,
+    "level": "alta",
+    "byCategory": {
+     "result": 100,
+     "pokemon": 100,
+     "moves": 100,
+     "hp": 100,
+     "turns": 100
+    },
+    "notes": [
+     "Resultado reconocido",
+     "Todos los Pokémon propios identificados",
+     "Todos los Pokémon rivales identificados",
+     "Todas las acciones leídas",
+     "Todo el daño atribuido",
+     "Turnos seguidos, sin saltos"
+    ]
+   },
+   "durationSeconds": 420,
+   "turns": 3,
+   "own": {
+    "lead": [
+     "Farigiraf",
+     "Incineroar"
+    ],
+    "pokemon": [
+     {
+      "pokemon": "Farigiraf",
+      "selection": "played",
+      "damageDealtPercent": 130,
+      "damageTakenPercent": 72
+     },
+     {
+      "pokemon": "Incineroar",
+      "selection": "played",
+      "knockouts": 1,
+      "damageDealtPercent": 95,
+      "damageTakenPercent": 30
+     },
+     {
+      "pokemon": "Rillaboom",
+      "selection": "unknown"
+     },
+     {
+      "pokemon": "Pelipper",
+      "selection": "unknown"
+     },
+     {
+      "pokemon": "Archaludon",
+      "selection": "unknown"
+     },
+     {
+      "pokemon": "Camerupt",
+      "selection": "unknown"
+     }
+    ]
+   },
+   "rival": {
+    "teamPreview": [
+     "Latias",
+     "Grimmsnarl",
+     "Garchomp",
+     "Sylveon",
+     "Torkoal",
+     "Hatterene"
+    ],
+    "lead": [
+     "Grimmsnarl",
+     "Latias"
+    ],
+    "pokemon": [
+     {
+      "pokemon": "Latias",
+      "speciesId": "Latias",
+      "moves": [
+       {
+        "name": "Espacio Raro",
+        "source": "observed"
+       },
+       {
+        "name": "Pulso Dragón",
+        "source": "observed"
+       },
+       {
+        "name": "Bola Neblina",
+        "source": "observed"
+       },
+       {
+        "name": "Golpe Aéreo",
+        "source": "estimated"
+       }
+      ],
+      "item": {
+       "value": "Vidasfera",
+       "source": "estimated"
+      },
+      "ability": {
+       "value": "Levitación",
+       "source": "calculated"
+      },
+      "nature": {
+       "value": "Fuerte",
+       "source": "estimated"
+      },
+      "statPoints": {
+       "value": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "source": "estimated"
+      }
+     },
+     {
+      "pokemon": "Grimmsnarl",
+      "speciesId": "Grimmsnarl",
+      "moves": [
+       {
+        "name": "Gigaimpacto",
+        "source": "observed"
+       },
+       {
+        "name": "Buena Baza",
+        "source": "estimated"
+       },
+       {
+        "name": "Mordisco",
+        "source": "estimated"
+       },
+       {
+        "name": "Plancha Corporal",
+        "source": "estimated"
+       }
+      ],
+      "item": {
+       "value": "Vidasfera",
+       "source": "estimated"
+      },
+      "ability": {
+       "value": "Bromista",
+       "source": "estimated"
+      },
+      "nature": {
+       "value": "Fuerte",
+       "source": "estimated"
+      },
+      "statPoints": {
+       "value": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "source": "estimated"
+      },
+      "fainted": true
+     },
+     {
+      "pokemon": "Garchomp",
+      "speciesId": "Garchomp",
+      "moves": [
+       {
+        "name": "Vasto Impacto",
+        "source": "observed"
+       },
+       {
+        "name": "Golpe Aéreo",
+        "source": "estimated"
+       },
+       {
+        "name": "Mordisco",
+        "source": "estimated"
+       },
+       {
+        "name": "Golpe Cuerpo",
+        "source": "estimated"
+       }
+      ],
+      "item": {
+       "value": "Vidasfera",
+       "source": "estimated"
+      },
+      "ability": {
+       "value": "Velo Arena",
+       "source": "estimated"
+      },
+      "nature": {
+       "value": "Fuerte",
+       "source": "estimated"
+      },
+      "statPoints": {
+       "value": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "source": "estimated"
+      }
+     }
+    ]
+   },
+   "strategies": {
+    "own": {
+     "used": [
+      "Prioridad"
+     ],
+     "unconfirmed": [],
+     "possible": [
+      "Espacio Raro",
+      "Viento Afín"
+     ]
+    },
+    "rival": {
+     "used": [
+      "Espacio Raro"
+     ],
+     "unconfirmed": [],
+     "possible": [
+      "Viento Afín",
+      "Lluvia",
+      "Sol",
+      "Arena",
+      "Campo Psíquico",
+      "Campo de Niebla",
+      "Bajar velocidad",
+      "Prioridad",
+      "Pantallas",
+      "Aguante y curación",
+      "Subir estadísticas"
+     ]
+    }
+   },
+   "turnLog": [
+    {
+     "turn": 1,
+     "events": [
+      {
+       "type": "enter",
+       "side": "own",
+       "pokemon": "Farigiraf"
+      },
+      {
+       "type": "enter",
+       "side": "own",
+       "pokemon": "Incineroar"
+      },
+      {
+       "type": "enter",
+       "side": "rival",
+       "pokemon": "Latias"
+      },
+      {
+       "type": "enter",
+       "side": "rival",
+       "pokemon": "Grimmsnarl"
+      },
+      {
+       "type": "move",
+       "side": "rival",
+       "pokemon": "Latias",
+       "move": "Espacio Raro"
+      },
+      {
+       "type": "move",
+       "side": "own",
+       "pokemon": "Farigiraf",
+       "move": "Psíquico",
+       "targets": [
+        {
+         "side": "rival",
+         "pokemon": "Grimmsnarl",
+         "hpBefore": 100,
+         "hpAfter": 54,
+         "damagePercent": 46
+        }
+       ]
+      },
+      {
+       "type": "move",
+       "side": "own",
+       "pokemon": "Incineroar",
+       "move": "Sorpresa",
+       "targets": [
+        {
+         "side": "rival",
+         "pokemon": "Latias",
+         "hpBefore": 100,
+         "hpAfter": 65,
+         "damagePercent": 35
+        }
+       ]
+      },
+      {
+       "type": "move",
+       "side": "rival",
+       "pokemon": "Grimmsnarl",
+       "move": "Gigaimpacto",
+       "targets": [
+        {
+         "side": "own",
+         "pokemon": "Incineroar",
+         "hpBefore": 100,
+         "hpAfter": 70,
+         "damagePercent": 30
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "turn": 2,
+     "field": {
+      "trickRoom": true
+     },
+     "events": [
+      {
+       "type": "move",
+       "side": "own",
+       "pokemon": "Farigiraf",
+       "move": "Psíquico",
+       "targets": [
+        {
+         "side": "rival",
+         "pokemon": "Grimmsnarl",
+         "hpBefore": 54,
+         "hpAfter": 6,
+         "damagePercent": 48
+        }
+       ]
+      },
+      {
+       "type": "move",
+       "side": "own",
+       "pokemon": "Incineroar",
+       "move": "Sorpresa",
+       "targets": [
+        {
+         "side": "rival",
+         "pokemon": "Grimmsnarl",
+         "hpBefore": 6,
+         "hpAfter": 0,
+         "damagePercent": 6,
+         "fainted": true
+        }
+       ]
+      },
+      {
+       "type": "faint",
+       "side": "rival",
+       "pokemon": "Grimmsnarl"
+      }
+     ]
+    },
+    {
+     "turn": 3,
+     "field": {
+      "trickRoom": true
+     },
+     "events": [
+      {
+       "type": "move",
+       "side": "own",
+       "pokemon": "Farigiraf",
+       "move": "Psíquico",
+       "targets": [
+        {
+         "side": "rival",
+         "pokemon": "Garchomp",
+         "hpBefore": 100,
+         "hpAfter": 64,
+         "damagePercent": 36
+        }
+       ]
+      },
+      {
+       "type": "move",
+       "side": "own",
+       "pokemon": "Incineroar",
+       "move": "Sorpresa",
+       "targets": [
+        {
+         "side": "rival",
+         "pokemon": "Latias",
+         "hpBefore": 65,
+         "hpAfter": 11,
+         "damagePercent": 54
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "turnLogNote": "Solo los momentos importantes: KO, golpes de 30 % o más, clima, campo, pantallas y control de velocidad.",
+   "individualAnalysis": {
+    "mainPoints": [
+     "Amenaza principal"
+    ],
+    "turningTurns": [],
+    "teamSelection": "good"
+   },
+   "keyDecisions": [
+    {
+     "turn": 3,
+     "type": "possible_missed_ko",
+     "own": "Incineroar",
+     "rival": "Latias",
+     "targetHpPercent": 65,
+     "used": "Sorpresa",
+     "observedDamagePercent": 54,
+     "alternative": "Golpe Mordaza",
+     "accuracyPercent": 100,
+     "movesFirst": "yes",
+     "estimatedDamagePercent": [
+      76,
+      90
+     ],
+     "certainty": "holds_for_all_common_sets",
+     "source": "calculated",
+     "assumption": "Calculado con 1 set habitual del rival. Sus puntos reales no se conocen."
+    }
+   ]
+  },
+  {
+   "ref": "P3",
+   "id": "ejempl2a",
+   "date": "2026-12-07T18:00:00.000Z",
+   "result": {
+    "value": "victory",
+    "source": "observed"
+   },
+   "regulation": {
+    "id": "M-D",
+    "source": "observed"
+   },
+   "format": {
+    "value": "doubles",
+    "source": "observed"
+   },
+   "matchType": null,
+   "recordedBy": "automatic_reader",
+   "team": {
+    "ref": "E1",
+    "name": "Equipo de ejemplo",
+    "version": "E1-V1",
+    "versionStatus": "exact"
+   },
+   "recordQuality": {
+    "score": 100,
+    "level": "alta",
+    "byCategory": {
+     "result": 100,
+     "pokemon": 100,
+     "moves": 100,
+     "hp": 100,
+     "turns": 100
+    },
+    "notes": [
+     "Resultado reconocido",
+     "Todos los Pokémon propios identificados",
+     "Todos los Pokémon rivales identificados",
+     "Todas las acciones leídas",
+     "Todo el daño atribuido",
+     "Turnos seguidos, sin saltos"
+    ]
+   },
+   "durationSeconds": 420,
+   "turns": 3,
+   "own": {
+    "lead": [
+     "Farigiraf",
+     "Incineroar"
+    ],
+    "pokemon": [
+     {
+      "pokemon": "Farigiraf",
+      "selection": "played",
+      "damageDealtPercent": 111,
+      "damageTakenPercent": 66
+     },
+     {
+      "pokemon": "Incineroar",
+      "selection": "played",
+      "knockouts": 1,
+      "damageDealtPercent": 133,
+      "damageTakenPercent": 55
+     },
+     {
+      "pokemon": "Rillaboom",
+      "selection": "unknown"
+     },
+     {
+      "pokemon": "Pelipper",
+      "selection": "unknown"
+     },
+     {
+      "pokemon": "Archaludon",
+      "selection": "unknown"
+     },
+     {
+      "pokemon": "Camerupt",
+      "selection": "unknown"
+     }
+    ]
+   },
+   "rival": {
+    "teamPreview": [
+     "Whimsicott",
+     "Garchomp",
+     "Tyranitar",
+     "Excadrill",
+     "Incineroar",
+     "Rillaboom"
+    ],
+    "lead": [
+     "Garchomp",
+     "Whimsicott"
+    ],
+    "pokemon": [
+     {
+      "pokemon": "Whimsicott",
+      "speciesId": "Whimsicott",
+      "moves": [
+       {
+        "name": "Fuerza Lunar",
+        "source": "observed"
+       },
+       {
+        "name": "Brillo Mágico",
+        "source": "estimated"
+       },
+       {
+        "name": "Energibola",
+        "source": "estimated"
+       },
+       {
+        "name": "Fachada",
+        "source": "estimated"
+       }
+      ],
+      "item": {
+       "value": "Vidasfera",
+       "source": "estimated"
+      },
+      "ability": {
+       "value": "Bromista",
+       "source": "estimated"
+      },
+      "nature": {
+       "value": "Fuerte",
+       "source": "estimated"
+      },
+      "statPoints": {
+       "value": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "source": "estimated"
+      },
+      "fainted": true
+     },
+     {
+      "pokemon": "Garchomp",
+      "speciesId": "Garchomp",
+      "moves": [
+       {
+        "name": "Gigaimpacto",
+        "source": "observed"
+       },
+       {
+        "name": "Colmillo Rayo",
+        "source": "observed"
+       },
+       {
+        "name": "Tierra Viva",
+        "source": "observed"
+       },
+       {
+        "name": "Golpe Aéreo",
+        "source": "estimated"
+       }
+      ],
+      "item": {
+       "value": "Vidasfera",
+       "source": "estimated"
+      },
+      "ability": {
+       "value": "Velo Arena",
+       "source": "estimated"
+      },
+      "nature": {
+       "value": "Fuerte",
+       "source": "estimated"
+      },
+      "statPoints": {
+       "value": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "source": "estimated"
+      }
+     },
+     {
+      "pokemon": "Tyranitar",
+      "speciesId": "Tyranitar",
+      "moves": [
+       {
+        "name": "Disparo Lodo",
+        "source": "observed"
+       },
+       {
+        "name": "Rayo Hielo",
+        "source": "observed"
+       },
+       {
+        "name": "Golpe Aéreo",
+        "source": "estimated"
+       },
+       {
+        "name": "Poder Pasado",
+        "source": "estimated"
+       }
+      ],
+      "item": {
+       "value": "Vidasfera",
+       "source": "estimated"
+      },
+      "ability": {
+       "value": "Chorro Arena",
+       "source": "estimated"
+      },
+      "nature": {
+       "value": "Fuerte",
+       "source": "estimated"
+      },
+      "statPoints": {
+       "value": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "source": "estimated"
+      }
+     }
+    ]
+   },
+   "strategies": {
+    "own": {
+     "used": [
+      "Prioridad"
+     ],
+     "unconfirmed": [],
+     "possible": [
+      "Espacio Raro",
+      "Viento Afín"
+     ]
+    },
+    "rival": {
+     "used": [
+      "Bajar velocidad"
+     ],
+     "unconfirmed": [],
+     "possible": [
+      "Espacio Raro",
+      "Viento Afín",
+      "Lluvia",
+      "Sol",
+      "Arena",
+      "Campo de Hierba",
+      "Campo de Niebla",
+      "Intimidación",
+      "Prioridad",
+      "Pantallas",
+      "Aguante y curación",
+      "Subir estadísticas"
+     ]
+    }
+   },
+   "turnLog": [
+    {
+     "turn": 1,
+     "events": [
+      {
+       "type": "enter",
+       "side": "own",
+       "pokemon": "Farigiraf"
+      },
+      {
+       "type": "enter",
+       "side": "own",
+       "pokemon": "Incineroar"
+      },
+      {
+       "type": "enter",
+       "side": "rival",
+       "pokemon": "Whimsicott"
+      },
+      {
+       "type": "enter",
+       "side": "rival",
+       "pokemon": "Garchomp"
+      },
+      {
+       "type": "move",
+       "side": "own",
+       "pokemon": "Farigiraf",
+       "move": "Psíquico",
+       "targets": [
+        {
+         "side": "rival",
+         "pokemon": "Whimsicott",
+         "hpBefore": 100,
+         "hpAfter": 55,
+         "damagePercent": 45
+        }
+       ]
+      },
+      {
+       "type": "move",
+       "side": "own",
+       "pokemon": "Incineroar",
+       "move": "Golpe Mordaza",
+       "targets": [
+        {
+         "side": "rival",
+         "pokemon": "Whimsicott",
+         "hpBefore": 55,
+         "hpAfter": 0,
+         "damagePercent": 55,
+         "fainted": true
+        }
+       ]
+      },
+      {
+       "type": "faint",
+       "side": "rival",
+       "pokemon": "Whimsicott"
+      },
+      {
+       "type": "enter",
+       "side": "rival",
+       "pokemon": "Tyranitar"
+      }
+     ]
+    },
+    {
+     "turn": 2,
+     "events": [
+      {
+       "type": "move",
+       "side": "own",
+       "pokemon": "Farigiraf",
+       "move": "Psíquico",
+       "targets": [
+        {
+         "side": "rival",
+         "pokemon": "Garchomp",
+         "hpBefore": 100,
+         "hpAfter": 68,
+         "damagePercent": 32
+        }
+       ]
+      },
+      {
+       "type": "move",
+       "side": "own",
+       "pokemon": "Incineroar",
+       "move": "Sorpresa",
+       "targets": [
+        {
+         "side": "rival",
+         "pokemon": "Tyranitar",
+         "hpBefore": 100,
+         "hpAfter": 70,
+         "damagePercent": 30
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "turn": 3,
+     "events": [
+      {
+       "type": "move",
+       "side": "own",
+       "pokemon": "Farigiraf",
+       "move": "Psíquico",
+       "targets": [
+        {
+         "side": "rival",
+         "pokemon": "Garchomp",
+         "hpBefore": 68,
+         "hpAfter": 34,
+         "damagePercent": 34
+        }
+       ]
+      },
+      {
+       "type": "move",
+       "side": "own",
+       "pokemon": "Incineroar",
+       "move": "Golpe Mordaza",
+       "targets": [
+        {
+         "side": "rival",
+         "pokemon": "Tyranitar",
+         "hpBefore": 70,
+         "hpAfter": 22,
+         "damagePercent": 48
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "turnLogNote": "Solo los momentos importantes: KO, golpes de 30 % o más, clima, campo, pantallas y control de velocidad.",
+   "individualAnalysis": {
+    "mainPoints": [
+     "Amenaza principal",
+     "Daño especial recibido"
+    ],
+    "turningTurns": [],
+    "teamSelection": "good"
+   }
+  },
+  {
+   "ref": "P2",
+   "id": "ejempl1a",
+   "date": "2026-12-06T18:00:00.000Z",
+   "result": {
+    "value": "defeat",
+    "source": "observed"
+   },
+   "regulation": {
+    "id": "M-D",
+    "source": "observed"
+   },
+   "format": {
+    "value": "doubles",
+    "source": "observed"
+   },
+   "matchType": null,
+   "recordedBy": "automatic_reader",
+   "team": {
+    "ref": "E1",
+    "name": "Equipo de ejemplo",
+    "version": "E1-V1",
+    "versionStatus": "exact"
+   },
+   "recordQuality": {
+    "score": 100,
+    "level": "alta",
+    "byCategory": {
+     "result": 100,
+     "pokemon": 100,
+     "moves": 100,
+     "hp": 100,
+     "turns": 100
+    },
+    "notes": [
+     "Resultado reconocido",
+     "Todos los Pokémon propios identificados",
+     "Todos los Pokémon rivales identificados",
+     "Todas las acciones leídas",
+     "Todo el daño atribuido",
+     "Turnos seguidos, sin saltos"
+    ]
+   },
+   "durationSeconds": 420,
+   "turns": 3,
+   "own": {
+    "lead": [
+     "Farigiraf",
+     "Incineroar"
+    ],
+    "pokemon": [
+     {
+      "pokemon": "Farigiraf",
+      "selection": "played",
+      "faintedOnTurn": 3,
+      "damageDealtPercent": 50,
+      "damageTakenPercent": 100
+     },
+     {
+      "pokemon": "Incineroar",
+      "selection": "played",
+      "damageDealtPercent": 67,
+      "damageTakenPercent": 69
+     },
+     {
+      "pokemon": "Rillaboom",
+      "selection": "played",
+      "damageDealtPercent": 0,
+      "damageTakenPercent": 0
+     },
+     {
+      "pokemon": "Pelipper",
+      "selection": "unknown"
+     },
+     {
+      "pokemon": "Archaludon",
+      "selection": "unknown"
+     },
+     {
+      "pokemon": "Camerupt",
+      "selection": "unknown"
+     }
+    ]
+   },
+   "rival": {
+    "teamPreview": [
+     "Pelipper",
+     "Archaludon",
+     "Basculegion",
+     "Rillaboom",
+     "Incineroar",
+     "Sinistcha"
+    ],
+    "lead": [
+     "Archaludon",
+     "Pelipper"
+    ],
+    "pokemon": [
+     {
+      "pokemon": "Pelipper",
+      "speciesId": "Pelipper",
+      "moves": [
+       {
+        "name": "Espacio Raro",
+        "source": "observed"
+       },
+       {
+        "name": "Bomba Germen",
+        "source": "observed"
+       },
+       {
+        "name": "Aire Afilado",
+        "source": "observed"
+       },
+       {
+        "name": "Acróbata",
+        "source": "estimated"
+       }
+      ],
+      "item": {
+       "value": "Vidasfera",
+       "source": "estimated"
+      },
+      "ability": {
+       "value": "Vista Lince",
+       "source": "estimated"
+      },
+      "nature": {
+       "value": "Fuerte",
+       "source": "estimated"
+      },
+      "statPoints": {
+       "value": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "source": "estimated"
+      }
+     },
+     {
+      "pokemon": "Archaludon",
+      "speciesId": "Archaludon",
+      "moves": [
+       {
+        "name": "Hiperrayo",
+        "source": "observed"
+       },
+       {
+        "name": "Doble Filo",
+        "source": "observed"
+       },
+       {
+        "name": "Demolición",
+        "source": "observed"
+       },
+       {
+        "name": "Esfera Aural",
+        "source": "estimated"
+       }
+      ],
+      "item": {
+       "value": "Vidasfera",
+       "source": "estimated"
+      },
+      "ability": {
+       "value": "Firmeza",
+       "source": "estimated"
+      },
+      "nature": {
+       "value": "Fuerte",
+       "source": "estimated"
+      },
+      "statPoints": {
+       "value": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "source": "estimated"
+      }
+     }
+    ]
+   },
+   "strategies": {
+    "own": {
+     "used": [
+      "Prioridad"
+     ],
+     "unconfirmed": [],
+     "possible": [
+      "Espacio Raro",
+      "Viento Afín"
+     ]
+    },
+    "rival": {
+     "used": [
+      "Espacio Raro"
+     ],
+     "unconfirmed": [],
+     "possible": [
+      "Viento Afín",
+      "Lluvia",
+      "Sol",
+      "Nieve",
+      "Campo de Hierba",
+      "Bajar velocidad",
+      "Redirección",
+      "Intimidación",
+      "Prioridad",
+      "Pantallas",
+      "Aguante y curación",
+      "Subir estadísticas"
+     ]
+    }
+   },
+   "turnLog": [
+    {
+     "turn": 1,
+     "events": [
+      {
+       "type": "enter",
+       "side": "own",
+       "pokemon": "Farigiraf"
+      },
+      {
+       "type": "enter",
+       "side": "own",
+       "pokemon": "Incineroar"
+      },
+      {
+       "type": "enter",
+       "side": "rival",
+       "pokemon": "Pelipper"
+      },
+      {
+       "type": "enter",
+       "side": "rival",
+       "pokemon": "Archaludon"
+      },
+      {
+       "type": "move",
+       "side": "rival",
+       "pokemon": "Pelipper",
+       "move": "Espacio Raro"
+      },
+      {
+       "type": "move",
+       "side": "rival",
+       "pokemon": "Archaludon",
+       "move": "Hiperrayo",
+       "targets": [
+        {
+         "side": "own",
+         "pokemon": "Farigiraf",
+         "hpBefore": 100,
+         "hpAfter": 45,
+         "damagePercent": 55
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "turn": 2,
+     "field": {
+      "trickRoom": true
+     },
+     "events": [
+      {
+       "type": "move",
+       "side": "rival",
+       "pokemon": "Pelipper",
+       "move": "Bomba Germen",
+       "targets": [
+        {
+         "side": "own",
+         "pokemon": "Farigiraf",
+         "hpBefore": 45,
+         "hpAfter": 6,
+         "damagePercent": 39
+        }
+       ]
+      },
+      {
+       "type": "move",
+       "side": "rival",
+       "pokemon": "Archaludon",
+       "move": "Doble Filo",
+       "targets": [
+        {
+         "side": "own",
+         "pokemon": "Incineroar",
+         "hpBefore": 100,
+         "hpAfter": 62,
+         "damagePercent": 38
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "turn": 3,
+     "field": {
+      "trickRoom": true
+     },
+     "events": [
+      {
+       "type": "move",
+       "side": "rival",
+       "pokemon": "Pelipper",
+       "move": "Aire Afilado",
+       "targets": [
+        {
+         "side": "own",
+         "pokemon": "Farigiraf",
+         "hpBefore": 6,
+         "hpAfter": 0,
+         "damagePercent": 6,
+         "fainted": true
+        }
+       ]
+      },
+      {
+       "type": "faint",
+       "side": "own",
+       "pokemon": "Farigiraf"
+      },
+      {
+       "type": "move",
+       "side": "rival",
+       "pokemon": "Archaludon",
+       "move": "Demolición",
+       "targets": [
+        {
+         "side": "own",
+         "pokemon": "Incineroar",
+         "hpBefore": 62,
+         "hpAfter": 31,
+         "damagePercent": 31
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "turnLogNote": "Solo los momentos importantes: KO, golpes de 30 % o más, clima, campo, pantallas y control de velocidad.",
+   "individualAnalysis": {
+    "mainPoints": [
+     "Amenaza principal",
+     "Daño físico recibido",
+     "Selección de los cuatro"
+    ],
+    "turningTurns": [
+     3
+    ],
+    "teamSelection": "improvable"
+   },
+   "keyDecisions": [
+    {
+     "turn": 3,
+     "type": "possible_missed_ko",
+     "own": "Farigiraf",
+     "rival": "Pelipper",
+     "targetHpPercent": 50,
+     "used": "Psíquico",
+     "observedDamagePercent": 0,
+     "alternative": "Psíquico",
+     "accuracyPercent": 100,
+     "movesFirst": "yes",
+     "estimatedDamagePercent": [
+      45,
+      84
+     ],
+     "certainty": "depends_on_roll_or_set",
+     "source": "calculated",
+     "assumption": "Calculado con 3 sets habituales del rival. Sus puntos reales no se conocen."
+    }
+   ]
+  },
+  {
+   "ref": "P1",
+   "id": "ejempl0a",
+   "date": "2026-12-05T18:00:00.000Z",
+   "result": {
+    "value": "victory",
+    "source": "observed"
+   },
+   "regulation": {
+    "id": "M-D",
+    "source": "observed"
+   },
+   "format": {
+    "value": "doubles",
+    "source": "observed"
+   },
+   "matchType": null,
+   "recordedBy": "automatic_reader",
+   "team": {
+    "ref": "E1",
+    "name": "Equipo de ejemplo",
+    "version": "E1-V1",
+    "versionStatus": "exact"
+   },
+   "recordQuality": {
+    "score": 100,
+    "level": "alta",
+    "byCategory": {
+     "result": 100,
+     "pokemon": 100,
+     "moves": 100,
+     "hp": 100,
+     "turns": 100
+    },
+    "notes": [
+     "Resultado reconocido",
+     "Todos los Pokémon propios identificados",
+     "Todos los Pokémon rivales identificados",
+     "Todas las acciones leídas",
+     "Todo el daño atribuido",
+     "Turnos seguidos, sin saltos"
+    ]
+   },
+   "durationSeconds": 420,
+   "turns": 3,
+   "own": {
+    "lead": [
+     "Farigiraf",
+     "Incineroar"
+    ],
+    "pokemon": [
+     {
+      "pokemon": "Farigiraf",
+      "selection": "played",
+      "damageDealtPercent": 96,
+      "damageTakenPercent": 45
+     },
+     {
+      "pokemon": "Incineroar",
+      "selection": "played",
+      "knockouts": 1,
+      "damageDealtPercent": 100,
+      "damageTakenPercent": 32
+     },
+     {
+      "pokemon": "Rillaboom",
+      "selection": "unknown"
+     },
+     {
+      "pokemon": "Pelipper",
+      "selection": "unknown"
+     },
+     {
+      "pokemon": "Archaludon",
+      "selection": "unknown"
+     },
+     {
+      "pokemon": "Camerupt",
+      "selection": "unknown"
+     }
+    ]
+   },
+   "rival": {
+    "teamPreview": [
+     "Latias",
+     "Grimmsnarl",
+     "Garchomp",
+     "Sylveon",
+     "Torkoal",
+     "Hatterene"
+    ],
+    "lead": [
+     "Grimmsnarl",
+     "Latias"
+    ],
+    "pokemon": [
+     {
+      "pokemon": "Latias",
+      "speciesId": "Latias",
+      "moves": [
+       {
+        "name": "Buceo",
+        "source": "observed"
+       },
+       {
+        "name": "Rayo",
+        "source": "observed"
+       },
+       {
+        "name": "Garra Dragón",
+        "source": "observed"
+       },
+       {
+        "name": "Golpe Aéreo",
+        "source": "estimated"
+       }
+      ],
+      "item": {
+       "value": "Vidasfera",
+       "source": "estimated"
+      },
+      "ability": {
+       "value": "Levitación",
+       "source": "calculated"
+      },
+      "nature": {
+       "value": "Fuerte",
+       "source": "estimated"
+      },
+      "statPoints": {
+       "value": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "source": "estimated"
+      }
+     },
+     {
+      "pokemon": "Grimmsnarl",
+      "speciesId": "Grimmsnarl",
+      "moves": [
+       {
+        "name": "Gigaimpacto",
+        "source": "observed"
+       },
+       {
+        "name": "Puño Certero",
+        "source": "observed"
+       },
+       {
+        "name": "Buena Baza",
+        "source": "estimated"
+       },
+       {
+        "name": "Mordisco",
+        "source": "estimated"
+       }
+      ],
+      "item": {
+       "value": "Vidasfera",
+       "source": "estimated"
+      },
+      "ability": {
+       "value": "Bromista",
+       "source": "estimated"
+      },
+      "nature": {
+       "value": "Fuerte",
+       "source": "estimated"
+      },
+      "statPoints": {
+       "value": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "source": "estimated"
+      },
+      "fainted": true
+     },
+     {
+      "pokemon": "Garchomp",
+      "speciesId": "Garchomp",
+      "moves": [
+       {
+        "name": "Golpe Aéreo",
+        "source": "estimated"
+       },
+       {
+        "name": "Mordisco",
+        "source": "estimated"
+       },
+       {
+        "name": "Golpe Cuerpo",
+        "source": "estimated"
+       },
+       {
+        "name": "Vasto Impacto",
+        "source": "estimated"
+       }
+      ],
+      "item": {
+       "value": "Vidasfera",
+       "source": "estimated"
+      },
+      "ability": {
+       "value": "Velo Arena",
+       "source": "estimated"
+      },
+      "nature": {
+       "value": "Fuerte",
+       "source": "estimated"
+      },
+      "statPoints": {
+       "value": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "source": "estimated"
+      }
+     }
+    ]
+   },
+   "strategies": {
+    "own": {
+     "used": [],
+     "unconfirmed": [],
+     "possible": [
+      "Espacio Raro",
+      "Viento Afín",
+      "Prioridad"
+     ]
+    },
+    "rival": {
+     "used": [],
+     "unconfirmed": [],
+     "possible": [
+      "Espacio Raro",
+      "Viento Afín",
+      "Lluvia",
+      "Sol",
+      "Arena",
+      "Campo Psíquico",
+      "Campo de Niebla",
+      "Bajar velocidad",
+      "Prioridad",
+      "Pantallas",
+      "Aguante y curación",
+      "Subir estadísticas"
+     ]
+    }
+   },
+   "turnLog": [
+    {
+     "turn": 1,
+     "events": [
+      {
+       "type": "enter",
+       "side": "own",
+       "pokemon": "Farigiraf"
+      },
+      {
+       "type": "enter",
+       "side": "own",
+       "pokemon": "Incineroar"
+      },
+      {
+       "type": "enter",
+       "side": "rival",
+       "pokemon": "Latias"
+      },
+      {
+       "type": "enter",
+       "side": "rival",
+       "pokemon": "Grimmsnarl"
+      },
+      {
+       "type": "move",
+       "side": "own",
+       "pokemon": "Farigiraf",
+       "move": "Psíquico",
+       "targets": [
+        {
+         "side": "rival",
+         "pokemon": "Latias",
+         "hpBefore": 100,
+         "hpAfter": 68,
+         "damagePercent": 32
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "turn": 2,
+     "events": [
+      {
+       "type": "move",
+       "side": "own",
+       "pokemon": "Farigiraf",
+       "move": "Psíquico",
+       "targets": [
+        {
+         "side": "rival",
+         "pokemon": "Latias",
+         "hpBefore": 68,
+         "hpAfter": 33,
+         "damagePercent": 35
+        }
+       ]
+      },
+      {
+       "type": "move",
+       "side": "own",
+       "pokemon": "Incineroar",
+       "move": "Envite Ígneo",
+       "targets": [
+        {
+         "side": "rival",
+         "pokemon": "Grimmsnarl",
+         "hpBefore": 78,
+         "hpAfter": 42,
+         "damagePercent": 36
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "turn": 3,
+     "events": [
+      {
+       "type": "move",
+       "side": "own",
+       "pokemon": "Incineroar",
+       "move": "Envite Ígneo",
+       "targets": [
+        {
+         "side": "rival",
+         "pokemon": "Grimmsnarl",
+         "hpBefore": 42,
+         "hpAfter": 0,
+         "damagePercent": 42,
+         "fainted": true
+        }
+       ]
+      },
+      {
+       "type": "faint",
+       "side": "rival",
+       "pokemon": "Grimmsnarl"
+      }
+     ]
+    }
+   ],
+   "turnLogNote": "Solo los momentos importantes: KO, golpes de 30 % o más, clima, campo, pantallas y control de velocidad.",
+   "keyDecisions": [
+    {
+     "turn": 2,
+     "type": "possible_missed_ko",
+     "own": "Incineroar",
+     "rival": "Latias",
+     "targetHpPercent": 68,
+     "used": "Envite Ígneo",
+     "observedDamagePercent": 0,
+     "alternative": "Golpe Mordaza",
+     "accuracyPercent": 100,
+     "movesFirst": "no",
+     "estimatedDamagePercent": [
+      76,
+      90
+     ],
+     "certainty": "holds_for_all_common_sets",
+     "source": "calculated",
+     "assumption": "Calculado con 1 set habitual del rival. Sus puntos reales no se conocen."
+    }
+   ]
+  }
+ ],
+ "limitations": [
+  "Solo hay 6 partidas con resultado: cualquier porcentaje es orientativo.",
+  "Los puntos, la naturaleza y a menudo el objeto del rival no se ven en el juego: si aparecen, son estimados.",
+  "Que un Pokémon no apareciera no demuestra que no se eligiera."
+ ],
+ "fieldDefinitions": {
+  "source": "Origen de cada dato: observed (visto en pantalla), confirmed_by_user (corregido por el jugador), entered_by_user (escrito por el jugador), calculated (reglas o calculadora), inferred (deducido de lo que pasó), estimated (lo más usado en ese Pokémon, NO visto), unknown (no se sabe). No trates estimated ni inferred como hechos.",
+  "null": "null significa desconocido. Nunca significa cero.",
+  "hp": "La vida y el daño van en porcentaje de la vida total del Pokémon (0-100).",
+  "winRatePercent": "Victorias / (victorias + derrotas + empates) × 100, sobre las partidas con resultado conocido.",
+  "confidenceInterval95": "Intervalo de Wilson al 95 % de ese porcentaje. Si es ancho, hay pocas partidas.",
+  "sampleLevel": "nula: 1-4 partidas, datos insuficientes. baja: 5-9, tendencia inicial. media: 10-19, tendencia orientativa. alta: 20 o más. No es significación estadística.",
+  "quality": "Calidad del registro del lector, de 0 a 100, según lo que se pudo comprobar. No es la probabilidad de que el lector acierte.",
+  "statPoints": "Puntos de estadísticas de Pokémon Champions: de 0 a 32 por estadística y 66 en total, en el orden PS, Ataque, Defensa, Ataque Especial, Defensa Especial, Velocidad. No son EV ni IV.",
+  "selection": "played: entró al campo. chosen: lo eligió, pero no se sabe si entró. not_chosen: se vieron los otros cuatro. unknown: no apareció, y eso NO demuestra que no se eligiera.",
+  "strategies": "used: se vio usar. unconfirmed: pudo ser, sin confirmar. possible: solo por los Pokémon que lleva; no demuestra que se usara.",
+  "refs": "P1, P2… identifican partidas; E1, E2… equipos; E1-V1… versiones. Cita estas referencias y el turno (T3) como evidencia."
+ }
+}

@@ -124,7 +124,7 @@ test('siempre hay de 3 a 5 claves y ninguna frase sale rota',()=>{
  const a=ctx.analiza(jugada());assert(a.claves.length>=3&&a.claves.length<=5,String(a.claves.length));assert(!/undefined|NaN|null/.test([...a.claves.map(c=>c.titulo+c.txt),...a.mal.map(x=>x.txt),...a.bien.map(x=>x.txt),...a.resumen,...a.fiable,...a.claveT.flatMap(x=>[...x.hechos,x.alt])].join(' ')))
 });
 test('la partida guarda el fallo y los PS distintos al pasarla a otro dispositivo',async()=>{
- const p=jugada(),u=await ctx.Partidas.enlace([p]),[q]=await ctx.Partidas.abre(u);assert.equal(q.ev.filter(e=>e.f&&e.q==='m').length,p.ev.filter(e=>e.f&&e.q==='m').length);assert.equal(q.ev.length,p.ev.length);assert.equal(ctx.Partidas.mete([q]).length,1)
+ const p=jugada(),u=await ctx.Partidas.enlace([p]),[q]=await ctx.Partidas.abre(u);assert.equal(q.ev.filter(e=>e.f&&e.q==='m').length,p.ev.filter(e=>e.f&&e.q==='m').length);assert.equal(q.ev.length,p.ev.length);const r=await ctx.Partidas.mete([q]);assert.equal(r.nuevas.length,1);assert.equal(r.nuevas[0].p.ev.length,p.ev.length)
 });
 // El daño del panel cuenta todo lo que hay en el campo: cada efecto cambia el golpe en la proporción del juego (con un poco de margen por el redondeo)
 test('el clima, los campos, las pantallas, Refuerzo, los cambios y la quemadura cambian el daño lo que toca',()=>{
