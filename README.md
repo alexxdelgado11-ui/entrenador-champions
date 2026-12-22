@@ -10,6 +10,7 @@ Para cambiar los datos, lee [ACTUALIZAR.md](ACTUALIZAR.md). Para comprobar que e
 |---|---|
 | `datos/` | Lo que cambia: novedades, equipos y sets |
 | `juego/` | Datos del juego, lista de imágenes (`imagenes.js`), motor de daño y textos en inglés |
+| `storage-partidas.js`, `coach-*.js` | Partidas guardadas, estadísticas y Coach IA. Lee [docs/COACH.md](docs/COACH.md) |
 | `fuentes/` | Letras Lexend y Unbounded |
 | `estilos.css` | Estilos base de todas las páginas |
 | `pagina.css` | Estilos de la página principal, por secciones; el orden importa (lo de abajo manda) |

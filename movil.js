@@ -131,7 +131,7 @@ async function leeGrabacion({f,z,mete,abre,esc,teams,M,...o}){
   }
   panel.fin();suelta();if(!$('#lg-p'))return;
   // El mismo vídeo da siempre el mismo nombre: subirlo dos veces no duplica la partida
-  partidas.forEach((p,i)=>{p.vi=1;p.id='v'+(f.size%2176782336).toString(36).padStart(6,'0')+Math.round(dur*10).toString(36)+i});const l=mete(partidas);
+  partidas.forEach((p,i)=>{p.vi=1;p.id='v'+(f.size%2176782336).toString(36).padStart(6,'0')+Math.round(dur*10).toString(36)+i});const r=await mete(partidas);if(r.mal){fin('No se ha podido guardar','Haz sitio en Almacenamiento, dentro de Partidas, y vuelve a leer el vídeo.');return}
   if(partidas.length===1)abre(partidas[0].id);else if(partidas.length)abre('');else fin('No he encontrado ninguna partida','Comprueba que en el vídeo se ve el combate entero y que el juego está en español.')
  }catch(e){console.error(e);panel?.fin();suelta();const q={video:['No puedo abrir ese vídeo','Prueba a grabarlo otra vez con la grabadora del propio móvil.'],forma:['Esa pantalla todavía no se puede leer','Funciona con las grabaciones de un móvil o de la Switch. Las de tablet, todavía no.'],pequeno:['El vídeo se ve demasiado pequeño','No se pueden leer los textos. Sube el vídeo original, sin pasarlo por WhatsApp ni recortarlo.'],combate:['No encuentro el combate en el vídeo','Tienen que verse las barras de vida de los dos equipos. Comprueba que es la grabación del combate y que no está recortada.'],red:['No se ha podido cargar el lector','Hace falta internet la primera vez. Prueba otra vez.']}[e.message]||['Algo ha fallado al leer el vídeo','Prueba otra vez. Si vuelve a pasar, avísame desde «Enviar un fallo».'];if(z.isConnected)fin(...q)}
 }

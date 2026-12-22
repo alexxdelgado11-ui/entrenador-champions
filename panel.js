@@ -319,9 +319,9 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
   cierra();[0,1].forEach(n=>de(n).forEach((r,i)=>{if(r?.s&&r.campo&&r.ps<=0&&!r.ko){r.ko=true;log('k',{w:WQ(n,i)})}}));fotoTurno();
   const k=[0,1].map(n=>de(n).filter(r=>r?.ko).length);res||=k[1]>3&&k[0]<4?'G':k[0]>3&&k[1]<4?'P':'';
   const set=(r,x,o)=>({s:r.s,i:r.i||x.i,a:x.a,n:x.n,m:x.m.filter(Boolean),p:x.p,v:[...r.vistos],...o});
-  const p={v:1,id:R.id,ts:R.ts,dur:Math.round((ahora()-R.ts)/1000),res,...(R.ret?{ret:1}:{}),reg:M.reg,eq:miEquipo()?.name||'',
-   yo:E.yo.map(r=>{if(!r?.s)return null;const x=setMio({...r,gasta:false});return set(r,x,{pt:x.puntos?1:0,rl:x.real?1:0,...(x.difPS?{dp:x.difPS}:{})})}),
-   riv:E.riv.map(r=>{if(!r?.s)return null;if(!r.campo)return {s:r.s,v:[]};const x=setRival({...r,gasta:false});return set(r,x,{ic:r.i!==undefined?1:0,ob:r.obs?.length||0})}),
+  const p={v:1,id:R.id,ts:R.ts,dur:Math.round((ahora()-R.ts)/1000),res,...(R.ret?{ret:1}:{}),...(R.cg?{cg:R.cg}:{}),reg:M.reg,eq:miEquipo()?.name||'',
+   yo:E.yo.map(r=>{if(!r?.s)return null;const x=setMio({...r,gasta:false});return set(r,x,{pt:x.puntos?1:0,rl:x.real?1:0,du:x.du,...(x.difPS?{dp:x.difPS}:{})})}),
+   riv:E.riv.map(r=>{if(!r?.s)return null;if(!r.campo)return {s:r.s,v:[]};const x=setRival({...r,gasta:false});return set(r,x,{ic:r.i!==undefined?1:0,ob:r.obs?.length||0,...(r.a?{ac:1}:{})})}),
    ev:R.ev.map(({id,...e})=>e),tu:R.tu};
   E.hecho=ahora();E.reg=null;entrega(p)
  }
@@ -1088,7 +1088,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
  // En cuanto se lee otra, sale con lo que ya sabía. Lo que no se vio cuenta como turno a ciegas
  const vigila=setInterval(()=>{
   if(fin)return;const a=Date.now();if((!es||es.readyState===2||a-ultAviso>45000)&&!vuelve)otraVez();
-  if(a-ultHecha<20000||viejo)return;viejo=true;E.ciego=true;aviso=CALLA;pinta()},5000);
+  if(a-ultHecha<20000||viejo)return;viejo=true;E.ciego=true;if(E.reg)E.reg.cg=(E.reg.cg||0)+1;aviso=CALLA;pinta()},5000);
  // La conexión se vuelve a crear con esperas crecientes: 1, 2, 4… hasta 30 s
  function otraVez(){es?.close();vuelve=setTimeout(()=>{vuelve=0;if(!fin)conecta()},Math.min(30000,1000*2**intentos++))}
  function recuerda(q){
