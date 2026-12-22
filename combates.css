@@ -2714,23 +2714,6 @@ html.ar-inmersivo main {
 #arena .ar-cond.suyo {
   border-color: #ff8f8f;
 }
-/* Campo ancho: tu rival arriba a la izquierda y tú abajo a la derecha, lejos de los Pokémon. */
-@container campo (min-aspect-ratio: 145/100) {
-  #arena .ar-huds {
-    width: min(47%, 470px);
-  }
-  #arena .ar-huds-r {
-    right: auto;
-  }
-  #arena .ar-huds-p {
-    left: auto;
-  }
-  #arena .ar-condiciones {
-    right: auto;
-    width: min(47%, 470px);
-    justify-content: flex-start;
-  }
-}
 @container campo (min-width: 640px) {
   #arena .ar-placa {
     padding: 7px 12px;
@@ -2765,6 +2748,23 @@ html.ar-inmersivo main {
   }
   #arena :is(.ar-ordena, .ar-actua, .ar-diana-si) .ar-anillo-s {
     --an: 170px;
+  }
+}
+/* Campo ancho: tu rival arriba a la izquierda y tú abajo a la derecha, lejos de los Pokémon. */
+@container campo (min-aspect-ratio: 145/100) {
+  #arena .ar-huds {
+    width: min(47%, 470px);
+  }
+  #arena .ar-huds-r {
+    right: auto;
+  }
+  #arena .ar-huds-p {
+    left: auto;
+  }
+  #arena .ar-condiciones {
+    right: auto;
+    width: min(47%, 470px);
+    justify-content: flex-start;
   }
 }
 @container campo (max-height: 250px) {
