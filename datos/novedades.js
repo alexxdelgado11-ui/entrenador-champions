@@ -21,41 +21,41 @@
 window.NOVEDADES = {
 
  /* 1. FECHA Y REGULACIÓN. Cambia la fecha cada vez que actualices. */
- actualizado: "2026-12-21",
+ actualizado: "2026-12-22",
  regulacion: "M-D",
 
  /* 2. LOS MÁS USADOS. De más a menos: ["Pokémon", % de equipos que lo llevan, % de victorias] */
  masUsados: {
-  fecha: "2026-12-21",
-  muestra: 82782, /* cuántos equipos se han contado */
+  fecha: "2026-12-22",
+  muestra: 88924, /* cuántos equipos se han contado */
   fuente: "Agent Rotom",
   enlace: "https://agentrotom.com/pokemon",
   lista: [
-   ["Rillaboom", 59.5, null],
-   ["Sneasler", 49.8, null],
-   ["Basculegion", 37.4, null],
-   ["Incineroar", 33.7, null],
-   ["Salamence", 28.3, null],
-   ["Floette-Eternal", 27.8, null],
-   ["Heatran", 24.2, null],
-   ["Raichu", 19.6, null],
-   ["Whimsicott", 17.7, null],
-   ["Kingambit", 17.6, null],
-   ["Primarina", 17.4, null],
+   ["Rillaboom", 59.2, null],
+   ["Sneasler", 50.2, null],
+   ["Basculegion", 37.8, null],
+   ["Incineroar", 34.0, null],
+   ["Salamence", 28.6, null],
+   ["Floette-Eternal", 28.2, null],
+   ["Heatran", 23.7, null],
+   ["Raichu", 19.5, null],
+   ["Kingambit", 17.9, null],
+   ["Whimsicott", 17.5, null],
    ["Garchomp", 17.1, null],
-   ["Staraptor", 14.7, null],
-   ["Regidrago", 14.4, null],
-   ["Froslass", 14.4, null],
-   ["Charizard", 13.8, null],
+   ["Primarina", 17.1, null],
+   ["Staraptor", 14.4, null],
+   ["Regidrago", 14.2, null],
+   ["Froslass", 14.1, null],
+   ["Charizard", 14.0, null],
    ["Farigiraf", 13.5, null],
-   ["Gholdengo", 13.1, null],
-   ["Regieleki", 12.4, null],
-   ["Archaludon", 8.4, null],
-   ["Indeedee-F", 7.7, null],
-   ["Pelipper", 7.1, null],
-   ["Sylveon", 6, null],
-   ["Tyranitar", 5.8, null],
-   ["Excadrill", 5.3, null]
+   ["Gholdengo", 13.0, null],
+   ["Regieleki", 12.1, null],
+   ["Archaludon", 8.5, null],
+   ["Indeedee-F", 7.8, null],
+   ["Pelipper", 7.2, null],
+   ["Sylveon", 6.2, null],
+   ["Tyranitar", 5.7, null],
+   ["Excadrill", 5.1, null]
   ]
  },
 
@@ -82,12 +82,12 @@ window.NOVEDADES = {
  paises: [
   { pais: "Japón", resumen: "En Japón mandan Rillaboom, Sneasler y Heatran, con Primarina ya entre los cinco más usados y la lluvia volviendo. Kotori ganó el torneo del viernes con Mega Raichu Y, Dragonite y Kingambit.", resumen_en: "In Japan Rillaboom, Sneasler and Heatran lead, with Primarina now top five and rain coming back. Kotori won the Friday tournament with Mega Raichu Y, Dragonite and Kingambit.", pokemon: ["Rillaboom", "Sneasler", "Heatran", "Primarina", "Raichu"], fecha: "2026-12-20", fuente: "PTCGP Hub", enlace: "https://ptcgphub.com/champions/tournaments/6b20686c0b0fde77631de291/" },
   { pais: "Estados Unidos", resumen: "Estados Unidos aporta volumen y variedad. El 19 de diciembre braydenthe fue segundo en el METAVGC Arena #8 y LuBum segundo en el torneo del viernes con nieve de Mega Froslass.", resumen_en: "The United States brings volume and variety. On 19 December braydenthe finished second at METAVGC Arena #8 and LuBum second at the Friday tournament with Mega Froslass snow.", pokemon: ["Staraptor", "Raichu", "Froslass", "Regieleki", "Basculegion"], fecha: "2026-12-20", fuente: "crob.at", enlace: "https://crob.at/eOXmjs" },
-  { pais: "Brasil", resumen: "Brasil sigue con brackets online grandes y equipos distintos: el 19 de diciembre Pingualdo llegó al top del METAVGC Arena #8 con Espacio Raro de Zangoose y Mega Mawile, algo que no se ve casi nunca.", resumen_en: "Brazil keeps running big online brackets with different teams: on 19 December Pingualdo reached the METAVGC Arena #8 top with Zangoose and Mega Mawile Trick Room, something almost never seen.", pokemon: ["Zangoose", "Mawile", "Farigiraf", "Heatran", "Basculegion"], fecha: "2026-12-20", fuente: "crob.at", enlace: "https://crob.at/Hh7pa1" },
+  { pais: "Brasil", resumen: "Brasil ganó el RookideeVGC Qualifier del 21 de diciembre: Kaique Amorim quedó primero entre 67 jugadores con Regirock que se sube la Defensa y pega con Plancha Corporal tras el campo de hierba de Rillaboom, y LpZ fue cuarto.", resumen_en: "Brazil won the 21 December RookideeVGC Qualifier: Kaique Amorim finished first of 67 players with Regirock boosting its Defense and hitting with Body Press behind Rillaboom's Grassy Terrain, and LpZ came fourth.", pokemon: ["Regirock", "Rillaboom", "Raichu", "Floette-Eternal", "Basculegion"], fecha: "2026-12-21", fuente: "crob.at", enlace: "https://crob.at/tournaments/rookideevgc-qualifier-prize-shiny-incineroar-b351590c" },
   { pais: "España", resumen: "España metió a Aro en el top del METAVGC Arena #8 del 19 de diciembre, sexto con Espacio Raro y Mega Camerupt, el mismo día de la final ESM en Madrid. Begonia17 ya había sido segundo en Londres el 17.", resumen_en: "Spain put Aro in the top of the 19 December METAVGC Arena #8, sixth with Trick Room and Mega Camerupt, on the same day as the ESM final in Madrid. Begonia17 had already finished second in London on the 17th.", pokemon: ["Camerupt", "Farigiraf", "Primarina", "Raichu", "Rillaboom"], fecha: "2026-12-20", fuente: "crob.at", enlace: "https://crob.at/fdhfRh" },
   { pais: "Italia", resumen: "Italia ganó el torneo grande del 19 de diciembre: Tzegu se llevó el METAVGC Arena #8, de 72 jugadores, con arena de Mega Tyranitar y Excadrill. Francesco Pardini sigue explicando la M-D casi a diario.", resumen_en: "Italy won the big 19 December tournament: Tzegu took the 72-player METAVGC Arena #8 with Mega Tyranitar and Excadrill sand. Francesco Pardini keeps explaining M-D almost daily.", pokemon: ["Tyranitar", "Excadrill", "Staraptor", "Milotic", "Gholdengo"], fecha: "2026-12-20", fuente: "crob.at", enlace: "https://crob.at/AZYXMO" },
-  { pais: "Francia", resumen: "Francia tiene la escena local presencial más densa de Europa. El 18 de diciembre Cfoowl ganó el Champions Collective #21 con arena: Mega Tyranitar, Excadrill y Mega Staraptor.", resumen_en: "France has Europe's densest local in-person scene. On 18 December Cfoowl won Champions Collective #21 with sand: Mega Tyranitar, Excadrill and Mega Staraptor.", pokemon: ["Tyranitar", "Excadrill", "Staraptor", "Gholdengo", "Milotic"], fecha: "2026-12-19", fuente: "PTCGP Hub", enlace: "https://ptcgphub.com/champions/tournaments/6b180d6110f9412be58b899a/" },
-  { pais: "Alemania", resumen: "Alemania es el mejor laboratorio semanal de Europa: el Alpensee Tour y el Kampfstube juegan a mejor de tres con equipos públicos. El 18 de diciembre Leon000 ganó el Crown Fight #95, de 77 jugadores, con sol y Floette Eterna.", resumen_en: "Germany is Europe's best weekly laboratory: the Alpensee Tour and Kampfstube play best-of-three with public teams. On 18 December Leon000 won the 77-player Crown Fight #95 with sun and Eternal Floette.", pokemon: ["Charizard", "Floette-Eternal", "Whimsicott", "Garchomp", "Basculegion"], fecha: "2026-12-19", fuente: "ChampDex", enlace: "https://champdex.com/meta/tournaments/6ac969448a8383117e3e816c" },
-  { pais: "Reino Unido", resumen: "Reino Unido tiene su torneo online semanal en Londres y acoge el Internacional de Europa. El 17 de diciembre IbrahimM ganó esa edición, de 53 jugadores, con Regidrago, Mega Metagross e Indeedee hembra en campo psíquico, y j29reborn quedó cuarto.", resumen_en: "The United Kingdom has its weekly online tournament in London and hosts the Europe International. On 17 December IbrahimM won that 53-player edition with Regidrago, Mega Metagross and Indeedee-F in Psychic Terrain, and j29reborn finished fourth.", pokemon: ["Regidrago", "Metagross", "Indeedee-F", "Quaquaval", "Talonflame"], fecha: "2026-12-18", fuente: "Pokémon Helper", enlace: "https://pokemonhelper.com/en/news/2026-12-17-london-corviknights-vgc-weekly-tour-26-reg-m-d-7470ff-results" },
+  { pais: "Francia", resumen: "Francia sigue con su semanal Champions Collective: en la edición 22, del 21 de diciembre y 56 jugadores, ganó BlankoLOGEL con Mega Raichu Y, Farigiraf y Mega Staraptor. Antes, Cfoowl había ganado la 21 con arena.", resumen_en: "France keeps its Champions Collective weekly going: BlankoLOGEL won edition 22 on 21 December, with 56 players, using Mega Raichu Y, Farigiraf and Mega Staraptor. Cfoowl had won edition 21 with sand.", pokemon: ["Raichu", "Farigiraf", "Staraptor", "Heatran", "Rillaboom"], fecha: "2026-12-21", fuente: "Pikalytics", enlace: "https://www.pikalytics.com/tournaments/limitless/champions-collective-22-546bc6" },
+  { pais: "Alemania", resumen: "Alemania colocó a KaitoKunnnnn sexto en el RookideeVGC Qualifier del 21 de diciembre, con Mega Raichu Y y Mega Floette. Su laboratorio semanal sigue siendo el Alpensee Tour y el Kampfstube, a mejor de tres con equipos públicos.", resumen_en: "Germany placed KaitoKunnnnn sixth at the 21 December RookideeVGC Qualifier with Mega Raichu Y and Mega Floette. Its weekly laboratory remains the Alpensee Tour and Kampfstube, best-of-three with public teams.", pokemon: ["Raichu", "Floette-Eternal", "Volcarona", "Basculegion", "Incineroar"], fecha: "2026-12-21", fuente: "crob.at", enlace: "https://crob.at/tournaments/rookideevgc-qualifier-prize-shiny-incineroar-b351590c" },
+  { pais: "Reino Unido", resumen: "Reino Unido metió a leafbeef octavo en el RookideeVGC Qualifier del 21 de diciembre, con Mega Lucario Z y Mega Salamence. Su semanal de Londres lo ganó IbrahimM el 17 con Regidrago y Mega Metagross en campo psíquico.", resumen_en: "The United Kingdom placed leafbeef eighth at the 21 December RookideeVGC Qualifier with Mega Lucario Z and Mega Salamence. IbrahimM won its London weekly on the 17th with Regidrago and Mega Metagross in Psychic Terrain.", pokemon: ["Lucario", "Salamence", "Kingambit", "Basculegion", "Rillaboom"], fecha: "2026-12-21", fuente: "crob.at", enlace: "https://crob.at/tournaments/rookideevgc-qualifier-prize-shiny-incineroar-b351590c" },
   { pais: "Corea del Sur", resumen: "Corea mezcla individuales y dobles en los mismos eventos locales y su mercado móvil es enorme, así que lo que se pone de moda allí puede tardar en verse fuera por el idioma. Su torneo de selección lo ganó HyungJun Kwon con Mega Raichu Y y Mega Camerupt en Espacio Raro.", resumen_en: "South Korea mixes singles and doubles at the same local events and its mobile market is huge, so trends there can take time to surface elsewhere because of the language. HyungJun Kwon won its selection tournament with Mega Raichu Y and Mega Camerupt in Trick Room.", pokemon: ["Raichu", "Camerupt"], fecha: "2026-12-17", fuente: "Pokémon Helper", enlace: "https://www.pokemonhelper.com/en/news/2026-11-22-2026-476030-results" },
   { pais: "Taiwán", resumen: "Taiwán aporta la Sheep Cup, el torneo asiático a mejor de tres más accesible desde fuera, y resultados de Asia antes de que Europa despierte. En la edición M-D ganó AKImain con arena: Tyranitar, Excadrill, Gholdengo, Milotic, Sinistcha y Staraptor.", resumen_en: "Taiwan brings the Sheep Cup, the most accessible Asian best-of-three tournament from outside, and Asian results before Europe wakes up. AKImain won the M-D edition with sand: Tyranitar, Excadrill, Gholdengo, Milotic, Sinistcha and Staraptor.", pokemon: ["Tyranitar", "Excadrill", "Gholdengo", "Milotic"], fecha: "2026-12-17", fuente: "Pokémon Helper", enlace: "https://pokemonhelper.com/en/news/2026-12-13-sheep-cup16reg-m-dtwd600-to-1st-4d233d-results" },
   { pais: "Latinoamérica", resumen: "Latinoamérica tiene calendario propio de torneos oficiales y de comunidad, con México como una de sus escenas fuertes y el Regional de Puebla con 333 jugadores Masters. Perú fue subcampeón Senior del Mundial y finalista en Puebla.", resumen_en: "Latin America has its own calendar of official and community tournaments, with Mexico as one of its strong scenes and the Puebla Regional drawing 333 Masters players. Peru was Senior Worlds runner-up and a Puebla finalist.", pokemon: ["Rillaboom", "Sneasler", "Heatran"], fecha: "2026-12-17", fuente: "LatAm VGC Hub", enlace: "https://latam-vgc-hub.canolabs.dev/calendar?status=completed&season=2027&tier=official&country=MX" }
@@ -163,11 +163,18 @@ window.NOVEDADES = {
   { nombre: "Zero2RioVGC", enlace: "https://www.twitch.tv/zero2riovgc", pais: "Brasil" },
   { nombre: "Gabsplaying", enlace: "https://www.twitch.tv/gabsplaying", pais: "" },
   { nombre: "PixeLord03 (Kick)", enlace: "https://kick.com/pixelord03", pais: "" },
-  { nombre: "Gabsplaying (Kick)", enlace: "https://kick.com/gabsplaying", pais: "" }, { nombre: "パデック", pais: "Japón" }, { nombre: "しんしんトレーナー", pais: "Japón" }, { nombre: "アルカナ / alcana", pais: "Japón" }, { nombre: "いろっちゃんねる", pais: "Japón" }
+  { nombre: "Gabsplaying (Kick)", enlace: "https://kick.com/gabsplaying", pais: "" }, { nombre: "パデック", pais: "Japón" }, { nombre: "しんしんトレーナー", pais: "Japón" }, { nombre: "アルカナ / alcana", pais: "Japón" }, { nombre: "いろっちゃんねる", pais: "Japón" },
+  { nombre: "Jeans", enlace: "https://www.youtube.com/@jeans_yt", pais: "" },
+  { nombre: "Jeans (Twitch)", enlace: "https://www.twitch.tv/jeans25", pais: "" },
+  { nombre: "Littleroot Lessons (Twitch)", enlace: "https://twitch.tv/littlerootlessons", pais: "" },
+  { nombre: "Sarox (Twitch)", enlace: "https://twitch.tv/saroxgms", pais: "España" },
+  { nombre: "Alchemist__2304", enlace: "https://www.youtube.com/@Alchemist__2304", pais: "" }
  ],
 
  /* 6. VÍDEOS. En «canal» pon el nombre igual que en la lista de canales. La portada los va rotando. */
  videos: [
+{"titulo":"La lista de niveles de la Regulación M-D tras tres semanas","canal":"Littleroot Lessons","enlace":"https://www.youtube.com/watch?v=UlRxk2IC1Bw","fecha":"2026-12-21","idioma":"inglés"},
+{"titulo":"El equipo con Mega Metagross que ganó un torneo en M-D","canal":"Jeans","enlace":"https://www.youtube.com/watch?v=ZpagejBGZ2A","fecha":"2026-12-21","idioma":"inglés"},
 {"titulo":"Armarouge y Froslass contra Scizor y Espathra","canal":"the smartest animal","enlace":"https://www.youtube.com/watch?v=YyaiXINt43o","fecha":"2026-12-21","idioma":"inglés"},
 {"titulo":"Los nuevos Pokémon de M-D en combate","canal":"YuksVGC","enlace":"https://www.youtube.com/watch?v=kQIXZ_tTwHc","fecha":"2026-12-20","idioma":"español"},
 {"titulo":"Registeel en el rango Campeón","canal":"TheBattleRoom","enlace":"https://www.youtube.com/watch?v=vJy49TR85j8","fecha":"2026-12-20","idioma":"inglés"},
@@ -244,7 +251,7 @@ window.NOVEDADES = {
        tipo: "online", "presencial" u "oficial".   fecha: en hora UTC, acabada en Z.
        inscripcion: "abierta", "pronto", "agotado" o "clasif" (solo clasificados).
        abre: cuándo se abre la inscripción, si aún no está abierta. */
- torneosRevisado: "2026-12-21",
+ torneosRevisado: "2026-12-22",
  torneosFuentes: [["ESM Pokémon (Madrid)", "https://esm.victoryroad.pro/"], ["Limitless", "https://play.limitlesstcg.com/tournaments/upcoming?game=VGC"], ["Victory Road", "https://victoryroad.pro/2027-season-calendar/"], ["RK9", "https://www.rk9.gg/tournaments"]],
  torneos: [
 {"nombre":"🎄Christmas Intimidators Cup - PORRADARIA EDITION","organiza":"INTIMIDATORS VGC","fecha":"2026-12-21T23:00:00.000Z","tipo":"online","pais":"Internacional","inscripcion":"abierta","apuntados":5,"regulacion":"M-D","enlace":"https://play.limitlesstcg.com/tournament/6b243ad8d3a8bbad6366c1c7/details"},
@@ -318,6 +325,8 @@ window.NOVEDADES = {
 
  /* 8. NOTICIAS, la más nueva arriba. Resume con tus palabras y enlaza la fuente. */
  noticias: [
+{"fecha":"2026-12-21","pais":"Internacional","titulo":"Resultados del 21: Kaique Amorim, BlankoLOGEL y mir_merchant ganan sus torneos","titulo_en":"21 December results: Kaique Amorim, BlankoLOGEL and mir_merchant win their events","texto":"Kaique Amorim, de Brasil, ganó el RookideeVGC Qualifier con Regirock y campo de hierba. BlankoLOGEL se llevó el Champions Collective 22 con Mega Raichu Y y Mega Staraptor, y mir_merchant el torneo benéfico de Navidad, de 157 jugadores. Sus equipos ya están en Copiar.","texto_en":"Brazil's Kaique Amorim won the RookideeVGC Qualifier with Regirock and Grassy Terrain. BlankoLOGEL took Champions Collective 22 with Mega Raichu Y and Mega Staraptor, and mir_merchant won the 157-player Charity Christmas tournament. Their teams are now in Copy.","fuente":"Pikalytics","enlace":"https://www.pikalytics.com/tournaments/limitless/rookideevgc-qualifier-prize-shiny-incineroar-51590c"},
+{"fecha":"2026-12-21","pais":"Internacional","titulo":"Ya puedes recoger tu Greninja con Fuerte Afecto","titulo_en":"You can now claim your Battle Bond Greninja","texto":"Si jugaste al menos 3 combates en la Serie de Retos Mensuales de diciembre, entra en Competiciones en línea, mira tu clasificación y te llegan a la caja el Greninja con Fuerte Afecto y 100 cupones rápidos.","texto_en":"If you played at least 3 battles in the December Monthly Challenge Series, open Online Competitions, check your ranking and the Battle Bond Greninja plus 100 Quick Coupons arrive in your box.","fuente":"Serebii","enlace":"https://www.serebii.net/"},
 {"fecha":"2026-12-20","pais":"Internacional","titulo":"James Katsaros gana invicto el segundo desafío de diciembre de Victory Road","titulo_en":"James Katsaros goes undefeated at VR December Challenge #2","texto":"El australiano acabó 10–0 entre 252 jugadores de 51 países. Su Mega Salamence llevaba Viento Afín y Vozarrón. Lo acompañaron Basculegion, Sneasler, Kingambit, Primarina y Archaludon. Wataru Igarashi fue segundo y Elías El Hani, tercero.","texto_en":"The Australian went 10–0 in a field of 252 players from 51 countries. Mega Salamence ran Tailwind and Hyper Voice alongside Basculegion, Sneasler, Kingambit, Primarina and Archaludon. Wataru Igarashi and Elías El Hani completed the top three.","fuente":"Victory Road","enlace":"https://circuit.victoryroad.pro/tournament/vr-dec26-2"},
 {"fecha":"2026-12-20","pais":"Internacional","titulo":"The_Andrw gana la Elite Cup de Finisterrae con Mega Froslass","titulo_en":"The_Andrw wins the Finisterrae Elite Cup with Mega Froslass","texto":"En la final de temporada de ocho jugadores, The_Andrw combinó a Mega Froslass y Regice con Heatran, Basculegion, Regieleki y Sneasler. Regice llevaba Seguro Debilidad.","texto_en":"The_Andrw won the eight-player season finale with Mega Froslass, Weakness Policy Regice, Heatran, Basculegion, Regieleki and Sneasler.","fuente":"Limitless","enlace":"https://play.limitlesstcg.com/tournament/6b0d4aeee0b5cca158bc09dd/standings"},
 {"fecha":"2026-12-20","pais":"Internacional","titulo":"cyanVG se lleva el torneo de VGC Trainer School con 192 jugadores","titulo_en":"cyanVG wins the 192-player VGC Trainer School event","texto":"El equipo ganador incluyó a Salamence con Viento Afín y a Kingambit con Danza Espada y Golpe Bajo. Las listas de los 192 participantes se pueden consultar en la clasificación.","texto_en":"The winning team featured Tailwind Salamence and Kingambit with Swords Dance and Sucker Punch. The standings link to all 192 team lists.","fuente":"Limitless","enlace":"https://play.limitlesstcg.com/tournament/6b1ff595d3a8bbad63669793/standings"},
@@ -341,8 +350,8 @@ window.NOVEDADES = {
  ],
 
  /* 9. NOVEDADES DEL JUEGO */
- juego: ["Regulación M-D en vigor desde el 2 de diciembre: entran Heatran, Latias, Latios, los Regis, Dondozo y Tatsugiri, entre otros.", "Nuevas megas: Mega Heatran, Mega Latias, Mega Latios y Mega Tatsugiri.", "Nuevos objetos: Chaleco Asalto, Cinta Elección, Gafas Elección, Seguro Debilidad, Llamasfera y Toxisfera.", "Del 18 al 28 de diciembre hay una selección especial de Pokémon en el rancho por el Desafío Global III."],
- juego_en: ["Regulation M-D has been live since 2 December: Heatran, Latias, Latios, the Regis, Dondozo and Tatsugiri joined, among others.", "New Megas: Mega Heatran, Mega Latias, Mega Latios and Mega Tatsugiri.", "New items: Assault Vest, Choice Band, Choice Specs, Weakness Policy, Flame Orb and Toxic Orb.", "From 18 to 28 December there is a special Pokémon selection at the ranch for Global Challenge III."],
+ juego: ["Regulación M-D en vigor desde el 2 de diciembre: entran Heatran, Latias, Latios, los Regis, Dondozo y Tatsugiri, entre otros.", "Nuevas megas: Mega Heatran, Mega Latias, Mega Latios y Mega Tatsugiri.", "Nuevos objetos: Chaleco Asalto, Cinta Elección, Gafas Elección, Seguro Debilidad, Llamasfera y Toxisfera.", "Del 18 al 28 de diciembre hay una selección especial de Pokémon en el rancho por el Desafío Global III.", "Si jugaste 3 combates en la serie mensual de diciembre, ya puedes recoger tu Greninja con Fuerte Afecto en Competiciones en línea."],
+ juego_en: ["Regulation M-D has been live since 2 December: Heatran, Latias, Latios, the Regis, Dondozo and Tatsugiri joined, among others.", "New Megas: Mega Heatran, Mega Latias, Mega Latios and Mega Tatsugiri.", "New items: Assault Vest, Choice Band, Choice Specs, Weakness Policy, Flame Orb and Toxic Orb.", "From 18 to 28 December there is a special Pokémon selection at the ranch for Global Challenge III.", "If you played 3 battles in the December monthly series, you can now claim your Battle Bond Greninja in Online Competitions."],
 
  /* 10. CONTACTO Y ANUNCIOS
        redes: tus enlaces para las páginas «Quién soy» y «Contacto», por ejemplo
