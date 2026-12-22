@@ -7,7 +7,8 @@ const Ordenar = (() => {
     RATON = 5, // px para empezar a arrastrar con el ratón
     BORDE = 70 // px desde el borde de la pantalla en los que la página avanza sola
   const calma = matchMedia('(prefers-reduced-motion: reduce)')
-  let gesto = null // el único arrastre en marcha
+  let gesto = null, // el único arrastre en marcha
+    cancelado = null // puntero de un arrastre cancelado que aún sigue pulsado
 
   // Orden que queda al llevar el puesto «de» al puesto «a»: lista de puestos antiguos. Sirve para enseñarlo y para aplicarlo.
   // Sobre un hueco libre se cambian el sitio; sobre otro Pokémon, los demás se apartan.
@@ -167,6 +168,7 @@ const Ordenar = (() => {
     if (!g.arriba) return terminar()
     if (g.cae) return
     g.cae = true
+    if (vuelve) cancelado = g.id
     if (vuelve && g.a !== g.de) {
       g.l.forEach((x) => x !== g.el && (x.style.transform = ''))
       Object.assign(g, { a: g.de, libre: false })
@@ -229,6 +231,11 @@ const Ordenar = (() => {
     }
   })
   addEventListener('pointerup', (e) => {
+    // Soltar después de cancelar tampoco cuenta como toque.
+    if (e.pointerId === cancelado) {
+      cancelado = null
+      sinClic()
+    }
     if (!gesto || e.pointerId !== gesto.id) return
     if (gesto.arriba) sinClic()
     soltar()
@@ -269,6 +276,7 @@ const Ordenar = (() => {
       if (gesto?.arriba || e.button || e.isPrimary === false) return
       const el = e.target.closest(c._orden.celda)
       if (!el || !c.contains(el) || esLibre(c, el) || e.target.closest('input,select,textarea,' + (c._orden.no || 'input'))) return
+      cancelado = null
       if (celdas(c).length < 2) return
       terminar()
       prepara(e, c, el)

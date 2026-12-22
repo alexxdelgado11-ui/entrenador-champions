@@ -69,6 +69,8 @@ const pruebas={
  },
  async equipo(ancho){
   const p=await abre(ancho,'#equipo'),q='#eq2 .six>[data-e]',lee=async()=>(await guardados(p)).map(x=>x.s);await p.waitForSelector(q);
+  // Escape y soltar encima del mismo: no cuenta como toque.
+  await p.toca(q,2);const o=await p.centro(q,0);if(!p.movil){await p.mouse.move(o.x,o.y);await p.mouse.down();await p.mouse.move(o.x+14,o.y,{steps:4});await p.keyboard.press('Escape');await p.waitForTimeout(350);await p.mouse.up();await p.waitForTimeout(200);assert.equal(await p.locator(q).nth(2).getAttribute('aria-pressed'),'true','Escape no deja un clic')}
   await p.arrastra(q,0,3,{foto:'equipo'});await p.arrastra(q,3,0);const l=await comun(p,q,lee);
   await p.toca(q,2);assert.equal(await p.locator(q).nth(2).getAttribute('aria-pressed'),'true','el toque corto sigue eligiendo');
   await p.reload();await p.waitForSelector(q);const m=await guardados(p);assert.deepEqual(m.map(x=>x.s),l);for(const x of m)assert.deepEqual(x,JSON.parse(JSON.stringify(mons.find(y=>y.s===x.s))),'el set va entero');
