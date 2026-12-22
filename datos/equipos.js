@@ -703,7 +703,6 @@ Modest Nature
   equipo: `
 Farigiraf @ Sitrus Berry
 Ability: Armor Tail
-EVs: 29 HP / 14 Def / 23 SpD
 Calm Nature
 - Protect
 - Psychic
@@ -712,7 +711,6 @@ Calm Nature
 
 Camerupt @ Cameruptite
 Ability: Solid Rock
-EVs: 32 HP / 32 SpA / 2 SpD
 Quiet Nature
 - Protect
 - Heat Wave
@@ -721,7 +719,6 @@ Quiet Nature
 
 Raichu @ Raichunite Y
 Ability: Lightning Rod
-EVs: 32 HP / 11 Def / 23 Spe
 Timid Nature
 - Protect
 - Fake Out
@@ -730,7 +727,6 @@ Timid Nature
 
 Incineroar @ White Herb
 Ability: Intimidate
-EVs: 32 HP / 32 Atk / 2 Def
 Brave Nature
 - Fake Out
 - Parting Shot
@@ -739,7 +735,6 @@ Brave Nature
 
 Rillaboom @ Assault Vest
 Ability: Grassy Surge
-EVs: 32 HP / 15 Atk / 19 SpD
 Adamant Nature
 - Grassy Glide
 - Fake Out
@@ -748,7 +743,6 @@ Adamant Nature
 
 Primarina @ Leftovers
 Ability: Liquid Voice
-EVs: 28 HP / 1 Def / 14 SpA / 23 Spe
 Modest Nature
 - Hyper Voice
 - Moonblast
@@ -1221,7 +1215,6 @@ Adamant Nature
   equipo: `
 Basculegion @ Choice Band
 Ability: Swift Swim
-EVs: 32 Atk / 2 SpD / 32 Spe
 Jolly Nature
 - Last Respects
 - Wave Crash
@@ -1230,7 +1223,6 @@ Jolly Nature
 
 Pelipper @ Damp Rock
 Ability: Drizzle
-EVs: 31 HP / 25 SpD / 10 Spe
 Bold Nature
 - Weather Ball
 - Hurricane
@@ -1239,7 +1231,6 @@ Bold Nature
 
 Archaludon @ Assault Vest
 Ability: Stamina
-EVs: 32 HP / 1 Def / 2 SpA / 20 SpD / 11 Spe
 Calm Nature
 - Electro Shot
 - Dragon Pulse
@@ -1248,7 +1239,6 @@ Calm Nature
 
 Golisopod @ Golisopite
 Ability: Emergency Exit
-EVs: 32 HP / 32 Atk / 2 Def
 Adamant Nature
 - Leech Life
 - Iron Head
@@ -1257,7 +1247,6 @@ Adamant Nature
 
 Raichu @ Raichunite X
 Ability: Lightning Rod
-EVs: 2 HP / 32 Atk / 32 Spe
 Jolly Nature
 - Volt Switch
 - Volt Tackle
@@ -1266,7 +1255,6 @@ Jolly Nature
 
 Sneasler @ Electric Seed
 Ability: Unburden
-EVs: 32 Atk / 2 SpD / 32 Spe
 Adamant Nature
 - Close Combat
 - Dire Claw
@@ -1295,7 +1283,6 @@ Adamant Nature
   equipo: `
 Tatsugiri @ Tatsugirinite
 Ability: Commander
-EVs: 22 HP / 16 Def / 5 SpA / 1 SpD / 22 Spe
 Modest Nature
 - Draco Meteor
 - Muddy Water
@@ -1304,7 +1291,6 @@ Modest Nature
 
 Delphox @ Delphoxite
 Ability: Blaze
-EVs: 11 HP / 4 Def / 19 SpA / 32 Spe
 Timid Nature
 - Heat Wave
 - Psychic
@@ -1313,7 +1299,6 @@ Timid Nature
 
 Dondozo @ Leftovers
 Ability: Unaware
-EVs: 32 HP / 32 Atk / 2 SpD
 Adamant Nature
 - Wave Crash
 - Order Up
@@ -1322,7 +1307,6 @@ Adamant Nature
 
 Sinistcha @ Kasib Berry
 Ability: Hospitality
-EVs: 32 HP / 32 Def / 2 SpA
 Bold Nature
 - Matcha Gotcha
 - Rage Powder
@@ -1331,7 +1315,6 @@ Bold Nature
 
 Sneasler @ Focus Sash
 Ability: Poison Touch
-EVs: 32 Atk / 2 SpD / 32 Spe
 Jolly Nature
 - Close Combat
 - Poison Jab
@@ -1340,7 +1323,6 @@ Jolly Nature
 
 Kingambit @ Assault Vest
 Ability: Defiant
-EVs: 32 HP / 32 Atk / 2 SpD
 Adamant Nature
 - Kowtow Cleave
 - Sucker Punch

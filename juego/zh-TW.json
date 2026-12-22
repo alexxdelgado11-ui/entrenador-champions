@@ -4791,5 +4791,6 @@
  "El mismo lector guarda el registro al acabar cada partida. Pulsa arriba «Traer las partidas del panel». Desde ahí puedes pasarlas al móvil con un código QR.": "讀取器會在每場對戰結束後儲存紀錄。請按上方從面板匯入對戰的按鈕，之後可用QR碼傳到手機。",
  "Último torneo": "最近的比賽",
  "Ganador": "冠軍",
- "1 torneo": "1場比賽"
+ "1 torneo": "1場比賽",
+ "La temporada actual todavía no tiene equipos públicos.": "本賽季尚無公開隊伍。"
 }

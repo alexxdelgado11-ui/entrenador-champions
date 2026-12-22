@@ -8,9 +8,9 @@ const MAL=[],AVI=[];addEventListener('error',e=>{if(e.filename)MAL.push(`${e.fil
 <script src="datos/novedades.js"></script>
 <script src="comunidad-md.js"></script><script src="datos/equipos.js"></script>
 <script src="datos/torneos-md.js"></script><script src="datos/sets.js"></script><script src="datos/torneos-pais.js"></script>
-<script src="fuentes-md.js?v=2"></script>
+<script src="fuentes-md.js?v=4"></script>
 <script src="diaria-20261222.js"></script>
-<script src="equipos-partes.js?v=1"></script>
+<script src="equipos-partes.js?v=5"></script>
 <script>
 (async()=>{let E=window.EQUIPOS;try{if(E)E=EquiposPartes.junta(E,await EquiposPartes.trae(),window.EQUIPOS_FIJOS)}catch(e){MAL.push(`No se han podido leer los archivos de equipos-partes (${e.message}).`)}
 const N=window.NOVEDADES,S=window.SETS,nk=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,''),esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);

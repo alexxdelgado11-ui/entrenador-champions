@@ -367,96 +367,199 @@
 }
 
 /* ----- Carga y acceso ----- */
+/* La carga y la portada son siempre oscuras, también en modo claro: son una pantalla encendida. */
 #arena .ar-carga {
-  min-height: 42vh;
+  display: grid;
+  gap: 8px;
+  min-height: min(60vh, 520px);
   place-content: center;
   justify-items: center;
   text-align: center;
-  padding: 28px 18px;
-  background:
-    radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--pri) 30%, transparent), transparent 60%),
-    var(--soft);
+  padding: 24px 18px;
+  color: #f3effb;
+  border: 1px solid #3a2d57;
+  border-radius: var(--ar-radio);
+  background: radial-gradient(circle at 50% 38%, #2c1660 0, #130a28 46%, #0a0616 100%);
 }
-#arena .ar-carga progress {
-  width: min(260px, 80%);
-  height: 6px;
-  accent-color: var(--lima);
+#arena .ar-bola {
+  width: min(250px, 66vw);
+  aspect-ratio: 1;
 }
-#arena .ar-emblema {
-  position: relative;
-  width: 96px;
-  height: 96px;
-  display: grid;
-  place-items: center;
+#arena .ar-carga h3 {
+  font: 800 22px/1.2 Unbounded, Lexend, sans-serif;
 }
-#arena .ar-emblema i {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 4px solid transparent;
-  border-top-color: var(--lima);
-  border-right-color: var(--pri);
-  animation: ar-gira 1.2s linear infinite;
-}
-#arena .ar-emblema i + i {
-  inset: 14px;
-  animation-duration: 1.8s;
-  animation-direction: reverse;
-  border-top-color: var(--pri);
-  border-right-color: var(--lima);
-}
-#arena .ar-emblema b .ar-ico {
-  width: 32px;
-  height: 32px;
-  color: var(--pri);
+#arena .ar-carga p {
+  max-width: 34ch;
+  color: #c9bde6;
 }
 #arena #ar-espera {
+  min-height: 1.5em;
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
-  color: var(--mut);
+  color: #a493d6;
+}
+#arena .ar-carga a {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  color: #cdbdff;
 }
 #arena .ar-acceso {
   display: grid;
-  gap: 14px;
   grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--soft);
 }
 #arena .ar-acceso-arte {
-  position: relative;
-  min-height: 220px;
-  border-radius: var(--ar-radio);
-  overflow: hidden;
   display: grid;
-  align-content: end;
+  grid-template-rows: minmax(0, 1fr) auto;
+  background: #130a28;
+  color: #fff;
 }
-#arena .ar-acceso-par {
+#arena .ar-galeria {
   position: relative;
-  display: flex;
-  justify-content: center;
-  gap: 8%;
-  padding: 0 10% 14%;
+  height: clamp(230px, 34vh, 300px);
+  overflow: hidden;
 }
-#arena .ar-acceso-par span {
-  width: min(40%, 170px);
-  aspect-ratio: 1;
-  filter: drop-shadow(0 10px 8px #0006);
+#arena .ar-ilus {
+  position: absolute;
+  inset: 0;
+  padding: 10px 12px;
+  background: var(--fondo);
 }
-#arena .ar-acceso-par span + span {
-  animation-delay: -1.3s;
+#arena .ar-ilus img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+#arena .ar-ilus img[hidden] {
+  display: none;
+}
+#arena .ar-entra {
+  animation: ar-aparece 0.8s ease both;
+}
+#arena .ar-entra img {
+  animation: ar-sube 0.8s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+@keyframes ar-aparece {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ar-sube {
+  from {
+    transform: translateY(14px) scale(0.97);
+  }
 }
 #arena .ar-acceso-lema {
+  display: grid;
+  gap: 10px;
+  padding: 16px 18px;
+}
+#arena .ar-acceso-lema h3 {
+  font: 800 21px/1.15 Unbounded, Lexend, sans-serif;
+}
+#arena .ar-acceso-lema ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  font-weight: 600;
+  color: #d9ccff;
+}
+#arena .ar-acceso-lema li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+#arena .ar-acceso-lema .ar-ico {
+  width: 16px;
+  height: 16px;
+  color: #c4ff54;
+}
+#arena .ar-acceso-form,
+#arena #ar-acceso {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+#arena .ar-acceso-form {
+  align-content: center;
+  padding: 18px;
+}
+#arena .ar-acceso-form > h3 {
+  font-size: 20px;
+}
+#arena #ar-acceso .ar-campo-f input {
+  min-height: 52px;
+  padding-inline: 14px;
+  border-radius: 14px;
+}
+#arena .ar-clave {
+  position: relative;
+}
+#arena #ar-acceso .ar-clave input {
+  padding-right: 56px;
+}
+#arena .ar-clave button {
   position: absolute;
-  inset: auto 0 10px;
-  text-align: center;
-  color: #fff;
-  font-weight: 800;
-  text-shadow: 0 2px 8px #000a;
+  right: 4px;
+  bottom: 4px;
+  width: 44px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mut);
+}
+#arena .ar-clave button[aria-pressed='true'] {
+  color: var(--pri);
+}
+#arena .ar-o {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--mut);
+}
+#arena .ar-o::before,
+#arena .ar-o::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
 }
 @media (min-width: 860px) {
   #arena .ar-acceso {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-    align-items: stretch;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
   }
-  #arena .ar-acceso-arte {
-    min-height: 420px;
+  #arena .ar-galeria {
+    height: auto;
+    min-height: 430px;
+  }
+  #arena .ar-ilus {
+    padding: 28px;
+  }
+  #arena .ar-acceso-lema {
+    padding: 22px 28px 26px;
+  }
+  #arena .ar-acceso-lema h3 {
+    font-size: 28px;
+  }
+  #arena .ar-acceso-lema ul {
+    font-size: 15px;
+  }
+  #arena .ar-acceso-form {
+    padding: 32px;
   }
 }
 #arena .ar-avatares {
@@ -1944,19 +2047,6 @@
   }
 }
 
-#arena .ar-acceso-arte > .ar-fondo {
-  position: absolute;
-  inset: 0;
-}
-#arena .ar-acceso-arte > :not(.ar-fondo) {
-  position: relative;
-}
-#arena .ar-acceso-par span .ar-pk {
-  height: 100%;
-}
-#arena .ar-acceso-lema {
-  text-shadow: 0 2px 8px #000;
-}
 
 /* ----- Entrenadores ----- */
 #arena .ar-avatar {

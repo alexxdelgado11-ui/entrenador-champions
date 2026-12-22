@@ -90,33 +90,40 @@ function entrenar({M,D,esc,forma,ficha,stat,velo,lado,golpe,elegido4,mov,ha,nk,m
  function inicio(){
   elegidos=[];
   vista(`${titulo}<div class="par8">${['Tu equipo','Equipo rival'].map((n,i)=>`<article class="box">
-  <div class="cab8"><h3>${n}</h3><button class="buscar8" aria-expanded="false">Buscar</button></div><input hidden type="search" aria-label="Buscar en ${n}" placeholder="Nombre, Pokémon o ID">
-  <select aria-label="${n}"></select><div class="plantilla8"></div><small></small></article>`).join('')}</div>
+  <div class="cab8"><h3>${n}</h3><button class="buscar8" aria-expanded="false">Cambiar</button></div><input hidden type="search" aria-label="Buscar en ${n}" placeholder="Nombre, Pokémon o ID" autocomplete="off" enterkeyhint="search"><div class="lista8" hidden></div>
+  <p class="nom8" data-nt></p><div class="plantilla8"></div><small></small></article>`).join('')}</div>
   <div class="pasos8"><label>Nivel <select id="nivel8">${niveles.map((n,j)=>`<option value="${j}" ${nivel===j?'selected':''}>${n}</option>`).join('')}</select></label>${boton('elige8','Elegir mis 4 Pokémon →')}</div>
   <details><summary>Cómo se juega</summary><p>Dos Pokémon salen juntos. Pulsa Cambiar para elegir una reserva en vez de atacar. Los cambios se hacen antes de los ataques. Si uno cae y hay dos reservas, eliges el relevo. Los ataques siempre aciertan y hacen daño medio. Los ataques de grupo solo alcanzan a los rivales. Se incluyen Protección, Sorpresa, Viento Afín y Espacio Raro. Se omiten otros efectos secundarios, cambios de clima y movimientos de apoyo. A los 30 turnos gana quien conserve más Pokémon.</p></details>`);
   const seguir=c.querySelector('#elige8');
   c.querySelectorAll('article').forEach((a,i)=>{
-   const s=a.querySelector('select'),input=a.querySelector('input');
+   const lista=a.querySelector('.lista8'),input=a.querySelector('input'),buscar=a.querySelector('.buscar8'),nombre=a.querySelector('.nom8'),seis=a.querySelector('.plantilla8');
+   let tope=12,espera=0;
    function muestra(){
-    const e=equipos[s.value];
-    if(e)seleccion[i]=+s.value;
-    a.querySelector('.plantilla8').innerHTML=e?e.m.map(x=>`<span>${ver(x,36)}</span>`).join(''):'Sin resultados';
-    a.querySelector('small').textContent=e?.faltas.some(f=>f.length)?'Faltan datos. Usaremos valores aproximados.':'';
-    seguir.disabled=[...c.querySelectorAll('article select')].some(z=>!z.value)
+    const e=equipos[seleccion[i]];
+    nombre.textContent=e.nombre;
+    seis.innerHTML=e.m.map(x=>`<span>${ver(x,36)}</span>`).join('');
+    a.querySelector('small').textContent=e.faltas.some(f=>f.length)?'Faltan datos. Usaremos valores aproximados.':'';
    }
+   // Solo se dibujan los que se ven: hay miles de equipos
    function filtra(){
-    const q=nk(input.value.trim());
-    s.innerHTML=equipos.map((e,j)=>indice[j].includes(q)?`<option value="${j}" ${j===seleccion[i]?'selected':''}>${j+1}. ${esc(e.nombre)} ${esc(e.codigo)}</option>`:'').join('');
-    muestra()
+    const w=input.value.trim().split(/[\s,;+]+/).map(t=>nk(t)).filter(Boolean),L=[];
+    let hay=false;
+    for(let j=0;j<equipos.length;j++)if(w.every(t=>indice[j].includes(t))){if(L.length===tope){hay=true;break}L.push(j)}
+    lista.innerHTML=L.map(j=>{const e=equipos[j];return `<button class="op8" data-j="${j}" aria-pressed="${j===seleccion[i]}"><b data-nt>${esc(e.nombre)}</b><span class="seis8">${e.m.map(x=>ficha(forma(x),32,!!forma(x).of)).join('')}</span>${e.codigo||e.evento?`<small data-nt>${esc([e.codigo&&'ID '+e.codigo,e.evento].filter(Boolean).join(' · '))}</small>`:''}</button>`}).join('')+(hay?'<button data-mas>Ver más</button>':L.length?'':'<p>Sin resultados</p>')
    }
-   const buscar=a.querySelector('.buscar8');
-   buscar.onclick=()=>{
-    input.hidden=!input.hidden;
-    buscar.setAttribute('aria-expanded',String(!input.hidden));
-    buscar.textContent=input.hidden?'Buscar':'Cerrar';
-    if(input.hidden){input.value='';filtra()}else input.focus()
+   function abre(si){
+    input.hidden=lista.hidden=!si;nombre.hidden=seis.hidden=si;
+    buscar.setAttribute('aria-expanded',String(si));buscar.textContent=si?'Cerrar':'Cambiar';
+    if(si){input.value='';tope=12;filtra();lista.scrollTop=0;if(matchMedia('(pointer:fine)').matches)input.focus()}
+   }
+   buscar.onclick=()=>abre(input.hidden);
+   input.oninput=()=>{clearTimeout(espera);espera=setTimeout(()=>{tope=12;filtra();lista.scrollTop=0},120)};
+   lista.onclick=ev=>{
+    const b=ev.target.closest('button');if(!b)return;
+    if(b.dataset.j===undefined){const n=tope,y=lista.scrollTop;tope+=24;filtra();lista.scrollTop=y;lista.children[n]?.focus({preventScroll:true});return}
+    seleccion[i]=+b.dataset.j;muestra();abre(false);buscar.focus({preventScroll:true})
    };
-   input.oninput=filtra;s.onchange=muestra;filtra()
+   muestra()
   });
   seguir.onclick=()=>{nivel=+c.querySelector('#nivel8').value;elige();c.scrollIntoView()}
  }
