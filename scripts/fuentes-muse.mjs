@@ -1,5 +1,6 @@
 // Informe para revisar antes de publicar. No modifica la web ni los archivos de Muse.
 const fuentes={
+ ranked:'https://raw.githubusercontent.com/alexxdelgado11-ui/entrenador-champions/estado-ranked/ranked.json',
  convocatorias:'https://play.limitlesstcg.com/tournaments/upcoming?game=VGC&type=all',
  enCurso:'https://play.limitlesstcg.com/tournaments/ongoing?game=VGC',
  resultados:'https://play.limitlesstcg.com/tournaments/completed?game=VGC&show=100',
@@ -90,5 +91,18 @@ await consultar(fuentes.circuito,h=>{
  for(const [,ruta] of h.matchAll(/href="(\/tournament\/[\w-]+)"/g))circuito.push(new URL(ruta,fuentes.circuito).href)
  return circuito.length>0
 })
-console.log(JSON.stringify({consulta:new Date(),fuentes,errores,torneos,circuito:[...new Set(circuito)],videos:[...videos.values()],twitch:[...canales.values()],noticias},null,2))
+const ranked={}
+await consultar(fuentes.ranked,html=>{
+ const data=JSON.parse(html)
+ for(const key of ['showdown','champions','previous']){
+  const board=data[key]
+  if(!board)continue
+  const {updated,season,url,rows}=board
+  ranked[key]={updated,season,url,puestos:rows.length,equipos:rows.filter(r=>r.team).length,
+   top:rows.map(({rank,name,team})=>({rank,name,pokemon:team?.mons,fuente:team?.url}))}
+ }
+ if(!['showdown','champions'].every(k=>ranked[k]?.puestos===100))throw Error('Top 100 incompleto')
+ if(!(Date.parse(ranked.showdown.updated)>Date.now()-3*3600000))throw Error('Showdown sin actualizar en las últimas 3 horas')
+})
+console.log(JSON.stringify({consulta:new Date(),fuentes,errores,ranked,torneos,circuito:[...new Set(circuito)],videos:[...videos.values()],twitch:[...canales.values()],noticias},null,2))
 if(!torneos.length||!videos.size||!canales.size||!noticias.length)process.exitCode=1

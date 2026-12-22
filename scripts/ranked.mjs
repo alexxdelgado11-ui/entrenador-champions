@@ -140,7 +140,6 @@ function teams(board,dict){
   if(!en&&prev?.team?.translated&&prev.team.raw===parts.join('、')){row.team={...prev.team,url};continue}
   row.team={mons:parts.map((p,i)=>en?.mons[i].name||p.split('@')[0]),items:parts.map((p,i)=>en?.mons[i].item||p.split('@')[1]||''),url,raw:parts.join('、'),translated:!!en}
  }
- board.rows=board.rows.filter(r=>r.team)
  return board
 }
 async function update(){
@@ -148,12 +147,15 @@ async function update(){
  try{
   const current=await champions()
   const dict=await translations().catch(e=>{console.warn(e.message);return []})
+  if(old.champions && (current.season<old.champions.season || current.season===old.champions.season && current.updated<old.champions.updated))throw Error('Clasificación antigua')
   result.champions=teams(current,dict)
+  if(old.champions?.season===current.season-1)result.previous=old.champions
   result.previous=teams(await champions(current.season-1),dict)
- }catch(e){console.error(e.message)}
- try{result.showdown=await showdown()}catch(e){console.error(e.message)}
+ }catch(e){console.error(e.message);process.exitCode=1}
+ try{result.showdown=await showdown()}catch(e){console.error(e.message);process.exitCode=1}
  if(!result.champions||!result.showdown)throw Error('Falta una clasificación')
  for(const [key,b] of Object.entries(result))console.log(key,b.updated,b.rows.filter(r=>r.team).length)
  fs.writeFileSync(file,JSON.stringify(result)+'\n')
+ if(process.exitCode&&process.env.GITHUB_OUTPUT)fs.appendFileSync(process.env.GITHUB_OUTPUT,'parcial=true\n')
 }
 await update()
