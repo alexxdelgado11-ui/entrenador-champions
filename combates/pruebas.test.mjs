@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs'
 import { crear, decidir, vista, ia, reloj, rendir } from './motor.mjs'
 import { createRequire } from 'node:module'
 import { generar, validar, eficacia, criaturas, habilidades, objetos, movimientos } from './catalogo.mjs'
-import { verificar } from './red.mjs'
+import { equipoShowdown, verificar } from './red.mjs'
 
 const reglas = { hoja: 'CTS', bo: 1, seleccion: 45, turno: 30, duracion: 600 }
 const cfg = {
@@ -518,4 +518,17 @@ test('contrato de Auth con proveedor HTTP de prueba · exige correo confirmado y
     Buffer.from(JSON.stringify({ exp: Math.ceil(Date.now() / 1000) + 3600 })).toString('base64url') +
     '.prueba'
   assert.equal((await verificar(token, config)).cuenta, 'sujeto')
+})
+
+test('un enlace de Showdown solo pide ese equipo a Showdown y devuelve lo justo', async () => {
+  const pedidas = []
+  const pedir = (cuerpo) => async (url) => (pedidas.push(url), new Response(cuerpo))
+  assert.deepEqual(
+    await equipoShowdown('/equipo-showdown?id=12&clave=ab9', pedir(']{"team":"Pikachu|||","title":"T","ownerid":"x"}')),
+    { team: 'Pikachu|||', title: 'T' },
+  )
+  assert.equal(pedidas[0], 'https://teams.pokemonshowdown.com/api/getteam?full=1&teamid=12&password=ab9')
+  assert.deepEqual(await equipoShowdown('/equipo-showdown?id=1', pedir(']{"team":null}')), { team: null, title: '' })
+  await assert.rejects(equipoShowdown('/equipo-showdown?id=1&url=https://malo.es', pedir('{}')))
+  await assert.rejects(equipoShowdown('/equipo-showdown?id=1', pedir('<html>')))
 })

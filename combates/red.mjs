@@ -22,12 +22,35 @@ export async function verificar(token, config) {
   exigir(exp * 1000 > Date.now(), 'Sesión caducada')
   return { cuenta: u.id, vence: exp * 1000 }
 }
+// Showdown no deja que otra web lea sus equipos compartidos: el servidor los pide y los devuelve sin guardarlos.
+// La dirección es fija y solo entran el número y la clave del enlace.
+const ENLACE = /^\/equipo-showdown\?id=(\d{1,12})(?:&clave=(\w{1,40}))?$/
+export async function equipoShowdown(url, pedir = fetch) {
+  const [, id, clave = ''] = ENLACE.exec(url)
+  const r = await pedir(
+    `https://teams.pokemonshowdown.com/api/getteam?full=1&teamid=${id}&password=${clave}`,
+    { signal: AbortSignal.timeout(10000) },
+  )
+  const texto = await r.text()
+  if (!r.ok || texto.length > 60000) throw Error('Respuesta de Showdown no válida')
+  const { team, title } = JSON.parse(texto.replace(/^\]/, ''))
+  return { team: team ? String(team) : null, title: String(title || '').slice(0, 100) }
+}
 export async function abrir({ transaccion, config, identificar = verificar, tiempo = Date.now }) {
   const http = createServer((req, res) => {
     const permitida = req.headers.origin === config.origen
     if (permitida) res.setHeader('Access-Control-Allow-Origin', config.origen)
     res.setHeader('Cache-Control', 'no-store')
     res.setHeader('Content-Type', 'application/json')
+    if (permitida && req.method === 'GET' && ENLACE.test(req.url)) {
+      equipoShowdown(req.url)
+        .then((e) => res.end(JSON.stringify(e)))
+        .catch(() => {
+          res.writeHead(502)
+          res.end('{}')
+        })
+      return
+    }
     if (req.url !== '/salud' || req.method !== 'GET') {
       res.writeHead(404)
       res.end('{}')

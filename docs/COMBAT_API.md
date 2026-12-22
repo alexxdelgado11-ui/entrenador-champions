@@ -5,6 +5,7 @@ Solo el navegador se comunica con Supabase Auth y Render. PostgreSQL es privado.
 ## HTTP
 
 - GET /salud en Render despierta el proceso y devuelve `{"listo":true,"supabase":"https://ejemplo.supabase.co","publica":"sb_publishable_ejemplo"}`. Solo se sirve una vez preparada la base.
+- GET /equipo-showdown?id=123&clave=abc devuelve `{"team":"equipo comprimido o null","title":"nombre"}` de un enlace psim.us/t/123-abc. Solo responde a la web (origen permitido). No guarda nada. Existe porque Showdown no permite leer sus equipos desde otra web.
 - Supabase recibe POST /auth/v1/signup y POST /auth/v1/token?grant_type=password con `{email,password}`. Si el alta devuelve un usuario sin sesión se requiere confirmar el correo y entrar. El acceso devuelve `access_token,refresh_token,expires_in`. Renovación mediante POST /auth/v1/token?grant_type=refresh_token con refresh_token. POST /auth/v1/logout?scope=local cierra la sesión. Todas usan la cabecera apikey con la clave publicable. El cierre y GET /auth/v1/user incluyen Authorization Bearer. Render usa este último para verificar el token y el correo.
 
 ## WebSocket /jugar
