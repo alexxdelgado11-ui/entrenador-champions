@@ -13,7 +13,9 @@ const CoachModelo=(()=>{
   minimos:{movimientos:50,vida:50,turnos:50}};
  const CATS=['resultado','pokemon','movimientos','vida','turnos'],CAT_T={resultado:'Resultado',pokemon:'Pokémon',movimientos:'Movimientos',vida:'Vida y daño',turnos:'Turnos'};
  const CAL_T={alta:'Registro de calidad alta',buena:'Registro de calidad buena',parcial:'Registro parcial',insuficiente:'Registro insuficiente','':'Calidad desconocida'};
- const nivelCal=(g,cfg=CALIDAD)=>g==null||g<0?'':cfg.cortes.find(c=>g>=c[0])[1];
+ // Los ajustes que valen ahora: los de siempre o los que haya cambiado el jugador (Almacen los pone al abrir y al guardarlos)
+ let CFG=CALIDAD;const usaCal=c=>{CFG=c||CALIDAD},corte=n=>CFG.cortes.find(c=>c[1]===n)[0];
+ const nivelCal=(g,cfg=CFG)=>g==null||g<0?'':cfg.cortes.find(c=>g>=c[0])[1];
 
  const es=(o,k)=>Object.prototype.hasOwnProperty.call(o,k),unicos=l=>[...new Set(l)],ln=w=>w>9?1:0,reg=(p,w)=>(w>9?p.riv[w-10]:p.yo[w])||null;
  // Huella corta y estable de un texto (cyrb53). No es criptográfica: solo sirve para comparar
@@ -127,6 +129,9 @@ const CoachModelo=(()=>{
   return f.ap?.modo?{v:f.ap.modo,o:'man'}:{v:'D',o:'inf'}}   // el formulario de apuntar combates siempre ha sido de dobles
  function tipoPartida(f){const c=corregido(f,'tipo');return c?{v:c.v,o:'con'}:f.ap?.tipo?{v:f.ap.tipo,o:'man'}:{v:'',o:'des'}}
 
+ // Temporada: el lector no la ve. La pone el jugador o se deduce por la fecha, solo dentro del tramo en que consta cuál estaba en marcha. tabla: [{n,de,a}]
+ function temporadaDe(ts,tabla){const x=(tabla||[]).find(x=>ts>=x.de&&ts<=x.a);return x?String(x.n):''}
+
  // ---------- Estrategias. Para añadir una: nombre, movimientos o habilidades que la activan
  const L_=t=>t.split(' ');
  const ESTRATEGIAS=[
@@ -162,8 +167,8 @@ const CoachModelo=(()=>{
  // ---------- Resumen de una partida: lo que necesitan listas y estadísticas, sin tener que abrir el registro entero
  const PROT=/^(protect|detect|spikyshield|kingsshield|banefulbunker|silktrap|burningbulwark|obstruct)$/,redondo=v=>Math.round(v*10)/10;
  function resume(f,J,cfg){
-  const p=aplica(f,J),res=resultado(f,p),rg=regulacion(f,p),mo=modalidad(f,p),ti=tipoPartida(f),q=calidad(f,p,cfg),ap=f.ap;
-  const b={id:f.id,rv:RV,ts:f.ts,res:res.v,resO:res.o,reg:rg.v,regO:rg.o,modo:mo.v,modoO:mo.o,tipo:ti.v,ori:f.ori||'manual',eqn:(p?.eq||ap?.tn||'').slice(0,40),equipo:f.equipo||'',ver:f.ver||'',verO:f.verO||'des',cal:q.g??-1,cc:CATS.map(k=>q.c[k]??-1),
+  const p=aplica(f,J),res=resultado(f,p),rg=regulacion(f,p),mo=modalidad(f,p),ti=tipoPartida(f),te=corregido(f,'temp')?.v,q=calidad(f,p,cfg),ap=f.ap;
+  const b={id:f.id,rv:RV,ts:f.ts,res:res.v,resO:res.o,reg:rg.v,regO:rg.o,modo:mo.v,modoO:mo.o,tipo:ti.v,...(te?{temp:te,tempO:'con'}:{}),ori:f.ori||'manual',eqn:(p?.eq||ap?.tn||'').slice(0,40),equipo:f.equipo||'',ver:f.ver||'',verO:f.verO||'des',cal:q.g??-1,cc:CATS.map(k=>q.c[k]??-1),
    hu:p?huella(p):huellaAp(ap),rk:clave(p?p.riv.map(r=>r?.s):ap.riv),alias:[f.id,...(f.alias||[])],turnos:!!p,man:!!ap,nev:p?.ev.length||0,...(ap?.pa?{pa:ap.pa}:{}),corr:vigentes(f.corr).length,nota:!!(f.nota||ap?.txt)};
   if(!p){const mio=ap.mine||[];
    return {...b,dur:0,tur:0,yo:(ap.eq?.length?ap.eq:mio).slice(),riv:(ap.riv||[]).slice(),sy:mio.slice(),sr:[],le:mio.length>1?mio.slice(0,2).sort():[],lr:[],m:(ap.eq?.length?ap.eq:mio).map(s=>({s,e:mio.includes(s)?1:mio.length>3?-1:0,...(mio.indexOf(s)>-1&&mio.indexOf(s)<2?{l:1}:{})})),r:(ap.riv||[]).map(s=>({s,e:0})),es:[{},{}]}}
@@ -239,5 +244,5 @@ const CoachModelo=(()=>{
    if(naturalP(x.p).join()!==naturalP(y.p).join())out.push({c:'p',s,de:naturalP(x.p),a:naturalP(y.p)})}
   return out
  }
- return {RV,PROC,CALIDAD,CATS,CAT_T,CAL_T,ESTRATEGIAS,EST,nivelCal,hash,llaves,vigentes,aplica,corregido,procedencia,cobertura,calidad,contradicciones,anomalias,salen,salida,resultado,regulacion,modalidad,tipoPartida,estrategias,puede,resume,huella,huellaAp,clave,relacion,fusiona,normaliza,huellaEq,copiaMons,configura,encaja,diferencias,fotos,ultimo,ps,PROT,reg,ln}
+ return {RV,PROC,CALIDAD,CATS,CAT_T,CAL_T,usaCal,corte,temporadaDe,ESTRATEGIAS,EST,nivelCal,hash,llaves,vigentes,aplica,corregido,procedencia,cobertura,calidad,contradicciones,anomalias,salen,salida,resultado,regulacion,modalidad,tipoPartida,estrategias,puede,resume,huella,huellaAp,clave,relacion,fusiona,normaliza,huellaEq,copiaMons,configura,encaja,diferencias,fotos,ultimo,ps,PROT,reg,ln}
 })();

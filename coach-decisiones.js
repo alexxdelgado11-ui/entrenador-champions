@@ -6,6 +6,8 @@ const CoachDecisiones=(()=>{
  // Ataques que no se proponen: fallan según lo que haga el rival, tardan un turno o te dejan sin el siguiente
  const NO=/^(hyperbeam|gigaimpact|focuspunch|solarbeam|solarblade|skyattack|dreameater|selfdestruct|explosion|lastresort|futuresight|steelbeam|mindblown|belch|fakeout|firstimpression|suckerpunch|thunderclap|upperhand|meteorbeam|electroshot|skullbash|razorwind|blastburn|frenzyplant|hydrocannon|rockwrecker|roaroftime|prismaticlaser|eternabeam|meteorassault|synchronoise|finalgambit|memento|fling|naturalgift|snore|bounce|fly|dig|dive|phantomforce|shadowforce|beakblast|shelltrap|spitup|poltergeist|bloodmoon|gigatonhammer|doomdesire|outrage|petaldance|thrash|ragingfury|struggle|counter|mirrorcoat|metalburst|comeuppance|beatup)$/;
  const ELIGE=/^choice(band|specs|scarf)$/;
+ // Lo que desvía un ataque, lo que ata al campo y lo que lo ata a él
+ const CEBO=/^(followme|ragepowder|spotlight)$/,ATRAPA=/^(infestation|whirlpool|firespin|sandtomb|wrap|bind|snaptrap|thundercage|magmastorm|spiritshackle|jawlock|clamp)$/,ATA=/^(meanlook|block|spiderweb|fairylock)$/;
  // f: la ficha. h: {J:{D,P,limpio}, golpe, velo, frecuentes4, aSet, elegido4}. Devuelve {l: decisiones, sin: [{t,por}], vistos}
  function decisiones(f,h){
   const p=M.aplica(f,h.J),{D,P}=h.J,out=[],sin=[],vistos=new Set;if(!p||!p.tu.length)return {l:[],sin:[{t:0,por:'No hay registro de turnos'}],vistos:0};
@@ -33,6 +35,16 @@ const CoachDecisiones=(()=>{
   // Atado por un objeto Elegido: solo puede repetir el ataque con el que empezó desde que entró
   const atado=(w,t)=>{const r=p.yo[w];if(!ELIGE.test(r.i)||perdio(w,t))return '';let k='';for(const e of p.ev){if(e.t>=t)break;if(e.w!==w)continue;if(e.q==='e')k='';if(e.q==='m'&&e.k&&!k)k=e.k}return k};
   const nota=(t,por)=>sin.push({t,por});
+  // Habilidades que puede tener ahora mismo: la de su mega si ya la hizo; si no, la vista o las de sus sets habituales
+  const habs=(w,x)=>{if(esMega(w,x)){const s=(w>9?p.riv[w-10]:p.yo[w]).s,g=D.mons.filter(m=>m.of===s&&m.st);return g.flatMap(m=>m.a||[])}return w>9?hipotesis(w,x.t).l.map(z=>z.a):[p.yo[w].a]};
+  // ¿El ataque habría llegado a ese rival? Señuelo, Vastaguardia, Pararrayos y compañía lo cambian, y proponerlo sería un error
+  const llega=(k,r,x,ms)=>{const m=D.moves[k],am=amplio(k,x),suyo=q=>ms.some(e=>e.w>9&&!e.f&&q(e));if(suyo(e=>am?e.k==='wideguard':CEBO.test(e.k)&&e.w!==r)||m.r>0&&suyo(e=>e.k==='quickguard'))return false;
+   const en=x.a[1].map(i=>i+10).filter(o=>ps(x,o)>0),hay=(l,H)=>l.some(o=>habs(o,x).some(h=>H.includes(h)));if(m.r>0&&hay(en,['armortail','queenlymajesty','dazzling']))return false;return am||!hay(en.filter(o=>o!==r),m.t==='Water'?['stormdrain']:m.t==='Electric'?['lightningrod']:[])};
+  // Otra Vez y Anulación. No se lee a cuál de los míos se lo hizo, así que cuenta para los dos
+  const previo=(e,k,n)=>p.ev.slice(0,p.ev.indexOf(e)).filter(z=>z.q==='m'&&z.w>9&&!z.f&&z.k===k&&z.t>e.t-n),usado=(w,hasta)=>p.ev.slice(0,hasta?p.ev.indexOf(hasta):0).filter(z=>z.q==='m'&&z.w===w&&z.k).at(-1)?.k;
+  // Sombra Trampa o un ataque que atrapa: no se podía cambiar. Los de tipo Fantasma se van siempre
+  const atrapado=(w,x)=>{if(P[p.yo[w].s].t.includes('Ghost'))return false;if(x.a[1].some(i=>ps(x,i+10)>0&&habs(i+10,x).some(h=>h==='shadowtag'||h==='arenatrap'))&&!habs(w,x).includes('shadowtag'))return true;
+   const l=p.ev.filter(e=>e.t<x.t),en=l.map((e,i)=>e.q==='e'&&e.w===w?i:-1).reduce((a,b)=>Math.max(a,b),0);return l.slice(en).some(e=>e.q==='m'&&e.w>9&&!e.f&&(ATA.test(e.k)||ATRAPA.test(e.k)&&e.d?.some(d=>d[0]===w)))};
 
   for(let t=1;t<=ult;t++){
    const x=T.get(t);if(!x){nota(t,'No se leyó cómo empezaba el turno');continue}
@@ -42,7 +54,8 @@ const CoachDecisiones=(()=>{
     if(!yo){nota(t,'No se conocen tu set o tus puntos exactos');continue}
     if(!mia){if(!E.some(e=>e.w===a&&(e.q==='k'||e.q==='r')))nota(t,'No se leyó qué hizo tu Pokémon');continue}
     if(!mia.k){nota(t,'No se leyó tu movimiento');continue}
-    vistos.add(t+'.'+a);const lazo=atado(a,t),puede=yo.m.filter(k=>k&&D.moves[k]&&D.moves[k].c!=='-'&&!NO.test(k)&&(!lazo||lazo===k));
+    if(previo(mia,'encore',3).some(e=>usado(a,e)===mia.k)){nota(t,'Otra Vez pudo obligarte a repetir el movimiento');continue}
+    vistos.add(t+'.'+a);const lazo=atado(a,t),veto=[...previo(mia,'disable',5),...previo(mia,'torment',99)].map(e=>e.k==='torment'?usado(a,mia):usado(a,e)),puede=yo.m.filter(k=>k&&D.moves[k]&&D.moves[k].c!=='-'&&!NO.test(k)&&(!lazo||lazo===k)&&!veto.includes(k));
     if(!puede.length)continue;
     const real=(mia.d||[]).filter(d=>d[0]>9&&!d[3]);
     for(const r of x.a[1].map(i=>i+10)){
@@ -50,11 +63,13 @@ const CoachDecisiones=(()=>{
      // Si el rival se protegió, se fue o cayó ese turno, la alternativa no habría cambiado nada o no se puede saber
      if(E.some(e=>e.q==='m'&&e.x?.some(z=>z[0]===r&&z[1]==='p'))||ms.some(e=>e.w===r&&M.PROT.test(e.k))||E.some(e=>e.q==='k'&&e.w===r)||fuera(r,t,x))continue;
      const ya=real.filter(d=>d[0]===r).reduce((s,d)=>s+d[1]-d[2],0);
-     const op=puede.filter(k=>k!==mia.k||!ya).map(k=>({k,g:dano(a,r,k,x)})).filter(o=>o.g?.hi>0).sort((m,n)=>n.g.lo-m.g.lo);
+     const op=puede.filter(k=>(k!==mia.k||!ya)&&llega(k,r,x,ms)).map(k=>({k,g:dano(a,r,k,x)})).filter(o=>o.g?.hi>0).sort((m,n)=>n.g.lo-m.g.lo);
      if(!op.length)continue;const b=op[0],q=D.moves[b.k].q,resp=ms.find(e=>e.w===r&&e.k),orden=antes(a,r,x,b.k,resp?.k),rival=ms.filter(e=>e.w===r).flatMap(e=>(e.d||[]).filter(d=>d[0]<10)).reduce((s,d)=>s+d[1]-d[2],0);
      const base={t,a,r,vida,uso:mia.k,ya:Math.round(ya),en:real.filter(d=>d[0]!==r).map(d=>({w:d[0],q:d[1]-d[2],ko:d[2]===0})),alt:b.k,g:b.g,q:q||0,orden,rival:Math.round(rival),sets:hipotesis(r,t).l.length,campo:campo(x,a,r),sabe:hipotesis(r,t).sabe};
      // Con toda la vida, Banda Aguante o Robustez aguantan con 1 PS: si alguno de sus sets las lleva, no hay KO seguro
      const aguanta=vida>=99.5&&hipotesis(r,t).l.some(z=>z.i==='focussash'||z.a==='sturdy');
+     // El Disfraz de Mimikyu para el primer golpe entero
+     if(habs(r,x).includes('disguise')&&!p.ev.slice(0,p.ev.indexOf(mia)).some(e=>e.q==='m'&&e.d?.some(d=>d[0]===r)))continue;
      // Si con lo que hizo ya debilitó a otro, no fue un desperdicio
      if(base.en.some(e=>e.ko))continue;
      if(aguanta&&b.g.hi>=vida)continue;
@@ -65,7 +80,7 @@ const CoachDecisiones=(()=>{
    }
    // Cambio defensivo: solo contra un ataque que ese rival ya había enseñado antes
    for(const e of ms){if(e.w<10||!e.k||!D.moves[e.k]||D.moves[e.k].c==='-'||amplio(e.k,x)||!p.ev.some(z=>z.q==='m'&&z.w===e.w&&z.k===e.k&&z.t<t))continue;
-    for(const d of e.d||[]){const w=d[0],q=d[1]-d[2];if(w>9||q<45||!x.a[0].includes(w)||d[3])continue;
+    for(const d of e.d||[]){const w=d[0],q=d[1]-d[2];if(w>9||q<45||!x.a[0].includes(w)||d[3]||atrapado(w,x))continue;
      const salio=M.salen(p,0).filter(z=>p.ev.some(v=>v.w===z&&v.t<t)||x.a[0].includes(z)),banca=salio.filter(z=>!x.a[0].includes(z)&&ps(x,z)>0&&mio(z));
      const z=banca.map(b=>({b,g:dano(e.w,b,e.k,x)})).map(o=>({...o,g:o.g||{lo:0,hi:0}})).filter(o=>o.g.hi<ps(x,o.b)&&o.g.hi<=q*.55).sort((m,n)=>m.g.hi-n.g.hi)[0];
      if(z)out.push({t,tipo:'cambio',a:w,r:e.w,b:z.b,vida:ps(x,w),uso:e.k,ya:Math.round(q),alt:e.k,g:z.g,q:0,orden:0,rival:Math.round(q),ko:d[2]===0,sets:hipotesis(e.w,t).l.length,campo:campo(x,e.w,z.b),sabe:hipotesis(e.w,t).sabe,seguro:1,en:[],peso:35+q*.3+(d[2]===0?20:0)})}}
