@@ -859,10 +859,6 @@ body[data-tab] #nav{bottom:0;padding-bottom:max(8px,env(safe-area-inset-bottom,0
  #in .pc7,#in>.mos>:not(.vio,.pap,.lim),#in>.rotar,#in>#i-videos,#in>#i-canales,#in>details{display:none}
  #in>.mos>:is(.vio,.pap,.lim){grid-column:1/-1}
  #bloques7{display:grid;gap:8px}
- #bloques7>button{display:flex;align-items:center;justify-content:space-between;text-align:left;border-radius:16px;padding:14px 16px;min-height:52px;font-weight:700;scroll-margin-top:8px}
- #bloques7>button::after{content:'+';font-size:22px;line-height:1}
- #bloques7>button[aria-expanded=true]{background:var(--lima);color:#1b0a3d}
- #bloques7>button[aria-expanded=true]::after{content:'−'}
  #bloques7>section.on{padding:8px 0 16px}
  body:has(#bloques7){container-type:inline-size}
  body:has(#bloques7) #in .hero{margin-inline:calc(50% - 50cqw)}
@@ -1024,18 +1020,13 @@ body[data-tab] #nav{bottom:0;padding-bottom:max(8px,env(safe-area-inset-bottom,0
 }
 @media(max-width:759px){
  #bloques7{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
- #bloques7>button{min-width:0;min-height:48px;gap:4px;padding:8px 10px;font-size:clamp(14px,3.8vw,16px);line-height:1.2;border-radius:13px;overflow-wrap:anywhere}
- #bloques7>button::after{font-size:17px}
  #bloques7>section{grid-column:1/-1}
  #bloques7>section.on{padding:4px 0 10px}
- #bloques7>button[aria-expanded=true]:nth-child(4n+1)+section+button,
- #bloques7>button[aria-expanded=true]:nth-child(4n+1){grid-column:1/-1}
  #nav button{min-width:0;font-size:clamp(10px,3vw,12px)}
 }
 
 /* Gestión de equipos */
 #atras5{background:#bd2035;color:white;font-weight:700;min-height:44px}
-#bloques7>#abrir7-comparar{display:none}
 #rutas5 #duelo5{background:var(--highlight);color:white;font-weight:650}
 #eq2 .titulo4{grid-template-columns:1fr}
 #caja4,#seleccion5{background:#572ac4;color:white}
@@ -1300,7 +1291,7 @@ header>div>div:before{content:'';position:absolute;inset:0 auto 0 0;margin:auto;
 #in .hero .gh{background:#1b093f6e;border:1px solid #ffffff44}
 #in .pc7{display:grid;grid-template-columns:1fr 1.55fr 1fr 1.2fr 1.15fr;gap:12px}
 #in .pc7 a{background:var(--soft);border:1px solid var(--lineV);color:var(--ink);font-size:14px;min-height:54px;padding:10px;text-align:left;line-height:1.3}
-#in .pc7 a:hover,#bloques7>button:hover{border-color:var(--aura)}
+#in .pc7 a:hover{border-color:var(--aura)}
 #in .mos .po{border-radius:var(--rad);padding:14px}#in .mos h3{font-size:23px}
 #cont section.on .box,#cont .pg,#cont .six button,#dlg,#dl .editor4 [data-panel4],#dl .resumen4{border:1px solid var(--lineV);border-radius:var(--rad);box-shadow:var(--lift)}
 #cont section.on .box{padding:16px;gap:12px}
@@ -1333,9 +1324,6 @@ header>div>div:before{content:'';position:absolute;inset:0 auto 0 0;margin:auto;
 #in .pc7 a:not(.entra-live){display:none}
 #in .pc7 a.entra-live{min-height:48px;min-width:0;padding:7px;font-size:13px;text-align:center}
 #in{gap:12px}
-#bloques7>button{justify-content:flex-start;background:var(--soft);border:1px solid var(--lineV);gap:8px;font-size:13px;min-height:48px}
-#bloques7>button:after{margin-left:auto;color:var(--mut)}
-#bloques7>button[aria-expanded=true]{background:var(--chip);color:var(--ink)}
 #in .mos .po{padding:15px}#in .mos h3{font-size:18px}
 :root body[data-tab] #nav{bottom:0;border-radius:19px 19px 0 0;padding:5px 3px max(5px,env(safe-area-inset-bottom))}
 #nav button{font-size:clamp(9px,2.7vw,12px);padding-inline:0}
@@ -1440,7 +1428,6 @@ input[type=checkbox]{accent-color:var(--pri)}
  #busca4 input,#pick #pq{font-size:16px}
 }
 @media(max-width:759px){
- body:not([data-tab=inicio]) #bloques7>button{display:none}
  #eq2 .six .pk b{overflow-wrap:anywhere;white-space:normal}
  #eq2 .six .pk small{font-size:12px}
  #dl .editor4 .tabs4 button{font-size:13px}
@@ -2050,11 +2037,18 @@ footer p{margin:0}
 #i-pausa{align-self:flex-end;min-height:34px;padding:5px 12px;font-size:13px;background:transparent;border:1px solid var(--btnB);color:var(--mut);border-radius:99px}
 #i-pausa:hover{color:var(--ink);border-color:var(--aura)}
 @media(min-width:760px){#i-d{padding-left:6px}#i-d .gra{align-self:center}}
-/* Bloques del móvil (solo en Inicio): más compactos y con borde visible */
+/* Inicio en móvil: solo los botones grandes. Ranked es uno más; el resto está en Más. */
 @media(max-width:759px){
- body[data-tab=inicio] #bloques7>button{min-height:44px;padding:7px 10px;background:var(--btn);border-color:var(--btnB);font-size:13px}
- body[data-tab=inicio] #bloques7{gap:6px}
+ body[data-tab=inicio] #bloques7{display:none}
+ #in .pc7 a.rankedInicio{display:inline-flex;background:#ff986b;color:#290e26;border:2px solid #aa3715;font-weight:800;box-shadow:0 3px 0 #aa3715;min-height:48px;min-width:0;padding:7px;font-size:13px;text-align:center}
+ #in .pc7 a.rankedInicio:hover{background:#ffb08a}
+ #in .pc7{grid-template-columns:1fr 1fr}
+ #in .pc7 a[href="#panel"]{order:1;grid-column:1/-1}
 }
+@media(min-width:760px){#ma .soloMovil{display:none}}
+/* ID guardado en Mi equipo */
+#eq2 .idMio{gap:8px}#eq2 .idMio button{min-height:36px;padding:4px 12px;font-size:13px}
+#dl .bus3 #valorId{text-transform:uppercase;letter-spacing:.06em}
 
 /* 5. Equipo vacío: un botón principal claro y el resto secundario */
 #eq2 .primerEquipo #q-n1{background:var(--btn);color:var(--ink);border:1px solid var(--btnB);box-shadow:none}
