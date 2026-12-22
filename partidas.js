@@ -85,7 +85,7 @@ async function buscaLector(PC,LOCAL,pulsa){
 }
 
 // ---------- Pantalla
-function verPartidas({z,una:fi,L,dudas,pag,barra,ata,extras,exporta,informe,ir,balance,D,P,M,A,T_,V_,esc,nom,mov,tipo,ficha,ls,loc,toast,pregunta,comparte,BASE,LOCAL,PC,apunta,quita,ver,abre,video,otra,trae}){
+function verPartidas({z,una:fi,L,dudas,pag,barra,ata,extras,exporta,informe,ir,balance,D,P,M,A,T_,V_,esc,nom,mov,tipo,ficha,ls,loc,toast,pregunta,comparte,BASE,LOCAL,PC,apunta,quita,ver,abre,video,otra,trae,tr,copiar}){
  const ve=f=>{const p=CoachModelo.aplica(f,{D,P});return {...p,res:CoachModelo.resultado(f,p).v}};
  const $=s=>z.querySelector(s),pt=v=>Math.round(v),dia=t=>new Date(t).toLocaleDateString(loc(),{day:'numeric',month:'short'})+', '+new Date(t).toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'});
  const ic=(s,c='',t=34)=>`<span class="pt-ic ${c}" title="${esc(nom(s))}">${ficha(P[s],t)}</span>`,SAL={G:'Victoria',P:'Derrota',E:'Empate','':'Sin resultado'};
@@ -94,24 +94,55 @@ function verPartidas({z,una:fi,L,dudas,pag,barra,ata,extras,exporta,informe,ir,b
 
  function portada(){
   const href=`${PC}#traer?desde=${ls.g('partidas-pc',0)}`,TX={si:'Lector conectado',no:'Lector no encontrado',veto:'Lector no encontrado',duda:'Comprobar el lector','':'Buscando el lector…'};
-  // Balance: victorias, derrotas y cómo han ido las diez últimas (la más reciente, a la derecha)
-  const rec=()=>{const c=balance.resultados,n=q=>c.filter(p=>p.res===q).length,g=n('G'),e=n('E');if(c.length<2)return '';let r=0;for(const p of c){if(p.res!==c[0].res)break;r++}
-   return `<div class="pt-rec"><div><b>${g} – ${c.length-g-e}${e?' – '+e:''}</b><small>${e?'ganadas, perdidas y empates':'ganadas y perdidas'}</small></div><div><b>${Math.round(g/c.length*100)} %</b><small>de victorias</small></div>${r>1&&c[0].res!=='E'?`<div><b>${r}</b><small>${c[0].res==='G'?'victorias seguidas':'derrotas seguidas'}</small></div>`:''}<div class="pt-forma" role="img" aria-label="Últimas partidas">${c.slice(0,10).reverse().map(p=>`<i class="${p.res}"></i>`).join('')}</div></div>`};
-  const M8=CoachModelo,elegidas=new Set;let sel=false,l=pag.l,sigue=pag.sigue;
+  const T=Tablero,SES=T.sesiones(L),DE=new Map,M8=CoachModelo,elegidas=new Set;for(const s of SES)s.l.forEach((r,i)=>DE.set(r.id,[s,i+1]));
+  const hora=t=>new Date(t).toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'}),fecha=t=>new Date(t).toLocaleDateString(loc(),{weekday:'short',day:'numeric',month:'short'}),signo=n=>(n>0?'+':n<0?'−':'')+Math.abs(n);
+  const DS=L.filter(T.destacada).sort((a,b)=>b.ts-a.ts);
+  let sel=false,l=pag.l,sigue=pag.sigue,des=false,nDes=10;
+  // Arriba del todo: la última sesión, el balance y tres cifras. Solo con partidas que tengan resultado
+  const panel=()=>{const c=balance.resultados;if(!c.length)return '';const g=c.filter(p=>p.res==='G').length,s=SES.find(s=>s.g+s.p+s.e),B=T.balance(L),v=B.at(-1).v;let r=0;for(const p of c){if(p.res!==c[0].res)break;r++}
+   return `<div class="tb-panel"><div class="tb-hero"><small><span>Última sesión</span> · <span data-nt>${esc(fecha(s.ini))}</span></small><p class="tb-gp2"><b>${s.g}</b> <span>${s.g===1?'ganada':'ganadas'}</span> <b class="p">${s.p}</b> <span>${s.p===1?'perdida':'perdidas'}</span>${s.e?` <b class="e">${s.e}</b> <span>${s.e===1?'empate':'empates'}</span>`:''}</p><div class="tb-marcas" aria-hidden="true">${s.l.slice(-24).map(p=>`<i class="${p.res}"></i>`).join('')}</div></div>
+   <div class="tb-hero ba"><small>Balance</small><p class="tb-gp2"><b class="${v<0?'p':''}" data-nt>${signo(v)}</b> <span>victorias menos derrotas</span></p>${T.chispa(B.slice(-40))}</div>
+   <div class="tb-cifras"><div><span>Victorias</span><b data-nt>${Math.round(g/c.length*100)} %</b></div><div><span>Racha</span><b data-nt>${r}</b><small class="${c[0].res}">${c[0].res==='G'?r===1?'ganada':'ganadas':c[0].res==='P'?r===1?'perdida':'perdidas':r===1?'empate':'empates'}</small></div><button id="pt-ds" aria-pressed="false"${DS.length?'':' disabled'}><span>Destacadas</span><b data-nt>${DS.length}</b><small aria-hidden="true">★</small></button></div></div>`};
   const cal=r=>{const n=M8.nivelCal(r.cal);return n?`<span class="co-cal ${n}" title="Calidad del registro">${r.cal}</span>`:''};
-  const fila=r=>{const s=r.turnos?r.sr:r.riv.slice(0,4);return `<button class="hist pt-una" data-p="${esc(r.id)}"${sel?` aria-pressed="${elegidas.has(r.id)}"`:''}>${sel?`<span class="co-tic" aria-hidden="true">${elegidas.has(r.id)?'✓':''}</span>`:''}<span class="res ${r.res}">${r.res||'?'}</span><span class="pt-dos"><span class="pt-fila">${r.sy.map(s=>ic(s,'',32)).join('')}${s.length?'<i>contra</i>':''}${s.map(s=>ic(s,'',32)).join('')}</span><small><span data-nt>${esc(dia(r.ts))}</span>${[r.turnos?`${r.tur} ${r.tur===1?'turno':'turnos'}`:'sin registro de turnos',r.ret?'retirada':'',r.corr?'corregida':''].filter(Boolean).map(t=>` · <span>${t}</span>`).join('')}</small></span>${cal(r)}</button>`};
-  const usado=LOCAL||ls.g('partidas-pc',null)!==null||L.some(r=>r.ori==='lector');
+  const fila=r=>T.fila(r,{ic:(s,c)=>ic(s,c,32),esc,cuando:hora(r.ts),num:DE.get(r.id)?.[1],cal:cal(r),extra:sel?` aria-pressed="${elegidas.has(r.id)}"`:'',antes:sel?`<span class="co-tic" aria-hidden="true">${elegidas.has(r.id)?'✓':''}</span>`:''});
+  // Cada sesión lleva su cabecera con el día, las horas y cómo fue
+  const cabS=s=>{const n=s.l.length,d=s.l.some(T.destacada);return `<div class="tb-ses"><b data-nt>${esc(fecha(s.ini))}</b>${n>1?`<span data-nt>${esc(hora(s.ini))}–${esc(hora(s.fin))}</span><span title="${s.e?'ganadas, perdidas y empates':'ganadas y perdidas'}"><b data-nt>${s.g} – ${s.p}${s.e?' – '+s.e:''}</b></span>`:''}${d&&!sel?`<button class="lk" data-cl="${s.ini}">Copiar para clips</button>`:''}</div>`};
+  const filas=l=>{let s=null;return l.map(r=>{const q=DE.get(r.id)?.[0],h=q&&q!==s?cabS(q):'';s=q;return h+fila(r)}).join('')};
+  // Texto con las partidas destacadas de una sesión, para mandárselo a quien corta los vídeos
+  const clips=s=>[`${tr('Partidas destacadas')} · ${dia(s.ini)}`,...s.l.map((r,i)=>[r,i+1]).filter(([r])=>T.destacada(r)).map(([r,i])=>{const x=T.interes(r);return `${T_`Partida ${i}`} · ${hora(r.ts)} · ${tr(T.RES[r.res])} · ${'★'.repeat(x.n)}${x.por.length?' · '+x.por.map(tr).join(', '):''}`})].join('\n');
+  // El lector vive en el ordenador de OBS: desde un móvil no se puede llegar a él, así que ahí no se enseña
+  const mov8=enMovil8&&!LOCAL,usado=!mov8&&(LOCAL||ls.g('partidas-pc',null)!==null||L.some(r=>r.ori==='lector'));
   z.innerHTML=`${barra()}<div class="pt-top"><h2>Tus partidas</h2>${usado?'<button class="pt-est" id="pt-est" aria-live="polite"></button>':''}</div>
-  <div class="pt-traer"><a class="bt v" id="pt-pc" href="${href}"><b>Traer las partidas del panel</b><small>En el ordenador de OBS</small></a><button class="go" id="pt-vb"><b>Subir una grabación</b><small>Un vídeo del móvil</small></button><input type="file" id="pt-v" accept="video/*" hidden></div>
+  ${panel()}
+  <div class="pt-traer${L.length?' fina':''}${mov8?' uno':''}">${mov8?'':`<a class="bt v" id="pt-pc" href="${href}"><b>Traer las partidas del panel</b><small>En el ordenador de OBS</small></a>`}<button class="go" id="pt-vb"><b>Subir una grabación</b><small>Un vídeo del móvil</small></button><input type="file" id="pt-v" accept="video/*" hidden></div>
+  ${L.length?`<div class="pt-copia"><button id="pt-copia" class="bt">Guardar copia de mis partidas</button><small id="pt-ultima" role="status">${esc(ultimaCopia())}</small><a href="#almacen">Recuperar una copia</a></div>`:""}
   ${Almacen.aviso?`<p class="co-aviso" role="status">${esc(Almacen.aviso)}</p>`:''}${dudas.length?`<div class="box co-dudas"><h3>${dudas.length===1?'1 posible partida repetida':`${dudas.length} posibles partidas repetidas`}</h3><p>Se parecen mucho, pero no es seguro. Hasta que decidas, cuentan las dos.</p>${dudas.slice(0,5).map(d=>`<div class="co-duda">${[d.A,d.B].map(r=>`<div><span class="res ${r.res}">${r.res||'?'}</span><span>${esc(dia(r.ts))}<small>${r.turnos?r.ori==='video'?'Leída de un vídeo':'Leída por el lector':'Apuntada a mano'}</small><span class="pt-fila">${(r.turnos?r.sr:r.riv).slice(0,6).map(s=>ic(s,'',26)).join('')}</span></span></div>`).join('')}<div class="row"><button data-du="1" data-id="${esc(d.id)}">Es la misma: unir</button><button data-du="" data-id="${esc(d.id)}">Son distintas</button></div></div>`).join('')}</div>`:''}
-  ${rec()}${balance.html}${L.length?`<div class="pt-th co-lt"><h3>${L.length===1?'1 partida guardada':`${L.length} partidas guardadas`}</h3><button class="lk" id="pt-se">Seleccionar</button></div><div class="co-acc" id="pt-ac" hidden></div><div class="pt-lista" id="pt-li"></div><button class="mas" id="pt-mas" hidden>Ver más</button>`
+  ${L.length?`<div class="tb-tit"><h3 id="pt-ti"></h3><button class="lk" id="pt-se">Seleccionar</button></div><div class="co-acc" id="pt-ac" hidden></div><div class="tb-lista" id="pt-li"></div><button class="mas" id="pt-mas" hidden>Ver más</button>${balance.html}`
   :'<div class="box"><h3>Todavía no hay partidas</h3><p>Juega una con el panel encendido, sube una grabación o apunta un combate a mano.</p></div>'}
-  <div class="pt-ayuda"><details id="pt-ay"><summary>Cómo instalar el lector</summary><p>Se instala una vez en el ordenador de OBS y guarda cada partida al acabar.</p><p><a href="#panel">Ver cómo se instala</a></p>${LOCAL?'':`<p><a href="${href}">Abrir el lector de todas formas</a></p>`}</details>
+  <div class="pt-ayuda"><details id="pt-ay"><summary>Cómo instalar el lector</summary><p>Se instala una vez en el ordenador de OBS y guarda cada partida al acabar.</p><p><a href="#panel">Ver cómo se instala</a></p>${LOCAL||mov8?'':`<p><a href="${href}">Abrir el lector de todas formas</a></p>`}</details>
   <details><summary>Cómo grabar la pantalla</summary><ol class="ul"><li><b>iPhone:</b> abre el Centro de control, toca el botón de grabar y entra al juego. Al acabar, toca la marca roja de arriba y «Detener».</li><li><b>Android:</b> baja los ajustes rápidos, toca «Grabar pantalla» y entra al juego. Al acabar, para la grabación desde el aviso.</li><li>Graba tal como juegas, también con el móvil en vertical. No hace falta girar ni recortar el vídeo.</li><li>El juego, en español. Empieza a grabar antes de elegir tus cuatro.</li></ol><p>El vídeo se lee en tu dispositivo y no se envía a ningún sitio.</p></details></div>
   <div class="pt-otras"><h3>Más herramientas</h3><div class="row"><button data-ot="antes">Elegir mis cuatro</button><button data-ot="despues">Apuntar un combate</button><a class="bt" href="#almacen">Copias y almacenamiento</a></div></div>`;
+  function ultimaCopia(){
+   const t=ls.g('ultima-copia',0);
+   return t?T_`Última copia: ${new Date(t).toLocaleDateString(loc())}`:tr('Todavía no has hecho ninguna copia')
+  }
+  const copia=$('#pt-copia'),ultima=$('#pt-ultima');
+  if(copia)copia.onclick=async()=>{
+   copia.disabled=true;
+   // La persistencia es opcional y no debe retrasar ni impedir la descarga.
+   try{navigator.storage?.persist?.().catch(()=>{})}catch{}
+   try{
+    const {blob}=await Almacen.copia(),a=document.createElement('a'),url=URL.createObjectURL(blob);
+    a.href=url;a.download=`entrenador-champions-copia-${new Date().toISOString().slice(0,10)}.json`;
+    document.body.append(a);
+    try{a.click()}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
+    ls.s('ultima-copia',Date.now());ultima.textContent=ultimaCopia();toast('Copia creada')
+   }catch(x){console.error(x);toast('No se ha podido crear la copia')}
+   finally{copia.disabled=false}
+  };
   const est=$('#pt-est'),pon=e=>{lector8=e;if(!est)return;est.dataset.e=e;est.textContent=TX[e]},mira=async pulsa=>{if(pulsa)pon('');const e=await buscaLector(PC,LOCAL,pulsa);pon(e);return e};
   if(est){pon(lector8);mira();est.onclick=()=>mira(1)}
-  $('#pt-pc').onclick=async e=>{
+  if($('#pt-pc'))$('#pt-pc').onclick=async e=>{
    if(LOCAL){e.preventDefault();return trae()}
    if(est&&lector8!=='no')return;
    e.preventDefault();if(await mira(1)==='si'){location.href=href;return}
@@ -119,10 +150,10 @@ function verPartidas({z,una:fi,L,dudas,pag,barra,ata,extras,exporta,informe,ir,b
   ata(z);z.querySelectorAll('[data-ot]').forEach(b=>b.onclick=()=>otra(b.dataset.ot));
   z.querySelectorAll('[data-du]').forEach(b=>b.onclick=async()=>{b.disabled=true;await Almacen.resuelve(b.dataset.id,!!b.dataset.du);toast(b.dataset.du?'Partidas unidas':'Anotado: son distintas');abre('')});
   const li=$('#pt-li');if(li){
-   const ac=$('#pt-ac'),mas=$('#pt-mas'),pinta=()=>{li.classList.toggle('pt-sel',sel);li.innerHTML=l.map(fila).join('');li.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const id=b.dataset.p;if(!sel)return abre(id);elegidas.has(id)?elegidas.delete(id):elegidas.add(id);b.setAttribute('aria-pressed',elegidas.has(id));b.querySelector('.co-tic').textContent=elegidas.has(id)?'✓':'';acc()});mas.hidden=!sigue;acc()};
+   const ac=$('#pt-ac'),mas=$('#pt-mas'),lista=()=>des?DS.slice(0,nDes):l,pinta=()=>{$('#pt-ti').textContent=des?DS.length===1?'1 partida destacada':`${DS.length} partidas destacadas`:L.length===1?'1 partida guardada':`${L.length} partidas guardadas`;li.classList.toggle('pt-sel',sel);li.innerHTML=filas(lista());li.querySelectorAll('[data-cl]').forEach(b=>b.onclick=()=>copiar(clips(SES.find(s=>s.ini===+b.dataset.cl)),b));li.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const id=b.dataset.p;if(!sel)return abre(id);elegidas.has(id)?elegidas.delete(id):elegidas.add(id);b.setAttribute('aria-pressed',elegidas.has(id));b.querySelector('.co-tic').textContent=elegidas.has(id)?'✓':'';acc()});mas.hidden=des?DS.length<=nDes:!sigue;acc()};
    const acc=()=>{ac.hidden=!sel;$('#pt-se').textContent=sel?'Terminar':'Seleccionar';const n=elegidas.size;ac.innerHTML=`<span role="status">${n===1?'1 elegida':`${n} elegidas`}</span><button id="ac-t">Marcar las que se ven</button><button id="ac-e"${n?'':' disabled'}>Analizar con IA</button><button id="ac-b"${n?'':' disabled'}>Borrar</button>`;
-    $('#ac-t').onclick=()=>{l.forEach(r=>elegidas.add(r.id));pinta()};$('#ac-e').onclick=()=>exporta([...elegidas]);$('#ac-b').onclick=()=>pregunta(n===1?'¿Borrar 1 partida?':`¿Borrar ${n} partidas?`,'Borrar',async()=>{await Partidas.borra([...elegidas]);for(const id of elegidas)quita(id);toast('Partidas borradas');abre('')})};
-   $('#pt-se').onclick=()=>{sel=!sel;if(!sel)elegidas.clear();pinta()};mas.onclick=async()=>{mas.disabled=true;const r=await Almacen.pagina({},{max:20,sigue});l=[...l,...r.l];sigue=r.sigue;mas.disabled=false;pinta()};pinta()}
+    $('#ac-t').onclick=()=>{lista().forEach(r=>elegidas.add(r.id));pinta()};$('#ac-e').onclick=()=>exporta([...elegidas]);$('#ac-b').onclick=()=>pregunta(n===1?'¿Borrar 1 partida?':`¿Borrar ${n} partidas?`,'Borrar',async()=>{await Partidas.borra([...elegidas]);for(const id of elegidas)quita(id);toast('Partidas borradas');abre('')})};
+   $('#pt-se').onclick=()=>{sel=!sel;if(!sel)elegidas.clear();pinta()};mas.onclick=async()=>{if(des){nDes+=20;return pinta()}mas.disabled=true;const r=await Almacen.pagina({},{max:20,sigue});l=[...l,...r.l];sigue=r.sigue;mas.disabled=false;pinta()};const ds=$('#pt-ds');if(ds)ds.onclick=()=>{des=!des;ds.setAttribute('aria-pressed',des);pinta();$('.tb-tit').scrollIntoView({block:'nearest',behavior:'smooth'})};pinta()}
   $('#pt-vb').onclick=()=>$('#pt-v').click();$('#pt-v').onchange=e=>{const f=e.target.files[0];if(f)video(f,z)}
  }
  // Combate apuntado a mano: no hay turnos, así que se enseña lo que se escribió

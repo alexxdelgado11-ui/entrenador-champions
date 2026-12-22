@@ -36,6 +36,7 @@ No hay service worker: la página usa `?v=` en cada archivo.
 | `coach-modelo.js` | Procedencia, correcciones, calidad, resumen, duplicados, estrategias y versiones. Sin pantalla ni almacén |
 | `storage-partidas.js` | `Almacen`: IndexedDB, reserva en localStorage, migración, búsquedas, versiones y copias |
 | `partidas.js` | Comprueba lo que llega (`sana`), enlaces, QR, lista y ficha |
+| `tablero.js` | Sesiones, balance, partidas destacadas y la fila que comparten la lista y las ventanas |
 | `coach-stats.js` | Estadísticas |
 | `coach-insights.js` | Patrones por reglas |
 | `coach-decisiones.js` | Opciones mejores con la calculadora |
@@ -116,6 +117,14 @@ Media ponderada de cinco apartados de 0 a 100, menos 5 puntos por contradicción
 Contradicciones: actuar tras caer, caer dos veces, ganar vida con un golpe, acción repetida en un turno, más de cuatro en el campo, porcentajes imposibles y sucesos descartados. 90 o más es alta, 75 buena, 50 parcial y menos insuficiente; también se cambian ahí, y la copia de seguridad lleva los ajustes (al recuperarla, mandan los que ya haya). Sin registro, «Calidad desconocida». No mide la probabilidad de acierto del lector.
 
 Con menos de 50 en Movimientos o Vida, la partida no entra en esas estadísticas, pero sí en las de victorias.
+
+## Tablero
+
+La portada de Partidas y Estadísticas comparten `tablero.js`. No guarda nada: sale de los resúmenes.
+
+- **Sesión:** partidas seguidas con menos de 3 horas entre el final de una y el principio de la siguiente.
+- **Balance:** victorias menos derrotas. El lector no lee la puntuación de la clasificatoria, así que no se enseña ninguna.
+- **Destacadas (3 estrellas o más):** se empieza en 1. Suman: ganar 1, remontar 1 (2 si llegaste a ir dos abajo), ganar con uno en pie 2, perder faltando uno 1, ganar sin perder a ninguno 1, perder tras ir dos arriba 1 y durar 8 turnos o más 1. El máximo es 5. Sin turnos, sin resultado, empatada o con calidad menor de 50 no lleva estrellas. Tras una retirada no cuentan las que miran cuántos quedaban.
 
 ## Fórmulas
 
