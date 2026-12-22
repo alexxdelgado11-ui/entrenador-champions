@@ -132,7 +132,11 @@ await prueba('flujos','127.0.0.1: manda los equipos al lector y lo confirma solo
  const p=await abre({ancho:1280,base:BASE.replace('localhost','127.0.0.1'),ls:DATOS,hash:'#partidas',lector:[]});let llega=null,bien=false;
  await p.route('**/lector/equipos',r=>{llega=r.request().postDataJSON();return r.fulfill({status:bien?204:503})});await listo(p);
  await p.click('#pt-mandar');await p.waitForSelector('#pt-env[data-e=mal]');bien=true;await p.click('#pt-mandar');await p.waitForSelector('#pt-env[data-e=ok]');assert.equal(llega.length,1);assert.match(llega[0],/^e=/);assert.match(p.url(),/#partidas$/);
- await va(p,'#panel?equipos='+encodeURIComponent(JSON.stringify(llega)));await p.waitForSelector('#pt-env[data-e=ok]');assert.match(p.url(),/#partidas$/);assert.equal(await p.locator('#pt-panel #pa-foto').count(),1)
+ await va(p,'#panel?equipos='+encodeURIComponent(JSON.stringify(llega)));await p.waitForSelector('#pt-panel #pa-foto');await p.waitForSelector('#pt-env[data-e=ok]');assert.match(p.url(),/#partidas$/)
+});
+await prueba('flujos','al girar el móvil, «Ver daño en directo» no se sale de su apartado',async abre=>{
+ const p=await abre({ancho:1000,ls:DATOS,hash:'#partidas'});await listo(p);for(const width of [600,1000,600,1000]){await p.setViewportSize({width,height:800});await p.waitForTimeout(150);assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('#pt-vivo')].map(e=>e.parentElement.id)),['cb'],'ancho '+width)}
+ await va(p,'#mas');assert.equal(await p.isVisible('#pt-vivo'),false)
 });
 
 console.log(`\n${hechas} bien, ${fallos.length} mal${fallos.length?': '+fallos.join(' | '):''}`);await b.close();srv.close();process.exit(fallos.length?1:0);

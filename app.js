@@ -2874,7 +2874,7 @@ const movil7=()=>pantalla7.matches&&!['directos','panel'].includes(U.tab);
 const orden7=['practica','ranked','equipo','dano','torneos','copiar','comparar','tablas','combate','mas'];
 function desmonta7(){
  const caja=$('#bloques7');if(!caja)return;
- for(const sec of $$('section',caja))$('#cont').append(sec);
+ for(const sec of [...caja.children])$('#cont').append(sec);
  caja.remove()
 }
 function monta7(){
