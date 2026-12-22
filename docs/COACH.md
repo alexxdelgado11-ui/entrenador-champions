@@ -61,7 +61,7 @@ IndexedDB `entrenador-champions`, versión 1.
 | `informes`, `objetivos` | `id` | `ts` | |
 | `dudas` | `id` | | Posibles repetidas y las marcadas como distintas |
 | `borradas` | `id` | | Lo borrado, para que la sincronización no lo devuelva |
-| `ajustes` | `k` | | Filtros, calidad y estado de la migración |
+| `ajustes` | `k` | | Filtros, calidad y patrones, tramos de temporada y estado de la migración |
 | `respaldo` | `k` | | Copia literal del guardado anterior |
 
 - La lista lee páginas de resúmenes con un cursor. Las estadísticas leen los resúmenes, nunca los registros enteros.
@@ -113,7 +113,7 @@ Media ponderada de cinco apartados de 0 a 100, menos 5 puntos por contradicción
 | Vida y daño | 15 | Golpes atribuidos; los dudosos cuentan la mitad. Bajadas de 8 % o más sin causa restan |
 | Turnos | 20 | Turnos con foto y con algún suceso |
 
-Contradicciones: actuar tras caer, caer dos veces, ganar vida con un golpe, acción repetida en un turno, más de cuatro en el campo, porcentajes imposibles y sucesos descartados. 90 o más es alta, 75 buena, 50 parcial y menos insuficiente. Sin registro, «Calidad desconocida». No mide la probabilidad de acierto del lector.
+Contradicciones: actuar tras caer, caer dos veces, ganar vida con un golpe, acción repetida en un turno, más de cuatro en el campo, porcentajes imposibles y sucesos descartados. 90 o más es alta, 75 buena, 50 parcial y menos insuficiente; también se cambian ahí, y la copia de seguridad lleva los ajustes (al recuperarla, mandan los que ya haya). Sin registro, «Calidad desconocida». No mide la probabilidad de acierto del lector.
 
 Con menos de 50 en Movimientos o Vida, la partida no entra en esas estadísticas, pero sí en las de victorias.
 
@@ -127,9 +127,14 @@ Con menos de 50 en Movimientos o Vida, la partida no entra en esas estadísticas
 - **KO:** último ataque que dejó al rival a 0 en ese turno.
 - **Velocidad:** cruces entre ataques de la misma prioridad, sin protecciones.
 - **Diferencias:** en puntos porcentuales. Se avisa si los intervalos se cruzan.
-- **Patrones:** 5 partidas como mínimo y 12 puntos de diferencia con el resto (`REGLAS` en `coach-insights.js`).
+- **Patrones:** 5 partidas como mínimo y 12 puntos de diferencia con el resto. Los dos se cambian en Copias y almacenamiento; los demás umbrales están en `REGLAS` (`coach-insights.js`).
+- **Errores en el tiempo:** partidas en las que pasa entre partidas en las que se puede mirar (`ERRORES` en `coach-stats.js`).
 
 Una estrategia es **usada** si se vio, **sin confirmar** si alguien en el campo podía activarla y **posible** si solo la permite el equipo.
+
+## Temporada
+
+El lector no la ve. Se deduce por la fecha, y solo si consta que esa temporada estaba en marcha: `CoachDatos.miraTemporada()` lee la clasificación pública (`ranked.json`, la misma de Ranked) como mucho cada 6 horas y guarda el tramo entre el cierre de la anterior y la última actualización. Una partida de hoy puede salir sin temporada hasta que la clasificación se actualice. El jugador puede ponerla a mano, y entonces manda la suya. No está en el resumen guardado: se calcula al leer (`anota`). «Solo datos observados» no usa la deducida.
 
 ## Decisiones clave
 
@@ -138,6 +143,8 @@ Para cada turno se rehace el estado y se calcula cada ataque propio contra todos
 - **Posible KO:** la tirada mínima contra todos los sets debilita, el rival no cayó ni se protegió y ese ataque no debilitó a otro.
 - **Más daño:** al menos 1,5 veces y 15 puntos por encima de lo observado.
 - **Cambio:** solo contra un ataque que el rival ya había enseñado y a un Pokémon propio que ya había salido.
+
+Tampoco se propone lo que no podía salir bien o no se podía hacer: Señuelo y Polvo Ira, Vastaguardia y Anticipo, Pararrayos y Colector, Cola Armadura y Regia Presencia, Disfraz sin romper, Otra Vez, Anulación y Tormento, y cambios con Sombra Trampa o un ataque que atrapa. El lector no dice a cuál de mis dos Pokémon iban Otra Vez o Anulación: cuentan para los dos.
 
 Si no se conocen mi set o mis puntos, o no se leyó la acción, no se opina y se dice por qué. Se respetan los objetos Elegidos. Con toda la vida, si algún set habitual lleva Banda Aguante o Robustez, no se propone un KO.
 
@@ -151,7 +158,7 @@ No es la copia de seguridad: la copia lleva `formato: entrenador-champions-copia
 
 `CoachDatos` devuelve objetos serializables, sin tocar la pantalla: `listBattles`, `getBattle`, `getBattleSummary`, `getBattleEvents`, `getBattleAnalysis`, `getTeam`, `getTeamVersions`, `compareTeamVersions`, `getGlobalStats`, `getPokemonStats`, `getLeadStats`, `getMatchups`, `getDetectedPatterns`, `getTrainingReports`, `getDataQuality` y `exportCoachData`.
 
-Filtros: `n`, `desde`, `hasta`, `reg`, `modo`, `tipo`, `equipo`, `ver`, `yo`, `riv`, `res`, `cal`, `ori` y `seguro`. `'?'` es desconocido y `'*'` es todo.
+Filtros: `n`, `desde`, `hasta`, `reg`, `modo`, `tipo`, `equipo`, `ver`, `yo`, `riv`, `res`, `cal`, `ori`, `temp` y `seguro`. `getTrainingReports` admite `desde`, `hasta`, `equipo`, `ver` y `reg`. `'?'` es desconocido y `'*'` es todo.
 
 **Cómo conectarlo más adelante.** IndexedDB pertenece al navegador y al origen: el lector (`127.0.0.1:8771`) no puede leer lo que guarda la web publicada. Un camino posible, sin abrir puertos nuevos:
 
@@ -164,14 +171,19 @@ Nada de esto está hecho.
 
 ## Límites
 
+- El análisis individual que va en el archivo para la IA cubre las 200 partidas con turnos más recientes; el archivo lo dice.
 - Combates individuales: el lector solo entiende dobles. La modalidad se puede corregir a mano.
-- El tipo de partida (clasificatoria, amistosa o torneo) y la temporada no se leen. El tipo se puede poner a mano; la temporada no se guarda.
+- El tipo de partida (clasificatoria, amistosa o torneo) y la temporada no se leen. Las dos se pueden poner a mano y la temporada, además, se deduce por la fecha.
 - No se sabe qué cuatro eligió el rival si no salieron todos, ni los míos si alguno no apareció.
 - Las capturas, los textos originales y la confianza de lectura no se guardan: no se puede volver a leer una partida.
 - Las correcciones y notas no viajan en el QR ni en el enlace; sí en la copia de seguridad.
-- Traducciones: las pantallas nuevas están en los nueve idiomas. Siguen en español el análisis de cada partida (`analisis.js`), los prompts, que piden la respuesta en el idioma elegido, y el archivo para la IA.
+- Traducciones: las pantallas y el análisis de cada partida están en los nueve idiomas, sin revisar por hablantes nativos. Siguen en español los prompts, que piden la respuesta en el idioma elegido, y el archivo para la IA.
 
 **Qué haría falta en el lector:** confianza de cada lectura, tipo de partida desde el menú, combates individuales, selección de cuatro en la vista previa y conservar más de 60 partidas.
+
+## Traducir una frase del análisis
+
+En `analisis.js` las frases van con T_`…`. La clave del diccionario (`juego/*.json`) es la frase con `{}` en cada hueco; `{0}`, `{1}` cambian el orden. Los títulos de las claves se guardan en español porque son su nombre fijo. Una prueba falla si a algún idioma le falta una.
 
 ## Probarlo
 

@@ -76,6 +76,24 @@ test('propone cambiar solo contra un ataque que ya se había visto, y a alguien 
  const x=haz(true);assert(x);assert.equal(x.b,3,'Pelipper resiste Fuego y ya había salido');assert(x.g.hi<=70*.55);assert.equal(haz(false),undefined,'si no se había visto antes, no se podía saber')
 });
 
+// Garchomp al 20 % y un ataque flojo de Incineroar: hay remate con Golpe Mordaza. «mas» cambia la mesa para que ese remate no fuera posible
+const remate=(mas=()=>{})=>{const p=mesa();p.riv[0]={s:'Garchomp',i:'lifeorb',a:'roughskin',n:'Jolly',m:['earthquake','dragonclaw','protect','rockslide'],p:[0,32,0,0,2,32],v:['earthquake'],ic:0,ob:0};
+ const foto=(t,ps)=>({t,a:[[0,1],[0,1]],ps:[[100,100,100,100,100,100],ps],bo:{},st:{},mg:[],w:'',c:'',v:[0,0],r:0,p:['','']});p.tu=[foto(1,[20,100,100,100,100,100]),foto(2,[12,100,100,100,100,100])];p.ev.push({t:1,q:'m',w:1,k:'flareblitz',d:[[10,20,12]]});p.yo[1].v=['flareblitz'];mas(p);
+ const d=C.decisiones({id:p.id,ts:p.ts,p:G.sana(p),corr:[]},Q.h);return {...d,ko:d.l.find(x=>x.tipo==='ko'&&x.a===1&&x.r===10)}};
+test('no propone un KO que Señuelo, Vastaguardia u Otra Vez habrían impedido',()=>{
+ assert(remate().ko);assert(!remate(p=>p.ev.splice(-1,0,{t:1,q:'m',w:11,k:'followme'})).ko,'el ataque habría ido a su compañero');assert(remate(p=>p.ev.splice(-1,0,{t:1,q:'m',w:11,k:'followme',f:1})).ko,'si Señuelo falló, no cuenta');
+ // Con Otra Vez solo podía repetir
+ const e=remate(p=>{p.tu.forEach(x=>x.t++);p.tu.unshift({...copia(p.tu[0]),t:1});p.ev.forEach(e=>{if(e.q==='m')e.t++});p.ev.splice(-1,0,{t:1,q:'m',w:1,k:'flareblitz',d:[[11,100,60]]},{t:1,q:'m',w:11,k:'encore'})});assert(!e.l.some(x=>x.t===2&&x.a===1),'en el turno 2 estaba obligado');assert(e.sin.some(x=>/Otra Vez/.test(x.por)));
+ // Lo que Anulación bloqueó no se propone
+ const z=remate(p=>{p.tu.forEach(x=>x.t++);p.tu.unshift({...copia(p.tu[0]),t:1});p.ev.forEach(e=>{if(e.q==='m')e.t++});p.ev.splice(-1,0,{t:1,q:'m',w:1,k:'throatchop',d:[[11,100,60]]},{t:1,q:'m',w:11,k:'disable'})});assert(!z.l.some(x=>x.t===2&&x.alt==='throatchop'))
+});
+test('Disfraz sin romper impide hablar de KO',()=>{const con=roto=>{const p=mesa({riv:['Mimikyu','Grimmsnarl','Latias','Sylveon','Torkoal','Hatterene']});p.riv[0]={s:'Mimikyu',i:'lifeorb',a:'disguise',n:'Jolly',m:['playrough','shadowclaw'],p:[0,32,0,0,2,32],v:['playrough'],ic:0,ob:0};const foto=(t,v)=>({t,a:[[0,1],[0,1]],ps:[[100,100,100,100,100,100],[v,100,100,100,100,100]],bo:{},st:{},mg:[],w:'',c:'',v:[0,0],r:0,p:['','']});p.tu=[foto(1,40),foto(2,20),foto(3,18)];if(roto)p.ev.push({t:1,q:'m',w:0,k:'psychic',d:[[10,40,20]]});p.ev.push({t:2,q:'m',w:1,k:'throatchop',d:[[10,20,18]]});return C.decisiones({id:'m',p:G.sana(p),corr:[]},Q.h).l.some(x=>x.tipo==='ko'&&x.r===10&&x.t===2)};assert(con(true),'con el disfraz roto sí');assert(!con(false))});
+test('no propone cambiar si Sombra Trampa o un ataque que atrapa lo impedían',()=>{
+ const foto=(t,a,ps)=>({t,a:[a,[0,1]],ps:[ps,[100,100,100,100,100,100]],bo:{},st:{},mg:[],w:'',c:'',v:[0,0],r:0,p:['','']}),haz=mas=>{const p=mesa({riv:['Garchomp','Gengar','Latias','Sylveon','Torkoal','Hatterene']});p.riv[0]={s:'Garchomp',i:'lifeorb',a:'roughskin',n:'Jolly',m:['firefang','dragonclaw','protect','rockslide'],p:[0,32,0,0,2,32],v:['firefang'],ic:0,ob:0};
+  p.tu=[foto(1,[3,2],[100,100,100,100,100,100]),foto(2,[0,2],[100,100,100,100,100,100]),foto(3,[0,2],[100,100,30,100,100,100])];p.ev=[{t:1,q:'e',w:3},{t:1,q:'e',w:2},{t:1,q:'e',w:10},{t:1,q:'e',w:11},{t:1,q:'m',w:10,k:'firefang',x:[[2,'e']]},{t:2,q:'e',w:0},{t:2,q:'m',w:10,k:'firefang',d:[[2,100,30]]},{t:2,q:'m',w:2,k:'fakeout'}];mas(p);return C.decisiones({id:'c',p:G.sana(p),corr:[]},Q.h).l.some(x=>x.tipo==='cambio')};
+ assert(haz(()=>{}));assert(!haz(p=>{p.riv[1]={s:'Gengar',i:'gengarite',a:'cursedbody',n:'Timid',m:['shadowball'],p:[0,0,0,32,2,32],v:['shadowball'],ic:1,ob:0};p.tu.forEach(x=>x.mg=[11])}),'Mega Gengar');assert(!haz(p=>p.ev.splice(5,0,{t:1,q:'m',w:11,k:'infestation',d:[[2,100,95]]})),'Acoso')
+});
+
 // ---------- Exportación
 const op=(o={})=>({...copia(X.porDefecto()),...o});
 test('exportación completa: JSON válido, nombres en claro, origen de cada dato y sin nada privado',async()=>{
@@ -100,4 +118,31 @@ test('las funciones de datos devuelven objetos que se pueden enviar tal cual',as
  const e=equipo(ctx),T={id:'equipo01',name:'Equipo prueba',ts:1,mons:e};await con([]);await A.versiona([T]);const l=serie(6,()=>({mons:e}));await G.mete(l,{equipos:[T]});const b=copia(e);b[0].i='leftovers';await A.versiona([{...T,mons:b}]);const [v,w]=await Q.getTeamVersions('equipo01');
  const r=await Promise.all([Q.listBattles({},{pageSize:2}),Q.getBattle(l[0].id),Q.getBattleSummary(l[0].id),Q.getBattleEvents(l[0].id),Q.getBattleAnalysis(l[0].id),Q.getTeam('equipo01'),Q.getTeamVersions('equipo01'),Q.compareTeamVersions(v.id,w.id),Q.getGlobalStats({}),Q.getPokemonStats({}),Q.getLeadStats({}),Q.getMatchups({}),Q.getDetectedPatterns({}),Q.getTrainingReports({}),Q.getDataQuality({})]);
  r.forEach((x,i)=>{assert(x!=null,'función '+i);assert.deepEqual(copia(x),JSON.parse(JSON.stringify(x)));assert(!/NaN|undefined/.test(JSON.stringify(x)))});assert.equal(r[0].battles.length,2);assert.equal(r[0].total,6);assert.equal(r[7].a.battles,6);assert.equal(r[7].b.battles,0);assert.equal(r[7].differencePoints,null);assert.equal(await Q.getBattle('noexiste1'),null)
+});
+
+// ---------- Temporadas, ajustes y filtros de informes
+test('la temporada se deduce por la fecha solo donde consta, y la que pone el jugador manda',async()=>{
+ await con(serie(4,i=>({ts:T0+i*864e5})));Q.inicia({...Q.h,ranking:async()=>({champions:{season:9,updated:new Date(T0+1.5*864e5).toISOString()},previous:{season:8,updated:new Date(T0-864e5).toISOString()}})});assert.equal(await Q.miraTemporada(),true);assert.equal(await Q.miraTemporada(),false,'no pregunta otra vez enseguida');
+ let L=await Q.resumenes({});assert.deepEqual(copia(L.map(r=>[r.temp,r.tempO]).reverse()),[['9','inf'],['9','inf'],['','des'],['','des']]);assert.equal((await Q.resumenes({temp:'9'})).length,2);assert.equal((await Q.resumenes({temp:'?'})).length,2);assert.equal((await Q.resumenes({temp:'9',seguro:1})).length,0,'lo deducido no entra en «solo observado»');assert.equal((await Q.excluidas({temp:'9'})).fuera['Sin temporada conocida'],2);
+ await A.cambia(L[0].id,f=>{f.corr=[{c:'temp',ts:1,v:'10',de:''}]});L=await Q.resumenes({temp:10});assert.equal(L.length,1);assert.equal(L[0].tempO,'con');const b=(await Q.listBattles({temp:'10'})).battles[0];assert.equal(b.season,'M-10');assert.deepEqual(copia((await Q.getBattle(b.id)).season),{value:'M-10',source:'confirmed_by_user'});
+ const o=JSON.parse((await Q.exportCoachData({},{})).archivos[0].txt);assert.deepEqual(o.battles.map(b=>b.season.value).sort(),['M-10','M-9','M-9',null].sort())
+});
+test('sin conexión no hay temporada y no falla nada',async()=>{await con(serie(2,()=>({})));Q.inicia({...Q.h,ranking:()=>Promise.reject(new Error('sin red'))});assert.equal(await Q.miraTemporada(),false);assert((await Q.resumenes({})).every(r=>r.temp===''))});
+test('las categorías de calidad y las reglas de patrones se pueden cambiar, y viajan en la copia',async()=>{
+ const L=await con(serie(32,i=>({tr:i<12?1:0,r:i<12?(i<3?'G':'P'):(i%4?'G':'P'),riv:RIVALES[0]}))),hay=async()=>(await Q.getDetectedPatterns({},{conAnalisis:false})).some(x=>x.id==='contra-trickroom');assert(await hay());assert.equal(M.nivelCal(80),'buena');
+ await A.ponCalidad({cortes:[[95,'alta'],[85,'buena'],[40,'parcial'],[0,'insuficiente']],reglas:{minimo:15,diferencia:12}});assert.equal(M.nivelCal(80),'parcial');assert.equal(M.corte('buena'),85);assert(!await hay(),'12 partidas ya no llegan al mínimo de 15');
+ const t=await (await A.copia()).blob.text();await con([]);assert.equal(M.nivelCal(80),'buena');await A.restaura(t);assert.equal(M.nivelCal(80),'parcial');assert.equal(A.cal().reglas.minimo,15);assert.equal((await A.resumenes({})).length,L.length);
+ await A.ponCalidad({cortes:[[10,'alta'],[85,'buena'],[40,'parcial']]});assert.equal(M.corte('alta'),90,'unas categorías desordenadas no se aceptan');await A.ponCalidad(null);assert.equal(M.nivelCal(80),'buena')
+});
+test('los informes se filtran y los errores se siguen semana a semana',async()=>{
+ await con([]);for(const [i,reg] of [[1,'M-D'],[2,'M-C']])await A.pon('informes',A.sanaInforme({id:'inf0'+i,ts:T0+i*1e6,titulo:'t',texto:'x',reg}));assert.equal((await Q.getTrainingReports()).length,2);assert.deepEqual(copia((await Q.getTrainingReports({reg:'M-C'})).map(x=>x.id)),['inf02']);assert.equal((await Q.getTrainingReports({hasta:T0+15e5})).length,1);
+ const L=await con(serie(12,i=>({t1:i<6?1:0,ts:T0+i*2*864e5}))),e=S.ERRORES.t1,s=S.serieDe(L,e);assert(s.length>2);assert.equal(s.reduce((a,x)=>a+x.g,0),L.filter(r=>r.t1[0]).length);assert.equal(s.reduce((a,x)=>a+x.con,0),12);assert(s[0].wr>s.at(-1).wr)
+});
+test('la exportación avisa si no todas las partidas llevan análisis',async()=>{await con(historial(ctx,210,{semilla:6}));const h=Q.h;Q.inicia({...h,analiza:()=>({claves:[],claveT:[],cuatro:null})});const o=JSON.parse((await Q.exportCoachData({},{nivel:'equilibrado',opciones:{calculos:false}})).archivos[0].txt);Q.inicia(h);assert(o.limitations.some(x=>/200 partidas más recientes/.test(x)))});
+
+// ---------- El análisis en otros idiomas: misma información, sin frases sueltas en español
+test('en otro idioma el análisis usa frases enteras y no se rompe nada',async()=>{
+ const fs=await import('node:fs');for(const l of ['en','ja']){const d=JSON.parse(fs.readFileSync(new URL('../juego/'+l+'.json',import.meta.url),'utf8')),falta=new Set,pon=(h,v)=>{let i=0;return h.replace(/\{(\d*)\}/g,(_,n)=>v[n===''?i++:+n]??'')},T_=(s,...v)=>{const k=s.join('{}');if(d[k]==null){falta.add(k);return k}return pon(d[k],v)};ctx.T_x=T_;
+  const an=ctx.corre(`(R=>analizaPartida(R,{D,P,golpe,velo,stat,forma,elegido4,nom,mov,obj,tipo:s=>P[s].t,T_:T_x,une:l=>l.join(' + '),del:(m,q)=>m+' / '+q}))`);
+  for(const p of historial(ctx,60,{semilla:12})){const s=G.sana(p),a=an(s),b=ctx.analiza(s);assert.equal(a.claves.map(c=>c.titulo).join(),b.claves.map(c=>c.titulo).join());assert.equal(a.mal.length,b.mal.length);assert.equal(a.paso.length,b.paso.length);assert(!/undefined|\{\d*\}/.test(JSON.stringify([a.claves,a.mal,a.bien,a.resumen,a.veredicto,a.fiable])))}assert.deepEqual([...falta],[],l)}
 });

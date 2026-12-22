@@ -69,7 +69,7 @@ const Almacen=(()=>{
    }
    if(!canal&&typeof BroadcastChannel!=='undefined'){canal=new BroadcastChannel('ec-almacen');canal.unref?.();canal.onmessage=e=>{cambio++;oyentes.forEach(f=>f(e.data,true))}}
    try{await migra()}catch(e){console.error(e);aviso=e.code==='lleno'?SIN_SITIO:'No se han podido pasar todas las partidas antiguas al almacén nuevo. Siguen guardadas y se volverá a intentar.'}
-   try{cfgCal=(await B.tx(['ajustes'],'r',t=>t.get('ajustes','calidad')))?.v||null}catch{}
+   try{cfgCal=(await B.tx(['ajustes'],'r',t=>t.get('ajustes','calidad')))?.v||null;CoachModelo.usaCal(cal())}catch{}
    return B
   })()
  }
@@ -227,7 +227,7 @@ const Almacen=(()=>{
  // ---------- Comprobar lo que llega de fuera
  const txt=(x,n)=>String(x??'').slice(0,n),num=(x,d=0)=>Number.isFinite(+x)?+x:d,idOk=x=>typeof x==='string'&&/^[\w.-]{3,80}$/.test(x);
  function sanaMons(l){return (Array.isArray(l)?l:[]).filter(x=>x&&J.P[x.s]&&!J.P[x.s].of).slice(0,6).map(x=>{const y=J.limpio({s:x.s,i:Object.hasOwn(J.D.items,x.i||'')?x.i:'',a:Object.hasOwn(J.D.abil,x.a||'')?x.a:'',n:x.n,m:(Array.isArray(x.m)?x.m:[]).map(k=>Object.hasOwn(J.D.moves,k||'')?k:'').slice(0,4),p:Array.isArray(x.p)&&x.p.length===6?x.p:null,sc:txt(x.sc,4).replace(/[^ani]/g,'')});if(J.P[x.formaPublicada])y.formaPublicada=x.formaPublicada;return y})}
- function sanaCorr(l){return (Array.isArray(l)?l:[]).slice(0,300).map(c=>{if(!c||!/^(res|reg|modo|tipo|mon|mov|obj|hab|quita)$/.test(c.c))return null;const v=txt(c.v,40),D=J.D;if(c.c==='res'&&!/^[GPE]?$/.test(v)||c.c==='modo'&&!/^[DI]?$/.test(v)||c.c==='mon'&&!J.P[v]||c.c==='mov'&&v&&!Object.hasOwn(D.moves,v)||c.c==='obj'&&v&&!Object.hasOwn(D.items,v)||c.c==='hab'&&!Object.hasOwn(D.abil,v)||c.c==='tipo'&&!/^(rank|amis|torneo)?$/.test(v)||c.c==='reg'&&!/^[\w-]{0,8}$/.test(v))return null;
+ function sanaCorr(l){return (Array.isArray(l)?l:[]).slice(0,300).map(c=>{if(!c||!/^(res|reg|modo|tipo|temp|mon|mov|obj|hab|quita)$/.test(c.c))return null;const v=txt(c.v,40),D=J.D;if(c.c==='res'&&!/^[GPE]?$/.test(v)||c.c==='modo'&&!/^[DI]?$/.test(v)||c.c==='mon'&&!J.P[v]||c.c==='mov'&&v&&!Object.hasOwn(D.moves,v)||c.c==='obj'&&v&&!Object.hasOwn(D.items,v)||c.c==='hab'&&!Object.hasOwn(D.abil,v)||c.c==='tipo'&&!/^(rank|amis|torneo)?$/.test(v)||c.c==='reg'&&!/^[\w-]{0,8}$/.test(v)||c.c==='temp'&&!/^([1-9]\d?)?$/.test(v))return null;
   const w=c.w==null?null:+c.w;if(w!=null&&!(Number.isInteger(w)&&(w>=0&&w<6||w>9&&w<16)))return null;if(/^(mon|obj|hab)$/.test(c.c)&&w==null)return null;return {c:c.c,ts:num(c.ts),v,de:txt(c.de,40),...(w!=null?{w}:{}),...(c.ev?{ev:txt(c.ev,24)}:{})}}).filter(Boolean)}
  function sanaFicha(x){try{
   if(!x||!idOk(x.id))return null;let f=x.p?deRegistro(x.p,/^(lector|video|manual)$/.test(x.ori)?x.ori:''):null;const ap=x.ap?deApunte({...x.ap,ts:x.ts}).ap:null;if(!f&&!ap)return null;if(!f&&!(+x.ts>1.4e12&&+x.ts<4e12))return null;
@@ -235,6 +235,11 @@ const Almacen=(()=>{
  const sanaVersion=v=>{const mons=v&&idOk(v.id)&&idOk(v.equipo)?sanaMons(v.mons):[];return mons.length?{id:v.id,equipo:v.equipo,n:Math.max(1,Math.min(9999,Math.round(num(v.n,1)))),hu:CoachModelo.huellaEq(mons),ts:num(v.ts),nombre:txt(v.nombre,60),notas:txt(v.notas,2000),reg:txt(v.reg,8).replace(/[^\w-]/g,''),ori:/^(inicial|cambio|registro|restaurada)$/.test(v.ori)?v.ori:'cambio',...(idOk(v.de)?{de:v.de}:{}),mons}:null};
  const sanaInforme=x=>x&&idOk(x.id)?{id:x.id,ts:num(x.ts),titulo:txt(x.titulo,120),obj:txt(x.obj,120),equipo:txt(x.equipo,80),ver:txt(x.ver,80),eqn:txt(x.eqn,80),reg:txt(x.reg,40),desde:num(x.desde),hasta:num(x.hasta),n:num(x.n),ids:(Array.isArray(x.ids)?x.ids:[]).filter(idOk).slice(0,5000),texto:txt(x.texto,200000),nota:txt(x.nota,20000),rec:(Array.isArray(x.rec)?x.rec:[]).slice(0,60).map(r=>({t:txt(r?.t,600),ok:r?.ok?1:0}))}:null;
  const sanaObjetivo=x=>x&&idOk(x.id)?{id:x.id,ts:num(x.ts),titulo:txt(x.titulo,160),met:txt(x.met,40),arg:txt(x.arg,40),meta:x.meta==null?null:num(x.meta),base:x.base==null?null:num(x.base),filtro:x.filtro&&typeof x.filtro==='object'?Object.fromEntries(Object.entries(x.filtro).slice(0,12).map(([k,v])=>[txt(k,12),typeof v==='number'?v:txt(v,80)])):{},ok:x.ok?1:0,nota:txt(x.nota,2000)}:null;
+
+ // Ajustes de calidad y de patrones: números de 0 a 100, algún apartado con peso y categorías en orden
+ const cien=(x,d)=>Math.max(0,Math.min(100,Math.round(num(x,d))));
+ function sanaCal(c){if(!c||typeof c!=='object')return null;const K=CoachModelo.CALIDAD,o=(q,b)=>Object.fromEntries(Object.entries(b).map(([k,v])=>[k,cien(q?.[k],v)])),n=K.cortes.map(([v,k])=>[cien((Array.isArray(c.cortes)?c.cortes:[]).find(x=>x?.[1]===k)?.[0],v),k]);n[3][0]=0;
+  const r={pesos:o(c.pesos,K.pesos),minimos:o(c.minimos,K.minimos),cortes:n[0][0]>n[1][0]&&n[1][0]>n[2][0]&&n[2][0]>0?n:K.cortes,reglas:{minimo:Math.max(3,Math.min(50,Math.round(num(c.reglas?.minimo,5)))),diferencia:Math.max(5,Math.min(50,Math.round(num(c.reglas?.diferencia,12))))}};return Object.values(r.pesos).some(Boolean)?r:null}
 
  // ---------- Copia de seguridad: un archivo JSON con todo. No es el archivo para la IA
  const FORMATO='entrenador-champions-copia',MAXCOPIA=300e6;
@@ -252,6 +257,7 @@ const Almacen=(()=>{
   const c=(n,s)=>(Array.isArray(o[n])?o[n]:[]).map(s).filter(Boolean),R={partidas,malas,versiones:c('versiones',sanaVersion),informes:c('informes',sanaInforme),objetivos:c('objetivos',sanaObjetivo),teams:c('misEquipos',t=>t&&idOk(t.id)&&sanaMons(t.mons).length?{id:t.id,name:txt(t.name,40)||'Equipo',ts:num(t.ts),rev:1,...(t.reg?{reg:txt(t.reg,8).replace(/[^\w-]/g,'')}:{}),mons:sanaMons(t.mons)}:null)};
   R.equipos=c('equipos',e=>e&&idOk(e.id)?{id:e.id,nombre:txt(e.nombre,60),ts:num(e.ts),hist:(Array.isArray(e.hist)?e.hist:[]).filter(h=>R.versiones.some(v=>v.id===h?.ver)).map(h=>({ver:h.ver,ts:num(h.ts)}))}:null);
   R.distintas=(Array.isArray(o.dudas)?o.dudas:[]).filter(d=>d?.es==='distintas'&&idOk(d.a)&&idOk(d.b)).map(d=>({id:[d.a,d.b].sort().join('|'),a:d.a,b:d.b,ts:num(d.ts),es:'distintas'}));
+  R.calidad=sanaCal(o.calidad);
   if(!partidas.length&&!R.versiones.length&&!R.informes.length&&!R.teams.length)throw fallo('vacia');return R
  }
  async function restaura(t){
@@ -260,6 +266,7 @@ const Almacen=(()=>{
    for(const v of R.versiones)if(!await t.get('versiones',v.id))await t.pon('versiones',v);
    for(const e of R.equipos){const a=await t.get('equipos',e.id);await t.pon('equipos',a?{...a,hist:[...a.hist,...e.hist.filter(h=>!a.hist.some(x=>x.ver===h.ver&&x.ts===h.ts))].sort((x,y)=>x.ts-y.ts)}:e)}
    for(const n of ['informes','objetivos'])for(const x of R[n])if(!await t.get(n,x.id))await t.pon(n,x);for(const d of R.distintas)await t.pon('dudas',d)});
+  if(R.calidad&&!cfgCal)await ponCalidad(R.calidad);   // si aquí ya hay ajustes propios, mandan esos
   const r=await mete(R.partidas,{equipos:R.teams});anuncia('todo');return {...r,malas:R.malas,teams:R.teams,informes:R.informes.length}
  }
 
@@ -269,12 +276,13 @@ const Almacen=(()=>{
   const paso=Math.max(1,Math.floor(o.ids.length/40)),m=await varias(o.ids.filter((_,i)=>i%paso===0).slice(0,40)),media=m.length?m.reduce((a,f)=>a+JSON.stringify(f).length,0)/m.length:0;let uso=null,tope=null,fijo=null;try{const e=await navigator.storage.estimate();uso=e.usage;tope=e.quota;fijo=await navigator.storage.persisted?.()}catch{}
   return {modo:B.modo,n:o.n,partidas:Math.round(media*o.n*1.15),uso,tope,fijo,migracion:o.mig,antigua:['partidas','fights'].reduce((a,k)=>a+(ls.crudo(k)?.length||0),0),aviso}
  }
+ const ponCalidad=async v=>{cfgCal=sanaCal(v);CoachModelo.usaCal(cal());await ponAjuste('calidad',cfgCal);await rehazTodo()};
  const respaldo=()=>tx(['respaldo'],'r',t=>t.todos('respaldo'));
  return {
   inicia(d){J=d.J;ls=d.ls;sanaP=d.sana},abre,tx,mete,cambia,borra,una,varias,pagina,resumenes,valores,pasa,dudas,resuelve,versiona,restauraVersion,cambiaVersion,equipos,versiones,version,actual,lista,pon,quita,analisis,ponAnalisis,copia,valida,restaura,espacio,respaldo,liberaAntigua,rehazTodo,ajuste,ponAjuste,deApunte,deRegistro,sanaInforme,sanaObjetivo,cal,
-  ponCalidad:async v=>{cfgCal=v;await ponAjuste('calidad',v);await rehazTodo()},
+  ponCalidad,
   escucha(f){oyentes.add(f);return ()=>oyentes.delete(f)},get aviso(){return aviso},get modo(){return B?.modo||''},get cambio(){return cambio},
   // Solo para pruebas: empezar con una base en memoria o cerrar la que hay
-  _memoria(guardado,escribe){B=conMemoria(guardado,escribe);aviso='';cambio++;return abriendo=migra().then(()=>B)},_cierra(){B?.cierra();B=abriendo=null;cambio++;cfgCal=undefined}
+  _memoria(guardado,escribe){B=conMemoria(guardado,escribe);aviso='';cambio++;cfgCal=null;CoachModelo.usaCal();return abriendo=migra().then(()=>B)},_cierra(){B?.cierra();B=abriendo=null;cambio++;cfgCal=undefined;CoachModelo.usaCal()}
  }
 })();

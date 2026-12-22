@@ -26,7 +26,10 @@ const CoachStats=(()=>{
  function agrupa(L,f){const m=new Map;for(const r of L)for(const k of [].concat(f(r)))if(k!=null&&k!==''){if(!m.has(k))m.set(k,[]);m.get(k).push(r)}return m}
  const serie=(L,de='semana')=>[...agrupa(L,r=>inicio(r.ts,de))].sort((a,b)=>a[0]-b[0]).map(([t,l])=>({t,...cuenta(l)}));
  // Porcentaje de victorias de las últimas k partidas, partida a partida
- function movil(L,k=10){const l=L.filter(sabe).sort((a,b)=>a.ts-b.ts),o=[];for(let i=k-1;i<l.length;i++)o.push({t:l[i].ts,i:i+1,wr:pct(l.slice(i-k+1,i+1).filter(r=>r.res==='G').length,k)});return o}
+ function movil(L,k=10,{vale=sabe,si=r=>r.res==='G'}={}){const l=L.filter(vale).sort((a,b)=>a.ts-b.ts),o=[];for(let i=k-1;i<l.length;i++)o.push({t:l[i].ts,i:i+1,wr:pct(l.slice(i-k+1,i+1).filter(si).length,k)});return o}
+ // Errores que se pueden contar partida a partida: en cuáles se puede mirar y en cuáles pasó
+ const ERRORES={t1:{n:'Pierdes a uno en el turno 1',vale:r=>r.turnos,si:r=>r.t1[0]>0},ventaja:{n:'Pierdes yendo por delante',vale:r=>r.turnos&&r.mx>0&&sabe(r),si:r=>r.res==='P'}};
+ const veces=(L,e)=>{const l=L.filter(e.vale),g=l.filter(e.si).length;return {g,con:l.length,wr:pct(g,l.length)}},serieDe=(L,e,de='semana')=>[...agrupa(L.filter(e.vale),r=>inicio(r.ts,de))].sort((a,b)=>a[0]-b[0]).map(([t,l])=>({t,...veces(l,e)}));
  const por=(L,f,extra)=>[...agrupa(L,f)].map(([k,l])=>({k,ids:l.map(r=>r.id),...cuenta(l),...(extra?.(k,l)||{})})).sort((a,b)=>b.n-a.n||(b.wr??-1)-(a.wr??-1));
 
  // Pokémon propios. e: 2 entró al campo · 1 elegido, pero no se sabe si entró · 0 no se sabe si se eligió · −1 no se eligió (ya se vieron los otros cuatro)
@@ -39,6 +42,8 @@ const CoachStats=(()=>{
   return [...m.values()].map(({L,lead,res,con,mv,...o})=>{const c=cuenta(L),par=[...con].map(([s,l])=>({s,...cuenta(l)})).filter(p=>p.con>=5).sort((a,b)=>b.wr-a.wr||b.con-a.con)[0]||null;
    return {...o,...c,ids:L.map(r=>r.id),pSel:pct(o.sel,o.sel+o.no),pSelN:o.sel+o.no,nLead:lead.length,pLead:pct(lead.length,o.sel),enLead:cuenta(lead),enReserva:cuenta(res),vive:pct(o.campo-o.cae,o.campo),dano:o.vida?o.g/o.vida:null,recibe:o.vida?o.x/o.vida:null,mov:Object.entries(mv).map(([k,q])=>({k,n:q[0],dano:q[2]?q[1]/q[2]:null,golpes:q[2],fallos:q[3]})).sort((a,b)=>b.n-a.n),par}}).sort((a,b)=>b.sel-a.sel||b.equipo-a.equipo)
  }
+ // Partidas que no entran en el daño ni en los movimientos de la tabla de Pokémon, y por qué
+ const pokemonFuera=L=>({dano:separa(L,[CON_TURNOS,CON_VIDA]).fuera,mov:separa(L,[CON_TURNOS,CON_MOV]).fuera});
  // Salidas. El orden no cuenta: A + B es lo mismo que B + A. En dobles hacen falta los dos; en individuales, uno
  const llave=(l,modo)=>l.length>=(modo==='I'?1:2)?(modo==='I'?l.slice(0,1):l.slice().sort()).join('+'):'';
  function leads(L,lado='le'){
@@ -47,9 +52,9 @@ const CoachStats=(()=>{
  }
  // Rivales: «visto» es que iba en su equipo de seis; «usado», que salió al campo
  function matchups(L){
-  const usados=L.filter(r=>r.sr.length),nucleos=r=>{const s=r.sr.slice().sort(),o=[];for(let i=0;i<s.length;i++)for(let j=i+1;j<s.length;j++)o.push(s[i]+'+'+s[j]);return o};
+  const {l:usados,fuera}=separa(L,[['No se sabe quién salió',r=>r.sr.length>0]]),nucleos=r=>{const s=r.sr.slice().sort(),o=[];for(let i=0;i<s.length;i++)for(let j=i+1;j<s.length;j++)o.push(s[i]+'+'+s[j]);return o};
   const par=x=>({...x,mons:x.k.split('+')});
-  return {visto:por(L,r=>[...new Set(r.riv)]),usado:por(usados,r=>[...new Set(r.sr)]),leads:leads(L,'lr'),nucleos:por(usados,nucleos).filter(x=>x.n>1).map(par),equipos:por(L.filter(r=>r.riv.length>3),r=>r.riv.slice().sort().join('+')).filter(x=>x.n>1).map(par)}
+  return {fuera,visto:por(L,r=>[...new Set(r.riv)]),usado:por(usados,r=>[...new Set(r.sr)]),leads:leads(L,'lr'),nucleos:por(usados,nucleos).filter(x=>x.n>1).map(par),equipos:por(L.filter(r=>r.riv.length>3),r=>r.riv.slice().sort().join('+')).filter(x=>x.n>1).map(par)}
  }
  // Estrategias por lado (1 el rival, 0 yo): usada, sin confirmar o solo posible. Nunca se suman entre sí
  function estrategias(L,lado=1){
@@ -72,5 +77,5 @@ const CoachStats=(()=>{
  function calidad(L){const q=L.filter(r=>r.cal>=0),n={alta:0,buena:0,parcial:0,insuficiente:0,'':L.length-q.length};for(const r of q)n[M.nivelCal(r.cal)]++;return {n:L.length,media:media(q.map(r=>r.cal)),con:q.length,niveles:n,cats:Object.fromEntries(M.CATS.map(c=>[c,media(L.map(r=>cat(r,c)).filter(v=>v>=0))])),corregidas:L.filter(r=>r.corr).length}}
  // Todo lo que no se vio ni lo confirmó nadie se quita: daño de autor dudoso, regulación o modalidad deducidas y versiones enlazadas por fecha
  const seguro=L=>L.filter(r=>!['inf','est'].includes(r.regO)&&!['inf','est'].includes(r.modoO)).map(r=>r.verO==='inf'?{...r,ver:'',verO:'des'}:r);
- return {minimos,wilson,nivel,MUESTRA,cuenta,general,serie,movil,por,pokemon,leads,matchups,estrategias,movimientos,compara,ultimas,versiones,calidad,seguro,separa,agrupa,inicio,llave,media,pct,sabe,cat}
+ return {ERRORES,veces,serieDe,pokemonFuera,minimos,wilson,nivel,MUESTRA,cuenta,general,serie,movil,por,pokemon,leads,matchups,estrategias,movimientos,compara,ultimas,versiones,calidad,seguro,separa,agrupa,inicio,llave,media,pct,sabe,cat}
 })();
