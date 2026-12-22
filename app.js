@@ -156,7 +156,7 @@ const FALTA={a:'habilidad',n:'naturaleza',i:'objeto',p:'puntos',m:'movimientos'}
 // Los equipos guardados o mandados antes de existir «sc»: sin naturaleza ni puntos y con la primera habilidad de la lista, esa habilidad no la puso nadie
 const sinDato=x=>P[x.s].a.length>1&&x.a===P[x.s].a[0]&&x.n==='Hardy'&&!x.p?.some(Boolean)?{...x,a:'',n:''}:x;
 const repara=t=>{if(t.rev)return t;const e=t.borrador&&EQ.find(e=>e.id===t.borrador);if(t.borrador&&!e&&!equiposListos)return t;return {...t,rev:1,mons:t.mons.map(x=>{const j=e?e.m.findIndex(z=>z.s===x.s):-1;if(j<0||x.sc)return sinDato(x);const f=e.faltas[j]||[],y={...x};if(f.includes('habilidad')&&x.a===P[x.s].a[0])y.a='';if(f.includes('naturaleza')&&x.n==='Hardy')y.n='';if(f.includes('objeto')&&!x.i){y.formaPublicada=e.m[j].formaPublicada;y.sc='i'}return y})}};
-const tipico=(s,i)=>{const L=S[s]?.s||[],o=i?L.find(x=>x.i===i):L[0];if(o)return {s,i:o.i,a:o.a,n:o.n,m:o.m,p:o.p};for(const e of M.equipos)for(const x of e.m)if(x.s===s&&x.m&&(!i||x.i===i))return x;return null};
+const tipico=(s,i)=>{const L=S[s]?.s||[],o=i?L.find(x=>x.i===i):L[0];if(o)return {s,i:o.i,a:o.a,n:o.n,m:o.m,p:o.p};for(const e of M.equipos)for(const x of e.m)if(x.s===s&&x.m?.some(Boolean)&&(!i||x.i===i))return x;return null};
 const supuesto=x=>{const y=limpio(x);if(y.p.some(v=>v))return y;const f=y.m.filter(k=>D.moves[k]?.c==='P').length,e=y.m.filter(k=>D.moves[k]?.c==='S').length;y.p=[0,0,0,0,0,0];if(f>=e)y.p[1]=32;else y.p[3]=32;if(NT[y.n][1]===5||y.n==='Hardy'&&forma(y).b[5]>=90)y.p[5]=32;else y.p[0]=32;return y};
 const deMon=(s,i)=>supuesto(tipico(s,i)||(i?{s,i,n:'Hardy',m:mejores(s)}:tipico(s))||{s,n:'Hardy',m:mejores(s)});
 const mejores=s=>{const m=P[s];return (m.m||[]).map(i=>D.mk[i]).filter(k=>D.moves[k].c!=='-'&&D.moves[k].p>=60&&D.moves[k].p<=120&&(!D.moves[k].q||D.moves[k].q>=85)).map(k=>[k,D.moves[k].p*(m.t.includes(D.moves[k].t)?1.5:1)*(D.moves[k].c==='P'?m.b[1]:m.b[3])]).sort((a,b)=>b[1]-a[1]).filter((v,i,a)=>a.findIndex(w=>D.moves[w[0]].t===D.moves[v[0]].t)===i).slice(0,4).map(v=>v[0])};
@@ -1850,7 +1850,7 @@ function avanceCo(){
  const barra=$('progress',z);if(barra&&!falloEquipos){barra.value=.15+.85*hechosEquipos;return}
  z.innerHTML=falloEquipos?'<span>No se han podido cargar todos los equipos.</span> <button class="lk" data-reintenta>Reintentar</button>':`<span>Cargando el resto de equipos…</span><progress max="1" value="${.15+.85*hechosEquipos}"></progress>`
 }
-document.addEventListener('click',e=>{if(e.target.closest('[data-reintenta]')&&falloEquipos){traeEquipos();if(ESPERA_EQ.has(U.tab))ir(U.tab,1)}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-reintenta]')&&falloEquipos){traeEquipos();if(esperaEq())ir(U.tab,1)}});
 function copiar(){
  const c=$('#co'),f=FC();
  c.innerHTML=`<div><h2>Equipos de la comunidad</h2><p class="mut" id="sub-co"></p></div>
@@ -2835,7 +2835,7 @@ const TIT={combates:'Combates',ranked:'Ranked',practica:'Practicar contra la má
  // Apartados dentro de otra sección: la pestaña del navegador dice el nombre del apartado.
  partidas:'Tus partidas',estadisticas:'Estadísticas',coach:'Coach IA',evolucion:'Evolución',almacen:'Almacenamiento',cruces:'Tabla de cruces',chat:'Ayuda para tu equipo',copypaste:'Importar y exportar',calendario:'Torneos',noticias:'Noticias',videos:'Vídeos',paises:'Por países',usados:'Los más usados',pokedex:'Pokédex',tipos:'Tabla de tipos',velocidades:'Velocidades'};
 const zona=()=>ZO[U.tab],vacia=()=>{const s=$('#s-'+U.tab),z=$(zona());return !s.classList.contains('on')||!z.childElementCount};
-function pintaTab(){if(!M){$(zona()).innerHTML='<div class="box vacio" role="status"><h2>Cargando…</h2><p>Los datos tardan unos segundos la primera vez.</p></div>';return}if(!equiposListos&&ESPERA_EQ.has(U.tab)){$(zona()).innerHTML=`<div class="box vacio" role="status"><h2>${falloEquipos?'No se han podido cargar todos los equipos':'Cargando equipos…'}</h2>${falloEquipos?'<button class="go" data-reintenta>Reintentar</button>':''}</div>`;return}try{V[U.tab]()}catch(e){console.error(e);['a','d','f2','bo','chat','res','det','fc'].forEach(k=>delete U[k]);U.f2=null;U.def=[];try{V[U.tab]()}catch(e2){console.error(e2);$(zona()).innerHTML=`<div class="box vacio"><h2>Este apartado no se ha podido abrir</h2><p>El resto de la página sigue funcionando.</p><button class="go" id="z-r">Reintentar</button><a class="bt" href="contacto.html">Avisar de este fallo</a><small data-nt>${esc(e2?.message||e2)}</small></div>`;$('#z-r').onclick=()=>ir(U.tab,1)}}}
+function pintaTab(){if(!M){$(zona()).innerHTML='<div class="box vacio" role="status" data-espera><h2>Cargando…</h2><p>Los datos tardan unos segundos la primera vez.</p></div>';return}if(!equiposListos&&esperaEq()){$(zona()).innerHTML=`<div class="box vacio" role="status" data-espera><h2>${falloEquipos?'No se han podido cargar todos los equipos':'Cargando equipos…'}</h2>${falloEquipos?'<button class="go" data-reintenta>Reintentar</button>':''}</div>`;return}$('[data-espera]',$(zona()))?.remove();try{V[U.tab]()}catch(e){console.error(e);['a','d','f2','bo','chat','res','det','fc'].forEach(k=>delete U[k]);U.f2=null;U.def=[];try{V[U.tab]()}catch(e2){console.error(e2);$(zona()).innerHTML=`<div class="box vacio"><h2>Este apartado no se ha podido abrir</h2><p>El resto de la página sigue funcionando.</p><button class="go" id="z-r">Reintentar</button><a class="bt" href="contacto.html">Avisar de este fallo</a><small data-nt>${esc(e2?.message||e2)}</small></div>`;$('#z-r').onclick=()=>ir(U.tab,1)}}}
 let arrancada=false;const repasa=()=>{if(arrancada&&!document.hidden&&!$('dialog[open]')&&vacia())ir(U.tab,1)};
 const pantalla7=matchMedia('(max-width:759px)');
 const movil7=()=>pantalla7.matches&&!['directos','panel'].includes(U.tab);
@@ -2956,7 +2956,7 @@ async function traeEquipos(){
  try{
   let partes;
   try{partes=await EquiposPartes.trae()}catch{await new Promise(ok=>setTimeout(ok,3000));partes=await EquiposPartes.trae()}
-  window.FICHAS_PUBLICADAS=partes.detalles;
+  window.FICHAS_PUBLICADAS={...window.FICHAS_PUBLICADAS,...partes.detalles};
   const crudos=unicos(EquiposPartes.junta(window.EQUIPOS||[],partes,window.EQUIPOS_FIJOS)),L=[];
   await respiro();
   for(let i=0,t=performance.now(),dicho=t;i<crudos.length;i++){
@@ -2964,10 +2964,10 @@ async function traeEquipos(){
    if(performance.now()-t>(document.hidden?100:24)){if(performance.now()-dicho>400){hechosEquipos=(i+1)/crudos.length;avanceCo();dicho=performance.now()}await respiro();t=performance.now()}
   }
   juntaRepetidos(L);ponEquipos(L);equiposListos=true
- }catch(e){console.error(e);falloEquipos=true;trayendo=false;avanceCo();if(ESPERA_EQ.has(U.tab))ir(U.tab,1);return}
+ }catch(e){console.error(e);falloEquipos=true;trayendo=false;avanceCo();if(esperaEq())ir(U.tab,1);return}
  trayendo=false;
  // Los guardados de antes que dependían de un equipo que aún no estaba
- if(teams.some(t=>!t.rev)){teams=teams.map(t=>t.rev?t:valida(t))}
+ if(teams.some(t=>!t.rev))alLibre(()=>{for(const t of teams)if(!t.rev)Object.assign(t,valida(t))});
  const L=esperanEquipos;esperanEquipos=[];
  llegaronEquipos();
  for(const fn of L)try{fn()}catch(e){console.error(e)}
@@ -2986,14 +2986,26 @@ function llegaronEquipos(){
   if(leyendo&&visiblesCo().map(e=>e.id).join()!==antes){fija();toast('Ya están todos los equipos','Actualizar la lista',()=>{if($('#res-co')){pintaCo();$('.cabeCo').scrollIntoView({block:'start'})}});return}
   pintaCo();if(leyendo)fija();else scrollTo(0,!tocada&&yPendiente||y);return
  }
+ // Donde solo había un aviso no hay nada que perder
+ if(esperaEq())return void ir(U.tab,1);
  // Estas pestañas cuentan o enseñan equipos. Se vuelven a pintar con sus desplegables como estaban
- if((ESPERA_EQ.has(U.tab)||['torneos','tablas'].includes(U.tab))&&!$('dialog[open]')&&!document.activeElement?.matches('textarea,input,select')){
+ const tab=U.tab;
+ if(['torneos','tablas','equipo'].includes(tab))alLibre(()=>{
+  if(U.tab!==tab)return;
   const z=zona(),abiertos=$$('details',$(z)).map(d=>d.open),y=scrollY;
-  ir(U.tab,1);$$('details',$(z)).forEach((d,i)=>{if(abiertos[i])d.open=true});scrollTo(0,y)
- }
+  ir(tab,1);$$('details',$(z)).forEach((d,i)=>{if(abiertos[i])d.open=true});scrollTo(0,y)
+ })
 }
+// Espera a que no haya una ventana abierta ni nadie escribiendo. El margen deja terminar la pulsación que ha soltado el campo
+const libre=()=>!$('dialog[open]')&&!document.activeElement?.matches('textarea,input,select');
+let paraLuego=[];
+function alLibre(fn){if(libre())fn();else paraLuego.push(fn)}
+const sueltaLuego=()=>setTimeout(()=>{if(!paraLuego.length||!libre())return;const L=paraLuego;paraLuego=[];for(const fn of L)fn()},400);
+document.addEventListener('focusout',sueltaLuego);document.addEventListener('close',sueltaLuego,true);
 // Trabajan con todo el catálogo desde que se abren
 const ESPERA_EQ=new Set(['directos','ia','practica']);
+// En el directo de OBS no se enseña ningún aviso: los equipos vienen en el enlace
+const esperaEq=()=>ESPERA_EQ.has(U.tab)&&!RZ.classList.contains('solo-obs');
 function comprobarCiclo(){
  if(!ciclo.vigente||Date.now()>=ciclo.fin){
   document.documentElement.classList.remove('solo-obs','solo-mando','en-vivo');
