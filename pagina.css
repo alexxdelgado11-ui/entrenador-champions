@@ -1067,7 +1067,7 @@ body:not([data-tab=inicio]) #in>.hero{display:none}
 #practica .intro8 small{color:var(--pri);font-weight:650}
 #practica .cab8,#practica .pasos8,#practica .pasos8 label{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #practica .pasos8>*{flex:1;min-width:0}
-#practica .pasos8 label{max-width:230px}
+#practica .pasos8 label{max-width:230px;white-space:nowrap}
 #practica .pasos8 .go{flex:1.55}
 #practica button{white-space:normal;line-height:1.25;min-height:44px;border:1px solid var(--pri);background:var(--soft);color:var(--ink)}
 #practica button.go{background:#572ac4;color:white;border:1px solid #a692ff;font-weight:700;font-size:16px;min-height:50px}
