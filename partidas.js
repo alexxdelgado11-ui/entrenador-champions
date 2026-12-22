@@ -115,12 +115,31 @@ function verPartidas({z,una:fi,L,dudas,pag,barra,ata,extras,exporta,informe,ir,b
   z.innerHTML=`${barra()}<div class="pt-top"><h2>Tus partidas</h2>${usado?'<button class="pt-est" id="pt-est" aria-live="polite"></button>':''}</div>
   ${panel()}
   <div class="pt-traer${L.length?' fina':''}${mov8?' uno':''}">${mov8?'':`<a class="bt v" id="pt-pc" href="${href}"><b>Traer las partidas del panel</b><small>En el ordenador de OBS</small></a>`}<button class="go" id="pt-vb"><b>Subir una grabación</b><small>Un vídeo del móvil</small></button><input type="file" id="pt-v" accept="video/*" hidden></div>
+  ${L.length?`<div class="pt-copia"><button id="pt-copia" class="bt">Guardar copia de mis partidas</button><small id="pt-ultima" role="status">${esc(ultimaCopia())}</small><a href="#almacen">Recuperar una copia</a></div>`:""}
   ${Almacen.aviso?`<p class="co-aviso" role="status">${esc(Almacen.aviso)}</p>`:''}${dudas.length?`<div class="box co-dudas"><h3>${dudas.length===1?'1 posible partida repetida':`${dudas.length} posibles partidas repetidas`}</h3><p>Se parecen mucho, pero no es seguro. Hasta que decidas, cuentan las dos.</p>${dudas.slice(0,5).map(d=>`<div class="co-duda">${[d.A,d.B].map(r=>`<div><span class="res ${r.res}">${r.res||'?'}</span><span>${esc(dia(r.ts))}<small>${r.turnos?r.ori==='video'?'Leída de un vídeo':'Leída por el lector':'Apuntada a mano'}</small><span class="pt-fila">${(r.turnos?r.sr:r.riv).slice(0,6).map(s=>ic(s,'',26)).join('')}</span></span></div>`).join('')}<div class="row"><button data-du="1" data-id="${esc(d.id)}">Es la misma: unir</button><button data-du="" data-id="${esc(d.id)}">Son distintas</button></div></div>`).join('')}</div>`:''}
   ${L.length?`<div class="tb-tit"><h3 id="pt-ti"></h3><button class="lk" id="pt-se">Seleccionar</button></div><div class="co-acc" id="pt-ac" hidden></div><div class="tb-lista" id="pt-li"></div><button class="mas" id="pt-mas" hidden>Ver más</button>${balance.html}`
   :'<div class="box"><h3>Todavía no hay partidas</h3><p>Juega una con el panel encendido, sube una grabación o apunta un combate a mano.</p></div>'}
   <div class="pt-ayuda"><details id="pt-ay"><summary>Cómo instalar el lector</summary><p>Se instala una vez en el ordenador de OBS y guarda cada partida al acabar.</p><p><a href="#panel">Ver cómo se instala</a></p>${LOCAL||mov8?'':`<p><a href="${href}">Abrir el lector de todas formas</a></p>`}</details>
   <details><summary>Cómo grabar la pantalla</summary><ol class="ul"><li><b>iPhone:</b> abre el Centro de control, toca el botón de grabar y entra al juego. Al acabar, toca la marca roja de arriba y «Detener».</li><li><b>Android:</b> baja los ajustes rápidos, toca «Grabar pantalla» y entra al juego. Al acabar, para la grabación desde el aviso.</li><li>Graba tal como juegas, también con el móvil en vertical. No hace falta girar ni recortar el vídeo.</li><li>El juego, en español. Empieza a grabar antes de elegir tus cuatro.</li></ol><p>El vídeo se lee en tu dispositivo y no se envía a ningún sitio.</p></details></div>
   <div class="pt-otras"><h3>Más herramientas</h3><div class="row"><button data-ot="antes">Elegir mis cuatro</button><button data-ot="despues">Apuntar un combate</button><a class="bt" href="#almacen">Copias y almacenamiento</a></div></div>`;
+  function ultimaCopia(){
+   const t=ls.g('ultima-copia',0);
+   return t?T_`Última copia: ${new Date(t).toLocaleDateString(loc())}`:tr('Todavía no has hecho ninguna copia')
+  }
+  const copia=$('#pt-copia'),ultima=$('#pt-ultima');
+  if(copia)copia.onclick=async()=>{
+   copia.disabled=true;
+   // La persistencia es opcional y no debe retrasar ni impedir la descarga.
+   try{navigator.storage?.persist?.().catch(()=>{})}catch{}
+   try{
+    const {blob}=await Almacen.copia(),a=document.createElement('a'),url=URL.createObjectURL(blob);
+    a.href=url;a.download=`entrenador-champions-copia-${new Date().toISOString().slice(0,10)}.json`;
+    document.body.append(a);
+    try{a.click()}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
+    ls.s('ultima-copia',Date.now());ultima.textContent=ultimaCopia();toast('Copia creada')
+   }catch(x){console.error(x);toast('No se ha podido crear la copia')}
+   finally{copia.disabled=false}
+  };
   const est=$('#pt-est'),pon=e=>{lector8=e;if(!est)return;est.dataset.e=e;est.textContent=TX[e]},mira=async pulsa=>{if(pulsa)pon('');const e=await buscaLector(PC,LOCAL,pulsa);pon(e);return e};
   if(est){pon(lector8);mira();est.onclick=()=>mira(1)}
   if($('#pt-pc'))$('#pt-pc').onclick=async e=>{
