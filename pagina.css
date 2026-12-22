@@ -608,10 +608,7 @@ body:is([data-tab=inicio],[data-tab=dano]) #nav{bottom:0;background:#200a4d;bord
 #co .acciones-co .bo{grid-template-columns:repeat(auto-fit,minmax(min(46%,155px),1fr));gap:8px}
 #co .acciones-co label{font-size:13px;gap:3px;align-content:end}
 #co .acciones-co :is(select,input){padding:6px;background:var(--chip)}
-#co .activos-co{gap:5px}
-#co .activos-co .et{max-width:100%;white-space:normal;overflow-wrap:anywhere}
 @media(max-width:480px){
- #co .acciones-co>button{padding-inline:6px;font-size:14px}
  #co .acciones-co summary::after{width:22px;height:22px}
  #co .acciones-co details>div{padding:0 8px 8px;gap:8px}
 }
@@ -2462,3 +2459,53 @@ html:not(.solo-obs,.solo-mando,.en-vivo,.solo-panel,.presentacion) body[data-tab
 .verSD::after{content:"";width:9px;height:9px;border:solid var(--pri);border-width:0 2.5px 2.5px 0;rotate:45deg;translate:0 -3px}.verSD[aria-expanded=true]::after{rotate:225deg;translate:0 3px}
 .setsSD{grid-column:1/-1;display:grid;gap:8px;padding:0 10px 10px}.setsSD[hidden]{display:none}
 .pieSD{position:sticky;bottom:0;padding:10px 0 4px;background:linear-gradient(transparent,var(--page) 30%)}
+/* ===== Comunidad: buscar, filtrar y elegir equipo ===== */
+#co .bus3 input{min-height:48px;padding:10px 14px}
+.sugCo{display:grid;gap:4px;min-width:0}
+.sugCo:empty{display:none}
+.sugCo>div{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-inline:-4px;padding:2px 4px 4px;overscroll-behavior-x:contain}
+.sugCo>div::-webkit-scrollbar{display:none}
+#co .sugCo button{flex:none;display:grid;grid-template-columns:auto auto;align-items:center;justify-content:center;gap:0 5px;min-height:48px;padding:3px 10px 3px 4px;border-radius:99px;background:var(--btn);border:1px solid var(--btnB);color:var(--ink);font-size:13px;line-height:1.15;text-align:left}
+.sugCo button .f{grid-row:1/3}
+.sugCo button>span:not(.f){font-weight:600;align-self:end;white-space:nowrap}
+.sugCo button>small{font-size:11px;align-self:start}
+.sugCo.escribe>div{flex-wrap:wrap;overflow:visible}
+.chipsCo{display:flex;flex-wrap:wrap;gap:6px}
+#co .chipsCo .tg{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 12px;font-size:14px}
+.chipsCo .tg b{font-size:12px;font-weight:600;opacity:.75;font-variant-numeric:tabular-nums}
+.chipsCo .tg b:empty{display:none}
+.chipsCo .tg i{display:none;font-style:normal;font-weight:800}
+.chipsCo .tg[aria-pressed=true] i{display:inline}
+.chipsCo .tg[aria-pressed=true]::before{content:"✓";font-weight:800}
+#co .acciones-co>select{min-height:44px;padding:6px 10px;font-size:14px;font-weight:600;background:var(--btn);border-color:var(--btnB)}
+.cabeCo{gap:2px 14px!important;scroll-margin-top:12px}
+.cabeCo p{flex:1;font-weight:700;font-size:16px;min-width:max-content}
+#co .cabeCo button{padding:8px 2px;font-size:14px}
+#co .activos-co{gap:6px}
+#co .activos-co:empty{display:none}
+#co .quitaCo{display:inline-flex;align-items:center;gap:6px;max-width:100%;min-height:44px;padding:4px 12px;border-radius:99px;background:var(--chip);border:1px solid var(--btnB);color:var(--ink);font-size:14px;line-height:1.2;text-align:left}
+.quitaCo .f{margin-left:-6px;flex:none}
+.quitaCo span:not(.f){overflow-wrap:anywhere}
+.quitaCo i{font-style:normal;font-weight:800;opacity:.75}
+#co .vacio .quitaCo{background:var(--lima);color:#1b0a3d;border-color:transparent}
+/* Tarjeta: arriba se abre la ficha, abajo están los botones */
+#cont #co .tarCo.box{display:flex;flex-direction:column;gap:0;padding:0;border-radius:13px;overflow:hidden;color:#fff;background:var(--p,light-dark(#1b0a3d,#2c1462));min-width:0}
+#co .grid:has(>.tarCo){grid-template-columns:repeat(auto-fill,minmax(min(48%,232px),1fr));gap:8px}
+.grid>.tarCo:nth-child(4n+2){--p:var(--lima)}
+.grid>.tarCo:nth-child(4n+3){--p:var(--vio)}
+.grid>.tarCo:nth-child(4n+4){--p:var(--lil)}
+#cont #co .grid>.tarCo:is(:nth-child(4n+2),:nth-child(4n+4)){color:#1b0a3d}
+#cont #co .tarCo .verCo{flex:1;width:100%;background:none;border:0;box-shadow:none;color:inherit;border-radius:12px 12px 0 0;padding:9px 9px 6px;gap:6px}
+#cont #co .tarCo .verCo:hover{box-shadow:inset 0 0 0 2px #8562f2}
+.tarCo .verCo>.row:first-child small{font-size:11px;color:inherit}
+#co .tarCo .resCo{font-weight:800;font-size:12px}
+#co .tarCo .resCo.oro{background:#ffd84d;color:#1b0a3d}
+.tarCo .accCo{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 7px 7px}
+#cont #co .tarCo .accCo button{display:flex;flex-wrap:wrap;align-items:center;align-content:center;justify-content:center;gap:2px 5px;min-height:44px;padding:4px;border:0;border-radius:11px;background:#fff;color:#1b0a3d;font-size:12.5px;font-weight:700;line-height:1.1;box-shadow:none}
+#cont #co .tarCo .accCo .cidCo{background:#1b0a3d;color:var(--lima)}
+#cont #co .tarCo:nth-child(4n+1) .accCo .cidCo{background:var(--lima);color:#1b0a3d}
+#cont #co .tarCo .accCo .hecho{background:#d9ffd0;color:#14501f}
+.accCo svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#res-co{display:grid;gap:10px;min-width:0}
+@media(max-width:759px){#cont #co .tarCo .accCo button{flex-direction:column;flex-wrap:nowrap}#co .grid:has(>.tarCo){grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:360px){.chipsCo{gap:4px}#co .chipsCo .tg{padding:6px 8px;font-size:13px;gap:4px}.accCo svg{width:14px;height:14px}#cont #co .tarCo .accCo button{font-size:12px}}
