@@ -206,7 +206,7 @@ function analizaPartida(R,{D,P,golpe,velo,stat,forma,elegido4,nom,mov,obj,tipo,T
  const linea=e=>{
   if(e.q==='m'){const d=(e.d||[]).map(d=>({w:d[0],de:d[1],a:d[2],ap:d[3]})),x=(e.x||[]).map(([w,q])=>({w,q}));return {w:e.w,k:e.k,txt:e.k?mov(e.k):T_`Ataque sin leer`,ok:e.w>9&&!!e.k&&!e.ded,ded:!!e.ded,crit:!!e.c,falla:!!e.f,d,x}}
   if(e.q==='e')return e.t<2&&(yo0.includes(e.w)||riv0.includes(e.w))?null:{w:e.w,nota:T_`entra`};if(e.q==='g')return {w:e.w,nota:T_`megaevoluciona`};
-  if(e.q==='o')return {w:e.w,nota:e.f?T_`pierde ${obj(e.i)}`:obj(e.i)};if(e.q==='s'&&e.st)return {w:e.w,nota:({par:T_`queda paralizado`,brn:T_`se quema`,psn:T_`se envenena`})[e.st]};
+  if(e.q==='o')return {w:e.w,nota:e.f?T_`pierde ${obj(e.i)}`:obj(e.i)};if(e.q==='s'&&e.st)return {w:e.w,nota:({par:T_`queda paralizado`,brn:T_`se quema`,psn:T_`se envenena`,tox:T_`queda gravemente envenenado`,slp:T_`se duerme`,frz:T_`se congela`})[e.st]};
   if(e.q==='c')return {nota:e.f?T_`Se acaba ${CL[e.v]}`:T_`Empieza ${CL[e.v]}`};if(e.q==='r')return {w:e.w,nota:T_`retrocede y pierde el turno`};
   if(e.q==='b'&&Math.abs(e.x))return {w:e.w,nota:`${e.x>0?'+':'−'}${Math.abs(e.x)} ${ES[e.s]}`};
   if(e.q==='k'&&!ms.some(m=>m.t===e.t&&m.d?.some(d=>d[0]===e.w&&!d[2])))return {w:e.w,nota:T_`cae`};

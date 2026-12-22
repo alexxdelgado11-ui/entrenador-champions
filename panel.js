@@ -56,7 +56,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
   <li>Cada columna es el Pokémon que recibe el golpe. El daño es el % de su vida total.</li>
   <li><b>Verde</b> · Lo debilitas seguro.</li><li><b>Rojo</b> · Te debilita seguro.</li><li><b>Naranja</b> · Puede debilitar. El número pequeño es la probabilidad.</li><li><b>Filo blanco</b> · Su ataque que más quita.</li><li><b>≈ junto al dibujo del rival</b> · Sus puntos y su objeto son estimados. Se quita cuando el panel ya ha medido dos golpes.</li><li><b>—</b> · No se puede calcular antes de que pase.</li><li><b>Iconos amarillos</b> · Lo que cambia su daño ahora: Absorbe Fuego, Carga, tipo nuevo, golpes recibidos, compañeros caídos…</li>
   <li><b>1 PS</b> · Aguanta ese golpe con Banda Aguante o Robustez.</li><li><b>≈</b> · Dato estimado. En tus Pokémon solo sale si a tu equipo le falta algo, y dice qué es.</li><li><b>Se protegió: 33 %</b> · Probabilidad de que le salga otra protección seguida.</li><li><b>✓ Movimiento rival en verde</b> · Confirmado: ya lo ha usado.</li><li><b>Movimiento rival en gris</b> · Solo es del set recomendado.</li>
-  <li><b>Atq +2, Def −1…</b> · Subidas y bajadas de cada Pokémon. El daño ya las cuenta. También cuando Tatsugiri se mete en la boca de Dondozo.</li><li><b>Reflejo, P. de Luz, Velo Aurora</b> · Ese lado tiene la pantalla puesta. El daño que recibe ya sale rebajado. El número son los turnos que quedan; con <b>+</b>, pueden ser más.</li><li><b>✓ Refleluz</b> · La pantalla ha durado más de 5 turnos, así que ese Pokémon lleva Refleluz y la pantalla dura 8.</li><li><b>Refuerzo</b> · Su compañero tiene Refuerzo. A la izquierda, el daño normal; debajo de «Refuerzo», el daño si lo usa en ese turno. Con <b>≈</b>, todavía no se sabe seguro que lo tenga.</li><li><b>Más rápido: Tú o Rival</b> · Quién tiene más velocidad ahora mismo. Con <b>≈</b> es lo más probable, porque los puntos del rival no se ven. Con <b>¿?</b> no está claro. Cuando los dos atacan en un turno, el panel aprende quién corre más.</li><li><b>Mueve antes</b> · El orden de todos los que están en el campo, con Viento Afín, Espacio Raro y las subidas y bajadas de velocidad. Con Espacio Raro pone <b>Lentos primero</b>. Debajo salen los turnos que quedan. No cuenta la prioridad de los movimientos. Si una Mega cambia el orden, sale debajo.</li><li><b>Sol, Lluvia, Campo de Hierba…</b> · El clima y el campo que hay ahora y los turnos que les quedan. Con <b>+</b>, pueden ser más, porque hay objetos que los alargan a 8. Con <b>≈</b>, los turnos son aproximados.</li><li><b>▲ verde o ▼ rojo en un daño</b> · El clima o el campo está subiendo o bajando ese golpe. El porcentaje ya lo cuenta, en tus ataques y en los del rival.</li></ul>
+  <li><b>Quemado, Paralizado, Envenenado…</b> · Problema de estado de ese Pokémon. El daño y la velocidad ya lo cuentan, también con Agallas o Ímpetu Tóxico.</li><li><b>Atq +2, Def −1…</b> · Subidas y bajadas de cada Pokémon. El daño ya las cuenta. También cuando Tatsugiri se mete en la boca de Dondozo.</li><li><b>Reflejo, P. de Luz, Velo Aurora</b> · Ese lado tiene la pantalla puesta. El daño que recibe ya sale rebajado. El número son los turnos que quedan; con <b>+</b>, pueden ser más.</li><li><b>✓ Refleluz</b> · La pantalla ha durado más de 5 turnos, así que ese Pokémon lleva Refleluz y la pantalla dura 8.</li><li><b>Refuerzo</b> · Su compañero tiene Refuerzo. A la izquierda, el daño normal; debajo de «Refuerzo», el daño si lo usa en ese turno. Con <b>≈</b>, todavía no se sabe seguro que lo tenga.</li><li><b>Más rápido: Tú o Rival</b> · Quién tiene más velocidad ahora mismo. Con <b>≈</b> es lo más probable, porque los puntos del rival no se ven. Con <b>¿?</b> no está claro. Cuando los dos atacan en un turno, el panel aprende quién corre más.</li><li><b>Mueve antes</b> · El orden de todos los que están en el campo, con Viento Afín, Espacio Raro y las subidas y bajadas de velocidad. Con Espacio Raro pone <b>Lentos primero</b>. Debajo salen los turnos que quedan. No cuenta la prioridad de los movimientos. Si una Mega cambia el orden, sale debajo.</li><li><b>Sol, Lluvia, Campo de Hierba…</b> · El clima y el campo que hay ahora y los turnos que les quedan. Con <b>+</b>, pueden ser más, porque hay objetos que los alargan a 8. Con <b>≈</b>, los turnos son aproximados.</li><li><b>▲ verde o ▼ rojo en un daño</b> · El clima o el campo está subiendo o bajando ese golpe. El porcentaje ya lo cuenta, en tus ataques y en los del rival.</li></ul>
   <p>Al empezar, los puntos y el objeto del rival se estiman con el set más usado. Con cada golpe, el panel los corrige solo.</p>
   <p>Para un directo vertical, añade en OBS otra fuente Navegador de 1080 × 480 con la URL <b>${PC}#panel?obs=1&amp;vertical=1</b>.</p></details>
   <details${abierto}><summary>El análisis de tus partidas</summary><p>El mismo lector guarda el registro al acabar cada partida. Abre <a href="#partidas">Partidas</a> y pulsa «Traer las partidas del panel». Desde ahí puedes pasarlas al móvil con un código QR.</p></details>
@@ -413,7 +413,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
   if(c.tras.some(a=>ROMPE.test(a.k))&&E.pan?.[nd]){E.pan[nd]={};if(espera?.rompe)espera=null}   // Demolición: las pantallas caen en cuanto baja la vida
   if(c.tras.length===1&&!delata(nd,j,c.tras[0],d))apunta(nd,j,c.tras[0],d,firme)
  }
- const desgaste=r=>E.campo.w?.v==='Sand'||E.campo.t?.v==='Grassy'||/brn|psn/.test(r.st||'')||/leftovers|blacksludge/.test(r.i||'');
+ const desgaste=r=>E.campo.w?.v==='Sand'||E.campo.t?.v==='Grassy'||/brn|psn|tox/.test(r.st||'')||/leftovers|blacksludge/.test(r.i||'');
  // Cada vida leída. «menu»: se está eligiendo ataque, así que ya no se mueve ninguna barra
  function vida(n,j,menu){
   const r=de(n)[j],ps=r.ps;r.tras??=[];
@@ -455,6 +455,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
   f.suelta=ya?0:1;prepara(n,i,k,suelta);ataque(n,i,k);evM=null;
   if(dos)f.cargado=ya?k:null;if(k==='charge')f.carga=1;else if(mv.c!=='-'&&mv.t==='Electric')f.carga=0;
   if(r.s==='Aegislash'){if(mv.c!=='-')f.filo=1;else if(k==='kingsshield')f.filo=0}
+  if(k==='healbell')de(n).forEach((z,j)=>z?.st&&ponSt(n,j,''));
   if(k==='stockpile')f.reservas=Math.min(3,(f.reservas||0)+1);else if(k==='spitup'||k==='swallow')f.reservas=0
  }
  const tipoMov=k=>k==='weatherball'?({Sun:'Fire',Rain:'Water',Sand:'Rock',Snow:'Ice'})[clima()]||'Normal':k==='terrainpulse'?({Grassy:'Grass',Electric:'Electric',Psychic:'Psychic',Misty:'Fairy'})[E.campo.t?.v]||'Normal':D.moves[k].t;
@@ -738,7 +739,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
   if(E.raro==null&&L.some(l=>vale(l,290,700,45,95)&&/espacio\s*raro/i.test(l.t)))E.raro=E.turno;
   veCampo(L);if(nuevoT)fotoTurno();vePantallas(L);rotulo(L)
  }
- function sale(n,i,j){const r=de(n)[i];if(!r)return;if(r.relevo&&j!=null&&de(n)[j])de(n)[j].bo=r.bo;r.relevo=false;r.bo=null;r.fx=null;r.salio=1;r.cmd=0;r.cq=null;delete r.pre;r.pro=null;olvida(r);r.base=r.ps;r.en=0}
+ function sale(n,i,j){const r=de(n)[i];if(!r)return;if(r.st&&r.ps>0&&habilidad(n,i)[0]==='naturalcure')ponSt(n,i,'');if(r.relevo&&j!=null&&de(n)[j])de(n)[j].bo=r.bo;r.relevo=false;r.bo=null;r.fx=null;r.salio=1;r.cmd=0;r.cq=null;delete r.pre;r.pro=null;olvida(r);r.base=r.ps;r.en=0}
  let deja=[null,null];
  function cambioDe(t){
   let m;const limpia=s=>s.replace(/\s+del\s+comb.*$/i,'').replace(/\W+$/,'').replace(/^\W+/,'');
@@ -753,6 +754,24 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
   }
   return true
  }
+ // ---------- Problemas de estado. Cambian el daño (quemadura, Agallas, Ímpetu Tóxico, Fachada, Infortunio…) y la velocidad (parálisis, Pies Rápidos)
+ const ST_TXT=[['tox',/grave\S*\s+envenen|envenen\S+\s+(?:de\s+)?grave|intoxicad/i],['psn',/envenenad/i],['brn',/quemad[oa]/i],['par',/par.li[sz]/i],['slp',/\bdormid[oa]|\bduerme/i],['frz',/congelad[oa]/i]];
+ const NO_ST=/\b(?:par.lisis|quemaduras?|(?:grave\s+)?envenenamiento|veneno|sue.o|congelaci.n)\s+(?:del?|a|al)\s+/i;
+ // «Está envenenado» no quita lo de «gravemente», que se dijo antes
+ const ponSt=(n,i,s)=>{const r=de(n)[i];if(!r||s==='psn'&&r.st==='tox')return;if((r.st||'')!==s)log('s',{w:WQ(n,i),st:s});r.st=s};
+ const CURA_BAYA={lumberry:/./,cheriberry:/par/,rawstberry:/brn/,pechaberry:/psn|tox/,chestoberry:/slp/,aspearberry:/frz/};
+ function estado(t,n){
+  if(/confus|enamora|atra[ií]d/i.test(t))return false;let m,i;
+  // Lo que quita vida al acabar el turno: recuerda el estado si se escapó el primer mensaje
+  if((m=/\b(quemadura|veneno|envenenamiento)\S*\s+(?:le\s+)?(?:ha\s+)?(?:rest|quit|hac|hech|da.|her)\S*\s+.*?\b(?:al?|de)\s+(.+?)\W*$/i.exec(t))||(m=/^(.*?)\s+(?:se\s+resiente|sufre|est.\s+sufriendo)\s.*?(quemadura|veneno|envenenamiento)/i.exec(t))&&(m=[,m[2],m[1]])){
+   i=buscaEn(n,lim(m[2]));if(i!==null){ponSt(n,i,/quem/i.test(m[1])?'brn':'psn');pierde(de(n)[i],n,i)}return i!==null}
+  if((m=/^(.*?)\s+(?:ya\s+no\s+(?:est|sufre)|(?:se\s+)?ha\s+(?:curad|recuperado\s+del?\s+(?:la\s+)?(?:par|quem|enven|sue|cong)|despertad|descongelad|dejado\s+de\s+estar)|se\s+(?:despiert|descongel))/i.exec(t))){
+   const z=m[1].split(NO_ST);i=buscaEn(n,lim(z.at(-1)));if(i!==null)ponSt(n,i,'');return true}
+  if((m=/^(.*?)\s+((?:se\s+ha|ha\s+(?:sido|quedado|ca.do)|queda|est.|sigue|sufre|se\s+duerme|cae)(?=\W).*)$/i.exec(t))&&!/\bno$/i.test(m[1])){
+   const s=ST_TXT.find(([,q])=>q.test(m[2]))?.[0];if(!s)return false;i=buscaEn(n,lim(m[1]));if(i!==null)ponSt(n,i,s);return true}
+  return false
+ }
+ const lim=s=>s.replace(/^\W*(?:[Ii¡l'"]*E[lI1]|[Ii¡]*La)\s+/,'').replace(/\W*\bri[vy]?\S*(\s+\S{1,2})?\s*$|\W*[rg]ival\S*\s*$/i,'');
  function mensaje(L){
   const t=frase(L);if(!t)return false;
   const entero=/[!.]\W*$/.test(t)||t===anterior;anterior=t;
@@ -762,7 +781,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
   if(/has\s+perdid/i.test(t)){acabaReg('P');return true}
   // El juego escribe «El Charizard rival» y, para los míos, solo «Scrafty»: el artículo delante del nombre también dice que es del rival, aunque «rival» salga torcido
   const art=/^\W{0,3}[iIl¡!'"]{0,2}E[lI1]\s+(?!(?:ataque|defensa|velocidad|viento|sol|terreno|lado|combate|entrenador|equipo|objeto|campo|efecto)\b)(.+?)\s*(?:\b[hn]a\s|\bse\s|\best.\s|\bus.d)/i.exec(t);
-  let n=/\br[ií\\]+\S?[vy]?al\b|[rg]ival|\briv/i.test(t)||art&&!E.yo.some(r=>r?.mote&&r.mote.startsWith('el'+norma(art[1]).slice(0,4)))&&buscaEn(1,art[1])!==null?1:0;const rival=n===1,lim=s=>s.replace(/^\W*(?:[Ii¡l'"]*E[lI1]|[Ii¡]*La)\s+/,'').replace(/\W*\bri[vy]?\S*(\s+\S{1,2})?\s*$|\W*[rg]ival\S*\s*$/i,'');
+  let n=/\br[ií\\]+\S?[vy]?al\b|[rg]ival|\briv/i.test(t)||art&&!E.yo.some(r=>r?.mote&&r.mote.startsWith('el'+norma(art[1]).slice(0,4)))&&buscaEn(1,art[1])!==null?1:0;const rival=n===1;
   let m;
   if((m=/^(.*?)\s+(?:[hn]a\s+)?us.{1,2}d?o\s.*resistir/i.exec(t))){const i=buscaEn(n,lim(m[1]));if(i!==null)resiste(n,i);return true}
   if((m=/^(.*?)\s+(?:ha\s+)?us.{1,2}d?o\s*(\S.*?)\W*$/i.exec(t))){
@@ -794,10 +813,9 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
   // A quién le ha dado y a quién no
   if(ultimo&&(m=/(?:e(?:s|fi)\S*)?ca[zs]\S*\s*contra\s+(.+)$/i.exec(t))){const i=buscaEn(1-ultimo.n,lim(m[1].replace(/\W+$/,'')));if(i!==null&&!amplio(ultimo.k))ultimo.js.forEach(j=>{if(j!==i)sinGolpe(de(1-ultimo.n)[j],ultimo.id)});return true}
   if(ultEv&&ultEv.t===(E.turno||0)&&(m=/^(.*?)\s+(?:ha\s+evitado|se\s+ha\s+proteg)/i.exec(t)||/af.cta\s+al?\s+(.+)$/i.exec(t))){const nd=ultEv.w>9?0:1,i=buscaEn(nd,lim(m[1].replace(/\W+$/,'')));if(i!==null){if(/proteg/i.test(t))seProtege(nd,i,1);if(ultimo)(amplio(ultimo.k)?[i]:[0,1,2,3,4,5]).forEach(j=>de(1-ultimo.n)[j]&&sinGolpe(de(1-ultimo.n)[j],ultimo.id));noDa(i,/af.cta/i.test(t)?'n':/proteg/i.test(t)?'p':'e')}return true}
+  if(estado(t,n))return true;
   // Vida que se va o vuelve sin golpe: se empieza a medir de nuevo
   if((m=/^(.*?)\s+(?:ha\s+perdido\s+un|ha\s+recuperado|tambi.n\s+se\s+ha\s+hecho|se\s+resiente|est.\s+sufriendo)/i.exec(t))){const i=buscaEn(n,lim(m[1]));if(i!==null)pierde(de(n)[i],n,i);return true}
-  if(!/curad/i.test(t)&&(m=/^(.*?)\s+(?:est.|se\s+ha|ha\s+sido|sufre)\s.*par.li[sz]/i.exec(t)||/^(.*?)\s+(?:est.|se\s+ha)\s+par.li[sz]/i.exec(t))){const i=buscaEn(n,lim(m[1]));if(i!==null){if(de(n)[i].st!=='par')log('s',{w:WQ(n,i),st:'par'});de(n)[i].st='par'}return true}
-  if((m=/^(.*?)\s+(?:se\s+ha\s+(quemado|curado)|(?:ha\s+sido|est.)\s+\S*\s*(envenenad))/i.exec(t))){const i=buscaEn(n,lim(m[1]));if(i!==null){const s=/quem/i.test(m[2]||'')?'brn':m[3]?'psn':'';if((de(n)[i].st||'')!==s)log('s',{w:WQ(n,i),st:s});de(n)[i].st=s}return true}
   if((m=/^(.*?)\s+(?:se\s+ha\s+amedrent|ha\s+retroced|retroced)/i.exec(t))){const i=buscaEn(n,lim(m[1]));if(i!==null&&!repe('r'+n+i))log('r',{w:WQ(n,i)});return true}
   if((m=/tirado\s+al\s+suelo\s+(?:el|la|los|las)\s+(.+?)\s+del?\s+(.+)$/i.exec(t))){const z=m[2].replace(/\W+$/,''),q=lim(z)||z;let i=buscaEn(n,q);if(i===null&&!n&&(i=buscaEn(1,q))!==null)n=1;const o=mejor(m[1],OBJ,.75);if(i!==null&&o){if(!repe('t'+n+i+o))log('o',{w:WQ(n,i),i:o,f:1});de(n)[i].i=o;de(n)[i].gasta=true}return true}
   if((m=/^(.*?)\s+se\s+ha\s+deb/i.exec(t))){
@@ -834,6 +852,9 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
    if(h==='screencleaner')E.pan=[{},{}];
    if(o==='whiteherb'){if(r.bo)r.bo=r.bo.map(v=>Math.max(0,v));if(espera?.n===n&&espera.i===i)espera=null}
    if(o==='focussash')resiste(n,i);
+   if(CURA_BAYA[o]?.test(r.st||''))ponSt(n,i,'');
+   if(o==='toxicorb'||o==='flameorb')ponSt(n,i,o==='toxicorb'?'tox':'brn');
+   if(h==='shedskin'||h==='hydration')ponSt(n,i,'');
    if(o&&GASTA.test(o))r.gasta=true;
    if(o&&!/^(occa|passho|wacan|rindo|yache|chople|kebia|shuca|coba|payapa|tanga|charti|kasib|haban|colbur|babiri|chilan|roseli)berry$/.test(o)&&o!=='rockyhelmet')pierde(r,n,i);
    if((o==='rockyhelmet'||h==='roughskin'||h==='ironbarbs')&&ultimo?.n===1-n)pierde(de(1-n)[ultimo.i],1-n,ultimo.i)}
@@ -913,7 +934,16 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
   if(co!=null&&habilidad(n,co)[0]==='friendguard')pon('p',(habilidad(n,co)[1]?'':'≈ ')+'Compiescolta');
   return l
  }
- const niveles=(r,n)=>{const q=marcas(r,n);const p=Object.values(PANT).filter(([c])=>E.pan?.[n]?.[c]!=null),pro=r.pro!=null&&r.pro===(E.turno||0)-(E.movido?0:1);const l=[...p.map(([c,s])=>`<span class="pa-pant">${s} ${quedan(E.pan[n][c])}</span>`),...(r.luz?[`<span class="pa-luz">✓ ${esc(D.items[r.luz]?.e||'Refleluz')}</span>`]:[]),...(r.bo||[]).map((v,k)=>v?`<span class="${v>0?'pa-sube':'pa-baja'}">${SIGLAS[k]} ${v>0?'+':'−'}${Math.abs(v)}</span>`:''),...q,...(pro?[`<span class="pa-pro">Se protegió: ${Math.round(100/3**(r.proN||1))} %</span>`]:[])].filter(Boolean);
+ // El estado y lo que cambia: con Agallas sube el Ataque y con Ímpetu Tóxico se dobla el daño físico (en Champions es ×2, no ×1,5). «≈» si la habilidad del rival no se ha visto
+ const NOM_ST={brn:'Quemado',par:'Paralizado',psn:'Envenenado',tox:'Muy envenenado',slp:'Dormido',frz:'Congelado'};
+ function marcaSt(r,n){
+  if(!NOM_ST[r.st])return [];const [h,si]=habilidad(n,de(n).indexOf(r)),v=r.st==='psn'||r.st==='tox',e=[];
+  if(h==='guts')e.push('Atq ×1,5');else if(h==='toxicboost'&&v)e.push('Físico ×2');else if(r.st==='brn')e.push('Físico ×½');
+  if(h==='quickfeet')e.push('Vel ×1,5');else if(r.st==='par')e.push('Vel ×½');
+  if(h==='marvelscale')e.push('Def ×1,5');
+  return [`<span class="pa-st pa-st-${r.st}">${NOM_ST[r.st]}${e.length?` <small>${!si&&['guts','toxicboost','quickfeet','marvelscale'].includes(h)?'≈ ':''}${e.join(' · ')}</small>`:''}</span>`]
+ }
+ const niveles=(r,n)=>{const q=marcas(r,n);const p=Object.values(PANT).filter(([c])=>E.pan?.[n]?.[c]!=null),pro=r.pro!=null&&r.pro===(E.turno||0)-(E.movido?0:1);const l=[...marcaSt(r,n),...p.map(([c,s])=>`<span class="pa-pant">${s} ${quedan(E.pan[n][c])}</span>`),...(r.luz?[`<span class="pa-luz">✓ ${esc(D.items[r.luz]?.e||'Refleluz')}</span>`]:[]),...(r.bo||[]).map((v,k)=>v?`<span class="${v>0?'pa-sube':'pa-baja'}">${SIGLAS[k]} ${v>0?'+':'−'}${Math.abs(v)}</span>`:''),...q,...(pro?[`<span class="pa-pro">Se protegió: ${Math.round(100/3**(r.proN||1))} %</span>`]:[])].filter(Boolean);
   // Como mucho dos columnas, para no tapar el juego
   return l.length?`<div class="pa-bo">${(l.length>8?[...l.slice(0,7),`<span>+${l.length-7}</span>`]:l).join('')}</div>`:''};
  // Banda Aguante y Robustez: con la vida llena, un solo golpe no lo debilita. 1 si se sabe seguro que la lleva, 2 si es lo que suele llevar
@@ -1059,7 +1089,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
   if(z.dataset.h!==h){z.dataset.h=h;z.innerHTML=h;z.querySelectorAll('button').forEach(b=>b.onclick=()=>elige('¿Qué Pokémon es?',opMon(),s=>post('corregir',{n:+b.dataset.n,k:+b.dataset.k,s})))}
  }
  const post=(r,m)=>fetch('/lector/'+r,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(m)}).catch(()=>{});
- function corrige({n,k,s}){const l=n?E.riv:E.yo,r=l[k];if(!P[s]||!r)return;l[k]=nuevo(s,{ps:r.ps,mote:r.mote,campo:r.campo,fijo:true})}
+ function corrige({n,k,s}){const l=n?E.riv:E.yo,r=l[k];if(!P[s]||!r)return;l[k]=nuevo(s,{ps:r.ps,mote:r.mote,campo:r.campo,st:r.st,fijo:true})}
  const abreEquipos=l=>{equipos=(l||[]).map(descodifica).filter(Boolean);const z=root.querySelector('#pa-eq');if(z&&!obs)datos();if(z)z.textContent=equipos.length?`Equipos guardados para el panel: ${V_(equipos.map(t=>t.name).join(', '))}.`:'Aún no has mandado tus equipos. Mientras tanto, tus movimientos se leen del menú de ataques del juego.'};
 
  // ---------- Arranque

@@ -58,7 +58,7 @@ const CampoArena = (() => {
       cerca = c.mira(0, -5.6).k
     const out = {}
     // Tus barras de vida van abajo: los pies quedan siempre por encima, salvo en campos anchos, donde están a un lado.
-    const suelo = r >= 1.45 ? H : H - (W >= 640 ? 88 : H < 250 ? 56 : 68)
+    const suelo = r >= 1.45 ? H : H - (W >= 640 ? 112 : H < 250 ? 56 : 72)
     for (const [pos, [fx, Y]] of Object.entries(filas)) {
       const q = c.mira(0, Y)
       const mio = pos[0] === 'p'
@@ -147,8 +147,19 @@ const CampoArena = (() => {
       g.fillRect(0, 0, lienzo.width, lienzo.height)
     } catch {}
   }
+  // Dibujo de una placa: se quita el margen transparente, llena el hueco todo lo que cabe y queda centrado.
+  function encuadrar(img) {
+    const caja = img?.closest('.ar-placa-foto')
+    if (!caja?.clientWidth || !img.naturalWidth) return
+    const [W, H, l, t, r, b] = medidas(img),
+      w = r - l,
+      h = b - t,
+      k = Math.min(caja.clientWidth / w, caja.clientHeight / h)
+    Object.assign(img.style, { width: W * k + 'px', height: H * k + 'px', left: (caja.clientWidth - w * k) / 2 - l * k + 'px', top: (caja.clientHeight - h * k) / 2 - t * k + 'px' })
+  }
   function recolocar(esc) {
     if (!esc?.isConnected || !esc.clientWidth) return
+    for (const img of esc.querySelectorAll('.ar-placa-foto img')) encuadrar(img)
     const P = puestos(esc.clientWidth, esc.clientHeight)
     esc._P = P
     for (const el of esc.querySelectorAll('.ar-puesto')) colocar(el, P)
@@ -172,5 +183,5 @@ const CampoArena = (() => {
     esc.style.setProperty('--sombra-y', e.sombra[1])
     esc.style.setProperty('--sombra-o', e.sombra[2] * (nublado ? 0.55 : 1))
   }
-  return { ESCENAS, camara, puestos, colocar, recolocar, fondo, iluminar, factor, FLOTAN }
+  return { ESCENAS, camara, puestos, colocar, encuadrar, recolocar, fondo, iluminar, factor, FLOTAN }
 })()

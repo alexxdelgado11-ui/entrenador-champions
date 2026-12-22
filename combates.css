@@ -1271,20 +1271,30 @@
 
 /* ----- Tipos, marcas de pendiente y avisos ----- */
 #arena .ar-tipo-c {
-  width: 12px;
-  height: 12px;
   padding: 0;
-  border-radius: 50%;
-  background: var(--t);
-  border: 1.5px solid #ffffffcc;
+  border-radius: 4px;
+  background: none;
   box-shadow: 0 1px 2px #0006;
 }
-#arena .ar-placa .ar-tipo-c {
-  margin-left: 0;
-  padding: 0;
+/* Iconos originales de tipo y de clase de ataque. */
+#arena .ar-ti {
+  display: block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
 }
-#arena .ar-placa-cab .ar-tipo-c:first-of-type {
-  margin-left: auto;
+#arena .ar-clase {
+  display: block;
+  flex: none;
+  width: auto;
+  height: 14px;
+  border-radius: 2px;
+}
+#arena small > :is(.ar-ti, .ar-clase) {
+  display: inline-block;
+  vertical-align: -3px;
+  margin-right: 4px;
 }
 #arena .ar-pend {
   display: inline-block;
@@ -2009,11 +2019,6 @@
 /* =====================================================================
    El juego: barra, campo y mando
    ===================================================================== */
-#arena .ar-gl {
-  width: 1em;
-  height: 1em;
-  flex: none;
-}
 #arena .ar-combate {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -2553,6 +2558,7 @@ html.ar-inmersivo main {
 }
 
 /* ----- Barras de vida ----- */
+/* Placas inclinadas como las del juego: moradas las tuyas, rosas las del rival. Todo se mide en cqw (ancho de la placa). */
 #arena .ar-placas {
   z-index: 6;
   pointer-events: none;
@@ -2560,32 +2566,92 @@ html.ar-inmersivo main {
 #arena .ar-huds {
   position: absolute;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(2, minmax(0, 300px));
+  gap: 3px 6px;
   left: 6px;
   right: 6px;
 }
 #arena .ar-huds-r {
   top: 6px;
+  justify-content: end;
+  align-items: start;
 }
 #arena .ar-huds-p {
   bottom: 6px;
+  align-items: end;
+}
+#arena .ar-hud {
+  container: placa / inline-size;
+  min-width: 0;
 }
 #arena .ar-placa {
+  --placa: #6249d6;
   pointer-events: auto;
   display: grid;
-  gap: 3px;
+  gap: 2px;
   width: 100%;
-  min-height: 44px;
-  padding: 5px 9px 5px;
+  min-height: 0;
+  padding: 0;
   text-align: left;
-  border-radius: 12px;
-  border: 1.5px solid #ffffff26;
-  background: #120a29d1;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  box-shadow: none;
   color: #fff;
   line-height: 1.2;
 }
+#arena .ar-huds-r .ar-placa {
+  --placa: #cf1f6c;
+}
+#arena .ar-placa-caja {
+  position: relative;
+  display: block;
+  height: max(48px, 31cqw);
+}
+#arena .ar-placa-forma {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 1px 2px #0009);
+}
+#arena .ar-pf-fondo {
+  fill: var(--placa);
+  stroke: #fff;
+  stroke-width: 2.5px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+#arena .ar-pf-fin {
+  fill: #17104f;
+}
+#arena .ar-placa-foto {
+  position: absolute;
+  left: 2.5%;
+  top: 4%;
+  width: 32%;
+  height: 92%;
+}
+#arena .ar-placa-foto .ar-pk {
+  position: absolute;
+  inset: 0;
+}
+#arena .ar-placa-foto img {
+  position: absolute;
+  inset: 0;
+  max-width: none;
+  max-height: none;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
 #arena .ar-placa-cab {
+  position: absolute;
+  left: 32%;
+  right: 4.5%;
+  top: 5%;
+  height: 44%;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -2596,24 +2662,46 @@ html.ar-inmersivo main {
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
-  font-size: 13px;
+  padding-right: 2px;
+  font-size: max(13px, 7cqw);
+  font-weight: 700;
+  font-style: italic;
+  text-shadow: 0 1px 2px #0008;
+}
+#arena .ar-sexo {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: max(14px, 7.2cqw);
+  height: max(14px, 7.2cqw);
+  border-radius: 50%;
+  background: #1f55e0;
+  font-size: max(11px, 5.6cqw);
+  font-weight: 800;
+  line-height: 1;
+}
+#arena .ar-sexo-F {
+  background: #d3202f;
 }
 #arena .ar-vida {
-  position: relative;
-  display: block;
-  height: 8px;
-  border-radius: 8px;
-  background: #ffffff2b;
+  position: absolute;
+  left: 34.5%;
+  right: 8%;
+  top: 59%;
+  height: 25%;
+  border-radius: 2px;
+  background: #3a3946e6;
+  box-shadow: 0 0 0 1px #0006;
   overflow: hidden;
+  transform: skewX(-18deg);
 }
 #arena .ar-vida > * {
   position: absolute;
   inset: 0 auto 0 0;
-  border-radius: 8px;
 }
 #arena .ar-vida > i {
   z-index: 1;
-  background: linear-gradient(#7ff09a, #2fbf5a);
+  background: linear-gradient(#58e84c 35%, #f2ee3c);
   transition: width 0.45s cubic-bezier(0.3, 0.7, 0.3, 1);
 }
 /* Lo que se acaba de perder se ve un momento en blanco. */
@@ -2622,11 +2710,31 @@ html.ar-inmersivo main {
   transition: width 0.5s ease-in 0.45s;
 }
 #arena .ar-vida[data-nivel='media'] > i {
-  background: linear-gradient(#ffe37a, #f0a81c);
+  background: linear-gradient(#ffd93a 35%, #ff9d1f);
 }
 #arena .ar-vida[data-nivel='baja'] > i {
-  background: linear-gradient(#ff9a8a, #e23b2e);
+  background: linear-gradient(#ff6a4d 35%, #e0202f);
 }
+#arena .ar-ps {
+  position: absolute;
+  z-index: 2;
+  right: 9%;
+  bottom: -5%;
+  font-size: max(17px, 10.5cqw);
+  font-weight: 800;
+  font-style: italic;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  paint-order: stroke;
+  -webkit-text-stroke: 4px #17104f;
+}
+#arena .ar-ps i {
+  font-size: 0.62em;
+  margin-left: 1px;
+}
+/* Avisos: debajo de las placas del rival y encima de las tuyas, siempre hacia el centro del campo. */
 #arena .ar-placa-pie {
   display: flex;
   align-items: center;
@@ -2636,14 +2744,77 @@ html.ar-inmersivo main {
   font-size: 11px;
   white-space: nowrap;
 }
-#arena .ar-pct {
-  font-weight: 800;
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
+#arena .ar-placa-pie:empty {
+  display: none;
 }
-#arena .ar-pct i {
-  font-style: normal;
-  opacity: 0.7;
+#arena .ar-huds-p .ar-placa-pie {
+  order: -1;
+}
+/* Los que quedan en pie y el tiempo del turno. */
+#arena .ar-tramo {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 6px;
+  min-width: 0;
+}
+#arena .ar-huds-r .ar-tramo {
+  order: 1;
+}
+#arena .ar-fuerzas {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: #0a0616a6;
+  color: #fff;
+}
+#arena .ar-fuerzas > span {
+  display: flex;
+}
+#arena .ar-fuerzas > span:empty {
+  display: none;
+}
+#arena .ar-fuerzas .ar-vivos {
+  gap: 3px;
+  margin: 0;
+}
+#arena .ar-fuerzas .ar-vivos i {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--lima);
+  background: radial-gradient(circle, var(--lima) 0 2px, #0000 2.6px), linear-gradient(135deg, #0000 43%, var(--lima) 43% 57%, #0000 57%);
+}
+#arena .ar-fuerzas .ar-vivos .fuera {
+  border-color: #8d8a99;
+  background: linear-gradient(135deg, #0000 43%, #8d8a99 43% 57%, #0000 57%);
+  box-shadow: none;
+  opacity: 0.75;
+}
+#arena .ar-fuerzas .ar-reloj {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 0 4px;
+  border-radius: 6px;
+  background: none;
+  font-size: 14px;
+  line-height: 20px;
+}
+#arena .ar-fuerzas .ar-reloj .ar-ico {
+  display: block;
+  width: 13px;
+  height: 13px;
+}
+#arena .ar-fuerzas .ar-reloj-barra {
+  display: none;
+}
+#arena .ar-fuerzas .ar-reloj.urge {
+  background: #c62828;
 }
 #arena :is(.ar-alt, .ar-mod, .ar-vol, .ar-mas-n) {
   flex: none;
@@ -2675,18 +2846,20 @@ html.ar-inmersivo main {
 #arena .ar-mod.baja {
   background: #c2410c;
 }
-#arena .ar-placa.ar-ordena {
-  border-color: var(--lima);
-  box-shadow: 0 0 0 1.5px var(--lima);
+/* A quién le toca la orden: borde lima encendido. */
+#arena .ar-placa.ar-ordena .ar-pf-fondo {
+  stroke: var(--lima);
+  stroke-width: 3.5px;
 }
-#arena .ar-hud.ar-actua .ar-placa {
-  border-color: #ffffffa0;
+#arena .ar-placa.ar-ordena .ar-placa-forma {
+  filter: drop-shadow(0 0 5px var(--lima));
+}
+#arena .ar-hud.ar-actua .ar-placa-forma {
+  filter: drop-shadow(0 0 5px #fff) brightness(1.12);
 }
 #arena .ar-condiciones {
-  position: absolute;
-  top: 74px;
-  left: 6px;
-  right: 6px;
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -2717,26 +2890,13 @@ html.ar-inmersivo main {
   border-color: #ff8f8f;
 }
 @container campo (min-width: 640px) {
-  #arena .ar-placa {
-    padding: 7px 12px;
-    gap: 5px;
-  }
-  #arena .ar-placa-cab b {
-    font-size: 15px;
-  }
-  #arena .ar-vida {
-    height: 10px;
-  }
   #arena .ar-placa-pie {
     font-size: 12px;
-  }
-  #arena .ar-pct {
-    font-size: 13px;
   }
   #arena .ar-huds {
     left: 12px;
     right: 12px;
-    gap: 10px;
+    gap: 5px 10px;
   }
   #arena .ar-huds-r {
     top: 12px;
@@ -2744,9 +2904,13 @@ html.ar-inmersivo main {
   #arena .ar-huds-p {
     bottom: 12px;
   }
-  #arena .ar-condiciones {
-    top: 96px;
-    left: 12px;
+  #arena .ar-fuerzas .ar-vivos i {
+    width: 17px;
+    height: 17px;
+  }
+  #arena .ar-fuerzas .ar-reloj {
+    font-size: 17px;
+    line-height: 24px;
   }
   #arena :is(.ar-ordena, .ar-actua, .ar-diana-si) .ar-anillo-s {
     --an: 170px;
@@ -2755,27 +2919,20 @@ html.ar-inmersivo main {
 /* Campo ancho: tu rival arriba a la izquierda y tú abajo a la derecha, lejos de los Pokémon. */
 @container campo (min-aspect-ratio: 145/100) {
   #arena .ar-huds {
-    width: min(47%, 470px);
+    width: min(48%, 520px);
   }
   #arena .ar-huds-r {
     right: auto;
+    justify-content: start;
   }
   #arena .ar-huds-p {
     left: auto;
-  }
-  #arena .ar-condiciones {
-    right: auto;
-    width: min(47%, 470px);
-    justify-content: flex-start;
+    justify-content: end;
   }
 }
 @container campo (max-height: 250px) {
-  #arena .ar-placa {
-    padding: 3px 8px;
-    gap: 2px;
-  }
-  #arena .ar-condiciones {
-    top: 62px;
+  #arena .ar-placa-caja {
+    height: 44px;
   }
 }
 
@@ -3228,10 +3385,11 @@ html[data-modo='dark'] #arena .ar-ord[aria-pressed='true'] {
   place-items: center;
   width: 26px;
   height: 26px;
-  border-radius: 50%;
-  background: var(--t);
-  color: #fff;
-  font-size: 16px;
+}
+#arena .ar-mov-i .ar-ti {
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
 }
 #arena .ar-mov > b {
   max-height: 2.3em;
@@ -3246,10 +3404,6 @@ html[data-modo='dark'] #arena .ar-ord[aria-pressed='true'] {
   gap: 5px;
   min-width: 0;
   font-size: 12px;
-}
-#arena .ar-mov-d .ar-ico-c {
-  width: 14px;
-  height: 14px;
 }
 #arena .ar-mov-d i {
   margin-left: auto;
@@ -3840,15 +3994,13 @@ html[data-modo='dark'] #arena .ar-ord[aria-pressed='true'] {
   white-space: nowrap;
   font-size: 14px;
 }
-#arena .ar-e4 .ar-tipo {
-  white-space: nowrap;
-  padding: 0 6px;
-  font-size: 10.5px;
-  line-height: 16px;
+#arena .ar-e4 .ar-ti {
+  width: 20px;
+  height: 20px;
 }
 #arena .ar-e4 .ar-tipos {
   flex-wrap: nowrap;
-  gap: 2px;
+  gap: 4px;
 }
 #arena .ar-e4-r {
   height: 16px;
@@ -4069,13 +4221,9 @@ html[data-modo='dark'] #arena .ar-ord[aria-pressed='true'] {
   border-left-width: 0;
   padding: 7px 8px;
 }
-#arena .ar-hoja-movs li > .ar-gl {
-  width: 20px;
-  height: 20px;
-  padding: 3px;
-  border-radius: 50%;
-  background: var(--t);
-  color: #fff;
+#arena .ar-hoja-movs li > .ar-ti {
+  width: 22px;
+  height: 22px;
 }
 #arena .ar-hoja-movs li span {
   display: grid;
@@ -4375,11 +4523,6 @@ html[data-modo='dark'] #arena .ar-ord[aria-pressed='true'] {
   }
 }
 @media (max-width: 360px) {
-  #arena .ar-e4 .ar-tipo {
-    padding: 0 4px;
-    font-size: 9px;
-    letter-spacing: -0.02em;
-  }
   #arena .ar-mov-e:has(.ar-ef + .ar-ef) .ar-ef {
     padding-inline: 2px;
     gap: 2px;

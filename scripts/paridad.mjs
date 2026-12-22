@@ -34,7 +34,7 @@ function motorSD(){
   if(c!==clave){
    clave=c;b=new Battle({formatid:'gen9championsvgc2026regmd',seed:[1,2,3,4],p1:{name:'A',team:[mon(A),mon(RELLENO)]},p2:{name:'B',team:[mon(D),mon(RELLENO)]}});
    if(b.requestState==='teampreview'){b.choose('p1','team 12');b.choose('p2','team 12')}
-   b.add=()=>{};b.faintMessages=b.resolveFaints=()=>false;b.random=(m,n)=>n===undefined?(m?m-1:.99):n-1;b.randomChance=()=>false;
+   b.add=()=>{};b.faintMessages=b.resolveFaints=()=>false;b.random=(m,n)=>n===undefined?(m?m-1:.99):n-1;b.randomChance=(n,d)=>n>=d;   // solo lo seguro: Ensañamiento es crítico siempre contra un envenenado
    const g=b.actions.getDamage.bind(b.actions);b.suma=0;b.actions.getDamage=(s,t,m,q)=>{const d=g(s,t,m,q);if(t===b.blanco&&typeof d==='number')b.suma+=d;return d};
    for(const s of b.sides)for(const p of s.active)p.damage=d=>{p.hp=Math.max(1,p.hp-d);return d};
   }
@@ -75,6 +75,11 @@ function casos(ctx,azar,parte,partes,rapido){
  // 2. Todos como defensores, con todas sus habilidades y un ataque de cada tipo y clase
  const at=P.Mew||P.Smeargle||P.Clefable,porTipo=[];for(const [k,v] of Object.entries(D.moves))if(v.c!=='-'&&v.p>=60&&v.p<=120&&!NO(k)&&!porTipo.some(q=>K(q).t===v.t&&K(q).c===v.c)&&!/^(dig|dive|fly|bounce|solarbeam|solarblade|skyattack|poltergeist|steelroller|lastresort|futuresight|suckerpunch|terrainpulse|belch|burnup)$/.test(k))porTipo.push(k);
  formas.forEach(m=>quita(m).forEach(a=>{if(!mio())return;for(const k of porTipo)L.push([lado(at,at.a[0],'',[0,16,0,16,0,0]),lado(m,a,'',[8,0,4,0,4,0]),k,{}])}));
+ // Estados, uno a uno: todas las habilidades y ataques que dependen de ellos, con cada estado en el que ataca y en el que recibe
+ const ESTADO=/^(facade|hex|venoshock|barbbarrage|infernalparade)$/,DEP=['guts','toxicboost','marvelscale','merciless','quickfeet'];
+ formas.forEach((m,j)=>quita(m).forEach(a=>{if(!mio())return;const mv=movs(m),K1=mv.filter(k=>ESTADO.test(k)),K2=['P','S'].map(c=>mv.find(k=>K(k).c===c&&K(k).p>=60&&K(k).p<=120&&!ESTADO.test(k))).filter(Boolean);
+  for(const k of [...K1,...(K1.length||DEP.includes(a)||j%7===0?K2:[])])for(const [x,y] of [['brn'],['par'],['psn'],['tox'],['','brn'],['','par'],['','psn'],['','tox'],['','slp'],['','frz'],['tox','brn']]){
+   const d=[P.Milotic,P.Garchomp].filter(Boolean)[(j+k.length)%2]||DEF[0];L.push([lado(m,a,'',[0,32,0,32,0,0]),lado(d,d.a.includes('marvelscale')?'marvelscale':d.a[0],'',[32,0,0,0,0,0]),k,{A:{st:x||undefined},B:{st:y||undefined}}])}}));
  // 3. Al azar, con todo lo que cambia el daño a la vez. Semilla fija: siempre salen los mismos
  let z=987654321+parte*7919;const r=n=>{z=(z*1103515245+12345)&0x7fffffff;return Math.floor(z/0x7fffffff*n)%n},de=l=>l[r(l.length)],si=p=>r(100)<p;
  const OBJ=Object.keys(D.items).filter(i=>!D.mons.some(m=>m.st===i)&&!/seed$|metronome|ironball|quickclaw|focusband|mirrorherb/.test(i)),bo=()=>si(45)?[0,...[0,0,0,0,0].map(()=>r(100)<55?0:r(9)-4)]:undefined;
