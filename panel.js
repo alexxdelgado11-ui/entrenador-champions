@@ -1106,7 +1106,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
  let ultJ=null;
  function jugada(){
   if(typeof Jugada==='undefined'||E.fase!=='c'||params.get('jugada')==='0')return null;
-  if(E.movido)return ultJ?.t===E.turno&&ultJ.id===E.act.join('|')?{...ultJ.j,pasada:1}:null;   // el turno ya se está jugando
+  if(E.movido)return ultJ?.j&&ultJ.t===E.turno&&ultJ.id===E.act.join('|')?{...ultJ.j,pasada:1}:null;   // el turno ya se está jugando
   const c=sitio();if(ultJ?.c===c)return ultJ.j;const antes=ultJ?.t===E.turno&&ultJ.id===E.act.join('|')?ultJ.j:null;let j=null;
   // Lo normal es que el rival megaevolucione en cuanto pueda. La mía se prueba con y sin ella
   const riv=de(1).some(r=>r?.mega)?[]:vivos(1).map(i=>de(1)[i]).filter(r=>megable(r,setRival(r))).slice(0,1),mias=de(0).some(r=>r?.mega)?[]:vivos(0).filter(i=>megable(de(0)[i],setMio(de(0)[i])));

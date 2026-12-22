@@ -46,7 +46,7 @@ const COPIA = ['volatiles', 'boosts', 'storedStats', 'attackedBy', 'abilityState
 const copia = (v) => (Array.isArray(v) ? [...v] : v && typeof v === 'object' ? { ...v } : v)
 
 // Prepara lo que Jugada necesita. b es una batalla rehecha solo para pensar: se puede estropear.
-function contexto(g, b, lado) {
+export function contexto(g, b, lado) {
   const abierta = g.reglas.hoja === 'OTS',
     previa = g.fase === 'seleccion'
   const S = [b.sides[lado], b.sides[1 - lado]],
@@ -84,6 +84,9 @@ function contexto(g, b, lado) {
         // Con Ilusión se ve, y se calcula, el disfraz.
         const visto = p.illusion ? p.illusion.ec : p.ec
         const z = (sabidos[w] = suponer(g.equipos[l][visto], g.visto[l][visto], abierta))
+        // Lo que lleva de verdad solo cuenta si se ha visto. Con Ilusión, lo que se supone es lo del disfraz.
+        if (p.item && (p.illusion || (!v.objeto && !abierta))) p.item = z.i
+        if (p.illusion) p.ability = z.a
         if (!p.transformed) {
           if (p.illusion) p.setSpecies(p.illusion.species)
           const pct = p.hp / p.maxhp
@@ -92,7 +95,6 @@ function contexto(g, b, lado) {
           p.maxhp = p.baseMaxhp = st.hp
           p.hp = p.hp > 0 ? Math.max(1, Math.round(pct * st.hp)) : 0
           for (const k of KE.slice(1)) p.storedStats[k] = p.baseStoredStats[k] = st[k]
-          if (p.item && !v.objeto && !abierta) p.item = z.i
           if (!v.habilidad && !abierta && !p.species.isMega) p.ability = z.a
         }
         p.illusion = null
@@ -151,7 +153,8 @@ function contexto(g, b, lado) {
       nuevo: puesto < 0 || !p.activeMoveActions,
       ult: p.moveLastTurnResult !== undefined ? p.lastMove?.id : '',
       pro: seguidas >= 9 ? 2 : seguidas >= 3 ? 1 : 0,
-      fijo: pide ? '' : vol.choicelock?.move || vol.encore?.move || vol.twoturnmove?.move || vol.lockedmove?.move || '',
+      // Estar atado a un movimiento delata el objeto Elegido: del rival solo cuenta si ese objeto ya se conoce.
+      fijo: pide ? '' : ((!n || abierta || g.visto[1 - lado][p.ec].objeto) && vol.choicelock?.move) || vol.encore?.move || vol.twoturnmove?.move || vol.lockedmove?.move || '',
       cargado: vol.twoturnmove ? 1 : 0,
       atrapado: !!(pide?.trapped || pide?.maybeTrapped),
     }

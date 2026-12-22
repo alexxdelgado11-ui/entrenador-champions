@@ -1706,7 +1706,7 @@ input::placeholder,textarea::placeholder{color:var(--mut);opacity:1}
 #pa .pa-mov em.pa-top:is(.ko,.casi){box-shadow:0 0 0 2px #fff}
 #pa .pa-mov em:is(.casi,.banda):has(u){display:flex;align-items:center;justify-content:center;gap:2px;height:21px;font-size:16px;letter-spacing:-.05em}
 #pa .pa-r em:is(.casi,.banda):has(u){height:20px}
-#pa .pa-mov em:is(.casi,.banda):has(u).pa-ancho{font-size:14.5px}
+#pa .pa-mov em:is(.casi,.banda):has(u).pa-ancho{font-size:14px}
 #pa .pa-mov em.casi u{padding:2px 3px;border-radius:5px;background:#1b0a3d;color:#ffd58a;font-size:11.5px;line-height:1;text-decoration:none;letter-spacing:-.02em}
 #pa em.banda{box-shadow:inset 0 0 0 2px #8fe3ff}
 #pa em.banda u{padding:2px 3px;border-radius:5px;background:#8fe3ff;color:#1b0a3d;font-size:11.5px;line-height:1;white-space:nowrap;text-decoration:none;letter-spacing:0;text-shadow:none}
@@ -1829,8 +1829,8 @@ input::placeholder,textarea::placeholder{color:var(--mut);opacity:1}
 #pa.vertical .pa-ref>div{grid-template-columns:repeat(2,75px);gap:4px}
 #pa.vertical .con-ref em{font-size:17px}
 #pa.vertical .con-ref em.pa-ancho{font-size:15px;letter-spacing:-.05em}
-#pa.vertical .con-ref em.casi:has(u){font-size:13px;gap:1px}
-#pa.vertical .con-ref em.casi u{font-size:10px;padding:1px 2px}
+#pa.vertical .con-ref em:is(.casi,.banda):has(u){font-size:13px;gap:1px}
+#pa.vertical .con-ref em:is(.casi,.banda) u{font-size:10px;padding:1px 2px}
 #pa.vertical .pa-sel{bottom:auto;top:10px}
 /* Página de corrección en el ordenador */
 .pa-vista{position:relative;width:100%;max-width:960px;aspect-ratio:16/9;overflow:hidden;border-radius:16px;background:#0b0620;container-type:inline-size}

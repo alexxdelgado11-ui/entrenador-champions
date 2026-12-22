@@ -2,7 +2,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { generar } from './catalogo.mjs'
-import { crear, decidir, ia, validarOrden, vista } from './motor.mjs'
+import { batalla, crear, decidir, ia, validarOrden, vista } from './motor.mjs'
+import { contexto } from './campeon.mjs'
 
 const reglas = (mas) => ({ hoja: 'OTS', bo: 1, seleccion: 90, turno: 60, duracion: 1e6, ...mas })
 const T = 1e12
@@ -58,6 +59,43 @@ test('Campeón elige sus cuatro sin conocer tus puntos ni, con hoja cerrada, tus
   for (const x of otro) Object.assign(x, { puntos: [32, 0, 32, 0, 2, 0], naturaleza: 'Osada', movs: x.movs.slice(0, 1) })
   const elige = (yo) => ia(crear([yo, b], reglas({ hoja: 'CTS', dificultad: 'campeon' }), T), 1)
   assert.deepEqual([...elige(a)], [...elige(otro)])
+})
+
+// Lo que Campeón (lado 1) sabe del Pokémon rival que está delante, tras jugar un turno.
+const mon = (nombre, objeto, habilidad, movs) => ({ nombre, objeto, habilidad, naturaleza: 'Fuerte', puntos: [0, 0, 0, 0, 0, 0], movs })
+const RELLENO = [
+  mon('Milotic', 'Restos', 'Tenacidad', ['Escaldar', 'Protección']),
+  mon('Garchomp', 'Vidasfera', 'Piel Tosca', ['Garra Dragón', 'Protección']),
+  mon('Venusaur', 'Semilla Milagro', 'Clorofila', ['Bomba Lodo', 'Protección']),
+  mon('Raichu', '', 'Pararrayos', ['Rayo', 'Protección']),
+]
+const RIVAL = [mon('Audino', '', 'Regeneración', ['Golpe Cuerpo', 'Protección']), mon('Snorlax', '', 'Sebo', ['Golpe Cuerpo', 'Protección']), ...RELLENO]
+function trasUnTurno(equipo, hoja, orden) {
+  const g = crear([equipo, RIVAL], reglas({ hoja, dificultad: 'campeon' }), T)
+  for (const l of [0, 1]) decidir(g, l, g.version, [0, 1, 2, 3], T)
+  if (orden) {
+    const v = g.version
+    decidir(g, 0, v, orden, T)
+    decidir(g, 1, v, [{ mov: 1 }, { mov: 1 }], T)
+  }
+  assert.equal(g.fase, 'turno')
+  const X = contexto(g, batalla(g), 1)
+  return { u: X.arma().u[10], vel: X.rapidez(10) }
+}
+test('con hoja cerrada, Campeón no deduce un objeto Elegido que no se ha visto', () => {
+  const con = (o, hoja) => trasUnTurno([mon('Incineroar', o, 'Intimidación', ['Envite Ígneo', 'Protección']), ...RELLENO.slice(0, 3), RIVAL[0], RIVAL[1]], hoja, [{ mov: 0, obj: 0 }, { mov: 1 }])
+  assert.deepEqual(con('Pañuelo Elección', 'CTS'), con('Baya Zidra', 'CTS'))
+  assert.equal(con('Pañuelo Elección', 'OTS').u.fijo, 'flareblitz', 'con hoja abierta sí se sabe')
+})
+test('con hoja cerrada, un Ditto transformado no delata su objeto', () => {
+  const con = (o) => trasUnTurno([mon('Ditto', o, 'Impostor', ['Transformación']), ...RELLENO.slice(0, 3), RIVAL[0], RIVAL[1]], 'CTS')
+  assert.deepEqual(con('Pañuelo Elección'), con('Baya Zidra'))
+})
+test('un Zoroark disfrazado se trata como el Pokémon que aparenta', () => {
+  const con = (o) => trasUnTurno([mon('Zoroark', o, 'Ilusión', ['Pulso Umbrío', 'Protección']), RELLENO[1], RELLENO[0], RELLENO[2], RIVAL[0], RIVAL[1]], 'OTS')
+  const { u } = con('Banda Aguante')
+  assert.deepEqual(u, con('Pañuelo Elección').u)
+  assert.notEqual(u.h, 'illusion')
 })
 
 test('el daño estimado solo lo ve quien juega contra la máquina', () => {

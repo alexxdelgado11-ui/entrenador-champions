@@ -100,7 +100,7 @@ function conjunto(x, i) {
   }
 }
 // Rehace la batalla de la partida actual con la misma semilla y las mismas órdenes.
-function batalla(g) {
+export function batalla(g) {
   const { Battle } = simulador(g)
   const b = new Battle({
     formatid: g.sd.formato || 'gen9championsvgc2026regmb',
