@@ -49,3 +49,10 @@ Alex trabaja con Claude Code y con Codex a la vez en la página. Cada uno hace l
 - **Repaso final:** en los bloques grandes, revisa el resultado como si fuera tuyo y estuviera publicado. Corrige los 3 fallos más importantes que entren en el encargo y enumera los demás.
 - **Permisos:** publicar en `main` los cambios comprobados de este proyecto ya está autorizado. Pregunta antes de borrar algo que no sea tuyo, pagar o enviar mensajes a otras personas.
 - **Cierre:** añade a la lista final qué decidiste por Alex y qué queda pendiente.
+
+## Revisor independiente
+
+- Antes de unir a `main` un bloque grande, o un cambio en el daño, los combates o el guardado de partidas, pasa el agente `revisor` (`.claude/agents/revisor.md`) una vez. Dale el encargo de Alex y el rango de commits. Alex autoriza usar este agente sin preguntar.
+- En arreglos pequeños, textos y documentación no lo uses: gasta límite y no aporta.
+- Si dice `NO PASA`, comprueba cada fallo, corrige los reales y repite la revisión. Tras 2 correcciones sin pasar, no lo unas y cuéntaselo a Alex.
+- Si Alex encuentra un fallo que el revisor dejó pasar, propón añadir esa comprobación a su archivo.
