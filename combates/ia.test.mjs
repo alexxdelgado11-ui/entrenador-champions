@@ -91,11 +91,57 @@ test('con hoja cerrada, un Ditto transformado no delata su objeto', () => {
   const con = (o) => trasUnTurno([mon('Ditto', o, 'Impostor', ['Transformación']), ...RELLENO.slice(0, 3), RIVAL[0], RIVAL[1]], 'CTS')
   assert.deepEqual(con('Pañuelo Elección'), con('Baya Zidra'))
 })
+// La prueba general: se cambia al azar todo lo que no se ha visto del rival y Campeón tiene que saber exactamente lo mismo.
+test('nada de lo que Campeón calcula depende de un dato oculto', () => {
+  const al = (l) => l[Math.floor(Math.random() * l.length)]
+  const sabe = (g, b, l) => {
+    const X = contexto(g, b, l),
+      { u, lados } = X.arma()
+    const golpes = lados[1].flatMap((r) => lados[0].flatMap((m) => [...u[r].movs.map((k) => X.golpe(r, m, k.k)), ...u[m].movs.map((k) => X.golpe(m, r, k.k))]))
+    return JSON.stringify([u, lados[1].map((r) => [X.rapidez(r), X.margen(r)]), golpes])
+  }
+  let n = 0
+  for (const hoja of ['OTS', 'CTS'])
+    for (let k = 0; k < 6; k++)
+      partida(reglas({ hoja, dificultad: 'campeon' }), ['facil', 'facil'], (g, l) => {
+        if (l !== 1 || g.fase !== 'turno') return
+        const b = batalla(g)
+        for (const p of b.sides[0].pokemon) {
+          const v = g.visto[0][p.ec],
+            vida = p.hp / p.maxhp
+          p.set.nature = al(['Adamant', 'Bold', 'Timid', 'Quiet'])
+          p.set.evs = { hp: al([0, 32]), atk: al([0, 32]), def: al([0, 32]), spa: 0, spd: 0, spe: al([0, 32]) }
+          if (!p.transformed) {
+            p.maxhp += al([0, 16, 32]) * (vida === 1 || !p.hp ? 1 : 0)
+            if (vida === 1) p.hp = p.maxhp
+            for (const s of ['atk', 'def', 'spa', 'spd', 'spe']) p.storedStats[s] += al([0, 10, 30])
+          }
+          if (hoja === 'OTS') continue
+          if (!v.objeto) {
+            p.item = al(['', 'choicescarf', 'lifeorb', 'assaultvest'])
+            if (al([0, 1]) && p.moveSlots[0]) p.volatiles.choicelock = { id: 'choicelock', target: p, move: p.moveSlots[0].id }
+          }
+          if (!v.habilidad && !p.species.isMega && !p.transformed) {
+            p.ability = al(['hugepower', 'levitate', 'unburden', 'sturdy'])
+            if (al([0, 1])) p.volatiles.unburden = { id: 'unburden', target: p }
+          }
+        }
+        assert.equal(sabe(g, b, 1), sabe(g, batalla(g), 1))
+        n++
+      })
+  assert(n > 20)
+})
+test('un Ditto transformado no delata sus puntos de PS', () => {
+  const con = (ps) => trasUnTurno([{ ...mon('Ditto', 'Baya Zidra', 'Impostor', ['Transformación']), puntos: [ps, 0, 0, 0, 0, 0] }, ...RELLENO.slice(0, 3), RIVAL[0], RIVAL[1]], 'OTS')
+  assert.deepEqual(con(32), con(0))
+})
 test('un Zoroark disfrazado se trata como el Pokémon que aparenta', () => {
-  const con = (o) => trasUnTurno([mon('Zoroark', o, 'Ilusión', ['Pulso Umbrío', 'Protección']), RELLENO[1], RELLENO[0], RELLENO[2], RIVAL[0], RIVAL[1]], 'OTS')
+  const con = (o, orden) => trasUnTurno([mon('Zoroark', o, 'Ilusión', ['Pulso Umbrío', 'Protección']), RELLENO[1], RELLENO[0], RELLENO[2], RIVAL[0], RIVAL[1]], 'OTS', orden)
   const { u } = con('Banda Aguante')
   assert.deepEqual(u, con('Pañuelo Elección').u)
   assert.notEqual(u.h, 'illusion')
+  // Tampoco después de atacar, cuando el objeto Elegido ya lo ata
+  assert.equal(con('Pañuelo Elección', [{ mov: 0, obj: 0 }, { mov: 1 }]).u.fijo, '')
 })
 
 test('el daño estimado solo lo ve quien juega contra la máquina', () => {

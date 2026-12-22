@@ -45,6 +45,42 @@ const CAMPOS = [
 const COPIA = ['volatiles', 'boosts', 'storedStats', 'attackedBy', 'abilityState', 'itemState', 'statusState'].map((c) => CAMPOS.indexOf(c))
 const copia = (v) => (Array.isArray(v) ? [...v] : v && typeof v === 'object' ? { ...v } : v)
 
+// Deja a un Pokémon rival solo con lo que ha visto el jugador. Todo lo demás (objeto, habilidad, naturaleza, puntos, PS exactos)
+// se cambia por lo que se supone de él, así que nada de lo que venga después puede usar un dato oculto.
+function olvidar(b, p, equipo, visto, abierta) {
+  // Con Ilusión se ve, y se calcula, el disfraz: también su especie de base, que decide si puede megaevolucionar.
+  const disfraz = p.illusion,
+    n = disfraz ? disfraz.ec : p.ec,
+    z = suponer(equipo[n], visto[n], abierta),
+    sabeObjeto = !disfraz && (abierta || visto[n].objeto),
+    sabeHabilidad = !disfraz && (abierta || visto[n].habilidad || p.transformed || p.species.isMega),
+    vida = Math.ceil((100 * p.hp) / p.maxhp) / 100
+  if (disfraz) {
+    p.baseSpecies = disfraz.baseSpecies
+    p.setSpecies(disfraz.species)
+    p.illusion = null
+  }
+  p.set = { ...p.set, nature: z.n, evs: Object.fromEntries(KE.map((k, i) => [k, z.p[i]])) }
+  p.maxhp = p.baseMaxhp = b.spreadModify(p.baseSpecies.baseStats, p.set).hp
+  p.hp = p.hp > 0 ? Math.max(1, Math.round(vida * p.maxhp)) : 0
+  // Un transformado tiene las estadísticas del que copia, que ya se conocen.
+  if (!p.transformed) {
+    const st = b.spreadModify(p.species.baseStats, p.set)
+    for (const k of KE.slice(1)) p.storedStats[k] = p.baseStoredStats[k] = st[k]
+  }
+  if (!sabeObjeto) {
+    p.item = z.i
+    p.itemState = { id: z.i, target: p }
+    delete p.volatiles.choicelock // estar atado a un movimiento delata el objeto Elegido
+  }
+  if (!sabeHabilidad) {
+    p.ability = z.a
+    p.abilityState = { id: z.a, target: p }
+    delete p.volatiles.unburden // Liviandad no avisa cuando se activa
+  }
+  return z
+}
+
 // Prepara lo que Jugada necesita. b es una batalla rehecha solo para pensar: se puede estropear.
 export function contexto(g, b, lado) {
   const abierta = g.reglas.hoja === 'OTS',
@@ -81,23 +117,7 @@ export function contexto(g, b, lado) {
       if (n) {
         // Quien no ha salido no se sabe si está entre los cuatro.
         if (!previa && !v.campo && !p.isActive) continue
-        // Con Ilusión se ve, y se calcula, el disfraz.
-        const visto = p.illusion ? p.illusion.ec : p.ec
-        const z = (sabidos[w] = suponer(g.equipos[l][visto], g.visto[l][visto], abierta))
-        // Lo que lleva de verdad solo cuenta si se ha visto. Con Ilusión, lo que se supone es lo del disfraz.
-        if (p.item && (p.illusion || (!v.objeto && !abierta))) p.item = z.i
-        if (p.illusion) p.ability = z.a
-        if (!p.transformed) {
-          if (p.illusion) p.setSpecies(p.illusion.species)
-          const pct = p.hp / p.maxhp
-          p.set = { ...p.set, nature: z.n, evs: Object.fromEntries(KE.map((k, i) => [k, z.p[i]])) }
-          const st = b.spreadModify(p.species.baseStats, p.set)
-          p.maxhp = p.baseMaxhp = st.hp
-          p.hp = p.hp > 0 ? Math.max(1, Math.round(pct * st.hp)) : 0
-          for (const k of KE.slice(1)) p.storedStats[k] = p.baseStoredStats[k] = st[k]
-          if (!v.habilidad && !abierta && !p.species.isMega) p.ability = z.a
-        }
-        p.illusion = null
+        sabidos[w] = olvidar(b, p, g.equipos[l], g.visto[l], abierta)
       }
       if (!p.fainted && p.hp) P[w] = p
     }
@@ -153,8 +173,7 @@ export function contexto(g, b, lado) {
       nuevo: puesto < 0 || !p.activeMoveActions,
       ult: p.moveLastTurnResult !== undefined ? p.lastMove?.id : '',
       pro: seguidas >= 9 ? 2 : seguidas >= 3 ? 1 : 0,
-      // Estar atado a un movimiento delata el objeto Elegido: del rival solo cuenta si ese objeto ya se conoce.
-      fijo: pide ? '' : ((!n || abierta || g.visto[1 - lado][p.ec].objeto) && vol.choicelock?.move) || vol.encore?.move || vol.twoturnmove?.move || vol.lockedmove?.move || '',
+      fijo: pide ? '' : vol.choicelock?.move || vol.encore?.move || vol.twoturnmove?.move || vol.lockedmove?.move || '',
       cargado: vol.twoturnmove ? 1 : 0,
       atrapado: !!(pide?.trapped || pide?.maybeTrapped),
     }

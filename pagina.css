@@ -1830,6 +1830,7 @@ input::placeholder,textarea::placeholder{color:var(--mut);opacity:1}
 #pa.vertical .con-ref em{font-size:17px}
 #pa.vertical .con-ref em.pa-ancho{font-size:15px;letter-spacing:-.05em}
 #pa.vertical .con-ref em:is(.casi,.banda):has(u){font-size:13px;gap:1px}
+#pa.vertical .con-ref em:is(.casi,.banda):has(u).pa-ancho{font-size:11px}
 #pa.vertical .con-ref em:is(.casi,.banda) u{font-size:10px;padding:1px 2px}
 #pa.vertical .pa-sel{bottom:auto;top:10px}
 /* Página de corrección en el ordenador */
