@@ -98,6 +98,11 @@ await prueba('flujos','tablero: destacadas, copiar para clips y periodos rápido
  await va(p,'#estadisticas');for(const [k,q] of [['ses',6],['d7',14],['',14]]){await p.click(`[data-per="${k}"]`);await p.waitForFunction(([k,q])=>document.querySelector(`[data-per="${k}"]`)?.getAttribute('aria-pressed')==='true'&&document.querySelector('.co-mu b')?.textContent===String(q),[k,q])}
  await p.click('[data-per=ses]');await p.waitForFunction(()=>document.querySelector('.co-mu b')?.textContent==='6');await va(p,'#coach');await p.click('#co-ia');await p.waitForFunction(()=>/^6\n/.test(document.querySelector('#ex-k')?.innerText||''))
 });
+await prueba('flujos','fila de una partida a mano con seis rivales: todos los iconos iguales y dentro',async abre=>{
+ for(const ancho of [1440,1024,390,320]){const p=await abre({ancho,ls:{teams:[EQ],partidas:[partida(ctx,{id:'conlector1',riv:RIVALES[1]})],fights:[apunte({ts:T0+864e5,tn:EQ.name,team:EQ.id})]},hash:'#partidas'});await listo(p);assert.equal(await p.locator('.tb-fila').count(),2);
+  const d=await p.evaluate(()=>[...document.querySelectorAll('.tb-fila')].map(f=>{const q=f.getBoundingClientRect(),l=[...f.querySelectorAll('.tb-eq .pt-ic')].map(e=>e.getBoundingClientRect()).filter(r=>r.width),v=f.querySelector('.tb-eq>i');return {n:l.length,ancho:Math.max(...l.map(r=>r.width))-Math.min(...l.map(r=>r.width)),alto:Math.max(...l.map(r=>r.top))-Math.min(...l.map(r=>r.top)),sobra:Math.max(...l.map(r=>r.right))-q.right,vs:v.getClientRects().length}}));
+  for(const x of d)assert(x.ancho<1&&x.alto<1&&x.sobra<=-4&&x.vs===1,ancho+': '+JSON.stringify(d));assert.equal(d[0].n,ancho>800?10:8,ancho+' iconos')}
+});
 await prueba('flujos','sin partidas: estados vacíos y ningún dato inventado',async abre=>{const p=await abre({hash:'#partidas'});await listo(p);assert.match(await p.textContent('#cb'),/Todavía no hay partidas/);for(const h of ['#estadisticas','#coach','#evolucion','#almacen']){await va(p,h);await p.waitForTimeout(80);assert(!/NaN|undefined|\d+ % de/.test(await p.innerText('#cb')),h)}await cabe(p,'vacío');await foto(p,'vacio-390')});
 
 // ---------- Volumen

@@ -33,7 +33,7 @@ const Tablero=(()=>{
  function fila(r,{ic,esc,cuando,num,cal='',antes='',extra=''}){
   const ko=l=>new Set(l.filter(x=>x.c).map(x=>x.s)),yo=ko(r.m),riv=ko(r.r),fuera=r.riv.filter(s=>!r.sr.includes(s)),x=interes(r),nota=[r.turnos?`${r.tur} ${r.tur===1?'turno':'turnos'}`:'sin registro de turnos',r.ret?'retirada':'',r.corr?'corregida':''].filter(Boolean);
   // Los rivales que no salieron van apagados; si no se sabe quién salió, van todos igual
-  const suyos=r.sr.length?r.sr.map(s=>ic(s,riv.has(s)?'ko':'')).join('')+fuera.map(s=>ic(s,'no')).join(''):r.riv.map((s,i)=>ic(s,i>3?'mas':'')).join('');
+  const suyos=r.sr.length?r.sr.map(s=>ic(s,riv.has(s)?'ko':'')).join('')+fuera.map(s=>ic(s,'no')).join(''):r.riv.map((s,i)=>ic(s,i>3?'tb-mas':'')).join('');
   return `<button class="tb-fila ${r.res||'N'}" data-p="${esc(r.id)}"${extra}>${antes}<span class="tb-res">${RES[r.res]||RES['']}</span><span class="tb-num">${num?`<b>Partida ${num}</b>`:''}<small><span data-nt>${esc(cuando)}</span>${nota.map(t=>` · <span>${t}</span>`).join('')}</small></span><span class="tb-eq"><span class="pt-fila">${r.sy.map(s=>ic(s,yo.has(s)?'ko':'')).join('')}</span>${r.riv.length||r.sr.length?`<i data-nt>VS</i><span class="pt-fila">${suyos}</span>`:''}</span>${x?`<span class="tb-est${x.n<DEST?' tb-po':''}">${estrellas(x.n)}${x.por.length?`<small>${x.por.slice(0,2).map(t=>`<span>${t}</span>`).join(' · ')}</small>`:''}</span>`:'<span class="tb-est"></span>'}<span class="tb-dcha">${r.turnos?`<b class="tb-ko" title="KO hechos y sufridos" data-nt>${riv.size} – ${yo.size}</b>`:''}${cal}</span></button>`
  }
  return {SALTO,DEST,sesiones,balance,interes,destacada,chispa,estrellas,fila,RES}
