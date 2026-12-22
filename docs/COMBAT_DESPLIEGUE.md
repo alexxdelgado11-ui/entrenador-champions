@@ -18,6 +18,10 @@ La página sigue en GitHub Pages. Render ejecuta un solo servidor de Node.js con
 5. En Connect y Settings → [API Keys](https://supabase.com/docs/guides/api/api-keys) localiza la Project URL y la clave **Publishable** que comienza por `sb_publishable_`. No uses secret ni service_role.
 6. En Connect → [Session pooler](https://supabase.com/docs/guides/database/connecting-to-postgres) copia la URI de PostgreSQL del puerto 5432, compatible con IPv4. Sustituye el marcador de contraseña por su valor codificado para URL (por ejemplo, @ se escribe %40). Elimina los parámetros después de ? si aparecen. No escribas la URI en GitHub, Pages, el chat ni el frontend.
 
+### Migraciones
+
+Después de 001 pega y ejecuta igual [combates/002.sql](../combates/002.sql) (modos y un Top 100 por modo). Va en una transacción, no borra nada y se puede repetir. Aplícala **antes** de desplegar el servidor que la necesita. `select id from arena.versiones;` debe devolver 1 y 2.
+
 ## 2. Crear el servidor gratuito en Render
 
 1. En [Render](https://dashboard.render.com/) elige New → Blueprint y conecta únicamente el repositorio de la web. Selecciona la rama que contiene [render.yaml](../render.yaml). Confirma que solo va a crear **un Web Service Free**, sin disco y sin base de datos de Render. Puedes usar New → Web Service manualmente si lo prefieres.
@@ -46,7 +50,7 @@ La página sigue en GitHub Pages. Render ejecuta un solo servidor de Node.js con
 
 2. Integra los cambios revisados en main, incluida esa URL pública. Si creaste Render desde la rama, selecciona ahora main en Render. Espera al despliegue habitual de Pages. No cambies el dominio ni el origen de publicación. Al cambiar la URL en el futuro aumenta el parámetro v de combates-config.js en index.html para renovar la caché.
 3. En [Más → Combates](https://alexxdelgado11-ui.github.io/entrenador-champions/#combates) prueba al menos un móvil y un ordenador. Abre otra sesión en una ventana privada. Crea dos cuentas, confirma los correos, inicia sesión y elige nombres distintos. Prueba primero en un proyecto de ensayo para no añadir resultados de prueba a la clasificación pública.
-4. Con ambos elige Clasificatorio, Aleatorios, CTS y BO1. Confirma cuatro en orden. Comprueba que puedes cancelar antes del rival, que solo ves lo revelado y que al recargar vuelves a la partida. Termina la partida. Tras una victoria sin empate entre dos perfiles iniciales deben aparecer 1016 y 984 puntos, y una repetición en Perfil.
+4. Con ambos elige el modo Aleatorio y Rival por puntos. Confirma cuatro en orden. Comprueba que puedes cancelar antes del rival, que solo ves lo revelado y que al recargar vuelves a la partida. Termina la partida. Tras una victoria sin empate entre dos perfiles iniciales deben aparecer 1016 y 984 puntos, y una repetición en Perfil.
 5. Crea un equipo personalizado en cada sesión. Prueba también una sala por código BO3 abierta y observa desde un tercer perfil. Verifica que el amistoso no cambia el Elo. Revisa Inicio, Equipo, Partidas, Daño y la práctica anterior.
 6. Para comprobar un arranque en frío, cierra las pestañas de Combates, espera a que Render indique suspensión y vuelve a entrar. No hay llamadas desde Inicio. Si el primer intento tarda más de 100 segundos usa Reintentar.
 
@@ -57,7 +61,7 @@ Con Node 24, npm y Edge instalados, desde la raíz de la rama
 ```powershell
 npm ci --prefix combates
 npm --prefix combates test
-npm --prefix combates run test:ui
+npm --prefix combates run test:ui   # con otro navegador: CHROMIUM=ruta
 node --test scripts/turnos.test.mjs
 ```
 

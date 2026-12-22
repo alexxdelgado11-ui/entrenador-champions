@@ -6,6 +6,7 @@ const Combates = (() => {
   // Supabase puede volver de la confirmación con credenciales en el fragmento.
   if (location.search.includes('confirmado=1') && /^#(access_token=|error=|$)/.test(location.hash))
     history.replaceState(null, '', location.pathname + '#combates')
+  const MEMORIA = 'ec-combates-ultimo'
   let apagar
   function cerrar() {
     apagar?.()
@@ -189,7 +190,6 @@ const Combates = (() => {
       } catch {}
     }
     // Lo último que se usó, para tenerlo ya puesto la próxima vez.
-    const MEMORIA = 'ec-combates-ultimo'
     const recordado = (() => {
       try {
         return JSON.parse(localStorage.getItem(MEMORIA)) || {}
@@ -203,24 +203,31 @@ const Combates = (() => {
       if (k === 'equipo') s.ultimoEquipo = v
       if (k === 'nombre') s.ultimoNombre = v
       if (k === 'partida') s.partida = v
+      if (k === 'copias') s.copias = v
       try {
         localStorage.setItem(MEMORIA, JSON.stringify(recordado))
       } catch {}
     }
-    Object.assign(s, { ultimoEquipo: recordado.equipo, ultimoNombre: recordado.nombre, guiadoVisto: !!recordado.guiado, partida: recordado.partida, modo: recordado.partida?.modo, hoja: recordado.partida?.hoja, bo: recordado.partida?.bo })
+    Object.assign(s, { recordar, copias: recordado.copias || {}, liga: recordado.liga || recordado.partida?.liga, ultimoEquipo: recordado.equipo, ultimoNombre: recordado.nombre, guiadoVisto: !!recordado.guiado, partida: recordado.partida, modo: recordado.partida?.modo, hoja: recordado.partida?.hoja, bo: recordado.partida?.bo })
     // Deja listo en el servidor el equipo marcado. Los de la pestaña Equipos se copian la primera vez.
     async function equipoMarcado() {
-      if (s.elegido === 'azar') return recordar('equipo', 'azar'), null
+      if (s.elegido === 'azar') return null
       const x = UI.disponibles(s).find((y) => y.clave === s.elegido)
       if (!x) throw Error('Elige un equipo.')
       let id = Number(x.clave.slice(2))
       if (x.pagina) {
-        const r = await pedir('guardar', { nombre: x.nombre, datos: x.datos })
-        id = r.id
-        s.equipos = r.equipos
-        s.elegido = 's:' + id
+        // Su copia en el servidor se pone al día en vez de crear otra cada vez que se edita.
+        const igual = (y) => y.nombre === x.nombre && JSON.stringify(y.datos) === JSON.stringify(x.datos)
+        const copia = s.equipos.find((y) => y.id === s.copias[x.clave]) || s.equipos.find(igual)
+        if (copia && igual(copia)) id = copia.id
+        else {
+          const r = await pedir('guardar', { id: copia?.id, nombre: x.nombre, datos: x.datos })
+          id = r.id
+          s.equipos = r.equipos
+        }
+        recordar('copias', { ...s.copias, [x.clave]: id })
       }
-      recordar('equipo', 's:' + id)
+      recordar('equipo', x.clave)
       recordar('nombre', x.nombre)
       return id
     }
@@ -434,9 +441,11 @@ const Combates = (() => {
           recibir(await pedir('estado'), true)
           break
         case 'entrar': {
+          const mal = UI.noVale(s)
+          if (mal) return aviso(mal.t + '. Cambia los Pokémon de la lista o elige otro equipo.')
           const d = UI.datosEntrar()
           d.equipo = await equipoMarcado()
-          d.liga = d.equipo ? 'personalizado' : 'aleatorio'
+          d.liga = s.liga
           const nombre = s.estado.yo.nombre
           recibir(await pedir('entrar', d), true)
           recordar('partida', { ...d, nombre })
@@ -447,6 +456,13 @@ const Combates = (() => {
           if (!codigo) {
             input('codigo').focus()
             return aviso('Escribe el código de la sala.')
+          }
+          // Una invitación dice su modo: si el equipo marcado no vale, se cambia a ese modo para elegir otro.
+          const liga = s.estado.invitaciones.find((x) => x.codigo === codigo)?.liga
+          if (liga && liga !== s.liga) {
+            s.liga = liga
+            pintar()
+            if (liga !== 'aleatorio') return aviso('La sala es de ' + ModosArena.nombre(liga) + '. Elige tu equipo y acepta otra vez.')
           }
           const equipo = s.elegido && s.elegido !== 'azar' ? await equipoMarcado() : null
           recibir(await pedir('entrar', { codigo, equipo }), true)
@@ -506,11 +522,22 @@ const Combates = (() => {
           if (antiguo) aviso('Este equipo usaba criaturas inventadas. Te proponemos seis Pokémon reales: cámbialos y guarda.')
           break
         case 'crearApp':
-          // El creador de equipos es el mismo de la pestaña Equipos: allí se crea y aquí se usa.
-          location.hash = '#equipo'
+          // El creador de equipos es el mismo de la pestaña Equipo: se crea allí y se vuelve a este modo.
+          app.crear({ liga: s.liga === 'aleatorio' ? 'personalizado' : s.liga, modo: s.modo })
           break
+        case 'editarEquipo': {
+          const x = UI.disponibles(s).find((y) => y.clave === v)
+          if (!x) return
+          if (x.pagina) app.abrir(app.equipos()[x.i], { liga: s.liga === 'aleatorio' ? 'personalizado' : s.liga, modo: s.modo })
+          else {
+            s.edicion = { id: x.id, nombre: x.nombre, datos: structuredClone(x.datos), volver: 'jugar' }
+            pintar('editor')
+          }
+          break
+        }
         case 'usar':
-          s.elegido = v
+          s.elegido = s.tocado = v
+          if (s.liga === 'aleatorio') recordar('liga', (s.liga = 'personalizado'))
           pintar('jugar')
           aviso('Equipo elegido. Ahora el modo y a jugar.')
           break
@@ -518,12 +545,9 @@ const Combates = (() => {
           const x = UI.disponibles(s).find((y) => y.clave === v)
           if (!x) return
           const f = x.faltas[0]
-          // Con menos de seis se completa donde se crean los equipos; lo demás se corrige aquí, en ese mismo Pokémon.
-          if (f.faltan && x.pagina) {
-            app.abrir(app.equipos()[x.i])
-            break
-          }
-          s.edicion = { id: x.pagina ? undefined : Number(x.clave.slice(2)), nombre: x.nombre, datos: structuredClone(x.datos) }
+          // Los de la pestaña Equipo se corrigen allí. Los que solo están en Combates, aquí.
+          if (x.pagina) return actuar('editarEquipo', v)
+          s.edicion = { id: x.id, nombre: x.nombre, datos: structuredClone(x.datos) }
           pintar('editor')
           aviso(f.t)
           if (s.cat.criaturas[x.datos[f.i]?.nombre]) await actuar('editarPokemon', f.i)
@@ -549,7 +573,7 @@ const Combates = (() => {
           leerEditor()
           const i = Number(v)
           const equipo = s.edicion
-          app.editar(s.cat, equipo.datos[i], mon => {
+          app.editar(s.cat, equipo.datos[i], { liga: s.liga, otros: equipo.datos.filter((_, j) => j !== i).map((x) => s.cat.criaturas[x.nombre]?.id) }, mon => {
             if (!activo() || s.edicion !== equipo || s.pagina !== 'editor') return
             equipo.datos[i] = UI.aCombate(s.cat, { mons: [mon] }, app).datos[0]
             pintar()
@@ -562,8 +586,9 @@ const Combates = (() => {
         case 'exportar':
           leerEditor()
           if (a === 'guardar') {
+            const { volver } = s.edicion
             await guardarEquipo()
-            pintar('equipos')
+            pintar(volver || 'equipos')
             break
           }
           if (a === 'exportar') {
@@ -593,7 +618,7 @@ const Combates = (() => {
         case 'tabla':
           s.ranking = await pedir(
             'ranking',
-            a === 'tabla' ? { liga: valor('liga'), mes: valor('mes') } : { liga: 'aleatorio' },
+            a === 'tabla' ? { liga: valor('liga'), mes: valor('mes') } : { liga: s.liga || 'personalizado' },
           )
           pintar('clasificacion')
           break
@@ -644,6 +669,13 @@ const Combates = (() => {
       opciones,
     )
     raiz.addEventListener(
+      'change',
+      (ev) => {
+        if (s.pagina === 'clasificacion' && ev.target.matches('[name=liga],[name=mes]')) ejecutar('tabla')
+      },
+      opciones,
+    )
+    raiz.addEventListener(
       'submit',
       (ev) => {
         ev.preventDefault()
@@ -653,5 +685,14 @@ const Combates = (() => {
     )
     despertar()
   }
-  return { abrir, cerrar }
+  // La pestaña Equipo deja dicho qué equipo se acaba de guardar y a qué modo se vuelve.
+  function preparar({ equipo, nombre, liga, modo }) {
+    try {
+      const m = JSON.parse(localStorage.getItem(MEMORIA)) || {}
+      Object.assign(m, { equipo: 'a:' + equipo, nombre, liga })
+      if (modo) m.partida = { ...m.partida, modo }
+      localStorage.setItem(MEMORIA, JSON.stringify(m))
+    } catch {}
+  }
+  return { abrir, cerrar, preparar }
 })()

@@ -3589,5 +3589,13 @@
 "Sugerencias sin confirmar": "未確認のおすすめ",
 "Estos datos no salen de la ficha del equipo. Son lo más usado. Compruébalos en el juego.": "元のチームのデータではなく、採用率の高いものです。ゲームで確認してください。",
 "Ya los he comprobado": "確認しました",
-"Set completo publicado": "全データ公開済み"
+"Set completo publicado": "全データ公開済み",
+"Equipo para Combates": "対戦用チーム",
+"Guardar y volver a Combates": "保存して対戦に戻る",
+"Listo para jugar. Cambia lo que quieras y vuelve.": "準備完了。自由に調整して戻ってください。",
+"Clasificatorio": "ランク",
+"Un solo tipo": "タイプ統一",
+"Solo Megas": "メガのみ",
+"Solo Pokémon que pueden megaevolucionar.": "メガシンカできるポケモンのみ。",
+"Los seis tienen que compartir un tipo.": "6匹に共通のタイプが必要です。"
 }

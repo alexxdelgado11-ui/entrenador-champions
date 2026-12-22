@@ -49,6 +49,22 @@ export const catalogo = { avatares, ...juego }
 export function eficacia(tipo, defensa) {
   return [].concat(defensa).reduce((p, t) => p * (tabla[tipo]?.[t] ?? 1), 1)
 }
+// Dos formas de la misma especie (Rotom Calor y Rotom Lavado) no pueden ir en el mismo equipo.
+const especie = (nombre) => criaturas[nombre].id.split('-')[0]
+
+// ---------- Modos de combate ----------
+export const MODOS = { personalizado: 'Clasificatorio', aleatorio: 'Aleatorio', tipo: 'Un solo tipo', megas: 'Solo Megas' }
+// Qué Pokémon no valen para el modo y por qué. Cuenta el tipo de antes de megaevolucionar.
+// La página hace la misma comprobación en combates-modos.js y una prueba compara las dos.
+export function fallosModo(liga, equipo) {
+  const fichas = equipo.map((x) => ({ nombre: x.nombre, ...criaturas[x.nombre] }))
+  if (liga === 'megas') return fichas.filter((c) => !c.megas?.length).map((c) => c.nombre + ' no puede megaevolucionar')
+  if (liga !== 'tipo') return []
+  const veces = new Map()
+  for (const c of fichas) for (const t of c.tipos) veces.set(t, (veces.get(t) || 0) + 1)
+  const comun = [...veces].sort((a, b) => b[1] - a[1])[0][0]
+  return fichas.filter((c) => !c.tipos.includes(comun)).map((c) => c.nombre + ' no es de tipo ' + comun)
+}
 export const MAX_PUNTO = 32
 export const MAX_PUNTOS = 66
 const vector = (v) =>
@@ -63,10 +79,10 @@ export function validar(equipo) {
     comprobar(
       typeof nombre === 'string' &&
         Object.hasOwn(criaturas, nombre) &&
-        !especies.has(nombre),
+        !especies.has(especie(nombre)),
       'Pokémon desconocido o repetido',
     )
-    especies.add(nombre)
+    especies.add(especie(nombre))
     const ficha = criaturas[nombre]
     comprobar(
       objeto === '' || (typeof objeto === 'string' && Object.hasOwn(objetos, objeto) && !items.has(objeto)),
@@ -97,7 +113,7 @@ export function validar(equipo) {
 
 // Equipo aleatorio legal: el mejor ataque de cada tipo propio, cobertura y Protección si la aprende.
 const PROTEGE = ['Protección', 'Detección']
-function ficha(nombre, usados) {
+function ficha(nombre, usados, megas = 1) {
   const c = criaturas[nombre]
   const fisico = c.base[1] >= c.base[3],
     rapido = c.base[5] >= 85
@@ -141,9 +157,10 @@ function ficha(nombre, usados) {
     rapido ? 'Pañuelo Elección' : 'Chaleco Asalto',
     fisico ? 'Cinta Fuerte' : 'Gafas Especiales',
   ].filter((o) => !(estado && /Elección|Chaleco/.test(o)))
-  // Si puede megaevolucionar, a veces lleva su megapiedra (solo una por equipo).
-  const piedra = c.megas?.find((m) => !usados.has(m.piedra) && ![...usados].some((o) => objetos[o]?.mega))
-  if (piedra && randomInt(2)) preferidos.unshift(piedra.piedra)
+  // Si puede megaevolucionar, a veces lleva su megapiedra (solo una por equipo; dos en Solo Megas).
+  const piedra = [...usados].filter((o) => objetos[o]?.mega).length < megas && c.megas?.find((m) => !usados.has(m.piedra))
+  if (piedra && megas > 1) preferidos.splice(0, preferidos.length, piedra.piedra)
+  else if (piedra && randomInt(2)) preferidos.unshift(piedra.piedra)
   const libres = preferidos.filter((o) => objetos[o] && !usados.has(o))
   const objeto = libres.length
     ? libres[randomInt(Math.min(4, libres.length))]
@@ -162,12 +179,18 @@ function ficha(nombre, usados) {
     movs: movs.slice(0, 4),
   }
 }
-export function generar() {
-  const nombres = Object.keys(criaturas).filter((n) => n !== 'Ditto'),
-    elegidos = new Set(),
+export function generar(liga) {
+  const tipo = liga === 'tipo' && elegir(tipos)
+  const nombres = Object.keys(criaturas).filter(
+      (n) => n !== 'Ditto' && (liga !== 'megas' || criaturas[n].megas?.length) && (!tipo || criaturas[n].tipos.includes(tipo)),
+    ),
+    elegidos = new Map(),
     usados = new Set()
-  while (elegidos.size < 6) elegidos.add(elegir(nombres))
-  return validar([...elegidos].map((n) => ficha(n, usados)))
+  while (elegidos.size < 6) {
+    const n = elegir(nombres)
+    elegidos.set(especie(n), n)
+  }
+  return validar([...elegidos.values()].map((n) => ficha(n, usados, liga === 'megas' ? 2 : 1)))
 }
 // Equipos del combate guiado: el tuyo enseña clima, mega, apoyo y ataques a dos; el rival va sin objetos ni puntos para que sea corto.
 const guia = (nombre, objeto, habilidad, naturaleza, puntos, movs) => ({ nombre, objeto, habilidad, naturaleza, puntos, movs })

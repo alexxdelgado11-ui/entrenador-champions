@@ -8,6 +8,7 @@ La web conserva el enrutador de app.js y la sección de partidas anteriores. La 
 | --- | --- |
 | combates.js | Conexión, acceso y acciones que hablan con el servidor. |
 | combates-ui.js | Pinta las pantallas, el mando y el reproductor del turno. |
+| combates-modos.js | Los cuatro modos y qué equipos valen en cada uno. |
 | combates-campo.js | Cámara, suelo, tamaño y sombras de los Pokémon. |
 | combates-anim.js | Adapta las animaciones de Showdown a este campo. |
 | combates-movimientos.js, combates-fx/ | Animaciones e imágenes de Showdown (MIT y CC0). Se generan con `scripts/animaciones.mjs`; no se editan a mano. Solo se descargan al entrar en un combate. |
@@ -16,6 +17,7 @@ La web conserva el enrutador de app.js y la sección de partidas anteriores. La 
 
 ## Reglas para no estropearlo
 
+- **Un solo editor de equipos.** «Crear equipo» y «Editar» usan `editorCombates` de app.js: abren el buscador de siempre, terminan en Mi equipo con el aviso «Guardar y volver a Combates» y vuelven al mismo modo. Un equipo de la página y su copia en el servidor se enseñan como uno (`copias` en `ec-combates-ultimo`).
 - **La página no se mueve al tocar.** En la elección y en el mando solo cambia el trozo tocado (`pintarSeleccion`, `pintarMando`). No llames a `pintar()` en esos casos ni uses `scrollIntoView`. Los avisos flotan.
 - En el móvil el combate ocupa la pantalla entera (clase `ar-inmersivo` en `html`). En el ordenador, el alto visible.
 - La cámara de `combates-campo.js` y la de `estadio.py` tienen los mismos números. Si cambias una, cambia la otra y vuelve a renderizar.
