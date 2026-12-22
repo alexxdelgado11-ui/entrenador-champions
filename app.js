@@ -1008,7 +1008,7 @@ const combates8=async()=>(await Almacen.resumenes({})).map(r=>({id:r.turnos?'p'+
 async function mete8(l,si=1){
  let r;try{await versiona8(1);r=await Partidas.mete(l,{equipos:teams,auto:si!==1})}catch(e){console.error(e);if(si)toast(Almacen.aviso||'No se han podido guardar las partidas. Prueba otra vez.');return {nuevas:[],unidas:[],mal:1}}
  r.nuevas.forEach(f=>apunta8(f.p));const n=r.nuevas.length,u=r.unidas.length;
- if(si)toast('<span>'+(n?n===1?'Partida guardada':`${n} partidas nuevas`:u?u===1?'Partida actualizada':`${u} partidas actualizadas`:si!==2?'No hay partidas nuevas':l.length?'Las partidas del lector ya están en «Mis partidas»':'El lector todavía no ha guardado ninguna partida')+(r.posibles?'.</span> <span>Revisa las posibles repetidas.':'')+'</span>');return r
+ if(si)toast('<span>'+(n?n===1?'Partida guardada':`${n} partidas nuevas`:u?u===1?'Partida actualizada':`${u} partidas actualizadas`:si!==2||r.borradas?'No hay partidas nuevas':l.length?'Las partidas del lector ya están en «Mis partidas»':'El lector todavía no ha guardado ninguna partida')+(r.posibles?'.</span> <span>Revisa las posibles repetidas.':'')+'</span>');return r
 }
 // Guarda la versión de los equipos que han cambiado. Se llama al salir del editor, no en cada toque
 async function versiona8(todos){const q=ls.g('ver-pend',{}),l=teams.filter(t=>todos||q[t.id]);if(!l.length)return;try{await Almacen.versiona(JSON.parse(JSON.stringify(l)),q);const z=ls.g('ver-pend',{});for(const k in q)if(z[k]===q[k])delete z[k];ls.s('ver-pend',z)}catch(e){console.error(e)}}

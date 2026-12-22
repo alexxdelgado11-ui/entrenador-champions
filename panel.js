@@ -628,7 +628,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
  }
  // Arriba a la izquierda el juego va diciendo los efectos del campo y, en «Info Pokémon», sus turnos: «Sol 4/5». Con «/8» lleva Refleluz seguro
  function rotulo(L){
-  const z=L.filter(l=>vale(l,280,900,45,95)),m=/(?:^|\s)([1-8Il|])\s*[\/\\|Il1]\s*([458S])(?=\s|$)/.exec(z.map(l=>l.t).join(' '));if(!m||E.movido)return;   // el lector confunde «1/5» con «l/5» o «115»
+  const z=L.filter(l=>vale(l,280,900,45,95)),m=/(?:^|\s)([1-8Il|])\s*[\/\\|Il1]\s*([458S])(?=[\s.,]|$)/.exec(z.map(l=>l.t).join(' '));if(!m||E.movido)return;   // el lector confunde «1/5» con «l/5» o «115»
   const t=z.map(l=>l.t).join(' '),[q,de8]=[+m[1]||1,+m[2]||5];if(q<1||q>de8)return;const ini=(E.turno||0)-(de8-q);
   const [cv]=deRotulo(t);
   if(cv){const p=E.campo[PONE[cv][0]];if(p?.v!==cv||de8===4)return;
