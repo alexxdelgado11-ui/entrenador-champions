@@ -9,6 +9,10 @@ fuente = sys.argv[1] if len(sys.argv) > 1 else 'showdown'
 J = json.load(open(R + '/combates/juego.json', encoding='utf8'))
 IMG = json.loads(re.search(r'window\.IMG=(\{.*\})', open(R + '/juego/imagenes.js', encoding='utf8').read()).group(1))['p']
 ids = list(dict.fromkeys([*J['formas'], *IMG]))
+# Nombre de archivo de Showdown de las formas que no están en imagenes.js: igual que archivoSD() en combates-ui.js.
+def archivo(i):
+    base, *resto = re.sub(r'[^a-z0-9-]', '', i.lower()).split('-')
+    return base + ('-' + ''.join(resto) if resto else '')
 PA = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/'
 SD = 'https://play.pokemonshowdown.com/sprites/'
 def baja(u):
@@ -30,11 +34,14 @@ def uno(t):
     return clave, None
 tareas = {}
 for i in ids:
-    if i not in IMG: continue
-    a, n, fija = (IMG[i] + [0, 0])[:3]
+    a, n, fija = ((IMG.get(i) or [archivo(i), 0]) + [0, 0])[:3]
     if not fija:
         for cl, sd, pa in (('f', 'ani/', 'other/showdown/'), ('b', 'ani-back/', 'other/showdown/back/')):
             tareas[cl + a] = [SD + sd + a + '.gif'] if fuente == 'showdown' else ([PA + pa + str(n) + '.gif'] if n else [])
+    else:
+        # Sin GIF: de espaldas se usa la imagen fija de PokeAPI (p) o la de Showdown (k).
+        tareas['p' + str(n)] = [PA + 'back/' + str(n) + '.png']
+        tareas['k' + a] = [SD + 'gen5-back/' + a + '.png']
     if n: tareas['h' + str(n)] = [PA + 'other/home/' + str(n) + '.png']
 with ThreadPoolExecutor(12) as ex: res = dict(ex.map(uno, tareas.items()))
 falta = sorted(k for k, v in res.items() if not v)

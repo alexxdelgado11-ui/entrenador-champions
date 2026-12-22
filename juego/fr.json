@@ -4792,5 +4792,8 @@
  "Último torneo": "Dernier tournoi",
  "Ganador": "Vainqueur",
  "1 torneo": "1 tournoi",
- "La temporada actual todavía no tiene equipos públicos.": "La saison actuelle n'a pas encore d'équipe publique."
+ "La temporada actual todavía no tiene equipos públicos.": "La saison actuelle n'a pas encore d'équipe publique.",
+ "Mantén pulsado para cambiar el orden": "Appuie longuement pour changer l’ordre",
+ "Arrastra para cambiar el orden": "Fais glisser pour changer l’ordre",
+ "{}: puesto {} de {}": "{} : place {} sur {}"
 }

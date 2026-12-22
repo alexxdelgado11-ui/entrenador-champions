@@ -224,8 +224,10 @@ const VistaArena = (() => {
       // Como en los juegos y en Showdown: tus Pokémon se ven de espaldas.
       return [
         ...(fija ? [] : [SD + 'ani-back/' + a + '.gif', ...(n ? [`${PA[0]}pokemon/other/showdown/back/${n}.gif`] : [])]),
+        // Sin GIF, la espalda de PokeAPI va antes: en Showdown faltan muchas y otras están de frente.
+        ...(fija && n ? PA.map((b) => `${b}pokemon/back/${n}.png`) : []),
         SD + 'gen5-back/' + a + '.png',
-        ...(n ? [`${PA[0]}pokemon/back/${n}.png`, ...PA.map(b => `${b}pokemon/other/home/${n}.png`)] : []),
+        ...(n ? [...(fija ? [] : [`${PA[0]}pokemon/back/${n}.png`]), ...PA.map(b => `${b}pokemon/other/home/${n}.png`)] : []),
         SD + 'gen5/' + a + '.png',
       ]
     const home = n ? PA.map((b) => `${b}pokemon/other/home/${n}.png`) : []
@@ -235,6 +237,7 @@ const VistaArena = (() => {
       SD + 'gen5/' + a + '.png',
     ]
   }
+  const buenas = new Map() // primera imagen de la lista → la que de verdad existe (ver preparar)
   const marcador = (x) =>
     `<span class="ar-hueco-img" style="--t:${tipoDe(x.tipos).c}" aria-hidden="true">${e((x.nombre || '?')[0])}</span>`
   // vista: 'frente' (rival, mira a la izquierda) o 'espalda' (tus Pokémon, se refleja para mirar al rival).
@@ -684,7 +687,8 @@ const VistaArena = (() => {
     return `<div class="ar-editor">
    <div class="box ar-ed-nombre">${campo('nombre', 'Nombre del equipo', nombre, 'maxlength="40"')}
    <div class="ar-fila ar-acciones">${botonH('validar', `${ico('escudo')}Validar`, '', 'class="ar-sec"')}${botonH('guardar', `${ico('hoja')}${id ? 'Guardar cambios' : 'Guardar equipo'}`, '', 'class="go"')}${botonH('equipos', `${ico('atras')}Volver`, '', 'class="ar-sec"')}</div></div>
-   <div class="ar-equipos-l">${paneles}</div>
+   ${Ordenar.pista(datos.length)}
+   <div class="ar-equipos-l ar-ed-orden">${paneles}</div>
    ${caja(
      '<h3>Importar y exportar</h3><label class="ar-campo-f">Texto del equipo<textarea name="texto" spellcheck="false"></textarea></label>' +
        fila(boton('exportar', 'Exportar a texto', '', 'class="ar-sec"') + boton('importar', 'Importar texto', '', 'class="ar-sec"')),
@@ -919,7 +923,7 @@ const VistaArena = (() => {
     <span class="ar-placa-caja">${FORMA_PLACA}
     <span class="ar-placa-foto" data-imagen="${e(x.especieId)}">${fotoDePlaca(x)}</span>
     <span class="ar-placa-cab">${cabDePlaca(x)}</span>
-    <span class="ar-vida" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}" aria-label="PS de ${e(x.nombre)}" data-nivel="${barra(v)}"><i style="width:${v}%"></i><u style="width:${v}%"></u></span>
+    <span class="ar-vida" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}" aria-label="PS de ${e(x.nombre)}" data-nivel="${barra(v)}"><i style="transform:scaleX(${v / 100})"></i><u style="transform:scaleX(${v / 100})"></u></span>
     <span class="ar-ps">${psDePlaca(x)}</span></span>
     <span class="ar-placa-pie">${pieDePlaca(x)}</span></button>`
   }
@@ -931,12 +935,18 @@ const VistaArena = (() => {
   }
   // El punto de apoyo es el suelo: CampoArena coloca el dibujo encima, con sus sombras.
   function puesto(x, l, k, pos, vista) {
-    const [src, ...resto] = fotos(x, vista === 'espalda')
-    const m = src?.match(/\/(ani|ani-back)\/([^/]+)\.gif/)
+    const lista = fotos(x, vista === 'espalda'),
+      m = lista[0]?.match(/\/(ani|ani-back)\/([^/]+)\.gif/),
+      probada = buenas.get(lista[0]) // la que ya se ha descargado y medido
+    const [src, ...resto] = probada ? lista.slice(lista.indexOf(probada)) : lista
+    const quieta = src && !/\.gif$/.test(src)
+    // En reposo cada uno respira a su ritmo: nunca van todos a la vez.
+    const s = semilla(x.especieId + pos),
+      ritmo = 2.6 + (s % 17) / 10
     const img = src
-      ? `<img src="${e(src)}" data-r="${e(resto.join('|'))}" ${m ? `data-m="${m[1] === 'ani' ? 'f' : 'b'}${e(m[2])}"` : ''} alt="" decoding="async" draggable="false">`
+      ? `<img src="${e(src)}" data-r="${e(resto.join('|'))}" ${m ? `data-m="${m[1] === 'ani' ? 'f' : 'b'}${e(m[2])}"` : ''} alt="" decoding="${probada ? 'sync' : 'async'}" draggable="false">`
       : marcador(x)
-    return `<div class="${clasePuesto(x)}" data-pos="${pos}" data-lado="${l}" data-puesto="${k}" data-ficha="${x.i}" data-imagen="${e(x.especieId)}" data-altura="${x.altura || ''}" data-nombre="${e(x.nombre)}" style="--t:${tipoDe(x.tipos).c}">
+    return `<div class="${clasePuesto(x)}" ${quieta ? 'data-quieta' : ''} data-pos="${pos}" data-lado="${l}" data-puesto="${k}" data-ficha="${x.i}" data-imagen="${e(x.especieId)}" data-altura="${x.altura || ''}" data-nombre="${e(x.nombre)}" style="--t:${tipoDe(x.tipos).c};--ritmo:${ritmo}s;--fase:${-((s >> 5) % 40) / 10}s">
     <i class="ar-anillo-s"></i><canvas class="ar-silueta" aria-hidden="true"></canvas><i class="ar-contacto"></i><div class="ar-sprite"><div class="ar-cuerpo">${img}${MUNECO}</div></div></div>`
   }
   // Cuatro puntos por entrenador: los que siguen en pie.
@@ -1044,6 +1054,7 @@ const VistaArena = (() => {
     <div class="ar-destellos" aria-hidden="true"></div>
     <div class="ar-lado-fx ar-lado-fx-r" data-lfx="${arriba}" aria-hidden="true">${ladoFx(V, arriba)}</div>
     <div class="ar-lado-fx ar-lado-fx-p" data-lfx="${abajo}" aria-hidden="true">${ladoFx(V, abajo)}</div>
+    <div class="ar-suelo-fx" aria-hidden="true"></div>
     <div class="ar-sprites">${sprites}</div>
     <div class="ar-capa-ps" aria-hidden="true"></div>
     <div class="ar-placas">${placas}</div>
@@ -1075,8 +1086,10 @@ const VistaArena = (() => {
           viejo.dataset.altura = x.altura || ''
         } else if (viejo || x || c.fase === 'relevo') {
           // Solo se crea el sprite cuando cambia: cada imagen animada nueva ocupa mucha memoria.
+          const actua = x && viejo?.dataset.ficha === String(x.i) && viejo.classList.contains('ar-actua')
           viejo?.remove()
           caja.insertAdjacentHTML('beforeend', x ? puesto(x, l, k, pos, fila === 'r' ? 'frente' : 'espalda') : hueco(V, c, l, k, pos, enCurso))
+          if (actua) caja.lastElementChild.classList.add('ar-actua')
           nuevos = true
         }
         const h = $(`[data-hud="${l}${k}"]`, esc),
@@ -1090,7 +1103,7 @@ const VistaArena = (() => {
             v = x.vida ?? 0
           b.setAttribute('aria-valuenow', v)
           b.dataset.nivel = barra(v)
-          for (const i of b.children) i.style.width = v + '%'
+          for (const i of b.children) i.style.transform = `scaleX(${v / 100})`
           const foto = $('.ar-placa-foto', p)
           if (foto.dataset.imagen !== x.especieId) {
             foto.dataset.imagen = x.especieId
@@ -2090,7 +2103,10 @@ const VistaArena = (() => {
         const p = ev.target.closest?.('.ar-puesto'),
           esc = p?.closest('.ar-escena')
         if (ev.target.closest?.('.ar-placa-foto')) CampoArena.encuadrar(ev.target)
-        if (esc?._P) CampoArena.colocar(p, esc._P)
+        if (!esc?._P) return
+        CampoArena.colocar(p, esc._P)
+        // Una imagen sin medida se mide por su contorno y se apoya otra vez.
+        CampoArena.medir(ev.target.currentSrc || ev.target.src).then(() => p.isConnected && CampoArena.colocar(p, esc._P))
       },
       true,
     )
@@ -2229,6 +2245,8 @@ const VistaArena = (() => {
   let repro = null, // { clave, cola, c, V, saltar, cancelado }
     escViva = null // la escena que se conserva entre repintados del mismo combate
   const sinMovimiento = () => pref.anim === 'no' || menosMovimiento.matches
+  // Ataques que son un rayo o un chorro continuo.
+  const CHORROS = new Set('flamethrower hydropump icebeam hyperbeam solarbeam flashcannon dragonpulse watergun bubblebeam psybeam aurorabeam signalbeam chargebeam steelbeam meteorbeam overheat moongeistbeam eternabeam sparklingaria scald steameruption dragonbreath frostbreath lusterpurge armorcannon prismaticlaser'.split(' '))
   const T_LEER = 640 // tiempo mínimo de lectura de una frase
   function encolar(c, clave) {
     // Rendirse no obliga a ver el resto del turno.
@@ -2242,7 +2260,7 @@ const VistaArena = (() => {
   function limpiar(esc) {
     if (!esc) return
     parar(esc)
-    for (const q of ['.ar-capa-fx', '.ar-capa-ps', '.ar-destellos']) $(q, esc).replaceChildren()
+    for (const q of ['.ar-capa-fx', '.ar-capa-ps', '.ar-destellos', '.ar-suelo-fx']) $(q, esc).replaceChildren()
     for (const el of $$('.ar-llega', esc)) el.classList.remove('ar-llega')
     $('.ar-texto', esc).classList.remove('ver')
     for (const el of $$('.ar-actua', esc)) el.classList.remove('ar-actua')
@@ -2296,17 +2314,32 @@ const VistaArena = (() => {
     repintar()
   }
   // Las imágenes de quien entra o cambia de forma se piden antes, para que no salga un hueco.
-  const pedidas = new Set()
+  // Quedan descargadas, decodificadas y medidas: al enseñarlas ya caen en su sitio y no dan un salto.
+  const pedidas = new Map() // primera imagen de la lista → promesa
+  function preparar(x, espalda) {
+    const lista = fotos(x, espalda),
+      clave = lista[0]
+    if (!clave) return Promise.resolve()
+    if (!pedidas.has(clave))
+      pedidas.set(
+        clave,
+        (async () => {
+          for (const src of lista) {
+            const im = new Image()
+            im.src = src
+            if (!(await im.decode().then(() => 1, () => 0))) continue
+            await CampoArena.medir(src)
+            buenas.set(clave, src)
+            return
+          }
+          pedidas.delete(clave) // sin red: se vuelve a intentar la próxima vez
+        })(),
+      )
+    return pedidas.get(clave)
+  }
+  const fichaPaso = (c, p) => [{ ...p.x, nombre: c.lados[p.l].equipo[p.i].nombre }, p.l === (c.yo >= 0 ? c.yo : 0)]
   function precargar(c) {
-    for (const p of c.pasos)
-      if (p.x) {
-        const lista = fotos({ ...p.x, nombre: c.lados[p.l].equipo[p.i].nombre }, p.l === (c.yo >= 0 ? c.yo : 0))
-        if (!lista.length || pedidas.has(lista[0])) continue
-        pedidas.add(lista[0])
-        const im = new Image()
-        im.onerror = () => lista.length && (im.src = lista.shift())
-        im.src = lista.shift()
-      }
+    for (const p of c.pasos) if (p.x) preparar(...fichaPaso(c, p))
   }
   // Nombre de un Pokémon en una frase. Se distingue al rival, que puede llevar el mismo.
   function nombrar(t, c, sinLado) {
@@ -2408,6 +2441,9 @@ const VistaArena = (() => {
         { transform: 'translateX(-3px)', filter: 'brightness(1.5)', offset: 0.7 },
         { transform: 'translateX(0)', filter: 'brightness(1)' },
       ], 380)
+    const X = EfectosArena.crear({ esc, capa, suelo: $('.ar-suelo-fx', esc), velo: $('.ar-destellos', esc), vel })
+    // Espera a que la imagen que va a salir esté descargada y medida. Con mala conexión no se queda parado.
+    const lista = (p) => (p.x && !r.saltar ? Promise.race([preparar(...fichaPaso(c, p)), espera(1200)]) : null)
     // ---- Animaciones de Showdown sobre este campo ----
     let sobra = 0 // lo que queda de la animación después del golpe
     const geometria = () => {
@@ -2430,8 +2466,8 @@ const VistaArena = (() => {
         setTimeout(() => {
           A.limpiar()
           r.vivas.delete(A)
-        }, t.dura / vel() + 60)
-        return { dura: t.dura, golpe: D.length ? Math.min(...D.map(t.golpe)) : t.dura }
+        }, t.dura / vel() + 260) // el margen cubre las pausas de los golpes
+        return { dura: t.dura, golpe: D.length ? Math.min(...D.map(t.golpe)) : t.dura, movido: t.movido(act(de)), viaja: (el) => t.viaja(act(de), act(el)) }
       } catch (err) {
         // Un dibujo que falla nunca para el combate.
         console.error('Animación', nombre, err)
@@ -2448,11 +2484,25 @@ const VistaArena = (() => {
       const destinos = blancos.map(([l, k]) => sitio(l, k)).filter((el) => el && el !== a)
       const nombre = AnimArena.listo() && AnimArena.elegir(idMov(mov), tipo, clase)
       const t = nombre && animacion(nombre, a, destinos)
+      const ofensivo = clase !== 'estado'
       if (!t) {
-        efecto('aura', a, { n: 3, color: tipoDe(tipo).c, tam: 1.15 })
-        return espera(corto ? 160 : 380)
+        // Sin las animaciones de Showdown (no han cargado) quedan las propias.
+        const ms = corto ? 160 : 380
+        for (const b of destinos) if (ofensivo) clase === 'físico' ? X.rafaga(a, b, ms) : X.estela(a, b, tipo, 0, ms)
+        if (destinos[0] && ofensivo) X.acompana(a, destinos[0], clase, ms)
+        else efecto('aura', a, { n: 3, color: tipoDe(tipo).c, tam: 1.15 })
+        return espera(ms)
       }
       const llega = corto ? Math.min(t.golpe, 260) : t.golpe
+      if (destinos.length && ofensivo) {
+        if (!t.movido) X.acompana(a, destinos[0], clase, llega)
+        else if (clase === 'físico') X.rafaga(a, destinos[0], llega)
+        for (const b of destinos) {
+          const v = t.viaja(b)
+          if (CHORROS.has(idMov(mov))) X.chorro(a, b, tipo, Math.min(v?.[0] ?? 0, llega * 0.4), llega)
+          if (v) X.estela(a, b, tipo, Math.min(v[0], llega * 0.6), llega)
+        }
+      }
       sobra = Math.max(0, t.dura - llega)
       await espera(llega)
       if (!destinos.length) sobra = 0
@@ -2467,16 +2517,18 @@ const VistaArena = (() => {
       const el = sitio(p.l, p.p),
         t = tipoDe(p.tipo)
       if (p.k === 'daño') {
+        const quita = (V.lados[p.l].puestos[p.p]?.vida ?? 100) - (p.vida ?? 0)
         paso(p)
-        efecto('golpe', el, { n: 1, color: t.c, tam: p.crit ? 1.25 : 0.95, ms: 420 })
-        golpear(cuerpo(el), p.crit)
-        if (p.vida === 0) sobra = Math.min(sobra, 250)
-        if (p.crit) {
-          mueve($('.ar-sprites', esc), [{ transform: 'none' }, { transform: 'translate(-6px,3px)' }, { transform: 'translate(5px,-4px)' }, { transform: 'translate(-3px,2px)' }, { transform: 'none' }], 380)
-          letrero('¡Golpe crítico!', el, 'crit')
+        let f = 0
+        if (el && !quieto()) {
+          f = X.golpe(el, { tipo: p.tipo, quita, crit: p.crit, ef: p.ef })
+          mueve(hud(p.l, p.p), [{ transform: 'none' }, { transform: `translate(${3 + 5 * f}px,${2 * f}px)` }, { transform: `translate(${-2 - 3 * f}px,0)` }, { transform: 'none' }], 260)
         }
+        if (p.vida === 0) sobra = Math.min(sobra, 250)
+        if (p.crit) letrero('¡Golpe crítico!', el, 'crit')
         if (p.ef) letrero(p.ef === 'muy eficaz' ? '¡Muy eficaz!' : 'Poco eficaz', el, p.ef === 'muy eficaz' ? 'eficaz' : 'poco')
         sonar(p.crit ? 'critico' : 'golpe')
+        return f
       } else if (p.k === 'sustituto') {
         paso(p)
         efecto('golpe', el, { n: 1, color: t.c, ms: 420 })
@@ -2489,11 +2541,12 @@ const VistaArena = (() => {
         sonar('escudo')
       } else if (p.k === 'inmune') {
         paso(p)
-        letrero('No le afecta', el, 'poco')
+        if (el && !quieto()) X.inmune(el)
+        letrero('No le afecta', el, 'inmune')
       } else if (p.k === 'fallo') {
         paso(p)
-        mueve(cuerpo(el), [{ transform: 'translateX(0)' }, { transform: `translateX(${el?.dataset.pos[0] === 'r' ? 18 : -18}px)` }, { transform: 'translateX(0)' }], 420)
-        letrero('Falla', el, 'poco')
+        if (el && !quieto()) X.esquiva(el)
+        letrero('Falla', el, 'falla')
       }
     }
     const IMPACTO = ['daño', 'sustituto', 'protege', 'inmune', 'fallo']
@@ -2530,7 +2583,9 @@ const VistaArena = (() => {
           continue
         }
         decir(grupo.map((q) => frase(q, c)).join(' '))
-        for (const q of grupo) impacto(q)
+        const fuerza = Math.max(0, ...grupo.map((q) => impacto(q) || 0))
+        // Pausa mínima: el golpe se queda clavado un instante.
+        if (fuerza && !quieto()) X.parar(fuerza, grupo.some((q) => q.crit))
         const sigue = esImpacto(pasos[n + 1])
         const lee = sigue && !quieto() ? 300 : Math.max(T_LEER, grupo.some((q) => q.crit || q.ef) ? 860 : 700)
         await espera(Math.max(lee, sigue ? 0 : sobra))
@@ -2544,6 +2599,7 @@ const VistaArena = (() => {
           uso = p
           yendo = new Set()
           activar(p.l, p.p)
+          if (p.t && !p.quieto && el && !quieto()) X.prepara(el, p.tipo, p.clase, 430)
           await (p.t ? espera(sinMovimiento() ? T_LEER : 430) : 0)
           if (r.saltar || p.quieto) {
             paso(p)
@@ -2575,18 +2631,20 @@ const VistaArena = (() => {
           uso = null
           const salen = entran.filter((q) => V.lados[q.l].puestos[q.p]).map((q) => sitio(q.l, q.p))
           if (salen.length) {
-            for (const s of salen) {
-              efecto('vuelve', s, { n: 1, ms: 460 })
-              mueve(sprite(s), [{ transform: 'scale(1)', opacity: 1, filter: 'brightness(1)' }, { transform: 'scale(.12)', opacity: 0, filter: 'brightness(4)' }], 300, { fill: 'forwards', easing: 'ease-in' })
-            }
+            for (const s of salen)
+              if (s && !quieto()) {
+                efecto('vuelve', s, { n: 1, ms: 460 })
+                X.sale(s, 300)
+              }
             await espera(300)
           }
+          await Promise.all(entran.map(lista))
+          if (!seguir()) return
           for (const q of entran) aplicar(V, q)
           poner()
           for (const q of entran) {
             const z = sitio(q.l, q.p)
-            efecto('entra', z, { n: 10, ms: 900 })
-            mueve(sprite(z), [{ transform: 'scale(.1)', opacity: 0, filter: 'brightness(5) saturate(0)' }, { transform: 'scale(1.05)', opacity: 1, filter: 'brightness(2.4) saturate(.4)', offset: 0.6 }, { transform: 'scale(1)', filter: 'brightness(1)' }], 520, { easing: 'ease-out' })
+            if (z && !quieto()) X.entra(z)
           }
           sonar('entra')
           await leer(720)
@@ -2595,28 +2653,34 @@ const VistaArena = (() => {
         case 'revela':
         case 'forma': {
           if (p.mega) {
-            // Carga de energía, destello, cambio de imagen y letrero con el nombre.
+            // Carga, estallido, silueta y aparición. La imagen nueva se descarga y se mide mientras carga.
+            const tipo = p.x?.tipos?.[0],
+              flotaba = el?._caja?.flota
             activar(p.l, p.p)
-            efecto('carga', el, { n: 14, ms: 1100, tam: 1.5 })
-            const t = animacion('megaevo', el, [], { tabla: 'BattleOtherAnims' })
-            mueve(cuerpo(el), [{ filter: 'brightness(1)' }, { filter: 'brightness(1.5)', offset: 0.5 }, { filter: 'brightness(6) saturate(0)' }], 900, { fill: 'forwards' })
-            await espera(900)
+            if (el && !quieto()) X.megaCarga(el, tipo, 850)
+            await Promise.all([espera(850), lista(p)])
+            if (!seguir()) return
             parar(cuerpo(el))
             paso(p)
             const z = sitio(p.l, p.p)
-            efecto('forma', z, { n: 14, ms: 900, tam: 1.4 })
-            mueve(cuerpo(z), [{ filter: 'brightness(6) saturate(0)', transform: 'scale(1.1)' }, { filter: 'brightness(1)', transform: 'scale(1)' }], 520)
-            if (!r.saltar) nodo('ar-letrero-mega', `--t:${tipoDe(p.x?.tipos).c}`, 1500, `<small>Megaevolución</small><b>${e(p.x?.especie || 'Mega')}</b>`)
+            if (z && !quieto()) X.megaAparece(z, tipo, !flotaba)
+            // El letrero va en el fondo, por encima de todos: no tapa a nadie.
+            const alto = z?._caja ? Math.max(8, Math.min(z._caja.cy - z._caja.h / 2 - 92, esc.clientHeight * 0.24)) : esc.clientHeight * 0.24
+            if (!r.saltar) nodo('ar-letrero-mega', `--t:${tipoDe(p.x?.tipos).c};top:${alto}px`, 1500, `<small>Megaevolución</small><b>${e(p.x?.especie || 'Mega')}</b>`)
             sonar('forma')
-            await espera(Math.max(1350, (t?.dura || 0) - 900))
+            await espera(1400)
             break
           }
           efecto('forma', el, { n: 8, ms: 900 })
-          mueve(cuerpo(el), [{ filter: 'brightness(1)', transform: 'scale(1)' }, { filter: 'brightness(4) saturate(0)', transform: 'scale(1.08)' }], 260, { fill: 'forwards' })
-          await espera(260)
+          mueve(cuerpo(el), [{ filter: 'var(--tinte) brightness(1)', transform: 'scale(1)' }, { filter: 'var(--tinte) brightness(0) invert(1)', transform: 'scale(1.06)' }], 260, { fill: 'forwards' })
+          await Promise.all([espera(260), lista(p)])
+          if (!seguir()) return
+          const flotaba = el?._caja?.flota
           parar(cuerpo(el))
           paso(p)
-          mueve(cuerpo(sitio(p.l, p.p)), [{ filter: 'brightness(4)', transform: 'scale(1.08)' }, { filter: 'brightness(1)', transform: 'scale(1)' }], 380)
+          const nuevo = sitio(p.l, p.p)
+          mueve(cuerpo(nuevo), [{ filter: 'var(--tinte) brightness(0) invert(1)', transform: 'scale(1.06)' }, { filter: 'var(--tinte) brightness(1)', transform: 'scale(1)' }], 420)
+          if (nuevo?._caja?.flota && !flotaba && !quieto()) X.eleva(nuevo, 650)
           letrero(p.transforma ? 'Transformación' : p.k === 'revela' ? 'Se descubre' : 'Cambia de forma', sitio(p.l, p.p), 'habilidad')
           sonar('forma')
           await leer(700)
@@ -2641,7 +2705,7 @@ const VistaArena = (() => {
           const est = { quemadura: 'brn', veneno: 'psn', tóxico: 'tox', confusión: 'confusedselfhit', maldición: 'cursed' }
           const cual = Object.keys(est).find((k) => p.t?.includes(k) || p.t?.includes(k.replace('tóxico', 'veneno')))
           if (!animacion(est[cual] === 'tox' ? 'psn' : est[cual], el, [], { tabla: 'BattleStatusAnims' })) efecto('golpe', el, { n: 1, color: t.c, ms: 420 })
-          golpear(cuerpo(el), false)
+          if (el && !quieto()) X.golpe(el, { tipo: p.tipo, quita: 8 })
           await leer(720)
           break
         }
@@ -2655,12 +2719,7 @@ const VistaArena = (() => {
           break
         case 'cae':
           sonar('cae')
-          mueve(cuerpo(el), [
-            { transform: 'none', opacity: 1, filter: 'brightness(1)' },
-            { transform: 'translateY(4%)', opacity: 1, filter: 'brightness(1.6) grayscale(.6)', offset: 0.25 },
-            { transform: 'translateY(46%) scaleY(.4)', opacity: 0, filter: 'grayscale(1) brightness(.5)' },
-          ], 620, { fill: 'forwards', easing: 'ease-in' })
-          for (const z of $$('.ar-silueta,.ar-contacto', el)) mueve(z, [{ opacity: getComputedStyle(z).opacity }, { opacity: 0 }], 620, { fill: 'forwards' })
+          if (el && !quieto()) X.cae(el, 620)
           mueve(hud(p.l, p.p), [{ opacity: 1 }, { opacity: 1, offset: 0.5 }, { opacity: 0 }], 620, { fill: 'forwards' })
           await leer(620)
           paso(p)

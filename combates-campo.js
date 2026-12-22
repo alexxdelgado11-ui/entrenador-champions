@@ -27,7 +27,7 @@ const CampoArena = (() => {
       'Glalie Glalie-Mega Froslass Froslass-Mega Salamence-Mega Metagross-Mega Latias Latias-Mega Latios Latios-Mega Staraptor-Mega Spiritomb Rotom Rotom-Heat Rotom-Wash Rotom-Frost Rotom-Fan Rotom-Mow ' +
       'Musharna Reuniclus Vanilluxe Emolga Eelektross Eelektross-Mega Chandelure Chandelure-Mega Cryogonal Hydreigon Volcarona Vivillon Floette-Eternal Floette-Mega Klefki Noivern Dragalge Dragalge-Mega ' +
       'Mimikyu-Busted Polteageist Dragapult Regieleki Regidrago Castform Castform-Sunny Castform-Rainy Castform-Snowy Glimmora Glimmora-Mega Tatsugiri-Curly-Mega Tatsugiri-Droopy-Mega Tatsugiri-Stretchy-Mega ' +
-      'Flapple Alcremie-None Dragonite-Mega Drampa-Mega Pinsir-Mega Starmie Starmie-Mega Charizard-Mega-Y Talonflame Forretress-None Sinistcha-None').split(' '),
+      'Flapple Alcremie-None Dragonite-Mega Drampa-Mega Pinsir-Mega Starmie Starmie-Mega Charizard-Mega-Y Delphox-Mega Greninja-Mega Malamar-Mega Talonflame Forretress-None Sinistcha-None').split(' '),
   )
 
   // Medidas de la escena en píxeles y función que lleva un punto del suelo (X lateral, Y fondo, Z altura) a la pantalla.
@@ -83,16 +83,67 @@ const CampoArena = (() => {
     if ((m = src.match(/\/sprites\/ani\/([^/]+)\.gif/))) return 'f' + m[1]
     if ((m = src.match(/\/ani-back\/([^/]+)\.gif/))) return 'b' + m[1]
     if ((m = src.match(/\/home\/(\d+)\.png/))) return 'h' + m[1]
+    if ((m = src.match(/\/pokemon\/back\/(\d+)\.png/))) return 'p' + m[1]
+    if ((m = src.match(/\/gen5-back\/([^/]+)\.png/))) return 'k' + m[1]
     return ''
+  }
+  // Contorno de las imágenes que no están en la tabla, medido una vez en el navegador.
+  const vivas = new Map()
+  function medir(src) {
+    const M = window.MEDIDAS || {}
+    if (M[claveDe(src)] || vivas.has(src)) return Promise.resolve()
+    return new Promise((ok) => {
+      const im = new Image()
+      im.crossOrigin = 'anonymous' // sin permiso del servidor no se pueden leer los píxeles
+      im.onload = () => {
+        const m = contorno(im)
+        if (m) vivas.set(src, m)
+        ok()
+      }
+      im.onerror = () => ok()
+      im.src = src
+    })
+  }
+  function contorno(im) {
+    const W = im.naturalWidth,
+      H = im.naturalHeight
+    const c = document.createElement('canvas'),
+      g = c.getContext('2d', { willReadFrequently: true })
+    c.width = W
+    c.height = H
+    try {
+      g.drawImage(im, 0, 0)
+      const d = g.getImageData(0, 0, W, H).data
+      let l = W,
+        t = H,
+        r = 0,
+        b = 0
+      for (let y = 0, i = 3; y < H; y++)
+        for (let x = 0; x < W; x++, i += 4)
+          if (d[i] > 60) {
+            if (x < l) l = x
+            if (x >= r) r = x + 1
+            if (y < t) t = y
+            if (y >= b) b = y + 1
+          }
+      return r > l && b > t ? [W, H, l, t, r, b] : null
+    } catch {
+      return null
+    }
   }
   // Las copias de PokeAPI son los mismos GIF: se reutiliza la medida de Showdown del mismo Pokémon.
   const medidas = (img) => {
     const M = window.MEDIDAS || {}
-    const m = M[claveDe(img.currentSrc || img.src)] || M[img.dataset.m]
-    if (m) return m
-    const w = img.naturalWidth || 96,
-      h = img.naturalHeight || 96
-    return [w, h, 0, 0, w, h]
+    const src = img.currentSrc || img.src
+    const m = M[claveDe(src)] || vivas.get(src) || M[img.dataset.m]
+    const w = img.naturalWidth || m?.[0] || 96,
+      h = img.naturalHeight || m?.[1] || 96
+    if (!m) return [w, h, 0, 0, w, h]
+    // Si el archivo tiene ahora otro tamaño, se conserva la proporción del contorno.
+    if (Math.abs(w - m[0]) < 2 && Math.abs(h - m[1]) < 2) return m
+    const kx = w / m[0],
+      ky = h / m[1]
+    return [w, h, m[2] * kx, m[3] * ky, m[4] * kx, m[5] * ky]
   }
   // Coloca un puesto: los pies del dibujo (no el borde de la imagen) caen en el punto del suelo.
   function colocar(el, P) {
@@ -107,14 +158,25 @@ const CampoArena = (() => {
       forma = lim(w / h, 0.45, 2.2)
     // Área parecida para todos a igual altura; ni más ancho ni más alto que su sitio, ni ampliado hasta verse borroso.
     const talla = p.talla * factor(+el.dataset.altura)
-    let k = Math.min((talla * Math.sqrt(forma)) / w, p.maxAncho / w, p.maxAlto / h)
-    const vector = W > 400
-    if (!vector) k = Math.min(k, p.mio ? 2.1 : 1.8)
+    const flota = FLOTAN.has(el.dataset.imagen) ? p.talla * (h * ((talla * Math.sqrt(forma)) / w) < p.maxAlto * 0.8 ? 0.16 : 0.08) : 0
+    const escala = (W, w, h, flota) => {
+      const k = Math.min((talla * Math.sqrt(lim(w / h, 0.45, 2.2))) / w, (p.maxAncho * (w / h > 2.6 ? 1.1 : 1)) / w, (p.maxAlto - flota) / h)
+      return W > 400 ? k : Math.min(k, p.mio ? 2.1 : 1.8)
+    }
+    let k = escala(W, w, h, flota)
+    // Una mega puede ser algo mayor que su forma normal, pero no el doble de vistosa: como mucho, 1,3 veces.
+    const normal = /-Mega/.test(el.dataset.imagen) && (window.MEDIDAS || {})[(p.mio ? 'b' : 'f') + window.IMG?.p[el.dataset.imagen.split('-Mega')[0]]?.[0]]
+    if (normal) {
+      const w0 = normal[4] - normal[2],
+        h0 = normal[5] - normal[3]
+      k = Math.min(k, (1.3 * escala(normal[0], w0, h0, 0) * Math.sqrt(w0 * h0)) / Math.sqrt(w * h))
+    }
     const cw = w * k,
       ch = h * k
-    const flota = FLOTAN.has(el.dataset.imagen) ? Math.min(p.talla * 0.16, p.maxAlto - ch > 0 ? p.talla * 0.16 : p.talla * 0.06) : 0
     // Que no se salga por los lados.
-    const x = lim(p.x, cw / 2 + 3, P.cam.W - cw / 2 - 3)
+    // Los muy anchos se apartan un poco hacia fuera, para no tapar a su compañero.
+    const aparta = Math.max(0, cw - p.maxAncho * 0.8) * 0.3 * (el.dataset.pos[1] === '0' ? -1 : 1)
+    const x = lim(p.x + aparta, cw / 2 + 3, P.cam.W - cw / 2 - 3)
     el.style.left = x + 'px'
     const caja = el.querySelector('.ar-cuerpo')
     Object.assign(caja.style, { width: cw + 'px', height: ch + 'px', left: -cw / 2 + 'px', top: -ch - flota + 'px' })
@@ -123,8 +185,9 @@ const CampoArena = (() => {
     // Sombras: contacto bajo los pies y silueta tumbada en el suelo según la luz.
     const pie = Math.min(cw * (flota ? 0.62 : 0.86), p.talla * 1.25)
     const c = el.querySelector('.ar-contacto')
-    if (c) Object.assign(c.style, { width: pie + 'px', height: pie * p.plano + 'px', left: -pie / 2 + 'px', top: (-pie * p.plano) / 2 + 'px', opacity: flota ? 0.5 : 1 })
+    if (c) Object.assign(c.style, { width: pie + 'px', height: pie * p.plano + 'px', left: -pie / 2 + 'px', top: (-pie * p.plano) / 2 + 'px', opacity: flota ? 0.92 : 1 })
     el.classList.toggle('ar-flota', !!flota)
+    el.style.setProperty('--vaiven', (flota * 0.3).toFixed(1) + 'px')
     const s = el.querySelector('.ar-silueta')
     if (s) {
       Object.assign(s.style, { width: cw + 'px', height: ch + 'px', left: -cw / 2 + 'px', top: -ch + 'px' })
@@ -183,5 +246,5 @@ const CampoArena = (() => {
     esc.style.setProperty('--sombra-y', e.sombra[1])
     esc.style.setProperty('--sombra-o', e.sombra[2] * (nublado ? 0.55 : 1))
   }
-  return { ESCENAS, camara, puestos, colocar, encuadrar, recolocar, fondo, iluminar, factor, FLOTAN }
+  return { ESCENAS, camara, puestos, colocar, encuadrar, recolocar, fondo, iluminar, factor, medir, FLOTAN }
 })()

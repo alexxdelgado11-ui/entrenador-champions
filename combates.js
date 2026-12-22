@@ -79,6 +79,7 @@ const Combates = (() => {
       if (!misma || !UI.refrescar(s)) {
         contenedor(UI.pintar(s))
         if (p === 'acceso') UI.rotaPortada(raiz)
+        if (p === 'editor') ordenarEditor()
       }
       // Al pasar a otra pantalla se empieza por arriba. En la misma, la página no se mueve nunca.
       if (!misma && !$('.ar-juego') && raiz.getBoundingClientRect().top < 0) raiz.scrollIntoView({ block: 'start', behavior: 'instant' })
@@ -404,6 +405,23 @@ const Combates = (() => {
       if (!config) return fallo(motivo || 'El servidor no ha respondido en 100 segundos. Puedes reintentar o volver a Más.')
       if (sesion) await conectar()
       else pintar('acceso')
+    }
+    // Cambia el orden del equipo que se está editando arrastrando sus tarjetas. Se guarda con «Guardar».
+    function ordenarEditor() {
+      const lista = () => raiz.querySelector('.ar-ed-orden')
+      Ordenar.activar(lista(), {
+        celda: '.ar-ed-orden > article',
+        no: 'details',
+        busca: lista,
+        nombre: (_, i) => s.edicion.datos[i].nombre,
+        mover: (o) => {
+          leerEditor()
+          const texto = input('texto').value
+          s.edicion.datos = Ordenar.aplicar(s.edicion.datos, o)
+          pintar()
+          input('texto').value = texto
+        },
+      })
     }
     function leerEditor() {
       s.edicion.nombre = valor('nombre')
