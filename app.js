@@ -1293,12 +1293,12 @@ function equipo(){const z=$('#eq');z.style.cssText='display:grid;gap:16px';const
  if(!t){
   const muestra=M.equipos.find(e=>e.codigo&&e.m.length===6&&e.m.every(x=>x.i&&x.m.filter(Boolean).length===4&&x.p.some(Boolean)));
   c.innerHTML=`<div class="box primerEquipo"><h2>Crea tu primer equipo</h2>
-  ${crearEquipo}${elegirEquipo}${favCom5().length?`<button id="seleccion5">Mis equipos · ${favCom5().length} ▾</button>`:''}
+  <button class="go" id="q-n">Crear equipo</button>${favCom5().length?`<button id="seleccion5">Mis equipos · ${favCom5().length} ▾</button>`:''}
   <div class="grupoEquipo">${opcionesEquipo(false)}</div>
   ${muestra?`<button id="ejemploEq"><small>Equipo de la comunidad · ${esc(M.reg)}</small><span class="seisEq">${muestra.m.map(x=>fx(x,60)).join('')}</span><b>Ver ${esc(muestra.nombre)} →</b></button>`:''}
   ${opciones(enlaces)}</div>`;
   if(muestra)$('#ejemploEq').onclick=()=>verEq(muestra.id);
-  $('#q-n').onclick=nuevoD;if($('#seleccion5'))$('#seleccion5').onclick=()=>selector5();conectaOpciones(c);return
+  $('#q-n').onclick=cero;if($('#seleccion5'))$('#seleccion5').onclick=()=>selector5();conectaOpciones(c);return
  }
  toma(t);const inc=t.mons.some(x=>x.sc||x.m.filter(Boolean).length<4||!x.p.some(v=>v)),dud=t.mons.map(x=>{const f=queFalta(x);if(t.borrador&&!f.includes('movimientos')&&x.m.filter(Boolean).length<Math.min(4,P[x.s].m.length))f.push('movimientos');return [x,f]}).filter(d=>d[1].length),
   sug=t.mons.filter(x=>t.sug?.[x.s]?.length);
@@ -1367,10 +1367,9 @@ function barraCombates(t,c){
 }
 const cero=()=>{const b=Array(6).fill(null);seis(b,()=>{if(b.some(Boolean))nuevoEq(nombreLibre(),montaSets(b.filter(Boolean)))})};
 // Mismas opciones al empezar y al crear otro equipo.
-const elegirEquipo='<button class="go" id="q-n1">Elegir Pokémon</button>';
+const elegirEquipo='<button class="go" id="q-n1">Crear equipo</button>';
 function opcionesEquipo(incluirElegir=true){
  return (incluirElegir?elegirEquipo:'')+
- '<button id="unoEq">Crear uno a uno</button>'+
  '<button id="montar4">Crear con sugerencias</button>'+
  '<button id="caja4">Mi caja</button>'+
  '<button id="idEq">Copiar por ID</button>'+
@@ -1379,7 +1378,7 @@ function opcionesEquipo(incluirElegir=true){
  '<button id="azarEquipo" class="azar3">Equipo al azar</button>'
 }
 function conectaOpciones(z){
- const acciones={'q-n1':cero,unoEq:()=>elige('Primer Pokémon',opMon(),s=>nuevoEq(nombreLibre(),[elegido4(s)])),montar4:()=>nuevoEq('Equipo automático',montar4([])),caja4:miCaja4,idEq:()=>copiaId(),
+ const acciones={'q-n1':cero,montar4:()=>nuevoEq('Equipo automático',montar4([])),caja4:miCaja4,idEq:()=>copiaId(),
   'q-n2':()=>ir('copiar'),'q-n3':importa,azarEquipo:crearAzar,ayudaNuevo:()=>ir('chat')};
  for(const [id,accion] of Object.entries(acciones)){
   const b=z.querySelector('#'+id);if(!b)continue;
