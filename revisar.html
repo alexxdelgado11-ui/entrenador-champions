@@ -5,7 +5,8 @@
 <script>
 const MAL=[],AVI=[];addEventListener('error',e=>{if(e.filename)MAL.push(`${e.filename.split('/').slice(-2).join('/')}, línea ${e.lineno}: el archivo no se puede leer (${e.message}). Suele faltar una coma, una comilla o una llave justo antes de esa línea.`)});
 </script>
-<script src="datos/novedades.js"></script><script src="datos/equipos.js"></script>
+<script src="datos/novedades.js"></script>
+<script src="comunidad-md.js"></script><script src="datos/equipos.js"></script>
 <script src="datos/torneos-md.js"></script><script src="datos/sets.js"></script><script src="datos/torneos-pais.js"></script>
 <script src="fuentes-md.js?v=1"></script>
 <script>
@@ -18,7 +19,7 @@ if(N){fe(N.actualizado,'Novedades','fecha de actualización');(N.masUsados?.list
 (N.destacados||[]).forEach(o=>{const d=`Set destacado de ${o.pokemon}`;pk(o.pokemon,d);if(!I.has(nk(o.objeto)))MAL.push(`${d}: no existe el objeto «${o.objeto}»`);if(!A.has(nk(o.habilidad)))MAL.push(`${d}: no existe la habilidad «${o.habilidad}»`);(o.movimientos||[]).forEach(x=>M.has(nk(x))||MAL.push(`${d}: no existe el movimiento «${x}»`));pu(o.puntos||[],d);fe(o.fecha,d,'fecha')});
 (N.paises||[]).forEach(p=>{if(!p.resumen)AVI.push(`País ${p.pais}: resumen pendiente`);else{en(p.enlace,'País '+p.pais,1);fe(p.fecha,'País '+p.pais,'fecha')}(p.pokemon||[]).forEach(x=>pk(x,'País '+p.pais))});
 const ca=new Set((N.canales||[]).map(c=>nk(c.nombre)));(N.canales||[]).forEach(c=>en(c.enlace,'Canal '+c.nombre));(N.videos||[]).forEach(v=>{const d=`Vídeo «${v.titulo}»`;en(v.enlace,d,1);fe(v.fecha,d,'fecha');if(!v.pais)AVI.push(d+': país sin confirmar');if(!ca.has(nk(v.canal)))MAL.push(`${d}: el canal «${v.canal}» no está en la lista de canales.`)});
-(N.torneos||[]).forEach(t=>{const d=`Torneo «${t.nombre}»`;en(t.enlace,d,1);if(isNaN(new Date(t.fecha)))MAL.push(d+': la fecha está mal.');if(!['online','presencial','oficial'].includes(t.tipo))MAL.push(`${d}: el tipo «${t.tipo}» no vale.`);if(!['abierta','pronto','agotado','clasif'].includes(t.inscripcion))MAL.push(`${d}: la inscripción «${t.inscripcion}» no vale.`)});
+(N.torneos||[]).forEach(t=>{const d=`Torneo «${t.nombre}»`;en(t.enlace,d,1);if(isNaN(new Date(t.fecha)))MAL.push(d+': la fecha está mal.');if(!['online','presencial','oficial'].includes(t.tipo))MAL.push(`${d}: el tipo «${t.tipo}» no vale.`);if(!['abierta','pronto','agotado','clasif','cerrada'].includes(t.inscripcion))MAL.push(`${d}: la inscripción «${t.inscripcion}» no vale.`)});
 (window.TORNEOS_PAIS?.lista||[]).forEach(t=>{const d=`Torneo por país «${t.nombre}»`;en(t.enlace,d,1);fe(t.fecha,d,'fecha');if(!t.pais)MAL.push(d+': falta el país (o «Online»).');if(!['oficial','victoryroad','comunidad'].includes(t.tipo))MAL.push(`${d}: el tipo «${t.tipo}» no vale.`);(t.equipo||[]).forEach(x=>pk(x,d))});
 (N.noticias||[]).forEach(n=>{const d=`Noticia «${n.titulo}»`;en(n.enlace,d,1);fe(n.fecha,d,'fecha');if(!n.pais)AVI.push(d+': país sin confirmar');if(!n.titulo_en)AVI.push(d+': falta en inglés')})}
 const vi=new Set;(E||[]).forEach((e,i)=>{const d=`Equipo «${e.nombre||'número '+(i+1)}»`;if(!e.id)MAL.push(d+': falta el id');else if(!/^[a-z0-9-]+$/.test(e.id))MAL.push(`${d}: el id «${e.id}» solo puede llevar minúsculas, números y guiones.`);else if(vi.has(e.id))MAL.push(`${d}: el id «${e.id}» está repetido.`);vi.add(e.id);if(!e.codigo)AVI.push(d+': ID pendiente');else if(!/^[A-Z0-9]{10}$/.test(e.codigo))AVI.push(`${d}: el ID «${e.codigo}» no tiene 10 letras y números. Compruébalo.`);if(!e.autor)AVI.push(d+': autor pendiente');if(!e.pais)AVI.push(d+': país sin confirmar');if(!e.frase)AVI.push(d+': falta la frase de cómo se juega');en(e.enlace,d);fe(e.fecha,d,'fecha');
