@@ -7,6 +7,1132 @@
    CÓMO AÑADIR UN EQUIPO
    1. Copia un bloque entero, desde la llave { hasta la llave }
    2. Pégalo arriba del todo, justo debajo de  window.EQUIPOS = [
+ {
+  id: "kaique-amorim-rookideevgc-qualifier",
+  nombre: "Regirock con campo de hierba gana el RookideeVGC",
+  nombre_en: "Regirock with Grassy Terrain wins the RookideeVGC Qualifier",
+  codigo: "",
+  autor: "Kaique Amorim",
+  fuente: "Puesto 1 de 67 en RookideeVGC Qualifier",
+  enlace: "https://crob.at/50yT-Q",
+  pais: "Brasil",
+  fecha: "2026-12-21",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: ["equilibrado"],
+  dificultad: 0,
+  frase: "Rillaboom pone el campo de hierba y Regirock se sube la Defensa para pegar con Plancha Corporal. Mega Raichu Y y Mega Floette ponen la presión especial. Faltan ID y puntos.",
+  frase_en: "Rillaboom sets Grassy Terrain and Regirock boosts its Defense to hit with Body Press. Mega Raichu Y and Mega Floette bring special pressure. Team ID and points are missing.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "RookideeVGC Qualifier",
+  puesto: 1,
+  resultado: "Puesto 1 de 67 (9-2)",
+  equipo: `Raichu @ Raichunite Y
+Ability: Lightning Rod
+Timid Nature
+- Focus Blast
+- Zap Cannon
+- Fake Out
+- Protect
+
+Floette-Eternal @ Floettite
+Ability: Flower Veil
+Modest Nature
+- Moonblast
+- Draining Kiss
+- Calm Mind
+- Protect
+
+Basculegion @ Focus Sash
+Ability: Adaptability
+Adamant Nature
+- Liquidation
+- Aqua Jet
+- Last Respects
+- Protect
+
+Incineroar @ Sitrus Berry
+Ability: Intimidate
+Careful Nature
+- Fake Out
+- Flare Blitz
+- Throat Chop
+- Parting Shot
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Grassy Glide
+- Fake Out
+- U-turn
+- Wood Hammer
+
+Regirock @ Grassy Seed
+Ability: Clear Body
+Impish Nature
+- Iron Defense
+- Body Press
+- Rock Slide
+- Protect`
+ },
+ {
+  id: "shdwempv2-rookideevgc-qualifier",
+  nombre: "Mega Salamence y Mega Raichu Y, segundo en RookideeVGC",
+  nombre_en: "Mega Salamence and Mega Raichu Y, second at RookideeVGC",
+  codigo: "",
+  autor: "ShdwempV2",
+  fuente: "Puesto 2 de 67 en RookideeVGC Qualifier",
+  enlace: "https://www.pikalytics.com/tournaments/limitless/rookideevgc-qualifier-prize-shiny-incineroar-51590c",
+  pais: "Estados Unidos",
+  fecha: "2026-12-21",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Dos megas rápidas, Mega Salamence y Mega Raichu Y, con Heatran y la nieve de Ninetales de Alola detrás. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
+  frase_en: "Two fast Megas, Mega Salamence and Mega Raichu Y, with Heatran and Alolan Ninetales snow behind them. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "RookideeVGC Qualifier",
+  puesto: 2,
+  resultado: "Puesto 2 de 67 (9-2)",
+  equipo: `Raichu
+
+Salamence
+
+Heatran
+
+Rillaboom
+
+Ninetales-Alola
+
+Basculegion`
+ },
+ {
+  id: "ricca-rookideevgc-qualifier",
+  nombre: "Espacio Raro con Mega Camerupt, tercero en RookideeVGC",
+  nombre_en: "Trick Room with Mega Camerupt, third at RookideeVGC",
+  codigo: "",
+  autor: "Ricca",
+  fuente: "Puesto 3 de 67 en RookideeVGC Qualifier",
+  enlace: "https://crob.at/yHhxZu",
+  pais: "",
+  fecha: "2026-12-21",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: ["espacio raro"],
+  dificultad: 0,
+  frase: "Farigiraf pone Espacio Raro y Mega Camerupt y Primarina, lentos y fuertes, pegan primero. Mega Raichu Y da la opción rápida. Faltan ID y puntos.",
+  frase_en: "Farigiraf sets Trick Room so slow, strong Mega Camerupt and Primarina move first. Mega Raichu Y gives the fast option. Team ID and points are missing.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "RookideeVGC Qualifier",
+  puesto: 3,
+  resultado: "Puesto 3 de 67 (9-1)",
+  equipo: `Camerupt @ Cameruptite
+Ability: Solid Rock
+Quiet Nature
+- Earth Power
+- Heat Wave
+- Ancient Power
+- Protect
+
+Primarina @ Leftovers
+Ability: Liquid Voice
+Modest Nature
+- Hyper Voice
+- Moonblast
+- Calm Mind
+- Protect
+
+Farigiraf @ Sitrus Berry
+Ability: Armor Tail
+Calm Nature
+- Psyshock
+- Helping Hand
+- Protect
+- Trick Room
+
+Raichu @ Raichunite Y
+Ability: Lightning Rod
+Timid Nature
+- Zap Cannon
+- Focus Blast
+- Fake Out
+- Protect
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Brave Nature
+- Wood Hammer
+- Grassy Glide
+- U-turn
+- Fake Out
+
+Incineroar @ Charcoal
+Ability: Intimidate
+Brave Nature
+- Flare Blitz
+- Throat Chop
+- Parting Shot
+- Fake Out`
+ },
+ {
+  id: "lpz-rookideevgc-qualifier",
+  nombre: "Mega Charizard Y y Mega Metagross en campo psíquico",
+  nombre_en: "Mega Charizard Y and Mega Metagross in Psychic Terrain",
+  codigo: "",
+  autor: "LpZ",
+  fuente: "Puesto 4 de 67 en RookideeVGC Qualifier",
+  enlace: "https://www.pikalytics.com/tournaments/limitless/rookideevgc-qualifier-prize-shiny-incineroar-51590c",
+  pais: "Brasil",
+  fecha: "2026-12-21",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: ["campo psíquico", "viento afín"],
+  dificultad: 0,
+  frase: "Indeedee pone el campo psíquico para Mega Metagross y Regidrago, Whimsicott da Viento Afín y Mega Charizard Y pone el sol. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
+  frase_en: "Indeedee sets Psychic Terrain for Mega Metagross and Regidrago, Whimsicott gives Tailwind and Mega Charizard Y brings sun. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "RookideeVGC Qualifier",
+  puesto: 4,
+  resultado: "Puesto 4 de 67 (8-2)",
+  equipo: `Charizard
+
+Metagross
+
+Regidrago
+
+Sneasler
+
+Indeedee
+
+Whimsicott`
+ },
+ {
+  id: "kaitokunnnnn-rookideevgc-qualifier",
+  nombre: "Mega Raichu Y y Volcarona, sexto en RookideeVGC",
+  nombre_en: "Mega Raichu Y and Volcarona, sixth at RookideeVGC",
+  codigo: "",
+  autor: "KaitoKunnnnn",
+  fuente: "Puesto 6 de 67 en RookideeVGC Qualifier",
+  enlace: "https://www.pikalytics.com/tournaments/limitless/rookideevgc-qualifier-prize-shiny-incineroar-51590c",
+  pais: "Alemania",
+  fecha: "2026-12-21",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Mega Raichu Y y Mega Floette con Volcarona para subir con Danza Aleteo y Basculegion para cerrar. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
+  frase_en: "Mega Raichu Y and Mega Floette with Volcarona to set up with Quiver Dance and Basculegion to close. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "RookideeVGC Qualifier",
+  puesto: 6,
+  resultado: "Puesto 6 de 67 (6-3)",
+  equipo: `Raichu
+
+Incineroar
+
+Rillaboom
+
+Floette-Eternal
+
+Volcarona
+
+Basculegion`
+ },
+ {
+  id: "ratinaryt-rookideevgc-qualifier",
+  nombre: "Arena con Mega Tyranitar y Mega Salamence",
+  nombre_en: "Sand with Mega Tyranitar and Mega Salamence",
+  codigo: "",
+  autor: "Ratinaryt",
+  fuente: "Puesto 7 de 67 en RookideeVGC Qualifier",
+  enlace: "https://www.pikalytics.com/tournaments/limitless/rookideevgc-qualifier-prize-shiny-incineroar-51590c",
+  pais: "Francia",
+  fecha: "2026-12-21",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: ["arena"],
+  dificultad: 0,
+  frase: "Mega Tyranitar pone la arena para Excadrill y Mega Salamence da la segunda mega rápida. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
+  frase_en: "Mega Tyranitar sets sand for Excadrill and Mega Salamence is the second fast Mega. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "RookideeVGC Qualifier",
+  puesto: 7,
+  resultado: "Puesto 7 de 67 (6-3)",
+  equipo: `Tyranitar
+
+Salamence
+
+Sneasler
+
+Excadrill
+
+Primarina
+
+Rillaboom`
+ },
+ {
+  id: "leafbeef-rookideevgc-qualifier",
+  nombre: "Mega Lucario Z y Mega Salamence, octavo en RookideeVGC",
+  nombre_en: "Mega Lucario Z and Mega Salamence, eighth at RookideeVGC",
+  codigo: "",
+  autor: "leafbeef",
+  fuente: "Puesto 8 de 67 en RookideeVGC Qualifier",
+  enlace: "https://www.pikalytics.com/tournaments/limitless/rookideevgc-qualifier-prize-shiny-incineroar-51590c",
+  pais: "Reino Unido",
+  fecha: "2026-12-21",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: [],
+  dificultad: 0,
+  frase: "Mega Lucario Z, poco visto, junto a Mega Salamence y Kingambit para el final de la partida. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
+  frase_en: "Rarely seen Mega Lucario Z next to Mega Salamence, with Kingambit for the late game. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "RookideeVGC Qualifier",
+  puesto: 8,
+  resultado: "Puesto 8 de 67 (6-3)",
+  equipo: `Lucario
+
+Salamence
+
+Rillaboom
+
+Basculegion
+
+Incineroar
+
+Kingambit`
+ },
+ {
+  id: "enrivgc-rookideevgc-qualifier",
+  nombre: "Mega Garchomp Z y Dragapult, de Italia",
+  nombre_en: "Mega Garchomp Z and Dragapult, from Italy",
+  codigo: "",
+  autor: "enrivgc",
+  fuente: "Puesto 14 de 67 en RookideeVGC Qualifier",
+  enlace: "https://www.pikalytics.com/tournaments/limitless/rookideevgc-qualifier-prize-shiny-incineroar-51590c",
+  pais: "Italia",
+  fecha: "2026-12-21",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: [],
+  dificultad: 0,
+  frase: "Mega Floette y Mega Garchomp Z con Dragapult: tres atacantes rápidos y Sneasler para abrir. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
+  frase_en: "Mega Floette and Mega Garchomp Z with Dragapult: three fast attackers and Sneasler to lead. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "RookideeVGC Qualifier",
+  puesto: 14,
+  resultado: "Puesto 14 de 67 (4-3)",
+  equipo: `Floette-Eternal
+
+Garchomp
+
+Incineroar
+
+Rillaboom
+
+Sneasler
+
+Dragapult`
+ },
+ {
+  id: "blankologel-champions-collective-22",
+  nombre: "Mega Raichu Y y Mega Staraptor ganan el Collective 22",
+  nombre_en: "Mega Raichu Y and Mega Staraptor win Collective 22",
+  codigo: "",
+  autor: "BlankoLOGEL",
+  fuente: "Puesto 1 de 56 en Champions Collective #22",
+  enlace: "https://www.pikalytics.com/tournaments/limitless/champions-collective-22-546bc6",
+  pais: "",
+  fecha: "2026-12-21",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: ["espacio raro"],
+  dificultad: 0,
+  frase: "Farigiraf da la opción de Espacio Raro para Heatran y Primarina, y Mega Raichu Y con Mega Staraptor ponen la velocidad. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
+  frase_en: "Farigiraf gives a Trick Room option for Heatran and Primarina, while Mega Raichu Y and Mega Staraptor bring speed. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Champions Collective #22",
+  puesto: 1,
+  resultado: "Puesto 1 de 56 (9-1)",
+  equipo: `Raichu
+
+Farigiraf
+
+Staraptor
+
+Heatran
+
+Rillaboom
+
+Primarina`
+ },
+ {
+  id: "atey-champions-collective-22",
+  nombre: "Sol con Mega Charizard Y y Viento Afín",
+  nombre_en: "Sun with Mega Charizard Y and Tailwind",
+  codigo: "",
+  autor: "Atey",
+  fuente: "Puesto 2 de 56 en Champions Collective #22",
+  enlace: "https://www.pikalytics.com/tournaments/limitless/champions-collective-22-546bc6",
+  pais: "",
+  fecha: "2026-12-21",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: ["viento afín", "sol"],
+  dificultad: 0,
+  frase: "Whimsicott pone Viento Afín y Mega Charizard Y pega con el sol; Kingambit y Basculegion cierran. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
+  frase_en: "Whimsicott sets Tailwind and Mega Charizard Y hits under sun; Kingambit and Basculegion close. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Champions Collective #22",
+  puesto: 2,
+  resultado: "Puesto 2 de 56 (7-3)",
+  equipo: `Whimsicott
+
+Charizard
+
+Kingambit
+
+Basculegion
+
+Sneasler
+
+Garchomp`
+ },
+ {
+  id: "tamarlin-champions-collective-22",
+  nombre: "Lluvia con Mega Venusaur y Mega Metagross",
+  nombre_en: "Rain with Mega Venusaur and Mega Metagross",
+  codigo: "",
+  autor: "tamarlin",
+  fuente: "Puesto 3 de 56 en Champions Collective #22",
+  enlace: "https://www.pikalytics.com/tournaments/limitless/champions-collective-22-546bc6",
+  pais: "",
+  fecha: "2026-12-21",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: ["lluvia", "pantallas"],
+  dificultad: 0,
+  frase: "Politoed pone la lluvia para Archaludon y Basculegion, Grimmsnarl las pantallas y Mega Venusaur aguanta todo. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
+  frase_en: "Politoed sets rain for Archaludon and Basculegion, Grimmsnarl sets screens and Mega Venusaur tanks everything. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Champions Collective #22",
+  puesto: 3,
+  resultado: "Puesto 3 de 56 (7-2)",
+  equipo: `Grimmsnarl
+
+Basculegion
+
+Archaludon
+
+Politoed
+
+Venusaur
+
+Metagross`
+ },
+ {
+  id: "readynn-champions-collective-22",
+  nombre: "Lluvia con Torterra y Maushold",
+  nombre_en: "Rain with Torterra and Maushold",
+  codigo: "",
+  autor: "ReaDynn",
+  fuente: "Puesto 4 de 56 en Champions Collective #22",
+  enlace: "https://www.pikalytics.com/tournaments/limitless/champions-collective-22-546bc6",
+  pais: "",
+  fecha: "2026-12-21",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: ["lluvia"],
+  dificultad: 0,
+  frase: "Pelipper pone la lluvia para Archaludon y Basculegion, con Torterra y Maushold como sorpresa. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
+  frase_en: "Pelipper sets rain for Archaludon and Basculegion, with Torterra and Maushold as surprises. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Champions Collective #22",
+  puesto: 4,
+  resultado: "Puesto 4 de 56 (6-3)",
+  equipo: `Archaludon
+
+Pelipper
+
+Basculegion
+
+Torterra
+
+Floette-Eternal
+
+Maushold`
+ },
+ {
+  id: "mir-merchant-charity-christmas",
+  nombre: "Mega Salamence y Regieleki ganan el torneo benéfico",
+  nombre_en: "Mega Salamence and Regieleki win the charity tournament",
+  codigo: "",
+  autor: "mir_merchant",
+  fuente: "Puesto 1 de 157 en Charity Christmas M-D VGC Tournament",
+  enlace: "https://www.pikalytics.com/tournaments/limitless/charity-christmas-m-d-vgc-tournament-100-prize-545b60",
+  pais: "",
+  fecha: "2026-12-21",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Regieleki baja la velocidad rival y Mega Salamence con Sneasler pegan primero; Kingambit y Basculegion cierran. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
+  frase_en: "Regieleki slows opponents down so Mega Salamence and Sneasler strike first; Kingambit and Basculegion close. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Charity Christmas M-D VGC Tournament",
+  puesto: 1,
+  resultado: "Puesto 1 de 157 (11-1)",
+  equipo: `Regieleki
+
+Sneasler
+
+Kingambit
+
+Basculegion
+
+Rillaboom
+
+Salamence`
+ },
+ {
+  id: "kirbygambit-charity-christmas",
+  nombre: "Mega Metagross en campo psíquico, segundo",
+  nombre_en: "Mega Metagross in Psychic Terrain, second place",
+  codigo: "",
+  autor: "Kirbygambit",
+  fuente: "Puesto 2 de 157 en Charity Christmas M-D VGC Tournament",
+  enlace: "https://www.pikalytics.com/tournaments/limitless/charity-christmas-m-d-vgc-tournament-100-prize-545b60",
+  pais: "",
+  fecha: "2026-12-21",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: ["campo psíquico", "viento afín"],
+  dificultad: 0,
+  frase: "Indeedee hembra pone el campo psíquico para Mega Metagross y Regidrago, Whimsicott el Viento Afín. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
+  frase_en: "Indeedee-F sets Psychic Terrain for Mega Metagross and Regidrago, Whimsicott sets Tailwind. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Charity Christmas M-D VGC Tournament",
+  puesto: 2,
+  resultado: "Puesto 2 de 157 (10-2)",
+  equipo: `Whimsicott
+
+Charizard
+
+Regidrago
+
+Metagross
+
+Indeedee-F
+
+Sneasler`
+ },
+ {
+  id: "zeeb-charity-christmas",
+  nombre: "Zoroark de Hisui con Mega Charizard Y",
+  nombre_en: "Hisuian Zoroark with Mega Charizard Y",
+  codigo: "",
+  autor: "Zeeb",
+  fuente: "Puesto 4 de 157 en Charity Christmas M-D VGC Tournament",
+  enlace: "https://www.pikalytics.com/tournaments/limitless/charity-christmas-m-d-vgc-tournament-100-prize-545b60",
+  pais: "",
+  fecha: "2026-12-21",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: ["viento afín"],
+  dificultad: 0,
+  frase: "Zoroark de Hisui se disfraza de un compañero y Mega Charizard Y con Mega Staraptor ponen el daño. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
+  frase_en: "Hisuian Zoroark disguises itself as a teammate while Mega Charizard Y and Mega Staraptor deal the damage. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Charity Christmas M-D VGC Tournament",
+  puesto: 4,
+  resultado: "Puesto 4 de 157 (8-3)",
+  equipo: `Zoroark-Hisui
+
+Whimsicott
+
+Sneasler
+
+Kingambit
+
+Charizard
+
+Staraptor`
+ },
+ {
+  id: "elosodevastador-charity-christmas",
+  nombre: "Mega Floette y Dragapult, quinto en el benéfico",
+  nombre_en: "Mega Floette and Dragapult, fifth at the charity event",
+  codigo: "",
+  autor: "elosodevastador",
+  fuente: "Puesto 5 de 157 en Charity Christmas M-D VGC Tournament",
+  enlace: "https://www.pikalytics.com/tournaments/limitless/charity-christmas-m-d-vgc-tournament-100-prize-545b60",
+  pais: "",
+  fecha: "2026-12-21",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Mega Floette y Dragapult pegan por el lado especial y Regieleki baja la velocidad rival. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
+  frase_en: "Mega Floette and Dragapult hit on the special side and Regieleki slows opponents down. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Charity Christmas M-D VGC Tournament",
+  puesto: 5,
+  resultado: "Puesto 5 de 157 (9-1)",
+  equipo: `Floette-Eternal
+
+Dragapult
+
+Regieleki
+
+Rillaboom
+
+Sneasler
+
+Incineroar`
+ },
+ {
+  id: "redsilver-amyverse-arena-24",
+  nombre: "Mega Gengar con arena de Hippowdon gana el Amyverse",
+  nombre_en: "Mega Gengar with Hippowdon sand wins the Amyverse Arena",
+  codigo: "",
+  autor: "Redsilver",
+  fuente: "Puesto 1 de 41 en Amyverse VGC Champions Arena #24",
+  enlace: "https://www.pikalytics.com/tournaments/limitless/amyverse-vgc-champions-arena-24-cash-prize-1de8ba",
+  pais: "",
+  fecha: "2026-12-21",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: ["arena"],
+  dificultad: 0,
+  frase: "Hippowdon pone la arena sin ser mega y Mega Gengar atrapa al rival; Sneasler y Kingambit cierran. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
+  frase_en: "Hippowdon sets sand without using the Mega slot and Mega Gengar traps opponents; Sneasler and Kingambit close. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Amyverse VGC Champions Arena #24",
+  puesto: 1,
+  resultado: "Puesto 1 de 41 (8-1)",
+  equipo: `Gengar
+
+Incineroar
+
+Rillaboom
+
+Hippowdon
+
+Sneasler
+
+Kingambit`
+ },
+ {
+  id: "lunarlooser-amyverse-arena-24",
+  nombre: "Tauros de Paldea y nieve con Mega Salamence",
+  nombre_en: "Paldean Tauros and snow with Mega Salamence",
+  codigo: "",
+  autor: "LunarLooser",
+  fuente: "Puesto 2 de 41 en Amyverse VGC Champions Arena #24",
+  enlace: "https://www.pikalytics.com/tournaments/limitless/amyverse-vgc-champions-arena-24-cash-prize-1de8ba",
+  pais: "",
+  fecha: "2026-12-21",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: ["nieve", "espacio raro"],
+  dificultad: 0,
+  frase: "Ninetales de Alola pone la nieve y el Velo Aurora, Farigiraf da Espacio Raro y Tauros de Paldea pega fuerte. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
+  frase_en: "Alolan Ninetales sets snow and Aurora Veil, Farigiraf gives Trick Room and Paldean Tauros hits hard. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Amyverse VGC Champions Arena #24",
+  puesto: 2,
+  resultado: "Puesto 2 de 41 (6-3)",
+  equipo: `Tauros-Paldea-Blaze
+
+Salamence
+
+Primarina
+
+Raichu
+
+Whimsicott
+
+Farigiraf`
+ },
+ {
+  id: "arthur-p-amyverse-arena-24",
+  nombre: "Arena clásica con Mega Tyranitar y Excadrill",
+  nombre_en: "Classic sand with Mega Tyranitar and Excadrill",
+  codigo: "",
+  autor: "Arthur P",
+  fuente: "Puesto 3 de 41 en Amyverse VGC Champions Arena #24",
+  enlace: "https://www.pikalytics.com/tournaments/limitless/amyverse-vgc-champions-arena-24-cash-prize-1de8ba",
+  pais: "",
+  fecha: "2026-12-21",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: ["arena"],
+  dificultad: 0,
+  frase: "Mega Tyranitar pone la arena, Excadrill corre dentro y Milotic con Sinistcha aguantan y curan. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
+  frase_en: "Mega Tyranitar sets sand, Excadrill speeds through it and Milotic with Sinistcha tank and heal. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Amyverse VGC Champions Arena #24",
+  puesto: 3,
+  resultado: "Puesto 3 de 41 (7-1)",
+  equipo: `Tyranitar
+
+Excadrill
+
+Sinistcha
+
+Milotic
+
+Staraptor
+
+Gholdengo`
+ },
+ {
+  id: "joeythepanda-amyverse-arena-24",
+  nombre: "Bellibolt, Registeel y Ceruledge: equipo único",
+  nombre_en: "Bellibolt, Registeel and Ceruledge: a unique team",
+  codigo: "",
+  autor: "JoeyThePanda",
+  fuente: "Puesto 9 de 41 en Amyverse VGC Champions Arena #24",
+  enlace: "https://www.pikalytics.com/tournaments/limitless/amyverse-vgc-champions-arena-24-cash-prize-1de8ba",
+  pais: "",
+  fecha: "2026-12-21",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: ["nieve"],
+  dificultad: 0,
+  frase: "Equipo muy distinto: Bellibolt y Registeel aguantan, Ceruledge pega y Ninetales de Alola pone el Velo Aurora. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
+  frase_en: "A very different team: Bellibolt and Registeel tank, Ceruledge hits and Alolan Ninetales sets Aurora Veil. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Amyverse VGC Champions Arena #24",
+  puesto: 9,
+  resultado: "Puesto 9 de 41 (4-2)",
+  equipo: `Bellibolt
+
+Registeel
+
+Ceruledge
+
+Staraptor
+
+Ninetales-Alola
+
+Regidrago`
+ },
+ {
+  id: "x0funny-christmas-intimidators",
+  nombre: "Sol y Espacio Raro con Mega Crabominable",
+  nombre_en: "Sun and Trick Room with Mega Crabominable",
+  codigo: "",
+  autor: "X0funny",
+  fuente: "Puesto 1 de 9 en Christmas Intimidators Cup - PORRADARIA EDITION",
+  enlace: "https://www.pikalytics.com/tournaments/limitless/christmas-intimidators-cup-porradaria-edition-66c1c7",
+  pais: "",
+  fecha: "2026-12-21",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: ["sol", "espacio raro"],
+  dificultad: 0,
+  frase: "Torkoal pone el sol, Farigiraf el Espacio Raro y Conkeldurr con Mega Crabominable pegan lentos y muy fuerte. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
+  frase_en: "Torkoal sets sun, Farigiraf sets Trick Room and Conkeldurr with Mega Crabominable hit slow and very hard. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Christmas Intimidators Cup - PORRADARIA EDITION",
+  puesto: 1,
+  resultado: "Puesto 1 de 9 (5-0)",
+  equipo: `Conkeldurr
+
+Infernape
+
+Crabominable
+
+Farigiraf
+
+Blaziken
+
+Torkoal`
+ },
+ {
+  id: "antzim-christmas-intimidators",
+  nombre: "Mega Crabominable con Pawmot y Archaludon",
+  nombre_en: "Mega Crabominable with Pawmot and Archaludon",
+  codigo: "",
+  autor: "AntZim",
+  fuente: "Puesto 2 de 9 en Christmas Intimidators Cup - PORRADARIA EDITION",
+  enlace: "https://www.pikalytics.com/tournaments/limitless/christmas-intimidators-cup-porradaria-edition-66c1c7",
+  pais: "",
+  fecha: "2026-12-21",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: [],
+  dificultad: 0,
+  frase: "Infernape y Pawmot dan apoyo rápido y Mega Crabominable con Conkeldurr ponen el daño lento. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
+  frase_en: "Infernape and Pawmot give fast support while Mega Crabominable and Conkeldurr bring slow damage. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Christmas Intimidators Cup - PORRADARIA EDITION",
+  puesto: 2,
+  resultado: "Puesto 2 de 9 (3-2)",
+  equipo: `Infernape
+
+Pawmot
+
+Crabominable
+
+Conkeldurr
+
+Basculegion
+
+Archaludon`
+ },
+ {
+  id: "bernardo345-christmas-intimidators",
+  nombre: "Mega Blastoise y Arbok con sol",
+  nombre_en: "Mega Blastoise and Arbok under sun",
+  codigo: "",
+  autor: "Bernardo345",
+  fuente: "Puesto 3 de 9 en Christmas Intimidators Cup - PORRADARIA EDITION",
+  enlace: "https://www.pikalytics.com/tournaments/limitless/christmas-intimidators-cup-porradaria-edition-66c1c7",
+  pais: "",
+  fecha: "2026-12-21",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: ["sol"],
+  dificultad: 0,
+  frase: "Mega Charizard Y pone el sol y Mega Blastoise con Arbok sorprenden; Conkeldurr aguanta detrás. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
+  frase_en: "Mega Charizard Y sets sun and Mega Blastoise with Arbok surprise opponents; Conkeldurr tanks behind them. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Christmas Intimidators Cup - PORRADARIA EDITION",
+  puesto: 3,
+  resultado: "Puesto 3 de 9 (2-2)",
+  equipo: `Infernape
+
+Conkeldurr
+
+Crabominable
+
+Charizard
+
+Arbok
+
+Blastoise`
+ },
+ {
+  id: "parker-pokepal-smackdown-166",
+  nombre: "Annihilape y nieve ganan el Pokepal 166",
+  nombre_en: "Annihilape and snow win Pokepal Smackdown 166",
+  codigo: "",
+  autor: "Parker",
+  fuente: "Puesto 1 de 48 en Pokepal Smackdown #166 (Champions) (Reg M-D)",
+  enlace: "https://www.pikalytics.com/tournaments/limitless/pokepal-smackdown-166-champions-reg-m-d-546c7e",
+  pais: "",
+  fecha: "2026-12-22",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: ["nieve"],
+  dificultad: 0,
+  frase: "Ninetales de Alola pone el Velo Aurora y Annihilape se hace más fuerte cada vez que lo golpean; Mega Salamence cierra. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
+  frase_en: "Alolan Ninetales sets Aurora Veil and Annihilape grows stronger every time it is hit; Mega Salamence closes. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Pokepal Smackdown #166 (Champions) (Reg M-D)",
+  puesto: 1,
+  resultado: "Puesto 1 de 48 (5-0)",
+  equipo: `Annihilape
+
+Rillaboom
+
+Ninetales-Alola
+
+Arcanine-Hisui
+
+Salamence
+
+Raichu`
+ },
+ {
+  id: "monkeyt-pokepal-smackdown-166",
+  nombre: "Dondozo y Tatsugiri con sol, segundo",
+  nombre_en: "Dondozo and Tatsugiri under sun, second place",
+  codigo: "",
+  autor: "MonkeyT",
+  fuente: "Puesto 2 de 48 en Pokepal Smackdown #166 (Champions) (Reg M-D)",
+  enlace: "https://www.pikalytics.com/tournaments/limitless/pokepal-smackdown-166-champions-reg-m-d-546c7e",
+  pais: "",
+  fecha: "2026-12-22",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: ["sol"],
+  dificultad: 0,
+  frase: "Tatsugiri se mete en la boca de Dondozo y le sube todo, con Mega Charizard Y poniendo el sol para Venusaur. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
+  frase_en: "Tatsugiri hops into Dondozo's mouth and boosts all its stats, with Mega Charizard Y setting sun for Venusaur. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Pokepal Smackdown #166 (Champions) (Reg M-D)",
+  puesto: 2,
+  resultado: "Puesto 2 de 48 (4-1)",
+  equipo: `Sneasler
+
+Rillaboom
+
+Tatsugiri
+
+Venusaur
+
+Dondozo
+
+Charizard`
+ },
+ {
+  id: "astrospector-pokepal-smackdown-166",
+  nombre: "Mega Venusaur con Espacio Raro",
+  nombre_en: "Mega Venusaur with Trick Room",
+  codigo: "",
+  autor: "Astrospector",
+  fuente: "Puesto 6 de 48 en Pokepal Smackdown #166 (Champions) (Reg M-D)",
+  enlace: "https://www.pikalytics.com/tournaments/limitless/pokepal-smackdown-166-champions-reg-m-d-546c7e",
+  pais: "",
+  fecha: "2026-12-22",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: ["espacio raro"],
+  dificultad: 0,
+  frase: "Farigiraf pone Espacio Raro para Mega Venusaur y Primarina, y Mega Raichu Y da la salida rápida. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
+  frase_en: "Farigiraf sets Trick Room for Mega Venusaur and Primarina, and Mega Raichu Y gives the fast lead. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Pokepal Smackdown #166 (Champions) (Reg M-D)",
+  puesto: 6,
+  resultado: "Puesto 6 de 48 (4-1)",
+  equipo: `Venusaur
+
+Primarina
+
+Incineroar
+
+Farigiraf
+
+Raichu
+
+Kingambit`
+ },
+ {
+  id: "garretmartin-pokepal-smackdown-166",
+  nombre: "Lluvia única con Mega Golisopod y Overqwil",
+  nombre_en: "Unique rain with Mega Golisopod and Overqwil",
+  codigo: "",
+  autor: "GarretMartin",
+  fuente: "Puesto 8 de 48 en Pokepal Smackdown #166 (Champions) (Reg M-D)",
+  enlace: "https://www.pikalytics.com/tournaments/limitless/pokepal-smackdown-166-champions-reg-m-d-546c7e",
+  pais: "",
+  fecha: "2026-12-22",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: ["lluvia", "espacio raro"],
+  dificultad: 0,
+  frase: "Pelipper pone la lluvia para Archaludon y Mega Golisopod, con Overqwil y Farigiraf de sorpresa. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
+  frase_en: "Pelipper sets rain for Archaludon and Mega Golisopod, with Overqwil and Farigiraf as surprises. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Pokepal Smackdown #166 (Champions) (Reg M-D)",
+  puesto: 8,
+  resultado: "Puesto 8 de 48 (4-1)",
+  equipo: `Golisopod
+
+Pelipper
+
+Archaludon
+
+Farigiraf
+
+Overqwil
+
+Garchomp`
+ },
+ {
+  id: "bumpalkia-pomelo-late-night",
+  nombre: "Sol clásico con Toxapex gana el Pomelo",
+  nombre_en: "Classic sun with Toxapex wins Pomelo Late Night",
+  codigo: "",
+  autor: "BumPalkia",
+  fuente: "Puesto 1 de 22 en Pomelo Late Night Practice (M-D)",
+  enlace: "https://www.pikalytics.com/tournaments/limitless/pomelo-late-night-practice-m-d-f6093c",
+  pais: "",
+  fecha: "2026-12-22",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: ["sol"],
+  dificultad: 0,
+  frase: "Mega Charizard Y pone el sol para Venusaur y Sylveon, y Toxapex aguanta los turnos que haga falta. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
+  frase_en: "Mega Charizard Y sets sun for Venusaur and Sylveon, and Toxapex tanks as many turns as needed. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Pomelo Late Night Practice (M-D)",
+  puesto: 1,
+  resultado: "Puesto 1 de 22 (6-2)",
+  equipo: `Charizard
+
+Incineroar
+
+Garchomp
+
+Venusaur
+
+Sylveon
+
+Toxapex`
+ },
+ {
+  id: "sj1992-pomelo-late-night",
+  nombre: "Nieve con Ceruledge, Registeel y Gallade",
+  nombre_en: "Snow with Ceruledge, Registeel and Gallade",
+  codigo: "",
+  autor: "Sj1992",
+  fuente: "Puesto 2 de 22 en Pomelo Late Night Practice (M-D)",
+  enlace: "https://www.pikalytics.com/tournaments/limitless/pomelo-late-night-practice-m-d-f6093c",
+  pais: "",
+  fecha: "2026-12-22",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: ["nieve"],
+  dificultad: 0,
+  frase: "Ninetales de Alola pone el Velo Aurora y Ceruledge con Gallade pegan detrás de la pantalla. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
+  frase_en: "Alolan Ninetales sets Aurora Veil and Ceruledge with Gallade attack behind the screen. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Pomelo Late Night Practice (M-D)",
+  puesto: 2,
+  resultado: "Puesto 2 de 22 (5-3)",
+  equipo: `Ninetales-Alola
+
+Kingambit
+
+Salamence
+
+Ceruledge
+
+Registeel
+
+Gallade`
+ },
+ {
+  id: "valerian-donuts-qualifier-2",
+  nombre: "Mega Froslass y Mega Salamence ganan el Donuts 2",
+  nombre_en: "Mega Froslass and Mega Salamence win Donuts Qualifier 2",
+  codigo: "",
+  autor: "Valerian",
+  fuente: "Puesto 1 de 139 en Donuts Grand Championship Qualifier #2",
+  enlace: "https://www.pikalytics.com/tournaments/limitless/80-donuts-grand-championship-qualifier-2-545d12",
+  pais: "Estados Unidos",
+  fecha: "2026-12-20",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: ["nieve"],
+  dificultad: 0,
+  frase: "Mega Froslass pone la nieve y el Velo Aurora, Sneasler abre y Kingambit con Basculegion cierran. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
+  frase_en: "Mega Froslass sets snow and Aurora Veil, Sneasler leads and Kingambit with Basculegion close. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Donuts Grand Championship Qualifier #2",
+  puesto: 1,
+  resultado: "Puesto 1 de 139 (11-1)",
+  equipo: `Sneasler
+
+Rillaboom
+
+Kingambit
+
+Basculegion
+
+Froslass
+
+Salamence`
+ },
+ {
+  id: "bdov-donuts-qualifier-2",
+  nombre: "Mega Tatsugiri y Mimikyu, segundo en el Donuts 2",
+  nombre_en: "Mega Tatsugiri and Mimikyu, second at Donuts Qualifier 2",
+  codigo: "",
+  autor: "bdov",
+  fuente: "Puesto 2 de 139 en Donuts Grand Championship Qualifier #2",
+  enlace: "https://www.pikalytics.com/tournaments/limitless/80-donuts-grand-championship-qualifier-2-545d12",
+  pais: "",
+  fecha: "2026-12-20",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: [],
+  dificultad: 0,
+  frase: "Mega Tatsugiri con Registeel y Mimikyu aguantan mucho y Mega Raichu Y pone la velocidad. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
+  frase_en: "Mega Tatsugiri with Registeel and Mimikyu tank a lot and Mega Raichu Y brings speed. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Donuts Grand Championship Qualifier #2",
+  puesto: 2,
+  resultado: "Puesto 2 de 139 (9-3)",
+  equipo: `Tatsugiri
+
+Registeel
+
+Raichu
+
+Incineroar
+
+Mimikyu
+
+Rillaboom`
+ },
    3. Pon una coma detrás de la llave }
    4. Cambia los datos. Guarda y abre revisar.html para ver si hay fallos.
 
@@ -548,7 +1674,7 @@ Garchomp`
   id: "ibrahimm-london-corviknights-26",
   nombre: "Regidrago y Mega Metagross en campo psíquico",
   nombre_en: "Regidrago and Mega Metagross in Psychic Terrain",
-  codigo: "",
+  codigo: "D5CXR8YFHN",
   autor: "IbrahimM",
   fuente: "Ganó London Corviknights VGC Weekly Tour 26 (53 jugadores)",
   enlace: "https://pokemonhelper.com/en/news/2026-12-17-london-corviknights-vgc-weekly-tour-26-reg-m-d-7470ff-results",

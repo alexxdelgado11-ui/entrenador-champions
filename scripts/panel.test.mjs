@@ -161,7 +161,8 @@ test('el envenenamiento grave no se rebaja, sigue al cambiar de Pokémon y Cura 
  c.riv=[['Garchomp',100],['Latias',100]];c.foto();c.menu();assert.equal(r('Milotic').st,'tox','sigue envenenado en la reserva');assert.equal(r('Starmie').st,'','Cura Natural')
 });
 test('la parálisis cambia quién va antes; la Toxisfera y la Baya Ziuela también cuentan',()=>{
- const c=new Combate([['Zangoose',100,148],['Conkeldurr',100,180]],[['Regieleki',100],['Incineroar',100]],zan());c.menu();const v=()=>/Más rápido<\/span>(.*?)<\/div>/.exec(c.p.escena())[1];
- assert.match(v(),/>(?:≈ )?Rival</);c.foto('¡El Regieleki rival está paralizado! ¡Quizás no se pueda mover!');c.menu();assert.match(c.p.escena(),/pa-st-par">Paralizado <small>Vel ×½</);
+ const c=new Combate([['Zangoose',100,148],['Conkeldurr',100,180]],[['Regieleki',100],['Incineroar',100]],zan());c.menu();// En la tira de «Mueve antes», quién sale primero de los dos
+ const v=()=>{const t=/class="pa-orden[^>]*>(.*?)<\/div>/.exec(c.p.escena())[1],ic=s=>t.indexOf(`/${ctx.IMG.p[s]?.[1]||0}.png`);return /class="(tu|el)"/.exec(t)[1]};
+ assert.equal(v(),'el');c.foto('¡El Regieleki rival está paralizado! ¡Quizás no se pueda mover!');c.menu();assert.match(c.p.escena(),/pa-st-par">Paralizado <small>Vel ×½</);
  c.foto('',{cartel:['Toxisfera','Zangoose',0]});assert.equal(c.E.yo[0].st,'tox');c.foto();c.foto('',{cartel:['Baya Ziuela','Regieleki',1]});assert.equal(c.E.riv.find(r=>r?.s==='Regieleki').st,'')
 });
