@@ -2,6 +2,7 @@ import { createServer } from 'node:http'
 import { WebSocketServer } from 'ws'
 import { servicio } from './servicio.mjs'
 import { exigir } from './catalogo.mjs'
+import { REGULACION } from './motor.mjs'
 
 const operaciones = new Set(
   'alta avatar perfil ranking amigos amistad equipos generar validar guardar duplicar eliminar estado entrar cancelarSala orden rendir directos observar repeticion'.split(
@@ -32,7 +33,7 @@ export async function abrir({ transaccion, config, identificar = verificar, tiem
       res.end('{}')
       return
     }
-    res.end(JSON.stringify({ listo: true, version: process.env.RENDER_GIT_COMMIT?.slice(0, 7), supabase: config.supabase, publica: config.publica }))
+    res.end(JSON.stringify({ listo: true, version: process.env.RENDER_GIT_COMMIT?.slice(0, 7), regulacion: REGULACION, supabase: config.supabase, publica: config.publica }))
   })
   const wss = new WebSocketServer({
     server: http,
