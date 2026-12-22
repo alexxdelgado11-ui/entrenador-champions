@@ -4756,5 +4756,12 @@
  "Trinidad y Tobago": "トリニダード・トバゴ",
  "Turquía": "トルコ",
  "Ucrania": "ウクライナ",
- "Vietnam": "ベトナム"
+ "Vietnam": "ベトナム",
+ "Cargando equipos…": "チームを読み込み中…",
+ "Cargando el resto de equipos…": "残りのチームを読み込み中…",
+ "No se han podido cargar todos los equipos": "すべてのチームを読み込めませんでした",
+ "No se han podido cargar todos los equipos.": "すべてのチームを読み込めませんでした。",
+ "Todavía no hay ninguno. Estamos cargando el resto…": "まだ見つかりません。残りを読み込んでいます…",
+ "Ya están todos los equipos": "すべてのチームを読み込みました",
+ "Actualizar la lista": "リストを更新"
 }

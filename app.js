@@ -44,7 +44,7 @@ new MutationObserver(L=>{if(LG==='es')return;for(const m of L){if(m.type==='char
 let cambioIdioma=0;
 async function idioma(l,ini){const turno=++cambioIdioma;const x=extraL[l];if(l!=='es'&&!x&&!IDI.some(i=>i[0]===l))l='es';
  ORI??={e:D.mons.map(m=>m.e),M:Object.fromEntries(Object.entries(D.moves).map(([k,v])=>[k,[v.e,v.d]])),I:Object.fromEntries(Object.entries(D.items).map(([k,v])=>[k,[v.e,v.d]])),A:Object.fromEntries(Object.entries(D.abil).map(([k,v])=>[k,[v.e,v.d]])),T:Object.fromEntries(Object.entries(TY).map(([k,v])=>[k,v[0]])),N:Object.fromEntries(Object.entries(NT).map(([k,v])=>[k,v[0]])),K:[...KE]};
- let d={},n=null;if(l!=='es')try{const nf=x?'en':l;[d,n]=await Promise.all([x?x.d:fetch('juego/'+l+'.json?v=com1').then(r=>r.json()),fetch('juego/nombres-'+nf+'.json').then(r=>r.json())])}catch{l='es';d={};n=null}
+ let d={},n=null;if(l!=='es')try{const nf=x?'en':l;[d,n]=await Promise.all([x?x.d:fetch('juego/'+l+'.json?v=partes1').then(r=>r.json()),fetch('juego/nombres-'+nf+'.json').then(r=>r.json())])}catch{l='es';d={};n=null}
  if(turno!==cambioIdioma)return;
  D.mons.forEach((m,i)=>{m.e=n?.P[m.n]||ORI.e[i];m.es=ORI.e[i]});for(const [O,q] of [[D.moves,'M'],[D.items,'I'],[D.abil,'A']])for(const k in O){const v=n?.[q][k]||ORI[q][k];O[k].e=v[0];O[k].d=v[1]||(n?'':ORI[q][k][1]);O[k].es=ORI[q][k][0]}
  const ut=l==='pt-BR'||x;for(const k in TY)TY[k][0]=ut?d[ORI.T[k]]||n.T[k]||k:n?.T[k]||ORI.T[k];for(const k in NT)NT[k][0]=n?.N[k]||ORI.N[k];KE.forEach((_,i)=>KE[i]=ut?d[ORI.K[i]]||n.S[K[i]]||ORI.K[i]:n?.S[K[i]]||ORI.K[i]);
@@ -155,8 +155,8 @@ const completaSet=x=>{const y=limpio(x),q=y.sc||'',sp=!y.p.some(Boolean),sm=!y.m
 const FALTA={a:'habilidad',n:'naturaleza',i:'objeto',p:'puntos',m:'movimientos'},queFalta=x=>[...completaSet(x).du].map(k=>FALTA[k]);
 // Los equipos guardados o mandados antes de existir «sc»: sin naturaleza ni puntos y con la primera habilidad de la lista, esa habilidad no la puso nadie
 const sinDato=x=>P[x.s].a.length>1&&x.a===P[x.s].a[0]&&x.n==='Hardy'&&!x.p?.some(Boolean)?{...x,a:'',n:''}:x;
-const repara=t=>{if(t.rev)return t;const e=t.borrador&&EQ.find(e=>e.id===t.borrador);return {...t,rev:1,mons:t.mons.map(x=>{const j=e?e.m.findIndex(z=>z.s===x.s):-1;if(j<0||x.sc)return sinDato(x);const f=e.faltas[j]||[],y={...x};if(f.includes('habilidad')&&x.a===P[x.s].a[0])y.a='';if(f.includes('naturaleza')&&x.n==='Hardy')y.n='';if(f.includes('objeto')&&!x.i){y.formaPublicada=e.m[j].formaPublicada;y.sc='i'}return y})}};
-const tipico=(s,i)=>{const L=S[s]?.s||[],o=i?L.find(x=>x.i===i):L[0];if(o)return {s,i:o.i,a:o.a,n:o.n,m:o.m,p:o.p};for(const e of M.equipos)for(const x of e.m)if(x.s===s&&x.m&&(!i||x.i===i))return x;return null};
+const repara=t=>{if(t.rev)return t;const e=t.borrador&&EQ.find(e=>e.id===t.borrador);if(t.borrador&&!e&&!equiposListos)return t;return {...t,rev:1,mons:t.mons.map(x=>{const j=e?e.m.findIndex(z=>z.s===x.s):-1;if(j<0||x.sc)return sinDato(x);const f=e.faltas[j]||[],y={...x};if(f.includes('habilidad')&&x.a===P[x.s].a[0])y.a='';if(f.includes('naturaleza')&&x.n==='Hardy')y.n='';if(f.includes('objeto')&&!x.i){y.formaPublicada=e.m[j].formaPublicada;y.sc='i'}return y})}};
+const tipico=(s,i)=>{const L=S[s]?.s||[],o=i?L.find(x=>x.i===i):L[0];if(o)return {s,i:o.i,a:o.a,n:o.n,m:o.m,p:o.p};for(const e of M.equipos)for(const x of e.m)if(x.s===s&&x.m?.some(Boolean)&&(!i||x.i===i))return x;return null};
 const supuesto=x=>{const y=limpio(x);if(y.p.some(v=>v))return y;const f=y.m.filter(k=>D.moves[k]?.c==='P').length,e=y.m.filter(k=>D.moves[k]?.c==='S').length;y.p=[0,0,0,0,0,0];if(f>=e)y.p[1]=32;else y.p[3]=32;if(NT[y.n][1]===5||y.n==='Hardy'&&forma(y).b[5]>=90)y.p[5]=32;else y.p[0]=32;return y};
 const deMon=(s,i)=>supuesto(tipico(s,i)||(i?{s,i,n:'Hardy',m:mejores(s)}:tipico(s))||{s,n:'Hardy',m:mejores(s)});
 const mejores=s=>{const m=P[s];return (m.m||[]).map(i=>D.mk[i]).filter(k=>D.moves[k].c!=='-'&&D.moves[k].p>=60&&D.moves[k].p<=120&&(!D.moves[k].q||D.moves[k].q>=85)).map(k=>[k,D.moves[k].p*(m.t.includes(D.moves[k].t)?1.5:1)*(D.moves[k].c==='P'?m.b[1]:m.b[3])]).sort((a,b)=>b[1]-a[1]).filter((v,i,a)=>a.findIndex(w=>D.moves[w[0]].t===D.moves[v[0]].t)===i).slice(0,4).map(v=>v[0])};
@@ -941,7 +941,7 @@ const hechos=(t,riv)=>`MI EQUIPO «${t.name}»:\n${t.mons.map(x=>'- '+desc(x,1))
 const lista=t=>'\nMOVIMIENTOS QUE PUEDE APRENDER CADA UNO:\n'+t.mons.map(x=>nom(x.s)+': '+P[x.s].m.map(i=>D.moves[D.mk[i]].e).join(', ')).join('\n')+'\nOBJETOS PERMITIDOS: '+Object.values(D.items).filter(i=>!i.s).map(i=>i.e).join(', ');
 const reduce=f=>new Promise((ok,no)=>{const i=new Image,u=URL.createObjectURL(f);i.onload=()=>{const s=Math.min(1,1400/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);c.toBlob(b=>b?ok(b):no(Error('img')),'image/jpeg',.88);URL.revokeObjectURL(u)};i.onerror=()=>no(Error('img'));i.src=u});
 async function ia(txt,pics){if(!sample)throw{code:'no'};const o={modelTier:'default',cache:false};if(pics?.length&&imgs)o.images=pics;return sample.json(txt+'\n\nResponde SOLO con el JSON pedido.',o)}
-const deIA=r=>{const s=busca(r?.pokemon);if(!s)return null;const m=P[s];let i=kde(D.items,r.objeto);const st=D.mons.find(q=>q.of===s&&nk(q.e)===nk(r.pokemon));if(!i&&st)i=st.st;if(D.items[i]?.s&&!mega(s,i))i='';const a=kde(D.abil,r.habilidad);return limpio({s,i,a:m.a.includes(a)?a:'',n:Object.hasOwn(NT,r.naturaleza)?r.naturaleza:Object.keys(NT).find(n=>nk(NT[n][0])===nk(r.naturaleza||'')),m:(r.movimientos||[]).map(x=>kde(D.moves,x)).filter(k=>m.m.includes(D.mk.indexOf(k))),p:Array.isArray(r.puntos)&&r.puntos.length===6&&r.puntos.reduce((a,c)=>a+ +c,0)<=66?r.puntos:undefined})};
+const deIA=r=>{const s=busca(r?.pokemon);if(!s)return null;const m=P[s];let i=kde(D.items,r.objeto);if(!i){const st=D.mons.find(q=>q.of===s&&nk(q.e)===nk(r.pokemon));if(st)i=st.st}if(D.items[i]?.s&&!mega(s,i))i='';const a=kde(D.abil,r.habilidad);return limpio({s,i,a:m.a.includes(a)?a:'',n:Object.hasOwn(NT,r.naturaleza)?r.naturaleza:Object.keys(NT).find(n=>nk(NT[n][0])===nk(r.naturaleza||'')),m:(r.movimientos||[]).map(x=>kde(D.moves,x)).filter(k=>m.m.includes(D.mk.indexOf(k))),p:Array.isArray(r.puntos)&&r.puntos.length===6&&r.puntos.reduce((a,c)=>a+ +c,0)<=66?r.puntos:undefined})};
 const SETJ='{"pokemon":"","objeto":"","habilidad":"","naturaleza":"","movimientos":["","","",""],"puntos":[PS,Ataque,Defensa,At. Esp.,Def. Esp.,Velocidad]}';
 // ---------- combate ----------
 const selT=()=>teams.length<2?'<input type="hidden" id="c-t">':`<label>Equipo<select id="c-t">${teams.map(t=>`<option value="${t.id}"${t===cur()?' selected':''}>${esc(t.name)}</option>`).join('')}</select></label>`;
@@ -1820,17 +1820,14 @@ function resumenComunidad(){
  const L=sinIdRepetido(M.equipos);
  return cuentasCo={de:M.equipos,equipos:L.length,codigos:L.filter(e=>e.codigo).length}
 }
-function copiar(){
+// Los campos de «Más filtros» y la línea de arriba dependen de los equipos que hay: se rehacen cuando llegan todos
+function opcionesCo(){
  const c=$('#co'),f=FC(),total=resumenComunidad();
  const mgs=monsCo().L.filter(o=>o.m.of).map(o=>[o.n,o.m.e]).sort((a,b)=>a[1].localeCompare(b[1]));
  const eventos=[...new Map(EQ.filter(e=>e.arch===!!f.ar&&e.evento).map(e=>[nk(e.evento),e.evento])).values()].sort();
  const ea=Object.keys(EST_T).filter(k=>EQ.some(e=>e.est.includes(k)));
- c.innerHTML=`<div><h2>Equipos de la comunidad</h2><p class="mut">${total.equipos} equipos de la regulación ${V_(esc(M.reg))} · ${total.codigos} con ID</p></div>
- <form id="bus3" class="bus3" role="search"><input type="search" aria-label="Buscar equipos" placeholder="Pokémon, jugador o ID" value="${esc(f.bus)}" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="120" enterkeyhint="search"><button>Buscar</button></form>
- <div id="sug-co"></div>
- <div class="chipsCo" role="group" aria-label="Filtros rápidos">${[['id','Con ID'],['gana','Ganadores'],['mov','Con movimientos'],['todo','Datos completos'],['reg',`Regulación ${V_(esc(M.reg))}`]].map(([k,t])=>`<button class="tg" data-chip="${k}"><span>${t}</span><b data-nt></b>${k==='reg'?'':'<i aria-hidden="true">✕</i>'}</button>`).join('')}</div>
- <div class="acciones-co">${pleg('kfi','Más filtros <span class="hay" hidden></span>',`
- <div class="bo"><label>Datos publicados<select id="k-calidad">${opsCo([['','Todos'],['1','Con movimientos y objetos'],['2','Con todos los datos']],f.calidad)}</select></label>
+ $('#sub-co',c).textContent=equiposListos?`${total.equipos} equipos de la regulación ${V_(M.reg)} · ${total.codigos} con ID`:`Regulación ${V_(M.reg)} · ${total.codigos} con ID`;
+ $('.bo',c).outerHTML=`<div class="bo"><label>Datos publicados<select id="k-calidad">${opsCo([['','Todos'],['1','Con movimientos y objetos'],['2','Con todos los datos']],f.calidad)}</select></label>
  <label>Origen<select id="k-or">${opsCo([['','Todos'],...Object.entries(Catalogo.origenes)],f.or)}</select></label>
  <label>Evento<select id="k-ev" data-nt>${opsCo([['',tr('Todos')],...eventos.map(n=>[n,n])],f.ev)}</select></label>
  <label>Clasificación<select id="k-top">${opsCo([['','Todos los equipos'],['evento','Top 3 por evento'],['regional','Top 3 por regional'],['estilo','Top 3 por estilo']],f.top)}</select></label>
@@ -1839,13 +1836,37 @@ function copiar(){
  <label>Mega<select id="k-mg" data-nt>${opsCo([['',tr('Todas')],['0',tr('Sin mega')],...mgs],f.mg)}</select></label>
  <label>Dificultad<select id="k-df">${opsCo([['','Todas'],[1,'Fácil'],[2,'Media'],[3,'Difícil']],f.df)}</select></label>
  <label>Fecha<select id="k-fe">${opsCo([['','Siempre'],[7,'Última semana'],[31,'Último mes'],[92,'Últimos 3 meses']],f.fe)}</select></label>
- <label>Desde<input type="date" id="k-desde" value="${esc(f.desde)}"></label><label>Hasta<input type="date" id="k-hasta" value="${esc(f.hasta)}"></label></div>
+ <label>Desde<input type="date" id="k-desde" value="${esc(f.desde)}"></label><label>Hasta<input type="date" id="k-hasta" value="${esc(f.hasta)}"></label></div>`;
+ $('.bo',c).onchange=e=>{
+  const k=e.target.id.slice(2);
+  if(k==='pa')U.pa=e.target.value;else{f[k]=e.target.value;if(k==='or'&&f.or&&f.or!=='torneo')f.gana=false}
+  f.pagina=0;f.n=12;pintaCo()
+ }
+}
+// Mientras llega el resto, lo dice donde se cuentan los equipos
+function avanceCo(){
+ const z=$('#avance-co');if(!z)return;
+ z.hidden=equiposListos;if(equiposListos)return;
+ const barra=$('progress',z);if(barra&&!falloEquipos){barra.value=.15+.85*hechosEquipos;return}
+ z.innerHTML=falloEquipos?'<span>No se han podido cargar todos los equipos.</span> <button class="lk" data-reintenta>Reintentar</button>':`<span>Cargando el resto de equipos…</span><progress max="1" value="${.15+.85*hechosEquipos}"></progress>`
+}
+document.addEventListener('click',e=>{if(e.target.closest('[data-reintenta]')&&falloEquipos){traeEquipos();if(esperaEq())ir(U.tab,1)}});
+function copiar(){
+ const c=$('#co'),f=FC();
+ c.innerHTML=`<div><h2>Equipos de la comunidad</h2><p class="mut" id="sub-co"></p></div>
+ <form id="bus3" class="bus3" role="search"><input type="search" aria-label="Buscar equipos" placeholder="Pokémon, jugador o ID" value="${esc(f.bus)}" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="120" enterkeyhint="search"><button>Buscar</button></form>
+ <div id="sug-co"></div>
+ <div class="chipsCo" role="group" aria-label="Filtros rápidos">${[['id','Con ID'],['gana','Ganadores'],['mov','Con movimientos'],['todo','Datos completos'],['reg',`Regulación ${V_(esc(M.reg))}`]].map(([k,t])=>`<button class="tg" data-chip="${k}"><span>${t}</span><b data-nt></b>${k==='reg'?'':'<i aria-hidden="true">✕</i>'}</button>`).join('')}</div>
+ <div class="acciones-co">${pleg('kfi','Más filtros <span class="hay" hidden></span>',`
+ <div class="bo"></div>
  <button id="k-pk">Elegir Pokémon de la lista</button>`)}
  <select id="k-orden" aria-label="Ordenar por">${opsCo(Object.entries(ORDEN_CO).map(([k,v])=>[k,v[0]]),f.orden)}</select></div>
  <div class="row cabeCo"><p role="status" id="n-co"></p><button class="lk" id="k-az">Equipo al azar</button><button class="lk" id="k-cid">Copiar por ID</button></div>
+ <div id="avance-co" role="status"></div>
  <div class="row activos-co"></div>
  <div id="res-co"></div>${ANUN()}
  <div class="box avs"><h3>Antes de copiar</h3><ul class="ul"><li>Usa el ID en el juego o copia el texto para importarlo.</li><li>Copiar un equipo con ID cuesta puntos dentro del juego. Míralo bien antes.</li><li>Los ID caducan: si uno no funciona, seguramente ya no vale.</li><li>Cuando cambia la regulación, los equipos viejos dejan de servir y los archivamos.</li></ul></div><small>Cada equipo enlaza a su autor y a la fuente donde se publicó.</small>`;
+ opcionesCo();avanceCo();
  const q=$('#bus3 input'),cambia=()=>{f.pagina=0;f.n=12;pintaCo()};
  const pon=n=>{if(!f.pks.includes(n))f.pks.push(n);f.top=''};
  // Al elegir una sugerencia se cambia lo que se estaba escribiendo por ese Pokémon
@@ -1869,8 +1890,6 @@ function copiar(){
   if(movil7()&&texto)$('.cabeCo',c).scrollIntoView({block:'start'})
  };
  $('#k-orden').onchange=e=>{f.orden=e.target.value;cambia()};
- $('#k-pa').onchange=e=>{U.pa=e.target.value;cambia()};
- for(const k of SEL_CO)$('#k-'+k).onchange=e=>{f[k]=e.target.value;if(k==='or'&&f.or&&f.or!=='torneo')f.gana=false;cambia()};
  $('#k-pk').onclick=()=>{const H=new Set(EQ.flatMap(e=>e.m.map(x=>x.s)));elige('Elegir Pokémon',opMon().filter(o=>H.has(o.v)&&!f.pks.includes(o.v)),s=>{pon(s);cambia()})};
  $('#k-cid').onclick=()=>copiaId(q.value);
  $('#k-az').onclick=()=>{const L=filtra(),A=f.top?Catalogo.clasifica(L,f.top).flatMap(g=>g.lista):sinIdRepetido(L);if(A.length)verEq(A[Math.floor(Math.random()*A.length)].id,1);else toast('No hay equipos con esos filtros.')};
@@ -1929,6 +1948,10 @@ function activosCo(){
  }
  return L
 }
+function visiblesCo(){
+ const f=FC(),L=ordenaCo(filtra()),v=f.top?Catalogo.clasifica(L,f.top):sinIdRepetido(L),por=f.top?3:6,p=Math.min(Math.max(0,f.pagina||0),Math.max(0,Math.ceil(v.length/por)-1));
+ const l=movil7()?v.slice(p*por,(p+1)*por):v.slice(0,f.n);return f.top?l.flatMap(g=>g.lista):l
+}
 function pintaCo(){
  const c=$('#co'),f=FC();
  // Los mandos enseñan siempre lo que hay puesto
@@ -1940,7 +1963,7 @@ function pintaCo(){
  // Los botones rápidos dicen cuántos equipos quedarían al pulsarlos
  const or=f.or;f.or='';const ganan=filtra('gana').filter(e=>e.origen==='torneo'&&e.puesto===1);f.or=or;   // «Ganadores» quita el origen elegido
  const todo=filtra('calidad'),cuentas={id:cuentaCo(filtra('id').filter(e=>e.codigo)),gana:cuentaCo(ganan),mov:cuentaCo(todo.filter(e=>nivelFicha(e)>=1)),todo:cuentaCo(todo.filter(e=>nivelFicha(e)===2))},puesto={id:!!f.id,gana:!!f.gana,mov:f.calidad==='1',todo:f.calidad==='2',reg:!f.ar};
- $$('[data-chip]',c).forEach(b=>{const k=b.dataset.chip;b.setAttribute('aria-pressed',puesto[k]);$('b',b).textContent=k==='reg'?'':cuentas[k].toLocaleString(loc())});
+ $$('[data-chip]',c).forEach(b=>{const k=b.dataset.chip;b.setAttribute('aria-pressed',puesto[k]);$('b',b).textContent=k==='reg'||!equiposListos?'':cuentas[k].toLocaleString(loc())});
  $('#n-co',c).textContent=f.top?vistas.length===1?'1 grupo':vistas.length+' grupos':vistas.length===1?'1 equipo':vistas.length+' equipos';
  $('.activos-co',c).innerHTML=A.length?A.filter(a=>!['bus','id','gana','calidad'].includes(a[0])).map(([k,h,t])=>`<button class="quitaCo" data-quita="${esc(k)}" aria-label="${esc(tr('Quitar'))}: ${esc(t)}">${h}<i aria-hidden="true">✕</i></button>`).join('')+'<button class="lk" data-limpia>Limpiar todo</button>':'';
  sugiereCo(L);
@@ -1952,6 +1975,7 @@ function pintaCo(){
 }
 // Sin resultados: dice qué filtro quitar y cuántos equipos saldrían
 function vacioCo(A){
+ if(!equiposListos)return `<div class="box vacio"><h3>${falloEquipos?'No se han podido cargar todos los equipos':'Todavía no hay ninguno. Estamos cargando el resto…'}</h3></div>`;
  const f=FC(),cuenta=k=>{const L=filtra(k);return f.top&&k!=='top'?Catalogo.clasifica(L,f.top).length:cuentaCo(L)};
  const L=A.map(a=>[...a,cuenta(a[0])]).filter(a=>a[3]).sort((a,b)=>b[3]-a[3]).slice(0,4);
  return `<div class="box vacio"><h3>${f.top==='regional'?'Podios regionales pendientes':'Ningún equipo cumple todo a la vez'}</h3>${L.length?`<p>Quita uno de estos filtros:</p><div class="row quitar1">${L.map(([k,h,t,n])=>`<button class="quitaCo" data-quita="${esc(k)}" aria-label="${esc(tr('Quitar'))}: ${esc(t)}. ${esc(tr(n===1?'1 equipo':n+' equipos'))}">${h}<b data-nt>${n.toLocaleString(loc())}</b><i aria-hidden="true">✕</i></button>`).join('')}</div>`:'<p>Prueba a quitar algún filtro.</p>'}<button data-limpia>Limpiar todo</button></div>`
@@ -1968,7 +1992,7 @@ function sugiereCo(L){
   S=S.sort((a,b)=>a.r-b.r||(cuantos.get(b.n)||0)-(cuantos.get(a.n)||0)).slice(0,6).map(o=>o.n)
  }else if(!f.bus)S=[...cuantos].filter(([n])=>!f.pks.includes(n)&&!f.pks.some(p=>P[p].of===n)).sort((a,b)=>b[1]-a[1]).slice(0,10).map(o=>o[0]);
  z.className=q?'sugCo escribe':'sugCo';
- z.innerHTML=S.length&&L.length!==1||q&&S.length?`<small>${q?'Toca para añadirlo a la búsqueda':f.pks.length?'Suelen ir con':'Los más usados: toca uno o varios'}</small><div role="group" aria-label="${q?'Sugerencias':f.pks.length?'Suelen ir con':'Los más usados'}">${S.map(n=>`<button data-sug="${esc(n)}" aria-label="${esc(P[n].e)}, ${esc(tr((cuantos.get(n)||0)===1?'1 equipo':(cuantos.get(n)||0)+' equipos'))}" data-nt>${ficha(P[n],q?34:40,!!P[n].of)}<span>${esc(P[n].e)}</span><small>${(cuantos.get(n)||0).toLocaleString(loc())}</small></button>`).join('')}</div>`:''
+ z.innerHTML=S.length&&L.length!==1||q&&S.length?`<small>${q?'Toca para añadirlo a la búsqueda':f.pks.length?'Suelen ir con':'Los más usados: toca uno o varios'}</small><div role="group" aria-label="${q?'Sugerencias':f.pks.length?'Suelen ir con':'Los más usados'}">${S.map(n=>`<button data-sug="${esc(n)}" aria-label="${esc(P[n].e)}${equiposListos?', '+esc(tr((cuantos.get(n)||0)===1?'1 equipo':(cuantos.get(n)||0)+' equipos')):''}" data-nt>${ficha(P[n],q?34:40,!!P[n].of)}<span>${esc(P[n].e)}</span><small>${equiposListos?(cuantos.get(n)||0).toLocaleString(loc()):''}</small></button>`).join('')}</div>`:''
 }
 // Las propuestas se calculan sobre copias sin alterar la ficha ni los borradores.
 function propuestaEquipo(e){
@@ -2050,7 +2074,7 @@ function cifrasEquipo(x,base=false){
  const m=forma(x);
  return `<div class="cifras-eq"><small>${base?'Estadísticas base':'Estadísticas al nivel 50'}</small>${KE.map((k,j)=>`<span><small>${k}</small><b>${base?m.b[j]:stat(m,x,j)}${base?'':marcaNaturaleza(x,j)}</b></span>`).join('')}</div>`
 }
-function verEq(id,az){const e=EQ.find(x=>x.id===id),d=$('#dlg');if(!e){toast('Ese equipo ya no está en la lista.');if(/^#eq-/.test(location.hash))try{history.replaceState(null,'','#copiar')}catch{}return}const n=a=>(a||[]).map(s=>e.m.find(x=>x.s===busca(s))).filter(Boolean).map(x=>`<div class="mini" data-nt>${fx(x,46)}${esc(nomx(x))}</div>`).join(''),L=e.m;
+function verEq(id,az){const e=EQ.find(x=>x.id===id),d=$('#dlg');if(!e&&!equiposListos&&!falloEquipos){const h=location.hash,tab=U.tab;toast('Cargando equipos…');conEquipos(()=>{if(location.hash===h&&U.tab===tab)verEq(id,az)});return}if(!e){toast(equiposListos?'Ese equipo ya no está en la lista.':'No se han podido cargar todos los equipos');if(/^#eq-/.test(location.hash))try{history.replaceState(null,'','#copiar')}catch{}return}const n=a=>(a||[]).map(s=>e.m.find(x=>x.s===busca(s))).filter(Boolean).map(x=>`<div class="mini" data-nt>${fx(x,46)}${esc(nomx(x))}</div>`).join(''),L=e.m;
  if(e.arch){
   $('#dl').innerHTML=`<button id="z-c">Cerrar</button><h2>Archivo · Equipo antiguo o sin verificar</h2><h3>${esc(e.nombre)}</h3><p>${esc(e.regulacion||PEND)} · ${esc(e.fecha||PEND)}</p><pre style="white-space:pre-wrap">${esc(e.equipo)}</pre>`;
   $('#z-c').onclick=()=>d.close();if(!d.open)d.showModal();entraFicha(id);return
@@ -2114,7 +2138,7 @@ function entraFicha(id){
 addEventListener('popstate',e=>{
  if(!arrancada)return;
  const id=e.state?.ficha,d=$('#dlg');
- if(id){if(!d.open&&EQ.some(x=>x.id===id))verEq(id)}
+ if(id){if(!d.open)buscaEquipo(id,()=>{if(history.state?.ficha===id&&!d.open)verEq(id)})}
  else if(d.open&&!/^#eq-/.test(location.hash))$$('dialog[open]').forEach(x=>x.close())   // también la hoja de torneo, si está encima
 });
 // ---------- novedades ----------
@@ -2811,7 +2835,7 @@ const TIT={combates:'Combates',ranked:'Ranked',practica:'Practicar contra la má
  // Apartados dentro de otra sección: la pestaña del navegador dice el nombre del apartado.
  partidas:'Tus partidas',estadisticas:'Estadísticas',coach:'Coach IA',evolucion:'Evolución',almacen:'Almacenamiento',cruces:'Tabla de cruces',chat:'Ayuda para tu equipo',copypaste:'Importar y exportar',calendario:'Torneos',noticias:'Noticias',videos:'Vídeos',paises:'Por países',usados:'Los más usados',pokedex:'Pokédex',tipos:'Tabla de tipos',velocidades:'Velocidades'};
 const zona=()=>ZO[U.tab],vacia=()=>{const s=$('#s-'+U.tab),z=$(zona());return !s.classList.contains('on')||!z.childElementCount};
-function pintaTab(){if(!M){$(zona()).innerHTML='<div class="box vacio" role="status"><h2>Cargando…</h2><p>Los datos tardan unos segundos la primera vez.</p></div>';return}try{V[U.tab]()}catch(e){console.error(e);['a','d','f2','bo','chat','res','det','fc'].forEach(k=>delete U[k]);U.f2=null;U.def=[];try{V[U.tab]()}catch(e2){console.error(e2);$(zona()).innerHTML=`<div class="box vacio"><h2>Este apartado no se ha podido abrir</h2><p>El resto de la página sigue funcionando.</p><button class="go" id="z-r">Reintentar</button><a class="bt" href="contacto.html">Avisar de este fallo</a><small data-nt>${esc(e2?.message||e2)}</small></div>`;$('#z-r').onclick=()=>ir(U.tab,1)}}}
+function pintaTab(){if(!M){$(zona()).innerHTML='<div class="box vacio" role="status" data-espera><h2>Cargando…</h2><p>Los datos tardan unos segundos la primera vez.</p></div>';return}if(!equiposListos&&esperaEq()){$(zona()).innerHTML=`<div class="box vacio" role="status" data-espera><h2>${falloEquipos?'No se han podido cargar todos los equipos':'Cargando equipos…'}</h2>${falloEquipos?'<button class="go" data-reintenta>Reintentar</button>':''}</div>`;return}$('[data-espera]',$(zona()))?.remove();try{V[U.tab]()}catch(e){console.error(e);['a','d','f2','bo','chat','res','det','fc'].forEach(k=>delete U[k]);U.f2=null;U.def=[];try{V[U.tab]()}catch(e2){console.error(e2);$(zona()).innerHTML=`<div class="box vacio"><h2>Este apartado no se ha podido abrir</h2><p>El resto de la página sigue funcionando.</p><button class="go" id="z-r">Reintentar</button><a class="bt" href="contacto.html">Avisar de este fallo</a><small data-nt>${esc(e2?.message||e2)}</small></div>`;$('#z-r').onclick=()=>ir(U.tab,1)}}}
 let arrancada=false;const repasa=()=>{if(arrancada&&!document.hidden&&!$('dialog[open]')&&vacia())ir(U.tab,1)};
 const pantalla7=matchMedia('(max-width:759px)');
 const movil7=()=>pantalla7.matches&&!['directos','panel'].includes(U.tab);
@@ -2906,10 +2930,89 @@ function datosWeb(){destacados7=null;const N=NV,lis=x=>Array.isArray(x)?x:[];mal
  VID=lis(N.videos).filter(v=>v?.titulo&&vale(v.enlace)&&!v.enlace.includes(destacadoId)).map(v=>({...v,pais:v.pais||NV.canales?.find(x=>x.nombre===v.canal)?.pais||paisCanal[v.canal]||''})).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
  VID.unshift(destacado);
  CAL={rev:dia0(N.torneosRevisado),fu:lis(N.torneosFuentes).filter(f=>vale(f[1])),ev:lis(N.torneos).filter(e=>e?.nombre&&!isNaN(new Date(e.fecha))&&vale(e.enlace)).map(e=>({ti:CA_T[e.tipo]?e.tipo:'online',n:e.nombre,o:e.organiza,t:e.fecha,fin:e.fin,lu:e.lugar,pais:e.pais||'',es:e.inscripcion,ins:e.abre,cierre:Number.isFinite(Date.parse(e.cierre))?e.cierre:'',nacional:e.nacional,p:e.premio,j:e.apuntados,idi:e.idioma,eu:e.europa,of:e.oficial||e.tipo==='oficial',url:e.enlace}))};
- const vis=new Set;EQ=lis(window.EQUIPOS).filter(e=>e?.id&&!vis.has(e.id)&&vis.add(e.id)).map(conFichaPublicada).map(preparaEq);juntaRepetidos(EQ);M.equipos=EQ.filter(e=>!e.arch);
+ // Para abrir basta con los equipos que se ven primero. El resto llega con traeEquipos()
+ const pide=urgentes();ponEquipos(unicos(lis(window.EQUIPOS)).map((e,i)=>[e,i]).filter(([e])=>e.codigo||e.video||e.archivado||e.regulacion!==M.reg||pide.has(e.id)||String(e.equipo).split('EVs:').length>6).map(([e,i])=>preparaEq(e,i)));
+}
+// ---------- equipos por partes ----------
+// Abrir la página no espera a los miles de equipos: primero los que tienen ID, vídeo o todos los datos, y los que hagan falta por un enlace o por lo guardado
+let equiposListos=false,falloEquipos=false,hechosEquipos=0,esperanEquipos=[];
+const unicos=L=>{const vis=new Set;return L.filter(e=>e?.id&&!vis.has(e.id)&&vis.add(e.id))};
+const urgentes=()=>new Set([...lista4('catalogo'),...ls.g('teams',[]).flatMap(t=>[t?.borrador,t?.com]),history.state?.ficha,/^#eq-/.test(location.hash)&&decodeURIComponent(location.hash.slice(4))].filter(Boolean));
+function ponEquipos(L){
+ EQ=L;M.equipos=EQ.filter(e=>!e.arch);destacados7=null;
  const conVideo=M.equipos.filter(e=>e.video);
  for(const v of VID)v.equipos=conVideo.filter(e=>e.video===v.enlace);
- PL=M.equipos.filter(e=>e.pes)}
+ PL=M.equipos.filter(e=>e.pes)
+}
+// Hace algo cuando estén todos. Si ya están, al momento
+const conEquipos=fn=>{if(equiposListos)fn();else esperanEquipos.push(fn)};
+const buscaEquipo=(id,fn)=>{if(EQ.some(e=>e.id===id))fn();else conEquipos(()=>EQ.some(e=>e.id===id)&&fn())};
+// Deja respirar a la página entre tanda y tanda. Con setTimeout, en segundo plano iría a una por segundo
+const respiro=()=>new Promise(ok=>{const c=new MessageChannel;c.port1.onmessage=()=>{c.port1.close();ok()};c.port2.postMessage(0)});
+let trayendo=false;
+async function traeEquipos(){
+ if(trayendo||equiposListos)return;
+ trayendo=true;falloEquipos=false;avanceCo();
+ try{
+  let partes;
+  try{partes=await EquiposPartes.trae()}catch{await new Promise(ok=>setTimeout(ok,3000));partes=await EquiposPartes.trae()}
+  window.FICHAS_PUBLICADAS={...window.FICHAS_PUBLICADAS,...partes.detalles};
+  const crudos=unicos(EquiposPartes.junta(window.EQUIPOS||[],partes,window.EQUIPOS_FIJOS)),L=[];
+  await respiro();
+  for(let i=0,t=performance.now(),dicho=t;i<crudos.length;i++){
+   L.push(preparaEq(conFichaPublicada(crudos[i]),i));
+   if(performance.now()-t>(document.hidden?100:24)){if(performance.now()-dicho>400){hechosEquipos=(i+1)/crudos.length;avanceCo();dicho=performance.now()}await respiro();t=performance.now()}
+  }
+  juntaRepetidos(L);ponEquipos(L);equiposListos=true
+ }catch(e){console.error(e);falloEquipos=true;trayendo=false;avanceCo();if(esperaEq())ir(U.tab,1);return}
+ trayendo=false;
+ // Los guardados de antes que dependían de un equipo que aún no estaba
+ if(teams.some(t=>!t.rev))alLibre(()=>{for(const t of teams)if(!t.rev){
+  const v=valida(t);
+  // Los mismos objetos de antes: puede haber un equipo abierto que los esté usando
+  if(v.mons.length===t.mons.length){v.mons.forEach((x,i)=>{const o=t.mons[i];for(const k of Object.keys(o))delete o[k];Object.assign(o,x)});v.mons=t.mons}
+  Object.assign(t,v)
+ }});
+ const L=esperanEquipos;esperanEquipos=[];
+ llegaronEquipos();
+ for(const fn of L)try{fn()}catch(e){console.error(e)}
+}
+let tocada=false;for(const e of ['pointerdown','wheel','keydown','touchstart'])addEventListener(e,()=>{tocada=true},{passive:true,capture:true});
+let yPendiente=0;
+// Pone al día lo que se está viendo, sin mover la página a quien está leyendo
+function llegaronEquipos(){
+ if(!arrancada)return;
+ if(U.tab==='copiar'){
+  if(!$('#res-co'))return;
+  const antes=$$('#res-co .verCo').map(b=>b.dataset.pl).join(),y=scrollY,leyendo=tocada&&$('.cabeCo').getBoundingClientRect().top<0;
+  // Al leer la lista, la primera tarjeta se queda donde estaba aunque cambie lo de arriba
+  const alto=()=>$('#res-co').firstElementChild?.getBoundingClientRect().top||0,a0=alto(),fija=()=>scrollBy({top:alto()-a0,behavior:'instant'});
+  opcionesCo();avanceCo();
+  if(leyendo&&visiblesCo().map(e=>e.id).join()!==antes){fija();toast('Ya están todos los equipos','Actualizar la lista',()=>{if($('#res-co')){pintaCo();$('.cabeCo').scrollIntoView({block:'start'})}});return}
+  pintaCo();if(leyendo)fija();else scrollTo(0,!tocada&&yPendiente||y);return
+ }
+ // Donde solo había un aviso no hay nada que perder
+ if(esperaEq())return void ir(U.tab,1);
+ // Estas pestañas cuentan o enseñan equipos. Se vuelven a pintar con sus desplegables como estaban
+ const tab=U.tab;
+ if(['torneos','tablas','equipo'].includes(tab))alLibre(()=>{
+  // Con algo escrito no se toca: se pondrá al día la próxima vez que se abra
+  if(U.tab!==tab||$$('textarea,input',$(zona())).some(x=>x.value!==x.defaultValue))return;
+  const z=zona(),abiertos=$$('details',$(z)).map(d=>d.open),y=scrollY;
+  // Solo la zona: ir() llevaría al apartado principal
+  clearInterval(reloj3);pintaTab();$$('details',$(z)).forEach((d,i)=>{if(abiertos[i])d.open=true});scrollTo(0,y)
+ })
+}
+// Espera a que no haya una ventana abierta ni nadie escribiendo. El margen deja terminar la pulsación que ha soltado el campo
+const libre=()=>!$('dialog[open]')&&!document.activeElement?.matches('textarea,input,select');
+let paraLuego=[];
+function alLibre(fn){if(libre())fn();else paraLuego.push(fn)}
+const sueltaLuego=()=>setTimeout(()=>{if(!paraLuego.length||!libre())return;const L=paraLuego;paraLuego=[];for(const fn of L)fn()},400);
+document.addEventListener('focusout',sueltaLuego);document.addEventListener('close',sueltaLuego,true);
+// Trabajan con todo el catálogo desde que se abren
+const ESPERA_EQ=new Set(['directos','ia','practica']);
+// En el directo de OBS no se enseña ningún aviso: los equipos vienen en el enlace
+const esperaEq=()=>ESPERA_EQ.has(U.tab)&&!RZ.classList.contains('solo-obs');
 function comprobarCiclo(){
  if(!ciclo.vigente||Date.now()>=ciclo.fin){
   document.documentElement.classList.remove('solo-obs','solo-mando','en-vivo');
@@ -2928,7 +3031,9 @@ async function ini(prev){try{const r=await fetch('juego/datos.json',{cache:'no-c
  iniciar4();
  const caduca=()=>{if(Date.now()>=ciclo.fin)location.reload();else setTimeout(caduca,Math.min(86400000,ciclo.fin-Date.now()+100))};
  caduca();addEventListener('pageshow',()=>{if(Date.now()>=ciclo.fin)location.reload()});
- if(prev?.U)Object.assign(U,prev.U);cab();pintaIdi();$('#idi').onchange=e=>idioma(e.target.value);const nv=(navigator.language||'es').toLowerCase().split('-')[0],lg=ls.g('lang',null),l0=IDI.some(i=>i[0]===lg)?lg:['es','ca','gl','eu'].includes(nv)?'es':({pt:'pt-BR',zh:'zh-TW'})[nv]||IDI.find(i=>i[0]===nv)?.[0]||'en';if(l0!=='es')await idioma(l0,1);const yCo=recuperaCo();pie();arrancada=true;ir(U.tab!=='inicio'?U.tab:decodeURI(location.hash.slice(1))||'inicio',1);if(U.tab==='copiar'){if(yCo&&!/^#eq-/.test(location.hash))scrollTo(0,yCo);const id=history.state?.ficha;if(id&&!$('dialog[open]')&&EQ.some(e=>e.id===id))verEq(id)}nube()}
+ if(prev?.U)Object.assign(U,prev.U);cab();pintaIdi();$('#idi').onchange=e=>idioma(e.target.value);const nv=(navigator.language||'es').toLowerCase().split('-')[0],lg=ls.g('lang',null),l0=IDI.some(i=>i[0]===lg)?lg:['es','ca','gl','eu'].includes(nv)?'es':({pt:'pt-BR',zh:'zh-TW'})[nv]||IDI.find(i=>i[0]===nv)?.[0]||'en';if(l0!=='es')await idioma(l0,1);const yCo=recuperaCo();pie();arrancada=true;ir(U.tab!=='inicio'?U.tab:decodeURI(location.hash.slice(1))||'inicio',1);if(U.tab==='copiar'){if(yCo&&!/^#eq-/.test(location.hash)){yPendiente=yCo;scrollTo(0,yCo)}const id=history.state?.ficha;if(id&&!$('dialog[open]'))buscaEquipo(id,()=>{if(history.state?.ficha===id&&!$('dialog[open]'))verEq(id)})}nube();
+ // Primero se pinta la pantalla y luego se piden los demás equipos
+ requestAnimationFrame(()=>setTimeout(traeEquipos));if(document.hidden)traeEquipos()}
 for(const e of ['pagehide','visibilitychange'])addEventListener(e,()=>{if(arrancada&&(e==='pagehide'||document.hidden))apuntaCo()});
 $('#cmp').onclick=()=>comparte('Entrenador Champions',BASE);$$('dialog').forEach(d=>{d.addEventListener('close',()=>{d.classList.remove('an');const z=$('#toast');if(d.contains(z))document.body.append(z);if(/^#eq-/.test(location.hash))try{history.replaceState(null,'','#copiar')}catch{}
  // Cerrada con el botón: se quita su entrada del historial, salvo que ya se haya ido a otro sitio

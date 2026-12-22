@@ -2509,3 +2509,7 @@ html:not(.solo-obs,.solo-mando,.en-vivo,.solo-panel,.presentacion) body[data-tab
 #res-co{display:grid;gap:10px;min-width:0}
 @media(max-width:759px){#cont #co .tarCo .accCo button{flex-direction:column;flex-wrap:nowrap}#co .grid:has(>.tarCo){grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:360px){.chipsCo{gap:4px}#co .chipsCo .tg{padding:6px 8px;font-size:13px;gap:4px}.accCo svg{width:14px;height:14px}#cont #co .tarCo .accCo button{font-size:12px}}
+/* Mientras llegan todos los equipos */
+#avance-co{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:14px;color:var(--mut)}
+#avance-co[hidden]{display:none}
+#avance-co progress{flex:1;min-width:90px;max-width:260px;height:6px;accent-color:var(--pri)}

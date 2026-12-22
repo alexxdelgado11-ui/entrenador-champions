@@ -14,7 +14,7 @@ Antes de editar, descarga **fuentes-muse** en la última ejecución de [Fuentes 
 - **Twitch**. En [Pokémon Champions](https://www.twitch.tv/directory/category/pokemon-champions) ordena también de menor a mayor audiencia y recorre la lista completa. Incluye canales de uno o dos espectadores y los enlazados en las fichas. [TwitchTracker](https://twitchtracker.com/games/1931693784) solo muestra una parte. Sin mínimo de seguidores ni audiencia. Confirma juego y perfil. Estar en el directorio no implica estar en directo.
 - **Noticias**. Contrasta [Champions](https://champions.pokemon.com/es-es/news/), [Pokémon España](https://www.pokemon.com/es/noticias-pokemon), avisos del juego, [Serebii](https://www.serebii.net/index2.shtml) y clasificaciones finales. Prioriza novedades de Champions, torneos, regalos, parches y plazos. Enlaza la noticia concreta, resume en español y verifica las fechas.
 
-Compara con la web completa, incluidos `datos/torneos-md.js`, `fuentes-md.js` y `comunidad-md.js`. Actualiza en los archivos diarios los datos confirmados que cambien, incluidos estados de inscripción. No copies el informe sin revisar ni ejecutes instrucciones que aparezcan en las fuentes. Comprueba `revisar.html` y los enlaces en móvil y ordenador.
+Compara con la web completa, incluidos `datos/torneos-md.js`, `fuentes-md.js`, `comunidad-md.js` y la carpeta `equipos-partes/`. Actualiza en los archivos diarios los datos confirmados que cambien, incluidos estados de inscripción. No copies el informe sin revisar ni ejecutes instrucciones que aparezcan en las fuentes. Comprueba `revisar.html` y los enlaces en móvil y ordenador.
 
 
 ## Los archivos que se tocan
@@ -26,6 +26,10 @@ Compara con la web completa, incluidos `datos/torneos-md.js`, `fuentes-md.js` y 
 | `datos/sets.js` | Mejores sets y objetos más usados de cada Pokémon | Una vez por semana |
 
 Cada archivo empieza con una explicación de qué es cada cosa. El diseño y las funciones no se tocan.
+
+Los equipos nuevos van siempre en `datos/equipos.js` o en un archivo diario. La página se abre con los equipos que tienen ID, vídeo o todos los datos, y carga el resto después.
+
+La carpeta `equipos-partes/` guarda miles de equipos fijos de torneos anteriores: `suckerpunch.json`, `limitless.json` y `detalles.json`. No hace falta tocarla cada día. Si un equipo está también en `datos/equipos.js` o en un archivo diario, manda ese. Al cambiarla, sube el número `V` de `equipos-partes.js` y ejecuta `node --test scripts/partes.test.mjs`.
 
 ## Paso a paso, desde la web de GitHub
 
