@@ -44,7 +44,7 @@ new MutationObserver(L=>{if(LG==='es')return;for(const m of L){if(m.type==='char
 let cambioIdioma=0;
 async function idioma(l,ini){const turno=++cambioIdioma;const x=extraL[l];if(l!=='es'&&!x&&!IDI.some(i=>i[0]===l))l='es';
  ORI??={e:D.mons.map(m=>m.e),M:Object.fromEntries(Object.entries(D.moves).map(([k,v])=>[k,[v.e,v.d]])),I:Object.fromEntries(Object.entries(D.items).map(([k,v])=>[k,[v.e,v.d]])),A:Object.fromEntries(Object.entries(D.abil).map(([k,v])=>[k,[v.e,v.d]])),T:Object.fromEntries(Object.entries(TY).map(([k,v])=>[k,v[0]])),N:Object.fromEntries(Object.entries(NT).map(([k,v])=>[k,v[0]])),K:[...KE]};
- let d={},n=null;if(l!=='es')try{const nf=x?'en':l;[d,n]=await Promise.all([x?x.d:fetch('juego/'+l+'.json?v=67').then(r=>r.json()),fetch('juego/nombres-'+nf+'.json').then(r=>r.json())])}catch{l='es';d={};n=null}
+ let d={},n=null;if(l!=='es')try{const nf=x?'en':l;[d,n]=await Promise.all([x?x.d:fetch('juego/'+l+'.json?v=68').then(r=>r.json()),fetch('juego/nombres-'+nf+'.json').then(r=>r.json())])}catch{l='es';d={};n=null}
  if(turno!==cambioIdioma)return;
  D.mons.forEach((m,i)=>{m.e=n?.P[m.n]||ORI.e[i];m.es=ORI.e[i]});for(const [O,q] of [[D.moves,'M'],[D.items,'I'],[D.abil,'A']])for(const k in O){const v=n?.[q][k]||ORI[q][k];O[k].e=v[0];O[k].d=v[1]||(n?'':ORI[q][k][1]);O[k].es=ORI[q][k][0]}
  const ut=l==='pt-BR'||x;for(const k in TY)TY[k][0]=ut?d[ORI.T[k]]||n.T[k]||k:n?.T[k]||ORI.T[k];for(const k in NT)NT[k][0]=n?.N[k]||ORI.N[k];KE.forEach((_,i)=>KE[i]=ut?d[ORI.K[i]]||n.S[K[i]]||ORI.K[i]:n?.S[K[i]]||ORI.K[i]);
@@ -949,7 +949,7 @@ function balanceEquipos(L){
  for(const f of resultados){
   const t=teams.find(t=>t.id===f.team),mons=f.mons||t?.mons.map(x=>x.s)||[];
   const clave=f.team||JSON.stringify([f.reg,f.nombre,[...mons].sort()]);
-  if(!grupos.has(clave))grupos.set(clave,{nombre:t?.name||f.nombre||'Equipo sin nombre',mons,n:0,g:0,e:0});
+  if(!grupos.has(clave))grupos.set(clave,{nombre:t?.name||f.nombre||tr('Equipo sin nombre'),mons,n:0,g:0,e:0});
   const fila=grupos.get(clave);
   fila.n++;if(f.res==='G')fila.g++;if(f.res==='E')fila.e++
  }
@@ -972,7 +972,7 @@ const combates8=async()=>(await Almacen.resumenes({})).map(r=>({id:r.turnos?'p'+
 async function mete8(l,si=1){
  let r;try{await versiona8(1);r=await Partidas.mete(l,{equipos:teams,auto:si!==1})}catch(e){console.error(e);if(si)toast(Almacen.aviso||'No se han podido guardar las partidas. Prueba otra vez.');return {nuevas:[],unidas:[],mal:1}}
  r.nuevas.forEach(f=>apunta8(f.p));const n=r.nuevas.length,u=r.unidas.length;
- if(si)toast((n?n===1?'Partida guardada':`${n} partidas nuevas`:u?u===1?'Partida actualizada':`${u} partidas actualizadas`:'No hay partidas nuevas')+(r.posibles?'. Revisa las posibles repetidas':''));return r
+ if(si)toast('<span>'+(n?n===1?'Partida guardada':`${n} partidas nuevas`:u?u===1?'Partida actualizada':`${u} partidas actualizadas`:'No hay partidas nuevas')+(r.posibles?'.</span> <span>Revisa las posibles repetidas.':'')+'</span>');return r
 }
 // Guarda la versión de los equipos que han cambiado. Se llama al salir del editor, no en cada toque
 async function versiona8(todos){const q=ls.g('ver-pend',{}),l=teams.filter(t=>todos||q[t.id]);if(!l.length)return;try{await Almacen.versiona(JSON.parse(JSON.stringify(l)),q);const z=ls.g('ver-pend',{});for(const k in q)if(z[k]===q[k])delete z[k];ls.s('ver-pend',z)}catch(e){console.error(e)}}
@@ -982,7 +982,7 @@ const abre8=id=>{const h=id?'#combate?p='+id:'#partidas';if(location.hash===h)re
 const SEC8={partidas:'Mis partidas',estadisticas:'Estadísticas',coach:'Coach IA',evolucion:'Evolución'};
 const barra8=()=>`<div class="seg co-sec" role="group" aria-label="Apartados de Partidas">${Object.entries(SEC8).map(([k,t])=>`<button data-sec="${k}" aria-pressed="${U.modo===k}">${t}</button>`).join('')}</div>`,ataBarra8=c=>$$('[data-sec]',c).forEach(b=>b.onclick=()=>ir(b.dataset.sec));
 let carga8=null;
-const cargaCoach=()=>carga8??=(async()=>{for(const a of ['coach-stats','coach-insights','coach-decisiones','coach-export','coach-datos','coach-prompts','coach-ui'])await new Promise((ok,mal)=>{const e=document.createElement('script');e.src=a+'.js?v=1';e.onload=ok;e.onerror=()=>{e.remove();mal(new Error(a))};document.head.append(e)});
+const cargaCoach=()=>carga8??=(async()=>{for(const a of ['coach-stats','coach-insights','coach-decisiones','coach-export','coach-datos','coach-prompts','coach-ui'])await new Promise((ok,mal)=>{const e=document.createElement('script');e.src=a+'.js?v=2';e.onload=ok;e.onerror=()=>{e.remove();mal(new Error(a))};document.head.append(e)});
  CoachDatos.inicia({J:{D,P,limpio},nom,mov,obj:k=>D.items[k]?.e||'',hab,nat:ntx,est:x=>x,golpe,velo,frecuentes4,aSet,elegido4,analiza:analiza8,idioma:()=>LG});
  CoachUI.inicia({D,P,U,ls,esc,nom,mov,obj:k=>D.items[k]?.e||'',hab,nat:ntx,ficha,toast,elige,opMon,nk,loc,tr,V_,TY,imT,copiar:alPorta,abre:abre8,ir,informe,equipos:()=>teams,reg:()=>M.reg,idioma:()=>nomL(),KE,mete:mete8,versiona:versiona8,
   // Una versión guardada vuelve a Mi equipo: sobre el mismo equipo o como uno aparte
