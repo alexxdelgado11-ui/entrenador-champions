@@ -8,6 +8,7 @@ import { criaturas, movimientos, habilidades, objetos, naturalezas, eficacia, ex
 const requerir = createRequire(import.meta.url)
 const id = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9]/g, '')
 const FORMATO = 'gen9championsvgc2026regmd'
+export const REGULACION = 'M-D'
 // Showdown con M-D (ver showdown-md/LEEME.md): la versión de npm todavía termina en M-B.
 const MD = requerir('./showdown-md')
 const { PRNG } = MD
