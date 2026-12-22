@@ -1,7 +1,11 @@
 name: Actualizar Ranked
 on:
   schedule:
-    - cron: '27 5 * * *'
+    - cron: '27 * * * *'
+  workflow_run:
+    workflows: ['Fuentes diarias de Muse']
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
   push:
     branches: [main]
@@ -25,8 +29,11 @@ jobs:
             git fetch --depth=1 origin refs/heads/estado-ranked
             git show FETCH_HEAD:ranked.json > ranked.json
           fi
-          node scripts/ranked.mjs
+      - run: node scripts/ranked.mjs
+        id: consulta
+        continue-on-error: true
       - name: Publicar solo las clasificaciones en estado-ranked
+        if: steps.consulta.outcome == 'success' || steps.consulta.outputs.parcial == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -38,3 +45,6 @@ jobs:
           git add -- ranked.json
           commit=$(git commit-tree "$(git write-tree)" "${parent[@]}" -m "Actualizar Ranked")
           git push origin "$commit:refs/heads/estado-ranked"
+      - name: Avisar si falta alguna fuente
+        if: steps.consulta.outcome == 'failure'
+        run: exit 1

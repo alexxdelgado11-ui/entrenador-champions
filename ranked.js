@@ -1,4 +1,6 @@
 async function verRanked(root,esc,icon,details){
+ clearTimeout(root.rankedTimer)
+ const session=root.rankedSession=Symbol()
  const remote='https://raw.githubusercontent.com/alexxdelgado11-ui/entrenador-champions/estado-ranked/ranked.json'
  const date=value=>new Date(value).toLocaleString('es-ES',{dateStyle:'short',timeStyle:'short'})
  const link=(url,label)=>/^https:\/\//.test(url)?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`:''
@@ -10,44 +12,72 @@ async function verRanked(root,esc,icon,details){
   return data
  }
  root.innerHTML='<div class="box" role="status">Cargando el Top 100…</div>'
- let data,key='showdown',reverse=true,only=false
- try{data=await load(remote).catch(()=>load('ranked.json'))}
+ let data,key='showdown',reverse=false,only=false,backup=false
+ try{data=await load(remote).catch(()=>{backup=true;return load('ranked.json')})}
  catch{
+  if(session!==root.rankedSession)return
   root.innerHTML='<div class="box">No se pudo cargar el ranking. <button>Reintentar</button></div>'
   root.querySelector('button').onclick=()=>verRanked(root,esc,icon,details)
   return
  }
- const seasons=['champions','previous'].filter(k=>data[k]?.rows.some(r=>r.team))
+ if(session!==root.rankedSession)return
+ const available=()=>['champions','previous'].filter(k=>data[k]?.rows.length)
+ let seasons=available()
+ async function refresh(){
+  if(session!==root.rankedSession||!root.closest('.on'))return
+  const busy=()=>document.hidden||q('details[open]')||q('input:focus')
+  try{
+   if(busy())return
+   const next=await load(remote)
+   if(session!==root.rankedSession||!next[key]?.rows.length||busy())return
+   if(!backup && next.showdown.updated<data.showdown.updated)return
+   if(!backup && JSON.stringify(next)===JSON.stringify(data)){
+    q('[data-status]').textContent='Revisión cada hora'
+    return
+   }
+   const term=q('input').value
+   data=next
+   backup=false
+   seasons=available()
+   if(!data[key].rows.some(r=>r.team))only=false
+   render(term)
+  }catch{
+   if(session===root.rankedSession)q('[data-status]').textContent='Sin conexión · Últimos datos disponibles'
+  }finally{
+   if(session===root.rankedSession)root.rankedTimer=setTimeout(refresh,300000)
+  }
+ }
  const q=s=>root.querySelector(s)
- function render(){
+ function render(term=''){
   const board=data[key],sd=key==='showdown',count=board.rows.filter(r=>r.team).length
   const tab=(k,title)=>`<button data-board="${k}" aria-pressed="${key===k}">${title}</button>`
   root.innerHTML=`<div class="box rk-top">
    <h2>Ranked · Top 100</h2>
    ${seasons.length?`<div class="rk-tabs">${tab('showdown','Showdown')}${tab(sd?seasons[0]:key,'Champions')}</div>`:'<strong>Showdown</strong>'}
    <strong>Dobles · ${sd?'VGC M-D · BO1':'Temporada M-'+board.season+(key==='previous'?' · Final':'')}</strong>
-   <small>Actualizado el ${date(board.updated)} · Revisión diaria</small>
-   <div>${sd?'Equipos vistos en la última repetición pública clasificatoria disponible. Pueden haber cambiado.':count+' equipos verificados del Top 100. Solo se muestran los puestos con equipo publicado.'}</div>
+   <small>Actualizado el ${date(board.updated)} · <span data-status>${backup?'Copia de respaldo':'Revisión cada hora'}</span></small>
+   <div>${sd?'Equipos vistos en la última repetición pública clasificatoria disponible. Pueden haber cambiado.':count+' equipos públicos del Top 100.'}</div>
    ${!sd&&seasons.length>1?`<div class="rk-tabs">${tab('champions','Actual · M-'+data.champions.season)}${tab('previous','Final M-'+data.previous.season+' · '+data.previous.rows.filter(r=>r.team).length+' equipos')}</div>`:''}
-   <small>${link(board.url,sd?'Pokémon Showdown':'バトルデータベース チャンピオンズ')}${!sd&&count?' · '+link('https://poch.ms/en/leaderboard','poch.ms'):''}</small>
+   <small>${link(board.url,sd?'Pokémon Showdown':'バトルデータベース チャンピオンズ')}${!count?' · '+link('https://poch.ms/en/leaderboard','poch.ms'):''}</small>
    <input type="search" aria-label="Buscar en el ranking" placeholder="${count?'Jugador, puesto o Pokémon':'Jugador o puesto'}">
-   <div class="row"><button id="rk-order" aria-label="Invertir orden"></button>${sd&&count?`<button id="rk-only">Con equipo (${count})</button>`:''}</div>
+   <div class="row"><button id="rk-order" aria-label="Invertir orden"></button>${count?`<button id="rk-only">Con equipo (${count})</button>`:''}</div>
   </div><div class="rk-list"></div>`
   root.querySelectorAll('[data-board]').forEach(b=>b.onclick=()=>{key=b.dataset.board;only=false;render()})
+  q('input').value=term
   q('input').oninput=list
   q('#rk-order').onclick=()=>{reverse=!reverse;list()}
-  if(sd&&count)q('#rk-only').onclick=()=>{only=!only;list()}
+  if(count)q('#rk-only').onclick=()=>{only=!only;list()}
   list()
  }
  function list(){
   q('#rk-order').textContent=reverse?'100 → 1':'1 → 100'
   q('#rk-only')?.setAttribute('aria-pressed',String(only))
   const term=q('input').value.trim().toLowerCase()
-  const rows=data[key].rows.filter(r=>((key==='showdown'&&!only)||r.team)&&(/^#?\d+$/.test(term)?r.rank===Number(term.replace('#','')):[r.name,...(r.team?.mons||[])].some(n=>n.toLowerCase().includes(term))))
+  const rows=data[key].rows.filter(r=>(!only||r.team)&&(/^#?\d+$/.test(term)?r.rank===Number(term.replace('#','')):[r.name,...(r.team?.mons||[])].some(n=>n.toLowerCase().includes(term))))
   if(reverse)rows.reverse()
   q('.rk-list').innerHTML=rows.map(({rank,name,score,team})=>{
    const player=`<div class="rk-player"><b>#${rank}</b><strong data-nt>${esc(name)}</strong><span>${score.toLocaleString('es-ES',{minimumFractionDigits:key==='showdown'?0:3})} ${key==='showdown'?'Elo':'pts'}</span></div>`
-   if(!team)return `<div class="rk-line">${player}${key==='showdown'?'<small>Sin equipo público</small>':''}</div>`
+   if(!team)return `<div class="rk-line">${player}<small>Sin equipo público</small></div>`
    return `<details class="rk-line" data-rank="${rank}"><summary>${player}<span class="rk-six">${team.mons.map(n=>`<span title="${esc(n)}">${icon(n)||'?'}</span>`).join('')}</span><span class="rk-open">Equipo</span></summary>
     ${link(team.url,team.date?'Ver partida · '+date(team.date):'Informe del equipo')}
     <div class="rk-info"></div></details>`
@@ -63,4 +93,5 @@ async function verRanked(root,esc,icon,details){
   })
  }
  render()
+ root.rankedTimer=setTimeout(refresh,300000)
 }
