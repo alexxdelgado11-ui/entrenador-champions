@@ -11,12 +11,7 @@ ALTER TABLE combates ADD CONSTRAINT combates_modo CHECK (liga IN ('personalizado
 ALTER TABLE salas DROP CONSTRAINT IF EXISTS salas_modo;
 ALTER TABLE salas ADD CONSTRAINT salas_modo CHECK (liga IN ('personalizado','aleatorio','tipo','megas'));
 CREATE INDEX IF NOT EXISTS top_por_modo ON clasificaciones(liga, temporada, elo DESC, victorias DESC, usuario);
--- Las tablas siguen cerradas: solo entra el servidor, que es su dueño.
-DO $$ DECLARE t text; BEGIN
-  FOR t IN SELECT tablename FROM pg_tables WHERE schemaname = 'arena' LOOP
-    EXECUTE format('ALTER TABLE arena.%I ENABLE ROW LEVEL SECURITY', t);
-  END LOOP;
-END $$;
+-- Las tablas siguen cerradas para la web. El servidor entra con su propio usuario (ec_combates), al que aquí no se le cambia nada.
 REVOKE ALL ON SCHEMA arena FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON ALL TABLES IN SCHEMA arena FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON ALL SEQUENCES IN SCHEMA arena FROM PUBLIC, anon, authenticated;

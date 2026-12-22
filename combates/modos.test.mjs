@@ -72,6 +72,9 @@ test('la migración 002 no pierde nada, se puede repetir y deja las tablas cerra
   t.after(() => db.close())
   await db.exec('CREATE ROLE anon; CREATE ROLE authenticated; CREATE SCHEMA auth; CREATE TABLE auth.users(id UUID PRIMARY KEY);')
   await db.exec(leer('./001.sql'))
+  // Como en Supabase: el servidor entra con un usuario con permisos justos que no es el dueño de las tablas.
+  await db.exec(`CREATE ROLE ec_combates; GRANT USAGE ON SCHEMA arena TO ec_combates;
+    GRANT SELECT,INSERT,UPDATE,DELETE ON ALL TABLES IN SCHEMA arena TO ec_combates;`)
   await db.exec(`INSERT INTO auth.users SELECT gen_random_uuid() FROM generate_series(1,2);
     INSERT INTO arena.usuarios(cuenta,nombre,avatar,visto) SELECT id,'Ana'||row_number() OVER(),'red',0 FROM auth.users;
     INSERT INTO arena.temporadas VALUES('2026-12',0);
@@ -88,7 +91,10 @@ test('la migración 002 no pierde nada, se puede repetir y deja las tablas cerra
   assert.equal(await foto(), antes)
   assert.deepEqual((await db.query('SELECT id FROM arena.versiones ORDER BY id')).rows, [{ id: 1 }, { id: 2 }])
   await assert.rejects(db.query("INSERT INTO arena.clasificaciones(temporada,liga,usuario) VALUES('2026-12','otro',1)"), /clasificaciones_modo/)
-  assert((await db.query("SELECT bool_and(rowsecurity) r FROM pg_tables WHERE schemaname='arena'")).rows[0].r)
+  await db.exec('SET ROLE ec_combates')
+  assert.equal((await db.query('SELECT * FROM arena.clasificaciones')).rows.length, 3)
+  await db.query("INSERT INTO arena.clasificaciones(temporada,liga,usuario) VALUES('2026-12','megas',1)")
+  await db.exec('RESET ROLE')
   for (const rol of ['anon', 'authenticated']) {
     await db.exec('SET ROLE ' + rol)
     await assert.rejects(db.query('SELECT * FROM arena.usuarios'), /permission denied/)

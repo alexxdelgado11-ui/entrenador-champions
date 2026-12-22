@@ -21,7 +21,7 @@ El catálogo de combates sale de los datos reales de Pokémon Champions de la p�
 
 [001.sql](../combates/001.sql) crea el esquema privado arena. usuarios referencia auth.users. equipos conserva fichas y miembros enlaza a criaturas, objetos, habilidades y tecnicas con movimientos. amistades guarda solicitudes y aceptaciones. salas guarda búsquedas incluso privadas. activos limita cada cuenta a una serie. combates conserva estado interno y resultado. turnos y repeticiones contienen la secuencia pública. temporadas y clasificaciones se relacionan por mes, liga y usuario. Nunca servir el contenido interno de combates. Las migraciones posteriores deben añadir una versión sin sustituir el esquema.
 
-[002.sql](../combates/002.sql) añade los modos. No mueve ni borra filas: el Elo que ya había estaba en personalizado, que es Clasificatorio. Limita `liga` a los cuatro valores, añade el índice del Top 100 y activa la seguridad por filas sin reglas, así que aunque alguien publicase el esquema nadie leería nada.
+[002.sql](../combates/002.sql) añade los modos. No mueve ni borra filas: el Elo que ya había estaba en personalizado, que es Clasificatorio. Limita `liga` a los cuatro valores y añade el índice del Top 100. En Supabase el servidor entra con el usuario `ec_combates`, que no es dueño de las tablas: si una migración crea tablas o activa seguridad por filas, hay que darle permiso a ese usuario o el servidor se queda fuera.
 
 ## Motor y regulación
 
