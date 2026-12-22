@@ -2040,10 +2040,8 @@ footer p{margin:0}
 /* Inicio en móvil: solo los botones grandes. Ranked es uno más; el resto está en Más. */
 @media(max-width:759px){
  body[data-tab=inicio] #bloques7{display:none}
- #in .pc7 a.rankedInicio{display:inline-flex;background:#ff986b;color:#290e26;border:2px solid #aa3715;font-weight:800;box-shadow:0 3px 0 #aa3715;min-height:48px;min-width:0;padding:7px;font-size:13px;text-align:center}
+ #in .pc7 a.rankedInicio{display:inline-flex;grid-column:1/-1;background:#ff986b;color:#290e26;border:2px solid #aa3715;font-weight:800;box-shadow:0 3px 0 #aa3715;min-height:48px;min-width:0;padding:7px;font-size:13px;text-align:center}
  #in .pc7 a.rankedInicio:hover{background:#ffb08a}
- #in .pc7{grid-template-columns:1fr 1fr}
- #in .pc7 a[href="#panel"]{order:1;grid-column:1/-1}
 }
 @media(min-width:760px){#ma .soloMovil{display:none}}
 /* ID guardado en Mi equipo */
