@@ -3340,6 +3340,8 @@
  "¿Borrar esta partida?": "Eliminare questa lotta?",
  "Partida guardada": "Lotta salvata",
  "{} partidas nuevas": "{} nuove lotte",
+ "Las partidas del lector ya están en «Mis partidas»": "Le lotte del lettore sono già in «Le mie lotte»",
+ "El lector todavía no ha guardado ninguna partida": "Il lettore non ha ancora salvato nessuna lotta",
  "No hay partidas nuevas": "Nessuna nuova lotta",
  "Tu lector es antiguo. Descárgalo otra vez en «Ver daño en directo OBS».": "Il lettore non è aggiornato. Scaricalo di nuovo dal pannello dei danni in diretta di OBS.",
  "Ese enlace no trae ninguna partida.": "Il link non contiene lotte.",

@@ -166,3 +166,22 @@ test('la parálisis cambia quién va antes; la Toxisfera y la Baya Ziuela tambi�
  assert.equal(v(),'el');c.foto('¡El Regieleki rival está paralizado! ¡Quizás no se pueda mover!');c.menu();assert.match(c.p.escena(),/pa-st-par">Paralizado <small>Vel ×½</);
  c.foto('',{cartel:['Toxisfera','Zangoose',0]});assert.equal(c.E.yo[0].st,'tox');c.foto();c.foto('',{cartel:['Baya Ziuela','Regieleki',1]});assert.equal(c.E.riv.find(r=>r?.s==='Regieleki').st,'')
 });
+
+// Del combate de Alex del 22 de diciembre de 2026
+const RARO='¡Farigiraf ha usado Espacio Raro!',ALTERA='¡Farigiraf ha alterado las dimensiones!';
+test('elegir sustituto no cuenta como otro turno: Espacio Raro no se acaba antes de tiempo',()=>{
+ const c=nuevo([FAR,INC],[LAT,GRI]);c.turno(RARO,ALTERA,'');assert.equal(c.E.turno,2);
+ c.foto('¡El Latias rival ha usado Psíquico!');c.yo[1]=['Incineroar',0,202];c.foto('¡Incineroar se ha debilitado!');c.yo=[FAR,null];c.riv=[null,null];
+ for(let k=0;k<4;k++)c.foto('',{sustituto:true,rotulo:['Espacio Raro','3/5']});assert.equal(c.E.turno,2,'todavía no ha empezado el turno');
+ c.riv=[LAT,GRI];c.foto('¡Adelante, Camerupt!');c.yo=[FAR,['Camerupt',100,175]];c.foto();c.menu();assert.equal(c.E.turno,3);assert.equal(c.E.raro,1);
+ c.turno('¡El Latias rival ha usado Protección!','');assert.equal(c.E.turno,4);c.turno('¡El Latias rival ha usado Psíquico!','');assert.equal(c.E.turno,5);assert.equal(c.E.raro,1,'es su último turno y sigue activo');assert.match(c.p.escena(),/Espacio Raro · 1 turno</)
+});
+test('«Se han restaurado las dimensiones alteradas» quita Espacio Raro, no lo pone',()=>{
+ const c=nuevo([FAR,INC],[LAT,GRI]);c.turno(RARO,ALTERA,'');assert.equal(c.E.raro,1);c.turno('¡El Latias rival ha usado Protección!','','Se han restaurado las dimensiones alteradas.','');assert.equal(c.E.raro,null);
+ c.foto('Se han restaurado las dimensiones alteradas.');assert.equal(c.E.raro,null)
+});
+test('manda el rótulo del juego: con «1/5» le queda un turno, aunque el panel lo diera por acabado',()=>{
+ for(const n of ['1/5','l/5','I/5','115','1/S']){const c=nuevo([FAR,INC],[LAT,GRI]);c.turno(RARO,ALTERA,'');c.E.turno=5;c.E.movido=true;c.menu();assert.equal(c.E.raro,null,'mal contado');
+  c.menu({rotulo:'Espacio Raro'});assert.equal(c.E.turno-c.E.raro,4,'sin leer el número');c.menu({rotulo:['Espacio Raro',n]});assert.equal(c.E.turno-c.E.raro,4,n);assert.match(c.p.escena(),/Espacio Raro · 1 turno</);assert.notEqual(c.p.jugada().j.find(a=>a.u===0).k,'trickroom')}
+ const c=nuevo([FAR,INC],[LAT,GRI]);c.turno(RARO,ALTERA,'');c.menu({rotulo:['Espacio Raro','2/5']});assert.equal(c.E.turno-c.E.raro,3)
+});

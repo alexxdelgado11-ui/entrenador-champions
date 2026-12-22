@@ -628,8 +628,8 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
  }
  // Arriba a la izquierda el juego va diciendo los efectos del campo y, en «Info Pokémon», sus turnos: «Sol 4/5». Con «/8» lleva Refleluz seguro
  function rotulo(L){
-  const z=L.filter(l=>vale(l,280,900,45,95)),m=/(\d)\s*\/\s*([458])\b/.exec(z.map(l=>l.t).join(' '));if(!m||E.movido)return;
-  const t=z.map(l=>l.t).join(' '),[q,de8]=[+m[1],+m[2]];if(q<1||q>de8)return;const ini=(E.turno||0)-(de8-q);
+  const z=L.filter(l=>vale(l,280,900,45,95)),m=/(?:^|\s)([1-8Il|])\s*[\/\\|Il1]\s*([458S])(?=[\s.,]|$)/.exec(z.map(l=>l.t).join(' '));if(!m||E.movido)return;   // el lector confunde «1/5» con «l/5» o «115»
+  const t=z.map(l=>l.t).join(' '),[q,de8]=[+m[1]||1,+m[2]||5];if(q<1||q>de8)return;const ini=(E.turno||0)-(de8-q);
   const [cv]=deRotulo(t);
   if(cv){const p=E.campo[PONE[cv][0]];if(p?.v!==cv||de8===4)return;
    if(de8===5){p.t=ini;p.x=0;p.d=5}else if((p.ocho=(p.ocho||0)+1)>1){p.t=ini;p.x=0;if(luz(p)!==1){delete p.d;tieneLuz(p)}}return}   // el 5 y el 8 se confunden: el 8 se lee dos veces
@@ -719,16 +719,17 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
   E.viento??=[null,null];
   if(/viento/i.test(t)&&/sopla/i.test(t)){if(/dejado/i.test(t))E.viento[n]=null;else{deduce('tailwind',[n]);E.viento[n]??=E.turno||0}return true}
   if(/\bgravedad\b/i.test(t)){if(/normal|disip|desapar|termin/i.test(t))E.grav=null;else{if(E.grav==null)deduce('gravity',[0,1]);E.grav??=E.turno||0}return true}
-  if(/dimensi/i.test(t)){if(/normal/i.test(t))E.raro=null;else{if(E.raro==null)deduce('trickroom',[0,1]);E.raro??=E.turno||0}return true}
+  if(/dimensi/i.test(t)){if(/normal|restaur/i.test(t))E.raro=null;else{if(E.raro==null)deduce('trickroom',[0,1]);E.raro??=E.turno||0}return true}
   return false
  }
+ // El menú del turno lleva «Historial» e «Info Pokémon» a media altura. Al elegir sustituto, «Info Pokémon» sale arriba o abajo del todo, y ese turno aún no ha acabado
+ const menuDe=L=>L.some(l=>l.y>300&&l.y<600&&/historial|info pok/i.test(l.t));
  function nuevoTurno(L){
-  // El turno empieza en el menú de abajo. La ficha de los Pokémon, con «Info Pokémon» arriba, también sale al elegir sustituto
-  let nuevoT=false;cierra();E.turno??=0;E.viento??=[null,null];if((E.movido||!E.turno)&&L.some(l=>l.y>300&&/historial|info pok/i.test(l.t))){E.turno++;E.movido=false;nuevoT=true;E.prev=E.turno>1?{act:E.alto||E.act,hizo:E.hizo||[]}:null;E.hizo=[];gastaPantallas();sospecha();gastaCampo();E.ciego=false}
+  let nuevoT=false;cierra();E.turno??=0;E.viento??=[null,null];if((E.movido||!E.turno)&&menuDe(L)){E.turno++;E.movido=false;nuevoT=true;E.prev=E.turno>1?{act:E.alto||E.act,hizo:E.hizo||[]}:null;E.hizo=[];gastaPantallas();sospecha();gastaCampo();E.ciego=false}
   if(!E.movido)E.alto=E.act.map(a=>[...a]);   // quién estaba al elegir: los únicos que pueden atacar en el turno
   for(const c in E.campo)E.campo[c].t=Math.min(E.campo[c].t,E.turno);
-  E.viento=E.viento.map(v=>v!=null&&E.turno-v>=4?null:v);if(E.raro!=null&&E.turno-E.raro>=5)E.raro=null;if(E.grav!=null&&E.turno-E.grav>=5)E.grav=null;
-  if(E.raro==null&&L.some(l=>vale(l,290,700,45,95)&&/espacio\s*raro/i.test(l.t)))E.raro=E.turno;
+  E.viento=E.viento.map(v=>v!=null&&E.turno-v>=4?null:v);if(E.raro!=null&&E.turno-E.raro>=5){E.raro=null;E.fueRaro=E.turno}if(E.grav!=null&&E.turno-E.grav>=5)E.grav=null;
+  if(E.raro==null&&L.some(l=>vale(l,290,700,45,95)&&/espacio\s*raro/i.test(l.t)))E.raro=E.fueRaro===E.turno?E.turno-4:E.turno-(E.turno>1&&!E.movido?1:0);   // si se acaba de dar por terminado, es el de antes en su último turno; si no, se puso en el turno anterior
   veCampo(L);if(nuevoT)fotoTurno();vePantallas(L);rotulo(L)
  }
  function sale(n,i,j){const r=de(n)[i];if(!r)return;if(r.st&&r.ps>0&&habilidad(n,i)[0]==='naturalcure')ponSt(n,i,'');if(r.relevo&&j!=null&&de(n)[j])de(n)[j].bo=r.bo;r.relevo=false;r.bo=null;r.fx=null;r.salio=1;r.cmd=0;r.cq=null;delete r.pre;r.pro=null;olvida(r);r.base=r.ps;r.en=0}
@@ -1076,7 +1077,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
  }
  // ---------- La mejor jugada del turno. Aquí se reúne lo que sabe el panel; quien decide es jugada.js
  // Todo lo que puede cambiar la respuesta. Si no cambia nada, no se vuelve a calcular
- const sitio=()=>JSON.stringify([E.act,E.turno,E.campo,E.raro!=null,E.grav!=null,E.viento?.map(v=>v!=null),E.pan?.map(p=>Object.keys(p)),...[0,1].map(n=>de(n).map(r=>r?.s?[r.s,Math.round(r.ps),r.bo,r.st,r.i,r.a,r.gasta,r.mega,r.m,r.vistos,r.sin,r.vel?.length,r.obs?.length,r.pro,r.proN,r.fx?.desde,r.fx?.cargado,r.campo,r.cmd]:0)),equipos.length]);
+ const sitio=()=>JSON.stringify([E.act,E.turno,E.campo,E.raro,E.grav!=null,E.viento?.map(v=>v!=null),E.pan?.map(p=>Object.keys(p)),...[0,1].map(n=>de(n).map(r=>r?.s?[r.s,Math.round(r.ps),r.bo,r.st,r.i,r.a,r.gasta,r.mega,r.m,r.vistos,r.sin,r.vel?.length,r.obs?.length,r.pro,r.proN,r.fx?.desde,r.fx?.cargado,r.campo,r.cmd]:0)),equipos.length]);
  // Hace como que ese Pokémon ya ha megaevolucionado, calcula y lo deja como estaba
  function conMegas(l,f){const v=l.map(r=>[r,r.mega,r.ajk,r.aj]),s=sets;for(const r of l)r.mega=true;sets=new Map();try{return f()}finally{for(const [r,m,k,a] of v){r.mega=m;r.ajk=k;r.aj=a}sets=s}}
  const megable=(r,x)=>!r.mega&&!r.gasta&&D.mons.some(m=>m.of===r.s&&m.st&&m.st===x.i);
@@ -1098,7 +1099,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
   // Quién va antes, con y sin Viento Afín de cada lado
   const V=new Map(),vel=(w,tw)=>{const c=w+'|'+tw;if(!V.has(c)){const n=lado(w),v=E.viento;E.viento=[null,null];E.viento[n]=tw?t:null;try{V.set(c,velocidad(de1(w),suSet(n,num(w)),n).l)}finally{E.viento=v}}return V.get(c)},A=new Map();
   const antes=(a,b,t0,t1)=>{const c=a+'|'+b+'|'+(t0?1:0)+(t1?1:0);let p=A.get(c);if(p===undefined){p=0;for(const [x,w] of vel(a,lado(a)?t1:t0))for(const [y,z] of vel(b,lado(b)?t1:t0))p+=x>y?w*z:x===y?w*z/2:0;if(E.raro!=null)p=1-p;A.set(c,p)}return p};
-  const C={M:D.moves,lados:dentro.map((l,n)=>l.map(i=>WQ(n,i))),reserva:res.map(i=>WQ(0,i)),quedan:[0,1].map(n=>4-caidos(n)),u,golpe:golpe1,antes,campo:{w:clima(),t:E.campo.t?.v},raro:E.raro!=null,viento:[0,1].map(n=>E.viento?.[n]!=null),pan:[0,1].map(n=>E.pan?.[n]||{}),amplio};
+  const C={M:D.moves,lados:dentro.map((l,n)=>l.map(i=>WQ(n,i))),reserva:res.map(i=>WQ(0,i)),quedan:[0,1].map(n=>4-caidos(n)),u,golpe:golpe1,antes,campo:{w:clima(),t:E.campo.t?.v},raro:E.raro!=null,queda:E.raro!=null?Math.max(0,Math.min(4,4-(t-E.raro))):0,viento:[0,1].map(n=>E.viento?.[n]!=null),pan:[0,1].map(n=>E.pan?.[n]||{}),amplio};
   const j=Jugada.mejor(C,previa);if(j)j.mega=mg??null;return j
  }
  let ultJ=null;

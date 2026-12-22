@@ -3340,6 +3340,8 @@
  "¿Borrar esta partida?": "Supprimer ce combat ?",
  "Partida guardada": "Combat enregistré",
  "{} partidas nuevas": "{} nouveaux combats",
+ "Las partidas del lector ya están en «Mis partidas»": "Les combats du lecteur sont déjà dans « Mes combats »",
+ "El lector todavía no ha guardado ninguna partida": "Le lecteur n’a encore enregistré aucun combat",
  "No hay partidas nuevas": "Aucun nouveau combat",
  "Tu lector es antiguo. Descárgalo otra vez en «Ver daño en directo OBS».": "Ton lecteur est obsolète. Télécharge-le à nouveau dans le panneau des dégâts en direct d’OBS.",
  "Ese enlace no trae ninguna partida.": "Ce lien ne contient aucun combat.",

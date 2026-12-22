@@ -3340,6 +3340,8 @@
  "¿Borrar esta partida?": "Excluir esta partida?",
  "Partida guardada": "Partida salva",
  "{} partidas nuevas": "{} partidas novas",
+ "Las partidas del lector ya están en «Mis partidas»": "As partidas do leitor já estão em “Minhas partidas”",
+ "El lector todavía no ha guardado ninguna partida": "O leitor ainda não salvou nenhuma partida",
  "No hay partidas nuevas": "Nenhuma partida nova",
  "Tu lector es antiguo. Descárgalo otra vez en «Ver daño en directo OBS».": "Seu leitor está desatualizado. Baixe de novo no painel de dano ao vivo do OBS.",
  "Ese enlace no trae ninguna partida.": "Esse link não contém partidas.",

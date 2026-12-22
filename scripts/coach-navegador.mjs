@@ -136,6 +136,7 @@ await prueba('flujos','127.0.0.1: manda los equipos al lector y lo confirma solo
 });
 await prueba('flujos','al girar el móvil, «Ver daño en directo» no se sale de su apartado',async abre=>{
  const p=await abre({ancho:1000,ls:DATOS,hash:'#partidas'});await listo(p);for(const width of [600,1000,600,1000]){await p.setViewportSize({width,height:800});await p.waitForTimeout(150);assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('#pt-vivo')].map(e=>e.parentElement.id)),['cb'],'ancho '+width)}
+ assert.equal(await p.evaluate(()=>document.querySelector('#cb').lastElementChild.id),'pt-vivo','es lo último de la pestaña');
  await va(p,'#mas');assert.equal(await p.isVisible('#pt-vivo'),false)
 });
 
