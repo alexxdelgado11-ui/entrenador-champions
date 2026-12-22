@@ -353,7 +353,7 @@ function iniciar4(){
   }else if(!ev.target.closest('#barra4,dialog'))panel4()
  })
 }
-const equipos4=s=>M.equipos.filter(e=>e.m.some(x=>x.s===s)).sort((a,b)=>(a.puesto||999)-(b.puesto||999)||(b.fecha||'').localeCompare(a.fecha||''));
+const equipos4=s=>M.equipos.filter(e=>!e.repe&&e.m.some(x=>x.s===s)).sort((a,b)=>(a.puesto||999)-(b.puesto||999)||(b.fecha||'').localeCompare(a.fecha||''));
 function resultados4(s){
  const eq=equipos4(s);
  const nombres=[P[s].e,P[s].n,P[s].es].filter(Boolean).map(n=>nk(n).replace(/[^a-z0-9]+/g,' ').trim()).filter(Boolean);
@@ -1694,12 +1694,13 @@ function juntaRepetidos(L){
  const de=new Map,valor=e=>8*!!e.codigo+4*nivelFicha(e)+2*!!e.pes+!!e.pais;
  for(const e of L){
   if(e.arch||!e.autor||!e.evento)continue;
-  const k=[junta(e.autor),junta(e.evento.replace(/\[[^\]]*\]/g,'')),...e.m.map(x=>x.s).sort()].join('|'),o=de.get(k);
-  if(!o){de.set(k,e);continue}
-  if(e.codigo&&o.codigo&&e.codigo!==o.codigo)continue;
+  const k=[junta(e.autor),junta(e.evento.replace(/\[[^\]]*\]/g,'')),...e.m.map(x=>x.s).sort()].join('|'),l=de.get(k)||[];
+  // Hay torneos semanales con el mismo nombre: solo es el mismo si coinciden también el puesto y la fecha, con un día de margen por las zonas horarias
+  const o=l.find(o=>(!e.puesto||!o.puesto||e.puesto===o.puesto)&&Math.abs(Date.parse(e.fecha)-Date.parse(o.fecha))<=864e5&&(!e.codigo||!o.codigo||e.codigo===o.codigo));
+  if(!o){de.set(k,[...l,e]);continue}
   const [a,b]=valor(e)>valor(o)?[e,o]:[o,e];
   for(const c of ['codigo','puesto','resultado','pais','balance','paste','repeticion','video'])if(!a[c]&&b[c])a[c]=b[c];
-  b.repe=a.id;de.set(k,a)
+  b.repe=a.id;de.set(k,l.map(x=>x===o?a:x))
  }
 }
 // Conservar la primera coincidencia por código después de buscar y filtrar.
@@ -1787,13 +1788,15 @@ const ORDEN_CO={
 const ordenaCo=L=>{const c=(ORDEN_CO[FC().orden]||ORDEN_CO[''])[1];return L.sort((a,b)=>c(a,b)||(b.fecha||'').localeCompare(a.fecha||'')||a.orden-b.orden)};
 const cuentaCo=L=>{let n=0;const v=new Set;for(const e of L)if(!e.codigo)n++;else v.add(e.codigo.trim().toUpperCase());return n+v.size};
 // ---------- guardar sin salir de la lista ----------
-const guardadoCo=(e,sug)=>teams.find(t=>(t.com===e.id||t.borrador===e.id)&&(sug===undefined||!!t.conSug===sug));
+const guardadoCo=e=>teams.some(t=>t.com===e.id||t.borrador===e.id);
 const abreGuardado=t=>{$('#dlg').open&&$('#dlg').close();U.team=t.id;ls.s('team',t.id);U.eq='mios';ir('equipo')};
-function guardaCo(e,propuesta,sug){
- const ya=guardadoCo(e,sug),borrador=!propuesta&&e.faltas.some(f=>f.length);
- if(ya)return toast('Ya lo tienes en Mis equipos','Ver equipo',()=>abreGuardado(ya));
+function guardaCo(e,propuesta){
+ const borrador=!propuesta&&e.faltas.some(f=>f.length);
  const falta=k=>(k.includes('habilidad')?'a':'')+(k.includes('naturaleza')?'n':'')+(k.includes('objeto')?'i':'');
- const t=creaEq((propuesta?'Propuesta · ':'')+txe(e,'nombre'),propuesta||e.m.map((x,i)=>({...x,sc:falta(e.faltas[i])})),borrador?e.id:null,false,{com:e.id,...(propuesta?{conSug:true}:{}),...(e.codigo?{codigo:limpiaId(e.codigo)}:{})});
+ const t=creaEq((propuesta?'Propuesta · ':'')+txe(e,'nombre'),propuesta||e.m.map((x,i)=>({...x,sc:falta(e.faltas[i])})),borrador?e.id:null,false,{com:e.id,...(e.codigo?{codigo:limpiaId(e.codigo)}:{})});
+ // Si el que guardó ya lo ha cambiado, puede volver a guardar el original
+ const datos=q=>JSON.stringify(q.mons.map(x=>[x.s,x.i,x.a,x.n,x.m,x.p])),ya=teams.find(q=>(q.com===e.id||q.borrador===e.id)&&datos(q)===datos(t));
+ if(ya)return toast('Ya lo tienes en Mis equipos','Ver equipo',()=>abreGuardado(ya));
  guarda('teams',t);
  toast(borrador?'Guardado en Mis equipos con datos pendientes':'Guardado en Mis equipos','Ver equipo',()=>abreGuardado(t));
  return t
@@ -2050,7 +2053,7 @@ function cifrasEquipo(x,base=false){
 function verEq(id,az){const e=EQ.find(x=>x.id===id),d=$('#dlg');if(!e){toast('Ese equipo ya no está en la lista.');if(/^#eq-/.test(location.hash))try{history.replaceState(null,'','#copiar')}catch{}return}const n=a=>(a||[]).map(s=>e.m.find(x=>x.s===busca(s))).filter(Boolean).map(x=>`<div class="mini" data-nt>${fx(x,46)}${esc(nomx(x))}</div>`).join(''),L=e.m;
  if(e.arch){
   $('#dl').innerHTML=`<button id="z-c">Cerrar</button><h2>Archivo · Equipo antiguo o sin verificar</h2><h3>${esc(e.nombre)}</h3><p>${esc(e.regulacion||PEND)} · ${esc(e.fecha||PEND)}</p><pre style="white-space:pre-wrap">${esc(e.equipo)}</pre>`;
-  $('#z-c').onclick=()=>d.close();if(!d.open)d.showModal();return
+  $('#z-c').onclick=()=>d.close();if(!d.open)d.showModal();entraFicha(id);return
  }
  const borrador=e.faltas.some(f=>f.length),propuesta=propuestaEquipo(e),listo=listoParaCopiar(propuesta);
  let sugerir=borrador;
@@ -2098,7 +2101,7 @@ function verEq(id,az){const e=EQ.find(x=>x.id===id),d=$('#dlg');if(!e){toast('Es
  acciones();
  $('#z-t').onclick=()=>alPorta(sugerir?sdTxt({mons:propuesta}):e.equipo.trim(),0,sugerir?'Equipo copiado con sugerencias':'Poképaste copiado');
  $('#z-g').onclick=()=>{
-  if(guardaCo(e,sugerir?propuesta:null,sugerir)&&U.tab==='copiar')for(const b of $$('#co [data-guarda]'))if(b.dataset.guarda===e.id)b.outerHTML=botonGuarda(e)
+  if(guardaCo(e,sugerir?propuesta:null)&&U.tab==='copiar')for(const b of $$('#co [data-guarda]'))if(b.dataset.guarda===e.id)b.outerHTML=botonGuarda(e)
  };
  $('#z-pdf').onclick=()=>hoja9(sugerir?propuesta:L,e.regulacion,false,sugerir?[]:e.faltas);
  $('#probar3').onclick=()=>comparar3(e);d.classList.add('an');$('#z-c').onclick=()=>d.close();if($('#z-i'))$('#z-i').onclick=()=>alPorta(e.codigo,0,'ID copiado');$('#z-s').onclick=()=>comparte(txe(e,'nombre'),BASE+'#eq-'+e.id);if($('#z-o'))$('#z-o').onclick=()=>{const L=filtra(),top=FC().top,A=(top?Catalogo.clasifica(L,top).flatMap(g=>g.lista):sinIdRepetido(L)).filter(x=>x.id!==id);if(A.length)verEq(A[Math.floor(Math.random()*A.length)].id,1);else toast('No hay otro equipo con estos filtros.')};if(!d.open)d.showModal();d.scrollTop=0;entraFicha(id)}
@@ -2112,7 +2115,7 @@ addEventListener('popstate',e=>{
  if(!arrancada)return;
  const id=e.state?.ficha,d=$('#dlg');
  if(id){if(!d.open&&EQ.some(x=>x.id===id))verEq(id)}
- else if(d.open&&!/^#eq-/.test(location.hash))d.close()
+ else if(d.open&&!/^#eq-/.test(location.hash))$$('dialog[open]').forEach(x=>x.close())   // también la hoja de torneo, si está encima
 });
 // ---------- novedades ----------
 function torneos(){const z=$('#to'),q=U.to||'portada';z.innerHTML=`<div class="row ch9" role="group" aria-label="Sección de novedades">${[['portada','Todo'],['proximos','Torneos'],['noticias','Noticias'],['videos','Vídeos'],['top','Más usados'],['paises','Por países']].map(o=>`<button data-to="${o[0]}" aria-pressed="${q===o[0]}">${o[1]}</button>`).join('')}</div><div id="to2"></div>`;$$('[data-to]',z).forEach(b=>b.onclick=()=>{ir(({portada:'torneos',top:'usados',paises:'paises',proximos:'calendario',noticias:'noticias',videos:'videos'})[b.dataset.to])});({portada:portada9,proximos:calendario,noticias,videos,paises,top:usados})[q]($('#to2'))}
