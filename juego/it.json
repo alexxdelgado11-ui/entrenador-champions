@@ -4756,5 +4756,12 @@
  "Trinidad y Tobago": "Trinidad e Tobago",
  "Turquía": "Turchia",
  "Ucrania": "Ucraina",
- "Vietnam": "Vietnam"
+ "Vietnam": "Vietnam",
+ "Cargando equipos…": "Caricamento squadre…",
+ "Cargando el resto de equipos…": "Caricamento delle altre squadre…",
+ "No se han podido cargar todos los equipos": "Impossibile caricare tutte le squadre",
+ "No se han podido cargar todos los equipos.": "Impossibile caricare tutte le squadre.",
+ "Todavía no hay ninguno. Estamos cargando el resto…": "Ancora nessuna. Stiamo caricando il resto…",
+ "Ya están todos los equipos": "Ora ci sono tutte le squadre",
+ "Actualizar la lista": "Aggiorna la lista"
 }

@@ -4756,5 +4756,12 @@
  "Trinidad y Tobago": "千里達及托巴哥",
  "Turquía": "土耳其",
  "Ucrania": "烏克蘭",
- "Vietnam": "越南"
+ "Vietnam": "越南",
+ "Cargando equipos…": "正在載入隊伍…",
+ "Cargando el resto de equipos…": "正在載入其餘隊伍…",
+ "No se han podido cargar todos los equipos": "無法載入所有隊伍",
+ "No se han podido cargar todos los equipos.": "無法載入所有隊伍。",
+ "Todavía no hay ninguno. Estamos cargando el resto…": "目前還沒有。正在載入其餘隊伍…",
+ "Ya están todos los equipos": "所有隊伍都已載入",
+ "Actualizar la lista": "更新列表"
 }
