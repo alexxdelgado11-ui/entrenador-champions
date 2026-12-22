@@ -364,6 +364,7 @@ test(
     t.after(() => e.cerrar())
     const salud = await (await fetch(e.url + '/salud')).json()
     assert(salud.listo)
+    assert.equal(salud.regulacion, 'M-D')
     for (const nombre of ['Luz', 'Rio', 'Sol']) await e.cuenta(nombre)
     const a = await cliente(e.url, 'Luz'),
       b = await cliente(e.url, 'Rio'),
