@@ -1003,7 +1003,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
  function conMega(l){
   return l.flatMap(a=>{const g=!a.r.mega&&!a.r.gasta&&!de(a.n).some(z=>z?.mega)&&D.mons.find(m=>m.of===a.r.s&&m.st&&m.st===a.x.i);if(!g)return [];
    const z=velocidad(a.r,a.x,a.n,true),v=l.filter(b=>b.n!==a.n).map(b=>[b,antesQue(a,b),antesQue(z,b)]).filter(([,c,d])=>c.v!==d.v&&!d.duda);
-   return v.map(([b,,d])=>`<span class="${a.n?'el':'tu'}">${a.r.i===undefined&&a.n?'≈ ':''}${esc(g.e)} ${d.v>0?'antes':'después'} que ${esc(nom(b.r.s))}</span>`)})
+   return v.map(([b,,d])=>`<span class="${a.n?'el':'tu'}">${a.r.i===undefined&&a.n?'≈ ':''}<span>${esc(g.e)}</span> <span>${d.v>0?'antes que':'después que'}</span> <span>${esc(nom(b.r.s))}</span></span>`)})
  }
  function efectos(mas0=[]){
   const tur=(q,mas='')=>q+mas+(q===1&&!mas?' turno':' turnos'),falta=(t,d)=>Math.min(d,Math.max(1,d-((E.turno||0)-t))),ef=[],v=[0,1].filter(n=>E.viento?.[n]!=null);
@@ -1012,7 +1012,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
   if(E.grav!=null)ef.push(`<span class="raro">Gravedad · ${tur(falta(E.grav,5))}</span>`);
   if([0,1].some(n=>vivos(n).some(i=>habilidad(n,i)[0]==='fairyaura')))ef.push(`<span class="Misty">${imT('Fairy')}Aura Feérica ×1,33</span>`);
   if(E.raro!=null)ef.push(`<span class="raro">Espacio Raro · ${tur(falta(E.raro,5))}</span>`);
-  if(v.length===2)ef.push(`<span class="tu">Viento Afín · tú ${falta(E.viento[0],4)} · <span class="el">rival ${falta(E.viento[1],4)}</span></span>`);
+  if(v.length===2)ef.push(`<span class="tu"><span>Viento Afín</span> · <span>tú ${falta(E.viento[0],4)}</span> · <span class="el">rival ${falta(E.viento[1],4)}</span></span>`);
   else if(v.length)ef.push(`<span class="${v[0]?'el':'tu'}">Viento Afín ${v[0]?'rival':'tuyo'} · ${tur(falta(E.viento[v[0]],4))}</span>`);
   for(const n of [0,1])for(const [c,,,m,y] of Object.values(PANT))if(E.pan?.[n]?.[c]!=null)ef.push(`<span class="${n?'el':'tu'}"><span>${m+(n?' rival':y)}</span> ${quedan(E.pan[n][c])}</span>`);
   ef.push(...mas0);if(E.hecho&&E.guardada)ef.push(E.guardada===1?'<span class="tu">✓ Partida guardada</span>':`<span class="el">${E.guardada===3?'No se ha podido guardar la partida':'Actualiza el lector para guardar las partidas'}</span>`);

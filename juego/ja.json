@@ -140,7 +140,7 @@
  "Fácil": "簡単だ",
  "Medio": "中間",
  "Difícil": "難しい",
- "Delante": "鉛",
+ "Delante": "先発",
  "Detrás": "後発",
  "Usar esta plantilla": "このテンプレートを使用",
  "Código de alquiler:": "賃貸コード:",
@@ -4678,5 +4678,12 @@
 "▲ rojo o ▼ azul en un daño": "ダメージの赤い▲と青い▼",
 "Para que en el directo no salga la jugada propuesta, añade": "配信で行動の提案を表示しないようにするには、",
 "al final de la URL de la fuente en OBS.": "をOBSのソースURLの末尾に付けてください。",
-"Si el panel desaparece a mitad de combate, el lector se ha cerrado. Ábrelo otra vez y el panel vuelve con lo que ya sabía.": "対戦中にパネルが消えたら、リーダーが閉じています。もう一度開くと、それまでの情報のまま戻ります。"
+"Si el panel desaparece a mitad de combate, el lector se ha cerrado. Ábrelo otra vez y el panel vuelve con lo que ya sabía.": "対戦中にパネルが消えたら、リーダーが閉じています。もう一度開くと、それまでの情報のまま戻ります。",
+"{}+ turnos": "{}+ターン",
+"≈ {}+ turnos": "≈ {}+ターン",
+"≈ {} turnos": "≈ {}ターン",
+"≈ {} turno": "≈ {}ターン",
+"tú {}": "自分 {}",
+"antes que": "が先＞",
+"después que": "が後＞"
 }

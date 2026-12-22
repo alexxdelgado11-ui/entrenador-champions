@@ -140,7 +140,7 @@
  "Fácil": "這樣就很容易.",
  "Medio": "平均值",
  "Difícil": "很難使用",
- "Delante": "\"  lead",
+ "Delante": "先發",
  "Detrás": "後排",
  "Usar esta plantilla": "使用這個模板",
  "Código de alquiler:": "租賃代碼:",
@@ -4678,5 +4678,12 @@
 "▲ rojo o ▼ azul en un daño": "傷害上的紅色▲或藍色▼",
 "Para que en el directo no salga la jugada propuesta, añade": "若不想在直播中顯示建議行動，請加上",
 "al final de la URL de la fuente en OBS.": "到 OBS 來源網址的最後。",
-"Si el panel desaparece a mitad de combate, el lector se ha cerrado. Ábrelo otra vez y el panel vuelve con lo que ya sabía.": "若對戰中面板消失，代表讀取程式已關閉。重新開啟後，面板會帶著已知資訊回來。"
+"Si el panel desaparece a mitad de combate, el lector se ha cerrado. Ábrelo otra vez y el panel vuelve con lo que ya sabía.": "若對戰中面板消失，代表讀取程式已關閉。重新開啟後，面板會帶著已知資訊回來。",
+"{}+ turnos": "{}+ 回合",
+"≈ {}+ turnos": "≈ {}+ 回合",
+"≈ {} turnos": "≈ {} 回合",
+"≈ {} turno": "≈ {} 回合",
+"tú {}": "我方 {}",
+"antes que": "先於",
+"después que": "後於"
 }

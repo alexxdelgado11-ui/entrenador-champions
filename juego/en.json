@@ -4678,5 +4678,12 @@
 "▲ rojo o ▼ azul en un daño": "Red ▲ or blue ▼ on a damage value",
 "Para que en el directo no salga la jugada propuesta, añade": "To hide the suggested play on stream, add",
 "al final de la URL de la fuente en OBS.": "to the end of the source URL in OBS.",
-"Si el panel desaparece a mitad de combate, el lector se ha cerrado. Ábrelo otra vez y el panel vuelve con lo que ya sabía.": "If the panel disappears mid-battle, the reader has closed. Open it again and the panel returns with what it already knew."
+"Si el panel desaparece a mitad de combate, el lector se ha cerrado. Ábrelo otra vez y el panel vuelve con lo que ya sabía.": "If the panel disappears mid-battle, the reader has closed. Open it again and the panel returns with what it already knew.",
+"{}+ turnos": "{}+ turns",
+"≈ {}+ turnos": "≈ {}+ turns",
+"≈ {} turnos": "≈ {} turns",
+"≈ {} turno": "≈ {} turn",
+"tú {}": "you {}",
+"antes que": "before",
+"después que": "after"
 }

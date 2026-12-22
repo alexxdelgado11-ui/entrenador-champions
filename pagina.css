@@ -1768,8 +1768,9 @@ input::placeholder,textarea::placeholder{color:var(--mut);opacity:1}
 
 /* Quién mueve antes, y los turnos que quedan de cada cosa */
 #pa .pa-orden{display:grid;gap:3px;justify-items:start}
-#pa .pa-orden>div{display:flex;align-items:center;gap:3px;height:34px;max-width:100%;padding:0 6px;box-sizing:border-box;border-radius:12px;background:var(--pa-f)}
-#pa .pa-orden>div>b{width:52px;font-size:14px;line-height:1.05}
+#pa .pa-orden>div{display:flex;align-items:center;gap:3px;height:34px;width:max-content;padding:0 6px;box-sizing:border-box;border-radius:12px;background:var(--pa-f)}
+#pa .pa-orden>div>span{flex:none}
+#pa .pa-orden>div>b{flex:none;width:min-content;min-width:52px;font-size:14px;line-height:1.05}
 #pa .pa-orden.raro>div{background:rgb(110 28 130/.55)}
 #pa .pa-orden.raro>div>b{color:#ffd84d}
 #pa .pa-orden i{width:12px;font-weight:700;font-size:18px;text-align:center}
@@ -1820,7 +1821,7 @@ input::placeholder,textarea::placeholder{color:var(--mut);opacity:1}
 #pa .pa-sel .pa-ic{width:72px;height:72px}
 #pa .pa-sel .pa-ic.mini{width:44px;height:44px;margin:-3px 0}
 #pa .pa-sel small{font-size:18px;max-width:112px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#pa .pa-sel em{padding:0 6px;border-radius:6px;font-size:14px;font-weight:700;white-space:nowrap}
+#pa .pa-sel em{max-width:112px;box-sizing:border-box;padding:0 6px;border-radius:6px;font-size:14px;font-weight:700}
 #pa .pa-sel em:is(.mal,.casi){background:var(--ambar);color:#1b0a3d;text-shadow:none}
 #pa .pa-sel em.mal{background:var(--rojo)}
 #pa .pa-sel i{font-size:13px;color:#eadff5}

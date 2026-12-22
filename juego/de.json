@@ -140,7 +140,7 @@
  "Fácil": "Ganz einfach.",
  "Medio": "Mittelwert",
  "Difícil": "Schwer",
- "Delante": "Leitung",
+ "Delante": "Vorne",
  "Detrás": "Hinten",
  "Usar esta plantilla": "Verwenden Sie diese Vorlage",
  "Código de alquiler:": "Mietcode:",
@@ -3441,7 +3441,7 @@
  "· Quién tiene más velocidad ahora mismo. Con": "· Aktueller Vergleich der Initiative.",
  "es lo más probable, porque los puntos del rival no se ven. Con": "ist eine Schätzung, da gegnerische Punkte verborgen sind.",
  "no está claro. Cuando los dos atacan en un turno, el panel aprende quién corre más.": "bedeutet unklar. Greifen beide in derselben Runde an, erkennt das Panel, wer schneller ist.",
- "Mueve antes": "Zugreihenfolge",
+ "Mueve antes": "Zuerst dran",
  "· El orden de todos los que están en el campo, con Viento Afín, Espacio Raro y las subidas y bajadas de velocidad. Con Espacio Raro pone": "· Rückenwind, Bizarroraum und Initiativeänderungen zählen mit. Bei Bizarroraum erscheint",
  ". Debajo salen los turnos que quedan. No cuenta la prioridad de los movimientos. Si una Mega cambia el orden, sale debajo.": ". Übrige Runden und Änderungen durch Mega-Entwicklung stehen darunter. Attackenpriorität zählt nicht.",
  "Sol, Lluvia, Campo de Hierba…": "Sonne, Regen, Grasfeld…",
@@ -4678,5 +4678,12 @@
 "▲ rojo o ▼ azul en un daño": "Rotes ▲ oder blaues ▼ am Schaden",
 "Para que en el directo no salga la jugada propuesta, añade": "Damit der vorgeschlagene Zug nicht im Stream erscheint, hänge",
 "al final de la URL de la fuente en OBS.": "an das Ende der Quellen-URL in OBS an.",
-"Si el panel desaparece a mitad de combate, el lector se ha cerrado. Ábrelo otra vez y el panel vuelve con lo que ya sabía.": "Verschwindet das Panel mitten im Kampf, wurde der Leser geschlossen. Öffne ihn erneut, und das Panel kommt mit seinem Wissen zurück."
+"Si el panel desaparece a mitad de combate, el lector se ha cerrado. Ábrelo otra vez y el panel vuelve con lo que ya sabía.": "Verschwindet das Panel mitten im Kampf, wurde der Leser geschlossen. Öffne ihn erneut, und das Panel kommt mit seinem Wissen zurück.",
+"{}+ turnos": "{}+ Runden",
+"≈ {}+ turnos": "≈ {}+ Runden",
+"≈ {} turnos": "≈ {} Runden",
+"≈ {} turno": "≈ {} Runde",
+"tú {}": "du {}",
+"antes que": "vor",
+"después que": "nach"
 }
