@@ -28,3 +28,10 @@ El catálogo de combates sale de los datos reales de Pokémon Champions de la p�
 El motor es Pokémon Showdown con la regulación M-D (`gen9championsvgc2026regmd`). La versión de npm (0.11.11) termina en M-B, así que `combates/showdown-md/` guarda el simulador oficial compilado desde un commit fijo (ver su LEEME.md). Se genera con `scripts/simulador-md.mjs`. Las partidas nuevas llevan `sd.formato`; las que se empezaron antes no lo tienen y se terminan con el simulador de npm, para que al rehacerlas no cambie lo ya jugado. Cuando no quede ninguna y npm publique M-D, se puede quitar la carpeta o la dependencia que sobre.
 
 `node scripts/paridad.mjs` compara la calculadora de la página con ese mismo simulador. `combates/reglas.test.mjs` comprueba reglas concretas con daños calculados aparte.
+
+## Niveles de la IA
+
+- Fácil busca el golpe que más quita. Medio mira el turno entero y Difícil cuenta con tus respuestas y se cambia (`ia.mjs`). Campeón calcula cada golpe con el motor de Showdown y decide con `jugada.js`, el mismo cerebro que el panel de OBS (`campeon.mjs`).
+- Campeón no ve tu orden, tus puntos ni, con hoja cerrada, lo que no has enseñado. Lo supone con `sets.json`, que se genera con `node scripts/combates-sets.mjs` cuando cambian los sets de `datos/sets.js`.
+- `node scripts/ia-niveles.mjs --a campeon --b dificil` enfrenta dos niveles. El 22-12-2026, Campeón ganaba el 64 % a Difícil (402 de 630) y el 81 % a Fácil (65 de 80).
+- Contra la IA, `lados[0].previa` lleva el daño estimado de tus ataques y quién va antes. En los combates entre personas no se envía.

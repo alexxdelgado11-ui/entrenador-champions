@@ -1087,8 +1087,9 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
   const mete=(n,i,fuera)=>{
    const r=de(n)[i],x=suSet(n,i),f=forma(x,!!r.mega),[h]=habilidad(n,i),w=WQ(n,i),tipos=r.fx?.tipo?[r.fx.tipo]:f.t,desde=r.fx?.desde??t,uso=E.reg?.ev.findLast(e=>e.q==='m'&&e.w===w&&e.t>=desde),visto=k=>!n||r.vistos.includes(k);
    const fis=x.m.filter(k=>k&&D.moves[k].c!=='-').reduce((s,k)=>s+(D.moves[k].c==='P'?1:-1),0);
-   u[w]={id:w,n,ps:Math.max(1,r.ps),st:r.st||'',tipos,h,i:x.i,suelo:!tipos.includes('Flying')&&h!=='levitate'&&x.i!=='airballoon'||E.grav!=null,fis:fis?fis>0:f.b[1]>=f.b[3],bo:r.bo,cargado:r.fx?.cargado,
-    movs:x.m.filter(Boolean).map(k=>({k,p:visto(k)?1:.7})),nuevo:!fuera&&!uso&&desde>=t,pro:r.pro===t-1?r.proN||1:0,fijo:!fuera&&/^choice/.test(x.i)&&uso&&x.m.includes(uso.k)?uso.k:'',
+   u[w]={id:w,n,ps:Math.max(1,r.ps),st:r.st||'',tipos,h,i:x.i,suelo:!tipos.includes('Flying')&&h!=='levitate'&&x.i!=='airballoon'||E.grav!=null,fis:fis?fis>0:f.b[1]>=f.b[3],bo:r.bo,cargado:r.fx?.cargado,ult:!fuera&&uso?.t===t-1?uso.k:'',
+    // El turno de después de Hiperrayo y parecidos no puede hacer nada
+     movs:!fuera&&uso?.t===t-1&&/^(hyperbeam|gigaimpact|blastburn|frenzyplant|hydrocannon|rockwrecker|roaroftime|eternabeam|meteorassault|prismaticlaser)$/.test(uso.k)?[]:x.m.filter(Boolean).map(k=>({k,p:visto(k)?1:.7})),nuevo:!fuera&&!uso&&desde>=t,pro:r.pro===t-1?r.proN||1:0,fijo:!fuera&&r.fx?.cargado&&x.m.includes(r.fx.cargado)?r.fx.cargado:!fuera&&/^choice/.test(x.i)&&uso&&x.m.includes(uso.k)?uso.k:'',
     atrapado:vivos(1-n).some(j=>{const [a]=habilidad(1-n,j);return !tipos.includes('Ghost')&&(a==='shadowtag'||a==='arenatrap'&&!tipos.includes('Flying')&&h!=='levitate'||a==='magnetpull'&&tipos.includes('Steel'))})}};
   for(const n of [0,1])for(const i of dentro[n])mete(n,i);for(const i of res)mete(0,i,1);
   const G=new Map(),tiradas=(g)=>{const r=g.rolls?.length?g.rolls.map(v=>v/g.ps*100):Array.from({length:16},(_,k)=>g.lo+(g.hi-g.lo)*k/15);return r.sort((a,b)=>a-b)};

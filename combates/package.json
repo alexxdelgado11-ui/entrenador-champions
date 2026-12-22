@@ -7,7 +7,7 @@
   },
   "scripts": {
     "start": "node servidor.mjs",
-    "test": "node --test pruebas.test.mjs reglas.test.mjs modos.test.mjs",
+    "test": "node --test pruebas.test.mjs reglas.test.mjs modos.test.mjs ia.test.mjs",
     "test:ui": "node navegador.mjs && node navegador-modos.mjs"
   },
   "dependencies": {

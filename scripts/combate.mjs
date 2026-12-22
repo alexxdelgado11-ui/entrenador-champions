@@ -1,7 +1,7 @@
 // Combate simulado, foto a foto, con los textos que escribe el juego. Lo usan todas las pruebas del panel
 import {carga} from './carga.mjs';
 
-export const ctx=carga(['jugada.js','panel.js','coach-modelo.js','storage-partidas.js','partidas.js','analisis.js']);
+export const ctx=carga(['combates/jugada.js','panel.js','coach-modelo.js','storage-partidas.js','partidas.js','analisis.js']);
 ctx.corre(`{const descodifica=h=>{const [n,...L]=h.slice(2).split('_');return {name:decodeURIComponent(n),mons:L.map(z=>{const [s,i,a,na,m,p]=z.split('~');return limpio({s:decodeURIComponent(s),i,a,n:na,m:m.split('-'),p:p?p.split('-').map(Number):null})})}};
  globalThis.hazPanel=(partida)=>panelAuto({V_:x=>x,root:{},D,P,S,IMG,M,esc:s=>String(s),nom,nomx,mov,golpe,elegido4,frecuentes4,aSet,limpio,completaSet,forma,stat,velo,imT:t=>'<i '+t+'>',elige(){},opMon(){},teams:[],codifica(){},descodifica,video:{partida}});
  globalThis.analiza=R=>analizaPartida(R,{D,P,golpe,velo,stat,forma,elegido4,nom,mov,obj,tipo:s=>P[s].t.map(t=>TY[t][0])});Object.assign(globalThis,{descodifica,tonoGolpe,Partidas});Partidas.inicia({D,P,limpio,ls:{g:(k,d)=>d,s(){},crudo:()=>null,pon(){},quita(){}}})}`);

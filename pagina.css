@@ -1645,7 +1645,7 @@ input::placeholder,textarea::placeholder{color:var(--mut);opacity:1}
 #pa .el{color:var(--el)}
 
 /* Dónde va cada cosa. Quedan libres el rótulo de arriba y los botones del juego */
-#pa .pa-ley{position:absolute;left:14px;top:14px;display:flex;gap:11px;align-items:center;width:430px;box-sizing:border-box;margin:0;padding:4px 10px;border-radius:10px;background:var(--pa-f);font-size:14px;line-height:1.2;white-space:nowrap}
+#pa .pa-ley{position:absolute;left:14px;top:14px;display:flex;justify-content:space-between;gap:11px;align-items:center;width:430px;box-sizing:border-box;margin:0;padding:4px 10px;border-radius:10px;background:var(--pa-f);font-size:14px;line-height:1.2;white-space:nowrap}
 #pa .pa-ley span{display:flex;align-items:center;gap:5px}
 #pa .pa-ley :is(.ko,.mal,.casi)::before{content:'';width:12px;height:12px;border-radius:4px;background:var(--lima)}
 #pa .pa-ley .mal::before{background:var(--rojo)}
@@ -1663,18 +1663,17 @@ input::placeholder,textarea::placeholder{color:var(--mut);opacity:1}
 /* Tarjetas. Las del rival acaban antes de 385, donde empieza el botón «Historial» del juego */
 #pa .pa-r,#pa .pa-m{position:relative;box-sizing:border-box;padding:1px 10px 3px;border-left:5px solid #a58bff;border-radius:14px;background:var(--pa-tu)}
 #pa .pa-r{max-height:135px;border-left-color:#ff4f94;background:var(--pa-riv)}
-#pa .pa-cab,#pa .pa-mov{display:grid;grid-template-columns:24px minmax(0,1fr) repeat(2,100px);gap:6px;align-items:center;height:25px}
-#pa .pa-cab{grid-template-columns:44px minmax(0,1fr) repeat(2,100px);height:30px}
-#pa .pa-r :is(.pa-cab,.pa-mov){grid-template-columns:24px minmax(0,1fr) repeat(2,92px)}
-#pa .pa-r .pa-cab{grid-template-columns:44px minmax(0,1fr) repeat(2,92px);height:28px}
+#pa .pa-cab,#pa .pa-mov{display:grid;grid-template-columns:24px minmax(0,1fr) repeat(2,98px);gap:6px;align-items:center;height:25px}
+#pa .pa-cab{grid-template-columns:44px minmax(0,1fr) repeat(2,98px);height:30px}
+#pa .pa-r .pa-cab{height:28px}
 #pa .pa-r .pa-mov{height:22px}
 #pa .pa-cab>.pa-ic{width:40px;height:34px;margin:-4px auto}
 #pa .pa-cab b{font-size:21px;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #pa .pa-cab b i{font-size:15px;font-weight:400}
-#pa .pa-quien{display:grid;grid-template-columns:36px auto;align-items:center;justify-content:center;column-gap:4px;position:relative;height:100%}
+#pa .pa-quien{display:flex;align-items:center;justify-content:center;gap:4px;position:relative;height:100%}
 #pa .pa-quien .pa-ic{width:36px;height:30px;margin:-3px 0 0}
 #pa .pa-quien small{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
-#pa .pa-quien i{position:absolute;left:0;top:0;font-size:14px}
+#pa .pa-quien i{order:3;margin-left:-2px;font-size:14px;line-height:1}
 #pa .pa-quien u{position:absolute;left:8px;right:8px;bottom:1px;height:4px;border-radius:3px;background:rgb(10 4 26/.75);overflow:hidden}
 #pa .pa-quien s{display:block;height:100%;background:#7ce04a}
 #pa u.ambar s{background:#ffc93c}
@@ -1696,20 +1695,22 @@ input::placeholder,textarea::placeholder{color:var(--mut);opacity:1}
 #pa .pa-qui .pa-ic{width:26px;height:26px;margin:-3px 0}
 
 /* Daño */
-#pa :is(.pa-mov,.pa-ref) em{position:relative;font-weight:700;text-align:center;font-size:20px;line-height:1.1;border-radius:7px;padding:0;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.02em}
+#pa :is(.pa-mov,.pa-ref) em{position:relative;font-weight:700;text-align:center;font-size:20px;line-height:21px;border-radius:7px;padding:0;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.02em}
 #pa :is(.pa-mov,.pa-ref) em:is(.est,.cero){color:#ddd4ee;font-weight:400}
 #pa :is(.pa-mov,.pa-ref) em:is(.ko,.casi){background:var(--ambar);color:#1b0a3d;text-shadow:none}
 #pa :is(.pa-mov,.pa-ref) em.ko{background:var(--lima)}
 #pa .pa-r em.ko{background:var(--rojo)!important}
+#pa .pa-r em{line-height:20px}
 #pa :is(.pa-mov,.pa-ref) em.pa-ancho{font-size:18px}
 #pa .pa-mov em.pa-top:not(.ko,.casi,.banda){box-shadow:inset 0 0 0 1.5px rgb(255 255 255/.65)}
 #pa .pa-mov em.pa-top:is(.ko,.casi){box-shadow:0 0 0 2px #fff}
-#pa .pa-mov em.casi:has(u){display:flex;align-items:center;justify-content:center;gap:2px;height:21px;font-size:16px;letter-spacing:-.05em}
-#pa .pa-mov em.casi:has(u).pa-ancho{font-size:15px}
+#pa .pa-mov em:is(.casi,.banda):has(u){display:flex;align-items:center;justify-content:center;gap:2px;height:21px;font-size:16px;letter-spacing:-.05em}
+#pa .pa-r em:is(.casi,.banda):has(u){height:20px}
+#pa .pa-mov em:is(.casi,.banda):has(u).pa-ancho{font-size:14.5px}
 #pa .pa-mov em.casi u{padding:2px 3px;border-radius:5px;background:#1b0a3d;color:#ffd58a;font-size:11.5px;line-height:1;text-decoration:none;letter-spacing:-.02em}
 #pa em.banda{box-shadow:inset 0 0 0 2px #8fe3ff}
-#pa em.banda u{position:absolute;left:-4px;top:-5px;padding:1px 4px;border-radius:6px;background:#8fe3ff;color:#1b0a3d;font-size:12px;line-height:1.1;text-decoration:none;letter-spacing:0;text-shadow:none}
-#pa em:is(.pa-mas,.pa-menos)::after{content:'▲';position:absolute;right:-5px;top:-4px;padding:1px 2px;border-radius:4px;background:#0c061e;font-size:10px;line-height:1;font-weight:700;color:var(--sube)}
+#pa em.banda u{padding:2px 3px;border-radius:5px;background:#8fe3ff;color:#1b0a3d;font-size:11.5px;line-height:1;white-space:nowrap;text-decoration:none;letter-spacing:0;text-shadow:none}
+#pa em:is(.pa-mas,.pa-menos)::after{content:'▲';position:absolute;right:-9px;top:50%;transform:translateY(-50%);font-size:9px;line-height:1;font-weight:700;color:var(--sube)}
 #pa em.pa-menos::after{content:'▼';color:var(--baja)}
 
 /* Refuerzo: el mismo daño, reforzado */
@@ -1766,13 +1767,13 @@ input::placeholder,textarea::placeholder{color:var(--mut);opacity:1}
 #pa .pa-orden p>.pa-du{color:var(--ambar)}
 
 /* La mejor jugada. Los mensajes del juego empiezan en x=300 por debajo de y=790: mientras se juega el turno, se esconde */
-#pa .pa-jug{display:block;box-sizing:border-box;padding:4px 10px 5px;border-radius:14px;border:2px solid var(--lima);background:linear-gradient(105deg,rgb(38 92 40/.62),rgb(16 58 66/.55))}
+#pa .pa-jug{display:block;box-sizing:border-box;padding:2px 10px 3px;border-radius:14px;border:2px solid var(--lima);background:linear-gradient(105deg,rgb(38 92 40/.62),rgb(16 58 66/.55))}
 #pa .pa-jug.pasada{visibility:hidden}
 #pa .pa-jug h4{display:flex;align-items:center;gap:8px;margin:0;font-size:16px;line-height:18px;color:var(--lima)}
 #pa .pa-jug h4 small{padding:0 7px;border-radius:7px;font-size:13px;line-height:16px;font-weight:700;background:rgb(10 4 26/.6);color:#ffd58a}
 #pa .pa-jug h4 .si{background:var(--lima);color:#1b0a3d;text-shadow:none}
 #pa .pa-filas{display:grid}
-#pa .pa-filas>div{display:flex;align-items:center;gap:5px;height:31px;min-width:0;white-space:nowrap}
+#pa .pa-filas>div{display:flex;align-items:center;gap:5px;height:29px;min-width:0;white-space:nowrap}
 #pa .pa-filas .pa-ic{width:36px;height:32px;margin:-1px -1px}
 #pa .pa-filas .ti{width:22px;height:22px}
 #pa .pa-filas b{font-size:17px}

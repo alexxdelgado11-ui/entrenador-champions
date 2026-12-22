@@ -1,4 +1,5 @@
 import { estrategia } from './ia.mjs'
+import { campeon, previsiones } from './campeon.mjs'
 import { createRequire } from 'node:module'
 import { criaturas, movimientos, habilidades, objetos, naturalezas, eficacia, exigir, catalogo } from './catalogo.mjs'
 
@@ -934,13 +935,34 @@ export function decidir(g, lado, version, orden, ahora) {
     return resultado(g, ganador, 'Fin del combate', ahora)
   }
   abrir(g, b.requestState === 'switch' ? 'relevo' : 'turno', ahora)
+  prever(g)
+}
+// Contra la IA, el jugador (lado 0) ve el daño estimado de sus ataques y quién va antes. En los combates con personas no se da esta ayuda.
+function prever(g) {
+  g.lados[0].previa = null
+  if (!g.reglas.dificultad || g.fase !== 'turno') return
+  try {
+    g.lados[0].previa = previsiones(g, 0, batalla(g))
+  } catch (err) {
+    // Es solo información: si algo falla, se juega igual sin ella.
+    console.error('Previsiones', err)
+  }
 }
 
-// El nivel medio conserva la IA sencilla. Elige el ataque que más daño hace contando tipos, megaevoluciona si puede y protege de vez en cuando.
-export function ia(g, lado) {
-  const nivel = g.reglas.dificultad
-  if (nivel && nivel !== 'medio') {
-    const orden = estrategia(vista(g, lado), nivel, g.lados[lado].equipo)
+// Fácil (y el combate guiado): el ataque que más daño hace contando tipos, megaevoluciona si puede y protege de vez en cuando.
+// Medio: además mira el turno entero. Difícil: cuenta con tus respuestas y hace cambios. Campeón: daño exacto del motor contra todo lo que puedes hacer (campeon.mjs).
+const ESTRATEGIA = { medio: 'dificil', dificil: 'campeon', campeon: 'campeon' }
+export function ia(g, lado, nivel = g.reglas.dificultad) {
+  if (ESTRATEGIA[nivel]) {
+    let orden
+    if (nivel === 'campeon')
+      try {
+        orden = campeon(g, lado, batalla(g))
+      } catch (err) {
+        // Si algo raro del combate no se puede calcular, juega como Difícil en vez de dejar la partida parada.
+        console.error('Campeón', err)
+      }
+    orden ??= estrategia(vista(g, lado), ESTRATEGIA[nivel], g.lados[lado].equipo)
     orden.ia = true
     return orden
   }
@@ -1065,6 +1087,7 @@ export function vista(g, yo = -1) {
         puestos,
         usada: s.usada,
         cond: s.cond,
+        ...(propio && fase === 'turno' && s.previa ? { previa: s.previa } : {}),
         ...(propio ? { elegidos: s.elegidos || [], banco: banco(g, l), faltan: faltan(g, l), espera: g.pendientes[l] === 'espera' } : {}),
         equipo: s.equipo.map((y, i) => {
           const x = propio ? y : { ...y, ...enCampo(i) }

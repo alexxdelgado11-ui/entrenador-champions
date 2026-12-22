@@ -4,11 +4,13 @@
 //   node scripts/jugada-showdown.mjs --parejas 30   menos
 //   node scripts/jugada-showdown.mjs --pesos '{"vida":.6}'   prueba otros pesos de jugada.js; --semilla N cambia las partidas
 //   node scripts/jugada-showdown.mjs --seleccion  mide solo qué cuatro sacar: el panel elige, el otro lado saca cuatro al azar y los dos juegan igual
+//   node scripts/jugada-showdown.mjs --contra otra-jugada.js   el rival no es el del golpe más fuerte, sino otra versión del mismo cerebro
 //   node scripts/jugada-showdown.mjs --control      los dos lados juegan al golpe que más quita: tiene que salir cerca del 50 %
 // Necesita npm ci --omit=dev --prefix combates
 import {createRequire} from 'node:module';
 import {fork} from 'node:child_process';
 import os from 'node:os';
+import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {ctx,equipo} from './combate.mjs';
@@ -25,7 +27,7 @@ const W={sunnyday:'Sun',desolateland:'Sun',raindance:'Rain',primordialsea:'Rain'
 // Lo que vería el panel desde el lado n
 function vista(b,n,mem){
  const S=[b.sides[n],b.sides[1-n]],idx=mem.idx,t=b.turn,f=b.field;
- const mon=(p,k)=>{const o=mem.de(p),act=p.isActive&&!p.fainted;return {s:o.set.s,ps:p.fainted?0:k?Math.ceil(p.hp/p.maxhp*100):p.hp/p.maxhp*100,vistos:[...o.vistos],bo:Q.map((q,i)=>i&&act?p.boosts[q]:0),st:p.status||'',mega:!!p.species.isMega,i:k?(p.species.isMega?o.set.i:undefined):o.set.i,a:undefined,gasta:!p.item&&!!o.set.i,campo:o.campo,...(k?{}:{m:o.set.m,max:p.maxhp,maxv:9}),en:9,ko:p.fainted,pro:o.pro,proN:o.proN,fx:{desde:o.desde}}};
+ const mon=(p,k)=>{const o=mem.de(p),act=p.isActive&&!p.fainted;return {s:o.set.s,ps:p.fainted?0:k?Math.ceil(p.hp/p.maxhp*100):p.hp/p.maxhp*100,vistos:[...o.vistos],bo:Q.map((q,i)=>i&&act?p.boosts[q]:0),st:p.status||'',mega:!!p.species.isMega,i:k?(p.species.isMega?o.set.i:undefined):o.set.i,a:undefined,gasta:!p.item&&!!o.set.i,campo:o.campo,...(k?{}:{m:o.set.m,max:p.maxhp,maxv:9}),en:9,ko:p.fainted,pro:o.pro,proN:o.proN,fx:{desde:o.desde,cargado:p.volatiles.twoturnmove?.move||null}}};
  const act=S.map((s,k)=>s.active.map(p=>p&&!p.fainted?idx[k?1-n:n].indexOf(p):null)),pan=S.map(s=>{const o={};for(const [q,c] of [['r','reflect'],['l','lightscreen'],['v','auroraveil']])if(s.sideConditions[c])o[q]={t};return o});
  return {fase:'c',visto:Date.now(),yo:idx[n].map(p=>mon(p,0)),riv:idx[1-n].map(p=>mem.de(p).campo?mon(p,1):null).map(r=>r||{s:'',ps:100,vistos:[]}),act,campo:{...(W[f.weather]?{w:{v:W[f.weather],t}}:{}),...(f.terrain?{t:{v:f.terrain.replace('terrain','').replace(/^./,c=>c.toUpperCase()),t}}:{})},viento:S.map(s=>s.sideConditions.tailwind?t:null),raro:f.pseudoWeather.trickroom?t-5+f.pseudoWeather.trickroom.duration:null,grav:null,turno:t,movido:false,pan,reg:{ev:mem.ev[n].map(e=>({...e}))}}
 }
@@ -44,18 +46,18 @@ function fuerza(b,n,mem){
   if(!m){const x=pedidos(p).find(x=>!x.disabled);m=[0,x?orden(b,p,x.id,o.active.find(t=>t&&!t.fainted)):'move 1']}
   return m[1]+(g?' mega':'')}).join(', ')
 }
-function panel(b,n,mem,cu){
- const V=vista(b,n,mem),p=mem.panel[n];p.pon(V);const t0=performance.now(),j=p.jugada();cu.ms.push(performance.now()-t0);if(!j){cu.nada++;return fuerza(b,n,mem)}
+function panel(b,n,mem,cu,cerebro=NUEVO){
+ const V=vista(b,n,mem),p=mem.panel[n];p.pon(V);Object.assign(ctx.Jugada,cerebro);const t0=performance.now(),j=p.jugada();if(cerebro!==NUEVO)cu={ms:[],nada:0,mal:0};else cu.ms.push(performance.now()-t0);if(!j){cu.nada++;return fuerza(b,n,mem)}
  const s=b.sides[n],lado=w=>w>9?mem.idx[1-n][w-10]:mem.idx[n][w];
  const F=fuerza(b,n,mem).split(', ');return s.active.map((p,k)=>{
   if(!p||p.fainted)return 'pass';const a=j.j.find(a=>lado(a.u)===p);if(!a||a.q==='n'){cu.nada++;return F[k].replace(' mega','')}
-  if(a.q==='c')return p.trapped?(cu.mal++,F[k].replace(' mega','')):'switch '+(s.pokemon.indexOf(lado(a.r))+1);if(!puede(p,a.k)){cu.mal++;return F[k].replace(' mega','')}
+  if(a.q==='c')return p.trapped?(cu.mal++,F[k].replace(' mega','')):'switch '+(s.pokemon.indexOf(lado(a.r))+1);if(!puede(p,a.k)){cu.mal++;(cu.ej??=[]).length<6&&cu.ej.push(mem.de(p).set.s+' no puede '+a.k+' · '+pedidos(p).map(m=>m.id+(m.disabled?'x':'')).join(',')+' · '+Object.keys(p.volatiles));return F[k].replace(' mega','')}
   return orden(b,p,a.k,a.ts?.[0]!=null?lado(a.ts[0]):b.sides[1-n].active.find(t=>t&&!t.fainted))+(j.mega!=null&&lado(j.mega)===p&&p.canMegaEvo?' mega':'')}).join(', ')
 }
-ctx.corre('globalThis.Jugada=Jugada');Object.assign(ctx.Jugada.PESO,JSON.parse(arg('pesos','{}')));
+ctx.corre('globalThis.Jugada=Jugada');const NUEVO={...ctx.Jugada},CONTRA=arg('contra','');const OTRO=CONTRA&&{...new Function(fs.readFileSync(CONTRA,'utf8')+';return Jugada')()};Object.assign(ctx.Jugada.PESO,JSON.parse(arg('pesos','{}')));
 export function partida(eqs,semilla,quien,cu){
  const b=new Battle({formatid:'gen9championsvgc2026regmd',seed:[semilla&65535,semilla>>>16,7,11],p1:{name:'A',team:eqs[0].map(deSD)},p2:{name:'B',team:eqs[1].map(deSD)}});
- const M=new Map(),mem={de:p=>M.get(p),idx:b.sides.map(s=>[...s.pokemon]),ev:[[],[]],panel:b.sides.map((_,n)=>{if(quien[n]!=='panel')return null;const p=ctx.hazPanel(()=>{});p.equipos([ctx.descodifica(equipo(eqs[n]))]);return p})};
+ const M=new Map(),mem={de:p=>M.get(p),idx:b.sides.map(s=>[...s.pokemon]),ev:[[],[]],panel:b.sides.map((_,n)=>{if(quien[n]==='fuerza')return null;const p=ctx.hazPanel(()=>{});p.equipos([ctx.descodifica(equipo(eqs[n]))]);return p})};
  b.sides.forEach((s,n)=>s.pokemon.forEach((p,i)=>M.set(p,{set:eqs[n][i],vistos:[],campo:false,desde:1,pro:null,proN:0})));
  if(b.requestState==='teampreview'){b.choose('p1','team 1234');b.choose('p2','team 1234')}
  let leido=0;const lee=()=>{for(;leido<b.log.length;leido++){const z=b.log[leido].split('|');const p=()=>{const s=+z[2][1]-1,nom=z[2].split(': ')[1];return mem.idx[s].find(p=>p.name===nom)};
@@ -66,7 +68,7 @@ export function partida(eqs,semilla,quien,cu){
  for(let v=0;!b.ended&&b.turn<60&&v<400;v++){
   lee();for(const s of b.sides){if(s.isChoiceDone())continue;const r=s.activeRequest;if(!r||r.wait)continue;let c;
    if(r.forceSwitch){const libres=s.pokemon.filter(p=>!p.fainted&&!p.isActive);c=r.forceSwitch.map(f=>{const q=f&&libres.shift();return q?'switch '+(s.pokemon.indexOf(q)+1):'pass'}).join(', ')}
-   else{for(const x of b.sides)for(const p of x.active)if(p&&!p.fainted){M.get(p).campo=true;if(p.activeMoveActions===0)M.get(p).desde=b.turn}c=quien[s.n]==='panel'?panel(b,s.n,mem,cu):fuerza(b,s.n,mem)}
+   else{for(const x of b.sides)for(const p of x.active)if(p&&!p.fainted){M.get(p).campo=true;if(p.activeMoveActions===0)M.get(p).desde=b.turn}c=quien[s.n]==='panel'?panel(b,s.n,mem,cu):quien[s.n]==='otro'?panel(b,s.n,mem,cu,OTRO):fuerza(b,s.n,mem)}
    if(!b.choose(s.id,c)){cu.mal++;(cu.ej??=[]).length<5&&cu.ej.push(c+' → '+s.choice.error);if(!b.choose(s.id,fuerza(b,s.n,mem)))b.choose(s.id,'default')}}
   if(b.sides.some(s=>!s.isChoiceDone()&&s.activeRequest&&!s.activeRequest.wait))b.makeChoices?.()}
  cu.turnos+=b.turn;return b.winner==='A'?0:b.winner==='B'?1:-1
@@ -74,9 +76,9 @@ export function partida(eqs,semilla,quien,cu){
 // Selección: el panel elige cuatro de seis y quién sale; el otro lado, al azar. Después los dos juegan igual
 function saca(eq,otro){const p=ctx.hazPanel(()=>{});p.equipos([ctx.descodifica(equipo(eq))]);const m=l=>l.map(x=>({s:x.s,ps:100,vistos:[]}));p.pon({fase:'s',yo:m(eq),riv:m(otro)});const e=p.previa().e;return [...e.salen,...e.detras].map(s=>eq.find(x=>x.s===s))}
 if(process.argv[1]===AQUI){
- const N=+arg('parejas',process.argv.includes('--seleccion')?200:120),seis=process.argv.includes('--seleccion'),control=seis||process.argv.includes('--control'),parte=arg('parte',''),J=Math.min(os.cpus().length,8);
+ const N=+arg('parejas',process.argv.includes('--seleccion')?200:120),seis=process.argv.includes('--seleccion'),control=seis||process.argv.includes('--control'),parte=arg('parte',''),J=+arg('procesos',Math.min(os.cpus().length,8));
  if(parte){const [k,j]=parte.split('/').map(Number),cu={g:0,p:0,n:0,ms:[],mal:0,nada:0,turnos:0};
-  for(let x=k;x<N;x+=j){const r=azar(7919*(x+1)+(+arg('semilla',0))),e6=[equipoAzar(r,seis?6:4),equipoAzar(r,seis?6:4)];for(const lado of [0,1]){const e=seis?e6.map((l,n)=>n===lado?saca(l,e6[1-n]):l.slice(0,4)):e6;const q=['fuerza','fuerza'];if(!control)q[lado]='panel';const w=partida(e,104729*(x+1)+lado,q,cu);w<0?cu.n++:w===lado?cu.g++:cu.p++}}
+  for(let x=k;x<N;x+=j){const r=azar(7919*(x+1)+(+arg('semilla',0))),e6=[equipoAzar(r,seis?6:4),equipoAzar(r,seis?6:4)];for(const lado of [0,1]){const e=seis?e6.map((l,n)=>n===lado?saca(l,e6[1-n]):l.slice(0,4)):e6;const q=OTRO?['otro','otro']:['fuerza','fuerza'];if(!control)q[lado]='panel';const w=partida(e,104729*(x+1)+lado,q,cu);w<0?cu.n++:w===lado?cu.g++:cu.p++}}
   process.send(cu)}
  else{const L=await Promise.all(Array.from({length:J},(_,k)=>new Promise((ok,mal)=>{const h=fork(AQUI,[...process.argv.slice(2),'--parte',k+'/'+J]);h.on('message',ok);h.on('exit',c=>c&&mal(new Error('un proceso ha fallado')))})));
   const s=k=>L.reduce((a,x)=>a+x[k],0),g=s('g'),p=s('p'),n=g+p,pc=g/n,e=1.96*Math.sqrt(pc*(1-pc)/n),ms=L.flatMap(x=>x.ms).sort((a,b)=>a-b);
