@@ -163,7 +163,6 @@ body[data-tab=directos] #directos{padding-bottom:0}
  body[data-tab=inicio]{container-type:inline-size}
  body[data-tab=inicio] .hero{margin-inline:calc(50% - 50cqw)}
 }
-#eq2 #q-sd{scroll-margin-block:110px}
 #directos #conexion{overflow-wrap:anywhere}
 
 .presentacion body:not([data-tab=directos]) :is(footer,#instala,#cmp,#idi,#modo){display:none!important}
@@ -936,7 +935,6 @@ body[data-tab] footer{margin-bottom:16px}
 .portada9>div{gap:7px;background:var(--chip);padding:6px;border-radius:17px;border:1px solid var(--lineV)}
 .portada9>div>.row{background:var(--dye);color:white;border-radius:12px;padding:4px 5px 4px 12px;gap:5px}
 .portada9 .x{font-size:17px;font-weight:750}
-.portada9 [data-abrir9]{background:var(--key);color:#1b0a3d;font-size:13px;font-weight:700;padding:6px 12px;border-radius:9px}
 #cont #to .portada9 .box{padding:10px 12px;gap:5px;border-radius:12px;box-shadow:none;font-size:14px;line-height:1.3}
 .portada9 .box h3{font-size:16px;line-height:1.22}
 .portada9 .row{gap:6px}
@@ -1343,6 +1341,7 @@ body:not([data-tab=inicio]) #cont section.on :is(.seg,.tabs4) button[aria-presse
 #cont #s-mas h3{display:flex;align-items:center;gap:10px}
 #cont #s-mas h3:before{content:'';background:light-dark(#592ed1,var(--key));height:15px;width:4px;border-radius:4px}
 #ma .temasMas,#ma .accionesMas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(max-width:759px){#ma .temasMas>:last-child:nth-child(odd){grid-column:1/-1}}
 #ma .temasMas>div{background:var(--soft);border:1px solid var(--lineV);border-radius:16px;padding:12px;min-width:0}
 #cont #ma h3{margin:0 0 9px;font-size:16px;line-height:1.2;gap:7px}
 #ma .accionesMas :is(button,a,summary),#ma .box>details>summary{
@@ -2065,7 +2064,6 @@ footer p{margin:0}
  #in .pc7 a.rankedInicio{display:inline-flex;grid-column:1/-1;background:#ff986b;color:#290e26;border:2px solid #aa3715;font-weight:800;box-shadow:0 3px 0 #aa3715;min-height:48px;min-width:0;padding:7px;font-size:13px;text-align:center}
  #in .pc7 a.rankedInicio:hover{background:#ffb08a}
 }
-@media(min-width:760px){#ma .soloMovil{display:none}}
 /* ID guardado en Mi equipo */
 #eq2 .idMio{gap:8px}#eq2 .idMio button{min-height:36px;padding:4px 12px;font-size:13px}
 #dl .bus3 #valorId{text-transform:uppercase;letter-spacing:.06em}
