@@ -169,7 +169,7 @@ Nada de esto está hecho.
 - No se sabe qué cuatro eligió el rival si no salieron todos, ni los míos si alguno no apareció.
 - Las capturas, los textos originales y la confianza de lectura no se guardan: no se puede volver a leer una partida.
 - Las correcciones y notas no viajan en el QR ni en el enlace; sí en la copia de seguridad.
-- Traducciones: inglés entero; en los otros siete idiomas, los textos principales. Los prompts están en español y piden la respuesta en el idioma elegido.
+- Traducciones: las pantallas nuevas están en los nueve idiomas. Siguen en español el análisis de cada partida (`analisis.js`), los prompts, que piden la respuesta en el idioma elegido, y el archivo para la IA.
 
 **Qué haría falta en el lector:** confianza de cada lectura, tipo de partida desde el menú, combates individuales, selección de cuatro en la vista previa y conservar más de 60 partidas.
 
