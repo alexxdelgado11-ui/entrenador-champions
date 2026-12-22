@@ -495,6 +495,10 @@ const VistaArena = (() => {
    <section class="box ar-p3 ar-p3-fin" aria-labelledby="ar-p3"><h3 id="ar-p3"><i>3</i>Contra quién</h3>
     <input type="hidden" name="modo" value="${modo}">
     <div class="ar-modos" role="group" aria-label="Contra quién juegas">${MODOS.map(([v, t, d, ic]) => local('modo', `${ico(ic)}<span><b>${t}</b><small>${d}</small></span>`, `data-v="${v}" aria-pressed="${v === modo}" class="ar-modo-t"`)).join('')}</div>
+    <div class="ar-dificultad" ${modo === 'ia' ? '' : 'hidden'}>
+      ${select('dificultad', 'Dificultad de la IA', [['facil','Fácil'], ['medio','Medio'], ['dificil','Difícil'], ['campeon','CAMPEÓN VGC']], s.dificultad || s.partida?.dificultad || 'medio')}
+      <small>La IA usa equipos de la comunidad si los hay compatibles con el modo.</small>
+    </div>
     <div class="ar-invitado" ${modo === 'privado' ? '' : 'hidden'}>${campo('invitado', 'Invitar a un amigo (opcional)', s.desafio || '', 'maxlength="20" autocomplete="off"')}<small>Si lo dejas vacío, te damos un código para compartir.</small></div>
     <p class="ar-resumen" aria-live="polite"></p>
     <div class="ar-nomodo" role="status" hidden></div>
@@ -1353,8 +1357,10 @@ const VistaArena = (() => {
       `<button type="button" class="ar-vs-f" data-ar="ficha" data-l="${l}" data-i="${i}" style="--t:${tipoDe(x.tipos).c}"><span class="ar-mini">${criatura(x)}</span><b>${e(x.nombre)}</b><span class="ar-tipos">${insigniaTipo(x.tipos, true)}</span></button>`
     const mia = (x, i) =>
       `<div class="ar-e4" data-i="${i}" style="--t:${tipoDe(x.tipos).c}">${botonH('elegir', `<span class="ar-e4-n" aria-hidden="true"></span><span class="ar-mini">${criatura(x)}</span><b>${e(x.nombre)}</b><span class="ar-tipos">${insigniaTipo(x.tipos, true)}</span><small class="ar-e4-r"></small>`, i, 'class="ar-e4-b" aria-pressed="false"')}<button type="button" class="ar-e4-i" data-ar="ficha" data-l="${abajo}" data-i="${i}" aria-label="Ver los datos de ${e(x.nombre)}">i</button></div>`
+    const nivel = {facil:'Fácil', medio:'Medio', dificil:'Difícil', campeon:'CAMPEÓN VGC'}[c.reglas.dificultad]
+    const origen = c.reglas.comunidad ? 'Equipo de la comunidad' : 'Equipo generado'
     return `<section class="ar-vs" aria-labelledby="ar-vs-t">
-     <div class="ar-vs-rival"><h3>${e(J[arriba].nombre)} trae</h3><div class="ar-vs-seis">${rival.equipo.map((x, i) => tarjeta(x, i, arriba)).join('')}</div></div>
+     <div class="ar-vs-rival"><h3>${e(J[arriba].nombre)} trae</h3>${nivel && arriba === 1 ? `<small>${e(nivel)} · ${origen}</small>` : ''}<div class="ar-vs-seis">${rival.equipo.map((x, i) => tarjeta(x, i, arriba)).join('')}</div></div>
      <div class="ar-vs-propio"><h3 id="ar-vs-t">${elige ? 'Elige cuatro, en orden' : c.yo >= 0 ? 'Tu equipo' : 'Equipo de ' + e(J[abajo].nombre)}</h3>
      <div class="ar-e4s">${propio.equipo.map((x, i) => (elige ? mia(x, i) : tarjeta(x, i, abajo))).join('')}</div>
      ${
@@ -1758,6 +1764,7 @@ const VistaArena = (() => {
     const v = modo.value,
       fijo = v === 'clasificatorio'
     for (const b of $$('[data-ar="modo"]')) b.setAttribute('aria-pressed', b.dataset.v === v)
+    $('.ar-dificultad').hidden = v !== 'ia'
     const inv = $('.ar-invitado')
     if (inv) inv.hidden = v !== 'privado'
     for (const k of ['seleccion', 'turno', 'duracion']) {
@@ -1803,7 +1810,7 @@ const VistaArena = (() => {
   // Lo que se envía al pulsar Jugar.
   function datosEntrar() {
     const v = (k) => $(`[name="${k}"]`)?.value ?? ''
-    return { modo: v('modo'), hoja: v('hoja'), bo: +v('bo'), invitado: v('invitado').trim(), seleccion: +v('seleccion'), turno: +v('turno'), duracion: +v('duracion') }
+    return { modo: v('modo'), dificultad: v('dificultad'), hoja: v('hoja'), bo: +v('bo'), invitado: v('invitado').trim(), seleccion: +v('seleccion'), turno: +v('turno'), duracion: +v('duracion') }
   }
   function abrirCajon(id) {
     const d = document.getElementById(id)
@@ -1948,6 +1955,7 @@ const VistaArena = (() => {
       $('.ar-av-nada').hidden = n > 0
     })
     raiz.addEventListener('change', (ev) => {
+      if (ev.target.name === 'dificultad') ultimo.dificultad = ev.target.value
       const t = ev.target
       if (t.matches('[data-ar-escenario]')) {
         pref.escenario = t.value
@@ -2721,5 +2729,35 @@ const VistaArena = (() => {
     }
     return { ...c, pasos, antes: { clima: antes.clima, terreno: antes.terreno, espacio: antes.espacio, lados } }
   }
-  return { pintar, refrescar, avisar, noVale, elegir, orden, datosEntrar, disponibles, resumir, carga, boton, e, aCombate, escenaInicial, aplicar }
+  // Se sortea sobre la misma lista visible, sin convertir miles de fichas en cada partida.
+  function rivalComunidad({ cat, app, liga }, nivel) {
+    const especies = new Map(Object.values(cat.criaturas).map(c => [c.id, c]))
+    const candidatas = app.comunidad().filter(e => {
+      if (e.m.length !== 6 || !e.m.every(x => especies.has(x.s) && x.m.filter(Boolean).length === 4)) return false
+      if (liga !== 'megas' && liga !== 'tipo') return true
+      const seis = e.m.map(x => especies.get(x.s))
+      if (liga === 'megas') return seis.every(c => c.megas?.length)
+      return seis[0].tipos.some(t => seis.every(c => c.tipos.includes(t)))
+    })
+    const destacados = nivel === 'campeon' ? candidatas.filter(e => e.puesto > 0 && e.puesto <= 8) : []
+    for (const lista of [destacados, candidatas]) {
+      while (lista.length) {
+        const i = Math.floor(Math.random() * lista.length)
+        const e = lista[i]
+        lista[i] = lista[lista.length - 1]
+        lista.pop()
+        const { datos } = aCombate(cat, { mons: e.m }, app)
+        if (faltas(cat, datos).length) continue
+        // Muchas hojas de torneo no publican el reparto de puntos.
+        for (const x of datos) if (!x.puntos.some(Boolean)) {
+          const base = cat.criaturas[x.nombre].base
+          x.puntos = base[5] >= 85 ? [2,0,0,0,0,32] : [32,0,2,0,0,0]
+          x.puntos[base[1] >= base[3] ? 1 : 3] = 32
+        }
+        return datos
+      }
+    }
+  }
+
+  return { rivalComunidad, pintar, refrescar, avisar, noVale, elegir, orden, datosEntrar, disponibles, resumir, carga, boton, e, aCombate, escenaInicial, aplicar }
 })()

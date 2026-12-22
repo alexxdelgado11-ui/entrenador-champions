@@ -454,7 +454,12 @@ test(
     }
     assert.deepEqual((await a('estado', { anterior: priv.id })).combate.marcador, [2, 0])
     assert.equal((await a('ranking', { liga: 'personalizado' })).top.length, 0)
-    const bot = (await a('entrar', { ...cfgPartida, modo: 'ia' })).combate
+    const practica = { ...cfgPartida, modo: 'ia', dificultad: 'campeon', comunidad: generar() }
+    await assert.rejects(a('entrar', { ...practica, dificultad: 'inventada' }))
+    await assert.rejects(a('entrar', { ...practica, comunidad: practica.comunidad.slice(1) }))
+    const bot = (await a('entrar', practica)).combate
+    assert.equal(bot.reglas.dificultad, 'campeon')
+    assert.deepEqual(bot.lados[1].equipo.map(x => x.nombre), practica.comunidad.map(x => x.nombre))
     let partidaIA = (await a('orden', { ...sel, id: bot.id })).combate
     assert.equal(partidaIA.fase, 'turno')
     for (let i = 0; i < 40 && partidaIA.fase !== 'fin'; i++) {
