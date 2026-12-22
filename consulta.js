@@ -6,7 +6,7 @@ function consultaIA({z,M,D,ha,TY,KE,U,teams,cur,esc,nomx,forma,stat,hab,obj,mov,
  const sel=(lista,idx)=>lista.map((t,i)=>`<option value="${i}" ${i===idx?'selected':''}>${esc(t.name||t.nombre)}</option>`).join('');
  z.innerHTML=`<div class="intro7"><h2>Pregunta a una IA</h2><p>Prepara tu consulta con los datos de Champions ${esc(M.reg)}. Tú decides qué compartes.</p></div>
  <div class="box pasos7"><label>¿Qué quieres pedir?<select id="peticion7">${titulos.map((o,i)=>`<option value="${i}">${esc(o)}</option>`).join('')}</select></label>
- <div id="grupo7"><label>Tu equipo<select id="mio7">${sel(guardados,actual)}</select></label>
+ <div id="grupo7"><label${guardados.length?'':' hidden'}>Tu equipo<select id="mio7">${sel(guardados,actual)}</select></label>
  ${guardados.length?'':'<a class="bt" href="#equipo">Crea o importa tu equipo</a>'}
  <div id="seis7" class="mut"></div>
  <div class="row"><button id="elige7">Elegir Pokémon rival</button><button id="rival7">Buscar equipo rival</button><button id="quita7" hidden>Quitar rival</button></div><p id="versus7"></p></div>
