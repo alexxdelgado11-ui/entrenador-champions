@@ -3340,6 +3340,8 @@
  "¿Borrar esta partida?": "이 배틀을 삭제할까요?",
  "Partida guardada": "배틀 저장 완료",
  "{} partidas nuevas": "새 배틀 {}개",
+ "Las partidas del lector ya están en «Mis partidas»": "리더의 배틀은 이미 ‘내 배틀’에 있어요",
+ "El lector todavía no ha guardado ninguna partida": "리더에 아직 저장된 배틀이 없어요",
  "No hay partidas nuevas": "새 배틀이 없어요",
  "Tu lector es antiguo. Descárgalo otra vez en «Ver daño en directo OBS».": "리더가 오래된 버전이에요. OBS 실시간 대미지 화면에서 다시 다운로드하세요.",
  "Ese enlace no trae ninguna partida.": "이 링크에 배틀 기록이 없어요.",

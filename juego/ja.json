@@ -3340,6 +3340,8 @@
  "¿Borrar esta partida?": "この対戦を削除しますか？",
  "Partida guardada": "対戦を保存しました",
  "{} partidas nuevas": "新しい対戦 {}件",
+ "Las partidas del lector ya están en «Mis partidas»": "リーダーの対戦はすでに「自分の対戦」にあります",
+ "El lector todavía no ha guardado ninguna partida": "リーダーにはまだ保存された対戦がありません",
  "No hay partidas nuevas": "新しい対戦はありません",
  "Tu lector es antiguo. Descárgalo otra vez en «Ver daño en directo OBS».": "リーダーが古くなっています。OBSのリアルタイムダメージ画面から再ダウンロードしてください。",
  "Ese enlace no trae ninguna partida.": "このリンクには対戦記録がありません。",

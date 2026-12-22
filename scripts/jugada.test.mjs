@@ -33,6 +33,10 @@ test('Espacio Raro no se propone en su último turno: se acaba solo',()=>{
  const GEN=(x=>['Gengar',x.i,x.a,x.m.join('-'),x.n,x.p])(ctx.elegido4('Gengar')),usa=raro=>de(mesa([FAR,GEN],[r('Farigiraf'),r('Gengar')],[r('Incineroar'),r('Weavile')],{turno:6,raro}).jugada(),0).k==='trickroom';
  assert.equal(usa(5),true,'quedan turnos');assert.equal(usa(2),false,'es el quinto y último')
 });
+test('si el rótulo corrige los turnos de Espacio Raro, la jugada se vuelve a calcular',()=>{
+ const x=ctx.elegido4('Gengar'),p=mesa([FAR,['Gengar',x.i,x.a,x.m.join('-'),x.n,x.p]],[r('Farigiraf'),r('Gengar')],[r('Incineroar'),r('Weavile')],{turno:6,raro:6});
+ assert.equal(de(p.jugada(),0).k,'trickroom');p.estado().raro=2;assert.notEqual(de(p.jugada(),0).k,'trickroom')
+});
 test('protegerse otra vez seguida vale menos que la primera',()=>{
  const yo=x=>[r('Garchomp',20,[],x),r('Incineroar',60)],riv=()=>[r('Weavile',100,['icepunch','tripleaxel']),r('Milotic',100,['icebeam'])],uno=mesa([GAR,INC],yo({}),riv()).jugada(),dos=mesa([GAR,INC],yo({pro:2,proN:1}),riv()).jugada();
  assert.equal(de(uno,0).k,'protect','lo debilitan de un golpe y va después: se protege');assert(dos.v<uno.v)

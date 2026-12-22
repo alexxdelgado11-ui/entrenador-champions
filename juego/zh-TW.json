@@ -3340,6 +3340,8 @@
  "¿Borrar esta partida?": "要刪除此對戰嗎？",
  "Partida guardada": "已儲存對戰",
  "{} partidas nuevas": "{} 場新對戰",
+ "Las partidas del lector ya están en «Mis partidas»": "讀取器的對戰已在「我的對戰」中",
+ "El lector todavía no ha guardado ninguna partida": "讀取器還沒有儲存任何對戰",
  "No hay partidas nuevas": "沒有新對戰",
  "Tu lector es antiguo. Descárgalo otra vez en «Ver daño en directo OBS».": "讀取器版本過舊。請到 OBS 即時傷害頁面重新下載。",
  "Ese enlace no trae ninguna partida.": "這個連結沒有對戰紀錄。",
