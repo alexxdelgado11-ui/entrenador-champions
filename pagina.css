@@ -2281,6 +2281,9 @@ html:not(.solo-obs,.solo-mando,.en-vivo,.solo-panel,.presentacion) body[data-tab
 #fichaEquipo.box :is(strong,h3,.retratoFicha strong){color:white}
 #fichaEquipo.box label,#fichaEquipo.box small{color:#e6dcff}
 #fichaEquipo.box #sumaEq{color:#fff1a7}
+:root[data-modo=light] #fichaEquipo.box .retratoFicha strong{color:var(--ink)}
+:root[data-modo=light] #fichaEquipo .puntosFicha{--nat-sube:#ffd9df;--nat-baja:#bdeaff}
+:root[data-modo=light] #fichaEquipo .puntosFicha label:not(:has(.marcaNat))>:is(span,b){color:white}
 /* En Editar set de Mi caja la lista de búsqueda va bajo la ficha, también en móvil */
 #editaCaja #listaFicha:not(:empty){display:block}
 #dlg:has(#editaCaja):has(.buscaFicha){width:min(1100px,calc(100vw - 12px));height:auto;max-height:96dvh;margin:auto;border-radius:var(--rad);overflow:auto;padding:0}
