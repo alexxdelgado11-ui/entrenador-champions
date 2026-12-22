@@ -97,3 +97,8 @@ main .tb-podio button{position:relative;overflow:hidden;display:grid;grid-templa
  .tb-podio{grid-template-columns:minmax(0,1fr)}#cb .co-top .tb-per{width:100%}.tb-res{font-size:11.5px;padding-inline:3px 9px}}
 @media(max-width:380px){.tb-hero:not(.ba) .tb-gp2{display:grid;grid-template-columns:auto minmax(0,1fr)}}
 .pt-traer.uno{grid-template-columns:minmax(0,1fr)}
+
+.pt-copia{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 14px}
+#cb #pt-copia{border:1px solid currentColor;font-weight:700;grid-row:span 2;white-space:normal;height:auto;min-height:44px}
+.pt-copia a{font-size:14px;justify-self:start}
+@media(max-width:640px){.pt-copia{grid-template-columns:1fr;text-align:center;justify-items:center}#cb #pt-copia{width:100%}.pt-copia a{justify-self:center;padding:5px}}
