@@ -2967,7 +2967,12 @@ async function traeEquipos(){
  }catch(e){console.error(e);falloEquipos=true;trayendo=false;avanceCo();if(esperaEq())ir(U.tab,1);return}
  trayendo=false;
  // Los guardados de antes que dependían de un equipo que aún no estaba
- if(teams.some(t=>!t.rev))alLibre(()=>{for(const t of teams)if(!t.rev)Object.assign(t,valida(t))});
+ if(teams.some(t=>!t.rev))alLibre(()=>{for(const t of teams)if(!t.rev){
+  const v=valida(t);
+  // Los mismos objetos de antes: puede haber un equipo abierto que los esté usando
+  if(v.mons.length===t.mons.length){v.mons.forEach((x,i)=>{const o=t.mons[i];for(const k of Object.keys(o))delete o[k];Object.assign(o,x)});v.mons=t.mons}
+  Object.assign(t,v)
+ }});
  const L=esperanEquipos;esperanEquipos=[];
  llegaronEquipos();
  for(const fn of L)try{fn()}catch(e){console.error(e)}
@@ -2991,9 +2996,11 @@ function llegaronEquipos(){
  // Estas pestañas cuentan o enseñan equipos. Se vuelven a pintar con sus desplegables como estaban
  const tab=U.tab;
  if(['torneos','tablas','equipo'].includes(tab))alLibre(()=>{
-  if(U.tab!==tab)return;
+  // Con algo escrito no se toca: se pondrá al día la próxima vez que se abra
+  if(U.tab!==tab||$$('textarea,input',$(zona())).some(x=>x.value!==x.defaultValue))return;
   const z=zona(),abiertos=$$('details',$(z)).map(d=>d.open),y=scrollY;
-  ir(tab,1);$$('details',$(z)).forEach((d,i)=>{if(abiertos[i])d.open=true});scrollTo(0,y)
+  // Solo la zona: ir() llevaría al apartado principal
+  clearInterval(reloj3);pintaTab();$$('details',$(z)).forEach((d,i)=>{if(abiertos[i])d.open=true});scrollTo(0,y)
  })
 }
 // Espera a que no haya una ventana abierta ni nadie escribiendo. El margen deja terminar la pulsación que ha soltado el campo
