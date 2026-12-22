@@ -4791,5 +4791,6 @@
  "El mismo lector guarda el registro al acabar cada partida. Pulsa arriba «Traer las partidas del panel». Desde ahí puedes pasarlas al móvil con un código QR.": "The reader saves a log after each battle. Press “Import battles from the panel” above. From there you can move them to your phone with a QR code.",
  "Último torneo": "Latest tournament",
  "Ganador": "Winner",
- "1 torneo": "1 tournament"
+ "1 torneo": "1 tournament",
+ "La temporada actual todavía no tiene equipos públicos.": "The current season has no public teams yet."
 }

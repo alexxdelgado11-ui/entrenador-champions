@@ -1067,6 +1067,13 @@ body:not([data-tab=inicio]) #in>.hero{display:none}
 #practica button:disabled{opacity:.62;cursor:default}
 #practica button:enabled:hover{box-shadow:inset 0 0 0 2px var(--pri)}
 #practica .cab8 button{padding:6px 12px;color:var(--pri);min-height:38px}
+#practica .lista8{display:grid;grid-auto-rows:max-content;grid-template-columns:minmax(0,1fr);gap:6px;max-height:min(52vh,430px);overflow-y:auto;overscroll-behavior:contain;padding:2px;margin:0}
+#cont #practica .op8{display:grid;gap:5px;width:100%;padding:8px 10px;text-align:left;border-radius:12px;border-color:var(--line);background:var(--bg)}
+#cont #practica .op8[aria-pressed=true]{border-color:var(--lima);box-shadow:inset 0 0 0 1px var(--lima)}
+#practica .op8 b{font-size:14px;overflow-wrap:anywhere}
+#practica .op8 small{color:var(--mut);font-size:12px}
+#practica .op8 .seis8{display:flex;gap:4px}
+#practica .nom8{font-weight:700;overflow-wrap:anywhere}
 #practica .plantilla8{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 #practica small:empty,#practica [hidden]{display:none}
 #practica .fichas8 button{align-content:start;gap:5px;justify-content:space-between}
@@ -2149,8 +2156,6 @@ body[data-tab=copiar] #nav{border-radius:0}
 @media(max-width:759px){
  #co .grid:has(>[data-pl]){grid-template-columns:repeat(2,minmax(0,1fr))}
  #co>.grid{scroll-margin-top:12px}
- #co .paginas-co{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;font-size:13px;font-variant-numeric:tabular-nums}
- #co .paginas-co button{padding-inline:4px;min-height:44px}
 }
 
 /* ===== Fichas de Pokémon (antes ficha.css) ===== */

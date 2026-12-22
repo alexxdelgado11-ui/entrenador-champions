@@ -23,6 +23,9 @@ async function verRanked(root,esc,icon,details){
  if(session!==root.rankedSession)return
  const available=()=>['champions','previous'].filter(k=>data[k]?.rows.length)
  let seasons=available()
+ // Champions se abre por la temporada que tenga equipos publicados: al empezar una nueva tarda en haberlos
+ const teams=k=>data[k].rows.filter(r=>r.team).length
+ const best=()=>seasons.find(teams)||seasons[0]
  async function refresh(){
   if(session!==root.rankedSession||!root.closest('.on'))return
   const busy=()=>document.hidden||q('details[open]')||q('input:focus')
@@ -53,16 +56,16 @@ async function verRanked(root,esc,icon,details){
   const tab=(k,title)=>`<button data-board="${k}" aria-pressed="${key===k}">${title}</button>`
   root.innerHTML=`<div class="box rk-top">
    <h2>Ranked · Top 100</h2>
-   ${seasons.length?`<div class="rk-tabs">${tab('showdown','Showdown')}${tab(sd?seasons[0]:key,'Champions')}</div>`:'<strong>Showdown</strong>'}
+   ${seasons.length?`<div class="rk-tabs">${tab('showdown','Showdown')}${tab(sd?best():key,'Champions')}</div>`:'<strong>Showdown</strong>'}
    <strong>Dobles · ${sd?'VGC M-D · BO1':'Temporada M-'+board.season+(key==='previous'?' · Final':'')}</strong>
    <small>Actualizado el ${date(board.updated)} · <span data-status>${backup?'Copia de respaldo':'Revisión cada hora'}</span></small>
-   <div>${sd?'Equipos vistos en la última repetición pública clasificatoria disponible. Pueden haber cambiado.':count+' equipos públicos del Top 100.'}</div>
+   <div>${sd?'Equipos vistos en la última repetición pública clasificatoria disponible. Pueden haber cambiado.':count+' equipos públicos del Top 100.'}${key==='previous'&&seasons[0]==='champions'&&!teams('champions')?' <span>La temporada actual todavía no tiene equipos públicos.</span>':''}</div>
    ${!sd&&seasons.length>1?`<div class="rk-tabs">${tab('champions','Actual · M-'+data.champions.season)}${tab('previous','Final M-'+data.previous.season+' · '+data.previous.rows.filter(r=>r.team).length+' equipos')}</div>`:''}
    <small>${link(board.url,sd?'Pokémon Showdown':'バトルデータベース チャンピオンズ')}${!count?' · '+link('https://poch.ms/en/leaderboard','poch.ms'):''}</small>
    <input type="search" aria-label="Buscar en el ranking" placeholder="${count?'Jugador, puesto o Pokémon':'Jugador o puesto'}">
    <div class="row"><button id="rk-order" aria-label="Invertir orden"></button>${count?`<button id="rk-only">Con equipo (${count})</button>`:''}</div>
   </div><div class="rk-list"></div>`
-  root.querySelectorAll('[data-board]').forEach(b=>b.onclick=()=>{key=b.dataset.board;only=false;render()})
+  root.querySelectorAll('[data-board]').forEach(b=>b.onclick=()=>{const abre=key==='showdown';key=b.dataset.board;only=abre&&key==='previous';render()})
   q('input').value=term
   q('input').oninput=list
   q('#rk-order').onclick=()=>{reverse=!reverse;list()}

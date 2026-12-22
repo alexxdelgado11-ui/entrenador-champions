@@ -4791,5 +4791,6 @@
  "El mismo lector guarda el registro al acabar cada partida. Pulsa arriba «Traer las partidas del panel». Desde ahí puedes pasarlas al móvil con un código QR.": "리더는 배틀이 끝날 때마다 기록을 저장합니다. 위에서 패널의 배틀 가져오기를 누르세요. 그다음 QR 코드로 휴대전화에 옮길 수 있습니다.",
  "Último torneo": "최근 대회",
  "Ganador": "우승",
- "1 torneo": "대회 1개"
+ "1 torneo": "대회 1개",
+ "La temporada actual todavía no tiene equipos públicos.": "현재 시즌에는 아직 공개된 팀이 없습니다."
 }

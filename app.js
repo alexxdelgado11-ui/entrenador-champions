@@ -44,7 +44,7 @@ new MutationObserver(L=>{if(LG==='es')return;for(const m of L){if(m.type==='char
 let cambioIdioma=0;
 async function idioma(l,ini){const turno=++cambioIdioma;const x=extraL[l];if(l!=='es'&&!x&&!IDI.some(i=>i[0]===l))l='es';
  ORI??={e:D.mons.map(m=>m.e),M:Object.fromEntries(Object.entries(D.moves).map(([k,v])=>[k,[v.e,v.d]])),I:Object.fromEntries(Object.entries(D.items).map(([k,v])=>[k,[v.e,v.d]])),A:Object.fromEntries(Object.entries(D.abil).map(([k,v])=>[k,[v.e,v.d]])),T:Object.fromEntries(Object.entries(TY).map(([k,v])=>[k,v[0]])),N:Object.fromEntries(Object.entries(NT).map(([k,v])=>[k,v[0]])),K:[...KE]};
- let d={},n=null;if(l!=='es')try{const nf=x?'en':l;[d,n]=await Promise.all([x?x.d:fetch('juego/'+l+'.json?v=analizar2').then(r=>r.json()),fetch('juego/nombres-'+nf+'.json').then(r=>r.json())])}catch{l='es';d={};n=null}
+ let d={},n=null;if(l!=='es')try{const nf=x?'en':l;[d,n]=await Promise.all([x?x.d:fetch('juego/'+l+'.json?v=portada1').then(r=>r.json()),fetch('juego/nombres-'+nf+'.json').then(r=>r.json())])}catch{l='es';d={};n=null}
  if(turno!==cambioIdioma)return;
  D.mons.forEach((m,i)=>{m.e=n?.P[m.n]||ORI.e[i];m.es=ORI.e[i]});for(const [O,q] of [[D.moves,'M'],[D.items,'I'],[D.abil,'A']])for(const k in O){const v=n?.[q][k]||ORI[q][k];O[k].e=v[0];O[k].d=v[1]||(n?'':ORI[q][k][1]);O[k].es=ORI[q][k][0]}
  const ut=l==='pt-BR'||x;for(const k in TY)TY[k][0]=ut?d[ORI.T[k]]||n.T[k]||k:n?.T[k]||ORI.T[k];for(const k in NT)NT[k][0]=n?.N[k]||ORI.N[k];KE.forEach((_,i)=>KE[i]=ut?d[ORI.K[i]]||n.S[K[i]]||ORI.K[i]:n?.S[K[i]]||ORI.K[i]);
@@ -1872,7 +1872,7 @@ function opcionesCo(){
  $('.bo',c).onchange=e=>{
   const k=e.target.id.slice(2);
   if(k==='pa')U.pa=e.target.value;else{f[k]=e.target.value;if(k==='or'&&f.or&&f.or!=='torneo')f.gana=false}
-  f.pagina=0;f.n=12;pintaCo()
+  f.n=12;pintaCo()
  }
 }
 // Mientras llega el resto, lo dice donde se cuentan los equipos
@@ -1899,7 +1899,7 @@ function copiar(){
  <div id="res-co"></div>${ANUN()}
  <div class="box avs"><h3>Antes de copiar</h3><ul class="ul"><li>Usa el ID en el juego o copia el texto para importarlo.</li><li>Copiar un equipo con ID cuesta puntos dentro del juego. Míralo bien antes.</li><li>Los ID caducan: si uno no funciona, seguramente ya no vale.</li><li>Cuando cambia la regulación, los equipos viejos dejan de servir y los archivamos.</li></ul></div><small>Cada equipo enlaza a su autor y a la fuente donde se publicó.</small>`;
  opcionesCo();avanceCo();
- const q=$('#bus3 input'),cambia=()=>{f.pagina=0;f.n=12;pintaCo()};
+ const q=$('#bus3 input'),cambia=()=>{f.n=12;pintaCo()};
  const pon=n=>{if(!f.pks.includes(n))f.pks.push(n);f.top=''};
  // Al elegir una sugerencia se cambia lo que se estaba escribiendo por ese Pokémon
  const elegida=n=>{
@@ -1949,11 +1949,7 @@ function copiar(){
    cambia();(($('.activos-co button',c))||q).focus({preventScroll:true});return
   }
   if(d.limpia!==undefined){U.fc={...filtrosVacios(),orden:f.orden};U.pa='';const y=scrollY;copiar();scrollTo(0,y);return}
-  if(d.paso){
-   f.pagina=(f.paginaVista||0)+ +d.paso;pintaCo();
-   $('#res-co .verCo')?.focus({preventScroll:true});$('.cabeCo',c).scrollIntoView({block:'start'});return
-  }
-  if(d.mas!==undefined){f.n+=24;const y=scrollY;pintaCo();scrollTo(0,y)}
+  if(d.mas!==undefined){const y=scrollY,antes=$$('#res-co .verCo').length;f.n+=24;pintaCo();scrollTo(0,y);$$('#res-co .verCo')[antes]?.focus({preventScroll:true})}
  };
  pintaCo()
 }
@@ -1981,8 +1977,8 @@ function activosCo(){
  return L
 }
 function visiblesCo(){
- const f=FC(),L=ordenaCo(filtra()),v=f.top?Catalogo.clasifica(L,f.top):sinIdRepetido(L),por=f.top?3:6,p=Math.min(Math.max(0,f.pagina||0),Math.max(0,Math.ceil(v.length/por)-1));
- const l=movil7()?v.slice(p*por,(p+1)*por):v.slice(0,f.n);return f.top?l.flatMap(g=>g.lista):l
+ const f=FC(),L=ordenaCo(filtra()),l=(f.top?Catalogo.clasifica(L,f.top):sinIdRepetido(L)).slice(0,f.n);
+ return f.top?l.flatMap(g=>g.lista):l
 }
 function pintaCo(){
  const c=$('#co'),f=FC();
@@ -1999,9 +1995,7 @@ function pintaCo(){
  $('#n-co',c).textContent=f.top?vistas.length===1?'1 grupo':vistas.length+' grupos':vistas.length===1?'1 equipo':vistas.length+' equipos';
  $('.activos-co',c).innerHTML=A.length?A.filter(a=>!['bus','id','gana','calidad'].includes(a[0])).map(([k,h,t])=>`<button class="quitaCo" data-quita="${esc(k)}" aria-label="${esc(tr('Quitar'))}: ${esc(t)}">${h}<i aria-hidden="true">✕</i></button>`).join('')+'<button class="lk" data-limpia>Limpiar todo</button>':'';
  sugiereCo(L);
- const movil=movil7(),por=f.top?3:6,paginas=Math.ceil(vistas.length/por),pagina=f.paginaVista=Math.min(Math.max(0,f.pagina||0),Math.max(0,paginas-1));
- const visibles=movil?vistas.slice(pagina*por,(pagina+1)*por):vistas.slice(0,f.n);
- const control=movil?paginas>1?`<div class="paginas-co"><button data-paso="-1" ${pagina?'':'disabled'}>Anterior</button><span role="status" data-nt>${pagina+1} / ${paginas}</span><button data-paso="1" ${pagina+1<paginas?'':'disabled'}>Siguiente</button></div>`:'':vistas.length>f.n?'<button class="mas" data-mas>Ver más</button>':'';
+ const visibles=vistas.slice(0,f.n),control=vistas.length>f.n?'<button class="mas" data-mas>Ver más</button>':'';
  $('#res-co',c).innerHTML=(f.top&&vistas.length?'<p class="mut">Solo puestos 1 a 3 publicados. En empates se muestran los más recientes.</p>':'')+(visibles.length?`<div class="grid">${f.top?visibles.map(({grupo,lista})=>`<section class="podio3"><h3 data-nt>${esc(f.top==='estilo'?tr(EST_T[grupo]||grupo):lista[0].evento)}</h3><div class="grid">${lista.map(cartaCo).join('')}</div></section>`).join(''):visibles.map(cartaCo).join('')}</div>`:vacioCo(A))+control;
  apuntaCo()
 }

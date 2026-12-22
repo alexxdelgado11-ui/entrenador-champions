@@ -4791,5 +4791,6 @@
  "El mismo lector guarda el registro al acabar cada partida. Pulsa arriba «Traer las partidas del panel». Desde ahí puedes pasarlas al móvil con un código QR.": "O próprio leitor salva o registro ao fim de cada partida. Toque acima em importar as partidas do painel. De lá, você pode passá-las para o celular com um código QR.",
  "Último torneo": "Último torneio",
  "Ganador": "Vencedor",
- "1 torneo": "1 torneio"
+ "1 torneo": "1 torneio",
+ "La temporada actual todavía no tiene equipos públicos.": "A temporada atual ainda não tem equipes públicas."
 }
