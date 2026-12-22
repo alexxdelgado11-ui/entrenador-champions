@@ -265,7 +265,7 @@ try {
     const barra = p.locator('.ar-placa[data-nombre="Rillaboom"] .ar-vida')
     const vida = Number(await barra.getAttribute('aria-valuenow'))
     assert(vida > 0 && vida < 100)
-    assert.equal(await barra.evaluate((el) => el.firstElementChild.style.width), vida + '%')
+    assert.equal(await barra.evaluate((el) => el.firstElementChild.style.transform), 'scaleX(' + vida / 100 + ')')
     // Los pies de cada uno tocan el suelo y ninguno queda tapado por su barra de vida.
     const pies = await p.locator('.ar-puesto').evaluateAll((l) => l.map((x) => [x._caja.y, x.closest('.ar-escena').clientHeight]))
     assert(pies.every(([y, h]) => y > h * 0.45 && y < h))

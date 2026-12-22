@@ -177,6 +177,21 @@ const AnimArena = (() => {
       return Math.min(fin * 0.92, t > 90 ? t : Math.max(160, fin * 0.55))
     }
 
+    // Si algo sale del atacante y llega al objetivo, cuándo sale y cuándo llega. Sirve para dibujarle la estela.
+    function viaja(a, s) {
+      const dentro = (q, x) => {
+        const c = x.el._caja
+        return Math.hypot(q.x - c.cx, q.y - c.cy) < Math.max(c.w, c.h) * 0.7
+      }
+      let t = null
+      for (const e of guion) {
+        if (!dentro(e.cuadros[0], a) || dentro(e.cuadros[0], s)) continue
+        const q = e.cuadros.find((x, i) => i && x.o > 0 && dentro(x, s))
+        if (q) t = [Math.min(t?.[0] ?? 1e9, e.cuadros[0].t), Math.min(t?.[1] ?? 1e9, q.t)]
+      }
+      return t && t[1] > t[0] ? t : null
+    }
+
     // Convierte lo anotado en animaciones reales. Devuelve cuánto dura y cuándo llega el golpe a cada objetivo.
     const vivas = [],
       nodos = []
@@ -233,7 +248,7 @@ const AnimArena = (() => {
         fin = Math.max(fin, c.at(-1).t)
       }
       if (temblor.c.length && suelo) crea(suelo, [{ t: 0, tf: 'none' }, ...temblor.c.map(([t, y]) => ({ t, tf: `translateY(${(y * 0.45).toFixed(1)}px)` }))])
-      return { dura: Math.max(dura, fin), golpe: (s) => llegada(s) }
+      return { dura: Math.max(dura, fin), golpe: (s) => llegada(s), movido: (s) => s.cuadros.length > 0, viaja }
     }
     function limpiar() {
       for (const a of vivas) a.cancel()

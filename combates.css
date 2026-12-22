@@ -2546,6 +2546,58 @@ html.ar-inmersivo main {
   width: 0;
   height: 0;
 }
+/* En reposo respiran, cada uno a su ritmo. Se usan «scale» y «translate» sueltos: no chocan con los ataques, que usan «transform».
+   Va en el cuerpo porque el navegador solo anima por su cuenta, sin gastar procesador, lo que tiene tamaño. */
+#arena .ar-cuerpo {
+  animation: ar-respira var(--ritmo, 3s) ease-in-out var(--fase, 0s) infinite;
+}
+#arena [data-quieta] .ar-cuerpo {
+  animation-name: ar-respira-mas;
+}
+#arena .ar-flota .ar-cuerpo {
+  animation-name: ar-vaiven;
+}
+#arena .ar-flota .ar-contacto {
+  animation: ar-sombra-v var(--ritmo, 3s) ease-in-out var(--fase, 0s) infinite;
+}
+#arena :is(.ar-est-congelacion, .ar-con-sustituto) .ar-cuerpo {
+  animation: none;
+}
+@keyframes ar-respira {
+  50% {
+    scale: 1.006 0.988;
+  }
+}
+@keyframes ar-respira-mas {
+  0%,
+  100% {
+    scale: 1 1;
+    rotate: 0deg;
+  }
+  30% {
+    rotate: 0.7deg;
+  }
+  50% {
+    scale: 1.016 0.968;
+  }
+  75% {
+    rotate: -0.7deg;
+  }
+}
+@keyframes ar-vaiven {
+  0%,
+  100% {
+    translate: 0 calc(var(--vaiven, 4px) * 0.5);
+  }
+  50% {
+    translate: 0 calc(var(--vaiven, 4px) * -0.8);
+  }
+}
+@keyframes ar-sombra-v {
+  50% {
+    scale: 0.88;
+  }
+}
 #arena .ar-cuerpo {
   transform-origin: 50% 100%;
   filter: var(--tinte);
@@ -2574,11 +2626,11 @@ html.ar-inmersivo main {
 }
 /* Los que flotan dejan la sombra en el suelo, más suave y sin tocarla. */
 #arena .ar-flota .ar-contacto {
-  background: radial-gradient(closest-side, #00000080, #0000003d 50%, #0000);
+  background: radial-gradient(closest-side, #000000e6, #0000008c 50%, #0000);
 }
 #arena .ar-flota .ar-silueta {
   transform: translateY(6px) scaleY(calc(-0.7 * var(--sombra-y, 0.34))) skewX(var(--sombra-x, -16deg)) scale(0.85);
-  opacity: calc(var(--sombra-o, 0.5) * 0.5);
+  opacity: calc(var(--sombra-o, 0.5) * 0.8);
 }
 #arena .ar-cuerpo > .ar-muneco {
   display: none;
@@ -2787,17 +2839,18 @@ html.ar-inmersivo main {
 }
 #arena .ar-vida > * {
   position: absolute;
-  inset: 0 auto 0 0;
+  inset: 0;
+  transform-origin: 0 50%;
 }
 #arena .ar-vida > i {
   z-index: 1;
   background: linear-gradient(#58e84c 35%, #f2ee3c);
-  transition: width 0.45s cubic-bezier(0.3, 0.7, 0.3, 1);
+  transition: transform 0.45s cubic-bezier(0.3, 0.7, 0.3, 1);
 }
 /* Lo que se acaba de perder se ve un momento en blanco. */
 #arena .ar-vida > u {
   background: #ffffffd0;
-  transition: width 0.5s ease-in 0.45s;
+  transition: transform 0.5s ease-in 0.45s;
 }
 #arena .ar-vida[data-nivel='media'] > i {
   background: linear-gradient(#ffd93a 35%, #ff9d1f);
@@ -3027,7 +3080,7 @@ html.ar-inmersivo main {
 }
 
 /* ----- Efectos ----- */
-#arena :is(.ar-capa-ps, .ar-capa-fx, .ar-destellos, .ar-texto, .ar-cartel) {
+#arena :is(.ar-capa-ps, .ar-capa-fx, .ar-suelo-fx, .ar-destellos, .ar-texto, .ar-cartel) {
   pointer-events: none;
 }
 #arena .ar-destellos {
@@ -3037,6 +3090,22 @@ html.ar-inmersivo main {
   position: absolute;
   inset: 0;
   opacity: 0;
+}
+#arena .ar-suelo-fx {
+  z-index: 2;
+}
+/* Piezas de combates-efectos.js */
+#arena .ar-ef {
+  position: absolute;
+  will-change: transform, opacity;
+}
+#arena .ar-ef-onda {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, transparent 66%, currentColor 82%, #fff 90%, transparent);
+}
+#arena .ar-ef-muro {
+  background: linear-gradient(135deg, #ffffffb0, #9aa3b870 45%, #ffffff90);
+  clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%);
 }
 #arena .ar-capa-ps {
   z-index: 5;
@@ -3231,12 +3300,40 @@ html.ar-inmersivo main {
 }
 #arena .ar-flota-t.eficaz {
   color: #ffd84d;
+  font-size: clamp(16px, 4.8cqw, 24px);
 }
 #arena .ar-flota-t.crit {
-  color: #ff8b6b;
+  color: #ff7a52;
+  font-size: clamp(18px, 5.4cqw, 28px);
+}
+#arena .ar-flota-t:is(.eficaz, .crit) {
+  animation-name: ar-flota-pum;
 }
 #arena .ar-flota-t.poco {
   color: #cfd6e6;
+}
+#arena .ar-flota-t:is(.inmune, .falla) {
+  color: #eef1f8;
+  font-style: italic;
+}
+@keyframes ar-flota-pum {
+  0% {
+    transform: scale(1.9) rotate(-5deg);
+    opacity: 0;
+  }
+  14% {
+    transform: scale(0.92) rotate(-3deg);
+    opacity: 1;
+  }
+  22%,
+  78% {
+    transform: rotate(-3deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-12px) rotate(-3deg);
+    opacity: 0;
+  }
 }
 #arena :is(.ar-flota-t.sube, .ar-flota-t.cura) {
   color: #9be7ff;
