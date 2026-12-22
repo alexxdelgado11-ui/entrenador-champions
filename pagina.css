@@ -1658,14 +1658,15 @@ input::placeholder,textarea::placeholder{color:var(--mut);opacity:1}
 .solo-panel body>:not(main#cont),.solo-panel main>:not(#s-panel){display:none!important}
 .solo-panel body main#cont,.solo-panel #s-panel{margin:0!important;padding:0!important;max-width:none!important;width:100%!important}
 .solo-panel #pa{position:fixed;inset:0}
-#pa{color:#fff;font-family:Lexend,system-ui,sans-serif;font-size:24px;line-height:1.15;text-align:left;pointer-events:none}
+/* Fondos translúcidos para que se vea el juego por detrás. La sombra de las letras es lo que las deja leer sobre cualquier escena. */
+#pa{--pa-f:rgb(12 6 30/.4);text-shadow:0 0 2px #000,0 1px 3px #000,0 0 7px rgb(12 6 30/.9);color:#fff;font-family:Lexend,system-ui,sans-serif;font-size:24px;line-height:1.15;text-align:left;pointer-events:none}
 #pa b{font-weight:700}
 #pa .pa-ic{width:52px;height:52px;object-fit:contain;flex:none}
 #pa .pa-ic.mini{width:44px;height:44px;margin:-4px auto}
 /* Las cajas evitan las placas de vida, el menú de ataques y los mensajes del juego */
 #pa .pa-riv{position:absolute;left:14px;top:112px;width:430px;display:grid;gap:4px}
 #pa .pa-yo{position:absolute;left:14px;top:438px;width:430px;display:grid;gap:6px}
-#pa .pa-r,#pa .pa-m,#pa .pa-sel{background:rgb(12 6 30/.84);border-radius:14px}
+#pa .pa-r,#pa .pa-m,#pa .pa-sel{background:var(--pa-f);border-radius:14px}
 #pa .pa-r,#pa .pa-m{padding:2px 10px 4px;border-left:5px solid #8d6bff}
 #pa .pa-r{border-left-color:#ff3d86}
 #pa .pa-cab,#pa .pa-mov{display:grid;grid-template-columns:30px minmax(0,1fr) repeat(2,100px);gap:6px;align-items:center}
@@ -1677,13 +1678,14 @@ input::placeholder,textarea::placeholder{color:var(--mut);opacity:1}
 #pa .pa-mov .ti{width:28px;height:28px}
 #pa .pa-mov span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #pa .pa-mov em{font-style:normal;font-weight:700;text-align:center;font-size:19px;border-radius:8px;padding:3px 0;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.02em}
-#pa .pa-mov em.est,#pa .pa-mov em.cero{color:#a99fc6;font-weight:400}
+#pa .pa-mov em.est,#pa .pa-mov em.cero{color:#d5cdea;font-weight:400}
 #pa .pa-mov em.casi{background:#ffb02e;color:#1b0a3d}
 #pa .pa-mov em.ko{background:#c1fa58;color:#1b0a3d}
 #pa .pa-r em.ko{background:#ff7088}
+#pa em:is(.ko,.casi),#pa em u{text-shadow:none}
 #pa .pa-mov.usado span{color:#c1fa58;font-weight:700;letter-spacing:-.02em}
 /* Del set recomendado, sin confirmar todavía */
-#pa .pa-mov.supuesto span{color:#bdb3d8}
+#pa .pa-mov.supuesto span{color:#ddd6ef}
 /* El rival ocupa de 112 a 376: justo debajo empieza el botón «Historial» del juego */
 #pa:not(.vertical) .pa-r{padding:1px 10px;height:130px;box-sizing:border-box}
 #pa:not(.vertical) .pa-r .pa-cab{min-height:28px;height:28px}
@@ -1704,7 +1706,7 @@ input::placeholder,textarea::placeholder{color:var(--mut);opacity:1}
 #pa em.banda{box-shadow:inset 0 0 0 2px #8fe3ff}
 #pa em.banda u{position:absolute;left:-4px;top:-5px;padding:1px 4px;border-radius:6px;background:#8fe3ff;color:#1b0a3d;font-size:12px;line-height:1.1;text-decoration:none;letter-spacing:0}
 /* Leyenda: encima del botón de salir, donde el juego no pone nada */
-#pa .pa-ley{position:absolute;left:14px;top:18px;display:flex;gap:11px;align-items:center;width:430px;box-sizing:border-box;margin:0;padding:4px 10px;border-radius:10px;background:rgb(12 6 30/.8);font-size:14px;line-height:1.2;color:#e6def8;white-space:nowrap}
+#pa .pa-ley{position:absolute;left:14px;top:18px;display:flex;gap:11px;align-items:center;width:430px;box-sizing:border-box;margin:0;padding:4px 10px;border-radius:10px;background:var(--pa-f);font-size:14px;line-height:1.2;color:#e6def8;white-space:nowrap}
 #pa .pa-ley span{display:flex;align-items:center;gap:5px}
 #pa .pa-ley :is(.ko,.mal,.casi)::before{content:'';width:12px;height:12px;border-radius:4px;background:#c1fa58}
 #pa .pa-ley .mal::before{background:#ff7088}
@@ -1723,7 +1725,15 @@ input::placeholder,textarea::placeholder{color:var(--mut);opacity:1}
 #pa .pa-r,#pa .pa-m{position:relative}
 /* Con más de cuatro (Dondozo con Tatsugiri sube cinco) sigue en otra columna: así no pisa los de la tarjeta de abajo */
 #pa .pa-bo{position:absolute;left:calc(100% + 4px);top:0;width:max-content;display:grid;grid-template-rows:repeat(4,auto);grid-auto-flow:column;gap:3px;justify-items:start}
-#pa .pa-bo span{padding:2px 8px;border-radius:8px;font-size:18px;font-weight:700;white-space:nowrap;background:rgb(12 6 30/.84);color:#c1fa58}
+#pa .pa-bo span{padding:2px 8px;border-radius:8px;font-size:18px;font-weight:700;white-space:nowrap;background:var(--pa-f);color:#c1fa58}
+/* Problema de estado, con el color que tiene en el juego */
+#pa .pa-bo .pa-st{color:#fff;text-shadow:none}
+#pa .pa-bo .pa-st small{font-size:15px;font-weight:700;color:inherit}
+#pa .pa-bo .pa-st-brn{background:rgb(200 62 20/.85)}
+#pa .pa-bo .pa-st-par{background:rgb(240 190 20/.9);color:#1b0a3d}
+#pa .pa-bo :is(.pa-st-psn,.pa-st-tox){background:rgb(138 48 160/.85)}
+#pa .pa-bo .pa-st-slp{background:rgb(92 96 118/.88)}
+#pa .pa-bo .pa-st-frz{background:rgb(28 122 160/.88)}
 #pa .pa-bo span.pa-baja{color:#ff8fa2}
 #pa .pa-bo span.pa-pant{color:#8fe3ff}
 #pa .pa-bo span.pa-luz{color:#ffd84d}
@@ -1731,9 +1741,9 @@ input::placeholder,textarea::placeholder{color:var(--mut);opacity:1}
 /* Quién mueve antes y, debajo, clima, campo, Espacio Raro y Viento Afín. Va debajo de mis Pokémon.
    Los mensajes del juego empiezan en x=300 por debajo de y=790: la lista de efectos no pasa de ahí */
 #pa .pa-orden{display:grid;gap:4px;justify-items:start}
-#pa .pa-orden>div{display:flex;align-items:center;gap:3px;height:36px;padding:0 8px;box-sizing:border-box;border-radius:12px;background:rgb(12 6 30/.88)}
+#pa .pa-orden>div{display:flex;align-items:center;gap:3px;height:36px;padding:0 8px;box-sizing:border-box;border-radius:12px;background:var(--pa-f)}
 #pa .pa-orden b{font-size:14px;line-height:1.05;margin-right:3px;color:#cfc6e6}
-#pa .pa-orden.raro>div{background:rgb(92 24 110/.92)}
+#pa .pa-orden.raro>div{background:rgb(92 24 110/.5)}
 #pa .pa-orden.raro b{color:#ffd84d}
 #pa .pa-orden i{font-style:normal;font-weight:700;font-size:18px;width:12px;text-align:center;color:#cfc6e6}
 #pa .pa-orden div span{display:flex;align-items:center;gap:2px;padding-right:5px;border-radius:8px;background:rgb(141 107 255/.3)}
@@ -1742,7 +1752,7 @@ input::placeholder,textarea::placeholder{color:var(--mut);opacity:1}
 #pa .pa-orden small{font-size:13px;font-weight:700;color:#c1fa58}
 #pa .pa-orden .el small{color:#ff8fa2}
 #pa .pa-orden p{display:grid;gap:2px;margin:0;justify-items:start;max-width:276px}
-#pa .pa-orden p>span{padding:0 8px;border-radius:8px;font-size:16px;line-height:18px;font-weight:700;white-space:nowrap;background:rgb(12 6 30/.88);color:#c1fa58}
+#pa .pa-orden p>span{padding:0 8px;border-radius:8px;font-size:16px;line-height:18px;font-weight:700;white-space:nowrap;background:var(--pa-f);color:#c1fa58}
 #pa .pa-orden p .el{color:#ff8fa2}
 #pa .pa-orden p>.raro{color:#ffd84d}
 #pa .pa-orden p>.Sun{color:#ffb55c}
@@ -1756,12 +1766,12 @@ input::placeholder,textarea::placeholder{color:var(--mut);opacity:1}
 #pa.vertical .pa-orden{position:absolute;left:10px;bottom:8px;display:flex;align-items:center;gap:6px}
 #pa.vertical .pa-orden p{grid-template-rows:repeat(2,auto);grid-auto-flow:column;max-width:none}
 /* Refuerzo del compañero: los mismos golpes ya reforzados, en la zona libre pegada a la tarjeta. Cada fila mide lo mismo que la suya */
-#pa .pa-ref{position:absolute;left:100%;top:0;width:194px;box-sizing:border-box;padding:inherit;padding-left:6px;padding-right:6px;background:rgb(58 28 120/.9);border-radius:0 14px 14px 0}
+#pa .pa-ref{position:absolute;left:100%;top:0;width:194px;box-sizing:border-box;padding:inherit;padding-left:6px;padding-right:6px;background:rgb(58 28 120/.45);border-radius:0 14px 14px 0}
 #pa .pa-ref>b{display:flex;align-items:center;justify-content:center;gap:4px;height:34px;font-size:18px;color:#ffd84d;white-space:nowrap}
 #pa .pa-ref>b .pa-ic{width:34px;height:34px;margin:-4px 0}
 #pa .pa-ref>div{display:grid;grid-template-columns:repeat(2,88px);gap:6px;align-items:center;height:27px}
 #pa .pa-ref em{font-style:normal;font-weight:700;text-align:center;font-size:18px;border-radius:8px;padding:1px 0;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.03em}
-#pa .pa-ref em.est,#pa .pa-ref em.cero{color:#a99fc6;font-weight:400}
+#pa .pa-ref em.est,#pa .pa-ref em.cero{color:#d5cdea;font-weight:400}
 #pa .pa-ref em.casi{background:#ffb02e;color:#1b0a3d}
 #pa .pa-ref em.ko{background:#c1fa58;color:#1b0a3d}
 #pa .pa-r .pa-ref em.ko{background:#ff7088}
@@ -1830,12 +1840,11 @@ input::placeholder,textarea::placeholder{color:var(--mut);opacity:1}
 @media(max-width:760px){.pa-guia .pa-pasos{grid-template-columns:minmax(0,1fr);gap:12px}}
 
 #pa .pa-orden p>.pa-du{color:#ffb02e}
-/* Panel: más contraste sobre cualquier fondo, el mejor ataque con un filo claro y la probabilidad en los naranjas */
-#pa :is(.pa-r,.pa-m){background:rgb(12 6 30/.92);box-shadow:0 0 0 1px rgb(255 255 255/.1)}
+/* Panel: el mejor ataque con un filo claro y la probabilidad en los naranjas */
 #pa :is(.pa-mov,.pa-ref) em{font-size:20px;line-height:1.15;color:#fff}
 #pa :is(.pa-mov,.pa-ref) em.pa-ancho{font-size:18px}
 #pa :is(.pa-mov,.pa-ref) em:is(.casi,.ko){color:#1b0a3d}
-#pa :is(.pa-mov,.pa-ref) em:is(.est,.cero){color:#a99fc6}
+#pa :is(.pa-mov,.pa-ref) em:is(.est,.cero){color:#d5cdea}
 #pa .pa-mov em.pa-top:not(.ko,.casi,.banda){box-shadow:inset 0 0 0 1.5px rgb(255 255 255/.6)}
 #pa .pa-mov em.pa-top:is(.ko,.casi){box-shadow:0 0 0 2px #fff}
 #pa .pa-mov em.casi:has(u){display:flex;align-items:center;justify-content:center;gap:2px;font-size:16px;letter-spacing:-.05em}

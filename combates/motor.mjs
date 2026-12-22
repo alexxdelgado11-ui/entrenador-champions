@@ -172,6 +172,7 @@ function aspecto(p, disfraz = true) {
     // Respiro quita el tipo Volador solo mientras dura el turno y sin avisar: no se enseña.
     tipos: (disfraz && p.illusion ? p.illusion.baseSpecies.types : p.volatiles.roost ? p.types : p.getTypes(true)).filter((y) => y !== '???').map((y) => TIPO[y] || y),
     altura: e.heightm,
+    sexo: ((disfraz && p.illusion) || p).gender,
     vida: porcentaje(p.hp, p.maxhp),
     estado: ESTADO[p.status] || '',
     mod: cambios(p),
@@ -732,7 +733,7 @@ function retrato(g, b) {
   })
 }
 // Lo visible justo antes de una resolución: la interfaz parte de aquí y aplica los pasos en orden.
-const VISIBLE = ['especie', 'especieId', 'tipos', 'altura', 'vida', 'estado', 'mod', 'vol', 'transformado', 'mega']
+const VISIBLE = ['especie', 'especieId', 'tipos', 'altura', 'sexo', 'vida', 'estado', 'mod', 'vol', 'transformado', 'mega']
 const visible = (x) => Object.fromEntries(VISIBLE.map((k) => [k, x[k]]))
 const recordar = (g) => ({
   clima: g.clima,
@@ -1065,7 +1066,7 @@ export function vista(g, yo = -1) {
           if (ots || v.objeto) ficha.objeto = x.objeto
           if (ots || v.habilidad) ficha.habilidad = x.habilidad
           if (propio || v.campo)
-            Object.assign(ficha, { altura: SD.species.get(ficha.especieId || criaturas[x.nombre].id).heightm, vida: x.vida, estado: x.estado, mod: x.mod, vol: x.vol || [], transformado: !!x.transformado, mega: !!x.mega })
+            Object.assign(ficha, { altura: SD.species.get(ficha.especieId || criaturas[x.nombre].id).heightm, sexo: x.sexo, vida: x.vida, estado: x.estado, mod: x.mod, vol: x.vol || [], transformado: !!x.transformado, mega: !!x.mega })
           if (propio) {
             const orig = g.equipos[l][i]
             const puesto = s.campo.indexOf(i)

@@ -2,7 +2,7 @@
 // node --test scripts/panel.test.mjs
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {Combate,EQ,ctx} from './combate.mjs';
+import {Combate,EQ,ctx,set,equipo} from './combate.mjs';
 
 const nuevo=(...a)=>{const c=new Combate(...a);c.menu();return c},LAT=['Latias',100],GRI=['Grimmsnarl',100],FAR=['Farigiraf',100,224],INC=['Incineroar',100,202];
 const movs=c=>c.E.reg.ev.filter(e=>e.q==='m');
@@ -137,4 +137,31 @@ test('el clima, los campos, las pantallas, Refuerzo, los cambios y la quemadura 
   ['Ataque +2','Garchomp','Incineroar','dragonclaw',{boA:[0,2,0,0,0,0]},2],['Def. Esp. rival +2','Hatterene','Garchomp','psychic',{boB:[0,0,0,0,2,0]},.5],['Quemado','Garchomp','Incineroar','dragonclaw',{st:'brn'},.5]]){
   const sin=media(a,d,k,{sg:o.sg,pan:o.pan}),r=media(a,d,k,o)/sin;assert(Math.abs(r-x)<=.04*x+.02,`${q}: esperado ${x.toFixed(2)}, sale ${r.toFixed(2)}`)}
  const r=media('Garchomp','Incineroar','earthquake',{})/media('Garchomp','Incineroar','earthquake',{sg:1});assert(Math.abs(r-.75)<.03,'un ataque a varios en dobles: '+r.toFixed(2))
+});
+// ---------- Problemas de estado
+const zan=(a='toxicboost')=>equipo([set('Zangoose','',a,'facade-closecombat'),set('Conkeldurr','','guts','drainpunch-machpunch'),set('Incineroar','','intimidate','flareblitz')]);
+const pega=(c,n,i,j,k)=>{const g=c.p.dano(n,i,j,k);return (g.l+g.h)/2},veces=(a,b,x,t)=>assert(Math.abs(a/b-x)<.05*x,`${t}: esperado ×${x}, sale ×${(a/b).toFixed(2)}`);
+test('los estados se leen, se enseñan y cambian el daño: quemadura, Agallas e Ímpetu Tóxico',()=>{
+ const c=new Combate([['Zangoose',100,148],['Conkeldurr',100,180]],[['Milotic',100],['Incineroar',100]],zan());c.menu();
+ const z=pega(c,0,0,0,'closecombat'),q=pega(c,0,1,0,'drainpunch'),f=pega(c,0,0,0,'facade'),i=c.E.riv.findIndex(r=>r?.s==='Incineroar'),r=pega(c,1,i,0,'flareblitz');
+ c.turno('¡Zangoose ha sido gravemente envenenado!','','¡Conkeldurr se ha quemado!','','¡El Incineroar rival se ha quemado!','');
+ assert.deepEqual([c.E.yo[0].st,c.E.yo[1].st,c.E.riv[i].st],['tox','brn','brn']);
+ veces(pega(c,0,0,0,'closecombat'),z,2,'Ímpetu Tóxico (×2 en Champions)');veces(pega(c,0,1,0,'drainpunch'),q,1.5,'Agallas quemado');veces(pega(c,0,0,0,'facade'),f,4,'Fachada con Ímpetu Tóxico');veces(pega(c,1,i,0,'flareblitz'),r,.5,'quemado sin Agallas');
+ const h=c.p.escena();assert.match(h,/pa-st-tox">Muy envenenado <small>Físico ×2</);assert.match(h,/pa-st-brn">Quemado <small>Atq ×1,5</);assert.match(h,/pa-st-brn">Quemado <small>Físico ×½</)
+});
+test('cada estado con las frases del juego, y las que lo quitan',()=>{
+ for(const [t,st] of [['¡El Milotic rival se ha envenenado!','psn'],['¡El Milotic rival ha sido envenenado!','psn'],['¡El Milotic rival está gravemente envenenado!','tox'],['¡El Milotic rival está paralizado! ¡Quizás no se pueda mover!','par'],['¡El Milotic rival sufre parálisis! ¡No se puede mover!','par'],['¡El Milotic rival se ha dormido!','slp'],['El Milotic rival está dormido como un tronco.','slp'],['¡El Milotic rival se ha congelado!','frz'],['¡El veneno resta PS al Milotic rival!','psn'],['¡El Milotic rival se resiente de las quemaduras!','brn'],['¡La quemadura resta PS al Milotic rival!','brn']]){
+  const c=new Combate([['Zangoose',100,148],['Conkeldurr',100,180]],[['Milotic',100],['Incineroar',100]],zan()),m=()=>c.E.riv.find(r=>r?.s==='Milotic').st||'';c.menu();c.foto(t);assert.equal(m(),st,t);
+  c.foto('');c.foto('¡El Milotic rival se ha recuperado de la confusión!');assert.equal(m(),st,'la confusión no lo cura');
+  c.foto('');c.foto({psn:'¡El Milotic rival se ha curado del envenenamiento!',tox:'¡El Milotic rival ya no está envenenado!',par:'¡El Milotic rival se ha curado de la parálisis!',slp:'¡El Milotic rival se ha despertado!',frz:'¡El Milotic rival se ha descongelado!',brn:'¡El Milotic rival se ha curado!'}[st]);assert.equal(m(),'',t+' curado')}
+});
+test('el envenenamiento grave no se rebaja, sigue al cambiar de Pokémon y Cura Natural lo quita',()=>{
+ const c=new Combate([['Zangoose',100,148],['Conkeldurr',100,180]],[['Milotic',100],['Starmie',100]],zan()),r=s=>c.E.riv.find(r=>r?.s===s);c.menu();r('Milotic').a='marvelscale';r('Starmie').a='naturalcure';
+ c.foto('¡El Milotic rival ha sido gravemente envenenado!');c.foto('');c.foto('¡El veneno resta PS al Milotic rival!');assert.equal(r('Milotic').st,'tox');c.foto('');c.foto('¡El Starmie rival está paralizado! ¡Quizás no se pueda mover!');
+ c.riv=[['Garchomp',100],['Latias',100]];c.foto();c.menu();assert.equal(r('Milotic').st,'tox','sigue envenenado en la reserva');assert.equal(r('Starmie').st,'','Cura Natural')
+});
+test('la parálisis cambia quién va antes; la Toxisfera y la Baya Ziuela también cuentan',()=>{
+ const c=new Combate([['Zangoose',100,148],['Conkeldurr',100,180]],[['Regieleki',100],['Incineroar',100]],zan());c.menu();const v=()=>/Más rápido<\/span>(.*?)<\/div>/.exec(c.p.escena())[1];
+ assert.match(v(),/>(?:≈ )?Rival</);c.foto('¡El Regieleki rival está paralizado! ¡Quizás no se pueda mover!');c.menu();assert.match(c.p.escena(),/pa-st-par">Paralizado <small>Vel ×½</);
+ c.foto('',{cartel:['Toxisfera','Zangoose',0]});assert.equal(c.E.yo[0].st,'tox');c.foto();c.foto('',{cartel:['Baya Ziuela','Regieleki',1]});assert.equal(c.E.riv.find(r=>r?.s==='Regieleki').st,'')
 });
