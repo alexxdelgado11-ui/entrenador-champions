@@ -1,3 +1,4 @@
+import { estrategia } from './ia.mjs'
 import { createRequire } from 'node:module'
 import { criaturas, movimientos, habilidades, objetos, naturalezas, eficacia, exigir, catalogo } from './catalogo.mjs'
 
@@ -725,6 +726,8 @@ function retrato(g, b) {
         objeto: ES.obj[p.item] || '',
         objUsado: !p.item && !!x.objeto,
         habilidad: ES.hab[p.ability] || ES.hab[p.baseAbility] || x.habilidad,
+        actuo: !!p.activeMoveActions,
+        protegido: !!p.volatiles.stall,
         ps: p.hp,
         max: p.maxhp,
         stats: [p.maxhp, ...['atk', 'def', 'spa', 'spd', 'spe'].map((k) => p.storedStats[k])],
@@ -933,8 +936,14 @@ export function decidir(g, lado, version, orden, ahora) {
   abrir(g, b.requestState === 'switch' ? 'relevo' : 'turno', ahora)
 }
 
-// IA sencilla: el ataque que más daño hace contando tipos, megaevoluciona si puede y protege de vez en cuando.
+// El nivel medio conserva la IA sencilla. Elige el ataque que más daño hace contando tipos, megaevoluciona si puede y protege de vez en cuando.
 export function ia(g, lado) {
+  const nivel = g.reglas.dificultad
+  if (nivel && nivel !== 'medio') {
+    const orden = estrategia(vista(g, lado), nivel, g.lados[lado].equipo)
+    orden.ia = true
+    return orden
+  }
   const r = g.peticiones[lado],
     s = g.lados[lado],
     rival = g.lados[1 - lado]

@@ -399,12 +399,23 @@ export function servicio(transaccion, avisar = () => {}, tiempo = Date.now) {
             null,
             () => GUIADO[1],
           )
-        const reglas = json(opciones(d, modo === 'clasificatorio'))
+        const config = opciones(d, modo === 'clasificatorio')
+        let comunidad
+        if (ia) {
+          config.dificultad = d.dificultad ?? 'medio'
+          exigir(['facil','medio','dificil','campeon'].includes(config.dificultad), 'Dificultad desconocida')
+          if (d.comunidad) {
+            comunidad = validar(d.comunidad)
+            exigir(!fallosModo(liga, comunidad).length, 'Rival incompatible con el modo')
+            config.comunidad = true
+          }
+        }
+        const reglas = json(config)
         // Revancha contra la IA con un equipo aleatorio: se repite el mismo que se acaba de usar.
         const previo = ia && liga === 'aleatorio' && typeof d.revancha === 'string' &&
           (await uno('SELECT * FROM combates WHERE id=$1 AND a=$2 AND cerrado IS NOT NULL', d.revancha, id))
         const eq = previo ? json(leer(previo.estado).equipos[0]) : await alinear(liga)
-        if (ia) return iniciar({ usuario: id, equipo: eq, modo, liga, reglas }, null)
+        if (ia) return iniciar({ usuario: id, equipo: eq, modo, liga, reglas }, null, () => comunidad || generar(liga))
         const elo =
           (
             await uno(

@@ -197,6 +197,9 @@ const Combates = (() => {
         return {}
       }
     })()
+    function contraIA(d) {
+      return d.modo === 'ia' ? { ...d, comunidad: UI.rivalComunidad({ cat: s.cat, app, liga: d.liga }, d.dificultad) } : d
+    }
     function recordar(k, v) {
       recordado[k] = v
       if (k === 'guiado') s.guiadoVisto = v
@@ -447,7 +450,7 @@ const Combates = (() => {
           d.equipo = await equipoMarcado()
           d.liga = s.liga
           const nombre = s.estado.yo.nombre
-          recibir(await pedir('entrar', d), true)
+          recibir(await pedir('entrar', contraIA(d)), true)
           recordar('partida', { ...d, nombre })
           break
         }
@@ -479,7 +482,7 @@ const Combates = (() => {
               // Si no sois amigos no se le puede invitar: se abre la sala y se comparte el código.
               recibir(await pedir('entrar', { ...d, invitado: '' }), true)
             }
-          } else recibir(await pedir('entrar', d), true)
+          } else recibir(await pedir('entrar', contraIA(d)), true)
           break
         }
         case 'guiado':

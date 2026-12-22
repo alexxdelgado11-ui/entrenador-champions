@@ -2568,6 +2568,7 @@ function ia7(){consultaIA({z:$('#consulta7'),M,D,P,ha,TY,KE,U,teams,cur,esc,nomx
 function aprende7(){practicaVGC({z:$('#aprende7'),M,D,TY,esc,nk,ls,eff,nomx,mov,forma,golpe,fx})}
 // El editor de Combates trabaja con una copia, sin modificar el equipo de origen.
 const editorCombates={
+ comunidad:()=>sinIdRepetido(M.equipos),
  equipos:()=>teams,
  preparar:x=>P[x.s]?limpio(x):x,
  naturaleza:n=>NT[n]?.[0],
