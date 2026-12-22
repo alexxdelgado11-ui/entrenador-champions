@@ -316,15 +316,25 @@ const VistaArena = (() => {
      <div class="ar-avatares" role="group" aria-label="Elige avatar">${lista.map((a) => local('avatar', `<img src="${srcAv(a)}" alt="" width="80" height="80" loading="lazy" decoding="async" draggable="false"><small>${e(nombreAv(a))}</small>`, `data-v="${e(a)}" aria-pressed="${a === actual}"`)).join('')}</div><p class="ar-av-nada" hidden>No hay ningún entrenador con ese nombre.</p>`
   // ---------- Pantallas generales ----------
   function carga(titulo, detalle) {
-    return `<div class="box ar-carga" role="status"><div class="ar-emblema" aria-hidden="true"><i></i><i></i><b>${ico('espadas')}</b></div><progress aria-label="Conectando"></progress><h3>${e(titulo)}</h3><p>${e(detalle)}</p><span id="ar-espera"></span><a href="#mas">Volver a Más</a></div>`
+    return `<div class="ar-carga" role="status"><canvas class="ar-bola" width="480" height="480" aria-hidden="true"></canvas><h3>${e(titulo)}</h3><p>${e(detalle)}</p><span id="ar-espera"></span><a href="#mas">Volver a Más</a></div>`
   }
+  // Los cuatro de la portada: dos contra dos. Si falta el dibujo grande, se prueba el animado.
+  const PORTADA = [
+    ['regidrago', 'regidrago'],
+    ['charizard-megay', 'charizard-megay'],
+    ['sneasler', 'sneasler'],
+    ['rillaboom', 'rillaboom'],
+  ]
   function entrada() {
+    const pk = ([a, b], i) => `<span class="ar-pk ar-cara${i}"><img src="${SD}home/${a}.png" data-r="${SD}ani/${b}.gif" data-letra="${a[0].toUpperCase()}" alt="" width="256" height="256" decoding="async" draggable="false"></span>`
     return `<div class="ar-acceso">
-   <div class="ar-acceso-arte" aria-hidden="true">${CampoArena.fondo('final')}<div class="ar-acceso-par"><span>${criatura({ nombre: 'Charizard', tipos: ['Fuego'] }, 'espalda')}</span><span>${criatura({ nombre: 'Blastoise', tipos: ['Agua'] }, 'frente')}</span></div><p class="ar-acceso-lema">Dobles competitivos en tiempo real</p></div>
-   ${caja(`<h3>Accede para jugar</h3><p>Tu cuenta de Combates es independiente de los equipos que ya tienes en el navegador.</p>
-   <form id="ar-acceso" class="ar-lista">${campo('email', 'Correo electrónico', '', 'type="email" autocomplete="email" required')}${campo('clave', 'Contraseña', '', 'type="password" minlength="10" maxlength="128" autocomplete="current-password" required')}
-   <button class="go" type="submit">Iniciar sesión</button>${boton('registro', 'Crear cuenta', '', 'class="ar-sec"')}</form>
-   <small>Al registrarte usa una contraseña nueva de al menos 10 caracteres. <a href="privacidad.html">Privacidad</a></small>`)}</div>`
+   <div class="ar-acceso-arte"><div class="ar-acceso-esc" aria-hidden="true">${CampoArena.fondo('arena')}<div class="ar-duelo">${PORTADA.map(pk).join('')}<b class="ar-contra">VS</b></div></div>
+   <div class="ar-acceso-lema"><h3>Dobles competitivos en tiempo real</h3><ul><li>${ico('trofeo')}Por puntos</li><li>${ico('amigos')}Con amigos</li><li>${ico('espadas')}Contra la IA</li></ul></div></div>
+   <div class="ar-acceso-form"><h3>Accede para jugar</h3>
+   <form id="ar-acceso">${campo('email', 'Correo electrónico', '', 'type="email" autocomplete="email" inputmode="email" placeholder="tu@correo.com" required')}
+   <div class="ar-clave">${campo('clave', 'Contraseña', '', 'type="password" minlength="10" maxlength="128" autocomplete="current-password" placeholder="10 caracteres o más" required')}${local('clave', ico('ojo'), 'aria-label="Ver la contraseña" aria-pressed="false"')}</div>
+   <button class="go" type="submit">Iniciar sesión</button><p class="ar-o"><span>¿Es tu primera vez?</span></p>${boton('registro', 'Crear cuenta', '', 'class="ar-sec"')}</form>
+   <small>Esta cuenta es solo para Combates: tus equipos guardados en el navegador siguen igual. Usa una contraseña nueva. <a href="privacidad.html">Privacidad</a></small></div></div>`
   }
   function alta(s) {
     return caja(
@@ -1894,7 +1904,13 @@ const VistaArena = (() => {
       const b = ev.target.closest('[data-ar]')
       if (!b || b.disabled) return
       const { ar, v, l, i } = b.dataset
-      if (ar === 'modo') {
+      if (ar === 'clave') {
+        const z = $('[name="clave"]'),
+          ver = z.type === 'password'
+        z.type = ver ? 'text' : 'password'
+        b.setAttribute('aria-pressed', ver)
+        b.setAttribute('aria-label', ver ? 'Ocultar la contraseña' : 'Ver la contraseña')
+      } else if (ar === 'modo') {
         $('[name="modo"]').value = ultimo.modo = v
         sincronizarJugar()
       } else if (ar === 'equipo') {

@@ -41,7 +41,16 @@ const Combates = (() => {
     // En pleno combate el campo se queda en pantalla y solo se avisa del corte.
     const esperando = (titulo, detalle) => {
       if (!activo()) return
-      if (s.pagina !== 'combate' || !$('.ar-escena')) return contenedor(UI.carga(titulo, detalle))
+      if (s.pagina !== 'combate' || !$('.ar-escena')) {
+        // Si ya se ve la carga, solo cambia el texto: la bola no da un salto.
+        if ($('.ar-carga')) {
+          $('.ar-carga h3').textContent = titulo
+          $('.ar-carga p').textContent = detalle
+          return
+        }
+        contenedor(UI.carga(titulo, detalle))
+        return BolaCarga.anima(raiz)
+      }
       if (!$('.ar-corte')) raiz.insertAdjacentHTML('beforeend', '<p class="ar-corte" role="status"></p>')
       $('.ar-corte').textContent = 'Reconectando… El reloj de la partida sigue en marcha.'
     }
