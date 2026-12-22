@@ -96,3 +96,4 @@ main .tb-podio button{position:relative;overflow:hidden;display:grid;grid-templa
  .tb-cifras{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr))}#cb .tb-cifras>*{flex-wrap:wrap;gap:1px 5px;padding:8px 10px;align-content:center;align-items:baseline}.tb-cifras span{flex:1 0 100%;font-size:12.5px}.tb-cifras b{font-size:17px}.tb-cifras small{font-size:12px}
  .tb-podio{grid-template-columns:minmax(0,1fr)}#cb .co-top .tb-per{width:100%}.tb-res{font-size:11.5px;padding-inline:3px 9px}}
 @media(max-width:380px){.tb-hero:not(.ba) .tb-gp2{display:grid;grid-template-columns:auto minmax(0,1fr)}}
+.pt-traer.uno{grid-template-columns:minmax(0,1fr)}

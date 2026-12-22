@@ -13,8 +13,8 @@ const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT||'playwri
 const srv=createServer(async(q,r)=>{const u=decodeURIComponent(new URL(q.url,'http://x').pathname);if(!u.startsWith(RUTA)){r.writeHead(404);return r.end()}const f=path.join(WEB,u.slice(RUTA.length)||'index.html');try{if(!f.startsWith(WEB))throw 0;const b=await readFile(f);r.writeHead(200,{'content-type':TIPO[f.split('.').pop()]||'application/octet-stream'});r.end(b)}catch{r.writeHead(404);r.end()}});
 await new Promise(ok=>srv.listen(0,'127.0.0.1',ok));const BASE=`http://localhost:${srv.address().port}${RUTA}`,solo=process.argv[2],b=await chromium.launch(),fallos=[];let hechas=0;
 const PIXEL=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64');
-async function abre({ancho=390,ls={},hash='',modo='dark',antes,contexto:c,base=BASE,lector}={}){
- c??=await b.newContext({viewport:{width:ancho,height:850},locale:'es-ES',isMobile:ancho<760,hasTouch:ancho<760,acceptDownloads:true,permissions:['clipboard-read','clipboard-write']});
+async function abre({ancho=390,ls={},hash='',modo='dark',antes,contexto:c,base=BASE,lector,ua}={}){
+ c??=await b.newContext({viewport:{width:ancho,height:850},locale:'es-ES',...(ua?{userAgent:ua}:{}),isMobile:ancho<760,hasTouch:ancho<760,acceptDownloads:true,permissions:['clipboard-read','clipboard-write']});
  const p=await c.newPage();p.errores=[];p.on('pageerror',e=>p.errores.push('pageerror '+e.message));p.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource|ERR_/.test(m.text()))p.errores.push(m.text())});
  if(lector)await p.route('**/lector/partidas',r=>r.fulfill({json:lector}));
  await p.route(u=>!/^(localhost|127\.0\.0\.1)$/.test(u.hostname)||u.port==='8771',r=>r.request().resourceType()==='image'||/\.png/.test(r.request().url())?r.fulfill({contentType:'image/png',body:PIXEL,headers:{'access-control-allow-origin':'*'}}):r.abort());
@@ -104,6 +104,9 @@ await prueba('flujos','fila de una partida a mano con seis rivales: todos los ic
    assert(d.length>=2,q);for(const x of d)assert(x.ancho<1&&x.alto<1&&x.sobra<=-4&&x.vs===1&&!x.pisa&&x.t>=15,ancho+' '+q+': '+JSON.stringify(d));return d};
   assert.equal((await mide('#pt-li','lista'))[0].n,ancho>800?10:8,ancho+' iconos');await p.click('#pt-se');await mide('#pt-li','seleccionar');await foto(p,'sel-seis-'+ancho);await p.click('#pt-se');
   await va(p,'#estadisticas');await p.selectOption('[data-f=reg]','*');await p.waitForFunction(()=>/^2 de 2/.test(document.querySelector('.co-mu')?.innerText||''));await p.locator('.tb-podio button').first().click();await p.waitForSelector('#coach-dl .tb-fila');await mide('#coach-dl','ventana');await foto(p,'dlg-seis-'+ancho)}
+});
+await prueba('flujos','en un móvil no sale nada del lector; en un ordenador sí',async abre=>{
+ for(const [ua,n] of [['Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',0],['Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36',0],['',1]])for(const ls of [DATOS,{}]){const p=await abre({ua,ls,hash:'#partidas',ancho:n?1280:390});await listo(p);assert.equal(await p.locator('#pt-pc').count(),n);assert.equal(await p.locator('#pt-est').count(),n&&ls.teams?1:0);assert.equal(await p.locator('.pt-ayuda a[href*="127.0.0.1"]').count(),n);assert(await p.isVisible('#pt-vb'));await cabe(p,'portada');if(!n)await foto(p,'iphone-'+(ls.teams?'con':'sin'))}
 });
 await prueba('flujos','sin partidas: estados vacíos y ningún dato inventado',async abre=>{const p=await abre({hash:'#partidas'});await listo(p);assert.match(await p.textContent('#cb'),/Todavía no hay partidas/);for(const h of ['#estadisticas','#coach','#evolucion','#almacen']){await va(p,h);await p.waitForTimeout(80);assert(!/NaN|undefined|\d+ % de/.test(await p.innerText('#cb')),h)}await cabe(p,'vacío');await foto(p,'vacio-390')});
 
