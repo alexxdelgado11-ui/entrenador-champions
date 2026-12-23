@@ -255,7 +255,8 @@ function acciones(c) {
         : null
       : n === null
         ? null
-        : { mov: 0, obj: r.campo.findIndex((v) => v !== null) },
+        : // El primer ataque que no esté bloqueado: con equipos al azar puede tocar Última Baza y similares.
+          { mov: Math.max(0, s.equipo[n].movs.findIndex((_, j) => !s.equipo[n].bloqueados?.includes(j))), obj: r.campo.findIndex((v) => v !== null) },
   )
 }
 // ---------- La página reproduce el turno paso a paso ----------
@@ -266,7 +267,7 @@ const interfaz = new Function(
   'matchMedia',
   'localStorage',
   'addEventListener',
-  readFileSync(new URL('../combates-modos.js', import.meta.url), 'utf8') + readFileSync(new URL('../combates-ui.js', import.meta.url), 'utf8') + ';return VistaArena',
+  readFileSync(new URL('../combates-modos.js', import.meta.url), 'utf8') + readFileSync(new URL('../combates-narra.js', import.meta.url), 'utf8') + readFileSync(new URL('../combates-ui.js', import.meta.url), 'utf8') + ';return VistaArena',
 )({}, { getElementById: () => null, addEventListener() {} }, () => ({ matches: false, addEventListener() {} }), { getItem: () => null }, () => {})
 const comprobarPasos = (g, yo) => {
   const c = JSON.parse(JSON.stringify(vista(g, yo)))
