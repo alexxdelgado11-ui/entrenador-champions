@@ -39,13 +39,16 @@ function rutaVGC(reg,ls){
  cuenta()
 }
 
+// Lo que cambia la velocidad de todos los demás. Una mega no puede llevar pañuelo
+const MODV8=[['','Su velocidad normal'],['hielo','−1 (Viento Hielo)'],['par','Parálisis'],['pan','Pañuelo Elección'],['mas1','+1'],['mas2','+2']];
+const modV8=(v,k,mega)=>Math.floor(k==='hielo'?v*2/3:k==='par'?v/2:k==='pan'&&!mega?v*1.5:k==='mas1'?v*1.5:k==='mas2'?v*2:v);
 function tablaRapida(c,{U,D,M,cur,forma,stat,nk,esc,ficha}){
  const usados=new Set([...M.uso.map(u=>u[0]),...M.equipos.flatMap(e=>e.m.map(formaEquipo))]);
  function formaEquipo(x){return forma(x).n}
  const todos=D.mons.filter(m=>!m.bo);
  c.innerHTML=`<div><h2>¿Quién va primero?</h2><p>Compara cada Pokémon al máximo y sin puntos con naturaleza neutra. Viento Afín duplica la velocidad. Los empates comparten puesto.</p></div>
  <label>Buscar Pokémon<input type="search" id="busca8" placeholder="Ej. Garchomp" autocomplete="off"></label>
- <div class="row"><button id="filtro8">Solo los de torneos y equipos</button><button id="raro8">Espacio Raro</button></div>
+ <div class="row"><button id="filtro8">Solo los de torneos y equipos</button><button id="raro8">Espacio Raro</button><label class="modV8">Los demás van con<select id="mod8">${MODV8.map(([k,t])=>`<option value="${k}"${(U.mod8||'')===k?' selected':''}>${t}</option>`).join('')}</select></label></div><small>Toca un Pokémon para ver cuántos puntos de velocidad necesitan los tuyos para ir antes.</small>
  <small role="status"></small><table id="vel8" aria-label="Puestos por velocidad"><thead><tr><th>Puesto</th><th>Pokémon</th><th>Vel.</th><th>Viento<br>Afín</th></tr></thead><tbody></tbody></table><button class="mas" hidden>Ver más</button>`;
  const mas=c.querySelector('.mas');mas.onclick=()=>{U.vel8+=60;pinta()};
  const busca=c.querySelector('input'),filtro=c.querySelector('#filtro8'),raro=c.querySelector('#raro8');
@@ -54,23 +57,28 @@ function tablaRapida(c,{U,D,M,cur,forma,stat,nk,esc,ficha}){
   const q=nk(busca.value.trim()),solo=U.solo8&&!q&&!filtro.hidden;
   filtro.disabled=!!q;filtro.setAttribute('aria-pressed',String(!!solo));raro.setAttribute('aria-pressed',String(!!U.tr));
   const filas=todos.filter(m=>!solo||usados.has(m.n)).flatMap(m=>[
-   {m,v:Math.floor((m.b[5]+52)*11/10),txt:'Al máximo'},{m,v:m.b[5]+20,txt:'Sin puntos'}]);
+   {m,v:modV8(Math.floor((m.b[5]+52)*11/10),U.mod8,m.of),txt:'Al máximo'},{m,v:modV8(m.b[5]+20,U.mod8,m.of),txt:'Sin puntos'}]);
   for(const x of cur()?.mons||[]){
    const m=forma(x);filas.push({m,v:stat(m,x,5),txt:x.i==='choicescarf'?'Tuyo sin pañuelo':'Tuyo',yo:true})
   }
   filas.sort((a,b)=>U.tr?a.v-b.v:b.v-a.v);
   // En el móvil salen por tandas: enteras son 49 pantallas
   const tope=q||!matchMedia('(max-width:759px)').matches?Infinity:U.vel8??=40;
+  // Los tuyos frente a la fila tocada: los puntos que ya llevan y los que harían falta
+  const detalle=(m,v)=>{const L=cur()?.mons||[];return `<tr class="det8"><td colspan="4">${L.length?L.map(x=>{const f=forma(x),pan=x.i==='choicescarf'?1.5:1,vel=p=>Math.floor(stat(f,{...x,p:x.p.map((n,k)=>k===5?p:n)},5)*pan),yo=vel(x.p[5]),n=Azar.puntosPara(vel,v,U.tr);
+    return `<p>${ficha(f,28,!!f.of)}<b data-nt>${esc(f.e)}</b> <span data-nt>${yo}</span> ${(U.tr?yo<v:yo>v)?'<span class="si">Ya va antes</span>':n===null?'<span>No llega ni con todo</span>':U.tr?`<span>Bájale la velocidad a ${n} puntos</span>`:`<span>Necesita ${n} puntos</span>`}</p>`}).join(''):'<p>Crea un equipo para comparar los tuyos.</p>'}</td></tr>`};
   let puesto=0,total=0;
   c.querySelector('tbody').innerHTML=filas.map(({m,v,txt,yo},i)=>{
    if(!i||v!==filas[i-1].v)puesto=i+1;
    if(!nk(m.e,m.n).includes(q))return '';
    if(++total>tope)return '';
-   return `<tr class="${yo?'mio8':''}"><td>${puesto}</td><th scope="row">${ficha(m,32,!!m.of)}${esc(m.e)}<small>${txt}</small></th><td>${v}</td><td>${2*v}</td></tr>`
+   return `<tr class="${yo?'mio8':''}"><td>${puesto}</td><th scope="row">${ficha(m,32,!!m.of)}<button class="lk" data-v8="${m.n}|${txt}" aria-expanded="${U.det8===m.n+'|'+txt}"><span data-nt>${esc(m.e)}</span></button><small>${txt}</small></th><td>${v}</td><td>${2*v}</td></tr>${U.det8===m.n+'|'+txt?detalle(m,v):''}`
   }).join('');
   mas.hidden=total<=tope;
   c.querySelector('[role=status]').textContent=(total?total+' de '+filas.length+' filas':'Sin resultados. Prueba otro nombre.')+' · '+(solo?'Torneos y equipos':'Todos')+' · '+(U.tr?'Lentos primero':'Rápidos primero')
  }
+ c.querySelector('#mod8').onchange=e=>{U.mod8=e.target.value;pinta()};
+ c.querySelector('tbody').onclick=e=>{const b=e.target.closest('[data-v8]');if(!b)return;const k=b.dataset.v8;U.det8=U.det8===k?null:k;pinta();[...c.querySelectorAll('[data-v8]')].find(x=>x.dataset.v8===k)?.focus({preventScroll:true})};
  busca.oninput=pinta;filtro.onclick=()=>{U.solo8=!U.solo8;pinta()};raro.onclick=()=>{U.tr=!U.tr;pinta()};pinta()
 }
 
