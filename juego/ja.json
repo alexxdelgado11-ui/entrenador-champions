@@ -196,7 +196,7 @@
  "Movimiento": "技",
  "Movimientos": "技",
  "Movimientos que aprende": "動いていると学ぶ",
- "Compañeros": "チームメイト",
+ "Compañeros": "仲間",
  "Quitar del equipo": "チームから削除",
  "Listo": "完成した",
  "Añadir al equipo": "チームに追加",
@@ -322,7 +322,7 @@
  "Buscar movimiento": "技を探す",
  "De tu equipo": "あなたのチームから",
  "No está en Pokémon Champions con ese nombre.": "その名前のポケモンチャンピオンでは ありません",
- "Tipos": "種類",
+ "Tipos": "タイプ",
  "Velocidades": "素早さ一覧",
  "Pokédex": "ポケデックス",
  "Toca uno o dos tipos, o elige un Pokémon.": "1つか2つをタップするか ポケモンを選んでください",
@@ -1026,7 +1026,7 @@
  "OBJETOS PERMITIDOS:": "許可された物件:",
  "Responde SOLO con el JSON pedido.": "JSON 要求のみで返信します",
  "Yo saldría así": "私はこんな風に出てくる",
- "Plan": "計画",
+ "Plan": "プラン",
  "Cuidado con": "気をつけろ",
  "Salida rival más probable": "競争相手の出場が最も可能",
  "La próxima vez contra este equipo": "次にこのチームと戦うとき",
@@ -5056,5 +5056,6 @@
  "Repartir en {}": "{}に振る",
  "Ver más resultados": "もっと見る",
  "AtE": "特攻",
- "DefE": "特防"
+ "DefE": "特防",
+ "Puede caer al final del turno.": "ターン終了時に倒れることがあります。"
 }

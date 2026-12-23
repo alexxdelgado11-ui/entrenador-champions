@@ -322,7 +322,7 @@
  "Buscar movimiento": "기술 검색",
  "De tu equipo": "당신 팀에서",
  "No está en Pokémon Champions con ese nombre.": "그 이름 아래의 포켓몬 챔피언은 아니죠.",
- "Tipos": "종류",
+ "Tipos": "타입",
  "Velocidades": "스피드 목록",
  "Pokédex": "포케덱스",
  "Toca uno o dos tipos, o elige un Pokémon.": "하나 두 개씩 탭하거나 포켓몬을 선택하세요.",
@@ -5056,5 +5056,6 @@
  "Repartir en {}": "{}에 배분",
  "Ver más resultados": "결과 더 보기",
  "AtE": "특공",
- "DefE": "특방"
+ "DefE": "특방",
+ "Puede caer al final del turno.": "턴 종료 시 쓰러질 수 있습니다."
 }

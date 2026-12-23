@@ -16,13 +16,13 @@
 #eq2 .faltaE button{background:#572ac4;color:#fff}
 .fallaE{padding:10px 14px;border-radius:14px;border:1px solid light-dark(#e8788a,#a33a55);background:light-dark(#ffe6ea,#3d1230)}
 @media(max-width:600px){
- #cont #eq2.vistaE .six .pk{grid-template-columns:36px minmax(0,1fr);grid-template-rows:auto auto;align-content:center;justify-items:start;text-align:left;column-gap:6px;row-gap:0;min-height:56px;padding:4px 6px}
- #cont #eq2.vistaE .six .pk .f{--s:34px!important;grid-row:1/3;align-self:center}
- #cont #eq2.vistaE .six .pk b{align-self:end;font-size:12.500px;line-height:1.15}
+ #cont #eq2.vistaE .six .pk{grid-template-columns:30px minmax(0,1fr);grid-template-rows:auto auto;align-content:center;justify-items:start;text-align:left;column-gap:5px;row-gap:0;min-height:56px;padding:4px 3px 4px 5px}
+ #cont #eq2.vistaE .six .pk .f{--s:30px!important;grid-row:1/3;align-self:center}
+ #cont #eq2.vistaE .six .pk b{align-self:end;font-size:clamp(10px,3.050vw,12.500px);line-height:1.15;letter-spacing:-.02em;overflow-wrap:break-word}
  #cont #eq2.vistaE .six .pk:not(:has(small)) b{grid-row:1/3;align-self:center}
  #cont #eq2.vistaE .six .pk small{align-self:start;font-size:11px;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
  #cont #eq2.vistaE .six .pk small .ob{display:none}
- #cont #eq2.vistaE .six .pk .vac{grid-row:1/3;width:34px;height:34px;min-height:0}
+ #cont #eq2.vistaE .six .pk .vac{grid-row:1/3;width:30px;height:30px;min-height:0}
 }
 /* Análisis */
 .zonaE .box{gap:10px;overflow-wrap:anywhere}
@@ -85,3 +85,8 @@
 #dl .ordenE label{color:#e6dcff}#mis5 .accG button{text-align:center;justify-content:center;display:grid;place-items:center}
 /* La página se ve al 96 %: 46 px aquí son 44 en pantalla */
 #cont #eq2.vistaE :is(.zonaE,.faltaE) :is(button:not(.go),a.bt){min-height:46px}
+@media(max-width:350px){
+ #cont #eq2.vistaE .six .pk{grid-template-columns:26px minmax(0,1fr);column-gap:3px;padding-inline:3px 1px}
+ #cont #eq2.vistaE .six .pk .f{--s:26px!important}
+ #cont #eq2.vistaE .six .pk b{font-size:9.500px}
+}

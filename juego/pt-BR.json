@@ -196,7 +196,7 @@
  "Movimiento": "Golpe",
  "Movimientos": "Golpes",
  "Movimientos que aprende": "Mova-se e aprende",
- "Compañeros": "Colegas de equipe",
+ "Compañeros": "Colegas de equipa",
  "Quitar del equipo": "Remover da equipe",
  "Listo": "Feito",
  "Añadir al equipo": "Adicionar à equipe",
@@ -5056,5 +5056,6 @@
  "Repartir en {}": "Distribuir em {}",
  "Ver más resultados": "Ver mais resultados",
  "AtE": "AtE",
- "DefE": "DefE"
+ "DefE": "DefE",
+ "Puede caer al final del turno.": "Pode cair no fim do turno."
 }

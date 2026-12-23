@@ -196,7 +196,7 @@
  "Movimiento": "招式",
  "Movimientos": "招式",
  "Movimientos que aprende": "學習的過程",
- "Compañeros": "團隊的同事",
+ "Compañeros": "隊友",
  "Quitar del equipo": "請從團隊中移除",
  "Listo": "完成",
  "Añadir al equipo": "加入團隊",
@@ -322,7 +322,7 @@
  "Buscar movimiento": "搜尋招式",
  "De tu equipo": "來自你的團隊",
  "No está en Pokémon Champions con ese nombre.": "這名字並不是\"波克門冠軍\"",
- "Tipos": "種類",
+ "Tipos": "屬性",
  "Velocidades": "速度表",
  "Pokédex": "\" 克德斯",
  "Toca uno o dos tipos, o elige un Pokémon.": "或選取一個波克蒙.",
@@ -1026,7 +1026,7 @@
  "OBJETOS PERMITIDOS:": "許可的內容:",
  "Responde SOLO con el JSON pedido.": "只有使用JSON訊息才能回覆.",
  "Yo saldría así": "我會這樣走出來.",
- "Plan": "計劃",
+ "Plan": "計畫",
  "Cuidado con": "請注意:",
  "Salida rival más probable": "更多可能的對手出口",
  "La próxima vez contra este equipo": "下次對上這支隊伍時",
@@ -5056,5 +5056,6 @@
  "Repartir en {}": "分配到 {}",
  "Ver más resultados": "查看更多結果",
  "AtE": "特攻",
- "DefE": "特防"
+ "DefE": "特防",
+ "Puede caer al final del turno.": "回合結束時可能倒下。"
 }

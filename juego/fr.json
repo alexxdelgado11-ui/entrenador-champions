@@ -1026,7 +1026,7 @@
  "OBJETOS PERMITIDOS:": "Objets autorisés:",
  "Responde SOLO con el JSON pedido.": "Il répond uniquement à la demande JSON.",
  "Yo saldría así": "Je sortirais comme ça.",
- "Plan": "Plan de réparation",
+ "Plan": "Plan",
  "Cuidado con": "Attention à",
  "Salida rival más probable": "Résultat rival plus probable",
  "La próxima vez contra este equipo": "La prochaine fois face à cette équipe",
@@ -5056,5 +5056,6 @@
  "Repartir en {}": "Répartir en {}",
  "Ver más resultados": "Voir plus de résultats",
  "AtE": "AtS",
- "DefE": "DéS"
+ "DefE": "DéS",
+ "Puede caer al final del turno.": "Il peut être K.O. en fin de tour."
 }

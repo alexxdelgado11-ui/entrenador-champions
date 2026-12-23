@@ -322,7 +322,7 @@
  "Buscar movimiento": "Attacke suchen",
  "De tu equipo": "Von deinem Team.",
  "No está en Pokémon Champions con ese nombre.": "Nicht in Pokémon Champions unter diesem Namen.",
- "Tipos": "Art der",
+ "Tipos": "Typen",
  "Velocidades": "Initiative",
  "Pokédex": "Pokédex",
  "Toca uno o dos tipos, o elige un Pokémon.": "Tippen Sie auf ein oder zwei Typen oder wählen Sie einen Pokémon.",
@@ -5056,5 +5056,6 @@
  "Repartir en {}": "In {} verteilen",
  "Ver más resultados": "Mehr Ergebnisse",
  "AtE": "SpA",
- "DefE": "SpV"
+ "DefE": "SpV",
+ "Puede caer al final del turno.": "Es kann am Rundenende K.O. gehen."
 }

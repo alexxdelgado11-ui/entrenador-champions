@@ -322,7 +322,7 @@
  "Buscar movimiento": "Cerca una mossa",
  "De tu equipo": "La tua squadra.",
  "No está en Pokémon Champions con ese nombre.": "Non in Pokémon Champions con quel nome.",
- "Tipos": "Tipo di prodotto",
+ "Tipos": "Tipi",
  "Velocidades": "Velocità",
  "Pokédex": "Poquedex",
  "Toca uno o dos tipos, o elige un Pokémon.": "Tocca uno o due tipi o scegli un Pokémon.",
@@ -5056,5 +5056,6 @@
  "Repartir en {}": "Assegna a {}",
  "Ver más resultados": "Altri risultati",
  "AtE": "AtS",
- "DefE": "DifS"
+ "DefE": "DifS",
+ "Puede caer al final del turno.": "Può andare KO a fine turno."
 }

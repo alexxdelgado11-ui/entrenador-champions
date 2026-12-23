@@ -45,7 +45,7 @@ new MutationObserver(L=>{if(LG==='es')return;for(const m of L){if(m.type==='char
 let cambioIdioma=0;
 async function idioma(l,ini){const turno=++cambioIdioma;const x=extraL[l];if(l!=='es'&&!x&&!IDI.some(i=>i[0]===l))l='es';
  ORI??={e:D.mons.map(m=>m.e),M:Object.fromEntries(Object.entries(D.moves).map(([k,v])=>[k,[v.e,v.d]])),I:Object.fromEntries(Object.entries(D.items).map(([k,v])=>[k,[v.e,v.d]])),A:Object.fromEntries(Object.entries(D.abil).map(([k,v])=>[k,[v.e,v.d]])),T:Object.fromEntries(Object.entries(TY).map(([k,v])=>[k,v[0]])),N:Object.fromEntries(Object.entries(NT).map(([k,v])=>[k,v[0]])),K:[...KE]};
- let d={},n=null;if(l!=='es')try{const nf=x?'en':l;[d,n]=await Promise.all([x?x.d:fetch('juego/'+l+'.json?v=equipo1').then(r=>r.json()),fetch('juego/nombres-'+nf+'.json').then(r=>r.json())])}catch{l='es';d={};n=null}
+ let d={},n=null;if(l!=='es')try{const nf=x?'en':l;[d,n]=await Promise.all([x?x.d:fetch('juego/'+l+'.json?v=equipo2').then(r=>r.json()),fetch('juego/nombres-'+nf+'.json').then(r=>r.json())])}catch{l='es';d={};n=null}
  if(turno!==cambioIdioma)return;
  D.mons.forEach((m,i)=>{m.e=n?.P[m.n]||ORI.e[i];m.es=ORI.e[i]});for(const [O,q] of [[D.moves,'M'],[D.items,'I'],[D.abil,'A']])for(const k in O){const v=n?.[q][k]||ORI[q][k];O[k].e=v[0];O[k].d=v[1]||(n?'':ORI[q][k][1]);O[k].es=ORI[q][k][0]}
  const ut=l==='pt-BR'||x;for(const k in TY)TY[k][0]=ut?d[ORI.T[k]]||n.T[k]||k:n?.T[k]||ORI.T[k];for(const k in NT)NT[k][0]=n?.N[k]||ORI.N[k];KE.forEach((_,i)=>KE[i]=ut?d[ORI.K[i]]||n.S[K[i]]||ORI.K[i]:n?.S[K[i]]||ORI.K[i]);
@@ -2548,7 +2548,7 @@ function enlazaDuelo(f,re){
   else if(!r.h){t='No le hace daño.'}
   else if(prob===100){t='KO de un golpe, seguro.';cl='s';if(r.l>ps&&!real.uso)sub='Le sobran al menos '+(r.l-ps)+' PS de daño.'}
   else if(prob){t='Puede tumbarlo de un golpe: '+Duelo.porcentaje(prob).replace(/ %/,'\u00a0%')+'.';cl='m';sub=real.seguro===1?'Si aguanta, cae al final del turno.':real.seguro<9?'Seguro en '+golpesTxt(real.seguro)+'.':''}
-  else{const {iz,de,puede,seguro}=real;t=iz===1&&de===1&&r.h>=ps?'Aguanta con 1 PS por '+V_(real.por)+'.':'Aguanta el golpe. Le quedan '+iz+(iz!==de?'–'+de:'')+' PS.';sub=seguro===1?'Cae al final del turno.':puede>8?'Apenas le hace daño: necesita muchos golpes.':puede===seguro?'KO seguro en '+golpesTxt(puede)+'.':seguro>8?'KO en '+golpesTxt(puede)+' con buenas tiradas.':'KO en '+golpesTxt(puede)+' con buenas tiradas; seguro en '+seguro+'.'}
+  else{const {iz,de,puede,seguro}=real;t=iz===1&&de===1&&r.h>=ps?'Aguanta con 1 PS por '+V_(real.por)+'.':'Aguanta el golpe. Le quedan '+iz+(iz!==de?'–'+de:'')+' PS.';sub=seguro===1?'Cae al final del turno.':puede===1?'Puede caer al final del turno.':puede>8?'Apenas le hace daño: necesita muchos golpes.':puede===seguro?'KO seguro en '+golpesTxt(puede)+'.':seguro>8?'KO en '+golpesTxt(puede)+' con buenas tiradas.':'KO en '+golpesTxt(puede)+' con buenas tiradas; seguro en '+seguro+'.'}
   // Qué ha cambiado con el último botón de la tarjeta
   const da=x=>V_(x.l===x.h?x.l+' PS':x.l+'–'+x.h+' PS'),ca=cambio&&r&&!estado?cambio:null;cambio=null;
   $('#cambio2').textContent=ca?ca.l===r.l&&ca.h===r.h?V_(tr(ca.t))+' no cambia el daño de este golpe.':(ca.on?'Con ':'Sin ')+V_(tr(ca.t))+': antes '+da(ca)+', ahora '+da(r)+'.':'';
