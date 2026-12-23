@@ -2531,3 +2531,16 @@ body[data-tab=copiar] #nav{border-radius:0}
 /* Aviso de versión nueva (version.js) */
 .nuevaVersion{position:fixed;z-index:60;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;max-width:520px;margin:auto;padding:8px 8px 8px 16px;border-radius:16px;background:#1b0a3d;color:white;border:2px solid var(--lima);box-shadow:0 8px 28px #0008}
 .nuevaVersion span{flex:1}.nuevaVersion button{flex:none;background:#ffffff26;color:white}.nuevaVersion button:nth-of-type(1){background:var(--lima);color:#1b0a3d;font-weight:700}
+/* Tablas · Probabilidades */
+.barraD label span{font-size:inherit;font-weight:inherit;color:inherit}
+.gridAz{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.tAz{width:100%;overflow-wrap:normal;word-break:normal;border-spacing:0;font-variant-numeric:tabular-nums;font-size:max(14px,var(--t13))}.tAz :is(th,td){padding:8px 4px;border-bottom:1px solid var(--line);text-align:right;font-weight:500}.tAz td{font-weight:700}
+.tAz :is(th,td):first-child{text-align:left}.tAz thead th{font-size:max(13px,var(--t13));color:var(--mut);vertical-align:bottom;line-height:1.2}.tAz tbody tr:last-child :is(th,td){border-bottom:0}
+.tAz:not(.equipoAz) tbody th{white-space:nowrap}.equipoAz thead th:nth-child(2){white-space:nowrap}
+.monAz{display:flex;align-items:center;gap:8px;font-weight:700;line-height:1.2}.equipoAz small{display:block;font-weight:400}
+.mediaAz b{font:800 28px/1 var(--tit)}
+.numsAz{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.numsAz span{display:flex;align-items:center;gap:4px}.numsAz input{width:100%;min-width:0;min-height:44px;padding:6px;text-align:center;font-size:16px}
+/* Tabla de velocidad: modificador y detalle de una fila */
+.modV8{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.modV8 select{width:auto;min-height:44px}
+#vel8 tbody th .lk{min-height:40px;padding:4px 0;text-align:left;color:inherit;font-weight:700;overflow-wrap:anywhere}#vel8 tbody .det8 td{width:auto;text-align:left;padding:10px;background:var(--chip)}
+.det8 p{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0;padding:4px 0}#vel8 .det8 .f{float:none;margin:0}
