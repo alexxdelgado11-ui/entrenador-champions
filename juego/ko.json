@@ -1,4 +1,6 @@
 {
+ "Contador de visitas": "방문자 수 집계",
+ "Se cuentan las visitas con GoatCounter, sin cookies y sin guardar tu dirección IP. Veo cuánta gente entra, qué apartados mira, desde qué web llega, el país, el navegador, el sistema y el tamaño de la pantalla. No se envían tus equipos ni tus partidas.": "방문 수는 GoatCounter로 집계하며, 쿠키를 사용하지 않고 IP 주소도 저장하지 않습니다. 방문자 수, 본 항목, 유입된 사이트, 국가, 브라우저, 운영체제, 화면 크기를 볼 수 있습니다. 팀과 배틀 내용은 전송되지 않습니다.",
  "Preparar pregunta para la IA": "AI에게 할 질문 작성",
  "Copiar pregunta": "질문 복사",
  "Pulsa «Preparar pregunta para la IA», revisa el texto y cópialo en tu chat.": "‘AI에게 할 질문 작성’을 누르고 내용을 확인한 뒤 채팅에 복사하세요.",
