@@ -852,5 +852,11 @@
  "{} acumula reservas ({}).": "{} hortet ({}).",
  "Importado": "Importiert",
  "Equipo de la página": "Team von der Seite",
- "Simple": "Wankelmut"
+ "Simple": "Wankelmut",
+ "{} revive.": "{} wird wiederbelebt.",
+ "Revive a {}": "Belebt {} wieder",
+ "Elige a quién revivir.": "Wähle, wen du wiederbelebst.",
+ "Elige a quién revivir": "Wen wiederbeleben?",
+ "¿Confirmas a quién revives?": "Wiederbelebung bestätigen?",
+ "Toca un debilitado": "Tippe auf ein besiegtes"
 }

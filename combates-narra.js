@@ -87,6 +87,7 @@ const NarraArena = (() => {
     '{P} recupera PS por {E}.',
     '{P} recupera PS.',
     '{P} reparte sus PS.',
+    '{P} revive.',
     '{P} falla su ataque.',
     '¡K.O. de un golpe!',
     '{P} protege a su equipo.',

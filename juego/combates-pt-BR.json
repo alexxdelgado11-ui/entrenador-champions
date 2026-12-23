@@ -852,5 +852,11 @@
  "{} acumula reservas ({}).": "{} acumula reservas ({}).",
  "Importado": "Importada",
  "Equipo de la página": "Equipe do site",
- "Simple": "Simple"
+ "Simple": "Simple",
+ "{} revive.": "{} é revivido.",
+ "Revive a {}": "Revive {}",
+ "Elige a quién revivir.": "Escolha quem reviver.",
+ "Elige a quién revivir": "Escolha quem reviver",
+ "¿Confirmas a quién revives?": "Confirmar quem reviver?",
+ "Toca un debilitado": "Toque em um desmaiado"
 }

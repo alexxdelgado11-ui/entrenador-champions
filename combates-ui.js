@@ -1526,6 +1526,8 @@ const VistaArena = (() => {
     const p = c.lados[c.yo]
     return c.fase === 'relevo' ? p.faltan : p.campo.map((n, i) => (n === null || p.equipo[n].pasivo ? null : i)).filter((i) => i !== null)
   }
+  // Plegaria Vital: en vez de elegir quién entra, se elige a quién revivir.
+  const revive = (c, i) => c.fase === 'relevo' && !!c.lados[c.yo].reviven?.includes(+i)
   function ponerMando(c) {
     const clave = c.id + '.' + c.version
     if (man.clave === clave) return
@@ -1538,7 +1540,7 @@ const VistaArena = (() => {
     ponerMando(c)
     const l = deciden(c)
     const falta = l.find((i) => !man.ordenes[i])
-    if (falta !== undefined) throw Error(c.fase === 'relevo' ? 'Elige quién entra.' : T`Falta la orden de ${nomP(quien(c, falta).nombre)}.`)
+    if (falta !== undefined) throw Error(c.fase === 'relevo' ? (revive(c, falta) ? 'Elige a quién revivir.' : 'Elige quién entra.') : T`Falta la orden de ${nomP(quien(c, falta).nombre)}.`)
     return [0, 1].map((i) => (l.includes(i) ? man.ordenes[i] : null))
   }
   const quien = (c, i) => c.lados[c.yo].equipo[c.lados[c.yo].campo[i]]
@@ -1596,7 +1598,7 @@ const VistaArena = (() => {
     const p = c.lados[c.yo]
     if (o.cambio !== undefined) {
       const y = nomP(p.equipo[o.cambio].nombre)
-      return c.fase === 'relevo' ? T`Entra ${y}` : T`Cambia por ${y}`
+      return revive(c, i) ? T`Revive a ${y}` : c.fase === 'relevo' ? T`Entra ${y}` : T`Cambia por ${y}`
     }
     const x = quien(c, i),
       a = datoMov(x, o.mov),
@@ -1638,8 +1640,9 @@ const VistaArena = (() => {
   function listaCambios(c, i) {
     const p = c.lados[c.yo]
     if (c.fase === 'turno' && quien(c, i).atrapado) return `<p class="ar-m-nota">${ico('candado')}${e(T`${nomP(quien(c, i).nombre)} está atrapado y no puede cambiarse.`)}</p>`
-    if (!p.banco.length) return `<p class="ar-m-nota">No te quedan Pokémon para cambiar.</p>`
-    return `<div class="ar-bancos">${p.banco
+    const lista = revive(c, i) ? p.caidos : p.banco
+    if (!lista.length) return `<p class="ar-m-nota">No te quedan Pokémon para cambiar.</p>`
+    return `<div class="ar-bancos">${lista
       .map((n) => {
         const x = p.equipo[n],
           otro = Object.entries(man.ordenes).find(([k, o]) => +k !== i && o.cambio === n)
@@ -1652,7 +1655,7 @@ const VistaArena = (() => {
       l = deciden(c),
       p = c.lados[c.yo]
     if (man.vista === 'resumen')
-      return `<div class="ar-rev"><h4>${c.fase === 'relevo' ? '¿Confirmas el relevo?' : '¿Confirmas el turno?'}</h4>${l
+      return `<div class="ar-rev"><h4>${l.some((k) => revive(c, k)) ? '¿Confirmas a quién revives?' : c.fase === 'relevo' ? '¿Confirmas el relevo?' : '¿Confirmas el turno?'}</h4>${l
         .map((k) => {
           const x = c.fase === 'relevo' ? p.equipo[man.ordenes[k].cambio] : quien(c, k)
           return `<div class="ar-rev-f" style="--t:${tipoDe(x.tipos).c}"><span class="ar-mini">${criatura(x)}</span><span><b>${e(nombreEsp(x))}</b><small>${e(textoOrden(c, k))}</small></span>${local('editar-orden', 'Editar', `data-v="${k}" class="ar-sec" aria-label="${e(T`Cambiar la orden de ${nomP(x.nombre)}`)}"`)}</div>`
@@ -1687,7 +1690,7 @@ const VistaArena = (() => {
         o = textoOrden(c, k),
         y = relevo && man.ordenes[k] ? p.equipo[man.ordenes[k].cambio] : x
       const activo = man.vista !== 'resumen' && man.actor === k
-      return `<button type="button" class="ar-ord ${o ? 'hecho' : ''}" data-ar="paso" data-v="${k}" aria-pressed="${activo}"><span class="ar-mini">${y ? criatura(y) : `<i>${k + 1}</i>`}</span><span><b>${relevo ? (l.length > 1 ? (k ? 'Puesto derecho' : 'Puesto izquierdo') : 'Elige quién entra') : e(nombreEsp(x))}</b><small>${o ? e(o) : activo ? (relevo ? 'Toca una reserva' : 'Dale una orden') : 'Sin orden'}</small></span></button>`
+      return `<button type="button" class="ar-ord ${o ? 'hecho' : ''}" data-ar="paso" data-v="${k}" aria-pressed="${activo}"><span class="ar-mini">${y ? criatura(y) : `<i>${k + 1}</i>`}</span><span><b>${relevo ? (l.length > 1 ? (k ? 'Puesto derecho' : 'Puesto izquierdo') : revive(c, k) ? 'Elige a quién revivir' : 'Elige quién entra') : e(nombreEsp(x))}</b><small>${o ? e(o) : activo ? (relevo ? (revive(c, k) ? 'Toca un debilitado' : 'Toca una reserva') : 'Dale una orden') : 'Sin orden'}</small></span></button>`
     }
     const pest =
       c.fase === 'turno' && ['atacar', 'cambiar'].includes(man.vista)
@@ -2143,7 +2146,9 @@ const VistaArena = (() => {
       const z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1
       // En el ordenador el menú es una columna a la izquierda: no quita alto
       const arriba = st && ['fixed', 'sticky'].includes(st.position) && st.display !== 'none' && nav.offsetWidth > nav.offsetHeight ? (parseFloat(st.top) || 0) + nav.offsetHeight + 10 : 10
-      p.style.setProperty('--ar-alto', Math.max(520, Math.min(p.offsetWidth * 0.56, Math.floor(innerHeight / z - arriba - 14))) + 'px')
+      // El campo guarda su proporción. Al elegir equipo no hay campo: se usa el alto libre, y como poco el que piden las seis tarjetas.
+      const libre = Math.floor(innerHeight / z - arriba - 14)
+      p.style.setProperty('--ar-alto', ($('.ar-en-seleccion') ? Math.max(660 + ($('.ar-tutor', p)?.offsetHeight || 0), Math.min(820, libre)) : Math.max(520, Math.min(p.offsetWidth * 0.56, libre))) + 'px')
       // La primera vez que se ve un combate, se coloca entero en pantalla. Después ya no se mueve.
       if (vistaClave !== p.dataset.clave) requestAnimationFrame(() => scrollTo({ top: Math.max(0, p.getBoundingClientRect().top + scrollY - arriba * z), behavior: 'instant' }))
     }
@@ -2228,6 +2233,8 @@ const VistaArena = (() => {
     else if (p.k === 'modTodos') {
       for (const l of V.lados) for (const y of l.puestos) if (y) y.mod = {}
     } else if (p.k === 'sanaTodos') for (const y of s.puestos) if (y) y.estado = ''
+    // Plegaria Vital: vuelve a contar entre los que siguen en pie.
+    if (p.k === 'cura' && s.vidas[p.i] === 0) s.vidas[p.i] = p.vida
     const x = s && p.p != null && s.puestos[p.k === 'permuta' ? 1 - p.p : p.p]
     if (!x) return
     if (p.x) Object.assign(x, p.x)
@@ -2712,6 +2719,10 @@ const VistaArena = (() => {
         }
         case 'cura':
           paso(p)
+          if (!el) {
+            await leer(700)
+            break
+          }
           if (p.reparte) efecto('aura', el, { n: 2, color: '#ff9ad5' })
           else efecto('cura', el, { n: 10 })
           if (p.t && !p.reparte) letrero('Recupera PS', el, 'cura')

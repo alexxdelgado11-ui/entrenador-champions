@@ -322,6 +322,97 @@ test('los pasos del turno llevan la escena de antes a la de después, para los d
     }
   }
 })
+test('Empapar a un Zoroark disfrazado enseña el tipo Agua a los dos', () => {
+  // Zoroark entra con el aspecto del último de los cuatro elegidos. Según quién esté al lado, Empapar puede fallar: se repite hasta que da.
+  const quien = Object.keys(criaturas).find((n) => criaturas[n].movimientos.includes('Empapar'))
+  const de = (nombre, habilidad, movs) => ({ nombre, objeto: '', habilidad, naturaleza: 'Modesta', puntos: [32, 0, 0, 0, 0, 0], movs })
+  let visto = 0
+  for (let k = 0; k < 40 && visto < 3; k++) {
+    const otros = generar().filter((x) => !['Zoroark', quien].includes(x.nombre)).slice(0, 5)
+    const g = crear([[de('Zoroark', 'Ilusión', ['Protección', 'Pulso Umbrío']), ...otros], [de(quien, criaturas[quien].habilidades[0], ['Empapar']), ...otros]], reglas, 0)
+    for (const l of [0, 1]) decidir(g, l, 1, elegir, 1)
+    for (const l of [0, 1]) decidir(g, l, 2, ia(g, l).map((x, i) => (i ? x : { mov: l ? 0 : 1, obj: 0 })), 2)
+    const paso = g.pasos.find((p) => p.l === 0 && p.r !== undefined && /ahora es de tipo/.test(p.t))
+    if (!paso) continue
+    visto++
+    assert.deepEqual(paso.tipos, ['Agua'])
+    assert.match(paso.t, /de tipo Agua$/)
+    for (const yo of [0, 1, -1]) comprobarPasos(g, yo)
+  }
+  assert(visto > 0)
+})
+test('Empapar se ve también si el Pokémon imitado megaevoluciona al lado del disfraz', () => {
+  const de = (nombre, objeto, habilidad, movs) => ({ nombre, objeto, habilidad, naturaleza: 'Modesta', puntos: [32, 0, 0, 0, 0, 0], movs })
+  const quien = Object.keys(criaturas).find((n) => criaturas[n].movimientos.includes('Empapar'))
+  const piedra = criaturas.Kangaskhan.megas[0].piedra
+  const banda = (n) => de(n, '', criaturas[n].habilidades[0], ['Protección'])
+  const mios = [de('Zoroark', '', 'Ilusión', ['Pulso Umbrío']), banda('Milotic'), banda('Snorlax'), de('Kangaskhan', piedra, criaturas.Kangaskhan.habilidades[0], ['Protección']), banda('Pikachu'), banda('Garchomp')]
+  const suyos = [de(quien, '', criaturas[quien].habilidades[0], ['Empapar', 'Protección']), ...['Milotic', 'Snorlax', 'Pikachu', 'Garchomp', 'Kangaskhan'].filter((n) => n !== quien).map(banda)].slice(0, 6)
+  const g = crear([mios, suyos], reglas, 0)
+  for (const l of [0, 1]) decidir(g, l, 1, elegir, 1)
+  const quieto = { mov: 0, obj: 0 }
+  // Zoroark sale disfrazado de Kangaskhan. Entra a su lado el de verdad, megaevoluciona, y después llega Empapar.
+  const pulso = { mov: 0, obj: 1 }
+  const turno = (mio, suyo) => {
+    const v = g.version
+    decidir(g, 0, v, mio, 2)
+    decidir(g, 1, v, suyo, 2)
+  }
+  turno([pulso, { cambio: 3 }], [{ mov: 1 }, quieto])
+  turno([pulso, { mov: 0, mega: true }], [{ mov: 1 }, quieto])
+  turno([pulso, quieto], [{ mov: 0, obj: 0 }, quieto])
+  const visto = vista(g, 1).lados[0].puestos[0]
+  assert.equal(visto.i, 3, 'va disfrazado de Kangaskhan')
+  assert(g.pasos.some((p) => /ahora es de tipo Agua/.test(p.t)))
+  assert.deepEqual(visto.tipos, ['Agua'])
+  for (const yo of [0, 1, -1]) comprobarPasos(g, yo)
+})
+test('Plegaria Vital: se elige a un debilitado, vuelve con media vida y la partida no se atasca', () => {
+  const una = (n, movs) => ({ nombre: n, objeto: '', habilidad: criaturas[n].habilidades[0], naturaleza: 'Modesta', puntos: [0, 0, 0, 0, 0, 0], movs })
+  const pawmot = una('Pawmot', ['Plegaria Vital', 'Protección']),
+    fuera = una('Pelipper', ['Protección'])
+  let hechas = { reserva: 0, sola: 0 }
+  for (let k = 0; k < 60 && !(hechas.reserva && hechas.sola); k++) {
+    const g = crear([[pawmot, una('Gengar', ['Mismo Destino', 'Protección']), una('Milotic', ['Surf']), una('Snorlax', ['Descanso']), fuera, una('Raichu', ['Rayo'])], generar()], reglas, 0)
+    // Una de cada dos, Pawmot sale el último y la usa cuando ya no quedan reservas: ahí se atascaba.
+    const tarde = k % 2
+    decidir(g, 0, 1, tarde ? [1, 2, 3, 0] : elegir, 1)
+    decidir(g, 1, 1, elegir, 1)
+    let usada = false
+    for (let t = 0; t < 60 && g.fase !== 'fin'; t++) {
+      assert(!g.pendientes.every(Boolean), 'alguien tiene que decidir')
+      const l = g.pendientes[0] ? 1 : 0,
+        s = vista(g, 0).lados[0]
+      if (l || (g.fase === 'relevo' && !s.reviven.length)) decidir(g, l, g.version, ia(g, l, 'facil'), 2)
+      else if (g.fase === 'relevo') {
+        const caido = s.caidos[0],
+          puesto = s.reviven[0],
+          orden = (n) => [0, 1].map((i) => (i === puesto ? { cambio: n } : null))
+        hechas[s.banco.length ? 'reserva' : 'sola']++
+        usada = true
+        assert.deepEqual(s.faltan, [puesto])
+        assert.throws(() => decidir(g, 0, g.version, orden(s.campo[puesto]), 2), /no válida/)
+        const max = g.lados[0].equipo[caido].max
+        decidir(g, 0, g.version, orden(caido), 2)
+        assert(g.pasos.some((p) => p.k === 'cura' && p.i === caido && /revive$/.test(p.t) && p.ps === Math.floor(max / 2)))
+        for (const yo of [0, 1, -1]) comprobarPasos(g, yo)
+      } else {
+        const orden = s.campo.map((n) => {
+          if (n === null) return null
+          const x = s.equipo[n],
+            j = !usada && !(tarde && s.banco.length) && g.lados[0].equipo.some((y, i) => s.elegidos.includes(i) && !y.ps) ? x.movs.indexOf('Plegaria Vital') : x.movs.indexOf('Protección')
+          return { mov: j >= 0 && !x.bloqueados.includes(j) ? j : 0, obj: 0 }
+        })
+        try {
+          decidir(g, 0, g.version, orden, 2)
+        } catch {
+          decidir(g, 0, g.version, ia(g, 0, 'facil'), 2)
+        }
+      }
+    }
+  }
+  assert(hechas.reserva && hechas.sola, JSON.stringify(hechas))
+})
 const mas = [set('Milotic', '', 'Escama Especial', ['Surf', 'Recuperación', 'Rayo Hielo', 'Protección']), set('Raichu', '', 'Electricidad Estática', ['Rayo', 'Onda Trueno', 'Sorpresa', 'Protección'])]
 test('con el mismo Pokémon en los dos lados, cada golpe y cada cambio van a su puesto', () => {
   const chomp = set('Garchomp', '', 'Piel Tosca', ['Danza Espada', 'Garra Dragón', 'Terremoto', 'Protección'], 'Alegre')

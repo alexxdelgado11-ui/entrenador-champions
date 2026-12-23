@@ -852,5 +852,11 @@
  "{} acumula reservas ({}).": "{}: 힘을 비축함({}).",
  "Importado": "가져온 팀",
  "Equipo de la página": "사이트의 팀",
- "Simple": "단순"
+ "Simple": "단순",
+ "{} revive.": "{}: 부활함.",
+ "Revive a {}": "{} 부활시키기",
+ "Elige a quién revivir.": "부활시킬 포켓몬을 고르세요.",
+ "Elige a quién revivir": "부활시킬 포켓몬 선택",
+ "¿Confirmas a quién revives?": "이 포켓몬을 부활시킬까요?",
+ "Toca un debilitado": "쓰러진 포켓몬 탭"
 }

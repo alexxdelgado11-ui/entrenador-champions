@@ -852,5 +852,11 @@
  "{} acumula reservas ({}).": "{} stockpiles ({}).",
  "Importado": "Imported",
  "Equipo de la página": "Team from the site",
- "Simple": "Simple"
+ "Simple": "Simple",
+ "{} revive.": "{} is revived.",
+ "Revive a {}": "Revive {}",
+ "Elige a quién revivir.": "Choose who to revive.",
+ "Elige a quién revivir": "Choose who to revive",
+ "¿Confirmas a quién revives?": "Confirm who to revive?",
+ "Toca un debilitado": "Tap a fainted Pokémon"
 }
