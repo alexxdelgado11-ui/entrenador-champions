@@ -42,11 +42,12 @@ const LoNuevo=(()=>{
   if(f==='acabado')return 'Ya ha terminado';
   if(f==='empezado')return 'Ya ha empezado';
   if(f==='jugando'){const q=dias(fin(e)-1,ahora);return soloDia(e)?(q?`Se juega hasta dentro de ${q} ${q===1?'día':'días'}`:'Último día'):q>1?`Termina en ${q} días`:`Termina en ${falta(fin(e),ahora)}`}
+  const c=Date.parse(e.cierre);if(c>ahora&&c<inicio(e)&&inscripcion(e,ahora)==='abierta'){const q=dias(c,ahora);return q>1?`La inscripción cierra en ${q} días`:`La inscripción cierra en ${falta(c,ahora)}`}
   if(soloDia(e)||d>1)return d===1?'Es mañana':`Faltan ${d} días`;
   return `Empieza en ${falta(inicio(e),ahora)}`
  }
  // Cambia cada segundo solo si entra en la última hora
- const urgente=(e,ahora=Date.now())=>!soloDia(e)&&[inicio(e),fin(e)].some(t=>t>ahora&&t-ahora<=36e5);
+ const urgente=(e,ahora=Date.now())=>[...(soloDia(e)?[]:[inicio(e),fin(e)]),Date.parse(e.cierre)].some(t=>t>ahora&&t-ahora<=36e5);
  // Cuándo avisar: al abrirse la inscripción, un día antes del límite o una hora antes. 0 si ya no tiene sentido
  function aviso(e,ahora=Date.now()){
   if(!['abierta','pronto'].includes(inscripcion(e,ahora))||fase(e,ahora)!=='antes')return 0;

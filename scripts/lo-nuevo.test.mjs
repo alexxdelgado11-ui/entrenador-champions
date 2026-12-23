@@ -25,7 +25,8 @@ test('sin hora de fin no se inventa: al empezar deja de salir como próximo',()=
 test('cuenta atrás: horas, y segundos solo en la última',()=>{
  assert.equal(L.cuenta(online,en('2026-12-23T14:10Z')),'Empieza en 3 h');assert.equal(L.cuenta(online,en('2026-12-23T17:20:30Z')),'Empieza en 39 min 30 s');
  assert.equal(L.urgente(online,en('2026-12-23T14:10Z')),false);assert.equal(L.urgente(online,en('2026-12-23T17:20Z')),true);
- assert.equal(L.cuenta(online,en('2026-12-20T12:00Z')),'Faltan 3 días')
+ assert.equal(L.cuenta(online,en('2026-12-20T12:00Z')),'Faltan 3 días');
+ const c={...online,cierre:'2026-12-23T15:00:00Z'};assert.equal(L.cuenta(c,en('2026-12-23T12:00Z')),'La inscripción cierra en 3 h');assert.equal(L.cuenta(c,en('2026-12-23T15:10Z')),'Empieza en 2 h')
 });
 test('presenciales: solo días, y el mismo día en cualquier zona horaria',()=>{
  for(const z of ['Europe/Madrid','America/Los_Angeles','Pacific/Auckland','Pacific/Honolulu'])zona(z,()=>{
