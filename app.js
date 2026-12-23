@@ -2464,7 +2464,7 @@ function optimiza(ataca,f,k,o){
  const eje=ataca?(k==='bodypress'?2:fisico?1:3):defensa;
  const y={...x,p:[...x.p]},resto=y.p.reduce((s,n,i)=>s+(i===eje||!ataca&&!i?0:n),0);
  const g=golpesDuelo(ladoDuelo(U.a,f.A),ladoDuelo(U.d,f.B),k,opg(f,true),1),crudo=golpe(U.a,U.d,k,opg(f,true),true);
- if(g&&!g.prob&&crudo?.h>=f.B.actual){const n=V_(g.uso?obj(U.d.i):hab('sturdy'));o.textContent=ataca?n+' impide tumbarlo de un golpe con toda la vida.':'Ya aguanta ese golpe por '+n+', sin cambiar puntos.';return}
+ if(g&&!g.prob&&crudo?.h>=f.B.actual){const n=V_(g.por);o.textContent=ataca?n+' impide tumbarlo de un golpe con toda la vida.':'Ya aguanta ese golpe por '+n+', sin cambiar puntos.';return}
  const max=ataca?32:64,B={...f.B};
  for(let coste=0;coste<=max;coste++)for(let h=ataca?0:Math.max(0,coste-32);h<=(ataca?0:Math.min(coste,32));h++){
   if(!ataca)y.p[0]=h;
@@ -2500,7 +2500,7 @@ function ataqueDuelo(a,d,k,campo){
  const defensas=['superfang','hardpress','crushgrip','endeavor'].includes(k);
  const umbral=['overgrow','swarm','blaze','torrent'].includes(a.habilidad);
  const entero=['multiscale','shadowshield'].includes(d.habilidad);
- const cache=new Map();
+ const rompe=/^(moldbreaker|teravolt|turboblaze)$/.test(a.habilidad),cache=new Map();
  function recalcula(origen,destino,mio,suyo){
   const id=(ataques||k==='endeavor'?origen:Number(umbral&&origen*3<=a.max))+':'+(defensas?destino:Number(entero&&destino===d.max))+':'+(mio?1:0)+(suyo?1:0);
   if(!cache.has(id)){
@@ -2512,8 +2512,9 @@ function ataqueDuelo(a,d,k,campo){
  const fraccion=par=>par?par[0]/par[1]:0;
  const drena=fraccion(m.drain),lodo=d.habilidad==='liquidooze';
  return {etiqueta:mov(k),grupos,lodo:lodo&&drena>0&&!libre,seguido:['outrage','petaldance','thrash','ragingfury'].includes(k),
-  coste:!f.mr&&a.x.i==='lifeorb'&&!libre&&!(a.habilidad==='sheerforce'&&m.secondaries)?Math.floor(a.max/10):0,recalcula,quita:!!d.x.i&&!mega(d.x.s,d.x.i)&&d.habilidad!=='stickyhold'&&(k==='knockoff'||/^(bugbite|pluck)$/.test(k)&&/berry$/.test(d.x.i)),perfora:/^(moldbreaker|teravolt|turboblaze)$/.test(a.habilidad)||/^(sunsteelstrike|moongeistbeam|photongeyser)$/.test(k),
-  gasta:!f.mr&&FRENA.test(d.x.i)&&datos.h>0&&golpe(a.x,{...d.x,i:''},k,campo)?.h!==datos.h,
+  coste:!f.mr&&a.x.i==='lifeorb'&&!libre&&!(a.habilidad==='sheerforce'&&m.secondaries)?Math.floor(a.max/10):0,recalcula,quita:!!d.x.i&&!mega(d.x.s,d.x.i)&&(d.habilidad!=='stickyhold'||rompe)&&(k==='knockoff'||!a.x.i&&/^(thief|covet)$/.test(k)||/^(bugbite|pluck)$/.test(k)&&/berry$/.test(d.x.i)),perfora:rompe||/^(sunsteelstrike|moongeistbeam|photongeyser)$/.test(k),
+  gasta:!f.mr&&FRENA.test(d.x.i)&&datos.h>0&&golpe(a.x,{...d.x,i:'leftovers'},k,campo)?.h!==datos.h,   // con otro objeto, no sin él: Desarme y Poltergeist también miran si lleva algo
+ 
   atraviesa:m.flags?.sound||a.habilidad==='infiltrator',
   contacto:toca?(casco?Math.floor(a.max/6):0)+(piel?Math.floor(a.max/8):0):0,
   drena:lodo?0:drena,retro:libre?0:lodo&&drena?drena:a.habilidad==='rockhead'?0:m.recoil?.[0]===33?1/3:fraccion(m.recoil)}
@@ -2521,7 +2522,9 @@ function ataqueDuelo(a,d,k,campo){
 // Repite un ataque hasta «n» veces sin contar lo que le pasa a quien pega
 function golpesDuelo(a,d,k,f,n=8){
  const at=k&&ataqueDuelo(a,d,k,f);if(!at)return null;
- return Duelo.cuenta(Duelo.simula([a.max,d.max],[a.ps,d.ps],0,Array(n).fill([soloDano(at),null]),[],[{},salvavidas(d,a,f.mr)]))
+ const sv=salvavidas(d,a,f.mr),entero=d.ps===d.max,firme=sv.robusto&&!at.perfora;
+ // «por»: qué lo deja en pie. «ayuda»: si algo de lo que lleva cambia la cuenta
+ return {...Duelo.cuenta(Duelo.simula([a.max,d.max],[a.ps,d.ps],0,Array(n).fill([soloDano(at),null]),[],[{},sv])),por:firme?hab('sturdy'):sv.nombre,ayuda:!!(entero&&(sv.banda||firme)||sv.baya||at.gasta)}
 }
 const soloDano=at=>({...at,contacto:0,coste:0,retro:0,drena:0});
 // Al girar el móvil, el resultado fijo vuelve a su alto natural
@@ -2599,9 +2602,9 @@ function enlazaDuelo(f,re){
   else if(!r){t='No hay cálculo disponible para este ataque.'}
   else if(r.na){t=textoNa(k)}
   else if(!r.h){t='No le hace daño.'}
-  else if(prob===100){t='KO de un golpe, seguro.';cl='s';if(r.l>ps)sub='Le sobran al menos '+(r.l-ps)+' PS de daño.'}
+  else if(prob===100){t='KO de un golpe, seguro.';cl='s';if(r.l>ps&&!real.uso)sub='Le sobran al menos '+(r.l-ps)+' PS de daño.'}
   else if(prob){t='Puede tumbarlo de un golpe: '+Duelo.porcentaje(prob).replace(/ %/,'\u00a0%')+'.';cl='m';sub=real.seguro<9?'Seguro en '+golpesTxt(real.seguro)+'.':''}
-  else{const {iz,de,puede,seguro}=real;t=iz===1&&de===1&&r.h>=ps?'Aguanta con 1 PS por '+V_(real.uso?obj(U.d.i):hab('sturdy'))+'.':'Aguanta el golpe. Le quedan '+iz+(iz!==de?'–'+de:'')+' PS.';sub=puede>8?'Apenas le hace daño: necesita muchos golpes.':puede===seguro?'KO seguro en '+golpesTxt(puede)+'.':seguro>8?'KO en '+golpesTxt(puede)+' con buenas tiradas.':'KO en '+golpesTxt(puede)+' con buenas tiradas; seguro en '+seguro+'.'}
+  else{const {iz,de,puede,seguro}=real;t=iz===1&&de===1&&r.h>=ps?'Aguanta con 1 PS por '+V_(real.por)+'.':'Aguanta el golpe. Le quedan '+iz+(iz!==de?'–'+de:'')+' PS.';sub=puede>8?'Apenas le hace daño: necesita muchos golpes.':puede===seguro?'KO seguro en '+golpesTxt(puede)+'.':seguro>8?'KO en '+golpesTxt(puede)+' con buenas tiradas.':'KO en '+golpesTxt(puede)+' con buenas tiradas; seguro en '+seguro+'.'}
   // Qué ha cambiado con el último botón de la tarjeta
   const da=x=>V_(x.l===x.h?x.l+' PS':x.l+'–'+x.h+' PS'),ca=cambio&&r&&!estado?cambio:null;cambio=null;
   $('#cambio2').textContent=ca?ca.l===r.l&&ca.h===r.h?V_(tr(ca.t))+' no cambia el daño de este golpe.':(ca.on?'Con ':'Sin ')+V_(tr(ca.t))+': antes '+da(ca)+', ahora '+da(r)+'.':'';
@@ -2725,7 +2728,7 @@ function dano(){const c=$('#da');if(!U.a){U.a=deMon(opMon()[hoy*3%20].v)}if(!U.d
  const res=(z,o)=>{const a=U[z],d=U[o];return a.m.map(k=>golpe(a,d,k,opg(f,z==='a')))},RA=res('a','d'),RD=res('d','a');
  const va=velo(U.a,f,f.A),vd=velo(U.d,f,f.B);
  // Si algo le salva del golpe, manda la cuenta golpe a golpe
- const koLado=(z,k,r)=>{const o=z==='a'?'d':'a',g=r?.ko?.n===1&&golpesDuelo(ladoDuelo(U[z],f[LADO[z]]),ladoDuelo(U[o],f[LADO[o]]),k,opg(f,z==='a'));return g&&!g.prob?DanoModos.textoKO(g):koTxt(r)};
+ const koLado=(z,k,r)=>{const o=z==='a'?'d':'a',g=r?.h&&golpesDuelo(ladoDuelo(U[z],f[LADO[z]]),ladoDuelo(U[o],f[LADO[o]]),k,opg(f,z==='a'));return g?.ayuda?DanoModos.textoKO(g):koTxt(r)};
  const fila=(z,r,k,i)=>{const v=D.moves[k];if(!v)return'';if(v.c==='-')return `<div class="dm"><span class="row"><span>${cati(v.c)} ${esc(mov(k))}${prioridades(k)} ${tag(v.t)}</span></span><small>${pot(k)}</small></div>`;const hi=r?.hi||0,lo=r?.lo||0,on=U.det===z+i;return `<button class="dm" data-dt="${z}${i}" aria-expanded="${on}"><span class="row"><span>${cati(v.c)} ${esc(mov(k))}${prioridades(k)} ${tag(v.t)}</span><b>${lo.toFixed(1)}–${hi.toFixed(1)}%</b></span><span class="bb" style="--k:var(--${lo>=100?'ok':'pri'})"><i style="width:${Math.min(100,hi)}%;opacity:.45"></i><i style="width:${Math.min(100,lo)}%"></i></span><small>${potDano(k,r)} · ${koLado(z,k,r)}</small></button>${on&&r?detalle(r,k,z):''}`};
  const detalle=(r,k,z)=>{const q=z==='a'?f.A:f.B,mh=MULTI[k];return `<div class="box dt"><p><b>${r.l}–${r.h}</b> de ${r.ps} PS</p>${r.rolls.length?`<small>${r.rolls.join(', ')}</small>`:''}${r.rc&&r.rc[1]?`<p>Se hace daño a sí mismo: ${r.rc.map(n=>n.toFixed(1)).join('–')}%</p>`:''}${r.cu&&r.cu[1]?`<p>Recupera: ${r.cu.map(n=>Math.round(n)).join('–')} PS</p>`:''}<div class="row">${tj(z,'Golpe crítico',q.cr,'data-cr')}${mh?`<label style="grid-auto-flow:column;align-items:center">Golpes<select id="d-hits" data-hi="${z}">${mh.map(n=>`<option${(q.hi||mh[mh.length-1])===n?' selected':''}>${n}</option>`).join('')}</select></label>`:''}</div></div>`};
  const blo=(z,t,R)=>`<div style="display:grid;gap:10px;align-content:start"><h3>${t}</h3>${R.map((r,i)=>fila(z,r,U[z].m[i],i)).join('')||'<p>Este Pokémon no tiene ataques elegidos. Pulsa Editar estadísticas y añade alguno.</p>'}</div>`;

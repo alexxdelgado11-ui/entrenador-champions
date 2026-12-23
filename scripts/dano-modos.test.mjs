@@ -29,3 +29,13 @@ test('la Baya que frena el daño solo sirve una vez y Desarme no quita la megapi
  const q=(s,i,k)=>ataqueDuelo(ladoDuelo(set('Incineroar','','','knockoff'),F().A),ladoDuelo(set(s,i,'','protect'),F().B),k,F()).quita;
  assert.equal(q('Charizard','charizarditey','knockoff'),false);assert.equal(q('Garchomp','lifeorb','knockoff'),true)
 });
+test('Poltergeist y Desarme no gastan una Baya de otro tipo',()=>{
+ const at=(s,k,i,mio='')=>ataqueDuelo(ladoDuelo(set(s,mio,'',k),F().A),ladoDuelo(set('Garchomp',i,'','protect'),F().B),k,F());
+ assert.equal(at('Ceruledge','poltergeist','habanberry').gasta,false);assert.equal(at('Incineroar','knockoff','habanberry').gasta,false);
+ const n=i=>cae(set('Ceruledge','','','poltergeist'),set('Garchomp',i,'','protect'),'poltergeist');assert.equal(n('habanberry').seguro,n('leftovers').seguro);
+ assert.equal(at('Incineroar','thief','sitrusberry').quita,true);assert.equal(at('Incineroar','thief','sitrusberry','lifeorb').quita,false)
+});
+test('si Robustez y una Baya coinciden, quien salva es Robustez',()=>{
+ const a=set('Lucario','choiceband','','closecombat','Adamant',[0,32,0,0,0,0]),c=i=>cae(a,set('Aggron',i,'sturdy','protect'),'closecombat');
+ for(const i of ['','chopleberry']){const g=c(i);assert.deepEqual([g.iz,g.de,g.por],[1,1,'Robustez'],i)}
+});
