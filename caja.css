@@ -1,0 +1,156 @@
+/* Mi caja: todo su aspecto está aquí. En ordenador, equipo · caja · ficha. Hasta 899 px, una sola vista con la ficha en un panel que sube desde abajo.
+   La página se reduce un poco en móvil (la ventana gráfica al 92 % y zoom .96), así que 50px y 16px de aquí se ven a 44 y 14. */
+#dlg:has(#almacen){width:min(1180px,calc(100vw - 24px));max-width:none;max-height:96dvh;background:linear-gradient(160deg,#e4e2ff,#c9c4f6 55%,#d9d5ff);color:#211a5c;border:1px solid #fff}
+#dlg:has(#almacen) #dl{padding:clamp(8px,1.4vw,18px)}
+#almacen{display:grid;gap:12px;--mor:#3c2fb0;--mor2:#5446d6;--lima:#c8f03c;--toca:44px;--txt:14px;font-size:var(--txt)}
+#almacen [hidden]{display:none!important}
+#almacen :is(h2,h3,p){margin:0;color:inherit}
+#almacen :where(button,select,input:not([type=range])){min-height:var(--toca);background:var(--mor);color:white;border:1px solid #fff6;padding:6px 12px;border-radius:12px;font-size:max(var(--txt),14px);line-height:1.2}
+#almacen button:disabled{opacity:.45}
+#almacen :focus-visible{outline:3px solid #211a5c;outline-offset:2px;box-shadow:0 0 0 2px white}
+#almacen small{color:#4a4390;font-size:var(--txt)}
+#almacen i{font-style:normal}
+
+/* Cabecera */
+.cabCaja{display:flex;align-items:center;gap:8px}
+.cabCaja h2{flex:none;font-size:24px;outline:0!important;box-shadow:none!important}
+#almacen .cabCaja input{order:1;flex:1 1 200px;width:auto;min-width:0;font-size:16px;background:white;color:#211a5c;border:2px solid var(--mor2);border-radius:999px;padding:6px 16px}
+#almacen .cabCaja input::placeholder{color:#645da6;opacity:1}
+.cabCaja button{order:2;flex:none}
+.cuentaCaja{flex:none;padding:6px 14px;border-radius:999px;background:var(--mor);color:white;font:700 14px var(--tit)}
+#fallaCaja{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:14px;background:#98152c;color:white;font-weight:600}
+#fallaCaja span{flex:1}#almacen #fallaCaja button{background:white;color:#98152c}
+
+#vistaCaja{display:grid;grid-template-columns:196px minmax(0,1fr) 330px;gap:14px;align-items:start}
+.navCaja{display:flex;align-items:center;gap:4px;padding:3px;border-radius:999px;background:white;color:#211a5c;box-shadow:0 2px 0 #9d96de}
+#almacen .navCaja button{background:none;border:0;color:#211a5c;border-radius:999px;padding:2px 6px}
+#almacen .navCaja>button:is(:first-child,:last-child){flex:none;width:var(--toca);padding:0;font:700 26px/1 system-ui;background:#e3e0ff;color:var(--mor)}
+#almacen .navCaja>button:nth-child(2){flex:1;min-width:0;display:grid;align-content:center;justify-items:center;text-align:center}
+.navCaja strong{max-width:100%;font:700 15px/1.2 var(--tit);overflow-wrap:anywhere}
+
+/* Equipo */
+@media(min-width:900px){#almacen .equipoCaja .navCaja{flex-wrap:wrap;border-radius:18px}#almacen .equipoCaja .navCaja>button:nth-child(2){order:-1;flex:1 0 100%}#almacen .equipoCaja .navCaja>button:is(:first-child,:last-child){flex:1;min-height:34px;border-radius:12px}}
+.equipoCaja{display:grid;gap:8px;padding:8px;border-radius:20px;background:#ffffff70;box-shadow:inset 0 0 0 2px #fff}
+#slotsCaja{--alto:clamp(46px,calc((100dvh - 330px)/6),62px);display:grid;gap:6px}
+#almacen #slotsCaja button,.vacioCaja{position:relative;display:block;height:var(--alto);min-height:0;padding:0;border-radius:14px;background:linear-gradient(170deg,#fff,#eceaff);border:2px solid #fff;box-shadow:0 3px 0 #9d96de;color:#211a5c;text-align:left;overflow:hidden}
+.vacioCaja{background:#ffffff55;border:2px dashed #9d96de;box-shadow:none}
+#slotsCaja .nomSlot{position:absolute;left:10px;top:5px;font-weight:700;max-width:calc(100% - 68px);overflow-wrap:anywhere;line-height:1.1}
+#slotsCaja button .f{position:absolute;right:4px;bottom:2px;--s:calc(var(--alto) - 10px)!important}
+#slotsCaja button>i{position:absolute;left:10px;bottom:4px;width:24px;height:24px}
+#slotsCaja button>i img{width:100%;height:100%}
+#almacen #slotsCaja button[aria-pressed=true]{background:linear-gradient(120deg,#e3ff6a,#9fe02c);border-color:#f7ff8c;box-shadow:0 0 0 3px #ffe600,0 3px 0 #6c9b13}
+#pistaCaja:empty{display:none}
+#pistaCaja .ord-pista{color:#3b3378;font-size:13px}
+
+/* Caja */
+.bandejaCaja{position:relative;display:grid;gap:10px;padding:12px;border-radius:20px;background:#ffffff70;box-shadow:inset 0 0 0 2px #fff;isolation:isolate}
+#casillasCaja{--alto:clamp(54px,calc((100dvh - 330px)/5),86px);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+#almacen #casillasCaja>:is(button,span){position:relative;display:grid;place-items:center;height:var(--alto);min-width:0;min-height:var(--toca);width:100%;padding:0;border-radius:14px;background:linear-gradient(170deg,#fffffff0,#efeefff0);border:2px solid #fff;box-shadow:0 3px 0 #9d96de}
+#almacen #casillasCaja>.huecoCaja{background:#ffffff55;border-color:#ffffff90;box-shadow:none}
+#almacen #casillasCaja button[aria-pressed=true]{background:#fdffd8;border-color:var(--lima);box-shadow:0 0 0 3px #ffe600,0 3px 0 #9d96de}
+#casillasCaja .f{--s:min(calc(var(--alto) - 10px),70px)!important}
+#casillasCaja .fueraCaja{filter:grayscale(1)}
+.sinDatos{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;background:#6b6694;color:white;font:800 20px var(--tit)}
+.enEqCaja{position:absolute;right:3px;bottom:3px;display:grid;place-items:center;width:18px;height:18px;border-radius:6px;background:#ffcf1a;border:2px solid white;box-shadow:0 1px 3px #0007;color:#211a5c;font:800 12px/1 system-ui}
+.enEqCaja.otro{background:white;border-color:#c98a00}
+#leyendaCaja{display:flex;flex-wrap:wrap;gap:4px 14px;min-height:22px;padding:2px 10px;border-radius:999px;justify-self:start;background:#ffffffd9;color:#211a5c}
+#leyendaCaja:empty{visibility:hidden}
+#leyendaCaja>span{display:flex;align-items:center;gap:6px}#leyendaCaja .enEqCaja{position:static}
+
+/* Ficha */
+#detalleCaja{display:flex;flex-direction:column;gap:8px;min-width:0;max-height:calc(96dvh - 110px);overflow-wrap:anywhere;outline:0}
+.cuerpoFicha{display:grid;grid-auto-rows:max-content;align-content:start;gap:8px;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px;scrollbar-width:thin}
+.nadaCaja{display:grid;gap:6px;background:white;border-radius:14px;padding:14px}
+.cabFicha{display:flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:14px;background:linear-gradient(90deg,var(--mor),var(--mor2));color:white}
+.cabFicha .f{--s:52px!important}.cabFicha .x{flex:1;min-width:0}
+.cabFicha h3{font-size:19px}
+#almacen .cabFicha small{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;color:#e4e0ff}
+.cabFicha small img{width:20px;height:20px}
+.cabFicha [data-cierra]{display:none}
+.dondeCaja{color:#3b3378}
+#almacen .avisoFicha{padding:8px 12px;border-radius:12px;background:#fff3c4;color:#4a3500}
+.tiposCaja{display:flex;flex-wrap:wrap;gap:6px}
+.tiposCaja span{display:flex;align-items:center;gap:5px;padding:3px 10px 3px 4px;border-radius:8px;background:#201a4d;color:white;font-weight:700;box-shadow:inset 4px 0 0 var(--c)}
+.tiposCaja img{width:18px;height:18px}
+.statsCaja{display:grid;border-radius:12px;overflow:hidden;box-shadow:0 0 0 2px #fff}
+.statsCaja>div{display:grid;grid-template-columns:5.6em 3.4em 1fr 1.6em;align-items:center;gap:8px;padding:4px 10px;background:var(--mor);color:white}
+.statsCaja>div:nth-child(even){background:var(--mor2)}
+.statsCaja b{text-align:right;font-variant-numeric:tabular-nums}
+.statsCaja div>i{height:7px;border-radius:9px;background:linear-gradient(90deg,#ff7a1a var(--v),#ffffff30 var(--v))}
+.statsCaja em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;color:#ffe5c9}
+.statsCaja .marcaNat{font-size:10px;margin-right:3px}
+/* Colores de naturaleza sobre las dos franjas moradas */
+.statsCaja>div:has(.marcaNat.sube)>:is(span,b){color:#ffccd2}
+.statsCaja>div:has(.marcaNat.baja)>:is(span,b){color:#a6e4ff}
+.movsCaja{display:grid;gap:5px}
+.movsCaja>div{display:flex;align-items:center;gap:8px;padding:3px 12px 3px 4px;border-radius:10px;background:var(--mor);color:white;font-weight:700}
+.movsCaja img{width:26px;height:26px;padding:3px;border-radius:7px;background:var(--c)}
+.movsCaja span{flex:1;min-width:0}
+.movsCaja em{font-style:normal;opacity:.85;font-variant-numeric:tabular-nums}
+.habCaja{display:grid;grid-template-columns:auto 1fr;border-radius:18px;overflow:hidden;background:var(--mor);color:white}
+.habCaja span{padding:6px 14px;background:#5d50cf}.habCaja b{padding:6px 14px;text-align:center}
+.accionesCaja{flex:none;display:flex;flex-wrap:wrap;gap:6px}
+.accionesCaja>button{flex:1 1 88px}
+.accionesCaja>:is(.mas,small){flex:1 0 100%}
+#almacen .mas:not(:disabled){background:#ffe15b;color:#201438;border:2px solid #201438;box-shadow:0 3px 0 #201438;font-weight:800}
+#almacen .peligro{background:white;color:#a3122a;border-color:#e98694}
+.veloCaja{display:none}
+
+/* Aviso con Deshacer: abajo, sin mover lo demás */
+#avisoCaja{position:fixed;z-index:20;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));translate:-50% 0;display:flex;align-items:center;gap:6px;width:max-content;max-width:calc(100vw - 24px);padding:6px 6px 6px 16px;border-radius:16px;background:#1b1440;color:white;box-shadow:0 8px 28px #0008}
+#avisoCaja>span{flex:1;overflow-wrap:anywhere}
+#almacen #avisoCaja button{flex:none;background:#ffffff26}
+#almacen #avisoCaja [data-deshacer]{background:var(--lima);color:#1b1440;font-weight:700}
+
+/* Añadir */
+#almacen #listaCaja4{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
+#almacen #listaCaja4 button{padding:4px;background:white;color:#211a5c}
+#almacen #listaCaja4 button[aria-pressed=true]{background:var(--mor);color:white}
+#listaCaja4 button[aria-pressed=true]>span:last-child::before{content:'✓ '}
+
+/* Todas las cajas */
+.cabTodas{display:flex;align-items:center;gap:10px;margin-bottom:10px}.cabTodas h3{flex:1;font-size:19px}
+.rejTodas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+#almacen .rejTodas button{position:relative;display:grid;gap:2px;justify-items:center;align-content:start;padding:8px;border-radius:16px;background:#fffffff0;color:#211a5c;border:2px solid #fff;box-shadow:0 3px 0 #9d96de}
+#almacen .rejTodas button[aria-current=true]{border-color:var(--mor);box-shadow:0 0 0 2px var(--mor)}
+.rejTodas b{max-width:100%;overflow-wrap:anywhere}
+.miniCaja{position:relative;overflow:hidden;display:grid;grid-template-columns:repeat(6,1fr);gap:2px;width:100%;padding:6px;border-radius:10px;background:linear-gradient(160deg,#e4e2ff,#c9c4f6)}
+.miniCaja>i{display:grid;place-items:center;aspect-ratio:1;border-radius:4px;background:#ffffff80}
+.miniCaja .f{--s:92%!important;height:auto;aspect-ratio:1;filter:none}
+.miniCaja .pkimg{animation:none;filter:none}
+.miniCaja .sinDatos{width:90%;height:90%;font-size:9px}
+
+@media(max-width:899px){
+ #dlg:has(#almacen){position:fixed;inset:0;width:auto;height:auto;max-width:none;max-height:none;margin:0;border:0;border-radius:0;overscroll-behavior:contain}
+ #dlg:has(#almacen) #dl{padding:calc(8px + env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) calc(84px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+ #dlg:has(#almacen:not([data-panel=""])){overflow:hidden}
+ #almacen{gap:8px;--toca:50px;--txt:16px;max-width:620px;margin:auto}
+ .cabCaja{flex-wrap:wrap;gap:6px}
+ .cabCaja h2{font-size:21px}.cuentaCaja{margin-right:auto;font-size:16px;padding:4px 10px}
+ #almacen .cabCaja input{order:3;flex:1 0 100%}
+ #vistaCaja{grid-template-columns:minmax(0,1fr);gap:8px}
+ .equipoCaja{gap:6px;padding:6px;border-radius:18px}
+ #slotsCaja{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+ #almacen #slotsCaja button,.vacioCaja{height:52px;min-height:50px}
+ #slotsCaja .nomSlot{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #slotsCaja button .f{inset:0;margin:auto;--s:min(46px,100%)!important;height:auto;aspect-ratio:1}
+ #slotsCaja button>i{left:auto;right:0;bottom:0;width:22px;height:22px;border-radius:7px;background:#ffffffe0}
+ #pistaCaja{display:none}
+ .bandejaCaja{gap:8px;padding:8px;border-radius:18px}
+ #casillasCaja{--alto:max(50px,min(calc((min(100vw,620px) - 56px)/5),94px));grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+ .navCaja strong{font-size:16px}
+ /* La ficha sube desde abajo, con los botones siempre a la vista */
+ #detalleCaja{position:fixed;z-index:12;left:0;right:0;bottom:0;max-height:84%;padding:10px max(10px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));border-radius:24px 24px 0 0;background:#dcd8ff;box-shadow:0 -10px 40px #1b144066;animation:sube-caja .22s ease-out}
+ #almacen[data-panel=""] #detalleCaja{display:none}
+ #detalleCaja>*{width:100%;max-width:600px;margin-inline:auto}
+ .cabFicha [data-cierra]{display:block}
+ #almacen .cabFicha [data-cierra]{flex:none;width:50px;padding:0;background:#ffffff26}
+ .cabFicha{padding-right:4px}
+ #almacen:not([data-panel=""]) .veloCaja{display:block;position:fixed;z-index:11;inset:0;background:#1b144080}
+ .rejTodas{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+ #almacen .rejTodas button{padding:5px}.miniCaja{padding:4px;gap:1px;grid-template-columns:repeat(5,1fr)}
+}
+@keyframes sube-caja{from{translate:0 40%;opacity:.4}}
+/* Móvil tumbado: diez columnas para ver la caja sin bajar tanto */
+@media(max-width:899px) and (orientation:landscape){#almacen{max-width:none}#casillasCaja{--alto:58px;grid-template-columns:repeat(10,minmax(0,1fr))}#detalleCaja{max-height:94%}.accionesCaja>.mas{flex:2 1 160px}.miniCaja{grid-template-columns:repeat(6,1fr)}}
+@media(prefers-reduced-motion:reduce){#detalleCaja{animation:none!important}}
