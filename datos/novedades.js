@@ -176,7 +176,8 @@ window.NOVEDADES = {
 {"nombre":"PokeRoyVGC","enlace":"https://www.youtube.com/@pokeroyvgc","pais":""},
 {"nombre":"ErickoChampions","enlace":"https://www.youtube.com/@ErickoChampions","pais":""},
 {"nombre":"Nateyr (Kick)","enlace":"https://kick.com/nateyr","pais":""},
-{"nombre":"BellyDrumBeasts (Kick)","enlace":"https://kick.com/bellydrumbeasts","pais":""}
+{"nombre":"BellyDrumBeasts (Kick)","enlace":"https://kick.com/bellydrumbeasts","pais":""},
+{"nombre":"MichaelderBeste","enlace":"https://www.youtube.com/@michaelderbeste2","pais":""}
  ],
 
  /* 6. VÍDEOS. En «canal» pon el nombre igual que en la lista de canales. La portada los va rotando. */
