@@ -45,7 +45,7 @@ new MutationObserver(L=>{if(LG==='es')return;for(const m of L){if(m.type==='char
 let cambioIdioma=0;
 async function idioma(l,ini){const turno=++cambioIdioma;const x=extraL[l];if(l!=='es'&&!x&&!IDI.some(i=>i[0]===l))l='es';
  ORI??={e:D.mons.map(m=>m.e),M:Object.fromEntries(Object.entries(D.moves).map(([k,v])=>[k,[v.e,v.d]])),I:Object.fromEntries(Object.entries(D.items).map(([k,v])=>[k,[v.e,v.d]])),A:Object.fromEntries(Object.entries(D.abil).map(([k,v])=>[k,[v.e,v.d]])),T:Object.fromEntries(Object.entries(TY).map(([k,v])=>[k,v[0]])),N:Object.fromEntries(Object.entries(NT).map(([k,v])=>[k,v[0]])),K:[...KE]};
- let d={},n=null;if(l!=='es')try{const nf=x?'en':l;[d,n]=await Promise.all([x?x.d:fetch('juego/'+l+'.json?v=nuevo1').then(r=>r.json()),fetch('juego/nombres-'+nf+'.json').then(r=>r.json())])}catch{l='es';d={};n=null}
+ let d={},n=null;if(l!=='es')try{const nf=x?'en':l;[d,n]=await Promise.all([x?x.d:fetch('juego/'+l+'.json?v=caja1').then(r=>r.json()),fetch('juego/nombres-'+nf+'.json').then(r=>r.json())])}catch{l='es';d={};n=null}
  if(turno!==cambioIdioma)return;
  D.mons.forEach((m,i)=>{m.e=n?.P[m.n]||ORI.e[i];m.es=ORI.e[i]});for(const [O,q] of [[D.moves,'M'],[D.items,'I'],[D.abil,'A']])for(const k in O){const v=n?.[q][k]||ORI[q][k];O[k].e=v[0];O[k].d=v[1]||(n?'':ORI[q][k][1]);O[k].es=ORI[q][k][0]}
  const ut=l==='pt-BR'||x;for(const k in TY)TY[k][0]=ut?d[ORI.T[k]]||n.T[k]||k:n?.T[k]||ORI.T[k];for(const k in NT)NT[k][0]=n?.N[k]||ORI.N[k];KE.forEach((_,i)=>KE[i]=ut?d[ORI.K[i]]||n.S[K[i]]||ORI.K[i]:n?.S[K[i]]||ORI.K[i]);
@@ -625,8 +625,14 @@ function editaSetCaja(x,done,volver){
 const NO_GUARDA='No se ha guardado. El navegador está lleno o no deja guardar.';
 function guardaEnCaja(x){
  Caja.mete(x);
- toast(Caja.falla()?NO_GUARDA:nomx(limpio(x))+' guardado en Mi caja');
+ toast(Caja.falla()?NO_GUARDA:V_(esc(nomx(limpio(x))))+' guardado en Mi caja');
  return !Caja.falla()
+}
+// Desde un equipo de la comunidad, con acceso directo para verlo en la caja.
+function mandaACaja(L){
+ const antes=Caja.sets().length;L.forEach(x=>Caja.mete(x));const n=Caja.sets().length-antes,x=L.at(-1);
+ if(Caja.falla())return toast(NO_GUARDA);
+ toast(L.length>1?n?n===1?'1 Pokémon enviado a Mi caja':n+' Pokémon enviados a Mi caja':'Ya los tenías todos en Mi caja':n?V_(esc(nomx(limpio(x))))+' enviado a Mi caja':'Ya tenías este set en Mi caja','Ver Mi caja',()=>{const d=$('#dlg');if(d.open)cerradoLuego(d,()=>setTimeout(()=>miCaja4(x),60));else miCaja4(x)})
 }
 const setsCaja=()=>Caja.sets();
 function usarCaja(x,volver){
@@ -650,7 +656,7 @@ function usarCaja(x,volver){
 }
 const aFicha=()=>{if(U.tab==='equipo'&&(U.eq||'mios')==='mios')equipo();else ir('equipo')};
 const prohibido=s=>(NV.prohibidos||[]).some(n=>busca(n)===s);
-const kCaja=()=>({U,D,P,TY,KE,NT,esc,V_,nk,fx,ficha,nom,nomx,forma,stat,marcaNaturaleza,imT,imO,obj,hab,mov,limpio,elegido4,permitido,opMon,cur,toma,guardaT,aFicha,selector5,usarCaja,editaSetCaja,teams:()=>teams,
+const kCaja=()=>({tr,loc,toast,mismo,creaEquipo:M_=>nuevoEq('Equipo de Mi caja',M_),U,D,P,TY,KE,NT,esc,V_,nk,fx,ficha,nom,nomx,forma,stat,marcaNaturaleza,imT,imO,obj,hab,mov,limpio,elegido4,permitido,opMon,cur,toma,guardaT,aFicha,selector5,usarCaja,editaSetCaja,teams:()=>teams,
  elige:(id,i)=>{seleccionFicha={id,i}},
  // El Pokémon que se estaba editando sigue siendo el mismo aunque cambie de puesto.
  reordena:(id,o)=>{if(seleccionFicha.id===id)seleccionFicha={id,i:o.indexOf(seleccionFicha.i)}},
@@ -1851,10 +1857,13 @@ function verEq(id,az){const e=EQ.find(x=>x.id===id),d=$('#dlg');if(!e&&!equiposL
  }
  const borrador=e.faltas.some(f=>f.length),propuesta=propuestaEquipo(e),listo=listoParaCopiar(propuesta);
  let sugerir=borrador;
+ const usaPropuesta=(sugerir,i)=>{const y=propuesta[i];return sugerir&&e.faltas[i].length&&!y.sc&&y.m.some(Boolean)&&y.p.some(Boolean)&&y.i};
+ // El set que se está viendo de cada uno: el publicado o el completado con sugerencias.
+ const setVisto=i=>usaPropuesta(sugerir,i)?propuesta[i]:L[i];
+ const aCaja=i=>`<button class="aCajaEq" data-acaja="${i}">Enviar a Mi caja</button>`;
  const fichas=sugerir=>L.map((x,i)=>{
   const f=e.faltas[i],y=propuesta[i];
-  const usa=sugerir&&f.length&&!y.sc&&y.m.some(Boolean)&&y.p.some(Boolean)&&y.i;
-  return usa?setL(y,[],cifrasEquipo(y),f):setL(x,f,cifrasEquipo(x,f.some(k=>k==='naturaleza'||k==='puntos')))
+  return `<div class="conCajaEq">${usaPropuesta(sugerir,i)?setL(y,[],cifrasEquipo(y),f):setL(x,f,cifrasEquipo(x,f.some(k=>k==='naturaleza'||k==='puntos')))}${aCaja(i)}</div>`
  }).join('');
  $('#dl').innerHTML=`<div class="hd"><div class="row"><h2 class="x chi" data-nt>${esc(txe(e,'nombre'))}</h2><button id="z-c">Cerrar</button></div></div>
  <button class="go" id="z-t">Copiar equipo completo</button>
@@ -1863,13 +1872,24 @@ function verEq(id,az){const e=EQ.find(x=>x.id===id),d=$('#dlg');if(!e&&!equiposL
  <button id="z-g">Guardar en mis equipos</button>
 
  <div class="box idg">${e.codigo?`<small>ID del equipo</small><strong data-nt>${esc(e.codigo)}</strong><button class="go" id="z-i">Copiar ID</button><small>Copiarlo en el juego cuesta puntos, y los ID caducan.</small>`:'<small>ID del equipo</small><strong class="pen">Pendiente</strong><p class="mut">Este equipo aún no tiene ID. Puedes guardarlo aquí y montarlo a mano en el juego.</p>'}</div>
- ${tarj(e.m,60)}${ficha3(e)}
+ <div class="tocaEq" role="group" aria-label="Pokémon del equipo">${L.map((x,i)=>`<button data-tocaeq="${i}" aria-pressed="false" data-nt>${fx(x,60)}<small>${esc(nomx(x).replace(/^Mega\s+/,''))}</small></button>`).join('')}</div>
+ <div id="tocadoEq"><small>Toca un Pokémon para enviarlo a Mi caja.</small></div>${ficha3(e)}
  <div class="acc3"><button id="z-pdf">Hoja de torneo PDF</button><button id="z-s">Compartir</button>${az?'<button id="z-o">Otro al azar</button>':''}</div>
  <div class="box"><h3>Cómo se juega</h3>${comoE(e).map(x=>`<p data-nt>${esc(tr(x))}</p>`).join('')||'<p>Explicación pendiente.</p>'}${e.dificultad?`<p><b>${DIF_X[e.dificultad]}</b></p>`:''}<span class="row ets">${[...e.est.map(k=>EST_T[k]||esc(k)),TIP_T[e.tipo],...(e.dificultad?[`Dificultad: ${DIF[e.dificultad].toLowerCase()}`]:[])].filter(Boolean).map(x=>`<span class="et">${x}</span>`).join('')}</span></div>
  ${n(e.salida)?`<div class="sal"><div><h3>Delante</h3><div class="row">${n(e.salida)}</div></div><div><h3>Detrás</h3><div class="row">${n(e.detras)}</div></div></div>`:''}
  ${borrador?'<h3>Configuración de los Pokémon</h3><div class="seg"><button id="sug-si" aria-pressed="true">Con sugerencias</button><button id="sug-no" aria-pressed="false">Original</button></div><div class="acc3"><button id="sug-copia"></button><button id="sug-guarda"></button></div>':''}
  <div class="grid" id="sets-equipo">${fichas(true)}</div>
  <div class="dat"><span><small>Autor</small><b data-nt>${esc(e.autor||tr('Pendiente'))}</b></span><span><small>País</small>${paisT(e.pais)}</span><span><small>Publicado</small><b data-nt>${e.fecha?fd(e.fecha):esc(tr('Pendiente'))}</b></span><span><small>Regulación</small><b data-nt>${esc(e.regulacion||PEND)}</b></span><span><small>Fuente</small>${e.enlace?`<a href="${esc(e.enlace)}" target="_blank" rel="noopener" data-nt>${esc(e.fuente||e.enlace)}</a>`:'<b>Pendiente</b>'}</span></div>`;
+ $$('[data-tocaeq]',d).forEach(b=>b.onclick=()=>{
+  const i=+b.dataset.tocaeq;
+  $$('[data-tocaeq]',d).forEach(x=>x.setAttribute('aria-pressed',x===b));
+  $('#tocadoEq').innerHTML=`<b data-nt>${esc(nomx(L[i]))}</b><div class="row">${aCaja(i)}<button data-verset="${i}">Ver su set</button><button data-acaja="todos">Enviar los ${L.length} a Mi caja</button></div>`
+ });
+ $('#sets-equipo').onclick=$('#tocadoEq').onclick=ev=>{
+  const b=ev.target.closest('[data-acaja],[data-verset]');if(!b)return;
+  if(b.dataset.verset)return $('#sets-equipo').children[b.dataset.verset].scrollIntoView({block:'center'});
+  mandaACaja(b.dataset.acaja==='todos'?L.map((_,i)=>setVisto(i)):[setVisto(+b.dataset.acaja)])
+ };
  $('#ver-sets').onclick=()=>($('#sug-si')?.parentElement||$('#sets-equipo')).scrollIntoView({block:'start'});
  if(borrador){
   const cambiar=activo=>{
@@ -2749,7 +2769,7 @@ function pokedex(x){const s=U.px||(U.px=opMon()[hoy*7%25].v),m0=P[s],F=[m0,...D.
  $('#cajaDex4').onclick=()=>{
   if(lista4('caja').includes(s)){
    const antes=Caja.foto();Caja.sacaEspecie(s);
-   toast(esc(nom(s))+' fuera de Mi caja','Deshacer',()=>{Caja.vuelve(antes);if($('#cajaDex4'))pokedex(x)})
+   toast(V_(esc(nom(s)))+' fuera de Mi caja','Deshacer',()=>{Caja.vuelve(antes);if($('#cajaDex4'))pokedex(x)})
   }else Caja.meteEspecie(s);
   if(Caja.falla())toast(NO_GUARDA);
   pokedex(x)

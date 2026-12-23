@@ -5,6 +5,7 @@ const Ordenar = (() => {
   const ESPERA = 350, // ms pulsado para levantarlo con el dedo
     TIEMBLA = 9, // px que puede moverse el dedo sin que cuente como desplazar la página
     RATON = 5, // px para empezar a arrastrar con el ratón
+    PASO = 600, // ms parado en el borde o en una flecha para pasar a la lista de al lado
     BORDE = 70 // px desde el borde de la pantalla en los que la página avanza sola
   const calma = matchMedia('(prefers-reduced-motion: reduce)')
   let gesto = null, // el único arrastre en marcha
@@ -24,6 +25,8 @@ const Ordenar = (() => {
   const esLibre = (c, el) => !!c._orden.libre && el.matches(c._orden.libre)
   // Adónde va de verdad. En una lista sin huecos intermedios, soltar en un hueco lo deja el último.
   function destino(c, l, de, a) {
+    // Con «cambia», los dos se cambian el sitio y los demás no se mueven.
+    if (c._orden.cambia) return { a, libre: a !== de }
     const libre = esLibre(c, l[a])
     if (!libre || c._orden.huecos) return { a, libre }
     return { a: l.filter((x) => !esLibre(c, x)).length - 1, libre: false }
@@ -59,8 +62,13 @@ const Ordenar = (() => {
     return { x: r.left, y: r.top, w: r.width, h: r.height }
   }
   function prepara(ev, c, el) {
-    gesto = { c, el, id: ev.pointerId, dedo: ev.pointerType === 'touch', x0: ev.clientX, y0: ev.clientY, x: ev.clientX, y: ev.clientY }
+    gesto = { c, el, id: ev.pointerId, dedo: ev.pointerType === 'touch', zona: 0, desde: 0, x0: ev.clientX, y0: ev.clientY, x: ev.clientX, y: ev.clientY }
     if (gesto.dedo) gesto.reloj = setTimeout(levantar, ESPERA)
+    // En el propio Pokémon: si al pasar de caja sale de la pantalla, sus toques solo llegan aquí.
+    if (c._orden.pasar && !el._sinRueda) {
+      el._sinRueda = true
+      el.addEventListener('touchmove', (e) => gesto?.arriba && e.cancelable && e.preventDefault(), { passive: false })
+    }
   }
   function levantar() {
     const g = gesto
@@ -108,7 +116,19 @@ const Ordenar = (() => {
   function bucle() {
     const g = gesto
     if (!g?.arriba || g.cae) return
-    if (!g.el.isConnected) return terminar()
+    if (!g.viaje && !g.el.isConnected) return terminar()
+    if (g.viaje && !g.c.isConnected) return terminar()
+    // Parado sobre una flecha o el borde, pasa a la caja de al lado.
+    const p = g.movido && g.c._orden.pasar
+    if (p) {
+      const z = p.zona(g.x, g.y) || 0,
+        ya = performance.now()
+      if (z !== g.zona) Object.assign(g, { zona: z, desde: ya })
+      else if (z && ya - g.desde > PASO) {
+        g.desde = ya
+        viajar(g, z)
+      }
+    }
     for (const r of g.ruedas) {
       const raiz = r === document.scrollingElement,
         b = raiz ? { y: 0, h: innerHeight } : caja(r),
@@ -127,9 +147,42 @@ const Ordenar = (() => {
     }
     g.cuadro = requestAnimationFrame(bucle)
   }
+  // Sale de su lista: una copia sigue al dedo y la pantalla se pinta con la lista siguiente.
+  function viajar(g, z) {
+    if (!g.viaje) {
+      const r = caja(g.el),
+        copia = g.el.cloneNode(true)
+      for (const x of g.l) limpia(x)
+      g.hueco?.remove()
+      g.hueco = null
+      copia.classList.remove('ord-celda', 'ord-fuera')
+      copia.classList.add('ord-viaja')
+      copia.setAttribute('aria-hidden', 'true')
+      copia.removeAttribute('id')
+      Object.assign(copia.style, { transform: '', width: g.sitios[g.de].w / g.k + 'px', height: g.sitios[g.de].h / g.k + 'px' })
+      // Dentro de la misma zona, para que conserve su aspecto.
+      g.c.parentElement.append(copia)
+      const b = caja(copia)
+      Object.assign(g, { viaje: true, copia, bx: b.x, by: b.y, ox: g.x - r.x, oy: g.y - r.y })
+    }
+    g.c._orden.pasar.ve(z, g.de)
+    seguir()
+  }
+  function seguirViaje(g) {
+    // La copia es fija: si la página se desplaza por debajo, no cambia.
+    g.copia.style.transform = `translate(${(g.x - g.ox - g.bx) / g.k}px,${(g.y - g.oy - g.by) / g.k}px)`
+    const l = celdas(g.c),
+      i = l.findIndex((x) => {
+        const s = caja(x)
+        return g.x >= s.x && g.x <= s.x + s.w && g.y >= s.y && g.y <= s.y + s.h
+      })
+    l.forEach((x, j) => x.classList.toggle('ord-destino', j === i))
+    g.a = i
+  }
   const lleva = (g, x, i, j) => (x.style.transform = i === j ? '' : `translate(${(g.sitios[j].x - g.sitios[i].x) / g.k}px,${(g.sitios[j].y - g.sitios[i].y) / g.k}px)`)
   // Coloca el Pokémon bajo el dedo y aparta a los demás.
   function seguir() {
+    if (gesto.viaje) return seguirViaje(gesto)
     const g = gesto,
       base = caja(g.c),
       x = g.x - base.x,
@@ -167,6 +220,13 @@ const Ordenar = (() => {
     if (!g) return
     if (!g.arriba) return terminar()
     if (g.cae) return
+    if (g.viaje) {
+      const { c, de, a } = g
+      if (vuelve) cancelado = g.id
+      terminar()
+      if (c.isConnected) c._orden.pasar.fin(vuelve ? -1 : a, de)
+      return
+    }
     g.cae = true
     if (vuelve) cancelado = g.id
     if (vuelve && g.a !== g.de) {
@@ -194,13 +254,16 @@ const Ordenar = (() => {
     document.dispatchEvent(new Event('orden-fin'))
     if (!g.arriba) return
     document.documentElement.classList.remove('ord-activo')
-    for (const x of g.l) {
-      // Sin transición: si no, al pintar el orden nuevo se vería a todos volver.
-      x.style.transition = 'none'
-      x.style.transform = ''
-      x.classList.remove('ord-celda', 'ord-alzado', 'ord-baja', 'ord-fuera')
-      requestAnimationFrame(() => (x.style.transition = ''))
-    }
+    g.copia?.remove()
+    if (g.viaje) celdas(g.c).forEach((x) => x.classList.remove('ord-destino'))
+    g.l.forEach(limpia)
+  }
+  // Sin transición: si no, al pintar el orden nuevo se vería a todos volver.
+  function limpia(x) {
+    x.style.transition = 'none'
+    x.style.transform = ''
+    x.classList.remove('ord-celda', 'ord-alzado', 'ord-baja', 'ord-fuera')
+    requestAnimationFrame(() => (x.style.transition = ''))
   }
   // Tras arrastrar, el navegador manda un clic: no debe abrir ni quitar nada.
   function sinClic() {
@@ -259,6 +322,9 @@ const Ordenar = (() => {
   // ---------- Conexión con cada pantalla ----------
   // c: contenedor. celda: selector de los puestos, en orden. libre: selector de los puestos vacíos.
   // huecos: true si puede quedar un puesto vacío entre dos Pokémon. mover(orden, de, a): aplica el orden y pinta.
+  // cambia: true para que dos se cambien el sitio sin mover a los demás. columnas(): si es una cuadrícula, para las flechas arriba y abajo.
+  // pasar: para seguir en otra lista (otra caja). zona(x, y): -1, 1 o 0; ve(dirección, de): pinta la otra; fin(a, de): suelta ahí, o -1 si se cancela;
+  // tecla(dirección, de): lo mismo con el teclado, al pasarse del borde.
   // nombre(el): para el lector de pantalla. busca(): el contenedor nuevo si «mover» lo cambia por otro. no: zonas que no arrastran.
   function activar(c, op) {
     if (!c) return
@@ -286,7 +352,8 @@ const Ordenar = (() => {
     c.addEventListener('contextmenu', (e) => gesto?.dedo && e.preventDefault())
     c.addEventListener('dragstart', (e) => e.target.closest?.(c._orden.celda) && e.preventDefault())
     c.addEventListener('keydown', (e) => {
-      const paso = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key]
+      const col = c._orden.columnas?.() || 1,
+        paso = { ArrowLeft: -1, ArrowUp: -col, ArrowRight: 1, ArrowDown: col }[e.key]
       if (!paso || !e.shiftKey || e.ctrlKey || e.altKey || e.metaKey || gesto?.arriba || e.target.closest('input,select,textarea')) return
       const el = e.target.closest(c._orden.celda),
         l = celdas(c),
@@ -294,13 +361,14 @@ const Ordenar = (() => {
       if (de < 0 || esLibre(c, el)) return
       e.preventDefault()
       const a = de + paso
+      if (!l[a] && c._orden.pasar) return c._orden.pasar.tecla(Math.sign(paso), de)
       if (!l[a] || (esLibre(c, l[a]) && !c._orden.huecos)) return decir(c, api.T`${c._orden.nombre(el, de)}: puesto ${de + 1} de ${l.length}`)
-      mover(c, l, de, a, esLibre(c, l[a]), true)
+      mover(c, l, de, a, c._orden.cambia || esLibre(c, l[a]), true)
     })
   }
   // Pista corta. En el ordenador basta con arrastrar.
   const pista = (n = 2) => (n < 2 ? '' : '<p class="ord-pista"><span class="ord-dedo">Mantén pulsado para cambiar el orden</span><span class="ord-raton">Arrastra para cambiar el orden</span></p>')
   // T traduce los avisos: la página pone aquí su traductor.
-  const api = { activar, aplicar, orden, pista, activo: () => !!gesto, T: (s, ...v) => s.reduce((a, b, i) => a + v[i - 1] + b) }
+  const api = { decir, activar, aplicar, orden, pista, activo: () => !!gesto, T: (s, ...v) => s.reduce((a, b, i) => a + v[i - 1] + b) }
   return api
 })()

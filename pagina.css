@@ -2404,6 +2404,9 @@ body[data-tab=copiar] #nav{border-radius:0}
 .ord-celda.ord-baja{transition:transform .17s cubic-bezier(.2,.8,.3,1),box-shadow .17s!important}
 .ord-celda.ord-fuera{opacity:.6}
 @keyframes ord-sube{from{scale:.94}}
+/* Al pasar a otra caja: la copia que sigue al dedo y el hueco donde caería */
+.ord-viaja{position:fixed!important;left:0;top:0;z-index:30!important;margin:0!important;pointer-events:none;animation:none!important;transition:none!important}
+.ord-destino{outline:3px dashed #211a5c!important;outline-offset:1px;box-shadow:0 0 0 4px #ffe600!important}
 .ord-hueco{position:absolute!important;left:0;top:0;margin:0!important;padding:0!important;z-index:0;pointer-events:none;border-radius:14px;border:2px dashed var(--pri);background:color-mix(in srgb,var(--pri) 14%,transparent);box-sizing:border-box}
 .ord-pista{margin:0;font-size:12.5px;line-height:1.3;color:var(--mut);text-align:center}
 .ord-raton{display:none}

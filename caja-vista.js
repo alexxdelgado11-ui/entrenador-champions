@@ -10,7 +10,8 @@ const CajaVista=(()=>{
  const setDe=h=>Caja.esSet(h.x)?K.limpio(h.x):K.elegido4(h.x.s);
  const nombre=h=>Caja.hay(h.x.s)?K.nomx(setDe(h)):h.x.s;
  const ocupados=p=>H().slice(p*TAM,p*TAM+TAM).filter(Boolean).length;
- const nomCaja=p=>`Caja ${p+1}`;
+ const nomCaja=p=>{const n=Caja.caja(p).n;return n?`<span data-nt>${K.esc(n)}</span>`:`Caja ${p+1}`};
+ const nomVoz=p=>{const n=Caja.caja(p).n;return n?K.V_(K.esc(n)):`Caja ${p+1}`};
  const SIN='<span class="sinDatos" aria-hidden="true">?</span>';
  const cara=(h,s)=>Caja.hay(h.x.s)?K.fx(setDe(h),s):SIN;
  // Todo lo que se puede buscar de un Pokémon: nombre, tipo, apodo, objeto, movimientos y habilidad, en español y en el idioma elegido.
@@ -35,7 +36,7 @@ const CajaVista=(()=>{
   let i=-1;
   if(inicial?.s){const f=Caja.firma(K.limpio(inicial));i=H().findIndex(h=>h&&Caja.esSet(h.x)&&Caja.hay(h.x.s)&&Caja.firma(K.limpio(h.x))===f)}
   const deja=E?.sigue;
-  E={pag:deja?.pag||0,act:-1,eq:-1,vista:'caja',panel:'',q:'',en:-1,mueve:null,aviso:null};
+  E={pag:deja?.pag||0,act:-1,eq:-1,vista:'caja',panel:'',q:'',en:-1,mueve:null,aviso:null,sel:null,saca:-1};
   if(i>=0){E.act=i;E.pag=pagDe(i);E.panel='ficha'}
   else if(!deja){const j=H().findIndex(Boolean);E.pag=j<0?0:pagDe(j)}
   pinta()
@@ -54,7 +55,7 @@ const CajaVista=(()=>{
     <div class="bandejaCaja">
      <div class="fondoCaja" aria-hidden="true"></div>
      <div class="navCaja"><button aria-label="Caja anterior" id="cajaPrev">‹</button><button id="numCaja" aria-haspopup="true"></button><button aria-label="Caja siguiente" id="cajaNext">›</button></div>
-     <div class="barraCaja"><button data-barra="fondo">Fondo</button></div>
+     <div class="barraCaja"><button data-barra="fondo">Fondo</button><button data-barra="nombre">Nombre</button><button data-barra="ordena">Ordenar</button><button data-barra="elige">Elegir</button></div>
      <div id="casillasCaja" role="group" aria-label="Huecos de la caja"></div>
      <p id="leyendaCaja"></p>
     </div>
@@ -63,14 +64,15 @@ const CajaVista=(()=>{
    </div>
    <div id="listaCaja4" class="rej" hidden></div>
    <div id="todasCaja" hidden></div>
+   <div id="elegidosCaja" role="group" aria-label="Pokémon elegidos" hidden></div>
    <div id="avisoCaja" role="status" hidden></div></div>`;
   enlaza();render();if(!d.open)d.showModal();d.scrollTop=0;
   if(MOVIL.matches&&E.panel)$('#detalleCaja').focus({preventScroll:true})
  }
 
  // ---------- Avisos ----------
- function avisa(t,deshacer){
-  E.aviso={t,deshacer};clearTimeout(relojAviso);relojAviso=setTimeout(quitaAviso,8000);pintaAviso()
+ function avisa(t,deshacer,pag=-1){
+  E.aviso={t,deshacer,pag};clearTimeout(relojAviso);relojAviso=setTimeout(quitaAviso,8000);pintaAviso()
  }
  function quitaAviso(){
   clearTimeout(relojAviso);if(!E)return;
@@ -86,7 +88,7 @@ const CajaVista=(()=>{
   z.onpointermove=()=>{clearTimeout(relojAviso);relojAviso=setTimeout(quitaAviso,4000)};
   z.onclick=e=>{
    const b=e.target.closest('button');if(!b)return;
-   a.fuera=true;if(b.matches('[data-deshacer]')){Caja.vuelve(a.deshacer);guardado()}
+   a.fuera=true;if(b.matches('[data-deshacer]')){Caja.vuelve(a.deshacer);E.act=-1;if(!E.q.trim()&&a.pag>=0)E.pag=a.pag;if(E.sel)E.sel=new Set;guardado()}
    quitaAviso();render()
   }
  }
@@ -97,7 +99,7 @@ const CajaVista=(()=>{
  function guardaEq(t){fallaEq=K.guardaT(t)===false;pintaFalla()}
  function pintaFalla(){const z=$('#fallaCaja');if(z)z.hidden=!Caja.falla()&&!fallaEq}
  // Hace un cambio que se puede deshacer.
- function cambia(t,f){const antes=Caja.foto();f();Caja.guarda();guardado();avisa(t,antes)}
+ function cambia(t,f,pag=E.pag){const antes=Caja.foto();f();Caja.guarda();guardado();avisa(t,antes,pag)}
 
  // ---------- Panel: la ficha ----------
  const ficha=(x,extra,pie)=>{
@@ -119,10 +121,10 @@ const CajaVista=(()=>{
   }
   const h=hueco(E.act);
   if(!h){
-   z.innerHTML=H().some(Boolean)?'<p class="nadaCaja">Toca un Pokémon para ver su ficha, o un hueco vacío para añadir uno ahí.</p>':'<div class="nadaCaja"><h3>Caja vacía</h3><p>Guarda sets destacados de Inicio o pulsa «Añadir».</p></div>';
+   z.innerHTML=E.sel?'<p class="nadaCaja">Toca los Pokémon que quieras elegir. Puedes cambiar de caja.</p>':H().some(Boolean)?'<p class="nadaCaja">Toca un Pokémon para ver su ficha, o un hueco vacío para añadir uno ahí.</p>':'<div class="nadaCaja"><h3>Caja vacía</h3><p>Guarda sets destacados de Inicio o pulsa «Añadir».</p></div>';
    return
   }
-  const donde=`<p class="dondeCaja">Caja ${pagDe(E.act)+1}${({este:' · <b>Este set está en tu equipo</b>',otro:' · <b>En tu equipo, con otro set</b>'})[Caja.hay(h.x.s)?enEquipo(h,t):'']||''}</p>`;
+  const donde=`<p class="dondeCaja"><span>${nomVoz(pagDe(E.act))}</span>${({este:' · <b>Este set está en tu equipo</b>',otro:' · <b>En tu equipo, con otro set</b>'})[Caja.hay(h.x.s)?enEquipo(h,t):'']||''}</p>`;
   if(!Caja.hay(h.x.s)){
    z.innerHTML=`<div class="cabFicha">${SIN}<div class="x"><h3 data-nt>${esc(h.x.apodo||h.x.s)}</h3></div><button data-cierra aria-label="Cerrar la ficha">✕</button></div>
     <div class="cuerpoFicha">${donde}<p class="avisoFicha">No disponible en esta regulación. Se queda guardado con su set, por si vuelve.</p></div>
@@ -131,7 +133,7 @@ const CajaVista=(()=>{
   }
   const x=setDe(h),sin=!Caja.esSet(h.x),mal=!sin&&!K.permitido(x);
   z.innerHTML=ficha(x,`${donde}${sin?'<p class="avisoFicha">Guardado sin set. Este es el recomendado.</p>':''}${mal?'<p class="avisoFicha">Lleva algo que no se puede usar en esta regulación. Revisa el set.</p>':''}`,
-   `<button class="mas" data-hace="envia" ${t?'':'disabled'}>Enviar a mi equipo</button><button data-hace="edita">Editar set</button><button data-hace="mueve">Mover</button><button class="peligro" data-hace="quita">Quitar</button>${t?'':'<small>Necesitas un equipo activo para enviar Pokémon.</small>'}`)
+   `<button class="mas" data-hace="envia" ${t?'':'disabled'}>Enviar a mi equipo</button><button data-hace="edita">Editar set</button><button data-hace="mueve">Mover</button><button data-hace="duplica">Duplicar</button><button class="peligro" data-hace="quita">Quitar</button>${t?'':'<small>Necesitas un equipo activo para enviar Pokémon.</small>'}`)
  }
  // ---------- Panel: el fondo ----------
  // E.fondo es la prueba: se ve al momento y no se guarda hasta «Listo».
@@ -231,6 +233,7 @@ const CajaVista=(()=>{
     pinta();guardado()
    },pinta)
   },
+  duplica(){const h=hueco(E.act),i=E.act;cambia(`${K.V_(K.esc(nombre(h)))} repetido en Mi caja`,()=>{const L=H(),j=Caja.libre(L,i+1);while(L.length<j)L.push(null);L[j]={x:Caja.copia(h.x),t:Date.now()};E.act=j});E.pag=pagDe(E.act);E.q=$('#filtroCaja4').value='';render()},
   mueve(){E.mueve=[E.act];E.vista='todas';E.panel='';render();$('#dlg').scrollTop=0},
   quita(){const h=hueco(E.act),i=E.act;E.panel='';E.act=-1;cambia(`${K.V_(K.esc(nombre(h)))} fuera de Mi caja`,()=>{H()[i]=null});render();enfoca(i)}
  };
@@ -240,7 +243,93 @@ const CajaVista=(()=>{
    const h=H(),M=L.map(i=>h[i]);L.forEach(i=>h[i]=null);
    for(const m of M){const i=Caja.libre(h,p*TAM);while(h.length<i)h.push(null);h[i]=m;E.act=i}
   });
-  E.pag=p;E.vista='caja';E.mueve=null;E.q=$('#filtroCaja4').value='';render()
+  E.pag=p;E.vista='caja';E.mueve=null;E.sel=null;E.q=$('#filtroCaja4').value='';render()
+ }
+
+ // ---------- Panel: el nombre y el orden de la caja ----------
+ function abrePanel(q){E.act=-1;E.eq=-1;E.panel=q;render();const z=$('#detalleCaja');(MOVIL.matches&&q==='orden'?z:$('input,.cuerpoFicha button',z))?.focus({preventScroll:true})}
+ const cabPanel=t=>`<div class="cabFicha cabPanel"><div class="x"><h3>${t}</h3></div><button data-cierra aria-label="Cerrar">✕</button></div>`;
+ function pintaNombre(z){
+  z.innerHTML=`${cabPanel(`Nombre de la caja ${E.pag+1}`)}<form class="cuerpoFicha nombreCaja"><input id="nomCaja" maxlength="24" autocomplete="off" enterkeyhint="done" aria-label="Nombre de la caja" placeholder="Caja ${E.pag+1}" value="${K.esc(Caja.caja(E.pag).n||'')}"><button class="mas">Guardar nombre</button><small>Déjalo vacío para volver a «Caja ${E.pag+1}».</small></form>`;
+  $('form',z).onsubmit=e=>{e.preventDefault();Caja.ponCaja(E.pag,{n:$('#nomCaja').value.replace(/\s+/g,' ').trim()});Caja.guarda();guardado();cierraPanel()}
+ }
+ const ORDEN=[['nombre','Nombre'],['tipo','Tipo'],['vel','Velocidad, del más rápido al más lento'],['uso','Más usados primero'],['nuevo','Últimos guardados primero']];
+ const pintaOrden=z=>{z.innerHTML=`${cabPanel(`Ordenar la caja ${E.pag+1}`)}<div class="cuerpoFicha listaOrden">${ORDEN.map(([k,t])=>`<button data-orden="${k}">${t}</button>`).join('')}<small>Junta los Pokémon al principio. Se puede deshacer.</small></div>`};
+ function ordena(k){
+  const h=H(),a=E.pag*TAM,L=h.slice(a,a+TAM).filter(Boolean);
+  const {TY,P}=K,T=Object.keys(TY),U=new Map(K.opMon().map((o,i)=>[o.v,i])),loc=K.loc();
+  const dato=new Map(L.map(e=>{const ok=Caja.hay(e.x.s),x=ok&&setDe(e);return [e,{ok,n:nombre(e),tipo:ok?K.forma(x).t.map(t=>T.indexOf(t)):[],vel:ok?K.stat(K.forma(x),x,5):0,uso:U.get(e.x.s)??999}]}));
+  const nom=(a,b)=>a.n.localeCompare(b.n,loc),por={nombre:nom,tipo:(a,b)=>a.tipo[0]-b.tipo[0]||(a.tipo[1]??-1)-(b.tipo[1]??-1),vel:(a,b)=>b.vel-a.vel,uso:(a,b)=>a.uso-b.uso}[k];
+  // Los no disponibles, al final.
+  L.sort((x,y)=>{const a=dato.get(x),b=dato.get(y);return b.ok-a.ok||(por?por(a,b):(y.t||0)-(x.t||0))||nom(a,b)});
+  cambia(`Caja ${E.pag+1} ordenada`,()=>{while(h.length<a+TAM)h.push(null);for(let i=0;i<TAM;i++)h[a+i]=L[i]||null});
+  E.panel='';E.act=-1;render();$('[data-barra=ordena]').focus({preventScroll:true})
+ }
+
+ // ---------- Elegir varios ----------
+ // Se apuntan los Pokémon, no los huecos: se puede cambiar de caja o buscar sin perder la selección.
+ const elegidos=()=>H().map((h,i)=>h&&E.sel?.has(h)?i:-1).filter(i=>i>=0);
+ function pintaElegidos(){
+  const z=$('#elegidosCaja'),L=elegidos(),n=L.length;z.hidden=!E.sel||E.vista!=='caja';
+  if(z.hidden)return void(z.innerHTML='');
+  const I=visibles(),todos=I.length>0&&I.every(i=>E.sel.has(H()[i])),foco=document.activeElement?.dataset?.elegidos;
+  z.innerHTML=`<div class="cabElegidos"><strong>${n===1?'1 elegido':`${n} elegidos`}</strong><button data-elegidos="todos" ${I.length?'':'disabled'}>${todos?'Quitar marcas':'Marcar todos'}</button><button data-elegidos="fin">Terminar</button></div>
+   <div class="accionesCaja"><button data-elegidos="equipo" class="mas" ${n&&n<=6?'':'disabled'}>${n>6?'Crear equipo (máximo 6)':'Crear equipo'}</button><button data-elegidos="mueve" ${n?'':'disabled'}>Mover</button><button data-elegidos="quita" class="peligro" ${n?'':'disabled'}>Quitar</button></div>`;
+  if(foco)$(`[data-elegidos="${foco}"]`,z)?.focus({preventScroll:true})
+ }
+ const visibles=()=>[...$('#casillasCaja').querySelectorAll('[data-pos]')].map(b=>+b.dataset.pos).filter(i=>hueco(i));
+ const conElegidos={
+  todos(){const I=visibles(),t=I.every(i=>E.sel.has(H()[i]));for(const i of I)t?E.sel.delete(H()[i]):E.sel.add(H()[i]);render()},
+  fin(){E.sel=null;render();$('[data-barra=elige]')?.focus({preventScroll:true})},
+  mueve(){E.mueve=elegidos();E.vista='todas';render();$('#dlg').scrollTop=0},
+  quita(){const L=elegidos();cambia(L.length===1?`${K.V_(K.esc(nombre(hueco(L[0]))))} fuera de Mi caja`:`${L.length} Pokémon fuera de Mi caja`,()=>{const h=H();L.forEach(i=>h[i]=null)});E.sel=null;E.act=-1;render()},
+  equipo(){
+   const L=elegidos().map(hueco),M=L.filter(h=>Caja.hay(h.x.s)).map(setDe),{V_,esc,nomx}=K;
+   if(M.length<L.length)return avisa('Quita de la selección los que no están disponibles en esta regulación.');
+   const rep=M.find((x,i)=>M.slice(0,i).some(y=>K.mismo(y.s,x.s)));
+   if(rep)return avisa(`Un equipo no puede llevar dos veces a ${V_(esc(nomx(rep)))}.`);
+   // Dos no pueden llevar el mismo objeto: se queda el primero.
+   const sin=[];M.forEach((x,i)=>{if(x.i&&M.slice(0,i).some(y=>y.i===x.i)){x.i='';sin.push(nomx(x))}});
+   $('#dlg').close();K.creaEquipo(M);
+   K.toast(sin.length?`Equipo creado. Objeto repetido: elige otro para ${V_(esc(sin.join(', ')))}`:'Equipo creado')
+  }
+ };
+
+ // ---------- Arrastrar ----------
+ function lugar(de,a){
+  // Dos se cambian el sitio. Vale entre cajas.
+  const h=H();while(h.length<=Math.max(de,a))h.push(null);[h[de],h[a]]=[h[a],h[de]]
+ }
+ const arrastra={
+  celda:'[data-mueve]',libre:'.huecoCaja',cambia:true,huecos:true,
+  columnas:()=>getComputedStyle($('#casillasCaja')).gridTemplateColumns.split(' ').length,
+  nombre:(b,j)=>nombre(hueco(E.pag*TAM+j)),
+  mover:(o,de,a)=>{lugar(E.pag*TAM+de,E.pag*TAM+a);if(E.act===E.pag*TAM+de)E.act=E.pag*TAM+a;else if(E.act===E.pag*TAM+a)E.act=E.pag*TAM+de;Caja.guarda();guardado();render()},
+  pasar:{
+   zona(x,y){
+    const en=(q,m=6)=>{const r=$(q).getBoundingClientRect();return x>=r.left-m&&x<=r.right+m&&y>=r.top-m&&y<=r.bottom+m};
+    if(en('#cajaPrev'))return -1;if(en('#cajaNext'))return 1;
+    const b=$('.bandejaCaja').getBoundingClientRect(),c=$('#casillasCaja').getBoundingClientRect();
+    if(y<c.top||y>c.bottom||x<b.left-60||x>b.right+60)return 0;
+    return x<c.left+3?-1:x>c.right-3?1:0
+   },
+   ve(z,de){if(E.saca<0){E.saca=E.pag*TAM+de;E.vuelve=E.pag}E.pag+=z;render()},
+   fin(a){
+    const de=E.saca,p=E.pag;E.saca=-1;
+    if(a<0){E.pag=E.vuelve;return render()}
+    const i=p*TAM+a;if(i===de)return render();
+    const n=K.V_(K.esc(nombre(hueco(de))));cambia(`${n} está en la caja ${p+1}`,()=>lugar(de,i),E.vuelve);E.act=MOVIL.matches?-1:i;render()
+   },
+   tecla:(z,de)=>saltaTecla(E.pag*TAM+de,z)
+  }
+ };
+ // Con el teclado pasa a la caja de al lado, al mismo hueco o al primero libre.
+ function saltaTecla(de,z){
+  const n=Caja.total(),p=(E.pag+z+n)%n,h=H();let a=p*TAM+de%TAM;
+  if(h[a]){a=-1;for(let i=p*TAM;i<p*TAM+TAM;i++)if(!h[i]){a=i;break}}
+  if(a<0)return Ordenar.decir($('#casillasCaja'),K.tr(`La caja ${p+1} está llena`));
+  const t=`${K.V_(nombre(h[de]))} está en la caja ${p+1}`;
+  cambia(K.esc(t),()=>lugar(de,a));E.pag=p;E.act=MOVIL.matches?-1:a;render();enfoca(a);Ordenar.decir($('#casillasCaja'),K.tr(t))
  }
 
  // ---------- Pintar ----------
@@ -270,8 +359,10 @@ const CajaVista=(()=>{
   const I=Array.from({length:TAM},(_,j)=>R?R[E.pag*TAM+j]:E.pag*TAM+j);
   // En ordenador la ficha se ve siempre: si no hay ninguno elegido, el primero.
   if(!MOVIL.matches&&E.eq<0&&(!I.includes(E.act)||!hueco(E.act)))E.act=I.find(i=>hueco(i))??-1;
+  if(E.sel)E.act=-1;
+  const mueve=R||E.sel?'':' data-mueve';
   $('#numCaja').innerHTML=R?`<strong>${R.length===1?'1 resultado':`${R.length} resultados`}</strong><small>Quitar la búsqueda</small>`
-   :`<strong>${nomCaja(E.pag)}</strong><small>${ocupados(E.pag)}/30 · Ver todas</small>`;
+   :`<strong>${nomCaja(E.pag)}</strong><small>${Caja.caja(E.pag).n?`Caja ${E.pag+1} · `:''}${ocupados(E.pag)}/30 · Ver todas</small>`;
   $('#cajaPrev').disabled=$('#cajaNext').disabled=n<2;
   $('#cajaPrev').setAttribute('aria-label',R?'Resultados anteriores':'Caja anterior');$('#cajaNext').setAttribute('aria-label',R?'Más resultados':'Caja siguiente');
   // En los resultados hay Pokémon de varias cajas: ahí no hay fondo.
@@ -279,13 +370,14 @@ const CajaVista=(()=>{
   $('.barraCaja').hidden=!!R;
   let marcas=0;
   $('#casillasCaja').innerHTML=I.map((i,j)=>{
-   const h=i===undefined?null:hueco(i);
-   if(!h)return R?'<span class="huecoCaja" aria-hidden="true"></span>':`<button class="huecoCaja" data-pos="${i}" tabindex="-1" aria-label="Hueco ${j+1} vacío. Añadir aquí"></button>`;
+   const h=i===undefined||i===E.saca?null:hueco(i);
+   if(!h)return R?'<span class="huecoCaja" aria-hidden="true"></span>':`<button class="huecoCaja" data-pos="${i}"${mueve} tabindex="-1" aria-label="Hueco ${j+1} vacío. Añadir aquí"></button>`;
    const n=V_(esc(h.x.apodo||nombre(h))),e=Caja.hay(h.x.s)?enEquipo(h,t):'no';if(e==='este'||e==='otro')marcas++;
-   const texto=n+({este:'. Este set está en tu equipo',otro:'. En tu equipo, con otro set',no:'. No disponible en esta regulación'}[e]||'');
-   return `<button data-pos="${i}" class="${e==='no'?'fueraCaja':''}" aria-pressed="${E.eq<0&&E.act===i}" title="${texto}" aria-label="${texto}">${cara(h,64)}${e==='este'?'<i class="enEqCaja">✓</i>':e==='otro'?'<i class="enEqCaja otro"></i>':''}</button>`
+   const texto=n+({este:'. Este set está en tu equipo',otro:'. En tu equipo, con otro set',no:'. No disponible en esta regulación'}[e]||''),sel=E.sel?.has(h);
+   return `<button data-pos="${i}"${mueve} class="${e==='no'?'fueraCaja':''}" aria-pressed="${E.sel?sel:E.eq<0&&E.act===i}" title="${texto}" aria-label="${texto}">${cara(h,64)}${e==='este'?'<i class="enEqCaja">✓</i>':e==='otro'?'<i class="enEqCaja otro"></i>':''}${E.sel?`<i class="marcaSel">${sel?'✓':''}</i>`:''}</button>`
   }).join('')||'';
-  $('#leyendaCaja').innerHTML=R&&!R.length?'<span>Sin coincidencias.</span>':marcas?'<span><i class="enEqCaja">✓</i><span>Este set, en tu equipo</span></span><span><i class="enEqCaja otro"></i><span>Con otro set</span></span>':''
+  Ordenar.activar($('#casillasCaja'),arrastra);
+  $('#leyendaCaja').innerHTML=R&&!R.length?'<span>Sin coincidencias.</span>':marcas?'<span><i class="enEqCaja">✓</i><span>Este set, en tu equipo</span></span><span><i class="enEqCaja otro"></i><span>Con otro set</span></span>':R||E.sel||ocupados(E.pag)<1?'':'<span class="ord-dedo">Mantén pulsado un Pokémon para moverlo</span><span class="ord-raton">Arrastra un Pokémon para moverlo</span>'
  }
  function pintaCatalogo(){
   const {esc,nom,P}=K,f=K.nk(E.q.trim()),tiene=new Set(Caja.especies());
@@ -296,7 +388,7 @@ const CajaVista=(()=>{
   $('#todasCaja').innerHTML=`<div class="cabTodas"><h3>${n?'¿A qué caja va?':'Todas las cajas'}</h3><button data-volver>${n?'Cancelar':'Volver'}</button></div>
    <div class="rejTodas">${Array.from({length:Caja.total()},(_,p)=>{
     const o=ocupados(p),fuera=n?E.mueve.filter(i=>pagDe(i)!==p).length:0,no=n&&(!fuera||o+fuera>TAM);
-    return `<button data-caja="${p}" ${no?'disabled':''} aria-current="${p===E.pag}"><span class="miniCaja" aria-hidden="true"><span class="fondoCaja" data-p="${p}"></span>${Array.from({length:TAM},(_,j)=>{const h=hueco(p*TAM+j);return `<i>${h?cara(h,20):''}</i>`}).join('')}</span><b>${nomCaja(p)}</b><small>${o}/30</small></button>`
+    return `<button data-caja="${p}" ${no?'disabled':''} aria-current="${p===E.pag}"><span class="miniCaja" aria-hidden="true"><span class="fondoCaja" data-p="${p}"></span>${Array.from({length:TAM},(_,j)=>{const h=hueco(p*TAM+j);return `<i>${h?cara(h,20):''}</i>`}).join('')}</span><b>${nomCaja(p)}</b><small>${Caja.caja(p).n?`Caja ${p+1} · `:''}${o}/30</small></button>`
    }).join('')}</div>`;
   for(const c of $('#todasCaja').querySelectorAll('.fondoCaja')){const f=Caja.caja(+c.dataset.p).f;if(CajaFondos.hay(f))CajaFondos.pon(c,f,true);else c.remove()}
  }
@@ -311,9 +403,11 @@ const CajaVista=(()=>{
   $('#cuentaCaja').textContent=H().filter(Boolean).length+'/'+Caja.total()*TAM;
   $('#filtroCaja4').hidden=E.vista==='todas';
   pintaFalla();pintaAviso();
+  if(E.vista!=='caja')pintaElegidos();
   if(E.vista==='catalogo')return pintaCatalogo();
   if(E.vista==='todas')return pintaTodas();
-  pintaEquipo(t);pintaCaja(t);if(E.panel==='fondo')pintaFondoPanel(z);else pintaFicha(z);
+  a.classList.toggle('eligiendo',!!E.sel);$('[data-barra=elige]').setAttribute('aria-pressed',!!E.sel);
+  pintaEquipo(t);pintaCaja(t);({fondo:pintaFondoPanel,nombre:pintaNombre,orden:pintaOrden}[E.panel]||pintaFicha)(z);pintaElegidos();
   // Con el panel abierto en móvil, lo de detrás no se puede tocar.
   const fondo=E.panel==='fondo',tapa=fondo||MOVIL.matches&&!!E.panel;
   for(const q of ['.cabCaja','.equipoCaja','.bandejaCaja'])$(q,a).inert=tapa&&!(fondo&&q==='.bandejaCaja');
@@ -321,6 +415,7 @@ const CajaVista=(()=>{
  }
  function cierraPanel(){
   if(E.panel==='fondo'){cierraFondo();return true}
+  if(E.panel==='nombre'||E.panel==='orden'){const b=E.panel==='orden'?'ordena':'nombre';E.panel='';render();$(`[data-barra=${b}]`).focus({preventScroll:true});return true}
   if(!MOVIL.matches||!E.panel)return false;
   const i=E.act,q=E.eq;E.panel='';E.act=-1;E.eq=-1;render();
   if(q>=0)$(`[data-eqc="${q}"]`)?.focus({preventScroll:true});else enfoca(i);
@@ -330,7 +425,7 @@ const CajaVista=(()=>{
  function atras(){
   if(!vivo())return false;
   if(cierraPanel())return true;
-  if(E.vista==='caja')return false;
+  if(E.vista==='caja'){if(!E.sel)return false;conElegidos.fin();return true}
   E.vista='caja';E.mueve=null;E.en=-1;E.q=$('#filtroCaja4').value='';render();return true
  }
 
@@ -342,9 +437,8 @@ const CajaVista=(()=>{
  }
  function catalogo(en=-1){E.vista='catalogo';E.en=en;E.panel='';E.q=$('#filtroCaja4').value='';render();$('#dlg').scrollTop=0}
  function anade(s){
-  const j=H().findIndex(h=>h?.x.s===s);
-  if(j>=0&&E.en<0)E.act=j;
-  else{E.act=Caja.meteEspecie(s,E.en>=0?E.en:E.pag*TAM);guardado()}
+  // Se puede repetir: cada uno va a su hueco y puede llevar su propio set.
+  E.act=Caja.meteEspecie(s,E.en>=0?E.en:E.pag*TAM);guardado();
   E.pag=pagDe(E.act);E.eq=-1;E.vista='caja';E.en=-1;E.q=$('#filtroCaja4').value='';E.panel='ficha';render();$('#dlg').scrollTop=0
  }
  function cambiaEq(paso){
@@ -358,7 +452,7 @@ const CajaVista=(()=>{
   $('#misEqCaja').onclick=()=>{E.sigue={pag:E.pag};K.selector5(true)};
   $('#slotsCaja').onclick=e=>{const b=e.target.closest('[data-eqc]');if(b)abreFicha(-1,+b.dataset.eqc)};
   $('#listaCaja4').onclick=e=>{const b=e.target.closest('[data-en4]');if(b)anade(b.dataset.en4)};
-  $('#casillasCaja').onclick=e=>{const b=e.target.closest('[data-pos]');if(!b)return;const i=+b.dataset.pos;if(hueco(i))abreFicha(i);else catalogo(i)};
+  $('#casillasCaja').onclick=e=>{const b=e.target.closest('[data-pos]');if(!b)return;const i=+b.dataset.pos;if(E.sel){const h=hueco(i);if(h){E.sel.has(h)?E.sel.delete(h):E.sel.add(h);render();enfoca(i)}return}if(hueco(i))abreFicha(i);else catalogo(i)};
   $('#casillasCaja').onkeydown=teclas;
   $('#cajaPrev').onclick=()=>{E.pag--;render()};$('#cajaNext').onclick=()=>{E.pag++;render()};
   $('#numCaja').onclick=()=>{if(E.q.trim()){E.q=q.value='';E.pag=E.act>=0?pagDe(E.act):0;render();return}E.vista='todas';E.panel='';render();$('#dlg').scrollTop=0;$(`[data-caja="${E.pag}"]`)?.focus()};
@@ -368,10 +462,11 @@ const CajaVista=(()=>{
    const p=+b.dataset.caja;if(E.mueve)return lleva(E.mueve.filter(i=>pagDe(i)!==p),p);
    E.pag=p;E.act=-1;E.eq=-1;E.vista='caja';render();$('#dlg').scrollTop=0;$('#numCaja').focus({preventScroll:true})
   };
-  $('#detalleCaja').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(E.panel==='fondo')toqueFondo(b);else if(b.matches('[data-cierra]'))cierraPanel();else if(b.dataset.hace)hace[b.dataset.hace]()};
+  $('#detalleCaja').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(E.panel==='fondo')toqueFondo(b);else if(b.matches('[data-cierra]'))cierraPanel();else if(b.dataset.orden)ordena(b.dataset.orden);else if(b.dataset.hace)hace[b.dataset.hace]()};
   $('#detalleCaja').oninput=e=>{const i=e.target;if(E.panel!=='fondo')return;if(i.dataset.aj)ajusta(i.dataset.aj,+i.value);else if(i.type==='color'){E.fondo.f={...(E.fondo.f?.l?{l:E.fondo.f.l}:{}),c:i.value};pruebaFondo()}};
   $('#detalleCaja').onchange=e=>{const i=e.target;if(i.type==='file'&&i.files[0])subeFoto(i.files[0]);else if(i.type==='color')pintaFondoPanel($('#detalleCaja'))};
   $('.barraCaja').onclick=e=>{const b=e.target.closest('[data-barra]');if(b)barra[b.dataset.barra]()};
+  $('#elegidosCaja').onclick=e=>{const b=e.target.closest('[data-elegidos]');if(b)conElegidos[b.dataset.elegidos]()};
   encuadre($('.bandejaCaja'));
   $('.veloCaja').onclick=cierraPanel;
   q.oninput=()=>{const antes=E.q.trim();E.q=q.value;if(E.vista==='caja'){if(!antes)E.antes=E.pag;E.pag=E.q.trim()?0:E.antes||0}render()};
@@ -379,10 +474,11 @@ const CajaVista=(()=>{
   $('#finCaja4').onclick=()=>$('#dlg').close();
   a.onkeydown=e=>{if(e.key==='Escape'&&!e.defaultPrevented&&atras()){e.preventDefault();e.stopPropagation()}}
  }
- const barra={fondo:abreFondo};
+ const barra={fondo:()=>{E.sel=null;abreFondo()},nombre:()=>abrePanel('nombre'),ordena:()=>abrePanel('orden'),elige:()=>{if(E.sel)return conElegidos.fin();E.sel=new Set;E.act=E.eq=-1;E.panel='';render();enfoca(visibles()[0])}};
  // Las flechas pasan de un hueco a otro.
  function teclas(e){
-  const c=getComputedStyle($('#casillasCaja')).gridTemplateColumns.split(' ').length,d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-c,ArrowDown:c}[e.key];
+  if(e.shiftKey&&/^Page(Up|Down)$/.test(e.key)&&e.target.closest('[data-mueve]:not(.huecoCaja)')){e.preventDefault();return saltaTecla(+e.target.dataset.pos,e.key==='PageUp'?-1:1)}
+  const c=arrastra.columnas(),d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-c,ArrowDown:c}[e.key];
   if(!d||e.shiftKey||e.ctrlKey||e.altKey||e.metaKey)return;
   const L=[...$('#casillasCaja').children],x=L[L.indexOf(e.target.closest('[data-pos]'))+d];
   e.preventDefault();if(x?.matches('button'))x.focus()
@@ -390,6 +486,6 @@ const CajaVista=(()=>{
  // El botón Atrás de Android llega como «cancel».
  $('#dlg').addEventListener('cancel',e=>{if(vivo()&&atras())e.preventDefault()});
  MOVIL.addEventListener('change',()=>render());
- Caja.alCambiar=()=>{if(vivo()&&!Ordenar.activo()){E.act=E.eq=-1;E.panel='';E.mueve=null;E.fondo=null;if(E.vista==='todas')E.vista='caja';render()}};
+ Caja.alCambiar=()=>{if(vivo()&&!Ordenar.activo()){E.act=E.eq=-1;E.panel='';E.mueve=null;E.fondo=null;E.sel=null;E.saca=-1;if(E.vista==='todas')E.vista='caja';render()}};
  return {abre}
 })();

@@ -126,7 +126,7 @@
 .habCaja{display:grid;grid-template-columns:auto 1fr;border-radius:18px;overflow:hidden;background:var(--mor);color:white}
 .habCaja span{padding:6px 14px;background:#5d50cf}.habCaja b{padding:6px 14px;text-align:center}
 .accionesCaja{flex:none;display:flex;flex-wrap:wrap;gap:6px}
-.accionesCaja>button{flex:1 1 88px}
+.accionesCaja>button{flex:1 1 70px;padding-inline:6px!important}
 .accionesCaja>:is(.mas,small){flex:1 0 100%}
 #almacen .mas:not(:disabled){background:#ffe15b;color:#201438;border:2px solid #201438;box-shadow:0 3px 0 #201438;font-weight:800}
 #almacen .peligro{background:white;color:#a3122a;border-color:#e98694}
@@ -137,6 +137,19 @@
 #avisoCaja>span{flex:1;overflow-wrap:anywhere}
 #almacen #avisoCaja button{flex:none;background:#ffffff26}
 #almacen #avisoCaja [data-deshacer]{background:var(--lima);color:#1b1440;font-weight:700}
+
+/* Nombre, orden y elegir varios */
+.nombreCaja>input{width:100%;font-size:18px!important;background:white!important;color:#211a5c!important}
+.listaOrden button{text-align:left}
+#almacen .barraCaja [aria-pressed=true]{background:#ffe15b;color:#201438;border-color:#201438}
+.marcaSel{position:absolute;left:3px;top:3px;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:white;border:2px solid var(--mor);color:white;font:800 13px/1 system-ui}
+[aria-pressed=true]>.marcaSel{background:var(--mor);border-color:white}
+#elegidosCaja{position:sticky;z-index:10;bottom:0;display:grid;gap:6px;padding:8px;border-radius:18px;background:#1b1440;color:white;box-shadow:0 8px 28px #0006}
+.cabElegidos{display:flex;align-items:center;gap:6px}.cabElegidos strong{flex:1;padding-left:8px}
+#almacen .cabElegidos button{background:#ffffff26}
+#elegidosCaja .accionesCaja>.mas{flex:2 1 130px}
+#almacen #casillasCaja~.ord-viaja,#almacen .ord-viaja{--alto:64px;display:grid;place-items:center;padding:0;border-radius:14px;background:white;border:2px solid var(--lima);box-shadow:0 14px 28px rgb(20 8 50/.5)}
+.ord-viaja .f{--s:min(58px,100%)!important}.ord-viaja .enEqCaja{display:none}
 
 /* Añadir */
 #almacen #listaCaja4{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
@@ -161,6 +174,11 @@
  #dlg:has(#almacen) #dl{padding:calc(8px + env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) calc(84px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
  #dlg:has(#almacen:not([data-panel=""])){overflow:hidden}
  #almacen{gap:8px;--toca:50px;--txt:16px;width:100%;max-width:620px;margin:auto}
+ #elegidosCaja{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom))}
+ #dlg:has(#almacen.eligiendo) #dl{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+ /* Con un panel abierto, el aviso va arriba para no tapar sus botones */
+ #almacen:not([data-panel=""]) #avisoCaja{bottom:auto;top:calc(8px + env(safe-area-inset-top))}
+ .eligiendo #avisoCaja{bottom:calc(140px + env(safe-area-inset-bottom))}
  .cabCaja{flex-wrap:wrap;gap:6px}
  .cabCaja h2{font-size:21px}.cuentaCaja{margin-right:auto;font-size:16px;padding:4px 10px}
  #almacen .cabCaja input{order:3;flex:1 0 100%}
@@ -195,3 +213,14 @@
 /* Móvil tumbado: diez columnas para ver la caja sin bajar tanto */
 @media(max-width:899px) and (orientation:landscape){#almacen{max-width:none}#casillasCaja{--alto:58px;grid-template-columns:repeat(10,minmax(0,1fr))}#detalleCaja{max-height:94%}.accionesCaja>.mas{flex:2 1 160px}.miniCaja{grid-template-columns:repeat(6,1fr)}}
 @media(prefers-reduced-motion:reduce){#detalleCaja{animation:none!important}}
+
+/* Equipo de la comunidad: tocar un Pokémon para enviarlo a Mi caja */
+.tocaEq{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+#dl .tocaEq button{display:grid;justify-items:center;align-content:start;gap:3px;padding:6px 2px;border:2px solid transparent;border-radius:14px;background:none}
+#dl .tocaEq .f{--s:min(60px,100%)!important;height:auto;aspect-ratio:1}
+#dl .tocaEq small{max-width:100%;font-size:12px;line-height:1.15;overflow-wrap:anywhere;text-align:center;color:inherit}
+#dl .tocaEq button[aria-pressed=true]{border-color:var(--lima);background:var(--soft)}
+#tocadoEq{display:grid;gap:6px;justify-items:center;text-align:center}#tocadoEq .row{width:100%}#tocadoEq .row button{flex:1 1 130px}#tocadoEq .row button:last-child{flex-basis:200px}
+#dl .aCajaEq{background:linear-gradient(115deg,#2354cf,#6634d6);color:white;font-weight:700}
+.conCajaEq{display:grid;grid-template-rows:1fr auto;gap:6px}
+@media(max-width:480px){.tocaEq{grid-template-columns:repeat(3,minmax(0,1fr))}#dl .tocaEq small{font-size:14px}}
