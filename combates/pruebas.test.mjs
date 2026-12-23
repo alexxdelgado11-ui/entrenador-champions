@@ -341,6 +341,29 @@ test('Empapar a un Zoroark disfrazado enseña el tipo Agua a los dos', () => {
   }
   assert(visto > 0)
 })
+test('Empapar se ve también si el Pokémon imitado ya había megaevolucionado', () => {
+  const de = (nombre, objeto, habilidad, movs) => ({ nombre, objeto, habilidad, naturaleza: 'Modesta', puntos: [32, 0, 0, 0, 0, 0], movs })
+  const quien = Object.keys(criaturas).find((n) => criaturas[n].movimientos.includes('Empapar'))
+  const piedra = criaturas.Kangaskhan.megas[0].piedra
+  const banda = (n) => de(n, '', criaturas[n].habilidades[0], ['Protección'])
+  const mios = [de('Kangaskhan', piedra, criaturas.Kangaskhan.habilidades[0], ['Protección']), banda('Milotic'), banda('Snorlax'), de('Zoroark', '', 'Ilusión', ['Pulso Umbrío']), banda('Pikachu'), banda('Garchomp')]
+  const suyos = [de(quien, '', criaturas[quien].habilidades[0], ['Empapar', 'Protección']), ...['Milotic', 'Snorlax', 'Pikachu', 'Garchomp', 'Kangaskhan'].filter((n) => n !== quien).map(banda)].slice(0, 6)
+  const g = crear([mios, suyos], reglas, 0)
+  for (const l of [0, 1]) decidir(g, l, 1, elegir, 1)
+  const quieto = { mov: 0, obj: 0 }
+  decidir(g, 0, 2, [{ mov: 0, mega: true }, quieto], 2)
+  decidir(g, 1, 2, [{ mov: 1 }, quieto], 2)
+  decidir(g, 0, 3, [{ cambio: 3 }, quieto], 2)
+  decidir(g, 1, 3, [{ mov: 1 }, quieto], 2)
+  // Un turno después de entrar: el disfraz ya tiene guardado cómo se veía.
+  decidir(g, 0, 4, [{ mov: 0, obj: 1 }, quieto], 2)
+  decidir(g, 1, 4, [{ mov: 0, obj: 0 }, quieto], 2)
+  const visto = vista(g, 1).lados[0].puestos[0]
+  assert.equal(visto.i, 0, 'va disfrazado de Kangaskhan')
+  assert(g.pasos.some((p) => /ahora es de tipo Agua/.test(p.t)))
+  assert.deepEqual(visto.tipos, ['Agua'])
+  for (const yo of [0, 1, -1]) comprobarPasos(g, yo)
+})
 test('Plegaria Vital: se elige a un debilitado, vuelve con media vida y la partida no se atasca', () => {
   const una = (n, movs) => ({ nombre: n, objeto: '', habilidad: criaturas[n].habilidades[0], naturaleza: 'Modesta', puntos: [0, 0, 0, 0, 0, 0], movs })
   const pawmot = una('Pawmot', ['Plegaria Vital', 'Protección']),

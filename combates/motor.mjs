@@ -164,17 +164,17 @@ const condiciones = (s) =>
   Object.fromEntries(Object.entries(s.sideConditions).filter(([k]) => COND[k]).map(([k, v]) => [COND[k], v.duration || v.layers || 1]))
 const cambios = (p) => Object.fromEntries(Object.entries(p.boosts).filter(([, v]) => v).map(([k, v]) => [STAT[k], v]))
 const efectos = (p) => [...new Set(Object.keys(p.volatiles).filter((k) => VOLATIL[k]).map((k) => (k === 'perishsong' ? 'canto mortal ' + p.volatiles[k].duration : VOLATIL[k])))]
+// Si a un Pokémon le cambian el tipo (Empapar…), Showdown lo anuncia a todos: un disfraz ya no lo tapa.
+const tipoCambiado = (p) => p.types.join() !== p.species.types.join()
 // Lo que se ve de un Pokémon en el campo. Con Ilusión se ve el disfraz.
 function aspecto(p, disfraz = true) {
   // El disfraz no cambia aunque el imitado se transforme a su lado.
   const e = (disfraz && p.illusion?.baseSpecies) || p.species
-  // Si le cambian el tipo (Empapar…), Showdown lo anuncia a todos: el disfraz ya no lo tapa.
-  const cambiado = p.types.join() !== p.species.types.join()
   return {
     especie: ES.esp[e.name] || e.name,
     especieId: e.name,
     // Respiro quita el tipo Volador solo mientras dura el turno y sin avisar: no se enseña.
-    tipos: (disfraz && p.illusion && !cambiado ? p.illusion.baseSpecies.types : p.volatiles.roost ? p.types : p.getTypes(true)).filter((y) => y !== '???').map((y) => TIPO[y] || y),
+    tipos: (disfraz && p.illusion && !tipoCambiado(p) ? p.illusion.baseSpecies.types : p.volatiles.roost ? p.types : p.getTypes(true)).filter((y) => y !== '???').map((y) => TIPO[y] || y),
     altura: e.heightm,
     sexo: ((disfraz && p.illusion) || p).gender,
     vida: porcentaje(p.hp, p.maxhp),
@@ -718,7 +718,7 @@ function retrato(g, b) {
       s.active.filter((p) => p?.illusion && !p.fainted).map((p) => {
         const entra = (g.pasos || []).some((q) => q.k === 'entra' && q.l === l && (q.r ?? q.i) === p.ec)
         const { especie, especieId, altura, mega, tipos } = previo[p.ec] || {}
-        return [p.ec, { i: p.illusion.ec, ...aspecto(p), ...(!entra && previo[p.ec]?.i === p.illusion.ec ? { especie, especieId, altura, mega, ...(mega !== aspecto(p).mega ? { tipos } : {}) } : {}) }]
+        return [p.ec, { i: p.illusion.ec, ...aspecto(p), ...(!entra && previo[p.ec]?.i === p.illusion.ec ? { especie, especieId, altura, mega, ...(mega !== aspecto(p).mega && !tipoCambiado(p) ? { tipos } : {}) } : {}) }]
       }),
     )
     lado.equipo = g.equipos[l].map((x, i) => {

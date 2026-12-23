@@ -5074,6 +5074,8 @@ html:not([lang='es']) #arena .ar-barras > span {
     align-self: center;
   }
   #arena .ar-e4-b b {
+    box-sizing: border-box;
+    padding-right: 32px;
     grid-area: 2 / 2;
     text-align: left;
   }
