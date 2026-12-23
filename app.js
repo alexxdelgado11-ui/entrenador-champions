@@ -30,27 +30,28 @@ ajustesIdioma.rel='stylesheet';
 ajustesIdioma.href='idiomas.css';
 document.head.append(ajustesIdioma);
 const IDI=[['es','Español'],['en','English'],['ja','日本語'],['pt-BR','Português (Brasil)'],['it','Italiano'],['fr','Français'],['de','Deutsch'],['ko','한국어'],['zh-TW','繁體中文（台灣）']];
-let LG='es',DIC={},ORI=null;const extraL={};
+let LG='es',DIC={},DICC={},ORI=null;const extraL={};
 const V_=x=>'\u2063'+x+'\u2063';
 const nomL=()=>IDI.find(i=>i[0]===LG)?.[1]||extraL[LG]?.n||'Español',loc=()=>LG==='es'||extraL[LG]?'es-ES':({en:'en-GB','pt-BR':'pt-BR'})[LG]||LG;
 const pon=(h,v)=>{let i=0;return h.replace(/\{(\d*)\}/g,(_,n)=>v[n===''?i++:+n]??'')};
-function tr(s){if(LG==='es'||!s||!/\p{L}/u.test(s))return s;const t=s.trim();const a=s.slice(0,s.indexOf(t)),z=s.slice(s.indexOf(t)+t.length);const q=t=>{if(Object.hasOwn(DIC,t))return DIC[t];const v=[];const k=t.replace(/\u2063([^\u2063]*)\u2063|\d+(?:[.,]\d+)*/g,(m,b)=>{v.push(b??m);return '{}'});if(Object.hasOwn(DIC,k))return pon(DIC[k],v);return null};
+// DICC es el diccionario propio de Combates (juego/combates-*.json): dentro de #arena manda sobre el general
+function tr(s,c){if(LG==='es'||!s||!/\p{L}/u.test(s))return s;const t=s.trim();const a=s.slice(0,s.indexOf(t)),z=s.slice(s.indexOf(t)+t.length);const q=t=>c&&q1(t,DICC)||q1(t,DIC),q1=(t,DIC)=>{if(Object.hasOwn(DIC,t))return DIC[t];const v=[];const k=t.replace(/\u2063([^\u2063]*)\u2063|\d+(?:[.,]\d+)*/g,(m,b)=>{v.push(b??m);return '{}'});if(Object.hasOwn(DIC,k))return pon(DIC[k],v);return null};
  let r=q(t)??q(t.replace(/\s+/g,' '));if(r==null&&t.includes(' · ')){r=t.split(' · ').map(x=>q(x.trim())??x).join(' · ')}if(r==null){const m=t.match(/^([^:]{3,60}:)\s([\s\S]+)$/);if(m){const p=q(m[1]);if(p!=null)r=p+' '+(q(m[2])??m[2])}}
  if(r==null&&t.startsWith('Estado. '))r=(DIC['Estado']||'Estado')+'. '+t.slice(8);
- if(r==null){if(window.__falta&&!/^\W*$/.test(t))window.__falta.add(t.replace(/\u2063([^\u2063]*)\u2063|\d+(?:[.,]\d+)*/g,'{}'));return s.replace(/\u2063/g,'')}return a+r+z}
+ if(r==null){if(window.__falta&&!/^\W*$/.test(t))window.__falta.add(t.replace(/\u2063([^\u2063]*)\u2063|\d+(?:[.,]\d+)*/g,'{}'));return s.replace(/\u2063/g,'')}return (a+r+z).replace(/\u2063/g,'')}
 const ATR=['placeholder','aria-label','title','alt'];
-function trN(n){if(n.nodeType===3){if(n.nodeValue===n._t||n.parentElement?.closest('script,style,noscript,[data-nt],#idi'))return;const o=n.nodeValue,t=tr(o);if(t!==o){n._o=o;n._t=t;n.nodeValue=t}}else if(n.nodeType===1){if(n.matches('script,style,noscript,[data-nt]'))return;if(n.tagName!=='TEXTAREA')for(const c of [...n.childNodes])trN(c);for(const a of ATR){const v=n.getAttribute(a);if(v){const t=tr(v);if(t!==v){(n._oa??={})[a]??=v;n.setAttribute(a,t)}}}}}
+function trN(n){if(n.nodeType===3){if(n.nodeValue===n._t||n.parentElement?.closest('script,style,noscript,[data-nt],#idi'))return;const o=n.nodeValue,t=tr(o,n.parentElement?.closest('#arena'));if(t!==o){n._o=o;n._t=t;n.nodeValue=t}}else if(n.nodeType===1){if(n.matches('script,style,noscript,[data-nt]'))return;if(n.tagName!=='TEXTAREA')for(const c of [...n.childNodes])trN(c);for(const a of ATR){const v=n.getAttribute(a);if(v){const t=tr(v,n.closest('#arena'));if(t!==v){(n._oa??={})[a]??=v;n.setAttribute(a,t)}}}}}
 function volver(n){if(n.nodeType===3){if(n._o!=null){if(n.nodeValue===n._t)n.nodeValue=n._o;n._o=null}}else if(n.nodeType===1){for(const a in n._oa||{})n.setAttribute(a,n._oa[a]);n._oa=null;n.childNodes.forEach(volver)}}
 new MutationObserver(L=>{if(LG==='es')return;for(const m of L){if(m.type==='characterData'){if(m.target.nodeValue!==m.target._t)trN(m.target)}else m.addedNodes.forEach(n=>n.isConnected&&trN(n))}}).observe(document.body,{childList:true,subtree:true,characterData:true});
 let cambioIdioma=0;
 async function idioma(l,ini){const turno=++cambioIdioma;const x=extraL[l];if(l!=='es'&&!x&&!IDI.some(i=>i[0]===l))l='es';
  ORI??={e:D.mons.map(m=>m.e),M:Object.fromEntries(Object.entries(D.moves).map(([k,v])=>[k,[v.e,v.d]])),I:Object.fromEntries(Object.entries(D.items).map(([k,v])=>[k,[v.e,v.d]])),A:Object.fromEntries(Object.entries(D.abil).map(([k,v])=>[k,[v.e,v.d]])),T:Object.fromEntries(Object.entries(TY).map(([k,v])=>[k,v[0]])),N:Object.fromEntries(Object.entries(NT).map(([k,v])=>[k,v[0]])),K:[...KE]};
- let d={},n=null;if(l!=='es')try{const nf=x?'en':l;[d,n]=await Promise.all([x?x.d:fetch('juego/'+l+'.json?v=jugados1').then(r=>r.json()),fetch('juego/nombres-'+nf+'.json').then(r=>r.json())])}catch{l='es';d={};n=null}
+ let d={},n=null,dc={};if(l!=='es')try{const nf=x?'en':l;[dc,d,n]=await Promise.all([x?{}:fetch('juego/combates-'+l+'.json?v=1').then(r=>r.ok?r.json():{}).catch(()=>({})),x?x.d:fetch('juego/'+l+'.json?v=jugados1').then(r=>r.json()),fetch('juego/nombres-'+nf+'.json').then(r=>r.json())])}catch{l='es';d={};n=null}
  if(turno!==cambioIdioma)return;
  D.mons.forEach((m,i)=>{m.e=n?.P[m.n]||ORI.e[i];m.es=ORI.e[i]});for(const [O,q] of [[D.moves,'M'],[D.items,'I'],[D.abil,'A']])for(const k in O){const v=n?.[q][k]||ORI[q][k];O[k].e=v[0];O[k].d=v[1]||(n?'':ORI[q][k][1]);O[k].es=ORI[q][k][0]}
  const ut=l==='pt-BR'||x;for(const k in TY)TY[k][0]=ut?d[ORI.T[k]]||n.T[k]||k:n?.T[k]||ORI.T[k];for(const k in NT)NT[k][0]=n?.N[k]||ORI.N[k];KE.forEach((_,i)=>KE[i]=ut?d[ORI.K[i]]||n.S[K[i]]||ORI.K[i]:n?.S[K[i]]||ORI.K[i]);
- volver(document.body);volver(document.documentElement);IXM.clear();IXP=null;LG=l;DIC=d;document.documentElement.lang=l;if(!ini){ls.s('lang',l);}
- trN(document.body);pintaIdi();cab();navega();pie();if(!document.querySelector('dialog[open]'))ir(U.tab,1)}
+ volver(document.body);volver(document.documentElement);IXM.clear();IXP=null;LG=l;DIC=d;DICC=dc;document.documentElement.lang=l;if(!ini){ls.s('lang',l);}
+ if(typeof VistaArena!=='undefined')VistaArena.idioma();trN(document.body);pintaIdi();cab();navega();pie();if(!document.querySelector('dialog[open]'))ir(U.tab,1)}
 const pintaIdi=()=>{const s=$('#idi');s.title=nomL();s.innerHTML=[...IDI,...Object.entries(extraL).map(([k,v])=>[k,v.n])].map(i=>`<option value="${esc(i[0])}"${i[0]===LG?' selected':''}>${esc(({'pt-BR':'PT-BR','zh-TW':'繁體中文'})[i[0]]||i[1])}</option>`).join('')};
 // ---------- inicio ----------
 const hoy=Math.floor(Date.now()/864e5),EJE=['Viento Afín, con algún Pokémon de tipo Veneno y dos mega evoluciones','Lluvia con Pelipper y algo que nadie se espere','Nieve y Velo Aurora, que aguante mucho','Quiero ganar con Dondozo y Tatsugiri','Arena con Tyranitar, agresivo y fácil','Un equipo contra Rillaboom y Sneasler','Sol con Mega Charizard Y y un plan B','Espacio Raro sin ninguna mega','Campo Psíquico con Armarouge','Algo fácil para mi primer torneo','Pantallas y un Pokémon que suba estadísticas','Canto Mortal con Mega Gengar'];
@@ -744,6 +745,12 @@ function combate(){const c=$('#cb');const v=$('#cb-v');v.hidden=!!SEC8[U.modo]||
 // T_`…` busca la frase entera en el idioma elegido, con {} en cada hueco. En español la deja igual
 const T_=(s,...v)=>{const k=s.join('{}');if(LG!=='es'&&Object.hasOwn(DIC,k))return pon(DIC[k],v);if(LG!=='es')window.__falta?.add(k);return s.reduce((a,b,i)=>a+v[i-1]+b)};
 Ordenar.T=T_;
+// Igual que T_, pero mira antes el diccionario de Combates
+const TC_=(s,...v)=>{const k=s.join('{}');return LG!=='es'&&Object.hasOwn(DICC,k)?pon(DICC[k],v):T_(s,...v)};
+// Combates trabaja con los nombres en español. Aquí se pasan al idioma elegido, por clase: P Pokémon, M ataque, I objeto, A habilidad, T tipo y N naturaleza. Con d=1, la descripción
+let NC=null;
+const nombreCombate=(k,t,d)=>{if(LG==='es'||!t||!ORI)return d?'':t;if(NC?.l!==LG){NC={l:LG,P:{},M:{},I:{},A:{},T:{},N:{}};D.mons.forEach((m,i)=>NC.P[ORI.e[i]]??=[m.e]);for(const [O,q] of [[D.moves,'M'],[D.items,'I'],[D.abil,'A']])for(const x in O)NC[q][ORI[q][x][0]]??=[O[x].e,O[x].d];for(const x in TY)NC.T[ORI.T[x]]=[TY[x][0]];for(const x in NT)NC.N[ORI.N[x]]=[NT[x][0]]}const v=NC[k][t];return d?v?.[1]||'':v?.[0]||t};
+window.IdiomaCombates={T:TC_,nombre:nombreCombate,pinta:trN};
 const analiza8=p=>analizaPartida(p,{D,P,golpe,velo,stat,forma,elegido4,nom,mov,obj,tipo:s=>P[s].t.map(t=>TY[t][0]),T_,...(LG==='es'?{}:{une:l=>new Intl.ListFormat(loc(),{type:'conjunction'}).format(l),del:(m,q)=>T_`Movimiento de Pokémon: ${m} de ${q}`.replace(/^Movimiento de Pokémon: /,'')})});
 function equipoPartida(p){
  const mons=p.yo.filter(Boolean),nombre=teams.filter(t=>t.name===p.eq);

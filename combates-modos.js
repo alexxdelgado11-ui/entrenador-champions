@@ -17,13 +17,14 @@ const ModosArena = (() => {
     for (const m of mons) for (const t of m.tipos) veces.set(t, (veces.get(t) || 0) + 1)
     return [...veces].sort((a, b) => b[1] - a[1]).slice(0, 1).map((x) => x[0])
   }
+  const T = (s, ...v) => (globalThis.IdiomaCombates ? IdiomaCombates.T(s, ...v) : s.reduce((a, b, i) => a + v[i - 1] + b))
   // Qué Pokémon no valen y por qué: [{i, t}].
   function fallos(liga, mons) {
-    const mal = (vale, texto) => mons.flatMap((m, i) => (vale(m) ? [] : [{ i, t: m.nombre + ' ' + texto }]))
-    if (liga === 'megas') return mal((m) => m.mega, 'no puede megaevolucionar')
+    const mal = (vale, texto) => mons.flatMap((m, i) => (vale(m) ? [] : [{ i, t: texto(m.nombre) }]))
+    if (liga === 'megas') return mal((m) => m.mega, (n) => T`${n} no puede megaevolucionar`)
     if (liga !== 'tipo' || !mons.length) return []
     const [tipo] = comunes(mons)
-    return mal((m) => m.tipos.includes(tipo), 'no es de tipo ' + tipo)
+    return mal((m) => m.tipos.includes(tipo), (n) => T`${n} no es de tipo ${globalThis.IdiomaCombates?.nombre('T', tipo) || tipo}`)
   }
   // ¿Se puede añadir este Pokémon a los que ya hay? Lo usa el buscador al crear el equipo.
   function cabe(liga, otros, m) {
