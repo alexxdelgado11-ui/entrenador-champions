@@ -5396,5 +5396,16 @@
  "{} y {} se han cambiado el sitio": "{} and {} have swapped places",
  "Ese Pokémon no está disponible en esta regulación.": "That Pokémon isn’t available in this regulation.",
  "Mantén pulsado un Pokémon para moverlo o llevarlo a tu equipo": "Hold a Pokémon to move it or take it to your team",
- "Arrastra un Pokémon para moverlo o llevarlo a tu equipo": "Drag a Pokémon to move it or take it to your team"
+ "Arrastra un Pokémon para moverlo o llevarlo a tu equipo": "Drag a Pokémon to move it or take it to your team",
+"Adelanta a {}": "Outspeeds {}",
+"Usa": "Use",
+"Saca a": "Send in",
+"Saca a estos dos": "Send in these two",
+"Si cambias, saca a": "If you switch, send in",
+"en lugar de": "instead of",
+"Su golpe": "Deals",
+"Le quitan": "Takes",
+"Va antes que {} de {}": "Outspeeds {} of {}",
+"Solo si lo has traído a este combate": "Only if you brought it to this battle",
+"Sin sonido": "No sound moves"
 }

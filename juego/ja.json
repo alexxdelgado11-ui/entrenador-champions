@@ -5396,5 +5396,16 @@
  "{} y {} se han cambiado el sitio": "{}と{}を入れ替えました",
  "Ese Pokémon no está disponible en esta regulación.": "そのポケモンはこのレギュレーションでは使えません。",
  "Mantén pulsado un Pokémon para moverlo o llevarlo a tu equipo": "ポケモンを長押しすると、移動やチームへの追加ができます",
- "Arrastra un Pokémon para moverlo o llevarlo a tu equipo": "ポケモンをドラッグすると、移動やチームへの追加ができます"
+ "Arrastra un Pokémon para moverlo o llevarlo a tu equipo": "ポケモンをドラッグすると、移動やチームへの追加ができます",
+"Adelanta a {}": "先手 {}匹",
+"Usa": "対策",
+"Saca a": "出すのは",
+"Saca a estos dos": "この2匹を出す",
+"Si cambias, saca a": "交代するなら",
+"en lugar de": "交代元",
+"Su golpe": "与える",
+"Le quitan": "受ける",
+"Va antes que {} de {}": "{1}匹中{0}匹より速い",
+"Solo si lo has traído a este combate": "この対戦に選出した場合のみ",
+"Sin sonido": "音技不可"
 }
