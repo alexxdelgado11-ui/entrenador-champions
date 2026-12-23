@@ -2114,16 +2114,23 @@ addEventListener('popstate',e=>{
 });
 // ---------- novedades ----------
 function torneos(){const z=$('#to'),q=U.to||'portada';document.body.dataset.nov=q;z.innerHTML=`<div class="row ch9" role="group" aria-label="Sección de novedades">${[['portada','Todo'],['proximos','Torneos'],['noticias','Noticias'],['videos','Vídeos'],['top','Más usados'],['paises','Por países']].map(o=>`<button data-to="${o[0]}" aria-pressed="${q===o[0]}">${o[1]}</button>`).join('')}</div><div id="to2"></div>`;$$('[data-to]',z).forEach(b=>b.onclick=()=>{ir(({portada:'torneos',top:'usados',paises:'paises',proximos:'calendario',noticias:'noticias',videos:'videos'})[b.dataset.to])});({portada:portada9,proximos:calendario,noticias,videos,paises,top:usados})[q]($('#to2'))}
+// «Todo»: lo que hace falta saber de cada apartado, con su color y el paso a verlo entero
 function portada9(c){
- const lista=vivos().slice(0,3);
- const bloques=[
-  ['Próximos torneos',lista.map(e=>`<a class="box cita9" href="${esc(e.url)}" target="_blank" rel="noopener"><small>${esc(hora(e.t))}</small><h3 data-nt>${esc(nomT(e.n))}</h3><span class="row">${paisT(e.pais)}${CA_T[e.ti]}</span><small>${EST_I[estado(e)]||'Consulta la inscripción'}</small></a>`)],
-  ['Noticias',NOT.slice(0,3).map(nota)],
-  ['Vídeos',VID.slice(0,3).map(vidH)]
- ];
- c.innerHTML=`<h2>Lo nuevo · ${M.reg}</h2><div class="portada9">${bloques.map(([n,items])=>`<div><div class="row"><h3 class="x">${n}</h3></div>${items.join('')||'<p>Sin novedades por ahora.</p>'}</div>`).join('')}</div>`;
- clearInterval(reloj3);
- if(lista.length)reloj3=setInterval(()=>{if(Date.parse(lista[0].t)<=Date.now())portada9(c)},1000)
+ const T=vivos(),ab=T.filter(e=>estado(e)==='abierta'),sig=ab.find(e=>LoNuevo.fase(e)==='antes')||ab[0],ofi=ab.find(e=>e.ti==='oficial'&&e!==sig),torneo=[sig,ofi].filter(Boolean);
+ const G=gruposN(),imp=LoNuevo.importantes(G),nov=[...imp,...G.filter(g=>!imp.includes(g)&&!LoNuevo.terminada(g.n))].slice(0,3);
+ const bloque=(z,t,ir,html)=>`<section class="z9 on" data-zona="${z}"><div class="row"><h3 class="x">${t}</h3><button data-f9="ir:${ir}">${z==='noticias'?'Ver todas':'Ver todos'}</button></div>${html}</section>`;
+ c.innerHTML=`<h2>Lo nuevo · ${M.reg}</h2><div class="portada9">
+ ${bloque('proximos','Torneos','calendario',torneo.length?`<small>${T.length===1?'1 torneo':`${T.length} torneos`} · ${ab.length} con inscripción abierta</small><div class="lis9">${torneo.map(e=>tarjeta9(e)).join('')}</div>`:'<p>Ahora no hay torneos con la inscripción abierta.</p>')}
+ ${bloque('noticias','Noticias','noticias',nov.length?`${imp.length?'<small>Lo importante</small>':''}<div class="imp9">${notG(nov[0])}${nov.length>1?`<ul class="nl9">${nov.slice(1).map(notC).join('')}</ul>`:''}</div>`:'<p>Sin novedades por ahora.</p>')}
+ ${bloque('videos','Vídeos','videos',`<div class="tri9 fila9 fv8">${VID.slice(0,3).map(v=>vidN(v)).join('')}</div>`)}</div>`;
+ c.onclick=ev=>{
+  const b=ev.target.closest('[data-f9]');
+  if(!b){const t=ev.target.closest('.tor9'),n=ev.target.closest('[data-n]');if(t&&!ev.target.closest('a,button'))fichaTorneo(t.dataset.k);else if(n)fichaNoticia(+n.dataset.n);return}
+  const [f,...r]=b.dataset.f9.split(':'),v=r.join(':');
+  if(f==='ir')ir(v);else if(f==='ficha')fichaTorneo(v);else if(f==='not')fichaNoticia(+v);else if(f==='ver')verVideo(v);
+  else if(f==='mio'){interesa9(evDe(v));repinta9(portada9,c)}else if(f==='luego'){guardaV(vidDe(v));repinta9(portada9,c)}
+ };
+ tictac9()
 }
 const ponPais=(c,id,fn)=>{const s=$('#'+id);if(s)s.onchange=e=>{U.pa=e.target.value;fn(c)}};
 function usados(c){const mx=M.uso[0]?.[1]||1;c.innerHTML=`<div><h2>Los más usados</h2><p class="mut">Los Pokémon que más te vas a encontrar. Toca uno para ver cómo se juega.</p></div>
@@ -2318,7 +2325,6 @@ function calendario(c){
  };
  tictac9()
 }
-const nota=n=>`<a class="box no" href="${esc(n.enlace)}" target="_blank" rel="noopener"><span class="row">${paisT(n.pais)}<small data-nt>${n.fecha?fd(n.fecha)+' · ':''}${esc(n.fuente||'')}</small></span><h3 data-nt>${esc(txe(n,'titulo'))}</h3><p data-nt>${esc(txe(n,'texto'))}</p></a>`;
 // ---------- noticias ----------
 const CLASE9={juego:'Del juego',regalos:'Regalos y eventos',torneos:'Torneos'};
 let grupos9;const gruposN=()=>grupos9?.de===NOT&&grupos9.dia===fechaLocal3(Date.now())?grupos9.G:(grupos9={de:NOT,dia:fechaLocal3(Date.now()),G:LoNuevo.agrupa(NOT)}).G;

@@ -5222,5 +5222,8 @@
  "Está en italiano.": "イタリア語のページです。",
  "Está en alemán.": "ドイツ語のページです。",
  "Está en coreano.": "韓国語のページです。",
- "Está en portugués.": "ポルトガル語のページです。"
+ "Está en portugués.": "ポルトガル語のページです。",
+ "Ahora no hay torneos con la inscripción abierta.": "受付中の大会は今ありません。",
+ "{} con inscripción abierta": "受付中 {} 件",
+ "Ver todas": "すべて見る"
 }
