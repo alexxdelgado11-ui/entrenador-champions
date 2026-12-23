@@ -23,7 +23,7 @@ const Jugados=(()=>{
   return Object.entries(EMPIEZA).some(([r,d])=>r>f[0]&&Date.parse(fecha)>=Date.parse(d))?'':f[0]
  }
  // Otros juegos de Pokémon con formato propio en Limitless (Escarlata y Púrpura, Espada y Escudo…)
- const otroJuego=f=>/^(SV|VGC\d|SWSH|SS|BDSP|USUM|SM|ORAS|XY)/i.test(f||'');
+ const otroJuego=f=>/^(SV|VGC\d|\d\dS\d|SWSH|SS|BDSP|USUM|SM|ORAS|XY)/i.test(f||'');
  const individual=n=>/\b(singles?|1\s?v\s?1|6\s?v\s?6|3\s?v\s?3|bss|individual(es)?)\b/i.test(String(n).normalize('NFKC'));
  // Champions no tiene teracristalización y su catálogo es cerrado. hay(id): si ese Pokémon está en el juego
  function esChampions({formato,nombre},clasificacion,hay){

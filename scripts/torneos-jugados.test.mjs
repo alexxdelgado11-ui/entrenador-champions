@@ -33,8 +33,8 @@ test('solo Pokémon Champions en dobles',()=>{
  assert.equal(c('CUSTOM','Champions Cup',[jugador(1,'a',[mon('koraidon')])]),false)
 });
 test('guarda el índice y un archivo por torneo, con todos los jugadores',async()=>{
- const d=carpeta(),r=await actualiza({trae:falso([lista(1),lista(2),lista(3,{players:15}),lista(4,{date:'2026-10-01T10:00:00.000Z'}),lista(5,{format:'SVF',name:'Reg F'})]),carpeta:d,mons,ahora:AHORA});
- assert.deepEqual([r.nuevos,r.descartados,r.fallos.length],[2,1,0]);
+ const d=carpeta(),r=await actualiza({trae:falso([lista(1),lista(2),lista(3,{players:15}),lista(4,{date:'2026-10-01T10:00:00.000Z'}),lista(5,{format:'SVF',name:'Reg F'}),lista(9)],{[id(9)+'/details']:{isPublic:false}}),carpeta:d,mons,ahora:AHORA});
+ assert.deepEqual([r.nuevos,r.descartados,r.fallos.length],[2,2,0],'ni otros juegos ni torneos no listados');
  const I=JSON.parse(fs.readFileSync(path.join(d,'indice.json')));assert.deepEqual(I.torneos.map(t=>t.id),[id(2),id(1)],'los más recientes primero');
  assert.deepEqual(I.torneos[0].q,mons.map((_,i)=>['Rillaboom','Floette-Eternal','Goodra-Hisui','Incineroar','Raichu','Regirock'][i]));assert.equal(I.torneos[0].j,3);assert.equal(I.torneos[0].e,2);
  const T=J.abre(JSON.parse(fs.readFileSync(path.join(d,id(1)+'.json'))));assert.deepEqual(T.jugadores.map(j=>[j.puesto,j.usuario,j.ronda]),[[1,'uno',0],[2,'dos',0],[0,'sinpuesto',2]]);

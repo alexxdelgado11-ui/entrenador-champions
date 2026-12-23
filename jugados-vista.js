@@ -2,6 +2,7 @@
 // La lista solo pide indice.json. El archivo de un torneo se pide al abrirlo.
 const JugadosVista=(()=>{
  let K,indice=null,pidiendo=null;   // K: lo que presta app.js en cada llamada
+ let ojo=null;   // avisa al llegar al final de la clasificación
  const DIR='torneos-jugados/',WEB='https://play.limitlesstcg.com/tournament/',DE=24,FILAS=50,torneos=new Map;
  const vale=id=>/^[\da-f]{24}$/.test(id||'');
  async function baja(url,extra){
@@ -52,7 +53,7 @@ const JugadosVista=(()=>{
   ${L.length>f.ver?`<button class="mas" data-j1="mas">Ver más</button>`:''}`
  }
  function lista(c,k){
-  K=k;const f=F();
+  K=k;ojo?.disconnect();const f=F();
   const regs=indice?[...new Set(indice.map(e=>e.r).filter(Boolean))].sort().reverse():[];
   c.innerHTML=`${cambio(1)}<div class="cab9"><h2 tabindex="-1">Torneos jugados</h2><p class="mut">Quién jugó, cómo quedó y con qué equipo. Toca un torneo para verlo entero.</p></div>${!indice?`<div id="j1-l">${cargando()}</div>`:`
   <div class="bus9"><input type="search" id="j1-q" value="${K.esc(f.q)}" placeholder="Busca un torneo" aria-label="Busca un torneo" autocomplete="off" maxlength="60"></div>
@@ -94,7 +95,6 @@ const JugadosVista=(()=>{
   const cab=`<span class="pu1${j.puesto&&j.puesto<4?' p'+j.puesto:''}" data-nt>${j.puesto||'–'}</span><span class="ju1"><b data-nt>${K.esc(j.nombre)}</b>${pais(j.pais)}${j.ronda?'<small class="ab1">Abandonó</small>':''}${j.puesto?'':'<small class="ab1">Sin puesto</small>'}</span>${balance(j)}${hay?seis(j.equipo):'<small class="sin1">Equipo no publicado</small>'}`;
   return `<li class="fi2" data-i="${j.i}">${hay?`<button class="fb1" data-j1="abre:${j.i}" aria-expanded="${ab}"${ab?` aria-controls="j1-e${j.i}"`:''}>${cab}</button>${ab?detalle(j):''}`:`<div class="fb1">${cab}</div>`}</li>`
  }
- let ojo=null;
  function clasificacion(T,S,mas){
   const L=filas(T,S),z=K.$('#j1-c');ojo?.disconnect();
   if(mas){K.$('.cl1',z).insertAdjacentHTML('beforeend',L.slice(mas,S.ver).map(j=>fila(j,S)).join(''));K.$('#j1-mas',z)?.remove()}
@@ -104,7 +104,8 @@ const JugadosVista=(()=>{
   // Al acercarse al final se añaden los siguientes. El botón sirve para el teclado
   ojo=new IntersectionObserver(E=>{if(E.some(e=>e.isIntersecting))sigue(T,S)},{rootMargin:'900px'});ojo.observe(K.$('#j1-mas'))
  }
- const sigue=(T,S)=>{const n=S.ver;S.ver+=FILAS;clasificacion(T,S,n)};
+ // Puede avisar cuando ya se ha salido del torneo
+ const sigue=(T,S)=>{if(!K.$('#j1-mas'))return ojo?.disconnect();const n=S.ver;S.ver+=FILAS;clasificacion(T,S,n)};
  const usoH=(T,S)=>{const u=T.uso??=Jugados.usados(T.jugadores,especie),L=S.todos?u.lista:u.lista.slice(0,8);
   if(!u.total)return '';
   return `<section class="gr9 on" id="j1-u"><h3>Más usados del torneo</h3><small>${u.total===1?'Contado 1 equipo publicado.':`Contados ${u.total} equipos publicados.`} <span>Toca un Pokémon para ver quién lo lleva.</span></small><div class="us1">${L.map(({s,c,por})=>`<button data-j1="mon:${K.esc(s)}" aria-pressed="${S.mon===s}" style="--w:${por.toFixed(1)}%" title="${c}/${u.total}">${K.P[s]?K.ficha(K.P[s],38):''}<span data-nt>${K.esc(nomE(s))}</span><b data-nt>${por<1?por.toFixed(1):Math.round(por)}%</b></button>`).join('')}</div>${u.lista.length>8?`<button class="mas" data-j1="todos">${S.todos?'Ver menos':`Ver los ${u.lista.length} Pokémon`}</button>`:''}</section>`};

@@ -64,7 +64,10 @@ export async function actualiza({trae,carpeta,mons,dias=30,minimo=16,ahora=Date.
    // Sin primer puesto, la clasificación aún no está cerrada: se mira otra vez mañana
    if(!S.some(p=>p.placing===1))throw Error('Clasificación sin cerrar');
    if(!Jugados.esChampions({formato:t.format,nombre:t.name},S,hay)){fuera[t.id]=t.name+' · no consta que sea Champions en dobles';cuenta.descartados++;continue}
-   const d=await trae(`${API}/${t.id}/details`),T=Jugados.compacta(t,d,S,nombreDe);
+   const d=await trae(`${API}/${t.id}/details`);
+   // Los que el organizador no lista solo se ven con su enlace: no son para publicarlos aquí
+   if(d?.isPublic===false){fuera[t.id]='No listado';cuenta.descartados++;continue}
+   const T=Jugados.compacta(t,d,S,nombreDe);
    escribe(path.join(carpeta,t.id+'.json'),JSON.stringify(T)+'\n');
    I.torneos.push(Jugados.resumen(T));cuenta.nuevos++;guarda();avisa(`${cuenta.nuevos} · ${T.j.length} jugadores · ${t.name}`)
   }catch(e){cuenta.fallos.push(`${t.id} ${t.name}: ${e.message}`);avisa('FALLO '+cuenta.fallos.at(-1));
