@@ -75,6 +75,6 @@ const Cruces=(()=>{
   z.querySelectorAll('[data-cr]').forEach(b=>b.onclick=()=>{C.sel=C.sel===b.dataset.cr?null:b.dataset.cr;z.querySelectorAll('[data-cr]').forEach(q=>q.setAttribute('aria-pressed',q.dataset.cr===C.sel));detalle();$('#cr-det').scrollIntoView({block:'nearest'})});
   if(v==='rivales')detalle()
  }
- return {abre,multiplica}
+ return {abre,multiplica,mejor}
 })();
 globalThis.Cruces=Cruces;

@@ -43,3 +43,19 @@ test('Desarme pega menos cuando ya ha quitado el objeto, y las tablas lo saben',
  const a=set('Incineroar','','','knockoff'),c=i=>cae(a,set('Garchomp',i,'','protect'),'knockoff'),con=c('lifeorb'),r=golpe(a,set('Garchomp','lifeorb','','protect'),'knockoff',F());
  assert.equal(con.ayuda,true);assert(con.seguro>Math.ceil(r.ps/r.l),'el segundo golpe ya no lleva la potencia extra');assert.equal(c('').ayuda,false)
 });
+test('los Restos y el veneno cuentan al final del turno, sin cambiar cómo queda justo tras el golpe',()=>{
+ const a=set('Garchomp','','','dragonclaw'),d=i=>set('Dondozo',i,'','protect'),max=stat(P.Dondozo,d(''),0),c=(i,B={})=>cae(a,d(i),'dragonclaw',{B:{hp:100,mg:0,...B}});
+ const nada=c(''),restos=c('leftovers'),veneno=c('',{st:'psn'}),grave=c('',{st:'tox'});
+ for(const x of [restos,veneno,grave])assert.deepEqual([x.iz,x.de,x.prob],[nada.iz,nada.de,nada.prob]);
+ assert.equal(restos.fin.iz,Math.min(max,nada.iz+Math.floor(max/16)));assert.equal(veneno.fin.iz,nada.iz-Math.floor(max/8));assert.equal(grave.fin.iz,nada.iz-Math.floor(max/16));
+ assert(restos.seguro>=nada.seguro&&veneno.seguro<nada.seguro)
+});
+test('un golpe que lo deja casi sin vida y el veneno: cae al final del turno, no de un golpe',()=>{
+ const a=set('Garchomp','','','dragonclaw'),d=set('Dondozo','','','protect'),r=golpe(a,d,'dragonclaw',F()),max=r.ps,hp=Math.ceil(100*(r.h+2)/max),x=cae(a,d,'dragonclaw',{B:{hp,mg:0,st:'psn'}});
+ assert.equal(x.prob,0);assert.equal(x.seguro,1);assert.equal(x.fin.prob,100)
+});
+test('la Cinta Aguante salva 1 de cada 10 veces, con cualquier vida, y no con Desarme ya usado ni en Zona Mágica',()=>{
+ const b=set('Kingambit','','','suckerpunch'),g=set('Gengar','focusband','cursedbody','protect');
+ for(const hp of [100,40]){const x=cae(b,g,'suckerpunch',{B:{hp,mg:0}});assert(Math.abs(x.prob-90)<1e-6,x.prob);assert.deepEqual([x.iz,x.de],[0,1])}
+ assert.equal(cae(b,g,'suckerpunch',{mr:1}).prob,100)
+});
