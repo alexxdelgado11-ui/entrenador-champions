@@ -64,18 +64,19 @@ const ImagenDatos=(()=>{
   function encaja(textos,l){const t=tabla(l),z=[...Object.entries(t.M),...Object.entries(t.A),...Object.entries(t.I)],v=textos.filter(x=>lecturas(x).some(y=>y.length>1));return v.length<4?0:v.reduce((a,x)=>a+busca(x,z).p,0)/v.length}
 
   // Una ficha de «Movimientos y más». Entre nombres parecidos o formas con el mismo nombre deciden la habilidad, la piedra y lo que puede aprender
-  function ficha({nombre='',habilidad='',objeto='',movs=[],sexo='',tipos=[]},l){
+  function ficha({nombre='',habilidad='',objeto='',movs=[],sexo='',tipos=[]},l,solo=null){
    const t=tabla(l),X=lecturas(nombre),pn={};
    for(const [id,n] of t.mons)pn[id]=Math.max(pn[id]||0,...X.map(x=>parecido(x,n)));
    const mv=[...movs,'','','',''].slice(0,4),mejor=Math.max(...Object.values(pn));
    // Con el nombre ilegible se busca entre todos, y solo vale quien tenga esa habilidad y casi todos esos movimientos
-   const aciegas=mejor<MIN,C=Object.keys(pn).filter(s=>aciegas||pn[s]>=Math.max(MIN,mejor-.3)).map(s=>{
+   // «solo» es el Pokémon que ha elegido la persona: entonces se interpreta el resto para él
+   const aciegas=!solo&&mejor<MIN,C=Object.keys(pn).filter(s=>solo?s===solo:aciegas||pn[s]>=Math.max(MIN,mejor-.3)).map(s=>{
     const a=busca(habilidad,de(t.A,P[s].a)),i=busca(objeto,de(t.I,objetos(s))),m=mv.map(k=>busca(k,de(t.M,aprende(s))));
     return {s,a,i,m,pn:pn[s],bien:[a,...m].filter(r=>r.p>=SEGURO).length,v:pn[s]*4+a.p+i.p*.5+m.reduce((q,r)=>q+r.p,0)+tipos.filter(q=>P[s].t.includes(q)).length*.3+(sexo&&/-F$/.test(s)?sexo==='F'?.6:-.6:0)}}).sort((a,b)=>b.v-a.v);
    const c=aciegas&&!(C[0]?.bien>=4)?null:C[0],r={s:null,a:'',i:'',m:['','','',''],dudas:[],faltan:[],otros:{}};
    if(!c){r.faltan.push('s','a','i','m0','m1','m2','m3');return r}
    r.s=c.s;const empate=C.filter(o=>o!==c&&c.v-o.v<.25).map(o=>o.s);
-   if(empate.length||aciegas||c.pn<SEGURO&&c.v<c.pn*4+4){r.dudas.push('s');if(empate.length)r.otros.s=empate}
+   if(!solo&&(empate.length||aciegas||c.pn<SEGURO&&c.v<c.pn*4+4)){r.dudas.push('s');if(empate.length)r.otros.s=empate}
    const pon=(k,q,texto,mete)=>{
     if(!lecturas(texto).length||q.p<MIN){r.faltan.push(k);return}
     mete(q.id);if(!seguro(q)){r.dudas.push(k);if(q.otros.length)r.otros[k]=q.otros}};

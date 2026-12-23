@@ -110,11 +110,11 @@ const ImagenLector=(()=>{
  async function cabecera(c,P,lee,k=2.6){const I=P.I??=ctx(c).getImageData(0,0,c.width,c.height),z=limpia(trozo(I,P.T,[190,-126,380,38],k));return z.vacio?'':(await lee(z.c,'id')).trim()}
  // Lee una o dos imágenes y devuelve las fichas decididas. «texto(lienzo, idioma)» es el lector de letras e «I», ImagenDatos.crea(...)
  const LEE={es:'spa',en:'spa',fr:'spa',de:'spa',it:'spa','pt-BR':'spa',ja:'jpn',ko:'kor','zh-TW':'chi_tra chi_sim'};
- async function equipo({imagenes,I,texto,idioma=null,avisa=()=>{},señal}){
+ async function equipo({imagenes,I,texto,idioma=null,avisa=()=>{},señal,previas=null}){
   const todas=[];for(const c of imagenes){const L=pantallas(c);await new Promise(r=>setTimeout(r));señal?.throwIfAborted();for(const P of L){P.I=ctx(c).getImageData(0,0,c.width,c.height);P.c=c;P.stats=esStats(P.I,P.T);todas.push(P)}}
   if(!todas.length)throw Error('sinequipo');
-  const movs=todas.find(P=>!P.stats),stats=todas.find(P=>P.stats);if(!movs)throw Error('solostats');
-  if(movs.T.escala<.3)throw Error('pequena');
+  const movs=previas?null:todas.find(P=>!P.stats),stats=todas.find(P=>P.stats);if(previas&&!stats)throw Error('sinstats');if(!previas&&!movs)throw Error('solostats');
+  if((movs||stats).T.escala<.3)throw Error('pequena');
   // El chino puede ser tradicional o simplificado: se lee con los dos y luego cuenta lo que mejor encaje
   const op=l=>({lee:async(z,q)=>{if(q==='num'||q==='id')return texto(z,q);const o=[];for(const m of LEE[l].split(' '))o.push((await texto(z,m)).trim());return o.join('\n')},idioma:l,señal});
   // El idioma: primero el lector de letras latinas; si no sale nada que exista, los demás de uno en uno
@@ -123,15 +123,15 @@ const ImagenLector=(()=>{
    for(const q of ['es','ja','ko','zh-TW']){const e=await extrae(movs.c,movs,{...op(q),solo:[0,3]}),t=e.fichas.flatMap(f=>[f.habilidad,f.objeto,...f.movs]).filter(Boolean),r=q==='es'?I.idioma(t):{l:q,p:I.encaja(t,q)};
     if(q==='es'&&!/^(es|en|fr|de|it)$/.test(r.l||''))continue;if(r.p>mejor.p)mejor=r;if(r.p>.72)break}
    if(mejor.p<.35)throw Error('borrosa');l=mejor.l;duda=!!mejor.duda||mejor.p<.6}
-  const total=stats?12:6,m=await extrae(movs.c,movs,{...op(l),avisa:n=>avisa({paso:'movs',n,total})}),s=stats&&await extrae(stats.c,stats,{...op(l),avisa:n=>avisa({paso:'stats',n,total})});
+  const total=stats&&movs?12:6,m=movs&&await extrae(movs.c,movs,{...op(l),avisa:n=>avisa({paso:'movs',n,total})}),s=stats&&await extrae(stats.c,stats,{...op(l),avisa:n=>avisa({paso:'stats',n,total})});
   // Lo que no ha quedado claro se lee otra vez a otro tamaño. Las dos lecturas cuentan
   const otra=async(P,n,campo,e,q)=>{señal?.throwIfAborted();const [x,y,w,h]=campo,z=limpia(trozo(P.I,P.T,[n%2*DX+x,(n>>1)*DY+y,w,h],e));return z.vacio?'':(await op(l).lee(z.c,q||l)).trim()},TAM=[P=>Math.max(3.2,P.T.escala*2.8),P=>Math.max(1.7,Math.min(2.6,P.T.escala*1.5))];
   const DE={s:'nombre',a:'habilidad',i:'objeto'};avisa({paso:'repaso'});
-  let fichas=[];for(const f of m.fichas){let r=I.ficha(f,l);
+  let fichas=previas||[];if(m)for(const f of m.fichas){let r=I.ficha(f,l);
    for(const t of TAM){const mal=[...r.faltan,...r.dudas];if(!mal.length)break;
     for(const k of mal){const v=await otra(movs,f.n,CAMPO[DE[k]||k],t(movs));if(DE[k])f[DE[k]]+='\n'+v;else f.movs[k[1]]+='\n'+v}r=I.ficha(f,l)}
    fichas.push({...r,leido:f})}
-  const u=I.une(I.repasa(fichas),s?.fichas||[],l);fichas=[];
+  const u=I.une(previas||I.repasa(fichas),s?.fichas||[],l);fichas=[];
   for(const f of u.fichas){let q=null;if(f.stats&&f.s){q=I.puntos(f.s,f.stats);
     for(const t of TAM){if(!q.dudas.length)break;const o={...f.stats,final:[...f.stats.final],puntos:[...f.stats.puntos]},k6=[0,1,2,3,4,5].filter(k=>q.dudas.includes('p'+k)||o.final[k]===null||o.puntos[k]===null||q.dudas.includes('n'));
      for(const k of k6)for(const c of ['final','puntos']){const v=cifra(await otra(stats,f.stats.n,NUM[k][c],t(stats)*1.15,'num'));if(v!==null)o[c][k]=v}
@@ -140,7 +140,7 @@ const ImagenLector=(()=>{
   // El ID se lee dos veces a distinto tamaño y en cada pestaña: vale el que más se repite
   const ids={};for(const P of [movs,stats])if(P)for(const e of [2.6,3.4]){const v=I.idEquipo(await cabecera(P.c,P,op(l).lee,e));if(v)ids[v]=(ids[v]||0)+1}
   const id=Object.entries(ids).sort((a,b)=>b[1]-a[1])[0]?.[0]||null;
-  return {idioma:l,duda,fichas,id,hayStats:!!stats,sobran:u.sobran.length,movs,stats}
+  return {idioma:l,duda,fichas,id,hayStats:!!stats,movs,stats}
  }
  return {equipo,LEE,abre,pantallas,extrae,recorte,cabecera,manchas,trozo,limpia,lienzo,CAMPO,NUM,DX,DY}
 })();
