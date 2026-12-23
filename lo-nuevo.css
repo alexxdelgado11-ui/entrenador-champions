@@ -144,3 +144,4 @@ dialog[data-zona=videos]{width:min(860px,calc(100vw - 20px))}
 #to2 .z9 .imp9>.ng9:first-child{padding:16px}.z9 .imp9>.ng9:first-child h3{font-size:clamp(18px,4.8vw,23px)}.z9 .imp9>.ng9:first-child p{font-size:15px;-webkit-line-clamp:3}
 @media(min-width:760px){.z9.on{padding:18px}.tri9{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}}
 @media(min-width:1024px){.portada9{grid-template-columns:repeat(2,minmax(0,1fr))}.portada9>[data-zona=videos]{grid-column:1/-1}}
+#to2 h2[tabindex]:focus{outline:0}
