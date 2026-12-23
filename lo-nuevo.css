@@ -1,0 +1,17 @@
+/* Lo nuevo: Torneos, Vídeos, Noticias y Todo. Los datos y las reglas están en lo-nuevo.js; lo pinta app.js */
+
+/* ===== Un color por apartado =====
+   El fondo cubre toda la pantalla. En «Todo», cada bloque (data-zona) lleva el de su apartado */
+body[data-tab=torneos][data-nov=proximos],[data-zona=proximos]{
+ --page:light-dark(#e3f7ef,#06302b);--bg:light-dark(#f5fdf9,#04221e);--soft:light-dark(#fff,#0c4139);--surface:#093a33;--chip:light-dark(#cbeddf,#17564b);
+ --ink:light-dark(#06251f,#effcf7);--mut:light-dark(#37594f,#a9d6c9);--pri:light-dark(#00604b,#86e8ca);--line:light-dark(#a3d8c5,#22695b);--lineV:light-dark(#06604b30,#a9f5dc2b);
+ --btn:light-dark(#cbeddf,#17564b);--btnH:light-dark(#b5e3d0,#206c5e);--btnB:light-dark(#69b89c,#3b8f7d);--aura:#17a884;--dye:#0b5a4a;--lil:light-dark(#b4e6d3,#8fe6cb)}
+body[data-tab=torneos][data-nov=videos],[data-zona=videos]{
+ --page:light-dark(#ffe9f0,#3a1024);--bg:light-dark(#fff7fa,#2a0a19);--soft:light-dark(#fff,#541a37);--surface:#46142c;--chip:light-dark(#ffd3e1,#6f2849);
+ --ink:light-dark(#330a1d,#fff1f6);--mut:light-dark(#74405a,#e9b4ca);--pri:light-dark(#a3114f,#ffa9c8);--line:light-dark(#f2b3ca,#843659);--lineV:light-dark(#a3114f2b,#ffc3d92b);
+ --btn:light-dark(#ffd3e1,#6f2849);--btnH:light-dark(#ffbfd3,#86335a);--btnB:light-dark(#dd86a7,#ab4c78);--aura:#e0427d;--dye:#7d1f48;--lil:light-dark(#ffc4d7,#ffb3cd)}
+body[data-tab=torneos][data-nov=noticias],[data-zona=noticias]{
+ --page:light-dark(#e6f0ff,#0b2545);--bg:light-dark(#f7faff,#071a33);--soft:light-dark(#fff,#13365f);--surface:#0f2c52;--chip:light-dark(#d0e2ff,#1f4a7e);
+ --ink:light-dark(#081c38,#f0f6ff);--mut:light-dark(#3f5675,#abc6ea);--pri:light-dark(#0b4ea8,#9cc6ff);--line:light-dark(#aecbf5,#2c5d99);--lineV:light-dark(#0b4ea82b,#c0dbff2b);
+ --btn:light-dark(#d0e2ff,#1f4a7e);--btnH:light-dark(#b9d4ff,#295c9a);--btnB:light-dark(#76a3e0,#447cc0);--aura:#2f7fe6;--dye:#154a8c;--lil:light-dark(#bcd6ff,#a9cdff)}
+[data-zona]{color:var(--ink);background:var(--page)}
