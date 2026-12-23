@@ -5027,3 +5027,16 @@ html[data-modo='dark'] #arena .ar-ord[aria-pressed='true'] {
     gap: 4px;
   }
 }
+/* Portátil pequeño o tableta: el mando es estrecho y sobra alto, así que las etiquetas pasan a dos líneas. */
+@media (min-width: 980px) and (max-width: 1240px) and (min-height: 521px) {
+  #arena .ar-mov {
+    padding: 8px;
+  }
+  #arena .ar-mov .ar-mov-d {
+    font-size: 10.8px;
+    gap: 2px;
+  }
+  #arena .ar-mov-e {
+    flex-wrap: wrap;
+  }
+}
