@@ -77,7 +77,8 @@ const ImagenEquipo=(()=>{
 
   // ---------- 3. Revisar ----------
   const CLAVES=['s','i','a','n','m0','m1','m2','m3','p'],valor=(f,k)=>k[0]==='m'?f.m[k[1]]:f[k];
-  const estado=(f,k)=>f.sug?.includes(k)?'sug':k==='i'&&f.sinObjeto?'':!valor(f,k)?'falta':f.dudas.includes(k)?'duda':'';
+  const noTiene=(f,k)=>k[0]==='m'&&!f.m[k[1]]&&!!f.s&&f.m.filter(Boolean).length>=P[f.s].m.length;
+  const estado=(f,k)=>f.sug?.includes(k)?'sug':k==='i'&&f.sinObjeto||noTiene(f,k)?'':!valor(f,k)?'falta':f.dudas.includes(k)?'duda':'';
   const texto1=(f,k)=>{const v=valor(f,k);if(k==='i'&&f.sinObjeto)return tr('Sin objeto');if(!v)return tr({s:'Elegir Pokémon',i:'Falta el objeto',a:'Falta la habilidad',n:'Falta la naturaleza',p:'Faltan los puntos'}[k]||'Falta el movimiento');
    return k==='s'?nomx({s:v,i:f.i}):k==='i'?obj(v):k==='a'?hab(v):k==='n'?ntx(v):k==='p'?v.map((n,i)=>n?n+' '+KE[i]:'').filter(Boolean).join(' · ')||'0':mov(v)};
   const NOMBRE={s:'Pokémon',i:'Objeto',a:'Habilidad',n:'Naturaleza',p:'Puntos'};
@@ -89,7 +90,7 @@ const ImagenEquipo=(()=>{
    <div class="fichasIm">${E.fichas.map((f,n)=>`<article class="fichaIm" data-n="${n}">
     <div class="fotoIm"></div>
     <div class="cabIm">${dato(f,'s',f.s?fx({s:f.s,i:f.i},40):'')}${f.s&&CLAVES.some(k=>estado(f,k)==='duda')?'<button class="lk" data-bien>Está bien</button>':''}</div>
-    ${f.s?`<div class="datosIm">${dato(f,'i',f.i?imO(f.i):'')}${dato(f,'a')}${dato(f,'n')}</div><div class="datosIm dosIm">${[0,1,2,3].map(i=>dato(f,'m'+i)).join('')}</div>${dato(f,'p')}`:''}</article>`).join('')}</div>
+    ${f.s?`<div class="datosIm">${dato(f,'i',f.i?imO(f.i):'')}${dato(f,'a')}${dato(f,'n')}</div><div class="datosIm dosIm">${[0,1,2,3].filter(i=>!noTiene(f,'m'+i)).map(i=>dato(f,'m'+i)).join('')}</div>${dato(f,'p')}`:''}</article>`).join('')}</div>
    <div class="grid"><label>ID del equipo<input id="im-id" data-nt autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14" value="${esc(E.id||'')}" placeholder="ABCDE12345"${E.idLeido?' class="duda"':''}><small>${E.idLeido?'Compáralo con la imagen: es fácil confundir letras y números.':'Opcional: 10 letras y números.'}</small></label>
    <label>Idioma de la captura<select id="im-l">${IDIOMAS.slice(1).map(([k,n])=>`<option value="${k}" data-nt${k===E.idioma?' selected':''}>${n}</option>`).join('')}</select><small>Si los nombres no cuadran, elige otro y se lee de nuevo.</small></label></div>
    <div class="pieIm"><button id="im-o">Otra imagen</button><button class="go" id="im-g"${hay?'':' disabled'}>${hay===6?'Guardar equipo':`Guardar equipo con ${hay} Pokémon`}</button></div></div>`);

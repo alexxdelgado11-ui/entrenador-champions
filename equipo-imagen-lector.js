@@ -87,8 +87,8 @@ const ImagenLector=(()=>{
   return {sexo:!s?'':s[2]>s[0]+80?'M':s[0]>s[2]+50?'F':'',tipos}
  }
 
- // Lo llena que está cada barrita, de 0 a 32
- function barras(I,T,a,b){return NUM.map(({barra:[x,y]})=>{const z=trozo(I,T,[a+x-2,b+y-2,40,4],1).data;let n=0;for(let i=0;i<40;i++){let s=0;for(let j=0;j<4;j++){const k=(j*40+i)*4;if(z[k]>z[k+2]+40&&z[k]>z[k+1]+20)s++}if(s>1)n++}return Math.min(32,n/36*32)})}
+ // Lo llena que está cada barrita, de 0 a 32. Es naranja, o amarilla en algunos Pokémon; la parte vacía es azul
+ function barras(I,T,a,b){return NUM.map(({barra:[x,y]})=>{const z=trozo(I,T,[a+x-2,b+y-2,40,4],1).data;let n=0;for(let i=0;i<40;i++){let s=0;for(let j=0;j<4;j++){const k=(j*40+i)*4;if(z[k]>z[k+2]+40)s++}if(s>1)n++}return Math.min(32,n/36*32)})}
  const cifra=t=>/^\d{1,3}$/.test(t)?+t:null;
 
  // ---------- La lectura entera ----------

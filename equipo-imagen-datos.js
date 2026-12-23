@@ -78,6 +78,8 @@ const ImagenDatos=(()=>{
    r.s=c.s;const empate=C.filter(o=>o!==c&&c.v-o.v<.25).map(o=>o.s);
    if(!solo&&(empate.length||aciegas||c.pn<SEGURO&&c.v<c.pn*4+4)){r.dudas.push('s');if(empate.length)r.otros.s=empate}
    const pon=(k,q,texto,mete)=>{
+    // Ditto y algún otro no llegan a cuatro movimientos: sus huecos están vacíos de verdad
+    if(k[0]==='m'&&k[1]>=P[c.s].m.length&&!lecturas(texto).length)return;
     if(!lecturas(texto).length||q.p<MIN){r.faltan.push(k);return}
     mete(q.id);if(!seguro(q)){r.dudas.push(k);if(q.otros.length)r.otros[k]=q.otros}};
    pon('a',c.a,habilidad,v=>r.a=v);

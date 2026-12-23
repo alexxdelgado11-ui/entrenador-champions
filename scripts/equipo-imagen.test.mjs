@@ -58,3 +58,5 @@ test('chino simplificado con nuestros nombres en tradicional',()=>{const r=I.fic
 test('puntos: la barra naranja descubre un 11 leído como 1, y sin flecha mandan los números',()=>{
  const p=[13,11,11,10,10,11],F=finales('Garchomp','Lax',p),r=I.puntos('Garchomp',{final:F,puntos:[13,1,11,10,10,11],barra:p,sube:0,baja:0});assert.deepEqual([r.p,r.n],[p,'Lax']);
  const s=I.puntos('Garchomp',{final:F,puntos:p,sube:0,baja:0});assert.equal(s.n,'Lax')});
+test('Ditto solo tiene un movimiento: los huecos no son datos sin leer',()=>{const r=I.ficha({nombre:'メタモン',habilidad:'かわりもの',objeto:'レッドカード',movs:['へんしん','','','']},'ja');assert.deepEqual([r.s,r.m[0],r.faltan],['Ditto','transform',[]]);assert(I.ficha({nombre:'Garchomp',movs:['Terremoto']},'es').faltan.includes('m3'))});
+test('puntos de una captura real en japonés: 64 de 66 y naturaleza por las flechas',()=>{const r=I.puntos('Ditto',{final:[155,68,68,68,110,61],puntos:[32,0,0,0,32,0],sube:4,baja:5,barra:[32,0,0,0,32,0]});assert.deepEqual([r.p,r.n,r.cuadra],[[32,0,0,0,32,0],'Sassy',true])});
