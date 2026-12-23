@@ -185,3 +185,74 @@ test('manda el rótulo del juego: con «1/5» le queda un turno, aunque el panel
   c.menu({rotulo:'Espacio Raro'});assert.equal(c.E.turno-c.E.raro,4,'sin leer el número');c.menu({rotulo:['Espacio Raro',n]});assert.equal(c.E.turno-c.E.raro,4,n);assert.match(c.p.escena(),/Espacio Raro · 1 turno</);assert.notEqual(c.p.jugada().j.find(a=>a.u===0).k,'trickroom')}
  const c=nuevo([FAR,INC],[LAT,GRI]);c.turno(RARO,ALTERA,'');c.menu({rotulo:['Espacio Raro','2/5']});assert.equal(c.E.turno-c.E.raro,3)
 });
+
+// ---------- Bloques que se pueden encender y apagar. Un caso por punto del encargo del 23 de diciembre de 2026
+const SEIS=['Salamence','Kingambit','Sneasler','Rillaboom','Heatran','Basculegion'],bloque=(h,c)=>new RegExp(`<section class="${c}[^>]*>(.*?)</section>`,'s').exec(h)?.[1]||'';
+const conSeis=()=>{const c=nuevo([FAR,INC],[['Sneasler',100],['Rillaboom',100]]);for(const s of SEIS)if(!c.E.riv.some(r=>r.s===s))c.E.riv.push({s,ps:100,vistos:[]});return c};
+const dosKO=c=>{c.turno('¡Incineroar ha usado Envite Ígneo!',[()=>c.riv=[['Sneasler',0],['Rillaboom',0]]],'¡El Rillaboom rival se ha debilitado!','¡El Sneasler rival se ha debilitado!');c.riv=[['Salamence',100],['Kingambit',100]];c.foto('¡Rival saca a Salamence y Kingambit!');c.foto();c.foto();c.menu()};
+test('1. los seis del rival: en el campo, sin salir, KO, cuántos le quedan y quién no ha venido',()=>{
+ const c=conSeis();let h=bloque(c.p.escena(),'pa-banca pa-seis');assert.match(h,/Quedan 4\/4/);assert.equal(h.split('class="den"').length-1,2);assert.equal(h.split('class="sin"').length-1,4);assert(!/venido/.test(h));
+ dosKO(c);h=bloque(c.p.escena(),'pa-banca pa-seis');assert.match(h,/Quedan 2\/4/);assert.equal(h.split('class="ko"').length-1,2);assert.match(h,/No han venido/);assert(!h.includes('class="sin"'));
+ const s=c.E.riv.find(r=>r.s==='Salamence');s.vistos=['hypervoice'];s.i='sitrusberry';s.gasta=true;c.riv=[null,['Kingambit',100]];s.ps=62;c.E.act[1]=[null,c.E.riv.findIndex(r=>r.s==='Kingambit')];h=bloque(c.p.escena(),'pa-banca pa-seis');assert.match(h,/62 %/);assert.match(h,/pa-ob gas/,'objeto gastado, tachado');
+ c.p.ver('seis',0);assert.match(c.p.escena(),/<section class="pa-banca">/,'apagado, vuelve la tira de antes')
+});
+test('2. mis reservas: solo los que se sabe que he traído, con estado y objeto gastado',()=>{
+ const c=nuevo([FAR,INC],[LAT,GRI]);for(const s of ['Camerupt','Regieleki','Floette-Eternal','Rillaboom'])if(!c.E.yo.some(r=>r.s===s))c.E.yo.push({s,ps:100,vistos:[]});assert.equal(bloque(c.p.escena(),'pa-mias'),'','nada seguro, nada en pantalla');
+ c.foto('¡Farigiraf se ha quemado!');c.foto('¡Farigiraf, ven aquí!');c.yo=[['Rillaboom',100,205],INC];c.foto('¡Adelante, Rillaboom!');c.foto();c.foto();c.menu();let h=bloque(c.p.escena(),'pa-mias');
+ assert.equal(h.split('<div>').length-1,1,'los que no han salido no se dan por traídos');assert.match(h,/100 %/);assert.match(h,/Quemado/);assert.match(h,/Baya Zidra/);
+ c.E.yo.find(r=>r.s==='Farigiraf').gasta=true;assert.match(bloque(c.p.escena(),'pa-mias'),/pa-oj gas/);c.foto('¡Incineroar ha usado Sorpresa!');assert.equal(bloque(c.p.escena(),'pa-mias'),'','durante el turno se quita')
+});
+test('3. turno anterior: dos KO en el mismo turno, vida de antes y después, y fuera mientras se juega',()=>{
+ const c=conSeis();c.turno('¡El Sneasler rival ha usado Sorpresa!',[()=>c.yo=[['Farigiraf',88,224],INC]],'¡Incineroar ha usado Envite Ígneo!',[()=>c.riv=[['Sneasler',100],['Rillaboom',0]]],'¡El Rillaboom rival se ha debilitado!','¡Farigiraf ha usado Psíquico!',[()=>c.riv=[['Sneasler',0],['Rillaboom',0]]],'¡El Sneasler rival se ha debilitado!');
+ const h=bloque(c.p.escena(),'pa-res');assert.match(h,/Turno 1/);assert.equal((h.match(/→ KO/g)||[]).length,2);assert.match(h,/100 → 88 %/);assert(h.indexOf('Envite Ígneo')<h.indexOf('Sorpresa'),'primero los KO');assert((h.match(/<p /g)||[]).length<=5);
+ c.foto('¡Incineroar ha usado Sorpresa!');assert.equal(bloque(c.p.escena(),'pa-res'),'')
+});
+test('3. turno anterior: cambios, Megas y golpes parados; y con el panel recargado a mitad de combate sigue igual',()=>{
+ const c=nuevo([['Camerupt',100,190],INC],[LAT,GRI]);c.turno('¡Camerupt ha evolucionado a Mega-Camerupt!','','¡Incineroar ha usado Golpe Mordaza!','¡El Latias rival se ha protegido!','');let h=bloque(c.p.escena(),'pa-res');assert.match(h,/<u>Mega<\/u>/);assert.match(h,/Se protege/);
+ const d=new Combate([['Camerupt',100,190],INC],[LAT,GRI]);d.p.recuerda({...JSON.parse(JSON.stringify(c.E)),visto:Date.now()});d.p.estado().fase='c';assert.equal(d.E.turno,2);assert.equal(d.p.escena(),'','hasta leer una foto no enseña nada')
+ const e=new Combate([['Camerupt',100,190],INC],[LAT,GRI]);e.p.pon(JSON.parse(JSON.stringify(c.E)));assert.equal(bloque(e.p.escena(),'pa-res'),h);assert.match(e.p.escena(),/pa-seis/)
+});
+const USO={p:{Latias:{n:50,m:[['psychic',90],['dracometeor',80],['protect',70],['tailwind',3]],i:[['assaultvest',60],['sitrusberry',30]]}}};
+test('4. qué más puede llevar: con %, sin lo ya visto, y nada si no hay datos',()=>{
+ const c=nuevo([FAR,INC],[LAT,GRI]);c.p.datos({uso:USO});assert(!c.p.escena().includes('pa-us'),'apagado de entrada');c.p.ver('uso',1);let h=c.p.escena();assert.match(h,/pa-us">.*?Psíquico<\/span> <b>90 %/);assert.equal(h.split('class="pa-us"').length-1,5,'Grimmsnarl no tiene datos y no sale; lo que casi no se usa, tampoco');
+ c.turno('¡El Latias rival ha usado Protección!','');h=c.p.escena();assert(!/pa-us">[^/]*Protección/.test(h.replace(/<i[^>]*>/g,'')));assert(!h.includes('Chaleco Asalto</span> <b>'),'con un movimiento de estado, el Chaleco queda descartado');
+ const r=c.E.riv.find(r=>r.s==='Latias');r.vistos=['protect','psychic','dracometeor','tailwind'];r.i='sitrusberry';assert(!c.p.escena().includes('pa-us'),'con los cuatro y el objeto vistos no sale nada')
+});
+test('5. en cuántos golpes cae: distingue seguro de posible y usa la vida de ahora',()=>{
+ const c=nuevo([FAR,INC],[LAT,GRI]),i=c.E.yo.findIndex(r=>r.s==='Incineroar'),r=c.E.riv[0],q=(ps,l,h,k='throatchop')=>{r.ps=ps;const z=c.p.cuantos(0,i,0,k,{l,h,ps:100});return z&&[z.n,!!z.s].join()};
+ r.i='';assert.equal(q(100,50,60),'2,true');assert.equal(q(100,45,50),'2,false');assert.equal(q(100,34,40),'3,true');assert.equal(q(100,30,34),'3,false');assert.equal(q(100,20,33),null,'más de 3, nada');assert.equal(q(60,30,36),'2,true');
+ assert.equal(q(100,50,60,'fakeout'),null,'Sorpresa no se repite');r.ps=100;
+ // Cometa Draco baja el At. Esp. 2 niveles: el segundo quita más o menos la mitad
+ const d=nuevo([FAR,INC],[LAT,GRI]),k=d.p.dano(1,0,1,'dracometeor'),v=d.E.yo.find(r=>r.s==='Incineroar');v.ps=Math.min(100,(k.l*1.8)/k.ps*100);assert.notEqual(d.p.cuantos(1,0,d.E.yo.indexOf(v),'dracometeor',k)?.s&&d.p.cuantos(1,0,d.E.yo.indexOf(v),'dracometeor',k).n,2);
+ assert.match(c.p.escena(),/pa-g( q)?">en [23]\??</);c.p.ver('golpes',0);assert(!c.p.escena().includes('pa-g'))
+});
+test('6. la Mega solo sale si cambia el resultado o 10 puntos, y desaparece al megaevolucionar',()=>{
+ const c=nuevo([['Floette',100,169],INC],[['Salamence',60],['Kingambit',100]]),i=c.E.yo.findIndex(r=>r.s==='Floette-Eternal'),a=c.p.dano(0,i,0,'drainingkiss');let h=c.p.escena();assert.match(h,/pa-mg/);
+ for(const m of h.matchAll(/class="pa-mg">.*?<em class="([^"]*)">([\d–]+)%/g))assert(m[2]);assert.deepEqual([c.E.yo[i].mega,JSON.stringify(c.E.campo)],[undefined,'{}'],'deja todo como estaba');assert.equal(c.p.dano(0,i,0,'drainingkiss').hi,a.hi);
+ c.E.yo[i].i='floettite';c.E.yo[i].mega=true;assert.match(c.p.escena(),/≈ <i>Mega/,'la del rival sigue saliendo, estimada');c.E.riv.find(r=>r.s==='Salamence').i='';assert(!c.p.escena().includes('pa-mg'));
+ const d=nuevo([FAR,INC],[['Kingambit',100],['Rillaboom',100]]);assert(!d.p.escena().includes('pa-mg'),'sin piedras no ocupa sitio')
+});
+test('7. probabilidad de mover antes: número si no es seguro, y al revés con Espacio Raro',()=>{
+ const c=nuevo([FAR,INC],[['Kingambit',100],['Rillaboom',100]]),n=()=>[...bloque(c.p.escena(),'pa-orden').matchAll(/pa-pc">(\d+)%/g)].map(m=>+m[1]);const a=n();assert(a.length&&a.every(v=>v>0&&v<100),a.join());
+ c.E.raro=1;const b=n();assert.match(c.p.escena(),/Lentos primero/);assert(b.length&&b.every(v=>v>=50&&v<100),'con Espacio Raro la probabilidad se da la vuelta y el más lento va delante: '+b);c.p.ver('prob',0);assert.equal(n().length,0);assert.match(c.p.escena(),/<i>[≈?]<\/i>/)
+});
+test('8. marcador: la última sesión, sin contar las partidas sin resultado',()=>{
+ const t=1.8e12,p=(h,res)=>({ts:t-h*36e5,dur:600,res}),f=ctx.corre('sesionPanel'),L=[p(9,'P'),p(5,'G'),p(2.5,'G'),p(2,'P'),p(1.5,''),p(1,'G'),p(.5,'G')];
+ const m=f(L,t);assert.deepEqual([m.g,m.p,m.racha,m.gana,m.tope],[4,1,2,true,false],'la de hace 9 h es otra sesión');assert.equal(f(L,t+3.5*36e5),null,'pasadas 3 horas empieza otra');assert.equal(f([p(1,'')],t),null);assert.equal(f(Array.from({length:60},(_,k)=>p(k*.05,'G')),t).tope,true);
+ const c=nuevo([FAR,INC],[LAT,GRI]);c.p.datos({marca:{...m,fin:c.ms}});assert(!c.p.escena().includes('pa-marc'));c.p.ver('marcador',1);assert.match(c.p.escena(),/4 V<.*1 D<.*80 %<.*2 victorias seguidas/);c.E.fase='n';assert.match(c.p.escena(),/pa-marc/,'también entre combates')
+});
+const PP=JSON.parse((await import('node:fs')).readFileSync(new URL('../juego/pp.json',import.meta.url)));
+test('9. PP del rival: máximos de Champions, avisa con 2 o menos, ≈ si se perdió algo y Presión gasta el doble',()=>{
+ // Lo que enseña el juego en el menú: Pájaro Osado 16, Taladradora 12, Danza Espada 20 y Respiro 8
+ assert.deepEqual(['bravebird','drillrun','swordsdance','roost'].map(k=>PP[k][0]),[16,12,20,8]);
+ const c=nuevo([FAR,INC],[LAT,GRI]);c.p.datos({pp:PP});c.p.ver('pp',1);c.E.ini=true;const r=c.E.riv.find(r=>r.s==='Latias'),v=()=>/pa-pp">(.*?)<\/span><\/span>/.exec(c.p.escena())?.[1].replace(/<[^>]+>/g,'')||'';
+ for(let k=0;k<5;k++)c.turno('¡El Latias rival ha usado Protección!','','¡El Grimmsnarl rival ha usado Reflejo!','');assert.equal(r.pp.protect,5);assert.equal(v(),'');c.turno('¡El Latias rival ha usado Protección!','','¡El Grimmsnarl rival ha usado Reflejo!','');assert.equal(v(),'Protección Quedan 2 PP');
+ c.turno('¡El Grimmsnarl rival ha usado Reflejo!','');assert.match(v(),/^≈/,'Latias siguió en pie y no se leyó qué hizo');
+ const d=nuevo([['Weavile',100,145],['Weavile',100,145]].map((x,k)=>k?INC:x),[LAT,GRI],equipo([set('Weavile','','pressure','iceshard')]));d.E.yo[0].a='pressure';d.turno('¡El Latias rival ha usado Pulso Dragón!','');const q=d.E.riv.find(r=>r.s==='Latias');assert(q.pp.dragonpulse===1&&q.ppD,'no se sabe a cuál de los dos: ≈');d.E.yo[1].a='pressure';d.foto('¡El Latias rival ha usado Onda Ígnea!');d.foto();d.turno('¡El Latias rival ha usado Psíquico!','');assert.equal(q.pp.psychic,2)
+});
+test('10. la URL solo lleva lo que cambia, y cada bloque se apaga por separado',()=>{
+ const u=ctx.corre('urlPanel'),B=ctx.corre('BLOQUES_PANEL');assert.equal(u(),'http://127.0.0.1:8771/#panel?obs=1');assert.equal(u({resumen:0,uso:1,mega:1}),'http://127.0.0.1:8771/#panel?obs=1&resumen=0&uso=1');assert.equal(u({resumen:0,mega:0},true),'http://127.0.0.1:8771/#panel?obs=1&vertical=1&mega=0');
+ assert.deepEqual([...B.filter(b=>!b[2]).map(b=>b[0])],['uso','pp','marcador']);
+ const c=nuevo([FAR,INC],[LAT,GRI]);c.turno('¡Incineroar ha usado Sorpresa!','');for(const [k,cl] of [['ley','pa-ley'],['riv','class="pa-riv'],['yo','class="pa-m"'],['orden','pa-orden'],['jugada','pa-jug'],['resumen','pa-res'],['refuerzo','class="pa-ref'],['seis','pa-seis']]){assert(c.p.escena().includes(cl),k+' encendido');c.p.ver(k,0);assert(!c.p.escena().includes(cl),k+' apagado');c.p.ver(k,1)}
+ const h=c.p.ejemplo();for(const x of ['pa-seis','pa-mias','pa-res','pa-g','pa-mg'])assert(h.includes(x),'el ejemplo enseña '+x);assert.equal(c.E.turno,2,'y no toca el combate')
+});

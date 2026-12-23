@@ -73,6 +73,6 @@ const Jugados=(()=>{
  }
  // El mismo texto que copia la página: formato de Showdown, sin puntos porque no se publican
  const texto=E=>E.map(m=>[m.s+(m.i?' @ '+m.i:''),m.a&&'Ability: '+m.a,'Level: 50',m.n&&m.n+' Nature',...m.m.map(k=>'- '+k)].filter(Boolean).join('\n')).join('\n\n');
- return {llano,clave,regulacion,otroJuego,individual,esChampions,compacta,resumen,abre,usados,filtra,texto}
+ return {EMPIEZA,llano,clave,regulacion,otroJuego,individual,esChampions,compacta,resumen,abre,usados,filtra,texto}
 })();
 if(typeof module!=='undefined')module.exports=Jugados;

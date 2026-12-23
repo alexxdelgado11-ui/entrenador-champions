@@ -74,3 +74,11 @@ test('los datos guardados cuadran',{skip:!fs.existsSync(new URL('../torneos-juga
  for(const t of I.torneos){const T=JSON.parse(fs.readFileSync(new URL(t.id+'.json',d)));assert.deepEqual(J.resumen(T),t,t.id);assert.ok(T.j.every(x=>x[8].every(m=>m.every(k=>k<T.t.length))),t.id)}
  assert.equal(new Set(I.torneos.map(t=>t.id)).size,I.torneos.length)
 });
+// % de uso (scripts/uso.mjs): sale de las hojas publicadas, cuenta una vez a cada persona con el mismo set y no guarda lo que tiene pocos equipos
+test('uso: cuenta equipos distintos de la regulación actual y descarta los que tienen pocos',async()=>{
+ const {cuenta,MINIMO}=await import('./uso.mjs'),D=JSON.parse(fs.readFileSync(new URL('../juego/datos.json',import.meta.url))),desde=Date.parse(J.EMPIEZA['M-D']);
+ const m=(o={})=>mon('Incineroar',{item:'Sitrus Berry',ability:'Intimidate',attacks:['Fake Out','Flare Blitz','Parting Shot','Darkest Lariat'],...o}),hoja=(r,f,L)=>({...J.compacta({id:'a'.repeat(24),name:'x',date:f},{},L),r});
+ const L=Array.from({length:MINIMO},(_,k)=>jugador(k+1,'p'+k,[m(k?{}:{item:'Life Orb',attacks:['Fake Out','Flare Blitz','Parting Shot','Protect']})])),A=hoja('M-D','2026-12-10T10:00:00Z',L);
+ const u=cuenta([A,A,hoja('M-C','2026-11-10T10:00:00Z',L)],D,'M-D',desde).p.Incineroar;assert.equal(u.n,MINIMO,'repetir el mismo set no suma');assert.deepEqual(u.m[0],['fakeout',100]);assert.deepEqual(u.m.find(x=>x[0]==='protect'),['protect',10]);assert.deepEqual(u.i,[['sitrusberry',90],['lifeorb',10]]);
+ assert.equal(cuenta([hoja('M-D','2026-12-10T10:00:00Z',L.slice(1))],D,'M-D',desde).p.Incineroar,undefined,'con pocos equipos no hay porcentaje')
+});
