@@ -5536,7 +5536,6 @@
  "De {} a {} golpes": "{} bis {} Treffer",
  "Justo esos": "Genau so viele",
  "Esos o más": "So viele oder mehr",
- "Encadenado siempre da {}. Con Dado Trucado, {} o {}.": "Wertelink trifft immer {}-mal. Mit Gezinktem Würfel {}- oder {}-mal.",
  "Los demás van con": "Die anderen haben",
  "Su velocidad normal": "Normale Initiative",
  "−{} (Viento Hielo)": "−{} (Eissturm)",
@@ -5550,5 +5549,8 @@
  "de los rivales": "der Gegner",
  "Copiar cálculos": "Berechnungen kopieren",
  "Cálculos copiados": "Berechnungen kopiert",
- "Ningún rival de la lista se llama así.": "Kein Gegner in der Liste heißt so."
+ "Ningún rival de la lista se llama así.": "Kein Gegner in der Liste heißt so.",
+ "Encadenado siempre da {}.": "Wertelink trifft immer {}-mal.",
+ "Sin clima": "Kein Wetter",
+ "Parálisis": "Paralyse"
 }

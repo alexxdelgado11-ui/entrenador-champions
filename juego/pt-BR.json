@@ -5536,7 +5536,6 @@
  "De {} a {} golpes": "De {} a {} golpes",
  "Justo esos": "Exatamente",
  "Esos o más": "Esses ou mais",
- "Encadenado siempre da {}. Con Dado Trucado, {} o {}.": "Skill Link sempre dá {}. Com Loaded Dice, {} ou {}.",
  "Los demás van con": "Os outros têm",
  "Su velocidad normal": "A Velocidade normal",
  "−{} (Viento Hielo)": "−{} (Icy Wind)",
@@ -5550,5 +5549,8 @@
  "de los rivales": "dos rivais",
  "Copiar cálculos": "Copiar cálculos",
  "Cálculos copiados": "Cálculos copiados",
- "Ningún rival de la lista se llama así.": "Nenhum rival da lista tem esse nome."
+ "Ningún rival de la lista se llama así.": "Nenhum rival da lista tem esse nome.",
+ "Encadenado siempre da {}.": "Skill Link sempre dá {}.",
+ "Sin clima": "Sem clima",
+ "Parálisis": "Paralisia"
 }

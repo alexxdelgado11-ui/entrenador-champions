@@ -5536,7 +5536,6 @@
  "De {} a {} golpes": "De {} à {} coups",
  "Justo esos": "Exactement",
  "Esos o más": "Autant ou plus",
- "Encadenado siempre da {}. Con Dado Trucado, {} o {}.": "Multi-Coups donne toujours {}. Avec un Dé Pipé, {} ou {}.",
  "Los demás van con": "Les autres ont",
  "Su velocidad normal": "Leur Vitesse normale",
  "−{} (Viento Hielo)": "−{} (Vent Glace)",
@@ -5550,5 +5549,8 @@
  "de los rivales": "des adversaires",
  "Copiar cálculos": "Copier les calculs",
  "Cálculos copiados": "Calculs copiés",
- "Ningún rival de la lista se llama así.": "Aucun adversaire de la liste ne porte ce nom."
+ "Ningún rival de la lista se llama así.": "Aucun adversaire de la liste ne porte ce nom.",
+ "Encadenado siempre da {}.": "Multi-Coups donne toujours {}.",
+ "Sin clima": "Sans météo",
+ "Parálisis": "Paralysie"
 }

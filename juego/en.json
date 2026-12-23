@@ -5496,7 +5496,7 @@
  "de acierto medio entre todos tus movimientos.": "average accuracy across all your moves.",
  "Acierta": "Hits",
  "2 seguidos": "2 in a row",
- "Falla alguno de 3": "Misses 1 in 3 uses",
+ "Falla alguno de 3": "At least 1 miss in 3",
  "Ninguno de tus movimientos puede fallar.": "None of your moves can miss.",
  "Cuenta la habilidad, la Lupa y el clima. No cuenta subidas de evasión.": "It counts the Ability, Wide Lens and weather. It doesn’t count evasion boosts.",
  "Crea o elige un equipo para ver qué movimientos pueden fallar.": "Create or choose a team to see which moves can miss.",
@@ -5536,7 +5536,6 @@
  "De {} a {} golpes": "{} to {} hits",
  "Justo esos": "Exactly",
  "Esos o más": "That or more",
- "Encadenado siempre da {}. Con Dado Trucado, {} o {}.": "Skill Link always gives {}. With Loaded Dice, {} or {}.",
  "Los demás van con": "The others have",
  "Su velocidad normal": "Their normal Speed",
  "−{} (Viento Hielo)": "−{} (Icy Wind)",
@@ -5550,5 +5549,8 @@
  "de los rivales": "of opponents",
  "Copiar cálculos": "Copy calcs",
  "Cálculos copiados": "Calcs copied",
- "Ningún rival de la lista se llama así.": "No opponent in the list has that name."
+ "Ningún rival de la lista se llama así.": "No opponent in the list has that name.",
+ "Encadenado siempre da {}.": "Skill Link always gives {}.",
+ "Sin clima": "No weather",
+ "Parálisis": "Paralysis"
 }

@@ -3,14 +3,16 @@
 const Azar=(()=>{
  const CLIMA=[['','Sin clima'],['sol','Sol'],['lluvia','Lluvia'],['nieve','Nieve']];
  // Precisión real de un movimiento, de 0 a 1. null si no puede fallar. Los de un golpe no cambian con nada
- function precision(k,m,{habilidad='',objeto='',clima=''}={}){
+ function precision(k,m,{habilidad='',objeto='',clima='',tipos=[]}={}){
   if(!m||!m.q||habilidad==='noguard')return null;
   if(/^(thunder|hurricane)$/.test(k)){if(clima==='lluvia')return null}
-  if(k==='blizzard'&&clima==='nieve')return null;
+  if(k==='blizzard'&&clima==='nieve'||k==='toxic'&&tipos.includes('Poison'))return null;
   let q=/^(thunder|hurricane)$/.test(k)&&clima==='sol'?50:m.q;
   if(/^(fissure|horndrill|sheercold|guillotine)$/.test(k))return q/100;
-  if(habilidad==='compoundeyes')q*=1.3;if(habilidad==='victorystar')q*=1.1;if(habilidad==='hustle'&&m.c==='P')q*=.8;if(objeto==='widelens')q*=1.1;
-  return Math.min(1,Math.floor(q)/100)
+  // El juego junta los aumentos en fracciones de 4096 y redondea así
+  let f=4096;const por=n=>f=f*n+2048>>12;
+  if(habilidad==='compoundeyes')por(5325);if(habilidad==='victorystar')por(4506);if(habilidad==='hustle'&&m.c==='P')por(3277);if(objeto==='widelens')por(4505);
+  return Math.min(1,Math.trunc((q*f+2047)/4096)/100)
  }
  const todas=L=>L.reduce((a,p)=>a*p,1),alguna=L=>1-L.reduce((a,p)=>a*(1-p),1),repite=(p,n)=>Array(n).fill(p);
  const pct=p=>p>0&&p<.0005?'<0,1\u00a0%':(100*p).toLocaleString('es-ES',{maximumFractionDigits:1})+'\u00a0%';
@@ -20,7 +22,7 @@ const Azar=(()=>{
 
  function pinta(c,K){
   const {U,D,cur,forma,ha,esc,mov,fx,nomx}=K,E=U.azar??={clima:'',l:[90,85,'',''],modo:'todas'},eq=cur()?.mons||[];
-  const filas=eq.flatMap(x=>x.m.filter(k=>k&&D.moves[k].q).map(k=>({x,k,p:precision(k,D.moves[k],{habilidad:ha(x),objeto:x.i,clima:E.clima})}))),riesgo=filas.filter(f=>f.p!==null&&f.p<1).sort((a,b)=>a.p-b.p),media=filas.length?filas.reduce((a,f)=>a+(f.p??1),0)/filas.length:null;
+  const filas=eq.flatMap(x=>x.m.filter(k=>k&&D.moves[k].q).map(k=>({x,k,p:precision(k,D.moves[k],{habilidad:ha(x),objeto:x.i,clima:E.clima,tipos:forma(x).t})}))),riesgo=filas.filter(f=>f.p!==null&&f.p<1).sort((a,b)=>a.p-b.p),media=filas.length?filas.reduce((a,f)=>a+(f.p??1),0)/filas.length:null;
   const crit=[1,2,3,4,5].map(n=>[turno(n),alguna(repite(1/24,n)),alguna(repite(1/24,n*2)),alguna(repite(1/24,n*4))]);
   c.innerHTML=`<div><h2>Probabilidades</h2><p>Cuánto depende tu equipo de la suerte y las reglas de azar de Champions.</p></div>
   <section class="box"><h3>La precisión de tu equipo</h3>${filas.length?`<p class="mediaAz"><b data-nt>${pct(media)}</b> <span>de acierto medio entre todos tus movimientos.</span></p>
@@ -37,7 +39,7 @@ const Azar=(()=>{
   ${caja('Paralizado',tabla(['En','Pierde alguno','Ataca en todos'],[1,2,3,4].map(n=>[turno(n),alguna(repite(1/8,n)),(7/8)**n])),'Cada turno tiene 1 entre 8 de no moverse. Su velocidad baja a la mitad.')}
   ${caja('Congelado',tabla(['','Sigue congelado','Ya se ha librado'],[['Primer turno',.75,.25],['Segundo turno',.5625,.4375],['Tercer turno',0,1]]),'En el tercer turno se descongela seguro.')}
   ${caja('Confuso',tabla(['','Sigue confuso','Ya se ha librado'],[1,2,3,4,5].map(n=>[['Primer turno','Segundo turno','Tercer turno','Cuarto turno','Quinto turno'][n-1],1-(n-1)/4,(n-1)/4])),'Mientras dura, cada turno tiene un 33 % de golpearse.')}
-  ${caja('De 2 a 5 golpes',tabla(['Golpes','Justo esos','Esos o más'],[[2,.35,1],[3,.35,.65],[4,.15,.3],[5,.15,.15]]),'Encadenado siempre da 5. Con Dado Trucado, 4 o 5.')}
+  ${caja('De 2 a 5 golpes',tabla(['Golpes','Justo esos','Esos o más'],[[2,.35,1],[3,.35,.65],[4,.15,.3],[5,.15,.15]]),'Encadenado siempre da 5.')}
   </div>`;
   const cuenta=()=>{const L=E.l.filter(v=>v!==''&&Number.isFinite(+v)).map(v=>Math.max(0,Math.min(100,+v))/100);c.querySelector('#az-r').textContent=L.length?pct((E.modo==='todas'?todas:alguna)(L)):'—'};
   cuenta();

@@ -5536,7 +5536,6 @@
  "De {} a {} golpes": "{}～{}回攻撃",
  "Justo esos": "ちょうど",
  "Esos o más": "それ以上",
- "Encadenado siempre da {}. Con Dado Trucado, {} o {}.": "スキルリンクは必ず{}回。いかさまダイスは{}回か{}回。",
  "Los demás van con": "ほかのポケモンの状態",
  "Su velocidad normal": "通常のすばやさ",
  "−{} (Viento Hielo)": "−{}（こごえるかぜ）",
@@ -5550,5 +5549,8 @@
  "de los rivales": "（相手）",
  "Copiar cálculos": "計算をコピー",
  "Cálculos copiados": "計算をコピーしました",
- "Ningún rival de la lista se llama así.": "その名前の相手はリストにいません。"
+ "Ningún rival de la lista se llama así.": "その名前の相手はリストにいません。",
+ "Encadenado siempre da {}.": "スキルリンクは必ず{}回。",
+ "Sin clima": "天候なし",
+ "Parálisis": "まひ"
 }

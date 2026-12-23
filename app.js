@@ -2698,7 +2698,7 @@ const cabDano=()=>`<div class="row cab2"><h2 class="x">Calculadora de daño</h2>
 function enlazaCab(c){
  $$('[data-modod]',c).forEach(b=>b.onclick=()=>{U.modoD=b.dataset.modod;ls.s('modoDano',U.modoD);dano();$(`[data-modod="${U.modoD}"]`).focus({preventScroll:true})});
  $('#d-ia7').onclick=()=>{U.desdeDano7=true;ir('ia')};
- $('#d-re').onclick=()=>{Object.assign(U,{a:null,b:null,d:null,mv:null,mb:null,f2:null,det:'',pregunta:'',consulta:false});if(U.muchos)U.muchos.mv=-1,U.muchos.sel=null;const y=scrollY;dano();scrollTo(0,y)}
+ $('#d-re').onclick=()=>{Object.assign(U,{a:null,b:null,d:null,mv:null,mb:null,f2:null,det:'',pregunta:'',consulta:false});if(U.muchos)Object.assign(U.muchos,{mv:-1,sel:null,bo:null,q:''});const y=scrollY;dano();scrollTo(0,y)}
 }
 
 function dano(){const c=$('#da');if(!U.a){U.a=deMon(opMon()[hoy*3%20].v)}if(!U.d)U.d=deMon(opMon().map(o=>o.v).filter(v=>v!==U.a.s)[(hoy*5+2)%20]);const f=U.f2??={w:'',t:'',A:lado(),B:lado()};f.A2??=lado();f.R??=lado();

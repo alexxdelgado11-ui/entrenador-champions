@@ -5536,7 +5536,6 @@
  "De {} a {} golpes": "Da {} a {} colpi",
  "Justo esos": "Esattamente",
  "Esos o más": "Almeno",
- "Encadenado siempre da {}. Con Dado Trucado, {} o {}.": "Abillegame ne dà sempre {}. Con il Dado Truccato, {} o {}.",
  "Los demás van con": "Gli altri hanno",
  "Su velocidad normal": "La loro Velocità normale",
  "−{} (Viento Hielo)": "−{} (Ventogelato)",
@@ -5550,5 +5549,8 @@
  "de los rivales": "degli avversari",
  "Copiar cálculos": "Copia i calcoli",
  "Cálculos copiados": "Calcoli copiati",
- "Ningún rival de la lista se llama así.": "Nessun avversario della lista si chiama così."
+ "Ningún rival de la lista se llama así.": "Nessun avversario della lista si chiama così.",
+ "Encadenado siempre da {}.": "Abillegame ne dà sempre {}.",
+ "Sin clima": "Nessun meteo",
+ "Parálisis": "Paralisi"
 }

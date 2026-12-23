@@ -5536,7 +5536,6 @@
  "De {} a {} golpes": "{} 至 {} 次攻擊",
  "Justo esos": "剛好",
  "Esos o más": "至少",
- "Encadenado siempre da {}. Con Dado Trucado, {} o {}.": "連續攻擊特性必定 {} 次；作弊骰子為 {} 或 {} 次。",
  "Los demás van con": "其他寶可夢的狀態",
  "Su velocidad normal": "一般速度",
  "−{} (Viento Hielo)": "−{}（冰凍之風）",
@@ -5550,5 +5549,8 @@
  "de los rivales": "（對手）",
  "Copiar cálculos": "複製計算結果",
  "Cálculos copiados": "已複製計算結果",
- "Ningún rival de la lista se llama así.": "清單中沒有這個名稱的對手。"
+ "Ningún rival de la lista se llama así.": "清單中沒有這個名稱的對手。",
+ "Encadenado siempre da {}.": "連續攻擊特性必定 {} 次。",
+ "Sin clima": "無天氣",
+ "Parálisis": "麻痺"
 }
