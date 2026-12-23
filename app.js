@@ -1059,11 +1059,7 @@ const mis=async()=>{const l=(await combates8()).filter(f=>f.team===cur()?.id);if
 const ANUN=()=>NV.anuncios?'<aside class="anu" aria-label="Publicidad"><small>Publicidad</small></aside>':'';
 const canalH=n=>{const c=(NV.canales||[]).find(x=>nk(x.nombre)===nk(n));return c?.enlace?`<a href="${esc(c.enlace)}" target="_blank" rel="noopener" data-nt>${esc(n)}</a>`:`<span data-nt>${esc(n)}</span>`};
 const txe=(o,k)=>LG==='es'?o[k]:o[k+'_en']||o[k];
-function miniatura9(v){
- let u;try{u=new URL(v.enlace)}catch{return ''}
- const id=u.hostname==='youtu.be'?u.pathname.slice(1):/(^|\.)youtube\.com$/.test(u.hostname)?u.searchParams.get('v')||u.pathname.match(/^\/(?:shorts|live|embed)\/([^/]+)/)?.[1]:'';
- return /^[a-zA-Z0-9_-]{11}$/.test(id)?imagen('mini9',['https://i.ytimg.com/vi/'+id+'/mqdefault.jpg','https://i.ytimg.com/vi/'+id+'/hqdefault.jpg'],' loading="lazy" referrerpolicy="no-referrer"'):''
-}
+function miniatura9(v,grande){const id=idYT(v),L=['mqdefault','hqdefault'].map(k=>'https://i.ytimg.com/vi/'+id+'/'+k+'.jpg');return id?imagen('mini9',grande?L.reverse():L,' loading="lazy" referrerpolicy="no-referrer"'):''}
 const enlacesVideo=v=>(v.equipos||[]).map(e=>`<a class="bt" href="#eq-${esc(e.id)}">Ver equipo · <span data-nt>${esc(e.codigo||e.autor)}</span></a>`).join('');
 const vidH=v=>`<article class="box vi"><a class="vl" href="${esc(v.enlace)}" target="_blank" rel="noopener"><span class="foto9">${miniatura9(v)}<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="38"/><path d="M32 24l26 16-26 16z"/></svg></span><b data-nt>${esc(txe(v,'titulo'))}</b></a><span class="row">${v.pais?paisT(v.pais):''}<small>${canalH(v.canal)} · ${v.fecha?`<span data-nt>${fd(v.fecha)}</span>`:'<span>Fecha pendiente</span>'}${v.idioma?` · <span>En ${esc(v.idioma)}</span>`:''}</small></span>${enlacesVideo(v)}</article>`;
 const nomT=n=>LG==='es'?n.split(' / ')[0]:n.split(' / ').pop();
@@ -2113,7 +2109,7 @@ function entraFicha(id){
 addEventListener('popstate',e=>{
  if(!arrancada)return;
  const id=e.state?.ficha,d=$('#dlg');
- if(id){if(d.open)return;if(/^to:/.test(id)){if(U.tab==='torneos')fichaTorneo(id.slice(3));return}buscaEquipo(id,()=>{if(history.state?.ficha===id&&!d.open)verEq(id)})}
+ if(id){if(d.open)return;if(/^to:/.test(id)){if(U.tab==='torneos')fichaTorneo(id.slice(3));return}if(/^vi:/.test(id)){if(U.tab==='torneos')verVideo(id.slice(3));return}buscaEquipo(id,()=>{if(history.state?.ficha===id&&!d.open)verEq(id)})}
  else if(d.open&&!/^#eq-/.test(location.hash))$$('dialog[open]').forEach(x=>x.close())   // también la hoja de torneo, si está encima
 });
 // ---------- novedades ----------
@@ -2324,7 +2320,63 @@ function calendario(c){
 }
 const nota=n=>`<a class="box no" href="${esc(n.enlace)}" target="_blank" rel="noopener"><span class="row">${paisT(n.pais)}<small data-nt>${n.fecha?fd(n.fecha)+' · ':''}${esc(n.fuente||'')}</small></span><h3 data-nt>${esc(txe(n,'titulo'))}</h3><p data-nt>${esc(txe(n,'texto'))}</p></a>`;
 function noticias(c){const L=NOT.filter(n=>dePais(n.pais,U.pa));c.innerHTML=`<div><h2>Noticias</h2><p class="mut">Abre una noticia para leerla completa.</p></div>${selPais(NOT,'n-pa')}<div class="grid">${L.slice(0,U.nt?999:6).map(nota).join('')||'<div class="box vacio"><h3>Sin noticias de este país por ahora</h3><p>Prueba con «Todos los países».</p></div>'}</div>${L.length>6&&!U.nt?'<button class="mas" id="n-m">Ver más</button>':''}<small><span>Actualizado el</span> <span data-nt>${fd(M.rev)}</span>.</small>`;ponPais(c,'n-pa',noticias);if($('#n-m'))$('#n-m').onclick=()=>{U.nt=1;noticias(c)}}
-function videos(c){const L=VID.filter(v=>dePais(v.pais,U.pa)&&(!U.vc||v.canal===U.vc));c.innerHTML=`<div><h2>Vídeos</h2><p class="mut">El país solo aparece cuando está confirmado.</p></div><div class="dosc">${selPais(VID,'v-pa')}<label>Canal<select id="v-ca"><option value="">Todos</option>${[...new Set(VID.map(v=>v.canal))].map(x=>`<option${U.vc===x?' selected':''} data-nt>${esc(x)}</option>`).join('')}</select></label></div><div class="grid">${L.slice(0,U.vt?999:8).map(vidH).join('')||'<div class="box vacio"><h3>No hay vídeos así todavía</h3><p>Prueba con otro país o canal.</p></div>'}</div>${L.length>8&&!U.vt?'<button class="mas" id="v-m">Ver más</button>':''}<h3>Canales</h3><div class="row">${(NV.canales||[]).map(x=>`<span class="et cn">${canalH(x.nombre)}${x.pais?` ${paisT(x.pais)}`:''}</span>`).join('')}</div>`;ponPais(c,'v-pa',videos);$('#v-ca').onchange=e=>{U.vc=e.target.value;videos(c)};if($('#v-m'))$('#v-m').onclick=()=>{U.vt=1;videos(c)}}
+// ---------- vídeos ----------
+const idYT=v=>{let u;try{u=new URL(v.enlace)}catch{return ''}const id=u.hostname==='youtu.be'?u.pathname.slice(1):/(^|\.)youtube\.com$/.test(u.hostname)?u.searchParams.get('v')||u.pathname.match(/^\/(?:shorts|live|embed)\/([^/]+)/)?.[1]:'';return /^[\w-]{11}$/.test(id||'')?id:''};
+// El idioma va aparte: sobra el «(en español)» del final
+const titV=v=>txe(v,'titulo').replace(/ \((?:en|in) [\p{L} ]+\)$/iu,'');
+const luego9=()=>[].concat(ls.g(clave4('videosLuego'),[])).filter(v=>v?.titulo&&/^https:\/\//.test(v.enlace||''));
+const vidDe=u=>VID.find(v=>v.enlace===u)||luego9().find(v=>v.enlace===u);
+const guardaV=v=>{const L=luego9(),ya=L.some(x=>x.enlace===v.enlace),{titulo,titulo_en,canal,fecha,idioma,enlace}=v;ls.s(clave4('videosLuego'),ya?L.filter(x=>x.enlace!==v.enlace):[{titulo,titulo_en,canal,fecha,idioma,enlace},...L]);toast(ya?'Quitado de tus vídeos guardados':'Guardado para luego en este dispositivo');return !ya};
+const datosV=v=>`<small><span data-nt>${esc(v.canal)}</span>${v.fecha?` · <span data-nt>${fd(v.fecha)}</span>`:''}${v.idioma?` · <span>${esc(v.idioma[0].toUpperCase()+v.idioma.slice(1))}</span>`:''}</small>`;
+const TEMA9={equipos:'Equipos',torneos:'Torneos',guias:'Guías'};
+const vidN=(v,cl='')=>{const u=esc(v.enlace),on=luego9().some(x=>x.enlace===v.enlace);return `<article class="box vn9 ${cl}"><button class="fv9" data-f9="ver:${u}"><span class="foto9">${miniatura9(v,cl)}<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="38"/><path d="M32 24l26 16-26 16z"/></svg></span><b data-nt>${esc(titV(v))}</b></button><div class="dv9">${datosV(v)}<button class="est8" data-f9="luego:${u}" aria-pressed="${on}" aria-label="Guardar para luego" title="Guardar para luego">${on?'★':'☆'}</button></div></article>`};
+// YouTube no se carga hasta que se toca el vídeo, y en su versión sin cookies de seguimiento. Al cerrar se quita y deja de sonar
+function verVideo(u){
+ const v=vidDe(u);if(!v)return;const id=idYT(v),on=luego9().some(x=>x.enlace===u);
+ abre9('videos','vi:'+u,`${cabeza9(esc(titV(v)))}
+ ${id?`<div class="rep9"><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1" title="${esc(titV(v))}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`:''}
+ ${datosV(v)}<div class="row">${enlace9(v.enlace,id?'Abrir en YouTube':'Abrir el vídeo')}<button data-f9="luego">${on?'★ Quitar de guardados':'☆ Guardar para luego'}</button></div><div class="row">${enlacesVideo(v)}</div>`,(f,b)=>{if(f==='luego'){b.textContent=guardaV(v)?'★ Quitar de guardados':'☆ Guardar para luego';if((U.to||'')==='videos')repinta9(listaV,$('#to2'))}})
+}
+const filtV=()=>U.v9??={q:'',idi:'',canal:'',tema:'',mas:0};
+function filtraV(){
+ const F=filtV(),pa=pais9(VID),q=nk(F.q).trim().split(/\s+/).filter(Boolean),c=nk(F.canal).trim();
+ return VID.filter(v=>dePais(v.pais,pa)&&(!F.idi||v.idioma===F.idi)&&(!c||nk(v.canal).includes(c))&&(!F.tema||LoNuevo.tema(v)===F.tema)&&(!q.length||(t=>q.every(x=>t.includes(x)))(nk(v.titulo,v.titulo_en||'',v.canal))))
+}
+function listaV(){
+ const z=$('#listaV'),F=filtV(),pa=pais9(VID),hay=!!(F.q.trim()||F.idi||F.canal.trim()||F.tema||pa),L=filtraV(),g=luego9(),r=VID.slice(1);
+ const fila=(t,A,f='')=>A.length?`<section class="gr9 on"><div class="row"><h3 class="x">${t}</h3>${f}</div><div class="fila9 fv8">${A.map(v=>vidN(v)).join('')}</div></section>`:'';
+ z.innerHTML=hay?`<div class="cuen9"><p role="status">${L.length===1?'<b>1 vídeo</b>':`<b>${L.length} vídeos</b>`}</p><button data-f9="limpia">Quitar filtros</button></div>
+ <div class="rej9">${L.slice(0,F.mas?999:12).map(v=>vidN(v)).join('')}</div>${L.length>12&&!F.mas?`<button class="mas" data-f9="mas">Ver los ${L.length} vídeos</button>`:''}
+ ${L.length?'':'<div class="box vacio"><h3>No hay vídeos así todavía</h3><p>Prueba con otra palabra o quita algún filtro.</p><button class="go" data-f9="limpia">Ver todos los vídeos</button></div>'}`
+ :`${fila('Guardados para luego',g)}${fila('Últimos',r.slice(0,10))}${fila('En español',r.filter(v=>v.idioma==='español').slice(0,10),'<button data-f9="idi:español">Ver todos</button>')}
+ <section class="gr9 on"><h3>Todos los vídeos <small>${VID.length}</small></h3><div class="rej9">${r.slice(10,F.mas?999:22).map(v=>vidN(v)).join('')}</div>${F.mas?'':`<button class="mas" data-f9="mas">Ver más vídeos</button>`}</section>`
+}
+const canal9=c=>`<span class="et cn9">${canalH(c.nombre)}${c.pais?` <small>${Catalogo.bandera(c.pais)||esc(tr(c.pais))}</small>`:''}</span>`;
+function canalesTodos(c){
+ const q=nk($('#cn-q',c).value).trim(),L=LoNuevo.ordenCanales(NV.canales||[],VID).filter(x=>nk(x.nombre).includes(q));
+ $('#cn-l',c).innerHTML=['YouTube','Twitch','Kick',''].map(p=>{const A=L.filter(x=>LoNuevo.plataforma(x.enlace)===p);return A.length?`<h4>${p||'Sin enlace todavía'} <small>${A.length}</small></h4><div class="row">${A.map(canal9).join('')}</div>`:''}).join('')||'<p>No hay ningún canal con ese nombre.</p>'
+}
+function videos(c){
+ const F=filtV(),n=x=>VID.filter(v=>v.idioma===x).length,idi=[...new Set(VID.map(v=>v.idioma).filter(Boolean))].sort((a,b)=>(b==='español')-(a==='español')||n(b)-n(a)),sin=VID.filter(v=>!v.idioma).length,pa=pais9(VID),C=LoNuevo.ordenCanales(NV.canales||[],VID),d=VID[0];
+ c.innerHTML=`<h2>Vídeos</h2>${d?vidN(d,'des9'):''}
+ <div class="bus9"><label><span class="sr9">Buscar vídeos</span><input type="search" id="v-q" placeholder="Título, canal o Pokémon" value="${esc(F.q)}" maxlength="60" autocomplete="off"></label></div>
+ <div class="fila9" role="group" aria-label="Idioma del vídeo">${chip9('idi:','Todos',!F.idi)}${idi.map(x=>chip9('idi:'+x,esc(x[0].toUpperCase()+x.slice(1))+` <small data-nt>${n(x)}</small>`,F.idi===x)).join('')}</div>
+ ${pleg('vmas',`Más filtros${[F.canal.trim(),F.tema,pa].filter(Boolean).length?` (${[F.canal.trim(),F.tema,pa].filter(Boolean).length})`:''}`,`<div class="mas9"><label>Canal<input type="search" id="v-ca" list="v-cl" placeholder="Escribe un canal" value="${esc(F.canal)}" autocomplete="off"><datalist id="v-cl">${[...new Set(VID.map(v=>v.canal))].map(x=>`<option value="${esc(x)}">`).join('')}</datalist></label>${selPais(VID,'v-pa')}<div class="row" role="group" aria-label="Tema">${Object.entries(TEMA9).map(([k,t])=>chip9('tema:'+k,t,F.tema===k)).join('')}</div></div>${sin?`<small>${sin} vídeos no dicen su idioma. Están en «Todos».</small>`:''}`)}
+ <div id="listaV"></div>
+ <section class="gr9 on"><h3>Canales</h3><div class="row">${C.slice(0,8).map(canal9).join('')}</div>${pleg('canT',`Ver todos los canales (${C.length})`,'<label>Buscar un canal<input type="search" id="cn-q" autocomplete="off"></label><div id="cn-l"></div>')}</section>`;
+ listaV();canalesTodos(c);$('#cn-q').oninput=()=>canalesTodos(c);
+ $('#v-q').oninput=e=>{F.q=e.target.value;F.mas=0;listaV()};$('#v-ca').oninput=e=>{F.canal=e.target.value;F.mas=0;listaV()};
+ $('#v-pa').onchange=e=>{U.pa=e.target.value;repinta9(videos,c)};
+ c.onclick=ev=>{
+  const b=ev.target.closest('[data-f9]');if(!b)return;const [f,...r]=b.dataset.f9.split(':'),v=r.join(':');
+  if(f==='ver')return verVideo(v);
+  if(f==='luego'){guardaV(vidDe(v));return repinta9(videos,c)}
+  if(f==='mas'){F.mas=1;return repinta9(listaV,c)}
+  if(f==='idi')F.idi=v;if(f==='tema')F.tema=F.tema===v?'':v;
+  if(f==='limpia'){U.v9=null;U.pa=''}
+  if(U.v9)U.v9.mas=0;repinta9(videos,c)
+ }
+}
 const parejas=()=>{const o={};EQ.filter(e=>!e.arch).forEach(e=>{const n=e.m.map(x=>forma(x).n);n.forEach((a,i)=>n.slice(i+1).forEach(b=>{const k=[a,b].sort().join('|');o[k]=(o[k]||0)+1}))});return Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,8)};
 // ---------- más ----------
 function archivoRegulacion(){
