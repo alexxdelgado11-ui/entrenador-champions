@@ -3,7 +3,7 @@
 const ImagenLector=(()=>{
  // Medidas de la pantalla a 1440 × 810, desde la esquina de cada ficha: 562 × 143, y la siguiente está 601 a la derecha y 163 más abajo
  const AN=562,AL=143,DX=601,DY=163,X0=139,Y0=205;
- const CAMPO={nombre:[56,2,176,38],habilidad:[62,40,262,31],objeto:[62,75,262,31],m0:[370,7,180,30],m1:[370,41,180,30],m2:[370,75,180,30],m3:[370,108,180,30]};
+ const CAMPO={nombre:[56,2,176,38],habilidad:[62,40,262,31],objeto:[62,75,262,31],m0:[370,10,180,28],m1:[370,41,180,30],m2:[370,75,180,30],m3:[370,108,180,30]};
  const NUM=[0,1,2,3,4,5].map(k=>{const y=40+33.7*(k%3),d=k>2?263:0;return {final:[148+d,y,53,27],puntos:[238+d,y,33,27],barra:[205+d,y+13.500],nombre:[64+d,y,86,27]}});
  // Colores de los iconos de tipo del juego
  const TIPO={Normal:0x9FA19F,Fire:0xE62829,Water:0x2980EF,Electric:0xFAC000,Grass:0x3FA129,Ice:0x3DCEF3,Fighting:0xFF8000,Poison:0x9141CB,Ground:0x915121,Flying:0x81B9EF,Psychic:0xEF4179,Bug:0x91A119,Rock:0xAFA981,Ghost:0x704170,Dragon:0x5060E1,Dark:0x624D4E,Steel:0x60A1B8,Fairy:0xEF70EF};
@@ -64,11 +64,12 @@ const ImagenLector=(()=>{
   return new ImageData(o,W,H)
  }
  // Las letras son blancas y el fondo, morado: en el verde es donde más se separan. Salen en negro sobre blanco, con el contraste de cada recorte
- function limpia(I){
+ // «fino» adelgaza los trazos: el chino tiene letras tan apretadas que con todo el contraste se vuelven una mancha
+ function limpia(I,fino=false){
   const {data:d,width:w,height:h}=I,g=new Uint8Array(w*h),H=new Uint32Array(256);for(let i=0;i<g.length;i++){g[i]=d[i*4+1];H[g[i]]++}
   const corte=p=>{let n=0;for(let v=0;v<256;v++){n+=H[v];if(n>=g.length*p)return v}return 255},fondo=corte(.45),luz=corte(.985),r=luz-fondo;
   const c=lienzo(w+24,h+24),x=ctx(c);x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);if(r<28)return {c,vacio:true,contraste:r};
-  for(let i=0;i<g.length;i++){const v=255-Math.max(0,Math.min(255,((g[i]-fondo)/r-.22)*1.55*255));d[i*4]=d[i*4+1]=d[i*4+2]=v}
+  for(let i=0;i<g.length;i++){const q=(g[i]-fondo)/r,v=255-Math.max(0,Math.min(255,(fino?Math.max(0,(q-.3)/.7)**1.5:(q-.22)*1.55)*255));d[i*4]=d[i*4+1]=d[i*4+2]=v}
   x.putImageData(I,12,12);return {c,vacio:false,contraste:r}
  }
  // La pestaña se conoce por las doce barritas que hay entre el valor y los puntos
@@ -97,7 +98,7 @@ const ImagenLector=(()=>{
   const I=P.I??=ctx(c).getImageData(0,0,c.width,c.height),T=P.T,e=Math.max(2.2,Math.min(4,T.escala*2)),fichas=[];P.stats??=esStats(I,T);
   for(let n=0;n<6;n++){
    if(solo&&!solo.includes(n))continue;
-   señal?.throwIfAborted();avisa(n+1);const a=n%2*DX,b=(n>>1)*DY,saca=async([x,y,w,h],num)=>{const z=limpia(trozo(I,T,[a+x,b+y,w,h],num?Math.max(3,e):e));return z.vacio?'':(await lee(z.c,num?'num':idioma)).trim()};
+   señal?.throwIfAborted();avisa(n+1);const a=n%2*DX,b=(n>>1)*DY,saca=async([x,y,w,h],num)=>{const z=limpia(trozo(I,T,[a+x,b+y,w,h],num?Math.max(3,e):e),!num&&idioma==='zh-TW');return z.vacio?'':(await lee(z.c,num?'num':idioma)).trim()};
    const f={n,nombre:await saca(CAMPO.nombre),...iconos(I,T,a,b)};
    if(P.stats){f.final=[];f.puntos=[];for(const k of NUM){señal?.throwIfAborted();f.final.push(cifra(await saca(k.final,1)));f.puntos.push(cifra(await saca(k.puntos,1)))}f.barra=barras(I,T,a,b);Object.assign(f,flechas(I,T,a,b))}
    else{f.habilidad=await saca(CAMPO.habilidad);f.objeto=await saca(CAMPO.objeto);f.movs=[];for(let k=0;k<4;k++){señal?.throwIfAborted();f.movs.push(await saca(CAMPO['m'+k]))}}
@@ -116,7 +117,9 @@ const ImagenLector=(()=>{
   const movs=previas?null:todas.find(P=>!P.stats),stats=todas.find(P=>P.stats);if(previas&&!stats)throw Error('sinstats');if(!previas&&!movs)throw Error('solostats');
   if((movs||stats).T.escala<.3)throw Error('pequena');
   // El chino puede ser tradicional o simplificado: se lee con los dos y luego cuenta lo que mejor encaje
-  const op=l=>({lee:async(z,q)=>{if(q==='num'||q==='id')return texto(z,q);const o=[];for(const m of LEE[l].split(' '))o.push((await texto(z,m)).trim());return o.join('\n')},idioma:l,señal});
+  // Con palabras de dos letras el lector a veces no ve ninguna línea y sale vacío: entonces se le pide que lea sin buscarla
+  const una=async(z,m)=>(await texto(z,m)).trim()||(await texto(z,m,true)).trim();
+  const op=l=>({lee:async(z,q)=>{if(q==='num'||q==='id')return una(z,q);const o=[];for(const m of LEE[l].split(' '))o.push(await una(z,m));return o.join('\n')},idioma:l,señal});
   // El idioma: primero el lector de letras latinas; si no sale nada que exista, los demás de uno en uno
   let l=idioma,duda=false;
   if(!l){let mejor={p:0};avisa({paso:'idioma'});
@@ -125,7 +128,7 @@ const ImagenLector=(()=>{
    if(mejor.p<.35)throw Error('borrosa');l=mejor.l;duda=!!mejor.duda||mejor.p<.6}
   const total=stats&&movs?12:6,m=movs&&await extrae(movs.c,movs,{...op(l),avisa:n=>avisa({paso:'movs',n,total})}),s=stats&&await extrae(stats.c,stats,{...op(l),avisa:n=>avisa({paso:'stats',n,total})});
   // Lo que no ha quedado claro se lee otra vez a otro tamaño. Las dos lecturas cuentan
-  const otra=async(P,n,campo,e,q)=>{señal?.throwIfAborted();const [x,y,w,h]=campo,z=limpia(trozo(P.I,P.T,[n%2*DX+x,(n>>1)*DY+y,w,h],e));return z.vacio?'':(await op(l).lee(z.c,q||l)).trim()},TAM=[P=>Math.max(3.2,P.T.escala*2.8),P=>Math.max(1.7,Math.min(2.6,P.T.escala*1.5))];
+  const otra=async(P,n,campo,e,q)=>{señal?.throwIfAborted();const [x,y,w,h]=campo,z=limpia(trozo(P.I,P.T,[n%2*DX+x,(n>>1)*DY+y,w,h],e),!q&&l==='zh-TW');return z.vacio?'':(await op(l).lee(z.c,q||l)).trim()},TAM=[P=>Math.max(3.2,P.T.escala*2.8),P=>Math.max(1.7,Math.min(2.6,P.T.escala*1.5))];
   const DE={s:'nombre',a:'habilidad',i:'objeto'};avisa({paso:'repaso'});
   let fichas=previas||[];if(m)for(const f of m.fichas){let r=I.ficha(f,l);
    for(const t of TAM){const mal=[...r.faltan,...r.dudas];if(!mal.length)break;

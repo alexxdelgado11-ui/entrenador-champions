@@ -16,9 +16,10 @@ const ImagenEquipo=(()=>{
   const muestra=html=>{z.innerHTML=html;if(!d.open)d.showModal()};
   const cab=(t,extra='')=>`<div class="hd"><div class="row"><h3 class="x">${t}</h3>${extra}<button id="im-c">Cerrar</button></div></div>`;
 
-  async function texto(c,l){
+  async function texto(c,l,suelta){
    const w=await(letras[l]??=(async()=>{const w=await K.lectorLetras(l==='num'||l==='id'?'eng':l);await w.setParameters({tessedit_pageseg_mode:'7',tessedit_char_whitelist:l==='num'?'0123456789':''});return w})().catch(e=>{delete letras[l];throw e?.name==='AbortError'?e:Error('red')}));
-   control?.signal.throwIfAborted();return (await w.recognize(c)).data.text
+   control?.signal.throwIfAborted();if(!suelta)return (await w.recognize(c)).data.text;
+   await w.setParameters({tessedit_pageseg_mode:'13'});try{return (await w.recognize(c)).data.text}finally{await w.setParameters({tessedit_pageseg_mode:'7'})}
   }
   // Los nombres en todos los idiomas del juego. El español sale de los datos originales, porque la página cambia los suyos al idioma elegido
   async function nombres(){
@@ -73,7 +74,7 @@ const ImagenEquipo=(()=>{
    if(E){if(error)K.toast(error[0]);pinta()}else{imagenes=error===FALLO.solostats?im:[];inicio(error)}
   }
   // p y n quedan en la ficha; las dudas de los puntos se juntan en una sola
-  function ponPuntos(f,r){const q=r.puntos;f.stats=r.stats;f.sug=f.sug?.filter(k=>k!=='p'&&k!=='n');f.p=q?.p?q.p.map(v=>v??0):null;f.n=q?.n||'';f.dudas=f.dudas.filter(k=>k!=='p'&&k!=='n');if(q?.dudas.some(k=>k[0]==='p')||f.dudas.includes('stats'))f.dudas.push('p');if(q?.n&&q.dudas.includes('n'))f.dudas.push('n');f.dudas=f.dudas.filter(k=>k!=='stats')}
+  function ponPuntos(f,r){const q=r.puntos;f.stats=r.stats;f.sug=f.sug?.filter(k=>k!=='p'&&k!=='n');f.p=q?.p?q.p.map(v=>v??0):null;f.n=q?.n||'';f.dudas=f.dudas.filter(k=>k!=='p'&&k!=='n');if(q?.dudas.some(k=>k[0]==='p')||r.dudas.includes('stats'))f.dudas.push('p');if(q?.n&&q.dudas.includes('n'))f.dudas.push('n');f.dudas=f.dudas.filter(k=>k!=='stats')}
 
   // ---------- 3. Revisar ----------
   const CLAVES=['s','i','a','n','m0','m1','m2','m3','p'],valor=(f,k)=>k[0]==='m'?f.m[k[1]]:f[k];
