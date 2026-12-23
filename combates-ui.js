@@ -2143,7 +2143,9 @@ const VistaArena = (() => {
       const z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1
       // En el ordenador el menú es una columna a la izquierda: no quita alto
       const arriba = st && ['fixed', 'sticky'].includes(st.position) && st.display !== 'none' && nav.offsetWidth > nav.offsetHeight ? (parseFloat(st.top) || 0) + nav.offsetHeight + 10 : 10
-      p.style.setProperty('--ar-alto', Math.max(520, Math.min(p.offsetWidth * 0.56, Math.floor(innerHeight / z - arriba - 14))) + 'px')
+      // El campo guarda su proporción. Al elegir equipo no hay campo: se usa el alto libre, y como poco el que piden las seis tarjetas.
+      const libre = Math.floor(innerHeight / z - arriba - 14)
+      p.style.setProperty('--ar-alto', ($('.ar-en-seleccion') ? Math.max(660 + ($('.ar-tutor', p)?.offsetHeight || 0), Math.min(820, libre)) : Math.max(520, Math.min(p.offsetWidth * 0.56, libre))) + 'px')
       // La primera vez que se ve un combate, se coloca entero en pantalla. Después ya no se mueve.
       if (vistaClave !== p.dataset.clave) requestAnimationFrame(() => scrollTo({ top: Math.max(0, p.getBoundingClientRect().top + scrollY - arriba * z), behavior: 'instant' }))
     }

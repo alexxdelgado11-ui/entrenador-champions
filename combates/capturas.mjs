@@ -56,6 +56,8 @@ async function recorrido(medida) {
   await p.locator('[data-accion=entrar]').click()
   await p.locator('[data-accion=elegir]').first().waitFor()
   await foto('seleccion')
+  const baja = await p.locator('.ar-e4').evaluateAll((l) => Math.min(...l.map((x) => x.offsetHeight)))
+  if (baja < 60) errores.push(`${medida}: las tarjetas para elegir miden solo ${baja} px de alto`)
   for (const k of [0, 1, 2, 3]) await p.locator('[data-accion=elegir]').nth(k).click()
   await p.locator('.ar-juego [data-accion=confirmar]').click()
   for (let turno = 1; turno <= 3; turno++) {

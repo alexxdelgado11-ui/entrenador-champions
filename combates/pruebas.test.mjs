@@ -322,6 +322,25 @@ test('los pasos del turno llevan la escena de antes a la de después, para los d
     }
   }
 })
+test('Empapar a un Zoroark disfrazado enseña el tipo Agua a los dos', () => {
+  // Zoroark entra con el aspecto del último de los cuatro elegidos. Según quién esté al lado, Empapar puede fallar: se repite hasta que da.
+  const quien = Object.keys(criaturas).find((n) => criaturas[n].movimientos.includes('Empapar'))
+  const de = (nombre, habilidad, movs) => ({ nombre, objeto: '', habilidad, naturaleza: 'Modesta', puntos: [32, 0, 0, 0, 0, 0], movs })
+  let visto = 0
+  for (let k = 0; k < 40 && visto < 3; k++) {
+    const otros = generar().filter((x) => !['Zoroark', quien].includes(x.nombre)).slice(0, 5)
+    const g = crear([[de('Zoroark', 'Ilusión', ['Protección', 'Pulso Umbrío']), ...otros], [de(quien, criaturas[quien].habilidades[0], ['Empapar']), ...otros]], reglas, 0)
+    for (const l of [0, 1]) decidir(g, l, 1, elegir, 1)
+    for (const l of [0, 1]) decidir(g, l, 2, ia(g, l).map((x, i) => (i ? x : { mov: l ? 0 : 1, obj: 0 })), 2)
+    const paso = g.pasos.find((p) => p.l === 0 && p.r !== undefined && /ahora es de tipo/.test(p.t))
+    if (!paso) continue
+    visto++
+    assert.deepEqual(paso.tipos, ['Agua'])
+    assert.match(paso.t, /de tipo Agua$/)
+    for (const yo of [0, 1, -1]) comprobarPasos(g, yo)
+  }
+  assert(visto > 0)
+})
 const mas = [set('Milotic', '', 'Escama Especial', ['Surf', 'Recuperación', 'Rayo Hielo', 'Protección']), set('Raichu', '', 'Electricidad Estática', ['Rayo', 'Onda Trueno', 'Sorpresa', 'Protección'])]
 test('con el mismo Pokémon en los dos lados, cada golpe y cada cambio van a su puesto', () => {
   const chomp = set('Garchomp', '', 'Piel Tosca', ['Danza Espada', 'Garra Dragón', 'Terremoto', 'Protección'], 'Alegre')

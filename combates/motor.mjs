@@ -168,11 +168,13 @@ const efectos = (p) => [...new Set(Object.keys(p.volatiles).filter((k) => VOLATI
 function aspecto(p, disfraz = true) {
   // El disfraz no cambia aunque el imitado se transforme a su lado.
   const e = (disfraz && p.illusion?.baseSpecies) || p.species
+  // Si le cambian el tipo (Empapar…), Showdown lo anuncia a todos: el disfraz ya no lo tapa.
+  const cambiado = p.types.join() !== p.species.types.join()
   return {
     especie: ES.esp[e.name] || e.name,
     especieId: e.name,
     // Respiro quita el tipo Volador solo mientras dura el turno y sin avisar: no se enseña.
-    tipos: (disfraz && p.illusion ? p.illusion.baseSpecies.types : p.volatiles.roost ? p.types : p.getTypes(true)).filter((y) => y !== '???').map((y) => TIPO[y] || y),
+    tipos: (disfraz && p.illusion && !cambiado ? p.illusion.baseSpecies.types : p.volatiles.roost ? p.types : p.getTypes(true)).filter((y) => y !== '???').map((y) => TIPO[y] || y),
     altura: e.heightm,
     sexo: ((disfraz && p.illusion) || p).gender,
     vida: porcentaje(p.hp, p.maxhp),

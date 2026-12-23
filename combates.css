@@ -5053,3 +5053,35 @@ html[data-modo='dark'] #arena .ar-ord[aria-pressed='true'] {
 html:not([lang='es']) #arena .ar-barras > span {
   grid-template-columns: 7.2em minmax(0, 1fr) 2.6em;
 }
+/* Al elegir equipo: aire a los lados y, en pantallas bajas, el dibujo al lado del nombre para que no se encoja. */
+@media (min-width: 980px) and (max-width: 1240px) and (min-height: 521px) {
+  #arena .ar-vs {
+    padding-inline: 14px;
+    box-sizing: border-box;
+  }
+}
+@media (min-width: 980px) and (min-height: 521px) and (max-height: 720px) {
+  #arena .ar-e4-b {
+    grid-template: minmax(0, 1fr) 19px 22px minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.2fr);
+    justify-items: start;
+    column-gap: 12px;
+  }
+  #arena .ar-e4-b .ar-mini {
+    grid-area: 1 / 1 / -1 / 2;
+    justify-self: end;
+    height: 64px;
+    width: 72px;
+    align-self: center;
+  }
+  #arena .ar-e4-b b {
+    grid-area: 2 / 2;
+    text-align: left;
+  }
+  #arena .ar-e4-b .ar-tipos {
+    grid-area: 3 / 2;
+  }
+  #arena .ar-e4-b .ar-e4-r {
+    grid-area: 4 / 2;
+    align-self: start;
+  }
+}
