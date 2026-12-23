@@ -1,0 +1,32 @@
+/* Importar un equipo desde una imagen. Se carga solo al usarlo */
+#dlg:has(.impIm){width:min(560px,calc(100vw - 16px));max-width:none}
+#dlg:has(.fichasIm){width:min(1080px,calc(100vw - 16px));max-height:95dvh}
+.impIm{display:grid;gap:12px;min-width:0}.impIm>*{min-width:0}.impIm p{margin:0}
+.impIm small{font-size:max(13px,var(--t13))}
+.sueltaIm{display:grid;gap:10px;justify-items:center;text-align:center;padding:18px 14px;border:2px dashed var(--pri);border-radius:18px;background:var(--soft)}
+.sueltaIm.encima{background:var(--chip);border-style:solid}
+.impIm label.bt{position:relative;display:inline-grid;place-items:center;min-height:48px;padding:10px 22px;border-radius:99px;background:var(--chip);color:var(--ink);font-weight:700;cursor:pointer;overflow:hidden}
+.impIm label.bt.go{background:var(--lima);color:#1b0a3d;font-weight:800}
+.impIm label.bt input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0}
+.impIm label.bt:focus-within{outline:3px solid var(--pri);outline-offset:2px}
+.ejIm{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ejIm figure{margin:0;display:grid;gap:6px;align-content:start}.ejIm svg{width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
+.ejIm figcaption{display:grid;gap:1px;font-size:max(14px,var(--t13));line-height:1.25}
+.avisoIm{border:2px solid var(--mal)}
+.leeIm{justify-items:center;text-align:center}.leeIm canvas{max-width:100%;max-height:34dvh;width:auto;height:auto;border-radius:12px;opacity:.75}.leeIm progress{width:100%;height:12px;accent-color:var(--pri)}
+/* Dudoso: amarillo. Sin leer: borde de rayas. Sugerido: morado, con ≈ delante */
+.impIm{--duda:light-dark(#ffe9a3,#5c4400);--dudaL:light-dark(#b07a00,#ffcf4d)}
+.resIm{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}.resIm :is(.duda,.falta,.bien){padding:4px 10px;border-radius:99px;font-weight:700}
+.resIm .duda{background:var(--duda);border:2px solid var(--dudaL)}.resIm .falta{border:2px dashed var(--mal)}.resIm .bien{background:var(--lima);color:#1b0a3d}
+.fichasIm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:12px}
+.fichaIm{display:grid;gap:6px;align-content:start;min-width:0;padding:10px;border:1px solid var(--line);border-radius:18px;background:var(--soft)}
+.fotoIm{display:grid;gap:4px}.fotoIm canvas{width:100%;height:auto;border-radius:10px}
+.cabIm{display:flex;gap:6px;align-items:center}.cabIm .datoIm{flex:1}.cabIm .lk{flex:none;min-height:44px}
+.datosIm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.dosIm{grid-template-columns:repeat(2,minmax(0,1fr))}
+#dlg .datoIm{display:flex;align-items:center;justify-content:flex-start;gap:6px;min-width:0;min-height:44px;width:100%;padding:5px 9px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);text-align:left;line-height:1.2;font-size:max(14px,var(--t13));font-weight:600;overflow-wrap:anywhere}
+#dlg .cabIm .datoIm{font-size:17px;font-weight:800}
+#dlg .datoIm.duda,#im-id.duda{background:var(--duda);border:2px solid var(--dudaL)}
+#dlg .datoIm.falta{border:2px dashed var(--mal);background:none}
+#dlg .datoIm.sug{border:2px solid var(--pri);background:var(--chip)}
+.pieIm{position:sticky;bottom:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;padding:10px 0 4px;background:var(--page);z-index:1}#dlg .pieIm .go{margin:0}
+@media(pointer:coarse){.soloRaton{display:none}}
+@media(max-width:420px){.fichasIm .datosIm:not(.dosIm){grid-template-columns:repeat(2,minmax(0,1fr))}.datosIm:not(.dosIm) .datoIm:nth-child(3){grid-column:1/-1}}

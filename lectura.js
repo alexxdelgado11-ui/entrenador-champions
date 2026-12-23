@@ -1,3 +1,13 @@
+// El lector de letras (Tesseract) se descarga la primera vez que hace falta, y es el mismo para OBS, las grabaciones y las capturas de equipos.
+const TESSERACT='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/';let tesseractPedido=null;
+function cargaTesseract(){
+ return tesseractPedido??=new Promise((ok,mal)=>{
+  if(window.Tesseract)return ok();
+  const s=document.createElement('script');s.src=TESSERACT+'tesseract.min.js';s.onload=ok;s.onerror=()=>{s.remove();mal(Error('red'))};document.head.append(s)
+ }).then(()=>{window.Tesseract??=window.exports?.Tesseract},e=>{tesseractPedido=null;throw e})   // la calculadora deja un «exports» en la página y la librería se guarda ahí
+}
+const lectorLetras=async l=>{await cargaTesseract();return Tesseract.createWorker(l,1,{workerPath:TESSERACT+'worker.min.js'})};
+
 // Los fotogramas se procesan en el navegador. Solo se comparten los cambios del panel.
 function lectorOBS({get,nombres,ataques,aplicar}){
  const video=get('lectura'),mensaje=get('avisoLectura'),boton=get('capturar');
@@ -22,14 +32,9 @@ function lectorOBS({get,nombres,ataques,aplicar}){
    turno.stream=stream;stream.getVideoTracks()[0].onended=()=>{if(sesion===turno)parar()};
    video.hidden=false;video.srcObject=stream;await video.play();
    mensaje.textContent='Preparando el lector de texto…';
-   if(!window.Tesseract)await new Promise((ok,fallo)=>{
-    const script=document.createElement('script');
-    script.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
-    script.onload=ok;script.onerror=fallo;document.head.append(script)
-   });
-   window.Tesseract??=window.exports?.Tesseract;
+   await cargaTesseract();
    if(sesion!==turno)return;
-   const worker=await Tesseract.createWorker('spa',1,{workerPath:'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js'});
+   const worker=await lectorLetras('spa');
    if(sesion!==turno){worker.terminate();return}
    turno.worker=worker;await worker.setParameters({tessedit_pageseg_mode:'11'});
    const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');

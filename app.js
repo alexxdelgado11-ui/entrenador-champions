@@ -46,7 +46,7 @@ new MutationObserver(L=>{if(LG==='es')return;for(const m of L){if(m.type==='char
 let cambioIdioma=0;
 async function idioma(l,ini){const turno=++cambioIdioma;const x=extraL[l];if(l!=='es'&&!x&&!IDI.some(i=>i[0]===l))l='es';
  ORI??={e:D.mons.map(m=>m.e),M:Object.fromEntries(Object.entries(D.moves).map(([k,v])=>[k,[v.e,v.d]])),I:Object.fromEntries(Object.entries(D.items).map(([k,v])=>[k,[v.e,v.d]])),A:Object.fromEntries(Object.entries(D.abil).map(([k,v])=>[k,[v.e,v.d]])),T:Object.fromEntries(Object.entries(TY).map(([k,v])=>[k,v[0]])),N:Object.fromEntries(Object.entries(NT).map(([k,v])=>[k,v[0]])),K:[...KE]};
- let d={},n=null,dc={};if(l!=='es')try{const nf=x?'en':l;[dc,d,n]=await Promise.all([x?{}:fetch('juego/combates-'+l+'.json?v=4').then(r=>r.ok?r.json():{}).catch(()=>({})),x?x.d:fetch('juego/'+l+'.json?v=movil1').then(r=>r.json()),fetch('juego/nombres-'+nf+'.json').then(r=>r.json())])}catch{l='es';d={};n=null}
+ let d={},n=null,dc={};if(l!=='es')try{const nf=x?'en':l;[dc,d,n]=await Promise.all([x?{}:fetch('juego/combates-'+l+'.json?v=4').then(r=>r.ok?r.json():{}).catch(()=>({})),x?x.d:fetch('juego/'+l+'.json?v=imagen1').then(r=>r.json()),fetch('juego/nombres-'+nf+'.json').then(r=>r.json())])}catch{l='es';d={};n=null}
  if(turno!==cambioIdioma)return;
  D.mons.forEach((m,i)=>{m.e=n?.P[m.n]||ORI.e[i];m.es=ORI.e[i]});for(const [O,q] of [[D.moves,'M'],[D.items,'I'],[D.abil,'A']])for(const k in O){const v=n?.[q][k]||ORI[q][k];O[k].e=v[0];O[k].d=v[1]||(n?'':ORI[q][k][1]);O[k].es=ORI[q][k][0]}
  const ut=l==='pt-BR'||x;for(const k in TY)TY[k][0]=ut?d[ORI.T[k]]||n.T[k]||k:n?.T[k]||ORI.T[k];for(const k in NT)NT[k][0]=n?.N[k]||ORI.N[k];KE.forEach((_,i)=>KE[i]=ut?d[ORI.K[i]]||n.S[K[i]]||ORI.K[i]:n?.S[K[i]]||ORI.K[i]);
@@ -1195,7 +1195,7 @@ function sinEquipo(c){
  const muestra=M.equipos.find(e=>e.codigo&&e.m.length===6&&e.m.every(x=>x.i&&x.m.filter(Boolean).length===4&&x.p.some(Boolean))),otros=favCom5().length+equiposAnteriores.length;
  c.innerHTML=`<div class="box primerEquipo"><h2>Crea tu primer equipo</h2>
  <button class="go" id="q-n1">Crear equipo</button>
- <div class="grupoEquipo"><button id="q-n2">Copiar uno de la comunidad</button><button id="q-n3">Importar</button><button id="caja4">Mi caja</button>${otros?`<button id="seleccion5">Mis equipos · ${otros}</button>`:''}</div>
+ <div class="grupoEquipo"><button id="q-n2">Copiar uno de la comunidad</button><button id="q-n3">Importar</button><button id="q-img">Importar desde una imagen</button><button id="caja4">Mi caja</button>${otros?`<button id="seleccion5">Mis equipos · ${otros}</button>`:''}</div>
  <details class="pasos6"><summary>Más formas</summary><div class="grupoEquipo"><button id="montar4">Crear con sugerencias</button><button id="idEq">Copiar por ID</button><button id="azarEquipo" class="azar3">Equipo al azar</button><button id="ayudaNuevo">Ayuda</button></div>
  ${muestra?`<button id="ejemploEq"><small>Equipo de la comunidad · ${esc(M.reg)}</small><span class="seisEq">${muestra.m.map(x=>fx(x,60)).join('')}</span><b>Ver ${V_(esc(muestra.nombre))} →</b></button>`:''}</details></div>`;
  if(muestra)$('#ejemploEq').onclick=()=>verEq(muestra.id);
@@ -1238,11 +1238,12 @@ function opcionesEquipo(incluirElegir=true){
  '<button id="idEq">Copiar por ID</button>'+
  '<button id="q-n2">Equipos de la comunidad</button>'+
  '<button id="q-n3">Importar texto o enlace</button>'+
+ '<button id="q-img">Importar desde una imagen</button>'+
  '<button id="azarEquipo" class="azar3">Equipo al azar</button>'
 }
 function conectaOpciones(z){
  const acciones={'q-n1':cero,montar4:()=>nuevoEq('Equipo automático',montar4([])),caja4:miCaja4,idEq:()=>copiaId(),
-  'q-n2':()=>ir('copiar'),'q-n3':importa,azarEquipo:crearAzar,ayudaNuevo:()=>ir('chat')};
+  'q-n2':()=>ir('copiar'),'q-n3':importa,'q-img':()=>importaImagen(),azarEquipo:crearAzar,ayudaNuevo:()=>ir('chat')};
  for(const [id,accion] of Object.entries(acciones)){
   const b=z.querySelector('#'+id);if(!b)continue;
   b.onclick=()=>{
@@ -1258,9 +1259,15 @@ function nuevoD(){
  z.innerHTML='<div class="hd"><div class="row"><h3 class="x">Crear equipo</h3><button id="z-c">Cerrar</button></div></div><div class="inicioEquipo">'+opcionesEquipo()+'</div><button id="ayudaNuevo" class="lk">Pedir ayuda</button>';
  $('#z-c').onclick=()=>d.close();conectaOpciones(z);d.showModal();d.scrollTop=0
 }
-function importa(codigo){codigo=typeof codigo==='string'?codigo:'';const d=$('#dlg');$('#dl').innerHTML=`<div class="hd"><div class="row"><h3 class="x">Pegar un equipo</h3><button id="i-c1">Cerrar</button></div></div>${codigo?`<p>Se guardará con el ID <b data-nt>${codigo}</b>.</p>`:''}${sample&&imgs?'<label>Capturas del equipo en el juego<input type="file" id="i-f" accept="image/*" multiple></label><p class="mut">o</p>':''}<label>Texto o enlace de Showdown o Pokepaste<textarea id="i-t" spellcheck="false" placeholder="Garchomp @ Life Orb&#10;Ability: Rough Skin&#10;…"></textarea></label><button class="go" id="i-g">Importar</button><div id="i-r" role="status"></div>${codigo?'':ayudaSD()}`;if(!codigo)enlazaSD($('#dl'));
- $('#i-c1').onclick=()=>d.close();$('#i-g').onclick=async()=>{const b=$('#i-g'),f=[...($('#i-f')?.files||[])].slice(0,6),tx=$('#i-t').value.trim();b.disabled=true;let titulo='';try{let r={L:[],fuera:[],raros:[]};if(/[#&?]e=/.test(tx)){const t=descodifica(tx.slice(tx.indexOf('e=')));r.L=t?.mons||[]}else if(Showdown.enlace(tx)){b.textContent='Leyendo…';$('#i-r').textContent=Showdown.enlace(tx).de==='showdown'?'La primera vez puede tardar un minuto.':'';const e=await bajaSD(tx);titulo=e.nombre;r=leeSD(e.texto)}else if(tx){const L=codigo?[]:Showdown.lee(tx,habSD);if(L.length>1){varios(L);return}if(L.length){titulo=L[0].nombre;r=leeSD(L[0].texto)}else r=leeSD(tx)}else if(f.length){b.textContent='Leyendo…';const pics=[];for(const x of f)pics.push(await reduce(x));const q=await ia(`Son capturas de un equipo en Pokémon Champions, en español u otro idioma. Lee cada Pokémon. JSON: {"equipo":[${SETJ}]}. Deja vacío lo que no se vea; no lo inventes. Si no se ven los puntos, pon "puntos":[0,0,0,0,0,0].`,pics);r.L=(q.equipo||[]).map(deIA).filter(Boolean)}
+function importa(codigo){codigo=typeof codigo==='string'?codigo:'';const d=$('#dlg');$('#dl').innerHTML=`<div class="hd"><div class="row"><h3 class="x">Pegar un equipo</h3><button id="i-c1">Cerrar</button></div></div>${codigo?`<p>Se guardará con el ID <b data-nt>${codigo}</b>.</p>`:''}<button id="i-img">Importar desde una imagen</button><label>Texto o enlace de Showdown o Pokepaste<textarea id="i-t" spellcheck="false" placeholder="Garchomp @ Life Orb&#10;Ability: Rough Skin&#10;…"></textarea></label><button class="go" id="i-g">Importar</button><div id="i-r" role="status"></div>${codigo?'':ayudaSD()}`;if(!codigo)enlazaSD($('#dl'));
+ const conImagen=f=>cerradoLuego(d,()=>importaImagen(codigo,f));$('#i-img').onclick=()=>conImagen();$('#i-t').onpaste=e=>{const f=[...e.clipboardData.files].filter(f=>f.type.startsWith('image/'));if(f.length){e.preventDefault();conImagen(f)}};
+ $('#i-c1').onclick=()=>d.close();$('#i-g').onclick=async()=>{const b=$('#i-g'),tx=$('#i-t').value.trim();b.disabled=true;let titulo='';try{let r={L:[],fuera:[],raros:[]};if(/[#&?]e=/.test(tx)){const t=descodifica(tx.slice(tx.indexOf('e=')));r.L=t?.mons||[]}else if(Showdown.enlace(tx)){b.textContent='Leyendo…';$('#i-r').textContent=Showdown.enlace(tx).de==='showdown'?'La primera vez puede tardar un minuto.':'';const e=await bajaSD(tx);titulo=e.nombre;r=leeSD(e.texto)}else if(/^\s*(https?:\/\/)?(\w+\.)?(x|twitter)\.com\/\S+\s*$/i.test(tx)){$('#i-r').innerHTML='<p>X no deja que otras webs lean sus posts. Abre el post, guarda la imagen y súbela con el botón de arriba.</p>';return}else if(tx){const L=codigo?[]:Showdown.lee(tx,habSD);if(L.length>1){varios(L);return}if(L.length){titulo=L[0].nombre;r=leeSD(L[0].texto)}else r=leeSD(tx)}
   if(!r.L.length){$('#i-r').innerHTML=avisaImp(r)+'<p class="err">No he encontrado ningún Pokémon de Champions en ese texto. Tiene que ser como el ejemplo.</p>';return}const meter=()=>{d.close();const t=nuevoEq(codigo?'Equipo '+codigo:titulo||'Equipo importado',r.L.slice(0,6),null,false,codigo?{codigo}:{});if(r.fuera.length){t.fuera=r.fuera;equipo()}};if(r.fuera.length||r.raros.length){$('#i-r').innerHTML=avisaImp(r)+'<button class="go" id="i-s1">Guardar el resto</button>';$('#i-s1').onclick=meter}else meter()}catch(e){$('#i-r').innerHTML=`<p class="err">${fallo(e)}</p>`}finally{b.disabled=false;b.textContent='Importar'}};if(!d.open)d.showModal();d.scrollTop=0}
+// Importar desde una captura. El lector y su pantalla se descargan solo al usarlos
+const VER_IMAGEN='?v=1';let imagenPedida=null;
+const cargaImagen=()=>imagenPedida??=Promise.all(['equipo-imagen-datos.js','equipo-imagen-lector.js','equipo-imagen.js','equipo-imagen.css'].map(f=>new Promise((ok,mal)=>{const css=f.endsWith('css'),x=document.createElement(css?'link':'script');if(css){x.rel='stylesheet';x.href=f+VER_IMAGEN}else x.src=f+VER_IMAGEN;x.onload=ok;x.onerror=()=>{x.remove();mal(Error('red'))};document.head.append(x)}))).catch(e=>{imagenPedida=null;throw e});
+async function importaImagen(codigo,archivos){try{await cargaImagen()}catch{toast('No se ha podido cargar el lector. Revisa tu conexión y prueba otra vez.');return}
+ ImagenEquipo.abre({$,$$,D,P,NT,KE,TY,esc,V_,tr,fx,imO,imT,nk,nomx,obj,hab,mov,ntx,ntOrden,mega,stat,forma,limpio,completaSet,FALTA,elige,editor,opMon,opObj,opMov,limpiaId,nuevoEq,toast,lectorLetras,codigo:typeof codigo==='string'?codigo:'',archivos})}
 // ---------- traer todos los equipos de Showdown a la vez ----------
 const habSD=(s,k)=>{const l=P[busca(s)]?.a||[],a=k==='0'?l[0]:k==='1'?l[1]:l.at(-1);return D.abil[a]?.n||''};
 async function bajaSD(t){try{return await Showdown.baja(Showdown.enlace(t),habSD)}catch(e){throw {code:e.message==='privado'?'privado':'enlace'}}}
