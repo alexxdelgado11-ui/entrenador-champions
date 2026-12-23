@@ -871,5 +871,11 @@
  "Reto enviado a {}": "Sfida inviata a {}",
  "Le ha salido el aviso en Combates. Si acepta, empezáis.": "Ha ricevuto l’avviso in Lotte. Se accetta, si comincia.",
  "{} no ha aceptado el reto.": "{} non ha accettato la sfida.",
- "Solo puedes retar a tus amigos o a quien esté en línea y libre": "Puoi sfidare solo gli amici o chi è online e libero"
+ "Solo puedes retar a tus amigos o a quien esté en línea y libre": "Puoi sfidare solo gli amici o chi è online e libero",
+ "{} revive.": "{} torna in vita.",
+ "Revive a {}": "Rianima {}",
+ "Elige a quién revivir.": "Scegli chi rianimare.",
+ "Elige a quién revivir": "Scegli chi rianimare",
+ "¿Confirmas a quién revives?": "Confermi chi rianimare?",
+ "Toca un debilitado": "Tocca un Pokémon KO"
 }

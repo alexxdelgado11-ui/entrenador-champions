@@ -871,5 +871,11 @@
  "Reto enviado a {}": "Desafio enviado a {}",
  "Le ha salido el aviso en Combates. Si acepta, empezáis.": "A pessoa recebeu o aviso em Combates. Se aceitar, vocês começam.",
  "{} no ha aceptado el reto.": "{} não aceitou o desafio.",
- "Solo puedes retar a tus amigos o a quien esté en línea y libre": "Você só pode desafiar amigos ou quem estiver online e livre"
+ "Solo puedes retar a tus amigos o a quien esté en línea y libre": "Você só pode desafiar amigos ou quem estiver online e livre",
+ "{} revive.": "{} é revivido.",
+ "Revive a {}": "Revive {}",
+ "Elige a quién revivir.": "Escolha quem reviver.",
+ "Elige a quién revivir": "Escolha quem reviver",
+ "¿Confirmas a quién revives?": "Confirmar quem reviver?",
+ "Toca un debilitado": "Toque em um desmaiado"
 }

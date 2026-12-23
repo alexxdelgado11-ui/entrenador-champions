@@ -2,6 +2,7 @@
 // node scripts/animaciones-navegador.mjs · Con WEB=carpeta mide otra versión de la página. Necesita Playwright y las dependencias de combates/.
 import assert from 'node:assert/strict';
 import {abrir,partida,ficha,criaturas} from './escena.mjs';
+import {decidir} from '../combates/motor.mjs';
 const e=await abrir(),fallos=[];let hechas=0;
 const mega=(n,i,...m)=>ficha(n,[...m,'Protección'],{objeto:criaturas[n].megas[i].piedra});
 const lucha=()=>partida([ficha('Charizard',['Lanzallamas','Terremoto','Protección']),ficha('Blastoise',['Hidrobomba','Protección'])],[ficha('Pikachu',['Rayo','Protección']),ficha('Venusaur',['Bomba Germen','Protección'])]);
@@ -23,6 +24,10 @@ const casos={
  async 'saltar a mitad de un golpe'(){const r=await turno({},undefined,undefined,async p=>{await p.waitForTimeout(1300);await p.locator('[data-ar=saltar]').click()});assert(r.ms<2600,r.ms+' ms')},
  async 'pestaña oculta: se para y sigue al volver'(){const r=await turno({},undefined,undefined,async p=>{const oculta=v=>p.evaluate(v=>{Object.defineProperty(document,'hidden',{value:v,configurable:true});document.dispatchEvent(new Event('visibilitychange'))},v);await p.waitForTimeout(900);await oculta(true);const a=await p.textContent('.ar-texto');await p.waitForTimeout(3000);assert.equal(await p.textContent('.ar-texto'),a,'sigue sola');await oculta(false)});assert(r.ms>8000)},
  async 'mega por los dos lados y en ordenador'(){for(const op of [{},{ancho:1366,alto:800}])await turno(op,partida([mega('Raichu',0,'Rayo'),ficha('Incineroar',['Lanzallamas'])],[mega('Charizard',1,'Lanzallamas'),ficha('Milotic',['Surf'])]),[[{m:'Protección',mega:true},null],[{m:'Protección',mega:true},null]])},
+ async 'Plegaria Vital: se elige a quién revivir y vuelve a contar'(){const g=partida([ficha('Pawmot',['Plegaria Vital','Protección']),ficha('Gengar',['Bola Sombra'])],[ficha('Hydreigon',['Pulso Umbrío']),ficha('Milotic',['Protección'])]),rel=o=>{decidir(g.g,0,g.g.version,o,2);return g.ve()},hasta=(o,r)=>{let v;for(let k=0;k<6;k++){v=g.juega(o,[{m:'Pulso Umbrío',a:1},null]);if(v.fase==='relevo')return v}assert.fail(r)};
+  const p=await e.pagina({anim:'rapida'});hasta([{m:'Protección'},{m:'Bola Sombra',a:1}],'Gengar no cae');await p.pone(rel([null,{cambio:2}]));await p.acabado();
+  await p.pone(hasta([{m:'Plegaria Vital'},null],'no pide a quién revivir'));await p.acabado();assert.match(await p.textContent('.ar-m-cab'),/Elige a quién revivir/);assert.equal(await p.locator('.ar-vivos').last().getAttribute('aria-label'),'3 de 4 en pie');
+  await p.locator('.ar-banco').click();await p.pone(rel(await p.evaluate(()=>VistaArena.orden(__s.estado.combate))));await p.acabado();assert.equal(await p.locator('.ar-vivos').last().getAttribute('aria-label'),'4 de 4 en pie');assert.deepEqual(p.errores,[]);await p.context().close()},
  async 'cambio de Pokémon y caída'(){const g=partida([ficha('Garchomp',['Terremoto','Protección'],{puntos:[0,32,0,0,0,32]}),ficha('Skarmory',['Protección'])],[ficha('Pikachu',['Rayo','Protección']),ficha('Raichu',['Rayo','Protección'])]);const r=await turno({},g,[[{m:'Terremoto'},{cambio:2}],[{m:'Rayo',a:1},{m:'Rayo',a:1}]]);assert(r.v.pasos.some(p=>p.k==='cae'));assert(r.v.pasos.some(p=>p.k==='entra'))},
 };
 const cola=Object.entries(casos).filter(([n])=>!process.argv[2]||n.includes(process.argv[2]));

@@ -871,5 +871,11 @@
  "Reto enviado a {}": "Herausforderung an {} gesendet",
  "Le ha salido el aviso en Combates. Si acepta, empezáis.": "Der Hinweis erscheint in Kämpfe. Bei Annahme geht es los.",
  "{} no ha aceptado el reto.": "{} hat die Herausforderung nicht angenommen.",
- "Solo puedes retar a tus amigos o a quien esté en línea y libre": "Du kannst nur Freunde oder freie Spieler, die online sind, herausfordern"
+ "Solo puedes retar a tus amigos o a quien esté en línea y libre": "Du kannst nur Freunde oder freie Spieler, die online sind, herausfordern",
+ "{} revive.": "{} wird wiederbelebt.",
+ "Revive a {}": "Belebt {} wieder",
+ "Elige a quién revivir.": "Wähle, wen du wiederbelebst.",
+ "Elige a quién revivir": "Wen wiederbeleben?",
+ "¿Confirmas a quién revives?": "Wiederbelebung bestätigen?",
+ "Toca un debilitado": "Tippe auf ein besiegtes"
 }

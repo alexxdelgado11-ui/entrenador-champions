@@ -871,5 +871,11 @@
  "Reto enviado a {}": "已向{}發出挑戰",
  "Le ha salido el aviso en Combates. Si acepta, empezáis.": "對方的對戰區已收到通知。接受後就會開始。",
  "{} no ha aceptado el reto.": "{}沒有接受挑戰。",
- "Solo puedes retar a tus amigos o a quien esté en línea y libre": "只能挑戰好友，或在線上且有空的玩家"
+ "Solo puedes retar a tus amigos o a quien esté en línea y libre": "只能挑戰好友，或在線上且有空的玩家",
+ "{} revive.": "{}復活了。",
+ "Revive a {}": "復活{}",
+ "Elige a quién revivir.": "請選擇要復活的寶可夢。",
+ "Elige a quién revivir": "選擇要復活的寶可夢",
+ "¿Confirmas a quién revives?": "確認要復活牠？",
+ "Toca un debilitado": "點選倒下的寶可夢"
 }

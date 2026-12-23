@@ -871,5 +871,11 @@
  "Reto enviado a {}": "Défi envoyé à {}",
  "Le ha salido el aviso en Combates. Si acepta, empezáis.": "L’avis s’affiche dans Combats. Si le défi est accepté, vous commencez.",
  "{} no ha aceptado el reto.": "{} n’a pas accepté le défi.",
- "Solo puedes retar a tus amigos o a quien esté en línea y libre": "Tu peux seulement défier tes amis ou des joueurs en ligne et libres"
+ "Solo puedes retar a tus amigos o a quien esté en línea y libre": "Tu peux seulement défier tes amis ou des joueurs en ligne et libres",
+ "{} revive.": "{} est réanimé.",
+ "Revive a {}": "Réanime {}",
+ "Elige a quién revivir.": "Choisis qui réanimer.",
+ "Elige a quién revivir": "Choisis qui réanimer",
+ "¿Confirmas a quién revives?": "Confirmer la réanimation ?",
+ "Toca un debilitado": "Touche un Pokémon K.O."
 }

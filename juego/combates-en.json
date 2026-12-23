@@ -871,5 +871,11 @@
  "Reto enviado a {}": "Challenge sent to {}",
  "Le ha salido el aviso en Combates. Si acepta, empezáis.": "They’ve been notified in Battles. If they accept, you start.",
  "{} no ha aceptado el reto.": "{} didn’t accept the challenge.",
- "Solo puedes retar a tus amigos o a quien esté en línea y libre": "You can only challenge friends or players who are online and free"
+ "Solo puedes retar a tus amigos o a quien esté en línea y libre": "You can only challenge friends or players who are online and free",
+ "{} revive.": "{} is revived.",
+ "Revive a {}": "Revive {}",
+ "Elige a quién revivir.": "Choose who to revive.",
+ "Elige a quién revivir": "Choose who to revive",
+ "¿Confirmas a quién revives?": "Confirm who to revive?",
+ "Toca un debilitado": "Tap a fainted Pokémon"
 }

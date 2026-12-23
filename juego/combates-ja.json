@@ -871,5 +871,11 @@
  "Reto enviado a {}": "{}に挑戦を送りました",
  "Le ha salido el aviso en Combates. Si acepta, empezáis.": "相手のバトル画面に通知しました。承諾されると始まります。",
  "{} no ha aceptado el reto.": "{}は挑戦を受けませんでした。",
- "Solo puedes retar a tus amigos o a quien esté en línea y libre": "挑戦できるのは、フレンドかオンラインで対戦できる人だけです"
+ "Solo puedes retar a tus amigos o a quien esté en línea y libre": "挑戦できるのは、フレンドかオンラインで対戦できる人だけです",
+ "{} revive.": "{}は復活した。",
+ "Revive a {}": "{}を復活させる",
+ "Elige a quién revivir.": "復活させるポケモンを選んでください。",
+ "Elige a quién revivir": "復活させるポケモンを選ぶ",
+ "¿Confirmas a quién revives?": "このポケモンを復活させる？",
+ "Toca un debilitado": "ひんしのポケモンをタップ"
 }

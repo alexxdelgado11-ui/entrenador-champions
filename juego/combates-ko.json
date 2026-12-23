@@ -871,5 +871,11 @@
  "Reto enviado a {}": "{}에게 도전을 보냈습니다",
  "Le ha salido el aviso en Combates. Si acepta, empezáis.": "상대의 배틀 화면에 알림이 표시되었습니다. 수락하면 시작합니다.",
  "{} no ha aceptado el reto.": "{}님이 도전을 수락하지 않았습니다.",
- "Solo puedes retar a tus amigos o a quien esté en línea y libre": "친구나 온라인 상태이며 대전 가능한 사람에게만 도전할 수 있습니다"
+ "Solo puedes retar a tus amigos o a quien esté en línea y libre": "친구나 온라인 상태이며 대전 가능한 사람에게만 도전할 수 있습니다",
+ "{} revive.": "{}: 부활함.",
+ "Revive a {}": "{} 부활시키기",
+ "Elige a quién revivir.": "부활시킬 포켓몬을 고르세요.",
+ "Elige a quién revivir": "부활시킬 포켓몬 선택",
+ "¿Confirmas a quién revives?": "이 포켓몬을 부활시킬까요?",
+ "Toca un debilitado": "쓰러진 포켓몬 탭"
 }
