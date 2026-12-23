@@ -51,6 +51,9 @@ async function verRanked(root,esc,icon,details){
   }
  }
  const q=s=>root.querySelector(s)
+ // En el móvil se ven primero los mejores y se recuerda por dónde se iba al volver atrás
+ const corto=matchMedia('(max-width:759px)').matches,va=root.rankedVa??={ver:15,term:''}
+ if(corto&&va.key&&data[va.key]?.rows.length)({key,reverse,only}=va)
  function render(term=''){
   const board=data[key],sd=key==='showdown',count=board.rows.filter(r=>r.team).length
   const tab=(k,title)=>`<button data-board="${k}" aria-pressed="${key===k}">${title}</button>`
@@ -76,15 +79,18 @@ async function verRanked(root,esc,icon,details){
   q('#rk-order').textContent=reverse?'100 → 1':'1 → 100'
   q('#rk-only')?.setAttribute('aria-pressed',String(only))
   const term=q('input').value.trim().toLowerCase()
-  const rows=data[key].rows.filter(r=>(!only||r.team)&&(/^#?\d+$/.test(term)?r.rank===Number(term.replace('#','')):[r.name,...(r.team?.mons||[])].some(n=>n.toLowerCase().includes(term))))
-  if(reverse)rows.reverse()
+  Object.assign(va,{key,reverse,only,term:q('input').value})
+  const todas=data[key].rows.filter(r=>(!only||r.team)&&(/^#?\d+$/.test(term)?r.rank===Number(term.replace('#','')):[r.name,...(r.team?.mons||[])].some(n=>n.toLowerCase().includes(term))))
+  if(reverse)todas.reverse()
+  const rows=corto?todas.slice(0,va.ver):todas
   q('.rk-list').innerHTML=rows.map(({rank,name,score,team})=>{
    const player=`<div class="rk-player"><b>#${rank}</b><strong data-nt>${esc(name)}</strong><span>${score.toLocaleString('es-ES',{minimumFractionDigits:key==='showdown'?0:3})} ${key==='showdown'?'Elo':'pts'}</span></div>`
    if(!team)return `<div class="rk-line">${player}<small>Sin equipo público</small></div>`
    return `<details class="rk-line" data-rank="${rank}"><summary>${player}<span class="rk-six">${team.mons.map(n=>`<span title="${esc(n)}">${icon(n)||'?'}</span>`).join('')}</span><span class="rk-open">Equipo</span></summary>
     ${link(team.url,team.date?'Ver partida · '+date(team.date):'Informe del equipo')}
     <div class="rk-info"></div></details>`
-  }).join('')||'<p class="box">No hay coincidencias con estos filtros.</p>'
+  }).join('')+(rows.length<todas.length?'<button class="mas" data-mas>Ver más</button>':'')||'<p class="box">No hay coincidencias con estos filtros.</p>'
+  const mas=q('[data-mas]');if(mas)mas.onclick=()=>{va.ver+=25;list()}
   root.querySelectorAll('details[data-rank]').forEach(el=>{
    el.ontoggle=()=>{
     const z=el.querySelector('.rk-info')
@@ -95,6 +101,6 @@ async function verRanked(root,esc,icon,details){
    }
   })
  }
- render()
+ render(corto?va.term:'')
  root.rankedTimer=setTimeout(refresh,300000)
 }

@@ -46,7 +46,8 @@ function tablaRapida(c,{U,D,M,cur,forma,stat,nk,esc,ficha}){
  c.innerHTML=`<div><h2>¿Quién va primero?</h2><p>Compara cada Pokémon al máximo y sin puntos con naturaleza neutra. Viento Afín duplica la velocidad. Los empates comparten puesto.</p></div>
  <label>Buscar Pokémon<input type="search" id="busca8" placeholder="Ej. Garchomp" autocomplete="off"></label>
  <div class="row"><button id="filtro8">Solo los de torneos y equipos</button><button id="raro8">Espacio Raro</button></div>
- <small role="status"></small><table id="vel8" aria-label="Puestos por velocidad"><thead><tr><th>Puesto</th><th>Pokémon</th><th>Vel.</th><th>Viento<br>Afín</th></tr></thead><tbody></tbody></table>`;
+ <small role="status"></small><table id="vel8" aria-label="Puestos por velocidad"><thead><tr><th>Puesto</th><th>Pokémon</th><th>Vel.</th><th>Viento<br>Afín</th></tr></thead><tbody></tbody></table><button class="mas" hidden>Ver más</button>`;
+ const mas=c.querySelector('.mas');mas.onclick=()=>{U.vel8+=60;pinta()};
  const busca=c.querySelector('input'),filtro=c.querySelector('#filtro8'),raro=c.querySelector('#raro8');
  filtro.hidden=todos.every(m=>usados.has(m.n));
  function pinta(){
@@ -58,13 +59,16 @@ function tablaRapida(c,{U,D,M,cur,forma,stat,nk,esc,ficha}){
    const m=forma(x);filas.push({m,v:stat(m,x,5),txt:x.i==='choicescarf'?'Tuyo sin pañuelo':'Tuyo',yo:true})
   }
   filas.sort((a,b)=>U.tr?a.v-b.v:b.v-a.v);
+  // En el móvil salen por tandas: enteras son 49 pantallas
+  const tope=q||!matchMedia('(max-width:759px)').matches?Infinity:U.vel8??=40;
   let puesto=0,total=0;
   c.querySelector('tbody').innerHTML=filas.map(({m,v,txt,yo},i)=>{
    if(!i||v!==filas[i-1].v)puesto=i+1;
    if(!nk(m.e,m.n).includes(q))return '';
-   total++;
+   if(++total>tope)return '';
    return `<tr class="${yo?'mio8':''}"><td>${puesto}</td><th scope="row">${ficha(m,32,!!m.of)}${esc(m.e)}<small>${txt}</small></th><td>${v}</td><td>${2*v}</td></tr>`
   }).join('');
+  mas.hidden=total<=tope;
   c.querySelector('[role=status]').textContent=(total?total+' de '+filas.length+' filas':'Sin resultados. Prueba otro nombre.')+' · '+(solo?'Torneos y equipos':'Todos')+' · '+(U.tr?'Lentos primero':'Rápidos primero')
  }
  busca.oninput=pinta;filtro.onclick=()=>{U.solo8=!U.solo8;pinta()};raro.onclick=()=>{U.tr=!U.tr;pinta()};pinta()

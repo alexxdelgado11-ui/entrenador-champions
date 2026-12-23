@@ -2037,7 +2037,7 @@ body[data-tab=copiar] #nav{border-radius:0}
  #nav [data-n=dano] .corto{display:none}
 }
 /* La cabecera y los apartados del movil (movil.css) */
-@media(min-width:760px){.m-b,#m-acc,#sub{display:none!important}}
+@media(min-width:760px){.m-b,#m-acc,#sub,#in .pc7 :is(.danoInicio,.corto){display:none!important}}
 @media(min-width:760px) and (max-width:945px){#nav button{font-size:13px;gap:4px}}
 @media(min-width:760px) and (max-height:500px){body[data-tab] #nav{position:relative;top:auto}}
 @media(min-width:1024px){
