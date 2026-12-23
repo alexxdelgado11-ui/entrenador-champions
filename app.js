@@ -2109,7 +2109,7 @@ function entraFicha(id){
 addEventListener('popstate',e=>{
  if(!arrancada)return;
  const id=e.state?.ficha,d=$('#dlg');
- if(id){if(d.open)return;if(/^to:/.test(id)){if(U.tab==='torneos')fichaTorneo(id.slice(3));return}if(/^vi:/.test(id)){if(U.tab==='torneos')verVideo(id.slice(3));return}buscaEquipo(id,()=>{if(history.state?.ficha===id&&!d.open)verEq(id)})}
+ if(id){if(d.open)return;if(/^to:/.test(id)){if(U.tab==='torneos')fichaTorneo(id.slice(3));return}if(/^vi:/.test(id)){if(U.tab==='torneos')verVideo(id.slice(3));return}if(/^no:/.test(id)){if(U.tab==='torneos')fichaNoticia(+id.slice(3));return}buscaEquipo(id,()=>{if(history.state?.ficha===id&&!d.open)verEq(id)})}
  else if(d.open&&!/^#eq-/.test(location.hash))$$('dialog[open]').forEach(x=>x.close())   // también la hoja de torneo, si está encima
 });
 // ---------- novedades ----------
@@ -2319,7 +2319,60 @@ function calendario(c){
  tictac9()
 }
 const nota=n=>`<a class="box no" href="${esc(n.enlace)}" target="_blank" rel="noopener"><span class="row">${paisT(n.pais)}<small data-nt>${n.fecha?fd(n.fecha)+' · ':''}${esc(n.fuente||'')}</small></span><h3 data-nt>${esc(txe(n,'titulo'))}</h3><p data-nt>${esc(txe(n,'texto'))}</p></a>`;
-function noticias(c){const L=NOT.filter(n=>dePais(n.pais,U.pa));c.innerHTML=`<div><h2>Noticias</h2><p class="mut">Abre una noticia para leerla completa.</p></div>${selPais(NOT,'n-pa')}<div class="grid">${L.slice(0,U.nt?999:6).map(nota).join('')||'<div class="box vacio"><h3>Sin noticias de este país por ahora</h3><p>Prueba con «Todos los países».</p></div>'}</div>${L.length>6&&!U.nt?'<button class="mas" id="n-m">Ver más</button>':''}<small><span>Actualizado el</span> <span data-nt>${fd(M.rev)}</span>.</small>`;ponPais(c,'n-pa',noticias);if($('#n-m'))$('#n-m').onclick=()=>{U.nt=1;noticias(c)}}
+// ---------- noticias ----------
+const CLASE9={juego:'Del juego',regalos:'Regalos y eventos',torneos:'Torneos'};
+let grupos9;const gruposN=()=>grupos9?.de===NOT&&grupos9.dia===fechaLocal3(Date.now())?grupos9.G:(grupos9={de:NOT,dia:fechaLocal3(Date.now()),G:LoNuevo.agrupa(NOT)}).G;
+// «Nuevo» se decide al entrar y dura toda la visita. La primera vez no se marca nada
+let vistas9;const nuevaN=n=>{if(!vistas9){const v=ls.g('noticiasVistas',null);vistas9=new Set(Array.isArray(v)?v:NOT.map(x=>x.titulo));ls.s('noticiasVistas',NOT.map(x=>x.titulo))}return !vistas9.has(n.titulo)};
+const textoN=(n,k)=>txe(n,k)||'';
+const etiqN=n=>`${LoNuevo.terminada(n)?'<span class="fin9">Terminado</span>':nuevaN(n)?'<span class="nue9">Nuevo</span>':''}`;
+const pieN=n=>`<small>${n.fecha?`<span data-nt>${fd(n.fecha)}</span>`:''}${n.fuente?` · <span data-nt>${esc(n.fuente)}</span>`:''}${n.pais&&n.pais!=='Internacional'?` · <span data-nt>${Catalogo.bandera(n.pais)}${esc(tr(n.pais))}</span>`:''}</small>`;
+const masN=m=>m.length?`<small class="rep8">${m.length===1?'Y 1 noticia más sobre esto':`Y ${m.length} noticias más sobre esto`}</small>`:'';
+const notG=({n,mas})=>`<article class="box ng9${LoNuevo.terminada(n)?' ya9':''}" data-n="${NOT.indexOf(n)}"><span class="row">${etiqN(n)}${pieN(n)}</span><h3><button data-f9="not:${NOT.indexOf(n)}" data-nt>${esc(textoN(n,'titulo'))}</button></h3><p data-nt>${esc(textoN(n,'texto'))}</p>${masN(mas)}</article>`;
+const notC=({n,mas})=>`<li class="nc9${LoNuevo.terminada(n)?' ya9':''}" data-n="${NOT.indexOf(n)}"><button data-f9="not:${NOT.indexOf(n)}" data-nt>${esc(textoN(n,'titulo'))}</button><span class="row">${etiqN(n)}${pieN(n)}${masN(mas)}</span></li>`;
+// Pokémon con nombre propio en el texto, para enlazar a su ficha
+let nombresP;
+function pokemonDe(t){
+ nombresP??=new Map(D.mons.filter(m=>!m.of).flatMap(m=>[[m.es||m.e,m.n],[m.n.replace(/-(?:Eternal|F|M)$/,''),m.n]]).sort((a,b)=>b[0].length-a[0].length));
+ const s=new Set;for(const [,w] of String(t).matchAll(/(?<![\p{L}\p{N}])(\p{Lu}[\p{L}\p{N}’'.:-]*(?: \p{Lu}[\p{L}\p{N}-]*)?)/gu))for(const x of [w,w.split(' ')[0],w.split(' ')[1],w.replace(/^Mega-/,'')]){const k=x&&nombresP.get(x.replace(/[.:'’-]+$/,''));if(k){s.add(k);break}}
+ return [...s]
+}
+// Un torneo de la lista: la misma página o su nombre entero en el texto
+const torneosDe=n=>{const t=' '+LoNuevo.llano([n.titulo,n.texto].join(' ')).replace(/[^a-z0-9#]+/g,' ')+' ';return vivos().filter(e=>e.url===n.enlace||(x=>x.trim().length>9&&t.includes(x))(' '+LoNuevo.llano(LoNuevo.nombre(e.n.split(' / ')[0]).replace(/ de \d{4}$/,'')).replace(/[^a-z0-9#]+/g,' ').trim()+' ')).slice(0,3)};
+function fichaNoticia(i){
+ const n=NOT[i];if(!n)return;const g=gruposN().find(g=>g.n===n||g.mas.includes(n))||{n,mas:[]},otras=[g.n,...g.mas].filter(x=>x!==n),pk=pokemonDe(n.titulo+' . '+(n.texto||'')).slice(0,8),to=torneosDe(n),idi=LoNuevo.idiomaWeb(n),c=LoNuevo.clase(n);
+ let h='';try{h=new URL(n.enlace).hostname.replace(/^www\./,'')}catch{}
+ abre9('noticias','no:'+i,`${cabeza9(esc(textoN(n,'titulo')))}
+ <div class="row">${etiqN(n)}${pieN(n)}${c?`<span class="et">${CLASE9[c]}</span>`:''}</div>
+ <p class="txt9" data-nt>${esc(textoN(n,'texto'))}</p>${LG!=='es'&&!n.titulo_en?'<small>Esta noticia aún está solo en español.</small>':''}
+ ${to.length?`<div class="row">${to.map(e=>`<button data-f9="tor:${esc(LoNuevo.clave(e))}">Ver torneo · ${V_(esc(nomE(e)))}</button>`).join('')}</div>`:''}
+ ${pk.length?`<div class="pkN"><small>Pokémon de esta noticia</small><div class="row">${pk.map(k=>`<button data-f9="pk:${esc(k)}" data-nt>${ficha(P[k],30)} ${esc(nom(k))}</button>`).join('')}</div></div>`:''}
+ <div>${enlace9(n.enlace,`Leer en ${V_(esc(n.fuente||h))}`)}</div><small>Se abre otra web: <span data-nt>${esc(h)}</span>.${idi&&idi!==({es:'español',en:'inglés',ja:'japonés','pt-BR':'portugués',it:'italiano',fr:'francés',de:'alemán',ko:'coreano'})[LG]?` <span>Está en ${esc(idi)}.</span>`:''}</small>
+ ${otras.length?`<section class="gr9 on"><h3>Más sobre esto</h3><ul class="nl9">${otras.map(x=>notC({n:x,mas:[]})).join('')}</ul></section>`:''}`,f=>{
+  const [k,...r]=f.split(':'),v=r.join(':');
+  if(k==='not')fichaNoticia(+v);else if(k==='tor')fichaTorneo(v);else if(k==='pk'){U.px=v;U.pq='';$('#dlg').close();ir('pokedex')}
+ })
+}
+const DIAS9=[['hoy','Hoy'],['ayer','Ayer'],['semana','Esta semana'],['antes','Antes']];
+function noticias(c){
+ const F=U.n9??={cl:'',mas:0},pa=pais9(NOT),hay=!!(F.cl||pa),G=gruposN().map(g=>pa||F.cl?{...g,mas:g.mas}:g).filter(g=>[g.n,...g.mas].some(n=>dePais(n.pais,pa))&&(!F.cl||LoNuevo.clase(g.n)===F.cl));
+ const imp=hay?[]:LoNuevo.importantes(G),R=G.filter(g=>!imp.includes(g)),alta=hay||!imp.length?R.splice(R.findIndex(g=>!LoNuevo.terminada(g.n))<0?0:R.findIndex(g=>!LoNuevo.terminada(g.n)),1):[],ver=F.mas?999:12;let q=ver;
+ c.innerHTML=`<div class="cab9"><h2>Noticias</h2><p class="mut">Toca una noticia para leer el resumen aquí.</p></div>
+ <div class="fila9" role="group" aria-label="Tipo de noticia">${[['','Todo'],...Object.entries(CLASE9)].map(([k,t])=>chip9('cl:'+k,t,F.cl===k)).join('')}</div>
+ ${imp.length?`<section class="gr9 on"><h3>Lo importante</h3><div class="imp9">${imp.map(notG).join('')}</div></section>`:alta.length?`<div class="imp9 una9">${alta.map(notG).join('')}</div>`:''}
+ ${DIAS9.map(([id,t])=>{const A=R.filter(g=>LoNuevo.diaNoticia(g.n.fecha)===id).sort((a,b)=>LoNuevo.terminada(a.n)-LoNuevo.terminada(b.n)),B=A.slice(0,q);q=Math.max(0,q-B.length);return B.length?`<section class="gr9 on"><h3>${t}</h3><ul class="nl9">${B.map(notC).join('')}</ul></section>`:''}).join('')}
+ ${R.length>ver?`<button class="mas" data-f9="mas">Ver las ${G.length} noticias</button>`:''}
+ ${G.length?'':'<div class="box vacio"><h3>No hay noticias así por ahora</h3><p>Quita algún filtro para ver más.</p><button class="go" data-f9="limpia">Ver todas las noticias</button></div>'}
+ ${pleg('nmas',pa?'Más filtros (1)':'Más filtros',`<div class="mas9">${selPais(NOT,'n-pa')}</div>`)}
+ <small><span>Actualizado el</span> <span data-nt>${fd(M.rev)}</span>.</small>`;
+ $('#n-pa').onchange=e=>{U.pa=e.target.value;F.mas=0;repinta9(noticias,c)};
+ c.onclick=ev=>{
+  const b=ev.target.closest('[data-f9]');if(!b){const t=ev.target.closest('[data-n]');if(t)fichaNoticia(+t.dataset.n);return}
+  const [f,v]=b.dataset.f9.split(':');
+  if(f==='not')return fichaNoticia(+v);
+  if(f==='cl'){F.cl=v;F.mas=0}if(f==='mas')F.mas=1;if(f==='limpia'){U.n9=null;U.pa=''}repinta9(noticias,c)
+ }
+}
 // ---------- vídeos ----------
 const idYT=v=>{let u;try{u=new URL(v.enlace)}catch{return ''}const id=u.hostname==='youtu.be'?u.pathname.slice(1):/(^|\.)youtube\.com$/.test(u.hostname)?u.searchParams.get('v')||u.pathname.match(/^\/(?:shorts|live|embed)\/([^/]+)/)?.[1]:'';return /^[\w-]{11}$/.test(id||'')?id:''};
 // El idioma va aparte: sobra el «(en español)» del final
