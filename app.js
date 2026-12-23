@@ -45,7 +45,7 @@ new MutationObserver(L=>{if(LG==='es')return;for(const m of L){if(m.type==='char
 let cambioIdioma=0;
 async function idioma(l,ini){const turno=++cambioIdioma;const x=extraL[l];if(l!=='es'&&!x&&!IDI.some(i=>i[0]===l))l='es';
  ORI??={e:D.mons.map(m=>m.e),M:Object.fromEntries(Object.entries(D.moves).map(([k,v])=>[k,[v.e,v.d]])),I:Object.fromEntries(Object.entries(D.items).map(([k,v])=>[k,[v.e,v.d]])),A:Object.fromEntries(Object.entries(D.abil).map(([k,v])=>[k,[v.e,v.d]])),T:Object.fromEntries(Object.entries(TY).map(([k,v])=>[k,v[0]])),N:Object.fromEntries(Object.entries(NT).map(([k,v])=>[k,v[0]])),K:[...KE]};
- let d={},n=null;if(l!=='es')try{const nf=x?'en':l;[d,n]=await Promise.all([x?x.d:fetch('juego/'+l+'.json?v=version1').then(r=>r.json()),fetch('juego/nombres-'+nf+'.json').then(r=>r.json())])}catch{l='es';d={};n=null}
+ let d={},n=null;if(l!=='es')try{const nf=x?'en':l;[d,n]=await Promise.all([x?x.d:fetch('juego/'+l+'.json?v=jugados1').then(r=>r.json()),fetch('juego/nombres-'+nf+'.json').then(r=>r.json())])}catch{l='es';d={};n=null}
  if(turno!==cambioIdioma)return;
  D.mons.forEach((m,i)=>{m.e=n?.P[m.n]||ORI.e[i];m.es=ORI.e[i]});for(const [O,q] of [[D.moves,'M'],[D.items,'I'],[D.abil,'A']])for(const k in O){const v=n?.[q][k]||ORI[q][k];O[k].e=v[0];O[k].d=v[1]||(n?'':ORI[q][k][1]);O[k].es=ORI[q][k][0]}
  const ut=l==='pt-BR'||x;for(const k in TY)TY[k][0]=ut?d[ORI.T[k]]||n.T[k]||k:n?.T[k]||ORI.T[k];for(const k in NT)NT[k][0]=n?.N[k]||ORI.N[k];KE.forEach((_,i)=>KE[i]=ut?d[ORI.K[i]]||n.S[K[i]]||ORI.K[i]:n?.S[K[i]]||ORI.K[i]);
@@ -1932,7 +1932,8 @@ addEventListener('popstate',e=>{
  else if(d.open&&!/^#eq-/.test(location.hash))$$('dialog[open]').forEach(x=>x.close())   // también la hoja de torneo, si está encima
 });
 // ---------- novedades ----------
-function torneos(){const z=$('#to'),q=U.to||'portada';document.body.dataset.nov=q;z.innerHTML=`<div class="row ch9" role="group" aria-label="Sección de novedades">${[['portada','Todo'],['proximos','Torneos'],['noticias','Noticias'],['videos','Vídeos'],['top','Más usados'],['paises','Por países']].map(o=>`<button data-to="${o[0]}" aria-pressed="${q===o[0]}">${o[1]}</button>`).join('')}</div><div id="to2"></div>`;$$('[data-to]',z).forEach(b=>b.onclick=()=>{ir(({portada:'torneos',top:'usados',paises:'paises',proximos:'calendario',noticias:'noticias',videos:'videos'})[b.dataset.to])});({portada:portada9,proximos:calendario,noticias,videos,paises,top:usados})[q]($('#to2'))}
+const kJug=()=>({$,$$,U,D,P,NT,TY,BASE,esc,V_,loc,nom,nomx,fx,ficha,forma,tag,obj,hab,mov,imO,busca,kde,ir,toast,alPorta,comparte,preparaEq,guardaCo,calcula:x=>{U.a=supuesto(x);U.mv=null;U.f2=null;U.consulta=false;ir('dano')}});
+function torneos(){const z=$('#to'),to=U.to||'portada',q=/^jugado/.test(to)?'proximos':to;document.body.dataset.nov=q;z.innerHTML=`<div class="row ch9" role="group" aria-label="Sección de novedades">${[['portada','Todo'],['proximos','Torneos'],['noticias','Noticias'],['videos','Vídeos'],['top','Más usados'],['paises','Por países']].map(o=>`<button data-to="${o[0]}" aria-pressed="${q===o[0]}">${o[1]}</button>`).join('')}</div><div id="to2"></div>`;$$('[data-to]',z).forEach(b=>b.onclick=()=>{ir(({portada:'torneos',top:'usados',paises:'paises',proximos:'calendario',noticias:'noticias',videos:'videos'})[b.dataset.to])});({portada:portada9,proximos:calendario,noticias,videos,paises,top:usados,jugados:c=>JugadosVista.lista(c,kJug()),jugado:c=>JugadosVista.torneo(c,kJug())})[to]($('#to2'))}
 // «Todo»: lo que hace falta saber de cada apartado, con su color y el paso a verlo entero
 function portada9(c){
  const T=vivos(),ab=T.filter(e=>estado(e)==='abierta'),sig=ab.find(e=>LoNuevo.fase(e)==='antes')||ab[0],ofi=ab.find(e=>e.ti==='oficial'&&e!==sig),torneo=[sig,ofi].filter(Boolean);
@@ -2106,15 +2107,16 @@ function resultados9(){
  const R=TPL.filter(e=>e.ganador&&LoNuevo.dias(LoNuevo.medianoche(e.fin||e.fecha))>=-30).sort((a,b)=>(b.fin||b.fecha).localeCompare(a.fin||a.fecha));if(!R.length)return '';
  const sem=R.filter(e=>LoNuevo.dias(LoNuevo.medianoche(e.fin||e.fecha))>=-7),g=[...sem].sort((a,b)=>(+b.jugadores||0)-(+a.jugadores||0))[0];
  const ver=(e,j)=>{const q=equipoDe9(LoNuevo.idTorneo(e.enlace),j);return q?`<a class="bt" href="#eq-${esc(q.id)}">Ver equipo</a>`:''};
- const li=(e,x='')=>`<article class="box rs9${x?' gor9':''}">${x}<div><b data-nt>${esc(LoNuevo.nombre(e.nombre))}</b><small><span data-nt>${tpFecha(e)}</span>${e.jugadores?` · <span>${e.jugadores} jugadores</span>`:''}</small></div><p><span>Ganó</span> <b data-nt>${esc(e.ganador)}</b></p>${tpEq(e.equipo)}<span class="row">${ver(e,e.ganador)}<a href="${esc(e.enlace)}" target="_blank" rel="noopener">Ver resultados</a></span></article>`;
+ const jug=e=>{const id=LoNuevo.idTorneo(e.enlace);return JugadosVista.vale(id)?`<a class="bt" href="#torneo-${id}" data-tj1="${id}" hidden>Ver clasificación</a>`:''};
+ const li=(e,x='')=>`<article class="box rs9${x?' gor9':''}">${x}<div><b data-nt>${esc(LoNuevo.nombre(e.nombre))}</b><small><span data-nt>${tpFecha(e)}</span>${e.jugadores?` · <span>${e.jugadores} jugadores</span>`:''}</small></div><p><span>Ganó</span> <b data-nt>${esc(e.ganador)}</b></p>${tpEq(e.equipo)}<span class="row">${ver(e,e.ganador)}${jug(e)}<a href="${esc(e.enlace)}" target="_blank" rel="noopener">Ver resultados</a></span></article>`;
  // Segundo y tercero, si sus equipos están en Comunidad
  const id=g&&LoNuevo.idTorneo(g.enlace),pod=id?[2,3].map(p=>EQ.find(e=>LoNuevo.idTorneo(e.enlace)===id&&e.puesto===p)).filter(Boolean):[];
- return `<section class="gr9 on"><h3>Resultados recientes</h3><div class="res8">${g?li(g,'<span class="top9">El más grande de los últimos 7 días</span>'):''}${pod.map(q=>`<article class="box rs9"><small>${q.puesto===2?'Segundo puesto':'Tercer puesto'}</small><b data-nt>${esc(q.autor)}</b>${tarj(q.m,30)}<a class="bt" href="#eq-${esc(q.id)}">Ver equipo</a></article>`).join('')}${R.filter(e=>e!==g).slice(0,4).map(e=>li(e)).join('')}</div><button class="mas" data-f9="paises">Ver resultados por países</button></section>`
+ return `<section class="gr9 on"><h3>Resultados recientes</h3><div class="res8">${g?li(g,'<span class="top9">El más grande de los últimos 7 días</span>'):''}${pod.map(q=>`<article class="box rs9"><small>${q.puesto===2?'Segundo puesto':'Tercer puesto'}</small><b data-nt>${esc(q.autor)}</b>${tarj(q.m,30)}<a class="bt" href="#eq-${esc(q.id)}">Ver equipo</a></article>`).join('')}${R.filter(e=>e!==g).slice(0,4).map(e=>li(e)).join('')}</div><button class="mas" data-j1="ir:jugados">Ver todos los torneos jugados</button><button class="mas" data-f9="paises">Ver resultados por países</button></section>`
 }
 const PRIMER9=[['Suizo','Juegas varias rondas aunque pierdas. En cada una te toca alguien con unos resultados parecidos a los tuyos.'],['Bo1 y Bo3','Bo1 es a una sola partida. Bo3 es al mejor de tres: gana quien se lleva dos.'],['Lista abierta','Antes de jugar, cada uno ve el equipo del rival: Pokémon, objetos, habilidades y movimientos.'],['Check-in','Es confirmar que estás y que vas a jugar, poco antes de empezar. No todos los torneos lo piden.'],['Si no te presentas','En Limitless, si hay check-in y no lo haces, te quitan al empezar. En otros sitios, mira las reglas del torneo. Si no puedes ir, bórrate antes.']];
 function calendario(c){
  const F=filtros9(),T=vivos(),n=k=>T.filter(TIPO9[k]).length,pa=pais9(CAL.ev),mas=+!!pa+!!F.dia+!!F.eu+!!F.es;
- c.innerHTML=`<div class="cab9"><h2 tabindex="-1">Torneos</h2><p class="mut">Horas de ${V_(esc(Intl.DateTimeFormat().resolvedOptions().timeZone))}. <button class="lk" data-f9="primer">¿Es tu primer torneo?</button></p></div>
+ c.innerHTML=`${JugadosVista.cambio(0)}<div class="cab9"><h2 tabindex="-1">Torneos</h2><p class="mut">Horas de ${V_(esc(Intl.DateTimeFormat().resolvedOptions().timeZone))}. <button class="lk" data-f9="primer">¿Es tu primer torneo?</button></p></div>
  <div class="tip9" role="group" aria-label="Tipo de torneo">${[['casa','Jugar desde casa','<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'],['persona','Ir en persona','<path d="M12 21s7-6.500 7-12a7 7 0 0 0-14 0c0 5.500 7 12 7 12z"/><circle cx="12" cy="9" r="2.500"/>'],['juego','Oficiales del juego','<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1 5 3.500 5M17 6h3c0 3-1 5-3.500 5M12 14v4M8 20h8"/>']].map(([k,t,i])=>chip9('tipo:'+k,`<svg viewBox="0 0 24 24" aria-hidden="true">${i}</svg><b>${t}</b><small>${n(k)===1?'1 torneo':`${n(k)} torneos`}</small>`,F.tipo===k)).join('')}</div>
  <div class="fil9 fila9" role="group" aria-label="Filtros">${[['hoy','Hoy'],['semana','Esta semana'],['abierta','Inscripción abierta'],['premio','Con premio']].map(([k,t])=>chip9('rap:'+k,t,F.rapidos.includes(k))).join('')}</div>
  ${pleg('mas9',`Más filtros${mas?` (${mas})`:''}`,`<div class="mas9"><label>Día del torneo<input type="date" id="dia3" value="${esc(F.dia)}"></label>${selPais(T,'t-pa')}<div class="row">${chip9('eu','En Europa',F.eu)}${chip9('es','En español',F.es)}</div></div>`)}
@@ -2127,8 +2129,9 @@ function calendario(c){
  $('#nacion3').onchange=e=>{U.paisRanking=e.target.value;(U.pg??={}).rank3=true;repinta9(calendario,c)};
  $('#dia3').onchange=e=>{F.dia=e.target.value;repinta9(calendario,c)};
  $('#t-pa').onchange=e=>{U.pa=e.target.value;repinta9(calendario,c)};
+ JugadosVista.enlaza(c,kJug());
  c.onclick=ev=>{
-  const b=ev.target.closest('[data-f9]');
+  const b=ev.target.closest('[data-f9]'),j=ev.target.closest('[data-j1]');if(j)return ir(j.dataset.j1.slice(3));
   if(!b){const t=ev.target.closest('.tor9');if(t&&!ev.target.closest('a,button'))fichaTorneo(t.dataset.k);return}
   const [f,...r]=b.dataset.f9.split(':'),v=r.join(':');
   if(f==='ficha')return fichaTorneo(v);
@@ -2932,10 +2935,10 @@ const editorCombates={
  }
 };
 const V={combates:()=>Combates.abrir(editorCombates),ranked:()=>verRanked(document.getElementById('ranked'),esc,n=>{const m=P[busca(n==='Sinistcha-Masterpiece'?'Sinistcha':n)];return m?ficha(m,36,!!m.of):''},fichaRanked),practica:()=>entrenar({M,D,esc,forma,ficha,stat,velo,lado,golpe,elegido4,mov,ha,nk,mejores}),ruta:()=>rutaVGC(M.reg,ls),ia:ia7,aprende:aprende7,comparar,directos,panel:panel8,inicio,combate,equipo,copiar,torneos,dano,tablas,mas},ZO={combates:'#arena',ranked:'#ranked',practica:'#practica',ruta:'#ruta',ia:'#consulta7',aprende:'#aprende7',comparar:'#comparar5',directos:'#directos',panel:'#panelauto',inicio:'#in',combate:'#cb',equipo:'#eq',copiar:'#co',torneos:'#to',dano:'#da',tablas:'#ta',mas:'#ma'};
-const ALI={panel:['combate','modo','partidas'],partidas:['combate','modo','partidas'],estadisticas:['combate','modo','estadisticas'],coach:['combate','modo','coach'],evolucion:['combate','modo','evolucion'],almacen:['combate','modo','almacen'],plantillas:['copiar'],cruces:['equipo','eq','cruces'],chat:['equipo','eq','chat'],ayuda:['equipo','eq','chat'],analisis:['equipo','eq','analisis'],plan:['equipo','eq','plan'],copypaste:['equipo','eq','copia'],calendario:['torneos','to','proximos'],noticias:['torneos','to','noticias'],videos:['torneos','to','videos'],paises:['torneos','to','paises'],usados:['torneos','to','top'],pokedex:['tablas','sel2',2],tipos:['tablas','sel2',0],velocidades:['tablas','sel2',1]};
+const ALI={panel:['combate','modo','partidas'],partidas:['combate','modo','partidas'],estadisticas:['combate','modo','estadisticas'],coach:['combate','modo','coach'],evolucion:['combate','modo','evolucion'],almacen:['combate','modo','almacen'],plantillas:['copiar'],cruces:['equipo','eq','cruces'],chat:['equipo','eq','chat'],ayuda:['equipo','eq','chat'],analisis:['equipo','eq','analisis'],plan:['equipo','eq','plan'],copypaste:['equipo','eq','copia'],calendario:['torneos','to','proximos'],jugados:['torneos','to','jugados'],noticias:['torneos','to','noticias'],videos:['torneos','to','videos'],paises:['torneos','to','paises'],usados:['torneos','to','top'],pokedex:['tablas','sel2',2],tipos:['tablas','sel2',0],velocidades:['tablas','sel2',1]};
 const TIT={combates:'Combates',ranked:'Ranked',practica:'Practicar contra la máquina',ruta:'Ruta a ranked',ia:'Pregunta a una IA',aprende:'Aprende jugando',comparar:'Comparar Pokémon',directos:'Panel manual',panel:'Ver daño en directo',inicio:'',equipo:'Mi equipo',copiar:'Equipos de la comunidad',dano:'Calculadora de daño',torneos:'Lo nuevo',tablas:'Tablas',combate:'Analizar combate',mas:'Más',
  // Apartados dentro de otra sección: la pestaña del navegador dice el nombre del apartado.
- partidas:'Analizar combate',estadisticas:'Estadísticas',coach:'Coach IA',evolucion:'Evolución',almacen:'Almacenamiento',cruces:'Tabla de cruces',chat:'Ayuda para tu equipo',analisis:'Análisis del equipo',plan:'Plan del equipo',copypaste:'Importar y exportar',calendario:'Torneos',noticias:'Noticias',videos:'Vídeos',paises:'Por países',usados:'Los más usados',pokedex:'Pokédex',tipos:'Tabla de tipos',velocidades:'Velocidades'};
+ partidas:'Analizar combate',estadisticas:'Estadísticas',coach:'Coach IA',evolucion:'Evolución',almacen:'Almacenamiento',cruces:'Tabla de cruces',chat:'Ayuda para tu equipo',analisis:'Análisis del equipo',plan:'Plan del equipo',copypaste:'Importar y exportar',calendario:'Torneos',jugados:'Torneos jugados',noticias:'Noticias',videos:'Vídeos',paises:'Por países',usados:'Los más usados',pokedex:'Pokédex',tipos:'Tabla de tipos',velocidades:'Velocidades'};
 const zona=()=>ZO[U.tab],vacia=()=>{const s=$('#s-'+U.tab),z=$(zona());return !s.classList.contains('on')||!z.childElementCount};
 function pintaTab(){if(!M){$(zona()).innerHTML='<div class="box vacio" role="status" data-espera><h2>Cargando…</h2><p>Los datos tardan unos segundos la primera vez.</p></div>';return}if(!equiposListos&&esperaEq()){$(zona()).innerHTML=`<div class="box vacio" role="status" data-espera><h2>${falloEquipos?'No se han podido cargar todos los equipos':'Cargando equipos…'}</h2>${falloEquipos?'<button class="go" data-reintenta>Reintentar</button>':''}</div>`;return}$('[data-espera]',$(zona()))?.remove();try{V[U.tab]()}catch(e){console.error(e);['a','d','f2','bo','chat','res','det','fc'].forEach(k=>delete U[k]);U.f2=null;U.def=[];try{V[U.tab]()}catch(e2){console.error(e2);$(zona()).innerHTML=`<div class="box vacio"><h2>Este apartado no se ha podido abrir</h2><p>El resto de la página sigue funcionando.</p><button class="go" id="z-r">Reintentar</button><a class="bt" href="contacto.html">Avisar de este fallo</a><small data-nt>${esc(e2?.message||e2)}</small></div>`;$('#z-r').onclick=()=>ir(U.tab,1)}}}
 let arrancada=false;const repasa=()=>{if(arrancada&&!document.hidden&&!$('dialog[open]')&&vacia())ir(U.tab,1)};
@@ -2975,6 +2978,8 @@ pantalla7.addEventListener('change',()=>{
 });
 // Combates solo acepta la web publicada: abierto desde el lector, se sigue allí con el mismo enlace. Con el servidor en este ordenador (pruebas) no hace falta
 const fuera8=t=>EN_LECTOR&&/^combates\b/.test(t)&&!/^http:\/\/(127\.0\.0\.1|localhost)\b/.test(window.SERVIDOR_COMBATES||'');
+// #torneo-<id de Limitless>
+const torneoDe=t=>/^torneo-([\da-f]{24})$/.exec(t)?.[1]||'';
 function ir(t,h){
  if(fuera8(t))return void location[h?'replace':'assign'](WEB+location.search+(location.hash.startsWith('#combates')?location.hash:'#combates'));
  if(/^combates[?&]/.test(t))t='combates';
@@ -2986,7 +2991,7 @@ function ir(t,h){
   try{history.replaceState({...history.state,ec5:{...antes,y:scrollY}},'')}catch{}
  }
  panel4();$('#nombre4').value='';clearInterval(reloj3);clearInterval(relojInicio);if(salirDirecto){salirDirecto();salirDirecto=null}if(/^directos\?/.test(t))t='directos';const enObs=/^panel\b/.test(t)&&/^#panel\?.*\bobs\b/.test(location.hash);if(/^panel\?.*\bequipos=/.test(t)&&EN_LECTOR&&!enObs)return void llegan8();if(/^mandar-equipos\b/.test(t))return void recoge8();if(/^panel\b/.test(t)){t='panel';U.aVivo=enObs?0:1}if(/^combate\?/.test(t)){t='combate';U.modo='partidas'}if(/^traer\b/.test(t)&&location.hostname==='127.0.0.1')return void traer8(t);if(/^(p=\d|partidas=)/.test(t)){U.modo='partidas';ir('combate',1);return void recibe8(t)}if(/^showdown=/.test(t)){let q='';try{q=decodeURIComponent(location.hash.slice(10))}catch{}ir('copypaste',1);try{history.replaceState(null,'','#copypaste')}catch{}const L=Showdown.lee(q,habSD);return void(L.length?varios(L):toast('Ahí no hay ninguna copia de equipos de Showdown.'))}if(/^e=/.test(t)){U.eq='mios';ir('equipo',1);return recibe(t)}if(/^eq-/.test(t)){const i=t.slice(3);ir('copiar',1);return verEq(i)}// Al repintar (cambio de idioma, datos nuevos) se queda en el apartado que ya estaba abierto
- if(h&&t==='torneos'&&U.tab===t&&ALI[location.hash.slice(1)]?.[0]===t)t=location.hash.slice(1);let a=t;if(t==='torneos')U.to='portada';if(ALI[t]&&!enObs){const q=ALI[t];if(q[1])U[q[1]]=q[2];t=q[0]}else if(t==='equipo'&&!h)U.eq='mios';U.tab=V[t]?t:'inicio';if(U.tab!=='equipo')U.vuelta=null;document.body.dataset.tab=U.tab;
+ if(h&&t==='torneos'&&U.tab===t&&(ALI[location.hash.slice(1)]?.[0]===t||torneoDe(location.hash.slice(1))))t=location.hash.slice(1);const tj=torneoDe(t);let a=tj?'jugados':t;if(tj){t='torneos';U.tjId=tj}if(t==='torneos')U.to=tj?'jugado':'portada';if(ALI[t]&&!enObs){const q=ALI[t];if(q[1])U[q[1]]=q[2];t=q[0]}else if(t==='equipo'&&!h)U.eq='mios';U.tab=V[t]?t:'inicio';if(U.tab!=='equipo')U.vuelta=null;document.body.dataset.tab=U.tab;
  if(!movil7())desmonta7();
  else if(U.tab!=='inicio'){
   monta7();sincroniza7()
@@ -2994,7 +2999,7 @@ function ir(t,h){
  $('#rutas5').hidden=U.tab==='inicio';$('#duelo5').hidden=U.tab!=='equipo';
  $$('main>section').forEach(s=>s.classList.toggle('on',s.id==='s-'+U.tab));const nv=['chat','ayuda','copypaste'].includes(a)||['combates','ranked','ruta','practica','directos','panel','ia','aprende','tablas'].includes(U.tab)?'mas':U.tab==='combate'?'partidas':U.tab==='comparar'?'equipo':U.tab;$$('#nav button').forEach(b=>b.dataset.n===nv?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));const tt=TIT[a]||TIT[U.tab];document.title=(tt?tr(tt)+' · ':'')+'Entrenador Champions'+(tt?'':': '+tr('equipos, ID y calculadora de daño'));U.lista=!h;pintaTab();U.lista=0;
  try{
-  const x='#'+(ALI[a]||V[a]?a:'inicio'),cambia=!h&&location.hash!==x;
+  const x='#'+(tj?'torneo-'+tj:ALI[a]||V[a]?a:'inicio'),cambia=!h&&location.hash!==x;
   const {ficha,...resto}=history.state||{},ec5={atras:cambia&&FUERA||!!antes?.atras,px:U.px,fx:U.fx,y:h?antes?.y||0:0};
   // Al salir desde una ficha se ocupa su sitio en el historial: atrás vuelve a la lista
   if(cambia&&FUERA&&!ficha)history.pushState({ec5},'',x);
@@ -3008,7 +3013,7 @@ document.addEventListener('click',e=>{
  const a=e.target.closest('a[href^="#"]');
  if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||a.target)return;
  const destino=a.hash.slice(1);
- if(Object.hasOwn(V,destino)||Object.hasOwn(ALI,destino)){e.preventDefault();ir(destino)}
+ if(Object.hasOwn(V,destino)||Object.hasOwn(ALI,destino)||torneoDe(destino)){e.preventDefault();ir(destino)}
 });
 const pie=()=>{$('#pie').innerHTML=`${aviso?`<b>${aviso}</b> `:''}<span>Última actualización: ${V_(fd(M.rev))}.</span>`;$('#avd').hidden=!malD.length;$('#avd').textContent=malD.length?'Estamos actualizando los datos. Puede que falte algo durante unos minutos.':''};
 const navega=()=>{$('#nav').innerHTML=NAV.map(n=>`<button data-n="${n[0]}"><svg viewBox="0 0 24 24" aria-hidden="true">${n[2]}</svg><span>${n[1]}</span>${({dano:'<span class="corto">Daño</span>',partidas:'<span class="corto">Analizar</span>'})[n[0]]||''}</button>`).join('');$$('#nav button').forEach(b=>{b.onclick=()=>ir(b.dataset.n);if(b.dataset.n===(U.tab==='combate'?'partidas':U.tab))b.setAttribute('aria-current','page')})};navega();
