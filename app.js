@@ -46,7 +46,7 @@ new MutationObserver(L=>{if(LG==='es')return;for(const m of L){if(m.type==='char
 let cambioIdioma=0;
 async function idioma(l,ini){const turno=++cambioIdioma;const x=extraL[l];if(l!=='es'&&!x&&!IDI.some(i=>i[0]===l))l='es';
  ORI??={e:D.mons.map(m=>m.e),M:Object.fromEntries(Object.entries(D.moves).map(([k,v])=>[k,[v.e,v.d]])),I:Object.fromEntries(Object.entries(D.items).map(([k,v])=>[k,[v.e,v.d]])),A:Object.fromEntries(Object.entries(D.abil).map(([k,v])=>[k,[v.e,v.d]])),T:Object.fromEntries(Object.entries(TY).map(([k,v])=>[k,v[0]])),N:Object.fromEntries(Object.entries(NT).map(([k,v])=>[k,v[0]])),K:[...KE]};
- let d={},n=null,dc={};if(l!=='es')try{const nf=x?'en':l;[dc,d,n]=await Promise.all([x?{}:fetch('juego/combates-'+l+'.json?v=1').then(r=>r.ok?r.json():{}).catch(()=>({})),x?x.d:fetch('juego/'+l+'.json?v=jugados1').then(r=>r.json()),fetch('juego/nombres-'+nf+'.json').then(r=>r.json())])}catch{l='es';d={};n=null}
+ let d={},n=null,dc={};if(l!=='es')try{const nf=x?'en':l;[dc,d,n]=await Promise.all([x?{}:fetch('juego/combates-'+l+'.json?v=2').then(r=>r.ok?r.json():{}).catch(()=>({})),x?x.d:fetch('juego/'+l+'.json?v=jugados1').then(r=>r.json()),fetch('juego/nombres-'+nf+'.json').then(r=>r.json())])}catch{l='es';d={};n=null}
  if(turno!==cambioIdioma)return;
  D.mons.forEach((m,i)=>{m.e=n?.P[m.n]||ORI.e[i];m.es=ORI.e[i]});for(const [O,q] of [[D.moves,'M'],[D.items,'I'],[D.abil,'A']])for(const k in O){const v=n?.[q][k]||ORI[q][k];O[k].e=v[0];O[k].d=v[1]||(n?'':ORI[q][k][1]);O[k].es=ORI[q][k][0]}
  const ut=l==='pt-BR'||x;for(const k in TY)TY[k][0]=ut?d[ORI.T[k]]||n.T[k]||k:n?.T[k]||ORI.T[k];for(const k in NT)NT[k][0]=n?.N[k]||ORI.N[k];KE.forEach((_,i)=>KE[i]=ut?d[ORI.K[i]]||n.S[K[i]]||ORI.K[i]:n?.S[K[i]]||ORI.K[i]);
@@ -747,9 +747,9 @@ const T_=(s,...v)=>{const k=s.join('{}');if(LG!=='es'&&Object.hasOwn(DIC,k))retu
 Ordenar.T=T_;
 // Igual que T_, pero mira antes el diccionario de Combates
 const TC_=(s,...v)=>{const k=s.join('{}');return LG!=='es'&&Object.hasOwn(DICC,k)?pon(DICC[k],v):T_(s,...v)};
-// Combates trabaja con los nombres en español. Aquí se pasan al idioma elegido, por clase: P Pokémon, M ataque, I objeto, A habilidad, T tipo y N naturaleza. Con d=1, la descripción
+// Combates trabaja con los nombres en español. Aquí se pasan al idioma elegido, por clase: P Pokémon, M ataque, I objeto, A habilidad, T tipo y N naturaleza. Con d=1, la descripción; con d=2, nada si no está
 let NC=null;
-const nombreCombate=(k,t,d)=>{if(LG==='es'||!t||!ORI)return d?'':t;if(NC?.l!==LG){NC={l:LG,P:{},M:{},I:{},A:{},T:{},N:{}};D.mons.forEach((m,i)=>NC.P[ORI.e[i]]??=[m.e]);for(const [O,q] of [[D.moves,'M'],[D.items,'I'],[D.abil,'A']])for(const x in O)NC[q][ORI[q][x][0]]??=[O[x].e,O[x].d];for(const x in TY)NC.T[ORI.T[x]]=[TY[x][0]];for(const x in NT)NC.N[ORI.N[x]]=[NT[x][0]]}const v=NC[k][t];return d?v?.[1]||'':v?.[0]||t};
+const nombreCombate=(k,t,d)=>{if(LG==='es'||!t||!ORI)return d===2?undefined:d?'':t;if(NC?.l!==LG){NC={l:LG,P:{},M:{},I:{},A:{},T:{},N:{}};D.mons.forEach((m,i)=>NC.P[ORI.e[i]]??=[m.e]);for(const [O,q] of [[D.moves,'M'],[D.items,'I'],[D.abil,'A']])for(const x in O){const v=[O[x].e,O[x].d];NC[q][ORI[q][x][0]]??=v;if(q==='I')NC.I[O[x].n]??=v}for(const x in TY)NC.T[ORI.T[x]]=[TY[x][0]];for(const x in NT)NC.N[ORI.N[x]]=[NT[x][0]]}const v=NC[k][t];return d===2?v?.[0]:d?v?.[1]||'':v?.[0]||t};
 window.IdiomaCombates={T:TC_,nombre:nombreCombate,pinta:trN};
 const analiza8=p=>analizaPartida(p,{D,P,golpe,velo,stat,forma,elegido4,nom,mov,obj,tipo:s=>P[s].t.map(t=>TY[t][0]),T_,...(LG==='es'?{}:{une:l=>new Intl.ListFormat(loc(),{type:'conjunction'}).format(l),del:(m,q)=>T_`Movimiento de Pokémon: ${m} de ${q}`.replace(/^Movimiento de Pokémon: /,'')})});
 function equipoPartida(p){

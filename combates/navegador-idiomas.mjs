@@ -1,11 +1,14 @@
-// Combates en los ocho idiomas: juega un turno contra la IA y busca textos en español, cortes y desbordes.
+// Combates en los ocho idiomas: pasa por todas las pantallas, juega un turno contra la IA y empieza el combate guiado. Busca textos en español, cortes y desbordes.
 //   CAPTURAS=carpeta node navegador-idiomas.mjs [en ja …] [390x844 1440x900 …]
 import { chromium } from 'playwright-core'
 import { fileURLToPath } from 'node:url'
 import { readFileSync } from 'node:fs'
 import { entorno } from './entorno-prueba.mjs'
 
-const origen = 'http://combates.prueba',
+// Con WEB=https://… los archivos salen de la página publicada; el servidor de combates sigue siendo el de prueba.
+const web = process.env.WEB && new URL(process.env.WEB),
+  origen = web ? web.origin : 'http://combates.prueba',
+  ruta = web ? web.pathname : '/',
   supabase = 'https://demo.invalid',
   carpeta = process.env.CAPTURAS || '',
   args = process.argv.slice(2),
@@ -41,7 +44,8 @@ async function recorrido(l, medida) {
     if (u.origin === env.url || /play\.pokemonshowdown\.com|raw\.githubusercontent\.com|fonts\./.test(u.hostname)) return r.continue()
     if (u.origin === supabase) return r.fulfill({ json: { access_token: nombre, refresh_token: 'x', expires_in: 3600 } })
     if (u.origin !== origen) return r.abort()
-    if (u.pathname === '/combates-config.js') return r.fulfill({ contentType: 'text/javascript', body: 'window.SERVIDOR_COMBATES=' + JSON.stringify(env.url) })
+    if (u.pathname === ruta + 'combates-config.js') return r.fulfill({ contentType: 'text/javascript', body: 'window.SERVIDOR_COMBATES=' + JSON.stringify(env.url) })
+    if (web) return r.continue()
     return r.fulfill({ path: fileURLToPath(new URL('..' + (u.pathname === '/' ? '/index.html' : u.pathname), import.meta.url)) }).catch(() => r.abort())
   })
   const p = await ctx.newPage()
@@ -60,8 +64,10 @@ async function recorrido(l, medida) {
         const dice = (t, de) => {
           for (const x of [t.trim(), ...t.split(' · ').map((x) => x.trim())]) if (M.has(x)) out.push(de + '«' + x + '»')
           if (t.includes('\u2063')) out.push('marca «' + t + '»')
-          if ((parecidos ? /[¿¡]|\b(los|las|equipo)\b/i : /[¿¡]|\b(los|las|para|equipo|combate|movimiento)\b/i).test(t) && !vistas.includes(t.trim())) out.push(de + 'parece español «' + t.trim().slice(0, 60) + '»')
+          if ((parecidos ? /[¿¡]|\b(los|las|equipo)\b/i : /[¿¡]|\b(los|las|equipo|combate|movimiento)\b/i).test(t) && !vistas.includes(t.trim())) out.push(de + 'parece español «' + t.trim().slice(0, 60) + '»')
         }
+        // Lo que ya se pinta traducido lleva data-nt: ahí se buscan frases de la narración y del combate guiado en español.
+        for (const p of raiz.querySelectorAll('.ar-log :is(p,h4), .ar-previo :is(p,h4), .ar-narra p, .ar-texto, .ar-tutor p')) if (M.has(p.textContent) || (parecidos ? /Sale[n]? al campo |recibe un golpe|Máquina|Rendición|Elige cuatro|Da una orden/ : /( usa |Sale[n]? al campo|recibe un golpe|Máquina|Rendición|tu equipo|el rival\)|se debilita|Elige cuatro|Da una orden)/).test(p.textContent)) out.push('narración «' + p.textContent.slice(0, 70) + '»')
         while (w.nextNode()) if (!w.currentNode.parentElement.closest('[data-nt],script,style')) dice(w.currentNode.nodeValue, '')
         for (const el of raiz.querySelectorAll('[aria-label],[title],[placeholder]')) if (!el.closest('[data-nt]')) for (const a of ['aria-label', 'title', 'placeholder']) if (el.hasAttribute(a)) dice(el.getAttribute(a), a + ' ')
         // Texto que no cabe en su botón o se sale de la pantalla
@@ -80,7 +86,7 @@ async function recorrido(l, medida) {
     if (carpeta) await p.screenshot({ path: `${carpeta}/${l}-${medida}-${k}.png` })
   }
   const cambia = (l) => p.locator('#idi').evaluate((el, l) => { el.value = l; el.dispatchEvent(new Event('change', { bubbles: true })) }, l)
-  await p.goto(origen + '/#combates')
+  await p.goto(origen + ruta + '#combates')
   await p.locator('[name=email]').waitFor()
   await mira('1acceso')
   await p.locator('[name=email]').fill(nombre + '@example.invalid')
@@ -91,6 +97,22 @@ async function recorrido(l, medida) {
   await p.locator('[data-accion=alta]').click()
   await p.locator('[data-ar=liga][data-v=tipo]').click()
   await mira('3portada-tipo')
+  for (const x of ['equipos', 'social', 'clasificacion', 'perfil', 'ver']) {
+    await p.locator(`.ar-menu [data-accion=${x}]`).click()
+    await p.locator(`.ar-app[data-pagina=${x}]`).waitFor()
+    await mira('P' + x)
+    if (x !== 'equipos') continue
+    await p.locator('[data-accion=nuevo]').click()
+    await p.locator('.ar-editor').waitFor()
+    for (const d of await p.locator('.ar-editor > .ar-guia > summary, .ar-guia .ar-lista > details > summary').all()) await d.click()
+    await p.locator('.ar-ed-orden details > summary').first().click()
+    await mira('Peditor')
+    await p.locator('.ar-ed-nombre [data-accion=guardar]').click()
+    await p.locator('.ar-app[data-pagina=equipos]').waitFor()
+    await mira('Pequipos2')
+  }
+  await p.locator('.ar-menu [data-accion=jugar]').click()
+  await p.locator('.ar-portada').waitFor()
   await p.locator('[data-ar=liga][data-v=aleatorio]').click()
   await p.locator('[data-ar=modo][data-v=privado]').click()
   await p.locator('.ar-avanzadas summary').click()
@@ -133,6 +155,8 @@ async function recorrido(l, medida) {
   await p.keyboard.press('Escape')
   await p.locator('[data-ar=cajon][data-v=ar-menu-c]').click()
   await mira('9menu')
+  await p.locator('[data-ar=cajon][data-v=ar-cajon-log]').click()
+  await mira('9registro')
   await p.keyboard.press('Escape')
   await p.locator('[data-ar=vista][data-v=cambiar]').click()
   await mira('Acambiar')
@@ -155,6 +179,12 @@ async function recorrido(l, medida) {
   await p.locator('[data-accion=rendir]').click()
   await p.locator('.ar-fin').waitFor({ timeout: 30000 })
   await mira('Dfin')
+  await p.locator('[data-ar=cajon][data-v=ar-menu-c]').click()
+  await p.locator('[data-ar=cajon][data-v=ar-cajon-log]').click()
+  await mira('Dregistro')
+  await p.keyboard.press('Escape')
+  await p.locator('#ar-cajon-log[open]').waitFor({ state: 'detached' })
+  await p.waitForTimeout(300)
   // Cambiar de idioma con el combate abierto: vuelve al español sin restos y otra vez al idioma.
   if (medida === medidas[0]) {
     await cambia('es')
@@ -164,6 +194,30 @@ async function recorrido(l, medida) {
     await cambia(l)
     await mira('Evuelta')
   }
+  await p.locator('.ar-fin [data-accion=repeticion]').click()
+  await p.locator('.ar-rep-m').waitFor()
+  await mira('Drepeticion')
+  while (await p.locator('.ar-rep-m [data-accion=paso][data-valor="1"]:not([disabled])').count()) {
+    await p.locator('.ar-rep-m [data-accion=paso][data-valor="1"]').click()
+    await p.waitForTimeout(250)
+  }
+  await mira('Drepeticion-fin')
+  await p.locator('.ar-rep-m [data-accion=volver]').click()
+  await p.locator('[data-accion=guiado]').first().click()
+  await p.locator('.ar-tutor').waitFor()
+  await mira('Gseleccion')
+  for (const k of [0, 1, 2, 3]) await p.locator('[data-accion=elegir]').nth(k).click()
+  await p.locator('.ar-juego [data-accion=confirmar]').click()
+  await p.locator('.ar-mando:not(.ar-viendo) .ar-mov').first().waitFor({ timeout: 60000 })
+  await mira('Gturno')
+  for (let q = 0; q < 6 && !(await p.locator('.ar-mando [data-accion=confirmar]').count()); q++) {
+    if (await p.locator('.ar-objs').count()) await p.locator('.ar-objs .ar-obj').first().click()
+    else await p.locator('.ar-mov:not([aria-disabled=true])').first().click()
+    await p.waitForTimeout(120)
+  }
+  await p.locator('.ar-mando [data-accion=confirmar]').click()
+  await p.waitForFunction(() => document.querySelectorAll('.ar-viendo .ar-narra p').length > 2)
+  await mira('Hnarracion')
   await ctx.close()
 }
 try {

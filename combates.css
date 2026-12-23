@@ -34,9 +34,6 @@
   color: var(--ink);
   font-weight: 600;
 }
-#arena .ar-solo-es {
-  display: contents;
-}
 #arena .ar-app,
 #arena .box,
 #arena .ar-lista,
@@ -5051,4 +5048,8 @@ html[data-modo='dark'] #arena .ar-ord[aria-pressed='true'] {
     width: 13px;
     height: 15px;
   }
+}
+/* Los nombres de las estadísticas son más largos en otros idiomas («Verteidigung»). */
+html:not([lang='es']) #arena .ar-barras > span {
+  grid-template-columns: 7.2em minmax(0, 1fr) 2.6em;
 }

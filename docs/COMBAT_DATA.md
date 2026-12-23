@@ -40,5 +40,6 @@ El motor es Pokémon Showdown con la regulación M-D (`gen9championsvgc2026regmd
 
 - Los textos están en `juego/combates-<idioma>.json`. Dentro de `#arena` mandan sobre el diccionario general. Los nombres y descripciones salen de `juego/nombres-<idioma>.json`.
 - En el código, `T` con una plantilla traduce una frase con huecos y `nom(clase, nombre)` da el nombre. Un texto suelto se traduce solo si está en el diccionario.
-- Lo que lleva `data-nt` queda como está: apodos, nombres de equipos y las partes que aún son solo en español (narración, combate guiado, ayudas, editor, perfil, amigos, Top 100 y en vivo).
+- Lo que lleva `data-nt` queda como está: apodos, nombres de equipos y lo que ya se pinta traducido, como la narración.
+- La narración llega del servidor en español. `combates-narra.js` reconoce cada frase por su patrón (`FRASES`) y la traduce al pintarla, también en repeticiones antiguas. Una frase nueva en `motor.mjs` necesita su patrón: `combates/narra.test.mjs` avisa si falta.
 - `node combates/navegador-idiomas.mjs` juega en los ocho idiomas y busca restos de español, cortes y desbordes.

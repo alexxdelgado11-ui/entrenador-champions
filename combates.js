@@ -551,7 +551,7 @@ const Combates = (() => {
         case 'editar':
           s.edicion =
             a === 'nuevo'
-              ? { nombre: 'Mi equipo', datos: await pedir('generar') }
+              ? { nombre: T`Mi equipo`, datos: await pedir('generar') }
               : structuredClone(s.equipos.find((x) => x.id === Number(v)))
           // Equipos guardados antes del cambio a Pokémon reales: se proponen seis nuevos y se avisa.
           const antiguo = s.edicion.datos.some((x) => !s.cat.criaturas[x.nombre] || !Array.isArray(x.puntos))
@@ -593,7 +593,7 @@ const Combates = (() => {
         }
         case 'duplicar':
         case 'eliminar':
-          if (a === 'eliminar' && !confirm('¿Eliminar este equipo?')) return
+          if (a === 'eliminar' && !confirm(T`¿Eliminar este equipo?`)) return
           await pedir(a, { id: Number(v) })
           return actuar('equipos')
         case 'importar': {
@@ -603,7 +603,7 @@ const Combates = (() => {
           } catch {
             throw Error('El texto debe ser un equipo JSON válido.')
           }
-          s.edicion = { nombre: 'Importado', datos: await pedir('validar', { datos }) }
+          s.edicion = { nombre: T`Importado`, datos: await pedir('validar', { datos }) }
           pintar()
           break
         }
