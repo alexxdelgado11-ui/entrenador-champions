@@ -112,6 +112,28 @@ const Ordenar = (() => {
     if (!c.closest('dialog[open]')) l.push(document.scrollingElement)
     return l
   }
+  // La otra lista, si se puede soltar en ella: señala el puesto que hay bajo el dedo y dice cuál es, o -1.
+  function apunta(g) {
+    const o = g.c._orden.otra,
+      z = o?.busca()
+    let el = null,
+      l = []
+    if (z) {
+      const r = caja(z)
+      if (g.x >= r.x && g.x <= r.x + r.w && g.y >= r.y && g.y <= r.y + r.h) {
+        l = [...z.querySelectorAll(o.celda)]
+        const lejos = (x) => {
+          const s = caja(x)
+          return Math.hypot(Math.max(s.x - g.x, 0, g.x - s.x - s.w), Math.max(s.y - g.y, 0, g.y - s.y - s.h))
+        }
+        for (const x of l) if (!el || lejos(x) < lejos(el)) el = x
+      }
+    }
+    if (g.otraEl !== el) g.otraEl?.classList.remove('ord-destino')
+    el?.classList.add('ord-destino')
+    g.otraEl = el
+    return (g.otra = l.indexOf(el))
+  }
   // Un cuadro: avanza la página si hace falta y vigila que la pantalla no se haya pintado de nuevo por debajo.
   function bucle() {
     const g = gesto
@@ -136,7 +158,14 @@ const Ordenar = (() => {
         abajo = Math.min(innerHeight, b.y + b.h)
       // Solo si quedan puestos por ver en esa dirección.
       const e = caja(g.c),
-        v = g.y < arriba + BORDE && e.y < arriba ? g.y - arriba - BORDE : g.y > abajo - BORDE && e.y + e.h > abajo ? g.y - abajo + BORDE : 0
+        o = g.c._orden.otra?.busca()
+      if (o) {
+        const s = caja(o),
+          fin = Math.max(e.y + e.h, s.y + s.h)
+        e.y = Math.min(e.y, s.y)
+        e.h = fin - e.y
+      }
+      const v = g.y < arriba + BORDE && e.y < arriba ? g.y - arriba - BORDE : g.y > abajo - BORDE && e.y + e.h > abajo ? g.y - abajo + BORDE : 0
       if (!v || !g.movido) continue
       const antes = r.scrollTop
       r.scrollTop += Math.max(-14, Math.min(14, v / 4))
@@ -172,7 +201,8 @@ const Ordenar = (() => {
     // La copia es fija: si la página se desplaza por debajo, no cambia.
     g.copia.style.transform = `translate(${(g.x - g.ox - g.bx) / g.k}px,${(g.y - g.oy - g.by) / g.k}px)`
     const l = celdas(g.c),
-      i = l.findIndex((x) => {
+      otra = apunta(g) >= 0,
+      i = otra ? -1 : l.findIndex((x) => {
         const s = caja(x)
         return g.x >= s.x && g.x <= s.x + s.w && g.y >= s.y && g.y <= s.y + s.h
       })
@@ -192,8 +222,9 @@ const Ordenar = (() => {
     let cerca = 0
     g.sitios.forEach((s, i) => dist(s) < dist(g.sitios[cerca]) && (cerca = i))
     // Lejos de todos los puestos está fuera: si se suelta ahí, vuelve a su sitio.
-    const fuera = dist(g.sitios[cerca]) > 48
-    const d = fuera ? { a: g.de, libre: false } : destino(g.c, g.l, g.de, cerca)
+    const otra = apunta(g) >= 0,
+      fuera = !otra && dist(g.sitios[cerca]) > 48
+    const d = fuera || otra ? { a: g.de, libre: false } : destino(g.c, g.l, g.de, cerca)
     g.el.classList.toggle('ord-fuera', fuera)
     if (d.a === g.a && d.libre === g.libre) return
     Object.assign(g, d)
@@ -220,6 +251,12 @@ const Ordenar = (() => {
     if (!g) return
     if (!g.arriba) return terminar()
     if (g.cae) return
+    if (!vuelve && g.otra >= 0) {
+      const { c, de, otra } = g
+      terminar()
+      if (c.isConnected) c._orden.otra.soltar(de, otra)
+      return
+    }
     if (g.viaje) {
       const { c, de, a } = g
       if (vuelve) cancelado = g.id
@@ -255,6 +292,7 @@ const Ordenar = (() => {
     if (!g.arriba) return
     document.documentElement.classList.remove('ord-activo')
     g.copia?.remove()
+    g.otraEl?.classList.remove('ord-destino')
     if (g.viaje) celdas(g.c).forEach((x) => x.classList.remove('ord-destino'))
     g.l.forEach(limpia)
   }
@@ -325,6 +363,8 @@ const Ordenar = (() => {
   // cambia: true para que dos se cambien el sitio sin mover a los demás. columnas(): si es una cuadrícula, para las flechas arriba y abajo.
   // pasar: para seguir en otra lista (otra caja). zona(x, y): -1, 1 o 0; ve(dirección, de): pinta la otra; fin(a, de): suelta ahí, o -1 si se cancela;
   // tecla(dirección, de): lo mismo con el teclado, al pasarse del borde.
+  // otra: para soltar en una lista distinta que se ve a la vez (del equipo a la caja). busca(): su contenedor, o nada si ahora no se puede;
+  // celda: sus puestos; soltar(de, a): puesto de aquí y puesto de allí.
   // nombre(el): para el lector de pantalla. busca(): el contenedor nuevo si «mover» lo cambia por otro. no: zonas que no arrastran.
   function activar(c, op) {
     if (!c) return
@@ -361,7 +401,7 @@ const Ordenar = (() => {
       if (de < 0 || esLibre(c, el)) return
       e.preventDefault()
       const a = de + paso
-      if (!l[a] && c._orden.pasar) return c._orden.pasar.tecla(Math.sign(paso), de)
+      if (!l[a] && c._orden.pasar?.tecla) return c._orden.pasar.tecla(Math.sign(paso), de)
       if (!l[a] || (esLibre(c, l[a]) && !c._orden.huecos)) return decir(c, api.T`${c._orden.nombre(el, de)}: puesto ${de + 1} de ${l.length}`)
       mover(c, l, de, a, c._orden.cambia || esLibre(c, l[a]), true)
     })

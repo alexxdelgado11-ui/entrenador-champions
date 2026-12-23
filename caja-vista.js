@@ -36,7 +36,7 @@ const CajaVista=(()=>{
   let i=-1;
   if(inicial?.s){const f=Caja.firma(K.limpio(inicial));i=H().findIndex(h=>h&&Caja.esSet(h.x)&&Caja.hay(h.x.s)&&Caja.firma(K.limpio(h.x))===f)}
   const deja=E?.sigue;
-  E={pag:deja?.pag||0,act:-1,eq:-1,vista:'caja',panel:'',q:'',en:-1,mueve:null,aviso:null,sel:null,saca:-1};
+  E={pag:deja?.pag||0,act:-1,eq:-1,vista:'caja',panel:'',q:'',en:-1,mueve:null,aviso:null,sel:null,saca:-1,sacaEq:-1};
   if(i>=0){E.act=i;E.pag=pagDe(i);E.panel='ficha'}
   else if(!deja){const j=H().findIndex(Boolean);E.pag=j<0?0:pagDe(j)}
   pinta()
@@ -81,16 +81,18 @@ const CajaVista=(()=>{
   if(z?.contains(document.activeElement)&&E.aviso&&!E.aviso.fuera){relojAviso=setTimeout(quitaAviso,3000);return}
   E.aviso=null;pintaAviso()
  }
+ // Con un cruce entre caja y equipo, el equipo tampoco puede haber cambiado.
+ const equipoDe=a=>K.teams().find(t=>t.id===a.eq.id),intacto=a=>Caja.foto()===a.queda&&(!a.eq||JSON.stringify(equipoDe(a)?.mons)===a.eq.queda);
  function pintaAviso(){
   // Deshacer devuelve la caja entera: en cuanto cambia otra cosa, se quita para no llevársela por delante.
-  if(E?.aviso?.deshacer&&Caja.foto()!==E.aviso.queda){clearTimeout(relojAviso);E.aviso=null}
+  if(E?.aviso?.deshacer&&!intacto(E.aviso)){clearTimeout(relojAviso);E.aviso=null}
   const z=$('#avisoCaja'),a=E?.aviso;if(!z)return;
   z.hidden=!a;if(!a)return void(z.innerHTML='');
   z.innerHTML=`<span>${a.t}</span>${a.deshacer?'<button data-deshacer>Deshacer</button>':''}<button data-cierra aria-label="Cerrar el aviso">✕</button>`;
   z.onpointermove=()=>{clearTimeout(relojAviso);relojAviso=setTimeout(quitaAviso,4000)};
   z.onclick=e=>{
    const b=e.target.closest('button');if(!b)return;
-   a.fuera=true;if(b.matches('[data-deshacer]')&&Caja.foto()===a.queda){Caja.vuelve(a.deshacer);E.act=-1;if(!E.q.trim()&&a.pag>=0)E.pag=a.pag;if(E.sel)E.sel=new Set;guardado()}
+   a.fuera=true;if(b.matches('[data-deshacer]')&&intacto(a)){Caja.vuelve(a.deshacer);if(a.eq){const t=equipoDe(a);K.toma(t);t.mons=JSON.parse(a.eq.antes);E.eq=-1;guardaEq(t);K.pintaEquipo()}E.act=-1;if(!E.q.trim()&&a.pag>=0)E.pag=a.pag;if(E.sel)E.sel=new Set;guardado()}
    quitaAviso();render()
   }
  }
@@ -302,6 +304,33 @@ const CajaVista=(()=>{
   // Dos se cambian el sitio. Vale entre cajas.
   const h=H();while(h.length<=Math.max(de,a))h.push(null);[h[de],h[a]]=[h[a],h[de]]
  }
+ // Entre la caja y el equipo: el del hueco «i» y el del puesto «j» se cambian el sitio. Si uno está vacío, el otro se muda.
+ function cruza(i,j){
+  const t=K.cur(),h=hueco(i),m=t?.mons[j]||null,{V_,esc,nomx}=K,no=x=>{render();avisa(x)};
+  E.saca=E.sacaEq=-1;
+  if(!h&&!m)return render();
+  let y=null,sin=false;
+  if(h){
+   if(!t)return no('Necesitas un equipo activo para enviar Pokémon.');
+   if(!Caja.hay(h.x.s))return no('Ese Pokémon no está disponible en esta regulación.');
+   const otros=t.mons.filter(x=>x!==m);y=K.limpio(setDe(h));
+   if(otros.some(x=>K.mismo(x.s,y.s)))return no(`Un equipo no puede llevar dos veces a ${V_(esc(nomx(y)))}.`);
+   if(y.i&&otros.some(x=>x.i===y.i)){y.i='';sin=true}
+  }
+  const antes=JSON.stringify(t.mons),n=h&&V_(esc(nombre(h))),k=m&&V_(esc(nomx(m)));
+  cambia(sin?`${n} está en tu equipo sin su objeto: otro ya lo lleva`:h&&m?`${n} y ${k} se han cambiado el sitio`:h?`${n} está en tu equipo`:`${k} está en la caja ${pagDe(i)+1}`,()=>{
+   const L=H();while(L.length<=i)L.push(null);
+   L[i]=m?{x:Caja.copia(K.limpio(m)),t:Date.now()}:null;
+   K.toma(t);
+   if(!h){const o=t.mons.map((_,q)=>q).filter(q=>q!==j);t.mons.splice(j,1);K.reordena(t.id,o)}
+   else if(m)t.mons[j]=y;else j=t.mons.push(y)-1;
+   guardaEq(t);K.pintaEquipo()
+  });
+  E.aviso.eq={id:t.id,antes,queda:JSON.stringify(t.mons)};
+  E.act=MOVIL.matches||h?-1:i;E.eq=MOVIL.matches||!h?-1:j;render()
+ }
+ const dentro=(q,x,y,m=6)=>{const r=$(q).getBoundingClientRect();return x>=r.left-m&&x<=r.right+m&&y>=r.top-m&&y<=r.bottom+m};
+ const flecha=(x,y)=>dentro('#cajaPrev',x,y)?-1:dentro('#cajaNext',x,y)?1:0;
  const arrastra={
   celda:'[data-mueve]',libre:'.huecoCaja',cambia:true,huecos:true,
   columnas:()=>getComputedStyle($('#casillasCaja')).gridTemplateColumns.split(' ').length,
@@ -309,8 +338,7 @@ const CajaVista=(()=>{
   mover:(o,de,a)=>{lugar(E.pag*TAM+de,E.pag*TAM+a);if(E.act===E.pag*TAM+de)E.act=E.pag*TAM+a;else if(E.act===E.pag*TAM+a)E.act=E.pag*TAM+de;Caja.guarda();guardado();render()},
   pasar:{
    zona(x,y){
-    const en=(q,m=6)=>{const r=$(q).getBoundingClientRect();return x>=r.left-m&&x<=r.right+m&&y>=r.top-m&&y<=r.bottom+m};
-    if(en('#cajaPrev'))return -1;if(en('#cajaNext'))return 1;
+    const f=flecha(x,y);if(f||dentro('.equipoCaja',x,y,0))return f;
     const b=$('.bandejaCaja').getBoundingClientRect(),c=$('#casillasCaja').getBoundingClientRect();
     if(y<c.top||y>c.bottom||x<b.left-60||x>b.right+60)return 0;
     return x<c.left+3?-1:x>c.right-3?1:0
@@ -323,7 +351,8 @@ const CajaVista=(()=>{
     const n=K.V_(K.esc(nombre(hueco(de))));cambia(`${n} está en la caja ${p+1}`,()=>lugar(de,i),E.vuelve);E.act=MOVIL.matches?-1:i;render()
    },
    tecla:(z,de)=>saltaTecla(E.pag*TAM+de,z)
-  }
+  },
+  otra:{busca:()=>$('#slotsCaja'),celda:'button,.vacioCaja',soltar:(de,a)=>{let i=E.pag*TAM+de;if(E.saca>=0){i=E.saca;E.pag=E.vuelve}cruza(i,a)}}
  };
  // Con el teclado pasa a la caja de al lado, al mismo hueco o al primero libre.
  function saltaTecla(de,z){
@@ -343,7 +372,7 @@ const CajaVista=(()=>{
   $('#misEqCaja small').textContent='Mis equipos · '+n;
   $('#eqPrev').disabled=$('#eqNext').disabled=n<2;
   slots.innerHTML=Array.from({length:6},(_,i)=>{
-   const m=t?.mons[i];
+   const m=i===E.sacaEq?null:t?.mons[i];
    if(!m)return '<span class="vacioCaja" aria-hidden="true"></span>';
    const n=esc(nomx(m));
    return `<button data-eqc="${i}" aria-pressed="${E.eq===i}" aria-label="${n}" data-nt><span class="nomSlot">${n}</span>${K.fx(m,56)}<i>${m.i?K.imO(m.i):''}</i></button>`
@@ -353,7 +382,10 @@ const CajaVista=(()=>{
    const t=K.cur();K.toma(t);t.mons=Ordenar.aplicar(t.mons,o).filter(Boolean);
    if(E.eq>=0)E.eq=o.indexOf(E.eq);
    K.reordena(t.id,o);guardaEq(t);K.pintaEquipo();render()
-  }})
+  },
+  // Al buscar o elegir varios, la caja no admite que se suelte nada.
+  otra:{busca:()=>E.q.trim()||E.sel?null:$('#casillasCaja'),celda:'[data-mueve]',soltar:(de,a)=>cruza(E.pag*TAM+a,E.sacaEq>=0?E.sacaEq:de)},
+  pasar:{zona:(x,y)=>E.q.trim()||E.sel?0:flecha(x,y),ve(z,de){if(E.sacaEq<0){E.sacaEq=de;E.vuelve=E.pag}E.pag+=z;render()},fin(){E.sacaEq=-1;E.pag=E.vuelve;render()}}})
  }
  function pintaCaja(t){
   const {esc,V_}=K,R=E.q.trim()?busca(E.q):null,n=R?Math.max(1,Math.ceil(R.length/TAM)):Caja.total();
@@ -379,7 +411,7 @@ const CajaVista=(()=>{
    return `<button data-pos="${i}"${mueve} class="${e==='no'?'fueraCaja':''}" aria-pressed="${E.sel?sel:E.eq<0&&E.act===i}" title="${texto}" aria-label="${texto}">${cara(h,64)}${e==='este'?'<i class="enEqCaja">✓</i>':e==='otro'?'<i class="enEqCaja otro"></i>':''}${E.sel?`<i class="marcaSel">${sel?'✓':''}</i>`:''}</button>`
   }).join('')||'';
   Ordenar.activar($('#casillasCaja'),arrastra);
-  $('#leyendaCaja').innerHTML=R&&!R.length?'<span>Sin coincidencias.</span>':marcas?'<span><i class="enEqCaja">✓</i><span>Este set, en tu equipo</span></span><span><i class="enEqCaja otro"></i><span>Con otro set</span></span>':R||E.sel||ocupados(E.pag)<1?'':'<span class="ord-dedo">Mantén pulsado un Pokémon para moverlo</span><span class="ord-raton">Arrastra un Pokémon para moverlo</span>'
+  $('#leyendaCaja').innerHTML=R&&!R.length?'<span>Sin coincidencias.</span>':marcas?'<span><i class="enEqCaja">✓</i><span>Este set, en tu equipo</span></span><span><i class="enEqCaja otro"></i><span>Con otro set</span></span>':R||E.sel||ocupados(E.pag)<1?'':'<span class="ord-dedo">Mantén pulsado un Pokémon para moverlo o llevarlo a tu equipo</span><span class="ord-raton">Arrastra un Pokémon para moverlo o llevarlo a tu equipo</span>'
  }
  function pintaCatalogo(){
   const {esc,nom,P}=K,f=K.nk(E.q.trim()),tiene=new Set(Caja.especies());
@@ -490,6 +522,6 @@ const CajaVista=(()=>{
  // El botón Atrás de Android llega como «cancel».
  $('#dlg').addEventListener('cancel',e=>{if(vivo()&&atras())e.preventDefault()});
  MOVIL.addEventListener('change',()=>render());
- Caja.alCambiar=()=>{if(vivo()&&!Ordenar.activo()){E.act=E.eq=-1;E.panel='';E.mueve=null;E.fondo=null;E.sel=null;E.saca=-1;if(E.vista==='todas')E.vista='caja';render()}};
+ Caja.alCambiar=()=>{if(vivo()&&!Ordenar.activo()){E.act=E.eq=-1;E.panel='';E.mueve=null;E.fondo=null;E.sel=null;E.saca=E.sacaEq=-1;if(E.vista==='todas')E.vista='caja';render()}};
  return {abre}
 })();

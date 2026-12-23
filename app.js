@@ -46,7 +46,7 @@ new MutationObserver(L=>{if(LG==='es')return;for(const m of L){if(m.type==='char
 let cambioIdioma=0;
 async function idioma(l,ini){const turno=++cambioIdioma;const x=extraL[l];if(l!=='es'&&!x&&!IDI.some(i=>i[0]===l))l='es';
  ORI??={e:D.mons.map(m=>m.e),M:Object.fromEntries(Object.entries(D.moves).map(([k,v])=>[k,[v.e,v.d]])),I:Object.fromEntries(Object.entries(D.items).map(([k,v])=>[k,[v.e,v.d]])),A:Object.fromEntries(Object.entries(D.abil).map(([k,v])=>[k,[v.e,v.d]])),T:Object.fromEntries(Object.entries(TY).map(([k,v])=>[k,v[0]])),N:Object.fromEntries(Object.entries(NT).map(([k,v])=>[k,v[0]])),K:[...KE]};
- let d={},n=null,dc={};if(l!=='es')try{const nf=x?'en':l;[dc,d,n]=await Promise.all([x?{}:fetch('juego/combates-'+l+'.json?v=2').then(r=>r.ok?r.json():{}).catch(()=>({})),x?x.d:fetch('juego/'+l+'.json?v=jugados1').then(r=>r.json()),fetch('juego/nombres-'+nf+'.json').then(r=>r.json())])}catch{l='es';d={};n=null}
+ let d={},n=null,dc={};if(l!=='es')try{const nf=x?'en':l;[dc,d,n]=await Promise.all([x?{}:fetch('juego/combates-'+l+'.json?v=3').then(r=>r.ok?r.json():{}).catch(()=>({})),x?x.d:fetch('juego/'+l+'.json?v=caja2').then(r=>r.json()),fetch('juego/nombres-'+nf+'.json').then(r=>r.json())])}catch{l='es';d={};n=null}
  if(turno!==cambioIdioma)return;
  D.mons.forEach((m,i)=>{m.e=n?.P[m.n]||ORI.e[i];m.es=ORI.e[i]});for(const [O,q] of [[D.moves,'M'],[D.items,'I'],[D.abil,'A']])for(const k in O){const v=n?.[q][k]||ORI[q][k];O[k].e=v[0];O[k].d=v[1]||(n?'':ORI[q][k][1]);O[k].es=ORI[q][k][0]}
  const ut=l==='pt-BR'||x;for(const k in TY)TY[k][0]=ut?d[ORI.T[k]]||n.T[k]||k:n?.T[k]||ORI.T[k];for(const k in NT)NT[k][0]=n?.N[k]||ORI.N[k];KE.forEach((_,i)=>KE[i]=ut?d[ORI.K[i]]||n.S[K[i]]||ORI.K[i]:n?.S[K[i]]||ORI.K[i]);
@@ -660,7 +660,7 @@ const prohibido=s=>(NV.prohibidos||[]).some(n=>busca(n)===s);
 const kCaja=()=>({tr,loc,toast,mismo,creaEquipo:M_=>nuevoEq('Equipo de Mi caja',M_),U,D,P,TY,KE,NT,esc,V_,nk,fx,ficha,nom,nomx,forma,stat,marcaNaturaleza,imT,imO,obj,hab,mov,limpio,elegido4,permitido,opMon,cur,toma,guardaT,aFicha,selector5,usarCaja,editaSetCaja,teams:()=>teams,
  elige:(id,i)=>{seleccionFicha={id,i}},
  // El Pokémon que se estaba editando sigue siendo el mismo aunque cambie de puesto.
- reordena:(id,o)=>{if(seleccionFicha.id===id)seleccionFicha={id,i:o.indexOf(seleccionFicha.i)}},
+ reordena:(id,o)=>{if(seleccionFicha.id===id)seleccionFicha={id,i:Math.max(0,o.indexOf(seleccionFicha.i))}},
  usaEquipo:t=>{U.team=t.id;ls.s('team',U.team);U.sel=[];U.reciente4=null;if(U.tab==='equipo')equipo()},
  pintaEquipo:()=>{if(U.tab==='equipo')equipo()},alGuardar:()=>{if(U.tab==='inicio')tDest()}});
 const miCaja4=inicial=>CajaVista.abre(kCaja(),inicial);

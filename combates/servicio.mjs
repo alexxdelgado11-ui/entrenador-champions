@@ -28,7 +28,7 @@ function opciones(d, competitivo) {
 }
 
 // Una transacción por comando. Los avisos salen únicamente tras el COMMIT.
-export function servicio(transaccion, avisar = () => {}, tiempo = Date.now) {
+export function servicio(transaccion, avisar = () => {}, tiempo = Date.now, presentes = () => ({ todos: new Set(), linea: new Set() })) {
   async function ejecutar(op, cuenta, d = {}) {
     const cambios = new Set()
     const salida = await transaccion(async (db) => {
@@ -46,6 +46,7 @@ export function servicio(transaccion, avisar = () => {}, tiempo = Date.now) {
           'amigos',
           'repeticion',
           'estado',
+          'linea',
         ].includes(op)
       )
         await q('SELECT pg_advisory_xact_lock(621021)')
@@ -351,12 +352,31 @@ export function servicio(transaccion, avisar = () => {}, tiempo = Date.now) {
           'SELECT nombre AS de,codigo,liga,reglas FROM salas JOIN usuarios ON usuario=id WHERE invitado=$1',
           id,
         )
+        // Los demás que se han puesto en línea, con lo que hacen ahora. De quien no se ha puesto solo se cuenta que está.
+        const { todos, linea } = presentes()
+        const gente = await q(
+          `SELECT u.nombre,u.avatar,s.liga,CASE WHEN a.usuario IS NOT NULL THEN 'jugando'
+          WHEN s.usuario IS NOT NULL AND s.codigo IS NULL THEN 'buscando' ELSE 'libre' END estado
+          FROM usuarios u LEFT JOIN activos a ON a.usuario=u.id LEFT JOIN salas s ON s.usuario=u.id
+          WHERE u.id=ANY($1::int[]) AND u.id<>$2 ORDER BY a.usuario IS NOT NULL,lower(u.nombre)`,
+          [...linea],
+          id,
+        )
         return {
           yo: publicar({ ...yo, visto: t }),
+          linea: {
+            yo: linea.has(id),
+            total: gente.length,
+            jugadores: gente
+              .slice(0, 50)
+              .map((u) => ({ nombre: u.nombre, avatar: avatarDe(u.avatar), estado: u.estado, liga: u.estado === 'buscando' ? u.liga : null })),
+            ocultos: [...todos].filter((n) => n !== id && !linea.has(n)).length,
+          },
           combate: c ? await presentar(c) : null,
           sala: s
             ? {
                 codigo: s.codigo,
+                invitado: s.invitado ? (await uno('SELECT nombre FROM usuarios WHERE id=$1', s.invitado)).nombre : null,
                 modo: s.modo,
                 liga: s.liga,
                 reglas: leer(s.reglas),
@@ -428,13 +448,18 @@ export function servicio(transaccion, avisar = () => {}, tiempo = Date.now) {
         const codigo = modo === 'privado' ? randomBytes(6).toString('hex').toUpperCase() : null
         const invitado = codigo && d.invitado ? (await buscar(d.invitado)).id : null
         if (invitado) {
+          // A un amigo se le invita siempre. A los demás, solo si se han puesto en línea y no están jugando.
+          const libre =
+            invitado !== id &&
+            presentes().linea.has(invitado) &&
+            !(await uno('SELECT 1 FROM activos WHERE usuario=$1', invitado))
           exigir(
-            await uno(
+            libre || await uno(
               'SELECT 1 FROM amistades WHERE aceptada=1 AND ((origen=$1 AND destino=$2) OR (destino=$1 AND origen=$2))',
               id,
               invitado,
             ),
-            'Solo puedes desafiar a tus amigos',
+            'Solo puedes retar a tus amigos o a quien esté en línea y libre',
           )
           cambios.add(invitado)
         }
@@ -541,6 +566,14 @@ export function servicio(transaccion, avisar = () => {}, tiempo = Date.now) {
           await equipo(d.id)
           await q('DELETE FROM equipos WHERE id=$1 AND usuario=$2', d.id, id)
           return lista()
+        case 'linea':
+          return estado()
+        case 'rechazar': {
+          exigir(typeof d.codigo === 'string')
+          const s = await uno('DELETE FROM salas WHERE codigo=$1 AND invitado=$2 RETURNING usuario', d.codigo, id)
+          if (s) cambios.add(s.usuario)
+          return estado()
+        }
         case 'estado':
           return estado(d.anterior)
         case 'entrar':

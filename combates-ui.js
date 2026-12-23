@@ -458,12 +458,50 @@ const VistaArena = (() => {
     ['amistoso', 'Rival sin puntos', 'No cambia tu Elo', 'espadas'],
     ['privado', 'Con un amigo', 'Sala con código', 'amigos'],
   ]
+  // Retos recibidos y quién está en línea. Va lo primero, para saber si hay con quién jugar.
+  function gente(s) {
+    const { linea, sala, invitaciones } = s.estado
+    const retos = invitaciones.length
+      ? `<div class="box ar-retos"><h3>Te han invitado</h3><div class="ar-invitaciones">${invitaciones.map((x) => `<div class="ar-reto">${botonH('unirse', `${ico('amigos')}<span><b>${e(T`${x.de} te reta`)}</b><small>${e(nombreLiga(x.liga))} · ${x.reglas.bo === 3 ? 'Al mejor de 3' : 'Una partida'}</small></span><em>Aceptar</em>`, x.codigo, 'class="ar-invita"')}${botonH('rechazar', `${ico('cerrar')}<span class="ar-sr">Rechazar</span>`, x.codigo, 'class="ar-sec"')}</div>`).join('')}</div></div>`
+      : ''
+    // Un servidor aún sin actualizar no manda la lista.
+    if (!linea) return retos && `<div class="ar-gente">${retos}</div>`
+    const n = linea.total,
+      ocultos = linea.ocultos ? `<p>${linea.ocultos === 1 ? 'Hay 1 persona más en Combates que no se ha puesto en línea.' : `Hay ${linea.ocultos} personas más en Combates que no se han puesto en línea.`}</p>` : ''
+    return `<div class="ar-gente">${retos}<section class="box ar-online" aria-labelledby="ar-online-t">
+    <div class="ar-online-cab"><h3 id="ar-online-t"><span>Jugadores en línea</span><span class="ar-online-n ${n ? 'si' : ''}" data-nt>${n}</span></h3>
+     <button type="button" role="switch" aria-checked="${linea.yo}" data-accion="linea" data-valor="${linea.yo ? 0 : 1}" class="ar-interruptor"><i aria-hidden="true"></i><span>${linea.yo ? 'Estás en línea' : 'Ponerme en línea'}</span></button></div>
+    ${linea.yo ? '' : '<p>Ponte en línea para que los demás vean tu nombre y puedan retarte.</p>'}
+    ${n ? `<ul class="ar-online-l">${linea.jugadores
+      .map(
+        (u) => `<li><div class="ar-entrenador">${avatar(u, 'ar-avatar-m')}<div><b data-nt>${e(u.nombre)}</b><span class="ar-linea ${u.estado === 'jugando' ? '' : 'si'}">${u.estado === 'jugando' ? 'En combate' : u.estado === 'buscando' ? `Buscando rival · ${e(nombreLiga(u.liga))}` : 'Libre para jugar'}</span></div></div>${u.estado === 'jugando' || sala ? '' : botonH('retar', `${ico('espadas')}Retar`, u.nombre, `class="go" aria-label="${e(T`Retar a ${u.nombre}`)}"`)}</li>`,
+      )
+      .join('')}</ul>${sala ? '' : '<small>El reto usa el modo y el equipo que tengas marcados abajo.</small>'}` : `<p class="ar-online-0"><b>No hay nadie más en línea ahora mismo.</b> <span>La lista se actualiza sola. Mientras, puedes jugar contra la IA.</span></p>`}
+    ${ocultos}</section></div>`
+  }
+  // Cambia solo ese bloque: lo que se está escribiendo o eligiendo en la portada se queda como está.
+  function ponerLinea(s) {
+    ultimo = s
+    const z = $('.ar-gente'),
+      t = document.createElement('div')
+    t.innerHTML = gente(s)
+    const nuevo = t.firstElementChild
+    if (!z || !nuevo || z.dataset.html === t.innerHTML) return
+    nuevo.dataset.html = t.innerHTML
+    const act = document.activeElement,
+      foco = z.contains(act) && act.dataset,
+      alto = $('.ar-online-l', z)?.scrollTop
+    z.replaceWith(nuevo)
+    traducir(nuevo)
+    if (alto) $('.ar-online-l', nuevo).scrollTop = alto
+    if (foco) $$('[data-accion]', nuevo).find((b) => b.dataset.accion === foco.accion && (foco.accion === 'linea' || b.dataset.valor === foco.valor))?.focus({ preventScroll: true })
+  }
   function buscando(s, sala) {
     return `<section class="box ar-buscando" aria-labelledby="ar-busca-t">
    <div class="ar-radar" aria-hidden="true"><i></i><i></i><i></i>${avatar(s.estado.yo, 'ar-avatar-xl')}</div>
-   <h3 id="ar-busca-t">${sala.codigo ? 'Esperando a tu rival' : 'Buscando rival…'}</h3>
-   <p class="ar-chips"><span>${e(nombreModo(sala.modo))}</span><span>${e(nombreLiga(sala.liga))}</span><span>${sala.reglas.bo === 3 ? 'Al mejor de 3' : 'Una partida'}</span></p>
-   ${sala.codigo ? `<p>Pásale este código a tu rival</p><strong class="ar-codigo" data-nt>${e(sala.codigo)}</strong>${local('copiar', `${ico('hoja')}Copiar código`, `data-v="${e(sala.codigo)}" class="ar-sec"`)}` : '<p>Solo te cruzas con quien busca en este mismo modo. Empezamos por rivales de tu nivel y ampliamos poco a poco.</p>'}
+   <h3 id="ar-busca-t">${sala.invitado ? e(T`Reto enviado a ${sala.invitado}`) : sala.codigo ? 'Esperando a tu rival' : 'Buscando rival…'}</h3>
+   <p class="ar-chips">${sala.invitado ? '' : `<span>${e(nombreModo(sala.modo))}</span>`}<span>${e(nombreLiga(sala.liga))}</span><span>${sala.reglas.bo === 3 ? 'Al mejor de 3' : 'Una partida'}</span></p>
+   ${sala.invitado ? '<p>Le ha salido el aviso en Combates. Si acepta, empezáis.</p>' : sala.codigo ? `<p>Pásale este código a tu rival</p><strong class="ar-codigo" data-nt>${e(sala.codigo)}</strong>${local('copiar', `${ico('hoja')}Copiar código`, `data-v="${e(sala.codigo)}" class="ar-sec"`)}` : '<p>Solo te cruzas con quien busca en este mismo modo. Empezamos por rivales de tu nivel y ampliamos poco a poco.</p>'}
    <p>Caduca en <span data-fin="${sala.caduca}"></span></p>${botonH('cancelarSala', `${ico('cerrar')}Cancelar`, '', 'class="ar-sec"')}</section>`
   }
 
@@ -567,12 +605,12 @@ const VistaArena = (() => {
     return { x, t: T`«${x.nombre}» no vale para ${T([nombreLiga(s.liga)])}` }
   }
   function portada(s) {
-    const { sala, invitaciones } = s.estado
-    if (sala) return buscando(s, sala)
+    const { sala } = s.estado
+    if (sala) return buscando(s, sala) + gente(s)
     const modo = s.desafio ? 'privado' : s.modo || 'ia'
     // Sin equipos propios se empieza por Aleatorio, que no los necesita.
     s.liga ||= s.app.equipos().length || s.equipos.length ? 'personalizado' : 'aleatorio'
-    return `<div class="ar-portada" data-modo="${modo}">
+    return `${gente(s)}<div class="ar-portada" data-modo="${modo}">
    <div class="ar-pasos3">
    ${s.guiadoVisto ? '' : `<section class="ar-guiado"><div><b>¿Primera vez?</b><p>Un combate corto con explicaciones en cada paso.</p></div>${botonH('guiado', `${ico('play')}Combate guiado`, '', 'class="go"')}${botonH('sinGuiado', `${ico('cerrar')}<span class="ar-sr">Ocultar</span>`, '', 'class="ar-guiado-x"')}</section>`}
    <section class="box ar-p3" aria-labelledby="ar-p1"><h3 id="ar-p1"><i>1</i>Elige el modo</h3>
@@ -601,7 +639,6 @@ const VistaArena = (() => {
     )}
    </section></div>
    <aside class="ar-lateral">
-    ${invitaciones.length ? caja(`<h3>Te han invitado</h3><div class="ar-invitaciones">${invitaciones.map((x) => botonH('unirse', `${ico('amigos')}<span><b>${e(T`${x.de} te reta`)}</b><small>${e(nombreLiga(x.liga))} · ${x.reglas.bo === 3 ? 'Al mejor de 3' : 'Una partida'}</small></span>`, x.codigo, 'class="ar-invita"')).join('')}</div>`) : ''}
     ${caja(`<h3>¿Tienes un código?</h3><div class="ar-unir">${campo('codigo', 'Código de la sala', '', 'maxlength="12" autocomplete="off" autocapitalize="characters"')}${botonH('unirse', `${ico('llave')}Entrar`, '', 'class="ar-sec"')}</div>`)}
     ${s.guiadoVisto ? botonH('guiado', `${ico('play')}<span><b>Combate guiado</b><small>Repasa cómo se juega</small></span>`, '', 'class="ar-acceso-t"') : ''}
     ${guia(s.cat)}
@@ -2916,5 +2953,5 @@ const VistaArena = (() => {
     }
   }
 
-  return { rivalComunidad, idioma, pintar, refrescar, avisar, noVale, elegir, orden, datosEntrar, disponibles, resumir, carga, rotaPortada, PORTADA, boton, e, aCombate, escenaInicial, aplicar }
+  return { rivalComunidad, idioma, pintar, ponerLinea, refrescar, avisar, noVale, elegir, orden, datosEntrar, disponibles, resumir, carga, rotaPortada, PORTADA, boton, e, aCombate, escenaInicial, aplicar }
 })()

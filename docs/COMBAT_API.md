@@ -29,6 +29,8 @@ Solo el navegador se comunica con Supabase Auth y Render. PostgreSQL es privado.
 | entrar | modo, liga, hoja, bo, equipo? (id), invitado?, seleccion?, turno?, duracion?, guiado?, revancha? | estado. `guiado:true` con modo ia abre el combate guiado. `revancha` (id de una partida propia terminada contra la IA) repite el equipo aleatorio |
 | entrar | codigo, equipo? | estado. Hereda las reglas del anfitrión |
 | cancelarSala | vacío | estado |
+| linea | activo (booleano) | estado. Pone o quita a esa persona de la lista de jugadores en línea, en todas sus pestañas |
+| rechazar | codigo | estado. Rechaza una invitación recibida y cierra esa sala |
 | estado | anterior? (UUID de serie que acaba de cerrarse) | yo, combate o null, sala o null, invitaciones y solicitudes |
 | orden | id, version, orden | estado |
 | rendir | id | estado con resultado de toda la serie |

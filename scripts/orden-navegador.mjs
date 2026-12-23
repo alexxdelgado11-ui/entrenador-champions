@@ -86,6 +86,32 @@ const pruebas={
   const p=await abre(ancho,'#equipo'),q='#slotsCaja>button',lee=async()=>(await guardados(p)).map(x=>x.s);await p.waitForSelector('#cajaActual');await p.evaluate(()=>document.querySelector('#cajaActual').click());await p.waitForSelector(q);
   await p.arrastra(q,0,2,{foto:'caja'});await p.arrastra(q,2,0);await comun(p,q,lee);await p.toca(q,1);assert.equal(await p.locator(q).nth(1).getAttribute('aria-pressed'),'true');assert(await p.evaluate(()=>document.querySelector('#dlg').open));return p
  },
+ // Entre el equipo y la caja, en los dos sentidos, con deshacer y con los que no pueden entrar.
+ async cruce(ancho){
+  const x=(s,i,t)=>({x:{...mons[0],s,i},t}),P0='Garchomp',P1='Tyranitar',h=[x(P0,'choicescarf',1),x(P1,'lifeorb',2),{x:{...mons[2]},t:3}],p=await abre(ancho,'#equipo',{miCaja:{v:1,reg:'M-D',h,c:{}}}),q1='#casillasCaja>button',q2='#slotsCaja>*';
+  const ver=async()=>[(await guardados(p)).map(m=>m.s),await p.evaluate(()=>JSON.parse(localStorage['ec-miCaja']).h.map(h=>h&&h.x.s))],ES=async(eq,ca,m)=>{assert.deepEqual(await ver(),[eq,ca],m);assert.equal(await p.evaluate(()=>document.querySelectorAll('.ord-destino,.ord-viaja,.ord-activo').length),0,'restos: '+m)};
+  const lleva=async(qa,a,qb,b,{pasa,foto}={})=>{const o=await p.evaluate(([qa,a,qb,b])=>[[qa,a],[qb,b]].map(([q,i])=>{const r=document.querySelectorAll(q)[i].getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}),[qa,a,qb,b]);
+   const mv=async(x,y)=>{p.movil?await p.toque('touchMove',x,y):await p.mouse.move(x,y);await p.waitForTimeout(16)};
+   if(p.movil){await p.toque('touchStart',...o[0]);await p.waitForTimeout(450)}else{await p.mouse.move(...o[0]);await p.mouse.down()}
+   let de=o[0];if(pasa){const r=await p.locator(pasa).boundingBox(),c=[r.x+r.width/2,r.y+r.height/2];for(let i=1;i<=6;i++)await mv(de[0]+(c[0]-de[0])*i/6,de[1]+(c[1]-de[1])*i/6);await p.waitForTimeout(800);de=c}
+   for(let i=1;i<=10;i++)await mv(de[0]+(o[1][0]-de[0])*i/10,de[1]+(o[1][1]-de[1])*i/10);
+   await p.waitForTimeout(60);assert.equal(await p.locator('.ord-destino').count(),1,'se señala dónde cae');
+   if(foto&&process.env.CAPTURAS)await p.screenshot({path:path.join(process.env.CAPTURAS,foto+'-'+ancho+'.png')});
+   p.movil?await p.toque('touchEnd'):await p.mouse.up();await p.waitForTimeout(330)};
+  const deshaz=async()=>{await p.locator('#avisoCaja [data-deshacer]').click();await p.waitForTimeout(100)};
+  await p.waitForSelector('#cajaActual');await p.evaluate(()=>document.querySelector('#cajaActual').click());await p.waitForSelector(q1);const C=[P0,P1,S[2]],cambio=(l,i,v)=>l.map((x,j)=>j===i?v:x);
+  await lleva(q1,0,q2,5,{foto:'cruce-a-equipo'});await ES(cambio(S,5,P0),cambio(C,0,S[5]),'caja → equipo ocupado: se cambian');await deshaz();await ES(S,C,'deshacer');
+  await lleva(q2,1,q1,8,{foto:'cruce-a-caja'});const E1=S.filter((_,i)=>i!==1);await ES(E1,[...C,null,null,null,null,null,S[1]],'equipo → hueco: se muda');
+  await lleva(q1,0,q2,5);await ES([...E1,P0],[null,...C.slice(1),null,null,null,null,null,S[1]],'caja → puesto libre');await deshaz();
+  await lleva(q2,0,q1,1);await ES(cambio(E1,0,P1),[P0,S[0],S[2],null,null,null,null,null,S[1]],'equipo → caja ocupada: se cambian');
+  const antes=await ver();await lleva(q1,2,q2,0);await ES(...antes,'el mismo Pokémon no entra dos veces');assert.match(await p.locator('#avisoCaja').innerText(),/dos veces/);
+  // Parado en la flecha pasa de caja sin soltarlo, en los dos sentidos.
+  await lleva(q2,1,q1,3,{pasa:'#cajaNext'});let v=await ver();assert.equal(v[1][33],antes[0][1],'a la caja 2');assert.equal(v[0].length,4);assert.match(await p.locator('#numCaja').innerText(),/Caja 2/);
+  await lleva(q1,3,q2,4,{pasa:'#cajaPrev'});v=await ver();assert.equal(v[0][4],antes[0][1],'de vuelta al equipo');assert.match(await p.locator('#numCaja').innerText(),/Caja 2/,'se queda en la caja de la que salió');
+  // El equipo se puede vaciar y volver a llenar.
+  await p.locator('#cajaPrev').click();for(let i=0;i<5;i++)await lleva(q2,0,q1,15+i);assert.equal((await ver())[0].length,0);await lleva(q1,15,q2,0);assert.equal((await ver())[0].length,1);await cabe(p);
+  await p.reload();await p.waitForTimeout(500);assert.equal((await ver())[0].length,1);return p
+ },
  async ayuda(ancho){const p=await abre(ancho,'#chat'),q='.pegado .ban>button';await p.waitForSelector(q);await comun(p,q,async()=>(await guardados(p)).map(x=>x.s));await cabe(p);return p},
  async combates(ancho){
   await env.cuenta('t'+ancho);const p=await abre(ancho,'#combates');p.setDefaultTimeout(15000);p.on('dialog',d=>d.accept());const n='Orden'+ancho,A=a=>p.locator('#arena [data-accion="'+a+'"]').first();

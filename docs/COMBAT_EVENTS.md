@@ -6,6 +6,8 @@
 4. Evento sin n `{"evento":"actualizar","ahora":1800000000000}`. Volver a consultar estado con anterior o a pedir observar. Se envía a interesados tras emparejar, resolver una fase, cerrar por reloj, invitar o cambiar una amistad. Una orden secreta pendiente no genera aviso al rival. La respuesta a quien la envió contiene confirmado. Puede llegar un evento antes de la respuesta.
 5. Ping de protocolo cada 20 segundos. Los navegadores responden automáticamente. Consultar estado periódicamente para actualizar la presencia, considerada activa durante 40 segundos. Reconectar con sesion y estado, sin reenviar órdenes. Los plazos siguen corriendo. La cola pública descarta ausentes y las salas caducan a los 10 minutos.
 
+6. `estado.linea` trae `{yo,total,jugadores:[{nombre,avatar,estado,liga}],ocultos}`. estado es libre, buscando o jugando. ocultos cuenta a quien tiene Combates abierto sin haberse puesto en línea. Vive en la memoria del servidor: la página repite `linea` al reconectar si quedó activado. A quien está en línea y libre lo puede retar cualquiera con `entrar` en modo privado e `invitado`. A los amigos, siempre.
+
 ## Decisiones
 
 - seleccion → turno. Enviar cuatro índices distintos de 0 a 5, en orden. Ejemplo `{"n":9,"op":"orden","d":{"id":"UUID","version":1,"orden":[2,0,4,3]}}`.

@@ -5390,5 +5390,11 @@
  "Los tres números son victorias, derrotas y empates. Toca a un jugador para ver su equipo.": "3つの数字は勝ち・負け・引き分けです。プレイヤーをタップするとチームが見られます。",
  "Busca un jugador o un Pokémon": "プレイヤーかポケモンを検索",
  "Ver clasificación": "順位を見る",
- "Ver todos los torneos jugados": "終了した大会をすべて見る"
+ "Ver todos los torneos jugados": "終了した大会をすべて見る",
+ "{} está en tu equipo": "{}をチームに入れました",
+ "{} está en tu equipo sin su objeto: otro ya lo lleva": "{}を持ち物なしでチームに入れました。同じ持ち物を別のポケモンが持っています",
+ "{} y {} se han cambiado el sitio": "{}と{}を入れ替えました",
+ "Ese Pokémon no está disponible en esta regulación.": "そのポケモンはこのレギュレーションでは使えません。",
+ "Mantén pulsado un Pokémon para moverlo o llevarlo a tu equipo": "ポケモンを長押しすると、移動やチームへの追加ができます",
+ "Arrastra un Pokémon para moverlo o llevarlo a tu equipo": "ポケモンをドラッグすると、移動やチームへの追加ができます"
 }

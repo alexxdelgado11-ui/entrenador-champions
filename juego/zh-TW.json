@@ -5390,5 +5390,11 @@
  "Los tres números son victorias, derrotas y empates. Toca a un jugador para ver su equipo.": "三個數字為勝、敗、平手。點選玩家即可查看隊伍。",
  "Busca un jugador o un Pokémon": "搜尋玩家或寶可夢",
  "Ver clasificación": "查看排名",
- "Ver todos los torneos jugados": "查看所有已結束的比賽"
+ "Ver todos los torneos jugados": "查看所有已結束的比賽",
+ "{} está en tu equipo": "{}已加入你的隊伍",
+ "{} está en tu equipo sin su objeto: otro ya lo lleva": "{}已加入隊伍，但沒有攜帶道具：已有其他寶可夢攜帶",
+ "{} y {} se han cambiado el sitio": "{}和{}已交換位置",
+ "Ese Pokémon no está disponible en esta regulación.": "這隻寶可夢在此規則中無法使用。",
+ "Mantén pulsado un Pokémon para moverlo o llevarlo a tu equipo": "長按寶可夢即可移動或加入隊伍",
+ "Arrastra un Pokémon para moverlo o llevarlo a tu equipo": "拖曳寶可夢即可移動或加入隊伍"
 }
