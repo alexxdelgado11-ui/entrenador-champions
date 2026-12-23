@@ -1,6 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {simula,titular} from '../turnos.js';
+import '../duelo.js';
+import {titular} from '../turnos.js';
+const {simula}=globalThis.Duelo;
 
 const golpe=(grupos,efectos={})=>({grupos,...efectos});
 const combate=(plan,escudo=0,inicio=[100,100])=>simula([100,100],inicio,escudo,plan);
@@ -51,4 +53,26 @@ test('el titular dice en cuántos golpes cae',()=>{
  assert.equal(di([20],4),'No cae ni en 4 golpes.');
  assert.equal(di([24,26],4),'Puede caer al 4, pero no es seguro en 4 golpes.');
  assert.equal(di([20],4,[{lado:1,v:()=>-6}]),'Aguanta 3 golpes y cae al 4.')
+});
+
+// Lo que salva a un Pokémon. El lado 1 recibe
+const con=(o,ataques,ps=100,otro={})=>simula([100,100],[100,ps],0,ataques.map(a=>[a,null]),[],[otro,o]).map(f=>[f.ko,...f.rangos[1]]);
+test('la Banda Aguante salva una vez y solo con toda la vida',()=>{
+ const g=golpe([[150]]);
+ assert.deepEqual(con({banda:true},[g,g]),[[0,1,1],[100,0,0]]);
+ assert.deepEqual(con({banda:true},[g],99),[[100,0,0]]);
+ assert.deepEqual(con({banda:true},[golpe([[150],[5]])]),[[100,0,0]]);   // el segundo impacto lo tumba
+ assert.deepEqual(con({robusto:true},[g]),[[0,1,1]]);
+ assert.deepEqual(con({robusto:true},[golpe([[150]],{perfora:true})]),[[100,0,0]])
+});
+test('la Baya cura una vez al quedarse en la mitad o menos, también entre impactos',()=>{
+ const g=golpe([[50]]),o={baya:25};
+ assert.deepEqual(con(o,[g,g]),[[0,75,75],[0,25,25]]);
+ assert.deepEqual(con(o,[golpe([[49]])]),[[0,51,51]]);
+ assert.deepEqual(con(o,[golpe([[50],[50]])]),[[0,25,25]]);
+ assert.deepEqual(con(o,[golpe([[100]])]),[[100,0,0]])
+});
+test('Desarme quita la Baya antes de que cure, y la Banda ya gastada no se recupera',()=>{
+ const f=simula([100,100],[100,100],0,[[golpe([[60]],{quita:true}),null]],[],[{},{baya:25}])[0];
+ assert.deepEqual(f.rangos[1],[40,40]);assert.equal(f.uso[1],0)
 });

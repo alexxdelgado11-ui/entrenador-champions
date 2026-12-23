@@ -1,19 +1,17 @@
 // Las otras formas de calcular el daño: dos contra uno, tu Pokémon contra muchos y muchos contra el tuyo. El «1 contra 1» sigue en app.js.
-// Aquí solo hay pantalla: el daño lo da siempre la calculadora de siempre (golpe) y la suma de dos golpes, Duelo.dos.
+// Aquí solo hay pantalla: el daño lo da siempre la calculadora de siempre (golpe) y la cuenta de varios golpes, Duelo.simula.
 const DanoModos=(()=>{
  const MODOS=[['uno','1 contra 1','Un ataque, al detalle'],['dos','2 contra 1','Los dos pegan al mismo'],['ataco','Ataco a muchos','Uno tuyo contra una lista'],['recibo','Me atacan muchos','Lo que aguanta uno tuyo']];
  const vale=m=>MODOS.some(o=>o[0]===m)?m:'uno';
  const selector=m=>`<div class="modosD" role="group" aria-label="Cómo quieres calcular">${MODOS.map(([k,t,d])=>`<button data-modod="${k}" aria-pressed="${k===m}"><b>${t}</b><small>${d}</small></button>`).join('')}</div>`;
- const BAYA=/^(occa|passho|wacan|rindo|yache|chople|kebia|shuca|coba|payapa|tanga|charti|kasib|haban|colbur|babiri|chilan|roseli)berry$/;
  const num=n=>n.toLocaleString('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1});
  const rango=(a,b)=>num(a)+'–'+num(b)+' %';
- // De cuántos golpes cae: los justos con buenas tiradas y los seguros
- const golpesKO=(r,ps)=>!r?.h?null:{puede:Math.ceil(ps/r.h),seguro:r.l?Math.ceil(ps/r.l):99,prob:r.h>=ps?Duelo.probabilidad(r,ps):0};
+ // «k» es lo que devuelve golpesDuelo: ya cuenta la Banda Aguante, Robustez y las Bayas
  const textoKO=k=>!k?'No hace daño':k.seguro===1?'KO seguro':k.puede===1?Duelo.porcentaje(k.prob)+' de KO':k.puede>8?'Más de 8 golpes':k.puede===k.seguro?k.seguro+' golpes':k.seguro>8?k.puede+' golpes o más':k.puede+'–'+k.seguro+' golpes';
  // Nombre del ataque sin adornos; la prioridad solo si la tiene
  const nomM=(K,k)=>{const n=K.D.moves[k].r||0;return K.esc(K.mov(k))+(n?` <i class="priD">${n>0?'+':'−'}${Math.abs(n)}</i>`:'')};
  const claseKO=k=>!k?'':k.seguro===1?'s':k.puede===1?'m':'';
- const barra=(ps,max,r)=>{const a=Math.max(0,ps-(r?.h||0)),b=Math.max(0,ps-(r?.l||0));return `--v2min:${100*a/max}%;--v2max:${100*b/max}%;--v2antes:${100*ps/max}%`};
+ const barra=(ps,max,k)=>{const a=k?k.iz:ps,b=k?k.de:ps;return `--v2min:${100*a/max}%;--v2max:${100*b/max}%;--v2antes:${100*ps/max}%`};
 
  // ---------- Mis Pokémon: los del equipo y los de Mi caja, para tocarlos o arrastrarlos ----------
  let destinos=[];
@@ -78,7 +76,7 @@ const DanoModos=(()=>{
 
  // ---------- dos contra uno ----------
  function dos(c,f,K,cab,enlazaCab){
-  const {$,$$,U,D,P,M,V_,esc,tag,mov,mvI,golpe,stat,forma,velo,deMon,cur,supuesto,ajustaPS,potDano,ajustePotencia,MULTI,campoDano,enlazaCampo,cabeceraPS,tarjetasPS,pintaLado,dano}=K;
+  const {$,$$,U,D,P,M,V_,esc,tag,mov,mvI,golpe,stat,forma,velo,deMon,cur,supuesto,ajustaPS,ladoDuelo,ataqueDuelo,soloDano,salvavidas,LADO,potDano,ajustePotencia,MULTI,campoDano,enlazaCampo,cabeceraPS,tarjetasPS,pintaLado,dano}=K;
   if(!U.b){const e=(cur()?.mons||[]).find(x=>x.s!==U.a.s&&x.s!==U.d.s);U.b=e?supuesto(e):deMon(M.uso.map(u=>P[u[0]]).map(m=>m.of||m.n).find(s=>s!==U.a.s&&s!==U.d.s))}
   const na=nomL(K,U.a,f.A),nb=nomL(K,U.b,f.A2),nd=nomL(K,U.d,f.B),re=()=>{const y=scrollY;dano();scrollTo(0,y)};
   const lados=[['a',f.A,na,'mv'],['b',f.A2,nb,'mb']],tira=(z,q,k,B=f.B,d=U.d)=>golpe(U[z],d,k,{...f,A:q,B});
@@ -94,26 +92,29 @@ const DanoModos=(()=>{
   <div class="tarjeta2"><div class="arena2 cabeza2 tres">${cabeceraPS('a',f.A,'1 · Ataca')}${cabeceraPS('b',f.A2,'2 · Ataca')}${cabeceraPS('d',f.B,'Recibe los dos')}</div>
   ${campo.html}
   <div class="arena2 tres">${tarjetasPS('a',f.A,'1 · Ataca')}${tarjetasPS('b',f.A2,'2 · Ataca')}${tarjetasPS('d',f.B,'Recibe los dos')}</div></div>
-  <small>Primero pega el 1 y después el 2. La Baya que baja el daño solo cuenta en el primer golpe que la gasta. No cuenta la Banda Focus ni las Bayas que curan.</small>`;
+  <small>Primero pega el 1 y después el 2. Cuenta la Banda Aguante, Robustez y las Bayas. Cada objeto se gasta una vez.</small>`;
   function pinta(){
    ajustaPS(U.d,f.B);const ps=f.B.actual,max=stat(forma(U.d,f.B.mg),U.d,0);
    for(const [z,q] of lados)$$(`[data-m2^="${z}"]`,c).forEach(b=>{const k=U[z].m[b.dataset.m2[1]],r=tira(z,q,k);b.querySelector('output').textContent=D.moves[k].c==='-'?'Estado':r?.na?'—':r?rango(r.lo,r.hi):'Pendiente'});
-   const r1=kA&&tira('a',f.A,kA),r2=kB&&tira('b',f.A2,kB);let j=null,t,sub='',cl='n';
+   const r1=kA&&tira('a',f.A,kA),r2=kB&&tira('b',f.A2,kB),L=['a','b','d'].map(z=>ladoDuelo(U[z],f[LADO[z]])),[lA,lB,lD]=L;let j=null,t,sub='',cl='n',total='';
    if(r1&&r2&&!r1.na&&!r2.na){
-    // Si la Baya ha frenado el primer golpe, ya no está para el segundo
-    const gasta=BAYA.test(U.d.i)&&r1.h&&tira('a',f.A,kA,f.B,{...U.d,i:''})?.h!==r1.h,d2=gasta?{...U.d,i:''}:U.d,cache=new Map();
-    j=Duelo.dos(r1,p=>{if(!cache.has(p))cache.set(p,tira('b',f.A2,kB,{...f.B,actual:p},d2));return cache.get(p)},ps)
+    const cA={...f,A:f.A,B:f.B},cB={...f,A:f.A2,B:f.B},a1=soloDano(ataqueDuelo(lA,lD,kA,cA)),a2=soloDano(ataqueDuelo(lB,lD,kB,cB)),sv=[salvavidas(lD,lA,f.mr),salvavidas(lD,lB,f.mr)],sD={...sv[0],baya:Math.min(sv[0].baya,sv[1].baya)};
+    // El segundo golpe depende de su propia vida, no de la del primero
+    const seg={...a2,recalcula:(_,p,m,s)=>a2.recalcula(lB.ps,p,false,s)},va=(plan,o)=>Duelo.simula([lA.max,lD.max],[lA.ps,ps],0,plan,[],[{},o]);
+    j=Duelo.cuenta(va([[a1,null],[seg,null]],sD),1);
+    const solo=[va([[a1,null]],sD),va([[seg,null]],sD)].findIndex(x=>x[0].ko===100);
+    if(j.prob===100&&solo>=0)sub=(solo?nb:na)+' ya lo tumba sin ayuda.';
+    total=rango(r1.lo,r1.hi)+' + '+rango(r2.lo,r2.hi)+(j.uso?' · Cuenta: '+V_(K.obj(U.d.i)):'')
    }
    if(!j)t='Elige un ataque que haga daño para cada uno.';
-   else if(!j.h)t='No le hacen daño.';
-   else if(j.l>=ps){t='KO entre los dos, seguro.';cl='s';sub='Le sobran al menos '+(j.l-ps)+' PS de daño.'}
-   else if(j.h>=ps){t='Entre los dos pueden tumbarlo: '+Duelo.porcentaje(j.prob).replace(/ %/,'\u00a0%')+'.';cl='m'}
-   else t='Aguanta los dos golpes. Le quedan '+(ps-j.h)+(j.h!==j.l?'–'+(ps-j.l):'')+' PS.';
-   if(j&&(r1.l>=ps||r2.l>=ps))sub=(r1.l>=ps?na:nb)+' ya lo tumba sin ayuda.';
+   else if(!r1.h&&!r2.h)t='No le hacen daño.';
+   else if(j.prob===100){t='KO entre los dos, seguro.';cl='s'}
+   else if(j.prob){t='Entre los dos pueden tumbarlo: '+Duelo.porcentaje(j.prob).replace(/ %/,'\u00a0%')+'.';cl='m'}
+   else t='Aguanta los dos golpes. Le quedan '+j.iz+(j.de!==j.iz?'–'+j.de:'')+' PS.';
    $('#frase2').textContent=t;$('#golpes2').textContent=sub;$('#respuesta2').className='box resu '+cl;
-   $('#rango2').textContent=j?j.l+'–'+j.h+' PS · '+rango(100*j.l/max,100*j.h/max)+' de la vida total':'';
+   $('#rango2').textContent=total;
    $('#barra2').style.cssText=barra(ps,max,j);
-   pintaLado('a',f.A,null,pinta);pintaLado('b',f.A2,null,pinta);pintaLado('d',f.B,j,pinta)
+   pintaLado('a',f.A,null,pinta);pintaLado('b',f.A2,null,pinta);pintaLado('d',f.B,j&&{l:ps-j.de,h:ps-j.iz},pinta)
   }
   pinta();enlazaCab(c);enlazaCampo(c,f,re);enlazaLados(c,K,f,['a','b','d'],pinta,re);
   $$('[data-m2]',c).forEach(b=>b.onclick=()=>{const v=b.dataset.m2;U[v[0]==='a'?'mv':'mb']=+v[1];re();$(`[data-m2="${v}"]`).focus({preventScroll:true})})
@@ -127,7 +128,7 @@ const DanoModos=(()=>{
   K.ls.s(K.clave('listaDano'),[...L,K.limpio(x)]);const C=estado(K);C.con='lista';C.sel=null;K.ls.s('danoCon','lista');re();K.toast(K.V_(K.esc(K.nomx(x)))+' añadido a tu lista')
  }
  function muchos(c,f,K,cab,enlazaCab,ataco){
-  const {$,$$,U,D,P,M,ls,clave,teams,favCom5,V_,esc,fx,nomx,tag,mvI,mov,golpe,stat,forma,velo,deMon,deCal,opCal,limpio,completaSet,elige,editor,lado,ajustaPS,potDano,ajustePotencia,MULTI,campoDano,enlazaCampo,cabeceraPS,tarjetasPS,pintaLado,dano,pleg}=K;
+  const {$,$$,U,D,P,M,ls,clave,teams,favCom5,V_,esc,fx,nomx,tag,mvI,mov,golpe,stat,forma,velo,deMon,deCal,opCal,limpio,completaSet,elige,editor,lado,ajustaPS,ladoDuelo,golpesDuelo,imO,obj,potDano,ajustePotencia,MULTI,campoDano,enlazaCampo,cabeceraPS,tarjetasPS,pintaLado,dano,pleg}=K;
   const C=estado(K),re=()=>{const y=scrollY;dano();scrollTo(0,y)},com=favCom5(),na=nomL(K,U.a,f.A);
   if(!['uso','lista'].includes(C.con)&&!teams.some(t=>t.id===C.con)&&!com.some(e=>e.id===C.con))C.con='uso';
   if(C.mv>=0&&(!U.a.m[C.mv]||D.moves[U.a.m[C.mv]].c==='-'))C.mv=-1;
@@ -137,6 +138,7 @@ const DanoModos=(()=>{
   // Cada rival entra con toda la vida y sin subidas; lo demás del lado contrario vale para todos
   const dR=()=>({...f.R,hp:100,actual:undefined,bo:[0,0,0,0,0,0],mg:1});
   const pega=(y,k)=>ataco?golpe(U.a,y,k,{...f,A:f.A,B:dR()}):golpe(y,U.a,k,{...f,A:dR(),B:f.A});
+  const cae=(y,k,n)=>{const q=dR(),yo=ladoDuelo(U.a,f.A),el=ladoDuelo(y,q);return ataco?golpesDuelo(yo,el,k,{...f,A:f.A,B:q},n):golpesDuelo(el,yo,k,{...f,A:q,B:f.A},n)};
   const op=(k,n)=>`<option value="${esc(k)}"${C.con===k?' selected':''} data-nt>${esc(n)}</option>`,eq=teams.filter(t=>t.mons.length);
   c.innerHTML=`${cab}
   <div class="muchosD${ataco?'':' recibeD'}"><div class="mioCol"><div class="arena2 cabeza2 una">${cabeceraPS('a',f.A,ataco?'Tu Pokémon ataca':'Tu Pokémon recibe')}</div>
@@ -148,24 +150,24 @@ const DanoModos=(()=>{
   <label>Orden<select id="mu-or">${[['uso','Como en la lista'],['dano',ataco?'Más daño primero':'Más peligrosos primero'],['vel','Más rápidos primero']].map(([k,t])=>`<option value="${k}"${C.orden===k?' selected':''}>${t}</option>`).join('')}</select></label>
   <button id="mu-cr" aria-pressed="${crit}">Golpe crítico</button><button id="mu-mas">+ Añadir rival</button></div>
   <div class="cuentaD" id="mu-cu" role="status"></div><div class="filasD" id="mu-li"></div>
-  <small>${C.con==='uso'?'Los rivales llevan su set más visto. ':''}<span>Toca un rival para ver todos los ataques. Los golpes se cuentan sin Bayas que curan ni Banda Focus. Se supone que todos quitan lo mismo que el primero.</span></small></div></div>`;
+  <small>${C.con==='uso'?'Los rivales llevan su set más visto. ':''}<span>Toca un rival para ver todos los ataques. Los golpes cuentan la Banda Aguante, Robustez y las Bayas, pero no lo que pasa al final del turno.</span></small></div></div>`;
   function pinta(){
    ajustaPS(U.a,f.A);const maxA=stat(forma(U.a,f.A.mg),U.a,0),psA=f.A.actual,vA=velo(U.a,f,f.A);
    const L=rivales.map((y,i)=>{
     const ks=(ataco?U.a.m:y.m).filter(k=>k&&D.moves[k].c!=='-'),R=ks.map(k=>pega(y,k)),r=kSel?R[ks.indexOf(kSel)]:mejorDe(R),max=stat(forma(y),y,0),ps=ataco?max:psA;
-    return {y,i,R,r,ps,max:ataco?max:maxA,k:golpesKO(r,ps),v:velo(y,f,dR())}
+    return {y,i,R,r,ps,max:ataco?max:maxA,k:r?.h?cae(y,r.k):null,v:velo(y,f,dR())}
    });
-   $$('[data-mm]',c).forEach(b=>{const k=U.a.m[b.dataset.mm];if(!k)return;const ks=U.a.m.filter(k=>k&&D.moves[k].c!=='-'),n=L.filter(o=>golpesKO(o.R[ks.indexOf(k)],o.ps)?.seguro===1).length;b.querySelector('output').textContent='KO seguro: '+n});
+   $$('[data-mm]',c).forEach(b=>{const k=U.a.m[b.dataset.mm];if(!k)return;const ks=U.a.m.filter(k=>k&&D.moves[k].c!=='-'),n=L.filter(o=>o.R[ks.indexOf(k)]?.l>=o.ps&&cae(o.y,k,1)?.prob===100).length;b.querySelector('output').textContent='KO seguro: '+n});
    const cu=[0,0,0,0];for(const {k} of L)cu[!k?3:k.seguro===1?0:k.seguro===2?1:2]++;
    $('#mu-cu').innerHTML=L.length?[['1 golpe',cu[0],'s'],['2 golpes',cu[1],'m'],['3 o más',cu[2],''],['Sin daño',cu[3],'']].map(([t,n,cl])=>`<span class="${cl}"><b data-nt>${n}</b><small>${t}</small></span>`).join(''):'';
    if(C.orden==='dano')L.sort((a,b)=>(b.r?.hi||0)-(a.r?.hi||0));if(C.orden==='vel')L.sort((a,b)=>b.v-a.v);
    const ver=C.con==='uso'?L.slice(0,C.n):L;
    $('#mu-li').innerHTML=ver.map(({y,i,R,r,ps,max,k,v})=>{
-    const on=C.sel===i,qda=[ps-(r?.h||0),ps-(r?.l||0)].map(n=>100*Math.max(0,n)/max),vel=vA===v?['=','Misma velocidad']:vA>v?['▲','Vas antes']:['▼','Va antes'];
+    const on=C.sel===i,qda=[k?k.iz:ps,k?k.de:ps].map(n=>100*n/max),salva=k?.uso?imO((ataco?y:U.a).i):'',vel=vA===v?['=','Misma velocidad']:vA>v?['▲','Vas antes']:['▼','Va antes'];
     return `<div class="filaD ${claseKO(k)}"><button data-mu="${i}" aria-expanded="${on}">${fx(y,42)}<span class="quienD"><b data-nt>${esc(nomx(y))}</b><small data-nt>${r?nomM(K,r.k):'—'}</small></span>
-    <span class="cifraD"><b data-nt>${!r?'—':r.na?'?':ataco?rango(r.lo,r.hi):qda[1]?rango(...qda):'0 %'}</b><small>${ataco?'de su vida':'te queda'}</small></span><span class="chipD">${r?.na?'Depende del golpe':textoKO(k)}</span>
-    <span class="velD ${vA>v?'b':vA<v?'m':''}"><i aria-hidden="true">${vel[0]}</i><span>${vel[1]}</span> <small data-nt>${vA}/${v}</small></span><span class="vida2Barra" style="${barra(ps,max,r)}" aria-hidden="true"></span></button>
-    ${on?`<div class="detD">${R.length?R.map(q=>q?`<p><span data-nt>${nomM(K,q.k)}</span><b data-nt>${q.na?'—':rango(q.lo,q.hi)}</b><small>${q.na?'Depende del golpe':textoKO(golpesKO(q,ps))}</small></p>`:'').join(''):'<p>No lleva ataques.</p>'}<div class="row"><button class="go" data-abre="${i}">Abrir en 1 contra 1</button>${C.con==='lista'?`<button data-edl="${i}">Editar set</button><button data-qul="${i}">Quitar</button>`:''}</div></div>`:''}</div>`
+    <span class="cifraD"><b data-nt>${!r?'—':r.na?'?':ataco?rango(r.lo,r.hi):qda[1]?rango(...qda):'0 %'}</b><small>${ataco?'de su vida':'te queda'}</small></span><span class="chipD">${salva}${r?.na?'Depende del golpe':textoKO(k)}</span>
+    <span class="velD ${vA>v?'b':vA<v?'m':''}"><i aria-hidden="true">${vel[0]}</i><span>${vel[1]}</span> <small data-nt>${vA}/${v}</small></span><span class="vida2Barra" style="${barra(ps,max,k)}" aria-hidden="true"></span></button>
+    ${on?`<div class="detD">${R.length?R.map(q=>q?`<p><span data-nt>${nomM(K,q.k)}</span><b data-nt>${q.na?'—':rango(q.lo,q.hi)}</b><small>${q.na?'Depende del golpe':textoKO(q.h?cae(y,q.k):null)}</small></p>`:'').join(''):'<p>No lleva ataques.</p>'}<div class="row"><button class="go" data-abre="${i}">Abrir en 1 contra 1</button>${C.con==='lista'?`<button data-edl="${i}">Editar set</button><button data-qul="${i}">Quitar</button>`:''}</div></div>`:''}</div>`
    }).join('')+(ver.length<L.length?`<button class="mas" id="mu-ver">Ver los ${L.length}</button>`:'')||'<div class="box vacio"><p>Tu lista está vacía. Añade los rivales que más te encuentras.</p></div>';
    pintaLado('a',f.A,null,pinta);
    $$('[data-mu]',c).forEach(b=>b.onclick=()=>{const i=+b.dataset.mu;C.sel=C.sel===i?null:i;pinta();$(`[data-mu="${i}"]`).focus({preventScroll:true})});
@@ -187,6 +189,6 @@ const DanoModos=(()=>{
   $('#mu-mas').onclick=()=>elige('Elige Pokémon',opCal(),o=>ponRival(K,deCal(o),re))
  }
  const abre=(c,f,K,cab,enlazaCab)=>{const m=vale(K.U.modoD);return m==='dos'?dos(c,f,K,cab,enlazaCab):muchos(c,f,K,cab,enlazaCab,m==='ataco')};
- return {vale,selector,mios,abre}
+ return {vale,selector,mios,textoKO,abre}
 })();
 globalThis.DanoModos=DanoModos;
