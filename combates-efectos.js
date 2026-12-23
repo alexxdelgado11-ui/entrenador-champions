@@ -82,7 +82,7 @@ const EfectosArena = (() => {
     // Una pieza: aparece, hace su animación y desaparece.
     function pieza(casa, { x, y, w, h = w, fondo, clase = '', css = '' }, cuadros, ms, op = {}) {
       const n = document.createElement('i')
-      n.className = 'ar-ef ' + clase
+      n.className = 'ar-fxp ' + clase
       n.style.cssText = `left:${x - w / 2}px;top:${y - h / 2}px;width:${w}px;height:${h}px;${fondo ? 'background:' + fondo + ';' : ''}${css}`
       casa.append(n)
       vivos++
@@ -130,9 +130,9 @@ const EfectosArena = (() => {
       }
     }
     const destello = (x, y, w, color, ms = 260, espera = 0) =>
-      pieza(capa, { x, y, w, clase: 'ar-ef-golpe', fondo: `radial-gradient(closest-side,#fff 18%,${color} 42%,transparent)` }, [{ transform: 'scale(.55)', opacity: 1 }, { transform: 'scale(1)', opacity: 0.95, offset: 0.35 }, { transform: 'scale(1.25)', opacity: 0 }], ms, { espera })
+      pieza(capa, { x, y, w, clase: 'ar-fxp-golpe', fondo: `radial-gradient(closest-side,#fff 18%,${color} 42%,transparent)` }, [{ transform: 'scale(.55)', opacity: 1 }, { transform: 'scale(1)', opacity: 0.95, offset: 0.35 }, { transform: 'scale(1.25)', opacity: 0 }], ms, { espera })
     const onda = (x, y, w, color, { ms = 420, espera = 0, enSuelo = false } = {}) =>
-      pieza(enSuelo ? suelo : capa, { x, y, w, h: enSuelo ? w * 0.3 : w, clase: 'ar-ef-onda', css: `color:${color};` }, [{ transform: 'scale(.25)', opacity: 1 }, { transform: 'scale(1.15)', opacity: 0 }], ms, { espera })
+      pieza(enSuelo ? suelo : capa, { x, y, w, h: enSuelo ? w * 0.3 : w, clase: 'ar-fxp-onda', css: `color:${color};` }, [{ transform: 'scale(.25)', opacity: 1 }, { transform: 'scale(1.15)', opacity: 0 }], ms, { espera })
     // Luz de color sobre el suelo.
     const luz = (x, y, w, color, ms = 480, op = 0.75, espera = 0) =>
       pieza(suelo, { x, y, w, h: w * 0.32, fondo: `radial-gradient(closest-side,${color},transparent)` }, [{ opacity: 0, transform: 'scale(.6)' }, { opacity: op, transform: 'scale(1)', offset: 0.22 }, { opacity: 0, transform: 'scale(1.15)' }], ms, { espera })
@@ -311,7 +311,7 @@ const EfectosArena = (() => {
     // Inmune: el ataque se deshace en un muro gris y él no se mueve.
     function inmune(el) {
       const c = caja(el)
-      for (const [k, t] of [[1.25, 0], [0.95, 80]]) pieza(capa, { x: c.x, y: c.y, w: c.m * k, clase: 'ar-ef-muro' }, [{ transform: 'scale(.7)', opacity: 0 }, { transform: 'scale(1)', opacity: 0.8, offset: 0.25 }, { transform: 'scale(1.04)', opacity: 0 }], 520, { espera: t })
+      for (const [k, t] of [[1.25, 0], [0.95, 80]]) pieza(capa, { x: c.x, y: c.y, w: c.m * k, clase: 'ar-fxp-muro' }, [{ transform: 'scale(.7)', opacity: 0 }, { transform: 'scale(1)', opacity: 0.8, offset: 0.25 }, { transform: 'scale(1.04)', opacity: 0 }], 520, { espera: t })
       rocia('Polvo', c.x, c.y, { n: 5, radio: c.m * 0.6, tam: c.m * 0.2, ms: 480, modo: 'suelo' })
     }
 
@@ -352,7 +352,7 @@ const EfectosArena = (() => {
         [col] = datos(tipo)
       pantalla(`radial-gradient(circle at ${c.x}px ${c.y}px,${col[1]}40,#0d0626e6 62%)`, 0.85, ms + 620, 0.4)
       for (let i = 0; i < 2; i++) rocia(i ? tipo : 'Luz', c.x, c.y, { n: 9, radio: c.m * 1.25, tam: c.m * 0.15, ms: ms * 0.55, modo: 'reune', espera: i * ms * 0.3 })
-      for (let i = 0; i < 3; i++) pieza(suelo, { x: c.sx, y: c.sy, w: c.m * 2, h: c.m * 0.6, clase: 'ar-ef-onda', css: `color:${col[i % 2 ? 1 : 2]};` }, [{ transform: 'scale(1.25)', opacity: 0 }, { transform: 'scale(.8)', opacity: 0.95, offset: 0.5 }, { transform: 'scale(.15)', opacity: 0 }], ms * 0.6, { espera: i * ms * 0.2, easing: 'ease-in' })
+      for (let i = 0; i < 3; i++) pieza(suelo, { x: c.sx, y: c.sy, w: c.m * 2, h: c.m * 0.6, clase: 'ar-fxp-onda', css: `color:${col[i % 2 ? 1 : 2]};` }, [{ transform: 'scale(1.25)', opacity: 0 }, { transform: 'scale(.8)', opacity: 0.95, offset: 0.5 }, { transform: 'scale(.15)', opacity: 0 }], ms * 0.6, { espera: i * ms * 0.2, easing: 'ease-in' })
       luz(c.sx, c.sy, c.m * 2.6, col[1], ms + 200, 0.95)
       pieza(capa, { x: c.x, y: c.y, w: c.m * 1.5, fondo: `radial-gradient(closest-side,#fff,${col[1]} 45%,transparent)` }, [{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(.75)', opacity: 0.55, offset: 0.7 }, { transform: 'scale(1)', opacity: 1 }], ms + 40, { easing: 'ease-in' })
       return mueve(cuerpo(el), [{ transform: 'none', filter: `${TINTE} brightness(1)` }, { transform: 'scale(1.03,.96)', filter: `${TINTE} brightness(1.5)`, offset: 0.35 }, { transform: 'translateX(-2px) scale(.98,1.03)', offset: 0.55, filter: `${TINTE} brightness(2.4)` }, { transform: 'translateX(2px) scale(1.02,.98)', offset: 0.7, filter: `${TINTE} brightness(5)` }, { transform: 'scale(1.06)', filter: `${TINTE} ${BLANCO}` }], ms, { fill: 'forwards', easing: 'linear' })

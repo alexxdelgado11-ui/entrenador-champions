@@ -98,7 +98,7 @@ test('nada de lo que Campeón calcula depende de un dato oculto', () => {
     const X = contexto(g, b, l),
       { u, lados } = X.arma()
     const golpes = lados[1].flatMap((r) => lados[0].flatMap((m) => [...u[r].movs.map((k) => X.golpe(r, m, k.k)), ...u[m].movs.map((k) => X.golpe(m, r, k.k))]))
-    return JSON.stringify([u, lados[1].map((r) => [X.rapidez(r), X.margen(r)]), golpes])
+    return JSON.stringify([u, lados[1].map((r) => X.rapidez(r)), golpes])
   }
   let n = 0
   for (const hoja of ['OTS', 'CTS'])
@@ -144,18 +144,12 @@ test('un Zoroark disfrazado se trata como el Pokémon que aparenta', () => {
   assert.equal(con('Pañuelo Elección', [{ mov: 0, obj: 0 }, { mov: 1 }]).u.fijo, '')
 })
 
-test('el daño estimado solo lo ve quien juega contra la máquina', () => {
+test('el combate no enseña el daño ni quién va antes: eso es solo del panel de OBS', () => {
   let visto = 0
   partida(reglas({ dificultad: 'facil' }), ['facil', 'facil'], (g) => {
     if (g.fase !== 'turno') return
-    const { previa } = vista(g, 0).lados[0]
-    assert(previa.orden.length >= 2)
-    for (const ataques of previa.dano)
-      for (const d of (ataques || []).flat()) if (d) assert(d.a <= d.z && d.a >= 0 && [0, 1, 2].includes(d.k), JSON.stringify(d))
-    assert.equal(vista(g, 1).lados[0].previa, undefined)
-    assert.equal(vista(g).lados[0].previa, undefined)
+    assert.equal(vista(g, 0).lados[0].previa, undefined)
     visto++
   })
   assert(visto > 0)
-  partida(reglas(), ['facil', 'facil'], (g) => assert.equal(vista(g, 0).lados[0].previa, undefined))
 })

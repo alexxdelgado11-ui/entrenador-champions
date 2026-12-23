@@ -343,16 +343,7 @@ export function contexto(g, b, lado) {
       veloz = {}
     }
   }
-  // De la más rápida a la más lenta posible, porque los puntos y la naturaleza del rival no se saben.
-  function margen(w) {
-    const p = P[w],
-      v = rapidez(w) * (p.side.sideConditions.tailwind ? 2 : 1)
-    if (w < 10) return [v, v]
-    const base = p.species.baseStats.spe,
-      k = v / p.storedStats.spe
-    return [Math.floor((base + 20) * 0.9) * k, Math.floor((base + 52) * 1.1) * k]
-  }
-  return { arma, megas: megas[0], golpe, rapidez, margen, conMega, raro, P }
+  return { arma, megas: megas[0], golpe, rapidez, conMega, raro, P }
 }
 
 const APOYO = {
@@ -383,42 +374,6 @@ function elige4(X) {
     n.map((i) => C.u[i].movs.reduce((t, m) => t + (APOYO[m.k] || 0), 0) + (C.u[i].h === 'intimidate' ? 0.06 : 0)),
   )
   return [...e.salen, ...e.detras]
-}
-
-// Lo que se enseña al jugador en los combates contra la IA: cuánto quita cada ataque suyo a cada rival y quién va antes.
-// Del rival se usa lo mismo que sabe el jugador; lo demás se estima con el set más usado.
-export function previsiones(g, lado, b) {
-  const X = contexto(g, b, lado),
-    s = b.sides[lado],
-    rivales = b.sides[1 - lado].active,
-    pide = s.activeRequest?.active || []
-  const danos = () =>
-    s.active.map((p, i) =>
-      !pide[i] || !X.P[p?.ec]
-        ? null
-        : pide[i].moves.map((m) =>
-            rivales.map((q) => {
-              const w = q ? 10 + q.ec : -1,
-                x = X.P[w] && b.dex.moves.get(m.id).category !== 'Status' ? X.golpe(p.ec, w, m.id) : null
-              if (!x) return null
-              const vida = (100 * q.hp) / q.maxhp,
-                caen = x.r.filter((d) => d >= vida - 0.01).length
-              // k: 2 lo debilita, 1 puede, 0 no. Banda Aguante y Robustez salvan de un golpe con la vida llena.
-              return { a: Math.floor(x.r[0]), z: Math.ceil(x.r[15]), k: x.ag ? 0 : caen === 16 ? 2 : caen ? 1 : 0 }
-            }),
-          ),
-    )
-  const dano = danos()
-  const mega = X.megas.length ? s.active.map((p) => { const m = X.megas.find((x) => x[0] === p); return m ? X.conMega(m, danos)[s.active.indexOf(p)] : null }) : null
-  const l = [s.active, rivales].flatMap((a, n) =>
-    a.flatMap((p, k) => (p && X.P[n * 10 + p.ec] === p && !p.volatiles.commanding ? [{ l: n ? 1 - lado : lado, p: k, m: X.margen(n * 10 + p.ec) }] : [])),
-  )
-  l.sort((a, c) => (c.m[0] + c.m[1] - a.m[0] - a.m[1]) * (X.raro ? -1 : 1))
-  const orden = l.map((x, i) => {
-    const y = l[i + 1]
-    return { l: x.l, p: x.p, seguro: !y || (X.raro ? x.m[1] < y.m[0] : x.m[0] > y.m[1]) }
-  })
-  return { dano, mega, orden }
 }
 
 // La orden de la máquina para la fase actual. tope: milisegundos para pensar, por si el servidor va lento.
