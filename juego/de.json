@@ -5396,5 +5396,16 @@
  "{} y {} se han cambiado el sitio": "{} und {} haben die Plätze getauscht",
  "Ese Pokémon no está disponible en esta regulación.": "Dieses Pokémon ist in dieser Regulation nicht verfügbar.",
  "Mantén pulsado un Pokémon para moverlo o llevarlo a tu equipo": "Halte ein Pokémon gedrückt, um es zu verschieben oder ins Team zu holen",
- "Arrastra un Pokémon para moverlo o llevarlo a tu equipo": "Ziehe ein Pokémon, um es zu verschieben oder ins Team zu holen"
+ "Arrastra un Pokémon para moverlo o llevarlo a tu equipo": "Ziehe ein Pokémon, um es zu verschieben oder ins Team zu holen",
+"Adelanta a {}": "Schneller als {}",
+"Usa": "Nimm",
+"Saca a": "Schicke",
+"Saca a estos dos": "Schicke diese zwei",
+"Si cambias, saca a": "Beim Wechsel schicke",
+"en lugar de": "anstelle von",
+"Su golpe": "Teilt aus",
+"Le quitan": "Kassiert",
+"Va antes que {} de {}": "Schneller als {} von {}",
+"Solo si lo has traído a este combate": "Nur, wenn du es in diesen Kampf mitgenommen hast",
+"Sin sonido": "Keine Lärm-Attacken"
 }

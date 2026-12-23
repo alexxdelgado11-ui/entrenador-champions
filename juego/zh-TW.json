@@ -5396,5 +5396,16 @@
  "{} y {} se han cambiado el sitio": "{}和{}已交換位置",
  "Ese Pokémon no está disponible en esta regulación.": "這隻寶可夢在此規則中無法使用。",
  "Mantén pulsado un Pokémon para moverlo o llevarlo a tu equipo": "長按寶可夢即可移動或加入隊伍",
- "Arrastra un Pokémon para moverlo o llevarlo a tu equipo": "拖曳寶可夢即可移動或加入隊伍"
+ "Arrastra un Pokémon para moverlo o llevarlo a tu equipo": "拖曳寶可夢即可移動或加入隊伍",
+"Adelanta a {}": "先手 {}隻",
+"Usa": "用",
+"Saca a": "派出",
+"Saca a estos dos": "派出這兩隻",
+"Si cambias, saca a": "若要替換，派出",
+"en lugar de": "換下",
+"Su golpe": "造成",
+"Le quitan": "承受",
+"Va antes que {} de {}": "比{1}隻中的{0}隻快",
+"Solo si lo has traído a este combate": "僅限已帶入本場對戰時",
+"Sin sonido": "無法使用聲音招式"
 }

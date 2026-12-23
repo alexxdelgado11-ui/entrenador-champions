@@ -2,7 +2,7 @@
 // No sabe nada de la pantalla: recibe quién está en el campo y cuánto hace cada golpe, y devuelve qué hacer y por qué.
 // Prueba cada pareja de acciones mías contra las respuestas probables del rival, resuelve el turno (prioridad, velocidad, protecciones, debilitados)
 // y se queda con la que deja mejor el combate. Mira un turno: no adivina lo que el rival no ha enseñado; reparte lo que puede hacer según lo que suele hacer.
-// Cada Pokémon (u): {id, n: 0 yo · 1 rival, ps, st, tipos, h: habilidad, i: objeto, movs: [{k, p: lo seguro que es que lo tenga}], nuevo: acaba de entrar, pro: protecciones seguidas, fijo: movimiento al que está atado, ult: el que usó el turno anterior}
+// Cada Pokémon (u): {id, n: 0 yo · 1 rival, ps, st, tipos, h: habilidad, i: objeto, movs: [{k, p: lo seguro que es que lo tenga, s: lo seguro que es que pueda usarlo (Mofa, Anulación…)}], nuevo: acaba de entrar, pro: protecciones seguidas, fijo: movimiento al que está atado, ult: el que usó el turno anterior}
 // C: {M: movimientos, lados: [[ids], [ids]], reserva: [ids míos que pueden entrar], quedan: [míos, suyos], u: {id: u}, golpe(a, t, k, refuerzo), antes(a, t, vientoMio, vientoSuyo), campo, raro, queda: turnos de Espacio Raro después de este, viento: [,], pan: [,]}
 const Jugada=(()=>{
  const l=t=>new Set(t.split(' ')),PRO=l('protect detect spikyshield kingsshield banefulbunker silktrap burningbulwark obstruct'),SENUELO=l('followme ragepowder'),
@@ -43,8 +43,8 @@ const Jugada=(()=>{
  // Qué puede hacer cada uno. a: ataque · p: se protege · c: se cambia · e: movimiento de estado · n: nada
  function acciones(C,T,u){
   const L=[],otros=C.lados[1-u.n],cp=C.lados[u.n].find(x=>x!==u.id);
-  for(const {k,p} of u.movs){
-   const v=C.M[k];if(!v||u.fijo&&u.fijo!==k||u.i==='assaultvest'&&v.c==='-')continue;const base={k,p,pr:prioridad(C,u,k)};
+  for(const {k,p,s} of u.movs){
+   const v=C.M[k];if(!v||u.fijo&&u.fijo!==k||u.i==='assaultvest'&&v.c==='-')continue;const base={k,p,s,pr:prioridad(C,u,k)};
    if(PRIMERO.has(k)&&!u.nuevo||SEGUIDO.has(k)&&u.ult===k)continue;
    if(v.c!=='-'){
     const amplio=C.amplio(k),da=otros.filter(t=>T(u.id,t,k));if(!da.length)continue;
@@ -85,7 +85,7 @@ const Jugada=(()=>{
   for(const [u,x] of cola){
    const a=C.u[u],z=e[u],vive=vivo(u);z.hizo=1;if(vive<.01)continue;
    if(x.q==='c'){const i=campo[a.n].indexOf(u);campo[a.n][i]=x.r;cambio[u]=x.r;if(C.u[x.r].h==='intimidate')for(const t of campo[1-a.n])if(!VALIENTE.has(C.u[t].h)&&C.u[t].i!=='clearamulet'){e[t].f*=.67;if(C.u[t].fis)ex+=signo(u)*.07}else if(/defiant|competitive/.test(C.u[t].h))ex-=signo(u)*.15;continue}
-   let p=vive*(1-z.fl)*(1-z.inc);if(p<.01||x.q==='n')continue;const v=C.M[x.k],sg=signo(u);
+   let p=vive*(1-z.fl)*(1-z.inc)*(x.s??1);if(p<.01||x.q==='n')continue;const v=C.M[x.k],sg=signo(u);
    if(x.q==='p'){z.pr=p/vive*3**-a.pro;continue}
    if(x.pr>0&&(x.ts?.length)&&campo[1-a.n].some(t=>FRENO.has(C.u[t].h)&&vivo(t)>.5))continue;
    if(x.q==='a'){
@@ -140,21 +140,34 @@ const Jugada=(()=>{
   const nota=(j,Rs)=>{let s=0,s2=0;const viv={};for(const [r,p] of Rs)for(const [d,q] of duda?[[null,pd],[duda,1-pd]]:[[null,1]]){const o=turno(C,T,[...j,...r],d),w=p*q;s+=w*o.v;s2+=w*o.v*o.v;for(const x in o.viv)viv[x]=(viv[x]||0)+w*o.viv[x]}
    for(const [,x] of j)if(x.q==='c')s-=PESO.cambio;return {j,v:s-PESO.riesgo*Math.sqrt(Math.max(0,s2-s*s)),viv}};
   // Primero todas contra lo más probable; las doce mejores, contra todo
-  const R0=R.slice(0,4),s0=R0.reduce((s,x)=>s+x[1],0),fin=J.map(j=>nota(j,R0.map(([r,p])=>[r,p/s0]))).sort((a,b)=>b.v-a.v).slice(0,12).map((o,i)=>i>3&&Date.now()-T0>tope?null:nota(o.j,R)).filter(Boolean).sort((a,b)=>b.v-a.v);
+  const R0=R.slice(0,4),s0=R0.reduce((s,x)=>s+x[1],0),todas=J.map(j=>nota(j,R0.map(([r,p])=>[r,p/s0]))).sort((a,b)=>b.v-a.v),fin=todas.slice(0,12).map((o,i)=>i>3&&Date.now()-T0>tope?null:nota(o.j,R)).filter(Boolean).sort((a,b)=>b.v-a.v);
   // Que no cambie de idea por un 1 % de vida leído distinto
+  // El mejor cambio por cada uno de la reserva, para cuando se abre la lista de Pokémon
+  const cambios=C.reserva.flatMap(r=>{const o=todas.find(o=>o.j.some(([,x])=>x.q==='c'&&x.r===r));return o?[{r,u:o.j.find(([,x])=>x.r===r&&x.q==='c')[0],v:o.v}]:[]}).sort((a,b)=>b.v-a.v);
   let b=fin[0];if(previa){const p=fin.find(o=>clave(o.j)===previa);if(p&&b.v-p.v<.04)b=p}
   const otra=fin.find(o=>o!==b&&o.j.some(([,x],i)=>{const y=b.j[i][1];return x.q!==y.q||x.k!==y.k||x.r!==y.r||x.ts?.join()!==y.ts?.join()}));
   // Quién me puede debilitar si no hago nada raro: el golpe rival más probable que lo consigue
   const peligro=C.lados[0].map(a=>{let m=null;for(const l of suyas)for(const [r,x,p] of l){if(x.q!=='a'||!x.ts.includes(a))continue;const g=T(r,a,x.k);if(!g)continue;const pk=g.r.filter(d=>d>=C.u[a].ps).length/g.r.length*precision(C,x.k);if(pk>.3&&(!m||pk*p>m.n))m={a,r,k:x.k,pk,n:pk*p}}return m}).filter(Boolean);
-  return {clave:clave(b.j),v:b.v,margen:otra?b.v-otra.v:1,j:b.j.map(([u,x])=>({u,...x})),otra:otra?.j.map(([u,x])=>({u,...x}))||null,ko:C.lados[1].map(t=>({t,p:C.u[t].ps>0?1-b.viv[t]:0})),caen:C.lados[0].map(a=>({a,p:1-b.viv[a]})),peligro}
+  return {clave:clave(b.j),v:b.v,margen:otra?b.v-otra.v:1,j:b.j.map(([u,x])=>({u,...x})),otra:otra?.j.map(([u,x])=>({u,...x}))||null,ko:C.lados[1].map(t=>({t,p:C.u[t].ps>0?1-b.viv[t]:0})),caen:C.lados[0].map(a=>({a,p:1-b.viv[a]})),peligro,cambios}
  }
 
- // ---------- Selección: qué cuatro sacar. V[i][j] es lo bien que le va a mi Pokémon i contra el suyo j, de -1 a 1; ap[i], lo que ayuda sin pegar
- function cuatro(V,ap=[]){
-  const n=V.length,m=V[0]?.length||0;if(n<4||!m)return null;let b=null;const med=(l,j)=>{const s=l.map(i=>V[i][j]).sort((a,b)=>b-a);return s[0]+.45*(s[1]??0)};
-  for(let a=0;a<n;a++)for(let c=a+1;c<n;c++)for(let d=c+1;d<n;d++)for(let e=d+1;e<n;e++){const l=[a,c,d,e],x=Array.from({length:m},(_,j)=>med(l,j)),v=x.reduce((s,z)=>s+z,0)/m+.5*Math.min(...x)+l.reduce((s,i)=>s+(ap[i]||0),0);if(!b||v>b.v)b={v,l}}
-  let p=null;for(const x of b.l)for(const y of b.l)if(x<y){const v=Array.from({length:m},(_,j)=>V[x][j]+V[y][j]).reduce((s,z)=>s+z,0)/m+(ap[x]||0)*1.6+(ap[y]||0)*1.6;if(!p||v>p.v)p={v,l:[x,y]}}
-  return {salen:p.l,detras:b.l.filter(i=>!p.l.includes(i)),v:b.v}
+ // ---------- Selección: qué cuatro sacar. V[i][j] es lo bien que le va a mi Pokémon i contra el suyo j, de -1 a 1; ap[i], lo que ayuda sin pegar.
+ // o.piedra[i]: lleva megapiedra. Solo hay una Mega por combate: el que evoluciona cuenta con Vm y los demás, con su forma normal. Dos piedras en los cuatro desperdician un objeto y casi nunca salen.
+ // o.modos: planes que cambian quién va antes, {V, Vm, con: quién lo pone, bono}. El que lo pone sale delante
+ function cuatro(V,ap=[],o={}){
+  const n=V.length,m=V[0]?.length||0;if(n<4||!m)return null;const piedra=o.piedra||[],modos=o.modos||[{V}];let b=null;
+  const media=(F,l,j)=>{const s=l.map(i=>F(i)[j]).sort((a,b)=>b-a);return s[0]+.45*(s[1]??0)},suma=l=>l.reduce((s,z)=>s+z,0),ayuda=(l,x=1)=>l.reduce((s,i)=>s+(ap[i]||0)*x,0);
+  for(let a=0;a<n;a++)for(let c=a+1;c<n;c++)for(let d=c+1;d<n;d++)for(let e=d+1;e<n;e++){
+   const l=[a,c,d,e],P=l.filter(i=>piedra[i]);
+   for(const M of modos){if(M.con&&!l.some(i=>M.con[i]))continue;
+    for(const g of P.length?P:[null]){
+     const F=i=>i===g&&M.Vm?.[i]||M.V[i];
+     // Un plan que estorba a otro de los cuatro no es un plan: Espacio Raro con uno muy rápido, por ejemplo
+     if(M.con&&l.some(i=>!M.con[i]&&(suma(F(i))-suma(i===g&&modos[0].Vm?.[i]||modos[0].V[i]))/m<-.1))continue;
+     const x=Array.from({length:m},(_,j)=>media(F,l,j)),v=x.reduce((s,z)=>s+z,0)/m+.5*Math.min(...x)+ayuda(l)+(M.bono||0)-2*Math.max(0,P.length-1);
+     if(!b||v>b.v)b={v,l,g,M,F}}}}
+  let p=null;for(const x of b.l)for(const y of b.l)if(x<y&&(!b.M.con||b.M.con[x]||b.M.con[y])){const v=Array.from({length:m},(_,j)=>b.F(x)[j]+b.F(y)[j]).reduce((s,z)=>s+z,0)/m+ayuda([x,y],1.6);if(!p||v>p.v)p={v,l:[x,y]}}
+  return {salen:p.l,detras:b.l.filter(i=>!p.l.includes(i)),v:b.v,mega:b.g,plan:b.M.plan||'',V:b.l.map(i=>[i,b.F(i)])}
  }
  return {mejor,cuatro,PESO}
 })();

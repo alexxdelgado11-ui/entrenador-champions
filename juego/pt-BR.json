@@ -5396,5 +5396,16 @@
  "{} y {} se han cambiado el sitio": "{} e {} trocaram de lugar",
  "Ese Pokémon no está disponible en esta regulación.": "Esse Pokémon não está disponível nesta regulamentação.",
  "Mantén pulsado un Pokémon para moverlo o llevarlo a tu equipo": "Segure um Pokémon para movê-lo ou levá-lo à sua equipe",
- "Arrastra un Pokémon para moverlo o llevarlo a tu equipo": "Arraste um Pokémon para movê-lo ou levá-lo à sua equipe"
+ "Arrastra un Pokémon para moverlo o llevarlo a tu equipo": "Arraste um Pokémon para movê-lo ou levá-lo à sua equipe",
+"Adelanta a {}": "Mais rápido que {}",
+"Usa": "Use",
+"Saca a": "Coloque",
+"Saca a estos dos": "Coloque estes dois",
+"Si cambias, saca a": "Se trocar, coloque",
+"en lugar de": "no lugar de",
+"Su golpe": "Causa",
+"Le quitan": "Recebe",
+"Va antes que {} de {}": "Mais rápido que {} de {}",
+"Solo si lo has traído a este combate": "Só se você o trouxe para esta batalha",
+"Sin sonido": "Sem golpes sonoros"
 }
