@@ -2648,3 +2648,4 @@ body[data-tab=copiar] #nav{border-radius:0}
 @media(max-width:1059px){#cont #da .mioCol .pg>summary{min-height:44px;padding-block:6px}.mioCol{gap:7px}}
 #da .mioCol .pes2{grid-template-columns:repeat(2,minmax(0,1fr))}.mioCol .pan2{grid-template-columns:minmax(0,1fr)}#da .mioCol .pan2 .co2g>div,#da .mioCol .campo3>div{grid-template-columns:repeat(2,minmax(0,1fr))}
 .pan2 .co2g>div{align-items:end}
+.chipD .ob{width:16px;height:16px;margin:0 4px 0 -3px;vertical-align:-3px}

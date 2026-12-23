@@ -1,63 +1,3 @@
-// Se agrupan las tiradas que dejan los mismos PS en ambos lados y en el muñeco.
-// «fin» es lo que pasa al acabar cada turno: {lado,v:turno=>PS que gana o pierde,roba:si el otro se cura con ello}.
-export function simula(max,inicio,escudo,plan,fin=[]){
- let casos=new Map(),filas=[];
- function suma(m,a,d,s,p){
-  const id=(a*(max[1]+1)+d)*(escudo+1)+s;
-  const previo=m.get(id);
-  if(previo)previo.p+=p;
-  else m.set(id,{a,d,s,p})
- }
- suma(casos,...inicio,escudo,1);
- for(const [n,turno] of plan.entries()){
-  for(const [lado,ataque] of turno.entries()){
-   if(!ataque)continue;
-   const {grupos,drena,retro,atraviesa,contacto=0,coste:vidasfera=0}=ataque;
-   for(let i=0;i<grupos.length;i++){
-    const nuevos=new Map();
-    for(const {a,d,s,p} of casos.values()){
-     if(!a||!d){suma(nuevos,a,d,s,p);continue}
-     const origen=lado?d:a,destino=lado?a:d,protege=!lado&&s&&!atraviesa;
-     const tiradas=ataque.recalcula?.(origen,destino)?.[i]||grupos[i];
-     for(const valor of tiradas){
-      const dano=Math.min(valor,protege?s:destino);
-      const parte=f=>f&&dano?Math.max(1,Math.round(dano*f)):0;
-      const cura=parte(drena);
-      const ultimo=i===grupos.length-1||!protege&&dano===destino;
-      const coste=parte(retro)+(dano&&!protege?contacto:0)+(dano&&ultimo?vidasfera:0);
-      const vida=Math.max(0,Math.min(max[lado],origen+cura)-coste);
-      const queda=protege?destino:destino-dano;
-      suma(nuevos,lado?queda:vida,lado?vida:queda,protege?s-dano:s,p/tiradas.length)
-     }
-    }
-    casos=nuevos
-   }
-  }
-  for(const {lado,v,roba} of fin){
-   const nuevos=new Map(),cambio=v(n+1);
-   for(const {a,d,s,p} of casos.values()){
-    const ps=[a,d];
-    if(a&&d){
-     ps[lado]=Math.max(0,Math.min(max[lado],ps[lado]+cambio));
-     if(roba)ps[1-lado]=Math.min(max[1-lado],ps[1-lado]-cambio)
-    }
-    suma(nuevos,...ps,s,p)
-   }
-   casos=nuevos
-  }
-  let ko=0,vivos=0,sigue=false;
-  const rangos=[[Infinity,0],[Infinity,0],[Infinity,0]];
-  for(const {a,d,s,p} of casos.values()){
-   if(!d)ko+=p;else vivos+=p;
-   if(a&&d)sigue=true;
-   [a,d,s].forEach((v,i)=>{const r=rangos[i];r[0]=Math.min(v,r[0]);r[1]=Math.max(v,r[1])})
-  }
-  filas.push({rangos,ko:vivos?Math.min(99.999999999,ko*100):100});
-  if(!sigue)break
- }
- return filas
-}
-
 // En cuántos golpes cae, dicho en una frase
 export function titular(filas,turnos,{ord=String,quien=''}={}){
  const puede=filas.findIndex(f=>f.ko>0)+1,seguro=filas.findIndex(f=>f.ko===100)+1,ultima=filas.at(-1);
@@ -69,7 +9,7 @@ export function titular(filas,turnos,{ord=String,quien=''}={}){
  return turnos===1?'No cae en 1 golpe.':'No cae ni en '+turnos+' golpes.'
 }
 
-export function montar(c,{lados,seleccion,config,crear,nombre,esc,nombres,fin,activas,ord,V,alResumir}){
+export function montar(c,{lados,objetos,seleccion,config,crear,nombre,esc,nombres,fin,activas,ord,V,alResumir}){
  const {vida,porcentaje}=Duelo;
  const max=lados.map(x=>x.max),inicio=lados.map(x=>x.ps??vida(x.max,x.hp));
  const limite=Math.floor(max[1]/4),N=nombres.map(n=>V(esc(n)));
@@ -108,10 +48,10 @@ export function montar(c,{lados,seleccion,config,crear,nombre,esc,nombres,fin,ac
   }
   config.plan.forEach(par=>par.forEach((k,l)=>{if(!lados[l].movs.includes(k))par[l]=''}));
   const plan=config.plan.map(([a,d])=>[ataque(a||seleccion,0),ataque(d,1)]),propio=config.plan.some(p=>p.some(Boolean));
-  const hay=plan.some(p=>p[0]),filas=hay?simula(max,inicio,s,plan,fin):[];
+  const hay=plan.some(p=>p[0]),filas=hay?Duelo.simula(max,inicio,s,plan,fin,objetos):[];
   const frase=hay?titular(filas,plan.length,{ord,quien:N[0]}):'Elige un ataque que haga daño.';
   const notas=[s?'Sustituto: un muñeco que recibe los golpes en su lugar hasta que se rompe. El daño normal de arriba no lo cuenta.':'',
-   ...[...cache].filter(([,x])=>x).flatMap(([id,x])=>explica(x,+id[0],s)),...fin.map(e=>e.txt)].filter(Boolean);
+   ...[...cache].filter(([,x])=>x).flatMap(([id,x])=>explica(x,+id[0],s)),...objetos.flatMap((o,l)=>[o.banda&&inicio[l]===max[l]?N[l]+' lleva '+V(esc(o.nombre))+': con toda la vida, aguanta un golpe con 1 PS.':'',o.robusto&&inicio[l]===max[l]?N[l]+' tiene Robustez: con toda la vida, ningún golpe lo tumba de una vez.':'',o.baya?N[l]+' recupera '+o.baya+' PS una vez, al quedarse en la mitad o menos. Motivo: '+V(esc(o.nombre))+'.':'']),...fin.map(e=>e.txt)].filter(Boolean);
   alResumir?.(hay?frase:'',!propio,s);
   c.innerHTML=`<h3>Daño acumulado</h3>
   <p class="quees"><span>No es el daño de un solo golpe. Es lo que pasa si ${N[1]} recibe el mismo golpe varios turnos seguidos.</span> <span>También cuenta lo que se cura y lo que pierde por el camino. PS son los puntos de vida.</span></p>
@@ -123,7 +63,7 @@ export function montar(c,{lados,seleccion,config,crear,nombre,esc,nombres,fin,ac
   <button id="editarPlan" aria-expanded="${config.editar}">${config.editar?'Cerrar los golpes':'Cambiar los golpes'}</button>
   ${s?`<label>Vida del muñeco<input id="psSub" type="number" min="1" max="${limite}" value="${s}"></label>`:''}</div>
   ${config.editar?`<div class="secuencia"><b>T.</b><b>Pega con</b><b>Le responde con</b>${plan.map((_,i)=>`<b class="numT">${i+1}</b>${opciones(0,i)}${opciones(1,i)}`).join('')}</div>`:''}
-  <small>Se supone que todo acierta y que ${N[0]} pega primero. El clima, el campo y las pantallas no se acaban. No cuenta las bayas.</small>`;
+  <small>Se supone que todo acierta y que ${N[0]} pega primero. El clima, el campo y las pantallas no se acaban. Cuenta la Banda Aguante, Robustez y las Bayas que curan.</small>`;
  }
  c.onclick=e=>{
   if(e.target.id==='sustituto')config.sub=!config.sub;
