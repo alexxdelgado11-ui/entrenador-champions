@@ -25,20 +25,32 @@ const Showdown=(()=>{
   return {champions,reg:r?(r[1]?'M-':'')+r[2].toUpperCase():'',nombre:champions||anio?[champions?'Champions':'VGC '+anio[1],r&&'Reg '+(r[1]?'M-':'')+r[2].toUpperCase()].filter(Boolean).join(' · '):f}
  }
  // Pokepaste se lee directo. Los de Showdown pasan por el servidor de Combates, que puede tardar un minuto en despertar.
- // psim.us/t/123, teams.pokemonshowdown.com/view/123-clave y pokepast.es/abc
+ // VR Pastes también: su servidor deja leer a cualquier web.
+ // psim.us/t/123, teams.pokemonshowdown.com/view/123-clave, pokepast.es/abc y vrpastes.com/abc
  function enlace(t){
   let m=/^\s*(?:https?:\/\/)?(?:psim\.us\/t|teams\.pokemonshowdown\.com\/view)\/(\d+)(?:-(\w+))?\/?\s*$/i.exec(t);
   if(m)return {de:'showdown',url:(globalThis.SERVIDOR_COMBATES||'')+'/equipo-showdown?id='+m[1]+(m[2]?'&clave='+m[2]:'')};
+  m=/^\s*(?:https?:\/\/)?(?:www\.)?vrpastes\.com\/([\w-]{6,16})\/?(?:[?#]\S*)?\s*$/i.exec(t);
+  if(m)return {de:'vrpastes',url:`https://vrpaste-backend.vercel.app/api/paste/${m[1]}?lang=english`};
   m=/^\s*(?:https?:\/\/)?pokepast\.es\/([0-9a-f]+)(?:\/\w*)?\/?\s*$/i.exec(t);
   return m?{de:'pokepaste',url:`https://pokepast.es/${m[1]}/json`}:null
  }
+ // El equipo de VR Pastes viene en campos sueltos: se pasa al texto de siempre. En las listas abiertas no vienen los puntos ni, a veces, la naturaleza
+ function deVR(d){
+  const limpia=x=>String(x??'').replace(/[\r\n@()]+/g,' ').trim();
+  return (Array.isArray(d.teams)?d.teams:[]).slice(0,6).map(t=>{
+   const e=limpia(t.species||t.name),n=limpia(t.name),ev=EV.map(k=>[+t.evs?.[k.toLowerCase()]||0,k]).filter(x=>x[0]);
+   return [(n&&n!==e?`${n} (${e})`:e)+(/^[MF]$/.test(t.gender)?` (${t.gender})`:'')+(t.item?' @ '+limpia(t.item):''),t.ability&&'Ability: '+limpia(t.ability),t.shiny&&'Shiny: Yes',ev.length&&'EVs: '+ev.map(x=>x.join(' ')).join(' / '),t.nature&&limpia(t.nature)+' Nature',...(t.moves||[]).filter(Boolean).slice(0,4).map(m=>'- '+limpia(m))].filter(Boolean).join('\n')
+  }).join('\n\n')
+ }
  async function baja({de,url},habilidad){
-  const r=await fetch(url,{signal:AbortSignal.timeout(de==='showdown'?90000:12000)});if(!r.ok)throw Error('red');
+  const r=await fetch(url,{signal:AbortSignal.timeout(de==='showdown'?90000:12000)});if(de==='vrpastes'&&/^(401|403|404)$/.test(r.status))throw Error('privado');if(!r.ok)throw Error('red');
   const d=await r.json()
   if(de==='pokepaste')return {nombre:d.title||'',texto:d.paste||''};
+  if(de==='vrpastes'){if(d.is_encrypted||d.hasPassword&&!d.teams?.length)throw Error('privado');return {nombre:d.title==='Untitled Team'?'':d.title||'',texto:deVR(d)}}
   if(!d.team)throw Error('privado');
   return {nombre:d.title||'',texto:abre(d.team,habilidad)}
  }
- return {lee,abre,formato,enlace,baja}
+ return {lee,abre,formato,enlace,baja,deVR}
 })();
 globalThis.Showdown=Showdown;

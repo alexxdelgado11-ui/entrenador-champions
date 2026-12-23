@@ -5552,5 +5552,7 @@
  "Ningún rival de la lista se llama así.": "Kein Gegner in der Liste heißt so.",
  "Encadenado siempre da {}.": "Wertelink trifft immer {}-mal.",
  "Sin clima": "Kein Wetter",
- "Parálisis": "Paralyse"
+ "Parálisis": "Paralyse",
+ "Texto o enlace de Showdown, Pokepaste o VR Pastes": "Text oder Link von Showdown, Pokepaste oder VR Pastes",
+ "Ese equipo no existe, es privado o tiene contraseña. Copia el enlace completo, con su clave.": "Dieses Team existiert nicht, ist privat oder hat ein Passwort. Kopiere den vollständigen Link samt Schlüssel."
 }

@@ -20,3 +20,9 @@ test('enlaces de un equipo',()=>{
  assert.match(enlace('https://psim.us/t/123-ab9').url,/\/equipo-showdown\?id=123&clave=ab9$/);assert.match(enlace('teams.pokemonshowdown.com/view/45').url,/\?id=45$/);
  assert.equal(enlace('https://pokepast.es/df3bb3227f21bc1d').url,'https://pokepast.es/df3bb3227f21bc1d/json');assert.equal(enlace('Garchomp @ Life Orb'),null);assert.equal(enlace('https://malo.es/psim.us/t/1'),null)
 });
+test('VR Pastes: solo el código del enlace, y el equipo pasa al texto de siempre',()=>{
+ assert.equal(enlace('https://www.vrpastes.com/H0NBcV0M').url,'https://vrpaste-backend.vercel.app/api/paste/H0NBcV0M?lang=english');assert.equal(enlace('vrpastes.com/H0NBcV0M?x=1').de,'vrpastes');
+ for(const t of ['https://vrpastes.com/','https://malo.es/vrpastes.com/H0NBcV0M','https://vrpastes.com.malo.es/H0NBcV0M','https://vrpastes.com/a/../b','https://vrpastes.com/H0NBcV0M/verify'])assert.equal(enlace(t),null,t);
+ assert.equal(Showdown.deVR({teams:[{name:'Sinon',species:'Raichu',item:'Raichunite Y',ability:'Lightning Rod',moves:['Zap Cannon','Protect'],nature:'Timid',evs:{hp:2,spa:32,spe:32}},{name:'Ditto',species:'Ditto',item:null,ability:'Imposter',moves:['Transform'],nature:null,evs:null}]}),
+  'Sinon (Raichu) @ Raichunite Y\nAbility: Lightning Rod\nEVs: 2 HP / 32 SpA / 32 Spe\nTimid Nature\n- Zap Cannon\n- Protect\n\nDitto\nAbility: Imposter\n- Transform');assert.equal(Showdown.deVR({}),'')
+});

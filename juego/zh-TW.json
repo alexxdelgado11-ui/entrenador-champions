@@ -5552,5 +5552,7 @@
  "Ningún rival de la lista se llama así.": "清單中沒有這個名稱的對手。",
  "Encadenado siempre da {}.": "連續攻擊特性必定 {} 次。",
  "Sin clima": "無天氣",
- "Parálisis": "麻痺"
+ "Parálisis": "麻痺",
+ "Texto o enlace de Showdown, Pokepaste o VR Pastes": "Showdown、Pokepaste 或 VR Pastes 的文字或連結",
+ "Ese equipo no existe, es privado o tiene contraseña. Copia el enlace completo, con su clave.": "該隊伍不存在、為私人，或設有密碼。請複製包含金鑰的完整連結。"
 }

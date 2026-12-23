@@ -5552,5 +5552,7 @@
  "Ningún rival de la lista se llama así.": "No opponent in the list has that name.",
  "Encadenado siempre da {}.": "Skill Link always gives {}.",
  "Sin clima": "No weather",
- "Parálisis": "Paralysis"
+ "Parálisis": "Paralysis",
+ "Texto o enlace de Showdown, Pokepaste o VR Pastes": "Showdown, Pokepaste or VR Pastes text or link",
+ "Ese equipo no existe, es privado o tiene contraseña. Copia el enlace completo, con su clave.": "That team doesn’t exist, is private or has a password. Copy the full link, including its key."
 }
