@@ -28,6 +28,9 @@ jobs:
         continue-on-error: true
         env:
           DIAS: ${{ inputs.dias || '30' }}
+      # Los % de uso del panel y de las fichas se cuentan otra vez con los torneos nuevos
+      - run: node scripts/uso.mjs
+        continue-on-error: true
       - name: Guardar solo la carpeta torneos-jugados
         env:
           GH_TOKEN: ${{ github.token }}

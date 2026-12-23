@@ -33,6 +33,8 @@ La carpeta `equipos-partes/` guarda miles de equipos fijos de torneos anteriores
 
 La carpeta `torneos-jugados/` se actualiza sola cada día con la tarea [Torneos jugados](https://github.com/alexxdelgado11-ui/entrenador-champions/actions/workflows/torneos-jugados.yml), que ejecuta `scripts/torneos-jugados.mjs`. Trae de la API pública de Limitless los torneos terminados con 16 jugadores o más. No se edita a mano y sus equipos no se suman a Comunidad.
 
+La misma tarea ejecuta `scripts/uso.mjs`, que cuenta en esas hojas cuánto se usa cada movimiento, objeto y habilidad y lo guarda en `torneos-jugados/uso.json`. Lo leen el panel de OBS y las fichas de los Pokémon sin `u` en `datos/sets.js`. Solo salen los que tienen 10 equipos o más. Tampoco se edita a mano.
+
 ## Paso a paso, desde la web de GitHub
 
 1. Abre el repositorio y entra en `datos/novedades.js` o `datos/equipos.js`.
