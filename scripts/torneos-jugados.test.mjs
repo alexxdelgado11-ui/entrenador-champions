@@ -64,6 +64,10 @@ test('filtros de la lista',()=>{
  const L=[{n:'Copa Ánima',f:'2026-12-22T10:00Z',r:'M-D',j:70},{n:'Liga',f:'2026-12-01T10:00Z',r:'',j:20}],n=f=>J.filtra(L,f,AHORA).map(e=>e.n);
  assert.deepEqual(n({q:'anima'}),['Copa Ánima']);assert.deepEqual(n({reg:'?'}),['Liga']);assert.deepEqual(n({min:64}),['Copa Ánima']);assert.deepEqual(n({dias:7}),['Copa Ánima']);assert.deepEqual(n({}).length,2)
 });
+test('una «x» en un dato es que no se ha querido publicar',()=>{
+ const T=J.abre(J.compacta(lista(1),{},[jugador(1,'a',[mon('Raichu',{item:'x',ability:'REDACTED',attacks:['X','Protect']})])]));
+ assert.deepEqual(T.jugadores[0].equipo,[{s:'Raichu',i:'',a:'',n:'Jolly',m:['Protect']}])
+});
 // Lo publicado: el índice y los archivos dicen lo mismo
 test('los datos guardados cuadran',{skip:!fs.existsSync(new URL('../torneos-jugados/indice.json',import.meta.url))},()=>{
  const d=new URL('../torneos-jugados/',import.meta.url),I=JSON.parse(fs.readFileSync(new URL('indice.json',d)));assert.ok(I.torneos.length);

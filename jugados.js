@@ -56,7 +56,7 @@ const Jugados=(()=>{
  // ---------- leer ----------
  function abre(T){
   if(!T||!Array.isArray(T.t)||!Array.isArray(T.j))throw Error('torneo');
-  const x=i=>String(T.t[i]??'');
+  const x=i=>{const s=String(T.t[i]??'');return /^(x+|\?+|-+|redacted)$/i.test(s)?'':s};   // quien no quiere enseñar un dato escribe «x»
   return {id:T.id,nombre:T.n,fecha:T.f,reg:T.r,organiza:T.o,sitio:T.p,jugadores:T.j.map(([puesto,nombre,usuario,pais,v,d,e,ronda,m],i)=>({i,puesto,nombre,usuario,pais,v,d,e,ronda,
    equipo:(m||[]).map(([s,o,a,n,...mv])=>({s:x(s),i:x(o),a:x(a),n:x(n),m:mv.map(x).filter(Boolean)}))}))}
  }
