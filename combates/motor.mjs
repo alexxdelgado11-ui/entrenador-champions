@@ -1,5 +1,5 @@
 import { estrategia } from './ia.mjs'
-import { campeon, previsiones } from './campeon.mjs'
+import { campeon } from './campeon.mjs'
 import { createRequire } from 'node:module'
 import { criaturas, movimientos, habilidades, objetos, naturalezas, eficacia, exigir, catalogo } from './catalogo.mjs'
 
@@ -935,18 +935,6 @@ export function decidir(g, lado, version, orden, ahora) {
     return resultado(g, ganador, 'Fin del combate', ahora)
   }
   abrir(g, b.requestState === 'switch' ? 'relevo' : 'turno', ahora)
-  prever(g)
-}
-// Contra la IA, el jugador (lado 0) ve el daño estimado de sus ataques y quién va antes. En los combates con personas no se da esta ayuda.
-function prever(g) {
-  g.lados[0].previa = null
-  if (!g.reglas.dificultad || g.fase !== 'turno') return
-  try {
-    g.lados[0].previa = previsiones(g, 0, batalla(g))
-  } catch (err) {
-    // Es solo información: si algo falla, se juega igual sin ella.
-    console.error('Previsiones', err)
-  }
 }
 
 // Fácil (y el combate guiado): el ataque que más daño hace contando tipos, megaevoluciona si puede y protege de vez en cuando.
@@ -1087,7 +1075,6 @@ export function vista(g, yo = -1) {
         puestos,
         usada: s.usada,
         cond: s.cond,
-        ...(propio && fase === 'turno' && s.previa ? { previa: s.previa } : {}),
         ...(propio ? { elegidos: s.elegidos || [], banco: banco(g, l), faltan: faltan(g, l), espera: g.pendientes[l] === 'espera' } : {}),
         equipo: s.equipo.map((y, i) => {
           const x = propio ? y : { ...y, ...enCampo(i) }

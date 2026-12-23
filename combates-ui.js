@@ -1007,15 +1007,6 @@ const VistaArena = (() => {
     condiciones({ ...V, yo: c.yo }, c.yo >= 0 ? c.yo : 0)
       .map(([k, t, de]) => `<button type="button" data-ar="que" data-q="${e(k)}" class="ar-cond ar-cond-${claseCond(k)} ${de || ''}">${e(t)}${de ? oculto(de === 'mio' ? ' en tu lado' : ' en el lado rival') : ''}</button>`)
       .join('')
-  // Quién mueve antes, del primero al último. «≈» si con lo que se sabe del rival no es seguro.
-  function ordenCampo(c, enCurso) {
-    const l = !enCurso && c.yo >= 0 && c.fase === 'turno' && c.lados[c.yo].previa?.orden
-    if (!l || l.length < 2) return ''
-    const de = (o) => c.lados[o.l].equipo[c.lados[o.l].campo[o.p]]
-    return `<span class="ar-vel" role="img" aria-label="${e((c.espacio ? 'Los lentos primero: ' : 'Mueve antes: ') + l.map((o) => de(o)?.nombre + (o.l === c.yo ? '' : ' rival')).join(', '))}"><b>${c.espacio ? 'Lentos primero' : 'Mueve antes'}</b>${l
-      .map((o, i) => `<span class="${o.l === c.yo ? 'tu' : 'el'}">${de(o) ? criatura(de(o)) : ''}</span>${i < l.length - 1 ? `<i>${o.seguro ? '›' : '≈'}</i>` : ''}`)
-      .join('')}</span>`
-  }
   const hueco = (V, c, l, k, pos, enCurso) => (!enCurso && c.fase === 'relevo' && V.lados[l].faltan?.includes(k) ? `<div class="ar-vacio-p" data-pos="${pos}" aria-hidden="true"></div>` : '')
   function cartelFinal(c, enCurso) {
     if (c.fase === 'fin') {
@@ -1040,7 +1031,7 @@ const VistaArena = (() => {
     let sprites = '',
       placas = ''
     for (const [l, fila] of filas(c)) {
-      placas += `<div class="ar-huds ar-huds-${fila}"><div class="ar-tramo">${fila === 'r' ? `<div class="ar-condiciones">${chipsCond(V, c)}</div>` : `<div class="ar-orden">${ordenCampo(c, enCurso)}</div>`}<div class="ar-fuerzas" data-fuerzas="${l}"><span>${vivosDe(V, l)}</span><span>${relojCampo()}</span></div></div>`
+      placas += `<div class="ar-huds ar-huds-${fila}"><div class="ar-tramo">${fila === 'r' ? `<div class="ar-condiciones">${chipsCond(V, c)}</div>` : ''}<div class="ar-fuerzas" data-fuerzas="${l}"><span>${vivosDe(V, l)}</span><span>${relojCampo()}</span></div></div>`
       for (const k of [0, 1]) {
         const x = ocupante(V, l, k),
           pos = fila + k
@@ -1116,7 +1107,6 @@ const VistaArena = (() => {
           cambia($('.ar-placa-pie', p), pieDePlaca(x))
         }
       }
-    cambia($('.ar-orden', esc), ordenCampo(c, enCurso))
     if (nuevos || !esc._P) CampoArena.recolocar(esc)
     CampoArena.iluminar(esc, esc.dataset.escenario, V.clima?.nombre)
     for (const [k, f] of Object.entries(CAPA)) {
@@ -1564,13 +1554,6 @@ const VistaArena = (() => {
       return z ? [{ k, y, ...z }] : []
     })
   }
-  // Daño estimado de un ataque a un rival, en % de su vida. Solo llega en los combates contra la IA.
-  const danoDe = (c, i, j, k) => {
-    const v = c.lados[c.yo].previa
-    return ((man.mega === i && v?.mega?.[i]) || v?.dano?.[i])?.[j]?.[k] || null
-  }
-  const textoDano = (d) => (d.a === d.z ? d.a : d.a + '–' + d.z) + '%'
-  const chipDano = (d, f) => `<span class="ar-ef ar-dano ${d.k === 2 ? 'ko' : d.k ? 'puede' : claseEf(f)}">${d.k ? `<b class="ar-ko">${d.k === 2 ? '¡KO!' : '¿KO?'}</b>` : f > 1 ? '<b>▲</b>' : f < 1 ? '<b>▼</b>' : ''}<span>${textoDano(d)}</span></span>`
   const palabraEf = (f) => (f === 0 ? 'No le afecta' : f > 2 ? 'Superficaz' : f > 1 ? 'Muy eficaz' : f < 1 ? 'Poco eficaz' : 'Normal')
   const claseEf = (f) => (f === 0 ? 'nada' : f > 1 ? 'sube' : f < 1 ? 'baja' : 'igual')
   const listaObjetivos = (c, i, a) => {
@@ -1633,12 +1616,10 @@ const VistaArena = (() => {
       ? `<span class="ar-mov-no">${ico('candado')}${e(no)}</span>`
       : !efs.length
         ? `<span class="ar-ef igual">${e(OBJETIVOS[a.objetivo] || 'Apoyo')}</span>`
-        : efs.some((z) => danoDe(c, i, j, z.k))
-          ? efs.map((z) => { const d = danoDe(c, i, j, z.k); return `<span class="ar-golpe" title="${e(palabraEf(z.x) + ' contra ' + z.y.nombre + (z.por ? ' por ' + z.por : ''))}"><span class="ar-mini">${criatura(z.y)}</span>${d ? chipDano(d, z.x) : `<span class="ar-ef ${claseEf(z.x)}">${z.x ? '—' : 'Nada'}</span>`}</span>` }).join('')
         : iguales
           ? `<span class="ar-ef ${claseEf(efs[0].x)}">${palabraEf(efs[0].x)}</span>`
           : efs.map((z) => `<span class="ar-ef ${claseEf(z.x)}" title="${e(palabraEf(z.x) + ' contra ' + z.y.nombre + (z.por ? ' por ' + z.por : ''))}"><span class="ar-mini">${criatura(z.y)}</span>${palabraEf(z.x)}</span>`).join('')
-    const dice = efs.map((z) => { const d = danoDe(c, i, j, z.k); return `${palabraEf(z.x)} contra ${z.y.nombre}${d ? `, quita ${textoDano(d)}${d.k === 2 ? ' y lo debilita' : d.k ? ' y puede debilitarlo' : ''}` : ''}` }).join(', ')
+    const dice = efs.map((z) => `${palabraEf(z.x)} contra ${z.y.nombre}`).join(', ')
     return `<div class="ar-celda"><button type="button" class="ar-mov" data-ar="mov" data-i="${i}" data-j="${j}" aria-pressed="${o?.mov === j}" ${no ? `aria-disabled="true" data-no="${e(no)}"` : ''} aria-describedby="${pid}" style="--t:${tipoDe(tipo).c}">
      <span class="ar-mov-i">${icoTipo(tipo)}</span><b>${e(a.nombre)}</b>
      <span class="ar-mov-d">${oculto(tipo + '. ')}${icoClase(a.clase)}${a.clase === 'estado' ? 'Estado' : `${mayus(a.clase)}${a.potencia ? ` <b>${a.potencia}</b>` : ''}`}${a.ay?.max ? `<i>PP ${a.ay.pp}/${a.ay.max}</i>` : ''}</span>
@@ -1676,7 +1657,7 @@ const VistaArena = (() => {
       return `<div class="ar-objs"><h4>¿A quién? <span>${e(a.nombre)}</span></h4><div class="ar-objs-l">${o.l
         .map((z) => {
           const f = z.l !== c.yo && efs.find((q) => q.k === z.k)
-          return `<button type="button" class="ar-obj ${z.l === c.yo ? 'ar-obj-a' : ''}" data-ar="obj" data-l="${z.l}" data-k="${z.k}" style="--t:${tipoDe(z.y.tipos).c}"><span class="ar-mini">${criatura(z.y)}</span><span><b>${e(nombreEsp(z.y))}</b><small>${z.de} · ${z.y.vida} %</small></span>${f ? `<span class="ar-ef ${claseEf(f.x)}">${palabraEf(f.x)}</span>` : ''}${f && danoDe(c, i, man.mov, z.k) ? chipDano(danoDe(c, i, man.mov, z.k), 1) : ''}</button>`
+          return `<button type="button" class="ar-obj ${z.l === c.yo ? 'ar-obj-a' : ''}" data-ar="obj" data-l="${z.l}" data-k="${z.k}" style="--t:${tipoDe(z.y.tipos).c}"><span class="ar-mini">${criatura(z.y)}</span><span><b>${e(nombreEsp(z.y))}</b><small>${z.de} · ${z.y.vida} %</small></span>${f ? `<span class="ar-ef ${claseEf(f.x)}">${palabraEf(f.x)}</span>` : ''}</button>`
         })
         .join('')}</div><p class="ar-m-pista">También puedes tocarlo en el campo.</p>${local('atras', `${ico('atras')}Volver`, 'class="ar-sec"')}</div>`
     }

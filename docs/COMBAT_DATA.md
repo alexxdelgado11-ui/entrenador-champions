@@ -34,4 +34,4 @@ El motor es Pokémon Showdown con la regulación M-D (`gen9championsvgc2026regmd
 - Fácil busca el golpe que más quita. Medio mira el turno entero y Difícil cuenta con tus respuestas y se cambia (`ia.mjs`). Campeón calcula cada golpe con el motor de Showdown y decide con `jugada.js`, el mismo cerebro que el panel de OBS (`campeon.mjs`).
 - Campeón no ve tu orden, tus puntos ni, con hoja cerrada, lo que no has enseñado. Lo supone con `sets.json`, que se genera con `node scripts/combates-sets.mjs` cuando cambian los sets de `datos/sets.js`.
 - `node scripts/ia-niveles.mjs --a campeon --b dificil` enfrenta dos niveles. El 22-12-2026, Campeón ganaba el 64 % a Difícil (402 de 630) y el 81 % a Fácil (65 de 80).
-- Contra la IA, `lados[0].previa` lleva el daño estimado de tus ataques y quién va antes. En los combates entre personas no se envía.
+- El daño estimado y quién va antes son solo del panel de OBS (`panel.js`). Combates no los enseña ni los envía.
