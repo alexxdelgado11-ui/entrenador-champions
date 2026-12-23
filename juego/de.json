@@ -4854,7 +4854,7 @@
  "Más rápidos primero": "Schnellste zuerst",
  "+ Añadir rival": "+ Gegner hinzufügen",
  "Los rivales llevan su set más visto.": "Die Gegner nutzen ihr häufigstes Set.",
- "Toca un rival para ver todos los ataques. Los golpes se cuentan sin Bayas que curan ni Banda Focus.": "Tippe auf einen Gegner, um alle Attacken zu sehen. Heilende Beeren und Fokusgurt zählen nicht.",
+ "Toca un rival para ver todos los ataques. Los golpes se cuentan sin Bayas que curan ni Banda Focus. Se supone que todos quitan lo mismo que el primero.": "Tippe auf einen Gegner, um alle Attacken zu sehen. Heilende Beeren und Fokusgurt zählen nicht. Es wird angenommen, dass jeder Treffer so viel Schaden macht wie der erste.",
  "Misma velocidad": "Gleich schnell",
  "Vas antes": "Du bist schneller",
  "Va antes": "Gegner schneller",

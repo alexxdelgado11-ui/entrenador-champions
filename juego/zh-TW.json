@@ -4854,7 +4854,7 @@
  "Más rápidos primero": "速度快者優先",
  "+ Añadir rival": "+ 新增對手",
  "Los rivales llevan su set más visto.": "對手使用最常見的配置。",
- "Toca un rival para ver todos los ataques. Los golpes se cuentan sin Bayas que curan ni Banda Focus.": "點選對手可查看所有招式。不計算回復樹果和氣勢披帶。",
+ "Toca un rival para ver todos los ataques. Los golpes se cuentan sin Bayas que curan ni Banda Focus. Se supone que todos quitan lo mismo que el primero.": "點選對手可查看所有招式。不計算回復樹果和氣勢披帶。假設每一下的傷害都與第一下相同。",
  "Misma velocidad": "速度相同",
  "Vas antes": "你先動",
  "Va antes": "對手先動",

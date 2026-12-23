@@ -2661,10 +2661,11 @@ function campoDano(f,LD){
 // Botones y listas comunes a todas las formas de calcular
 function enlazaCampo(c,f,re){
  const q=z=>f[LADO[z]],on=(s,fn)=>$$(`[data-${s}]`,c).forEach(b=>fn(b,b.dataset[s]));
- const cambiaMon=(z,x)=>{U.consulta=false;U[z]=x;U[z==='b'?'mb':'mv']=null;f[LADO[z]]=lado();re()};
+ const olvida=z=>{if(z==='a'&&U.muchos)U.muchos.mv=-1};   // el ataque elegido era del Pokémon o del set de antes
+ const cambiaMon=(z,x)=>{olvida(z);U.consulta=false;U[z]=x;U[z==='b'?'mb':'mv']=null;f[LADO[z]]=lado();re()};
  on('c',(b,v)=>b.onclick=()=>elige('Elige Pokémon',opCal(),o=>cambiaMon(v,deCal(o))));
  on('ed',(b,v)=>b.onclick=()=>editor(U[v].a==='noability'?{...U[v],a:q(v).a0||''}:U[v],y=>{U[v]=y;re()},0,1));
- on('setr',(b,v)=>b.onchange=()=>{const o=listaRapida(U[v].s)[b.value];if(!o)return;U.consulta=false;U[v]={...o.x};U[v==='b'?'mb':'mv']=null;re();$(`[data-setr="${v}"]`)?.focus({preventScroll:true})});
+ on('setr',(b,v)=>b.onchange=()=>{const o=listaRapida(U[v].s)[b.value];if(!o)return;olvida(v);U.consulta=false;U[v]={...o.x};U[v==='b'?'mb':'mv']=null;re();$(`[data-setr="${v}"]`)?.focus({preventScroll:true})});
  on('bo',(b,v)=>b.onchange=()=>{q(v[0]).bo[+v[1]]=+b.value;re()});
  const suyo=b=>f[LADO[b.closest('[data-pote]')?.dataset.pote||'a']];
  on('potencia',(b,campo)=>b.onchange=()=>{const o=suyo(b);

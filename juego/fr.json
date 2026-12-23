@@ -4854,7 +4854,7 @@
  "Más rápidos primero": "Les plus rapides d'abord",
  "+ Añadir rival": "+ Ajouter un adversaire",
  "Los rivales llevan su set más visto.": "Les adversaires ont leur set le plus vu.",
- "Toca un rival para ver todos los ataques. Los golpes se cuentan sin Bayas que curan ni Banda Focus.": "Touche un adversaire pour voir toutes les attaques. Les Baies de soin et la Ceinture Force ne sont pas comptées.",
+ "Toca un rival para ver todos los ataques. Los golpes se cuentan sin Bayas que curan ni Banda Focus. Se supone que todos quitan lo mismo que el primero.": "Touche un adversaire pour voir toutes les attaques. Les Baies de soin et la Ceinture Force ne sont pas comptées. On suppose que tous font autant de dégâts que le premier.",
  "Misma velocidad": "Même vitesse",
  "Vas antes": "Tu agis avant",
  "Va antes": "Il agit avant",

@@ -4854,7 +4854,7 @@
  "Más rápidos primero": "素早い順",
  "+ Añadir rival": "＋ 相手を追加",
  "Los rivales llevan su set más visto.": "相手は最も多い型で計算します。",
- "Toca un rival para ver todos los ataques. Los golpes se cuentan sin Bayas que curan ni Banda Focus.": "相手をタップするとすべての技が見られます。回復きのみときあいのタスキは計算しません。",
+ "Toca un rival para ver todos los ataques. Los golpes se cuentan sin Bayas que curan ni Banda Focus. Se supone que todos quitan lo mismo que el primero.": "相手をタップするとすべての技が見られます。回復きのみときあいのタスキは計算しません。どの攻撃も1発目と同じダメージとして計算します。",
  "Misma velocidad": "同速",
  "Vas antes": "先手",
  "Va antes": "後手",

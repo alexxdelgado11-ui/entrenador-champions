@@ -4854,7 +4854,7 @@
  "Más rápidos primero": "빠른 순",
  "+ Añadir rival": "+ 상대 추가",
  "Los rivales llevan su set más visto.": "상대는 가장 많이 쓰이는 세트입니다.",
- "Toca un rival para ver todos los ataques. Los golpes se cuentan sin Bayas que curan ni Banda Focus.": "상대를 누르면 모든 기술을 볼 수 있습니다. 회복 열매와 기합의띠는 계산하지 않습니다.",
+ "Toca un rival para ver todos los ataques. Los golpes se cuentan sin Bayas que curan ni Banda Focus. Se supone que todos quitan lo mismo que el primero.": "상대를 누르면 모든 기술을 볼 수 있습니다. 회복 열매와 기합의띠는 계산하지 않습니다. 모든 공격이 첫 번째와 같은 데미지를 준다고 가정합니다.",
  "Misma velocidad": "같은 스피드",
  "Vas antes": "내가 먼저",
  "Va antes": "상대가 먼저",

@@ -4854,7 +4854,7 @@
  "Más rápidos primero": "Fastest first",
  "+ Añadir rival": "+ Add opponent",
  "Los rivales llevan su set más visto.": "Opponents use their most common set.",
- "Toca un rival para ver todos los ataques. Los golpes se cuentan sin Bayas que curan ni Banda Focus.": "Tap an opponent to see every attack. Hits are counted without healing Berries or Focus Sash.",
+ "Toca un rival para ver todos los ataques. Los golpes se cuentan sin Bayas que curan ni Banda Focus. Se supone que todos quitan lo mismo que el primero.": "Tap an opponent to see every attack. Hits are counted without healing Berries or Focus Sash. Every hit is assumed to deal the same as the first.",
  "Misma velocidad": "Same speed",
  "Vas antes": "You go first",
  "Va antes": "It goes first",

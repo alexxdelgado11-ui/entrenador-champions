@@ -148,7 +148,7 @@ const DanoModos=(()=>{
   <label>Orden<select id="mu-or">${[['uso','Como en la lista'],['dano',ataco?'Más daño primero':'Más peligrosos primero'],['vel','Más rápidos primero']].map(([k,t])=>`<option value="${k}"${C.orden===k?' selected':''}>${t}</option>`).join('')}</select></label>
   <button id="mu-cr" aria-pressed="${crit}">Golpe crítico</button><button id="mu-mas">+ Añadir rival</button></div>
   <div class="cuentaD" id="mu-cu" role="status"></div><div class="filasD" id="mu-li"></div>
-  <small>${C.con==='uso'?'Los rivales llevan su set más visto. ':''}<span>Toca un rival para ver todos los ataques. Los golpes se cuentan sin Bayas que curan ni Banda Focus.</span></small></div></div>`;
+  <small>${C.con==='uso'?'Los rivales llevan su set más visto. ':''}<span>Toca un rival para ver todos los ataques. Los golpes se cuentan sin Bayas que curan ni Banda Focus. Se supone que todos quitan lo mismo que el primero.</span></small></div></div>`;
   function pinta(){
    ajustaPS(U.a,f.A);const maxA=stat(forma(U.a,f.A.mg),U.a,0),psA=f.A.actual,vA=velo(U.a,f,f.A);
    const L=rivales.map((y,i)=>{
