@@ -341,8 +341,8 @@
  "Elige quién entra.": "Choisis qui entre.",
  "Falta la orden de {}.": "Il manque l’ordre de {}.",
  "No le afecta": "Aucun effet",
- "Superficaz": "Extrêmement efficace",
- "Muy eficaz": "Super efficace",
+ "Superficaz": "4× efficace",
+ "Muy eficaz": "Efficace",
  "Poco eficaz": "Peu efficace",
  "Normal": "Normal",
  "{} contra {}": "{} contre {}",
@@ -498,5 +498,6 @@
  "Forcejeo": "Lutte",
  "Recargar": "Recharge",
  "Ataque que usa cuando no le quedan movimientos. También le quita PS.": "Utilisée quand il n’a plus de capacités. Lui fait aussi perdre des PV.",
- "Descansa este turno tras un ataque muy potente.": "Se repose ce tour après une attaque très puissante."
+ "Descansa este turno tras un ataque muy potente.": "Se repose ce tour après une attaque très puissante.",
+ "{} contra {} por {}": "{} contre {} à cause de {}"
 }

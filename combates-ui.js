@@ -1113,6 +1113,7 @@ const VistaArena = (() => {
           const b = $('.ar-vida', p),
             v = x.vida ?? 0
           b.setAttribute('aria-valuenow', v)
+          rotulo(b, T`PS de ${nomP(x.nombre)}`)
           b.dataset.nivel = barra(v)
           for (const i of b.children) i.style.transform = `scaleX(${v / 100})`
           const foto = $('.ar-placa-foto', p)
@@ -1576,7 +1577,7 @@ const VistaArena = (() => {
     })
   }
   const palabraEf = (f) => (f === 0 ? 'No le afecta' : f > 2 ? 'Superficaz' : f > 1 ? 'Muy eficaz' : f < 1 ? 'Poco eficaz' : 'Normal')
-  const contraDice = (z) => T`${T([palabraEf(z.x)])} contra ${nomP(z.y.nombre)}` + (z.por ? ' (' + nom('A', z.por) + ')' : '')
+  const contraDice = (z) => (z.por ? T`${T([palabraEf(z.x)])} contra ${nomP(z.y.nombre)} por ${nom('A', z.por)}` : T`${T([palabraEf(z.x)])} contra ${nomP(z.y.nombre)}`)
   const claseEf = (f) => (f === 0 ? 'nada' : f > 1 ? 'sube' : f < 1 ? 'baja' : 'igual')
   const listaObjetivos = (c, i, a) => {
     const p = c.lados[c.yo],

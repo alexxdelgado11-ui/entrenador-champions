@@ -498,5 +498,6 @@
  "Forcejeo": "발버둥",
  "Recargar": "충전",
  "Ataque que usa cuando no le quedan movimientos. También le quita PS.": "쓸 기술이 없을 때 나가는 기술. 자신의 HP도 줄어든다.",
- "Descansa este turno tras un ataque muy potente.": "강력한 공격의 반동으로 이번 턴은 쉰다."
+ "Descansa este turno tras un ataque muy potente.": "강력한 공격의 반동으로 이번 턴은 쉰다.",
+ "{} contra {} por {}": "{1}에게 {0}({2})"
 }

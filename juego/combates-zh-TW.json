@@ -498,5 +498,6 @@
  "Forcejeo": "掙扎",
  "Recargar": "無法行動",
  "Ataque que usa cuando no le quedan movimientos. También le quita PS.": "沒有招式可用時使出的招式，自己也會損失HP。",
- "Descansa este turno tras un ataque muy potente.": "使出強力招式後，本回合無法行動。"
+ "Descansa este turno tras un ataque muy potente.": "使出強力招式後，本回合無法行動。",
+ "{} contra {} por {}": "對{1}：{0}（{2}）"
 }

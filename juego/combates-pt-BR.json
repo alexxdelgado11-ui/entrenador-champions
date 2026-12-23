@@ -498,5 +498,6 @@
  "Forcejeo": "Struggle",
  "Recargar": "Recharge",
  "Ataque que usa cuando no le quedan movimientos. También le quita PS.": "Usado quando não restam movimentos. Também perde PS.",
- "Descansa este turno tras un ataque muy potente.": "Descansa neste turno após um ataque muito forte."
+ "Descansa este turno tras un ataque muy potente.": "Descansa neste turno após um ataque muito forte.",
+ "{} contra {} por {}": "{} contra {} por {}"
 }

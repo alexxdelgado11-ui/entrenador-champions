@@ -341,9 +341,9 @@
  "Elige quién entra.": "Scegli chi entra.",
  "Falta la orden de {}.": "Manca l’ordine per {}.",
  "No le afecta": "Inefficace",
- "Superficaz": "Iperefficace",
+ "Superficaz": "4× efficace",
  "Muy eficaz": "Efficace",
- "Poco eficaz": "Poco efficace",
+ "Poco eficaz": "Resistita",
  "Normal": "Normale",
  "{} contra {}": "{} contro {}",
  "Rival": "Avversario",
@@ -498,5 +498,6 @@
  "Forcejeo": "Scontro",
  "Recargar": "Ricarica",
  "Ataque que usa cuando no le quedan movimientos. También le quita PS.": "Usata quando non ha più mosse. Fa perdere PS anche a chi la usa.",
- "Descansa este turno tras un ataque muy potente.": "Riposa in questo turno dopo un attacco molto potente."
+ "Descansa este turno tras un ataque muy potente.": "Riposa in questo turno dopo un attacco molto potente.",
+ "{} contra {} por {}": "{} contro {} per {}"
 }

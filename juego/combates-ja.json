@@ -498,5 +498,6 @@
  "Forcejeo": "わるあがき",
  "Recargar": "反動",
  "Ataque que usa cuando no le quedan movimientos. También le quita PS.": "使える技がないときに出る技。自分のHPも減る。",
- "Descansa este turno tras un ataque muy potente.": "強力な技の反動でこのターンは動けない。"
+ "Descansa este turno tras un ataque muy potente.": "強力な技の反動でこのターンは動けない。",
+ "{} contra {} por {}": "{1}に{0}（{2}）"
 }

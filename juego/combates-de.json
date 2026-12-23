@@ -341,9 +341,9 @@
  "Elige quién entra.": "Wähle, wer hereinkommt.",
  "Falta la orden de {}.": "Für {} fehlt noch ein Befehl.",
  "No le afecta": "Wirkungslos",
- "Superficaz": "Extrem effektiv",
+ "Superficaz": "4× effektiv",
  "Muy eficaz": "Sehr effektiv",
- "Poco eficaz": "Nicht effektiv",
+ "Poco eficaz": "Resistiert",
  "Normal": "Normal",
  "{} contra {}": "{} gegen {}",
  "Rival": "Gegner",
@@ -498,5 +498,6 @@
  "Forcejeo": "Verzweifler",
  "Recargar": "Aufladen",
  "Ataque que usa cuando no le quedan movimientos. También le quita PS.": "Wird eingesetzt, wenn keine Attacke mehr übrig ist. Kostet auch eigene KP.",
- "Descansa este turno tras un ataque muy potente.": "Ruht diese Runde nach einem sehr starken Angriff."
+ "Descansa este turno tras un ataque muy potente.": "Ruht diese Runde nach einem sehr starken Angriff.",
+ "{} contra {} por {}": "{} gegen {} wegen {}"
 }

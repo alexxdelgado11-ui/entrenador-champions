@@ -60,7 +60,7 @@ async function recorrido(l, medida) {
         const dice = (t, de) => {
           for (const x of [t.trim(), ...t.split(' · ').map((x) => x.trim())]) if (M.has(x)) out.push(de + '«' + x + '»')
           if (t.includes('\u2063')) out.push('marca «' + t + '»')
-          if ((parecidos ? /[¿¡]|\b(los|las|equipo|combate)\b/i : /[¿¡]|\b(los|las|para|equipo|combate|movimiento)\b/i).test(t) && !vistas.includes(t.trim())) out.push(de + 'parece español «' + t.trim().slice(0, 60) + '»')
+          if ((parecidos ? /[¿¡]|\b(los|las|equipo)\b/i : /[¿¡]|\b(los|las|para|equipo|combate|movimiento)\b/i).test(t) && !vistas.includes(t.trim())) out.push(de + 'parece español «' + t.trim().slice(0, 60) + '»')
         }
         while (w.nextNode()) if (!w.currentNode.parentElement.closest('[data-nt],script,style')) dice(w.currentNode.nodeValue, '')
         for (const el of raiz.querySelectorAll('[aria-label],[title],[placeholder]')) if (!el.closest('[data-nt]')) for (const a of ['aria-label', 'title', 'placeholder']) if (el.hasAttribute(a)) dice(el.getAttribute(a), a + ' ')
@@ -105,6 +105,30 @@ async function recorrido(l, medida) {
   await p.locator('.ar-mando:not(.ar-viendo) .ar-mov').first().waitFor({ timeout: 60000 })
   await p.waitForTimeout(800)
   await mira('7atacar')
+  // Qué ataques salen es cosa del azar: aquí se prueban todas las parejas de etiquetas y la línea de datos más larga.
+  const justo = await p.evaluate((d) => {
+    const out = [],
+      zona = document.querySelector('#arena .ar-mov-e'),
+      dato = document.querySelector('#arena .ar-mov-d'),
+      l = ['Superficaz', 'Muy eficaz', 'Normal', 'Poco eficaz', 'No le afecta'].map((k) => d[k])
+    const mide = (el, h, que) => {
+      const antes = el.innerHTML
+      el.innerHTML = h
+      if ([el, ...el.children].some((x) => x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).display !== 'inline')) out.push('no cabe la pareja más larga: ' + que)
+      el.innerHTML = antes
+    }
+    l.forEach((a, i) => l.slice(i + 1).forEach((b) => mide(zona, [a, b].map((x) => `<span class="ar-ef"><span class="ar-mini"></span>${x}</span>`).join(''), a + ' + ' + b)))
+    for (const k of ['Físico', 'Especial']) mide(dato, `<img class="ar-clase">${d[k]} <b>120</b><i>${d['PP {}/{}'].replace('{}', 12).replace('{}', 12)}</i>`, d[k])
+    return out
+  }, dic)
+  for (const x of justo) errores.add(`${l} ${medida}: ${x}`)
+  // La barra de vida se reutiliza al cambiar de idioma: su etiqueta también tiene que cambiar.
+  await cambia(l === 'en' ? 'de' : 'en')
+  await p.waitForTimeout(700)
+  const vida = await p.locator('.ar-vida').first().getAttribute('aria-label')
+  if (!(l === 'en' ? /^KP von / : /’s HP$/).test(vida) || vida.includes('\u2063')) errores.add(`${l} ${medida}: la barra de vida dice «${vida}» tras cambiar de idioma`)
+  await cambia(l)
+  await p.waitForTimeout(700)
   await p.locator('.ar-placa').first().click()
   await mira('8ficha')
   await p.keyboard.press('Escape')

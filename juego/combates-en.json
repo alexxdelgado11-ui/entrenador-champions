@@ -341,9 +341,9 @@
  "Elige quién entra.": "Choose who comes in.",
  "Falta la orden de {}.": "{} still needs an order.",
  "No le afecta": "No effect",
- "Superficaz": "Extremely effective",
+ "Superficaz": "4× effective",
  "Muy eficaz": "Super effective",
- "Poco eficaz": "Not effective",
+ "Poco eficaz": "Resisted",
  "Normal": "Normal",
  "{} contra {}": "{} against {}",
  "Rival": "Opponent",
@@ -498,5 +498,6 @@
  "Forcejeo": "Struggle",
  "Recargar": "Recharge",
  "Ataque que usa cuando no le quedan movimientos. También le quita PS.": "Used when it has no moves left. It also loses HP.",
- "Descansa este turno tras un ataque muy potente.": "Rests this turn after a very powerful attack."
+ "Descansa este turno tras un ataque muy potente.": "Rests this turn after a very powerful attack.",
+ "{} contra {} por {}": "{} against {} because of {}"
 }
