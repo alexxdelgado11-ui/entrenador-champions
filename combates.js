@@ -470,6 +470,8 @@ const Combates = (() => {
             try {
               await auth('logout?scope=local', {}, true)
             } catch {}
+          // En línea se pone cada cuenta: no pasa a quien entre después en este navegador.
+          recordar('linea', false)
           sesion = null
           guardar()
           s.estado = null
@@ -528,7 +530,10 @@ const Combates = (() => {
           }
           // Una invitación dice su modo: si el equipo marcado no vale, se cambia a ese modo para elegir otro.
           const liga = s.estado.invitaciones.find((x) => x.codigo === codigo)?.liga
-          if (liga && liga !== s.liga) {
+          // Con una sala propia abierta no se ve la lista de equipos: si hay que elegir, se cierra esa sala.
+          const elegir = liga && liga !== 'aleatorio' && (liga !== s.liga || !s.elegido)
+          if (elegir && s.estado.sala) recibir(await pedir('cancelarSala'))
+          if (liga && (liga !== s.liga || elegir)) {
             s.liga = liga
             pintar()
             if (liga !== 'aleatorio') return aviso(T`La sala es de ${T([ModosArena.nombre(liga)])}. Elige tu equipo y acepta otra vez.`)

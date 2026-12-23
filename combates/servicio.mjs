@@ -390,7 +390,9 @@ export function servicio(transaccion, avisar = () => {}, tiempo = Date.now, pres
         }
       }
       async function entrar() {
-        exigir(!(await actual()) && !(await sala()), 'Ya estás en una sala o combate')
+        // Con una sala propia abierta se puede aceptar otra: al empezar, la propia se cierra.
+        const propia = await sala()
+        exigir(!(await actual()) && (!propia || d.codigo !== undefined), 'Ya estás en una sala o combate')
         // El equipo se comprueba siempre aquí, aunque la página ya lo haya hecho.
         const alinear = async (liga) => {
           if (liga === 'aleatorio') return json(generar())
@@ -407,6 +409,7 @@ export function servicio(transaccion, avisar = () => {}, tiempo = Date.now, pres
             s && (!s.invitado || s.invitado === id) && s.usuario !== id && Number(s.creada) > t - 600000,
             'Código no disponible',
           )
+          if (propia?.invitado) cambios.add(propia.invitado)
           return iniciar(s, { usuario: id, equipo: await alinear(s.liga) })
         }
         const { modo, liga = d.guiado ? 'aleatorio' : undefined } = d

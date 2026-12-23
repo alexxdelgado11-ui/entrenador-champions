@@ -662,6 +662,20 @@ test('jugadores en línea: lista, retos a desconocidos, rechazo y desconexión',
   assert.equal((await Sol('estado')).linea.jugadores[0].estado, 'jugando')
   await assert.rejects(Sol('entrar', reto), /libre/)
   await Luz('rendir', { id: (await Luz('estado')).combate.id })
+  // Retos cruzados: se puede aceptar aunque tengas el tuyo enviado, y no queda ninguna sala.
+  await Luz('linea', { activo: true })
+  const ida = (await Luz('entrar', reto)).sala
+  await Rio('entrar', { ...reto, invitado: 'Luz' })
+  await assert.rejects(Rio('entrar', { ...reto, invitado: 'Luz' }), /Ya estás/)
+  const cruzado = (await Rio('entrar', { codigo: ida.codigo })).combate
+  assert.equal((await Luz('estado')).combate.id, cruzado.id)
+  assert.equal((await e.db.query('SELECT * FROM arena.salas')).rows.length, 0)
+  await Luz('rendir', { id: cruzado.id })
+  // Y a quien está buscando rival también.
+  await Rio('entrar', { ...reto, modo: 'amistoso', invitado: undefined })
+  const mientras = (await Luz('entrar', reto)).sala
+  await Rio('rendir', { id: (await Rio('entrar', { codigo: mientras.codigo })).combate.id })
+  await Luz('linea', { activo: false })
   await Rio('entrar', { ...reto, modo: 'amistoso', invitado: undefined })
   const busca = (await Sol('estado')).linea.jugadores[0]
   assert.deepEqual([busca.estado, busca.liga], ['buscando', 'aleatorio'])
