@@ -2573,3 +2573,78 @@ body[data-tab=copiar] #nav{border-radius:0}
 #pistaCaja:empty,#s-p:empty{display:none}
 #pistaCaja .ord-pista{color:#3b3378}
 @media(prefers-reduced-motion:reduce){.ord-celda,.ord-celda.ord-baja{transition:none!important}.ord-celda.ord-alzado{animation:none!important}}
+
+/* ===== Calculadora: elegir cómo calcular (dano-modos.js) ===== */
+.modosD{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#cont #da .modosD button{display:grid;gap:1px;justify-items:start;align-content:center;text-align:left;min-height:56px;padding:8px 14px;border-radius:15px;border:1.5px solid var(--line);background:var(--chip);color:var(--ink);line-height:1.2}
+#cont #da .modosD small{font-size:12px;font-weight:500;color:var(--mut)}
+#cont #da .modosD button[aria-pressed=true]{background:var(--key);border-color:var(--key);color:#1b093a}
+#cont #da .modosD button[aria-pressed=true] small{color:inherit}
+.setRap select{width:100%;text-overflow:ellipsis}
+#cont #da .setRap select{font-size:14px;min-height:40px;padding:4px 8px;border-radius:11px}
+.psEx{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.psEx:empty{display:none}
+.psEx small{flex:1 0 100%}
+#cont #da .psEx button{min-height:36px;padding:3px 10px;font-size:13px;border-radius:10px}
+#cont #da .psEx button[aria-pressed=true]{background:#bdf04f;color:#1b0a3d;font-weight:800}
+/* Mis Pokémon */
+.miosD{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity;overscroll-behavior-x:contain}
+.mioD{flex:0 0 236px;display:grid;gap:6px;align-content:start;padding:10px;border:1px solid var(--line);border-radius:15px;background:var(--chip);scroll-snap-align:start}
+@media(pointer:fine){.mioD{cursor:grab}}
+.mioD .row{flex-wrap:nowrap;gap:6px;align-items:center}.mioD .row:last-child{margin-top:auto}.mioD .x{min-width:0}.mioD .x small{display:block}
+.numsD{display:grid;grid-template-columns:repeat(6,1fr);font-size:13px;font-weight:700;text-align:center}.numsD i{font-style:normal}
+.movsD{line-height:1.45}
+.deD{color:var(--mut)}
+#cont #da .mioD button{flex:1 1 0;min-width:0;padding:4px;font-size:13px}
+#da.soltando [data-suelta]{outline:2px dashed var(--pri);outline-offset:2px}
+#da.soltando .encima{outline-style:solid;outline-color:#8fc52a}
+/* Dos contra uno */
+.dosMov{display:grid;gap:12px}.grupoD{display:grid;gap:6px;align-content:start;min-width:0}.grupoD h3{font-size:15px}
+#da .dosMov .mvs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.arena2.tres{grid-template-columns:repeat(3,minmax(0,1fr));padding-top:0}
+#cont #da .arena2.tres .ladoPS:nth-child(2){border-top-color:#ffb347}
+.duo2.trio2{grid-template-columns:repeat(5,auto)}
+/* Contra muchos */
+.arena2.una{grid-template-columns:minmax(0,1fr);padding-top:0}
+#cont #da .arena2.una .ladoPS{border-top-color:#956dfa}
+.muchosD,.mioCol,.listaCol{display:grid;gap:10px;align-content:start;min-width:0}
+#da .movD{grid-template-columns:repeat(2,minmax(0,1fr))}#da .movD .mejorD{grid-column:1/-1}
+#da .movD output{font-size:14px}
+.actD{font-weight:600;color:var(--pri)}
+.barraD{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:end}
+.barraD label{font-size:13px}.barraD select{width:100%;text-overflow:ellipsis}
+#cont #da #mu-cr[aria-pressed=true]{background:#bdf04f;color:#1b0a3d;font-weight:800}
+.cuentaD{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.cuentaD span{display:grid;justify-items:center;padding:6px 4px;border-radius:13px;background:var(--soft);border:1px solid var(--line);line-height:1.15;text-align:center}
+.cuentaD b{font-size:20px}.cuentaD .s{border-color:#8fc52a}.cuentaD .m{border-color:#956dfa}
+.filasD{display:grid;gap:6px}
+.filaD{border:1px solid var(--line);border-left:4px solid var(--line);border-radius:15px;background:var(--soft);overflow:hidden}
+.filaD.s{border-left-color:#8fc52a}.filaD.m{border-left-color:#956dfa}
+#cont #da .filaD>button{display:grid;width:100%;grid-template-columns:42px minmax(0,1fr) auto;grid-template-areas:"f q c" "f v k" "b b b";gap:2px 10px;align-items:center;padding:8px 10px;background:none;border:0;border-radius:0;box-shadow:none;color:var(--ink);text-align:left;font-weight:500;line-height:1.25}
+.filaD .f{grid-area:f}.quienD{grid-area:q;min-width:0}.quienD b,.quienD small{display:block;overflow-wrap:anywhere}.quienD .mvi{white-space:normal}
+.cifraD{grid-area:c;text-align:right}.cifraD b{font-size:16px;white-space:nowrap}.cifraD small{display:block;color:var(--mut)}
+.chipD{grid-area:k;justify-self:end;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--chip);border:1px solid var(--line)}
+.filaD.s .chipD{background:#bdf04f;border-color:#8fc52a;color:#1b0a3d}.filaD.m .chipD{background:#5028ab;border-color:#5028ab;color:#fff}
+.velD{grid-area:v;font-size:12px;color:var(--mut)}.velD i{font-style:normal;margin-right:4px}.priD{font-style:normal;font-weight:700;color:var(--pri)}
+/* Si quien cae es el tuyo, el KO va en rojo */
+.recibeD :is(.filaD.s,.cuentaD .s){border-color:#ff5f6d}.recibeD .filaD.s .chipD{background:#ff7d8a;border-color:#ff5f6d;color:#33060d}
+.recibeD .filaD.s{border-color:var(--line);border-left-color:#ff5f6d}
+.arena2.tres .st3 .lg{display:none}.arena2.tres .st3 .ct{display:inline}
+.velD.b i{color:var(--ok)}.velD.m i{color:var(--mal)}
+.filaD .vida2Barra{grid-area:b;height:8px;margin-top:4px;border-color:var(--line)}
+.detD{display:grid;gap:6px;padding:4px 12px 12px}.detD p{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;margin:0;font-size:14px}.detD p small{grid-column:1/-1;color:var(--mut)}
+@media(min-width:760px){.dosMov{grid-template-columns:repeat(2,minmax(0,1fr))}.barraD{grid-template-columns:minmax(0,1.2fr) minmax(0,1.2fr) auto auto}.miosD .mioD{flex-basis:252px}}
+@media(min-width:1060px){
+ .muchosD{grid-template-columns:minmax(330px,.8fr) minmax(0,1.6fr);gap:16px}
+ .filasD{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.filasD>:is(.mas,.vacio){grid-column:1/-1}
+}
+@media(max-width:759px){
+ .modosD{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ #cont #da .modosD button{min-height:50px;padding:6px 10px;font-size:14px}#cont #da .modosD small{font-size:11.5px}
+ .arena2.tres{grid-template-columns:repeat(2,minmax(0,1fr))}.arena2.tres>:last-child{grid-column:1/-1}
+ .duo2.trio2{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:4px}
+ .trio2 .m2,.trio2 .m2:last-child{flex-direction:column;text-align:center;gap:2px}
+ #da .una .nombrePS{grid-template-columns:auto minmax(0,1fr);justify-items:start;text-align:left;align-items:center}
+}
+@media(max-width:1059px){#cont #da .mioCol .pg>summary{min-height:44px;padding-block:6px}.mioCol{gap:7px}}
+#da .mioCol .pes2{grid-template-columns:repeat(2,minmax(0,1fr))}.mioCol .pan2{grid-template-columns:minmax(0,1fr)}#da .mioCol .pan2 .co2g>div,#da .mioCol .campo3>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pan2 .co2g>div{align-items:end}

@@ -71,7 +71,7 @@ export function titular(filas,turnos,{ord=String,quien=''}={}){
 
 export function montar(c,{lados,seleccion,config,crear,nombre,esc,nombres,fin,activas,ord,V,alResumir}){
  const {vida,porcentaje}=Duelo;
- const max=lados.map(x=>x.max),inicio=lados.map(x=>vida(x.max,x.hp));
+ const max=lados.map(x=>x.max),inicio=lados.map(x=>x.ps??vida(x.max,x.hp));
  const limite=Math.floor(max[1]/4),N=nombres.map(n=>V(esc(n)));
  const opciones=(lado,i)=>{
   const k=config.plan[i][lado];

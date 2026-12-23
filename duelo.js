@@ -24,6 +24,26 @@ const Duelo=(()=>{
   }
   return (casos.get(ps)||0)*100
  }
+ // Los PS que el juego enseña con ese porcentaje: redondea hacia abajo y nunca pone 0 a uno que sigue en pie
+ const posibles=(max,p)=>{
+  if(p>=100)return [max];
+  const L=[];for(let n=1;n<max;n++)if(Math.max(1,Math.floor(100*n/max))===p)L.push(n);
+  return L.length?L:[vida(max,p)]
+ };
+ // El elegido si sigue siendo posible. Si no, el más alto: así no promete un KO que puede fallar
+ const exactos=(max,p,elegido)=>{const L=posibles(max,p);return L.includes(elegido)?elegido:L.at(-1)};
+ // Dos golpes seguidos. «segundo(ps)» da el segundo cuando al que recibe le quedan esos PS
+ function dos(uno,segundo,ps){
+  if(!uno)return null;
+  let casos=new Map([[0,1]]);
+  for(const g of tiradas(uno.danio)){const suma=new Map();for(const [d,n] of casos)for(const v of g)suma.set(d+v,(suma.get(d+v)||0)+n/g.length);casos=suma}
+  let l=Infinity,h=0,ko=0;
+  for(const [d,n] of casos){
+   const queda=ps-d,r=segundo(Math.max(1,queda));if(!r)return null;
+   l=Math.min(l,d+r.l);h=Math.max(h,d+r.h);ko+=n*(queda<=0?100:probabilidad(r,queda))
+  }
+  return {l,h,prob:l>=ps?100:h<ps?0:ko}
+ }
  const porcentaje=n=>n===null?'Pendiente':(n>0&&n<0.01?'<0,01':n<100&&n>99.99?'>99,99':n.toLocaleString('es-ES',{maximumFractionDigits:2}))+' %';
  function resumen(r,hp,estado){
   if(estado)return 'Es un movimiento de estado. No causa daño directo.';
@@ -61,5 +81,5 @@ const Duelo=(()=>{
   if(partes.length!==2)return null;
   return partes.map(p=>identificar(p.replace(/\s+de un golpe$/,'').trim(),lista))
  }
- return {vida,tiradas,probabilidad,porcentaje,resumen,pregunta}
+ return {vida,posibles,exactos,dos,tiradas,probabilidad,porcentaje,resumen,pregunta}
 })();
