@@ -5040,3 +5040,15 @@ html[data-modo='dark'] #arena .ar-ord[aria-pressed='true'] {
     flex-wrap: wrap;
   }
 }
+/* Móvil tumbado: dos etiquetas largas en un botón de media pantalla. */
+@media (max-width: 979px) and (max-height: 520px) and (orientation: landscape) {
+  #arena .ar-mov-e:has(.ar-ef + .ar-ef) .ar-ef {
+    padding-inline: 2px;
+    gap: 2px;
+    font-size: 9.5px;
+  }
+  #arena .ar-mov-e .ar-ef .ar-mini {
+    width: 13px;
+    height: 15px;
+  }
+}
