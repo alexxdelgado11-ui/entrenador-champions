@@ -31,6 +31,8 @@ Los equipos nuevos van siempre en `datos/equipos.js` o en un archivo diario. La 
 
 La carpeta `equipos-partes/` guarda miles de equipos fijos de torneos anteriores: `suckerpunch.json`, `limitless.json` y `detalles.json`. No hace falta tocarla cada día. Si un equipo está también en `datos/equipos.js` o en un archivo diario, manda ese. Al cambiarla, sube el número `V` de `equipos-partes.js` y ejecuta `node --test scripts/partes.test.mjs`.
 
+La carpeta `torneos-jugados/` se actualiza sola cada día con la tarea [Torneos jugados](https://github.com/alexxdelgado11-ui/entrenador-champions/actions/workflows/torneos-jugados.yml), que ejecuta `scripts/torneos-jugados.mjs`. Trae de la API pública de Limitless los torneos terminados con 16 jugadores o más. No se edita a mano y sus equipos no se suman a Comunidad.
+
 ## Paso a paso, desde la web de GitHub
 
 1. Abre el repositorio y entra en `datos/novedades.js` o `datos/equipos.js`.
@@ -60,6 +62,7 @@ La carpeta `equipos-partes/` guarda miles de equipos fijos de torneos anteriores
 
 1. Confirma la fecha de entrada y salida en el anuncio oficial. En `regulacion.js` cambia el identificador, la fecha inicial y el fin exclusivo en UTC **solo cuando se hayan verificado también el catálogo y la calculadora**. Cambia `regulacion` en `datos/novedades.js` en la misma publicación. Si hay discrepancia o caduca el plazo, la página muestra el archivo y deja las recomendaciones en pausa.
 2. Los equipos anteriores quedan en el archivo. Indica siempre regulación y fecha. Para un lote nuevo de sets define `window.SETS_REGULACION` junto a `window.SETS_FECHA`. Sin etiqueta el lote se considera M-D. No cambies la fecha de un set antiguo para hacerlo pasar por nuevo. Los datos sin verificar se consultan en Más → Archivo. No se descargan ni se inventan los datos de la siguiente temporada.
+   En `jugados.js`, añade a `EMPIEZA` la regulación nueva con su fecha de entrada. Sirve para saber a qué regulación pertenece cada torneo jugado.
 3. Los Pokémon y objetos nuevos están en `juego/datos.json`, que no se edita a mano: hay que volver a generarlo.
 4. Su imagen se apunta en `juego/imagenes.js`. Si falta, sale una de reserva.
 

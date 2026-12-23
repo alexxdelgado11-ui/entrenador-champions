@@ -1,0 +1,50 @@
+name: Torneos jugados
+on:
+  schedule:
+    # Cuando ya han terminado los de la noche en América
+    - cron: '41 10 * * *'
+  workflow_dispatch:
+    inputs:
+      dias:
+        description: Cuántos días hacia atrás
+        default: '30'
+permissions:
+  contents: write
+  pages: write
+concurrency: torneos-jugados
+jobs:
+  traer:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # Son 50 consultas cada 5 minutos: un día normal tarda poco, pero ponerse al día de un mes lleva unos 40 minutos
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/torneos-jugados.mjs --dias "$DIAS"
+        id: traer
+        continue-on-error: true
+        env:
+          DIAS: ${{ inputs.dias || '30' }}
+      - name: Guardar solo la carpeta torneos-jugados
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- torneos-jugados
+          # Si lo único nuevo es la fecha de consulta, no se publica nada
+          if git diff --cached --quiet -I '"actualizado"' -- torneos-jugados; then exit 0; fi
+          git commit -m "Torneos jugados: actualización diaria"
+          for i in 1 2 3 4; do
+            if git push origin HEAD:main; then subido=1; break; fi
+            sleep $((i * 5)); git pull --rebase origin main
+          done
+          [ "${subido:-}" = 1 ]
+          # Lo que sube una tarea no publica la página por sí solo: hay que pedirlo
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+      - name: Avisar si ha faltado algún torneo
+        if: steps.traer.outcome == 'failure'
+        run: exit 1
