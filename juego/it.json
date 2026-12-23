@@ -4877,5 +4877,19 @@
  "{} recupera {} PS una vez, al quedarse en la mitad o menos. Motivo: {}.": "{} recupera {} PS una volta, quando scende a metà o meno. Motivo: {}.",
  "Se supone que todo acierta y que {} pega primero. El clima, el campo y las pantallas no se acaban. Cuenta la Banda Aguante, Robustez y las Bayas que curan.": "Si suppone che tutto vada a segno e che {} attacchi per primo. Meteo, campo e schermi non finiscono. Conta Focalnastro, Vigore e le Bacche curative.",
  "Primero pega el {} y después el {}. Cuenta la Banda Aguante, Robustez y las Bayas. Cada objeto se gasta una vez.": "Prima colpisce l'{} e poi il {}. Conta Focalnastro, Vigore e le Bacche. Ogni strumento si consuma una volta.",
- "Toca un rival para ver todos los ataques. Los golpes cuentan la Banda Aguante, Robustez y las Bayas, pero no lo que pasa al final del turno.": "Tocca un rivale per vedere tutti gli attacchi. Conta Focalnastro, Vigore e le Bacche, ma non gli effetti di fine turno."
+ "Toca un rival para ver todos los ataques. Los golpes cuentan la Banda Aguante, Robustez y las Bayas, pero no lo que pasa al final del turno.": "Tocca un rivale per vedere tutti gli attacchi. Conta Focalnastro, Vigore e le Bacche, ma non gli effetti di fine turno.",
+ "Cae al final del turno": "Va KO a fine turno",
+ "Puede caer al final del turno": "Può andare KO a fine turno",
+ "Cae al final del turno.": "Va KO a fine turno.",
+ "Si aguanta, cae al final del turno.": "Se resiste, va KO a fine turno.",
+ "Al final del turno le quedan {} PS.": "A fine turno gli restano {} PS.",
+ "Al final del turno le quedan {}–{} PS.": "A fine turno gli restano {}–{} PS.",
+ "Si aguanta, al final del turno le quedan {} PS.": "Se resiste, a fine turno gli restano {} PS.",
+ "Si aguanta, al final del turno le quedan {}–{} PS.": "Se resiste, a fine turno gli restano {}–{} PS.",
+ "También puede caer al final del turno.": "Può anche andare KO a fine turno.",
+ "La Cinta Aguante aún puede salvarlo {} de cada {} veces.": "Bandana può ancora salvarlo {} volta su {}.",
+ "{} lleva {}: {} de cada {} veces aguanta con {} PS el golpe que lo tumbaría.": "{} ha {}: {} volta su {} resiste con {} PS al colpo che lo manderebbe KO.",
+ "Primero pega el {} y después el {}. Cuenta lo que salva o cura a quien recibe y el final del turno, como los Restos o el veneno.": "Prima colpisce l'{} e poi il {}. Conta ciò che salva o cura chi riceve e la fine del turno, come Avanzi o veleno.",
+ "Toca un rival para ver todos los ataques. Los golpes cuentan lo que salva o cura a quien recibe y el final del turno, como los Restos o el veneno.": "Tocca un rivale per vedere tutti gli attacchi. Conta ciò che salva o cura chi riceve e la fine del turno, come Avanzi o veleno.",
+ "Se supone que todo acierta y que {} pega primero. El clima, el campo y las pantallas no se acaban. Cuenta lo que salva o cura a cada uno.": "Si suppone che tutto vada a segno e che {} attacchi per primo. Meteo, campo e schermi non finiscono. Conta ciò che salva o cura ognuno."
 }

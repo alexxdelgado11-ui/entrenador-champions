@@ -30,7 +30,8 @@ ajustesIdioma.rel='stylesheet';
 ajustesIdioma.href='idiomas.css';
 document.head.append(ajustesIdioma);
 const IDI=[['es','Español'],['en','English'],['ja','日本語'],['pt-BR','Português (Brasil)'],['it','Italiano'],['fr','Français'],['de','Deutsch'],['ko','한국어'],['zh-TW','繁體中文（台灣）']];
-let LG='es',DIC={},ORI=null;const extraL={};const V_=x=>'\u2063'+x+'\u2063';
+let LG='es',DIC={},ORI=null;const extraL={};
+const V_=x=>'\u2063'+x+'\u2063';
 const nomL=()=>IDI.find(i=>i[0]===LG)?.[1]||extraL[LG]?.n||'Español',loc=()=>LG==='es'||extraL[LG]?'es-ES':({en:'en-GB','pt-BR':'pt-BR'})[LG]||LG;
 const pon=(h,v)=>{let i=0;return h.replace(/\{(\d*)\}/g,(_,n)=>v[n===''?i++:+n]??'')};
 function tr(s){if(LG==='es'||!s||!/\p{L}/u.test(s))return s;const t=s.trim();const a=s.slice(0,s.indexOf(t)),z=s.slice(s.indexOf(t)+t.length);const q=t=>{if(Object.hasOwn(DIC,t))return DIC[t];const v=[];const k=t.replace(/\u2063([^\u2063]*)\u2063|\d+(?:[.,]\d+)*/g,(m,b)=>{v.push(b??m);return '{}'});if(Object.hasOwn(DIC,k))return pon(DIC[k],v);return null};
@@ -44,7 +45,7 @@ new MutationObserver(L=>{if(LG==='es')return;for(const m of L){if(m.type==='char
 let cambioIdioma=0;
 async function idioma(l,ini){const turno=++cambioIdioma;const x=extraL[l];if(l!=='es'&&!x&&!IDI.some(i=>i[0]===l))l='es';
  ORI??={e:D.mons.map(m=>m.e),M:Object.fromEntries(Object.entries(D.moves).map(([k,v])=>[k,[v.e,v.d]])),I:Object.fromEntries(Object.entries(D.items).map(([k,v])=>[k,[v.e,v.d]])),A:Object.fromEntries(Object.entries(D.abil).map(([k,v])=>[k,[v.e,v.d]])),T:Object.fromEntries(Object.entries(TY).map(([k,v])=>[k,v[0]])),N:Object.fromEntries(Object.entries(NT).map(([k,v])=>[k,v[0]])),K:[...KE]};
- let d={},n=null;if(l!=='es')try{const nf=x?'en':l;[d,n]=await Promise.all([x?x.d:fetch('juego/'+l+'.json?v=dano2').then(r=>r.json()),fetch('juego/nombres-'+nf+'.json').then(r=>r.json())])}catch{l='es';d={};n=null}
+ let d={},n=null;if(l!=='es')try{const nf=x?'en':l;[d,n]=await Promise.all([x?x.d:fetch('juego/'+l+'.json?v=dano3').then(r=>r.json()),fetch('juego/nombres-'+nf+'.json').then(r=>r.json())])}catch{l='es';d={};n=null}
  if(turno!==cambioIdioma)return;
  D.mons.forEach((m,i)=>{m.e=n?.P[m.n]||ORI.e[i];m.es=ORI.e[i]});for(const [O,q] of [[D.moves,'M'],[D.items,'I'],[D.abil,'A']])for(const k in O){const v=n?.[q][k]||ORI[q][k];O[k].e=v[0];O[k].d=v[1]||(n?'':ORI[q][k][1]);O[k].es=ORI[q][k][0]}
  const ut=l==='pt-BR'||x;for(const k in TY)TY[k][0]=ut?d[ORI.T[k]]||n.T[k]||k:n?.T[k]||ORI.T[k];for(const k in NT)NT[k][0]=n?.N[k]||ORI.N[k];KE.forEach((_,i)=>KE[i]=ut?d[ORI.K[i]]||n.S[K[i]]||ORI.K[i]:n?.S[K[i]]||ORI.K[i]);
@@ -2473,7 +2474,7 @@ function optimiza(ataca,f,k,o){
   if(!r)continue;
   if(ataca?r.l>=ps:r.h<ps){
    const mover=Math.max(0,resto+coste-66);
-   o.textContent=(ataca?'Para tumbarlo siempre':'Para sobrevivir al peor golpe')+' con '+mov(k)+': '+(ataca?'':h+' en PS y ')+(coste-h)+' en '+KE[eje].replace(/\.$/,'')+'. '+(mover?'Quita '+mover+(mover===1?' punto':' puntos')+' de otras estadísticas para no pasar de 66.':'Cabe en los 66 puntos.');
+   o.textContent=(ataca?'Para tumbarlo siempre':'Para sobrevivir al peor golpe')+' con '+mov(k)+': '+(ataca?'':h+' en PS y ')+(coste-h)+' en '+KE[eje].replace(/\.$/,'')+'. '+(ataca&&g?.cinta?'La Cinta Aguante aún puede salvarlo 1 de cada 10 veces. ':'')+(mover?'Quita '+mover+(mover===1?' punto':' puntos')+' de otras estadísticas para no pasar de 66.':'Cabe en los 66 puntos.');
    return
   }
  }
@@ -2484,7 +2485,7 @@ const ladoDuelo=(x,o)=>{const max=stat(forma(x,o.mg),x,0);return {x,o,max,ps:o.a
 // Lo que salva a un Pokémon: Banda Aguante, Robustez y las Bayas que curan. Si ya está en la mitad o menos, la Baya se la comió antes
 function salvavidas({x,max,ps,habilidad:h},rival,mr){
  const i=mr||h==='klutz'?'':x.i,cura=rival.habilidad==='unnerve'||ps*2<=max?0:i==='sitrusberry'?Math.floor(max/4):i==='oranberry'?10:0;
- return {nombre:obj(x.i),banda:i==='focussash',robusto:h==='sturdy',baya:cura&&cura*(h==='ripen'?2:1)+(h==='cheekpouch'?Math.floor(max/3):0)}
+ return {nombre:obj(x.i),banda:i==='focussash',cinta:i==='focusband',robusto:h==='sturdy',baya:cura&&cura*(h==='ripen'?2:1)+(h==='cheekpouch'?Math.floor(max/3):0)}
 }
 const FRENA=/^(occa|passho|wacan|rindo|yache|chople|kebia|shuca|coba|payapa|tanga|charti|kasib|haban|colbur|babiri|chilan|roseli)berry$/;
 // Un ataque con todo lo que hace en cada impacto, para Duelo.simula
@@ -2519,12 +2520,30 @@ function ataqueDuelo(a,d,k,campo){
   contacto:toca?(casco?Math.floor(a.max/6):0)+(piel?Math.floor(a.max/8):0):0,
   drena:lodo?0:drena,retro:libre?0:lodo&&drena?drena:a.habilidad==='rockhead'?0:m.recoil?.[0]===33?1/3:fraccion(m.recoil)}
 }
-// Repite un ataque hasta «n» veces sin contar lo que le pasa a quien pega
+// Lo que gana o pierde uno de los dos al acabar cada turno, con las mismas reglas que usa la calculadora
+function finTurno({x,o,max,habilidad:h},l,f){
+ const m=forma(x,o.mg),n=V_(esc(m.e)),L=[],libre=h==='magicguard',it=f.mr||h==='klutz'?'':x.i,suelo=f.gr||it==='ironball'||!m.t.includes('Flying')&&!['levitate','eelevate'].includes(h)&&it!=='airballoon';
+ const pon=(parte,signo,causa,roba)=>{const v=signo*Math.floor(max/parte);if(v)L.push({lado:l,v:()=>v,roba,causa,txt:n+(v<0?' pierde ':' recupera ')+Math.abs(v)+' PS al final de cada turno. Motivo: '+V_(tr(causa))+'.'})};
+ if(f.w==='Sand'&&!libre&&!m.t.some(t=>['Rock','Ground','Steel'].includes(t))&&!['overcoat','sandforce','sandrush','sandveil'].includes(h)&&it!=='safetygoggles')pon(16,-1,'Arena');
+ if(f.w==='Sun'&&['dryskin','solarpower'].includes(h))pon(8,-1,'Sol');
+ if(f.w==='Rain'&&['dryskin','raindish'].includes(h))pon(h==='dryskin'?8:16,1,'Lluvia');
+ if(f.w==='Snow'&&h==='icebody')pon(16,1,'Nieve');
+ if(f.t==='Grassy'&&suelo)pon(16,1,'Campo de Hierba');
+ if(it==='leftovers')pon(16,1,obj('leftovers'));
+ if(o.se&&!libre)pon(8,-1,'Drenadoras',true);
+ if(['psn','tox'].includes(o.st)&&h==='poisonheal')pon(8,1,hab(h));
+ else if(!libre&&o.st==='psn')pon(8,-1,'Envenenado');
+ else if(!libre&&o.st==='tox')L.push({lado:l,v:t=>-Math.floor(max*t/16),causa:'Envenenado',txt:n+' pierde más vida cada turno por el veneno: '+Math.floor(max/16)+' PS el primero, '+Math.floor(max/8)+' el segundo.'});
+ else if(!libre&&o.st==='brn')pon(h==='heatproof'?32:16,-1,'Quemado');
+ if(o.sc&&!libre)pon(m.t.some(t=>['Water','Steel'].includes(t))?8:16,-1,'Salazón');
+ return L
+}
+// Repite un ataque hasta «n» veces sin contar lo que le pasa a quien pega. El final del turno sí cuenta para quien recibe
 function golpesDuelo(a,d,k,f,n=8){
  const at=k&&ataqueDuelo(a,d,k,f);if(!at)return null;
- const sv=salvavidas(d,a,f.mr),entero=d.ps===d.max,firme=sv.robusto&&!at.perfora;
+ const sv=salvavidas(d,a,f.mr),entero=d.ps===d.max,firme=sv.robusto&&!at.perfora,fin=finTurno(d,1,f);
  // «por»: qué lo deja en pie. «ayuda»: si algo de lo que lleva cambia la cuenta
- return {...Duelo.cuenta(Duelo.simula([a.max,d.max],[a.ps,d.ps],0,Array(n).fill([soloDano(at),null]),[],[{},sv])),por:firme?hab('sturdy'):sv.nombre,ayuda:!!(entero&&(sv.banda||firme)||sv.baya||at.gasta||at.quita)}
+ return {...Duelo.cuenta(Duelo.simula([a.max,d.max],[a.ps,d.ps],0,Array(n).fill([soloDano(at),null]),fin,[{},sv])),por:firme?hab('sturdy'):sv.nombre,cinta:sv.cinta,ayuda:!!(entero&&(sv.banda||firme)||sv.baya||sv.cinta||at.gasta||at.quita||fin.length)}
 }
 const soloDano=at=>({...at,contacto:0,coste:0,retro:0,drena:0});
 // Al girar el móvil, el resultado fijo vuelve a su alto natural
@@ -2557,28 +2576,11 @@ function enlazaDuelo(f,re){
  const clave=JSON.stringify([U.a.s,U.d.s]);
  if(f.secuencia?.clave!==clave)f.secuencia={clave,plan:[['',''],['',''],['',''],['','']],sub:false,editar:false};
  function acumulado(){
-  import('./turnos.js?v=4').then(({montar})=>{
+  import('./turnos.js?v=5').then(({montar})=>{
    if(!panel.isConnected)return;
    const lados=['a','d'].map(z=>({...ladoDuelo(U[z],q(z)),hp:q(z).hp,movs:U[z].m.filter(k=>D.moves[k]&&D.moves[k].c!=='-')}));
 
-   // Lo que gana o pierde cada uno al acabar el turno, con las mismas reglas que usa la calculadora
-   const fin=[0,1].flatMap(l=>{
-    const {x,o,max,habilidad:h}=lados[l],m=forma(x,o.mg),n=V_(esc(m.e)),L=[],libre=h==='magicguard',it=f.mr?'':x.i,suelo=f.gr||it==='ironball'||!m.t.includes('Flying')&&!['levitate','eelevate'].includes(h)&&it!=='airballoon';
-    const pon=(parte,signo,causa,roba)=>{const v=signo*Math.floor(max/parte);if(v)L.push({lado:l,v:()=>v,roba,txt:n+(v<0?' pierde ':' recupera ')+Math.abs(v)+' PS al final de cada turno. Motivo: '+V_(tr(causa))+'.'})};
-    if(f.w==='Sand'&&!libre&&!m.t.some(t=>['Rock','Ground','Steel'].includes(t))&&!['overcoat','sandforce','sandrush','sandveil'].includes(h)&&it!=='safetygoggles')pon(16,-1,'Arena');
-    if(f.w==='Sun'&&['dryskin','solarpower'].includes(h))pon(8,-1,'Sol');
-    if(f.w==='Rain'&&['dryskin','raindish'].includes(h))pon(h==='dryskin'?8:16,1,'Lluvia');
-    if(f.w==='Snow'&&h==='icebody')pon(16,1,'Nieve');
-    if(f.t==='Grassy'&&suelo)pon(16,1,'Campo de Hierba');
-    if(it==='leftovers')pon(16,1,obj('leftovers'));
-    if(o.se&&!libre)pon(8,-1,'Drenadoras',true);
-    if(['psn','tox'].includes(o.st)&&h==='poisonheal')pon(8,1,hab(h));
-    else if(!libre&&o.st==='psn')pon(8,-1,'Envenenado');
-    else if(!libre&&o.st==='tox')L.push({lado:l,v:t=>-Math.floor(max*t/16),txt:n+' pierde más vida cada turno por el veneno: '+Math.floor(max/16)+' PS el primero, '+Math.floor(max/8)+' el segundo.'});
-    else if(!libre&&o.st==='brn')pon(h==='heatproof'?32:16,-1,'Quemado');
-    if(o.sc&&!libre)pon(m.t.some(t=>['Water','Steel'].includes(t))?8:16,-1,'Salazón');
-    return L
-   });
+   const fin=[0,1].flatMap(l=>finTurno(lados[l],l,f));
    const crear=(k,l)=>ataqueDuelo(lados[l],lados[1-l],k,opg(f,!l));
    montar(panel,{lados,objetos:[salvavidas(lados[0],lados[1],f.mr),salvavidas(lados[1],lados[0],f.mr)],seleccion:lados[0].movs.includes(U.a.m[U.mv])?U.a.m[U.mv]:null,config:f.secuencia,crear,nombre:mov,esc,fin,activas:c._activo||[],V:V_,
     nombres:lados.map(l=>forma(l.x,l.o.mg).e),ord:n=>V_(LG==='es'?['','primero','segundo','tercero','cuarto','quinto','sexto','séptimo','octavo'][n]:String(n)),
@@ -2603,8 +2605,8 @@ function enlazaDuelo(f,re){
   else if(r.na){t=textoNa(k)}
   else if(!r.h){t='No le hace daño.'}
   else if(prob===100){t='KO de un golpe, seguro.';cl='s';if(r.l>ps&&!real.uso)sub='Le sobran al menos '+(r.l-ps)+' PS de daño.'}
-  else if(prob){t='Puede tumbarlo de un golpe: '+Duelo.porcentaje(prob).replace(/ %/,'\u00a0%')+'.';cl='m';sub=real.seguro<9?'Seguro en '+golpesTxt(real.seguro)+'.':''}
-  else{const {iz,de,puede,seguro}=real;t=iz===1&&de===1&&r.h>=ps?'Aguanta con 1 PS por '+V_(real.por)+'.':'Aguanta el golpe. Le quedan '+iz+(iz!==de?'–'+de:'')+' PS.';sub=puede>8?'Apenas le hace daño: necesita muchos golpes.':puede===seguro?'KO seguro en '+golpesTxt(puede)+'.':seguro>8?'KO en '+golpesTxt(puede)+' con buenas tiradas.':'KO en '+golpesTxt(puede)+' con buenas tiradas; seguro en '+seguro+'.'}
+  else if(prob){t='Puede tumbarlo de un golpe: '+Duelo.porcentaje(prob).replace(/ %/,'\u00a0%')+'.';cl='m';sub=real.seguro===1?'Si aguanta, cae al final del turno.':real.seguro<9?'Seguro en '+golpesTxt(real.seguro)+'.':''}
+  else{const {iz,de,puede,seguro}=real;t=iz===1&&de===1&&r.h>=ps?'Aguanta con 1 PS por '+V_(real.por)+'.':'Aguanta el golpe. Le quedan '+iz+(iz!==de?'–'+de:'')+' PS.';sub=seguro===1?'Cae al final del turno.':puede>8?'Apenas le hace daño: necesita muchos golpes.':puede===seguro?'KO seguro en '+golpesTxt(puede)+'.':seguro>8?'KO en '+golpesTxt(puede)+' con buenas tiradas.':'KO en '+golpesTxt(puede)+' con buenas tiradas; seguro en '+seguro+'.'}
   // Qué ha cambiado con el último botón de la tarjeta
   const da=x=>V_(x.l===x.h?x.l+' PS':x.l+'–'+x.h+' PS'),ca=cambio&&r&&!estado?cambio:null;cambio=null;
   $('#cambio2').textContent=ca?ca.l===r.l&&ca.h===r.h?V_(tr(ca.t))+' no cambia el daño de este golpe.':(ca.on?'Con ':'Sin ')+V_(tr(ca.t))+': antes '+da(ca)+', ahora '+da(r)+'.':'';
@@ -2712,7 +2714,7 @@ function enlazaCampo(c,f,re){
   re();$(`[data-cx="${v}"]`)?.focus({preventScroll:true});quieto()});
  DanoModos.mios.enlaza(c,kDano(),cambiaMon,re)
 }
-const kDano=()=>({$,$$,U,D,P,M,NT,KE,TY,LADO,ls,clave:clave4,cur,teams,favCom5,nomx,nom,fx,ficha,forma,esc,V_,tr,tag,mov,mvI,obj,obI,imO,stat,velo,golpe,opg,opCal,opMon,deCal,deMon,limpio,supuesto,completaSet,elegido4,elige,editor,lado,ajustaPS,ladoDuelo,ataqueDuelo,soloDano,salvavidas,golpesDuelo,setsCaja,guardaEnCaja,miCaja4,sdTxt,leeSD,toast,copia,pleg,potDano,ajustePotencia,MULTI,campoDano,enlazaCampo,enlazaDuelo,cabeceraPS,tarjetasPS,pintaLado,dano});
+const kDano=()=>({$,$$,U,D,P,M,NT,KE,TY,LADO,ls,clave:clave4,cur,teams,favCom5,nomx,nom,fx,ficha,forma,esc,V_,tr,tag,mov,mvI,obj,obI,imO,stat,velo,golpe,opg,opCal,opMon,deCal,deMon,limpio,supuesto,completaSet,elegido4,elige,editor,lado,ajustaPS,ladoDuelo,ataqueDuelo,finTurno,soloDano,salvavidas,golpesDuelo,setsCaja,guardaEnCaja,miCaja4,sdTxt,leeSD,toast,copia,pleg,potDano,ajustePotencia,MULTI,campoDano,enlazaCampo,enlazaDuelo,cabeceraPS,tarjetasPS,pintaLado,dano});
 // Cómo quieres calcular: se recuerda en este navegador
 const modoDano=()=>U.modoD??=DanoModos.vale(ls.g('modoDano','uno'));
 const cabDano=()=>`<div class="row cab2"><h2 class="x">Calculadora de daño</h2><button id="d-re">Reiniciar</button><button id="d-ia7">Preguntar a una IA</button></div>${DanoModos.selector(modoDano())}`;

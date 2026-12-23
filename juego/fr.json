@@ -4877,5 +4877,19 @@
  "{} recupera {} PS una vez, al quedarse en la mitad o menos. Motivo: {}.": "{} récupère {} PV une fois, à la moitié de ses PV ou moins. Raison : {}.",
  "Se supone que todo acierta y que {} pega primero. El clima, el campo y las pantallas no se acaban. Cuenta la Banda Aguante, Robustez y las Bayas que curan.": "On suppose que tout touche et que {} attaque en premier. Climat, terrain et écrans ne s'arrêtent pas. La Ceinture Force, Fermeté et les Baies de soin sont comptées.",
  "Primero pega el {} y después el {}. Cuenta la Banda Aguante, Robustez y las Bayas. Cada objeto se gasta una vez.": "Le {} frappe d'abord, puis le {}. La Ceinture Force, Fermeté et les Baies sont comptées. Chaque objet ne sert qu'une fois.",
- "Toca un rival para ver todos los ataques. Los golpes cuentan la Banda Aguante, Robustez y las Bayas, pero no lo que pasa al final del turno.": "Touche un adversaire pour voir toutes les attaques. La Ceinture Force, Fermeté et les Baies sont comptées, mais pas les effets de fin de tour."
+ "Toca un rival para ver todos los ataques. Los golpes cuentan la Banda Aguante, Robustez y las Bayas, pero no lo que pasa al final del turno.": "Touche un adversaire pour voir toutes les attaques. La Ceinture Force, Fermeté et les Baies sont comptées, mais pas les effets de fin de tour.",
+ "Cae al final del turno": "K.O. en fin de tour",
+ "Puede caer al final del turno": "Peut être K.O. en fin de tour",
+ "Cae al final del turno.": "K.O. en fin de tour.",
+ "Si aguanta, cae al final del turno.": "S'il résiste, il est K.O. en fin de tour.",
+ "Al final del turno le quedan {} PS.": "En fin de tour, il lui reste {} PV.",
+ "Al final del turno le quedan {}–{} PS.": "En fin de tour, il lui reste {}–{} PV.",
+ "Si aguanta, al final del turno le quedan {} PS.": "S'il résiste, il lui reste {} PV en fin de tour.",
+ "Si aguanta, al final del turno le quedan {}–{} PS.": "S'il résiste, il lui reste {}–{} PV en fin de tour.",
+ "También puede caer al final del turno.": "Il peut aussi être K.O. en fin de tour.",
+ "La Cinta Aguante aún puede salvarlo {} de cada {} veces.": "Le Bandeau peut encore le sauver {} fois sur {}.",
+ "{} lleva {}: {} de cada {} veces aguanta con {} PS el golpe que lo tumbaría.": "{} tient {} : {} fois sur {}, il survit avec {} PV au coup fatal.",
+ "Primero pega el {} y después el {}. Cuenta lo que salva o cura a quien recibe y el final del turno, como los Restos o el veneno.": "Le {} frappe d'abord, puis le {}. Compte ce qui sauve ou soigne la cible et la fin du tour, comme les Restes ou le poison.",
+ "Toca un rival para ver todos los ataques. Los golpes cuentan lo que salva o cura a quien recibe y el final del turno, como los Restos o el veneno.": "Touche un adversaire pour voir toutes les attaques. Compte ce qui sauve ou soigne la cible et la fin du tour, comme les Restes ou le poison.",
+ "Se supone que todo acierta y que {} pega primero. El clima, el campo y las pantallas no se acaban. Cuenta lo que salva o cura a cada uno.": "On suppose que tout touche et que {} attaque en premier. Climat, terrain et écrans ne s'arrêtent pas. Compte ce qui sauve ou soigne chacun."
 }

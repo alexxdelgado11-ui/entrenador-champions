@@ -4877,5 +4877,19 @@
  "{} recupera {} PS una vez, al quedarse en la mitad o menos. Motivo: {}.": "{}在 HP 降到一半以下時會回復一次 {} HP。原因：{}。",
  "Se supone que todo acierta y que {} pega primero. El clima, el campo y las pantallas no se acaban. Cuenta la Banda Aguante, Robustez y las Bayas que curan.": "假設全部命中且 {} 先攻擊。天氣、場地與牆不會結束。計入氣勢披帶、結實和回復樹果。",
  "Primero pega el {} y después el {}. Cuenta la Banda Aguante, Robustez y las Bayas. Cada objeto se gasta una vez.": "先由 {} 攻擊，再由 {} 攻擊。計入氣勢披帶、結實和樹果。每個道具只消耗一次。",
- "Toca un rival para ver todos los ataques. Los golpes cuentan la Banda Aguante, Robustez y las Bayas, pero no lo que pasa al final del turno.": "點選對手可查看所有招式。計入氣勢披帶、結實和樹果，但不含回合結束時的效果。"
+ "Toca un rival para ver todos los ataques. Los golpes cuentan la Banda Aguante, Robustez y las Bayas, pero no lo que pasa al final del turno.": "點選對手可查看所有招式。計入氣勢披帶、結實和樹果，但不含回合結束時的效果。",
+ "Cae al final del turno": "回合結束時倒下",
+ "Puede caer al final del turno": "回合結束時可能倒下",
+ "Cae al final del turno.": "回合結束時倒下。",
+ "Si aguanta, cae al final del turno.": "就算撐住，回合結束時也會倒下。",
+ "Al final del turno le quedan {} PS.": "回合結束時剩下 {} HP。",
+ "Al final del turno le quedan {}–{} PS.": "回合結束時剩下 {}–{} HP。",
+ "Si aguanta, al final del turno le quedan {} PS.": "若撐住，回合結束時剩下 {} HP。",
+ "Si aguanta, al final del turno le quedan {}–{} PS.": "若撐住，回合結束時剩下 {}–{} HP。",
+ "También puede caer al final del turno.": "回合結束時也可能倒下。",
+ "La Cinta Aguante aún puede salvarlo {} de cada {} veces.": "氣勢頭帶仍有 {1} 分之 {0} 的機率讓牠撐住。",
+ "{} lleva {}: {} de cada {} veces aguanta con {} PS el golpe que lo tumbaría.": "{} 攜帶 {}：遇到致命招式時，有 {3} 分之 {2} 的機率以 {4} HP 撐住。",
+ "Primero pega el {} y después el {}. Cuenta lo que salva o cura a quien recibe y el final del turno, como los Restos o el veneno.": "先由 {} 攻擊，再由 {} 攻擊。計入保住或回復承受方的效果，以及吃剩的東西、中毒等回合結束效果。",
+ "Toca un rival para ver todos los ataques. Los golpes cuentan lo que salva o cura a quien recibe y el final del turno, como los Restos o el veneno.": "點選對手可查看所有招式。計入保住或回復承受方的效果，以及吃剩的東西、中毒等回合結束效果。",
+ "Se supone que todo acierta y que {} pega primero. El clima, el campo y las pantallas no se acaban. Cuenta lo que salva o cura a cada uno.": "假設全部命中且 {} 先攻擊。天氣、場地與牆不會結束。計入保住或回復雙方的效果。"
 }

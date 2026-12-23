@@ -4877,5 +4877,19 @@
  "{} recupera {} PS una vez, al quedarse en la mitad o menos. Motivo: {}.": "{}はHPが半分以下になると一度だけ{}HP回復します。理由：{}。",
  "Se supone que todo acierta y que {} pega primero. El clima, el campo y las pantallas no se acaban. Cuenta la Banda Aguante, Robustez y las Bayas que curan.": "すべて命中し、{}が先に攻撃する前提です。天候・フィールド・壁は終わりません。きあいのタスキ、がんじょう、回復きのみを含みます。",
  "Primero pega el {} y después el {}. Cuenta la Banda Aguante, Robustez y las Bayas. Cada objeto se gasta una vez.": "{}が先、次に{}が攻撃します。きあいのタスキ、がんじょう、きのみを含みます。道具は一度だけ使います。",
- "Toca un rival para ver todos los ataques. Los golpes cuentan la Banda Aguante, Robustez y las Bayas, pero no lo que pasa al final del turno.": "相手をタップするとすべての技が見られます。きあいのタスキ、がんじょう、きのみは含みますが、ターン終了時の効果は含みません。"
+ "Toca un rival para ver todos los ataques. Los golpes cuentan la Banda Aguante, Robustez y las Bayas, pero no lo que pasa al final del turno.": "相手をタップするとすべての技が見られます。きあいのタスキ、がんじょう、きのみは含みますが、ターン終了時の効果は含みません。",
+ "Cae al final del turno": "ターン終了時に倒れる",
+ "Puede caer al final del turno": "ターン終了時に倒れることがある",
+ "Cae al final del turno.": "ターン終了時に倒れます。",
+ "Si aguanta, cae al final del turno.": "耐えても、ターン終了時に倒れます。",
+ "Al final del turno le quedan {} PS.": "ターン終了時の残りHPは{}です。",
+ "Al final del turno le quedan {}–{} PS.": "ターン終了時の残りHPは{}～{}です。",
+ "Si aguanta, al final del turno le quedan {} PS.": "耐えた場合、ターン終了時の残りHPは{}です。",
+ "Si aguanta, al final del turno le quedan {}–{} PS.": "耐えた場合、ターン終了時の残りHPは{}～{}です。",
+ "También puede caer al final del turno.": "ターン終了時に倒れることもあります。",
+ "La Cinta Aguante aún puede salvarlo {} de cada {} veces.": "きあいのハチマキで{1}回に{0}回は耐えることがあります。",
+ "{} lleva {}: {} de cada {} veces aguanta con {} PS el golpe que lo tumbaría.": "{}は{}を持っています。倒れる攻撃を{3}回に{2}回、HP{4}で耐えます。",
+ "Primero pega el {} y después el {}. Cuenta lo que salva o cura a quien recibe y el final del turno, como los Restos o el veneno.": "{}が先、次に{}が攻撃します。受ける側を守る・回復する効果と、たべのこしやどくなどターン終了時の効果も含みます。",
+ "Toca un rival para ver todos los ataques. Los golpes cuentan lo que salva o cura a quien recibe y el final del turno, como los Restos o el veneno.": "相手をタップするとすべての技が見られます。受ける側を守る・回復する効果と、たべのこしやどくなどターン終了時の効果も含みます。",
+ "Se supone que todo acierta y que {} pega primero. El clima, el campo y las pantallas no se acaban. Cuenta lo que salva o cura a cada uno.": "すべて命中し、{}が先に攻撃する前提です。天候・フィールド・壁は終わりません。それぞれを守る・回復する効果も含みます。"
 }

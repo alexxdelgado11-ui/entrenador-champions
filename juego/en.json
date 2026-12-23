@@ -4877,5 +4877,19 @@
  "{} recupera {} PS una vez, al quedarse en la mitad o menos. Motivo: {}.": "{} recovers {} HP once, when it drops to half or less. Reason: {}.",
  "Se supone que todo acierta y que {} pega primero. El clima, el campo y las pantallas no se acaban. Cuenta la Banda Aguante, Robustez y las Bayas que curan.": "Assumes every hit lands and {} attacks first. Weather, terrain and screens do not run out. Focus Sash, Sturdy and healing Berries are counted.",
  "Primero pega el {} y después el {}. Cuenta la Banda Aguante, Robustez y las Bayas. Cada objeto se gasta una vez.": "{} hits first, then {}. Focus Sash, Sturdy and Berries are counted. Each item is used up once.",
- "Toca un rival para ver todos los ataques. Los golpes cuentan la Banda Aguante, Robustez y las Bayas, pero no lo que pasa al final del turno.": "Tap an opponent to see every attack. Hits count Focus Sash, Sturdy and Berries, but not end-of-turn effects."
+ "Toca un rival para ver todos los ataques. Los golpes cuentan la Banda Aguante, Robustez y las Bayas, pero no lo que pasa al final del turno.": "Tap an opponent to see every attack. Hits count Focus Sash, Sturdy and Berries, but not end-of-turn effects.",
+ "Cae al final del turno": "Faints at the end of the turn",
+ "Puede caer al final del turno": "May faint at the end of the turn",
+ "Cae al final del turno.": "It faints at the end of the turn.",
+ "Si aguanta, cae al final del turno.": "If it survives, it faints at the end of the turn.",
+ "Al final del turno le quedan {} PS.": "It ends the turn with {} HP.",
+ "Al final del turno le quedan {}–{} PS.": "It ends the turn with {}–{} HP.",
+ "Si aguanta, al final del turno le quedan {} PS.": "If it survives, it ends the turn with {} HP.",
+ "Si aguanta, al final del turno le quedan {}–{} PS.": "If it survives, it ends the turn with {}–{} HP.",
+ "También puede caer al final del turno.": "It may also faint at the end of the turn.",
+ "La Cinta Aguante aún puede salvarlo {} de cada {} veces.": "Focus Band can still save it {} time in {}.",
+ "{} lleva {}: {} de cada {} veces aguanta con {} PS el golpe que lo tumbaría.": "{} holds {}: {} time in {} it survives a knockout hit with {} HP.",
+ "Primero pega el {} y después el {}. Cuenta lo que salva o cura a quien recibe y el final del turno, como los Restos o el veneno.": "{} hits first, then {}. It counts whatever saves or heals the target and end-of-turn effects such as Leftovers or poison.",
+ "Toca un rival para ver todos los ataques. Los golpes cuentan lo que salva o cura a quien recibe y el final del turno, como los Restos o el veneno.": "Tap an opponent to see every attack. Hits count whatever saves or heals the target and end-of-turn effects such as Leftovers or poison.",
+ "Se supone que todo acierta y que {} pega primero. El clima, el campo y las pantallas no se acaban. Cuenta lo que salva o cura a cada uno.": "Assumes every hit lands and {} attacks first. Weather, terrain and screens do not run out. It counts whatever saves or heals each side."
 }

@@ -4877,5 +4877,19 @@
  "{} recupera {} PS una vez, al quedarse en la mitad o menos. Motivo: {}.": "{} erhält einmal {} KP zurück, sobald es auf der Hälfte oder darunter ist. Grund: {}.",
  "Se supone que todo acierta y que {} pega primero. El clima, el campo y las pantallas no se acaban. Cuenta la Banda Aguante, Robustez y las Bayas que curan.": "Annahme: Alles trifft und {} greift zuerst an. Wetter, Feld und Schilde enden nicht. Fokusgurt, Robustheit und heilende Beeren zählen mit.",
  "Primero pega el {} y después el {}. Cuenta la Banda Aguante, Robustez y las Bayas. Cada objeto se gasta una vez.": "Zuerst trifft {}, dann {}. Fokusgurt, Robustheit und Beeren zählen mit. Jedes Item wird einmal verbraucht.",
- "Toca un rival para ver todos los ataques. Los golpes cuentan la Banda Aguante, Robustez y las Bayas, pero no lo que pasa al final del turno.": "Tippe auf einen Gegner, um alle Attacken zu sehen. Fokusgurt, Robustheit und Beeren zählen mit, Effekte am Rundenende nicht."
+ "Toca un rival para ver todos los ataques. Los golpes cuentan la Banda Aguante, Robustez y las Bayas, pero no lo que pasa al final del turno.": "Tippe auf einen Gegner, um alle Attacken zu sehen. Fokusgurt, Robustheit und Beeren zählen mit, Effekte am Rundenende nicht.",
+ "Cae al final del turno": "Geht am Rundenende K.O.",
+ "Puede caer al final del turno": "Kann am Rundenende K.O. gehen",
+ "Cae al final del turno.": "Geht am Rundenende K.O.",
+ "Si aguanta, cae al final del turno.": "Übersteht es den Treffer, geht es am Rundenende K.O.",
+ "Al final del turno le quedan {} PS.": "Am Rundenende bleiben {} KP.",
+ "Al final del turno le quedan {}–{} PS.": "Am Rundenende bleiben {}–{} KP.",
+ "Si aguanta, al final del turno le quedan {} PS.": "Übersteht es das, bleiben am Rundenende {} KP.",
+ "Si aguanta, al final del turno le quedan {}–{} PS.": "Übersteht es das, bleiben am Rundenende {}–{} KP.",
+ "También puede caer al final del turno.": "Es kann auch am Rundenende K.O. gehen.",
+ "La Cinta Aguante aún puede salvarlo {} de cada {} veces.": "Das Fokus-Band kann es noch in {} von {} Fällen retten.",
+ "{} lleva {}: {} de cada {} veces aguanta con {} PS el golpe que lo tumbaría.": "{} trägt {}: In {} von {} Fällen übersteht es einen K.O.-Treffer mit {} KP.",
+ "Primero pega el {} y después el {}. Cuenta lo que salva o cura a quien recibe y el final del turno, como los Restos o el veneno.": "Zuerst trifft {}, dann {}. Zählt mit, was das Ziel rettet oder heilt, und das Rundenende, etwa Überreste oder Gift.",
+ "Toca un rival para ver todos los ataques. Los golpes cuentan lo que salva o cura a quien recibe y el final del turno, como los Restos o el veneno.": "Tippe auf einen Gegner, um alle Attacken zu sehen. Zählt mit, was das Ziel rettet oder heilt, und das Rundenende, etwa Überreste oder Gift.",
+ "Se supone que todo acierta y que {} pega primero. El clima, el campo y las pantallas no se acaban. Cuenta lo que salva o cura a cada uno.": "Annahme: Alles trifft und {} greift zuerst an. Wetter, Feld und Schilde enden nicht. Zählt mit, was jede Seite rettet oder heilt."
 }

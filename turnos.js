@@ -51,7 +51,7 @@ export function montar(c,{lados,objetos,seleccion,config,crear,nombre,esc,nombre
   const hay=plan.some(p=>p[0]),filas=hay?Duelo.simula(max,inicio,s,plan,fin,objetos):[];
   const frase=hay?titular(filas,plan.length,{ord,quien:N[0]}):'Elige un ataque que haga daño.';
   const notas=[s?'Sustituto: un muñeco que recibe los golpes en su lugar hasta que se rompe. El daño normal de arriba no lo cuenta.':'',
-   ...[...cache].filter(([,x])=>x).flatMap(([id,x])=>explica(x,+id[0],s)),...objetos.flatMap((o,l)=>[o.banda&&inicio[l]===max[l]?N[l]+' lleva '+V(esc(o.nombre))+': con toda la vida, aguanta un golpe con 1 PS.':'',o.robusto&&inicio[l]===max[l]?N[l]+' tiene Robustez: con toda la vida, ningún golpe lo tumba de una vez.':'',o.baya?N[l]+' recupera '+o.baya+' PS una vez, al quedarse en la mitad o menos. Motivo: '+V(esc(o.nombre))+'.':'']),...fin.map(e=>e.txt)].filter(Boolean);
+   ...[...cache].filter(([,x])=>x).flatMap(([id,x])=>explica(x,+id[0],s)),...objetos.flatMap((o,l)=>[o.banda&&inicio[l]===max[l]?N[l]+' lleva '+V(esc(o.nombre))+': con toda la vida, aguanta un golpe con 1 PS.':'',o.cinta?N[l]+' lleva '+V(esc(o.nombre))+': 1 de cada 10 veces aguanta con 1 PS el golpe que lo tumbaría.':'',o.robusto&&inicio[l]===max[l]?N[l]+' tiene Robustez: con toda la vida, ningún golpe lo tumba de una vez.':'',o.baya?N[l]+' recupera '+o.baya+' PS una vez, al quedarse en la mitad o menos. Motivo: '+V(esc(o.nombre))+'.':'']),...fin.map(e=>e.txt)].filter(Boolean);
   alResumir?.(hay?frase:'',!propio,s);
   c.innerHTML=`<h3>Daño acumulado</h3>
   <p class="quees"><span>No es el daño de un solo golpe. Es lo que pasa si ${N[1]} recibe el mismo golpe varios turnos seguidos.</span> <span>También cuenta lo que se cura y lo que pierde por el camino. PS son los puntos de vida.</span></p>
@@ -63,7 +63,7 @@ export function montar(c,{lados,objetos,seleccion,config,crear,nombre,esc,nombre
   <button id="editarPlan" aria-expanded="${config.editar}">${config.editar?'Cerrar los golpes':'Cambiar los golpes'}</button>
   ${s?`<label>Vida del muñeco<input id="psSub" type="number" min="1" max="${limite}" value="${s}"></label>`:''}</div>
   ${config.editar?`<div class="secuencia"><b>T.</b><b>Pega con</b><b>Le responde con</b>${plan.map((_,i)=>`<b class="numT">${i+1}</b>${opciones(0,i)}${opciones(1,i)}`).join('')}</div>`:''}
-  <small>Se supone que todo acierta y que ${N[0]} pega primero. El clima, el campo y las pantallas no se acaban. Cuenta la Banda Aguante, Robustez y las Bayas que curan.</small>`;
+  <small>Se supone que todo acierta y que ${N[0]} pega primero. El clima, el campo y las pantallas no se acaban. Cuenta lo que salva o cura a cada uno.</small>`;
  }
  c.onclick=e=>{
   if(e.target.id==='sustituto')config.sub=!config.sub;

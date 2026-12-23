@@ -4877,5 +4877,19 @@
  "{} recupera {} PS una vez, al quedarse en la mitad o menos. Motivo: {}.": "{} recupera {} PS uma vez, ao ficar com metade ou menos. Motivo: {}.",
  "Se supone que todo acierta y que {} pega primero. El clima, el campo y las pantallas no se acaban. Cuenta la Banda Aguante, Robustez y las Bayas que curan.": "Supõe-se que tudo acerta e que {} ataca primeiro. Clima, terreno e barreiras não acabam. Conta a Focus Sash, Sturdy e as Bagas que curam.",
  "Primero pega el {} y después el {}. Cuenta la Banda Aguante, Robustez y las Bayas. Cada objeto se gasta una vez.": "Primeiro ataca o {} e depois o {}. Conta a Focus Sash, Sturdy e as Bagas. Cada objeto gasta-se uma vez.",
- "Toca un rival para ver todos los ataques. Los golpes cuentan la Banda Aguante, Robustez y las Bayas, pero no lo que pasa al final del turno.": "Toca num rival para ver todos os golpes. Conta a Focus Sash, Sturdy e as Bagas, mas não o que acontece no fim do turno."
+ "Toca un rival para ver todos los ataques. Los golpes cuentan la Banda Aguante, Robustez y las Bayas, pero no lo que pasa al final del turno.": "Toca num rival para ver todos os golpes. Conta a Focus Sash, Sturdy e as Bagas, mas não o que acontece no fim do turno.",
+ "Cae al final del turno": "Cai no fim do turno",
+ "Puede caer al final del turno": "Pode cair no fim do turno",
+ "Cae al final del turno.": "Cai no fim do turno.",
+ "Si aguanta, cae al final del turno.": "Se aguentar, cai no fim do turno.",
+ "Al final del turno le quedan {} PS.": "No fim do turno ficam {} PS.",
+ "Al final del turno le quedan {}–{} PS.": "No fim do turno ficam {}–{} PS.",
+ "Si aguanta, al final del turno le quedan {} PS.": "Se aguentar, no fim do turno ficam {} PS.",
+ "Si aguanta, al final del turno le quedan {}–{} PS.": "Se aguentar, no fim do turno ficam {}–{} PS.",
+ "También puede caer al final del turno.": "Também pode cair no fim do turno.",
+ "La Cinta Aguante aún puede salvarlo {} de cada {} veces.": "A Focus Band ainda pode salvá-lo {} em cada {} vezes.",
+ "{} lleva {}: {} de cada {} veces aguanta con {} PS el golpe que lo tumbaría.": "{} leva {}: {} em cada {} vezes aguenta com {} PS o golpe que o derrubaria.",
+ "Primero pega el {} y después el {}. Cuenta lo que salva o cura a quien recibe y el final del turno, como los Restos o el veneno.": "Primeiro ataca o {} e depois o {}. Conta o que salva ou cura quem recebe e o fim do turno, como Leftovers ou veneno.",
+ "Toca un rival para ver todos los ataques. Los golpes cuentan lo que salva o cura a quien recibe y el final del turno, como los Restos o el veneno.": "Toca num rival para ver todos os golpes. Conta o que salva ou cura quem recebe e o fim do turno, como Leftovers ou veneno.",
+ "Se supone que todo acierta y que {} pega primero. El clima, el campo y las pantallas no se acaban. Cuenta lo que salva o cura a cada uno.": "Supõe-se que tudo acerta e que {} ataca primeiro. Clima, terreno e barreiras não acabam. Conta o que salva ou cura cada um."
 }

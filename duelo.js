@@ -34,7 +34,7 @@ const Duelo=(()=>{
  const exactos=(max,p,elegido)=>{const L=posibles(max,p);return L.includes(elegido)?elegido:L.at(-1)};
  // Se agrupan las tiradas que dejan los mismos PS en ambos lados y en el muñeco.
  // «fin» es lo que pasa al acabar cada turno: {lado,v:turno=>PS que gana o pierde,roba:si el otro se cura con ello}.
- // «objetos» es lo que salva a cada lado: {banda,robusto,baya:PS que cura al quedarse en la mitad o menos}. «g» recuerda quién ya no tiene objeto (1 y 2) y a quién le ha servido (4 y 8).
+ // «objetos» es lo que salva a cada lado: {banda,cinta:1 de cada 10 golpes mortales,robusto,baya:PS que cura al quedarse en la mitad o menos}. «g» recuerda quién ya no tiene objeto (1 y 2) y a quién le ha servido (4 y 8).
  function simula(max,inicio,escudo,plan,fin=[],objetos=[{},{}]){
   let casos=new Map(),filas=[];
   function suma(m,a,d,s,p,g){
@@ -61,7 +61,10 @@ const Duelo=(()=>{
       const origen=lado?d:a,destino=lado?a:d,protege=!lado&&s&&!atraviesa;
       const tiradas=ataque.recalcula?.(origen,destino,!!(g&1<<lado),!!(g&2>>lado))?.[i]||grupos[i],suyo=objetos[1-lado],bit=2>>lado;
       for(const valor of tiradas){
-       let dano=Math.min(valor,protege?s:destino),q=g;
+       // La Cinta Aguante parte el caso en dos: el que salva (1 de cada 10) y el que no
+       const mortal=Math.min(valor,protege?s:destino),salva=!protege&&suyo.cinta&&!(g&bit)&&valor>=destino&&!(suyo.robusto&&!ataque.perfora&&destino===max[1-lado]);
+       for(const [golpe,parteP,usa] of salva?[[mortal,.9,0],[destino-1,.1,bit*4]]:[[mortal,1,0]]){
+       let dano=golpe,q=g|usa;
        if(!protege&&destino===max[1-lado]&&valor>=destino){
         if(suyo.robusto&&!ataque.perfora)dano=destino-1;
         else if(suyo.banda&&!(q&bit)){dano=destino-1;q|=bit*5}
@@ -74,12 +77,15 @@ const Duelo=(()=>{
        const coste=parte(retro)+(dano&&!protege?contacto:0)+(dano&&ultimo?vidasfera:0);
        const vida=Math.max(0,Math.min(max[lado],origen+cura)-coste);
        const queda=protege?destino:destino-dano;
-       come(nuevos,lado?queda:vida,lado?vida:queda,protege?s-dano:s,p/tiradas.length,q)
+       come(nuevos,lado?queda:vida,lado?vida:queda,protege?s-dano:s,p*parteP/tiradas.length,q)
+       }
       }
      }
      casos=nuevos
     }
    }
+   // Cómo queda justo tras los golpes, antes del final del turno
+   const tras=fin.length?mide(casos):null;
    for(const {lado,v,roba} of fin){
     const nuevos=new Map(),cambio=v(n+1);
     for(const {a,d,s,p,g} of casos.values()){
@@ -92,23 +98,28 @@ const Duelo=(()=>{
     }
     casos=nuevos
    }
-   let ko=0,vivos=0,sigue=false;const uso=[0,0];
-   const rangos=[[Infinity,0],[Infinity,0],[Infinity,0]];
-   for(const {a,d,s,p,g} of casos.values()){
-    if(g&4)uso[0]+=p;if(g&8)uso[1]+=p;
-    if(!d)ko+=p;else vivos+=p;
-    if(a&&d)sigue=true;
-    [a,d,s].forEach((v,i)=>{const r=rangos[i];r[0]=Math.min(v,r[0]);r[1]=Math.max(v,r[1])})
-   }
-   filas.push({rangos,uso,ko:vivos?Math.min(99.999999999,ko*100):100});
+   const {sigue,...fila}=mide(casos);
+   filas.push({...fila,tras:tras||fila});
    if(!sigue)break
   }
   return filas
  }
- // Resumen de repetir unos golpes: en cuántos puede caer, en cuántos cae seguro y cómo queda tras el primero (o tras los dos, en «2 contra 1»)
+ function mide(casos){
+  let ko=0,vivos=0,sigue=false;const uso=[0,0];
+  const rangos=[[Infinity,0],[Infinity,0],[Infinity,0]];
+  for(const {a,d,s,p,g} of casos.values()){
+   if(g&4)uso[0]+=p;if(g&8)uso[1]+=p;
+   if(!d)ko+=p;else vivos+=p;
+   if(a&&d)sigue=true;
+   [a,d,s].forEach((v,i)=>{const r=rangos[i];r[0]=Math.min(v,r[0]);r[1]=Math.max(v,r[1])})
+  }
+  return {rangos,uso,sigue,ko:vivos?Math.min(99.999999999,ko*100):100}
+ }
+ // Resumen de repetir unos golpes: en cuántos puede caer, en cuántos cae seguro y cómo queda tras el primero (o tras los dos, en «2 contra 1»).
+ // «prob», «iz» y «de» son justo tras el golpe; «puede» y «seguro» y los de «fin» cuentan también el final del turno
  function cuenta(filas,fila=0){
-  const f=filas[Math.min(fila,filas.length-1)],n=x=>filas.findIndex(x)+1||99;
-  return {prob:f.ko,iz:f.rangos[1][0],de:f.rangos[1][1],uso:f.uso[1],puede:n(x=>x.ko>0),seguro:n(x=>x.ko===100)}
+  const u=filas[Math.min(fila,filas.length-1)],f=u.tras,n=x=>filas.findIndex(x)+1||99;
+  return {prob:f.ko,iz:f.rangos[1][0],de:f.rangos[1][1],uso:f.uso[1],fin:{prob:u.ko,iz:u.rangos[1][0],de:u.rangos[1][1]},puede:n(x=>x.ko>0),seguro:n(x=>x.ko===100)}
  }
  const porcentaje=n=>n===null?'Pendiente':(n>0&&n<0.01?'<0,01':n<100&&n>99.99?'>99,99':n.toLocaleString('es-ES',{maximumFractionDigits:2}))+' %';
  function resumen(r,hp,estado){
