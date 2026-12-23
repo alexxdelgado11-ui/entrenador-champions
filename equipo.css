@@ -86,6 +86,7 @@
 /* La página se ve al 96 %: 46 px aquí son 44 en pantalla */
 #cont #eq2.vistaE :is(.zonaE,.faltaE) :is(button:not(.go),a.bt){min-height:46px}
 @media(max-width:350px){
+ #eq2 .accE button{font-size:13px;padding-inline:4px}
  #cont #eq2.vistaE .six .pk{grid-template-columns:26px minmax(0,1fr);column-gap:3px;padding-inline:3px 1px}
  #cont #eq2.vistaE .six .pk .f{--s:26px!important}
  #cont #eq2.vistaE .six .pk b{font-size:9.500px}
