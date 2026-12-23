@@ -45,7 +45,7 @@ new MutationObserver(L=>{if(LG==='es')return;for(const m of L){if(m.type==='char
 let cambioIdioma=0;
 async function idioma(l,ini){const turno=++cambioIdioma;const x=extraL[l];if(l!=='es'&&!x&&!IDI.some(i=>i[0]===l))l='es';
  ORI??={e:D.mons.map(m=>m.e),M:Object.fromEntries(Object.entries(D.moves).map(([k,v])=>[k,[v.e,v.d]])),I:Object.fromEntries(Object.entries(D.items).map(([k,v])=>[k,[v.e,v.d]])),A:Object.fromEntries(Object.entries(D.abil).map(([k,v])=>[k,[v.e,v.d]])),T:Object.fromEntries(Object.entries(TY).map(([k,v])=>[k,v[0]])),N:Object.fromEntries(Object.entries(NT).map(([k,v])=>[k,v[0]])),K:[...KE]};
- let d={},n=null;if(l!=='es')try{const nf=x?'en':l;[d,n]=await Promise.all([x?x.d:fetch('juego/'+l+'.json?v=dano3').then(r=>r.json()),fetch('juego/nombres-'+nf+'.json').then(r=>r.json())])}catch{l='es';d={};n=null}
+ let d={},n=null;if(l!=='es')try{const nf=x?'en':l;[d,n]=await Promise.all([x?x.d:fetch('juego/'+l+'.json?v=equipo1').then(r=>r.json()),fetch('juego/nombres-'+nf+'.json').then(r=>r.json())])}catch{l='es';d={};n=null}
  if(turno!==cambioIdioma)return;
  D.mons.forEach((m,i)=>{m.e=n?.P[m.n]||ORI.e[i];m.es=ORI.e[i]});for(const [O,q] of [[D.moves,'M'],[D.items,'I'],[D.abil,'A']])for(const k in O){const v=n?.[q][k]||ORI[q][k];O[k].e=v[0];O[k].d=v[1]||(n?'':ORI[q][k][1]);O[k].es=ORI[q][k][0]}
  const ut=l==='pt-BR'||x;for(const k in TY)TY[k][0]=ut?d[ORI.T[k]]||n.T[k]||k:n?.T[k]||ORI.T[k];for(const k in NT)NT[k][0]=n?.N[k]||ORI.N[k];KE.forEach((_,i)=>KE[i]=ut?d[ORI.K[i]]||n.S[K[i]]||ORI.K[i]:n?.S[K[i]]||ORI.K[i]);
@@ -952,7 +952,7 @@ function balanceEquipos(L){
  for(const f of resultados){
   const t=teams.find(t=>t.id===f.team),mons=f.mons||t?.mons.map(x=>x.s)||[];
   const clave=f.team||JSON.stringify([f.reg,f.nombre,[...mons].sort()]);
-  if(!grupos.has(clave))grupos.set(clave,{nombre:t?.name||f.nombre||tr('Equipo sin nombre'),mons,n:0,g:0,e:0});
+  if(!grupos.has(clave))grupos.set(clave,{id:f.team,nombre:t?.name||f.nombre||tr('Equipo sin nombre'),mons,n:0,g:0,e:0});
   const fila=grupos.get(clave);
   fila.n++;if(f.res==='G')fila.g++;if(f.res==='E')fila.e++
  }
@@ -966,7 +966,7 @@ function balanceEquipos(L){
   <small>${n} ${n===1?'partida':'partidas'} · ${g} ${g===1?'victoria':'victorias'} · ${n-g-e} ${n-g-e===1?'derrota':'derrotas'}${e?` · ${e} ${e===1?'empate':'empates'}`:''}</small>
   <div class="pt-progreso" aria-hidden="true"><i style="width:${porcentaje}%"></i></div></div>`
  }).join('')}</div>`:'';
- return {resultados,html}
+ return {resultados,html,porEquipo:new Map(filas.filter(f=>f.id).map(f=>[f.id,f]))}
 }
 // Con cuenta en la nube, además se guarda allí una copia corta de cada partida
 const apunta8=p=>{if(!db||!p?.res)return;const l=[...new Set([...p.tu.flatMap(x=>x.a[0]),...p.ev.filter(e=>e.w<10).map(e=>e.w)])].map(i=>p.yo[i]?.s).filter(Boolean).slice(0,4);col('fights').doc('p'+p.id).set({id:'p'+p.id,ts:p.ts,team:equipoPartida(p)?.id||'',tn:p.eq||'Partida guardada',mine:l,riv:p.riv.filter(Boolean).map(r=>r.s),res:p.res,txt:'',an:null,pa:p.id}).catch(()=>{})};
@@ -1014,7 +1014,10 @@ const cargaCoach=()=>carga8??=(async()=>{for(const a of ['coach-stats','coach-in
  CoachUI.inicia({D,P,U,ls,esc,nom,mov,obj:k=>D.items[k]?.e||'',hab,nat:ntx,ficha,toast,elige,opMon,nk,loc,tr,V_,TY,imT,copiar:alPorta,abre:abre8,ir,informe,equipos:()=>teams,reg:()=>M.reg,idioma:()=>nomL(),KE,mete:mete8,versiona:versiona8,
   // Una versión guardada vuelve a Mi equipo: sobre el mismo equipo o como uno aparte
   usa:async(v,aparte)=>{const t=teams.find(t=>t.id===v.equipo),mons=JSON.parse(JSON.stringify(v.mons));if(aparte||!t)return nuevoEq((t?.name||'Equipo').slice(0,30)+' v'+v.n,mons);await versiona8();const n=await Almacen.restauraVersion(v.id);t.mons=mons.map(limpio);await guarda('teams',t);U.team=t.id;ls.s('team',t.id);toast('Versión '+n.n+' creada');return n},
-  suma:async l=>{let n=0;for(const t of l)if(!teams.some(x=>x.id===t.id)&&!equiposAnteriores.some(x=>x.id===t.id)){if((t.reg||'M-D')!==M.reg||!t.mons.every(permitido))equiposAnteriores.push(t);else teams.push(valida(t));n++}if(n)ls.s('teams',teams);return n},
+  suma:async l=>{let n=0;for(const t of l)if(!teams.some(x=>x.id===t.id)&&!equiposAnteriores.some(x=>x.id===t.id)){if((t.reg||'M-D')!==M.reg||!t.mons.every(permitido))equiposAnteriores.push(t);else teams.push(valida(t));n++}if(n)ls.s('teams',teams);
+   const firma=t=>JSON.stringify([t.name,t.mons.map(limpio),t.plan||0]),dis=l.filter(t=>{const y=teams.find(x=>x.id===t.id);return y&&t.mons.every(permitido)&&firma(y)!==firma(t)});
+   if(dis.length)setTimeout(()=>{if($('#dlg').open)return;pregunta(dis.length===1?`Ya tienes «${V_(dis[0].name)}», pero en la copia es distinto. ¿Guardar también el de la copia?`:`${dis.length} equipos de la copia ya existen aquí y son distintos. ¿Guardar también los de la copia?`,'Guardar los dos',()=>{dis.forEach(t=>teams.push(valida({...t,id:uidn(),name:nombreCopia(t.name)})));ls.s('teams',teams);toast('Hecho. Los tuyos no han cambiado.')})},50);
+   return n},
   borraNube:id=>borra('fights','p'+id),apunta:apunta8})})().catch(e=>{carga8=null;throw e});
 const cargando8=c=>{apartaVivo8();c.innerHTML=barra8()+'<div class="co-carga" role="status"><i></i>Cargando tus partidas…</div>';ataBarra8(c)},falla8=(c,e)=>{console.error(e);apartaVivo8(1);c.innerHTML=barra8()+`<div class="box vacio"><h2>No se han podido abrir tus partidas</h2><p>${esc(Almacen.aviso||'Comprueba tu conexión y prueba otra vez. No se ha borrado nada.')}</p><button class="go" id="z-r8">Reintentar</button></div>`;ataBarra8(c);$('#z-r8').onclick=()=>combate()};
 async function coach8(c){const n=++turno8;if(U.modo!==c.dataset.m8)cargando8(c);try{await Promise.all([cargaCoach(),Almacen.abre()]);await versiona8(!(await Almacen.equipos()).length);if(n!==turno8)return;c.dataset.m8=U.modo;await CoachUI.monta(c,U.modo,{barra:barra8,ata:ataBarra8,vale:()=>n===turno8})}catch(e){if(n===turno8)falla8(c,e)}}
@@ -1248,7 +1251,7 @@ function fichaEquipo(t,c,ctx){
  <div>${m.t.map(tag).join(' ')}</div>${m.of?`<small>Mega · ${esc(hab(m.a[0]))}</small>`:''}</div>
  <div class="ataquesFicha"><strong>Movimientos</strong>${x.m.map((k,j)=>`<button data-campo="${j}" aria-label="Movimiento ${j+1} · ${esc(mov(k))}">${k?imT(D.moves[k].t)+esc(mov(k)):'＋ Elegir movimiento'}</button>`).join('')}</div>
  <div class="puntosFicha"><div><strong>Estadísticas</strong><b id="sumaEq"></b></div>
- ${KE.map((n,j)=>`<label><span>${n}${marcaNaturaleza(x,j)}</span><input aria-label="Puntos de ${n}" type="range" min="0" max="32" value="${x.p[j]}"><b></b><input type="number" aria-label="Repartir en ${n}" min="0" max="32" value="${x.p[j]}"></label>`).join('')}</div></div>
+ ${KE.map((n,j)=>`<label><span>${n}${marcaNaturaleza(x,j)}</span><input aria-label="Puntos de ${V_(n)}" type="range" min="0" max="32" value="${x.p[j]}"><b></b><input type="number" aria-label="Repartir en ${V_(n)}" min="0" max="32" value="${x.p[j]}"></label>`).join('')}</div></div>
  <div class="pieFicha"><button id="avanzadoEq">Sets, repartos y consejos</button>${ctx?'':'<button id="cajaFicha">Guardar en Mi caja</button><button id="compartirFicha">Compartir enlace</button><button class="go" id="combatirFicha">Buscar combate</button>'}</div>`;
  const quitar=()=>{t.mons.splice(i,1);guardar();toast('Pokémon quitado','Deshacer',()=>deshace(t))};
  if(ctx)$('#avanzadoEq',zona).onclick=()=>editor(x,y=>{t.mons[i]=y;ctx.reabrir()},null,false,true);
@@ -1377,7 +1380,7 @@ function equipo(){const z=$('#eq');z.style.cssText='display:grid;gap:16px';const
  }
  Ordenar.activar($('.six',c),{celda:'.pk',libre:'#q-a',busca:()=>$('#eq2 .six'),nombre:(b,i)=>nomx(t.mons[i]),mover:o=>{const i=seleccionFicha.id===t.id?Math.min(seleccionFicha.i,t.mons.length-1):0;t.mons=Ordenar.aplicar(t.mons,o).filter(Boolean);seleccionFicha={id:t.id,i:o.indexOf(i)};guardaT(t);equipo()}});
  if($('#q-r'))$('#q-r').onclick=()=>EquipoVistas.rellena(t,kEquipo());
- if(q==='mios'&&t.mons.length)$('#combatirFicha').onclick=()=>aShowdown(t);
+ if(q==='mios'&&t.mons.length)$('#combatirFicha').onclick=()=>aCombates(t);
  if(q!=='mios')EquipoVistas[q]($('#vistaE'),t,kEquipo())
 }
 function sinEquipo(c){
@@ -1386,7 +1389,7 @@ function sinEquipo(c){
  <button class="go" id="q-n1">Crear equipo</button>
  <div class="grupoEquipo"><button id="q-n2">Copiar uno de la comunidad</button><button id="q-n3">Importar</button><button id="caja4">Mi caja</button>${otros?`<button id="seleccion5">Mis equipos · ${otros}</button>`:''}</div>
  <details class="pasos6"><summary>Más formas</summary><div class="grupoEquipo"><button id="montar4">Crear con sugerencias</button><button id="idEq">Copiar por ID</button><button id="azarEquipo" class="azar3">Equipo al azar</button><button id="ayudaNuevo">Ayuda</button></div>
- ${muestra?`<button id="ejemploEq"><small>Equipo de la comunidad · ${esc(M.reg)}</small><span class="seisEq">${muestra.m.map(x=>fx(x,60)).join('')}</span><b>Ver ${esc(muestra.nombre)} →</b></button>`:''}</details></div>`;
+ ${muestra?`<button id="ejemploEq"><small>Equipo de la comunidad · ${esc(M.reg)}</small><span class="seisEq">${muestra.m.map(x=>fx(x,60)).join('')}</span><b>Ver ${V_(esc(muestra.nombre))} →</b></button>`:''}</details></div>`;
  if(muestra)$('#ejemploEq').onclick=()=>verEq(muestra.id);
  if($('#seleccion5'))$('#seleccion5').onclick=()=>selector5();conectaOpciones(c)
 }
@@ -1404,15 +1407,10 @@ function costeE(t){
 const duplicaEq=t=>{const {id,reg,name,ts,rev,mons,codigo,soloCaja,borrador,...resto}=JSON.parse(JSON.stringify(t));nuevoEq(nombreCopia(name),mons,borrador,soloCaja,resto);toast('Copia guardada. El original no cambia.')};
 // Cuándo se abrió cada equipo por última vez, para ordenarlos
 const usaEq=t=>{if(U.usoEq===t.id)return;U.usoEq=t.id;ls.s('usoEq',{...ls.g('usoEq',{}),[t.id]:Date.now()})};
-// La primera vez se explica cómo se pega en Showdown; después va directo
-async function aShowdown(t){
- const SD='https://play.pokemonshowdown.com/teambuilder',d=$('#dlg'),va=async()=>{
-  if(await alPorta(sdTxt(t),null,'Equipo copiado'))location.assign(SD);
-  else $('#dl').insertAdjacentHTML('beforeend','<a class="bt" href="'+SD+'">Abrir Showdown</a>')
- };
- if(ls.g('sdVisto',0))return va();
- $('#dl').innerHTML=`<div class="hd"><div class="row"><h3 class="x">Buscar combate en Showdown</h3><button id="z-c">Cerrar</button></div></div><p>Showdown requiere pegar el equipo la primera vez</p><ol class="ul"><li>«Buscar combate» copia el equipo y abre Showdown.</li><li>Pulsa New Team → Import/Export, pega y pulsa Save.</li><li>Elige [Champions] VGC 2026 Reg ${V_(esc(M.reg))} en Format.</li><li>En Home elige tu equipo y pulsa Battle.</li></ol><button class="go" id="sd-va">Copiar y abrir Showdown</button><a class="bt" id="sd-ya" href="https://play.pokemonshowdown.com/">Ya lo tengo guardado · Ir a combatir</a>`;
- $('#z-c').onclick=()=>d.close();$('#sd-ya').onclick=()=>ls.s('sdVisto',1);$('#sd-va').onclick=()=>{ls.s('sdVisto',1);d.close();va()};d.showModal();d.scrollTop=0
+// «Buscar combate» va a nuestros Combates con este equipo ya puesto. Showdown sigue en Importar y exportar
+function aCombates(t){
+ ls.s('teams',teams);guarda('teams',t);const v=U.vuelta||{};
+ Combates.preparar({equipo:t.id,nombre:t.name,liga:v.liga||'personalizado',modo:v.modo});U.vuelta=null;ir('combates')
 }
 // Equipo que se está haciendo para Combates: qué le falta para ese modo y el botón de volver.
 function barraCombates(t,c){
@@ -2823,26 +2821,62 @@ function borrarEquipo(t,volverLista){
  if(volverLista)$('#dlg-n').onclick=volverLista
 }
 const favCom5=()=>M.equipos.filter(e=>lista4('catalogo').includes(e.id));
+// Por qué un equipo guardado no vale ahora. Vacío si vale
+function porQueNo(t){
+ const L=[],reg=t.reg||'M-D',n=x=>V_(esc(P[x.s]?nom(x.s):x.s));
+ if(reg!==M.reg)L.push(`Es de la Regulación ${V_(esc(reg))} y ahora se juega la ${V_(esc(M.reg))}.`);
+ for(const x of t.mons||[]){
+  if(!P[x.s]||(NV.prohibidos||[]).some(q=>busca(q)===x.s)){L.push(`${n(x)} no se puede usar.`);continue}
+  if(x.i&&!Object.hasOwn(D.items,x.i))L.push(`El objeto de ${n(x)} no está en el juego.`);
+  const m=(x.m||[]).filter(k=>k&&!(Object.hasOwn(D.moves,k)&&P[x.s].m.includes(D.mk.indexOf(k))));
+  if(m.length)L.push(`${n(x)} no puede llevar ${V_(esc(LEN(m.map(mov))))}.`)
+ }
+ return L
+}
+// Una copia que sí vale: quita solo lo que ya no se puede llevar. El original se queda como está
+const alDia=t=>nuevoEq(nombreCopia(t.name),t.mons.filter(x=>P[x.s]&&!(NV.prohibidos||[]).some(q=>busca(q)===x.s)).map(x=>({...x,i:Object.hasOwn(D.items,x.i||'')?x.i:'',m:(x.m||[]).map(k=>Object.hasOwn(D.moves,k||'')&&P[x.s].m.includes(D.mk.indexOf(k))?k:'')})),null,false,t.plan?{plan:JSON.parse(JSON.stringify(t.plan))}:{});
 function selector5(desdeCaja=false,filtro=''){
- const d=$('#dlg'),z=$('#dl'),favoritos=lista4('equipo');
- z.innerHTML=`<div class="hd"><div class="row"><h3 class="x">Mis equipos</h3><button id="cerrar5">Cerrar</button></div><div class="gestionEq"><button class="go" id="nuevo5">Crear equipo</button><button id="id5">Copiar por ID</button>${desdeCaja?'<button id="volverCaja">Mi caja</button>':''}</div><input id="filtro5" type="search" aria-label="Filtrar mis equipos" placeholder="Equipo o Pokémon"></div><div id="mis5"></div>`;
+ const d=$('#dlg'),z=$('#dl'),favoritos=lista4('equipo'),regs=[...new Set([...teams,...equiposAnteriores].map(t=>t.reg||'M-D'))].sort();
+ let orden=ls.g('ordenEq','uso'),reg='',bal=new Map;
+ z.innerHTML=`<div class="hd"><div class="row"><h3 class="x">Mis equipos</h3><button id="cerrar5">Cerrar</button></div><div class="gestionEq"><button class="go" id="nuevo5">Crear equipo</button><button id="id5">Copiar por ID</button>${desdeCaja?'<button id="volverCaja">Mi caja</button>':''}</div><input id="filtro5" type="search" aria-label="Filtrar mis equipos" placeholder="Equipo o Pokémon"><div class="ordenE"><label>Orden<select id="or5">${[['uso','Último usado'],['nombre','Nombre'],['victorias','Victorias']].map(([k,n])=>`<option value="${k}"${k===orden?' selected':''}>${n}</option>`).join('')}</select></label>${regs.length>1?`<label>Regulación<select id="reg5"><option value="">Todas</option>${regs.map(k=>`<option data-nt>${esc(k)}</option>`).join('')}</select></label>`:''}</div></div><div id="mis5"></div>
+ <div class="pieE">${teams.length>1?'<button id="comp5">Comparar dos equipos</button>':''}<a class="bt" href="#almacen" id="copia5">Copia de mis equipos</a></div><small>La copia guarda tus equipos y tus partidas en un archivo. Desde ahí también se recupera.</small>`;
  const q=$('#filtro5'),lista=$('#mis5');q.value=filtro;
- $('#nuevo5').onclick=nuevoD;$('#id5').onclick=()=>copiaId(q.value);
- if(desdeCaja)$('#volverCaja').onclick=miCaja4;
+ $('#nuevo5').onclick=nuevoD;$('#id5').onclick=()=>copiaId(q.value);$('#copia5').onclick=()=>d.close();
+ if($('#comp5'))$('#comp5').onclick=()=>comparaEq(()=>selector5(desdeCaja,q.value));
+ $('#or5').onchange=e=>{orden=e.target.value;ls.s('ordenEq',orden);pintar()};if($('#reg5'))$('#reg5').onchange=e=>{reg=e.target.value;pintar()};
+ if(desdeCaja)$('#volverCaja').onclick=()=>miCaja4();
  function pintar(){
-  const filtro=nk(q.value.trim());
-  lista.innerHTML=teams.map(t=>({t,f:favoritos.includes(t.id)})).filter(({t})=>nk(t.name,...t.mons.map(nomx)).includes(filtro)).sort((a,b)=>b.f-a.f).map(({t,f})=>`<div class="guardadoEq"><button data-equipo5="${esc(t.id)}" aria-pressed="${t===cur()}"><b>${f?'★ ':''}${esc(t.name)}</b><small>${t.mons.length} de 6${t===cur()?' · En uso':''}</small>${tarj(t.mons,40)}</button><button class="borrarEq" data-borrar5="${esc(t.id)}" aria-label="Borrar equipo ${esc(t.name)}">Borrar equipo</button></div>`).join('')||(teams.length?'<p>No hay equipos con ese nombre.</p>':'<p>Aquí se guardarán los equipos que crees.</p>');
-  const fav=favCom5().filter(e=>nk(e.nombre,...e.m.map(nomx)).includes(filtro));
+  const filtro=nk(q.value.trim()),uso=ls.g('usoEq',{}),va=t=>nk(t.name,...(t.mons||[]).map(x=>P[x.s]?nomx(x):x.s)).includes(filtro)&&(!reg||(t.reg||'M-D')===reg),pc=t=>{const b=bal.get(t.id);return b?b.g/b.n:-1};
+  const cmp={uso:(a,b)=>(uso[b.id]||b.ts||0)-(uso[a.id]||a.ts||0),nombre:(a,b)=>a.name.localeCompare(b.name,loc()),victorias:(a,b)=>pc(b)-pc(a)||(bal.get(b.id)?.n||0)-(bal.get(a.id)?.n||0)}[orden]||(()=>0);
+  lista.innerHTML=teams.map(t=>({t,f:favoritos.includes(t.id)})).filter(({t})=>va(t)).sort((a,b)=>b.f-a.f||cmp(a.t,b.t)).map(({t,f})=>{const b=bal.get(t.id),mal=t.mons.length?avisos(t).mal[0]:'';return `<div class="guardadoEq"><button data-equipo5="${esc(t.id)}" aria-pressed="${t===cur()}"><b>${f?'★ ':''}${esc(t.name)}</b><small>${t.mons.length} de 6${t===cur()?' · En uso':''}</small>${b?`<small>${b.g} de ${b.n} ganadas</small>`:''}${tarj(t.mons,40)}${mal?`<small class="err">${mal}</small>`:''}</button><div class="accG"><button data-dup5="${esc(t.id)}" aria-label="Duplicar equipo ${V_(esc(t.name))}">Duplicar</button><button class="borrarEq" data-borrar5="${esc(t.id)}" aria-label="Borrar equipo ${V_(esc(t.name))}">Borrar equipo</button></div></div>`}).join('')||(teams.length?'<p>No hay equipos con ese nombre.</p>':'<p>Aquí se guardarán los equipos que crees.</p>');
+  const viejos=equiposAnteriores.filter(va).sort(cmp);
+  if(viejos.length)lista.innerHTML+=`<h4 class="favCom5">Ya no valen ahora · ${viejos.length}</h4>`+viejos.map(t=>{const L=porQueNo(t);return `<div class="guardadoEq viejoE"><div><b data-nt>${esc(t.name)}</b>${tarj(t.mons.filter(x=>P[x.s]),40)}${L.slice(0,3).map(x=>`<small class="err">${x}</small>`).join('')}</div><div class="accG">${t.mons.some(x=>P[x.s])?`<button data-dia5="${esc(t.id)}">Hacer una copia que valga</button>`:''}<button class="borrarEq" data-viejo5="${esc(t.id)}">Borrar equipo</button></div></div>`}).join('');
+  const fav=reg?[]:favCom5().filter(e=>nk(e.nombre,...e.m.map(nomx)).includes(filtro));
   if(fav.length)lista.innerHTML+=`<h4 class="favCom5">★ Favoritos de la comunidad · ${fav.length}</h4>`+fav.map(e=>`<div class="guardadoEq"><button data-com5="${esc(e.id)}"><b>★ ${esc(e.nombre)}</b><small>Comunidad${e.codigo?' · Con ID':''}</small>${tarj(e.m,40)}</button><button class="borrarEq" data-quita5="${esc(e.id)}" aria-label="Quitar ${esc(e.nombre)} de favoritos">Quitar de favoritos</button></div>`).join('')
  }
  lista.onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.com5)return verEq(b.dataset.com5);
   if(b.dataset.quita5){alterna4('catalogo',b.dataset.quita5);pintar();if(U.tab==='equipo')equipo();return}
-  const t=teams.find(t=>t.id===(b.dataset.equipo5||b.dataset.borrar5));if(!t)return;
+  const v=equiposAnteriores.find(t=>t.id===(b.dataset.dia5||b.dataset.viejo5));
+  if(v&&b.dataset.dia5)return cerradoLuego(d,()=>{alDia(v);toast('Copia guardada. El original no cambia.')});
+  if(v){const vuelve=()=>selector5(desdeCaja,q.value);pregunta('¿Borrar «'+V_(v.name)+'»?','Borrar',()=>{equiposAnteriores=equiposAnteriores.filter(t=>t!==v);ls.s('teams',teams);if(U.tab==='equipo')equipo();vuelve();toast('Equipo borrado','Deshacer',()=>{equiposAnteriores.push(v);ls.s('teams',teams);if($('#dlg').open)$('#dlg').close();vuelve()})});$('#dlg-n').onclick=vuelve;return}
+  const t=teams.find(t=>t.id===(b.dataset.equipo5||b.dataset.borrar5||b.dataset.dup5));if(!t)return;
+  if(b.dataset.dup5)return cerradoLuego(d,()=>duplicaEq(t));
   if(b.hasAttribute('data-borrar5'))return borrarEquipo(t,()=>selector5(desdeCaja,q.value));
   U.team=t.id;ls.s('team',U.team);U.sel=[];U.reciente4=null;d.close();equipo()};
- q.oninput=pintar;$('#cerrar5').onclick=()=>d.close();pintar();d.showModal();d.scrollTop=0
+ q.oninput=pintar;$('#cerrar5').onclick=()=>d.close();pintar();if(!d.open)d.showModal();d.scrollTop=0;
+ Almacen.resumenes({}).then(L=>{if(!lista.isConnected)return;bal=balanceEquipos(L).porEquipo;if(bal.size)pintar()}).catch(()=>{})
+}
+// Dos equipos míos, uno al lado del otro
+function comparaEq(volver,a=cur()?.id,b){
+ b??=teams.find(t=>t.id!==a)?.id;const d=$('#dlg'),A=teams.find(t=>t.id===a),B=teams.find(t=>t.id===b);
+ const sel=(id,v)=>`<select id="${id}">${teams.map(t=>`<option value="${esc(t.id)}"${t.id===v?' selected':''} data-nt>${esc(t.name)}</option>`).join('')}</select>`,solo=(X,Y)=>X.mons.filter(x=>!Y.mons.some(y=>y.s===x.s)),grupo=(n,L)=>`<div><h4>${n}</h4>${L.length?tarj(L,40):'<p>Ninguno</p>'}</div>`;
+ const otros=A.mons.filter(x=>{const y=B.mons.find(y=>y.s===x.s);return y&&firmaSet(x)!==firmaSet(y)});
+ $('#dl').innerHTML=`<div class="hd"><div class="row"><h3 class="x">Comparar dos equipos</h3><button id="z-c">Volver</button></div></div><div class="dosCol"><label>Primero${sel('co-a',a)}</label><label>Segundo${sel('co-b',b)}</label></div>
+ ${a===b?'<p>Elige dos equipos distintos.</p>':`<div class="dosCol">${grupo('Solo en el primero',solo(A,B))}${grupo('Solo en el segundo',solo(B,A))}</div>${otros.length?`<p>Mismo Pokémon con otro set: ${V_(esc(LEN(otros.map(nomx))))}.</p>`:''}
+ ${A.mons.length!==B.mons.length?'<p class="mut">Uno tiene menos Pokémon: es normal que sume menos debilidades.</p>':''}${A.mons.length&&B.mons.length?`<h3>Si pasas del primero al segundo</h3>${EquipoVistas.cambiosH(EquipoVistas.compara(A.mons.map(completaSet),B.mons.map(completaSet),kEquipo()))}`:''}`}`;
+ $('#z-c').onclick=volver;$('#co-a').onchange=e=>comparaEq(volver,e.target.value,b);$('#co-b').onchange=e=>comparaEq(volver,a,e.target.value);if(!d.open)d.showModal();d.scrollTop=0
 }
 
 let salirDirecto;
@@ -2926,7 +2960,7 @@ function ir(t,h){
  if(!h&&FUERA&&location.hash!=='#'+t){
   try{history.replaceState({...history.state,ec5:{...antes,y:scrollY}},'')}catch{}
  }
- panel4();$('#nombre4').value='';clearInterval(reloj3);clearInterval(relojInicio);if(salirDirecto){salirDirecto();salirDirecto=null}if(/^directos\?/.test(t))t='directos';const enObs=/^panel\b/.test(t)&&/^#panel\?.*\bobs\b/.test(location.hash);if(/^panel\?.*\bequipos=/.test(t)&&EN_LECTOR&&!enObs)return void llegan8();if(/^mandar-equipos\b/.test(t))return void recoge8();if(/^panel\b/.test(t)){t='panel';U.aVivo=enObs?0:1}if(/^combate\?/.test(t)){t='combate';U.modo='partidas'}if(/^traer\b/.test(t)&&location.hostname==='127.0.0.1')return void traer8(t);if(/^(p=\d|partidas=)/.test(t)){U.modo='partidas';ir('combate',1);return void recibe8(t)}if(/^showdown=/.test(t)){let q='';try{q=decodeURIComponent(location.hash.slice(10))}catch{}ir('copypaste',1);try{history.replaceState(null,'','#copypaste')}catch{}const L=Showdown.lee(q,habSD);return void(L.length?varios(L):toast('Ahí no hay ninguna copia de equipos de Showdown.'))}if(/^e=/.test(t)){ir('equipo',1);return recibe(t)}if(/^eq-/.test(t)){const i=t.slice(3);ir('copiar',1);return verEq(i)}let a=t;if(t==='torneos')U.to='portada';if(ALI[t]&&!enObs){const q=ALI[t];if(q[1])U[q[1]]=q[2];t=q[0]}else if(t==='equipo'&&!h)U.eq='mios';U.tab=V[t]?t:'inicio';if(U.tab!=='equipo')U.vuelta=null;document.body.dataset.tab=U.tab;
+ panel4();$('#nombre4').value='';clearInterval(reloj3);clearInterval(relojInicio);if(salirDirecto){salirDirecto();salirDirecto=null}if(/^directos\?/.test(t))t='directos';const enObs=/^panel\b/.test(t)&&/^#panel\?.*\bobs\b/.test(location.hash);if(/^panel\?.*\bequipos=/.test(t)&&EN_LECTOR&&!enObs)return void llegan8();if(/^mandar-equipos\b/.test(t))return void recoge8();if(/^panel\b/.test(t)){t='panel';U.aVivo=enObs?0:1}if(/^combate\?/.test(t)){t='combate';U.modo='partidas'}if(/^traer\b/.test(t)&&location.hostname==='127.0.0.1')return void traer8(t);if(/^(p=\d|partidas=)/.test(t)){U.modo='partidas';ir('combate',1);return void recibe8(t)}if(/^showdown=/.test(t)){let q='';try{q=decodeURIComponent(location.hash.slice(10))}catch{}ir('copypaste',1);try{history.replaceState(null,'','#copypaste')}catch{}const L=Showdown.lee(q,habSD);return void(L.length?varios(L):toast('Ahí no hay ninguna copia de equipos de Showdown.'))}if(/^e=/.test(t)){U.eq='mios';ir('equipo',1);return recibe(t)}if(/^eq-/.test(t)){const i=t.slice(3);ir('copiar',1);return verEq(i)}let a=t;if(t==='torneos')U.to='portada';if(ALI[t]&&!enObs){const q=ALI[t];if(q[1])U[q[1]]=q[2];t=q[0]}else if(t==='equipo'&&!h)U.eq='mios';U.tab=V[t]?t:'inicio';if(U.tab!=='equipo')U.vuelta=null;document.body.dataset.tab=U.tab;
  if(!movil7())desmonta7();
  else if(U.tab!=='inicio'){
   monta7();sincroniza7()
