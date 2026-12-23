@@ -7,6 +7,22 @@ const VistaArena = (() => {
       /[&<>"']/g,
       (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
     )
+  // Idioma: T`…` busca la frase entera en el idioma elegido y nom(clase, nombre) da el nombre de un Pokémon, ataque, objeto…
+  // Los textos sueltos los traduce la página al pintarse. Lo que lleva data-nt no se toca: nombres de jugadores y equipos,
+  // y las partes que siguen solo en español (narración, ayudas, perfil, amigos, Top 100, editor y en vivo).
+  // Sin la página (en las pruebas) todo queda en español.
+  const T = (s, ...v) => (window.IdiomaCombates ? IdiomaCombates.T(s, ...v) : s.reduce((a, b, i) => a + v[i - 1] + b))
+  // Un nombre ya traducido va entre marcas invisibles que la página quita al pintarlo: así «Sol», que en francés es el tipo Tierra, no se traduce otra vez.
+  const nom = (k, t) => {
+    const n = window.IdiomaCombates ? IdiomaCombates.nombre(k, t) : t
+    return n && n !== t ? '\u2063' + n + '\u2063' : n
+  }
+  const nomP = (t) => nom('P', t)
+  // En los sitios estrechos se quita la aclaración entre paréntesis: el dibujo ya dice qué forma es, y la ficha lleva el nombre entero.
+  const nomC = (t) => nomP(t)?.replace(/ ?\([^)]*\)/, '')
+  const desc = (k, t, si) => window.IdiomaCombates?.nombre(k, t, 1) || si
+  const rotulo = (el, t) => el.setAttribute('aria-label', t.replace(/\u2063/g, ''))
+  const traducir = (el) => el && window.IdiomaCombates?.pinta(el)
   const boton = (accion, texto, valor = '', extra = '') =>
     `<button type="button" data-accion="${accion}" data-valor="${e(valor)}" ${extra}>${e(texto)}</button>`
   // Igual que boton, pero con contenido HTML ya preparado (iconos).
@@ -175,8 +191,8 @@ const VistaArena = (() => {
       .concat(t || [])
       .map((x) =>
         corto
-          ? `<span class="ar-tipo ar-tipo-c" style="--t:${tipoDe(x).c}" title="${e(x)}">${icoTipo(x)}<span class="ar-sr">${e(x)}</span></span>`
-          : `<span class="ar-tipo" style="--t:${tipoDe(x).c}">${icoTipo(x)}${e(x)}</span>`,
+          ? `<span class="ar-tipo ar-tipo-c" style="--t:${tipoDe(x).c}" title="${e(nom('T', x))}">${icoTipo(x)}<span class="ar-sr">${e(nom('T', x))}</span></span>`
+          : `<span class="ar-tipo" style="--t:${tipoDe(x).c}">${icoTipo(x)}${e(nom('T', x))}</span>`,
       )
       .join('')
 
@@ -316,7 +332,7 @@ const VistaArena = (() => {
   const avatar = (u, clase = '') => `<span class="ar-avatar ${clase}" aria-hidden="true"><img src="${srcAv(u?.avatar)}" alt="" width="80" height="80" decoding="async" draggable="false"></span>`
   const selectorAvatar = (lista, actual) =>
     `<input type="hidden" name="avatar" value="${e(actual)}"><label class="ar-campo-f">Busca un entrenador<input type="search" data-ar-buscar-av placeholder="Red, Cynthia, nadadora…" autocomplete="off" enterkeyhint="search"></label>
-     <div class="ar-avatares" role="group" aria-label="Elige avatar">${lista.map((a) => local('avatar', `<img src="${srcAv(a)}" alt="" width="80" height="80" loading="lazy" decoding="async" draggable="false"><small>${e(nombreAv(a))}</small>`, `data-v="${e(a)}" aria-pressed="${a === actual}"`)).join('')}</div><p class="ar-av-nada" hidden>No hay ningún entrenador con ese nombre.</p>`
+     <div class="ar-avatares" role="group" aria-label="Elige avatar">${lista.map((a) => local('avatar', `<img src="${srcAv(a)}" alt="" width="80" height="80" loading="lazy" decoding="async" draggable="false"><small data-nt>${e(nombreAv(a))}</small>`, `data-v="${e(a)}" aria-pressed="${a === actual}"`)).join('')}</div><p class="ar-av-nada" hidden>No hay ningún entrenador con ese nombre.</p>`
   // ---------- Pantallas generales ----------
   function carga(titulo, detalle) {
     return `<div class="ar-carga" role="status"><canvas class="ar-bola" width="480" height="480" aria-hidden="true"></canvas><h3>${e(titulo)}</h3><p>${e(detalle)}</p><span id="ar-espera"></span><a href="#mas">Volver a Más</a></div>`
@@ -420,7 +436,7 @@ const VistaArena = (() => {
     const yo = s.estado.yo,
       elo = eloConocido(s)
     return `<div class="ar-cab">
-   <div class="ar-entrenador">${avatar(yo, 'ar-avatar-g')}<div><b>${e(yo.nombre)}</b>
+   <div class="ar-entrenador">${avatar(yo, 'ar-avatar-g')}<div><b data-nt>${e(yo.nombre)}</b>
    <span class="ar-linea ${yo.conectado ? 'si' : ''}">${yo.conectado ? 'En línea' : 'Sin conexión'}</span>
    ${elo ? `<span class="ar-elo-mini">${ico('trofeo')}${elo.elo} Elo · ${elo.puesto ? 'Puesto mundial ' + elo.puesto : 'Sin clasificar'} · ${e(nombreLiga(elo.liga))}</span>` : botonH('perfil', `${ico('trofeo')}Ver mi Elo`, '', 'class="ar-enlace"')}</div></div>
    ${botonH('salir', `${ico('puerta')}Salir`, '', 'class="ar-sec ar-salir"')}</div>
@@ -446,7 +462,7 @@ const VistaArena = (() => {
    <div class="ar-radar" aria-hidden="true"><i></i><i></i><i></i>${avatar(s.estado.yo, 'ar-avatar-xl')}</div>
    <h3 id="ar-busca-t">${sala.codigo ? 'Esperando a tu rival' : 'Buscando rival…'}</h3>
    <p class="ar-chips"><span>${e(nombreModo(sala.modo))}</span><span>${e(nombreLiga(sala.liga))}</span><span>${sala.reglas.bo === 3 ? 'Al mejor de 3' : 'Una partida'}</span></p>
-   ${sala.codigo ? `<p>Pásale este código a tu rival</p><strong class="ar-codigo">${e(sala.codigo)}</strong>${local('copiar', `${ico('hoja')}Copiar código`, `data-v="${e(sala.codigo)}" class="ar-sec"`)}` : '<p>Solo te cruzas con quien busca en este mismo modo. Empezamos por rivales de tu nivel y ampliamos poco a poco.</p>'}
+   ${sala.codigo ? `<p>Pásale este código a tu rival</p><strong class="ar-codigo" data-nt>${e(sala.codigo)}</strong>${local('copiar', `${ico('hoja')}Copiar código`, `data-v="${e(sala.codigo)}" class="ar-sec"`)}` : '<p>Solo te cruzas con quien busca en este mismo modo. Empezamos por rivales de tu nivel y ampliamos poco a poco.</p>'}
    <p>Caduca en <span data-fin="${sala.caduca}"></span></p>${botonH('cancelarSala', `${ico('cerrar')}Cancelar`, '', 'class="ar-sec"')}</section>`
   }
 
@@ -454,34 +470,34 @@ const VistaArena = (() => {
   // Qué le falta a un equipo para poder combatir. Son las mismas comprobaciones que hace el servidor.
   function faltas(cat, datos) {
     const l = []
-    if (datos.length < 6) l.push({ i: datos.length, t: datos.length ? `Faltan ${6 - datos.length} Pokémon` : 'No tiene Pokémon', faltan: true })
+    if (datos.length < 6) l.push({ i: datos.length, t: datos.length ? T`Faltan ${6 - datos.length} Pokémon` : T`No tiene Pokémon`, faltan: true })
     const vistos = new Set(),
       objetos = new Set()
     datos.forEach((x, i) => {
       const c = cat.criaturas[x.nombre],
-        pon = (t) => l.push({ i, t: x.nombre + ': ' + t })
-      if (!c) return pon('no está en Pokémon Champions')
+        pon = (t) => l.push({ i, t: nomP(x.nombre) + ': ' + t })
+      if (!c) return pon(T`no está en Pokémon Champions`)
       const especie = c.id.split('-')[0]
-      if (vistos.has(especie)) pon('está repetido')
+      if (vistos.has(especie)) pon(T`está repetido`)
       vistos.add(especie)
-      if (x.objeto && !cat.objetos[x.objeto]) pon('ese objeto no existe en el juego')
-      else if (x.objeto && objetos.has(x.objeto)) pon('repite el objeto ' + x.objeto)
+      if (x.objeto && !cat.objetos[x.objeto]) pon(T`ese objeto no existe en el juego`)
+      else if (x.objeto && objetos.has(x.objeto)) pon(T`repite el objeto ${nom('I', x.objeto)}`)
       objetos.add(x.objeto)
-      if (!c.habilidades.includes(x.habilidad)) pon('elige una habilidad')
-      if (!cat.naturalezas[x.naturaleza]) pon('elige una naturaleza')
-      if (!Array.isArray(x.puntos) || x.puntos.length !== 6 || x.puntos.some((p) => !(p >= 0 && p <= 32))) pon('revisa sus puntos')
-      else if (x.puntos.reduce((a, b) => a + b, 0) > 66) pon('tiene más de 66 puntos')
-      if (!x.movs?.length) pon('no tiene movimientos')
+      if (!c.habilidades.includes(x.habilidad)) pon(T`elige una habilidad`)
+      if (!cat.naturalezas[x.naturaleza]) pon(T`elige una naturaleza`)
+      if (!Array.isArray(x.puntos) || x.puntos.length !== 6 || x.puntos.some((p) => !(p >= 0 && p <= 32))) pon(T`revisa sus puntos`)
+      else if (x.puntos.reduce((a, b) => a + b, 0) > 66) pon(T`tiene más de 66 puntos`)
+      if (!x.movs?.length) pon(T`no tiene movimientos`)
       else {
         const sabe = aprende(cat, x.nombre),
           no = x.movs.find((m) => !sabe.includes(m))
-        if (no) pon(cat.movimientos[no] ? 'no aprende ' + no : 'tiene un movimiento que no existe')
-        else if (new Set(x.movs).size !== x.movs.length) pon('repite un movimiento')
+        if (no) pon(cat.movimientos[no] ? T`no aprende ${nom('M', no)}` : T`tiene un movimiento que no existe`)
+        else if (new Set(x.movs).size !== x.movs.length) pon(T`repite un movimiento`)
       }
     })
     return l
   }
-  const fichas = (cat, datos) => datos.map((x) => ({ nombre: x.nombre, tipos: cat.criaturas[x.nombre]?.tipos || [], mega: !!cat.criaturas[x.nombre]?.megas?.length }))
+  const fichas = (cat, datos) => datos.map((x) => ({ nombre: nomP(x.nombre), tipos: cat.criaturas[x.nombre]?.tipos || [], mega: !!cat.criaturas[x.nombre]?.megas?.length }))
   const valeYa = (x) => !x.faltas.length && !x.modo.length
   // Todos los equipos en una sola lista: los de Combates y los de la pestaña Equipos que aún no estén copiados.
   function disponibles(s) {
@@ -511,14 +527,14 @@ const VistaArena = (() => {
     if (lista.some((x) => x.clave === s.elegido && !x.faltas.length && (!x.modo.length || s.tocado === x.clave))) return s.elegido
     return lista.find(valeYa)?.clave || ''
   }
-  const seis = (datos) => `<span class="ar-seis6">${Array.from({ length: 6 }, (_, i) => (datos[i] ? `<span class="ar-mini" title="${e(datos[i].nombre)}">${criatura(datos[i])}</span>` : '<span class="ar-mini ar-mini-v" aria-hidden="true">+</span>')).join('')}</span>`
+  const seis = (datos) => `<span class="ar-seis6">${Array.from({ length: 6 }, (_, i) => (datos[i] ? `<span class="ar-mini" title="${e(nomP(datos[i].nombre))}">${criatura(datos[i])}</span>` : '<span class="ar-mini ar-mini-v" aria-hidden="true">+</span>')).join('')}</span>`
   function tarjetaEquipo(x, sel, s) {
     const mal = x.faltas.length,
       no = x.modo.length,
-      vale = s.liga === 'tipo' ? 'Vale · Tipo ' + ModosArena.comunes(fichas(s.cat, x.datos))[0] : s.liga === 'megas' ? 'Vale para Solo Megas' : x.ultimo ? 'Último usado' : 'Listo para jugar'
+      vale = s.liga === 'tipo' ? T`Vale · Tipo ${nom('T', ModosArena.comunes(fichas(s.cat, x.datos))[0])}` : s.liga === 'megas' ? 'Vale para Solo Megas' : x.ultimo ? 'Último usado' : 'Listo para jugar'
     return `<div class="ar-eq ${mal ? 'ar-eq-mal' : no ? 'ar-eq-no' : ''}">
      <button type="button" class="ar-eq-b" ${mal ? `data-accion="arreglar" data-valor="${e(x.clave)}"` : `data-ar="equipo" data-v="${e(x.clave)}" aria-pressed="${sel === x.clave}"`}>
-      <span class="ar-eq-n"><b>${e(x.nombre)}</b><small>${mal ? `<span class="ar-eq-f">${ico('aviso')}${e(x.faltas[0].t)}${mal > 1 ? ` y ${mal - 1} más` : ''}</span>` : no ? `<span class="ar-eq-f">${ico('aviso')}No vale: ${e(x.modo[0].t)}${no > 1 ? ` y ${no - 1} más` : ''}</span>` : `<span class="ar-eq-ok">${vale}</span>`}</small></span>
+      <span class="ar-eq-n"><b data-nt>${e(x.nombre)}</b><small>${mal ? `<span class="ar-eq-f">${ico('aviso')}${e(x.faltas[0].t)}${mal > 1 ? ' ' + T`y ${mal - 1} más` : ''}</span>` : no ? `<span class="ar-eq-f">${ico('aviso')}${e(T`No vale: ${x.modo[0].t}`)}${no > 1 ? ' ' + T`y ${no - 1} más` : ''}</span>` : `<span class="ar-eq-ok">${vale}</span>`}</small></span>
       ${seis(x.datos)}
       <span class="ar-eq-m" aria-hidden="true">${mal ? 'Arreglar' : ico('visto')}</span>${mal ? oculto(' · Arreglar') : ''}</button></div>`
   }
@@ -536,7 +552,7 @@ const VistaArena = (() => {
     const azar = `<div class="ar-eq ar-eq-azar"><button type="button" class="ar-eq-b" data-ar="equipo" data-v="azar" aria-pressed="${sel === 'azar'}"><span class="ar-eq-n"><b>${lista.length ? 'Equipo aleatorio' : 'Probar con uno aleatorio'}</b><small>Seis Pokémon al azar, listos para jugar</small></span><span class="ar-eq-m" aria-hidden="true">${ico('visto')}</span></button></div>`
     return `<section class="box ar-p3 ar-p-eq" aria-labelledby="ar-p2"><h3 id="ar-p2"><i>2</i>Elige tu equipo</h3>
     ${lista.length ? '' : '<div class="ar-eq-nada"><p>Todavía no tienes equipos.</p></div>'}
-    ${reglado && lista.length && !lista.some(valeYa) ? `<p class="ar-eq-nada">Ninguno de tus equipos vale para ${nombreLiga(s.liga)}. Crea uno: el buscador solo te enseña los Pokémon que valen.</p>` : ''}
+    ${reglado && lista.length && !lista.some(valeYa) ? `<p class="ar-eq-nada">${e(T`Ninguno de tus equipos vale para ${T([nombreLiga(s.liga)])}. Crea uno: el buscador solo te enseña los Pokémon que valen.`)}</p>` : ''}
     <div class="ar-fila">${botonH('crearApp', `${ico('mas')}Crear equipo`, '', `class="${lista.some(valeYa) ? 'ar-sec' : 'go'}"`)}${lista.length ? botonH('equipos', `${ico('equipos')}Gestionar`, '', 'class="ar-sec"') : ''}</div>
     <div class="ar-eqs">${lista.slice(0, corte).map((x) => tarjetaEquipo(x, sel, s)).join('')}</div>
     ${lista.length > corte ? local('todos', `Ver los ${lista.length} equipos`, 'class="ar-sec"') : ''}
@@ -547,7 +563,7 @@ const VistaArena = (() => {
   function noVale(s) {
     const x = s.liga !== 'aleatorio' && disponibles(s).find((y) => y.clave === s.elegido)
     if (!x || !x.modo.length) return null
-    return { x, t: `«${x.nombre}» no vale para ${nombreLiga(s.liga)}` }
+    return { x, t: T`«${x.nombre}» no vale para ${T([nombreLiga(s.liga)])}` }
   }
   function portada(s) {
     const { sala, invitaciones } = s.estado
@@ -584,7 +600,7 @@ const VistaArena = (() => {
     )}
    </section></div>
    <aside class="ar-lateral">
-    ${invitaciones.length ? caja(`<h3>Te han invitado</h3><div class="ar-invitaciones">${invitaciones.map((x) => botonH('unirse', `${ico('amigos')}<span><b>${e(x.de)} te reta</b><small>${e(nombreLiga(x.liga))} · ${x.reglas.bo === 3 ? 'Al mejor de 3' : 'Una partida'}</small></span>`, x.codigo, 'class="ar-invita"')).join('')}</div>`) : ''}
+    ${invitaciones.length ? caja(`<h3>Te han invitado</h3><div class="ar-invitaciones">${invitaciones.map((x) => botonH('unirse', `${ico('amigos')}<span><b>${e(T`${x.de} te reta`)}</b><small>${e(nombreLiga(x.liga))} · ${x.reglas.bo === 3 ? 'Al mejor de 3' : 'Una partida'}</small></span>`, x.codigo, 'class="ar-invita"')).join('')}</div>`) : ''}
     ${caja(`<h3>¿Tienes un código?</h3><div class="ar-unir">${campo('codigo', 'Código de la sala', '', 'maxlength="12" autocomplete="off" autocapitalize="characters"')}${botonH('unirse', `${ico('llave')}Entrar`, '', 'class="ar-sec"')}</div>`)}
     ${s.guiadoVisto ? botonH('guiado', `${ico('play')}<span><b>Combate guiado</b><small>Repasa cómo se juega</small></span>`, '', 'class="ar-acceso-t"') : ''}
     ${guia(s.cat)}
@@ -624,7 +640,7 @@ const VistaArena = (() => {
         .filter(([, v]) => !solo || !v.pendiente)
         .map(([k, v]) => '<p><b>' + e(k) + '</b> · ' + e(v.desc) + (v.pendiente ? ' ' + pendienteMarca : '') + '</p>')
         .join('')
-    return info(
+    return '<div data-nt>' + info(
       'Cómo jugar y tabla de tipos',
       `<p>Son combates dobles a nivel 50 con Pokémon reales de Pokémon Champions. Elige en orden dos titulares y dos reservas. Cada turno das una orden a cada Pokémon en el campo.</p>
    <p>Primero entran los cambios. Después actúa quien tenga más prioridad y, a igualdad, el más rápido. Con Espacio Raro van antes los más lentos.</p>
@@ -641,7 +657,7 @@ const VistaArena = (() => {
    ${info('Habilidades', lista(cat.habilidades, true))}${info('Objetos', lista(cat.objetos))}`,
       false,
       'ar-guia',
-    )
+    ) + '</div>'
   }
 
   // ---------- Creador de equipos ----------
@@ -909,12 +925,12 @@ const VistaArena = (() => {
     const mods = Object.entries(x.mod || {}).filter(([, v]) => v)
     return `<span class="ar-placa-t">${insigniaTipo(x.tipos || [], true)}</span>${
       x.estado ? `<span class="ar-alt ar-alt-${e(x.estado.normalize('NFD').replace(/[^a-z]/gi, ''))}">${e(x.estado)}</span>` : ''
-    }${mods.map(([kk, vv]) => `<span class="ar-mod ${vv > 0 ? 'sube' : 'baja'}">${e(cortas[kk] || kk)} ${vv > 0 ? '+' : '−'}${Math.abs(vv)}</span>`).join('')}${(x.vol || [])
+    }${mods.map(([kk, vv]) => `<span class="ar-mod ${vv > 0 ? 'sube' : 'baja'}">${e(T([cortas[kk] || kk]))} ${vv > 0 ? '+' : '−'}${Math.abs(vv)}</span>`).join('')}${(x.vol || [])
       .map((v) => `<span class="ar-vol">${e(NOMBRE_VOL[v] || v)}</span>`)
       .join('')}`
   }
   // Un Ditto transformado sigue llamándose Ditto: así se distingue de su copia.
-  const cabDePlaca = (x) => `<b>${e((!x.transformado && x.especie) || x.nombre)}</b>${SEXO[x.sexo] ? `<span class="ar-sexo ar-sexo-${x.sexo}" role="img" aria-label="${SEXO[x.sexo][1]}">${SEXO[x.sexo][0]}</span>` : ''}`
+  const cabDePlaca = (x) => `<b>${e(nomC((!x.transformado && x.especie) || x.nombre))}</b>${SEXO[x.sexo] ? `<span class="ar-sexo ar-sexo-${x.sexo}" role="img" aria-label="${SEXO[x.sexo][1]}">${SEXO[x.sexo][0]}</span>` : ''}`
   const SEXO = { M: ['♂', 'Macho'], F: ['♀', 'Hembra'] }
   const fotoDePlaca = (x) => criatura(x).replace(' loading="lazy"', '')
   // La placa inclinada del juego: el dibujo baja por la izquierda y la barra de vida queda debajo del nombre.
@@ -925,7 +941,7 @@ const VistaArena = (() => {
     <span class="ar-placa-caja">${FORMA_PLACA}
     <span class="ar-placa-foto" data-imagen="${e(x.especieId)}">${fotoDePlaca(x)}</span>
     <span class="ar-placa-cab">${cabDePlaca(x)}</span>
-    <span class="ar-vida" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}" aria-label="PS de ${e(x.nombre)}" data-nivel="${barra(v)}"><i style="transform:scaleX(${v / 100})"></i><u style="transform:scaleX(${v / 100})"></u></span>
+    <span class="ar-vida" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}" aria-label="${e(T`PS de ${nomP(x.nombre)}`)}" data-nivel="${barra(v)}"><i style="transform:scaleX(${v / 100})"></i><u style="transform:scaleX(${v / 100})"></u></span>
     <span class="ar-ps">${psDePlaca(x)}</span></span>
     <span class="ar-placa-pie">${pieDePlaca(x)}</span></button>`
   }
@@ -971,6 +987,8 @@ const VistaArena = (() => {
     )
     return l
   }
+  // La máquina no es un jugador con apodo: su nombre sí se traduce.
+  const nomJ = (c, l) => (c.modo === 'ia' && l !== c.yo ? T([c.jugadores[l].nombre]) : c.jugadores[l].nombre)
   // Trampas: no se agotan con los turnos, se acumulan por capas.
   const CAPAS = ['rocas', 'púas', 'toxipúas', 'red']
   // Lo que hay en el campo según la última vista del servidor.
@@ -1012,12 +1030,12 @@ const VistaArena = (() => {
     if (c.fase === 'fin') {
       const gana = c.ganador,
         propio = c.yo >= 0
-      const t = gana == null ? 'Empate' : propio ? (gana === c.yo ? '¡Victoria!' : 'Derrota') : 'Gana ' + c.jugadores[gana].nombre
+      const t = gana == null ? 'Empate' : propio ? (gana === c.yo ? '¡Victoria!' : 'Derrota') : T`Gana ${nomJ(c, gana)}`
       const clase = gana == null ? 'empate' : propio && gana !== c.yo ? 'derrota' : 'victoria'
       return `<div class="ar-final ar-final-${clase} ${enCurso ? 'ar-tras' : ''}">${gana != null ? avatar(c.jugadores[gana], 'ar-avatar-xl') : ''}<strong>${e(t)}</strong><span>${e(c.motivo || '')}</span></div>`
     }
     if (c.fase === 'entre')
-      return `<div class="ar-final ar-final-entre ${enCurso ? 'ar-tras' : ''}"><strong>Partida ${c.partida} terminada</strong><span>Vais ${c.marcador[c.yo === 1 ? 1 : 0]} – ${c.marcador[c.yo === 1 ? 0 : 1]}. La siguiente empieza en <span data-fin="${c.limite}"></span></span></div>`
+      return `<div class="ar-final ar-final-entre ${enCurso ? 'ar-tras' : ''}"><strong>${T`Partida ${c.partida} terminada`}</strong><span>${T`Vais ${c.marcador[c.yo === 1 ? 1 : 0]} – ${c.marcador[c.yo === 1 ? 0 : 1]}. La siguiente empieza en`} <span data-fin="${c.limite}"></span></span></div>`
     return ''
   }
   function escenarioDe(c, clave) {
@@ -1052,7 +1070,7 @@ const VistaArena = (() => {
     <div class="ar-capa-ps" aria-hidden="true"></div>
     <div class="ar-placas">${placas}</div>
     <div class="ar-capa-fx" aria-hidden="true"></div>
-    <div class="ar-texto" aria-hidden="true"></div>
+    <div class="ar-texto" aria-hidden="true" data-nt></div>
     <div class="ar-cartel">${cartelFinal(c, enCurso)}</div>
     </div>`
   }
@@ -1095,6 +1113,7 @@ const VistaArena = (() => {
           const b = $('.ar-vida', p),
             v = x.vida ?? 0
           b.setAttribute('aria-valuenow', v)
+          rotulo(b, T`PS de ${nomP(x.nombre)}`)
           b.dataset.nivel = barra(v)
           for (const i of b.children) i.style.transform = `scaleX(${v / 100})`
           const foto = $('.ar-placa-foto', p)
@@ -1181,21 +1200,21 @@ const VistaArena = (() => {
       o = s.cat.objetos[x.objeto]
     const pasa = [
       ...(x.estado ? [[mayus(x.estado), EXPLICA[x.estado]]] : []),
-      ...Object.entries(x.mod || {}).filter(([, v]) => v).map(([k, v]) => [`${NOMBRE_ST[k] || k} ${v > 0 ? '+' : '−'}${Math.abs(v)}`, k === 'puntería' || k === 'evasión' ? `×${(v > 0 ? (3 + v) / 3 : 3 / (3 - v)).toFixed(2).replace('.', ',')}` : `×${(v > 0 ? (2 + v) / 2 : 2 / (2 - v)).toFixed(2).replace(/\.?0+$/, '').replace('.', ',')} mientras siga en el campo.`]),
+      ...Object.entries(x.mod || {}).filter(([, v]) => v).map(([k, v]) => [`${T([NOMBRE_ST[k] || k])} ${v > 0 ? '+' : '−'}${Math.abs(v)}`, k === 'puntería' || k === 'evasión' ? `×${(v > 0 ? (3 + v) / 3 : 3 / (3 - v)).toFixed(2).replace('.', ',')}` : T`×${(v > 0 ? (2 + v) / 2 : 2 / (2 - v)).toFixed(2).replace(/\.?0+$/, '').replace('.', ',')} mientras siga en el campo.`]),
       ...(x.vol || []).map((v) => [mayus(NOMBRE_VOL[v] || v), v.startsWith('canto mortal') ? 'Se debilitará cuando la cuenta llegue a cero, salvo que lo cambies.' : EXPLICA[v]]),
       ...(x.mega ? [['Megaevolución', EXPLICA.mega]] : x.transformado ? [['Transformado', EXPLICA.transformado]] : []),
     ]
-    const dato = (t, n, d, gastado) => `<div><dt>${t}</dt><dd><b>${e(n || 'Sin revelar')}</b>${gastado ? ' · gastado' : ''}${d ? `<small>${e(d)}</small>` : ''}</dd></div>`
+    const dato = (t, n, d, gastado) => `<div><dt>${t}</dt><dd><b>${e(n || 'Sin revelar')}</b>${gastado ? '<span> · gastado</span>' : ''}${d ? `<small>${e(d)}</small>` : ''}</dd></div>`
     return `<article class="ar-hoja-f" style="--t:${tipoDe(x.tipos).c}">
-        <div class="ar-hoja-cab"><span class="ar-mini">${criatura(x)}</span><div><b>${e((!x.transformado && x.especie) || x.nombre)}</b><span class="ar-tipos">${insigniaTipo(x.tipos)}</span>${x.vida !== undefined ? `<span class="ar-vida-m" data-nivel="${barra(x.vida)}"><i style="width:${x.vida}%"></i></span><small>${x.stats ? `${x.ps} de ${x.stats[0]} PS` : x.vida + ' % de PS'}</small>` : ''}</div></div>
+        <div class="ar-hoja-cab"><span class="ar-mini">${criatura(x)}</span><div><b>${e(nomP((!x.transformado && x.especie) || x.nombre))}</b><span class="ar-tipos">${insigniaTipo(x.tipos)}</span>${x.vida !== undefined ? `<span class="ar-vida-m" data-nivel="${barra(x.vida)}"><i style="width:${x.vida}%"></i></span><small>${x.stats ? T`${x.ps} de ${x.stats[0]} PS` : x.vida + ' % de PS'}</small>` : ''}</div></div>
         ${pasa.length ? `<ul class="ar-pasa">${pasa.map(([a, b]) => `<li><b>${e(a)}</b> ${e(b || '')}</li>`).join('')}</ul>` : ''}
-        <dl>${dato('Habilidad', x.habilidad, h?.desc)}${x.objeto === '' && !x.objUsado ? dato('Objeto', 'Ninguno') : dato('Objeto', x.objeto || (x.objUsado ? 'Ninguno' : ''), o?.desc, x.objUsado)}${x.naturaleza ? dato('Naturaleza', x.naturaleza, nat?.length ? `Más ${claves[nat[0]]}, menos ${claves[nat[1]]}` : 'No cambia nada') : ''}</dl>
+        <dl>${dato('Habilidad', nom('A', x.habilidad), desc('A', x.habilidad, h?.desc))}${x.objeto === '' && !x.objUsado ? dato('Objeto', 'Ninguno') : dato('Objeto', nom('I', x.objeto) || (x.objUsado ? 'Ninguno' : ''), desc('I', x.objeto, o?.desc), x.objUsado)}${x.naturaleza ? dato('Naturaleza', nom('N', x.naturaleza), nat?.length ? T`Más ${T([claves[nat[0]]])}, menos ${T([claves[nat[1]]])}` : 'No cambia nada') : ''}</dl>
         <ul class="ar-hoja-movs">${[0, 1, 2, 3]
           .map((j) => {
             const m = movs[j],
               d = m && s.cat.movimientos[m]
             if (!m && j >= movs.length && x.stats) return ''
-            return `<li style="--t:${tipoDe(d?.tipo).c}">${m ? `${icoTipo(d?.tipo)}<span><b>${e(m)}</b><small>${d ? `${icoClase(d.clase)}${e(d.clase)}${d.potencia ? ' · ' + d.potencia : ''}` : ''}</small>${larga && d ? `<small>${e(d.desc)}</small>` : ''}</span>` : '<em>Sin revelar</em>'}</li>`
+            return `<li style="--t:${tipoDe(d?.tipo).c}">${m ? `${icoTipo(d?.tipo)}<span><b>${e(nom('M', m))}</b><small>${d ? `${icoClase(d.clase)}${e(d.clase)}${d.potencia ? ' · ' + d.potencia : ''}` : ''}</small>${larga && d ? `<small>${e(desc('M', m, d.desc))}</small>` : ''}</span>` : '<em>Sin revelar</em>'}</li>`
           })
           .join('')}</ul>
         ${esp ? `<div class="ar-hoja-st"><small>${x.stats?.length ? 'Estadísticas a nivel 50' : 'Estadísticas base'}</small>${barras(x.stats?.length ? x.stats : esp.base, x.stats?.length ? 260 : 160, nat)}</div>` : ''}</article>`
@@ -1203,7 +1222,7 @@ const VistaArena = (() => {
   function hojaCajon(c, l, s, idc) {
     const propio = c.yo === l,
       abierta = propio || c.reglas.hoja === 'OTS'
-    return `<dialog class="ar-cajon" id="${idc}" aria-labelledby="${idc}-t">${cabCajon(idc, propio ? 'Tu equipo' : 'Equipo de ' + c.jugadores[l].nombre)}
+    return `<dialog class="ar-cajon" id="${idc}" aria-labelledby="${idc}-t">${cabCajon(idc, propio ? 'Tu equipo' : T`Equipo de ${nomJ(c, l)}`)}
      <p class="ar-cajon-nota">${propio ? 'Los datos completos de tus seis Pokémon.' : abierta ? 'Hoja abierta: ves todo lo que lleva.' : 'Hoja cerrada: solo ves lo que ya ha enseñado.'}</p>
      <div class="ar-hoja">${c.lados[l].equipo.map((_, i) => fichaHoja(c, l, i, s)).join('')}</div></dialog>`
   }
@@ -1213,7 +1232,7 @@ const VistaArena = (() => {
      <div class="ar-menu-l">${b('cajon', 'equipos', c.yo >= 0 ? 'Mi equipo' : e(c.jugadores[abajo].nombre), `data-v="ar-cajon-${abajo}"`)}${b('cajon', 'hoja', c.yo >= 0 ? 'Equipo rival' : e(c.jugadores[arriba].nombre), `data-v="ar-cajon-${arriba}"`)}${b('cajon', 'historial', 'Qué ha pasado', 'data-v="ar-cajon-log"')}</div>
      ${ajustesCombate()}
      <div class="ar-menu-l">${modo === 'vivo' && c.yo >= 0 && c.fase !== 'fin' ? botonH('rendir', `${ico('bandera')}<span>Rendirme</span>`, '', 'class="ar-peligro"') : ''}<a href="#mas">${ico('puerta')}<span>${modo === 'vivo' && c.yo >= 0 && c.fase !== 'fin' ? 'Salir a la página (la partida sigue)' : 'Salir a la página'}</span></a></div>
-     ${modo === 'vivo' && c.yo >= 0 && c.fase !== 'fin' && c.modo !== 'ia' ? `<div class="ar-comparte"><small>Para que alguien te vea jugar, pásale este código:</small><code>${e(c.id)}</code>${local('copiar', `${ico('hoja')}Copiar`, `data-v="${e(c.id)}" class="ar-sec"`)}</div>` : ''}
+     ${modo === 'vivo' && c.yo >= 0 && c.fase !== 'fin' && c.modo !== 'ia' ? `<div class="ar-comparte"><small>Para que alguien te vea jugar, pásale este código:</small><code data-nt>${e(c.id)}</code>${local('copiar', `${ico('hoja')}Copiar`, `data-v="${e(c.id)}" class="ar-sec"`)}</div>` : ''}
      ${guia(s.cat)}</dialog>`
   }
   const iconoLinea = (t) =>
@@ -1268,7 +1287,7 @@ const VistaArena = (() => {
     const titulo = c.pasos?.[0]?.k === 'turno' ? l.shift() : c.turno > 1 || c.fase !== 'turno' ? 'Relevos' : 'Salida al campo'
     if (l.length) cronica.turnos.push({ v: c.version, titulo: titulo.replace(/\.$/, ''), l })
   }
-  const logCajon = () => `<dialog class="ar-cajon" id="ar-cajon-log" aria-labelledby="ar-cajon-log-t">${cabCajon('ar-cajon-log', 'Qué ha pasado')}<div class="ar-log" role="log">${[...cronica.turnos].reverse().map((t) => `<section><h4>${e(t.titulo)}</h4>${t.l.map((x) => `<p class="ar-l-${iconoLinea(x)}">${e(x)}</p>`).join('')}</section>`).join('') || '<p>Todavía no ha pasado nada.</p>'}</div></dialog>`
+  const logCajon = () => `<dialog class="ar-cajon" id="ar-cajon-log" aria-labelledby="ar-cajon-log-t">${cabCajon('ar-cajon-log', 'Qué ha pasado')}<div class="ar-log" role="log" data-nt>${[...cronica.turnos].reverse().map((t) => `<section><h4>${e(t.titulo)}</h4>${t.l.map((x) => `<p class="ar-l-${iconoLinea(x)}">${e(x)}</p>`).join('')}</section>`).join('') || '<p>Todavía no ha pasado nada.</p>'}</div></dialog>`
 
   function combate(c, s, modo = 'vivo') {
     const clave = modo === 'repeticion' ? 'rep:' + c.jugadores.map((x) => x.nombre).join('-') : c.id
@@ -1291,7 +1310,7 @@ const VistaArena = (() => {
     // El marcador no adelanta el resultado.
     const cierre = enCurso && c.pasos.find((p) => p.k === 'final')
     if (cierre && cierre.l != null) m[cierre.l]--
-    const nombres = j.map((x) => x.nombre)
+    const nombres = j.map((_, l) => nomJ(c, l))
     const abajo = c.yo >= 0 ? c.yo : 0,
       arriba = 1 - abajo
     const turnoVisto = enCurso && (c.pasos[0].k === 'turno' ? c.pasos[0].t : c.turno > 1 || c.fase !== 'turno' ? 'Relevos' : 'Salida al campo')
@@ -1304,15 +1323,15 @@ const VistaArena = (() => {
     }[c.fase]
     const eligiendo = !enCurso && c.fase === 'seleccion' && modo !== 'repeticion'
     const V = enCurso ? repro.V || escenaInicial(c) : estadoFinal(c)
-    const jug = (l, lado) => `<div class="ar-mj ar-mj-${lado}">${avatar(j[l])}<span><b>${e(nombres[l])}</b>${c.fase === 'seleccion' && !enCurso ? `<small>${c.yo === l ? 'Tú' : j[l].conectado ? 'En línea' : 'Sin conexión'}</small>` : ''}</span></div>`
+    const jug = (l, lado) => `<div class="ar-mj ar-mj-${lado}">${avatar(j[l])}<span><b data-nt>${e(nombres[l])}</b>${c.fase === 'seleccion' && !enCurso ? `<small>${c.yo === l ? 'Tú' : j[l].conectado ? 'En línea' : 'Sin conexión'}</small>` : ''}</span></div>`
     const cab = `<div class="ar-barra">${local('cajon', `${ico('menu')}<span class="ar-sr">Menú</span>`, 'data-v="ar-menu-c" class="ar-b-menu"')}${jug(abajo, 'a')}
-     <div class="ar-mc">${r.bo > 1 ? `<span class="ar-score" aria-label="Marcador ${m[abajo]} a ${m[arriba]}">${m[abajo]}–${m[arriba]}</span>` : eligiendo ? '<strong class="ar-vs-x">VS</strong>' : ''}<b class="ar-fase-v">${e(fase)}</b></div>
+     <div class="ar-mc">${r.bo > 1 ? `<span class="ar-score" aria-label="${T`Marcador ${m[abajo]} a ${m[arriba]}`}">${m[abajo]}–${m[arriba]}</span>` : eligiendo ? '<strong class="ar-vs-x">VS</strong>' : ''}<b class="ar-fase-v">${e(fase)}</b></div>
      ${jug(arriba, 'b')}${eligiendo ? reloj(ultimaVista) : ''}</div>`
     const cajones = hojaCajon(c, arriba, s, 'ar-cajon-' + arriba) + hojaCajon(c, abajo, s, 'ar-cajon-' + abajo) + logCajon() + menuCajon(c, s, modo, abajo, arriba) + '<dialog class="ar-cajon ar-cajon-que" id="ar-que" aria-labelledby="ar-que-t"></dialog>'
     if (eligiendo)
       return `<div class="ar-combate ar-juego ar-en-seleccion"><div class="ar-pantalla" data-clave="${e(clave)}">${cab}${tutor(c)}${enfrentamiento(c, s)}</div>${cajones}</div>`
     // Mientras se ve el turno, el mando deja su sitio a lo que va pasando y al botón de saltar.
-    const viendo = `<section class="ar-mando ar-viendo" aria-label="Turno en curso"><div class="ar-narra" role="log" aria-live="polite">${[...(repro?.dicho || [])].reverse().map((t) => `<p>${e(t)}</p>`).join('')}</div>${local('saltar', `${ico('flecha')}Saltar`, 'class="ar-sec"')}</section>`
+    const viendo = `<section class="ar-mando ar-viendo" aria-label="Turno en curso"><div class="ar-narra" data-nt role="log" aria-live="polite">${[...(repro?.dicho || [])].reverse().map((t) => `<p>${e(t)}</p>`).join('')}</div>${local('saltar', `${ico('flecha')}Saltar`, 'class="ar-sec"')}</section>`
     const bajo = modo === 'repeticion' ? mandosRep(s) : enCurso ? viendo : mando(c, s) + salida(c, s, modo)
     return `<div class="ar-combate ar-juego"><div class="ar-pantalla" data-clave="${e(clave)}">${cab}
      <div class="ar-tablero">
@@ -1336,7 +1355,7 @@ const VistaArena = (() => {
         2: 'Fíjate en los avisos <b>Muy eficaz</b> y <b>Poco eficaz</b> de cada ataque. <b>Protección</b> te libra de todo un turno.',
         3: 'Si uno lo pasa mal, tócalo y usa <b>Cambiar</b>. Entra otro, pero pierdes ese ataque.',
       }[c.turno] || (yo.banco.length ? 'Ataca los dos al mismo rival para quitarlo antes. Toca cualquier barra de vida para ver sus datos.' : 'Es tu último empujón: elige el ataque más eficaz.')
-    return t ? `<div class="ar-tutor" role="note">${ico('bombilla')}<p>${t}</p></div>` : ''
+    return t ? `<div class="ar-tutor" role="note" data-nt>${ico('bombilla')}<p>${t}</p></div>` : ''
   }
 
   // ---------- Final ----------
@@ -1375,7 +1394,7 @@ const VistaArena = (() => {
       }
       if (x.n) turnos.push(x)
     }
-    const nombre = (l, i) => fin.lados[l].equipo[i].nombre
+    const nombre = (l, i) => nomP(fin.lados[l].equipo[i].nombre)
     const q = gana ?? (yo >= 0 ? yo : 0)
     const clave = turnos.reduce((a, b) => (!a || b.saldo[q] - b.saldo[1 - q] > a.saldo[q] - a.saldo[1 - q] ? b : a), null)
     // Sin daño de por medio (una rendición al empezar) no hay turno clave.
@@ -1384,9 +1403,9 @@ const VistaArena = (() => {
     if (hay && gana != null) {
       const suyos = clave.cae.filter(([l]) => l !== q)
       const [, i, m] = suyos[0] || []
-      frase = suyos.length > 1 ? `Cayeron ${nombre(1 - q, suyos[0][1])} y ${nombre(1 - q, suyos[1][1])}.`
-        : suyos.length && m ? `${nombre(m.l, m.i)} debilitó a ${nombre(1 - q, i)} con ${m.mov}.`
-          : suyos.length ? `Cayó ${nombre(1 - q, i)}.` : 'Fue el turno con más diferencia de daño.'
+      frase = suyos.length > 1 ? T`Cayeron ${nombre(1 - q, suyos[0][1])} y ${nombre(1 - q, suyos[1][1])}.`
+        : suyos.length && m ? T`${nombre(m.l, m.i)} debilitó a ${nombre(1 - q, i)} con ${nom('M', m.mov)}.`
+          : suyos.length ? T`Cayó ${nombre(1 - q, i)}.` : T`Fue el turno con más diferencia de daño.`
     }
     const [mejor, cuanto] = [...dano].sort((a, b) => b[1] - a[1])[0] || []
     return {
@@ -1406,7 +1425,7 @@ const VistaArena = (() => {
     }
     if (modo !== 'observar') return c.fase === 'entre' ? '<div class="ar-mira"><p>La siguiente partida empieza enseguida.</p></div>' : ''
     const t = cronica.turnos.at(-1)
-    return `<div class="ar-mira"><p>${c.fase === 'entre' ? 'Descanso entre partidas.' : 'Estás viendo el combate en directo.'}</p><div class="ar-narra">${t ? `<p>${e(t.titulo)}</p>` + t.l.map((x) => `<p>${e(x)}</p>`).join('') : ''}</div>${botonH('volver', `${ico('atras')}Dejar de observar`, '', 'class="ar-sec"')}</div>`
+    return `<div class="ar-mira"><p>${c.fase === 'entre' ? 'Descanso entre partidas.' : 'Estás viendo el combate en directo.'}</p><div class="ar-narra" data-nt>${t ? `<p>${e(t.titulo)}</p>` + t.l.map((x) => `<p>${e(x)}</p>`).join('') : ''}</div>${botonH('volver', `${ico('atras')}Dejar de observar`, '', 'class="ar-sec"')}</div>`
   }
   function mandosRep(s) {
     const { pasos } = s.rep
@@ -1416,7 +1435,7 @@ const VistaArena = (() => {
      ${local('auto', `${ico(auto ? 'pausa' : 'play')}<span>${auto ? 'Pausar' : 'Reproducir'}</span>`, `class="go" aria-pressed="${!!auto}"`)}
      ${botonH('paso', `<span class="ar-sr">Siguiente</span>${ico('flecha')}`, 1, `class="ar-sec" ${s.paso < pasos.length - 1 ? '' : 'disabled'}`)}</div>
      <span class="ar-rep-n"><span class="ar-medidor"><i style="width:${((s.paso + 1) / pasos.length) * 100}%"></i></span><b>${s.paso + 1} / ${pasos.length}</b></span>
-     <div class="ar-narra">${l ? `<p><b>${e(l.titulo)}</b></p>` + l.l.map((t) => `<p>${e(t)}</p>`).join('') : ''}</div>
+     <div class="ar-narra" data-nt>${l ? `<p><b>${e(l.titulo)}</b></p>` + l.l.map((t) => `<p>${e(t)}</p>`).join('') : ''}</div>
      ${botonH('volver', `${ico('puerta')}Salir de la repetición`, '', 'class="ar-sec"')}</section>`
   }
   function repeticion(s) {
@@ -1435,14 +1454,14 @@ const VistaArena = (() => {
       J = c.jugadores,
       elige = c.yo >= 0 && !c.confirmado
     const tarjeta = (x, i, l) =>
-      `<button type="button" class="ar-vs-f" data-ar="ficha" data-l="${l}" data-i="${i}" style="--t:${tipoDe(x.tipos).c}"><span class="ar-mini">${criatura(x)}</span><b>${e(x.nombre)}</b><span class="ar-tipos">${insigniaTipo(x.tipos, true)}</span></button>`
+      `<button type="button" class="ar-vs-f" data-ar="ficha" data-l="${l}" data-i="${i}" style="--t:${tipoDe(x.tipos).c}"><span class="ar-mini">${criatura(x)}</span><b>${e(nomP(x.nombre))}</b><span class="ar-tipos">${insigniaTipo(x.tipos, true)}</span></button>`
     const mia = (x, i) =>
-      `<div class="ar-e4" data-i="${i}" style="--t:${tipoDe(x.tipos).c}">${botonH('elegir', `<span class="ar-e4-n" aria-hidden="true"></span><span class="ar-mini">${criatura(x)}</span><b>${e(x.nombre)}</b><span class="ar-tipos">${insigniaTipo(x.tipos, true)}</span><small class="ar-e4-r"></small>`, i, 'class="ar-e4-b" aria-pressed="false"')}<button type="button" class="ar-e4-i" data-ar="ficha" data-l="${abajo}" data-i="${i}" aria-label="Ver los datos de ${e(x.nombre)}">i</button></div>`
+      `<div class="ar-e4" data-i="${i}" style="--t:${tipoDe(x.tipos).c}">${botonH('elegir', `<span class="ar-e4-n" aria-hidden="true"></span><span class="ar-mini">${criatura(x)}</span><b>${e(nomP(x.nombre))}</b><span class="ar-tipos">${insigniaTipo(x.tipos, true)}</span><small class="ar-e4-r"></small>`, i, 'class="ar-e4-b" aria-pressed="false"')}<button type="button" class="ar-e4-i" data-ar="ficha" data-l="${abajo}" data-i="${i}" aria-label="${e(T`Ver los datos de ${nomP(x.nombre)}`)}">i</button></div>`
     const nivel = {facil:'Fácil', medio:'Medio', dificil:'Difícil', campeon:'CAMPEÓN VGC'}[c.reglas.dificultad]
     const origen = c.reglas.comunidad ? 'Equipo de la comunidad' : 'Equipo generado'
     return `<section class="ar-vs" aria-labelledby="ar-vs-t">
-     <div class="ar-vs-rival"><h3>${e(J[arriba].nombre)} trae</h3>${nivel && arriba === 1 ? `<small>${e(nivel)} · ${origen}</small>` : ''}<div class="ar-vs-seis">${rival.equipo.map((x, i) => tarjeta(x, i, arriba)).join('')}</div></div>
-     <div class="ar-vs-propio"><h3 id="ar-vs-t">${elige ? 'Elige cuatro, en orden' : c.yo >= 0 ? 'Tu equipo' : 'Equipo de ' + e(J[abajo].nombre)}</h3>
+     <div class="ar-vs-rival"><h3>${e(T`${nomJ(c, arriba)} trae`)}</h3>${nivel && arriba === 1 ? `<small>${e(nivel)} · ${origen}</small>` : ''}<div class="ar-vs-seis">${rival.equipo.map((x, i) => tarjeta(x, i, arriba)).join('')}</div></div>
+     <div class="ar-vs-propio"><h3 id="ar-vs-t">${elige ? 'Elige cuatro, en orden' : c.yo >= 0 ? 'Tu equipo' : e(T`Equipo de ${J[abajo].nombre}`)}</h3>
      <div class="ar-e4s">${propio.equipo.map((x, i) => (elige ? mia(x, i) : tarjeta(x, i, abajo))).join('')}</div>
      ${
        elige
@@ -1467,7 +1486,9 @@ const VistaArena = (() => {
       sel = s.seleccion
     if (mueve4 !== null && mueve4 >= sel.length) mueve4 = null
     const texto = (el, t) => {
-      if (el && el.textContent !== t) el.textContent = t
+      if (!el || el.textContent === t) return
+      el.textContent = t
+      traducir(el)
     }
     for (const el of $$('.ar-e4', raizS)) {
       const i = +el.dataset.i,
@@ -1476,7 +1497,7 @@ const VistaArena = (() => {
       el.classList.toggle('lleno', sel.length === 4 && n < 0)
       const b = $('.ar-e4-b', el)
       b.setAttribute('aria-pressed', n >= 0)
-      b.setAttribute('aria-label', eq[i].nombre + (n >= 0 ? `, puesto ${n + 1}, ${ROL[n].toLowerCase()}. Toca para quitar` : ''))
+      rotulo(b, n >= 0 ? T`${nomP(eq[i].nombre)}, puesto ${n + 1}, ${T([ROL[n]])}. Toca para quitar` : nomP(eq[i].nombre))
       texto($('.ar-e4-n', el), n >= 0 ? String(n + 1) : '')
       texto($('.ar-e4-r', el), n >= 0 ? ROL[n] : '')
     }
@@ -1485,21 +1506,22 @@ const VistaArena = (() => {
         antes = h.dataset.i ?? ''
       h.classList.toggle('mueve', mueve4 === k)
       h.classList.toggle('lleno', i !== undefined)
-      h.setAttribute('aria-label', i === undefined ? `Puesto ${k + 1}, ${ROL[k].toLowerCase()}, vacío` : `Puesto ${k + 1}, ${ROL[k].toLowerCase()}: ${eq[i].nombre}. Toca para cambiarlo de sitio`)
+      rotulo(h, i === undefined ? T`Puesto ${k + 1}, ${T([ROL[k]])}, vacío` : T`Puesto ${k + 1}, ${T([ROL[k]])}: ${nomP(eq[i].nombre)}. Toca para cambiarlo de sitio`)
       if (antes === String(i ?? '')) return
       h.dataset.i = i ?? ''
       $('.ar-mini', h).innerHTML = i === undefined ? '' : criatura(eq[i])
-      texto($('b', h), i === undefined ? '' : eq[i].nombre)
+      texto($('b', h), i === undefined ? '' : nomC(eq[i].nombre))
     })
     texto($('.ar-contador', raizS), sel.length + '/4')
-    texto($('.ar-conf-t', raizS), sel.length === 4 ? 'Confirmar equipo' : `Elige ${4 - sel.length} más`)
+    texto($('.ar-conf-t', raizS), sel.length === 4 ? 'Confirmar equipo' : T`Elige ${4 - sel.length} más`)
     $('[data-accion="confirmar"]', raizS).setAttribute('aria-disabled', sel.length !== 4)
     for (const k of ['deshacer', 'vaciar']) $(`[data-ar="${k}"]`, raizS).disabled = !sel.length
     texto(
       $('.ar-vs-ayuda', raizS),
-      mueve4 !== null ? `Toca otro puesto para cambiarlo por ${eq[sel[mueve4]].nombre}.`
+      mueve4 !== null ? T`Toca otro puesto para cambiarlo por ${nomP(eq[sel[mueve4]].nombre)}.`
         : sel.length < 2 ? 'El 1 y el 2 salen al campo.' : sel.length < 4 ? 'El 3 y el 4 esperan detrás.' : 'Toca dos puestos para cambiar el orden.',
     )
+    ajustarNombres()
   }
   function elegir(n) {
     const l = ultimo.seleccion
@@ -1533,7 +1555,7 @@ const VistaArena = (() => {
     ponerMando(c)
     const l = deciden(c)
     const falta = l.find((i) => !man.ordenes[i])
-    if (falta !== undefined) throw Error(c.fase === 'relevo' ? 'Elige quién entra.' : 'Falta la orden de ' + quien(c, falta).nombre + '.')
+    if (falta !== undefined) throw Error(c.fase === 'relevo' ? 'Elige quién entra.' : T`Falta la orden de ${nomP(quien(c, falta).nombre)}.`)
     return [0, 1].map((i) => (l.includes(i) ? man.ordenes[i] : null))
   }
   const quien = (c, i) => c.lados[c.yo].equipo[c.lados[c.yo].campo[i]]
@@ -1555,6 +1577,7 @@ const VistaArena = (() => {
     })
   }
   const palabraEf = (f) => (f === 0 ? 'No le afecta' : f > 2 ? 'Superficaz' : f > 1 ? 'Muy eficaz' : f < 1 ? 'Poco eficaz' : 'Normal')
+  const contraDice = (z) => (z.por ? T`${T([palabraEf(z.x)])} contra ${nomP(z.y.nombre)} por ${nom('A', z.por)}` : T`${T([palabraEf(z.x)])} contra ${nomP(z.y.nombre)}`)
   const claseEf = (f) => (f === 0 ? 'nada' : f > 1 ? 'sube' : f < 1 ? 'baja' : 'igual')
   const listaObjetivos = (c, i, a) => {
     const p = c.lados[c.yo],
@@ -1576,27 +1599,30 @@ const VistaArena = (() => {
   }
   function detalleMov(a, c, i) {
     const datos = [
-      a.potencia ? 'Potencia ' + a.potencia : 'Sin daño directo',
-      a.precision ? 'Precisión ' + a.precision + ' %' : 'No falla',
-      a.prioridad ? 'Prioridad ' + (a.prioridad > 0 ? '+' : '−') + Math.abs(a.prioridad) : '',
-      OBJETIVOS[a.objetivo] || a.objetivo,
+      a.potencia ? T`Potencia ${a.potencia}` : T`Sin daño directo`,
+      a.precision ? T`Precisión ${a.precision} %` : T`No falla`,
+      a.prioridad ? T`Prioridad ${(a.prioridad > 0 ? '+' : '−') + Math.abs(a.prioridad)}` : '',
+      T([OBJETIVOS[a.objetivo] || a.objetivo]),
     ].filter(Boolean)
-    return `<b>${e(a.nombre)}</b><span>${datos.map(e).join(' · ')}</span><span>${e(a.desc)}</span>`
+    return `<b>${e(nom('M', a.nombre))}</b><span>${datos.map(e).join(' · ')}</span><span>${e(desc('M', a.nombre, a.desc))}</span>`
   }
-  const nombreEsp = (x) => (!x.transformado && x.especie) || x.nombre
+  const nombreEsp = (x) => nomP((!x.transformado && x.especie) || x.nombre)
   function textoOrden(c, i) {
     const o = man.ordenes[i]
     if (!o) return ''
     const p = c.lados[c.yo]
-    if (o.cambio !== undefined) return (c.fase === 'relevo' ? 'Entra ' : 'Cambia por ') + p.equipo[o.cambio].nombre
+    if (o.cambio !== undefined) {
+      const y = nomP(p.equipo[o.cambio].nombre)
+      return c.fase === 'relevo' ? T`Entra ${y}` : T`Cambia por ${y}`
+    }
     const x = quien(c, i),
       a = datoMov(x, o.mov),
       r = c.lados[1 - c.yo]
     const a_quien =
-      a.objetivo === 'rival' ? (o.aliado ? p.equipo[p.campo[1 - i]].nombre : r.equipo[r.campo[o.obj]]?.nombre)
-        : a.objetivo === 'aliado' || (a.objetivo === 'aliadoyo' && o.obj !== i) ? p.equipo[p.campo[1 - i]]?.nombre
-          : { ambos: 'los dos rivales', todos: 'todos', azar: 'un rival al azar' }[a.objetivo]
-    return (o.mega ? 'Mega + ' : '') + a.nombre + (a_quien ? ' → ' + a_quien : '')
+      a.objetivo === 'rival' ? nomP(o.aliado ? p.equipo[p.campo[1 - i]].nombre : r.equipo[r.campo[o.obj]]?.nombre)
+        : a.objetivo === 'aliado' || (a.objetivo === 'aliadoyo' && o.obj !== i) ? nomP(p.equipo[p.campo[1 - i]]?.nombre)
+          : { ambos: T`los dos rivales`, todos: T`todos`, azar: T`un rival al azar` }[a.objetivo]
+    return (o.mega ? 'Mega + ' : '') + nom('M', a.nombre) + (a_quien ? ' → ' + a_quien : '')
   }
   const megaLibre = (c, i) => {
     const x = quien(c, i)
@@ -1618,23 +1644,23 @@ const VistaArena = (() => {
         ? `<span class="ar-ef igual">${e(OBJETIVOS[a.objetivo] || 'Apoyo')}</span>`
         : iguales
           ? `<span class="ar-ef ${claseEf(efs[0].x)}">${palabraEf(efs[0].x)}</span>`
-          : efs.map((z) => `<span class="ar-ef ${claseEf(z.x)}" title="${e(palabraEf(z.x) + ' contra ' + z.y.nombre + (z.por ? ' por ' + z.por : ''))}"><span class="ar-mini">${criatura(z.y)}</span>${palabraEf(z.x)}</span>`).join('')
-    const dice = efs.map((z) => `${palabraEf(z.x)} contra ${z.y.nombre}`).join(', ')
+          : efs.map((z) => `<span class="ar-ef ${claseEf(z.x)}" title="${e(contraDice(z))}"><span class="ar-mini">${criatura(z.y)}</span>${palabraEf(z.x)}</span>`).join('')
+    const dice = efs.map(contraDice).join(', ')
     return `<div class="ar-celda"><button type="button" class="ar-mov" data-ar="mov" data-i="${i}" data-j="${j}" aria-pressed="${o?.mov === j}" ${no ? `aria-disabled="true" data-no="${e(no)}"` : ''} aria-describedby="${pid}" style="--t:${tipoDe(tipo).c}">
-     <span class="ar-mov-i">${icoTipo(tipo)}</span><b>${e(a.nombre)}</b>
-     <span class="ar-mov-d">${oculto(tipo + '. ')}${icoClase(a.clase)}${a.clase === 'estado' ? 'Estado' : `${mayus(a.clase)}${a.potencia ? ` <b>${a.potencia}</b>` : ''}`}${a.ay?.max ? `<i>PP ${a.ay.pp}/${a.ay.max}</i>` : ''}</span>
+     <span class="ar-mov-i">${icoTipo(tipo)}</span><b>${e(nom('M', a.nombre))}</b>
+     <span class="ar-mov-d">${oculto(nom('T', tipo) + '. ')}${icoClase(a.clase)}${a.clase === 'estado' ? 'Estado' : `${mayus(a.clase)}${a.potencia ? ` <b>${a.potencia}</b>` : ''}`}${a.ay?.max ? `<i>PP ${a.ay.pp}/${a.ay.max}</i>` : ''}</span>
      <span class="ar-mov-e" aria-hidden="${no ? 'false' : 'true'}">${ef}</span>${dice ? oculto('. ' + dice) : ''}</button>
-     <div class="ar-pop" role="tooltip" id="${pid}">${detalleMov(a, c, i)}${efs.some((z) => z.por) ? `<span class="ar-pop-e">${efs.filter((z) => z.por).map((z) => `${e(z.y.nombre)} es inmune por ${e(z.por)}`).join('. ')}</span>` : ''}</div></div>`
+     <div class="ar-pop" role="tooltip" id="${pid}">${detalleMov(a, c, i)}${efs.some((z) => z.por) ? `<span class="ar-pop-e">${efs.filter((z) => z.por).map((z) => e(T`${nomP(z.y.nombre)} es inmune por ${nom('A', z.por)}`)).join('. ')}</span>` : ''}</div></div>`
   }
   function listaCambios(c, i) {
     const p = c.lados[c.yo]
-    if (c.fase === 'turno' && quien(c, i).atrapado) return `<p class="ar-m-nota">${ico('candado')}${e(quien(c, i).nombre)} está atrapado y no puede cambiarse.</p>`
+    if (c.fase === 'turno' && quien(c, i).atrapado) return `<p class="ar-m-nota">${ico('candado')}${e(T`${nomP(quien(c, i).nombre)} está atrapado y no puede cambiarse.`)}</p>`
     if (!p.banco.length) return `<p class="ar-m-nota">No te quedan Pokémon para cambiar.</p>`
     return `<div class="ar-bancos">${p.banco
       .map((n) => {
         const x = p.equipo[n],
           otro = Object.entries(man.ordenes).find(([k, o]) => +k !== i && o.cambio === n)
-        return `<button type="button" class="ar-banco" data-ar="banco" data-i="${i}" data-n="${n}" aria-pressed="${man.ordenes[i]?.cambio === n}" ${otro ? `aria-disabled="true" data-no="${e(x.nombre)} ya va a entrar por el otro puesto."` : ''} style="--t:${tipoDe(x.tipos).c}"><span class="ar-mini">${criatura(x)}</span><span class="ar-banco-d"><b>${e(x.nombre)}</b><span class="ar-vida-m" data-nivel="${barra(x.vida)}"><i style="width:${x.vida}%"></i></span><small>${otro ? 'Ya va a entrar' : `${x.ps} PS${x.estado ? ' · ' + e(x.estado) : ''}`}</small><span class="ar-tipos">${insigniaTipo(x.tipos, true)}</span></span></button>`
+        return `<button type="button" class="ar-banco" data-ar="banco" data-i="${i}" data-n="${n}" aria-pressed="${man.ordenes[i]?.cambio === n}" ${otro ? `aria-disabled="true" data-no="${e(T`${nomP(x.nombre)} ya va a entrar por el otro puesto.`)}"` : ''} style="--t:${tipoDe(x.tipos).c}"><span class="ar-mini">${criatura(x)}</span><span class="ar-banco-d"><b>${e(nomP(x.nombre))}</b><span class="ar-vida-m" data-nivel="${barra(x.vida)}"><i style="width:${x.vida}%"></i></span><small>${otro ? 'Ya va a entrar' : `${x.ps} PS${x.estado ? ' · ' + e(x.estado) : ''}`}</small><span class="ar-tipos">${insigniaTipo(x.tipos, true)}</span></span></button>`
       })
       .join('')}</div>`
   }
@@ -1646,7 +1672,7 @@ const VistaArena = (() => {
       return `<div class="ar-rev"><h4>${c.fase === 'relevo' ? '¿Confirmas el relevo?' : '¿Confirmas el turno?'}</h4>${l
         .map((k) => {
           const x = c.fase === 'relevo' ? p.equipo[man.ordenes[k].cambio] : quien(c, k)
-          return `<div class="ar-rev-f" style="--t:${tipoDe(x.tipos).c}"><span class="ar-mini">${criatura(x)}</span><span><b>${e(nombreEsp(x))}</b><small>${e(textoOrden(c, k))}</small></span>${local('editar-orden', 'Cambiar', `data-v="${k}" class="ar-sec" aria-label="Cambiar la orden de ${e(x.nombre)}"`)}</div>`
+          return `<div class="ar-rev-f" style="--t:${tipoDe(x.tipos).c}"><span class="ar-mini">${criatura(x)}</span><span><b>${e(nombreEsp(x))}</b><small>${e(textoOrden(c, k))}</small></span>${local('editar-orden', 'Editar', `data-v="${k}" class="ar-sec" aria-label="${e(T`Cambiar la orden de ${nomP(x.nombre)}`)}"`)}</div>`
         })
         .join('')}${botonH('confirmar', c.fase === 'relevo' ? 'Confirmar' : 'Confirmar turno', '', 'class="go"')}</div>`
     if (man.vista === 'objetivo') {
@@ -1654,7 +1680,7 @@ const VistaArena = (() => {
         a = datoMov(x, man.mov),
         o = listaObjetivos(c, i, a),
         efs = eficacias(a, c, man.mega === i)
-      return `<div class="ar-objs"><h4>¿A quién? <span>${e(a.nombre)}</span></h4><div class="ar-objs-l">${o.l
+      return `<div class="ar-objs"><h4>¿A quién? <span>${e(nom('M', a.nombre))}</span></h4><div class="ar-objs-l">${o.l
         .map((z) => {
           const f = z.l !== c.yo && efs.find((q) => q.k === z.k)
           return `<button type="button" class="ar-obj ${z.l === c.yo ? 'ar-obj-a' : ''}" data-ar="obj" data-l="${z.l}" data-k="${z.k}" style="--t:${tipoDe(z.y.tipos).c}"><span class="ar-mini">${criatura(z.y)}</span><span><b>${e(nombreEsp(z.y))}</b><small>${z.de} · ${z.y.vida} %</small></span>${f ? `<span class="ar-ef ${claseEf(f.x)}">${palabraEf(f.x)}</span>` : ''}</button>`
@@ -1665,8 +1691,8 @@ const VistaArena = (() => {
     const x = quien(c, i),
       M = megaLibre(c, i),
       meg = M && (ultimo.cat.criaturas[x.nombre]?.megas || []).find((y) => y.piedra === x.objeto)
-    return `<div class="ar-movs" role="group" aria-label="Ataques de ${e(x.nombre)}">${x.movs.map((_, j) => botonMov(c, i, j)).join('')}</div>${
-      M ? `<button type="button" class="ar-mega" data-ar="mega" aria-pressed="${man.mega === i}">${ico('forma')}<span><b>${man.mega === i ? 'Va a megaevolucionar' : 'Megaevolucionar'}</b><small>${e(meg ? meg.nombre + ' · ' + meg.habilidad : 'Una vez por partida')}</small></span></button>` : ''
+    return `<div class="ar-movs" role="group" aria-label="${e(T`Ataques de ${nomP(x.nombre)}`)}">${x.movs.map((_, j) => botonMov(c, i, j)).join('')}</div>${
+      M ? `<button type="button" class="ar-mega" data-ar="mega" aria-pressed="${man.mega === i}">${ico('forma')}<span><b>${man.mega === i ? 'Va a megaevolucionar' : 'Megaevolucionar'}</b><small>${e(meg ? nomP(meg.nombre) + ' · ' + nom('A', meg.habilidad) : 'Una vez por partida')}</small></span></button>` : ''
     }`
   }
   function cabezaMando(c) {
@@ -1695,7 +1721,7 @@ const VistaArena = (() => {
   // En pantallas grandes sobra sitio bajo los ataques: se recuerda lo que acaba de pasar.
   function turnoPasado() {
     const t = cronica.turnos.at(-1)
-    return t ? `<section class="ar-previo" aria-label="Lo que ha pasado"><h4>${e(t.titulo)}</h4>${t.l.map((x) => `<p class="ar-l-${iconoLinea(x)}">${e(x)}</p>`).join('')}</section>` : ''
+    return t ? `<section class="ar-previo" aria-label="Lo que ha pasado" data-nt><h4>${e(t.titulo)}</h4>${t.l.map((x) => `<p class="ar-l-${iconoLinea(x)}">${e(x)}</p>`).join('')}</section>` : ''
   }
   function pintarMando(enfocar) {
     const c = combateVivo(),
@@ -1708,6 +1734,7 @@ const VistaArena = (() => {
     cab.innerHTML = cabezaMando(c)
     cue.innerHTML = cuerpoMando(c)
     cue.scrollTop = 0
+    traducir(m)
     if (enfocar) (typeof enfocar === 'string' ? $(enfocar, m) : $('button:not([aria-disabled=true])', cue))?.focus({ preventScroll: true })
     ajustarNombres()
     marcarCampo()
@@ -1790,7 +1817,8 @@ const VistaArena = (() => {
     else if (s.pagina === 'combate') h = combate(s.estado.combate, s)
     else if (s.pagina === 'observar') h = combate(s.vista, s, 'observar')
     else if (s.pagina === 'repeticion') h = repeticion(s)
-    else h = cabecera(s) + { jugar: portada, equipos, editor, social, clasificacion, perfil, ver }[s.pagina](s)
+    else if (s.pagina === 'jugar') h = cabecera(s) + portada(s)
+    else h = cabecera(s) + `<div class="ar-solo-es" data-nt>${{ equipos, editor, social, clasificacion, perfil, ver }[s.pagina](s)}</div>`
     if (s.pagina !== 'repeticion' && auto) pararAuto()
     return `<div class="ar-app" data-pagina="${s.pagina}">${h}</div>`
   }
@@ -1809,6 +1837,7 @@ const VistaArena = (() => {
     if (!a) return
     clearTimeout(quitarAviso)
     a.textContent = t || ''
+    traducir(a)
     if (t) quitarAviso = setTimeout(() => (a.textContent = ''), Math.max(4500, t.length * 75))
   }
   // Repinta la página actual tocando lo menos posible. Devuelve false si hay que pintarla entera.
@@ -1818,6 +1847,12 @@ const VistaArena = (() => {
     ultimo = s
     repintar()
     return true
+  }
+  // Al cambiar de idioma se vuelve a pintar lo que lleva nombres. El acceso no: se perdería lo escrito.
+  function idioma() {
+    if (abierto?.id === 'ar-que') $('#ar-que')?.close()
+    const app = $('.ar-app')
+    if (app && ultimo && !['acceso', 'alta', 'editor'].includes(app.dataset.pagina)) repintar()
   }
   function repintar() {
     const app = $('.ar-app')
@@ -1870,7 +1905,7 @@ const VistaArena = (() => {
     if (t) t.textContent = { ia: 'Jugar', clasificatorio: 'Buscar rival', amistoso: 'Buscar rival', privado: 'Crear sala' }[v]
     const s = ultimo,
       azar = s.liga === 'aleatorio'
-    const eq = azar ? 'Equipo al azar' : $('.ar-eq-b[aria-pressed="true"] b')?.textContent
+    const eq = azar ? T`Equipo al azar` : $('.ar-eq-b[aria-pressed="true"] b')?.textContent
     const mal = noVale(s),
       z = $('.ar-nomodo')
     if (z) {
@@ -1878,7 +1913,7 @@ const VistaArena = (() => {
       z.innerHTML = mal ? `<b>${e(mal.t)}</b><ul>${mal.x.modo.map((f) => `<li>${e(f.t)}</li>`).join('')}</ul>${boton('editarEquipo', 'Editar este equipo', mal.x.clave, 'class="ar-sec"')}` : ''
     }
     const res = $('.ar-resumen')
-    if (res) res.innerHTML = eq ? `<b>${e(nombreLiga(s.liga))}</b> · ${e(eq)} · ${e(nombreModo(v))}${$('[name="bo"]')?.value === '3' ? ' · Al mejor de 3' : ''}` : 'Elige un equipo arriba.'
+    if (res) res.innerHTML = eq ? `<b>${e(nombreLiga(s.liga))}</b><span data-nt> · ${e(eq)} · ${e(T([nombreModo(v)]))}${$('[name="bo"]')?.value === '3' ? ' · ' + e(T`Al mejor de 3`) : ''}</span>` : 'Elige un equipo arriba.'
     $('.ar-buscar')?.setAttribute('aria-disabled', !eq)
   }
   // Cambiar de modo repinta solo la lista de equipos: lo escrito en el resto se queda.
@@ -1928,7 +1963,7 @@ const VistaArena = (() => {
       await navigator.clipboard.writeText(t)
       avisar('Copiado.')
     } catch {
-      avisar('No se ha podido copiar. Código: ' + t)
+      avisar(T`No se ha podido copiar. Código: ${t}`)
     }
   }
   if (raiz) {
@@ -1961,7 +1996,7 @@ const VistaArena = (() => {
           ver = z.type === 'password'
         z.type = ver ? 'text' : 'password'
         b.setAttribute('aria-pressed', ver)
-        b.setAttribute('aria-label', ver ? 'Ocultar la contraseña' : 'Ver la contraseña')
+        b.setAttribute('aria-label', ver ? T`Ocultar la contraseña` : T`Ver la contraseña`)
       } else if (ar === 'modo') {
         $('[name="modo"]').value = ultimo.modo = v
         sincronizarJugar()
@@ -1989,7 +2024,7 @@ const VistaArena = (() => {
       else if (ar === 'cerrar') b.closest('dialog')?.close()
       else if (ar === 'ficha') {
         const c = vistaActual()
-        explicar(c.lados[l].equipo[i].nombre, fichaHoja(c, +l, +i, ultimo, true))
+        explicar(nomP(c.lados[l].equipo[i].nombre), fichaHoja(c, +l, +i, ultimo, true))
       } else if (ar === 'que') explicar(NOMBRE_COND[b.dataset.q] || mayus(b.dataset.q), `<p class="ar-que-t">${e(EXPLICA[b.dataset.q] || '')}</p>`)
       else if (ar === 'hueco') {
         // Dos toques en la bandeja cambian el orden.
@@ -2146,6 +2181,7 @@ const VistaArena = (() => {
   let medidor
   function montar() {
     const app = $('.ar-app')
+    traducir(app) // antes de medir: los nombres y botones se ajustan al texto que de verdad se ve
     if (foco && Date.now() - foco.t < 4000 && (!document.activeElement || document.activeElement === document.body)) {
       const x = foco.sel && $(foco.sel)
       if (x) x.focus({ preventScroll: true })
@@ -2712,7 +2748,7 @@ const VistaArena = (() => {
           paso(p)
           if (p.v) {
             efecto(p.v > 0 ? 'sube' : 'baja', el, { n: 8, ms: 800 })
-            letrero((p.v > 0 ? '▲ ' : '▼ ') + p.que + (Math.abs(p.v) > 1 ? ' ×' + Math.abs(p.v) : ''), el, p.v > 0 ? 'sube' : 'baja')
+            letrero((p.v > 0 ? '▲ ' : '▼ ') + T([mayus(p.que)]) + (Math.abs(p.v) > 1 ? ' ×' + Math.abs(p.v) : ''), el, p.v > 0 ? 'sube' : 'baja')
           }
           await (p.t ? leer(600) : 0)
           break
@@ -2750,7 +2786,7 @@ const VistaArena = (() => {
           break
         case 'activa':
           paso(p)
-          letrero(p.que, el, 'habilidad')
+          letrero(nom('A', p.que), el, 'habilidad')
           await (p.t ? leer(680) : 0)
           break
         case 'efecto':
@@ -2759,7 +2795,7 @@ const VistaArena = (() => {
           const vol = { confuso: 'confused', maldición: 'cursed', enamorado: 'attracted' }[p.que]
           if (p.empieza && vol) animacion(vol, el, [], { tabla: 'BattleStatusAnims' })
           else if (p.empieza || p.k === 'prepara') efecto('aura', el, { n: 2, color: tipoDe(p.tipo || 'Psíquico').c })
-          if (p.que && p.empieza) letrero(p.que[0].toUpperCase() + p.que.slice(1), el, 'estado')
+          if (p.que && p.empieza) letrero(nom('M', mayus(p.que)), el, 'estado')
           await (p.t ? leer(680) : 0)
           break
         case 'clima':
@@ -2898,5 +2934,5 @@ const VistaArena = (() => {
     }
   }
 
-  return { rivalComunidad, pintar, refrescar, avisar, noVale, elegir, orden, datosEntrar, disponibles, resumir, carga, rotaPortada, PORTADA, boton, e, aCombate, escenaInicial, aplicar }
+  return { rivalComunidad, idioma, pintar, refrescar, avisar, noVale, elegir, orden, datosEntrar, disponibles, resumir, carga, rotaPortada, PORTADA, boton, e, aCombate, escenaInicial, aplicar }
 })()

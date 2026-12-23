@@ -1,6 +1,7 @@
 const Combates = (() => {
   const raiz = document.getElementById('arena')
   const UI = VistaArena
+  const T = (s, ...v) => IdiomaCombates.T(s, ...v)
   const base = window.SERVIDOR_COMBATES.replace(/\/$/, '')
   const local = /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/
   // Supabase puede volver de la confirmación con credenciales en el fragmento.
@@ -339,7 +340,7 @@ const Combates = (() => {
         if (e.codigo === 401) caducar()
         else if (activo()) {
           desconectar()
-          fallo('No se pudo restablecer la sesión. ' + e.message)
+          fallo(T`No se pudo restablecer la sesión.` + ' ' + T([e.message]))
         }
       } finally {
         conectando = false
@@ -394,7 +395,7 @@ const Combates = (() => {
               config = c
               break
             }
-          } else if (r.status >= 400 && r.status < 500 && r.status !== 429) motivo = 'El servidor ha rechazado la conexión (' + r.status + ').'
+          } else if (r.status >= 400 && r.status < 500 && r.status !== 429) motivo = T`El servidor ha rechazado la conexión (${r.status}).`
         } catch {
           if (navigator.onLine === false) motivo = 'No hay conexión a internet. Compruébala y reintenta.'
         }
@@ -479,7 +480,7 @@ const Combates = (() => {
           break
         case 'entrar': {
           const mal = UI.noVale(s)
-          if (mal) return aviso(mal.t + '. Cambia los Pokémon de la lista o elige otro equipo.')
+          if (mal) return aviso(T`${mal.t}. Cambia los Pokémon de la lista o elige otro equipo.`)
           const d = UI.datosEntrar()
           d.equipo = await equipoMarcado()
           d.liga = s.liga
@@ -499,7 +500,7 @@ const Combates = (() => {
           if (liga && liga !== s.liga) {
             s.liga = liga
             pintar()
-            if (liga !== 'aleatorio') return aviso('La sala es de ' + ModosArena.nombre(liga) + '. Elige tu equipo y acepta otra vez.')
+            if (liga !== 'aleatorio') return aviso(T`La sala es de ${T([ModosArena.nombre(liga)])}. Elige tu equipo y acepta otra vez.`)
           }
           const equipo = s.elegido && s.elegido !== 'azar' ? await equipoMarcado() : null
           recibir(await pedir('entrar', { codigo, equipo }), true)
@@ -540,7 +541,7 @@ const Combates = (() => {
           )
           break
         case 'rendir':
-          if (confirm(c.reglas.bo > 1 ? '¿Rendirte? Pierdes toda la serie.' : '¿Rendirte? Pierdes el combate.')) recibir(await pedir(a, { id: c.id }), true)
+          if (confirm(c.reglas.bo > 1 ? T`¿Rendirte? Pierdes toda la serie.` : T`¿Rendirte? Pierdes el combate.`)) recibir(await pedir(a, { id: c.id }), true)
           break
         case 'equipos':
           s.equipos = await pedir(a)

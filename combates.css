@@ -34,6 +34,9 @@
   color: var(--ink);
   font-weight: 600;
 }
+#arena .ar-solo-es {
+  display: contents;
+}
 #arena .ar-app,
 #arena .box,
 #arena .ar-lista,
@@ -5022,5 +5025,30 @@ html[data-modo='dark'] #arena .ar-ord[aria-pressed='true'] {
   #arena .ar-mov .ar-mov-d {
     font-size: 12.5px;
     gap: 4px;
+  }
+}
+/* Portátil pequeño o tableta: el mando es estrecho y sobra alto, así que las etiquetas pasan a dos líneas. */
+@media (min-width: 980px) and (max-width: 1240px) and (min-height: 521px) {
+  #arena .ar-mov {
+    padding: 8px;
+  }
+  #arena .ar-mov .ar-mov-d {
+    font-size: 10.4px;
+    gap: 2px;
+  }
+  #arena .ar-mov-e {
+    flex-wrap: wrap;
+  }
+}
+/* Móvil tumbado: dos etiquetas largas en un botón de media pantalla. */
+@media (max-width: 979px) and (max-height: 520px) and (orientation: landscape) {
+  #arena .ar-mov-e:has(.ar-ef + .ar-ef) .ar-ef {
+    padding-inline: 2px;
+    gap: 2px;
+    font-size: 9.5px;
+  }
+  #arena .ar-mov-e .ar-ef .ar-mini {
+    width: 13px;
+    height: 15px;
   }
 }

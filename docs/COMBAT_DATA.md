@@ -35,3 +35,10 @@ El motor es Pokémon Showdown con la regulación M-D (`gen9championsvgc2026regmd
 - Campeón no ve tu orden, tus puntos ni, con hoja cerrada, lo que no has enseñado. Lo supone con `sets.json`, que se genera con `node scripts/combates-sets.mjs` cuando cambian los sets de `datos/sets.js`.
 - `node scripts/ia-niveles.mjs --a campeon --b dificil` enfrenta dos niveles. El 22-12-2026, Campeón ganaba el 64 % a Difícil (402 de 630) y el 81 % a Fácil (65 de 80).
 - El daño estimado y quién va antes son solo del panel de OBS (`panel.js`). Combates no los enseña ni los envía.
+
+## Idiomas de Combates
+
+- Los textos están en `juego/combates-<idioma>.json`. Dentro de `#arena` mandan sobre el diccionario general. Los nombres y descripciones salen de `juego/nombres-<idioma>.json`.
+- En el código, `T` con una plantilla traduce una frase con huecos y `nom(clase, nombre)` da el nombre. Un texto suelto se traduce solo si está en el diccionario.
+- Lo que lleva `data-nt` queda como está: apodos, nombres de equipos y las partes que aún son solo en español (narración, combate guiado, ayudas, editor, perfil, amigos, Top 100 y en vivo).
+- `node combates/navegador-idiomas.mjs` juega en los ocho idiomas y busca restos de español, cortes y desbordes.
