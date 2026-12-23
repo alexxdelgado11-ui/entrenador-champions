@@ -83,7 +83,7 @@ const pruebas={
  },
  async hueco(ancho){const p=await abre(ancho,'#equipo',{teams:[{...EQ,mons:mons.slice(0,4)}]});await p.waitForSelector('#q-a');await p.arrastra('#eq2 .six>.pk',0,4);assert.deepEqual((await guardados(p)).map(x=>x.s),rota(S.slice(0,4),0,3));return p},
  async caja(ancho){
-  const p=await abre(ancho,'#equipo'),q='#slotsCaja>button',lee=async()=>(await guardados(p)).map(x=>x.s);await p.waitForSelector('#cajaActual');await p.evaluate(()=>document.querySelector('#cajaActual').click());await p.waitForSelector(q);
+  const p=await abre(ancho,'#equipo'),q='#slotsCaja>button',lee=async()=>(await guardados(p)).map(x=>x.s);await p.waitForSelector('#cajaActual',{state:'attached'});await p.evaluate(()=>document.querySelector('#cajaActual').click());await p.waitForSelector(q);
   await p.arrastra(q,0,2,{foto:'caja'});await p.arrastra(q,2,0);await comun(p,q,lee);await p.toca(q,1);assert.equal(await p.locator(q).nth(1).getAttribute('aria-pressed'),'true');assert(await p.evaluate(()=>document.querySelector('#dlg').open));return p
  },
  // Entre el equipo y la caja, en los dos sentidos, con deshacer y con los que no pueden entrar.
@@ -99,7 +99,7 @@ const pruebas={
    if(foto&&process.env.CAPTURAS)await p.screenshot({path:path.join(process.env.CAPTURAS,foto+'-'+ancho+'.png')});
    p.movil?await p.toque('touchEnd'):await p.mouse.up();await p.waitForTimeout(330)};
   const deshaz=async()=>{await p.locator('#avisoCaja [data-deshacer]').click();await p.waitForTimeout(100)};
-  await p.waitForSelector('#cajaActual');await p.evaluate(()=>document.querySelector('#cajaActual').click());await p.waitForSelector(q1);const C=[P0,P1,S[2]],cambio=(l,i,v)=>l.map((x,j)=>j===i?v:x);
+  await p.waitForSelector('#cajaActual',{state:'attached'});await p.evaluate(()=>document.querySelector('#cajaActual').click());await p.waitForSelector(q1);const C=[P0,P1,S[2]],cambio=(l,i,v)=>l.map((x,j)=>j===i?v:x);
   await lleva(q1,0,q2,5,{foto:'cruce-a-equipo'});await ES(cambio(S,5,P0),cambio(C,0,S[5]),'caja → equipo ocupado: se cambian');await deshaz();await ES(S,C,'deshacer');
   await lleva(q2,1,q1,8,{foto:'cruce-a-caja'});const E1=S.filter((_,i)=>i!==1);await ES(E1,[...C,null,null,null,null,null,S[1]],'equipo → hueco: se muda');
   await lleva(q1,0,q2,5);await ES([...E1,P0],[null,...C.slice(1),null,null,null,null,null,S[1]],'caja → puesto libre');await deshaz();
