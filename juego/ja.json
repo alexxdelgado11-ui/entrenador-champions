@@ -5552,5 +5552,7 @@
  "Ningún rival de la lista se llama así.": "その名前の相手はリストにいません。",
  "Encadenado siempre da {}.": "スキルリンクは必ず{}回。",
  "Sin clima": "天候なし",
- "Parálisis": "まひ"
+ "Parálisis": "まひ",
+ "Texto o enlace de Showdown, Pokepaste o VR Pastes": "Showdown・Pokepaste・VR Pastesのテキストかリンク",
+ "Ese equipo no existe, es privado o tiene contraseña. Copia el enlace completo, con su clave.": "そのチームは存在しないか、非公開か、パスワード付きです。キーを含むリンク全体をコピーしてください。"
 }

@@ -5552,5 +5552,7 @@
  "Ningún rival de la lista se llama así.": "목록에 그런 이름의 상대가 없습니다.",
  "Encadenado siempre da {}.": "스킬링크는 항상 {}회.",
  "Sin clima": "날씨 없음",
- "Parálisis": "마비"
+ "Parálisis": "마비",
+ "Texto o enlace de Showdown, Pokepaste o VR Pastes": "Showdown, Pokepaste, VR Pastes 텍스트 또는 링크",
+ "Ese equipo no existe, es privado o tiene contraseña. Copia el enlace completo, con su clave.": "그 팀은 없거나 비공개이거나 비밀번호가 있습니다. 키를 포함한 전체 링크를 복사하세요."
 }
