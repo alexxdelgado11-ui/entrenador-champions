@@ -852,5 +852,11 @@
  "{} acumula reservas ({}).": "{} accumula scorte ({}).",
  "Importado": "Importata",
  "Equipo de la página": "Squadra del sito",
- "Simple": "Disinvoltura"
+ "Simple": "Disinvoltura",
+ "{} revive.": "{} torna in vita.",
+ "Revive a {}": "Rianima {}",
+ "Elige a quién revivir.": "Scegli chi rianimare.",
+ "Elige a quién revivir": "Scegli chi rianimare",
+ "¿Confirmas a quién revives?": "Confermi chi rianimare?",
+ "Toca un debilitado": "Tocca un Pokémon KO"
 }

@@ -852,5 +852,11 @@
  "{} acumula reservas ({}).": "{} fait des réserves ({}).",
  "Importado": "Importée",
  "Equipo de la página": "Équipe du site",
- "Simple": "Simple"
+ "Simple": "Simple",
+ "{} revive.": "{} est réanimé.",
+ "Revive a {}": "Réanime {}",
+ "Elige a quién revivir.": "Choisis qui réanimer.",
+ "Elige a quién revivir": "Choisis qui réanimer",
+ "¿Confirmas a quién revives?": "Confirmer la réanimation ?",
+ "Toca un debilitado": "Touche un Pokémon K.O."
 }

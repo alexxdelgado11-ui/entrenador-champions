@@ -852,5 +852,11 @@
  "{} acumula reservas ({}).": "{}は力をたくわえた（{}）。",
  "Importado": "読み込んだチーム",
  "Equipo de la página": "サイトのチーム",
- "Simple": "たんじゅん"
+ "Simple": "たんじゅん",
+ "{} revive.": "{}は復活した。",
+ "Revive a {}": "{}を復活させる",
+ "Elige a quién revivir.": "復活させるポケモンを選んでください。",
+ "Elige a quién revivir": "復活させるポケモンを選ぶ",
+ "¿Confirmas a quién revives?": "このポケモンを復活させる？",
+ "Toca un debilitado": "ひんしのポケモンをタップ"
 }

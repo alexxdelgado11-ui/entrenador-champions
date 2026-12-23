@@ -375,6 +375,10 @@ function traducir(g, lineas, fotos) {
         break
       }
       case '-heal': {
+        if (causa === 'revivalblessing') {
+          de(a, 'cura', nombre(a) + ' revive', psDe((secreta || p)[2]))
+          break
+        }
         const por = origen && causa !== 'drain' ? ' por ' + nombreEfecto(origen) : ''
         de(a, 'cura', nombre(a) + ' recupera PS' + por, psDe((secreta || p)[2]))
         break
@@ -755,9 +759,17 @@ const recordar = (g) => ({
 function faltan(g, l) {
   const r = g.peticiones?.[l]
   if (g.fase !== 'relevo' || !r?.forceSwitch) return []
+  const revive = reviven(g, l)
   // Si caen los dos y solo queda una reserva, solo se rellena un puesto.
-  return r.forceSwitch.map((f, i) => (f ? i : -1)).filter((i) => i >= 0).slice(0, banco(g, l).length)
+  const entran = [0, 1].filter((i) => r.forceSwitch[i] && !revive.includes(i)).slice(0, banco(g, l).length)
+  return [0, 1].filter((i) => entran.includes(i) || (revive.includes(i) && caidos(g, l).length))
 }
+// Puestos que han usado Plegaria Vital: Showdown lo pide como un relevo, pero se elige a un debilitado y nadie cambia de sitio.
+const reviven = (g, l) => {
+  const r = g.peticiones?.[l]
+  return g.fase === 'relevo' && r?.forceSwitch ? [0, 1].filter((i) => r.forceSwitch[i] && r.side.pokemon[i]?.reviving) : []
+}
+const caidos = (g, l) => (g.lados[l].elegidos || []).filter((i) => !g.lados[l].equipo[i].ps)
 const banco = (g, l) => {
   const s = g.lados[l]
   return (s.elegidos || []).filter((i) => s.equipo[i].ps > 0 && !s.campo.includes(i))
@@ -816,7 +828,8 @@ function aTexto(g, lado, orden) {
     }
     exigir(a && typeof a === 'object', g.fase === 'relevo' ? 'Elige una reserva para el puesto ' + (i + 1) : 'Falta una acción')
     if (a.cambio !== undefined) {
-      exigir(Number.isInteger(a.cambio) && banco(g, lado).includes(a.cambio) && !usados.has(a.cambio), 'Reserva no válida o repetida')
+      const valen = reviven(g, lado).includes(i) ? caidos(g, lado) : banco(g, lado)
+      exigir(Number.isInteger(a.cambio) && valen.includes(a.cambio) && !usados.has(a.cambio), 'Reserva no válida o repetida')
       usados.add(a.cambio)
       return 'switch ' + pos(a.cambio)
     }
@@ -890,7 +903,7 @@ export function reloj(g, ahora) {
   if (g.fin <= g.limite) {
     const puntos = g.lados.map((s) => vivos(s).reduce((t, i) => t + 10 + (s.equipo[i].max ? s.equipo[i].ps / s.equipo[i].max : 1), 0))
     if (puntos[0] !== puntos[1]) ganador = puntos[0] > puntos[1] ? 0 : 1
-  } else if (g.pendientes.some(Boolean)) ganador = g.pendientes[0] ? 0 : 1
+  } else if (g.pendientes.some(Boolean) && !g.pendientes.every(Boolean)) ganador = g.pendientes[0] ? 0 : 1
   sinJugar(g)
   resultado(g, ganador, 'Tiempo agotado', ahora)
   return true
@@ -943,6 +956,14 @@ export function decidir(g, lado, version, orden, ahora) {
 // Medio: además mira el turno entero. Difícil: cuenta con tus respuestas y hace cambios. Campeón: daño exacto del motor contra todo lo que puedes hacer (campeon.mjs).
 const ESTRATEGIA = { medio: 'dificil', dificil: 'campeon', campeon: 'campeon' }
 export function ia(g, lado, nivel = g.reglas.dificultad) {
+  if (reviven(g, lado).length) {
+    // Con Plegaria Vital vuelve el debilitado con mejores estadísticas.
+    const suma = (i) => g.lados[lado].equipo[i].stats.reduce((a, b) => a + b, 0)
+    const libres = { true: caidos(g, lado).sort((a, b) => suma(b) - suma(a)), false: banco(g, lado) }
+    const orden = [0, 1].map((i) => (faltan(g, lado).includes(i) ? { cambio: libres[reviven(g, lado).includes(i)].shift() } : null))
+    orden.ia = true
+    return orden
+  }
   if (ESTRATEGIA[nivel]) {
     let orden
     if (nivel === 'campeon')
@@ -1077,7 +1098,7 @@ export function vista(g, yo = -1) {
         puestos,
         usada: s.usada,
         cond: s.cond,
-        ...(propio ? { elegidos: s.elegidos || [], banco: banco(g, l), faltan: faltan(g, l), espera: g.pendientes[l] === 'espera' } : {}),
+        ...(propio ? { elegidos: s.elegidos || [], banco: banco(g, l), faltan: faltan(g, l), reviven: reviven(g, l), caidos: caidos(g, l), espera: g.pendientes[l] === 'espera' } : {}),
         equipo: s.equipo.map((y, i) => {
           const x = propio ? y : { ...y, ...enCampo(i) }
           const ots = propio || reglas.hoja === 'OTS',
