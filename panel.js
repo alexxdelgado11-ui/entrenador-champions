@@ -498,10 +498,20 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
  const PRO=/^(protect|detect|spikyshield|kingsshield|banefulbunker|silktrap|burningbulwark|obstruct|endure)$/,LLAMA=/^(copycat|metronome|sleeptalk|mefirst|assist|naturepower)$/;
  const protege=(r,k)=>{if(PRO.test(k)){const t=E.turno||0;if(r.pro!==t){r.proN=r.pro===t-1?(r.proN||1)+1:1;r.pro=t}}};
  const aprende=(r,k)=>{if(!r.vistos.includes(k)&&r.vistos.length<4)r.vistos.push(k)};
+ // Los ataques de dos turnos (Golpe Fantasma) y los que se repiten solos (Enfado) solo gastan un PP al empezar, aunque el juego los vuelva a nombrar.
+ // Si el turno anterior falló o se lo pararon, o Enfado va por el tercero, no se sabe si ha vuelto a empezar: ppD
+ const DOS_T=/^(solarbeam|solarblade|fly|dig|dive|bounce|phantomforce|shadowforce|skyattack|skullbash|razorwind|geomancy|freezeshock|iceburn)$/,REPITE={outrage:3,petaldance:3,thrash:3,ragingfury:3,uproar:3,rollout:5,iceball:5};
+ function sigueSolo(i,k){
+  const r=de(1)[i],f=fx(r),t=E.turno||0,a=f.sigue,max=DOS_T.test(k)?/^solar/.test(k)&&clima()==='Sun'?1:2:REPITE[k]||1;
+  if(a?.k===k&&a.t===t-1&&a.n<a.max){
+   f.sigue={...a,t,n:a.n+1};const e=E.reg?.ev.findLast(e=>e.q==='m'&&e.w===WQ(1,i)&&e.k===k&&e.t===t-1);if(e?.f||e?.x||REPITE[k]===3&&k!=='uproar'&&a.n>1)r.ppD=1;return true}
+  f.sigue=max>1?{k,t,n:1,max}:null;return false
+ }
  // PP gastados por el rival. Presión gasta uno más si el movimiento va contra quien la tiene. ppD: puede faltar algún uso por contar
  let PPS=null;
  function gastaPP(n,i,k){
-  if(!n)return;const r=de(1)[i],t=PPS?.[k]?.[1]??(D.moves[k].c==='-'?0:amplio(k)?2:1),l=vivos(0),p=l.filter(j=>habilidad(0,j)[0]==='pressure').length;
+  if(!n)return;const r=de(1)[i],ya=k+'.'+(E.turno||0);if(r.ppT===ya)return;r.ppT=ya;   // el mismo uso, leído por «se está protegiendo» y por «ha usado»
+  if(sigueSolo(i,k))return;const t=PPS?.[k]?.[1]??(D.moves[k].c==='-'?0:amplio(k)?2:1),l=vivos(0),p=l.filter(j=>habilidad(0,j)[0]==='pressure').length;
   let v=1;if(t===2||k==='expandingforce'&&amplio(k))v+=p;else if(t===1&&p){if(p===l.length)v++;else r.ppD=1}
   (r.pp??={})[k]=(r.pp[k]||0)+v
  }
@@ -1117,11 +1127,13 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
   const q=de(1-n)[j],ps=Math.max(1,Math.floor(g.ps*q.ps/100+1e-6));if(!g.h||UNA_VEZ.test(m)||g.h*8<ps)return null;
   const z=contexto(n,i,j,m),phys=D.moves[m].c==='P',ia=ataca(m),id=contra(m),cv=h=>h==='contrary'?-1:1,[ha]=habilidad(n,i),[hd]=habilidad(1-n,j);
   const sa=((TRAS[m]||(/^(electroshot|meteorbeam)$/.test(m)?SUYO[m]:[]))[ia-1]||0)*cv(ha),ba=BAJA[m],sd=ba?.[0]===id&&!(FIRMES.includes(hd)&&hd!=='contrary')&&z.y.i!=='clearamulet'?-ba[1]*cv(hd):0;
-  const baya=/^(occa|passho|wacan|rindo|yache|chople|kebia|shuca|coba|payapa|tanga|charti|kasib|haban|colbur|babiri|chilan|roseli)berry$/.test(z.y.i),lleno=q.ps>99.5&&/^(multiscale|shadowshield)$/.test(hd),otro=sa||sd||baya||lleno||z.f.B.disfraz;
+  const baya=/^(occa|passho|wacan|rindo|yache|chople|kebia|shuca|coba|payapa|tanga|charti|kasib|haban|colbur|babiri|chilan|roseli)berry$/.test(z.y.i),lleno=q.ps>99.5&&/^(multiscale|shadowshield)$/.test(hd),
+   // Desarme pierde el ×1,5 en cuanto le quita el objeto. Firmeza, Armadura Frágil e Hidrorrefuerzo le cambian la Defensa con cada golpe
+   quita=m==='knockoff'&&!!z.y.i&&hd!=='stickyhold'&&!D.mons.some(x=>x.st===z.y.i),sg_=id!==2?0:hd==='stamina'?1:hd==='weakarmor'&&phys?-1:hd==='watercompaction'&&tipoMov(m)==='Water'?2:0,otro=sa||sd||sg_||baya||quita||lleno||z.f.B.disfraz;
   const paso=(l,k,v)=>{const b=[...(l||[0,0,0,0,0,0])];b[k]=Math.max(-6,Math.min(6,b[k]+v));return b};let lo=g.l,hi=g.h;
   for(let v=2;v<4;v++){
-   let a=g;if(otro){const {sg,...F}=z.f,B=F.B;a=golpe(z.x,baya?{...z.y,i:''}:z.y,m,{...F,rango:1,dos:vivos(1-n).length>1,[B.rf||B.lz||B.av?'uno':'sg']:sg,A:sa?{...F.A,bo:paso(F.A.bo,ia,sa*(v-1))}:F.A,B:{...B,...(sd?{bo:paso(B.bo,id,sd*(v-1))}:{}),...(lleno?{hp:50}:{}),disfraz:0}});if(!a)return null}
-   lo+=a.l;hi+=a.h;if(hi>=ps)return {n:v,s:lo>=ps}}
+   let a=g;if(otro){const {sg,...F}=z.f,B=F.B;a=golpe(z.x,baya||quita?{...z.y,i:''}:z.y,m,{...F,rango:1,dos:vivos(1-n).length>1,[B.rf||B.lz||B.av?'uno':'sg']:sg,A:sa?{...F.A,bo:paso(F.A.bo,ia,sa*(v-1))}:F.A,B:{...B,...(sd||sg_?{bo:paso(B.bo,id,(sd+sg_)*(v-1))}:{}),...(lleno?{hp:50}:{}),disfraz:0}});if(!a)return null}
+   lo+=a.l;hi+=a.h;if(hi>=ps)return {n:v,s:lo>=ps&&!(sg_&&g.golpes)}}
   return null
  }
  // Lo que solo cambia con la situación se calcula una vez y se guarda, para no repetirlo en cada foto

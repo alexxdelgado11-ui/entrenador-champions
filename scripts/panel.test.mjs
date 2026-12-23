@@ -256,3 +256,15 @@ test('10. la URL solo lleva lo que cambia, y cada bloque se apaga por separado',
  const c=nuevo([FAR,INC],[LAT,GRI]);c.turno('¡Incineroar ha usado Sorpresa!','');for(const [k,cl] of [['ley','pa-ley'],['riv','class="pa-riv'],['yo','class="pa-m"'],['orden','pa-orden'],['jugada','pa-jug'],['resumen','pa-res'],['refuerzo','class="pa-ref'],['seis','pa-seis']]){assert(c.p.escena().includes(cl),k+' encendido');c.p.ver(k,0);assert(!c.p.escena().includes(cl),k+' apagado');c.p.ver(k,1)}
  const h=c.p.ejemplo();for(const x of ['pa-seis','pa-mias','pa-res','pa-g','pa-mg'])assert(h.includes(x),'el ejemplo enseña '+x);assert.equal(c.E.turno,2,'y no toca el combate')
 });
+test('5. los golpes siguientes: Desarme sin el ×1,5, Firmeza sube la Defensa y Armadura Frágil la baja',()=>{
+ const dos=(riv,k,o)=>{const c=nuevo([FAR,INC],[[riv,100],GRI]),i=c.E.yo.findIndex(r=>r.s==='Incineroar'),r=c.E.riv.find(r=>r.s===riv),j=c.E.riv.indexOf(r);Object.assign(r,o);const g=c.p.dano(0,i,j,k);return {c,i,j,r,g,q:x=>{r.ps=x/g.ps*100+.001;return c.p.cuantos(0,i,j,k,g)}}};
+ let d=dos('Rillaboom','knockoff',{i:'sitrusberry'}),sin=ctx.golpe({...d.c.p.set(0,d.i)},{...d.c.p.set(1,d.j),i:''},'knockoff',{A:{hp:100,mg:0},B:{hp:100,mg:0}});assert(d.g.h>sin.h*1.4);
+ assert(!d.q(Math.min(d.g.ps-1,2*d.g.l))?.s,'dos veces el primer golpe no es seguro');d=dos('Dondozo','knockoff',{i:'leftovers'});sin=ctx.golpe({...d.c.p.set(0,d.i)},{...d.c.p.set(1,d.j),i:''},'knockoff',{A:{hp:100,mg:0},B:{hp:100,mg:0}});assert.equal(d.q(d.g.h+sin.h-1).n,2);assert.equal(d.q(d.g.h+sin.h+2).n,3,'el segundo ya no lleva el ×1,5');
+ d=dos('Archaludon','throatchop',{a:'stamina'});assert(!(d.q(2*d.g.l)?.n===2&&d.q(2*d.g.l).s),'con Firmeza el segundo quita menos');
+ d=dos('Armarouge','throatchop',{a:'weakarmor'});const e=dos('Armarouge','throatchop',{a:'flashfire'}),x=Math.min(d.g.ps-1,2*d.g.h+2);if(2*d.g.h+2<d.g.ps){assert.equal(d.q(x)?.n,2);assert.notEqual(e.q(x)?.n,2)}
+});
+test('9. PP: un ataque de dos turnos o que se repite solo gasta uno, y al volver a empezar, otro',()=>{
+ for(const [s,m,k,n,gasta] of [['Dragapult','Golpe Fantasma','phantomforce',2,1],['Dragapult','Golpe Fantasma','phantomforce',4,2],['Salamence','Enfado','outrage',2,1],['Latias','Psíquico','psychic',3,3]]){
+  assert(ctx.P[s].m.includes(ctx.D.mk.indexOf(k)),s+' aprende '+m);const c=nuevo([FAR,INC],[[s,100],GRI]);for(let t=0;t<n;t++)c.turno(`¡El ${s} rival ha usado ${m}!`,'','¡El Grimmsnarl rival ha usado Reflejo!','');assert.equal(c.E.riv.find(r=>r.s===s).pp[k],gasta,m+' '+n)}
+ const c=nuevo([FAR,INC],[LAT,GRI]);c.turno('¡El Latias rival se está protegiendo!','','¡El Latias rival ha usado Protección!','');assert.equal(c.E.riv.find(r=>r.s==='Latias').pp.protect,1,'el mismo uso leído de dos formas')
+});
