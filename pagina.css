@@ -1566,23 +1566,23 @@ input::placeholder,textarea::placeholder{color:var(--mut);opacity:1}
 #pa .pa-mias .gas{opacity:.75}
 #pa .pa-mias .gas>span{text-decoration:line-through}
 #pa .pa-mias [class^=pa-st-]{padding:0 6px;border-radius:7px;font-size:max(15px,var(--t13));font-weight:700;background:var(--pa-f)}
-/* Turno anterior: donde sale «Saca a», debajo de las placas del rival y encima de «Info Pokémon» (385). Nunca a la vez */
+/* Turno anterior: donde sale «Saca a», debajo de las placas del rival y encima de «Tiempo de turno» (365). Nunca a la vez */
 #pa .pa-res{display:block;position:absolute;right:60px;top:210px;width:450px;box-sizing:border-box;padding:3px 10px 5px;border-radius:14px;background:var(--pa-f)}
 #pa .pa-res h4{margin:0;font-size:16px;line-height:20px;color:var(--yo)}
-#pa .pa-res p{display:flex;align-items:center;gap:4px;height:26px;margin:0;font-size:17px;white-space:nowrap;color:#fff}
+#pa .pa-res p{display:flex;align-items:center;gap:4px;height:24px;margin:0;font-size:17px;white-space:nowrap;color:#fff}
 #pa .pa-res p>.pa-ic:first-child{border-radius:8px;background:rgb(120 84 240/.42)}
 #pa .pa-res p.el>.pa-ic:first-child{background:rgb(255 50 128/.38)}
-#pa .pa-res .pa-ic{width:32px;height:26px}
+#pa .pa-res .pa-ic{width:32px;height:24px}
 #pa .pa-res .ti{width:19px;height:19px}
 #pa .pa-res .x{min-width:0;overflow:hidden;text-overflow:ellipsis}
 #pa .pa-res b{font-size:16px;font-variant-numeric:tabular-nums}
 #pa .pa-res small{font-size:max(15px,var(--t13));color:#eadff5}
 #pa .pa-res u,#pa .pa-mg i{padding:0 6px;border-radius:6px;font-size:max(14px,var(--t13));font-weight:700;line-height:19px;text-decoration:none;text-shadow:none;background:linear-gradient(90deg,#b04dff,#ff5fa8)}
 /* Marcador: encima del turno anterior */
-#pa .pa-marc{position:absolute;right:60px;top:210px;display:flex;align-items:center;gap:9px;height:29px;padding:0 10px;box-sizing:border-box;border-radius:10px;background:var(--pa-f);font-size:17px;white-space:nowrap}
+#pa .pa-marc{position:absolute;right:60px;top:205px;display:flex;align-items:center;gap:9px;height:29px;padding:0 10px;box-sizing:border-box;border-radius:10px;background:var(--pa-f);font-size:17px;white-space:nowrap}
 #pa .pa-marc .g{color:var(--lima)}
 #pa .pa-marc .p{color:var(--rojo)}
-#pa .pa-res:has(+.pa-marc){top:242px}
+#pa .pa-res:has(+.pa-marc){top:236px}
 #pa.solo-marca .pa-marc{left:0;right:auto;top:0}
 #pa .pa-riv{position:absolute;left:14px;top:106px;width:430px;display:grid;gap:4px}
 #pa .pa-yo{position:absolute;left:14px;top:438px;width:430px;display:grid;gap:4px}
