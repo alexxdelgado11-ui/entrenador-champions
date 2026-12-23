@@ -217,6 +217,7 @@
  #almacen[data-panel=fondo] #detalleCaja{left:50%;top:0;max-height:none;border-radius:24px 0 0 24px}
  #almacen[data-panel=fondo] .cuerpoFicha{flex:1}
  #almacen[data-panel=fondo] #vistaCaja{padding-right:50%}
+ #almacen[data-panel=fondo] #casillasCaja{grid-template-columns:repeat(5,minmax(0,1fr))}
 }
 @media(prefers-reduced-motion:reduce){#detalleCaja{animation:none!important}}
 
