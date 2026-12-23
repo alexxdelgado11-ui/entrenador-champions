@@ -5487,5 +5487,7 @@
  "No se ha podido leer la imagen": "無法讀取圖片",
  "Prueba otra vez o usa otra captura.": "請再試一次，或改用其他截圖。",
  "Capturas de equipos": "隊伍截圖",
- "Al importar un equipo desde una imagen, la imagen se lee dentro de tu navegador. No se envía ni se guarda. El lector de texto se descarga desde jsDelivr la primera vez, que puede ver datos técnicos de tu visita, como la dirección IP.": "從圖片匯入隊伍時，圖片只在你的瀏覽器內讀取，不會傳送或儲存。文字讀取工具第一次會從 jsDelivr 下載，jsDelivr 可能會看到 IP 位址等技術資料。"
+ "Al importar un equipo desde una imagen, la imagen se lee dentro de tu navegador. No se envía ni se guarda. El lector de texto se descarga desde jsDelivr la primera vez, que puede ver datos técnicos de tu visita, como la dirección IP.": "從圖片匯入隊伍時，圖片只在你的瀏覽器內讀取，不會傳送或儲存。文字讀取工具第一次會從 jsDelivr 下載，jsDelivr 可能會看到 IP 位址等技術資料。",
+ "Esa captura es de otro equipo": "這是另一支隊伍的截圖",
+ "Sus Pokémon no son los de la captura de movimientos.": "寶可夢與招式截圖中的不同。"
 }

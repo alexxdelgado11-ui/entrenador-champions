@@ -5487,5 +5487,7 @@
  "No se ha podido leer la imagen": "Não foi possível ler a imagem",
  "Prueba otra vez o usa otra captura.": "Tente de novo ou use outra captura.",
  "Capturas de equipos": "Capturas de equipes",
- "Al importar un equipo desde una imagen, la imagen se lee dentro de tu navegador. No se envía ni se guarda. El lector de texto se descarga desde jsDelivr la primera vez, que puede ver datos técnicos de tu visita, como la dirección IP.": "Ao importar uma equipe de uma imagem, a imagem é lida dentro do seu navegador. Ela não é enviada nem guardada. O leitor de texto é baixado do jsDelivr na primeira vez, que pode ver dados técnicos da sua visita, como o endereço IP."
+ "Al importar un equipo desde una imagen, la imagen se lee dentro de tu navegador. No se envía ni se guarda. El lector de texto se descarga desde jsDelivr la primera vez, que puede ver datos técnicos de tu visita, como la dirección IP.": "Ao importar uma equipe de uma imagem, a imagem é lida dentro do seu navegador. Ela não é enviada nem guardada. O leitor de texto é baixado do jsDelivr na primeira vez, que pode ver dados técnicos da sua visita, como o endereço IP.",
+ "Esa captura es de otro equipo": "Essa captura é de outra equipe",
+ "Sus Pokémon no son los de la captura de movimientos.": "Os Pokémon não são os da captura de golpes."
 }

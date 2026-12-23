@@ -5487,5 +5487,7 @@
  "No se ha podido leer la imagen": "Das Bild konnte nicht gelesen werden",
  "Prueba otra vez o usa otra captura.": "Versuche es erneut oder nimm einen anderen Screenshot.",
  "Capturas de equipos": "Team-Screenshots",
- "Al importar un equipo desde una imagen, la imagen se lee dentro de tu navegador. No se envía ni se guarda. El lector de texto se descarga desde jsDelivr la primera vez, que puede ver datos técnicos de tu visita, como la dirección IP.": "Wenn du ein Team aus einem Bild importierst, wird das Bild in deinem Browser gelesen. Es wird weder gesendet noch gespeichert. Der Textleser wird beim ersten Mal von jsDelivr geladen, das technische Daten deines Besuchs wie die IP-Adresse sehen kann."
+ "Al importar un equipo desde una imagen, la imagen se lee dentro de tu navegador. No se envía ni se guarda. El lector de texto se descarga desde jsDelivr la primera vez, que puede ver datos técnicos de tu visita, como la dirección IP.": "Wenn du ein Team aus einem Bild importierst, wird das Bild in deinem Browser gelesen. Es wird weder gesendet noch gespeichert. Der Textleser wird beim ersten Mal von jsDelivr geladen, das technische Daten deines Besuchs wie die IP-Adresse sehen kann.",
+ "Esa captura es de otro equipo": "Dieser Screenshot gehört zu einem anderen Team",
+ "Sus Pokémon no son los de la captura de movimientos.": "Die Pokémon stimmen nicht mit dem Attacken-Screenshot überein."
 }

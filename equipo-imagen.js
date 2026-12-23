@@ -1,7 +1,7 @@
 // Importar un equipo desde una captura: elegir la imagen, leerla y revisar lo leído antes de guardar. La imagen no sale del navegador.
 const ImagenEquipo=(()=>{
  const IDIOMAS=[['','Automático'],['es','Español'],['en','English'],['fr','Français'],['de','Deutsch'],['it','Italiano'],['ja','日本語'],['ko','한국어'],['zh-TW','中文']];
- const FALLO={imagen:['No se puede abrir esa imagen','Prueba con una captura en PNG o JPG.'],sinequipo:['No veo un equipo en esa imagen','Tiene que verse la pantalla con las seis fichas moradas. Si está muy recortada, prueba con la captura entera.'],solostats:['Falta la pestaña de movimientos','Esa captura es la de estadísticas. Añade también la de «Movimientos y más».'],sinstats:['Esa no es la pestaña de estadísticas','Elige la captura donde se ven los puntos de cada Pokémon.'],pequena:['La imagen es demasiado pequeña','No se distinguen las letras. Usa la captura original, sin reducirla.'],borrosa:['La imagen se ve borrosa','No se distinguen las letras. Usa la captura original o elige el idioma a mano.'],red:['No se ha podido cargar el lector','Hace falta internet la primera vez. Prueba otra vez.']};
+ const FALLO={imagen:['No se puede abrir esa imagen','Prueba con una captura en PNG o JPG.'],sinequipo:['No veo un equipo en esa imagen','Tiene que verse la pantalla con las seis fichas moradas. Si está muy recortada, prueba con la captura entera.'],solostats:['Falta la pestaña de movimientos','Esa captura es la de estadísticas. Añade también la de «Movimientos y más».'],sinstats:['Esa no es la pestaña de estadísticas','Elige la captura donde se ven los puntos de cada Pokémon.'],otro:['Esa captura es de otro equipo','Sus Pokémon no son los de la captura de movimientos.'],pequena:['La imagen es demasiado pequeña','No se distinguen las letras. Usa la captura original, sin reducirla.'],borrosa:['La imagen se ve borrosa','No se distinguen las letras. Usa la captura original o elige el idioma a mano.'],red:['No se ha podido cargar el lector','Hace falta internet la primera vez. Prueba otra vez.']};
  // Un dibujo de cada pestaña, para saber cuál es cuál
  const ejemplo=st=>`<svg viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" rx="6" fill="#fbe9c6"/><rect x="50" y="8" width="60" height="7" rx="3.500" fill="#98a0dc"/><rect x="${st?80:50}" y="8" width="30" height="7" rx="3.500" fill="#a5db1d"/>${[0,1,2,3,4,5].map(n=>{const x=16+n%2*66,y=21+(n>>1)*22;return `<g transform="translate(${x} ${y})"><rect width="62" height="19" rx="2.500" fill="#7d69be"/><rect width="36" height="5.500" rx="2" fill="#5b49a8"/><circle cx="4" cy="3" r="2.500" fill="#f5b04a"/><rect x="9" y="2" width="15" height="1.800" fill="#fff"/>${st?[0,1,2].map(k=>`<g fill="#fff"><rect x="4" y="${7.5+k*3.6}" width="10" height="1.500"/><rect x="33" y="${7.5+k*3.6}" width="10" height="1.500"/></g><rect x="19" y="${7.5+k*3.6}" width="9" height="1.500" fill="#f09020"/><rect x="48" y="${7.5+k*3.6}" width="9" height="1.500" fill="#f09020"/>`).join(''):`<g fill="#fff"><rect x="9" y="8" width="13" height="1.600"/><rect x="9" y="12.500" width="16" height="1.600"/>${[0,1,2,3].map(k=>`<rect x="43" y="${2.4+k*4.1}" width="14" height="1.600"/>`).join('')}</g>${[0,1,2,3].map(k=>`<rect x="38.500" y="${1.9+k*4.1}" width="2.600" height="2.600" rx=".6" fill="${['#e62829','#3fa129','#2980ef','#ff8000'][k]}"/>`).join('')}`}</g>`}).join('')}</svg>`;
 
@@ -11,7 +11,7 @@ const ImagenEquipo=(()=>{
   // Al cerrar se para la lectura y se suelta la memoria del lector. El editor de puntos usa el mismo cuadro: ese cierre no cuenta
   const cierra=()=>{if(enEditor){enEditor=false;pinta();d.scrollTop=alto;return}vivo=false;control?.abort();sueltaLetras();d.removeEventListener('close',cierra);document.removeEventListener('paste',pega);imagenes=[];E=null};
   const sueltaLetras=()=>{for(const w of Object.values(letras))w.then(w=>w.terminate()).catch(()=>{});letras={}};
-  const pega=e=>{if(!d.open||!vivo||control)return;const f=[...e.clipboardData?.files||[]].filter(f=>f.type.startsWith('image/'));if(f.length){e.preventDefault();recibe(f)}};
+  const pega=e=>{if(!d.open||!vivo||control||enEditor)return;const f=[...e.clipboardData?.files||[]].filter(f=>f.type.startsWith('image/'));if(f.length){e.preventDefault();recibe(f)}};
   d.addEventListener('close',cierra);document.addEventListener('paste',pega);
   const muestra=html=>{z.innerHTML=html;if(!d.open)d.showModal()};
   const cab=(t,extra='')=>`<div class="hd"><div class="row"><h3 class="x">${t}</h3>${extra}<button id="im-c">Cerrar</button></div></div>`;
@@ -47,11 +47,13 @@ const ImagenEquipo=(()=>{
   // Con la captura de movimientos ya leída, la que se añade solo puede ser la otra pestaña
   async function recibe(f){
    const nuevas=[];try{for(const x of f.slice(0,2))nuevas.push(await ImagenLector.abre(x))}catch{return E?(K.toast(FALLO.imagen[0]),pinta()):inicio(FALLO.imagen)}
-   if(!vivo)return;imagenes=[...imagenes,...nuevas].slice(-2);E?lee(nuevas,E):lee(imagenes)
+   if(!vivo)return;E?lee(nuevas,E):lee([...imagenes,...nuevas].slice(-2))
   }
 
   // ---------- 2. Leer ----------
+  // Si se cancela o falla con un equipo ya en revisión, se vuelve a él tal como estaba
   async function lee(im,previo=null){
+   const guardada=E;if(!previo)E=null;
    const c=control=new AbortController,m=document.createElement('canvas'),q=Math.min(1,560/im[0].width);m.width=im[0].width*q;m.height=im[0].height*q;m.getContext('2d').drawImage(im[0],0,0,m.width,m.height);
    muestra(`${cab('Leyendo el equipo')}<div class="impIm leeIm"><p id="im-t" role="status">Preparando el lector…</p><progress id="im-p" max="100" value="3"></progress><small>La primera vez se descarga el lector y tarda un poco más.</small><button id="im-n">Cancelar</button></div>`);
    m.setAttribute('aria-hidden','true');$('.leeIm',z).prepend(m);$('#im-c').onclick=()=>d.close();$('#im-n').onclick=()=>c.abort();
@@ -61,15 +63,17 @@ const ImagenEquipo=(()=>{
     const datos=await nombres();c.signal.throwIfAborted();
     const r=await ImagenLector.equipo({imagenes:im,I:datos,texto,idioma:previo?previo.idioma:idioma||null,avisa:paso,señal:c.signal,previas:previo?.fichas});
     if(!vivo)return;
-    if(previo){r.fichas.forEach((f,i)=>{if(f.stats)ponPuntos(previo.fichas[i],f)});previo.stats=r.stats;previo.hayStats=true;previo.id||=r.id}
-    else{E={...r,id:K.limpiaId(K.codigo)||r.id,idLeido:!K.codigo&&!!r.id};E.fichas.forEach(f=>{f.ok={};if(f.stats)ponPuntos(f,f)})}
+    if(previo){if(!r.fichas.some(f=>f.stats))throw Error('otro');r.fichas.forEach((f,i)=>{if(f.stats)ponPuntos(previo.fichas[i],f)});previo.stats=r.stats;previo.hayStats=true;previo.id||=r.id}
+    else{if(r.hayStats&&!r.fichas.some(f=>f.stats)){r.hayStats=false;r.stats=null;K.toast(FALLO.otro[0])}E={...r,id:K.limpiaId(K.codigo)||r.id,idLeido:!K.codigo&&!!r.id};E.fichas.forEach(f=>{f.ok={};if(f.stats)ponPuntos(f,f)})}
     if(!E.fichas.some(f=>f.s)){E=null;error=FALLO.borrosa}
+    else imagenes=[...new Set([E.movs.c,E.stats?.c])].filter(Boolean)
    }catch(e){if(!vivo)return;if(!c.signal.aborted){if(!FALLO[e?.message])console.error(e);error=FALLO[e?.message]||['No se ha podido leer la imagen','Prueba otra vez o usa otra captura.']}}
    finally{if(control===c)control=null}
-   if(!vivo)return;if(E){if(error)K.toast(error[0]);pinta()}else{if(!error)imagenes=[];else if(error!==FALLO.solostats&&error!==FALLO.red)imagenes=[];inicio(error)}
+   if(!vivo)return;if(!E&&guardada){E=guardada;idioma=E.idioma}
+   if(E){if(error)K.toast(error[0]);pinta()}else{imagenes=error===FALLO.solostats?im:[];inicio(error)}
   }
   // p y n quedan en la ficha; las dudas de los puntos se juntan en una sola
-  function ponPuntos(f,r){const q=r.puntos;f.stats=r.stats;f.p=q?.p?q.p.map(v=>v??0):null;f.n=q?.n||'';f.dudas=f.dudas.filter(k=>k!=='p'&&k!=='n');if(q?.dudas.some(k=>k[0]==='p')||f.dudas.includes('stats'))f.dudas.push('p');if(q?.n&&q.dudas.includes('n'))f.dudas.push('n');f.dudas=f.dudas.filter(k=>k!=='stats')}
+  function ponPuntos(f,r){const q=r.puntos;f.stats=r.stats;f.sug=f.sug?.filter(k=>k!=='p'&&k!=='n');f.p=q?.p?q.p.map(v=>v??0):null;f.n=q?.n||'';f.dudas=f.dudas.filter(k=>k!=='p'&&k!=='n');if(q?.dudas.some(k=>k[0]==='p')||f.dudas.includes('stats'))f.dudas.push('p');if(q?.n&&q.dudas.includes('n'))f.dudas.push('n');f.dudas=f.dudas.filter(k=>k!=='stats')}
 
   // ---------- 3. Revisar ----------
   const CLAVES=['s','i','a','n','m0','m1','m2','m3','p'],valor=(f,k)=>k[0]==='m'?f.m[k[1]]:f[k];
@@ -96,8 +100,8 @@ const ImagenEquipo=(()=>{
    if($('#im-f2'))$('#im-f2').onchange=e=>{if(e.target.files[0])recibe([e.target.files[0]])};
    if($('#im-sug'))$('#im-sug').onclick=sugiere;
    $('#im-id').oninput=e=>{E.id=e.target.value;E.idLeido=false;e.target.classList.remove('duda')};
-   $('#im-l').onchange=e=>{idioma=e.target.value;E=null;lee(imagenes)};
-   $('#im-o').onclick=()=>{E=null;imagenes=[];inicio()};$('#im-g').onclick=guarda;d.scrollTop=t
+   $('#im-l').onchange=e=>{idioma=e.target.value;lee(imagenes)};
+   $('#im-o').onclick=()=>{E=null;imagenes=[];idioma='';inicio()};$('#im-g').onclick=guarda;d.scrollTop=t
   }
   const dato=(f,k,icono='')=>{const e=estado(f,k),n=NOMBRE[k]||'Movimiento';return `<button class="datoIm ${e}" data-k="${k}" aria-label="${esc(tr(n)+': '+texto1(f,k)+(e==='duda'?', '+tr('dudoso'):e==='sug'?', '+tr('sugerencia'):''))}">${icono}<span data-nt>${e==='sug'?'≈ ':''}${esc(texto1(f,k))}</span></button>`};
   const visto=(f,k)=>{f.dudas=f.dudas.filter(x=>x!==k);if(f.sug)f.sug=f.sug.filter(x=>x!==k)};
