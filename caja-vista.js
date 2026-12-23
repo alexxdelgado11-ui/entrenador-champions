@@ -52,7 +52,9 @@ const CajaVista=(()=>{
      <div id="slotsCaja"></div><div id="pistaCaja"></div>
     </aside>
     <div class="bandejaCaja">
+     <div class="fondoCaja" aria-hidden="true"></div>
      <div class="navCaja"><button aria-label="Caja anterior" id="cajaPrev">‹</button><button id="numCaja" aria-haspopup="true"></button><button aria-label="Caja siguiente" id="cajaNext">›</button></div>
+     <div class="barraCaja"><button data-barra="fondo">Fondo</button></div>
      <div id="casillasCaja" role="group" aria-label="Huecos de la caja"></div>
      <p id="leyendaCaja"></p>
     </div>
@@ -131,6 +133,89 @@ const CajaVista=(()=>{
   z.innerHTML=ficha(x,`${donde}${sin?'<p class="avisoFicha">Guardado sin set. Este es el recomendado.</p>':''}${mal?'<p class="avisoFicha">Lleva algo que no se puede usar en esta regulación. Revisa el set.</p>':''}`,
    `<button class="mas" data-hace="envia" ${t?'':'disabled'}>Enviar a mi equipo</button><button data-hace="edita">Editar set</button><button data-hace="mueve">Mover</button><button class="peligro" data-hace="quita">Quitar</button>${t?'':'<small>Necesitas un equipo activo para enviar Pokémon.</small>'}`)
  }
+ // ---------- Panel: el fondo ----------
+ // E.fondo es la prueba: se ve al momento y no se guarda hasta «Listo».
+ const fondoDe=p=>E.fondo&&p===E.fondo.p?E.fondo.f:Caja.caja(p).f;
+ function abreFondo(){
+  const f=Caja.caja(E.pag).f;
+  E.fondo={p:E.pag,f:f?Caja.copia(f):null,modo:f?.i||f?.p?'fotos':'colores',mias:[]};E.act=-1;E.eq=-1;E.panel='fondo';render();
+  $('.bandejaCaja').scrollIntoView({block:'start'});$('#detalleCaja').focus({preventScroll:true});
+  CajaFondos.todasMias().then(L=>{if(E?.fondo){E.fondo.mias=L;if(E.panel==='fondo'&&L.length)pintaFondoPanel($('#detalleCaja'))}})
+ }
+ const esFoto=f=>!!(f?.i||f?.p);
+ function pintaFondoPanel(z){
+  const {esc}=K,F=E.fondo,f=F.f,alto=$('.cuerpoFicha',z)?.scrollTop||0,C=CajaFondos;
+  const muestra=(k,v,on,n,x)=>`<button data-pon="${k}" data-v="${esc(v)}" aria-pressed="${!!on}" ${n?`aria-label="${n}" title="${n}"`:''}>${x}</button>`;
+  z.innerHTML=`<div class="cabFicha cabPanel"><div class="x"><h3>Fondo de la caja ${F.p+1}</h3></div><button data-cancela aria-label="Cancelar">✕</button></div>
+  <div class="cuerpoFicha"><div class="pestCaja" role="group" aria-label="Tipo de fondo"><button data-modo="colores" aria-pressed="${F.modo==='colores'}">Colores</button><button data-modo="fotos" aria-pressed="${F.modo==='fotos'}">Fotos</button><button data-modo="ajustes" aria-pressed="${F.modo==='ajustes'}" ${f?'':'disabled'}>Ajustar</button></div>
+  ${F.modo==='colores'?`<div class="rejFondos col">${C.COLORES.map(([id,n,css])=>muestra('c',id,id==='original'?!f:f?.c===id,n,`<i style="background:${css||'linear-gradient(160deg,#eceaff,#c9c4f6)'}"></i>`)).join('')}</div>
+   <label class="libreCaja"><span>Otro color</span><input type="color" value="${C.esHex(f?.c)?f.c:'#7c4dff'}"></label>`
+  :F.modo==='fotos'?`<div class="rejFondos fot">${C.fotos().map((d,i)=>muestra('i',d.n,f?.i===d.n,`Foto ${i+1}`,`<i style="background:${d.k}"><img src="${d.mini}" alt="" loading="lazy" decoding="async" draggable="false" onerror="this.remove()"></i>`)).join('')}${F.mias.map(d=>muestra('p',d.id,f?.p===d.id,'Foto mía',`<i style="background:${C.esHex(d.k)?d.k:''}"><img src="${esc(d.m)}" alt="" draggable="false"></i>`)).join('')}<label class="subeCaja"><b aria-hidden="true">＋</b><span>Subir foto</span><input type="file" accept="image/*"></label></div>
+   ${F.error?`<p class="avisoFicha" role="alert">${F.error}</p>`:''}`:''}
+  ${F.modo==='ajustes'&&esFoto(f)?`<div class="ajustesCaja">${[['z','Acercar',.5,3,.02,1],['x','Izquierda y derecha',0,1,.01],['y','Arriba y abajo',0,1,.01]].map(([k,n,a,b,s,o])=>`<label><span>${n}</span><input type="range" data-aj="${k}" min="${a}" max="${b}" step="${s}" value="${f[k]??o??C.deLista(f.i)?.[k]??.5}"></label>`).join('')}<small>También puedes arrastrar la foto en la caja y pellizcar para acercarla.</small></div>`:''}
+  ${F.modo==='ajustes'&&f?`<div class="ajustesCaja"><label><span>Más oscura o más clara</span><input type="range" data-aj="l" min="-80" max="80" step="1" value="${f.l||0}"></label></div>`:''}
+  <div class="accionesCaja"><button data-fondo="todas">Poner en todas las cajas</button><button data-fondo="original">Volver al original</button>${f?.p?`<button class="peligro" data-fondo="borra">${F.seguro?'¿Seguro? Borrar':'Borrar mi foto'}</button>`:''}</div></div>
+  <div class="accionesCaja pieFondo"><button data-cancela>Cancelar</button><button class="mas" data-fondo="listo">Listo</button></div>`;
+  $('.cuerpoFicha',z).scrollTop=alto
+ }
+ const pruebaFondo=()=>{const c=$('.bandejaCaja');c.classList.toggle('conFondo',CajaFondos.hay(E.fondo.f));CajaFondos.pon($('.fondoCaja'),E.fondo.f)};
+ function eligeFondo(f){E.fondo.f=f;E.fondo.seguro=false;if(!f&&E.fondo.modo==='ajustes')E.fondo.modo='colores';pruebaFondo();const v=document.activeElement?.dataset?.v;pintaFondoPanel($('#detalleCaja'));if(v)$(`#detalleCaja [data-v="${v}"]`)?.focus({preventScroll:true})}
+ function cierraFondo(){E.fondo=null;E.panel='';render();$('[data-barra=fondo]')?.focus({preventScroll:true})}
+ async function toqueFondo(b){
+  const F=E.fondo,f=F.f;
+  if(b.matches('[data-cancela]'))return cierraFondo();
+  if(b.dataset.modo){F.modo=b.dataset.modo;pintaFondoPanel($('#detalleCaja'));return void $(`#detalleCaja [data-modo="${F.modo}"]`).focus({preventScroll:true})}
+  if(b.dataset.pon){
+   const k=b.dataset.pon,v=b.dataset.v;
+   if(f?.[k]===v)return;// tocar la que ya está no borra su encuadre
+   if(k==='c')return eligeFondo(v==='original'?null:{c:v});
+   if(k==='i')return eligeFondo({i:v});
+   const d=F.mias.find(d=>d.id===v);return eligeFondo({p:v,r:d.r,k:d.k})
+  }
+  const que=b.dataset.fondo;
+  if(que==='original')return eligeFondo(null);
+  if(que==='borra'){
+   if(!F.seguro){F.seguro=true;return pintaFondoPanel($('#detalleCaja'))}
+   const id=f.p;try{if(!F.mias.find(d=>d.id===id)?.nueva)await CajaFondos.quita(id)}catch{F.error='No se ha podido borrar la foto.';return pintaFondoPanel($('#detalleCaja'))}
+   if(!vivo()||E.fondo!==F)return;
+   for(let p=0;p<Caja.total();p++)if(Caja.caja(p).f?.p===id)Caja.ponCaja(p,{f:null});
+   Caja.guarda();guardado();F.mias=F.mias.filter(d=>d.id!==id);return eligeFondo(null)
+  }
+  if(que!=='listo'&&que!=='todas')return;
+  if(!await CajaFondos.asegura(f)){if(E?.fondo===F){F.error='No se ha podido guardar tu foto. El navegador está lleno o no deja guardar.';F.modo='fotos';pintaFondoPanel($('#detalleCaja'))}return}
+  if(!vivo()||E.fondo!==F)return;
+  const pon=()=>{for(let p=0;p<Caja.total();p++)if(que==='todas'||p===F.p)Caja.ponCaja(p,{f:f?Caja.copia(f):null})};
+  if(que==='todas')cambia('Fondo puesto en todas las cajas',pon);else{pon();Caja.guarda();guardado()}
+  cierraFondo()
+ }
+ async function subeFoto(a){
+  const F=E.fondo;F.error='';
+  try{const d=await CajaFondos.reduce(a);if(E?.fondo!==F)return;F.mias.push(d);eligeFondo({p:d.id,r:d.r,k:d.k})}
+  catch{if(E?.fondo===F){F.error='No se ha podido abrir esa imagen. Prueba con otra.';pintaFondoPanel($('#detalleCaja'))}}
+ }
+ function ajusta(k,v){
+  const f=E.fondo.f;if(!f)return;f[k]=v;pruebaFondo();
+  const i=$(`#detalleCaja [data-aj="${k}"]`);if(i&&+i.value!==v)i.value=v
+ }
+ // Arrastrar la foto en la caja, y pellizcar o usar la rueda para acercarla.
+ function encuadre(zona){
+  const D=new Map();let lejos=0;
+  const puede=()=>E?.panel==='fondo'&&esFoto(E.fondo.f);
+  zona.addEventListener('pointerdown',e=>{if(!puede())return;D.set(e.pointerId,[e.clientX,e.clientY]);lejos=0;zona.setPointerCapture(e.pointerId);zona.classList.add('encuadra')});
+  zona.addEventListener('pointermove',e=>{
+   const a=D.get(e.pointerId);if(!a||!puede())return;
+   const im=$('.fondoCaja img'),f=E.fondo.f,d=CajaFondos.deLista(f.i)||{};if(!im)return;
+   if(D.size===1){
+    const c=$('.fondoCaja').getBoundingClientRect(),m=im.getBoundingClientRect();
+    for(const [k,dx,s] of [['x',e.clientX-a[0],c.width-m.width],['y',e.clientY-a[1],c.height-m.height]])if(Math.abs(s)>4)ajusta(k,CajaFondos.lim((f[k]??d[k]??.5)+dx/s,0,1))
+   }
+   D.set(e.pointerId,[e.clientX,e.clientY]);
+   if(D.size===2){const [p,q]=[...D.values()],l=Math.hypot(p[0]-q[0],p[1]-q[1]);if(lejos)ajusta('z',CajaFondos.lim((f.z||1)*l/lejos,.5,3));lejos=l}
+  });
+  const fin=e=>{D.delete(e.pointerId);lejos=0;if(!D.size)zona.classList.remove('encuadra')};
+  zona.addEventListener('pointerup',fin);zona.addEventListener('pointercancel',fin);
+  zona.addEventListener('wheel',e=>{if(!puede())return;e.preventDefault();ajusta('z',CajaFondos.lim((E.fondo.f.z||1)*(e.deltaY<0?1.06:1/1.06),.5,3))},{passive:false})
+ }
  const hace={
   editaEq(){const t=K.cur(),i=E.eq;K.editaSetCaja(t.mons[i],y=>{K.toma(t);t.mons[i]=y;pinta();guardaEq(t);K.pintaEquipo()},pinta)},
   abreEq(){const t=K.cur();K.elige(t.id,E.eq);$('#dlg').close();K.aFicha()},
@@ -189,6 +274,9 @@ const CajaVista=(()=>{
    :`<strong>${nomCaja(E.pag)}</strong><small>${ocupados(E.pag)}/30 · Ver todas</small>`;
   $('#cajaPrev').disabled=$('#cajaNext').disabled=n<2;
   $('#cajaPrev').setAttribute('aria-label',R?'Resultados anteriores':'Caja anterior');$('#cajaNext').setAttribute('aria-label',R?'Más resultados':'Caja siguiente');
+  // En los resultados hay Pokémon de varias cajas: ahí no hay fondo.
+  const f=R?null:fondoDe(E.pag);$('.bandejaCaja').classList.toggle('conFondo',CajaFondos.hay(f));CajaFondos.pon($('.fondoCaja'),f);
+  $('.barraCaja').hidden=!!R;
   let marcas=0;
   $('#casillasCaja').innerHTML=I.map((i,j)=>{
    const h=i===undefined?null:hueco(i);
@@ -208,8 +296,9 @@ const CajaVista=(()=>{
   $('#todasCaja').innerHTML=`<div class="cabTodas"><h3>${n?'¿A qué caja va?':'Todas las cajas'}</h3><button data-volver>${n?'Cancelar':'Volver'}</button></div>
    <div class="rejTodas">${Array.from({length:Caja.total()},(_,p)=>{
     const o=ocupados(p),fuera=n?E.mueve.filter(i=>pagDe(i)!==p).length:0,no=n&&(!fuera||o+fuera>TAM);
-    return `<button data-caja="${p}" ${no?'disabled':''} aria-current="${p===E.pag}"><span class="miniCaja" aria-hidden="true">${Array.from({length:TAM},(_,j)=>{const h=hueco(p*TAM+j);return `<i>${h?cara(h,20):''}</i>`}).join('')}</span><b>${nomCaja(p)}</b><small>${o}/30</small></button>`
-   }).join('')}</div>`
+    return `<button data-caja="${p}" ${no?'disabled':''} aria-current="${p===E.pag}"><span class="miniCaja" aria-hidden="true"><span class="fondoCaja" data-p="${p}"></span>${Array.from({length:TAM},(_,j)=>{const h=hueco(p*TAM+j);return `<i>${h?cara(h,20):''}</i>`}).join('')}</span><b>${nomCaja(p)}</b><small>${o}/30</small></button>`
+   }).join('')}</div>`;
+  for(const c of $('#todasCaja').querySelectorAll('.fondoCaja')){const f=Caja.caja(+c.dataset.p).f;if(CajaFondos.hay(f))CajaFondos.pon(c,f,true);else c.remove()}
  }
  function render(){
   if(!vivo())return;
@@ -224,12 +313,14 @@ const CajaVista=(()=>{
   pintaFalla();pintaAviso();
   if(E.vista==='catalogo')return pintaCatalogo();
   if(E.vista==='todas')return pintaTodas();
-  pintaEquipo(t);pintaCaja(t);pintaFicha(z);
+  pintaEquipo(t);pintaCaja(t);if(E.panel==='fondo')pintaFondoPanel(z);else pintaFicha(z);
   // Con el panel abierto en móvil, lo de detrás no se puede tocar.
-  const tapa=MOVIL.matches&&!!E.panel;
-  for(const q of ['.cabCaja','.equipoCaja','.bandejaCaja'])$(q,a).inert=tapa
+  const fondo=E.panel==='fondo',tapa=fondo||MOVIL.matches&&!!E.panel;
+  for(const q of ['.cabCaja','.equipoCaja','.bandejaCaja'])$(q,a).inert=tapa&&!(fondo&&q==='.bandejaCaja');
+  for(const q of ['.navCaja','.barraCaja','#casillasCaja'])$('.bandejaCaja>'+q).inert=fondo
  }
  function cierraPanel(){
+  if(E.panel==='fondo'){cierraFondo();return true}
   if(!MOVIL.matches||!E.panel)return false;
   const i=E.act,q=E.eq;E.panel='';E.act=-1;E.eq=-1;render();
   if(q>=0)$(`[data-eqc="${q}"]`)?.focus({preventScroll:true});else enfoca(i);
@@ -277,13 +368,18 @@ const CajaVista=(()=>{
    const p=+b.dataset.caja;if(E.mueve)return lleva(E.mueve.filter(i=>pagDe(i)!==p),p);
    E.pag=p;E.act=-1;E.eq=-1;E.vista='caja';render();$('#dlg').scrollTop=0;$('#numCaja').focus({preventScroll:true})
   };
-  $('#detalleCaja').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.matches('[data-cierra]'))cierraPanel();else if(b.dataset.hace)hace[b.dataset.hace]()};
+  $('#detalleCaja').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(E.panel==='fondo')toqueFondo(b);else if(b.matches('[data-cierra]'))cierraPanel();else if(b.dataset.hace)hace[b.dataset.hace]()};
+  $('#detalleCaja').oninput=e=>{const i=e.target;if(E.panel!=='fondo')return;if(i.dataset.aj)ajusta(i.dataset.aj,+i.value);else if(i.type==='color'){E.fondo.f={...(E.fondo.f?.l?{l:E.fondo.f.l}:{}),c:i.value};pruebaFondo()}};
+  $('#detalleCaja').onchange=e=>{const i=e.target;if(i.type==='file'&&i.files[0])subeFoto(i.files[0]);else if(i.type==='color')pintaFondoPanel($('#detalleCaja'))};
+  $('.barraCaja').onclick=e=>{const b=e.target.closest('[data-barra]');if(b)barra[b.dataset.barra]()};
+  encuadre($('.bandejaCaja'));
   $('.veloCaja').onclick=cierraPanel;
   q.oninput=()=>{const antes=E.q.trim();E.q=q.value;if(E.vista==='caja'){if(!antes)E.antes=E.pag;E.pag=E.q.trim()?0:E.antes||0}render()};
   $('#soloCaja4').onclick=()=>E.vista==='catalogo'?atras():catalogo();
   $('#finCaja4').onclick=()=>$('#dlg').close();
   a.onkeydown=e=>{if(e.key==='Escape'&&!e.defaultPrevented&&atras()){e.preventDefault();e.stopPropagation()}}
  }
+ const barra={fondo:abreFondo};
  // Las flechas pasan de un hueco a otro.
  function teclas(e){
   const c=getComputedStyle($('#casillasCaja')).gridTemplateColumns.split(' ').length,d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-c,ArrowDown:c}[e.key];
@@ -294,6 +390,6 @@ const CajaVista=(()=>{
  // El botón Atrás de Android llega como «cancel».
  $('#dlg').addEventListener('cancel',e=>{if(vivo()&&atras())e.preventDefault()});
  MOVIL.addEventListener('change',()=>render());
- Caja.alCambiar=()=>{if(vivo()&&!Ordenar.activo()){E.act=E.eq=-1;E.panel='';E.mueve=null;if(E.vista==='todas')E.vista='caja';render()}};
+ Caja.alCambiar=()=>{if(vivo()&&!Ordenar.activo()){E.act=E.eq=-1;E.panel='';E.mueve=null;E.fondo=null;if(E.vista==='todas')E.vista='caja';render()}};
  return {abre}
 })();

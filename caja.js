@@ -79,12 +79,15 @@ const Caja=(()=>{
   h[i]={x:{s},t:Date.now()};guarda();return i
  }
  function sacaEspecie(s){D=carga();D.h=D.h.map(h=>h?.x.s===s?null:h);return guarda()}
+ // Lo propio de una caja: {n: nombre, f: fondo}. Poner algo vacío lo quita.
+ const caja=p=>carga().c[p]||{};
+ function ponCaja(p,v){const c=carga().c,y={...c[p],...v};for(const k in y)if(!y[k])delete y[k];if(Object.keys(y).length)c[p]=y;else delete c[p]}
  // Para deshacer: la caja entera como estaba.
  const foto=()=>JSON.stringify(carga());
  const vuelve=f=>{D=JSON.parse(f);return guarda()};
  const total=()=>Math.max(MIN,Math.ceil(carga().h.length/TAM));
  // Otra pestaña ha cambiado la caja: se lee otra vez la próxima vez que haga falta.
  addEventListener('storage',e=>{if(e.key==='ec-'+CLAVE||e.key===null){D=null;api.alCambiar?.()}});
- const api={TAM,inicia:k=>{K=k},datos:carga,guarda,falla:()=>falla,esSet,hay,especies,sets,firma,mete,meteEspecie,sacaEspecie,foto,vuelve,libre,total,copia,alCambiar:null};
+ const api={TAM,inicia:k=>{K=k},datos:carga,guarda,falla:()=>falla,esSet,hay,especies,sets,firma,mete,meteEspecie,sacaEspecie,caja,ponCaja,foto,vuelve,libre,total,copia,alCambiar:null};
  return api
 })();

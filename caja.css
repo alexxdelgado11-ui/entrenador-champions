@@ -17,6 +17,7 @@
 #almacen .cabCaja input{order:1;flex:1 1 200px;width:auto;min-width:0;font-size:16px;background:white;color:#211a5c;border:2px solid var(--mor2);border-radius:999px;padding:6px 16px}
 #almacen .cabCaja input::placeholder{color:#645da6;opacity:1}
 .cabCaja button{order:2;flex:none}
+#almacen:not([data-vista=caja],[data-vista=catalogo]) .cuentaCaja{margin-right:auto}
 .cuentaCaja{flex:none;padding:6px 14px;border-radius:999px;background:var(--mor);color:white;font:700 14px var(--tit)}
 #fallaCaja{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:14px;background:#98152c;color:white;font-weight:600}
 #fallaCaja span{flex:1}#almacen #fallaCaja button{background:white;color:#98152c}
@@ -56,6 +57,41 @@
 #leyendaCaja{display:flex;flex-wrap:wrap;gap:4px 14px;min-height:22px;padding:2px 10px;border-radius:999px;justify-self:start;background:#ffffffd9;color:#211a5c}
 #leyendaCaja:empty{visibility:hidden}
 #leyendaCaja>span{display:flex;align-items:center;gap:6px}#leyendaCaja .enEqCaja{position:static}
+
+/* Barra de la caja */
+.barraCaja{display:flex;gap:6px}.barraCaja button{flex:1;padding-inline:4px!important}
+
+/* Fondo: detrás de las casillas. La foto se mide con su panel (cqw, cqh): nunca se deforma y, si no llena, se ve su color */
+.fondoCaja{position:absolute;z-index:-1;inset:0;border-radius:inherit;overflow:hidden;container-type:size}
+.fondoCaja img{position:absolute;max-width:none;--w:calc(max(100cqw,100cqh*var(--r))*var(--z));--h:calc(var(--w)/var(--r));width:var(--w);height:var(--h);left:calc((100cqw - var(--w))*var(--x));top:calc((100cqh - var(--h))*var(--y));opacity:0;transition:opacity .2s}
+.fondoCaja img.lista{opacity:1}
+.fondoCaja i{position:absolute;inset:0}
+.bandejaCaja.conFondo{background:none;box-shadow:inset 0 0 0 2px #ffffffb0}
+#almacen .conFondo #casillasCaja>button{background:linear-gradient(170deg,#ffffffd9,#f1efffc4);box-shadow:0 2px 6px #1b144055;border-color:#ffffffd0}
+#almacen .conFondo #casillasCaja>.huecoCaja{background:#ffffff2e;border-color:#ffffff80;box-shadow:none}
+#almacen .conFondo #casillasCaja button[aria-pressed=true]{background:#fdffd8f2;border-color:var(--lima);box-shadow:0 0 0 3px #ffe600,0 0 0 5px #1b144080}
+.miniCaja .fondoCaja~i{background:#ffffff4d}
+#almacen[data-panel=fondo] .bandejaCaja{touch-action:none;cursor:grab}
+#almacen[data-panel=fondo] .encuadra{cursor:grabbing}#almacen[data-panel=fondo] .encuadra :is(#casillasCaja,#leyendaCaja){opacity:.35}
+.pestCaja{display:flex;gap:4px;padding:4px;border-radius:14px;background:white}
+#almacen .pestCaja button{flex:1;background:none;color:#211a5c;border-color:transparent}
+#almacen .pestCaja button[aria-pressed=true]{background:var(--mor);color:white}
+.rejFondos{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--toca),1fr));gap:8px;padding:3px}
+.rejFondos.fot{grid-template-columns:repeat(auto-fill,minmax(66px,1fr))}
+#almacen .rejFondos button{display:block;width:100%;min-height:0;aspect-ratio:1;padding:0;border:2px solid white;border-radius:14px;overflow:hidden;background:white;box-shadow:0 1px 4px #1b144040}
+.rejFondos i{display:block;width:100%;height:100%}.rejFondos img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+#almacen .rejFondos button[aria-pressed=true]{border-color:#211a5c;box-shadow:0 0 0 3px #ffe600}
+.subeCaja{position:relative;display:grid;place-items:center;align-content:center;text-align:center;aspect-ratio:1;border:2px dashed var(--mor2);border-radius:14px;color:#211a5c;font-size:13px;line-height:1.1;cursor:pointer}
+.subeCaja>*{color:inherit;font-size:inherit}.subeCaja b{font-size:22px}
+#almacen .subeCaja input{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;cursor:pointer;padding:0}
+.subeCaja:focus-within{outline:3px solid #211a5c}
+.libreCaja{display:flex;align-items:center;gap:10px;padding:4px 4px 4px 14px;border-radius:14px;background:white}.libreCaja span{flex:1;color:#211a5c;font-size:var(--txt)}
+#almacen .libreCaja input{width:90px;padding:4px;background:white}
+.ajustesCaja{display:grid;gap:4px;padding:8px 14px;border-radius:14px;background:white}
+.ajustesCaja label{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);align-items:center;gap:10px}.ajustesCaja span{color:#211a5c;font-size:var(--txt);line-height:1.2}
+#almacen .ajustesCaja input{min-height:36px;width:100%;padding:0;margin:0;border:0;background:none;accent-color:var(--mor)}
+#almacen .cabPanel{padding:4px 4px 4px 14px}#almacen .cabPanel button{flex:none;width:var(--toca);padding:0;background:#ffffff26}
+.accionesCaja.pieFondo{flex-wrap:nowrap}.accionesCaja.pieFondo>.mas{flex:2 1 0}
 
 /* Ficha */
 #detalleCaja{display:flex;flex-direction:column;gap:8px;min-width:0;max-height:calc(96dvh - 110px);overflow-wrap:anywhere;outline:0}
@@ -114,7 +150,7 @@
 #almacen .rejTodas button{position:relative;display:grid;gap:2px;justify-items:center;align-content:start;padding:8px;border-radius:16px;background:#fffffff0;color:#211a5c;border:2px solid #fff;box-shadow:0 3px 0 #9d96de}
 #almacen .rejTodas button[aria-current=true]{border-color:var(--mor);box-shadow:0 0 0 2px var(--mor)}
 .rejTodas b{max-width:100%;overflow-wrap:anywhere}
-.miniCaja{position:relative;overflow:hidden;display:grid;grid-template-columns:repeat(6,1fr);gap:2px;width:100%;padding:6px;border-radius:10px;background:linear-gradient(160deg,#e4e2ff,#c9c4f6)}
+.miniCaja{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:repeat(6,1fr);gap:2px;width:100%;padding:6px;border-radius:10px;background:linear-gradient(160deg,#e4e2ff,#c9c4f6)}
 .miniCaja>i{display:grid;place-items:center;aspect-ratio:1;border-radius:4px;background:#ffffff80}
 .miniCaja .f{--s:92%!important;height:auto;aspect-ratio:1;filter:none}
 .miniCaja .pkimg{animation:none;filter:none}
@@ -124,7 +160,7 @@
  #dlg:has(#almacen){position:fixed;inset:0;width:auto;height:auto;max-width:none;max-height:none;margin:0;border:0;border-radius:0;overscroll-behavior:contain}
  #dlg:has(#almacen) #dl{padding:calc(8px + env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) calc(84px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
  #dlg:has(#almacen:not([data-panel=""])){overflow:hidden}
- #almacen{gap:8px;--toca:50px;--txt:16px;max-width:620px;margin:auto}
+ #almacen{gap:8px;--toca:50px;--txt:16px;width:100%;max-width:620px;margin:auto}
  .cabCaja{flex-wrap:wrap;gap:6px}
  .cabCaja h2{font-size:21px}.cuentaCaja{margin-right:auto;font-size:16px;padding:4px 10px}
  #almacen .cabCaja input{order:3;flex:1 0 100%}
@@ -146,6 +182,11 @@
  .cabFicha [data-cierra]{display:block}
  #almacen .cabFicha [data-cierra]{flex:none;width:50px;padding:0;background:#ffffff26}
  .cabFicha{padding-right:4px}
+ /* Con el fondo abierto, la caja se queda arriba a la vista */
+ #dlg:has(#almacen[data-panel=fondo]) #dl{padding-bottom:62dvh}
+ #almacen[data-panel=fondo] #detalleCaja{max-height:52%}
+ #almacen[data-panel=fondo] .veloCaja{display:none!important}
+ #almacen .ajustesCaja input{min-height:50px}
  #almacen:not([data-panel=""]) .veloCaja{display:block;position:fixed;z-index:11;inset:0;background:#1b144080}
  .rejTodas{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
  #almacen .rejTodas button{padding:5px}.miniCaja{padding:4px;gap:1px;grid-template-columns:repeat(5,1fr)}

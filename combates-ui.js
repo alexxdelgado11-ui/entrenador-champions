@@ -321,27 +321,29 @@ const VistaArena = (() => {
   function carga(titulo, detalle) {
     return `<div class="ar-carga" role="status"><canvas class="ar-bola" width="480" height="480" aria-hidden="true"></canvas><h3>${e(titulo)}</h3><p>${e(detalle)}</p><span id="ar-espera"></span><a href="#mas">Volver a Más</a></div>`
   }
-  // Ilustraciones de la portada: archivo en combates-retratos/, color de su fondo, ancho y alto.
+  // Ilustraciones de la portada: archivo en combates-retratos/, color de su fondo, ancho, alto y qué punto se enseña si no cabe entera
+  // (izquierda-derecha y arriba-abajo, de 0 a 1). Es la única lista: también salen de aquí los fondos de Mi caja (caja-fondos.js),
+  // que usan las miniaturas de combates-retratos/mini/.
   const PORTADA = [
-    ['cintia', '#7ccdf8', 951, 801],
-    ['atanasio', '#d1afe2', 929, 888],
-    ['sabrina', '#ff99b6', 496, 564],
-    ['guzman', '#99e4ce', 1157, 1257],
-    ['lance', '#bce6ea', 828, 760],
-    ['n', '#d9f09d', 723, 704],
-    ['chandelure', '#9fa0e5', 535, 866],
-    ['rojo', '#d9494b', 733, 685],
-    ['misty', '#3edfcc', 656, 671],
-    ['lectro', '#fef3d3', 637, 591],
-    ['iris', '#ffa566', 1060, 1103],
-    ['kissera', '#d5b6e0', 751, 610],
-    ['roxy', '#d7a1a7', 519, 829],
-    ['azul', '#a0c3dd', 987, 952],
-    ['giovanni', '#626844', 567, 613],
-    ['maximo', '#c1c4cb', 841, 501],
-    ['eco', '#fce686', 652, 529],
-    ['lionel', '#ffd0b2', 726, 708],
-    ['brock', '#e6dac4', 831, 1009],
+    ['cintia', '#7ccdf8', 951, 801, 0.5, 0.45],
+    ['atanasio', '#d1afe2', 929, 888, 0.45, 0.5],
+    ['sabrina', '#ff99b6', 496, 564, 0.3, 0.4],
+    ['guzman', '#99e4ce', 1157, 1257, 0.47, 0.6],
+    ['lance', '#bce6ea', 828, 760, 0.42, 0.35],
+    ['n', '#d9f09d', 723, 704, 0.62, 0.25],
+    ['chandelure', '#9fa0e5', 535, 866, 0.5, 0.42],
+    ['rojo', '#d9494b', 733, 685, 0.35, 0.3],
+    ['misty', '#3edfcc', 656, 671, 0.4, 0.35],
+    ['lectro', '#fef3d3', 637, 591, 0.4, 0.35],
+    ['iris', '#ffa566', 1060, 1103, 0.35, 0.7],
+    ['kissera', '#d5b6e0', 751, 610, 0.4, 0.4],
+    ['roxy', '#d7a1a7', 519, 829, 0.5, 0.12],
+    ['azul', '#a0c3dd', 987, 952, 0.45, 0.45],
+    ['giovanni', '#626844', 567, 613, 0.3, 0.2],
+    ['maximo', '#c1c4cb', 841, 501, 0.2, 0.5],
+    ['eco', '#fce686', 652, 529, 0.3, 0.4],
+    ['lionel', '#ffd0b2', 726, 708, 0.4, 0.4],
+    ['brock', '#e6dac4', 831, 1009, 0.5, 0.5],
   ]
   let turnoPortada = Math.floor(Math.random() * PORTADA.length)
   const ilustra = ([n, color, w, h]) => `<div class="ar-ilus" style="--fondo:${color}"><img src="combates-retratos/${n}.webp" alt="" width="${w}" height="${h}" decoding="async" draggable="false"></div>`
@@ -2915,5 +2917,5 @@ const VistaArena = (() => {
     }
   }
 
-  return { rivalComunidad, pintar, refrescar, avisar, noVale, elegir, orden, datosEntrar, disponibles, resumir, carga, rotaPortada, boton, e, aCombate, escenaInicial, aplicar }
+  return { rivalComunidad, pintar, refrescar, avisar, noVale, elegir, orden, datosEntrar, disponibles, resumir, carga, rotaPortada, PORTADA, boton, e, aCombate, escenaInicial, aplicar }
 })()
