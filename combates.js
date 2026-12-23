@@ -167,6 +167,17 @@ const Combates = (() => {
         antes = previo?.combate,
         c = estado.combate
       s.estado = estado
+      // Un reto recién llegado se avisa en cualquier pantalla, menos en pleno combate.
+      const reto = estado.invitaciones.find((x) => !previo?.invitaciones.some((y) => y.codigo === x.codigo))
+      if (!c || c.fase === 'fin') {
+        const msg = reto
+          ? T`${reto.de} te reta`
+          : !forzar && !c && previo?.sala?.invitado && !estado.sala
+            ? T`${previo.sala.invitado} no ha aceptado el reto.`
+            : ''
+        // Después de pintar, que cambia el sitio del aviso.
+        if (msg) setTimeout(() => aviso(msg))
+      }
       if (c) {
         if (c.id !== antes?.id || c.version !== antes?.version) s.seleccion = []
         if (c.fase !== 'fin' || s.pagina === 'combate' || forzar) {
@@ -191,7 +202,7 @@ const Combates = (() => {
             input(k).value = v
             input(k).checked = marcado
           }
-      }
+      } else if (s.pagina === 'jugar') UI.ponerLinea(s)
     }
     // Al terminar se pide la repetición para contar cuál fue el turno clave.
     async function cerrarResumen(c) {
@@ -348,6 +359,8 @@ const Combates = (() => {
     }
     async function iniciar() {
       s.equipos = await pedir('equipos')
+      // Quien se puso en línea la última vez vuelve a estarlo al entrar o al reconectar.
+      if (recordado.linea) await pedir('linea', { activo: true }).catch(() => {})
       recibir(await pedir('estado', { anterior: s.estado?.combate?.id }), true)
       clearInterval(intervalo)
       intervalo = setInterval(actualizar, 15000)
@@ -457,6 +470,8 @@ const Combates = (() => {
             try {
               await auth('logout?scope=local', {}, true)
             } catch {}
+          // En línea se pone cada cuenta: no pasa a quien entre después en este navegador.
+          recordar('linea', false)
           sesion = null
           guardar()
           s.estado = null
@@ -489,6 +504,24 @@ const Combates = (() => {
           recordar('partida', { ...d, nombre })
           break
         }
+        case 'linea':
+          recibir(await pedir('linea', { activo: v === '1' }))
+          recordar('linea', v === '1')
+          break
+        // Reta a alguien que está en línea con el modo y el equipo marcados.
+        case 'retar': {
+          const mal = UI.noVale(s)
+          if (mal) return aviso(T`${mal.t}. Cambia los Pokémon de la lista o elige otro equipo.`)
+          const d = { ...UI.datosEntrar(), modo: 'privado', invitado: v }
+          d.equipo = await equipoMarcado()
+          d.liga = s.liga
+          recibir(await pedir('entrar', d), true)
+          s.partida = { ...d, nombre: s.estado.yo.nombre }
+          break
+        }
+        case 'rechazar':
+          recibir(await pedir('rechazar', { codigo: v }), true)
+          break
         case 'unirse': {
           const codigo = v || valor('codigo').trim()
           if (!codigo) {
@@ -497,7 +530,10 @@ const Combates = (() => {
           }
           // Una invitación dice su modo: si el equipo marcado no vale, se cambia a ese modo para elegir otro.
           const liga = s.estado.invitaciones.find((x) => x.codigo === codigo)?.liga
-          if (liga && liga !== s.liga) {
+          // Con una sala propia abierta no se ve la lista de equipos: si hay que elegir, se cierra esa sala.
+          const elegir = liga && liga !== 'aleatorio' && (liga !== s.liga || !s.elegido)
+          if (elegir && s.estado.sala) recibir(await pedir('cancelarSala'), true)
+          if (liga && (liga !== s.liga || elegir)) {
             s.liga = liga
             pintar()
             if (liga !== 'aleatorio') return aviso(T`La sala es de ${T([ModosArena.nombre(liga)])}. Elige tu equipo y acepta otra vez.`)

@@ -5390,5 +5390,11 @@
  "Los tres números son victorias, derrotas y empates. Toca a un jugador para ver su equipo.": "세 숫자는 승, 패, 무승부입니다. 참가자를 누르면 팀이 나옵니다.",
  "Busca un jugador o un Pokémon": "참가자나 포켓몬 검색",
  "Ver clasificación": "순위 보기",
- "Ver todos los torneos jugados": "지난 대회 모두 보기"
+ "Ver todos los torneos jugados": "지난 대회 모두 보기",
+ "{} está en tu equipo": "{}이(가) 팀에 들어갔습니다",
+ "{} está en tu equipo sin su objeto: otro ya lo lleva": "{}이(가) 도구 없이 팀에 들어갔습니다. 다른 포켓몬이 이미 지니고 있습니다",
+ "{} y {} se han cambiado el sitio": "{}와(과) {}의 자리를 바꿨습니다",
+ "Ese Pokémon no está disponible en esta regulación.": "그 포켓몬은 이 규정에서 사용할 수 없습니다.",
+ "Mantén pulsado un Pokémon para moverlo o llevarlo a tu equipo": "포켓몬을 길게 눌러 이동하거나 팀에 넣으세요",
+ "Arrastra un Pokémon para moverlo o llevarlo a tu equipo": "포켓몬을 끌어서 이동하거나 팀에 넣으세요"
 }

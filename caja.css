@@ -150,7 +150,7 @@
 #almacen .cabElegidos button{background:#ffffff26}
 #elegidosCaja .accionesCaja>.mas{flex:2 1 130px}
 #almacen #casillasCaja~.ord-viaja,#almacen .ord-viaja{--alto:64px;display:grid;place-items:center;padding:0;border-radius:14px;background:white;border:2px solid var(--lima);box-shadow:0 14px 28px rgb(20 8 50/.5)}
-.ord-viaja .f{--s:min(58px,100%)!important}.ord-viaja .enEqCaja{display:none}
+.ord-viaja .f{--s:min(58px,100%)!important}#almacen .equipoCaja>.ord-viaja>:is(.nomSlot,i){display:none}.ord-viaja .enEqCaja{display:none}
 
 /* Añadir */
 #almacen #listaCaja4{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}

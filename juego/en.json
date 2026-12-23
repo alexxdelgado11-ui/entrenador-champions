@@ -5390,5 +5390,11 @@
  "Los tres números son victorias, derrotas y empates. Toca a un jugador para ver su equipo.": "The three numbers are wins, losses and ties. Tap a player to see their team.",
  "Busca un jugador o un Pokémon": "Search for a player or a Pokémon",
  "Ver clasificación": "See standings",
- "Ver todos los torneos jugados": "See all past tournaments"
+ "Ver todos los torneos jugados": "See all past tournaments",
+ "{} está en tu equipo": "{} is in your team",
+ "{} está en tu equipo sin su objeto: otro ya lo lleva": "{} is in your team without its item: another one already holds it",
+ "{} y {} se han cambiado el sitio": "{} and {} have swapped places",
+ "Ese Pokémon no está disponible en esta regulación.": "That Pokémon isn’t available in this regulation.",
+ "Mantén pulsado un Pokémon para moverlo o llevarlo a tu equipo": "Hold a Pokémon to move it or take it to your team",
+ "Arrastra un Pokémon para moverlo o llevarlo a tu equipo": "Drag a Pokémon to move it or take it to your team"
 }

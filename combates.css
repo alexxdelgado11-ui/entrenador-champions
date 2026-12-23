@@ -5053,6 +5053,138 @@ html[data-modo='dark'] #arena .ar-ord[aria-pressed='true'] {
 html:not([lang='es']) #arena .ar-barras > span {
   grid-template-columns: 7.2em minmax(0, 1fr) 2.6em;
 }
+
+/* Retos y jugadores en línea, encima de la portada */
+#arena .ar-gente {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+#arena .ar-retos {
+  border: 2px solid var(--lima);
+}
+#arena .ar-reto {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 56px;
+  gap: 8px;
+}
+#arena .ar-reto > .ar-sec {
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+#arena .ar-invita em {
+  margin-left: auto;
+  padding: 6px 14px;
+  border-radius: 99px;
+  background: var(--lima);
+  color: #1d1530;
+  font-style: normal;
+  font-weight: 700;
+}
+#arena .ar-online-cab {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+#arena .ar-online-cab h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+}
+#arena .ar-online-n {
+  min-width: 30px;
+  padding: 2px 9px;
+  border-radius: 99px;
+  border: 1px solid var(--line);
+  font-size: 15px;
+  text-align: center;
+}
+#arena .ar-online-n.si {
+  background: #3ddc84;
+  border-color: #3ddc84;
+  color: #0b2616;
+}
+#arena .ar-interruptor {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: auto;
+  min-height: 48px;
+  padding: 6px 16px 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  font-weight: 700;
+}
+#arena .ar-interruptor i {
+  flex: none;
+  width: 46px;
+  height: 28px;
+  padding: 3px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--mut) 55%, transparent);
+  transition: background 0.15s;
+}
+#arena .ar-interruptor i::before {
+  content: '';
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  transition: translate 0.15s;
+}
+#arena .ar-interruptor[aria-checked='true'] {
+  border-color: #3ddc84;
+}
+#arena .ar-interruptor[aria-checked='true'] i {
+  background: #1f9d58;
+}
+#arena .ar-interruptor[aria-checked='true'] i::before {
+  translate: 18px 0;
+}
+#arena .ar-online-l {
+  display: grid;
+  gap: 8px;
+  max-height: 300px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+}
+#arena .ar-online-l li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+#arena .ar-online-l .go {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  width: auto;
+  min-height: 48px;
+  padding-inline: 16px;
+}
+#arena .ar-online-l b {
+  font-size: 16px;
+}
+@media (prefers-reduced-motion: reduce) {
+  #arena .ar-interruptor i,
+  #arena .ar-interruptor i::before {
+    transition: none;
+  }
+}
+
 /* Al elegir equipo: aire a los lados y, en pantallas bajas, el dibujo al lado del nombre para que no se encoja. */
 @media (min-width: 980px) and (max-width: 1240px) and (min-height: 521px) {
   #arena .ar-vs {

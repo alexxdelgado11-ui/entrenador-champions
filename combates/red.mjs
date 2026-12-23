@@ -5,7 +5,7 @@ import { exigir } from './catalogo.mjs'
 import { REGULACION } from './motor.mjs'
 
 const operaciones = new Set(
-  'alta avatar perfil ranking amigos amistad equipos generar validar guardar duplicar eliminar estado entrar cancelarSala orden rendir directos observar repeticion'.split(
+  'alta avatar perfil ranking amigos amistad equipos generar validar guardar duplicar eliminar estado entrar cancelarSala orden rendir directos observar repeticion linea rechazar'.split(
     ' ',
   ),
 )
@@ -69,6 +69,25 @@ export async function abrir({ transaccion, config, identificar = verificar, tiem
   const enviar = (w, d) => {
     if (w.readyState === 1) w.send(JSON.stringify({ ...d, ahora: tiempo() }))
   }
+  // Quién tiene Combates abierto y quién se ha puesto en línea. Vive en memoria: hay una sola instancia y al reconectar se vuelve a decir.
+  const presentes = () => {
+    const todos = new Set(),
+      linea = new Set()
+    for (const w of wss.clients)
+      if (w.usuario && w.readyState === 1) {
+        todos.add(w.usuario)
+        if (w.linea) linea.add(w.usuario)
+      }
+    return { todos, linea }
+  }
+  // Varios cambios seguidos dan un solo aviso.
+  let avisoLinea
+  const cambiaLinea = () => {
+    avisoLinea ??= setTimeout(() => {
+      avisoLinea = null
+      for (const w of wss.clients) if (w.usuario) enviar(w, { evento: 'actualizar' })
+    }, 1000)
+  }
   const ejecutar = servicio(
     transaccion,
     (cambios) => {
@@ -77,6 +96,7 @@ export async function abrir({ transaccion, config, identificar = verificar, tiem
           enviar(w, { evento: 'actualizar' })
     },
     tiempo,
+    presentes,
   )
   await ejecutar('inicializar')
   await ejecutar('reloj')
@@ -106,6 +126,7 @@ export async function abrir({ transaccion, config, identificar = verificar, tiem
     w.vence = Date.now() + 20000
     w.on('pong', () => (w.vivo = true))
     w.on('error', () => w.terminate())
+    w.on('close', () => w.linea && cambiaLinea())
     let cola = Promise.resolve(),
       inicio = Date.now(),
       cantidad = 0
@@ -131,9 +152,16 @@ export async function abrir({ transaccion, config, identificar = verificar, tiem
             exigir(!w.cuenta || w.cuenta === cuenta)
             Object.assign(w, { cuenta, vence })
           } else exigir(operaciones.has(op) && w.cuenta && Date.now() < w.vence, 'Operación no disponible')
+          if (op === 'linea') {
+            exigir(w.usuario && typeof d?.activo === 'boolean')
+            // Vale para todas las pestañas y aparatos de esa persona.
+            if (presentes().linea.has(w.usuario) !== d.activo) cambiaLinea()
+            for (const x of wss.clients) if (x.usuario === w.usuario) x.linea = d.activo
+          }
           const datos = await ejecutar(op, w.cuenta, d)
           if (op === 'sesion' || op === 'alta') {
             w.usuario = datos.id
+            w.linea = presentes().linea.has(datos.id)
             delete datos.id
           }
           if (op === 'observar') w.observado = datos.id
@@ -155,6 +183,7 @@ export async function abrir({ transaccion, config, identificar = verificar, tiem
     cerrar: async () => {
       clearInterval(tick)
       clearInterval(ping)
+      clearTimeout(avisoLinea)
       for (const w of wss.clients) w.terminate()
       wss.close()
       await new Promise((resolve) => http.close(resolve))

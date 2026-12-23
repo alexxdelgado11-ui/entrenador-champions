@@ -629,3 +629,62 @@ test('un enlace de Showdown solo pide ese equipo a Showdown y devuelve lo justo'
   await assert.rejects(equipoShowdown('/equipo-showdown?id=1&url=https://malo.es', pedir('{}')))
   await assert.rejects(equipoShowdown('/equipo-showdown?id=1', pedir('<html>')))
 })
+test('jugadores en línea: lista, retos a desconocidos, rechazo y desconexión', { timeout: 30000 }, async (t) => {
+  const e = await entorno(cfg)
+  t.after(() => e.cerrar())
+  const p = {}
+  for (const n of ['Luz', 'Rio', 'Sol']) {
+    await e.cuenta(n)
+    p[n] = await cliente(e.url, n)
+    await assert.rejects(p[n]('linea', { activo: true }), 'sin perfil no se puede')
+    await p[n]('alta', { nombre: n, avatar: '🦊' })
+  }
+  const { Luz, Rio, Sol } = p
+  const reto = { modo: 'privado', liga: 'aleatorio', hoja: 'OTS', bo: 1, invitado: 'Rio' }
+  assert.deepEqual((await Luz('estado')).linea, { yo: false, total: 0, jugadores: [], ocultos: 2 })
+  await assert.rejects(Luz('entrar', reto), /en línea/)
+  await assert.rejects(Rio('linea', { activo: 'sí' }))
+  assert.equal((await Rio('linea', { activo: true })).linea.yo, true)
+  const { linea } = await Luz('estado')
+  assert.deepEqual([linea.jugadores.map((x) => [x.nombre, x.estado]), linea.ocultos], [[['Rio', 'libre']], 1])
+  assert.deepEqual(Object.keys(linea.jugadores[0]), ['nombre', 'avatar', 'estado', 'liga'])
+  // Nadie se reta a sí mismo.
+  await assert.rejects(Rio('entrar', reto))
+  const { sala } = await Luz('entrar', reto)
+  assert.equal(sala.invitado, 'Rio')
+  assert.equal((await Rio('estado')).invitaciones[0].de, 'Luz')
+  await Sol('rechazar', { codigo: sala.codigo })
+  assert.equal((await Rio('estado')).invitaciones.length, 1, 'otro no puede rechazar por ti')
+  assert.equal((await Rio('rechazar', { codigo: sala.codigo })).invitaciones.length, 0)
+  assert.equal((await Luz('estado')).sala, null)
+  const otra = (await Luz('entrar', reto)).sala
+  await Rio('entrar', { codigo: otra.codigo })
+  assert.equal((await Sol('estado')).linea.jugadores[0].estado, 'jugando')
+  await assert.rejects(Sol('entrar', reto), /libre/)
+  await Luz('rendir', { id: (await Luz('estado')).combate.id })
+  // Retos cruzados: se puede aceptar aunque tengas el tuyo enviado, y no queda ninguna sala.
+  await Luz('linea', { activo: true })
+  const ida = (await Luz('entrar', reto)).sala
+  await Rio('entrar', { ...reto, invitado: 'Luz' })
+  await assert.rejects(Rio('entrar', { ...reto, invitado: 'Luz' }), /Ya estás/)
+  const cruzado = (await Rio('entrar', { codigo: ida.codigo })).combate
+  assert.equal((await Luz('estado')).combate.id, cruzado.id)
+  assert.equal((await e.db.query('SELECT * FROM arena.salas')).rows.length, 0)
+  await Luz('rendir', { id: cruzado.id })
+  // Y a quien está buscando rival también.
+  await Rio('entrar', { ...reto, modo: 'amistoso', invitado: undefined })
+  const mientras = (await Luz('entrar', reto)).sala
+  await Rio('rendir', { id: (await Rio('entrar', { codigo: mientras.codigo })).combate.id })
+  await Luz('linea', { activo: false })
+  await Rio('entrar', { ...reto, modo: 'amistoso', invitado: undefined })
+  const busca = (await Sol('estado')).linea.jugadores[0]
+  assert.deepEqual([busca.estado, busca.liga], ['buscando', 'aleatorio'])
+  // Otra pestaña de la misma persona ya está en línea. Al cerrarlas todas, desaparece.
+  const Rio2 = await cliente(e.url, 'Rio')
+  assert.equal((await Rio2('estado')).linea.yo, true)
+  Rio.cerrar()
+  assert.equal((await Sol('estado')).linea.total, 1)
+  Rio2.cerrar()
+  await new Promise((ok) => setTimeout(ok, 200))
+  assert.deepEqual((await Sol('estado')).linea, { yo: false, total: 0, jugadores: [], ocultos: 1 })
+})

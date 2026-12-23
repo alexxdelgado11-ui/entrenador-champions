@@ -5390,5 +5390,11 @@
  "Los tres números son victorias, derrotas y empates. Toca a un jugador para ver su equipo.": "Die drei Zahlen sind Siege, Niederlagen und Unentschieden. Tippe auf einen Spieler, um sein Team zu sehen.",
  "Busca un jugador o un Pokémon": "Spieler oder Pokémon suchen",
  "Ver clasificación": "Tabelle ansehen",
- "Ver todos los torneos jugados": "Alle beendeten Turniere ansehen"
+ "Ver todos los torneos jugados": "Alle beendeten Turniere ansehen",
+ "{} está en tu equipo": "{} ist in deinem Team",
+ "{} está en tu equipo sin su objeto: otro ya lo lleva": "{} ist ohne Item in deinem Team: Ein anderes trägt es schon",
+ "{} y {} se han cambiado el sitio": "{} und {} haben die Plätze getauscht",
+ "Ese Pokémon no está disponible en esta regulación.": "Dieses Pokémon ist in dieser Regulation nicht verfügbar.",
+ "Mantén pulsado un Pokémon para moverlo o llevarlo a tu equipo": "Halte ein Pokémon gedrückt, um es zu verschieben oder ins Team zu holen",
+ "Arrastra un Pokémon para moverlo o llevarlo a tu equipo": "Ziehe ein Pokémon, um es zu verschieben oder ins Team zu holen"
 }
