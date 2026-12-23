@@ -2524,7 +2524,7 @@ function golpesDuelo(a,d,k,f,n=8){
  const at=k&&ataqueDuelo(a,d,k,f);if(!at)return null;
  const sv=salvavidas(d,a,f.mr),entero=d.ps===d.max,firme=sv.robusto&&!at.perfora;
  // «por»: qué lo deja en pie. «ayuda»: si algo de lo que lleva cambia la cuenta
- return {...Duelo.cuenta(Duelo.simula([a.max,d.max],[a.ps,d.ps],0,Array(n).fill([soloDano(at),null]),[],[{},sv])),por:firme?hab('sturdy'):sv.nombre,ayuda:!!(entero&&(sv.banda||firme)||sv.baya||at.gasta)}
+ return {...Duelo.cuenta(Duelo.simula([a.max,d.max],[a.ps,d.ps],0,Array(n).fill([soloDano(at),null]),[],[{},sv])),por:firme?hab('sturdy'):sv.nombre,ayuda:!!(entero&&(sv.banda||firme)||sv.baya||at.gasta||at.quita)}
 }
 const soloDano=at=>({...at,contacto:0,coste:0,retro:0,drena:0});
 // Al girar el móvil, el resultado fijo vuelve a su alto natural

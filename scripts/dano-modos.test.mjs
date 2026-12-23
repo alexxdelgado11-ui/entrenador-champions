@@ -39,3 +39,7 @@ test('si Robustez y una Baya coinciden, quien salva es Robustez',()=>{
  const a=set('Lucario','choiceband','','closecombat','Adamant',[0,32,0,0,0,0]),c=i=>cae(a,set('Aggron',i,'sturdy','protect'),'closecombat');
  for(const i of ['','chopleberry']){const g=c(i);assert.deepEqual([g.iz,g.de,g.por],[1,1,'Robustez'],i)}
 });
+test('Desarme pega menos cuando ya ha quitado el objeto, y las tablas lo saben',()=>{
+ const a=set('Incineroar','','','knockoff'),c=i=>cae(a,set('Garchomp',i,'','protect'),'knockoff'),con=c('lifeorb'),r=golpe(a,set('Garchomp','lifeorb','','protect'),'knockoff',F());
+ assert.equal(con.ayuda,true);assert(con.seguro>Math.ceil(r.ps/r.l),'el segundo golpe ya no lleva la potencia extra');assert.equal(c('').ayuda,false)
+});
