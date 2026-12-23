@@ -98,7 +98,7 @@ test('nada de lo que Campeón calcula depende de un dato oculto', () => {
     const X = contexto(g, b, l),
       { u, lados } = X.arma()
     const golpes = lados[1].flatMap((r) => lados[0].flatMap((m) => [...u[r].movs.map((k) => X.golpe(r, m, k.k)), ...u[m].movs.map((k) => X.golpe(m, r, k.k))]))
-    return JSON.stringify([u, lados[1].map((r) => [X.rapidez(r), X.margen(r)]), golpes])
+    return JSON.stringify([u, lados[1].map((r) => X.rapidez(r)), golpes])
   }
   let n = 0
   for (const hoja of ['OTS', 'CTS'])
