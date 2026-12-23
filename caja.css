@@ -19,7 +19,7 @@
 .cabCaja button{order:2;flex:none}
 #almacen:not([data-vista=caja],[data-vista=catalogo]) .cuentaCaja{margin-right:auto}
 #almacen #finCaja4{min-width:var(--toca);padding-inline:0}
-.cuentaCaja{flex:none;padding:6px 14px;border-radius:999px;background:var(--mor);color:white;font:700 14px var(--tit)}
+.cuentaCaja{flex:none;padding:6px 14px;border-radius:999px;background:var(--mor);color:white;font:700 max(14px,var(--t13)) var(--tit)}
 #fallaCaja{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:14px;background:#98152c;color:white;font-weight:600}
 #fallaCaja span{flex:1}#almacen #fallaCaja button{background:white;color:#98152c}
 
@@ -28,7 +28,7 @@
 #almacen .navCaja button{background:none;border:0;color:#211a5c;border-radius:999px;padding:2px 6px}
 #almacen .navCaja>button:is(:first-child,:last-child){flex:none;width:var(--toca);padding:0;font:700 26px/1 system-ui;background:#e3e0ff;color:var(--mor)}
 #almacen .navCaja>button:nth-child(2){flex:1;min-width:0;display:grid;align-content:center;justify-items:center;text-align:center}
-.navCaja strong{max-width:100%;font:700 15px/1.2 var(--tit);overflow-wrap:anywhere}
+.navCaja strong{max-width:100%;font:700 max(15px,var(--t13))/1.2 var(--tit);overflow-wrap:anywhere}
 
 /* Equipo */
 @media(min-width:900px){#almacen .equipoCaja .navCaja{flex-wrap:wrap;border-radius:18px}#almacen .equipoCaja .navCaja>button:nth-child(2){order:-1;flex:1 0 100%}#almacen .equipoCaja .navCaja>button:is(:first-child,:last-child){flex:1;min-height:34px;border-radius:12px}}
@@ -53,7 +53,7 @@
 #casillasCaja .f{--s:min(calc(var(--alto) - 10px),70px)!important}
 #casillasCaja .fueraCaja{filter:grayscale(1)}
 .sinDatos{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;background:#6b6694;color:white;font:800 20px var(--tit)}
-.enEqCaja{position:absolute;right:3px;bottom:3px;display:grid;place-items:center;width:18px;height:18px;border-radius:6px;background:#ffcf1a;border:2px solid white;box-shadow:0 1px 3px #0007;color:#211a5c;font:800 12px/1 system-ui}
+.enEqCaja{position:absolute;right:3px;bottom:3px;display:grid;place-items:center;width:18px;height:18px;border-radius:6px;background:#ffcf1a;border:2px solid white;box-shadow:0 1px 3px #0007;color:#211a5c;font:800 max(12px,var(--t11))/1 system-ui}
 .enEqCaja.otro{background:white;border-color:#c98a00}
 #leyendaCaja{display:flex;flex-wrap:wrap;gap:4px 14px;min-height:22px;padding:2px 10px;border-radius:999px;justify-self:start;background:#ffffffd9;color:#211a5c}
 #leyendaCaja:empty{visibility:hidden}
@@ -115,7 +115,7 @@
 .statsCaja b{text-align:right;font-variant-numeric:tabular-nums}
 .statsCaja div>i{height:7px;border-radius:9px;background:linear-gradient(90deg,#ff7a1a var(--v),#ffffff30 var(--v))}
 .statsCaja em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;color:#ffe5c9}
-.statsCaja .marcaNat{font-size:10px;margin-right:3px}
+.statsCaja .marcaNat{font-size:max(10px,var(--t11));margin-right:3px}
 /* Colores de naturaleza sobre las dos franjas moradas */
 .statsCaja>div:has(.marcaNat.sube)>:is(span,b){color:#ffccd2}
 .statsCaja>div:has(.marcaNat.baja)>:is(span,b){color:#a6e4ff}
@@ -168,7 +168,7 @@
 .miniCaja>i{display:grid;place-items:center;aspect-ratio:1;border-radius:4px;background:#ffffff80}
 .miniCaja .f{--s:92%!important;height:auto;aspect-ratio:1;filter:none}
 .miniCaja .pkimg{animation:none;filter:none}
-.miniCaja .sinDatos{width:90%;height:90%;font-size:9px}
+.miniCaja .sinDatos{width:90%;height:90%;font-size:max(9px,var(--t11))}
 
 @media(max-width:899px){
  #dlg:has(#almacen){position:fixed;inset:0;width:auto;height:auto;max-width:none;max-height:none;margin:0;border:0;border-radius:0;overscroll-behavior:contain}
@@ -225,9 +225,9 @@
 .tocaEq{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
 #dl .tocaEq button{display:grid;justify-items:center;align-content:start;gap:3px;padding:6px 2px;border:2px solid transparent;border-radius:14px;background:none}
 #dl .tocaEq .f{--s:min(60px,100%)!important;height:auto;aspect-ratio:1}
-#dl .tocaEq small{max-width:100%;font-size:12px;line-height:1.15;overflow-wrap:anywhere;text-align:center;color:inherit}
+#dl .tocaEq small{max-width:100%;font-size:max(12px,var(--t11));line-height:1.15;overflow-wrap:anywhere;text-align:center;color:inherit}
 #dl .tocaEq button[aria-pressed=true]{border-color:var(--lima);background:var(--soft)}
 #tocadoEq{display:grid;gap:6px;justify-items:center;text-align:center}#tocadoEq .row{width:100%}#tocadoEq .row button{flex:1 1 130px}#tocadoEq .row button:last-child{flex-basis:200px}
 #dl .aCajaEq{background:linear-gradient(115deg,#2354cf,#6634d6);color:white;font-weight:700}
 .conCajaEq{display:grid;grid-template-rows:1fr auto;gap:6px}
-@media(max-width:480px){.tocaEq{grid-template-columns:repeat(3,minmax(0,1fr))}#dl .tocaEq small{font-size:14px}}
+@media(max-width:480px){.tocaEq{grid-template-columns:repeat(3,minmax(0,1fr))}#dl .tocaEq small{font-size:max(14px,var(--t13))}}

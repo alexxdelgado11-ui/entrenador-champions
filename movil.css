@@ -1,0 +1,67 @@
+/* Móvil (hasta 759 px): tamaño, cabecera, pestañas y pantallas compactas. Se carga la última y no se usa en el ordenador.
+   La página se aleja con Z en index.html; --r es lo que hay que multiplicar para que algo mida en la pantalla lo que se escribe aquí.
+   --t11 y --t13 son la letra más pequeña (secundaria y normal) y --d44, la zona de toque. */
+:root{--r:1.0417;--t11:calc(11.05px*var(--r));--t13:calc(13.05px*var(--r));--d44:calc(44.1px*var(--r))}
+/* El combate a pantalla completa guarda el tamaño que tenía: 0,8832 / 0,86 */
+html[data-movil].ar-inmersivo{zoom:1.027}
+body{font-size:var(--t13)}
+body[data-tab] .sr{font-size:var(--t11)}
+
+/* El iPhone amplía solo al escribir si la letra mide menos de 16 px en la pantalla */
+:is(#cont,#barra4,dialog,#menuM) :is(input:not([type=range],[type=checkbox],[type=radio]),textarea,select){font-size:calc(16px*var(--r))!important}
+
+/* Zona de toque de 44 px reales */
+#cont :is(button,select,summary,a.bt,input:not([type=range],[type=checkbox],[type=radio])):not(#arena *,.ar *,.sr *),
+:is(#dlg,#pick,#menuM,#barra4) :is(button,select,summary,a.bt,input:not([type=range],[type=checkbox],[type=radio])):not(#almacen *),
+#toast button{min-height:var(--d44)!important}
+
+/* ---------- Cabecera de una fila ---------- */
+:root body[data-tab] header{height:calc(52px*var(--r));padding:0!important;gap:calc(2px*var(--r));flex-wrap:nowrap}
+header>#modo,header #idi,header #cmp,#rutas5,#busca4 #fav4{display:none!important}
+header>div{min-width:0}
+:root header>div>div{min-width:0}
+:root header h1{font-size:calc(13px*var(--r))!important;line-height:1.02;max-width:none!important}
+:root body[data-tab] header small{font-size:var(--t11);margin-top:2px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#m-acc{display:flex;flex:none}
+.m-b{flex:none;width:calc(44px*var(--r));height:var(--d44);min-height:0;padding:0;display:grid;place-items:center;background:none;border-radius:14px;color:var(--ink)}
+.m-b[hidden]{display:none}
+.m-b svg{width:calc(23px*var(--r));height:calc(23px*var(--r));fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.m-b[aria-expanded=true]{background:var(--lima);color:#1b0a3d}
+#m-atras{margin-left:calc(-10px*var(--r))}
+#m-acc{margin-right:calc(-8px*var(--r))}
+body:not(.busca-on) #barra4{display:none!important}
+#busca4{grid-template-columns:minmax(0,1fr) auto}
+
+/* ---------- Apartados de cada pestaña: fila fija arriba ---------- */
+#sub{position:sticky;top:0;z-index:6;display:flex;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;background:var(--page);padding-inline:calc(8px*var(--r));gap:0}
+#sub[hidden]{display:none}
+#sub::-webkit-scrollbar{display:none}
+/* El borde transparente es zona de toque: se ve de 36 px y se toca en 44 */
+#sub button{flex:1 0 auto;min-height:var(--d44);padding:0 calc(9px*var(--r));border:solid transparent;border-width:calc(4px*var(--r)) calc(2px*var(--r));background:var(--btn) padding-box;border-radius:calc(16px*var(--r));color:var(--ink);font-size:var(--t13);font-weight:600;letter-spacing:-.015em;white-space:nowrap}
+#sub button[aria-current]{background:var(--lima) padding-box;color:#1b0a3d;font-weight:750}
+:is(.solo-obs,.solo-mando,.en-vivo,.solo-panel,.presentacion) #sub{display:none}
+html{scroll-padding-top:calc(50px*var(--r))}
+:root body[data-tab] #cont{padding-top:calc(4px*var(--r))}
+
+/* ---------- Barra de abajo: cinco pestañas ---------- */
+#nav{padding:calc(3px*var(--r)) calc(4px*var(--r)) max(calc(3px*var(--r)),env(safe-area-inset-bottom));border-radius:16px 16px 0 0;border-width:1px 0 0}
+#nav button{flex:1 1 0;max-width:none;min-height:calc(50px*var(--r));padding:0;grid-template-rows:calc(23px*var(--r)) auto;gap:1px;font-size:calc(12px*var(--r));letter-spacing:-.02em}
+#nav svg{width:calc(23px*var(--r));height:calc(23px*var(--r))}
+html:not(.solo-obs,.solo-mando,.en-vivo) body[data-tab]{padding-bottom:calc(64px*var(--r) + env(safe-area-inset-bottom,0px))}
+html{scroll-padding-bottom:calc(64px*var(--r) + env(safe-area-inset-bottom))}
+.nuevaVersion{bottom:calc(66px*var(--r) + env(safe-area-inset-bottom))}
+
+/* ---------- Menú: sube desde abajo, al alcance del pulgar ---------- */
+#menuM{width:100%;max-width:none;margin:auto 0 0;max-height:88dvh;padding:0;border:0;border-radius:24px 24px 0 0;background:var(--page);color:var(--ink);overflow-y:auto;overscroll-behavior:contain}
+#menuM>div{display:grid;gap:8px;padding:12px 14px calc(16px + env(safe-area-inset-bottom))}
+#menuM h4{margin:4px 0 0;font-size:var(--t13);color:var(--mut);font-weight:600}
+#menuM button,#menuM .bt,#menuM summary,#menuM #idi{background:var(--btn);border:1px solid var(--btnB);border-radius:14px;color:var(--ink);font-size:calc(14px*var(--r));font-weight:600;line-height:1.2;padding:6px 10px}
+#menuM-a{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#menuM-a>*{position:static;width:100%;max-width:none;height:auto;display:flex;align-items:center;justify-content:center;gap:6px}
+#menuM-a #modo span{display:inline}
+#menuM-a svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#menuM .lin9{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#menuM .lin9 :is(.bt,summary){display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;list-style:none}
+#menuM details[open]{grid-column:1/-1}
+#menuM details p{padding:8px 2px;font-size:var(--t13)}
+#menuM .pantallaV[aria-pressed=true]{background:var(--lima);color:#1b0a3d}
