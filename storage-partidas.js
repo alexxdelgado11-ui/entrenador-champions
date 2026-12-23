@@ -241,6 +241,8 @@ const Almacen=(()=>{
  function sanaCal(c){if(!c||typeof c!=='object')return null;const K=CoachModelo.CALIDAD,o=(q,b)=>Object.fromEntries(Object.entries(b).map(([k,v])=>[k,cien(q?.[k],v)])),n=K.cortes.map(([v,k])=>[cien((Array.isArray(c.cortes)?c.cortes:[]).find(x=>x?.[1]===k)?.[0],v),k]);n[3][0]=0;
   const r={pesos:o(c.pesos,K.pesos),minimos:o(c.minimos,K.minimos),cortes:n[0][0]>n[1][0]&&n[1][0]>n[2][0]&&n[2][0]>0?n:K.cortes,reglas:{minimo:Math.max(3,Math.min(50,Math.round(num(c.reglas?.minimo,5)))),diferencia:Math.max(5,Math.min(50,Math.round(num(c.reglas?.diferencia,12))))}};return Object.values(r.pesos).some(Boolean)?r:null}
 
+ // El plan de un equipo: salidas con nombre y notas
+ const sanaPlan=p=>{let n=txt(p?.notas,2000);const salidas=(Array.isArray(p?.salidas)?p.salidas:[]).slice(0,12).map(s=>({n:txt(s?.n,40),x:(Array.isArray(s?.x)?s.x:[]).filter(q=>Object.hasOwn(J.P,q)).slice(0,4),nota:txt(s?.nota,200)}));return salidas.length||n?{plan:{salidas,notas:n}}:{}};
  // ---------- Copia de seguridad: un archivo JSON con todo. No es el archivo para la IA
  const FORMATO='entrenador-champions-copia',MAXCOPIA=300e6;
  async function copia({solo=false}={}){
@@ -254,7 +256,7 @@ const Almacen=(()=>{
   if(t.length>MAXCOPIA)throw fallo('grande');let o;try{o=JSON.parse(t)}catch{throw fallo('json')}
   const L=Array.isArray(o)?o:o?.formato===FORMATO?o.partidas:null;if(!Array.isArray(L))throw fallo('formato');if(!Array.isArray(o)&&!(o.version<=1))throw fallo('version');
   const partidas=[];let malas=0;for(const x of L){const f=Array.isArray(o)?deRegistro(x):sanaFicha(x);f?partidas.push(f):malas++}
-  const c=(n,s)=>(Array.isArray(o[n])?o[n]:[]).map(s).filter(Boolean),R={partidas,malas,versiones:c('versiones',sanaVersion),informes:c('informes',sanaInforme),objetivos:c('objetivos',sanaObjetivo),teams:c('misEquipos',t=>t&&idOk(t.id)&&sanaMons(t.mons).length?{id:t.id,name:txt(t.name,40)||'Equipo',ts:num(t.ts),rev:1,...(t.reg?{reg:txt(t.reg,8).replace(/[^\w-]/g,'')}:{}),mons:sanaMons(t.mons)}:null)};
+  const c=(n,s)=>(Array.isArray(o[n])?o[n]:[]).map(s).filter(Boolean),R={partidas,malas,versiones:c('versiones',sanaVersion),informes:c('informes',sanaInforme),objetivos:c('objetivos',sanaObjetivo),teams:c('misEquipos',t=>t&&idOk(t.id)&&sanaMons(t.mons).length?{id:t.id,name:txt(t.name,40)||'Equipo',ts:num(t.ts),rev:1,...(t.reg?{reg:txt(t.reg,8).replace(/[^\w-]/g,'')}:{}),...(idOk(t.codigo)?{codigo:t.codigo}:{}),...(t.soloCaja?{soloCaja:true}:{}),...sanaPlan(t.plan),mons:sanaMons(t.mons)}:null)};
   R.equipos=c('equipos',e=>e&&idOk(e.id)?{id:e.id,nombre:txt(e.nombre,60),ts:num(e.ts),hist:(Array.isArray(e.hist)?e.hist:[]).filter(h=>R.versiones.some(v=>v.id===h?.ver)).map(h=>({ver:h.ver,ts:num(h.ts)}))}:null);
   R.distintas=(Array.isArray(o.dudas)?o.dudas:[]).filter(d=>d?.es==='distintas'&&idOk(d.a)&&idOk(d.b)).map(d=>({id:[d.a,d.b].sort().join('|'),a:d.a,b:d.b,ts:num(d.ts),es:'distintas'}));
   R.calidad=sanaCal(o.calidad);

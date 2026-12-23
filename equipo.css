@@ -4,13 +4,13 @@
 .nomE{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #eq2 .nomE input{flex:1 1 150px;width:auto;min-height:44px;padding:4px 10px;border:1.5px dashed transparent;border-bottom-color:var(--line);border-radius:10px;background:none;font:800 22px/1.2 var(--tit);color:var(--ink);text-overflow:ellipsis}
 #eq2 .nomE input:is(:hover,:focus){border-color:var(--pri);background:var(--soft)}
-#eq2 #copiaMiId{min-height:44px;padding:4px 10px;font-size:13px}
+#eq2 #copiaMiId{min-height:46px;padding:4px 10px;font-size:13px}
 .accE{display:grid;grid-template-columns:minmax(0,1.500fr) minmax(0,1fr) minmax(0,1fr) 48px;gap:7px}
 #eq2 .accE button{min-height:46px;width:auto;padding:6px 8px;font-size:15px;font-weight:650;line-height:1.15}
 #eq2 #q-mas{display:grid;place-items:center;padding:0}#q-mas svg{width:24px;height:24px;fill:currentColor}
 .pistaE{display:flex;align-items:center;justify-content:center;gap:12px}.pistaE:empty{display:none}.pistaE p{margin:0}
-#eq2 .pistaE button{min-height:44px;padding:6px 14px;font-size:14px}
-#eq2 .vistasE button{min-height:46px;font-size:16px;font-weight:650}
+#eq2 .pistaE button{min-height:46px;padding:6px 14px;font-size:14px}
+#eq2 .vistasE button{min-height:48px;font-size:16px;font-weight:650}
 .zonaE{display:grid;gap:12px}
 .faltaE{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:8px 8px 8px 14px;border:1px solid var(--line);border-radius:16px;background:var(--soft);font-weight:600}
 #eq2 .faltaE button{background:#572ac4;color:#fff}
@@ -63,3 +63,25 @@
 #eq2 .primerEquipo details>*+*{margin-top:10px}
 #eq2 .primerEquipo .grupoEquipo{grid-template-columns:repeat(2,minmax(0,1fr))}#eq2 .primerEquipo .grupoEquipo>:last-child:nth-child(odd){grid-column:1/-1}
 @media(max-width:600px){#an-vel .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#an-vel .tg{padding:4px;font-size:13px;line-height:1.15}}
+/* Plan */
+.salida{display:grid;gap:8px;padding:11px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.salida .row{flex-wrap:nowrap}.salida .row input{flex:1;font-weight:700}
+.canicasS{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+#cont .canicasS button{position:relative;display:grid;place-items:center;padding:4px 0;min-height:54px;border:2px solid transparent;border-radius:14px;background:var(--soft)}
+#cont .canicasS button[aria-pressed=false]{opacity:.6}
+#cont .canicasS .del{border-color:light-dark(#6f9d12,#bdf04f)}#cont .canicasS .det{border-color:light-dark(#7a55d9,#b99af5)}
+.canicasS i{position:absolute;right:2px;bottom:2px;width:20px;height:20px;border-radius:50%;font:800 12px/20px system-ui;text-align:center;background:var(--lima);color:#1d1530}.canicasS .det i{background:#572ac4;color:#fff}
+.salida p{line-height:1.4;font-size:15px}.salida p span+span{margin-left:8px}
+.cifrasE{display:flex;flex-wrap:wrap;gap:6px 24px}.cifrasE b{font:800 24px/1.1 var(--tit)}
+.zonaE h4{margin:4px 0 0}
+.leadsE{list-style:none;margin:0;padding:0;display:grid;gap:6px}.leadsE li{display:flex;align-items:center;gap:8px;padding:5px 10px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}.leadsE .x{flex:1}
+.partE{display:grid;gap:6px}#cont .partE button{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;text-align:left;border:1px solid var(--line)}.partE .rivE{display:flex;gap:2px;margin-left:auto}
+.partE .G{color:var(--ok)}.partE .P{color:var(--mal)}
+/* Mis equipos */
+.ordenE{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:8px}
+.accG{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#mis5 .accG button{min-height:46px;font-size:14px;line-height:1.2}
+.viejoE{border-style:dashed!important}.viejoE>div:first-child{display:grid;gap:6px;padding:10px 12px}
+.pieE{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
+#dl .ordenE label{color:#e6dcff}#mis5 .accG button{text-align:center;justify-content:center;display:grid;place-items:center}
+/* La página se ve al 96 %: 46 px aquí son 44 en pantalla */
+#cont #eq2.vistaE :is(.zonaE,.faltaE) :is(button:not(.go),a.bt){min-height:46px}

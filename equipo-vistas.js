@@ -76,7 +76,7 @@ const EquipoVistas=(()=>{
 
  // ---------- compañeros y cambios ----------
  const nota=mons=>{let v=0;for(const {mal,bien} of defensa(mons)){v-=Math.max(0,mal.length-bien.length)**2;if(mal.length>1&&!bien.length)v-=2}
-  if(VELOZ.some(([,f])=>mons.some(f)))v+=6;if(APOYO.some(([,f])=>mons.some(f)))v+=2;if(mons.some(x=>K.mega(x.s,x.i)))v+=3;return v};
+  if(VELOZ.some(([,f])=>mons.some(f)))v+=6;v+=2*APOYO.filter(([,f])=>mons.some(f)).length;if(mons.some(x=>K.mega(x.s,x.i)))v+=3;return v};
  // Con quién de los que quedan va más veces en los equipos del catálogo
  function juntos(s,resto){const E=K.M.equipos.filter(e=>!e.repe&&e.m.some(x=>x.s===s));return resto.map(x=>({x,n:E.filter(e=>e.m.some(z=>z.s===x.s)).length})).sort((a,b)=>b.n-a.n)[0]||{n:0}}
  function motivo(x,resto){
@@ -91,8 +91,10 @@ const EquipoVistas=(()=>{
   if(mons.length<6)return K.candidatos4(mons,permitidos).filter(o=>vale(o,mons)).slice(0,4).map(o=>({x:o.x,i:mons.length}));
   const base=nota(mons),L=mons.flatMap((_,i)=>{const resto=mons.filter((_,j)=>j!==i);
    return K.candidatos4(resto,permitidos).filter(o=>vale(o,resto)&&!mons.some(x=>x.s===o.x.s)).slice(0,14).map(o=>({x:o.x,i,d:nota([...resto,o.x])-base+Math.log2(1+juntos(o.x.s,resto).n)/2}))}).sort((a,b)=>b.d-a.d),r=[];
-  for(const o of L)if(o.d>1&&r.length<4&&!r.some(q=>q.x.s===o.x.s)&&r.filter(q=>q.i===o.i).length<2)r.push(o);
-  return r
+  for(const o of L)if(o.d>1&&r.length<8&&!r.some(q=>q.x.s===o.x.s)&&r.filter(q=>q.i===o.i).length<3)r.push(o);
+  // De los que mejor pintan, solo quedan los que mejoran más de lo que empeoran
+  const A=mons.map(K.completaSet);
+  return r.map(o=>{const c=compara(A,A.map((x,j)=>j===o.i?K.completaSet(o.x):x));return {...o,s:c.mejora.length-c.empeora.length}}).filter(o=>o.s>0).sort((a,b)=>b.s-a.s||b.d-a.d).slice(0,4)
  }
  // Antes de tocar el equipo se enseña qué mejora y qué empeora
  function pruebaCambio(t,s,i){
@@ -208,8 +210,45 @@ const EquipoVistas=(()=>{
   if(!d.open)d.showModal();d.scrollTop=0
  }
 
- const plan=(z,t,K_)=>{K=K_;z.innerHTML='<div class="box"></div>'};
+ // ---------- vista Plan: salidas, notas y resultados. Se guarda en el equipo como «plan», que es opcional ----------
+ // Las salidas apuntan al Pokémon y no a su sitio: así aguantan que se cambie el orden
+ function plan(z,t,K_){
+  K=K_;const {$$,esc}=K,$=s=>K.$(s,z),P_=()=>t.plan??={salidas:[],notas:''},S=t.plan?.salidas||[],guarda=()=>{if(t.plan&&!t.plan.salidas.length&&!t.plan.notas)delete t.plan;K.guardaT(t)};
+  z.innerHTML=`<div class="box" id="pl-sal"><h3>Mis salidas</h3><small>Toca los cuatro que sacas: los dos primeros van delante y los otros dos, detrás.</small>
+  ${S.map((s,i)=>`<div class="salida" data-sal="${i}"><div class="row"><input class="x" data-sn="${i}" maxlength="40" value="${esc(s.n)}" placeholder="Contra lluvia" aria-label="Nombre de la salida"><button data-sb="${i}">Borrar</button></div>
+   <div class="canicasS">${t.mons.map(x=>{const j=s.x.indexOf(x.s);return `<button data-sx="${i}" data-s="${esc(x.s)}" aria-pressed="${j>=0}" class="${j<0?'':j<2?'del':'det'}" aria-label="${K.V_(esc(K.nomx(x)))}${j<0?'':j<2?': delante':': detrás'}">${K.fx(x,44)}${j<0?'':`<i data-nt>${j+1}</i>`}</button>`}).join('')}</div>
+   <p>${[['Delante',s.x.slice(0,2)],['Detrás',s.x.slice(2)]].map(([n,L])=>`<span><b>${n}</b>: ${L.length?K.V_(esc(K.LEN(L.map(q=>{const x=t.mons.find(x=>x.s===q);return x?K.nomx(x):K.nom(q)})))):'—'}</span>`).join(' ')}</p>
+   ${s.x.some(q=>!t.mons.some(x=>x.s===q))?`<p class="err">Ya no llevas a ${lista(s.x.filter(q=>!t.mons.some(x=>x.s===q)).map(K.nom))}. <button data-sq="${i}">Quitar</button></p>`:''}
+   <input data-st="${i}" maxlength="200" value="${esc(s.nota)}" placeholder="Nota corta: qué haces el primer turno" aria-label="Nota de la salida"></div>`).join('')}
+  <button class="go" id="pl-mas"${t.mons.length?'':' disabled'}>Añadir una salida</button></div>
+  <div class="box"><h3>Notas del equipo</h3><textarea id="pl-not" maxlength="2000" aria-label="Notas del equipo" placeholder="Lo que quieras recordar de este equipo">${esc(t.plan?.notas||'')}</textarea></div>
+  <div class="box" id="pl-res"><h3>Cómo me va</h3><p class="mut">Buscando tus partidas…</p></div><small>El plan se guarda con el equipo, en este navegador.</small>`;
+  const re=()=>{const y=scrollY;plan(z,t,K);scrollTo(0,y)};
+  $('#pl-mas').onclick=()=>{const p=P_();if(p.salidas.length>=12)return K.toast('Puedes guardar hasta 12 salidas.');p.salidas.push({n:'',x:[],nota:''});guarda();re();$(`[data-sn="${p.salidas.length-1}"]`).focus()};
+  $$('[data-sn]',z).forEach(b=>b.oninput=()=>{S[b.dataset.sn].n=b.value;guarda()});
+  $$('[data-st]',z).forEach(b=>b.oninput=()=>{S[b.dataset.st].nota=b.value;guarda()});
+  $('#pl-not').oninput=e=>{P_().notas=e.target.value;guarda()};
+  $$('[data-sb]',z).forEach(b=>b.onclick=()=>{const i=+b.dataset.sb,s=S[i];S.splice(i,1);guarda();re();K.toast('Salida borrada','Deshacer',()=>{P_().salidas.splice(i,0,s);guarda();if(z.isConnected)re()})});
+  $$('[data-sq]',z).forEach(b=>b.onclick=()=>{const s=S[b.dataset.sq];s.x=s.x.filter(q=>t.mons.some(x=>x.s===q));guarda();re()});
+  $$('[data-sx]',z).forEach(b=>b.onclick=()=>{const s=S[b.dataset.sx],q=b.dataset.s,j=s.x.indexOf(q);if(j>=0)s.x.splice(j,1);else if(s.x.length>3)return K.toast('Ya llevas cuatro. Toca uno para quitarlo.');else s.x.push(q);guarda();re();$(`[data-sx="${b.dataset.sx}"][data-s="${CSS.escape(q)}"]`).focus({preventScroll:true})});
+  resultados($('#pl-res'),t)
+ }
+ // Las partidas de este equipo y con qué dos se empieza mejor
+ function resumen(L){
+  const g=L.filter(r=>r.res==='G').length,m=new Map;
+  for(const r of L)if(r.le?.length===2){const k=r.le.join('|'),o=m.get(k)||{x:r.le,n:0,g:0};o.n++;if(r.res==='G')o.g++;m.set(k,o)}
+  return {n:L.length,g,p:L.length?100*g/L.length:0,leads:[...m.values()].sort((a,b)=>b.g/b.n-a.g/a.n||b.n-a.n)}
+ }
+ async function resultados(c,t){
+  let L;try{L=(await K.Almacen.resumenes({})).filter(r=>r.equipo===t.id&&/^[GPE]$/.test(r.res)).sort((a,b)=>b.ts-a.ts)}catch(e){console.error(e);if(c.isConnected)c.innerHTML='<h3>Cómo me va</h3><p>No se han podido leer tus partidas.</p>';return}
+  if(!c.isConnected)return;
+  const {n,g,p,leads}=resumen(L),nom=s=>K.nom(s),ver=L.slice(0,20);
+  c.innerHTML=`<h3>Cómo me va</h3>${n?`<p class="cifrasE"><span><b data-nt>${n}</b> <span>${n===1?'combate':'combates'}</span></span> <span><b data-nt>${p.toLocaleString(K.loc(),{maximumFractionDigits:1})} %</b> <span>de victorias</span></span></p>${n<4?'<p>Aún hay pocos datos. Con cuatro combates o más te dirá algo.</p>':''}
+  ${leads.length?`<h4>Mejores salidas</h4><ul class="leadsE">${leads.slice(0,3).map(o=>`<li>${o.x.filter(s=>K.P[s]).map(s=>K.ficha(K.P[s],34)).join('')}<span class="x" data-nt>${K.esc(o.x.map(nom).join(' + '))}</span><b>${o.g} de ${o.n}</b></li>`).join('')}</ul>`:''}
+  <details><summary>Ver las partidas</summary><div class="partE">${ver.map(r=>`<button data-pa="${K.esc(r.id)}"><b class="res ${r.res}">${({G:'Ganada',P:'Perdida',E:'Empate'})[r.res]}</b> <span data-nt>${K.fecha(r.ts)}</span><span class="rivE">${(r.riv||[]).filter(s=>K.P[s]).slice(0,6).map(s=>K.ficha(K.P[s],28)).join('')}</span></button>`).join('')}</div></details><a class="bt" href="#partidas">Todas mis partidas</a>`:'<p>Todavía no hay combates guardados con este equipo.</p><a class="bt" href="#partidas">Guardar un combate</a>'}`;
+  K.$$('[data-pa]',c).forEach(b=>b.onclick=()=>K.abre8(b.dataset.pa))
+ }
 
- return {analisis,plan,todas,rellena,propone,velocidades,amenazas:(m,K_)=>{K=K_;return amenazas(m)},defensa:(m,K_)=>{K=K_;return defensa(m)},ataque:(m,K_)=>{K=K_;return ataque(m)},sugerencias:(t,c,K_)=>{K=K_;return sugerencias(t,c)},compara:(A,B,K_,r)=>{K=K_;return compara(A,B,r)},cambiosH}
+ return {analisis,plan,resumen,todas,rellena,propone,velocidades,amenazas:(m,K_)=>{K=K_;return amenazas(m)},defensa:(m,K_)=>{K=K_;return defensa(m)},ataque:(m,K_)=>{K=K_;return ataque(m)},sugerencias:(t,c,K_)=>{K=K_;return sugerencias(t,c)},compara:(A,B,K_,r)=>{K=K_;return compara(A,B,r)},cambiosH}
 })();
 globalThis.EquipoVistas=EquipoVistas;
