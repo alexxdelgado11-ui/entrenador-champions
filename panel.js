@@ -841,7 +841,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
   if(/\bha\s+fallado\b/i.test(t)){falla1();return true}
   if((m=/^(.*?)\s*se\s+est.\s+proteg/i.exec(t))){const i=buscaEn(n,lim(m[1]));if(i!==null)seProtege(n,i);return true}
   // Letras torcidas por la animación: solo vale si un único Pokémon del campo puede usar algo tan parecido
-  if((m=/u\W?[s5$]\W?[aàáâä@]\W?d\S?\W*(\S.+)$/i.exec(t))){
+  if(!/\bno\s+(?:puede|ha\s+podido)\b/i.test(t)&&(m=/u\W?[s5$]\W?[aàáâä@]\W?d\S?\W*(\S.+)$/i.exec(t))){
    const c=[0,1].flatMap(n=>vivos(n).flatMap(i=>{const k=mejor(m[1],movsDe(de(n)[i].s),.75);return k?[[n,i,k]]:[]}));if(c.length===1)usa(...c[0]);return true}
   if(mensajeVeto(t,n))return true;   // después de «ha usado Mofa», también con letras torcidas
   if((m=/\bfuego\s+del?\s+(.+?)\s+(?:ha|se|es)\b.*(?:aument|subi|poten|refor|intens)/i.exec(t))){const i=buscaEn(n,lim(m[1]));if(i!==null)fx(de(n)[i]).fuego=1;return true}

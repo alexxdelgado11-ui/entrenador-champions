@@ -83,3 +83,7 @@ test('«no puede usar Mofa» u «Otra Vez» no pone a nadie bajo Mofa ni Otra Ve
  const c=nuevo([FAR,REG],[['Whimsicott',100],SAL]);c.turno('¡El Whimsicott rival ha usado Viento Afín!','');
  for(const m of ['Mofa','Otra Vez']){c.turno(`¡El Whimsicott rival no puede usar ${m}!`,'');assert.deepEqual(Object.keys(c.E.riv.find(r=>r.s==='Whimsicott').fx?.veto||{}),[],m)}
 });
+test('«a causa de la Mofa» no se toma por un «ha usado» torcido, se haya leído antes Mofa o no',()=>{
+ for(const antes of [0,1])for(const m of ['a causa de la Mofa','a causa de Mofa','por culpa de la mofa','debido a la mofa']){const c=nuevo([FAR,REG],[HEA,SAL]);if(antes)c.turno('¡El Heatran rival ha usado Mofa!','');const t=c.E.turno;c.turno(`¡Farigiraf no puede usar Refuerzo ${m}!`,'');
+  assert.equal(c.E.turno,t+1,m);assert.equal(veto(c,'Farigiraf').mofa.s,1,m);const a=accion(c,'Farigiraf');assert(a.q==='c'||!ESTADO(a.k),m);assert.equal((c.E.reg?.ev||[]).filter(e=>e.k==='taunt').length,antes,m)}
+});
