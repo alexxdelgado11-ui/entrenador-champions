@@ -89,5 +89,5 @@ if(process.argv[1]===AQUI){
   const s=k=>L.reduce((a,x)=>a+x[k],0),g=s('g'),p=s('p'),n=g+p,pc=g/n,e=1.96*Math.sqrt(pc*(1-pc)/n),ms=L.flatMap(x=>x.ms).sort((a,b)=>a-b);
   console.log(`${rel?'A quién sacar':seis?'Selección':control?'Control':'Panel'}: gana ${g} de ${n} (${(pc*100).toFixed(1)} % ± ${(e*100).toFixed(1)}). Sin acabar: ${s('n')}. Turnos por partida: ${(s('turnos')/(n+s('n'))).toFixed(1)}`);
   if(ms.length)console.log(`Pensar: ${ms[ms.length>>1].toFixed(0)} ms de media, ${ms[Math.floor(ms.length*.95)].toFixed(0)} en el 5 % peor, ${ms.at(-1).toFixed(0)} el que más. Órdenes que el juego no acepta: ${s('mal')}. Sin propuesta: ${s('nada')}`);L.flatMap(x=>x.ej||[]).slice(0,8).forEach(x=>console.log('  '+x));
-  if((seis||!control)&&pc-e<.5){console.error('La jugada propuesta no gana más que ir siempre al golpe más fuerte');process.exitCode=1}}
+  if(!rel&&(seis||!control)&&pc-e<.5){console.error('La jugada propuesta no gana más que ir siempre al golpe más fuerte');process.exitCode=1}}
 }

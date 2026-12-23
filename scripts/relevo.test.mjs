@@ -70,3 +70,16 @@ test('caen los dos a la vez: propone una pareja; y si el rival también cambia, 
  assert.equal(c.p.relevo().ops[0].is.length,2);assert.match(c.p.escena(),/Saca a estos dos/);
  for(const r of c.E.riv)r.ps=0;c.E.act[1]=[null,null];const v=c.p.relevo();assert.equal(v.ops[0].is.length,2);assert(!/undefined|NaN|null/.test(c.p.escena()))
 });
+// Los tres fallos que encontró el revisor
+test('la lista también se lee con el botón «Info Pokémon» abajo, al caer uno y al cambiar',()=>{
+ const c=nuevo([FAR,['Camerupt',100,175]],[HEA,SAL]);for(const s of ['Regieleki','Rillaboom','Incineroar'])c.E.yo.push({s,ps:100,vistos:[]});c.foto('¡El Heatran rival ha usado Tierra Viva!');c.yo[1]=['Camerupt',0,175];c.foto();c.foto('¡Camerupt se ha debilitado!');c.yo=[FAR,null];for(let k=0;k<4;k++)c.foto('',{lista:LISTA,sustituto:true});
+ const v=c.p.relevo();assert(v.seguro);assert.deepEqual([...v.ops.flatMap(o=>o.is)].sort(),[de(c,'Rillaboom'),de(c,'Regieleki')].sort());assert.doesNotMatch(c.p.escena(),/pa-r"/);assert.equal(c.E.turno,1);
+ const d=nuevo([FAR,RIL],[HEA,SAL]);for(let k=0;k<4;k++)d.foto('',{lista:LISTA,sustituto:true});assert.equal(d.p.relevo().q,'c')
+});
+test('«ha u5ado Mofa» es de quien la lanza, no de quien la recibe',()=>{
+ const c=nuevo([FAR,REG],[HEA,SAL]);c.turno('¡El Heatran rival ha u5ado Mofa!','');assert.equal(veto(c,'Farigiraf').mofa.s,1);assert.equal(c.E.riv.find(r=>r.s==='Heatran').fx?.veto?.mofa,undefined);assert(c.E.riv.find(r=>r.s==='Heatran').vistos.includes('taunt'))
+});
+test('«no puede usar Mofa» u «Otra Vez» no pone a nadie bajo Mofa ni Otra Vez',()=>{
+ const c=nuevo([FAR,REG],[['Whimsicott',100],SAL]);c.turno('¡El Whimsicott rival ha usado Viento Afín!','');
+ for(const m of ['Mofa','Otra Vez']){c.turno(`¡El Whimsicott rival no puede usar ${m}!`,'');assert.deepEqual(Object.keys(c.E.riv.find(r=>r.s==='Whimsicott').fx?.veto||{}),[],m)}
+});

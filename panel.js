@@ -370,7 +370,10 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
  function mensajeVeto(t,n){
   // «Farigiraf no puede usar Refuerzo por la mofa»: queda confirmado, y ese turno ya lo ha gastado
   let m=/^(.*?)\s+no\s+(?:puede|ha\s+podido)\s+(?:usar|utilizar|emplear|realizar)\s+(.+)$/i.exec(t);
-  if(m){const i=buscaEn(n,lim(m[1]));if(i===null)return true;const k=mejor(m[2].split(/\s+(?:debido|por|tras|a\s+causa|mientras|porque|ya\s+que)\b/i)[0],movsDe(de(n)[i].s),.72),q=DICE_VETO.find(([,r])=>r.test(m[2]))?.[0]||(k&&D.moves[k].c==='-'&&!vetado(n,i,k)?'taunt':'');
+  if(m){const i=buscaEn(n,lim(m[1]));if(i===null)return true;
+   // El motivo va detrás del movimiento: «no puede usar Mofa» no es estar bajo Mofa. Sin motivo solo se deduce Mofa si nada más lo explica (Cola Armadura y parecidas paran la prioridad)
+   const [mv,...por]=m[2].split(/\s+(?=(?:debido|por|tras|a\s+causa|mientras|porque|ya\s+que)\b)/i),k=mejor(mv,movsDe(de(n)[i].s),.72),frena=vivos(1-n).some(j=>[...(de(1-n)[j].a?[de(1-n)[j].a]:P[de(1-n)[j].s].a),habilidad(1-n,j)[0]].some(a=>/^(armortail|queenlymajesty|dazzling)$/.test(a))),lanzada=E.reg?.ev.some(e=>e.q==='m'&&e.k==='taunt'&&e.w>9!==!!n&&(E.turno||0)-e.t<4);
+   const q=DICE_VETO.find(([,r])=>r.test(por.join(' ')))?.[0]||(!por.length&&lanzada&&!frena&&k&&D.moves[k].c==='-'&&!vetado(n,i,k)?'taunt':'');
    if(k&&n)aprende(de(n)[i],k);if(q){if(q==='disable'&&k)(fx(de(n)[i]).veto??={}).anula={s:1,k,h:Math.max(E.turno||1,de(n)[i].fx.veto?.anula?.h||0)};else confirmaVeto(n,i,q)}
    if(!E.hizo?.includes(WQ(n,i)))(E.hizo??=[]).push(WQ(n,i));E.movido=true;return true}
   const q=DICE_VETO.find(([,r])=>r.test(t))?.[0];if(!q||/caracter/i.test(t))return false;const z=nombrado(t,n);if(!z)return false;
@@ -836,11 +839,11 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
    return true
   }
   if(/\bha\s+fallado\b/i.test(t)){falla1();return true}
-  if(mensajeVeto(t,n))return true;
   if((m=/^(.*?)\s*se\s+est.\s+proteg/i.exec(t))){const i=buscaEn(n,lim(m[1]));if(i!==null)seProtege(n,i);return true}
   // Letras torcidas por la animación: solo vale si un único Pokémon del campo puede usar algo tan parecido
   if((m=/u\W?[s5$]\W?[aàáâä@]\W?d\S?\W*(\S.+)$/i.exec(t))){
    const c=[0,1].flatMap(n=>vivos(n).flatMap(i=>{const k=mejor(m[1],movsDe(de(n)[i].s),.75);return k?[[n,i,k]]:[]}));if(c.length===1)usa(...c[0]);return true}
+  if(mensajeVeto(t,n))return true;   // después de «ha usado Mofa», también con letras torcidas
   if((m=/\bfuego\s+del?\s+(.+?)\s+(?:ha|se|es)\b.*(?:aument|subi|poten|refor|intens)/i.exec(t))){const i=buscaEn(n,lim(m[1]));if(i!==null)fx(de(n)[i]).fuego=1;return true}
   if((m=/^(.*?)\s+(?:ha|es|se)\s.*\btipo\s+([a-záéíóúñ]+)/i.exec(t))&&/cambi|pasad|convert|transform|ahora/i.test(t)){const i=buscaEn(n,lim(m[1])),q=mejor(m[2],TIPOS,.7);if(i!==null&&q)fx(de(n)[i]).tipo=q;return true}
   if(ultimo&&(m=/golpe\w*\D{0,12}(\d{1,2})\s*vec|(\d{1,2})\s+(?:golpes|veces)|golpes\W+(\d{1,2})/i.exec(t))){const v=+(m[1]||m[2]||m[3]);if(v>1&&v<11&&VARIOS.test(ultimo.k)&&!repe('v'+ultimo.id))for(const j of ultimo.js){const r=de(1-ultimo.n)[j];if(r?.fx){r.fx.golpes=(r.fx.golpes||0)+v-1;r.fx.golpesD=0}}return true}
@@ -932,7 +935,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
    lista.forEach((r,i)=>{if(!r?.s)return;if(!E.act[n].includes(i))r.en=0;else if(act.includes(i)&&(r.en=(r.en||0)+1)===2)log('e',{w:WQ(n,i)})});
    act.forEach(i=>{if(i!==null)vida(n,i,menuT)})
   });
-  if(menuT)E.lista=null;else if(E.turno&&leeLista(L))hay=true;   // eligiendo sustituto no hay placas ni mensajes, pero el combate sigue
+  if(menuDe(L))E.lista=null;else if(E.turno&&leeLista(L))hay=true;   // eligiendo sustituto no hay placas ni mensajes, pero el combate sigue
   estrena();comanda(menuT);if(menuT)nuevoTurno(L);
   if(!hay)return;
   E.fase='c';E.visto=ahora();
