@@ -532,7 +532,7 @@ const Combates = (() => {
           const liga = s.estado.invitaciones.find((x) => x.codigo === codigo)?.liga
           // Con una sala propia abierta no se ve la lista de equipos: si hay que elegir, se cierra esa sala.
           const elegir = liga && liga !== 'aleatorio' && (liga !== s.liga || !s.elegido)
-          if (elegir && s.estado.sala) recibir(await pedir('cancelarSala'))
+          if (elegir && s.estado.sala) recibir(await pedir('cancelarSala'), true)
           if (liga && (liga !== s.liga || elegir)) {
             s.liga = liga
             pintar()

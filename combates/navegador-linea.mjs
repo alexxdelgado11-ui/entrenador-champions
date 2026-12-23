@@ -102,10 +102,9 @@ try {
   for (const p of [a, b]) await p.locator('.ar-fin [data-accion=volver]').click()
   await total(b, 1)
   assert.equal(await A(a, 'linea').getAttribute('aria-checked'), 'true')
-  // Un reto de otro modo mientras buscas: se cierra tu búsqueda y puedes elegir equipo.
+  // Un reto de otro modo con el tuyo enviado: se cierra el tuyo, puedes elegir equipo y no parece un rechazo.
   await a.locator('[data-ar=liga][data-v=aleatorio]').click()
-  await a.locator('[data-ar=modo][data-v=amistoso]').click()
-  await A(a, 'entrar').click()
+  await A(a, 'retar').click()
   await a.locator('.ar-buscando').waitFor()
   await A(b, 'equipos').first().click()
   await A(b, 'nuevo').click()
@@ -116,6 +115,8 @@ try {
   await A(b, 'retar').click()
   await a.locator('.ar-invita').click()
   await a.locator('.ar-p-eq').waitFor()
+  await a.waitForFunction(() => document.querySelector('#ar-aviso')?.textContent)
+  if (!process.env.IDIOMA) assert.match(await a.locator('#ar-aviso').innerText(), /Elige tu equipo/)
   assert.equal(await a.locator('[data-ar=liga][aria-pressed=true]').getAttribute('data-v'), 'personalizado')
   await A(a, 'rechazar').click()
   await b.locator('.ar-portada').waitFor()
