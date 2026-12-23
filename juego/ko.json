@@ -5407,5 +5407,13 @@
 "Le quitan": "받는 피해",
 "Va antes que {} de {}": "{1}마리 중 {0}마리보다 빠름",
 "Solo si lo has traído a este combate": "이 배틀에 데려온 경우에만",
-"Sin sonido": "소리 기술 불가"
+"Sin sonido": "소리 기술 불가",
+ "Jugar": "플레이",
+ "Explorar": "둘러보기",
+ "Menú": "메뉴",
+ "Apartados": "이 탭의 항목",
+ "Clima, campo y estados": "날씨, 필드, 상태",
+ "Puntos, naturaleza y vida": "포인트, 성격, HP",
+ "Escribir o dictar la pregunta": "질문 입력 또는 말하기",
+ "Puntos justos y velocidad": "필요 포인트와 스피드"
 }

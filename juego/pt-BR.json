@@ -5407,5 +5407,13 @@
 "Le quitan": "Recebe",
 "Va antes que {} de {}": "Mais rápido que {} de {}",
 "Solo si lo has traído a este combate": "Só se você o trouxe para esta batalha",
-"Sin sonido": "Sem golpes sonoros"
+"Sin sonido": "Sem golpes sonoros",
+ "Jugar": "Jogar",
+ "Explorar": "Explorar",
+ "Menú": "Menu",
+ "Apartados": "Partes desta aba",
+ "Clima, campo y estados": "Clima, campo e estados",
+ "Puntos, naturaleza y vida": "Pontos, natureza e PS",
+ "Escribir o dictar la pregunta": "Escrever ou ditar a pergunta",
+ "Puntos justos y velocidad": "Pontos exatos e velocidade"
 }

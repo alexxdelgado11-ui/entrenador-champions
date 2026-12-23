@@ -5407,5 +5407,13 @@
 "Le quitan": "Subit",
 "Va antes que {} de {}": "Plus rapide que {} sur {}",
 "Solo si lo has traído a este combate": "Seulement si tu l’as amené dans ce combat",
-"Sin sonido": "Pas de son"
+"Sin sonido": "Pas de son",
+ "Jugar": "Jouer",
+ "Explorar": "Explorer",
+ "Menú": "Menu",
+ "Apartados": "Rubriques de cet onglet",
+ "Clima, campo y estados": "Météo, champ et statuts",
+ "Puntos, naturaleza y vida": "Points, nature et PV",
+ "Escribir o dictar la pregunta": "Écrire ou dicter la question",
+ "Puntos justos y velocidad": "Points exacts et vitesse"
 }

@@ -5407,5 +5407,13 @@
 "Le quitan": "Kassiert",
 "Va antes que {} de {}": "Schneller als {} von {}",
 "Solo si lo has traído a este combate": "Nur, wenn du es in diesen Kampf mitgenommen hast",
-"Sin sonido": "Keine Lärm-Attacken"
+"Sin sonido": "Keine Lärm-Attacken",
+ "Jugar": "Spielen",
+ "Explorar": "Entdecken",
+ "Menú": "Menü",
+ "Apartados": "Bereiche dieses Tabs",
+ "Clima, campo y estados": "Wetter, Feld und Status",
+ "Puntos, naturaleza y vida": "Punkte, Wesen und KP",
+ "Escribir o dictar la pregunta": "Frage tippen oder diktieren",
+ "Puntos justos y velocidad": "Genaue Punkte und Initiative"
 }

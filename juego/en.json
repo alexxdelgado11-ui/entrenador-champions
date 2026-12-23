@@ -5407,5 +5407,13 @@
 "Le quitan": "Takes",
 "Va antes que {} de {}": "Outspeeds {} of {}",
 "Solo si lo has traído a este combate": "Only if you brought it to this battle",
-"Sin sonido": "No sound moves"
+"Sin sonido": "No sound moves",
+ "Jugar": "Play",
+ "Explorar": "Explore",
+ "Menú": "Menu",
+ "Apartados": "Sections of this tab",
+ "Clima, campo y estados": "Weather, terrain and status",
+ "Puntos, naturaleza y vida": "Points, nature and HP",
+ "Escribir o dictar la pregunta": "Type or dictate the question",
+ "Puntos justos y velocidad": "Exact points and Speed"
 }

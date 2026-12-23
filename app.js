@@ -46,7 +46,7 @@ new MutationObserver(L=>{if(LG==='es')return;for(const m of L){if(m.type==='char
 let cambioIdioma=0;
 async function idioma(l,ini){const turno=++cambioIdioma;const x=extraL[l];if(l!=='es'&&!x&&!IDI.some(i=>i[0]===l))l='es';
  ORI??={e:D.mons.map(m=>m.e),M:Object.fromEntries(Object.entries(D.moves).map(([k,v])=>[k,[v.e,v.d]])),I:Object.fromEntries(Object.entries(D.items).map(([k,v])=>[k,[v.e,v.d]])),A:Object.fromEntries(Object.entries(D.abil).map(([k,v])=>[k,[v.e,v.d]])),T:Object.fromEntries(Object.entries(TY).map(([k,v])=>[k,v[0]])),N:Object.fromEntries(Object.entries(NT).map(([k,v])=>[k,v[0]])),K:[...KE]};
- let d={},n=null,dc={};if(l!=='es')try{const nf=x?'en':l;[dc,d,n]=await Promise.all([x?{}:fetch('juego/combates-'+l+'.json?v=4').then(r=>r.ok?r.json():{}).catch(()=>({})),x?x.d:fetch('juego/'+l+'.json?v=relevo1').then(r=>r.json()),fetch('juego/nombres-'+nf+'.json').then(r=>r.json())])}catch{l='es';d={};n=null}
+ let d={},n=null,dc={};if(l!=='es')try{const nf=x?'en':l;[dc,d,n]=await Promise.all([x?{}:fetch('juego/combates-'+l+'.json?v=4').then(r=>r.ok?r.json():{}).catch(()=>({})),x?x.d:fetch('juego/'+l+'.json?v=movil1').then(r=>r.json()),fetch('juego/nombres-'+nf+'.json').then(r=>r.json())])}catch{l='es';d={};n=null}
  if(turno!==cambioIdioma)return;
  D.mons.forEach((m,i)=>{m.e=n?.P[m.n]||ORI.e[i];m.es=ORI.e[i]});for(const [O,q] of [[D.moves,'M'],[D.items,'I'],[D.abil,'A']])for(const k in O){const v=n?.[q][k]||ORI[q][k];O[k].e=v[0];O[k].d=v[1]||(n?'':ORI[q][k][1]);O[k].es=ORI[q][k][0]}
  const ut=l==='pt-BR'||x;for(const k in TY)TY[k][0]=ut?d[ORI.T[k]]||n.T[k]||k:n?.T[k]||ORI.T[k];for(const k in NT)NT[k][0]=n?.N[k]||ORI.N[k];KE.forEach((_,i)=>KE[i]=ut?d[ORI.K[i]]||n.S[K[i]]||ORI.K[i]:n?.S[K[i]]||ORI.K[i]);
@@ -335,7 +335,7 @@ function panel4(modo){
  z.innerHTML=`<div class="row"><b class="x">${fav?'Favoritos de este navegador':por?(por.c==='t'?'Son de tipo':por.c==='a'?'Tienen la habilidad':'Aprenden')+` <span data-nt>${esc(por.n)}</span> · ${mon.length}`:'Elige un Pokémon'}</b><button id="ocultar4">Cerrar</button></div>
  ${fav?`<h3>Equipos</h3>${propios.map(t=>`<button data-propio="${esc(t.id)}">${esc(t.name)}</button>`).join('')}${copias.map(e=>`<button data-copia4="${esc(e.id)}">${esc(e.nombre)} · Catálogo</button>`).join('')}${!propios.length&&!copias.length?'<p>Pulsa ☆ en tu equipo o en una ficha de Comunidad.</p>':''}<h3>Pokémon</h3>`:''}
  <div class="result4">${mon.slice(0,fav?mon.length:12).map(a=>`<button data-mon4="${esc(a.v)}">${a.h}</button>`).join('')||`<p>${fav?'Pulsa ☆ en la ficha de un Pokémon para guardarlo.':'No lo encuentro en esta regulación.'}</p>`}</div>`;
- $('#ocultar4').onclick=()=>panel4();
+ $('#ocultar4').onclick=()=>document.body.classList.contains('busca-on')?buscaM():panel4();
  $$('[data-mon4]',z).forEach(b=>b.onclick=()=>verMon4(b.dataset.mon4));
  $$('[data-propio]',z).forEach(b=>b.onclick=()=>{U.team=b.dataset.propio;ls.s('team',U.team);ir('equipo')});
  $$('[data-copia4]',z).forEach(b=>b.onclick=()=>{panel4();verEq(b.dataset.copia4)})
@@ -353,7 +353,7 @@ function iniciar4(){
    const {favorito:k,clave:id}=b.dataset,ok=alterna4(k,id);
    b.setAttribute('aria-pressed',ok);b.textContent=ok?'★ En favoritos':'☆ Guardar favorito';
    if($('#fav4').getAttribute('aria-expanded')==='true')panel4('fav')
-  }else if(!ev.target.closest('#barra4,dialog'))panel4()
+  }else if(!ev.target.closest('#barra4,#m-acc,dialog'))document.body.classList.contains('busca-on')?buscaM():panel4()
  })
 }
 const equipos4=s=>M.equipos.filter(e=>!e.repe&&e.m.some(x=>x.s===s)).sort((a,b)=>(a.puesto||999)-(b.puesto||999)||(b.fecha||'').localeCompare(a.fecha||''));
@@ -2282,17 +2282,17 @@ function archivoRegulacion(){
  }
  return '<div class="box"><h3>Archivo</h3><p>Estos datos quedan fuera de las recomendaciones.</p>'+grupos.map((g,j)=>`<details><summary>${j?'Por comprobar':'Temporadas anteriores'} (${g.length})</summary>${g.join('')||'Sin entradas'}</details>`).join('')+'</div>'
 }
+const alternaPantalla=b=>{const activo=document.documentElement.classList.toggle('presentacion');b.setAttribute('aria-pressed',String(activo));toast(activo?'Pantalla para vídeo activada. Vuelve a Más para salir.':'Pantalla para vídeo desactivada')};
+const botonPantalla=()=>`<button id="pantalla" class="pantallaV" aria-pressed="${document.documentElement.classList.contains('presentacion')}">Pantalla para vídeo</button>`;
+const GUARDAR_APP='<details><summary>Guardar</summary><p>Guárdala en favoritos. En el móvil, abre el menú del navegador y elige «Añadir a pantalla de inicio». Se abre como una app.</p></details>';
 function mas(){const c=$('#ma');
- c.onclick=e=>{if(e.target.id==='pantalla'){
-  const activo=document.documentElement.classList.toggle('presentacion');
-  e.target.setAttribute('aria-pressed',String(activo));toast(activo?'Pantalla para vídeo activada. Vuelve a Más para salir.':'Pantalla para vídeo desactivada')
- }};
+ c.onclick=e=>{if(e.target.id==='pantalla')alternaPantalla(e.target)};
  // Un nombre por sección (el mismo que su título). Lo que ya está en el menú, en la cabecera, en el pie o en las pestañas de Lo nuevo no se repite aquí.
  const grupos=[
  ['Entrenar',[['combates','Combates'],['practica','Practicar contra la máquina'],['ranked','Ranked'],['ruta','Ruta a ranked'],['aprende','Aprende jugando']]],
  ['Consultas',[['pokedex','Pokédex'],['tipos','Tabla de tipos'],['velocidades','Velocidades'],['comparar','Comparar Pokémon'],['cruces','Tabla de cruces']]],
- ['Vídeos y directos',[['panel','Ver daño en directo']],`<button id="pantalla" aria-pressed="${document.documentElement.classList.contains('presentacion')}">Pantalla para vídeo</button>`],
- ['Ayuda',[['chat','Ayuda para tu equipo'],['ia','Pregunta a una IA'],['copypaste','Importar y exportar']],'<details><summary>Guardar</summary><p>Guárdala en favoritos. En el móvil, abre el menú del navegador y elige «Añadir a pantalla de inicio». Se abre como una app.</p></details>']
+ ['Vídeos y directos',[['panel','Ver daño en directo']],botonPantalla()],
+ ['Ayuda',[['chat','Ayuda para tu equipo'],['ia','Pregunta a una IA'],['copypaste','Importar y exportar']],GUARDAR_APP]
  ];
  c.innerHTML=`<h2>Más</h2>
  <div class="temasMas">${grupos.map(([titulo,enlaces,extra=''])=>`<div><h3>${titulo}</h3>
@@ -2997,14 +2997,14 @@ function ir(t,h){
  if(!h&&FUERA&&location.hash!=='#'+t){
   try{history.replaceState({...history.state,ec5:{...antes,y:scrollY}},'')}catch{}
  }
- panel4();$('#nombre4').value='';clearInterval(reloj3);clearInterval(relojInicio);if(salirDirecto){salirDirecto();salirDirecto=null}if(/^directos\?/.test(t))t='directos';const enObs=/^panel\b/.test(t)&&/^#panel\?.*\bobs\b/.test(location.hash);if(/^panel\?.*\bequipos=/.test(t)&&EN_LECTOR&&!enObs)return void llegan8();if(/^mandar-equipos\b/.test(t))return void recoge8();if(/^panel\b/.test(t)){t='panel';U.aVivo=enObs?0:1}if(/^combate\?/.test(t)){t='combate';U.modo='partidas'}if(/^traer\b/.test(t)&&location.hostname==='127.0.0.1')return void traer8(t);if(/^(p=\d|partidas=)/.test(t)){U.modo='partidas';ir('combate',1);return void recibe8(t)}if(/^showdown=/.test(t)){let q='';try{q=decodeURIComponent(location.hash.slice(10))}catch{}ir('copypaste',1);try{history.replaceState(null,'','#copypaste')}catch{}const L=Showdown.lee(q,habSD);return void(L.length?varios(L):toast('Ahí no hay ninguna copia de equipos de Showdown.'))}if(/^e=/.test(t)){U.eq='mios';ir('equipo',1);return recibe(t)}if(/^eq-/.test(t)){const i=t.slice(3);ir('copiar',1);return verEq(i)}// Al repintar (cambio de idioma, datos nuevos) se queda en el apartado que ya estaba abierto
+ buscaM();clearInterval(reloj3);clearInterval(relojInicio);if(salirDirecto){salirDirecto();salirDirecto=null}if(/^directos\?/.test(t))t='directos';const enObs=/^panel\b/.test(t)&&/^#panel\?.*\bobs\b/.test(location.hash);if(/^panel\?.*\bequipos=/.test(t)&&EN_LECTOR&&!enObs)return void llegan8();if(/^mandar-equipos\b/.test(t))return void recoge8();if(/^panel\b/.test(t)){t='panel';U.aVivo=enObs?0:1}if(/^combate\?/.test(t)){t='combate';U.modo='partidas'}if(/^traer\b/.test(t)&&location.hostname==='127.0.0.1')return void traer8(t);if(/^(p=\d|partidas=)/.test(t)){U.modo='partidas';ir('combate',1);return void recibe8(t)}if(/^showdown=/.test(t)){let q='';try{q=decodeURIComponent(location.hash.slice(10))}catch{}ir('copypaste',1);try{history.replaceState(null,'','#copypaste')}catch{}const L=Showdown.lee(q,habSD);return void(L.length?varios(L):toast('Ahí no hay ninguna copia de equipos de Showdown.'))}if(/^e=/.test(t)){U.eq='mios';ir('equipo',1);return recibe(t)}if(/^eq-/.test(t)){const i=t.slice(3);ir('copiar',1);return verEq(i)}// Al repintar (cambio de idioma, datos nuevos) se queda en el apartado que ya estaba abierto
  if(h&&t==='torneos'&&U.tab===t&&(ALI[location.hash.slice(1)]?.[0]===t||torneoDe(location.hash.slice(1))))t=location.hash.slice(1);const tj=torneoDe(t);let a=tj?'jugados':t;if(tj){t='torneos';U.tjId=tj}if(t==='torneos')U.to=tj?'jugado':'portada';if(ALI[t]&&!enObs){const q=ALI[t];if(q[1])U[q[1]]=q[2];t=q[0]}else if(t==='equipo'&&!h)U.eq='mios';U.tab=V[t]?t:'inicio';if(U.tab!=='equipo')U.vuelta=null;document.body.dataset.tab=U.tab;
  if(!movil7())desmonta7();
  else if(U.tab!=='inicio'){
   monta7();sincroniza7()
  }
- $('#rutas5').hidden=U.tab==='inicio';$('#duelo5').hidden=U.tab!=='equipo';
- $$('main>section').forEach(s=>s.classList.toggle('on',s.id==='s-'+U.tab));const nv=['chat','ayuda','copypaste'].includes(a)||['combates','ranked','ruta','practica','directos','panel','ia','aprende','tablas'].includes(U.tab)?'mas':U.tab==='combate'?'partidas':U.tab==='comparar'?'equipo':U.tab;$$('#nav button').forEach(b=>b.dataset.n===nv?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));const tt=TIT[a]||TIT[U.tab];document.title=(tt?tr(tt)+' · ':'')+'Entrenador Champions'+(tt?'':': '+tr('equipos, ID y calculadora de daño'));U.lista=!h;pintaTab();U.lista=0;
+ $('#rutas5').hidden=U.tab==='inicio';$('#duelo5').hidden=U.tab!=='equipo';pintaSub();
+ $$('main>section').forEach(s=>s.classList.toggle('on',s.id==='s-'+U.tab));const nv=pantalla7.matches?sitioM()[0]:['chat','ayuda','copypaste'].includes(a)||['combates','ranked','ruta','practica','directos','panel','ia','aprende','tablas'].includes(U.tab)?'mas':U.tab==='combate'?'partidas':U.tab==='comparar'?'equipo':U.tab;$$('#nav button').forEach(b=>b.dataset.n===nv?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));const tt=TIT[a]||TIT[U.tab];document.title=(tt?tr(tt)+' · ':'')+'Entrenador Champions'+(tt?'':': '+tr('equipos, ID y calculadora de daño'));U.lista=!h;pintaTab();U.lista=0;
  try{
   const x='#'+(tj?'torneo-'+tj:ALI[a]||V[a]?a:'inicio'),cambia=!h&&location.hash!==x;
   const {ficha,...resto}=history.state||{},ec5={atras:cambia&&FUERA||!!antes?.atras,px:U.px,fx:U.fx,y:h?antes?.y||0:0};
@@ -3023,7 +3023,63 @@ document.addEventListener('click',e=>{
  if(Object.hasOwn(V,destino)||Object.hasOwn(ALI,destino)||torneoDe(destino)){e.preventDefault();ir(destino)}
 });
 const pie=()=>{$('#pie').innerHTML=`${aviso?`<b>${aviso}</b> `:''}<span>Última actualización: ${V_(fd(M.rev))}.</span>`;$('#avd').hidden=!malD.length;$('#avd').textContent=malD.length?'Estamos actualizando los datos. Puede que falte algo durante unos minutos.':''};
-const navega=()=>{$('#nav').innerHTML=NAV.map(n=>`<button data-n="${n[0]}"><svg viewBox="0 0 24 24" aria-hidden="true">${n[2]}</svg><span>${n[1]}</span>${({dano:'<span class="corto">Daño</span>',partidas:'<span class="corto">Analizar</span>'})[n[0]]||''}</button>`).join('');$$('#nav button').forEach(b=>{b.onclick=()=>ir(b.dataset.n);if(b.dataset.n===(U.tab==='combate'?'partidas':U.tab))b.setAttribute('aria-current','page')})};navega();
+const navega=()=>{const m=pantalla7.matches,aqui=m?sitioM()[0]:U.tab==='combate'?'partidas':U.tab;$('#nav').innerHTML=(m?NAVM:NAV).map(n=>`<button data-n="${n[0]}"><svg viewBox="0 0 24 24" aria-hidden="true">${n[2]}</svg><span>${n[1]}</span>${({dano:'<span class="corto">Daño</span>',partidas:'<span class="corto">Analizar</span>'})[n[0]]||''}</button>`).join('');$$('#nav button').forEach(b=>{b.onclick=()=>{const n=b.dataset.n;if(m&&b.hasAttribute('aria-current'))arribaM();else ir(m&&GRUPOS[n]?.[0][0]||n)};if(b.dataset.n===aqui)b.setAttribute('aria-current','page')})};
+// ---------- móvil: cabecera de una fila, cinco pestañas con sus apartados y menú ----------
+// Todo esto solo se ve hasta 759 px (movil.css). En el ordenador siguen la cabecera y el menú de siempre
+const GRUPOS={equipo:[['equipo','Mi equipo'],['copiar','Comunidad'],['caja','Mi caja']],
+ jugar:[['combates','Combates'],['practica','Practicar'],['ranked','Ranked'],['partidas','Analizar combate']],
+ explorar:[['torneos','Lo nuevo'],['pokedex','Pokédex'],['tipos','Tipos'],['velocidades','Velocidades'],['comparar','Comparar']]};
+const NAVM=[...['inicio','equipo','dano'].map(k=>NAV.find(n=>n[0]===k)),['jugar','Jugar','<rect x="2.500" y="7" width="19" height="11" rx="5.500"/><path d="M8 10.500v4M6 12.500h4M15.500 11.500h.01M18 13.500h.01"/>'],['explorar','Explorar','<circle cx="12" cy="12" r="9"/><path d="M15.500 8.500l-2 5-5 2 2-5z"/>']];
+// Pestaña y apartado en los que se está
+function sitioM(){
+ const t=U.tab;
+ if(t==='tablas')return ['explorar',['tipos','velocidades','pokedex'][U.sel2||0]];
+ if(t==='torneos'||t==='comparar')return ['explorar',t];
+ if(t==='copiar'||t==='equipo')return ['equipo',t];
+ if(t==='combate')return ['jugar','partidas'];
+ if(['combates','practica','ranked'].includes(t))return ['jugar',t];
+ return [({ia:'equipo',ruta:'jugar',aprende:'jugar'})[t]||t,'']
+}
+const arribaM=()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
+function pintaSub(){
+ const [g,a]=sitioM(),z=$('#sub'),L=GRUPOS[g];
+ $('#m-atras').hidden=U.tab==='inicio';
+ z.hidden=!L;if(!L)return;
+ if(z.dataset.g!==g){z.dataset.g=g;z.innerHTML=L.map(([k,n])=>`<button data-s="${k}">${n}</button>`).join('')}
+ for(const b of z.children){if(b.dataset.s!==a){b.removeAttribute('aria-current');continue}b.setAttribute('aria-current','page');z.scrollLeft=b.offsetLeft-(z.clientWidth-b.offsetWidth)/2}
+}
+$('#sub').onclick=e=>{
+ const k=e.target.closest('button')?.dataset.s;if(!k)return;
+ if(k==='caja')return miCaja4();
+ if(location.hash==='#'+k)arribaM();else ir(k)
+};
+function buscaM(modo){
+ const z=$('#m-acc');document.body.classList.toggle('busca-on',!!modo);
+ $('#m-lupa').setAttribute('aria-expanded',modo==='buscar');$('#m-fav').setAttribute('aria-expanded',modo==='fav');
+ $('#nombre4').value='';panel4(modo==='fav'?'fav':null);
+ if(modo==='buscar')$('#nombre4').focus({preventScroll:true})
+}
+for(const [id,modo] of [['#m-lupa','buscar'],['#m-fav','fav']])$(id).onclick=e=>buscaM(e.currentTarget.getAttribute('aria-expanded')==='true'?null:modo);
+$('#m-atras').onclick=()=>$('#atras5').click();
+// Idioma, compartir y claro u oscuro son los mismos botones de la cabecera, cambiados de sitio
+function cabeceraM(){
+ const m=pantalla7.matches,h=$('header>div');
+ if(m)$('#menuM-a').append($('#idi'),$('#cmp'),$('#modo'));
+ else{h.append($('#idi'),$('#cmp'));h.before($('#modo'));$('#menuM').close();document.body.classList.remove('busca-on')}
+}
+const LINEAS_MENU=[['Equipo',[['cruces','Tabla de cruces'],['copypaste','Importar y exportar'],['chat','Ayuda para tu equipo'],['ia','Pregunta a una IA']]],['Entrenar',[['ruta','Ruta a ranked'],['aprende','Aprende jugando']]],['Vídeos y directos',[['panel','Ver daño en directo']]]];
+$('#m-menu').onclick=()=>{
+ const z=$('#menuM-l'),d=$('#menuM');buscaM();
+ z.innerHTML=LINEAS_MENU.map(([t,L],i)=>`<h4>${t}</h4><div class="lin9">${L.map(([k,n])=>`<button data-ir="${k}">${n}</button>`).join('')}${i===2?botonPantalla():''}</div>`).join('')+`<h4>Ayuda</h4><div class="lin9">${GUARDAR_APP}<a class="bt" href="contacto.html#fallos">Enviar un fallo o una idea</a></div>${archivoRegulacion()}`;
+ $$('[data-ir]',z).forEach(b=>b.onclick=()=>{d.close();ir(b.dataset.ir)});
+ $('.pantallaV',z).onclick=e=>alternaPantalla(e.currentTarget);
+ d.showModal();d.scrollTop=0
+};
+$('#menuM-x').onclick=()=>$('#menuM').close();
+// Con el menú abierto no se repinta la página: se cierra antes de cambiar de idioma
+$('#idi').addEventListener('change',()=>$('#menuM').open&&$('#menuM').close(),true);
+pantalla7.addEventListener('change',()=>{cabeceraM();navega();pintaSub()});cabeceraM();navega();
+
 const cab=()=>{$('#reg').innerHTML=`<span>Regulación ${V_(esc(M.reg))}</span> · <span>datos del ${V_(fd(M.rev))}</span>`};
 const valida=t=>{const r=repara({...t,mons:(t.mons||[]).filter(x=>P[x.s])});return {...r,mons:r.mons.map(limpio)}};let EQ=[],VID=[],malD=[],equiposAnteriores=[];
 async function nube(){if(!window.claude?.use){try{const [p,k,m]=JSON.parse(sessionStorage.getItem('ec-ia'));if(IAS[p])conectaIA(p,k,m);if(U.tab==='equipo'&&U.eq==='chat')equipo()}catch{}return}claude.use('sample').then(async s=>{sample=s;if(s)try{const l=await s.limits();imgs=!!l.images}catch{}if(U.tab==='equipo'&&U.eq==='chat'&&!$('#h-t')?.value)equipo()}).catch(()=>{});

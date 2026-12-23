@@ -5407,5 +5407,13 @@
 "Le quitan": "受ける",
 "Va antes que {} de {}": "{1}匹中{0}匹より速い",
 "Solo si lo has traído a este combate": "この対戦に選出した場合のみ",
-"Sin sonido": "音技不可"
+"Sin sonido": "音技不可",
+ "Jugar": "遊ぶ",
+ "Explorar": "さがす",
+ "Menú": "メニュー",
+ "Apartados": "この画面の項目",
+ "Clima, campo y estados": "天気・フィールド・状態",
+ "Puntos, naturaleza y vida": "ポイント・性格・HP",
+ "Escribir o dictar la pregunta": "質問を入力・音声入力",
+ "Puntos justos y velocidad": "必要ポイントと素早さ"
 }

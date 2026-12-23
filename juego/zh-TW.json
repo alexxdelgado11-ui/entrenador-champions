@@ -5407,5 +5407,13 @@
 "Le quitan": "承受",
 "Va antes que {} de {}": "比{1}隻中的{0}隻快",
 "Solo si lo has traído a este combate": "僅限已帶入本場對戰時",
-"Sin sonido": "無法使用聲音招式"
+"Sin sonido": "無法使用聲音招式",
+ "Jugar": "遊玩",
+ "Explorar": "探索",
+ "Menú": "選單",
+ "Apartados": "此分頁的項目",
+ "Clima, campo y estados": "天氣、場地與狀態",
+ "Puntos, naturaleza y vida": "點數、性格與HP",
+ "Escribir o dictar la pregunta": "輸入或說出問題",
+ "Puntos justos y velocidad": "所需點數與速度"
 }

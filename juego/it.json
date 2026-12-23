@@ -5407,5 +5407,13 @@
 "Le quitan": "Subisce",
 "Va antes que {} de {}": "Più veloce di {} su {}",
 "Solo si lo has traído a este combate": "Solo se l’hai portato in questa lotta",
-"Sin sonido": "Niente mosse sonore"
+"Sin sonido": "Niente mosse sonore",
+ "Jugar": "Gioca",
+ "Explorar": "Esplora",
+ "Menú": "Menu",
+ "Apartados": "Sezioni di questa scheda",
+ "Clima, campo y estados": "Meteo, campo e stati",
+ "Puntos, naturaleza y vida": "Punti, natura e PS",
+ "Escribir o dictar la pregunta": "Scrivi o detta la domanda",
+ "Puntos justos y velocidad": "Punti esatti e velocità"
 }
