@@ -42,10 +42,9 @@ async function leeGrabacion({f,z,mete,abre,esc,teams,M,...o}){
   const franja=q=>VW/VH>q?{x:(VW-VH*q)/2,y:0,w:VH*q,h:VH}:{x:0,y:(VH-VW/q)/2,w:VW,h:VW/q},cabe=r=>{const q=r.g%180?r.h/r.w:r.w/r.h;return q>1.75&&q<2.5};
   const sitios=()=>{const [y,h]=tramo(48,VH),[x,w]=tramo(VW,48),todo={x:0,y:0,w:VW,h:VH},l=[todo,franja(Math.max(VW/VH,VH/VW)),franja(16/9),...(w>0&&h>0&&(w<VW-2||h<VH-2)?[{x,y,w,h}]:[])];return l.flatMap(r=>(r.w<r.h?[90,270]:[0,180]).map(g=>({...r,g}))).filter((r,i,a)=>cabe(r)&&a.findIndex(o=>o.g===r.g&&['x','y','w','h'].every(k=>Math.abs(o[k]-r[k])<1))===i)};
   coloca({g:0,x:0,y:0,w:VW,h:VH});
-  if(!window.Tesseract)await new Promise((ok,mal)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';s.onload=ok;s.onerror=()=>mal(Error('red'));document.head.append(s)});
-  window.Tesseract??=window.exports?.Tesseract;   // la calculadora deja un «exports» en la página y la librería se guarda ahí
+  await cargaTesseract();
   panel=panelAuto({...o,esc,teams,M,root:z,video:{partida:p=>partidas.push(p)}});panel.equipos(teams.filter(t=>t.mons.length&&(t.reg||'M-D')===M.reg));
-  const [w,listo]=await Promise.all([Tesseract.createWorker('spa',1,{workerPath:'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js'}).catch(()=>{throw Error('red')}),panel.listo()]);lee=w;await lee.setParameters({tessedit_pageseg_mode:'6'});if(!listo)throw Error('red');
+  const [w,listo]=await Promise.all([lectorLetras('spa').catch(()=>{throw Error('red')}),panel.listo()]);lee=w;await lee.setParameters({tessedit_pageseg_mode:'6'});if(!listo)throw Error('red');
 
   // ---------- Márgenes: en el móvil el juego se aparta de los bordes. Se busca dónde caen las placas de vida, y eso dice también qué sitio es el bueno
   // Según el iPhone, las de arriba y las de abajo están además más altas que en la Switch: alto es lo que hay que moverse
