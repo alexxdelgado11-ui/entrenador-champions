@@ -2768,8 +2768,8 @@ function pokedex(x){const s=U.px||(U.px=opMon()[hoy*7%25].v),m0=P[s],F=[m0,...D.
  };
  $('#cajaDex4').onclick=()=>{
   if(lista4('caja').includes(s)){
-   const antes=Caja.foto();Caja.sacaEspecie(s);
-   toast(V_(esc(nom(s)))+' fuera de Mi caja','Deshacer',()=>{Caja.vuelve(antes);if($('#cajaDex4'))pokedex(x)})
+   const quitados=Caja.sacaEspecie(s);
+   toast(V_(esc(nom(s)))+' fuera de Mi caja','Deshacer',()=>{Caja.devuelve(quitados);if($('#cajaDex4'))pokedex(x)})
   }else Caja.meteEspecie(s);
   if(Caja.falla())toast(NO_GUARDA);
   pokedex(x)

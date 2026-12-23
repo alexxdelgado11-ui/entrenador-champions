@@ -72,7 +72,7 @@ const CajaVista=(()=>{
 
  // ---------- Avisos ----------
  function avisa(t,deshacer,pag=-1){
-  E.aviso={t,deshacer,pag};clearTimeout(relojAviso);relojAviso=setTimeout(quitaAviso,8000);pintaAviso()
+  E.aviso={t,deshacer,pag,queda:deshacer&&Caja.foto()};clearTimeout(relojAviso);relojAviso=setTimeout(quitaAviso,8000);pintaAviso()
  }
  function quitaAviso(){
   clearTimeout(relojAviso);if(!E)return;
@@ -82,24 +82,26 @@ const CajaVista=(()=>{
   E.aviso=null;pintaAviso()
  }
  function pintaAviso(){
+  // Deshacer devuelve la caja entera: en cuanto cambia otra cosa, se quita para no llevársela por delante.
+  if(E?.aviso?.deshacer&&Caja.foto()!==E.aviso.queda){clearTimeout(relojAviso);E.aviso=null}
   const z=$('#avisoCaja'),a=E?.aviso;if(!z)return;
   z.hidden=!a;if(!a)return void(z.innerHTML='');
   z.innerHTML=`<span>${a.t}</span>${a.deshacer?'<button data-deshacer>Deshacer</button>':''}<button data-cierra aria-label="Cerrar el aviso">✕</button>`;
   z.onpointermove=()=>{clearTimeout(relojAviso);relojAviso=setTimeout(quitaAviso,4000)};
   z.onclick=e=>{
    const b=e.target.closest('button');if(!b)return;
-   a.fuera=true;if(b.matches('[data-deshacer]')){Caja.vuelve(a.deshacer);E.act=-1;if(!E.q.trim()&&a.pag>=0)E.pag=a.pag;if(E.sel)E.sel=new Set;guardado()}
+   a.fuera=true;if(b.matches('[data-deshacer]')&&Caja.foto()===a.queda){Caja.vuelve(a.deshacer);E.act=-1;if(!E.q.trim()&&a.pag>=0)E.pag=a.pag;if(E.sel)E.sel=new Set;guardado()}
    quitaAviso();render()
   }
  }
  // Tras cada cambio: enseña si no se ha podido guardar y pone al día lo que se ve detrás.
- function guardado(){pintaFalla();K.alGuardar()}
+ function guardado(){pintaFalla();pintaAviso();K.alGuardar()}
  // El equipo se guarda aparte. Si no cabe, también se avisa.
  let fallaEq=false;
  function guardaEq(t){fallaEq=K.guardaT(t)===false;pintaFalla()}
  function pintaFalla(){const z=$('#fallaCaja');if(z)z.hidden=!Caja.falla()&&!fallaEq}
  // Hace un cambio que se puede deshacer.
- function cambia(t,f,pag=E.pag){const antes=Caja.foto();f();Caja.guarda();guardado();avisa(t,antes,pag)}
+ function cambia(t,f,pag=E.pag){const antes=Caja.foto();E.aviso=null;f();Caja.guarda();guardado();avisa(t,antes,pag)}
 
  // ---------- Panel: la ficha ----------
  const ficha=(x,extra,pie)=>{
@@ -221,7 +223,7 @@ const CajaVista=(()=>{
  const hace={
   editaEq(){const t=K.cur(),i=E.eq;K.editaSetCaja(t.mons[i],y=>{K.toma(t);t.mons[i]=y;pinta();guardaEq(t);K.pintaEquipo()},pinta)},
   abreEq(){const t=K.cur();K.elige(t.id,E.eq);$('#dlg').close();K.aFicha()},
-  copiaEq(){const m=K.cur().mons[E.eq];E.act=Caja.mete(m,E.pag*TAM);E.pag=pagDe(E.act);E.eq=-1;E.q=$('#filtroCaja4').value='';guardado();render();avisa(`${K.V_(K.esc(K.nomx(m)))} guardado en Mi caja`)},
+  copiaEq(){const m=K.cur().mons[E.eq];E.act=Caja.mete(m,pagCaja()*TAM);E.pag=pagDe(E.act);E.eq=-1;E.q=$('#filtroCaja4').value='';guardado();render();avisa(`${K.V_(K.esc(K.nomx(m)))} guardado en Mi caja`)},
   envia(){K.usarCaja(setDe(hueco(E.act)),pinta)},
   edita(){
    const h=hueco(E.act),i=E.act;
@@ -435,7 +437,9 @@ const CajaVista=(()=>{
   if(MOVIL.matches){$('#detalleCaja').scrollTop=0;$('#detalleCaja').focus({preventScroll:true})}
   else (eq>=0?$(`[data-eqc="${eq}"]`):$(`[data-pos="${i}"]`))?.focus({preventScroll:true})
  }
- function catalogo(en=-1){E.vista='catalogo';E.en=en;E.panel='';E.q=$('#filtroCaja4').value='';render();$('#dlg').scrollTop=0}
+ // Con una búsqueda abierta, E.pag es la página de resultados: la caja es la de antes de buscar.
+ const pagCaja=()=>E.q.trim()&&E.vista==='caja'?E.antes||0:E.pag;
+ function catalogo(en=-1){E.pag=pagCaja();E.vista='catalogo';E.en=en;E.panel='';E.q=$('#filtroCaja4').value='';render();$('#dlg').scrollTop=0}
  function anade(s){
   // Se puede repetir: cada uno va a su hueco y puede llevar su propio set.
   E.act=Caja.meteEspecie(s,E.en>=0?E.en:E.pag*TAM);guardado();
