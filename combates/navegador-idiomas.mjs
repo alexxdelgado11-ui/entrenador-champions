@@ -67,7 +67,7 @@ async function recorrido(l, medida) {
           if ((parecidos ? /[¿¡]|\b(los|las|equipo)\b/i : /[¿¡]|\b(los|las|equipo|combate|movimiento)\b/i).test(t) && !vistas.includes(t.trim())) out.push(de + 'parece español «' + t.trim().slice(0, 60) + '»')
         }
         // Lo que ya se pinta traducido lleva data-nt: ahí se buscan frases de la narración y del combate guiado en español.
-        for (const p of raiz.querySelectorAll('.ar-log :is(p,h4), .ar-previo :is(p,h4), .ar-narra p, .ar-texto, .ar-tutor p')) if (M.has(p.textContent) || (parecidos ? /Sale[n]? al campo |recibe un golpe|Elige cuatro|Da una orden/ : /( usa |Sale[n]? al campo|recibe un golpe|tu equipo|el rival\)|se debilita|Elige cuatro|Da una orden)/).test(p.textContent)) out.push('narración «' + p.textContent.slice(0, 70) + '»')
+        for (const p of raiz.querySelectorAll('.ar-log :is(p,h4), .ar-previo :is(p,h4), .ar-narra p, .ar-texto, .ar-tutor p')) if (M.has(p.textContent) || (parecidos ? /Sale[n]? al campo |recibe un golpe|Máquina|Rendición|Elige cuatro|Da una orden/ : /( usa |Sale[n]? al campo|recibe un golpe|Máquina|Rendición|tu equipo|el rival\)|se debilita|Elige cuatro|Da una orden)/).test(p.textContent)) out.push('narración «' + p.textContent.slice(0, 70) + '»')
         while (w.nextNode()) if (!w.currentNode.parentElement.closest('[data-nt],script,style')) dice(w.currentNode.nodeValue, '')
         for (const el of raiz.querySelectorAll('[aria-label],[title],[placeholder]')) if (!el.closest('[data-nt]')) for (const a of ['aria-label', 'title', 'placeholder']) if (el.hasAttribute(a)) dice(el.getAttribute(a), a + ' ')
         // Texto que no cabe en su botón o se sale de la pantalla
@@ -179,6 +179,12 @@ async function recorrido(l, medida) {
   await p.locator('[data-accion=rendir]').click()
   await p.locator('.ar-fin').waitFor({ timeout: 30000 })
   await mira('Dfin')
+  await p.locator('[data-ar=cajon][data-v=ar-menu-c]').click()
+  await p.locator('[data-ar=cajon][data-v=ar-cajon-log]').click()
+  await mira('Dregistro')
+  await p.keyboard.press('Escape')
+  await p.locator('#ar-cajon-log[open]').waitFor({ state: 'detached' })
+  await p.waitForTimeout(300)
   // Cambiar de idioma con el combate abierto: vuelve al español sin restos y otra vez al idioma.
   if (medida === medidas[0]) {
     await cambia('es')
@@ -188,7 +194,15 @@ async function recorrido(l, medida) {
     await cambia(l)
     await mira('Evuelta')
   }
-  await p.locator('.ar-fin [data-accion=volver]').click()
+  await p.locator('.ar-fin [data-accion=repeticion]').click()
+  await p.locator('.ar-rep-m').waitFor()
+  await mira('Drepeticion')
+  while (await p.locator('.ar-rep-m [data-accion=paso][data-valor="1"]:not([disabled])').count()) {
+    await p.locator('.ar-rep-m [data-accion=paso][data-valor="1"]').click()
+    await p.waitForTimeout(250)
+  }
+  await mira('Drepeticion-fin')
+  await p.locator('.ar-rep-m [data-accion=volver]').click()
   await p.locator('[data-accion=guiado]').first().click()
   await p.locator('.ar-tutor').waitFor()
   await mira('Gseleccion')

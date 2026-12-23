@@ -42,8 +42,8 @@ const NarraArena = (() => {
     '{P} recibe un golpe poco eficaz.',
     '{P} recibe un golpe y es crítico.',
     '{P} recibe un golpe.',
-    '{J}: gana {J}.',
-    '{J}: empate.',
+    '{E}: gana {J}.',
+    '{E}: empate.',
     '{E} se activa en {Z}.',
     'Se acaba {E} en {Z}.',
     '{P} usa su {E}.',
@@ -225,10 +225,12 @@ const NarraArena = (() => {
   function traducir(t, c, { T, nom }) {
     const p = t && buscar(t)
     if (!p) return t && T([t])
+    // «Máquina» es la IA: un apodo no puede llevar tilde.
+    const jugador = (x) => (x === 'Máquina' ? T([x]) : x)
     const pokemon = (x) => {
       if (x.endsWith(' rival')) return T`${nom('P', x.slice(0, -6))} rival`
       const j = c?.yo < 0 && c.jugadores.find((y) => x.endsWith(' de ' + y.nombre))
-      return j ? T`${nom('P', x.slice(0, -4 - j.nombre.length))} de ${j.nombre}` : nom('P', x)
+      return j ? T`${nom('P', x.slice(0, -4 - j.nombre.length))} de ${jugador(j.nombre)}` : nom('P', x)
     }
     const efecto = (x) => {
       for (const k of ['M', 'A', 'I', 'P']) if (nom(k, x) !== x) return nom(k, x)
@@ -239,8 +241,9 @@ const NarraArena = (() => {
       E: efecto,
       S: (x) => x.split(' y ').map((y) => T([y])).join(', '),
       T: (x) => x.split('/').map((y) => nom('T', y)).join('/'),
-      Z: (x) => (x.startsWith('el lado de ') ? T`el lado de ${x.slice(11)}` : T([x])),
-      G: (x) => (['tu equipo', 'el rival'].includes(x) ? T([x]) : x),
+      Z: (x) => (x.startsWith('el lado de ') ? T`el lado de ${jugador(x.slice(11))}` : T([x])),
+      J: jugador,
+      G: (x) => (['tu equipo', 'el rival'].includes(x) ? T([x]) : jugador(x)),
     }
     return T(p.clave.split('{}'), ...p.v.map((x, i) => (pone[p.clases[i]] || String)(x))).replace(/\u2063/g, '')
   }

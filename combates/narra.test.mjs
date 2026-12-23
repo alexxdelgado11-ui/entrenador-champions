@@ -77,6 +77,16 @@ test('todas las frases del combate se traducen', () => {
   assert(frases > 500)
   assert.deepEqual([...fallos], [])
 })
+test('el final y los nombres de los jugadores', () => {
+  const T = (s, ...v) => (dic[s.join('{}')] ?? s.join('{}')).replace(/\{(\d*)\}/g, (_, n) => (n === '' ? v.shift() : v[n]))
+  const c = { yo: -1, jugadores: [{ nombre: 'Ana_1' }, { nombre: 'Máquina' }] }
+  const dice = (t) => Narra.traducir(Narra.explica(t, c, ['Ana_1', 'Máquina']), c, { T, nom: (_, x) => x })
+  assert.equal(dice('Rendición · Gana el lado 2'), 'Forfeit: AI wins.')
+  assert.equal(dice('Fin del combate · Gana el lado 1'), 'Battle over: Ana_1 wins.')
+  assert.equal(dice('Tiempo agotado · Empate'), 'Time’s up: draw.')
+  assert.equal(dice('Entra Pikachu · lado 2'), 'Pikachu enters the battle (AI).')
+  assert.equal(dice('Púas se activa en el lado 2'), 'Spikes takes effect on AI’s side.')
+})
 test('ningún patrón tapa a otro', () => {
   const pon = { P: 'Pikachu rival', E: 'Rayo', S: 'Ataque y Defensa', T: 'Agua/Hada', Z: 'el lado rival', G: 'tu equipo', J: 'Rendición', N: '3' }
   for (const f of Narra.FRASES) assert.equal(Narra.buscar(f.replace(/\{([A-Z])\}/g, (_, k) => pon[k])).clave, f.replace(/\{[A-Z]\}/g, '{}'), f)

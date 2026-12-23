@@ -800,7 +800,7 @@ const VistaArena = (() => {
      p.historial
        .map(
          (h) => `<div class="ar-partida ${h.resultado === 'Victoria' ? 'gana' : h.resultado === 'Derrota' ? 'pierde' : 'empata'}">
-     <span class="ar-res">${e(h.resultado)}</span><span class="ar-partida-d"><b>${e(T`ante ${h.rival}`)}</b><small>${e(new Date(h.fecha).toLocaleDateString(document.documentElement.lang || 'es'))} · ${e(nombreModo(h.modo))} · ${e(nombreLiga(h.liga))}</small></span>
+     <span class="ar-res">${e(h.resultado)}</span><span class="ar-partida-d"><b>${e(T`ante ${jugador(h.rival)}`)}</b><small>${e(new Date(h.fecha).toLocaleDateString(document.documentElement.lang || 'es'))} · ${e(nombreModo(h.modo))} · ${e(nombreLiga(h.liga))}</small></span>
      ${h.id ? botonH('repeticion', `${ico('play')}Ver repetición`, h.id, 'class="ar-sec"') : ''}</div>`,
        )
        .join('') || '<p>Sin combates terminados todavía.</p>'
@@ -988,8 +988,9 @@ const VistaArena = (() => {
     )
     return l
   }
-  // La máquina no es un jugador con apodo: su nombre sí se traduce.
-  const nomJ = (c, l) => (c.modo === 'ia' && l !== c.yo ? T([c.jugadores[l].nombre]) : c.jugadores[l].nombre)
+  // La máquina no es un jugador con apodo (no admiten tildes): su nombre sí se traduce.
+  const jugador = (n) => (n === 'Máquina' ? T([n]) : n)
+  const nomJ = (c, l) => jugador(c.jugadores[l].nombre)
   // Trampas: no se agotan con los turnos, se acumulan por capas.
   const CAPAS = ['rocas', 'púas', 'toxipúas', 'red']
   // Lo que hay en el campo según la última vista del servidor.
@@ -1256,7 +1257,8 @@ const VistaArena = (() => {
                     : ''
   // Las frases salen en español (NarraArena.explica) y se guardan así; al pintarlas pasan al idioma elegido.
   const { ladoDe, explica } = NarraArena
-  const narra = (t, c = ultimaVista) => NarraArena.traducir(t, c, { T, nom })
+  // t puede ser una lista: lo que pasa a la vez va en un solo párrafo.
+  const narra = (t, c = ultimaVista) => [].concat(t).map((x) => NarraArena.traducir(x, c, { T, nom })).join(' ')
   // Historial completo de la partida: se guarda lo que se va viendo, turno a turno.
   let cronica = { clave: null, turnos: [] }
   function anotar(c, clave) {
@@ -1442,7 +1444,7 @@ const VistaArena = (() => {
     const origen = c.reglas.comunidad ? 'Equipo de la comunidad' : 'Equipo generado'
     return `<section class="ar-vs" aria-labelledby="ar-vs-t">
      <div class="ar-vs-rival"><h3>${e(T`${nomJ(c, arriba)} trae`)}</h3>${nivel && arriba === 1 ? `<small>${e(nivel)} · ${origen}</small>` : ''}<div class="ar-vs-seis">${rival.equipo.map((x, i) => tarjeta(x, i, arriba)).join('')}</div></div>
-     <div class="ar-vs-propio"><h3 id="ar-vs-t">${elige ? 'Elige cuatro, en orden' : c.yo >= 0 ? 'Tu equipo' : e(T`Equipo de ${J[abajo].nombre}`)}</h3>
+     <div class="ar-vs-propio"><h3 id="ar-vs-t">${elige ? 'Elige cuatro, en orden' : c.yo >= 0 ? 'Tu equipo' : e(T`Equipo de ${nomJ(c, abajo)}`)}</h3>
      <div class="ar-e4s">${propio.equipo.map((x, i) => (elige ? mia(x, i) : tarjeta(x, i, abajo))).join('')}</div>
      ${
        elige
@@ -2422,9 +2424,9 @@ const VistaArena = (() => {
       if (!t?.length || String(t) === String(dicho)) return
       dicho = t
       const texto = $('.ar-texto', esc)
-      texto.textContent = [].concat(t).map((x) => narra(x, c)).join(' ')
+      texto.textContent = narra(t, c)
       texto.classList.add('ver')
-      for (const x of [].concat(t)) narrar(x)
+      narrar(t)
     }
     const activar = (l, k) => {
       for (const el of $$('.ar-actua', esc)) el.classList.remove('ar-actua')
