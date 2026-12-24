@@ -2,7 +2,7 @@
 
 Lee este archivo al empezar cada sesión. Responde en español, corto y claro.
 
-- [Página publicada](https://alexxdelgado11-ui.github.io/entrenador-champions/)
+- [Página publicada](https://entrenadorchampions.com/)
 - [Repositorio](https://github.com/alexxdelgado11-ui/entrenador-champions) en la rama `main`. Alex autoriza publicar los cambios de este proyecto en `main` sin pedir otra confirmación.
 
 ## Reparto con Claude Code

@@ -27,6 +27,6 @@ test('el enlace del móvil y de la web es el que entienden los lectores ya insta
 });
 test('un solo tutorial, completo y con el ZIP de la web publicada',()=>{
  const g=guiaLector();for(const t of ['Qué necesitas','Cómo instalarlo','Cada vez que juegues','Cómo leer el panel','Si algo falla','Cómo quitarlo'])assert(g.includes('<summary>'+t),t);
- assert(g.includes('href="https://alexxdelgado11-ui.github.io/entrenador-champions/descargas/lector-panel.zip"'));
+ assert(g.includes('href="https://'+lee('CNAME').trim()+'/descargas/lector-panel.zip"'));
  const veces=['app.js','partidas.js','panel.js'].map(f=>lee(f).split('Habilitar servidor WebSocket').length-1);assert.deepEqual(veces,[0,0,1])
 });

@@ -1,8 +1,8 @@
 # Datos de Entrenador Champions para IA
 
-1. Abre [Pregunta a una IA](https://alexxdelgado11-ui.github.io/entrenador-champions/#ia). Elige tu equipo y el rival. Pulsa «Preparar prompt».
+1. Abre [Pregunta a una IA](https://entrenadorchampions.com/#ia). Elige tu equipo y el rival. Pulsa «Preparar prompt».
 2. Copia el texto a tu chat. Para una consulta más amplia abre «Cómo usar los datos» y adjunta el catálogo JSON. Incluye solo los equipos públicos que pasan los filtros de la web. Tu equipo personal va en el archivo de la consulta.
-3. Para preguntar por un duelo concreto, entra en [Daño](https://alexxdelgado11-ui.github.io/entrenador-champions/#dano), ajusta los dos Pokémon y el campo y pulsa «Preguntar a una IA». Los resultados incluyen PS, porcentajes sobre la vida máxima y los dos sentidos del ataque.
+3. Para preguntar por un duelo concreto, entra en [Daño](https://entrenadorchampions.com/#dano), ajusta los dos Pokémon y el campo y pulsa «Preguntar a una IA». Los resultados incluyen PS, porcentajes sobre la vida máxima y los dos sentidos del ataque.
 
 ## Fuentes públicas
 

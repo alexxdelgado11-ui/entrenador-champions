@@ -130,7 +130,7 @@ const EquipoCartas=(()=>{
    if(!oculto){if(d.puntos)numeros(g,x,d,X+14,Y+386,w-28,30);else pon(g,K.tr('Puntos pendientes'),X+w/2,Y+425,26,w-40,{al:'center',c:'#b9a7e6',peso:600})}
    g.restore();caja(g,X,Y,w,AT,30);g.strokeStyle=F.marco(g,est.m,suyos(m,est),X,Y,w,AT);g.lineWidth=6;g.stroke()
   });
-  pon(g,'alexxdelgado11-ui.github.io/entrenador-champions',CW/2,CH-28,24,1200,{al:'center',c:'#cdbdf2',peso:600})
+  pon(g,'entrenadorchampions.com',CW/2,CH-28,24,1200,{al:'center',c:'#cdbdf2',peso:600})
  }
  const blob=c=>new Promise((ok,mal)=>c.toBlob(b=>b?ok(b):mal(Error('PNG')),'image/png'));
  const archivo=async(c,n)=>new File([await blob(c)],n,{type:'image/png'});

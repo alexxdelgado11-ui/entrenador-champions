@@ -1,6 +1,6 @@
 # CLAUDE.md — Entrenador Champions
 
-Página: https://alexxdelgado11-ui.github.io/entrenador-champions/
+Página: https://entrenadorchampions.com/
 Repositorio: https://github.com/alexxdelgado11-ui/entrenador-champions (rama `main`)
 
 Lee este archivo al empezar cada sesión.
