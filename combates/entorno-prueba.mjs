@@ -8,7 +8,7 @@ export async function entorno(config, tiempo) {
   await db.exec(
     'CREATE ROLE anon; CREATE ROLE authenticated; CREATE SCHEMA auth; CREATE TABLE auth.users(id UUID PRIMARY KEY);',
   )
-  for (const n of ['001', '002']) {
+  for (const n of ['001', '002', '003']) {
     const sql = await readFile(new URL('./' + n + '.sql', import.meta.url), 'utf8')
     await db.exec(sql)
     await db.exec(sql)

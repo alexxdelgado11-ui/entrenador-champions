@@ -7,8 +7,8 @@
   },
   "scripts": {
     "start": "node servidor.mjs",
-    "test": "node --test pruebas.test.mjs reglas.test.mjs modos.test.mjs ia.test.mjs narra.test.mjs",
-    "test:ui": "node navegador.mjs && node navegador-modos.mjs && node navegador-linea.mjs && node navegador-repeticion.mjs"
+    "test": "node --test pruebas.test.mjs reglas.test.mjs modos.test.mjs ia.test.mjs narra.test.mjs serie.test.mjs",
+    "test:ui": "node navegador.mjs && node navegador-modos.mjs && node navegador-linea.mjs && node navegador-repeticion.mjs && node navegador-serie.mjs"
   },
   "dependencies": {
     "pg": "^8.23.1",

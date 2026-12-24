@@ -88,6 +88,7 @@ export async function abrir({ transaccion, config, identificar = verificar, tiem
     if (w.readyState === 1) w.send(JSON.stringify({ ...d, ahora: tiempo() }))
   }
   // Quién tiene Combates abierto y quién se ha puesto en línea. Vive en memoria: hay una sola instancia y al reconectar se vuelve a decir.
+  const desde = tiempo()
   const presentes = () => {
     const todos = new Set(),
       linea = new Set()
@@ -96,7 +97,7 @@ export async function abrir({ transaccion, config, identificar = verificar, tiem
         todos.add(w.usuario)
         if (w.linea) linea.add(w.usuario)
       }
-    return { todos, linea }
+    return { todos, linea, desde }
   }
   // Varios cambios seguidos dan un solo aviso.
   let avisoLinea

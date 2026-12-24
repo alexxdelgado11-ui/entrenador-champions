@@ -1893,6 +1893,168 @@
   border-color: var(--pri);
   background: color-mix(in srgb, var(--pri) 12%, var(--bg));
 }
+/* Una partida o al mejor de 3: dos mitades grandes de un mismo mando. */
+#arena .ar-bo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 18px;
+  border: 2px solid var(--line);
+  background: var(--bg);
+}
+#arena .ar-bo button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0 8px;
+  min-height: 56px;
+  align-content: center;
+  padding: 6px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: var(--ink);
+  line-height: 1.2;
+}
+#arena .ar-bo b {
+  font-size: 17px;
+}
+#arena .ar-bo small {
+  font-size: 13px;
+  color: var(--mut);
+}
+#arena .ar-bo button[aria-pressed='true'] {
+  background: var(--lima);
+  color: #1d1530;
+}
+#arena .ar-bo button[aria-pressed='true'] small {
+  color: #1d1530;
+}
+#arena .ar-minuto {
+  display: grid;
+  gap: 8px;
+  width: min(100%, 420px);
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--soft);
+}
+#arena .ar-minuto[hidden] {
+  display: none;
+}
+#arena .ar-minuto button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+/* La serie de un vistazo */
+#arena .ar-serie {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+#arena .ar-serie-p {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 5px 8px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  background: var(--soft);
+  color: var(--ink);
+  text-align: left;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+#arena .ar-serie-p i {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--line);
+  font-style: normal;
+  font-weight: 800;
+}
+#arena .ar-serie-p > .ar-ico {
+  display: none;
+}
+#arena button.ar-serie-p {
+  padding-right: 20px;
+}
+#arena button.ar-serie-p > .ar-ico {
+  position: absolute;
+  right: 5px;
+  top: 5px;
+  display: block;
+  width: 13px;
+  height: 13px;
+}
+#arena .ar-serie-p.gana {
+  border-color: var(--ok);
+}
+#arena .ar-serie-p.pierde {
+  border-color: var(--mal);
+}
+#arena .ar-serie-p.ahora {
+  border-color: var(--pri);
+}
+#arena .ar-serie-p.falta {
+  color: var(--mut);
+}
+#arena .ar-vs-rival .ar-serie-p {
+  min-height: 0;
+  padding: 3px 7px;
+  border-width: 1.5px;
+  background: var(--bg);
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  #arena .ar-vs-rival .ar-serie {
+    display: none;
+  }
+}
+#arena .ar-entre {
+  margin: 0;
+  text-align: center;
+}
+#arena .ar-entre-t {
+  font-size: 22px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+#arena .ar-final-m {
+  font-size: 34px;
+  line-height: 1;
+}
+#arena .ar-liga-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+}
+#arena .ar-liga-bo {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+}
+#arena .ar-liga-bo + .ar-liga-bo {
+  border-left: 1px solid var(--line);
+}
+#arena .ar-liga-bo i {
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--mut);
+}
+#arena .ar-liga .ar-liga-bo b {
+  font-size: 20px;
+}
 #arena .ar-invitado {
   display: grid;
   gap: 4px;
@@ -4939,6 +5101,13 @@ html[data-modo='dark'] #arena .ar-ord[aria-pressed='true'] {
 }
 /* La página reduce la ventana en el móvil: un teléfono de 320 px mide aquí unos 370. */
 @media (max-width: 385px) {
+  #arena .ar-modo-t {
+    gap: 7px;
+    padding: 8px;
+  }
+  #arena .ar-modo-t b {
+    font-size: 14px;
+  }
   #arena .ar-rep-barra {
     grid-template-columns: repeat(2, 42px) minmax(0, 1fr) repeat(2, 42px);
     gap: 5px;

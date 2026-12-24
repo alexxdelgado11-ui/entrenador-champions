@@ -67,6 +67,7 @@ const Combates = (() => {
       sesion = JSON.parse(sessionStorage.getItem('ec-combates'))
     } catch {}
     function reloj() {
+      for (const z of raiz.querySelectorAll('[data-minuto]')) z.hidden = Date.now() + desfase - z.dataset.minuto < 60000
       if ($('#ar-espera')) $('#ar-espera').textContent = Math.floor((Date.now() - espera) / 1000) + ' s'
       for (const z of raiz.querySelectorAll('[data-fin]')) {
         const seg = Math.max(0, Math.ceil((Number(z.dataset.fin) - Date.now() - desfase) / 1000))
@@ -238,7 +239,7 @@ const Combates = (() => {
         localStorage.setItem(MEMORIA, JSON.stringify(recordado))
       } catch {}
     }
-    Object.assign(s, { recordar, copias: recordado.copias || {}, liga: recordado.liga || recordado.partida?.liga, ultimoEquipo: recordado.equipo, ultimoNombre: recordado.nombre, guiadoVisto: !!recordado.guiado, partida: recordado.partida, modo: recordado.partida?.modo, hoja: recordado.partida?.hoja, bo: recordado.partida?.bo })
+    Object.assign(s, { recordar, copias: recordado.copias || {}, liga: recordado.liga || recordado.partida?.liga, ultimoEquipo: recordado.equipo, ultimoNombre: recordado.nombre, guiadoVisto: !!recordado.guiado, partida: recordado.partida, modo: recordado.partida?.modo, hoja: recordado.partida?.hoja, bo: recordado.bo ?? recordado.partida?.bo })
     // Deja listo en el servidor el equipo marcado. Los de la pestaña Equipos se copian la primera vez.
     async function equipoMarcado() {
       if (s.elegido === 'azar') return null
@@ -444,10 +445,11 @@ const Combates = (() => {
         if (activo()) fallo(e.name === 'Error' ? e.message : 'No se pudo abrir la repetición. Inténtalo otra vez.')
       }
     }
-    function abrirRep(id, rep) {
+    function abrirRep(id, rep, partida = 0) {
       const yo = rep.jugadores.findIndex((x) => x.nombre === s.estado?.yo.nombre)
       s.rep = { ...rep, id, lado: Math.max(0, yo) }
-      s.paso = primerPaso()
+      const de = partida ? s.rep.pasos.findIndex((x) => x.partida === partida && x.fase !== 'seleccion') : -1
+      s.paso = de >= 0 ? de : primerPaso()
       pintar('repeticion')
     }
     // Empieza en la salida al campo: en la selección aún no hay nada que ver.
@@ -604,7 +606,36 @@ const Combates = (() => {
           recordar('guiado', true)
           pintar()
           break
+        case 'seguir':
+          s.sigue = Date.now() + desfase
+          pintar()
+          break
+        // Un minuto sin rival: la misma búsqueda con otro número de partidas o contra la IA.
+        case 'otroBo':
+        case 'conIA': {
+          const { sala } = s.estado
+          if (!sala) return
+          const { equipo } = s.partida?.liga === sala.liga ? s.partida : {}
+          const estado = await pedir('cancelarSala')
+          // Justo ahora ha aparecido un rival: se juega con él.
+          if (estado.combate) return recibir(estado, true)
+          s.sigue = 0
+          const bo = a === 'otroBo' ? Number(v) : sala.reglas.bo
+          const d = { ...sala.reglas, liga: sala.liga, equipo, bo, modo: a === 'conIA' ? 'ia' : sala.modo, dificultad: s.dificultad || 'medio', hoja: s.hoja || 'OTS' }
+          try {
+            recibir(await pedir('entrar', contraIA(d)), true)
+          } catch (e) {
+            // No se ha podido cambiar: se vuelve a la búsqueda de antes en vez de dejarle fuera de la cola.
+            const vuelta = await pedir('entrar', { ...sala.reglas, liga: sala.liga, equipo, modo: sala.modo }).catch(() => pedir('estado'))
+            recibir(vuelta, true)
+            throw e
+          }
+          recordar('partida', { ...d, nombre: s.estado.yo.nombre })
+          if (a === 'otroBo') recordar('bo', (s.bo = bo))
+          break
+        }
         case 'cancelarSala':
+          s.sigue = 0
           recibir(await pedir(a), true)
           break
         case 'elegir':
@@ -731,9 +762,13 @@ const Combates = (() => {
           break
         case 'clasificacion':
         case 'tabla':
+        case 'tablaBo':
+          // Se abre en lo último que se jugó.
           s.ranking = await pedir(
             'ranking',
-            a === 'tabla' ? { liga: valor('liga'), mes: valor('mes') } : { liga: s.liga || 'personalizado' },
+            a === 'clasificacion'
+              ? { liga: s.partida?.liga || s.liga || 'personalizado', bo: Number(s.partida?.bo) === 3 ? 3 : 1 }
+              : { liga: valor('liga'), mes: valor('mes'), bo: a === 'tablaBo' ? Number(v) : s.ranking?.bo || 1 },
           )
           pintar('clasificacion')
           break
@@ -746,7 +781,8 @@ const Combates = (() => {
           pintar(a)
           break
         case 'repeticion':
-          abrirRep(v, await pedir('repeticion', { id: v }))
+          // «id|2» abre la serie en su segunda partida.
+          abrirRep(v.split('|')[0], await pedir('repeticion', { id: v.split('|')[0] }), +v.split('|')[1])
           break
         case 'compartir': {
           const url = location.origin + location.pathname + '#combates?rep=' + v
@@ -769,6 +805,8 @@ const Combates = (() => {
         }
         case 'paso':
           s.paso = Math.max(primerPaso(), Math.min(s.rep.pasos.length - 1, s.paso + Number(v)))
+          // Entre partidas, la elección de los cuatro no tiene nada que enseñar.
+          while (s.rep.pasos[s.paso].fase === 'seleccion' && s.paso < s.rep.pasos.length - 1) s.paso += Number(v)
           pintar()
           break
       }

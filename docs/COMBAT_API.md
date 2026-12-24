@@ -18,7 +18,7 @@ Solo el navegador se comunica con Supabase Auth y Render. PostgreSQL es privado.
 | sesion | token de acceso | yo (null si necesita alta) y catalogo |
 | alta | nombre, avatar | yo y catalogo |
 | avatar | avatar | usuario público |
-| perfil | nombre? | usuario, victorias, derrotas, empates, porcentaje, ligas e historial de las 50 últimas series |
+| perfil | nombre? | usuario, victorias, derrotas, empates, porcentaje, ligas (BO1), ligas3 (BO3) e historial de las 50 últimas series, con bo y marcador |
 | amigos | vacío | usuarios con estado recibida, enviada o amigos |
 | amistad | nombre, quitar? | solicita, acepta una recibida o elimina con quitar=true. Devuelve amigos |
 | equipos | vacío | lista de equipos propios con id, nombre y datos |
@@ -35,7 +35,7 @@ Solo el navegador se comunica con Supabase Auth y Render. PostgreSQL es privado.
 | estado | anterior? (UUID de serie que acaba de cerrarse) | yo, combate o null, sala o null, invitaciones y solicitudes |
 | orden | id, version, orden | estado |
 | rendir | id | estado con resultado de toda la serie |
-| ranking | liga, mes? (AAAA-MM) | liga, mes, top, yo, temporadas. Una tabla por modo |
+| ranking | liga, bo? (1 o 3; por defecto 1), mes? (AAAA-MM) | liga, bo, mes, top, yo, temporadas. Ocho tablas: cada modo a BO1 y a BO3 |
 | directos | vacío | lista de {id,liga,a,b} de salas públicas en juego |
 | observar | id de combate | vista pública y suscripción a cambios |
 | repeticion | id de combate cerrado | jugadores, pasos (vistas públicas ordenadas) |
@@ -49,7 +49,7 @@ Solo el navegador se comunica con Supabase Auth y Render. PostgreSQL es privado.
 | tipo | Un solo tipo | Uno guardado. Los seis comparten un tipo, antes de megaevolucionar |
 | megas | Solo Megas | Uno guardado. Las seis especies pueden megaevolucionar |
 
-Con `modo: clasificatorio` (por puntos) `bo` tiene que ser 1. El servidor comprueba el equipo al entrar y, si no vale, responde qué Pokémon falla y no crea la sala. Cada liga tiene su cola: nunca se cruzan.
+`bo` es 1 o 3 en todos los modos y contra cualquiera. Con `modo: clasificatorio` (por puntos) y `bo: 3` la hoja es siempre OTS, se pida lo que se pida: así hay una sola cola de BO3 por modo. BO1 y BO3 nunca se cruzan. Si la base aún no tiene la migración 003, el BO3 por puntos se rechaza con un aviso. El servidor comprueba el equipo al entrar y, si no vale, responde qué Pokémon falla y no crea la sala. Cada liga tiene su cola: nunca se cruzan.
 
 Ejemplo de cola por puntos con equipos generados
 

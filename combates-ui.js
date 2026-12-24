@@ -436,10 +436,11 @@ const VistaArena = (() => {
   function eloConocido(s) {
     const yo = s.estado.yo
     if (s.perfil?.nombre === yo.nombre) {
-      const l = s.perfil.ligas.find((x) => x.puesto && x.liga === s.liga) || s.perfil.ligas.find((x) => x.puesto) || s.perfil.ligas[0]
-      if (l) return { elo: l.elo, puesto: l.puesto, liga: l.liga }
+      const todas = [...s.perfil.ligas, ...(s.perfil.ligas3 || [])]
+      const l = todas.find((x) => x.puesto && x.liga === s.liga && (x.bo || 1) === boDe(s)) || todas.find((x) => x.puesto && x.liga === s.liga) || todas.find((x) => x.puesto) || todas[0]
+      if (l) return { elo: l.elo, puesto: l.puesto, liga: l.liga, bo: l.bo }
     }
-    if (s.ranking?.yo) return { elo: s.ranking.yo.elo, puesto: s.ranking.yo.puesto, liga: s.ranking.liga }
+    if (s.ranking?.yo) return { elo: s.ranking.yo.elo, puesto: s.ranking.yo.puesto, liga: s.ranking.liga, bo: s.ranking.bo }
     return null
   }
   function cabecera(s) {
@@ -448,7 +449,7 @@ const VistaArena = (() => {
     return `<div class="ar-cab">
    <div class="ar-entrenador">${avatar(yo, 'ar-avatar-g')}<div><b data-nt>${e(yo.nombre)}</b>
    <span class="ar-linea ${yo.conectado ? 'si' : ''}">${yo.conectado ? 'En línea' : 'Sin conexión'}</span>
-   ${elo ? `<span class="ar-elo-mini">${ico('trofeo')}${elo.elo} Elo · ${elo.puesto ? 'Puesto mundial ' + elo.puesto : 'Sin clasificar'} · ${e(nombreLiga(elo.liga))}</span>` : botonH('perfil', `${ico('trofeo')}Ver mi Elo`, '', 'class="ar-enlace"')}</div></div>
+   ${elo ? `<span class="ar-elo-mini">${ico('trofeo')}${elo.elo} Elo · ${elo.puesto ? 'Puesto mundial ' + elo.puesto : 'Sin clasificar'} · ${e(nombreLiga(elo.liga))} · ${nombreBo(elo.bo)}</span>` : botonH('perfil', `${ico('trofeo')}Ver mi Elo`, '', 'class="ar-enlace"')}</div></div>
    ${botonH('salir', `${ico('puerta')}Salir`, '', 'class="ar-sec ar-salir"')}</div>
    <div class="ar-menu" role="navigation" aria-label="Secciones de Combates">${menu
      .map(([a, n, ic]) =>
@@ -505,12 +506,21 @@ const VistaArena = (() => {
     if (alto) $('.ar-online-l', nuevo).scrollTop = alto
     if (foco) $$('[data-accion]', nuevo).find((b) => b.dataset.accion === foco.accion && (foco.accion === 'linea' || b.dataset.valor === foco.valor))?.focus({ preventScroll: true })
   }
+  // Tras un minuto sin rival se ofrecen otras salidas. combates.js lo enseña cuando toca (ver data-minuto).
+  function minuto(s, sala) {
+    const otro = sala.reglas.bo === 3 ? 1 : 3
+    return `<div class="ar-minuto" data-minuto="${Math.max(s.sigue || 0, sala.caduca - 600000)}" role="status" hidden><p><b>Ahora no hay nadie buscando lo mismo.</b></p>
+    ${botonH('seguir', `${ico('reloj')}Seguir esperando`, '', 'class="ar-sec"')}
+    ${botonH('otroBo', `${ico('cambio')}${otro === 3 ? 'Buscar al mejor de 3' : 'Buscar a una partida'}`, otro, 'class="ar-sec"')}
+    ${botonH('conIA', `${ico('robot')}Jugar contra la IA`, '', 'class="go"')}</div>`
+  }
   function buscando(s, sala) {
     return `<section class="box ar-buscando" aria-labelledby="ar-busca-t">
    <div class="ar-radar" aria-hidden="true"><i></i><i></i><i></i>${avatar(s.estado.yo, 'ar-avatar-xl')}</div>
    <h3 id="ar-busca-t">${sala.invitado ? e(T`Reto enviado a ${sala.invitado}`) : sala.codigo ? 'Esperando a tu rival' : 'Buscando rival…'}</h3>
    <p class="ar-chips">${sala.invitado ? '' : `<span>${e(nombreModo(sala.modo))}</span>`}<span>${e(nombreLiga(sala.liga))}</span><span>${sala.reglas.bo === 3 ? 'Al mejor de 3' : 'Una partida'}</span></p>
    ${sala.invitado ? '<p>Le ha salido el aviso en Combates. Si acepta, empezáis.</p>' : sala.codigo ? `<p>Pásale este código a tu rival</p><strong class="ar-codigo" data-nt>${e(sala.codigo)}</strong>${local('copiar', `${ico('hoja')}Copiar código`, `data-v="${e(sala.codigo)}" class="ar-sec"`)}` : '<p>Solo te cruzas con quien busca en este mismo modo. Empezamos por rivales de tu nivel y ampliamos poco a poco.</p>'}
+   ${sala.codigo ? '' : minuto(s, sala)}
    <p>Caduca en <span data-fin="${sala.caduca}"></span></p>${botonH('cancelarSala', `${ico('cerrar')}Cancelar`, '', 'class="ar-sec"')}</section>`
   }
 
@@ -613,6 +623,8 @@ const VistaArena = (() => {
     if (!x || !x.modo.length) return null
     return { x, t: T`«${x.nombre}» no vale para ${T([nombreLiga(s.liga)])}` }
   }
+  const boDe = (s) => (+s.bo === 3 ? 3 : 1)
+  const nombreBo = (bo) => (+bo === 3 ? 'BO3' : 'BO1')
   function portada(s) {
     const { sala } = s.estado
     if (sala) return buscando(s, sala) + gente(s)
@@ -624,7 +636,9 @@ const VistaArena = (() => {
    ${s.guiadoVisto ? '' : `<section class="ar-guiado"><div><b>¿Primera vez?</b><p>Un combate corto con explicaciones en cada paso.</p></div>${botonH('guiado', `${ico('play')}Combate guiado`, '', 'class="go"')}${botonH('sinGuiado', `${ico('cerrar')}<span class="ar-sr">Ocultar</span>`, '', 'class="ar-guiado-x"')}</section>`}
    <section class="box ar-p3" aria-labelledby="ar-p1"><h3 id="ar-p1"><i>1</i>Elige el modo</h3>
     <div class="ar-modos" role="group" aria-label="Modo de combate">${ModosArena.MODOS.map(([v, t, d, ic]) => local('liga', `${ico(ic)}<span><b>${t}</b><small>${d}</small></span>`, `data-v="${v}" aria-pressed="${v === s.liga}" class="ar-modo-t"`)).join('')}</div>
-    <small>Todos son dobles, a una partida si hay puntos. Cada modo tiene su cola y su Top 100.</small>
+    <div class="ar-bo" role="group" aria-label="Cuántas partidas">${[[1, 'Una partida', 'BO1'], [3, 'Al mejor de 3', 'BO3']].map(([v, t, c]) => local('bo', `<b>${t}</b><small data-nt>${c}</small>`, `data-v="${v}" aria-pressed="${v === boDe(s)}"`)).join('')}</div>
+    <input type="hidden" name="bo" value="${boDe(s)}">
+    <small>Todos son dobles. En cada modo, una partida y al mejor de 3 tienen su propia cola y su propio Top 100.</small>
    </section>
    ${pasoEquipo(s)}
    <section class="box ar-p3 ar-p3-fin" aria-labelledby="ar-p3"><h3 id="ar-p3"><i>3</i>Contra quién</h3>
@@ -640,7 +654,7 @@ const VistaArena = (() => {
     ${botonH('entrar', `${ico('espadas')}<span class="ar-entrar-t">Jugar</span>`, '', 'class="go ar-buscar"')}
     ${info(
       'Opciones avanzadas',
-      `<div class="ar-cuadro2">${select('hoja', 'Hoja del rival', [['OTS', 'Abierta: ves sus datos'], ['CTS', 'Cerrada: los descubres']], s.hoja || 'OTS')}${select('bo', 'Serie', [[1, 'Una partida'], [3, 'Al mejor de 3']], s.bo || 1)}</div>
+      `<div class="ar-cuadro2">${select('hoja', 'Hoja del rival', [['OTS', 'Abierta: ves sus datos'], ['CTS', 'Cerrada: los descubres']], s.hoja || 'OTS')}</div>
      <div class="ar-cuadro3">${campo('seleccion', 'Elegir equipo (s)', 90, 'type="number" inputmode="numeric" min="10" max="300"')}${campo('turno', 'Cada turno (s)', 60, 'type="number" inputmode="numeric" min="10" max="300"')}${campo('duracion', 'Partida (s)', 1200, 'type="number" inputmode="numeric" min="60" max="3600"')}</div>
      <small class="ar-nota-t"></small>`,
       false,
@@ -832,21 +846,26 @@ const VistaArena = (() => {
    <div class="box ar-perfil-cab">
     ${avatar(p, 'ar-avatar-xl')}
     <div class="ar-perfil-id"><h3 data-nt>${e(p.nombre)}</h3><span class="ar-linea ${p.conectado ? 'si' : ''}">${p.conectado ? 'En línea' : 'Sin conexión'}</span>
-    <div class="ar-insignias">${p.ligas.map((l) => `<span class="ar-insignia" title="${e(nombreLiga(l.liga))}">${e(l.insignia || '—')}<small>${e(nombreLiga(l.liga))}</small></span>`).join('')}</div></div>
+    <div class="ar-insignias">${p.ligas.map((l, i) => `<span class="ar-insignia" title="${e(nombreLiga(l.liga))}">${e([l.insignia, p.ligas3?.[i]?.insignia].filter(Boolean).join('') || '—')}<small>${e(nombreLiga(l.liga))}</small></span>`).join('')}</div></div>
     <div class="ar-anillo" style="--p:${p.porcentaje}" role="img" aria-label="${p.porcentaje} % de victorias"><b>${p.porcentaje} %</b><small>victorias</small></div>
    </div>
    <div class="ar-kpis">
     <div class="box"><b>${p.victorias}</b><span>Victorias</span></div><div class="box"><b>${p.derrotas}</b><span>Derrotas</span></div><div class="box"><b>${p.empates}</b><span>Empates</span></div><div class="box"><b>${total}</b><span>Series</span></div>
    </div>
    <p class="ar-sr">${balance(p)}</p>
-   <div class="ar-ligas">${p.ligas.map((l) => `<div class="box ar-liga"><span>${e(nombreLiga(l.liga))}</span><b>${l.elo} Elo</b><small>${l.puesto ? 'Puesto mundial ' + l.puesto : 'Sin clasificar'} ${e(l.insignia)}</small></div>`).join('')}</div>
+   <div class="ar-ligas">${p.ligas
+     .map((l, i) => {
+       const uno = (x) => (x ? `<div class="ar-liga-bo"><i data-nt>${nombreBo(x.bo)}</i><b>${x.elo} Elo</b><small>${x.puesto ? 'Puesto mundial ' + x.puesto : 'Sin clasificar'} ${e(x.insignia)}</small>${x.puesto ? `<small data-nt>${T`${x.victorias} V · ${x.derrotas} D`}</small>` : ''}</div>` : '')
+       return `<div class="box ar-liga"><span>${e(nombreLiga(l.liga))}</span><div class="ar-liga-2">${uno(l)}${uno(p.ligas3?.[i])}</div></div>`
+     })
+     .join('')}</div>
    ${mio ? caja(`<h3>Cambia de entrenador</h3>${selectorAvatar(s.cat.avatares, p.avatar)}${boton('avatar', 'Guardar', '', 'class="go"')}`, 'ar-perfil-av') : ''}
    <section class="box ar-historial" aria-labelledby="ar-hist-t"><h3 id="ar-hist-t">Últimos combates</h3>
    ${
      p.historial
        .map(
          (h) => `<div class="ar-partida ${h.resultado === 'Victoria' ? 'gana' : h.resultado === 'Derrota' ? 'pierde' : 'empata'}">
-     <span class="ar-res">${e(h.resultado)}</span><span class="ar-partida-d"><b>${e(T`ante ${jugador(h.rival)}`)}</b><small>${e(new Date(h.fecha).toLocaleDateString(document.documentElement.lang || 'es'))} · ${e(nombreModo(h.modo))} · ${e(nombreLiga(h.liga))}</small></span>
+     <span class="ar-res">${e(h.resultado)}</span><span class="ar-partida-d"><b>${e(T`ante ${jugador(h.rival)}`)}</b><small>${e(new Date(h.fecha).toLocaleDateString(document.documentElement.lang || 'es'))} · ${e(nombreModo(h.modo))} · ${e(nombreLiga(h.liga))}${h.bo === 3 ? ` · <span data-nt>BO3 ${h.marcador.join('–')}</span>` : ''}</small></span>
      ${h.id ? botonH('repeticion', `${ico('play')}Ver repetición`, h.id, 'class="ar-sec"') : ''}</div>`,
        )
        .join('') || '<p>Sin combates terminados todavía.</p>'
@@ -866,8 +885,9 @@ const VistaArena = (() => {
       .join('')
     return `<section class="ar-ranking" aria-labelledby="ar-rk-t">
    <div class="box ar-rk-filtros"><h3 id="ar-rk-t">Top 100 Rank</h3>
-   <div class="ar-cuadro3">${select('liga', 'Modo', ModosArena.MODOS.map(([v, n]) => [v, T([n]) + ' BO1']), r.liga)}${select('mes', 'Temporada', r.temporadas, r.mes)}${botonH('tabla', `${ico('lupa')}Actualizar`, '', 'class="ar-sec"')}</div>
-   <small>Cada modo tiene su Elo. Ganar en uno no cambia los demás.</small></div>
+   <div class="ar-bo" role="group" aria-label="Cuántas partidas">${[[1, 'Una partida'], [3, 'Al mejor de 3']].map(([v, t]) => botonH('tablaBo', `<b data-nt>${nombreBo(v)}</b><small>${t}</small>`, v, `aria-pressed="${v === (r.bo || 1)}"`)).join('')}</div>
+   <div class="ar-cuadro3">${select('liga', 'Modo', ModosArena.MODOS.map(([v, n]) => [v, n]), r.liga)}${select('mes', 'Temporada', r.temporadas, r.mes)}${botonH('tabla', `${ico('lupa')}Actualizar`, '', 'class="ar-sec"')}</div>
+   <small>Cada modo tiene un Elo a una partida y otro al mejor de 3. Una serie cuenta como una sola victoria o derrota.</small></div>
    <div class="box ar-tu-puesto"><strong data-nt>${T`Tu posición`} · ${r.yo.puesto ?? T`Sin clasificar`} · ${r.yo.elo} Elo ${r.yo.insignia}</strong><span>${balance(r.yo)}</span></div>
    ${r.top.length ? `<div class="ar-podio">${podio}</div>` : '<p class="box ar-vacio">Aún no hay jugadores</p>'}
    ${
@@ -1090,16 +1110,32 @@ const VistaArena = (() => {
       .map(([k, t, de]) => `<button type="button" data-ar="que" data-q="${e(k)}" class="ar-cond ar-cond-${claseCond(k)} ${de || ''}">${e(t)}${de ? oculto(de === 'mio' ? ' en tu lado' : ' en el lado rival') : ''}</button>`)
       .join('')
   const hueco = (V, c, l, k, pos, enCurso) => (!enCurso && c.fase === 'relevo' && V.lados[l].faltan?.includes(k) ? `<div class="ar-vacio-p" data-pos="${pos}" aria-hidden="true"></div>` : '')
+  // Quién ganó una partida de la serie, dicho para quien mira.
+  const quienGana = (c, p) => (!p ? '' : p.ganador == null ? T`Empate` : c.yo < 0 ? T`Gana ${nomJ(c, p.ganador)}` : p.ganador === c.yo ? T`La has ganado tú` : T`La ha ganado ${nomJ(c, p.ganador)}`)
+  // La serie de un vistazo: una ficha por partida.
+  function serie(c, ver) {
+    if (c.reglas.bo < 2 || !c.partidas) return ''
+    const yo = abajoDe(c),
+      acabada = c.fase === 'fin'
+    const fichas = Array.from({ length: c.reglas.bo }, (_, i) => {
+      const p = c.partidas.find((x) => x.n === i + 1)
+      const clase = p ? (p.ganador == null ? 'empate' : p.ganador === yo ? 'gana' : 'pierde') : !acabada && i + 1 === c.partida + (c.fase === 'entre' ? 1 : 0) ? 'ahora' : 'falta'
+      const dice = p ? quienGana(c, p) : clase === 'ahora' ? (c.fase === 'entre' ? T`La siguiente` : T`Ahora`) : acabada ? T`No hizo falta` : T`Por jugar`
+      const h = `<i data-nt>${i + 1}</i><span data-nt>${e(dice)}</span>`
+      return p && ver ? botonH('repeticion', h + ico('play') + oculto('Ver repetición'), c.id + '|' + p.n, `class="ar-serie-p ${clase}"`) : `<div class="ar-serie-p ${clase}">${h}</div>`
+    })
+    return `<div class="ar-serie" role="group" aria-label="Partidas de la serie">${fichas.join('')}</div>`
+  }
   function cartelFinal(c, enCurso) {
     if (c.fase === 'fin') {
       const gana = c.ganador,
         propio = c.yo >= 0
       const t = gana == null ? 'Empate' : propio ? (gana === c.yo ? '¡Victoria!' : 'Derrota') : T`Gana ${nomJ(c, gana)}`
       const clase = gana == null ? 'empate' : propio && gana !== c.yo ? 'derrota' : 'victoria'
-      return `<div class="ar-final ar-final-${clase} ${enCurso ? 'ar-tras' : ''}">${gana != null ? avatar(c.jugadores[gana], 'ar-avatar-xl') : ''}<strong>${e(t)}</strong><span>${e(c.motivo || '')}</span></div>`
+      return `<div class="ar-final ar-final-${clase} ${enCurso ? 'ar-tras' : ''}">${gana != null ? avatar(c.jugadores[gana], 'ar-avatar-xl') : ''}<strong>${e(t)}</strong>${c.reglas.bo > 1 ? `<b class="ar-final-m" data-nt>${c.marcador[abajoDe(c)]}–${c.marcador[1 - abajoDe(c)]}</b>` : ''}<span>${e(c.motivo || '')}</span></div>`
     }
     if (c.fase === 'entre')
-      return `<div class="ar-final ar-final-entre ${enCurso ? 'ar-tras' : ''}"><strong>${T`Partida ${c.partida} terminada`}</strong><span>${T`Vais ${c.marcador[abajoDe(c)]} – ${c.marcador[1 - abajoDe(c)]}. La siguiente empieza en`} <span data-fin="${c.limite}"></span></span></div>`
+      return `<div class="ar-final ar-final-entre ${enCurso ? 'ar-tras' : ''}"><strong>${T`Partida ${c.partida} terminada`}</strong><span>${e(quienGana(c, c.partidas?.at(-1)))}</span><span>${T`Vais ${c.marcador[abajoDe(c)]} – ${c.marcador[1 - abajoDe(c)]}. La siguiente empieza en`} <span data-fin="${c.limite}"></span></span></div>`
     return ''
   }
   function escenarioDe(c, clave) {
@@ -1266,7 +1302,7 @@ const VistaArena = (() => {
   }
   function reloj(c) {
     if (!c.limite) return ''
-    const total = c.fase === 'seleccion' ? c.reglas.seleccion : c.fase === 'entre' ? 5 : c.reglas.turno
+    const total = c.fase === 'seleccion' ? c.reglas.seleccion : c.fase === 'entre' ? 10 : c.reglas.turno
     return `<span class="ar-reloj" data-total="${total}" title="Tiempo para decidir">${ico('reloj')}<span class="ar-tiempo" data-fin="${c.limite}"></span><span class="ar-reloj-barra"><i></i></span></span>`
   }
 
@@ -1528,7 +1564,7 @@ const VistaArena = (() => {
     const uno = (l, clase) => {
       const { antes, cambio } = c.elo
       const v = cambio[l]
-      return `<div class="ar-elo ${clase}"><small>${c.yo === l ? 'Tu Elo' : `<span data-nt>${e(nomJ(c, l))}</span>`}</small><b data-nt>${antes[l]} → ${antes[l] + v}</b><em class="${v < 0 ? 'baja' : 'sube'}" data-nt>${v < 0 ? '−' : '+'}${Math.abs(v)}</em></div>`
+      return `<div class="ar-elo ${clase}"><small>${c.yo === l ? `Tu Elo · <span data-nt>${nombreBo(c.reglas.bo)}</span>` : `<span data-nt>${e(nomJ(c, l))}</span>`}</small><b data-nt>${antes[l]} → ${antes[l] + v}</b><em class="${v < 0 ? 'baja' : 'sube'}" data-nt>${v < 0 ? '−' : '+'}${Math.abs(v)}</em></div>`
     }
     const yo = abajoDe(c)
     return `<div class="ar-elos">${uno(yo, 'yo')}${uno(1 - yo, '')}</div>`
@@ -1540,11 +1576,12 @@ const VistaArena = (() => {
       return `<section class="ar-fin" aria-label="Resumen del combate">
        ${r?.turno ? `<div class="ar-fin-clave"><small>Turno clave</small><b>Turno ${r.turno}</b><p>${e(r.frase)}</p></div>` : ''}
        ${r ? `<dl class="ar-fin-d"><div><dt>Turnos</dt><dd>${r.turnos || c.turno}</dd></div><div><dt>${c.yo >= 0 ? 'Debilitaste' : 'K. O.'}</dt><dd>${r.caidos[1 - yo]}</dd></div><div><dt>Perdiste</dt><dd>${r.caidos[yo]}</dd></div>${r.mejor ? `<div class="ar-fin-m"><dt>Más daño</dt><dd>${e(r.mejor.nombre)}</dd></div>` : ''}</dl>` : ''}
+       ${serie(c, true)}
        ${eloFinal(c)}
        <div class="ar-fin-acc">${c.yo >= 0 && c.reglas.guiado ? botonH('volver', `${ico('espadas')}Jugar con mi equipo`, '', 'class="go"') : c.yo >= 0 && s.partida ? botonH('revancha', `${ico('espadas')}${c.modo === 'ia' || c.modo === 'privado' ? 'Revancha' : 'Jugar otra vez'}`, '', 'class="go"') : ''}
        ${botonH('repeticion', `${ico('play')}Ver repetición`, c.id, 'class="ar-sec"')}${botonH('compartir', `${ico('compartir')}Compartir`, c.id, 'class="ar-sec"')}${botonH('volver', `${ico('atras')}Volver a la sala`, '', 'class="ar-sec"')}</div></section>`
     }
-    if (modo !== 'observar') return c.fase === 'entre' ? '<div class="ar-mira"><p>La siguiente partida empieza enseguida.</p></div>' : ''
+    if (modo !== 'observar') return c.fase === 'entre' ? `<section class="ar-fin" aria-label="Descanso">${serie(c)}<p class="ar-entre"><b>La siguiente empieza en</b> <span class="ar-entre-t" data-fin="${c.limite}"></span></p><p class="ar-entre">Se juega con los mismos seis. Vuelves a elegir los cuatro.</p></section>` : ''
     return `<div class="ar-mira"><p>${c.fase === 'entre' ? 'Descanso entre partidas.' : 'Estás viendo el combate en directo.'}</p>${cronicaHtml()}${botonH('volver', `${ico('atras')}Dejar de observar`, '', 'class="ar-sec"')}</div>`
   }
   function mandosRep(s) {
@@ -1593,7 +1630,7 @@ const VistaArena = (() => {
     const nivel = {facil:'Fácil', medio:'Medio', dificil:'Difícil', campeon:'CAMPEÓN VGC'}[c.reglas.dificultad]
     const origen = c.reglas.comunidad ? 'Equipo de la comunidad' : 'Equipo generado'
     return `<section class="ar-vs" aria-labelledby="ar-vs-t">
-     <div class="ar-vs-rival"><h3>${e(T`${nomJ(c, arriba)} trae`)}</h3>${nivel && arriba === 1 ? `<small>${e(nivel)} · ${origen}</small>` : ''}<div class="ar-vs-seis">${rival.equipo.map((x, i) => tarjeta(x, i, arriba)).join('')}</div></div>
+     <div class="ar-vs-rival">${c.partida > 1 ? serie(c) : ''}<h3>${e(T`${nomJ(c, arriba)} trae`)}</h3>${nivel && arriba === 1 ? `<small>${e(nivel)} · ${origen}</small>` : ''}<div class="ar-vs-seis">${rival.equipo.map((x, i) => tarjeta(x, i, arriba)).join('')}</div></div>
      <div class="ar-vs-propio"><h3 id="ar-vs-t">${elige ? 'Elige cuatro, en orden' : c.yo >= 0 ? 'Tu equipo' : e(T`Equipo de ${nomJ(c, abajo)}`)}</h3>
      <div class="ar-e4s">${propio.equipo.map((x, i) => (elige ? mia(x, i) : tarjeta(x, i, abajo))).join('')}</div>
      ${
@@ -2029,13 +2066,16 @@ const VistaArena = (() => {
       if (fijo) x.value = x.defaultValue
       x.disabled = fijo
     }
-    const bo = $('[name="bo"]')
-    if (bo) {
-      if (fijo) bo.value = '1'
-      bo.disabled = fijo
+    const bo = +$('[name="bo"]').value
+    for (const b of $$('[data-ar="bo"]')) b.setAttribute('aria-pressed', +b.dataset.v === bo)
+    // Por puntos al mejor de 3 hay una sola cola por modo, siempre con la hoja abierta.
+    const hoja = $('[name="hoja"]')
+    if (hoja) {
+      hoja.disabled = fijo && bo === 3
+      hoja.value = hoja.disabled ? 'OTS' : ultimo.hoja || 'OTS'
     }
     const nota = $('.ar-nota-t')
-    if (nota) nota.textContent = fijo ? 'Por puntos se juega siempre a una partida y con los mismos tiempos.' : v === 'amistoso' ? 'Solo te cruzas con quien haya elegido estas mismas opciones.' : ''
+    if (nota) nota.textContent = fijo ? (bo === 3 ? 'Por puntos al mejor de 3 se juega siempre con la hoja abierta y los mismos tiempos.' : 'Por puntos se juega siempre con los mismos tiempos.') : v === 'amistoso' ? 'Solo te cruzas con quien haya elegido estas mismas opciones.' : ''
     const t = $('.ar-entrar-t')
     if (t) t.textContent = { ia: 'Jugar', clasificatorio: 'Buscar rival', amistoso: 'Buscar rival', privado: 'Crear sala' }[v]
     const s = ultimo,
@@ -2048,7 +2088,7 @@ const VistaArena = (() => {
       z.innerHTML = mal ? `<b>${e(mal.t)}</b><ul>${mal.x.modo.map((f) => `<li>${e(f.t)}</li>`).join('')}</ul>${boton('editarEquipo', 'Editar este equipo', mal.x.clave, 'class="ar-sec"')}` : ''
     }
     const res = $('.ar-resumen')
-    if (res) res.innerHTML = eq ? `<b>${e(nombreLiga(s.liga))}</b><span data-nt> · ${e(eq)} · ${e(T([nombreModo(v)]))}${$('[name="bo"]')?.value === '3' ? ' · ' + e(T`Al mejor de 3`) : ''}</span>` : 'Elige un equipo arriba.'
+    if (res) res.innerHTML = eq ? `<b>${e(nombreLiga(s.liga))}</b><span data-nt> · ${e(eq)} · ${e(T([nombreModo(v)]))}${bo === 3 ? ' · ' + e(T`Al mejor de 3`) : ''}</span>` : 'Elige un equipo arriba.'
     $('.ar-buscar')?.setAttribute('aria-disabled', !eq)
   }
   // Cambiar de modo repinta solo la lista de equipos: lo escrito en el resto se queda.
@@ -2134,6 +2174,10 @@ const VistaArena = (() => {
         b.setAttribute('aria-label', ver ? T`Ocultar la contraseña` : T`Ver la contraseña`)
       } else if (ar === 'modo') {
         $('[name="modo"]').value = ultimo.modo = v
+        sincronizarJugar()
+      } else if (ar === 'bo') {
+        $('[name="bo"]').value = ultimo.bo = +v
+        ultimo.recordar?.('bo', +v)
         sincronizarJugar()
       } else if (ar === 'equipo') {
         if (v === 'azar') return ponerLiga('aleatorio')
@@ -2244,8 +2288,7 @@ const VistaArena = (() => {
         pref.velRep = +t.value
         guardarPref()
       }
-      if (['hoja', 'bo'].includes(t.name)) ultimo[t.name] = t.value
-      if (/^(hoja|bo)$/.test(t.name)) sincronizarJugar()
+      if (t.name === 'hoja') (ultimo.hoja = t.value), sincronizarJugar()
     })
     // Quien sube a leer la crónica se queda donde está; al volver abajo, sigue sola.
     raiz.addEventListener(
@@ -3028,6 +3071,8 @@ const VistaArena = (() => {
           await espera(350)
           paso(p)
           $('.ar-final', esc)?.classList.add('ver')
+          // Entre dos partidas, un momento más para ver quién ha ganado y cómo va la serie.
+          if (c.fase === 'entre') await espera(1500)
           sonar(c.yo < 0 || p.l == null || p.l === c.yo ? 'victoria' : 'derrota')
           await espera(1100)
           break
