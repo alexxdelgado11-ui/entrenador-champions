@@ -2757,14 +2757,19 @@ function enlazaCab(c){
 }
 
 // La calculadora recuerda los dos Pokémon con sus puntos. Si no se ha tocado nada, sigue saliendo la pareja del día
-let danoVisto='';const parDano=()=>JSON.stringify([U.a,U.d]);
+let danoVisto='',danoLeido=false;const parDano=()=>JSON.stringify([U.a,U.d]);
 function recuperaDano(){
- const L=ls.g('danoPar',null),vale=new Set(opMon().map(o=>o.v));
- if(!Array.isArray(L)||L.length!==2||!L.every(x=>vale.has(x?.s)))return;
- try{[U.a,U.d]=L.map(limpio);danoVisto=parDano()}catch{U.a=U.d=null}
+ // Solo al abrir la página. Si luego se quedan vacíos es por «Reiniciar», que también olvida lo guardado
+ if(danoLeido)return ls.quita('danoPar');
+ danoLeido=true;
+ const L=ls.g('danoPar',null),vale=new Set(opMon().map(o=>o.v)),hay=(o,k)=>Object.hasOwn(o,k);
+ const bien=x=>vale.has(x?.s)&&Array.isArray(x.m)&&Array.isArray(x.p)&&x.p.length===6&&x.p.every(n=>Number.isInteger(n)&&n>=0&&n<=32);
+ if(!Array.isArray(L)||L.length!==2||!L.every(bien))return;
+ // Los datos pueden haber cambiado desde entonces: lo que ya no exista se queda sin poner
+ [U.a,U.d]=L.map(x=>limpio({...x,i:hay(D.items,x.i)?x.i:'',a:P[x.s].a.includes(x.a)?x.a:'',m:x.m.map(k=>hay(D.moves,k)?k:'')}));danoVisto=parDano()
 }
 for(const e of ['pagehide','visibilitychange'])addEventListener(e,()=>{if((e==='pagehide'||document.hidden)&&U.a&&U.d&&parDano()!==danoVisto){danoVisto=parDano();ls.s('danoPar',[U.a,U.d])}});
-function dano(){const c=$('#da');if(!U.a&&!U.d)recuperaDano();const nueva=!U.a;if(!U.a){U.a=deMon(opMon()[hoy*3%20].v)}if(!U.d)U.d=deMon(opMon().map(o=>o.v).filter(v=>v!==U.a.s)[(hoy*5+2)%20]);if(nueva)danoVisto=parDano();const f=U.f2??={w:'',t:'',A:lado(),B:lado()};f.A2??=lado();f.R??=lado();
+function dano(){const c=$('#da');if(!U.a&&!U.d)recuperaDano();danoLeido=true;const nueva=!U.a;if(!U.a){U.a=deMon(opMon()[hoy*3%20].v)}if(!U.d)U.d=deMon(opMon().map(o=>o.v).filter(v=>v!==U.a.s)[(hoy*5+2)%20]);if(nueva)danoVisto=parDano();const f=U.f2??={w:'',t:'',A:lado(),B:lado()};f.A2??=lado();f.R??=lado();
  if(modoDano()!=='uno')return DanoModos.abre(c,f,kDano(),cabDano(),enlazaCab);
  ajustaPS(U.a,f.A);ajustaPS(U.d,f.B);
  const res=(z,o)=>{const a=U[z],d=U[o];return a.m.map(k=>golpe(a,d,k,opg(f,z==='a')))},RA=res('a','d'),RD=res('d','a');
