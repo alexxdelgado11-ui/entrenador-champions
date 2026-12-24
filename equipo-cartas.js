@@ -55,9 +55,9 @@ const EquipoCartas=(()=>{
   const o=recorta(im),k=Math.min(w/o.w,h/o.h),a=o.w*k,b=o.h*k;
   // El centro es una mezcla del dibujo y de su peso: una cola larga no lo echa a un lado
   const X=Math.max(x,Math.min(x+w-a,x+w/2-a*(.5+o.peso)/2)),Y=y+(h-b)*.6;
-  g.save();g.imageSmoothingQuality='high';g.shadowColor='rgba(12,4,34,.6)';g.shadowBlur=w*.045;g.shadowOffsetY=w*.02;g.drawImage(im,o.x,o.y,o.w,o.h,X,Y,a,b);g.restore()
+  g.save();g.imageSmoothingQuality='high';g.shadowColor='rgba(12,4,34,.5)';const q=g.getTransform().a;g.shadowBlur=w*.008*q;g.shadowOffsetX=w*.008*q;g.shadowOffsetY=w*.014*q;g.drawImage(im,o.x,o.y,o.w,o.h,X,Y,a,b);g.restore()
  }
- function objeto(g,im,x,y,l){if(im){g.save();g.imageSmoothingEnabled=false;g.drawImage(im,x,y,l,l);g.restore()}}
+ function objeto(g,im,x,y,l){if(im){const k=l/Math.max(im.naturalWidth,im.naturalHeight),a=im.naturalWidth*k,b=im.naturalHeight*k;g.save();g.imageSmoothingQuality='high';g.drawImage(im,x+(l-a)/2,y+(l-b)/2,a,b);g.restore()}}
  // Lo que no está confirmado en el set se dice, no se inventa
  const datos=(x,oculto)=>{const m=K.forma(x),sc=x.sc||'',mg=K.mega(x.s,x.i),nat=!oculto&&!sc.includes('n')?K.NT[x.n]:null;
   return {m,mg,nombre:K.nomx(x),objeto:sc.includes('i')?K.tr('Objeto pendiente'):x.i?K.obj(x.i):K.tr('Sin objeto'),habilidad:mg?K.hab(mg.a[0]):sc.includes('a')?K.tr('Habilidad pendiente'):K.hab(x.a),
@@ -87,7 +87,7 @@ const EquipoCartas=(()=>{
   const s=g.createLinearGradient(0,0,0,190);s.addColorStop(0,'rgba(16,6,40,.88)');s.addColorStop(.55,'rgba(16,6,40,.62)');s.addColorStop(1,'rgba(16,6,40,0)');g.fillStyle=s;g.fillRect(150,0,W-150,190);
   mono(g,im,m,190,128,510,400);
   pon(g,d.objeto,180,66,33,ob?430:530,{peso:800});pon(g,d.habilidad,180,106,27,ob?430:530,{peso:600,c:'#efe6ff'});
-  if(ob){g.fillStyle='rgba(20,11,43,.6)';g.beginPath();g.arc(676,78,46,0,7);g.fill();objeto(g,ob,639,41,74)}
+  if(ob){g.fillStyle='rgba(20,11,43,.6)';g.beginPath();g.arc(676,78,46,0,7);g.fill();objeto(g,ob,644,46,64)}
   // Banda con el nombre en vertical
   const v=g.createLinearGradient(0,0,0,H);v.addColorStop(0,'#1f1146');v.addColorStop(1,'#0c0619');g.fillStyle=v;g.fillRect(0,0,150,H);g.fillStyle=est.p==='tipo'||est.p==='noche'?color(m.t[0]):C[1];g.fillRect(146,0,5,H);
   m.t.forEach((t,i)=>icono(g,t,44,40+i*78,66));
@@ -118,7 +118,7 @@ const EquipoCartas=(()=>{
    g.save();g.beginPath();g.moveTo(X,Y);g.lineTo(X+322,Y);g.lineTo(X+266,Y+A);g.lineTo(X,Y+A);g.clip();fondo(g,m,est,im,X,Y,322,A);
    const s=g.createLinearGradient(0,Y+A-130,0,Y+A);s.addColorStop(0,'rgba(16,6,40,0)');s.addColorStop(1,'rgba(16,6,40,.85)');mono(g,im,m,X+22,Y+66,238,A-134);g.fillStyle=s;g.fillRect(X,Y+A-130,322,130);g.restore();
    m.t.forEach((t,j)=>icono(g,t,X+16+j*50,Y+16,42));pon(g,d.nombre,X+18,Y+A-20,32,238,{f:TIT,peso:800,min:.45});
-   if(ob)objeto(g,ob,X+334,Y+14,48);pon(g,d.objeto,X+(ob?390:338),Y+48,27,w-(ob?406:354),{peso:700,c:'#c1fa58'});
+   if(ob)objeto(g,ob,X+336,Y+16,42);pon(g,d.objeto,X+(ob?390:338),Y+48,27,w-(ob?406:354),{peso:700,c:'#c1fa58'});
    pon(g,[d.habilidad,d.naturaleza].filter(Boolean).join(' · '),X+334,Y+88,23,w-352,{peso:600,c:'#d9ccf7'});movimientos(g,d.movs,X+330,Y+108,w-348,oculto?62:59,25);
    if(!oculto){if(d.puntos)numeros(g,x,d,X+14,Y+386,w-28,30);else pon(g,K.tr('Puntos pendientes'),X+w/2,Y+425,26,w-40,{al:'center',c:'#b9a7e6',peso:600})}
    g.restore();caja(g,X,Y,w,AT,30);g.strokeStyle=F.marco(g,est.m,suyos(m,est),X,Y,w,AT);g.lineWidth=6;g.stroke()

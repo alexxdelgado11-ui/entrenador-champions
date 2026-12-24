@@ -139,7 +139,9 @@ const fotos=m=>{const [a,n,fija]=IMG.p[m.n]||[m.n.toLowerCase().replace(/[^a-z0-
 const imP=(m,ya,shiny)=>{const f=fotos(m);if(shiny)f.unshift(...f.filter(u=>!u.startsWith('data:')).map(u=>u.replace('/ani/','/ani-shiny/').replace('/home/','/home/shiny/').replace('/showdown/','/showdown/shiny/').replace('/gen5/','/gen5-shiny/')));return imagen('pkimg'+(/\.gif$/.test(f[0])?'':' mv'),f,ya?'':' loading="lazy"')};
 const TN={Normal:1,Fighting:2,Flying:3,Poison:4,Ground:5,Rock:6,Bug:7,Ghost:8,Steel:9,Fire:10,Water:11,Grass:12,Electric:13,Psychic:14,Ice:15,Dragon:16,Dark:17,Fairy:18};
 const imT=t=>imagen('ti',[...[PA1,PA2].map(b=>`${b}types/generation-ix/champions/small/${TN[t]}.png`),SD+'typeicons/'+t+'.png',svgU(`<path fill="#fff" fill-rule="evenodd" d="${EM[t]}"/>`)]);
-const imO=k=>IMG.o[k]||D.items[k]?imagen('ob',[...(IMG.o[k]?[...[PA1,PA2].map(b=>`${b}items/${IMG.o[k]}.png`),SD+'itemicons/'+IMG.o[k]+'.png']:[]),svgU('<circle cx="12" cy="12" r="8" fill="#b9a7e6" stroke="#fff" stroke-width="2"/>')],' loading="lazy"'):'';
+// Los iconos de objeto de Pokémon Champions. Si alguno falta, se usan los de siempre
+const objCh=k=>{const n=k==='leek'?'leek':IMG.o[k];return n?['https://raw.githubusercontent.com/KevinToodlepoot/pokemon-champions-sprites/main/items/'+n+'.png','https://cdn.jsdelivr.net/gh/KevinToodlepoot/pokemon-champions-sprites@main/items/'+n+'.png',...[PA1,PA2].map(b=>`${b}items/${IMG.o[k]}.png`)]:[]};
+const imO=k=>IMG.o[k]||D.items[k]?imagen('ob',[...(IMG.o[k]?[...objCh(k),SD+'itemicons/'+IMG.o[k]+'.png']:[]),svgU('<circle cx="12" cy="12" r="8" fill="#b9a7e6" stroke="#fff" stroke-width="2"/>')],' loading="lazy"'):'';
 const ficha=(m,s=44,ms,inmediata=false,shiny=false)=>{const c=m.t.map(t=>TY[t][1]);return `<span class="f${ms?' m':''}${c[1]?' d':''}" style="--s:${s}px;--a:${c[0]};--b:${c[1]||mez(c[0],-.28)}" aria-hidden="true">${imP(m,inmediata,shiny)}</span>`};
 const fx=(x,s)=>ficha(forma(x),s,!!mega(x.s,x.i),false,x.shiny);
 const POT={counter:'Devuelve el daño',mirrorcoat:'Devuelve el daño',metalburst:'Devuelve el daño',comeuppance:'Devuelve el daño',nightshade:'Daño fijo',seismictoss:'Daño fijo',fissure:'KO directo',horndrill:'KO directo',sheercold:'KO directo',guillotine:'KO directo',superfang:'Quita la mitad de los PS',finalgambit:'Daño según los PS',endeavor:'Daño según los PS'};
@@ -1193,7 +1195,7 @@ function equipo(){const z=$('#eq');z.style.cssText='display:grid;gap:16px';const
 }
 // Las cartas, el álbum y la imagen del equipo se descargan solo al abrirlos
 const kCartas=()=>({...kEquipo(),EM,IMG,mez,fotos,letra,imagen,uidn,reg:M.reg,stat,
- fotosObj:k=>IMG.o[k]?[PA1,PA2].map(b=>`${b}items/${IMG.o[k]}.png`):[],fotosTipo:t=>[PA1,PA2].map(b=>`${b}types/generation-ix/champions/small/${TN[t]}.png`)});
+ fotosObj:objCh,fotosTipo:t=>[PA1,PA2].map(b=>`${b}types/generation-ix/champions/small/${TN[t]}.png`)});
 let cartasPedidas=null;const cargaCartas=()=>cartasPedidas??=cargaArchivos(['cartas-efectos.js','cartas-fondos.js','equipo-cartas.css'],'?v=3').then(()=>cargaArchivos(['equipo-cartas.js'],'?v=3')).catch(e=>{cartasPedidas=null;throw e});
 async function abreCartas(z,t){
  if(typeof EquipoCartas==='undefined'){z.innerHTML='<p class="mut" role="status">Cargando…</p>';try{await cargaCartas()}catch{if(!z.isConnected)return;z.innerHTML='<div class="box vacio"><p>No se ha podido cargar. Revisa tu conexión.</p><button id="ca-re">Reintentar</button></div>';$('#ca-re').onclick=()=>abreCartas(z,t);return}}

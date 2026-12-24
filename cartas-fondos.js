@@ -124,24 +124,10 @@ const CartasFondos=(()=>{
  };
  // Pinta un fondo en ese rectángulo. Quien llama recorta
  function pinta(g,e,C,x,y,w,h){const k=w/W;g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.translate(x,y);g.scale(k,k);(FONDOS[e.f]||FONDOS.rayos)[1](g,C,h/k,azar(e.v*7919+e.f.length*31),e.p);g.restore()}
- // El fondo detrás de un Pokémon: nítido en los bordes y desenfocado en el centro, como un retrato. Y al revés de lo claro u oscuro que sea él
- // El desenfoque se calcula aquí, punto a punto: el filtro de lienzo no existe en Safari, y encoger y agrandar deja cuadraditos
- function desenfoca(c,an,radio){
-  const w=an,h=Math.max(1,Math.round(an*c.height/c.width)),b=document.createElement('canvas');b.width=w;b.height=h;const g=b.getContext('2d',{willReadFrequently:true});
-  // Se encoge por mitades, para no saltarse puntos
-  let o=c;while(o.width>w*2){const m=document.createElement('canvas');m.width=Math.ceil(o.width/2);m.height=Math.ceil(o.height/2);const q=m.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(o,0,0,m.width,m.height);o=m}
-  g.imageSmoothingQuality='high';g.drawImage(o,0,0,w,h);const I=g.getImageData(0,0,w,h),d=I.data;let A=new Float32Array(d.length),B=new Float32Array(d.length);A.set(d);
-  // Tres medias seguidas, en horizontal y en vertical, equivalen a un desenfoque suave
-  const pasa=(X,Y,n,m,a,s)=>{const k=2*radio+1;for(let j=0;j<m;j++)for(let z=0;z<3;z++){const p=j*s+z,v=i=>X[p+Math.max(0,Math.min(n-1,i))*a];let t=0;for(let i=-radio;i<=radio;i++)t+=v(i);for(let i=0;i<n;i++){Y[p+i*a]=t/k;t+=v(i+radio+1)-v(i-radio)}}};
-  for(let q=0;q<3;q++){pasa(A,B,w,h,4,w*4);pasa(B,A,h,w,w*4,4)}
-  for(let i=0;i<d.length;i++)d[i]=i%4===3?255:A[i]+.5;g.putImageData(I,0,0);return b
- }
+ // El fondo detrás de un Pokémon: el dibujo nítido con un velo igual en toda la imagen, sin manchas ni halos.
+ // El velo va al revés de lo claro u oscuro que sea el Pokémon, para que resalte
  function retrato(g,e,C,x,y,w,h,brillo=.5){
-  const k=Math.max(.5,Math.min(2,g.getTransform().a)),a=document.createElement('canvas');a.width=Math.ceil(w*k);a.height=Math.ceil(h*k);pinta(a.getContext('2d'),e,C,0,0,a.width,a.height);g.imageSmoothingQuality='high';g.drawImage(a,x,y,w,h);
-  const c=desenfoca(a,200,5),m=document.createElement('canvas');m.width=a.width;m.height=a.height;const q=m.getContext('2d');q.scale(a.width/w,a.height/h);q.imageSmoothingQuality='high';q.drawImage(c,0,0,w,h);
-  const osc=brillo>.42,base=osc?oscuro(mez(C[0],C[4],.6),.35):claro(mez(C[0],C[3],.6),.35);q.globalAlpha=.42;q.fillStyle=base;q.fillRect(0,0,w,h);q.globalAlpha=1;q.globalCompositeOperation='destination-in';
-  q.save();q.translate(w/2,h*.55);q.scale(1,h/w*1.02);const l=q.createRadialGradient(0,0,0,0,0,w*.6);l.addColorStop(0,'rgba(0,0,0,.96)');l.addColorStop(.52,'rgba(0,0,0,.86)');l.addColorStop(1,'rgba(0,0,0,0)');q.fillStyle=l;q.fillRect(-w,-w*2,w*2,w*4);q.restore();
-  g.drawImage(m,x,y,w,h)
+  pinta(g,e,C,x,y,w,h);g.save();g.globalAlpha=.4;g.fillStyle=brillo>.42?oscuro(mez(C[0],C[4],.6),.4):claro(mez(C[0],C[3],.6),.35);g.fillRect(x,y,w,h);g.restore()
  }
  function marco(g,m,C,x,y,w,h){const L=HEX.test(m)?[m]:m==='paleta'?[C[0],C[3],C[1],C[2]]:MARCOS[m]?.slice(1)||MARCOS.blanco.slice(1);if(L.length<2)return L[0];const l=g.createLinearGradient(x,y,x+w,y+h);L.forEach((c,i)=>l.addColorStop(i/(L.length-1),c));return l}
  const css=L=>L.length>1?`linear-gradient(135deg,${L.join()})`:L[0];
