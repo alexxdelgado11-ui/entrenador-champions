@@ -8,7 +8,7 @@ const EquipoCartas=(()=>{
  const ajusta=o=>K.ls.s('cartas',{...ajustes(),...o});
 
  // El estilo de cada carta del equipo: {id del equipo: {Pokémon: estilo}}
- const estilos=()=>{const e=K.ls.g('cartasEst',{});return e&&typeof e==='object'?e:{}};
+ const estilos=()=>{const e=K.ls.g('cartasEst',{});return e&&typeof e==='object'&&!Array.isArray(e)?e:{}};
  const estilo=(t,x)=>F.sana(estilos()[t.id]?.[x.s]||ajustes().estilo);
  function ponEstilo(t,L,e){const a=estilos();a[t.id]={...a[t.id]};for(const x of L)a[t.id][x.s]=e;if(!K.ls.s('cartasEst',a))K.toast('No se ha podido guardar.')}
 
