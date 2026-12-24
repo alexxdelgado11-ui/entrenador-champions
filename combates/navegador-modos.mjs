@@ -141,7 +141,8 @@ try {
     await a.locator('[name=liga]').selectOption(l)
     await a.waitForFunction((l) => document.querySelector('[name=liga]')?.value === l && /1016 Elo/.test(document.querySelector('.ar-tu-puesto')?.innerText), l)
   }
-  assert.deepEqual(await a.locator('[name=liga] option').allInnerTexts(), ['Clasificatorio BO1', 'Aleatorio BO1', 'Un solo tipo BO1', 'Solo Megas BO1'])
+  assert.deepEqual(await a.locator('[name=liga] option').allInnerTexts(), ['Clasificatorio', 'Aleatorio', 'Un solo tipo', 'Solo Megas'])
+  assert.equal(await a.locator('.ar-ranking .ar-bo [aria-pressed=true] b').innerText(), 'BO1')
   await foto(a, 'top')
   // Editar en la página un equipo ya usado no crea otra copia en el servidor.
   const cuantos = () => enBase("SELECT count(*)::int n FROM arena.equipos e JOIN arena.usuarios u ON u.id=e.usuario WHERE u.nombre='Luz'")

@@ -22,6 +22,8 @@ La página sigue en GitHub Pages. Render ejecuta un solo servidor de Node.js con
 
 Después de 001 pega y ejecuta igual [combates/002.sql](../combates/002.sql) (modos y un Top 100 por modo). Va en una transacción, no borra nada y se puede repetir. Aplícala **antes** de desplegar el servidor que la necesita. `select id from arena.versiones;` debe devolver 1 y 2.
 
+Con [combates/003.sql](../combates/003.sql) (clasificación de BO3) da igual el orden: el servidor anterior funciona con ella puesta y el nuevo, sin ella, solo deja sin abrir el BO3 por puntos. Se activa sola en cuanto la base devuelve también el 3. No hay que reiniciar Render.
+
 ## 2. Crear el servidor gratuito en Render
 
 1. En [Render](https://dashboard.render.com/) elige New → Blueprint y conecta únicamente el repositorio de la web. Selecciona la rama que contiene [render.yaml](../render.yaml). Confirma que solo va a crear **un Web Service Free**, sin disco y sin base de datos de Render. Puedes usar New → Web Service manualmente si lo prefieres.

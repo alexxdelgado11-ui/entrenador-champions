@@ -863,8 +863,15 @@ export function validarOrden(g, lado, orden) {
   exigir(ok, 'Acción no válida: ' + (b.sides[lado].choice.error || '').replace(/^\[[^\]]*\] */, ''))
   return texto
 }
+// Descanso entre dos partidas de una serie: da tiempo a ver cómo ha acabado la anterior y el marcador.
+export const DESCANSO = 10
+// «definitivo» cierra la serie entera (rendirse o no volver), vaya como vaya el marcador.
 function resultado(g, ganador, motivo, ahora, definitivo = false) {
-  if (ganador !== null) g.marcador[ganador]++
+  // Quien se rinde en el descanso no pierde otra partida más: pierde la serie.
+  if (g.fase !== 'entre') {
+    if (ganador !== null) g.marcador[ganador]++
+    g.partidas = [...(g.partidas || []), { n: g.partida, ganador, motivo, turnos: g.turno }]
+  }
   const paso = { k: 'final', l: ganador ?? undefined, t: motivo + ' · ' + (ganador === null ? 'Empate' : 'Gana el lado ' + (ganador + 1)) }
   g.log.push(paso.t)
   g.pasos.push(paso)
@@ -872,7 +879,7 @@ function resultado(g, ganador, motivo, ahora, definitivo = false) {
   g.version++
   if (!definitivo && g.partida < g.reglas.bo && Math.max(...g.marcador) < (g.reglas.bo + 1) / 2) {
     g.fase = 'entre'
-    g.limite = ahora + 5000
+    g.limite = ahora + DESCANSO * 1000
   } else {
     g.fase = 'fin'
     const [a, b] = g.marcador
@@ -893,19 +900,23 @@ export function rendir(g, lado, ahora) {
   resultado(g, 1 - lado, 'Rendición', ahora, true)
 }
 const vivos = (s) => (s.elegidos || [0, 1, 2, 3]).filter((i) => s.equipo[i].ps > 0 || !s.equipo[i].max)
-export function reloj(g, ahora) {
+// ausentes = [a, b]: quién no está conectado. Si a alguien se le acaba el tiempo y no está, pierde la serie entera,
+// para que el otro no espere una partida tras otra. Si está, pierde solo esa partida.
+export function reloj(g, ahora, ausentes = [false, false]) {
   if (g.fase === 'fin' || ahora < g.limite) return false
   if (g.fase === 'entre') {
     comenzar(g, ahora)
     return true
   }
-  let ganador = null
+  let ganador = null,
+    abandona = false
   if (g.fin <= g.limite) {
     const puntos = g.lados.map((s) => vivos(s).reduce((t, i) => t + 10 + (s.equipo[i].max ? s.equipo[i].ps / s.equipo[i].max : 1), 0))
     if (puntos[0] !== puntos[1]) ganador = puntos[0] > puntos[1] ? 0 : 1
   } else if (g.pendientes.some(Boolean) && !g.pendientes.every(Boolean)) ganador = g.pendientes[0] ? 0 : 1
+  if (g.reglas.bo > 1) abandona = [0, 1].every((l) => ausentes[l] || l === ganador) && ausentes.some(Boolean)
   sinJugar(g)
-  resultado(g, ganador, 'Tiempo agotado', ahora)
+  resultado(g, ganador, abandona ? 'Abandono' : 'Tiempo agotado', ahora, abandona)
   return true
 }
 export function decidir(g, lado, version, orden, ahora) {
@@ -1068,13 +1079,14 @@ function antesPara(g, yo) {
 
 // Lista explícita de campos públicos. Ni los IDs del banco ni las órdenes viajan al rival.
 export function vista(g, yo = -1) {
-  const { reglas, fase, limite, turno, partida, version, marcador, clima, terreno, espacio, log, ganador, motivo, fin } = g
+  const { reglas, fase, limite, turno, partida, partidas = [], version, marcador, clima, terreno, espacio, log, ganador, motivo, fin } = g
   return {
     reglas,
     fase,
     limite,
     turno,
     partida,
+    partidas,
     version,
     marcador,
     clima,

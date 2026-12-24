@@ -570,7 +570,7 @@ test(
       await a('orden', { id: priv.id, version: m.version, orden: elegir })
       ahora += 11000
       await e.app.ejecutar('reloj')
-      ahora += 5100
+      ahora += 10100
       await e.app.ejecutar('reloj')
     }
     assert.deepEqual((await a('estado', { anterior: priv.id })).combate.marcador, [2, 0])

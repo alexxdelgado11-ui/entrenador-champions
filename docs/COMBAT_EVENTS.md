@@ -14,7 +14,7 @@
 - turno → turno, relevo, entre o fin. Dos posiciones. Ejemplo `[{"mov":0,"obj":1,"forma":true},{"cambio":3}]`. mov es índice de movimiento, obj es puesto 0 o 1 del lado correspondiente. Con `aliado:true`, un movimiento de un solo objetivo va al compañero. `mega:true` megaevoluciona. cambio usa el índice de la ficha entre las seis. Un hueco sin acción lleva null.
 - relevo → turno. Enviar por ejemplo `[null,{"cambio":5}]`. Los lados sin necesidad de relevo esperan automáticamente.
 - Anular con la misma version y `orden:null` mientras la fase siga abierta. La versión cambia al resolver. El servidor rechaza mensajes atrasados, acciones incompletas y reservas duplicadas.
-- entre → seleccion tras cinco segundos. fin es definitivo. Se gana al alcanzar dos victorias en BO3 o al liderar tras la última partida. Una rendición cierra la serie. Al agotar el turno pierde quien no confirmó, con empate si faltan ambos. Al agotar la partida cuentan supervivientes y después proporción de PS. El reloj se revisa también al recibir una orden.
+- entre → seleccion tras diez segundos. fin es definitivo. Se gana al alcanzar dos victorias en BO3 o al liderar tras la última partida. Una rendición cierra la serie. Al agotar el turno pierde quien no confirmó, con empate si faltan ambos. Al agotar la partida cuentan supervivientes y después proporción de PS. El reloj se revisa también al recibir una orden.
 
 ## Pasos del turno
 

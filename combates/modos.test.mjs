@@ -137,7 +137,7 @@ test('cuatro colas y cuatro Top 100 que no se mezclan, también tras reiniciar',
   await assert.rejects(J[0]('entrar', { ...base, liga: 'megas', equipo: ids[0].mezcla }), /no puede megaevolucionar/)
   await assert.rejects(J[0]('entrar', { ...base, liga: 'megas' }), /Elige un equipo/)
   await assert.rejects(J[0]('entrar', { ...base, liga: 'inventado', equipo: ids[0].tipo }))
-  await assert.rejects(J[0]('entrar', { ...base, liga: 'aleatorio', bo: 3 }), /una partida/)
+  await assert.rejects(J[0]('entrar', { ...base, liga: 'aleatorio', bo: 2 }), /Formato no válido/)
   assert.equal((await J[0]('estado')).sala, null)
   const ligas = Object.keys(MODOS)
   const entra = (i, liga) => J[i]('entrar', { ...base, liga, equipo: ids[i][liga] })

@@ -7,11 +7,14 @@ const json = JSON.stringify,
 // Cada modo de combate es una liga: su cola, su Elo y su Top 100 van aparte.
 const ligas = Object.keys(MODOS)
 const temporada = (t) => new Date(t).toISOString().slice(0, 7)
+// En la tabla de clasificaciones, el BO3 de cada modo va aparte (ver 003.sql).
+const tabla = (liga, bo) => (bo === 3 ? liga + '_bo3' : liga)
 const normal = { seleccion: 90, turno: 60, duracion: 1200 }
 function opciones(d, competitivo) {
-  const { hoja, bo } = d
+  const { bo } = d
+  // Por puntos al mejor de 3 la hoja es siempre abierta: una sola cola por modo.
+  const hoja = competitivo && bo === 3 ? 'OTS' : d.hoja
   exigir(['OTS', 'CTS'].includes(hoja) && [1, 3].includes(bo), 'Formato no válido')
-  exigir(!competitivo || bo === 1, 'Los combates con puntos son siempre a una partida')
   const reglas = { hoja, bo, ...normal }
   if (!competitivo) {
     for (const [k, min, max] of [
@@ -69,19 +72,19 @@ export function servicio(transaccion, avisar = () => {}, tiempo = Date.now, pres
         exigir(u, 'No se encontró ese jugador')
         return u
       }
-      async function ranking(id, liga, periodo = mes) {
-        exigir(ligas.includes(liga) && typeof periodo === 'string' && /^\d{4}-\d{2}$/.test(periodo))
+      async function ranking(id, liga, periodo = mes, bo = 1) {
+        exigir([1, 3].includes(bo) && ligas.includes(liga) && typeof periodo === 'string' && /^\d{4}-\d{2}$/.test(periodo))
         const filas = await q(
           `WITH puestos AS (
           SELECT row_number() OVER(ORDER BY elo DESC,victorias DESC,usuario)::int puesto,*
           FROM clasificaciones WHERE liga=$1 AND temporada=$2)
           SELECT p.*,u.nombre,u.avatar,u.visto FROM puestos p JOIN usuarios u ON p.usuario=u.id
           WHERE puesto<=100 OR usuario=$3 ORDER BY puesto`,
-          liga,
+          tabla(liga, bo),
           periodo,
           id,
         )
-        const tabla = filas.map((f) => {
+        const puestos = filas.map((f) => {
           const { puesto, elo, victorias, derrotas, empates, racha } = f
           return {
             ...publicar(f),
@@ -97,9 +100,10 @@ export function servicio(transaccion, avisar = () => {}, tiempo = Date.now, pres
         })
         return {
           liga,
+          bo,
           mes: periodo,
-          top: tabla.slice(0, 100),
-          yo: tabla[filas.findIndex((f) => f.usuario === id)] ?? {
+          top: puestos.slice(0, 100),
+          yo: puestos[filas.findIndex((f) => f.usuario === id)] ?? {
             elo: 1000,
             puesto: null,
             victorias: 0,
@@ -115,11 +119,13 @@ export function servicio(transaccion, avisar = () => {}, tiempo = Date.now, pres
         }
       }
       async function puntuar(c, g) {
-        const ids = [c.a, c.b]
+        // Una serie cuenta una sola vez y solo en la tabla de su modo y su formato.
+        const ids = [c.a, c.b],
+          liga = tabla(c.liga, g.reglas.bo)
         const datos = await q(
           'SELECT usuario,elo FROM clasificaciones WHERE temporada=$1 AND liga=$2 AND usuario IN ($3,$4)',
           c.temporada,
-          c.liga,
+          liga,
           ...ids,
         )
         const puntos = ids.map((id) => datos.find((x) => x.usuario === id)?.elo ?? 1000)
@@ -132,11 +138,11 @@ export function servicio(transaccion, avisar = () => {}, tiempo = Date.now, pres
           const gana = +(g.ganador === i),
             pierde = +(g.ganador === 1 - i)
           await q(
-            `INSERT INTO clasificaciones AS p VALUES($1,$2,$3,1000+$4,$5,$6,$7,$5)
+            `INSERT INTO clasificaciones AS p(temporada,liga,usuario,elo,victorias,derrotas,empates,racha) VALUES($1,$2,$3,1000+$4,$5,$6,$7,$5)
             ON CONFLICT(temporada,liga,usuario) DO UPDATE SET elo=p.elo+$4,victorias=p.victorias+$5,
             derrotas=p.derrotas+$6,empates=p.empates+$7,racha=(p.racha+1)*$5`,
             c.temporada,
-            c.liga,
+            liga,
             id,
             i ? -delta : delta,
             gana,
@@ -210,6 +216,13 @@ export function servicio(transaccion, avisar = () => {}, tiempo = Date.now, pres
         await persistir(c, g)
         return c.id
       }
+      // Quién no está: ni tiene la página conectada ni ha dado señales en 40 segundos. Contra la máquina no se mira.
+      async function ausentes(c) {
+        if (!c.b) return [false, false]
+        const { todos } = presentes()
+        const us = await q('SELECT id,visto FROM usuarios WHERE id IN ($1,$2)', c.a, c.b)
+        return [c.a, c.b].map((n) => !todos.has(n) && t - Number(us.find((u) => u.id === n).visto) > 40000)
+      }
       async function emparejar(s) {
         const r = await uno(
           `SELECT s.* FROM salas s JOIN usuarios u ON u.id=s.usuario
@@ -255,7 +268,7 @@ export function servicio(transaccion, avisar = () => {}, tiempo = Date.now, pres
           t,
         )) {
           const g = leer(c.estado)
-          if (reloj(g, t)) await persistir(c, g)
+          if (reloj(g, t, await ausentes(c))) await persistir(c, g)
         }
         return
       }
@@ -433,6 +446,9 @@ export function servicio(transaccion, avisar = () => {}, tiempo = Date.now, pres
             () => GUIADO[1],
           )
         const config = opciones(d, modo === 'clasificatorio')
+        // Hasta que la base tiene la migración 003 no hay dónde apuntar el BO3: mejor no empezar que no poder cerrar la serie.
+        if (modo === 'clasificatorio' && config.bo === 3)
+          exigir(await uno('SELECT 1 FROM versiones WHERE id=3'), 'El BO3 por puntos se activa muy pronto. Mientras, juega a una partida o sin puntos')
         let comunidad
         if (ia) {
           config.dificultad = d.dificultad ?? 'medio'
@@ -454,7 +470,7 @@ export function servicio(transaccion, avisar = () => {}, tiempo = Date.now, pres
             await uno(
               'SELECT elo FROM clasificaciones WHERE usuario=$1 AND liga=$2 AND temporada=$3',
               id,
-              liga,
+              tabla(liga, config.bo),
               mes,
             )
           )?.elo ?? 1000
@@ -498,7 +514,8 @@ export function servicio(transaccion, avisar = () => {}, tiempo = Date.now, pres
         case 'perfil': {
           const u = d.nombre ? await buscar(d.nombre) : yo
           const historial = await q(
-            `SELECT c.id,c.a,c.b,c.ganador,c.modo,c.liga,c.cerrado,c.estado::jsonb->>'ganador' lado,r.nombre rival,
+            `SELECT c.id,c.a,c.b,c.ganador,c.modo,c.liga,c.cerrado,c.estado::jsonb->>'ganador' lado,
+            (c.estado::jsonb->'reglas'->>'bo')::int bo,c.estado::jsonb->'marcador' marcador,r.nombre rival,
             count(*) OVER()::int total,count(*) FILTER(WHERE ganador=$1) OVER()::int victorias,
             count(*) FILTER(WHERE c.estado::jsonb->>'ganador' IS NULL) OVER()::int empates
             FROM combates c LEFT JOIN usuarios r ON r.id=CASE WHEN c.a=$1 THEN c.b ELSE c.a END
@@ -506,8 +523,12 @@ export function servicio(transaccion, avisar = () => {}, tiempo = Date.now, pres
             u.id,
           )
           const { total = 0, victorias = 0, empates = 0 } = historial[0] || {}
-          const balances = []
-          for (const liga of ligas) balances.push({ liga, ...(await ranking(u.id, liga)).yo })
+          const balances = [],
+            balances3 = []
+          for (const liga of ligas) {
+            balances.push({ liga, bo: 1, ...(await ranking(u.id, liga)).yo })
+            balances3.push({ liga, bo: 3, ...(await ranking(u.id, liga, mes, 3)).yo })
+          }
           return {
             ...publicar(u),
             victorias,
@@ -515,18 +536,21 @@ export function servicio(transaccion, avisar = () => {}, tiempo = Date.now, pres
             empates,
             porcentaje: Math.round((100 * victorias) / (total || 1)),
             ligas: balances,
+            ligas3: balances3,
             historial: historial.map((c) => ({
               id: id === u.id || c.modo === 'clasificatorio' ? c.id : undefined,
               rival: c.rival ?? maquina.nombre,
               resultado: c.ganador === u.id ? 'Victoria' : c.lado === null ? 'Empate' : 'Derrota',
               modo: c.modo,
               liga: c.liga,
+              bo: c.bo,
+              marcador: c.a === u.id ? c.marcador : [...c.marcador].reverse(),
               fecha: Number(c.cerrado),
             })),
           }
         }
         case 'ranking':
-          return ranking(id, d.liga, d.mes)
+          return ranking(id, d.liga, d.mes, d.bo)
         case 'amistad':
         case 'amigos': {
           if (op === 'amistad') {
@@ -604,7 +628,7 @@ export function servicio(transaccion, avisar = () => {}, tiempo = Date.now, pres
           const g = leer(c.estado),
             antes = g.version,
             lado = c.a === id ? 0 : 1
-          if (!reloj(g, t)) {
+          if (!reloj(g, t, await ausentes(c))) {
             if (op === 'rendir') rendir(g, lado, t)
             else decidir(g, lado, d.version, d.orden, t)
           }
