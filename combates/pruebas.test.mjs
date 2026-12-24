@@ -273,7 +273,19 @@ const comprobarPasos = (g, yo) => {
   const c = JSON.parse(JSON.stringify(vista(g, yo)))
   if (!c.antes) return
   const V = interfaz.escenaInicial(c)
-  for (const p of c.pasos) interfaz.aplicar(V, p)
+  interfaz.medirPasos(c)
+  for (const p of c.pasos) {
+    const barra = () => V.lados[p.l]?.puestos[p.p]
+    const { i, vida, ps } = barra() || {}
+    interfaz.aplicar(V, p)
+    // El número que se enseña es lo que se mueve la barra. PS exactos, solo en los propios.
+    if (!p.va) continue
+    const y = barra()
+    assert.equal(p.va.pct === '<1' ? 0 : p.va.pct, Math.abs(y.vida - vida), p.t)
+    assert.equal(p.va.ps, p.l === yo ? Math.abs(y.ps - ps) : null, p.t)
+    if (p.va.pct !== '<1') assert.equal(p.va.sube, y.vida > vida, p.t)
+    if (p.k === 'daño') assert(!p.va.sube && i === y.i, p.t)
+  }
   const que = 'yo ' + yo + ' · ' + g.pasos.map((p) => p.k + ':' + p.t).join(' / ')
   assert.equal(V.clima?.nombre, c.clima?.nombre, que)
   assert.equal(V.terreno?.nombre, c.terreno?.nombre, que)
@@ -508,6 +520,22 @@ test(
     assert.equal(pasos[0].lados[0].equipo[0].movs, undefined)
     assert(pasos.some((p) => p.lados[0].equipo.some((x) => x.movs?.length)))
     assert(!JSON.stringify(pasos).includes('"stats"'))
+    // Elo de antes y de después, en la vista de los dos.
+    const signo = c.ganador === null ? 0 : c.ganador === 0 ? 16 : -16
+    assert.deepEqual(c.elo, { antes: [1000, 1000], cambio: [signo, -signo] })
+    // El enlace compartido se abre sin cuenta, solo desde la web, y no lleva nada que no se viera.
+    const enlace = (x, origin = cfg.origen) => fetch(e.url + '/repeticion?id=' + x, { headers: { origin } })
+    const publica = await (await enlace(id)).json()
+    assert.deepEqual(publica.pasos, pasos)
+    assert.deepEqual(publica.jugadores, [{ nombre: 'Luz', avatar: 'red' }, { nombre: 'Rio', avatar: 'cynthia' }])
+    const secretos = /"(stats|puntos|naturaleza|elegidos|banco|semilla|entradas|cuenta|correo|email|bloqueados|ayudas|ps)"/
+    assert(!secretos.test(JSON.stringify(publica)), secretos.exec(JSON.stringify(publica))?.[0])
+    for (const v of publica.pasos)
+      for (const s of v.lados)
+        for (const x of s.equipo) assert(x.vida !== undefined || (!x.movs && !x.habilidad), 'un Pokémon que no ha salido no enseña nada')
+    assert.equal((await enlace('00000000-0000-4000-8000-000000000000')).status, 404)
+    assert.equal((await enlace("x' OR 1=1")).status, 404)
+    assert.equal((await enlace(id, 'https://otra.web')).status, 404)
     assert.equal((await a('ranking', { liga: 'personalizado' })).top.length, 0)
     await a('amistad', { nombre: 'Rio' })
     assert.equal((await reconectado('amistad', { nombre: 'Luz' }))[0].estado, 'amigos')
@@ -534,6 +562,7 @@ test(
     assert.equal((await reconectado('estado')).invitaciones[0].codigo, codigo)
     const equipo = (await reconectado('guardar', { datos: generar(), nombre: 'Nuevo' })).id
     const priv = (await reconectado('entrar', { codigo, equipo })).combate
+    assert.equal((await enlace(priv.id)).status, 404, 'una serie en juego no se puede ver con el enlace')
     assert.equal(priv.lados[0].equipo[0].movs.length, 4)
     assert.equal(priv.lados[0].equipo[0].stats, undefined)
     for (let i = 0; i < 2; i++) {

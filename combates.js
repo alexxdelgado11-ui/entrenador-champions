@@ -31,6 +31,8 @@ const Combates = (() => {
       ocupado = false,
       cambio = false
     const activo = () => !fin.signal.aborted
+    // Enlace de una repetición: #combates?rep=ID. Se ve sin cuenta.
+    const enlazada = () => /^#combates\?rep=([\da-f-]{36})$/i.exec(location.hash)?.[1].toLowerCase()
     const $ = (sel) => raiz.querySelector(sel)
     const input = (k) => $('[name="' + k + '"]')
     const valor = (k) => input(k)?.value ?? ''
@@ -378,6 +380,7 @@ const Combates = (() => {
     async function despertar() {
       if (!activo()) return
       config = null
+      s.publica = !!enlazada()
       if (!base || !(base.startsWith('https://') || local.test(base))) {
         contenedor(
           '<div class="box"><h3>Servidor pendiente de conexión</h3><p>Combates aún no está disponible en esta instalación.</p><a href="#mas">Volver a Más</a></div>',
@@ -417,9 +420,38 @@ const Combates = (() => {
       clearTimeout(lento)
       if (!activo()) return
       if (!config) return fallo(motivo || 'El servidor no ha respondido en 100 segundos. Puedes reintentar o volver a Más.')
+      if (enlazada()) return verEnlazada()
       if (sesion) await conectar()
       else pintar('acceso')
     }
+    async function verEnlazada() {
+      const id = enlazada()
+      esperando('Abriendo la repetición…', 'Preparando el combate.')
+      try {
+        const [r, cat] = await Promise.all([
+          fetch(base + '/repeticion?id=' + id, { signal: AbortSignal.any([fin.signal, AbortSignal.timeout(20000)]) }),
+          s.cat || fetch('combates/juego.json?v=1', { signal: fin.signal }).then((x) => x.json()),
+        ])
+        if (r.status === 404) {
+          contenedor(`<div class="box" role="alert"><h3>No se encuentra esa repetición</h3><p>Puede que el enlace esté cortado o que el combate siga en juego.</p>${UI.boton('volver', 'Entrar en Combates', '', 'class="go"')}</div>`)
+          return
+        }
+        if (!r.ok) throw Error('No se pudo abrir la repetición. Inténtalo otra vez.')
+        s.cat = cat
+        const rep = await r.json()
+        abrirRep(id, rep)
+      } catch (e) {
+        if (activo()) fallo(e.name === 'Error' ? e.message : 'No se pudo abrir la repetición. Inténtalo otra vez.')
+      }
+    }
+    function abrirRep(id, rep) {
+      const yo = rep.jugadores.findIndex((x) => x.nombre === s.estado?.yo.nombre)
+      s.rep = { ...rep, id, lado: Math.max(0, yo) }
+      s.paso = primerPaso()
+      pintar('repeticion')
+    }
+    // Empieza en la salida al campo: en la selección aún no hay nada que ver.
+    const primerPaso = () => Math.max(0, s.rep.pasos.findIndex((x) => x.fase !== 'seleccion'))
     // Cambia el orden del equipo que se está editando arrastrando sus tarjetas. Se guarda con «Guardar».
     function ordenarEditor() {
       const lista = () => raiz.querySelector('.ar-ed-orden')
@@ -447,6 +479,15 @@ const Combates = (() => {
     }
     async function actuar(a, v) {
       const c = s.estado?.combate
+      // Al salir de una repetición abierta con su enlace se entra en Combates como siempre.
+      if (s.publica && ['volver', 'salir', 'reintentar'].includes(a)) {
+        s.publica = false
+        if (a !== 'reintentar') history.replaceState(null, '', location.pathname + location.search + '#combates')
+        if (a !== 'volver' || !s.estado || ws?.readyState !== 1) {
+          s.pagina = 'acceso'
+          return despertar()
+        }
+      }
       switch (a) {
         case 'reintentar':
           return despertar()
@@ -705,13 +746,29 @@ const Combates = (() => {
           pintar(a)
           break
         case 'repeticion':
-          s.rep = await pedir('repeticion', { id: v })
-          // Empieza en la salida al campo: en la selección aún no hay nada que ver.
-          s.paso = Math.max(0, s.rep.pasos.findIndex((x) => x.fase !== 'seleccion'))
-          pintar(a)
+          abrirRep(v, await pedir('repeticion', { id: v }))
           break
+        case 'compartir': {
+          const url = location.origin + location.pathname + '#combates?rep=' + v
+          // En el móvil se abre el menú de compartir; en el ordenador se copia.
+          if (navigator.share && matchMedia('(pointer: coarse)').matches)
+            try {
+              return await navigator.share({ title: T`Repetición de Combates`, url })
+            } catch (e) {
+              if (e.name === 'AbortError') return
+            }
+          await UI.copiar(url, 'Enlace copiado. Cualquiera puede ver la repetición sin cuenta.')
+          break
+        }
+        case 'irpaso': {
+          const n = v === 'fin' ? s.rep.pasos.length - 1 : v === '0' ? primerPaso() : +v
+          s.rep.salto = v === 'fin' || v === '0' ? 'quieto' : 'ver'
+          s.paso = n
+          pintar()
+          break
+        }
         case 'paso':
-          s.paso = Math.max(0, Math.min(s.rep.pasos.length - 1, s.paso + Number(v)))
+          s.paso = Math.max(primerPaso(), Math.min(s.rep.pasos.length - 1, s.paso + Number(v)))
           pintar()
           break
       }
@@ -745,6 +802,7 @@ const Combates = (() => {
     raiz.addEventListener(
       'change',
       (ev) => {
+        if (ev.target.matches('[data-ar-turno]')) ejecutar('irpaso', ev.target.value)
         if (s.pagina === 'clasificacion' && ev.target.matches('[name=liga],[name=mes]')) ejecutar('tabla')
       },
       opciones,
@@ -757,6 +815,13 @@ const Combates = (() => {
       },
       opciones,
     )
+    // Un enlace de repetición pegado con Combates ya abierto.
+    addEventListener('hashchange', () => {
+      const c = s.estado?.combate
+      if (!enlazada() || (s.pagina === 'repeticion' && enlazada() === s.rep.id) || (c && c.fase !== 'fin')) return
+      s.pagina = 'acceso'
+      despertar()
+    }, opciones)
     despertar()
   }
   // La pestaña Equipo deja dicho qué equipo se acaba de guardar y a qué modo se vuelve.

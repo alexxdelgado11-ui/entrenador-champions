@@ -2937,6 +2937,82 @@ html.ar-inmersivo main {
   box-shadow: none;
   opacity: 0.75;
 }
+/* Los seis en pequeño: aro en quien está en el campo, tachado el caído y apagado el que no se ha visto. */
+#arena .ar-seis {
+  display: flex;
+}
+#arena .ar-seis-b {
+  position: relative;
+  pointer-events: auto;
+  flex: none;
+  width: 24px;
+  height: 26px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+}
+#arena .ar-seis-b::before {
+  content: '';
+  position: absolute;
+  inset: -9px 0;
+}
+#arena .ar-seis-b .ar-pk,
+#arena .ar-seis-b img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+#arena .ar-seis-b .ar-hueco-img {
+  inset: 2px;
+  font-size: 12px;
+}
+#arena .ar-seis-b.campo {
+  background: #ffffff26;
+  box-shadow: inset 0 -3px 0 var(--lima);
+}
+#arena .ar-seis-b.no .ar-pk {
+  filter: brightness(0) invert(1);
+  opacity: 0.38;
+}
+#arena .ar-seis-b.cae .ar-pk {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+#arena .ar-seis-b.cae::after {
+  content: '';
+  position: absolute;
+  inset: 3px 2px;
+  background: linear-gradient(to top right, #0000 45%, #ff5a5a 45% 55%, #0000 55%), linear-gradient(to bottom right, #0000 45%, #ff5a5a 45% 55%, #0000 55%);
+}
+#arena .ar-b-log {
+  position: relative;
+  pointer-events: auto;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 30px;
+  min-height: 0;
+  margin-right: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 99px;
+  background: #0a0616a6;
+  color: #fff;
+}
+#arena .ar-b-log::after {
+  content: '';
+  position: absolute;
+  inset: -7px 0;
+}
+#arena .ar-b-log .ar-ico {
+  width: 19px;
+  height: 19px;
+}
 #arena .ar-fuerzas .ar-reloj {
   display: flex;
   align-items: center;
@@ -3051,6 +3127,10 @@ html.ar-inmersivo main {
     width: 17px;
     height: 17px;
   }
+  #arena .ar-seis-b {
+    width: 30px;
+    height: 30px;
+  }
   #arena .ar-fuerzas .ar-reloj {
     font-size: 17px;
     line-height: 24px;
@@ -3076,6 +3156,26 @@ html.ar-inmersivo main {
 @container campo (max-height: 250px) {
   #arena .ar-placa-caja {
     height: 44px;
+  }
+}
+/* Campo pequeño: el reloj ya está arriba; abajo se deja el sitio a los tuyos. */
+@container campo (max-width: 350px) {
+  #arena .ar-huds-p .ar-fuerzas > :last-child {
+    display: none;
+  }
+}
+@container campo (max-height: 330px) {
+  #arena .ar-seis-b {
+    width: 21px;
+    height: 22px;
+  }
+  #arena .ar-fuerzas {
+    padding: 1px 6px;
+    gap: 6px;
+  }
+  #arena .ar-fuerzas .ar-vivos i {
+    width: 11px;
+    height: 11px;
   }
 }
 
@@ -3315,6 +3415,26 @@ html.ar-inmersivo main {
 #arena .ar-flota-t:is(.inmune, .falla) {
   color: #eef1f8;
   font-style: italic;
+}
+/* Lo que se acaba de perder o recuperar. */
+#arena .ar-cifra {
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  line-height: 1;
+  color: #ff6b5e;
+}
+#arena .ar-cifra b {
+  font-size: clamp(20px, 6.2cqw, 32px);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+#arena .ar-cifra small {
+  font-size: clamp(13px, 3.6cqw, 18px);
+  color: #fff;
+}
+#arena .ar-cifra.mas {
+  color: #62f08c;
 }
 @keyframes ar-flota-pum {
   0% {
@@ -3951,6 +4071,38 @@ html[data-modo='dark'] #arena .ar-ord[aria-pressed='true'] {
   gap: 8px;
 }
 
+/* El combate entero, turno a turno. Baja solo. */
+#arena .ar-cronica {
+  align-content: start;
+  gap: 10px;
+  min-height: 0;
+  padding: 2px 6px 6px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+#arena .ar-cronica h4 {
+  position: sticky;
+  top: -2px;
+  z-index: 1;
+  margin: 0;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--soft);
+  font-size: 14px;
+}
+#arena .ar-cronica p {
+  padding-inline: 10px;
+  font-size: 14.5px;
+  line-height: 1.35;
+}
+#arena .ar-cronica :is(.ar-l-golpe, .ar-l-mal) {
+  color: var(--mut);
+}
+#arena .ar-viendo .ar-cronica section:last-child p:last-child {
+  font-weight: 700;
+  color: var(--ink);
+}
+
 /* ----- Combate guiado ----- */
 #arena .ar-tutor {
   display: flex;
@@ -4018,6 +4170,47 @@ html[data-modo='dark'] #arena .ar-ord[aria-pressed='true'] {
   font-size: 15px;
   line-height: 27px;
 }
+#arena .ar-elos {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+}
+#arena .ar-elo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 8px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: var(--soft);
+}
+#arena .ar-elo small {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--mut);
+}
+#arena .ar-elo b {
+  font-size: 14px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+#arena .ar-elo.yo {
+  border: 2px solid var(--pri);
+}
+#arena .ar-elo.yo b {
+  font-size: 20px;
+}
+#arena .ar-elo em {
+  font-style: normal;
+  font-weight: 800;
+  color: var(--ok);
+}
+#arena .ar-elo em.baja {
+  color: var(--mal);
+}
 #arena .ar-fin-acc {
   display: grid;
   gap: 8px;
@@ -4030,7 +4223,7 @@ html[data-modo='dark'] #arena .ar-ord[aria-pressed='true'] {
   justify-content: center;
   gap: 8px;
 }
-#arena .ar-fin-acc .go {
+#arena .ar-fin-acc :is(.go, :last-child) {
   grid-column: 1 / -1;
 }
 #arena .ar-mira {
@@ -4043,14 +4236,30 @@ html[data-modo='dark'] #arena .ar-ord[aria-pressed='true'] {
   text-align: left;
 }
 #arena .ar-rep-m {
-  height: 340px;
+  height: min(400px, 52vh);
+  gap: 8px;
   align-content: stretch;
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
 }
 #arena .ar-rep-barra {
   display: grid;
-  grid-template-columns: 60px minmax(0, 1fr) 60px;
-  gap: 8px;
+  grid-template-columns: repeat(2, 46px) minmax(0, 1fr) repeat(2, 46px);
+  gap: 6px;
+}
+#arena .ar-rep-op {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 78px 46px 46px;
+  gap: 6px;
+}
+#arena .ar-rep-op :is(select, button) {
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+}
+#arena :is(.ar-rep-op, .ar-rep-barra) .ar-sec {
+  display: grid;
+  place-items: center;
+  padding: 0;
 }
 #arena .ar-rep-barra button {
   display: flex;
@@ -4726,6 +4935,16 @@ html[data-modo='dark'] #arena .ar-ord[aria-pressed='true'] {
   #arena .ar-fin-acc button {
     font-size: 14px;
     padding-inline: 6px;
+  }
+  #arena .ar-rep-barra {
+    grid-template-columns: repeat(2, 42px) minmax(0, 1fr) repeat(2, 42px);
+    gap: 5px;
+  }
+  #arena .ar-rep-barra .go {
+    gap: 5px;
+    padding-inline: 4px;
+    font-size: 13.5px;
+    white-space: nowrap;
   }
 }
 @media (max-width: 400px) {

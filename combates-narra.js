@@ -27,6 +27,15 @@ const NarraArena = (() => {
     return t + (/[.:!?]$/.test(t) ? '' : '.')
   }
 
+  // Añade cuánto quita o cura (p.va, ver medirPasos en combates-ui.js). En los tuyos, PS y porcentaje; en los demás, solo porcentaje.
+  function conCantidad(t, p) {
+    if (!p.va) return t
+    const { pct, ps, sube } = p.va,
+      n = ps === null ? `un ${pct} % de sus PS` : `${ps} PS (${pct} %)`
+    const m = p.k === 'daño' ? null : t.match(/^(.+) (pierde|gasta|recupera) (?:parte de sus )?PS( por .+)?\.$/)
+    return m ? `${m[1]} ${m[2]} ${n}${m[3] || ''}.` : `${t} ${sube ? 'Recupera' : 'Pierde'} ${n}.`
+  }
+
   // Huecos: P Pokémon, E efecto (ataque, objeto, habilidad o estado), S estadísticas, T tipos, Z lado del campo, G quién, J jugador, N número.
   // Va antes lo más concreto: gana el primer patrón que encaja.
   const FRASES = [
@@ -83,6 +92,18 @@ const NarraArena = (() => {
     '{P} no puede activar su trampa.',
     '{P} holgazanea.',
     '{P} gasta parte de sus PS.',
+    '{P} gasta un {N} % de sus PS.',
+    '{P} gasta {N} PS ({N} %).',
+    '{P} pierde un {N} % de sus PS por {E}.',
+    '{P} pierde {N} PS ({N} %) por {E}.',
+    '{P} recupera un {N} % de sus PS por {E}.',
+    '{P} recupera {N} PS ({N} %) por {E}.',
+    '{P} recupera un {N} % de sus PS.',
+    '{P} recupera {N} PS ({N} %).',
+    'Pierde un {N} % de sus PS.',
+    'Pierde {N} PS ({N} %).',
+    'Recupera un {N} % de sus PS.',
+    'Recupera {N} PS ({N} %).',
     '{P} pierde PS por {E}.',
     '{P} recupera PS por {E}.',
     '{P} recupera PS.',
@@ -213,7 +234,7 @@ const NarraArena = (() => {
   ]
   const patrones = FRASES.map((f) => {
     const clases = []
-    const re = f.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{([A-Z])\}/g, (_, k) => (clases.push(k), k === 'N' ? '(\\d+)' : k === 'Z' ? '(tu lado|el lado rival|el lado de .+?)' : '(.+?)'))
+    const re = f.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{([A-Z])\}/g, (_, k) => (clases.push(k), k === 'N' ? '(<?\\d+)' : k === 'Z' ? '(tu lado|el lado rival|el lado de .+?)' : '(.+?)'))
     return { re: new RegExp('^' + re + '$'), clases, clave: f.replace(/\{[A-Z]\}/g, '{}') }
   })
   const buscar = (t) => {
@@ -224,6 +245,9 @@ const NarraArena = (() => {
     return null
   }
   function traducir(t, c, { T, nom }) {
+    // Un golpe lleva detrás otra frase con lo que ha quitado: se traduce cada una por su lado.
+    const dos = t && t.match(/^(.+[.!]) ((?:Pierde|Recupera) (?:un <?\d+ %|\d+ PS) .+)$/)
+    if (dos) return traducir(dos[1], c, { T, nom }) + ' ' + traducir(dos[2], c, { T, nom })
     const p = t && buscar(t)
     if (!p) return t && T([t])
     // «Máquina» es la IA: un apodo no puede llevar tilde.
@@ -248,5 +272,5 @@ const NarraArena = (() => {
     }
     return T(p.clave.split('{}'), ...p.v.map((x, i) => (pone[p.clases[i]] || String)(x))).replace(/\u2063/g, '')
   }
-  return { ladoDe, explica, traducir, buscar, FRASES }
+  return { ladoDe, explica, conCantidad, traducir, buscar, FRASES }
 })()
