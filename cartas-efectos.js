@@ -17,7 +17,7 @@ const CartasEfectos=(()=>{
   pendulo:['Péndulo',2000,[[0,{y:-140,rz:52},SAL],[.3,{y:-6,rz:-24},SUAVE],[.5,{y:-3,rz:15},SUAVE],[.68,{y:-1,rz:-8},SUAVE],[.84,{rz:3.5},SUAVE],[1,{}]],.72,0],
   fantasma:['Fantasma',1800,[[0,{y:24,ry:-55,s:.9,o:0},SUAVE],[.3,{y:9,ry:-30,s:.96,o:.55},SUAVE],[.42,{y:7,ry:-22,o:.2},SUAVE],[.62,{y:2,ry:-8,o:.85},SUAVE],[.7,{y:1,ry:-5,o:.5},SUAVE],[1,{}]],.75,10]
  };
- const quieto=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const quieto=()=>CartasVivos.quieto();
  // La opacidad aplana el 3D y no dejaría ver el dorso: solo la llevan los efectos que la usan
  const pasos=(P,k=1)=>{const o=P.some(p=>'o' in p[1]);return P.map(([t,p,e])=>({offset:t*k,transform:T(p),...(o?{opacity:p.o??1}:{}),...(e?{easing:e}:{})}))};
  const para=z=>z.getAnimations?.({subtree:true}).forEach(a=>a.cancel());

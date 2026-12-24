@@ -4,7 +4,7 @@ const EquipoCartas=(()=>{
  let K;   // lo que presta app.js en cada llamada
  const F=CartasFondos,FX=CartasEfectos;
  const CORTO=['PS','Atq','Def','AtE','DefE','Vel'],W=750,H=1050,HUECOS=9;
- const ajustes=()=>{const a=K.ls.g('cartas',{})||{};return {estilo:a.estilo,oculto:!!a.oculto}};
+ const ajustes=()=>{const a=K.ls.g('cartas',{})||{};return {estilo:a.estilo,oculto:!!a.oculto,mover:!!a.mover}};
  const ajusta=o=>K.ls.s('cartas',{...ajustes(),...o});
 
  // El estilo de cada carta del equipo: {id del equipo: {Pokémon: estilo}}
@@ -214,11 +214,15 @@ const EquipoCartas=(()=>{
 
  // ---------- la vista ----------
  const min=()=>Math.min(1,.7*Math.max(1,devicePixelRatio||1));
+ // Por qué están quietas y cómo moverlas
+ const avisoMov=()=>!CartasVivos.hay()?'<p class="movS" role="status">Este navegador no puede mover los fondos. Activa la aceleración por hardware en sus ajustes y reinícialo.</p>'
+  :!CartasVivos.sistemaQuieto()?'':`<div class="movS">${ajustes().mover?'':'<span>Tu dispositivo tiene las animaciones desactivadas, por eso las cartas están quietas.</span>'}<button id="ca-mov"${ajustes().mover?'':' class="go"'}>${ajustes().mover?'Parar las animaciones':'Animar las cartas'}</button></div>`;
+ const enlazaMov=re=>{const b=K.$('#ca-mov');if(b)b.onclick=()=>{const v=!ajustes().mover;ajusta({mover:v});CartasVivos.pide(v);re();K.$('#ca-mov')?.focus({preventScroll:true})}};
  function cartas(z,t){
   if(!t.mons.length){z.innerHTML='<div class="box vacio"><p>Añade algún Pokémon para crear sus cartas.</p></div>';return}
-  const a=ajustes();z.innerHTML=`<div class="cartasS">${t.mons.map((x,i)=>`<button class="cartaS" data-ca="${i}" aria-label="Ver la carta de ${K.V_(K.esc(K.nomx(x)))}"><canvas width="${W}" height="${H}"></canvas></button>`).join('')}</div>
+  const a=ajustes();z.innerHTML=`${avisoMov()}<div class="cartasS">${t.mons.map((x,i)=>`<button class="cartaS" data-ca="${i}" aria-label="Ver la carta de ${K.V_(K.esc(K.nomx(x)))}"><canvas width="${W}" height="${H}"></canvas></button>`).join('')}</div>
   <div class="dosS"><button id="ca-img">Imagen del equipo</button><button id="ca-alb">Mi álbum</button></div>`;
-  const re=()=>{if(z.isConnected)cartas(z,t)};K.$('#ca-img').onclick=()=>imagen(t,re);K.$('#ca-alb').onclick=()=>{pag=null;binder(z,t)};
+  const re=()=>{if(z.isConnected)cartas(z,t)};enlazaMov(re);K.$('#ca-img').onclick=()=>imagen(t,re);K.$('#ca-alb').onclick=()=>{pag=null;binder(z,t)};
   K.$$('[data-ca]',z).forEach(b=>{const x=t.mons[b.dataset.ca];carta(K.$('canvas',b),x,estilo(t,x),a.oculto,min()).then(o=>o&&CartasVivos.mueve(K.$('canvas',b),o.anima,20)).catch(e=>console.error(e));b.onclick=()=>grande(x,t,null,re)})
  }
  let pag=null,solo=true,abierto=false;   // «abierto»: si la página se repinta, el álbum no se cierra
@@ -228,12 +232,12 @@ const EquipoCartas=(()=>{
   const todos=orden(),L=solo?todos.filter(m=>de.has(m.n)):todos,N=Math.max(1,Math.ceil(L.length/HUECOS)),ult=A[0]&&todos.findIndex(m=>m.n===K.forma(A[0].x).n);
   if(pag==null)pag=ult>0?Math.floor(ult/HUECOS):0;pag=Math.max(0,Math.min(N-1,pag));
   const V=L.slice(pag*HUECOS,(pag+1)*HUECOS);
-  z.innerHTML=`<div class="cabA"><button id="al-v">‹ Volver</button><button id="al-mas"${t.mons.length?'':' disabled'}>Añadir este equipo</button></div>
+  z.innerHTML=`<div class="cabA"><button id="al-v">‹ Volver</button><button id="al-mas"${t.mons.length?'':' disabled'}>Añadir este equipo</button></div>${avisoMov()}
   <div class="binder"><div class="cabB"><h3>Mi álbum</h3><span class="cuentaB">${todos.filter(m=>de.has(m.n)).length} de ${todos.length}</span><button class="tg" id="al-solo" aria-pressed="${solo}">Solo las mías</button></div>
   ${V.length?`<div class="hojaB">${V.map(m=>{const G=de.get(m.n);return G?`<button class="cartaS" data-al="${K.esc(m.n)}" aria-label="Ver la carta de ${K.V_(K.esc(m.e))}"><canvas width="${W}" height="${H}"></canvas>${G.length>1?`<b class="masB" data-nt>×${G.length}</b>`:''}</button>`:`<div class="huecoB">${K.imagen('silB',[...casa(m),K.letra(m.e)],' loading="lazy"')}<small data-nt>${K.esc(m.e)}</small></div>`}).join('')}</div>`:'<p class="nadaB">Todavía no tienes cartas. Pulsa «Añadir este equipo».</p>'}
   <div class="pieB"><button data-pg7="-1"${pag?'':' disabled'}>Anterior</button><b data-nt>${pag+1} / ${N}</b><button data-pg7="1"${pag<N-1?'':' disabled'}>Siguiente</button></div></div>
   <small>El álbum se guarda en este navegador. Para no perderlo, haz una copia. <a href="#almacen">Copia de seguridad</a></small>`;
-  const re=()=>{if(z.isConnected)binder(z,t)};
+  const re=()=>{if(z.isConnected)binder(z,t)};enlazaMov(re);
   K.$('#al-v').onclick=()=>{abierto=false;cartas(z,t)};K.$('#al-mas').onclick=()=>{mete(t.mons,x=>estilo(t,x));pag=null;re();K.$('#al-mas').focus({preventScroll:true})};
   K.$('#al-solo').onclick=()=>{solo=!solo;pag=solo?0:null;re();K.$('#al-solo').focus({preventScroll:true})};
   K.$$('[data-pg7]',z).forEach(b=>b.onclick=()=>{pag+=+b.dataset.pg7;re();const q=K.$(`[data-pg7="${b.dataset.pg7}"]`,z);(q.disabled?K.$('[data-pg7]:not(:disabled)',z):q)?.focus({preventScroll:true})});
@@ -249,5 +253,5 @@ const EquipoCartas=(()=>{
   poster(c,t,a.oculto).then(()=>B.forEach(b=>b.disabled=false)).catch(e=>console.error(e));if(!d.open)d.showModal()
  }
 
- return {abre:(z,t,K_)=>{K=K_;pag=null;z.classList.add('cartasV');abierto?binder(z,t):cartas(z,t)}}
+ return {abre:(z,t,K_)=>{K=K_;CartasVivos.pide(ajustes().mover);pag=null;z.classList.add('cartasV');abierto?binder(z,t):cartas(z,t)}}
 })();
