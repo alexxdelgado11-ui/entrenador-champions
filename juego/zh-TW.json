@@ -3913,7 +3913,6 @@
 "usa la página en total": "整個網頁使用",
 "de {} MB que deja el navegador": "瀏覽器允許 {} MB",
 "No hay un límite de partidas, pero sí de sitio en tu navegador. Aquí no se borra nada solo. Si borras los datos del navegador, se pierden: haz copias.": "對戰數量沒有上限，但瀏覽器空間有限。這裡不會自動刪除任何內容。如果清除瀏覽器資料就會遺失，請記得備份。",
-"Un archivo con todo: partidas, correcciones, equipos, versiones, informes y objetivos. Lleva tus notas: no lo compartas.": "包含所有內容的檔案：對戰、修正、隊伍、版本、報告和目標。其中有你的筆記，請勿分享。",
 "Recuperar suma lo que falte y no duplica lo que ya tienes. También vale el archivo partidas.json del lector.": "還原只會加入缺少的內容，不會重複。也可以使用讀取器的 partidas.json 檔案。",
 "Solo el historial": "只有歷史紀錄",
 "Las partidas, sin equipos ni informes. Para analizarlas con una IA usa mejor «Analizar con IA», en Coach IA.": "只有對戰，不含隊伍和報告。若要用 AI 分析，建議使用 AI 教練中的「用 AI 分析」。",
@@ -5636,7 +5635,6 @@
  "Carta quitada del álbum": "已從卡冊移除卡片",
  "Mi álbum": "我的卡冊",
  "Solo las mías": "只看我的",
- "El álbum se guarda solo en este navegador.": "卡冊只會儲存在這個瀏覽器。",
  "Añade algún Pokémon para crear sus cartas.": "加入寶可夢即可製作卡片。",
  "No se ha podido crear la imagen.": "無法製作圖片。",
  "No se ha podido cargar. Revisa tu conexión.": "無法載入。請檢查網路連線。",
@@ -5749,5 +5747,10 @@
  "Huellas": "腳印",
  "Garras": "爪痕",
  "Ecualizador": "等化器",
- "Hierba alta": "草叢"
+ "Hierba alta": "草叢",
+ "Un archivo con partidas, correcciones, equipos, cartas y su álbum, versiones, informes y objetivos. Lleva tus notas: no lo compartas.": "包含對戰、修正、隊伍、卡片與卡冊、版本、報告和目標的檔案。其中有你的筆記，請勿分享。",
+ "1 carta añadida al álbum.": "已將 1 張卡片加入卡冊。",
+ "{} cartas añadidas al álbum.": "已將{}張卡片加入卡冊。",
+ "Las cartas no caben en este navegador.": "這個瀏覽器的空間不足以存放卡片。",
+ "El álbum se guarda en este navegador. Para no perderlo, haz una copia.": "卡冊會儲存在這個瀏覽器。為免遺失，請建立備份。"
 }

@@ -3913,7 +3913,6 @@
 "usa la página en total": "페이지 전체 사용량",
 "de {} MB que deja el navegador": "브라우저 허용량 {} MB",
 "No hay un límite de partidas, pero sí de sitio en tu navegador. Aquí no se borra nada solo. Si borras los datos del navegador, se pierden: haz copias.": "배틀 수에는 제한이 없지만 브라우저 공간에는 한계가 있어요. 자동으로 삭제되는 것은 없어요. 브라우저 데이터를 지우면 사라지니 백업하세요.",
-"Un archivo con todo: partidas, correcciones, equipos, versiones, informes y objetivos. Lleva tus notas: no lo compartas.": "배틀, 수정, 팀, 버전, 보고서, 목표가 모두 담긴 파일이에요. 메모도 들어 있으니 공유하지 마세요.",
 "Recuperar suma lo que falte y no duplica lo que ya tienes. También vale el archivo partidas.json del lector.": "복원하면 없는 것만 추가되고 중복되지 않아요. 리더의 partidas.json 파일도 쓸 수 있어요.",
 "Solo el historial": "기록만",
 "Las partidas, sin equipos ni informes. Para analizarlas con una IA usa mejor «Analizar con IA», en Coach IA.": "팀과 보고서를 뺀 배틀만 담아요. AI로 분석하려면 AI 코치의 'AI로 분석'을 쓰는 게 좋아요.",
@@ -5636,7 +5635,6 @@
  "Carta quitada del álbum": "카드를 앨범에서 뺐습니다",
  "Mi álbum": "내 앨범",
  "Solo las mías": "내 카드만",
- "El álbum se guarda solo en este navegador.": "앨범은 이 브라우저에만 저장됩니다.",
  "Añade algún Pokémon para crear sus cartas.": "포켓몬을 추가하면 카드를 만들 수 있습니다.",
  "No se ha podido crear la imagen.": "이미지를 만들지 못했습니다.",
  "No se ha podido cargar. Revisa tu conexión.": "불러오지 못했습니다. 연결을 확인하세요.",
@@ -5749,5 +5747,10 @@
  "Huellas": "발자국",
  "Garras": "발톱",
  "Ecualizador": "이퀄라이저",
- "Hierba alta": "풀숲"
+ "Hierba alta": "풀숲",
+ "Un archivo con partidas, correcciones, equipos, cartas y su álbum, versiones, informes y objetivos. Lleva tus notas: no lo compartas.": "대전, 수정 내용, 팀, 카드와 앨범, 버전, 보고서, 목표가 담긴 파일입니다. 메모도 들어 있으니 공유하지 마세요.",
+ "1 carta añadida al álbum.": "카드 1장을 앨범에 추가했습니다.",
+ "{} cartas añadidas al álbum.": "카드 {}장을 앨범에 추가했습니다.",
+ "Las cartas no caben en este navegador.": "이 브라우저에 카드를 저장할 공간이 없습니다.",
+ "El álbum se guarda en este navegador. Para no perderlo, haz una copia.": "앨범은 이 브라우저에 저장됩니다. 잃어버리지 않도록 백업하세요."
 }

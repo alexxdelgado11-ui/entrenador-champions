@@ -3913,7 +3913,6 @@
 "usa la página en total": "utilisés par toute la page",
 "de {} MB que deja el navegador": "sur {} Mo autorisés par le navigateur",
 "No hay un límite de partidas, pero sí de sitio en tu navegador. Aquí no se borra nada solo. Si borras los datos del navegador, se pierden: haz copias.": "Il n'y a pas de limite de combats, mais la place dans ton navigateur est limitée. Rien ne se supprime tout seul. Si tu effaces les données du navigateur, tout est perdu : fais des sauvegardes.",
-"Un archivo con todo: partidas, correcciones, equipos, versiones, informes y objetivos. Lleva tus notas: no lo compartas.": "Un fichier avec tout : combats, corrections, équipes, versions, rapports et objectifs. Il contient tes notes : ne le partage pas.",
 "Recuperar suma lo que falte y no duplica lo que ya tienes. También vale el archivo partidas.json del lector.": "Restaurer ajoute ce qui manque sans dupliquer ce que tu as déjà. Le fichier partidas.json du lecteur marche aussi.",
 "Solo el historial": "Seulement l'historique",
 "Las partidas, sin equipos ni informes. Para analizarlas con una IA usa mejor «Analizar con IA», en Coach IA.": "Les combats, sans équipes ni rapports. Pour les analyser avec une IA, utilise plutôt « Analyser avec l'IA », dans Coach IA.",
@@ -5636,7 +5635,6 @@
  "Carta quitada del álbum": "Carte retirée de l'album",
  "Mi álbum": "Mon album",
  "Solo las mías": "Seulement les miennes",
- "El álbum se guarda solo en este navegador.": "L'album est enregistré uniquement dans ce navigateur.",
  "Añade algún Pokémon para crear sus cartas.": "Ajoute un Pokémon pour créer ses cartes.",
  "No se ha podido crear la imagen.": "Impossible de créer l'image.",
  "No se ha podido cargar. Revisa tu conexión.": "Chargement impossible. Vérifie ta connexion.",
@@ -5749,5 +5747,10 @@
  "Huellas": "Empreintes",
  "Garras": "Griffes",
  "Ecualizador": "Égaliseur",
- "Hierba alta": "Hautes herbes"
+ "Hierba alta": "Hautes herbes",
+ "Un archivo con partidas, correcciones, equipos, cartas y su álbum, versiones, informes y objetivos. Lleva tus notas: no lo compartas.": "Un fichier avec parties, corrections, équipes, cartes et leur album, versions, rapports et objectifs. Il contient tes notes : ne le partage pas.",
+ "1 carta añadida al álbum.": "1 carte ajoutée à l’album.",
+ "{} cartas añadidas al álbum.": "{} cartes ajoutées à l’album.",
+ "Las cartas no caben en este navegador.": "Les cartes ne tiennent pas dans ce navigateur.",
+ "El álbum se guarda en este navegador. Para no perderlo, haz una copia.": "L’album est enregistré dans ce navigateur. Pour ne pas le perdre, fais une copie."
 }

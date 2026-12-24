@@ -3913,7 +3913,6 @@
 "usa la página en total": "nutzt die ganze Seite",
 "de {} MB que deja el navegador": "von {} MB, die der Browser erlaubt",
 "No hay un límite de partidas, pero sí de sitio en tu navegador. Aquí no se borra nada solo. Si borras los datos del navegador, se pierden: haz copias.": "Es gibt keine Obergrenze für Kämpfe, aber der Platz im Browser ist begrenzt. Hier wird nichts automatisch gelöscht. Löschst du die Browserdaten, sind sie weg: Mach Backups.",
-"Un archivo con todo: partidas, correcciones, equipos, versiones, informes y objetivos. Lleva tus notas: no lo compartas.": "Eine Datei mit allem: Kämpfe, Korrekturen, Teams, Versionen, Berichte und Ziele. Sie enthält deine Notizen: Teile sie nicht.",
 "Recuperar suma lo que falte y no duplica lo que ya tienes. También vale el archivo partidas.json del lector.": "Beim Wiederherstellen kommt Fehlendes dazu, Vorhandenes wird nicht verdoppelt. Die Datei partidas.json des Lesers geht auch.",
 "Solo el historial": "Nur der Verlauf",
 "Las partidas, sin equipos ni informes. Para analizarlas con una IA usa mejor «Analizar con IA», en Coach IA.": "Die Kämpfe, ohne Teams und Berichte. Für die Analyse mit einer KI nimm besser „Mit KI analysieren“ im KI-Coach.",
@@ -5636,7 +5635,6 @@
  "Carta quitada del álbum": "Karte aus dem Album entfernt",
  "Mi álbum": "Mein Album",
  "Solo las mías": "Nur meine",
- "El álbum se guarda solo en este navegador.": "Das Album wird nur in diesem Browser gespeichert.",
  "Añade algún Pokémon para crear sus cartas.": "Füge ein Pokémon hinzu, um Karten zu erstellen.",
  "No se ha podido crear la imagen.": "Das Bild konnte nicht erstellt werden.",
  "No se ha podido cargar. Revisa tu conexión.": "Laden fehlgeschlagen. Prüfe deine Verbindung.",
@@ -5749,5 +5747,10 @@
  "Huellas": "Pfoten",
  "Garras": "Krallen",
  "Ecualizador": "Equalizer",
- "Hierba alta": "Hohes Gras"
+ "Hierba alta": "Hohes Gras",
+ "Un archivo con partidas, correcciones, equipos, cartas y su álbum, versiones, informes y objetivos. Lleva tus notas: no lo compartas.": "Eine Datei mit Partien, Korrekturen, Teams, Karten samt Album, Versionen, Berichten und Zielen. Sie enthält deine Notizen: Teile sie nicht.",
+ "1 carta añadida al álbum.": "1 Karte zum Album hinzugefügt.",
+ "{} cartas añadidas al álbum.": "{} Karten zum Album hinzugefügt.",
+ "Las cartas no caben en este navegador.": "Die Karten passen nicht in diesen Browser.",
+ "El álbum se guarda en este navegador. Para no perderlo, haz una copia.": "Das Album wird in diesem Browser gespeichert. Erstelle eine Sicherung, damit es nicht verloren geht."
 }

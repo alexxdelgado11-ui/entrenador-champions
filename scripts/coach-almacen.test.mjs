@@ -121,3 +121,21 @@ test('si la partida no trae la configuración entera, queda incompleta y no se i
  const b=copia(e);b[0].i='leftovers';await G.mete([partida(ctx,{id:'incompl02',mons:b,ts:T0+1e7,semilla:3})],{equipos:[T(e)]});const g=await A.una('incompl02');assert.equal((await A.version(g.ver)).ori,'registro')
 });
 test('regulación y modalidad: las que no se saben se quedan como desconocidas',async()=>{await limpia();await G.mete([partida(ctx,{id:'regula001'})]);await G.apunta(apunte({ts:T0+9e7,riv:['Dragonite']}));const l=await A.resumenes({});assert.deepEqual(copia(l.map(r=>[r.reg,r.regO,r.modo,r.modoO])),[['','des','D','inf'],['M-D','obs','D','obs']]);assert.equal(await total({reg:'?'}),1);assert.equal(await total({reg:'M-D',modo:'D'}),1)});
+test('las cartas entran en la copia: vuelven enteras, no se duplican, no pisan lo de aquí y lo roto se tira',async()=>{
+ await limpia();const x={s:'Garchomp',i:'lifeorb',a:'roughskin',n:'Jolly',m:['earthquake','','',''],p:[2,32,0,0,0,32],shiny:true},e={f:'flor',p:['#112233','#445566','#778899'],n:['#ffffff','#000000'],m:'oro',a:'portal',v:7},carta={id:'carta0001',x,e,o:true,r:'M-D',t:5},vieja={...carta,id:'carta0002',x:{...x,s:'NoEstaHoy'},e:'brillo'};
+ LS.set('album',JSON.stringify([carta,vieja]));LS.set('cartasEst',JSON.stringify({equipo001:{Garchomp:e,Incineroar:e}}));LS.set('cartas',JSON.stringify({oculto:true}));
+ const t=await (await A.copia()).blob.text(),lee=k=>JSON.parse(LS.get(k)??'null');
+ for(const k of ['album','cartasEst','cartas'])LS.delete(k);
+ const r=await A.restaura(t);assert.equal(LS.has('album'),false,'los equipos van antes');assert.equal(A.sumaCartas(r.cartas).cartas,2);assert.deepEqual(lee('album'),[carta,vieja]);assert.deepEqual(lee('cartasEst'),{equipo001:{Garchomp:e,Incineroar:e}});assert.deepEqual(lee('cartas'),{oculto:true});
+ const mio={...e,f:'cubos'};LS.set('cartasEst',JSON.stringify({equipo001:{Garchomp:mio}}));LS.set('cartas',JSON.stringify({oculto:false}));
+ const otra=(await A.restaura(t)).cartas;assert.equal(A.sumaCartas(otra).cartas,0);assert.equal(A.sumaCartas({...otra,album:otra.album.map(k=>({...k,id:k.id+'b'}))}).cartas,0,'la misma carta con otro id no se repite');assert.equal(lee('album').length,2);assert.deepEqual(lee('cartasEst').equipo001,{Garchomp:mio,Incineroar:e});assert.equal(lee('cartas').oculto,false);
+ const o=JSON.parse(t);o.cartas={album:[null,{id:'x'},{id:'mala00001',x:{s:'constructor',m:[],p:[]}},{id:'mala00002',x:{s:'<img>'}},{...carta,id:'carta0003',x:{...x,i:'<b>',m:'no',p:[99,-4,'a',0,0,0]},e:5}],estilos:{'<i>':{Garchomp:e},equipo002:[1]},ajustes:[]};
+ const R=A.valida(JSON.stringify(o)).cartas;assert.equal(R.album.length,1);assert.deepEqual([R.album[0].x.i,[...R.album[0].x.m],[...R.album[0].x.p],R.album[0].e],['',['','','',''],[32,0,0,0,0,0],null]);assert.deepEqual(Object.keys(R.estilos),[]);assert.equal(R.ajustes,null);
+ delete o.cartas;o.misEquipos=[{id:'equipo001',name:'x',mons:[x]}];assert.equal(A.valida(JSON.stringify(o)).cartas.album.length,0,'una copia de antes sigue valiendo');
+ // Sin sitio para los estilos: el álbum vuelve a como estaba y se avisa
+ LS.set('cartasEst','{}');const c2=A.valida(t).cartas,fijo=LS.get('album'),estAntes=LS.get('cartasEst'),set=LS.set;c2.album=[{...carta,id:'nueva0001',e:{...e,v:99}}];
+ LS.set=function(k,v){if(k==='cartasEst'&&v!==estAntes)throw Object.assign(new Error('lleno'),{name:'QuotaExceededError'});return set.call(this,k,v)};
+ try{assert.deepEqual({...A.sumaCartas(c2)},{cartas:0,sinSitio:true})}finally{delete LS.set}
+ assert.equal(LS.get('album'),fijo);assert.equal(LS.get('cartasEst'),estAntes);
+ for(const k of ['album','cartasEst','cartas'])LS.delete(k)
+});
