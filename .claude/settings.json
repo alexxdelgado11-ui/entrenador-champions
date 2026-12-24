@@ -1,6 +1,15 @@
 {
   "enabledPlugins": {
     "frontend-design@anthropic-plugin-directory": true,
-    "remotion@anthropic-plugin-directory": true
+    "remotion@anthropic-plugin-directory": true,
+    "render@render-plugin": true
+  },
+  "extraKnownMarketplaces": {
+    "render-plugin": {
+      "source": {
+        "source": "github",
+        "repo": "render-oss/render-plugin-claude-code"
+      }
+    }
   }
 }
