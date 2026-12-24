@@ -11,7 +11,7 @@ services:
       - key: NODE_VERSION
         value: '24'
       - key: FRONTEND_ORIGIN
-        value: https://alexxdelgado11-ui.github.io
+        value: https://entrenadorchampions.com
       - key: DATABASE_URL
         sync: false
       - key: SUPABASE_URL

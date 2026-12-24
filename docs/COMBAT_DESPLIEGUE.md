@@ -35,7 +35,7 @@ Con [combates/003.sql](../combates/003.sql) (clasificación de BO3) da igual el 
 | DATABASE_URL | URI privada del Session pooler |
 | SUPABASE_URL | URL HTTPS del proyecto sin /auth/v1 |
 | SUPABASE_PUBLISHABLE_KEY | Clave publicable del mismo proyecto |
-| FRONTEND_ORIGIN | `https://alexxdelgado11-ui.github.io` sin barra final ni ruta |
+| FRONTEND_ORIGIN | `https://entrenadorchampions.com` sin barra final ni ruta. Si cambia el dominio de la página (archivo CNAME), cámbialo también en Render y redespliega: si no coincide, Combates se queda en «Despertando el servidor…» |
 | NODE_VERSION | 24 |
 | PORT | Lo proporciona Render |
 | PG_CA | Opcional, certificado raíz de la base en PEM si la conexión TLS lo requiere. Admite saltos de línea o la secuencia literal barra inversa y n |
