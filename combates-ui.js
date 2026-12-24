@@ -1032,7 +1032,7 @@ const VistaArena = (() => {
         const [clase, t] = s.puestos.some((y) => y?.i === i) ? ['campo', 'en el campo']
           : s.vidas[i] === 0 ? ['cae', 'debilitado']
             : s.elegidos ? (s.elegidos.includes(i) ? ['', 'en la reserva'] : ['no', 'no juega esta partida'])
-              : s.vidas[i] === undefined ? ['no', 'sin ver'] : ['', 'en la reserva']
+              : s.vidas[i] == null ? ['no', 'sin ver'] : ['', 'en la reserva']
         return `<button type="button" class="ar-seis-b ${clase}" data-ar="ficha" data-l="${l}" data-i="${i}" aria-label="${e(sinMarca(nomP(x.nombre)))}: ${e(T([t]))}">${icono(x)}</button>`
       })
       .join('')}</span>`

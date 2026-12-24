@@ -81,6 +81,9 @@ try {
     const v = await version()
     for (const p of [a, b]) await decide(p)
     for (let k = 0; k < 40 && (await version()) === v; k++) await a.waitForTimeout(100)
+    // También mientras se ve el turno: de seis solo juegan cuatro, así que siempre quedan dos sin ver.
+    await a.waitForTimeout(250)
+    assert((await a.locator('.ar-huds-r .ar-seis-b.no').count()) >= 2, 'el rival enseña quién espera detrás')
   }
   // Al dar órdenes: el historial se abre con un toque y los seis abren su ficha.
   await a.locator('.ar-mov, .ar-banco, .ar-en-espera').first().waitFor()

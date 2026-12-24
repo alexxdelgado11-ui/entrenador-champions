@@ -4936,6 +4936,9 @@ html[data-modo='dark'] #arena .ar-ord[aria-pressed='true'] {
     font-size: 14px;
     padding-inline: 6px;
   }
+}
+/* La página reduce la ventana en el móvil: un teléfono de 320 px mide aquí unos 370. */
+@media (max-width: 385px) {
   #arena .ar-rep-barra {
     grid-template-columns: repeat(2, 42px) minmax(0, 1fr) repeat(2, 42px);
     gap: 5px;
