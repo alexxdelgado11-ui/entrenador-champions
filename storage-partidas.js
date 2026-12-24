@@ -256,15 +256,17 @@ const Almacen=(()=>{
   const estilos=Object.fromEntries((esObj(c?.estilos)?Object.entries(c.estilos):[]).slice(0,2000).filter(([id,o])=>idOk(id)&&!(id in {})&&esObj(o)).map(([id,o])=>[id,Object.fromEntries(Object.entries(o).slice(0,40).filter(([s])=>especieOk(s)).map(([s,e])=>[s,sanaEstilo(e)]).filter(([,e])=>e))]));
   return {album,estilos,ajustes:esObj(c?.ajustes)?{oculto:!!c.ajustes.oculto,...(typeof c.ajustes.estilo==='string'?{estilo:txt(c.ajustes.estilo,12)}:{})}:null}
  }
- // Suma lo que falta. Lo que ya hay aquí manda. Devuelve cuántas cartas entran, y si no han cabido
+ // Suma lo que falta. Lo que ya hay aquí manda. Se llama después de guardar los equipos, para no quitarles el sitio
+ // Entra todo o nada: si no cabe, queda como estaba. Devuelve cuántas cartas entran y si no han cabido
  function sumaCartas(c){
-  const mio=leeCartas(),a=Array.isArray(mio.album)?mio.album:[],E=esObj(mio.estilos)?mio.estilos:{},ya=new Set(a.map(k=>k?.id)),n=c.album.filter(k=>!ya.has(k.id)&&ya.add(k.id));
+  const mio=leeCartas(),a=Array.isArray(mio.album)?mio.album:[],E=esObj(mio.estilos)?mio.estilos:{},igual=k=>JSON.stringify([sanaCarta(k?.x),sanaEstilo(k?.e),!!k?.o]),ids=new Set(a.map(k=>k?.id)),ya=new Set(a.map(igual)),n=c.album.filter(k=>!ids.has(k.id)&&!ya.has(igual(k))&&ids.add(k.id));
+  const antes=['album','cartasEst','cartas'].map(k=>[k,ls.crudo(k)]);
   try{
    if(n.length)ls.pon('album',JSON.stringify([...a,...n]));
    if(Object.keys(c.estilos).length){const T={...E};for(const [id,o] of Object.entries(c.estilos))T[id]={...o,...(esObj(E[id])?E[id]:{})};ls.pon('cartasEst',JSON.stringify(T))}
    if(c.ajustes&&!mio.ajustes)ls.pon('cartas',JSON.stringify(c.ajustes));
    return {cartas:n.length,sinSitio:false}
-  }catch(e){console.error(e);return {cartas:0,sinSitio:true}}
+  }catch(e){console.error(e);for(const [k] of antes)ls.quita(k);for(const [k,t] of antes)if(t!=null)try{ls.pon(k,t)}catch(x){console.error(x)}return {cartas:0,sinSitio:true}}
  }
 
  // ---------- Copia de seguridad: un archivo JSON con todo. No es el archivo para la IA
@@ -293,7 +295,7 @@ const Almacen=(()=>{
    for(const e of R.equipos){const a=await t.get('equipos',e.id);await t.pon('equipos',a?{...a,hist:[...a.hist,...e.hist.filter(h=>!a.hist.some(x=>x.ver===h.ver&&x.ts===h.ts))].sort((x,y)=>x.ts-y.ts)}:e)}
    for(const n of ['informes','objetivos'])for(const x of R[n])if(!await t.get(n,x.id))await t.pon(n,x);for(const d of R.distintas)await t.pon('dudas',d)});
   if(R.calidad&&!cfgCal)await ponCalidad(R.calidad);   // si aquí ya hay ajustes propios, mandan esos
-  const r=await mete(R.partidas,{equipos:R.teams});const k=sumaCartas(R.cartas);anuncia('todo');return {...r,...k,malas:R.malas,teams:R.teams,informes:R.informes.length}
+  const r=await mete(R.partidas,{equipos:R.teams});anuncia('todo');return {...r,cartas:R.cartas,malas:R.malas,teams:R.teams,informes:R.informes.length}
  }
 
  // ---------- Espacio
@@ -305,7 +307,7 @@ const Almacen=(()=>{
  const ponCalidad=async v=>{cfgCal=sanaCal(v);CoachModelo.usaCal(cal());await ponAjuste('calidad',cfgCal);await rehazTodo()};
  const respaldo=()=>tx(['respaldo'],'r',t=>t.todos('respaldo'));
  return {
-  inicia(d){J=d.J;ls=d.ls;sanaP=d.sana},abre,tx,mete,cambia,borra,una,varias,pagina,resumenes,valores,pasa,dudas,resuelve,versiona,restauraVersion,cambiaVersion,equipos,versiones,version,actual,lista,pon,quita,analisis,ponAnalisis,copia,valida,restaura,espacio,respaldo,liberaAntigua,rehazTodo,ajuste,ponAjuste,deApunte,deRegistro,sanaInforme,sanaObjetivo,cal,
+  inicia(d){J=d.J;ls=d.ls;sanaP=d.sana},abre,tx,mete,cambia,borra,una,varias,pagina,resumenes,valores,pasa,dudas,resuelve,versiona,restauraVersion,cambiaVersion,equipos,versiones,version,actual,lista,pon,quita,analisis,ponAnalisis,copia,valida,sumaCartas,restaura,espacio,respaldo,liberaAntigua,rehazTodo,ajuste,ponAjuste,deApunte,deRegistro,sanaInforme,sanaObjetivo,cal,
   ponCalidad,
   escucha(f){oyentes.add(f);return ()=>oyentes.delete(f)},get aviso(){return aviso},get modo(){return B?.modo||''},get cambio(){return cambio},
   // Solo para pruebas: empezar con una base en memoria o cerrar la que hay
