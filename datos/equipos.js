@@ -11559,32 +11559,22 @@ Impish Nature
   codigo: "",
   autor: "ShdwempV2",
   fuente: "Puesto 2 de 67 en RookideeVGC Qualifier",
-  enlace: "https://www.pikalytics.com/tournaments/limitless/rookideevgc-qualifier-prize-shiny-incineroar-51590c",
+  enlace: "https://play.limitlesstcg.com/tournament/6ac16eeb245696afb351590c/player/shdwempv2/teamlist",
   pais: "Estados Unidos",
   fecha: "2026-12-21",
   regulacion: "M-D",
   tipo: "meta",
   estilos: [],
   dificultad: 0,
-  frase: "Dos megas rápidas, Mega Salamence y Mega Raichu Y, con Heatran y la nieve de Ninetales de Alola detrás. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
-  frase_en: "Two fast Megas, Mega Salamence and Mega Raichu Y, with Heatran and Alolan Ninetales snow behind them. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  frase: "Dos megas rápidas, Mega Salamence y Mega Raichu Y, con Heatran y la nieve de Ninetales de Alola detrás. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+  frase_en: "Two fast Megas, Mega Salamence and Mega Raichu Y, with Heatran and Alolan Ninetales snow behind them. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
   salida: [],
   detras: [],
   origen: "torneo",
   evento: "RookideeVGC Qualifier",
   puesto: 2,
   resultado: "Puesto 2 de 67 (9-2)",
-  equipo: `Raichu
-
-Salamence
-
-Heatran
-
-Rillaboom
-
-Ninetales-Alola
-
-Basculegion`
+  equipo: "Raichu @ Raichunite Y\nAbility: Lightning Rod\nTimid Nature\n- Zap Cannon\n- Focus Blast\n- Fake Out\n- Protect\n\nSalamence @ Salamencite\nAbility: Intimidate\nNaive Nature\n- Hyper Voice\n- Draco Meteor\n- Double-Edge\n- Protect\n\nHeatran @ Shuca Berry\nAbility: Flash Fire\nModest Nature\n- Heat Wave\n- Earth Power\n- Flash Cannon\n- Protect\n\nRillaboom @ Assault Vest\nAbility: Grassy Surge\nAdamant Nature\n- Grassy Glide\n- Wood Hammer\n- High Horsepower\n- Fake Out\n\nNinetales-Alola @ Focus Sash\nAbility: Snow Warning\nTimid Nature\n- Blizzard\n- Moonblast\n- Aurora Veil\n- Protect\n\nBasculegion @ Life Orb\nAbility: Adaptability\nJolly Nature\n- Wave Crash\n- Last Respects\n- Aqua Jet\n- Protect"
  },
  {
   id: "ricca-rookideevgc-qualifier",
@@ -11663,32 +11653,22 @@ Brave Nature
   codigo: "",
   autor: "LpZ",
   fuente: "Puesto 4 de 67 en RookideeVGC Qualifier",
-  enlace: "https://www.pikalytics.com/tournaments/limitless/rookideevgc-qualifier-prize-shiny-incineroar-51590c",
+  enlace: "https://play.limitlesstcg.com/tournament/6ac16eeb245696afb351590c/player/lpz/teamlist",
   pais: "Brasil",
   fecha: "2026-12-21",
   regulacion: "M-D",
   tipo: "meta",
   estilos: ["campo psíquico", "viento afín"],
   dificultad: 0,
-  frase: "Indeedee pone el campo psíquico para Mega Metagross y Regidrago, Whimsicott da Viento Afín y Mega Charizard Y pone el sol. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
-  frase_en: "Indeedee sets Psychic Terrain for Mega Metagross and Regidrago, Whimsicott gives Tailwind and Mega Charizard Y brings sun. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  frase: "Indeedee pone el campo psíquico para Mega Metagross y Regidrago, Whimsicott da Viento Afín y Mega Charizard Y pone el sol. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+  frase_en: "Indeedee sets Psychic Terrain for Mega Metagross and Regidrago, Whimsicott gives Tailwind and Mega Charizard Y brings sun. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
   salida: [],
   detras: [],
   origen: "torneo",
   evento: "RookideeVGC Qualifier",
   puesto: 4,
   resultado: "Puesto 4 de 67 (8-2)",
-  equipo: `Charizard
-
-Metagross
-
-Regidrago
-
-Sneasler
-
-Indeedee
-
-Whimsicott`
+  equipo: "Charizard @ Charizardite Y\nAbility: Blaze\nModest Nature\n- Heat Wave\n- Weather Ball\n- Solar Beam\n- Protect\n\nMetagross @ Metagrossite\nAbility: Clear Body\nJolly Nature\n- Iron Head\n- Stomping Tantrum\n- Psychic Fangs\n- Protect\n\nRegidrago @ Life Orb\nAbility: Dragon's Maw\nTimid Nature\n- Dragon Energy\n- Earth Power\n- Draco Meteor\n- Protect\n\nSneasler @ Psychic Seed\nAbility: Unburden\nAdamant Nature\n- Close Combat\n- Rock Tomb\n- Dire Claw\n- Protect\n\nIndeedee @ Rocky Helmet\nAbility: Psychic Surge\nBold Nature\n- Psychic\n- Helping Hand\n- Follow Me\n- Protect\n\nWhimsicott @ Focus Sash\nAbility: Prankster\nTimid Nature\n- Moonblast\n- Tailwind\n- Encore\n- Protect"
  },
  {
   id: "kaitokunnnnn-rookideevgc-qualifier",
@@ -11697,32 +11677,22 @@ Whimsicott`
   codigo: "",
   autor: "KaitoKunnnnn",
   fuente: "Puesto 6 de 67 en RookideeVGC Qualifier",
-  enlace: "https://www.pikalytics.com/tournaments/limitless/rookideevgc-qualifier-prize-shiny-incineroar-51590c",
+  enlace: "https://play.limitlesstcg.com/tournament/6ac16eeb245696afb351590c/player/kaitokunnnnn/teamlist",
   pais: "Alemania",
   fecha: "2026-12-21",
   regulacion: "M-D",
   tipo: "meta",
   estilos: [],
   dificultad: 0,
-  frase: "Mega Raichu Y y Mega Floette con Volcarona para subir con Danza Aleteo y Basculegion para cerrar. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
-  frase_en: "Mega Raichu Y and Mega Floette with Volcarona to set up with Quiver Dance and Basculegion to close. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  frase: "Mega Raichu Y y Mega Floette con Volcarona para subir con Danza Aleteo y Basculegion para cerrar. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+  frase_en: "Mega Raichu Y and Mega Floette with Volcarona to set up with Quiver Dance and Basculegion to close. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
   salida: [],
   detras: [],
   origen: "torneo",
   evento: "RookideeVGC Qualifier",
   puesto: 6,
   resultado: "Puesto 6 de 67 (6-3)",
-  equipo: `Raichu
-
-Incineroar
-
-Rillaboom
-
-Floette-Eternal
-
-Volcarona
-
-Basculegion`
+  equipo: "Raichu @ Raichunite Y\nAbility: Lightning Rod\nTimid Nature\n- Fake Out\n- Zap Cannon\n- Focus Blast\n- Protect\n\nIncineroar @ Sitrus Berry\nAbility: Intimidate\nCareful Nature\n- Flare Blitz\n- Fake Out\n- Parting Shot\n- Throat Chop\n\nRillaboom @ Assault Vest\nAbility: Grassy Surge\nAdamant Nature\n- Fake Out\n- Grassy Glide\n- Wood Hammer\n- High Horsepower\n\nFloette-Eternal @ Floettite\nAbility: Flower Veil\nModest Nature\n- Moonblast\n- Dazzling Gleam\n- Calm Mind\n- Protect\n\nVolcarona @ Leftovers\nAbility: Flame Body\nModest Nature\n- Flamethrower\n- Struggle Bug\n- Quiver Dance\n- Protect\n\nBasculegion @ Choice Scarf\nAbility: Adaptability\nJolly Nature\n- Wave Crash\n- Last Respects\n- Aqua Jet\n- Flip Turn"
  },
  {
   id: "ratinaryt-rookideevgc-qualifier",
@@ -11731,32 +11701,22 @@ Basculegion`
   codigo: "",
   autor: "Ratinaryt",
   fuente: "Puesto 7 de 67 en RookideeVGC Qualifier",
-  enlace: "https://www.pikalytics.com/tournaments/limitless/rookideevgc-qualifier-prize-shiny-incineroar-51590c",
+  enlace: "https://play.limitlesstcg.com/tournament/6ac16eeb245696afb351590c/player/ratinaryt/teamlist",
   pais: "Francia",
   fecha: "2026-12-21",
   regulacion: "M-D",
   tipo: "meta",
   estilos: ["arena"],
   dificultad: 0,
-  frase: "Mega Tyranitar pone la arena para Excadrill y Mega Salamence da la segunda mega rápida. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
-  frase_en: "Mega Tyranitar sets sand for Excadrill and Mega Salamence is the second fast Mega. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  frase: "Mega Tyranitar pone la arena para Excadrill y Mega Salamence da la segunda mega rápida. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+  frase_en: "Mega Tyranitar sets sand for Excadrill and Mega Salamence is the second fast Mega. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
   salida: [],
   detras: [],
   origen: "torneo",
   evento: "RookideeVGC Qualifier",
   puesto: 7,
   resultado: "Puesto 7 de 67 (6-3)",
-  equipo: `Tyranitar
-
-Salamence
-
-Sneasler
-
-Excadrill
-
-Primarina
-
-Rillaboom`
+  equipo: "Tyranitar @ Tyranitarite\nAbility: Sand Stream\nAdamant Nature\n- Rock Slide\n- Knock Off\n- Low Kick\n- Protect\n\nSalamence @ Salamencite\nAbility: Intimidate\nTimid Nature\n- Hyper Voice\n- Draco Meteor\n- Flamethrower\n- Protect\n\nSneasler @ Grassy Seed\nAbility: Unburden\nAdamant Nature\n- Close Combat\n- Gunk Shot\n- Acrobatics\n- Protect\n\nExcadrill @ Focus Sash\nAbility: Sand Rush\nJolly Nature\n- High Horsepower\n- Iron Head\n- Rock Slide\n- Protect\n\nPrimarina @ Leftovers\nAbility: Liquid Voice\nModest Nature\n- Hyper Voice\n- Moonblast\n- Calm Mind\n- Protect\n\nRillaboom @ Assault Vest\nAbility: Grassy Surge\nAdamant Nature\n- Fake Out\n- Grassy Glide\n- High Horsepower\n- Wood Hammer"
  },
  {
   id: "leafbeef-rookideevgc-qualifier",
@@ -11765,32 +11725,22 @@ Rillaboom`
   codigo: "",
   autor: "leafbeef",
   fuente: "Puesto 8 de 67 en RookideeVGC Qualifier",
-  enlace: "https://www.pikalytics.com/tournaments/limitless/rookideevgc-qualifier-prize-shiny-incineroar-51590c",
+  enlace: "https://play.limitlesstcg.com/tournament/6ac16eeb245696afb351590c/player/leafbeef/teamlist",
   pais: "Reino Unido",
   fecha: "2026-12-21",
   regulacion: "M-D",
   tipo: "raro",
   estilos: [],
   dificultad: 0,
-  frase: "Mega Lucario Z, poco visto, junto a Mega Salamence y Kingambit para el final de la partida. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
-  frase_en: "Rarely seen Mega Lucario Z next to Mega Salamence, with Kingambit for the late game. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  frase: "Mega Lucario Z, poco visto, junto a Mega Salamence y Kingambit para el final de la partida. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+  frase_en: "Rarely seen Mega Lucario Z next to Mega Salamence, with Kingambit for the late game. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
   salida: [],
   detras: [],
   origen: "torneo",
   evento: "RookideeVGC Qualifier",
   puesto: 8,
   resultado: "Puesto 8 de 67 (6-3)",
-  equipo: `Lucario
-
-Salamence
-
-Rillaboom
-
-Basculegion
-
-Incineroar
-
-Kingambit`
+  equipo: "Lucario @ Lucarionite Z\nAbility: Inner focus\nModest Nature\n- Steel Beam\n- Aura Sphere\n- Vacuum Wave\n- Protect\n\nSalamence @ Salamencite\nAbility: Intimidate\nNaive Nature\n- Double-Edge\n- Draco Meteor\n- Tailwind\n- Protect\n\nRillaboom @ Assault Vest\nAbility: Grassy Surge\nAdamant Nature\n- Fake Out\n- Grassy Glide\n- Wood Hammer\n- U-turn\n\nBasculegion @ Choice Scarf\nAbility: Adaptability\nJolly Nature\n- Wave Crash\n- Last Respects\n- Flip Turn\n- Aqua Jet\n\nIncineroar @ Sitrus Berry\nAbility: Intimidate\nAdamant Nature\n- Fake Out\n- Parting Shot\n- Flare Blitz\n- Darkest Lariat\n\nKingambit @ Black Glasses\nAbility: Defiant\nAdamant Nature\n- Sucker Punch\n- Kowtow Cleave\n- Swords Dance\n- Protect"
  },
  {
   id: "enrivgc-rookideevgc-qualifier",
@@ -11799,32 +11749,22 @@ Kingambit`
   codigo: "",
   autor: "enrivgc",
   fuente: "Puesto 14 de 67 en RookideeVGC Qualifier",
-  enlace: "https://www.pikalytics.com/tournaments/limitless/rookideevgc-qualifier-prize-shiny-incineroar-51590c",
+  enlace: "https://play.limitlesstcg.com/tournament/6ac16eeb245696afb351590c/player/enrivgc/teamlist",
   pais: "Italia",
   fecha: "2026-12-21",
   regulacion: "M-D",
   tipo: "raro",
   estilos: [],
   dificultad: 0,
-  frase: "Mega Floette y Mega Garchomp Z con Dragapult: tres atacantes rápidos y Sneasler para abrir. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
-  frase_en: "Mega Floette and Mega Garchomp Z with Dragapult: three fast attackers and Sneasler to lead. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  frase: "Mega Floette y Mega Garchomp Z con Dragapult: tres atacantes rápidos y Sneasler para abrir. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+  frase_en: "Mega Floette and Mega Garchomp Z with Dragapult: three fast attackers and Sneasler to lead. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
   salida: [],
   detras: [],
   origen: "torneo",
   evento: "RookideeVGC Qualifier",
   puesto: 14,
   resultado: "Puesto 14 de 67 (4-3)",
-  equipo: `Floette-Eternal
-
-Garchomp
-
-Incineroar
-
-Rillaboom
-
-Sneasler
-
-Dragapult`
+  equipo: "Floette-Eternal @ Floettite\nAbility: Flower Veil\nModest Nature\n- Moonblast\n- Draining Kiss\n- Calm Mind\n- Protect\n\nGarchomp @ Garchompite Z\nAbility: Rough Skin\nModest Nature\n- Draco Meteor\n- Earth Power\n- Power Gem\n- Protect\n\nIncineroar @ Sitrus Berry\nAbility: Intimidate\nCareful Nature\n- Fake Out\n- Flare Blitz\n- Throat Chop\n- Parting Shot\n\nRillaboom @ Assault Vest\nAbility: Grassy Surge\nAdamant Nature\n- Fake Out\n- Wood Hammer\n- Grassy Glide\n- High Horsepower\n\nSneasler @ White Herb\nAbility: Unburden\nAdamant Nature\n- Fake Out\n- Close Combat\n- Gunk Shot\n- Protect\n\nDragapult @ Choice Band\nAbility: Clear Body\nAdamant Nature\n- Dragon Claw\n- Phantom Force\n- U-turn\n- Will-O-Wisp"
  },
  {
   id: "blankologel-champions-collective-22",
@@ -11833,32 +11773,22 @@ Dragapult`
   codigo: "",
   autor: "BlankoLOGEL",
   fuente: "Puesto 1 de 56 en Champions Collective #22",
-  enlace: "https://www.pikalytics.com/tournaments/limitless/champions-collective-22-546bc6",
+  enlace: "https://play.limitlesstcg.com/tournament/6b180e3113afd1a674546bc6/player/blankologel/teamlist",
   pais: "",
   fecha: "2026-12-21",
   regulacion: "M-D",
   tipo: "meta",
   estilos: ["espacio raro"],
   dificultad: 0,
-  frase: "Farigiraf da la opción de Espacio Raro para Heatran y Primarina, y Mega Raichu Y con Mega Staraptor ponen la velocidad. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
-  frase_en: "Farigiraf gives a Trick Room option for Heatran and Primarina, while Mega Raichu Y and Mega Staraptor bring speed. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  frase: "Farigiraf da la opción de Espacio Raro para Heatran y Primarina, y Mega Raichu Y con Mega Staraptor ponen la velocidad. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+  frase_en: "Farigiraf gives a Trick Room option for Heatran and Primarina, while Mega Raichu Y and Mega Staraptor bring speed. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
   salida: [],
   detras: [],
   origen: "torneo",
   evento: "Champions Collective #22",
   puesto: 1,
   resultado: "Puesto 1 de 56 (9-1)",
-  equipo: `Raichu
-
-Farigiraf
-
-Staraptor
-
-Heatran
-
-Rillaboom
-
-Primarina`
+  equipo: "Raichu @ Raichunite Y\nAbility: Lightning Rod\nTimid Nature\n- Protect\n- Fake Out\n- Zap Cannon\n- Focus Blast\n\nFarigiraf @ Sitrus Berry\nAbility: Armor Tail\nRelaxed Nature\n- Protect\n- Psychic\n- Trick Room\n- Helping Hand\n\nStaraptor @ Staraptite\nAbility: Intimidate\nJolly Nature\n- Protect\n- Close Combat\n- Brave Bird\n- Tailwind\n\nHeatran @ Shuca Berry\nAbility: Flash Fire\nModest Nature\n- Protect\n- Heat Wave\n- Earth Power\n- Flash Cannon\n\nRillaboom @ Assault Vest\nAbility: Grassy Surge\nAdamant Nature\n- Fake Out\n- Wood Hammer\n- Grassy Glide\n- High Horsepower\n\nPrimarina @ Life Orb\nAbility: Liquid Voice\nModest Nature\n- Protect\n- Hyper Voice\n- Moonblast\n- Dazzling Gleam"
  },
  {
   id: "atey-champions-collective-22",
@@ -11867,32 +11797,22 @@ Primarina`
   codigo: "",
   autor: "Atey",
   fuente: "Puesto 2 de 56 en Champions Collective #22",
-  enlace: "https://www.pikalytics.com/tournaments/limitless/champions-collective-22-546bc6",
+  enlace: "https://play.limitlesstcg.com/tournament/6b180e3113afd1a674546bc6/player/atey/teamlist",
   pais: "",
   fecha: "2026-12-21",
   regulacion: "M-D",
   tipo: "meta",
   estilos: ["viento afín", "sol"],
   dificultad: 0,
-  frase: "Whimsicott pone Viento Afín y Mega Charizard Y pega con el sol; Kingambit y Basculegion cierran. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
-  frase_en: "Whimsicott sets Tailwind and Mega Charizard Y hits under sun; Kingambit and Basculegion close. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  frase: "Whimsicott pone Viento Afín y Mega Charizard Y pega con el sol; Kingambit y Basculegion cierran. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+  frase_en: "Whimsicott sets Tailwind and Mega Charizard Y hits under sun; Kingambit and Basculegion close. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
   salida: [],
   detras: [],
   origen: "torneo",
   evento: "Champions Collective #22",
   puesto: 2,
   resultado: "Puesto 2 de 56 (7-3)",
-  equipo: `Whimsicott
-
-Charizard
-
-Kingambit
-
-Basculegion
-
-Sneasler
-
-Garchomp`
+  equipo: "Whimsicott @ Focus Sash\nAbility: Prankster\nTimid Nature\n- Tailwind\n- Encore\n- Protect\n- Moonblast\n\nCharizard @ Charizardite Y\nAbility: Blaze\nModest Nature\n- Protect\n- Heat Wave\n- Weather Ball\n- Solar Beam\n\nKingambit @ Chople Berry\nAbility: Defiant\nAdamant Nature\n- Iron Head\n- Low Kick\n- Sucker Punch\n- Kowtow Cleave\n\nBasculegion @ Life Orb\nAbility: Adaptability\nJolly Nature\n- Wave Crash\n\nSneasler @ White Herb\nAbility: Unburden\nAdamant Nature\n- Gunk Shot\n- Close Combat\n- Rock Tomb\n- Protect\n\nGarchomp @ Assault Vest\nAbility: Rough Skin\nAdamant Nature\n- Rock Slide\n- Stomping Tantrum\n- Poison Jab\n- Dragon Claw"
  },
  {
   id: "tamarlin-champions-collective-22",
@@ -11901,32 +11821,22 @@ Garchomp`
   codigo: "",
   autor: "tamarlin",
   fuente: "Puesto 3 de 56 en Champions Collective #22",
-  enlace: "https://www.pikalytics.com/tournaments/limitless/champions-collective-22-546bc6",
+  enlace: "https://play.limitlesstcg.com/tournament/6b180e3113afd1a674546bc6/player/tamarlin/teamlist",
   pais: "",
   fecha: "2026-12-21",
   regulacion: "M-D",
   tipo: "raro",
   estilos: ["lluvia", "pantallas"],
   dificultad: 0,
-  frase: "Politoed pone la lluvia para Archaludon y Basculegion, Grimmsnarl las pantallas y Mega Venusaur aguanta todo. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
-  frase_en: "Politoed sets rain for Archaludon and Basculegion, Grimmsnarl sets screens and Mega Venusaur tanks everything. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  frase: "Politoed pone la lluvia para Archaludon y Basculegion, Grimmsnarl las pantallas y Mega Venusaur aguanta todo. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+  frase_en: "Politoed sets rain for Archaludon and Basculegion, Grimmsnarl sets screens and Mega Venusaur tanks everything. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
   salida: [],
   detras: [],
   origen: "torneo",
   evento: "Champions Collective #22",
   puesto: 3,
   resultado: "Puesto 3 de 56 (7-2)",
-  equipo: `Grimmsnarl
-
-Basculegion
-
-Archaludon
-
-Politoed
-
-Venusaur
-
-Metagross`
+  equipo: "Grimmsnarl @ Light Clay\nAbility: Prankster\nCareful Nature\n- Spirit Break\n- Reflect\n- Light Screen\n- Parting Shot\n\nBasculegion @ Choice Band\nAbility: Swift Swim\nJolly Nature\n- Wave Crash\n- Flip Turn\n- Last Respects\n- Aqua Jet\n\nArchaludon @ Assault Vest\nAbility: Stamina\nCalm Nature\n- Electro Shot\n- Dragon Pulse\n- Aura Sphere\n- Snarl\n\nPolitoed @ Sitrus Berry\nAbility: Drizzle\nModest Nature\n- Weather Ball\n- Ice Beam\n- Haze\n- Protect\n\nVenusaur @ Venusaurite\nAbility: Chlorophyll\nBold Nature\n- Sludge Bomb\n- Giga Drain\n- Earth Power\n- Sleep Powder\n\nMetagross @ Metagrossite\nAbility: Clear Body\nJolly Nature\n- Iron Head\n- Psychic Fangs\n- Stomping Tantrum\n- Protect"
  },
  {
   id: "readynn-champions-collective-22",
@@ -11935,32 +11845,22 @@ Metagross`
   codigo: "",
   autor: "ReaDynn",
   fuente: "Puesto 4 de 56 en Champions Collective #22",
-  enlace: "https://www.pikalytics.com/tournaments/limitless/champions-collective-22-546bc6",
+  enlace: "https://play.limitlesstcg.com/tournament/6b180e3113afd1a674546bc6/player/readynn/teamlist",
   pais: "",
   fecha: "2026-12-21",
   regulacion: "M-D",
   tipo: "raro",
   estilos: ["lluvia"],
   dificultad: 0,
-  frase: "Pelipper pone la lluvia para Archaludon y Basculegion, con Torterra y Maushold como sorpresa. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
-  frase_en: "Pelipper sets rain for Archaludon and Basculegion, with Torterra and Maushold as surprises. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  frase: "Pelipper pone la lluvia para Archaludon y Basculegion, con Torterra y Maushold como sorpresa. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+  frase_en: "Pelipper sets rain for Archaludon and Basculegion, with Torterra and Maushold as surprises. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
   salida: [],
   detras: [],
   origen: "torneo",
   evento: "Champions Collective #22",
   puesto: 4,
   resultado: "Puesto 4 de 56 (6-3)",
-  equipo: `Archaludon
-
-Pelipper
-
-Basculegion
-
-Torterra
-
-Floette-Eternal
-
-Maushold`
+  equipo: "Archaludon @ Assault Vest\nAbility: Stamina\nModest Nature\n- Draco Meteor\n- Flash Cannon\n- Snarl\n- Electro Shot\n\nPelipper @ Focus Sash\nAbility: Drizzle\nModest Nature\n- Weather Ball\n- Hurricane\n- Protect\n- Tailwind\n\nBasculegion @ Choice Band\nAbility: Swift Swim\nJolly Nature\n- Wave Crash\n- Flip Turn\n- Aqua Jet\n- Last Respects\n\nTorterra @ White Herb\nAbility: Shell Armor\nAdamant Nature\n- Wood Hammer\n- Headlong Rush\n- Shell Smash\n- Protect\n\nFloette-Eternal @ Floettite\nAbility: Flower Veil\nModest Nature\n- Dazzling Gleam\n- Moonblast\n- Calm Mind\n- Protect\n\nMaushold @ Chople Berry\nAbility: Friend Guard\nTimid Nature\n- Super Fang\n- Rain Dance\n- Follow Me\n- Protect"
  },
  {
   id: "mir-merchant-charity-christmas",
@@ -11969,32 +11869,22 @@ Maushold`
   codigo: "",
   autor: "mir_merchant",
   fuente: "Puesto 1 de 157 en Charity Christmas M-D VGC Tournament",
-  enlace: "https://www.pikalytics.com/tournaments/limitless/charity-christmas-m-d-vgc-tournament-100-prize-545b60",
+  enlace: "https://play.limitlesstcg.com/tournament/6b15d5ab13afd1a674545b60/player/mir_merchant/teamlist",
   pais: "",
   fecha: "2026-12-21",
   regulacion: "M-D",
   tipo: "meta",
   estilos: [],
   dificultad: 0,
-  frase: "Regieleki baja la velocidad rival y Mega Salamence con Sneasler pegan primero; Kingambit y Basculegion cierran. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
-  frase_en: "Regieleki slows opponents down so Mega Salamence and Sneasler strike first; Kingambit and Basculegion close. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  frase: "Regieleki baja la velocidad rival y Mega Salamence con Sneasler pegan primero; Kingambit y Basculegion cierran. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+  frase_en: "Regieleki slows opponents down so Mega Salamence and Sneasler strike first; Kingambit and Basculegion close. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
   salida: [],
   detras: [],
   origen: "torneo",
   evento: "Charity Christmas M-D VGC Tournament",
   puesto: 1,
   resultado: "Puesto 1 de 157 (11-1)",
-  equipo: `Regieleki
-
-Sneasler
-
-Kingambit
-
-Basculegion
-
-Rillaboom
-
-Salamence`
+  equipo: "Regieleki @ Focus Sash\nAbility: Transistor\nTimid Nature\n- Volt Switch\n- Thunderbolt\n- Electroweb\n- Protect\n\nSneasler @ White Herb\nAbility: Unburden\nAdamant Nature\n- Close Combat\n- Gunk Shot\n- Fake Out\n- Protect\n\nKingambit @ Life Orb\nAbility: Defiant\nAdamant Nature\n- Kowtow Cleave\n- Sucker Punch\n- Swords Dance\n- Protect\n\nBasculegion @ Choice Scarf\nAbility: Adaptability\nJolly Nature\n- Last Respects\n- Wave Crash\n- Aqua Jet\n- Flip Turn\n\nRillaboom @ Assault Vest\nAbility: Grassy Surge\nAdamant Nature\n- Wood Hammer\n- Grassy Glide\n- High Horsepower\n- Fake Out\n\nSalamence @ Salamencite\nAbility: Intimidate\nModest Nature\n- Hyper Voice\n- Draco Meteor\n- Flamethrower\n- Protect"
  },
  {
   id: "kirbygambit-charity-christmas",
@@ -12003,32 +11893,22 @@ Salamence`
   codigo: "",
   autor: "Kirbygambit",
   fuente: "Puesto 2 de 157 en Charity Christmas M-D VGC Tournament",
-  enlace: "https://www.pikalytics.com/tournaments/limitless/charity-christmas-m-d-vgc-tournament-100-prize-545b60",
+  enlace: "https://play.limitlesstcg.com/tournament/6b15d5ab13afd1a674545b60/player/kirbygambit/teamlist",
   pais: "",
   fecha: "2026-12-21",
   regulacion: "M-D",
   tipo: "meta",
   estilos: ["campo psíquico", "viento afín"],
   dificultad: 0,
-  frase: "Indeedee hembra pone el campo psíquico para Mega Metagross y Regidrago, Whimsicott el Viento Afín. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
-  frase_en: "Indeedee-F sets Psychic Terrain for Mega Metagross and Regidrago, Whimsicott sets Tailwind. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  frase: "Indeedee hembra pone el campo psíquico para Mega Metagross y Regidrago, Whimsicott el Viento Afín. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+  frase_en: "Indeedee-F sets Psychic Terrain for Mega Metagross and Regidrago, Whimsicott sets Tailwind. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
   salida: [],
   detras: [],
   origen: "torneo",
   evento: "Charity Christmas M-D VGC Tournament",
   puesto: 2,
   resultado: "Puesto 2 de 157 (10-2)",
-  equipo: `Whimsicott
-
-Charizard
-
-Regidrago
-
-Metagross
-
-Indeedee-F
-
-Sneasler`
+  equipo: "Whimsicott @ Focus Sash\nAbility: Prankster\nTimid Nature\n- Moonblast\n- Encore\n- Tailwind\n- Protect\n\nCharizard @ Charizardite Y\nAbility: Blaze\nModest Nature\n- Heat Wave\n- Scorching Sands\n- Weather Ball\n- Protect\n\nRegidrago @ Life Orb\nAbility: Dragon's Maw\nTimid Nature\n- Dragon Energy\n- Draco Meteor\n- Protect\n- Earth Power\n\nMetagross @ Metagrossite\nAbility: Clear Body\nAdamant Nature\n- Iron Head\n- Stomping Tantrum\n- Protect\n- Psychic Fangs\n\nIndeedee-F @ Rocky Helmet\nAbility: Psychic Surge\nRelaxed Nature\n- Psychic\n- Follow Me\n- Protect\n- Helping Hand\n\nSneasler @ Psychic Seed\nAbility: Unburden\nAdamant Nature\n- Dire Claw\n- Close Combat\n- Rock Tomb\n- Protect"
  },
  {
   id: "zeeb-charity-christmas",
@@ -12037,32 +11917,22 @@ Sneasler`
   codigo: "",
   autor: "Zeeb",
   fuente: "Puesto 4 de 157 en Charity Christmas M-D VGC Tournament",
-  enlace: "https://www.pikalytics.com/tournaments/limitless/charity-christmas-m-d-vgc-tournament-100-prize-545b60",
+  enlace: "https://play.limitlesstcg.com/tournament/6b15d5ab13afd1a674545b60/player/zeeb/teamlist",
   pais: "",
   fecha: "2026-12-21",
   regulacion: "M-D",
   tipo: "raro",
   estilos: ["viento afín"],
   dificultad: 0,
-  frase: "Zoroark de Hisui se disfraza de un compañero y Mega Charizard Y con Mega Staraptor ponen el daño. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
-  frase_en: "Hisuian Zoroark disguises itself as a teammate while Mega Charizard Y and Mega Staraptor deal the damage. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  frase: "Zoroark de Hisui se disfraza de un compañero y Mega Charizard Y con Mega Staraptor ponen el daño. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+  frase_en: "Hisuian Zoroark disguises itself as a teammate while Mega Charizard Y and Mega Staraptor deal the damage. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
   salida: [],
   detras: [],
   origen: "torneo",
   evento: "Charity Christmas M-D VGC Tournament",
   puesto: 4,
   resultado: "Puesto 4 de 157 (8-3)",
-  equipo: `Zoroark-Hisui
-
-Whimsicott
-
-Sneasler
-
-Kingambit
-
-Charizard
-
-Staraptor`
+  equipo: "Zoroark-Hisui @ Life Orb\nAbility: Illusion\nTimid Nature\n- Hyper Voice\n- Bitter Malice\n- Protect\n- Nasty Plot\n\nWhimsicott @ Focus Sash\nAbility: Prankster\nTimid Nature\n- Moonblast\n- Encore\n- Protect\n- Tailwind\n\nSneasler @ White Herb\nAbility: Unburden\nAdamant Nature\n- Close Combat\n- Dire Claw\n- Protect\n- Fake Out\n\nKingambit @ Black Glasses\nAbility: Defiant\nAdamant Nature\n- Kowtow Cleave\n- Sucker Punch\n- Protect\n- Swords Dance\n\nCharizard @ Charizardite Y\nAbility: Solar Power\nModest Nature\n- Weather Ball\n- Solar Beam\n- Protect\n- Heat Wave\n\nStaraptor @ Staraptite\nAbility: Reckless\nJolly Nature\n- Close Combat\n- Brave Bird\n- Protect\n- Tailwind"
  },
  {
   id: "elosodevastador-charity-christmas",
@@ -12071,32 +11941,22 @@ Staraptor`
   codigo: "",
   autor: "elosodevastador",
   fuente: "Puesto 5 de 157 en Charity Christmas M-D VGC Tournament",
-  enlace: "https://www.pikalytics.com/tournaments/limitless/charity-christmas-m-d-vgc-tournament-100-prize-545b60",
+  enlace: "https://play.limitlesstcg.com/tournament/6b15d5ab13afd1a674545b60/player/elosodevastador/teamlist",
   pais: "",
   fecha: "2026-12-21",
   regulacion: "M-D",
   tipo: "meta",
   estilos: [],
   dificultad: 0,
-  frase: "Mega Floette y Dragapult pegan por el lado especial y Regieleki baja la velocidad rival. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
-  frase_en: "Mega Floette and Dragapult hit on the special side and Regieleki slows opponents down. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  frase: "Mega Floette y Dragapult pegan por el lado especial y Regieleki baja la velocidad rival. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+  frase_en: "Mega Floette and Dragapult hit on the special side and Regieleki slows opponents down. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
   salida: [],
   detras: [],
   origen: "torneo",
   evento: "Charity Christmas M-D VGC Tournament",
   puesto: 5,
   resultado: "Puesto 5 de 157 (9-1)",
-  equipo: `Floette-Eternal
-
-Dragapult
-
-Regieleki
-
-Rillaboom
-
-Sneasler
-
-Incineroar`
+  equipo: "Floette-Eternal @ Floettite\nAbility: Fairy Aura\nModest Nature\n- Moonblast\n- Dazzling Gleam\n- Calm Mind\n- Protect\n\nDragapult @ Choice Specs\nAbility: Clear Body\nModest Nature\n- Dragon Pulse\n- Draco Meteor\n- U-turn\n- Shadow Ball\n\nRegieleki @ Focus Sash\nAbility: Transistor\nModest Nature\n- Electroweb\n- Thunderbolt\n- Volt Switch\n- Protect\n\nRillaboom @ Assault Vest\nAbility: Grassy Surge\nAdamant Nature\n- Fake Out\n- Wood Hammer\n- Grassy Glide\n- High Horsepower\n\nSneasler @ Grassy Seed\nAbility: Unburden\nAdamant Nature\n- Close Combat\n- Dire Claw\n- Acrobatics\n- Protect\n\nIncineroar @ Sitrus Berry\nAbility: Intimidate\nCareful Nature\n- Fake Out\n- Flare Blitz\n- Parting Shot\n- Helping Hand"
  },
  {
   id: "redsilver-amyverse-arena-24",
@@ -12105,32 +11965,22 @@ Incineroar`
   codigo: "",
   autor: "Redsilver",
   fuente: "Puesto 1 de 41 en Amyverse VGC Champions Arena #24",
-  enlace: "https://www.pikalytics.com/tournaments/limitless/amyverse-vgc-champions-arena-24-cash-prize-1de8ba",
+  enlace: "https://play.limitlesstcg.com/tournament/6b20c3070b0fde77631de8ba/player/redsilver/teamlist",
   pais: "",
   fecha: "2026-12-21",
   regulacion: "M-D",
   tipo: "raro",
   estilos: ["arena"],
   dificultad: 0,
-  frase: "Hippowdon pone la arena sin ser mega y Mega Gengar atrapa al rival; Sneasler y Kingambit cierran. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
-  frase_en: "Hippowdon sets sand without using the Mega slot and Mega Gengar traps opponents; Sneasler and Kingambit close. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  frase: "Hippowdon pone la arena sin ser mega y Mega Gengar atrapa al rival; Sneasler y Kingambit cierran. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+  frase_en: "Hippowdon sets sand without using the Mega slot and Mega Gengar traps opponents; Sneasler and Kingambit close. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
   salida: [],
   detras: [],
   origen: "torneo",
   evento: "Amyverse VGC Champions Arena #24",
   puesto: 1,
   resultado: "Puesto 1 de 41 (8-1)",
-  equipo: `Gengar
-
-Incineroar
-
-Rillaboom
-
-Hippowdon
-
-Sneasler
-
-Kingambit`
+  equipo: "Gengar @ Gengarite\nAbility: Cursed Body\nModest Nature\n- Protect\n- Sludge Bomb\n- Shadow Ball\n- Perish Song\n\nIncineroar @ Chople Berry\nAbility: Intimidate\nSassy Nature\n- Protect\n- Flare Blitz\n- Parting Shot\n- Fake Out\n\nRillaboom @ Occa Berry\nAbility: Grassy Surge\nRelaxed Nature\n- Protect\n- Grassy Glide\n- U-turn\n- Fake Out\n\nHippowdon @ Leftovers\nAbility: Sand Stream\nCareful Nature\n- Protect\n- High Horsepower\n- Stone Edge\n- Yawn\n\nSneasler @ Grassy Seed\nAbility: Unburden\nAdamant Nature\n- Protect\n- Close Combat\n- Acrobatics\n- Rock Slide\n\nKingambit @ Life Orb\nAbility: Defiant\nAdamant Nature\n- Protect\n- Kowtow Cleave\n- Sucker Punch\n- Swords Dance"
  },
  {
   id: "lunarlooser-amyverse-arena-24",
@@ -12139,32 +11989,22 @@ Kingambit`
   codigo: "",
   autor: "LunarLooser",
   fuente: "Puesto 2 de 41 en Amyverse VGC Champions Arena #24",
-  enlace: "https://www.pikalytics.com/tournaments/limitless/amyverse-vgc-champions-arena-24-cash-prize-1de8ba",
+  enlace: "https://play.limitlesstcg.com/tournament/6b20c3070b0fde77631de8ba/player/lunarlooser/teamlist",
   pais: "",
   fecha: "2026-12-21",
   regulacion: "M-D",
   tipo: "raro",
   estilos: ["nieve", "espacio raro"],
   dificultad: 0,
-  frase: "Ninetales de Alola pone la nieve y el Velo Aurora, Farigiraf da Espacio Raro y Tauros de Paldea pega fuerte. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
-  frase_en: "Alolan Ninetales sets snow and Aurora Veil, Farigiraf gives Trick Room and Paldean Tauros hits hard. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  frase: "Ninetales de Alola pone la nieve y el Velo Aurora, Farigiraf da Espacio Raro y Tauros de Paldea pega fuerte. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+  frase_en: "Alolan Ninetales sets snow and Aurora Veil, Farigiraf gives Trick Room and Paldean Tauros hits hard. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
   salida: [],
   detras: [],
   origen: "torneo",
   evento: "Amyverse VGC Champions Arena #24",
   puesto: 2,
   resultado: "Puesto 2 de 41 (6-3)",
-  equipo: `Tauros-Paldea-Blaze
-
-Salamence
-
-Primarina
-
-Raichu
-
-Whimsicott
-
-Farigiraf`
+  equipo: "Tauros-Paldea-Blaze @ Life Orb\nAbility: Intimidate\nAdamant Nature\n- Raging Bull\n- Protect\n- Close Combat\n- Rock Slide\n\nSalamence @ Salamencite\nAbility: Intimidate\nTimid Nature\n- Hyper Voice\n- Draco Meteor\n- Protect\n- Flamethrower\n\nPrimarina @ Leftovers\nAbility: Liquid Voice\nModest Nature\n- Haze\n- Moonblast\n- Protect\n- Hyper Voice\n\nRaichu @ Raichunite Y\nAbility: Lightning Rod\nTimid Nature\n- Zap Cannon\n- Focus Blast\n- Protect\n- Fake Out\n\nWhimsicott @ Focus Sash\nAbility: Prankster\nTimid Nature\n- Moonblast\n- Tailwind\n- Protect\n- Encore\n\nFarigiraf @ Sitrus Berry\nAbility: Armor Tail\nBold Nature\n- Expanding Force\n- Imprison\n- Trick Room\n- Hyper Voice"
  },
  {
   id: "arthur-p-amyverse-arena-24",
@@ -12173,32 +12013,22 @@ Farigiraf`
   codigo: "",
   autor: "Arthur P",
   fuente: "Puesto 3 de 41 en Amyverse VGC Champions Arena #24",
-  enlace: "https://www.pikalytics.com/tournaments/limitless/amyverse-vgc-champions-arena-24-cash-prize-1de8ba",
+  enlace: "https://play.limitlesstcg.com/tournament/6b20c3070b0fde77631de8ba/player/ashura1904/teamlist",
   pais: "",
   fecha: "2026-12-21",
   regulacion: "M-D",
   tipo: "meta",
   estilos: ["arena"],
   dificultad: 0,
-  frase: "Mega Tyranitar pone la arena, Excadrill corre dentro y Milotic con Sinistcha aguantan y curan. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
-  frase_en: "Mega Tyranitar sets sand, Excadrill speeds through it and Milotic with Sinistcha tank and heal. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  frase: "Mega Tyranitar pone la arena, Excadrill corre dentro y Milotic con Sinistcha aguantan y curan. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+  frase_en: "Mega Tyranitar sets sand, Excadrill speeds through it and Milotic with Sinistcha tank and heal. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
   salida: [],
   detras: [],
   origen: "torneo",
   evento: "Amyverse VGC Champions Arena #24",
   puesto: 3,
   resultado: "Puesto 3 de 41 (7-1)",
-  equipo: `Tyranitar
-
-Excadrill
-
-Sinistcha
-
-Milotic
-
-Staraptor
-
-Gholdengo`
+  equipo: "Tyranitar @ Tyranitarite\nAbility: Sand Stream\nJolly Nature\n- Rock Slide\n- Knock Off\n- Dragon Dance\n- Protect\n\nExcadrill @ Focus Sash\nAbility: Sand Rush\nAdamant Nature\n- Iron Head\n- High Horsepower\n- Rock Slide\n- Protect\n\nSinistcha @ Rocky Helmet\nAbility: Hospitality\nBold Nature\n- Matcha Gotcha\n- Rage Powder\n- Strength Sap\n- Protect\n\nMilotic @ Sitrus Berry\nAbility: Competitive\nCalm Nature\n- Scald\n- Ice Beam\n- Icy Wind\n- Protect\n\nStaraptor @ Staraptite\nAbility: Intimidate\nJolly Nature\n- Close Combat\n- Brave Bird\n- Tailwind\n- Protect\n\nGholdengo @ Life Orb\nAbility: Good as Gold\nModest Nature\n- Make It Rain\n- Shadow Ball\n- Nasty Plot\n- Protect"
  },
  {
   id: "joeythepanda-amyverse-arena-24",
@@ -12207,32 +12037,22 @@ Gholdengo`
   codigo: "",
   autor: "JoeyThePanda",
   fuente: "Puesto 9 de 41 en Amyverse VGC Champions Arena #24",
-  enlace: "https://www.pikalytics.com/tournaments/limitless/amyverse-vgc-champions-arena-24-cash-prize-1de8ba",
+  enlace: "https://play.limitlesstcg.com/tournament/6b20c3070b0fde77631de8ba/player/joeythepanda/teamlist",
   pais: "",
   fecha: "2026-12-21",
   regulacion: "M-D",
   tipo: "raro",
   estilos: ["nieve"],
   dificultad: 0,
-  frase: "Equipo muy distinto: Bellibolt y Registeel aguantan, Ceruledge pega y Ninetales de Alola pone el Velo Aurora. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
-  frase_en: "A very different team: Bellibolt and Registeel tank, Ceruledge hits and Alolan Ninetales sets Aurora Veil. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  frase: "Equipo muy distinto: Bellibolt y Registeel aguantan, Ceruledge pega y Ninetales de Alola pone el Velo Aurora. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+  frase_en: "A very different team: Bellibolt and Registeel tank, Ceruledge hits and Alolan Ninetales sets Aurora Veil. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
   salida: [],
   detras: [],
   origen: "torneo",
   evento: "Amyverse VGC Champions Arena #24",
   puesto: 9,
   resultado: "Puesto 9 de 41 (4-2)",
-  equipo: `Bellibolt
-
-Registeel
-
-Ceruledge
-
-Staraptor
-
-Ninetales-Alola
-
-Regidrago`
+  equipo: "Bellibolt @ Assault Vest\nAbility: Electromorphosis\nModest Nature\n- Parabolic Charge\n- Thunderbolt\n- Muddy Water\n- Acid Spray\n\nRegisteel @ Leftovers\nAbility: Clear Body\nRelaxed Nature\n- Body Press\n- Iron Defense\n- Heavy Slam\n- Protect\n\nCeruledge @ Sitrus Berry\nAbility: Flash Fire\nAdamant Nature\n- Protect\n- Swords Dance\n- Bitter Blade\n- Shadow Sneak\n\nStaraptor @ Staraptite\nAbility: Intimidate\nJolly Nature\n- Protect\n- Tailwind\n- Brave Bird\n- Close Combat\n\nNinetales-Alola @ Light Clay\nAbility: Snow Warning\nTimid Nature\n- Blizzard\n- Encore\n- Aurora Veil\n- Protect\n\nRegidrago @ Dragon Fang\nAbility: Dragon's Maw\nModest Nature\n- Dragon Energy\n- Earth Power\n- Protect\n- Draco Meteor"
  },
  {
   id: "x0funny-christmas-intimidators",
@@ -12241,32 +12061,22 @@ Regidrago`
   codigo: "",
   autor: "X0funny",
   fuente: "Puesto 1 de 9 en Christmas Intimidators Cup - PORRADARIA EDITION",
-  enlace: "https://www.pikalytics.com/tournaments/limitless/christmas-intimidators-cup-porradaria-edition-66c1c7",
+  enlace: "https://play.limitlesstcg.com/tournament/6b243ad8d3a8bbad6366c1c7/player/x0funny/teamlist",
   pais: "",
   fecha: "2026-12-21",
   regulacion: "M-D",
   tipo: "raro",
   estilos: ["sol", "espacio raro"],
   dificultad: 0,
-  frase: "Torkoal pone el sol, Farigiraf el Espacio Raro y Conkeldurr con Mega Crabominable pegan lentos y muy fuerte. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
-  frase_en: "Torkoal sets sun, Farigiraf sets Trick Room and Conkeldurr with Mega Crabominable hit slow and very hard. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  frase: "Torkoal pone el sol, Farigiraf el Espacio Raro y Conkeldurr con Mega Crabominable pegan lentos y muy fuerte. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+  frase_en: "Torkoal sets sun, Farigiraf sets Trick Room and Conkeldurr with Mega Crabominable hit slow and very hard. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
   salida: [],
   detras: [],
   origen: "torneo",
   evento: "Christmas Intimidators Cup - PORRADARIA EDITION",
   puesto: 1,
   resultado: "Puesto 1 de 9 (5-0)",
-  equipo: `Conkeldurr
-
-Infernape
-
-Crabominable
-
-Farigiraf
-
-Blaziken
-
-Torkoal`
+  equipo: "Conkeldurr @ Rocky Helmet\nAbility: Iron Fist\nImpish Nature\n- Mach Punch\n- Upper Hand\n- Focus Punch\n\nInfernape @ Black Belt\nAbility: Iron Fist\nAdamant Nature\n- Upper Hand\n- Focus Punch\n- Mach Punch\n\nCrabominable @ Crabominite\nAbility: Iron Fist\nAdamant Nature\n- Upper Hand\n- Mach Punch\n- Focus Punch\n\nFarigiraf @ Sitrus Berry\nAbility: Armor Tail\nCalm Nature\n- Trick Room\n- Protect\n- Helping Hand\n- Psychic\n\nBlaziken @ Blazikenite\nAbility: Speed Boost\nAdamant Nature\n- Detect\n- Flare Blitz\n- Rock Slide\n- Close Combat\n\nTorkoal @ Charcoal\nAbility: Drought\nQuiet Nature\n- Eruption\n- Helping Hand\n- Protect\n- Earth Power"
  },
  {
   id: "antzim-christmas-intimidators",
@@ -12275,32 +12085,22 @@ Torkoal`
   codigo: "",
   autor: "AntZim",
   fuente: "Puesto 2 de 9 en Christmas Intimidators Cup - PORRADARIA EDITION",
-  enlace: "https://www.pikalytics.com/tournaments/limitless/christmas-intimidators-cup-porradaria-edition-66c1c7",
+  enlace: "https://play.limitlesstcg.com/tournament/6b243ad8d3a8bbad6366c1c7/player/antzim/teamlist",
   pais: "",
   fecha: "2026-12-21",
   regulacion: "M-D",
   tipo: "raro",
   estilos: [],
   dificultad: 0,
-  frase: "Infernape y Pawmot dan apoyo rápido y Mega Crabominable con Conkeldurr ponen el daño lento. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
-  frase_en: "Infernape and Pawmot give fast support while Mega Crabominable and Conkeldurr bring slow damage. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  frase: "Infernape y Pawmot dan apoyo rápido y Mega Crabominable con Conkeldurr ponen el daño lento. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+  frase_en: "Infernape and Pawmot give fast support while Mega Crabominable and Conkeldurr bring slow damage. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
   salida: [],
   detras: [],
   origen: "torneo",
   evento: "Christmas Intimidators Cup - PORRADARIA EDITION",
   puesto: 2,
   resultado: "Puesto 2 de 9 (3-2)",
-  equipo: `Infernape
-
-Pawmot
-
-Crabominable
-
-Conkeldurr
-
-Basculegion
-
-Archaludon`
+  equipo: "Infernape @ Life Orb\nAbility: Iron Fist\nAdamant Nature\n- Mach Punch\n- Upper Hand\n- Focus Punch\n\nPawmot @ Bright Powder\nAbility: Iron Fist\nAdamant Nature\n- Mach Punch\n- Upper Hand\n- Focus Punch\n\nCrabominable @ Crabominite\nAbility: Iron Fist\nAdamant Nature\n- Mach Punch\n- Focus Punch\n- Upper Hand\n\nConkeldurr @ Flame Orb\nAbility: Guts\nAdamant Nature\n- Mach Punch\n- Focus Punch\n- Upper Hand\n\nBasculegion @ Choice Band\nAbility: Swift Swim\nNaughty Nature\n- Agility\n\nArchaludon @ Choice Scarf\nAbility: Stamina\nRash Nature\n- Dark Pulse"
  },
  {
   id: "bernardo345-christmas-intimidators",
@@ -12309,32 +12109,22 @@ Archaludon`
   codigo: "",
   autor: "Bernardo345",
   fuente: "Puesto 3 de 9 en Christmas Intimidators Cup - PORRADARIA EDITION",
-  enlace: "https://www.pikalytics.com/tournaments/limitless/christmas-intimidators-cup-porradaria-edition-66c1c7",
+  enlace: "https://play.limitlesstcg.com/tournament/6b243ad8d3a8bbad6366c1c7/player/bernardo345/teamlist",
   pais: "",
   fecha: "2026-12-21",
   regulacion: "M-D",
   tipo: "raro",
   estilos: ["sol"],
   dificultad: 0,
-  frase: "Mega Charizard Y pone el sol y Mega Blastoise con Arbok sorprenden; Conkeldurr aguanta detrás. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
-  frase_en: "Mega Charizard Y sets sun and Mega Blastoise with Arbok surprise opponents; Conkeldurr tanks behind them. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  frase: "Mega Charizard Y pone el sol y Mega Blastoise con Arbok sorprenden; Conkeldurr aguanta detrás. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+  frase_en: "Mega Charizard Y sets sun and Mega Blastoise with Arbok surprise opponents; Conkeldurr tanks behind them. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
   salida: [],
   detras: [],
   origen: "torneo",
   evento: "Christmas Intimidators Cup - PORRADARIA EDITION",
   puesto: 3,
   resultado: "Puesto 3 de 9 (2-2)",
-  equipo: `Infernape
-
-Conkeldurr
-
-Crabominable
-
-Charizard
-
-Arbok
-
-Blastoise`
+  equipo: "Infernape @ Focus Sash\nAbility: Iron Fist\nJolly Nature\n- Upper Hand\n- Focus Punch\n- Mach Punch\n- Protect\n\nConkeldurr @ Flame Orb\nAbility: Guts\nBrave Nature\n- Focus Punch\n- Mach Punch\n- Upper Hand\n- Protect\n\nCrabominable @ Life Orb\nAbility: Iron Fist\nBrave Nature\n- Focus Punch\n- Mach Punch\n- Upper Hand\n- Protect\n\nCharizard @ Charizardite Y\nAbility: Drought\nModest Nature\n- Heat Wave\n- Solar Beam\n- Overheat\n- Protect\n\nArbok @ Choice Band\nAbility: Intimidate\nJolly Nature\n- Gunk Shot\n- Sucker Punch\n- Earthquake\n- Protect\n\nBlastoise @ Blastoisinite\nAbility: Mega Launcher\nModest Nature\n- Water Pulse\n- Dark Pulse\n- Aura Sphere\n- Protect"
  },
  {
   id: "parker-pokepal-smackdown-166",
@@ -12343,32 +12133,22 @@ Blastoise`
   codigo: "",
   autor: "Parker",
   fuente: "Puesto 1 de 48 en Pokepal Smackdown #166 (Champions) (Reg M-D)",
-  enlace: "https://www.pikalytics.com/tournaments/limitless/pokepal-smackdown-166-champions-reg-m-d-546c7e",
+  enlace: "https://play.limitlesstcg.com/tournament/6b18330913afd1a674546c7e/player/parker/teamlist",
   pais: "",
   fecha: "2026-12-22",
   regulacion: "M-D",
   tipo: "raro",
   estilos: ["nieve"],
   dificultad: 0,
-  frase: "Ninetales de Alola pone el Velo Aurora y Annihilape se hace más fuerte cada vez que lo golpean; Mega Salamence cierra. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
-  frase_en: "Alolan Ninetales sets Aurora Veil and Annihilape grows stronger every time it is hit; Mega Salamence closes. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  frase: "Ninetales de Alola pone el Velo Aurora y Annihilape se hace más fuerte cada vez que lo golpean; Mega Salamence cierra. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+  frase_en: "Alolan Ninetales sets Aurora Veil and Annihilape grows stronger every time it is hit; Mega Salamence closes. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
   salida: [],
   detras: [],
   origen: "torneo",
   evento: "Pokepal Smackdown #166 (Champions) (Reg M-D)",
   puesto: 1,
   resultado: "Puesto 1 de 48 (5-0)",
-  equipo: `Annihilape
-
-Rillaboom
-
-Ninetales-Alola
-
-Arcanine-Hisui
-
-Salamence
-
-Raichu`
+  equipo: "Annihilape @ Sitrus Berry\nAbility: Defiant\nAdamant Nature\n- Rage Fist\n- Bulk Up\n- Protect\n- Drain Punch\n\nRillaboom @ Assault Vest\nAbility: Grassy Surge\nAdamant Nature\n- Wood Hammer\n- U-turn\n- Fake Out\n- Grassy Glide\n\nNinetales-Alola @ Light Clay\nAbility: Snow Warning\nTimid Nature\n- Blizzard\n- Aurora Veil\n- Protect\n- Encore\n\nArcanine-Hisui @ Choice Band\nAbility: Intimidate\nAdamant Nature\n- Rock Slide\n- Head Smash\n- Flare Blitz\n- Extreme Speed\n\nSalamence @ Salamencite\nAbility: Intimidate\nTimid Nature\n- Hyper Voice\n- Tailwind\n- Draco Meteor\n- Protect\n\nRaichu @ Raichunite Y\nAbility: Lightning Rod\nTimid Nature\n- Fake Out\n- Protect\n- Zap Cannon\n- Focus Blast"
  },
  {
   id: "monkeyt-pokepal-smackdown-166",
@@ -12377,32 +12157,22 @@ Raichu`
   codigo: "",
   autor: "MonkeyT",
   fuente: "Puesto 2 de 48 en Pokepal Smackdown #166 (Champions) (Reg M-D)",
-  enlace: "https://www.pikalytics.com/tournaments/limitless/pokepal-smackdown-166-champions-reg-m-d-546c7e",
+  enlace: "https://play.limitlesstcg.com/tournament/6b18330913afd1a674546c7e/player/monkeyt/teamlist",
   pais: "",
   fecha: "2026-12-22",
   regulacion: "M-D",
   tipo: "raro",
   estilos: ["sol"],
   dificultad: 0,
-  frase: "Tatsugiri se mete en la boca de Dondozo y le sube todo, con Mega Charizard Y poniendo el sol para Venusaur. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
-  frase_en: "Tatsugiri hops into Dondozo's mouth and boosts all its stats, with Mega Charizard Y setting sun for Venusaur. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  frase: "Tatsugiri se mete en la boca de Dondozo y le sube todo, con Mega Charizard Y poniendo el sol para Venusaur. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+  frase_en: "Tatsugiri hops into Dondozo's mouth and boosts all its stats, with Mega Charizard Y setting sun for Venusaur. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
   salida: [],
   detras: [],
   origen: "torneo",
   evento: "Pokepal Smackdown #166 (Champions) (Reg M-D)",
   puesto: 2,
   resultado: "Puesto 2 de 48 (4-1)",
-  equipo: `Sneasler
-
-Rillaboom
-
-Tatsugiri
-
-Venusaur
-
-Dondozo
-
-Charizard`
+  equipo: "Sneasler @ Grassy Seed\nAbility: Unburden\nAdamant Nature\n- Close Combat\n- Dire Claw\n- Fake Out\n- Protect\n\nRillaboom @ Assault Vest\nAbility: Grassy Surge\nAdamant Nature\n- Grassy Glide\n- U-turn\n- Wood Hammer\n- Fake Out\n\nTatsugiri @ Tatsugirinite\nAbility: Commander\nTimid Nature\n- Icy Wind\n- Draco Meteor\n- Muddy Water\n- Protect\n\nVenusaur @ Focus Sash\nAbility: Chlorophyll\nModest Nature\n- Sleep Powder\n- Sludge Bomb\n- Leaf Storm\n- Protect\n\nDondozo @ Leftovers\nAbility: Oblivious\nAdamant Nature\n- Liquidation\n- Order Up\n- Substitute\n- Protect\n\nCharizard @ Charizardite Y\nAbility: Blaze\nModest Nature\n- Weather Ball\n- Heat Wave\n- Solar Beam\n- Protect"
  },
  {
   id: "astrospector-pokepal-smackdown-166",
@@ -12411,32 +12181,22 @@ Charizard`
   codigo: "",
   autor: "Astrospector",
   fuente: "Puesto 6 de 48 en Pokepal Smackdown #166 (Champions) (Reg M-D)",
-  enlace: "https://www.pikalytics.com/tournaments/limitless/pokepal-smackdown-166-champions-reg-m-d-546c7e",
+  enlace: "https://play.limitlesstcg.com/tournament/6b18330913afd1a674546c7e/player/astrospector/teamlist",
   pais: "",
   fecha: "2026-12-22",
   regulacion: "M-D",
   tipo: "raro",
   estilos: ["espacio raro"],
   dificultad: 0,
-  frase: "Farigiraf pone Espacio Raro para Mega Venusaur y Primarina, y Mega Raichu Y da la salida rápida. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
-  frase_en: "Farigiraf sets Trick Room for Mega Venusaur and Primarina, and Mega Raichu Y gives the fast lead. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  frase: "Farigiraf pone Espacio Raro para Mega Venusaur y Primarina, y Mega Raichu Y da la salida rápida. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+  frase_en: "Farigiraf sets Trick Room for Mega Venusaur and Primarina, and Mega Raichu Y gives the fast lead. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
   salida: [],
   detras: [],
   origen: "torneo",
   evento: "Pokepal Smackdown #166 (Champions) (Reg M-D)",
   puesto: 6,
   resultado: "Puesto 6 de 48 (4-1)",
-  equipo: `Venusaur
-
-Primarina
-
-Incineroar
-
-Farigiraf
-
-Raichu
-
-Kingambit`
+  equipo: "Venusaur @ Venusaurite\nAbility: chloropyll\nModest Nature\n- Protect\n- Sludge Bomb\n- Earth Power\n- Giga Drain\n\nPrimarina @ Mystic Water\nAbility: Liquid Voice\nModest Nature\n- Hyper Voice\n- Moonblast\n- Calm Mind\n- Protect\n\nIncineroar @ Chople Berry\nAbility: Intimidate\nAdamant Nature\n- Fake Out\n- Parting Shot\n- Flare Blitz\n- Darkest Lariat\n\nFarigiraf @ Sitrus Berry\nAbility: Armor Tail\nBold Nature\n- Protect\n- Expanding Force\n- Trick Room\n- Imprison\n\nRaichu @ Raichunite Y\nAbility: Lightning Rod\nTimid Nature\n- Protect\n- Zap Cannon\n- Focus Blast\n- Fake Out\n\nKingambit @ Focus Sash\nAbility: Defiant\nAdamant Nature\n- Protect\n- Swords Dance\n- Kowtow Cleave\n- Sucker Punch"
  },
  {
   id: "garretmartin-pokepal-smackdown-166",
@@ -12445,32 +12205,22 @@ Kingambit`
   codigo: "",
   autor: "GarretMartin",
   fuente: "Puesto 8 de 48 en Pokepal Smackdown #166 (Champions) (Reg M-D)",
-  enlace: "https://www.pikalytics.com/tournaments/limitless/pokepal-smackdown-166-champions-reg-m-d-546c7e",
+  enlace: "https://play.limitlesstcg.com/tournament/6b18330913afd1a674546c7e/player/garretmartin/teamlist",
   pais: "",
   fecha: "2026-12-22",
   regulacion: "M-D",
   tipo: "raro",
   estilos: ["lluvia", "espacio raro"],
   dificultad: 0,
-  frase: "Pelipper pone la lluvia para Archaludon y Mega Golisopod, con Overqwil y Farigiraf de sorpresa. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
-  frase_en: "Pelipper sets rain for Archaludon and Mega Golisopod, with Overqwil and Farigiraf as surprises. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  frase: "Pelipper pone la lluvia para Archaludon y Mega Golisopod, con Overqwil y Farigiraf de sorpresa. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+  frase_en: "Pelipper sets rain for Archaludon and Mega Golisopod, with Overqwil and Farigiraf as surprises. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
   salida: [],
   detras: [],
   origen: "torneo",
   evento: "Pokepal Smackdown #166 (Champions) (Reg M-D)",
   puesto: 8,
   resultado: "Puesto 8 de 48 (4-1)",
-  equipo: `Golisopod
-
-Pelipper
-
-Archaludon
-
-Farigiraf
-
-Overqwil
-
-Garchomp`
+  equipo: "Golisopod @ Golisopite\nAbility: Emergency Exit\nAdamant Nature\n- Iron Head\n- Leech Life\n- Drill Run\n- Protect\n\nPelipper @ Focus Sash\nAbility: Drizzle\nModest Nature\n- Hurricane\n- Weather Ball\n- Wide Guard\n- Protect\n\nArchaludon @ Leftovers\nAbility: Stamina\nModest Nature\n- Electro Shot\n- Flash Cannon\n- Dragon Pulse\n- Protect\n\nFarigiraf @ Sitrus Berry\nAbility: Armor Tail\nBold Nature\n- Twin Beam\n- Helping Hand\n- Trick Room\n- Protect\n\nOverqwil @ Life Orb\nAbility: Swift Swim\nAdamant Nature\n- Throat Chop\n- Gunk Shot\n- Liquidation\n- Protect\n\nGarchomp @ Garchompite Z\nAbility: Rough Skin\nModest Nature\n- Power Gem\n- Draco Meteor\n- Earth Power\n- Protect"
  },
  {
   id: "bumpalkia-pomelo-late-night",
@@ -12479,32 +12229,22 @@ Garchomp`
   codigo: "",
   autor: "BumPalkia",
   fuente: "Puesto 1 de 22 en Pomelo Late Night Practice (M-D)",
-  enlace: "https://www.pikalytics.com/tournaments/limitless/pomelo-late-night-practice-m-d-f6093c",
+  enlace: "https://play.limitlesstcg.com/tournament/6b29a18c5f0cd3586df6093c/player/bumpalkia/teamlist",
   pais: "",
   fecha: "2026-12-22",
   regulacion: "M-D",
   tipo: "meta",
   estilos: ["sol"],
   dificultad: 0,
-  frase: "Mega Charizard Y pone el sol para Venusaur y Sylveon, y Toxapex aguanta los turnos que haga falta. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
-  frase_en: "Mega Charizard Y sets sun for Venusaur and Sylveon, and Toxapex tanks as many turns as needed. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  frase: "Mega Charizard Y pone el sol para Venusaur y Sylveon, y Toxapex aguanta los turnos que haga falta. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+  frase_en: "Mega Charizard Y sets sun for Venusaur and Sylveon, and Toxapex tanks as many turns as needed. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
   salida: [],
   detras: [],
   origen: "torneo",
   evento: "Pomelo Late Night Practice (M-D)",
   puesto: 1,
   resultado: "Puesto 1 de 22 (6-2)",
-  equipo: `Charizard
-
-Incineroar
-
-Garchomp
-
-Venusaur
-
-Sylveon
-
-Toxapex`
+  equipo: "Charizard @ Charizardite Y\nAbility: Blaze\nTimid Nature\n- Heat Wave\n- Weather Ball\n- Scorching Sands\n- Protect\n\nIncineroar @ Sitrus Berry\nAbility: Intimidate\nImpish Nature\n- Fake Out\n- Flare Blitz\n- Throat Chop\n- Parting Shot\n\nGarchomp @ Choice Scarf\nAbility: Rough Skin\nAdamant Nature\n- Dragon Claw\n- Earthquake\n- Stomping Tantrum\n- Rock Slide\n\nVenusaur @ Life Orb\nAbility: Chlorophyll\nModest Nature\n- Leaf Storm\n- Sludge Bomb\n- Earth Power\n- Protect\n\nSylveon @ Fairy Feather\nAbility: Pixilate\nModest Nature\n- Hyper Voice\n- Quick Attack\n- Yawn\n- Detect\n\nToxapex @ Leftovers\nAbility: Regenerator\nRelaxed Nature\n- Toxic\n- Infestation\n- Wide Guard\n- Baneful Bunker"
  },
  {
   id: "sj1992-pomelo-late-night",
@@ -12513,32 +12253,22 @@ Toxapex`
   codigo: "",
   autor: "Sj1992",
   fuente: "Puesto 2 de 22 en Pomelo Late Night Practice (M-D)",
-  enlace: "https://www.pikalytics.com/tournaments/limitless/pomelo-late-night-practice-m-d-f6093c",
+  enlace: "https://play.limitlesstcg.com/tournament/6b29a18c5f0cd3586df6093c/player/sj1992/teamlist",
   pais: "",
   fecha: "2026-12-22",
   regulacion: "M-D",
   tipo: "raro",
   estilos: ["nieve"],
   dificultad: 0,
-  frase: "Ninetales de Alola pone el Velo Aurora y Ceruledge con Gallade pegan detrás de la pantalla. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
-  frase_en: "Alolan Ninetales sets Aurora Veil and Ceruledge with Gallade attack behind the screen. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  frase: "Ninetales de Alola pone el Velo Aurora y Ceruledge con Gallade pegan detrás de la pantalla. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+  frase_en: "Alolan Ninetales sets Aurora Veil and Ceruledge with Gallade attack behind the screen. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
   salida: [],
   detras: [],
   origen: "torneo",
   evento: "Pomelo Late Night Practice (M-D)",
   puesto: 2,
   resultado: "Puesto 2 de 22 (5-3)",
-  equipo: `Ninetales-Alola
-
-Kingambit
-
-Salamence
-
-Ceruledge
-
-Registeel
-
-Gallade`
+  equipo: "Ninetales-Alola @ Light Clay\nAbility: Snow Warning\nTimid Nature\n- Blizzard\n- Aurora Veil\n- Protect\n- Encore\n\nKingambit @ Black Glasses\nAbility: Defiant\nAdamant Nature\n- Kowtow Cleave\n- Sucker Punch\n- Iron Head\n- Protect\n\nSalamence @ Salamencite\nAbility: Intimidate\nTimid Nature\n- Hyper Voice\n- Protect\n- Tailwind\n- Draco Meteor\n\nCeruledge @ Kasib Berry\nAbility: Flash Fire\nAdamant Nature\n- Protect\n- Swords Dance\n- Bitter Blade\n- Shadow Sneak\n\nRegisteel @ Leftovers\nAbility: Clear Body\nImpish Nature\n- Body Press\n- Iron Defense\n- Heavy Slam\n- Protect\n\nGallade @ Sitrus Berry\nAbility: Sharpness\nAdamant Nature\n- Sacred Sword\n- Psycho Cut\n- Protect\n- Trick Room"
  },
  {
   id: "valerian-donuts-qualifier-2",
@@ -12619,22 +12349,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "Venumm",
  "fuente": "Puesto 1 de 86 en Beaniest Battle #9",
- "enlace": "https://play.limitlesstcg.com/tournament/6b22d8e2d3a8bbad6366b340/standings",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b22d8e2d3a8bbad6366b340/player/venumm/teamlist",
  "pais": "Estados Unidos",
  "fecha": "2026-12-22",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de Venumm, puesto 1 en Beaniest Battle #9 con Charizard y Metagross delante en la lista. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "Venumm's team, 1 at Beaniest Battle #9 led by Charizard and Metagross. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de Venumm, puesto 1 en Beaniest Battle #9 con Charizard y Metagross delante en la lista. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "Venumm's team, 1 at Beaniest Battle #9 led by Charizard and Metagross. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "Beaniest Battle #9",
  "puesto": 1,
  "resultado": "Puesto 1 de 86 (9-2)",
- "equipo": "Charizard\n\nMetagross\n\nRegidrago\n\nSneasler\n\nIndeedee-F\n\nWhimsicott"
+ "equipo": "Charizard @ Charizardite Y\nAbility: Blaze\nModest Nature\n- Heat Wave\n- Weather Ball\n- Scorching Sands\n- Protect\n\nMetagross @ Metagrossite\nAbility: Clear Body\nAdamant Nature\n- Iron Head\n- Stomping Tantrum\n- Psychic Fangs\n- Protect\n\nRegidrago @ Life Orb\nAbility: Dragon's Maw\nTimid Nature\n- Dragon Energy\n- Earth Power\n- Draco Meteor\n- Protect\n\nSneasler @ Psychic Seed\nAbility: Unburden\nAdamant Nature\n- Close Combat\n- Rock Tomb\n- Dire Claw\n- Protect\n\nIndeedee-F @ Rocky Helmet\nAbility: Psychic Surge\nBold Nature\n- Psychic\n- Helping Hand\n- Follow Me\n- Protect\n\nWhimsicott @ Focus Sash\nAbility: Prankster\nTimid Nature\n- Moonblast\n- Tailwind\n- Encore\n- Protect"
 },
 {
  "id": "beni1-beaniest-battle-9-20261223",
@@ -12643,22 +12373,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "Beni1",
  "fuente": "Puesto 2 de 86 en Beaniest Battle #9",
- "enlace": "https://play.limitlesstcg.com/tournament/6b22d8e2d3a8bbad6366b340/standings",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b22d8e2d3a8bbad6366b340/player/beni1/teamlist",
  "pais": "Austria",
  "fecha": "2026-12-22",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de Beni1, puesto 2 en Beaniest Battle #9 con Salamence y Sneasler delante en la lista. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "Beni1's team, 2 at Beaniest Battle #9 led by Salamence and Sneasler. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de Beni1, puesto 2 en Beaniest Battle #9 con Salamence y Sneasler delante en la lista. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "Beni1's team, 2 at Beaniest Battle #9 led by Salamence and Sneasler. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "Beaniest Battle #9",
  "puesto": 2,
  "resultado": "Puesto 2 de 86 (9-2)",
- "equipo": "Salamence\n\nSneasler\n\nVolcarona\n\nBasculegion\n\nRillaboom\n\nKingambit"
+ "equipo": "Salamence @ Salamencite\nAbility: Intimidate\nTimid Nature\n- Draco Meteor\n- Hyper Voice\n- Tailwind\n- Protect\n\nSneasler @ White Herb\nAbility: Unburden\nAdamant Nature\n- Close Combat\n- Dire Claw\n- Fake Out\n- Protect\n\nVolcarona @ Sitrus Berry\nAbility: Flame Body\nTimid Nature\n- Fiery Dance\n- Struggle Bug\n- Rage Powder\n- Quiver Dance\n\nBasculegion @ Life Orb\nAbility: Adaptability\nJolly Nature\n- Wave Crash\n- Last Respects\n- Aqua Jet\n- Protect\n\nRillaboom @ Assault Vest\nAbility: Grassy Surge\nAdamant Nature\n- Wood Hammer\n- Grassy Glide\n- U-turn\n- Fake Out\n\nKingambit @ Black Glasses\nAbility: Defiant\nAdamant Nature\n- Kowtow Cleave\n- Sucker Punch\n- Swords Dance\n- Protect"
 },
 {
  "id": "konnichiwonnor-beaniest-battle-9-20261223",
@@ -12667,22 +12397,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "Konnichiwonnor",
  "fuente": "Puesto 3 de 86 en Beaniest Battle #9",
- "enlace": "https://play.limitlesstcg.com/tournament/6b22d8e2d3a8bbad6366b340/standings",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b22d8e2d3a8bbad6366b340/player/konnichiwonnor/teamlist",
  "pais": "",
  "fecha": "2026-12-22",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de Konnichiwonnor, puesto 3 en Beaniest Battle #9 con Basculegion y Sneasler delante en la lista. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "Konnichiwonnor's team, 3 at Beaniest Battle #9 led by Basculegion and Sneasler. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de Konnichiwonnor, puesto 3 en Beaniest Battle #9 con Basculegion y Sneasler delante en la lista. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "Konnichiwonnor's team, 3 at Beaniest Battle #9 led by Basculegion and Sneasler. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "Beaniest Battle #9",
  "puesto": 3,
  "resultado": "Puesto 3 de 86 (8-2)",
- "equipo": "Basculegion\n\nSneasler\n\nSalamence\n\nKingambit\n\nPrimarina\n\nRillaboom"
+ "equipo": "Basculegion @ Focus Sash\nAbility: Adaptability\nJolly Nature\n- Wave Crash\n- Last Respects\n- Aqua Jet\n- Protect\n\nSneasler @ White Herb\nAbility: Unburden\nJolly Nature\n- Close Combat\n- Gunk Shot\n- Fake Out\n- Protect\n\nSalamence @ Salamencite\nAbility: Intimidate\nTimid Nature\n- Hyper Voice\n- Draco Meteor\n- Protect\n- Tailwind\n\nKingambit @ Life Orb\nAbility: Defiant\nAdamant Nature\n- Kowtow Cleave\n- Iron Head\n- Sucker Punch\n- Protect\n\nPrimarina @ Leftovers\nAbility: Liquid Voice\nModest Nature\n- Moonblast\n- Hyper Voice\n- Calm Mind\n- Protect\n\nRillaboom @ Assault Vest\nAbility: Grassy Surge\nAdamant Nature\n- Wood Hammer\n- Grassy Glide\n- High Horsepower\n- Fake Out"
 },
 {
  "id": "maxadex-beaniest-battle-9-20261223",
@@ -12691,22 +12421,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "maxadex",
  "fuente": "Puesto 4 de 86 en Beaniest Battle #9",
- "enlace": "https://play.limitlesstcg.com/tournament/6b22d8e2d3a8bbad6366b340/standings",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b22d8e2d3a8bbad6366b340/player/maxadex/teamlist",
  "pais": "Brasil",
  "fecha": "2026-12-22",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de maxadex, puesto 4 en Beaniest Battle #9 con Rillaboom y Cobalion delante en la lista. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "maxadex's team, 4 at Beaniest Battle #9 led by Rillaboom and Cobalion. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de maxadex, puesto 4 en Beaniest Battle #9 con Rillaboom y Cobalion delante en la lista. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "maxadex's team, 4 at Beaniest Battle #9 led by Rillaboom and Cobalion. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "Beaniest Battle #9",
  "puesto": 4,
  "resultado": "Puesto 4 de 86 (8-2)",
- "equipo": "Rillaboom\n\nCobalion\n\nRaichu\n\nPrimarina\n\nFarigiraf\n\nCamerupt"
+ "equipo": "Rillaboom @ Assault Vest\nAbility: Grassy Surge\nAdamant Nature\n- Grassy Glide\n- Wood Hammer\n- Fake Out\n- U-turn\n\nCobalion @ Grassy Seed\nAbility: Justified\nImpish Nature\n- Body Press\n- Iron Defense\n- Taunt\n- Protect\n\nRaichu @ Raichunite Y\nAbility: Lightning Rod\nTimid Nature\n- Fake Out\n- Zap Cannon\n- Focus Blast\n- Protect\n\nPrimarina @ Leftovers\nAbility: Liquid Voice\nModest Nature\n- Hyper Voice\n- Moonblast\n- Calm Mind\n- Protect\n\nFarigiraf @ Sitrus Berry\nAbility: Armor Tail\nCalm Nature\n- Psychic\n- Helping Hand\n- Trick Room\n- Protect\n\nCamerupt @ Cameruptite\nAbility: Solid Rock\nQuiet Nature\n- Protect\n- Heat Wave\n- Earth Power\n- Ancient Power"
 },
 {
  "id": "koalelu-beaniest-battle-9-20261223",
@@ -12715,22 +12445,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "Koalelu",
  "fuente": "Puesto 6 de 86 en Beaniest Battle #9",
- "enlace": "https://play.limitlesstcg.com/tournament/6b22d8e2d3a8bbad6366b340/standings",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b22d8e2d3a8bbad6366b340/player/koalelu/teamlist",
  "pais": "",
  "fecha": "2026-12-22",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de Koalelu, puesto 6 en Beaniest Battle #9 con Salamence y Raichu delante en la lista. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "Koalelu's team, 6 at Beaniest Battle #9 led by Salamence and Raichu. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de Koalelu, puesto 6 en Beaniest Battle #9 con Salamence y Raichu delante en la lista. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "Koalelu's team, 6 at Beaniest Battle #9 led by Salamence and Raichu. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "Beaniest Battle #9",
  "puesto": 6,
  "resultado": "Puesto 6 de 86 (7-2)",
- "equipo": "Salamence\n\nRaichu\n\nRillaboom\n\nKingambit\n\nSneasler\n\nArcanine-Hisui"
+ "equipo": "Salamence @ Salamencite\nAbility: Intimidate\nTimid Nature\n- Hyper Voice\n- Draco Meteor\n- Tailwind\n- Protect\n\nRaichu @ Raichunite Y\nAbility: Lightning Rod\nTimid Nature\n- Zap Cannon\n- Focus Blast\n- Fake Out\n- Protect\n\nRillaboom @ Assault Vest\nAbility: Grassy Surge\nAdamant Nature\n- Wood Hammer\n- Grassy Glide\n- High Horsepower\n- Fake Out\n\nKingambit @ Life Orb\nAbility: Defiant\nAdamant Nature\n- Kowtow Cleave\n- Sucker Punch\n- Swords Dance\n- Protect\n\nSneasler @ Grassy Seed\nAbility: Unburden\nAdamant Nature\n- Gunk Shot\n- Close Combat\n- Acrobatics\n- Protect\n\nArcanine-Hisui @ Focus Sash\nAbility: Rock Head\nJolly Nature\n- Flare Blitz\n- Head Smash\n- Extreme Speed\n- Protect"
 },
 {
  "id": "beapboop20-beaniest-battle-9-20261223",
@@ -12739,22 +12469,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "Beapboop20",
  "fuente": "Puesto 7 de 86 en Beaniest Battle #9",
- "enlace": "https://play.limitlesstcg.com/tournament/6b22d8e2d3a8bbad6366b340/standings",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b22d8e2d3a8bbad6366b340/player/beapboop20/teamlist",
  "pais": "Malta",
  "fecha": "2026-12-22",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de Beapboop20, puesto 7 en Beaniest Battle #9 con Floette-Eternal y Incineroar delante en la lista. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "Beapboop20's team, 7 at Beaniest Battle #9 led by Floette-Eternal and Incineroar. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de Beapboop20, puesto 7 en Beaniest Battle #9 con Floette-Eternal y Incineroar delante en la lista. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "Beapboop20's team, 7 at Beaniest Battle #9 led by Floette-Eternal and Incineroar. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "Beaniest Battle #9",
  "puesto": 7,
  "resultado": "Puesto 7 de 86 (6-3)",
- "equipo": "Floette-Eternal\n\nIncineroar\n\nRillaboom\n\nVolcarona\n\nBasculegion\n\nRaichu"
+ "equipo": "Floette-Eternal @ Floettite\nAbility: Fairy Aura\nModest Nature\n- Moonblast\n- Dazzling Gleam\n- Calm Mind\n- Protect\n\nIncineroar @ Sitrus Berry\nAbility: Intimidate\nCareful Nature\n- Flare Blitz\n- Throat Chop\n- Fake Out\n- Parting Shot\n\nRillaboom @ Assault Vest\nAbility: Grassy Surge\nAdamant Nature\n- Wood Hammer\n- Grassy Glide\n- Fake Out\n- High Horsepower\n\nVolcarona @ Leftovers\nAbility: Flame Body\nModest Nature\n- Heat Wave\n- Struggle Bug\n- Quiver Dance\n- Protect\n\nBasculegion @ Choice Scarf\nAbility: Adaptability\nJolly Nature\n- Wave Crash\n- Last Respects\n- Flip Turn\n- Aqua Jet\n\nRaichu @ Raichunite Y\nAbility: Lightning Rod\nTimid Nature\n- Zap Cannon\n- Focus Blast\n- Fake Out\n- Protect"
 },
 {
  "id": "polartus-beaniest-battle-9-20261223",
@@ -12763,22 +12493,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "Polartus",
  "fuente": "Puesto 8 de 86 en Beaniest Battle #9",
- "enlace": "https://play.limitlesstcg.com/tournament/6b22d8e2d3a8bbad6366b340/standings",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b22d8e2d3a8bbad6366b340/player/polartus/teamlist",
  "pais": "Venezuela",
  "fecha": "2026-12-22",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de Polartus, puesto 8 en Beaniest Battle #9 con Regieleki y Heatran delante en la lista. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "Polartus's team, 8 at Beaniest Battle #9 led by Regieleki and Heatran. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de Polartus, puesto 8 en Beaniest Battle #9 con Regieleki y Heatran delante en la lista. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "Polartus's team, 8 at Beaniest Battle #9 led by Regieleki and Heatran. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "Beaniest Battle #9",
  "puesto": 8,
  "resultado": "Puesto 8 de 86 (6-3)",
- "equipo": "Regieleki\n\nHeatran\n\nFroslass\n\nSneasler\n\nGarchomp\n\nRillaboom"
+ "equipo": "Regieleki @ Life Orb\nAbility: Transistor\nTimid Nature\n- Electroweb\n- Thunderbolt\n- Volt Switch\n- Protect\n\nHeatran @ Shuca Berry\nAbility: Flash Fire\nModest Nature\n- Heat Wave\n- Flash Cannon\n- Earth Power\n- Protect\n\nFroslass @ Froslassite\nAbility: Snow Cloak\nTimid Nature\n- Blizzard\n- Shadow Ball\n- Protect\n- Aurora Veil\n\nSneasler @ Grassy Seed\nAbility: Unburden\nAdamant Nature\n- Dire Claw\n- Rock Slide\n- Close Combat\n- Protect\n\nGarchomp @ Garchompite Z\nAbility: Sand Veil\nTimid Nature\n- Earth Power\n- Power Gem\n- Draco Meteor\n- Protect\n\nRillaboom @ Assault Vest\nAbility: Grassy Surge\nAdamant Nature\n- Wood Hammer\n- High Horsepower\n- Fake Out\n- Grassy Glide"
 },
 {
  "id": "alexiannonevgc-neme-weekly-m-d-79-20261223",
@@ -12787,22 +12517,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "AlexIannoneVGC",
  "fuente": "Puesto 1 de 51 en Neme Weekly M-D #79",
- "enlace": "https://play.limitlesstcg.com/tournament/6b212e910b0fde77631dea2f/standings",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b212e910b0fde77631dea2f/player/alexiannonevgc/teamlist",
  "pais": "Estados Unidos",
  "fecha": "2026-12-22",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de AlexIannoneVGC, puesto 1 en Neme Weekly M-D #79 con Tyranitar y Sneasler delante en la lista. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "AlexIannoneVGC's team, 1 at Neme Weekly M-D #79 led by Tyranitar and Sneasler. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de AlexIannoneVGC, puesto 1 en Neme Weekly M-D #79 con Tyranitar y Sneasler delante en la lista. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "AlexIannoneVGC's team, 1 at Neme Weekly M-D #79 led by Tyranitar and Sneasler. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "Neme Weekly M-D #79",
  "puesto": 1,
  "resultado": "Puesto 1 de 51 (7-1)",
- "equipo": "Tyranitar\n\nSneasler\n\nSinistcha\n\nFloette-Eternal\n\nHeatran\n\nLatias"
+ "equipo": "Tyranitar @ Tyranitarite\nAbility: Sand Stream\nJolly Nature\n- Knock Off\n- Rock Slide\n- Dragon Dance\n- Protect\n\nSneasler @ White Herb\nAbility: Unburden\nJolly Nature\n- Fake Out\n- Close Combat\n- Dire Claw\n- Protect\n\nSinistcha @ Sitrus Berry\nAbility: Hospitality\nCalm Nature\n- Trick Room\n- Matcha Gotcha\n- Rage Powder\n- Protect\n\nFloette-Eternal @ Floettite\nAbility: Flower Veil\nTimid Nature\n- Dazzling Gleam\n- Light of Ruin\n- Moonblast\n- Protect\n\nHeatran @ Shuca Berry\nAbility: Flash Fire\nModest Nature\n- Protect\n- Flash Cannon\n- Heat Wave\n- Earth Power\n\nLatias @ Haban Berry\nAbility: Levitate\nTimid Nature\n- Tailwind\n- Draco Meteor\n- Mist Ball\n- Protect"
 },
 {
  "id": "algebits-1-neme-weekly-m-d-79-20261223",
@@ -12811,22 +12541,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "Algebits_1",
  "fuente": "Puesto 2 de 51 en Neme Weekly M-D #79",
- "enlace": "https://play.limitlesstcg.com/tournament/6b212e910b0fde77631dea2f/standings",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b212e910b0fde77631dea2f/player/algebits_1/teamlist",
  "pais": "Estados Unidos",
  "fecha": "2026-12-22",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de Algebits_1, puesto 2 en Neme Weekly M-D #79 con Salamence y Armarouge delante en la lista. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "Algebits_1's team, 2 at Neme Weekly M-D #79 led by Salamence and Armarouge. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de Algebits_1, puesto 2 en Neme Weekly M-D #79 con Salamence y Armarouge delante en la lista. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "Algebits_1's team, 2 at Neme Weekly M-D #79 led by Salamence and Armarouge. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "Neme Weekly M-D #79",
  "puesto": 2,
  "resultado": "Puesto 2 de 51 (6-2)",
- "equipo": "Salamence\n\nArmarouge\n\nIndeedee-F\n\nRegidrago\n\nSneasler\n\nPrimarina"
+ "equipo": "Salamence @ Salamencite\nAbility: Intimidate\nAdamant Nature\n- Protect\n- Double-Edge\n- Earthquake\n- Tailwind\n\nArmarouge @ Weakness Policy\nAbility: Weak Armor\nTimid Nature\n- Protect\n- Armor Cannon\n- Expanding Force\n- Stored Power\n\nIndeedee-F @ Rocky Helmet\nAbility: Psychic Surge\nSassy Nature\n- Follow Me\n- Psychic\n- Helping Hand\n- Protect\n\nRegidrago @ Dragon Fang\nAbility: Dragon's Maw\nModest Nature\n- Protect\n- Draco Meteor\n- Dragon Energy\n- Earth Power\n\nSneasler @ Psychic Seed\nAbility: Unburden\nAdamant Nature\n- Protect\n- Close Combat\n- Dire Claw\n- Throat Chop\n\nPrimarina @ Rindo Berry\nAbility: Liquid Voice\nModest Nature\n- Aqua Jet\n- Hyper Voice\n- Moonblast\n- Protect"
 },
 {
  "id": "bpinela-neme-weekly-m-d-79-20261223",
@@ -12835,22 +12565,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "bpinela",
  "fuente": "Puesto 3 de 51 en Neme Weekly M-D #79",
- "enlace": "https://play.limitlesstcg.com/tournament/6b212e910b0fde77631dea2f/standings",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b212e910b0fde77631dea2f/player/bpinela/teamlist",
  "pais": "Brasil",
  "fecha": "2026-12-22",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de bpinela, puesto 3 en Neme Weekly M-D #79 con Whimsicott y Charizard delante en la lista. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "bpinela's team, 3 at Neme Weekly M-D #79 led by Whimsicott and Charizard. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de bpinela, puesto 3 en Neme Weekly M-D #79 con Whimsicott y Charizard delante en la lista. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "bpinela's team, 3 at Neme Weekly M-D #79 led by Whimsicott and Charizard. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "Neme Weekly M-D #79",
  "puesto": 3,
  "resultado": "Puesto 3 de 51 (5-2)",
- "equipo": "Whimsicott\n\nCharizard\n\nRegidrago\n\nMetagross\n\nIndeedee-F\n\nSneasler"
+ "equipo": "Whimsicott @ Focus Sash\nAbility: Prankster\nTimid Nature\n- Moonblast\n- Encore\n- Tailwind\n- Protect\n\nCharizard @ Charizardite Y\nAbility: Blaze\nModest Nature\n- Heat Wave\n- Scorching Sands\n- Weather Ball\n- Protect\n\nRegidrago @ Life Orb\nAbility: Dragon's Maw\nTimid Nature\n- Dragon Energy\n- Draco Meteor\n- Protect\n- Earth Power\n\nMetagross @ Metagrossite\nAbility: Clear Body\nAdamant Nature\n- Iron Head\n- Stomping Tantrum\n- Protect\n- Psychic Fangs\n\nIndeedee-F @ Rocky Helmet\nAbility: Psychic Surge\nRelaxed Nature\n- Psychic\n- Follow Me\n- Protect\n- Helping Hand\n\nSneasler @ Psychic Seed\nAbility: Unburden\nAdamant Nature\n- Dire Claw\n- Close Combat\n- Rock Tomb\n- Protect"
 },
 {
  "id": "dafer-neme-weekly-m-d-79-20261223",
@@ -12859,22 +12589,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "Dafer",
  "fuente": "Puesto 4 de 51 en Neme Weekly M-D #79",
- "enlace": "https://play.limitlesstcg.com/tournament/6b212e910b0fde77631dea2f/standings",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b212e910b0fde77631dea2f/player/dafer/teamlist",
  "pais": "Perú",
  "fecha": "2026-12-22",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de Dafer, puesto 4 en Neme Weekly M-D #79 con Charizard y Metagross delante en la lista. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "Dafer's team, 4 at Neme Weekly M-D #79 led by Charizard and Metagross. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de Dafer, puesto 4 en Neme Weekly M-D #79 con Charizard y Metagross delante en la lista. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "Dafer's team, 4 at Neme Weekly M-D #79 led by Charizard and Metagross. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "Neme Weekly M-D #79",
  "puesto": 4,
  "resultado": "Puesto 4 de 51 (5-2)",
- "equipo": "Charizard\n\nMetagross\n\nIndeedee-F\n\nSneasler\n\nRegidrago\n\nWhimsicott"
+ "equipo": "Charizard @ Charizardite Y\nAbility: Blaze\nModest Nature\n- Heat Wave\n- Scorching Sands\n- Weather Ball\n- Protect\n\nMetagross @ Metagrossite\nAbility: Clear Body\nAdamant Nature\n- Iron Head\n- Psychic Fangs\n- Stomping Tantrum\n- Protect\n\nIndeedee-F @ Rocky Helmet\nAbility: Psychic Surge\nBold Nature\n- Follow Me\n- Psychic\n- Helping Hand\n- Protect\n\nSneasler @ Psychic Seed\nAbility: Unburden\nAdamant Nature\n- Gunk Shot\n- Close Combat\n- Rock Tomb\n- Protect\n\nRegidrago @ Life Orb\nAbility: Dragon's Maw\nTimid Nature\n- Dragon Energy\n- Earth Power\n- Draco Meteor\n- Protect\n\nWhimsicott @ Focus Sash\nAbility: Prankster\nTimid Nature\n- Moonblast\n- Tailwind\n- Encore\n- Protect"
 },
 {
  "id": "oatmeal-neme-weekly-m-d-79-20261223",
@@ -12883,22 +12613,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "oatmeal",
  "fuente": "Puesto 5 de 51 en Neme Weekly M-D #79",
- "enlace": "https://play.limitlesstcg.com/tournament/6b212e910b0fde77631dea2f/standings",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b212e910b0fde77631dea2f/player/oatmeal/teamlist",
  "pais": "",
  "fecha": "2026-12-22",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de oatmeal, puesto 5 en Neme Weekly M-D #79 con Gengar y Kommo-o delante en la lista. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "oatmeal's team, 5 at Neme Weekly M-D #79 led by Gengar and Kommo-o. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de oatmeal, puesto 5 en Neme Weekly M-D #79 con Gengar y Kommo-o delante en la lista. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "oatmeal's team, 5 at Neme Weekly M-D #79 led by Gengar and Kommo-o. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "Neme Weekly M-D #79",
  "puesto": 5,
  "resultado": "Puesto 5 de 51 (5-1)",
- "equipo": "Gengar\n\nKommo-o\n\nIncineroar\n\nPrimarina\n\nRillaboom\n\nGolisopod"
+ "equipo": "Gengar @ Gengarite\nAbility: Cursed Body\nModest Nature\n- Sludge Bomb\n- Shadow Ball\n- Perish Song\n- Protect\n\nKommo-o @ Leftovers\nAbility: Bulletproof\nModest Nature\n- Clanging Scales\n- Aura Sphere\n- Clangorous Soul\n- Protect\n\nIncineroar @ Sitrus Berry\nAbility: Intimidate\nRelaxed Nature\n- Fake Out\n- Flare Blitz\n- Parting Shot\n- Protect\n\nPrimarina @ Grassy Seed\nAbility: Liquid Voice\nModest Nature\n- Hyper Voice\n- Moonblast\n- Calm Mind\n- Protect\n\nRillaboom @ Assault Vest\nAbility: Grassy Surge\nAdamant Nature\n- Fake Out\n- Grassy Glide\n- Wood Hammer\n- U-turn\n\nGolisopod @ Golisopite\nAbility: Emergency Exit\nAdamant Nature\n- Leech Life\n- Iron Head\n- Sucker Punch\n- Protect"
 },
 {
  "id": "zarc-vgc-neme-weekly-m-d-79-20261223",
@@ -12907,22 +12637,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "ZARC_vgc",
  "fuente": "Puesto 7 de 51 en Neme Weekly M-D #79",
- "enlace": "https://play.limitlesstcg.com/tournament/6b212e910b0fde77631dea2f/standings",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b212e910b0fde77631dea2f/player/zarc_vgc/teamlist",
  "pais": "Sudáfrica",
  "fecha": "2026-12-22",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de ZARC_vgc, puesto 7 en Neme Weekly M-D #79 con Heatran y Rillaboom delante en la lista. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "ZARC_vgc's team, 7 at Neme Weekly M-D #79 led by Heatran and Rillaboom. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de ZARC_vgc, puesto 7 en Neme Weekly M-D #79 con Heatran y Rillaboom delante en la lista. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "ZARC_vgc's team, 7 at Neme Weekly M-D #79 led by Heatran and Rillaboom. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "Neme Weekly M-D #79",
  "puesto": 7,
  "resultado": "Puesto 7 de 51 (4-2)",
- "equipo": "Heatran\n\nRillaboom\n\nRegieleki\n\nSneasler\n\nFroslass\n\nBasculegion-F"
+ "equipo": "Heatran @ Shuca Berry\nAbility: Flash Fire\nModest Nature\n- Heat Wave\n- Flash Cannon\n- Earth Power\n- Protect\n\nRillaboom @ Assault Vest\nAbility: Grassy Surge\nAdamant Nature\n- Wood Hammer\n- Grassy Glide\n- U-turn\n- Fake Out\n\nRegieleki @ Focus Sash\nAbility: Transistor\nTimid Nature\n- Protect\n- Thunderbolt\n- Volt Switch\n- Electroweb\n\nSneasler @ Grassy Seed\nAbility: Unburden\nAdamant Nature\n- Protect\n- Rock Slide\n- Close Combat\n- Dire Claw\n\nFroslass @ Froslassite\nAbility: Cursed Body\nTimid Nature\n- Shadow Ball\n- Blizzard\n- Aurora Veil\n- Protect\n\nBasculegion-F @ Life Orb\nAbility: Adaptability\nModest Nature\n- Protect\n- Muddy Water\n- Shadow Ball\n- Ice Beam"
 },
 {
  "id": "wilsongorski-neme-weekly-m-d-79-20261223",
@@ -12931,22 +12661,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "WilsonGorski",
  "fuente": "Puesto 8 de 51 en Neme Weekly M-D #79",
- "enlace": "https://play.limitlesstcg.com/tournament/6b212e910b0fde77631dea2f/standings",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b212e910b0fde77631dea2f/player/wilsongorski/teamlist",
  "pais": "",
  "fecha": "2026-12-22",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de WilsonGorski, puesto 8 en Neme Weekly M-D #79 con Dragapult y Aerodactyl delante en la lista. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "WilsonGorski's team, 8 at Neme Weekly M-D #79 led by Dragapult and Aerodactyl. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de WilsonGorski, puesto 8 en Neme Weekly M-D #79 con Dragapult y Aerodactyl delante en la lista. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "WilsonGorski's team, 8 at Neme Weekly M-D #79 led by Dragapult and Aerodactyl. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "Neme Weekly M-D #79",
  "puesto": 8,
  "resultado": "Puesto 8 de 51 (4-2)",
- "equipo": "Dragapult\n\nAerodactyl\n\nPolitoed\n\nGolisopod\n\nArchaludon\n\nBasculegion"
+ "equipo": "Dragapult @ Focus Sash\nAbility: Clear Body\nAdamant Nature\n- Dragon Darts\n- Phantom Force\n- Protect\n- Will-O-Wisp\n\nAerodactyl @ Aerodactylite\nAbility: Unnerve\nJolly Nature\n- Tailwind\n- Rock Slide\n- Dual Wingbeat\n- Protect\n\nPolitoed @ Life Orb\nAbility: Drizzle\nBold Nature\n- Haze\n- Protect\n- Ice Beam\n- Weather Ball\n\nGolisopod @ Golisopite\nAbility: Emergency Exit\nBrave Nature\n- Leech Life\n- Iron Head\n- Sucker Punch\n- Protect\n\nArchaludon @ Assault Vest\nAbility: Stamina\nModest Nature\n- Snarl\n- Aura Sphere\n- Electro Shot\n- Dragon Pulse\n\nBasculegion @ Choice Band\nAbility: Swift Swim\nAdamant Nature\n- Wave Crash\n- Flip Turn\n- Aqua Jet\n- Last Respects"
 },
 {
  "id": "andrevgc-vgc-umbrenews-45-20261223",
@@ -12955,22 +12685,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "AndreVGC",
  "fuente": "Puesto 1 de 46 en VGC UmbreNews #45",
- "enlace": "https://play.limitlesstcg.com/tournament/6b21b651d3a8bbad6366aa95/standings",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b21b651d3a8bbad6366aa95/player/andrevgc/teamlist",
  "pais": "Italia",
  "fecha": "2026-12-22",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de AndreVGC, puesto 1 en VGC UmbreNews #45 con Tyranitar y Excadrill delante en la lista. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "AndreVGC's team, 1 at VGC UmbreNews #45 led by Tyranitar and Excadrill. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de AndreVGC, puesto 1 en VGC UmbreNews #45 con Tyranitar y Excadrill delante en la lista. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "AndreVGC's team, 1 at VGC UmbreNews #45 led by Tyranitar and Excadrill. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "VGC UmbreNews #45",
  "puesto": 1,
  "resultado": "Puesto 1 de 46 (7-2)",
- "equipo": "Tyranitar\n\nExcadrill\n\nStaraptor\n\nGholdengo\n\nMilotic\n\nSinistcha"
+ "equipo": "Tyranitar @ Tyranitarite\nAbility: Sand Stream\nJolly Nature\n- Rock Slide\n- Knock Off\n- Dragon Dance\n- Protect\n\nExcadrill @ Focus Sash\nAbility: Sand Rush\nAdamant Nature\n- High Horsepower\n- Iron Head\n- Rock Slide\n- Protect\n\nStaraptor @ Staraptite\nAbility: Intimidate\nJolly Nature\n- Close Combat\n- Brave Bird\n- Tailwind\n- Protect\n\nGholdengo @ Life Orb\nAbility: Good as Gold\nModest Nature\n- Shadow Ball\n- Make It Rain\n- Nasty Plot\n- Protect\n\nMilotic @ Sitrus Berry\nAbility: Competitive\nCalm Nature\n- Scald\n- Ice Beam\n- Icy Wind\n- Protect\n\nSinistcha @ Rocky Helmet\nAbility: Hospitality\nBold Nature\n- Matcha Gotcha\n- Strength Sap\n- Rage Powder\n- Protect"
 },
 {
  "id": "monkeyt-vgc-umbrenews-45-20261223",
@@ -12979,22 +12709,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "MonkeyT",
  "fuente": "Puesto 2 de 46 en VGC UmbreNews #45",
- "enlace": "https://play.limitlesstcg.com/tournament/6b21b651d3a8bbad6366aa95/standings",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b21b651d3a8bbad6366aa95/player/monkeyt/teamlist",
  "pais": "",
  "fecha": "2026-12-22",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de MonkeyT, puesto 2 en VGC UmbreNews #45 con Pelipper y Archaludon delante en la lista. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "MonkeyT's team, 2 at VGC UmbreNews #45 led by Pelipper and Archaludon. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de MonkeyT, puesto 2 en VGC UmbreNews #45 con Pelipper y Archaludon delante en la lista. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "MonkeyT's team, 2 at VGC UmbreNews #45 led by Pelipper and Archaludon. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "VGC UmbreNews #45",
  "puesto": 2,
  "resultado": "Puesto 2 de 46 (7-2)",
- "equipo": "Pelipper\n\nArchaludon\n\nTatsugiri\n\nVenusaur\n\nDondozo\n\nCharizard"
+ "equipo": "Pelipper @ Sitrus Berry\nAbility: Drizzle\nBold Nature\n- Hurricane\n- Weather Ball\n- Wide Guard\n- Tailwind\n\nArchaludon @ Assault Vest\nAbility: Stamina\nModest Nature\n- Electro Shot\n- Snarl\n- Flash Cannon\n- Dragon Pulse\n\nTatsugiri @ Tatsugirinite\nAbility: Commander\nTimid Nature\n- Icy Wind\n- Draco Meteor\n- Muddy Water\n- Protect\n\nVenusaur @ Focus Sash\nAbility: Chlorophyll\nModest Nature\n- Sleep Powder\n- Sludge Bomb\n- Leaf Storm\n- Protect\n\nDondozo @ Leftovers\nAbility: Oblivious\nAdamant Nature\n- Liquidation\n- Order Up\n- Substitute\n- Protect\n\nCharizard @ Charizardite Y\nAbility: Blaze\nModest Nature\n- Weather Ball\n- Heat Wave\n- Solar Beam\n- Protect"
 },
 {
  "id": "ment0lines-vgc-umbrenews-45-20261223",
@@ -13003,22 +12733,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "ment0lines",
  "fuente": "Puesto 4 de 46 en VGC UmbreNews #45",
- "enlace": "https://play.limitlesstcg.com/tournament/6b21b651d3a8bbad6366aa95/standings",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b21b651d3a8bbad6366aa95/player/ment0lines/teamlist",
  "pais": "España",
  "fecha": "2026-12-22",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de ment0lines, puesto 4 en VGC UmbreNews #45 con Dondozo y Tatsugiri delante en la lista. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "ment0lines's team, 4 at VGC UmbreNews #45 led by Dondozo and Tatsugiri. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de ment0lines, puesto 4 en VGC UmbreNews #45 con Dondozo y Tatsugiri delante en la lista. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "ment0lines's team, 4 at VGC UmbreNews #45 led by Dondozo and Tatsugiri. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "VGC UmbreNews #45",
  "puesto": 4,
  "resultado": "Puesto 4 de 46 (5-3)",
- "equipo": "Dondozo\n\nTatsugiri\n\nDelphox\n\nSneasler\n\nKingambit\n\nSinistcha"
+ "equipo": "Dondozo @ Leftovers\nAbility: Unaware\nAdamant Nature\n- Wave Crash\n- Earthquake\n- Order Up\n- Protect\n\nTatsugiri @ Tatsugirinite\nAbility: Commander\nModest Nature\n- Draco Meteor\n- Dragon Pulse\n- Muddy Water\n- Protect\n\nDelphox @ Delphoxite\nAbility: Blaze\nTimid Nature\n- Heat Wave\n- Psychic\n- Encore\n- Protect\n\nSneasler @ Focus Sash\nAbility: Poison Touch\nJolly Nature\n- Close Combat\n- Dire Claw\n- Quick Guard\n- Fake Out\n\nKingambit @ Life Orb\nAbility: Defiant\nAdamant Nature\n- Kowtow Cleave\n- Sucker Punch\n- Swords Dance\n- Protect\n\nSinistcha @ Sitrus Berry\nAbility: Hospitality\nBold Nature\n- Matcha Gotcha\n- Rage Powder\n- Life Dew\n- Protect"
 },
 {
  "id": "yoskiin-vgc-umbrenews-45-20261223",
@@ -13027,22 +12757,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "yoskiin",
  "fuente": "Puesto 5 de 46 en VGC UmbreNews #45",
- "enlace": "https://play.limitlesstcg.com/tournament/6b21b651d3a8bbad6366aa95/standings",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b21b651d3a8bbad6366aa95/player/yoskiin/teamlist",
  "pais": "",
  "fecha": "2026-12-22",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de yoskiin, puesto 5 en VGC UmbreNews #45 con Sylveon y Rillaboom delante en la lista. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "yoskiin's team, 5 at VGC UmbreNews #45 led by Sylveon and Rillaboom. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de yoskiin, puesto 5 en VGC UmbreNews #45 con Sylveon y Rillaboom delante en la lista. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "yoskiin's team, 5 at VGC UmbreNews #45 led by Sylveon and Rillaboom. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "VGC UmbreNews #45",
  "puesto": 5,
  "resultado": "Puesto 5 de 46 (6-1)",
- "equipo": "Sylveon\n\nRillaboom\n\nSalamence\n\nHeatran\n\nKingambit\n\nDragapult"
+ "equipo": "Sylveon @ Fairy Feather\nAbility: Pixilate\nModest Nature\n- Hyper Voice\n- Hyper Beam\n- Detect\n- Yawn\n\nRillaboom @ Assault Vest\nAbility: Grassy Surge\nAdamant Nature\n- Fake Out\n- Grassy Glide\n- Wood Hammer\n- High Horsepower\n\nSalamence @ Salamencite\nAbility: Intimidate\nTimid Nature\n- Hyper Voice\n- Protect\n- Tailwind\n- Draco Meteor\n\nHeatran @ Shuca Berry\nAbility: Flash Fire\nModest Nature\n- Heat Wave\n- Flash Cannon\n- Earth Power\n- Protect\n\nKingambit @ Focus Sash\nAbility: Defiant\nAdamant Nature\n- Iron Head\n- Low Kick\n- Kowtow Cleave\n- Sucker Punch\n\nDragapult @ Life Orb\nAbility: Infiltrator\nModest Nature\n- Draco Meteor\n- Shadow Ball\n- Will-O-Wisp\n- Protect"
 },
 {
  "id": "westyliam-vgc-umbrenews-45-20261223",
@@ -13051,22 +12781,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "WestyLiam",
  "fuente": "Puesto 6 de 46 en VGC UmbreNews #45",
- "enlace": "https://play.limitlesstcg.com/tournament/6b21b651d3a8bbad6366aa95/standings",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b21b651d3a8bbad6366aa95/player/westyliam/teamlist",
  "pais": "Reino Unido",
  "fecha": "2026-12-22",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de WestyLiam, puesto 6 en VGC UmbreNews #45 con Gengar y Kommo-o delante en la lista. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "WestyLiam's team, 6 at VGC UmbreNews #45 led by Gengar and Kommo-o. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de WestyLiam, puesto 6 en VGC UmbreNews #45 con Gengar y Kommo-o delante en la lista. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "WestyLiam's team, 6 at VGC UmbreNews #45 led by Gengar and Kommo-o. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "VGC UmbreNews #45",
  "puesto": 6,
  "resultado": "Puesto 6 de 46 (5-2)",
- "equipo": "Gengar\n\nKommo-o\n\nIncineroar\n\nPrimarina\n\nRillaboom\n\nRaichu"
+ "equipo": "Gengar @ Gengarite\nAbility: Cursed Body\nModest Nature\n- Shadow Ball\n- Protect\n- Perish Song\n- Sludge Bomb\n\nKommo-o @ Leftovers\nAbility: Soundproof\nModest Nature\n- Clanging Scales\n- Aura Sphere\n- Protect\n- Clangorous Soul\n\nIncineroar @ Sitrus Berry\nAbility: Intimidate\nRelaxed Nature\n- Flare Blitz\n- Fake Out\n- Parting Shot\n- Helping Hand\n\nPrimarina @ Grassy Seed\nAbility: Liquid Voice\nModest Nature\n- Hyper Voice\n- Moonblast\n- Protect\n- Calm Mind\n\nRillaboom @ Assault Vest\nAbility: Grassy Surge\nAdamant Nature\n- Wood Hammer\n- Grassy Glide\n- Fake Out\n- U-turn\n\nRaichu @ Raichunite Y\nAbility: Lightning Rod\nTimid Nature\n- Zap Cannon\n- Focus Blast\n- Fake Out\n- Protect"
 },
 {
  "id": "albus-p-vgc-umbrenews-45-20261223",
@@ -13075,22 +12805,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "albus_p",
  "fuente": "Puesto 7 de 46 en VGC UmbreNews #45",
- "enlace": "https://play.limitlesstcg.com/tournament/6b21b651d3a8bbad6366aa95/standings",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b21b651d3a8bbad6366aa95/player/albus_p/teamlist",
  "pais": "Filipinas",
  "fecha": "2026-12-22",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de albus_p, puesto 7 en VGC UmbreNews #45 con Indeedee-F y Gardevoir delante en la lista. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "albus_p's team, 7 at VGC UmbreNews #45 led by Indeedee-F and Gardevoir. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de albus_p, puesto 7 en VGC UmbreNews #45 con Indeedee-F y Gardevoir delante en la lista. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "albus_p's team, 7 at VGC UmbreNews #45 led by Indeedee-F and Gardevoir. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "VGC UmbreNews #45",
  "puesto": 7,
  "resultado": "Puesto 7 de 46 (5-2)",
- "equipo": "Indeedee-F\n\nGardevoir\n\nTorkoal\n\nKingambit\n\nDondozo\n\nTatsugiri"
+ "equipo": "Indeedee-F @ Rocky Helmet\nAbility: Psychic Surge\nRelaxed Nature\n- Trick Room\n- Follow Me\n- Helping Hand\n- Psychic\n\nGardevoir @ Gardevoirite\nAbility: Trace\nQuiet Nature\n- Protect\n- Hyper Voice\n- Expanding Force\n- Trick Room\n\nTorkoal @ Choice Specs\nAbility: Drought\nQuiet Nature\n- Eruption\n- Heat Wave\n- Earth Power\n- Weather Ball\n\nKingambit @ Focus Sash\nAbility: Defiant\nBrave Nature\n- Iron Head\n- Sucker Punch\n- Low Kick\n- Kowtow Cleave\n\nDondozo @ Life Orb\nAbility: Unaware\nAdamant Nature\n- Wave Crash\n- Order Up\n- Earthquake\n- Protect\n\nTatsugiri @ Tatsugirinite\nAbility: Commander\nModest Nature\n- Draco Meteor\n- Muddy Water\n- Icy Wind\n- Protect"
 },
 {
  "id": "m8-greninja-vgc-umbrenews-45-20261223",
@@ -13099,22 +12829,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "M8_Greninja",
  "fuente": "Puesto 8 de 46 en VGC UmbreNews #45",
- "enlace": "https://play.limitlesstcg.com/tournament/6b21b651d3a8bbad6366aa95/standings",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b21b651d3a8bbad6366aa95/player/m8_greninja/teamlist",
  "pais": "Francia",
  "fecha": "2026-12-22",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de M8_Greninja, puesto 8 en VGC UmbreNews #45 con Latias y Greninja delante en la lista. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "M8_Greninja's team, 8 at VGC UmbreNews #45 led by Latias and Greninja. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de M8_Greninja, puesto 8 en VGC UmbreNews #45 con Latias y Greninja delante en la lista. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "M8_Greninja's team, 8 at VGC UmbreNews #45 led by Latias and Greninja. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "VGC UmbreNews #45",
  "puesto": 8,
  "resultado": "Puesto 8 de 46 (4-3)",
- "equipo": "Latias\n\nGreninja\n\nHeatran\n\nRillaboom\n\nNinetales-Alola\n\nSneasler"
+ "equipo": "Latias @ Sitrus Berry\nAbility: Levitate\nCalm Nature\n- Draco Meteor\n- Mist Ball\n- Tailwind\n- Recover\n\nGreninja @ Focus Sash\nAbility: Battle Bond\nTimid Nature\n- Water Shuriken\n- Icy Wind\n- Dark Pulse\n- Protect\n\nHeatran @ Heatranite\nAbility: Flash Fire\nModest Nature\n- Heat Wave\n- Flash Cannon\n- Earth Power\n- Protect\n\nRillaboom @ Assault Vest\nAbility: Grassy Surge\nAdamant Nature\n- Wood Hammer\n- Grassy Glide\n- High Horsepower\n- Fake Out\n\nNinetales-Alola @ Light Clay\nAbility: Snow Warning\nTimid Nature\n- Aurora Veil\n- Blizzard\n- Freeze-Dry\n- Protect\n\nSneasler @ Grassy Seed\nAbility: Unburden\nAdamant Nature\n- Close Combat\n- Dire Claw\n- Swords Dance\n- Protect"
 },
 {
  "id": "francisco-kinaszuk-vgc-especial-de-navidad-20261223",
@@ -13123,22 +12853,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "Francisco Kinaszuk",
  "fuente": "Puesto 1 de 27 en VGC Especial de Navidad",
- "enlace": "https://play.limitlesstcg.com/tournament/6b24196dd3a8bbad6366bf15/standings",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b24196dd3a8bbad6366bf15/player/frankina/teamlist",
  "pais": "Argentina",
  "fecha": "2026-12-22",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de Francisco Kinaszuk, puesto 1 en VGC Especial de Navidad con Regieleki y Rillaboom delante en la lista. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "Francisco Kinaszuk's team, 1 at VGC Especial de Navidad led by Regieleki and Rillaboom. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de Francisco Kinaszuk, puesto 1 en VGC Especial de Navidad con Regieleki y Rillaboom delante en la lista. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "Francisco Kinaszuk's team, 1 at VGC Especial de Navidad led by Regieleki and Rillaboom. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "VGC Especial de Navidad",
  "puesto": 1,
  "resultado": "Puesto 1 de 27 (7-1)",
- "equipo": "Regieleki\n\nRillaboom\n\nAegislash\n\nBlaziken\n\nFarigiraf\n\nPrimarina"
+ "equipo": "Regieleki @ Focus Sash\nAbility: Transistor\nTimid Nature\n- Electroweb\n- Volt Switch\n- Thunderbolt\n- Protect\n\nRillaboom @ Assault Vest\nAbility: Grassy Surge\nAdamant Nature\n- Fake Out\n- Grassy Glide\n- High Horsepower\n- Wood Hammer\n\nAegislash @ Weakness Policy\nAbility: Stance Change\nAdamant Nature\n- Iron Head\n- Poltergeist\n- King's Shield\n- Shadow Sneak\n\nBlaziken @ Blazikenite\nAbility: Speed Boost\nAdamant Nature\n- Close Combat\n- Flare Blitz\n- Detect\n- Rock Slide\n\nFarigiraf @ Sitrus Berry\nAbility: Armor Tail\nCalm Nature\n- Trick Room\n- Helping Hand\n- Protect\n- Psychic\n\nPrimarina @ Choice Specs\nAbility: Liquid Voice\nModest Nature\n- Hyper Voice\n- Dazzling Gleam\n- Moonblast\n- Hydro Cannon"
 },
 {
  "id": "bruno-quiroga-vgc-especial-de-navidad-20261223",
@@ -13147,22 +12877,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "Bruno Quiroga",
  "fuente": "Puesto 2 de 27 en VGC Especial de Navidad",
- "enlace": "https://play.limitlesstcg.com/tournament/6b24196dd3a8bbad6366bf15/standings",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b24196dd3a8bbad6366bf15/player/ziriux/teamlist",
  "pais": "Argentina",
  "fecha": "2026-12-22",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de Bruno Quiroga, puesto 2 en VGC Especial de Navidad con Floette-Eternal y Charizard delante en la lista. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "Bruno Quiroga's team, 2 at VGC Especial de Navidad led by Floette-Eternal and Charizard. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de Bruno Quiroga, puesto 2 en VGC Especial de Navidad con Floette-Eternal y Charizard delante en la lista. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "Bruno Quiroga's team, 2 at VGC Especial de Navidad led by Floette-Eternal and Charizard. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "VGC Especial de Navidad",
  "puesto": 2,
  "resultado": "Puesto 2 de 27 (6-2)",
- "equipo": "Floette-Eternal\n\nCharizard\n\nKingambit\n\nBasculegion\n\nWhimsicott\n\nGarchomp"
+ "equipo": "Floette-Eternal @ Floettite\nAbility: Flower Veil\nModest Nature\n- Moonblast\n- Dazzling Gleam\n- Light of Ruin\n- Protect\n\nCharizard @ Charizardite Y\nAbility: Drought\nModest Nature\n- Heat Wave\n- Weather Ball\n- Protect\n- Scorching Sands\n\nKingambit @ Assault Vest\nAbility: Defiant\nAdamant Nature\n- Kowtow Cleave\n- Sucker Punch\n- Low Kick\n- Iron Head\n\nBasculegion @ Choice Band\nAbility: Adaptability\nAdamant Nature\n- Wave Crash\n- Aqua Jet\n- Last Respects\n- Flip Turn\n\nWhimsicott @ Focus Sash\nAbility: Prankster\nTimid Nature\n- Moonblast\n- Tailwind\n- Protect\n- Encore\n\nGarchomp @ Life Orb\nAbility: Rough Skin\nJolly Nature\n- Dragon Claw\n- Stomping Tantrum\n- Protect\n- Earthquake"
 },
 {
  "id": "mateo-farias-vgc-especial-de-navidad-20261223",
@@ -13171,22 +12901,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "mateo farias",
  "fuente": "Puesto 3 de 27 en VGC Especial de Navidad",
- "enlace": "https://play.limitlesstcg.com/tournament/6b24196dd3a8bbad6366bf15/standings",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b24196dd3a8bbad6366bf15/player/srshiga/teamlist",
  "pais": "Argentina",
  "fecha": "2026-12-22",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de mateo farias, puesto 3 en VGC Especial de Navidad con Farigiraf y Heatran delante en la lista. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "mateo farias's team, 3 at VGC Especial de Navidad led by Farigiraf and Heatran. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de mateo farias, puesto 3 en VGC Especial de Navidad con Farigiraf y Heatran delante en la lista. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "mateo farias's team, 3 at VGC Especial de Navidad led by Farigiraf and Heatran. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "VGC Especial de Navidad",
  "puesto": 3,
  "resultado": "Puesto 3 de 27 (4-3)",
- "equipo": "Farigiraf\n\nHeatran\n\nRillaboom\n\nFloette-Eternal\n\nGolurk\n\nPalafin"
+ "equipo": "Farigiraf @ Sitrus Berry\nAbility: Armor Tail\nCalm Nature\n- Psychic\n- Trick Room\n- Helping Hand\n- Protect\n\nHeatran @ Shuca Berry\nAbility: Flash Fire\nModest Nature\n- Magma Storm\n- Earth Power\n- Substitute\n- Protect\n\nRillaboom @ Assault Vest\nAbility: Grassy Surge\nAdamant Nature\n- Fake Out\n- Grassy Glide\n- Wood Hammer\n- U-turn\n\nFloette-Eternal @ Floettite\nAbility: Flower Veil\nModest Nature\n- Calm Mind\n- Draining Kiss\n- Moonblast\n- Protect\n\nGolurk @ Golurkite\nAbility: Iron Fist\nBrave Nature\n- Headlong Rush\n- Poltergeist\n- Ice Punch\n- Protect\n\nPalafin @ Leftovers\nAbility: Zero to Hero\nAdamant Nature\n- Bulk Up\n- Drain Punch\n- Jet Punch\n- Protect"
 },
 {
  "id": "facundo-aghemo-vgc-especial-de-navidad-20261223",
@@ -13195,22 +12925,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "Facundo Aghemo",
  "fuente": "Puesto 4 de 27 en VGC Especial de Navidad",
- "enlace": "https://play.limitlesstcg.com/tournament/6b24196dd3a8bbad6366bf15/standings",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b24196dd3a8bbad6366bf15/player/koeiteru/teamlist",
  "pais": "Argentina",
  "fecha": "2026-12-22",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de Facundo Aghemo, puesto 4 en VGC Especial de Navidad con Baxcalibur y Raichu delante en la lista. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "Facundo Aghemo's team, 4 at VGC Especial de Navidad led by Baxcalibur and Raichu. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de Facundo Aghemo, puesto 4 en VGC Especial de Navidad con Baxcalibur y Raichu delante en la lista. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "Facundo Aghemo's team, 4 at VGC Especial de Navidad led by Baxcalibur and Raichu. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "VGC Especial de Navidad",
  "puesto": 4,
  "resultado": "Puesto 4 de 27 (4-3)",
- "equipo": "Baxcalibur\n\nRaichu\n\nStaraptor\n\nWhimsicott\n\nGholdengo\n\nBasculegion"
+ "equipo": "Baxcalibur @ Choice Band\nAbility: Thermal Exchange\nJolly Nature\n- Ice Shard\n- Icicle Crash\n- Glaive Rush\n- High Horsepower\n\nRaichu @ Raichunite Y\nAbility: Lightning Rod\nTimid Nature\n- Fake Out\n- Protect\n- Zap Cannon\n- Focus Blast\n\nStaraptor @ Staraptite\nAbility: Intimidate\nJolly Nature\n- Brave Bird\n- Close Combat\n- Roost\n- Protect\n\nWhimsicott @ Focus Sash\nAbility: Prankster\nTimid Nature\n- Tailwind\n- Encore\n- Moonblast\n- Protect\n\nGholdengo @ Life Orb\nAbility: Good as Gold\nModest Nature\n- Shadow Ball\n- Make It Rain\n- Nasty Plot\n- Protect\n\nBasculegion @ Choice Scarf\nAbility: Adaptability\nAdamant Nature\n- Last Respects\n- Wave Crash\n- Aqua Jet\n- Flip Turn"
 },
 {
  "id": "smalls-tuesday-throwdowns-6-20261223",
@@ -13219,22 +12949,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "Smalls",
  "fuente": "Puesto 1 de 24 en Tuesday Throwdowns #6",
- "enlace": "https://play.limitlesstcg.com/tournament/6b283612d5f70d6bd1a1d347/standings",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b283612d5f70d6bd1a1d347/player/smalls/teamlist",
  "pais": "Estados Unidos",
  "fecha": "2026-12-23",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de Smalls, puesto 1 en Tuesday Throwdowns #6 con Salamence y Raichu delante en la lista. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "Smalls's team, 1 at Tuesday Throwdowns #6 led by Salamence and Raichu. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de Smalls, puesto 1 en Tuesday Throwdowns #6 con Salamence y Raichu delante en la lista. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "Smalls's team, 1 at Tuesday Throwdowns #6 led by Salamence and Raichu. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "Tuesday Throwdowns #6",
  "puesto": 1,
  "resultado": "Puesto 1 de 24 (6-2)",
- "equipo": "Salamence\n\nRaichu\n\nSneasler\n\nRillaboom\n\nArcanine-Hisui\n\nKingambit"
+ "equipo": "Salamence @ Salamencite\nAbility: Intimidate\nModest Nature\n- Hyper Voice\n- Dragon Pulse\n- Tailwind\n- Protect\n\nRaichu @ Raichunite Y\nAbility: Lightning Rod\nTimid Nature\n- Zap Cannon\n- Focus Blast\n- Fake Out\n- Protect\n\nSneasler @ White Herb\nAbility: Unburden\nAdamant Nature\n- Close Combat\n- Dire Claw\n- Fake Out\n- Protect\n\nRillaboom @ Assault Vest\nAbility: Grassy Surge\nAdamant Nature\n- Grassy Glide\n- Wood Hammer\n- High Horsepower\n- Fake Out\n\nArcanine-Hisui @ Focus Sash\nAbility: Rock Head\nJolly Nature\n- Head Smash\n- Flare Blitz\n- Extreme Speed\n- Protect\n\nKingambit @ Black Glasses\nAbility: Defiant\nAdamant Nature\n- Sucker Punch\n- Kowtow Cleave\n- Swords Dance\n- Protect"
 },
 {
  "id": "gaergaeaf-tuesday-throwdowns-6-20261223",
@@ -13243,22 +12973,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "gaergaeaf",
  "fuente": "Puesto 2 de 24 en Tuesday Throwdowns #6",
- "enlace": "https://play.limitlesstcg.com/tournament/6b283612d5f70d6bd1a1d347/standings",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b283612d5f70d6bd1a1d347/player/gaergaeaf/teamlist",
  "pais": "Reino Unido",
  "fecha": "2026-12-23",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de gaergaeaf, puesto 2 en Tuesday Throwdowns #6 con Froslass y Scovillain delante en la lista. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "gaergaeaf's team, 2 at Tuesday Throwdowns #6 led by Froslass and Scovillain. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de gaergaeaf, puesto 2 en Tuesday Throwdowns #6 con Froslass y Scovillain delante en la lista. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "gaergaeaf's team, 2 at Tuesday Throwdowns #6 led by Froslass and Scovillain. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "Tuesday Throwdowns #6",
  "puesto": 2,
  "resultado": "Puesto 2 de 24 (5-3)",
- "equipo": "Froslass\n\nScovillain\n\nWhimsicott\n\nBasculegion\n\nSneasler\n\nRegidrago"
+ "equipo": "Froslass @ Froslassite\nAbility: Cursed Body\nTimid Nature\n- Blizzard\n- Shadow Ball\n- Aurora Veil\n- Protect\n\nScovillain @ Scovillainite\nAbility: Chlorophyll\nBold Nature\n- Overheat\n- Giga Drain\n- Rage Powder\n- Protect\n\nWhimsicott @ Focus Sash\nAbility: Prankster\nTimid Nature\n- Moonblast\n- Tailwind\n- Encore\n- Protect\n\nBasculegion @ Choice Band\nAbility: Adaptability\nJolly Nature\n- Wave Crash\n- Flip Turn\n- Aqua Jet\n- Last Respects\n\nSneasler @ White Herb\nAbility: Unburden\nAdamant Nature\n- Fake Out\n- Dire Claw\n- Close Combat\n- Rock Tomb\n\nRegidrago @ Dragon Fang\nAbility: Dragon's Maw\nTimid Nature\n- Dragon Energy\n- Draco Meteor\n- Earth Power\n- Protect"
 },
 {
  "id": "darxzy-tuesday-throwdowns-6-20261223",
@@ -13267,22 +12997,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "darxzy",
  "fuente": "Puesto 3 de 24 en Tuesday Throwdowns #6",
- "enlace": "https://play.limitlesstcg.com/tournament/6b283612d5f70d6bd1a1d347/standings",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b283612d5f70d6bd1a1d347/player/darxzy/teamlist",
  "pais": "Países Bajos",
  "fecha": "2026-12-23",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de darxzy, puesto 3 en Tuesday Throwdowns #6 con Toxapex y Sylveon delante en la lista. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "darxzy's team, 3 at Tuesday Throwdowns #6 led by Toxapex and Sylveon. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de darxzy, puesto 3 en Tuesday Throwdowns #6 con Toxapex y Sylveon delante en la lista. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "darxzy's team, 3 at Tuesday Throwdowns #6 led by Toxapex and Sylveon. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "Tuesday Throwdowns #6",
  "puesto": 3,
  "resultado": "Puesto 3 de 24 (5-2)",
- "equipo": "Toxapex\n\nSylveon\n\nGarchomp\n\nIncineroar\n\nVenusaur\n\nCharizard"
+ "equipo": "Toxapex @ Leftovers\nAbility: Regenerator\nRelaxed Nature\n- Baneful Bunker\n- Wide Guard\n- Toxic\n- Infestation\n\nSylveon @ Fairy Feather\nAbility: Pixilate\nModest Nature\n- Detect\n- Yawn\n- Hyper Voice\n- Quick Attack\n\nGarchomp @ Choice Scarf\nAbility: Rough Skin\nAdamant Nature\n- Dragon Claw\n- Earthquake\n- Stomping Tantrum\n- Rock Slide\n\nIncineroar @ Sitrus Berry\nAbility: Intimidate\nImpish Nature\n- Fake Out\n- Parting Shot\n- Flare Blitz\n- Throat Chop\n\nVenusaur @ Life Orb\nAbility: Chlorophyll\nModest Nature\n- Protect\n- Leaf Storm\n- Sludge Bomb\n- Earth Power\n\nCharizard @ Charizardite Y\nAbility: Blaze\nModest Nature\n- Heat Wave\n- Weather Ball\n- Scorching Sands\n- Protect"
 },
 {
  "id": "blazekick-pomelo-late-night-practice-m-d-20261223",
@@ -13291,22 +13021,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "BlazeKick",
  "fuente": "Puesto 3 de 24 en Pomelo Late Night Practice (M-D)",
- "enlace": "https://play.limitlesstcg.com/tournament/6b2a35eeef9304f9b97ab4e4/standings",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b2a35eeef9304f9b97ab4e4/player/blazekick/teamlist",
  "pais": "Canadá",
  "fecha": "2026-12-23",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de BlazeKick, puesto 3 en Pomelo Late Night Practice (M-D) con Whimsicott y Staraptor delante en la lista. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "BlazeKick's team, 3 at Pomelo Late Night Practice (M-D) led by Whimsicott and Staraptor. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de BlazeKick, puesto 3 en Pomelo Late Night Practice (M-D) con Whimsicott y Staraptor delante en la lista. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "BlazeKick's team, 3 at Pomelo Late Night Practice (M-D) led by Whimsicott and Staraptor. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "Pomelo Late Night Practice (M-D)",
  "puesto": 3,
  "resultado": "Puesto 3 de 24 (4-3)",
- "equipo": "Whimsicott\n\nStaraptor\n\nMetagross\n\nHeatran\n\nRegidrago\n\nIndeedee"
+ "equipo": "Whimsicott @ Focus Sash\nAbility: Prankster\nTimid Nature\n- Tailwind\n- Tickle\n- Moonblast\n- Protect\n\nStaraptor @ Staraptite\nAbility: Intimidate\nJolly Nature\n- Protect\n- Roost\n- Close Combat\n- Brave Bird\n\nMetagross @ Metagrossite\nAbility: Tough Claws\nJolly Nature\n- Protect\n- Psychic Fangs\n- Stomping Tantrum\n- Ice Punch\n\nHeatran @ Shuca Berry\nAbility: Flash Fire\nModest Nature\n- Protect\n- Earth Power\n- Heavy Slam\n- Heat Wave\n\nRegidrago @ Choice Specs\nAbility: Dragon's Maw\nTimid Nature\n- Draco Meteor\n- Dragon Energy\n- Earth Power\n- Ancient Power\n\nIndeedee @ Choice Scarf\nAbility: Psychic Surge\nModest Nature\n- Trick\n- Expanding Force\n- Shadow Ball\n- Trick Room"
 },
 {
  "id": "pomelo-pomelo-late-night-practice-m-d-20261223",
@@ -13315,22 +13045,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "Pomelo",
  "fuente": "Puesto 4 de 24 en Pomelo Late Night Practice (M-D)",
- "enlace": "https://play.limitlesstcg.com/tournament/6b2a35eeef9304f9b97ab4e4/standings",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b2a35eeef9304f9b97ab4e4/player/pomelo/teamlist",
  "pais": "China",
  "fecha": "2026-12-23",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de Pomelo, puesto 4 en Pomelo Late Night Practice (M-D) con Primarina y Whimsicott delante en la lista. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "Pomelo's team, 4 at Pomelo Late Night Practice (M-D) led by Primarina and Whimsicott. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de Pomelo, puesto 4 en Pomelo Late Night Practice (M-D) con Primarina y Whimsicott delante en la lista. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "Pomelo's team, 4 at Pomelo Late Night Practice (M-D) led by Primarina and Whimsicott. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "Pomelo Late Night Practice (M-D)",
  "puesto": 4,
  "resultado": "Puesto 4 de 24 (4-3)",
- "equipo": "Primarina\n\nWhimsicott\n\nSneasler\n\nRillaboom\n\nRaichu\n\nHeatran"
+ "equipo": "Primarina @ Sitrus Berry\nAbility: Liquid Voice\nModest Nature\n- Hyper Voice\n- Moonblast\n- Protect\n- Haze\n\nWhimsicott @ Focus Sash\nAbility: Prankster\nTimid Nature\n- Tailwind\n- Moonblast\n- Encore\n- Protect\n\nSneasler @ Grassy Seed\nAbility: Unburden\nAdamant Nature\n- Acrobatics\n- Gunk Shot\n- Close Combat\n- Protect\n\nRillaboom @ Assault Vest\nAbility: Grassy Surge\nAdamant Nature\n- Wood Hammer\n- Fake Out\n- Grassy Glide\n- High Horsepower\n\nRaichu @ Raichunite Y\nAbility: Lightning Rod\nTimid Nature\n- Fake Out\n- Zap Cannon\n- Focus Blast\n- Protect\n\nHeatran @ Shuca Berry\nAbility: Flash Fire\nModest Nature\n- Earth Power\n- Heat Wave\n- Flash Cannon\n- Protect"
 },
 {
  "id": "krewchris-heroictitan-battle-arena-20261223",
@@ -13339,22 +13069,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "KrewChris",
  "fuente": "Puesto 2 de 15 en HeroicTitan Battle Arena",
- "enlace": "https://play.limitlesstcg.com/tournament/6b2887b2d5f70d6bd1a1d86d/standings",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b2887b2d5f70d6bd1a1d86d/player/krewchris/teamlist",
  "pais": "Estados Unidos",
  "fecha": "2026-12-23",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de KrewChris, puesto 2 en HeroicTitan Battle Arena con Excadrill y Tyranitar delante en la lista. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "KrewChris's team, 2 at HeroicTitan Battle Arena led by Excadrill and Tyranitar. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de KrewChris, puesto 2 en HeroicTitan Battle Arena con Excadrill y Tyranitar delante en la lista. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "KrewChris's team, 2 at HeroicTitan Battle Arena led by Excadrill and Tyranitar. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "HeroicTitan Battle Arena",
  "puesto": 2,
  "resultado": "Puesto 2 de 15 (4-2)",
- "equipo": "Excadrill\n\nTyranitar\n\nSylveon\n\nStaraptor\n\nDragapult\n\nFarigiraf"
+ "equipo": "Excadrill @ Focus Sash\nAbility: Sand Rush\nAdamant Nature\n- High Horsepower\n- Rock Slide\n- Iron Head\n- Protect\n\nTyranitar @ Assault Vest\nAbility: Sand Stream\nAdamant Nature\n- Rock Slide\n- Knock Off\n- Ice Punch\n- Low Kick\n\nSylveon @ Choice Specs\nAbility: Pixilate\nQuiet Nature\n- Hyper Voice\n- Moonblast\n- Dazzling Gleam\n- Quick Attack\n\nStaraptor @ Staraptite\nAbility: Intimidate\nJolly Nature\n- Close Combat\n- Brave Bird\n- Roost\n- Protect\n\nDragapult @ Life Orb\nAbility: Clear Body\nModest Nature\n- Shadow Ball\n- Draco Meteor\n- Will-O-Wisp\n- Protect\n\nFarigiraf @ Sitrus Berry\nAbility: Armor Tail\nSassy Nature\n- Psychic\n- Helping Hand\n- Protect\n- Trick Room"
 },
 {
  "id": "sortikun-heroictitan-battle-arena-20261223",
@@ -13363,22 +13093,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "Sortikun",
  "fuente": "Puesto 3 de 15 en HeroicTitan Battle Arena",
- "enlace": "https://play.limitlesstcg.com/tournament/6b2887b2d5f70d6bd1a1d86d/standings",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b2887b2d5f70d6bd1a1d86d/player/sortikun/teamlist",
  "pais": "Argentina",
  "fecha": "2026-12-23",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de Sortikun, puesto 3 en HeroicTitan Battle Arena con Dragonite y Basculegion delante en la lista. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "Sortikun's team, 3 at HeroicTitan Battle Arena led by Dragonite and Basculegion. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de Sortikun, puesto 3 en HeroicTitan Battle Arena con Dragonite y Basculegion delante en la lista. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "Sortikun's team, 3 at HeroicTitan Battle Arena led by Dragonite and Basculegion. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "HeroicTitan Battle Arena",
  "puesto": 3,
  "resultado": "Puesto 3 de 15 (4-1)",
- "equipo": "Dragonite\n\nBasculegion\n\nSneasler\n\nKingambit\n\nDelphox\n\nRillaboom"
+ "equipo": "Dragonite @ Dragoninite\nAbility: Inner Focus\nModest Nature\n- Dragon Pulse\n- Heat Wave\n- Tailwind\n- Protect\n\nBasculegion @ Focus Sash\nAbility: Adaptability\nAdamant Nature\n- Wave Crash\n- Last Respects\n- Aqua Jet\n- Protect\n\nSneasler @ Grassy Seed\nAbility: Unburden\nAdamant Nature\n- Close Combat\n- Dire Claw\n- Fake Out\n- Protect\n\nKingambit @ Chople Berry\nAbility: Defiant\nAdamant Nature\n- Sucker Punch\n- Low Kick\n- Kowtow Cleave\n- Iron Head\n\nDelphox @ Delphoxite\nAbility: Blaze\nTimid Nature\n- Protect\n- Heat Wave\n- Nasty Plot\n- Psychic\n\nRillaboom @ Life Orb\nAbility: Grassy Surge\nAdamant Nature\n- Wood Hammer\n- Fake Out\n- Grassy Glide\n- High Horsepower"
 },
 {
  "id": "jaccvgc-heroictitan-battle-arena-20261223",
@@ -13387,22 +13117,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "JaccVGC",
  "fuente": "Puesto 4 de 15 en HeroicTitan Battle Arena",
- "enlace": "https://play.limitlesstcg.com/tournament/6b2887b2d5f70d6bd1a1d86d/standings",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b2887b2d5f70d6bd1a1d86d/player/jaccvgc/teamlist",
  "pais": "",
  "fecha": "2026-12-23",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de JaccVGC, puesto 4 en HeroicTitan Battle Arena con Froslass y Heatran delante en la lista. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "JaccVGC's team, 4 at HeroicTitan Battle Arena led by Froslass and Heatran. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de JaccVGC, puesto 4 en HeroicTitan Battle Arena con Froslass y Heatran delante en la lista. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "JaccVGC's team, 4 at HeroicTitan Battle Arena led by Froslass and Heatran. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "HeroicTitan Battle Arena",
  "puesto": 4,
  "resultado": "Puesto 4 de 15 (3-2)",
- "equipo": "Froslass\n\nHeatran\n\nRegidrago\n\nRillaboom\n\nWhimsicott\n\nSneasler"
+ "equipo": "Froslass @ Froslassite\nAbility: Cursed Body\nTimid Nature\n- Blizzard\n- Aurora Veil\n- Shadow Ball\n- Protect\n\nHeatran @ Shuca Berry\nAbility: Flash Fire\nTimid Nature\n- Heat Wave\n- Substitute\n- Earth Power\n- Protect\n\nRegidrago @ Life Orb\nAbility: Dragon's Maw\nTimid Nature\n- Dragon Energy\n- Draco Meteor\n- Earth Power\n- Protect\n\nRillaboom @ Assault Vest\nAbility: Grassy Surge\nAdamant Nature\n- Fake Out\n- Wood Hammer\n- Grassy Glide\n- High Horsepower\n\nWhimsicott @ Focus Sash\nAbility: Prankster\nTimid Nature\n- Tailwind\n- Moonblast\n- Encore\n- Protect\n\nSneasler @ Grassy Seed\nAbility: Unburden\nAdamant Nature\n- Dire Claw\n- Close Combat\n- Acrobatics\n- Protect"
 }
 );
 
@@ -13415,22 +13145,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "Lait",
  "fuente": "Puesto 2 de 118 en Alpensee Tour #89",
- "enlace": "https://crob.at/es/tournaments/alpensee-tour-reg-m-d-89-c94ce8cc",
+ "enlace": "https://play.limitlesstcg.com/tournament/6afff40aada8eea1c94ce8cc/player/lait/teamlist",
  "pais": "Italia",
  "fecha": "2026-12-23",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de Lait, puesto 2 en Alpensee Tour #89 con Charizard y Dragapult delante en la lista. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "Lait's team, 2 at Alpensee Tour #89 led by Charizard and Dragapult. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de Lait, puesto 2 en Alpensee Tour #89 con Charizard y Dragapult delante en la lista. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "Lait's team, 2 at Alpensee Tour #89 led by Charizard and Dragapult. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "Alpensee Tour #89",
  "puesto": 2,
  "resultado": "Puesto 2 de 118 (9-3)",
- "equipo": "Charizard\n\nDragapult\n\nSneasler\n\nBasculegion\n\nRillaboom\n\nKingambit"
+ "equipo": "Charizard @ Charizardite Y\nAbility: Blaze\nModest Nature\n- Heat Wave\n- Solar Beam\n- Scorching Sands\n- Protect\n\nDragapult @ Choice Band\nAbility: Clear Body\nAdamant Nature\n- Dragon Darts\n- Dragon Claw\n- Phantom Force\n- U-turn\n\nSneasler @ White Herb\nAbility: Unburden\nAdamant Nature\n- Fake Out\n- Close Combat\n- Gunk Shot\n- Protect\n\nBasculegion @ Choice Scarf\nAbility: Swift Swim\nJolly Nature\n- Wave Crash\n- Last Respects\n- Aqua Jet\n- Flip Turn\n\nRillaboom @ Assault Vest\nAbility: Grassy Surge\nAdamant Nature\n- Fake Out\n- Wood Hammer\n- Grassy Glide\n- High Horsepower\n\nKingambit @ Black Glasses\nAbility: Defiant\nAdamant Nature\n- Kowtow Cleave\n- Sucker Punch\n- Low Kick\n- Protect"
 },
 {
  "id": "thacrow-alpensee-tour-89-20261224",
@@ -13439,22 +13169,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "Thacrow",
  "fuente": "Puesto 3 de 118 en Alpensee Tour #89",
- "enlace": "https://crob.at/es/tournaments/alpensee-tour-reg-m-d-89-c94ce8cc",
+ "enlace": "https://play.limitlesstcg.com/tournament/6afff40aada8eea1c94ce8cc/player/thacrow/teamlist",
  "pais": "Brasil",
  "fecha": "2026-12-23",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de Thacrow, puesto 3 en Alpensee Tour #89 con Volcarona y Salamence delante en la lista. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "Thacrow's team, 3 at Alpensee Tour #89 led by Volcarona and Salamence. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de Thacrow, puesto 3 en Alpensee Tour #89 con Volcarona y Salamence delante en la lista. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "Thacrow's team, 3 at Alpensee Tour #89 led by Volcarona and Salamence. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "Alpensee Tour #89",
  "puesto": 3,
  "resultado": "Puesto 3 de 118 (8-3)",
- "equipo": "Volcarona\n\nSalamence\n\nKingambit\n\nBasculegion\n\nSneasler\n\nRegieleki"
+ "equipo": "Volcarona @ Sitrus Berry\nAbility: Flame Body\nTimid Nature\n- Fiery Dance\n- Struggle Bug\n- Rage Powder\n- Quiver Dance\n\nSalamence @ Salamencite\nAbility: Intimidate\nModest Nature\n- Hyper Voice\n- Draco Meteor\n- Tailwind\n- Protect\n\nKingambit @ Black Glasses\nAbility: Defiant\nAdamant Nature\n- Kowtow Cleave\n- Sucker Punch\n- Swords Dance\n- Protect\n\nBasculegion @ Assault Vest\nAbility: Adaptability\nAdamant Nature\n- Wave Crash\n- Last Respects\n- Aqua Jet\n- Phantom Force\n\nSneasler @ White Herb\nAbility: Unburden\nAdamant Nature\n- Close Combat\n- Gunk Shot\n- Fake Out\n- Protect\n\nRegieleki @ Focus Sash\nAbility: Transistor\nModest Nature\n- Electroweb\n- Thunderbolt\n- Volt Switch\n- Protect"
 },
 {
  "id": "codeanish19-alpensee-tour-89-20261224",
@@ -13463,22 +13193,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "Codeanish19",
  "fuente": "Puesto 4 de 118 en Alpensee Tour #89",
- "enlace": "https://crob.at/es/tournaments/alpensee-tour-reg-m-d-89-c94ce8cc",
+ "enlace": "https://play.limitlesstcg.com/tournament/6afff40aada8eea1c94ce8cc/player/codeanish19/teamlist",
  "pais": "Estados Unidos",
  "fecha": "2026-12-23",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de Codeanish19, puesto 4 en Alpensee Tour #89 con Latios y Scovillain delante en la lista. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "Codeanish19's team, 4 at Alpensee Tour #89 led by Latios and Scovillain. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de Codeanish19, puesto 4 en Alpensee Tour #89 con Latios y Scovillain delante en la lista. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "Codeanish19's team, 4 at Alpensee Tour #89 led by Latios and Scovillain. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "Alpensee Tour #89",
  "puesto": 4,
  "resultado": "Puesto 4 de 118 (8-3)",
- "equipo": "Latios\n\nScovillain\n\nPrimarina\n\nExcadrill\n\nTyranitar\n\nSneasler"
+ "equipo": "Latios @ Choice Scarf\nAbility: Levitate\nModest Nature\n- Draco Meteor\n- Luster Purge\n- Icy Wind\n- Trick\n\nScovillain @ Scovillainite\nAbility: Moody\nBold Nature\n- Overheat\n- Giga Drain\n- Rage Powder\n- Protect\n\nPrimarina @ Leftovers\nAbility: Liquid Voice\nModest Nature\n- Hyper Voice\n- Moonblast\n- Calm Mind\n- Protect\n\nExcadrill @ Focus Sash\nAbility: Sand Rush\nAdamant Nature\n- Iron Head\n- High Horsepower\n- Rock Slide\n- Protect\n\nTyranitar @ Tyranitarite\nAbility: Sand Stream\nJolly Nature\n- Rock Slide\n- Knock Off\n- Dragon Dance\n- Protect\n\nSneasler @ White Herb\nAbility: Unburden\nAdamant Nature\n- Close Combat\n- Fake Out\n- Gunk Shot\n- Protect"
 },
 {
  "id": "katiclus-alpensee-tour-89-20261224",
@@ -13487,22 +13217,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "Katiclus",
  "fuente": "Puesto 5 de 118 en Alpensee Tour #89",
- "enlace": "https://crob.at/es/tournaments/alpensee-tour-reg-m-d-89-c94ce8cc",
+ "enlace": "https://play.limitlesstcg.com/tournament/6afff40aada8eea1c94ce8cc/player/katiclus/teamlist",
  "pais": "Alemania",
  "fecha": "2026-12-23",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de Katiclus, puesto 5 en Alpensee Tour #89 con Sneasler y Incineroar delante en la lista. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "Katiclus's team, 5 at Alpensee Tour #89 led by Sneasler and Incineroar. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de Katiclus, puesto 5 en Alpensee Tour #89 con Sneasler y Incineroar delante en la lista. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "Katiclus's team, 5 at Alpensee Tour #89 led by Sneasler and Incineroar. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "Alpensee Tour #89",
  "puesto": 5,
  "resultado": "Puesto 5 de 118 (7-3)",
- "equipo": "Sneasler\n\nIncineroar\n\nSinistcha\n\nTatsugiri\n\nKingambit\n\nDelphox"
+ "equipo": "Sneasler @ Focus Sash\nAbility: Poison Touch\nJolly Nature\n- Dire Claw\n- Close Combat\n- Quick Guard\n- Fake Out\n\nIncineroar @ Sitrus Berry\nAbility: Intimidate\nCareful Nature\n- Fake Out\n- Flare Blitz\n- Throat Chop\n- Parting Shot\n\nSinistcha @ Colbur Berry\nAbility: Hospitality\nBold Nature\n- Matcha Gotcha\n- Rage Powder\n- Trick Room\n- Protect\n\nTatsugiri @ Tatsugirinite\nAbility: Storm Drain\nModest Nature\n- Dragon Pulse\n- Muddy Water\n- Nasty Plot\n- Protect\n\nKingambit @ Life Orb\nAbility: Defiant\nAdamant Nature\n- Kowtow Cleave\n- Sucker Punch\n- Swords Dance\n- Protect\n\nDelphox @ Delphoxite\nAbility: Blaze\nTimid Nature\n- Heat Wave\n- Psychic\n- Nasty Plot\n- Protect"
 },
 {
  "id": "meriwis-alpensee-tour-89-20261224",
@@ -13511,22 +13241,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "Meriwis",
  "fuente": "Puesto 8 de 118 en Alpensee Tour #89",
- "enlace": "https://crob.at/es/tournaments/alpensee-tour-reg-m-d-89-c94ce8cc",
+ "enlace": "https://play.limitlesstcg.com/tournament/6afff40aada8eea1c94ce8cc/player/meriwis/teamlist",
  "pais": "Chile",
  "fecha": "2026-12-23",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de Meriwis, puesto 8 en Alpensee Tour #89 con Venusaur y Grimmsnarl delante en la lista. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "Meriwis's team, 8 at Alpensee Tour #89 led by Venusaur and Grimmsnarl. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de Meriwis, puesto 8 en Alpensee Tour #89 con Venusaur y Grimmsnarl delante en la lista. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "Meriwis's team, 8 at Alpensee Tour #89 led by Venusaur and Grimmsnarl. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "Alpensee Tour #89",
  "puesto": 8,
  "resultado": "Puesto 8 de 118 (7-3)",
- "equipo": "Venusaur\n\nGrimmsnarl\n\nArchaludon\n\nPelipper\n\nDondozo\n\nTatsugiri"
+ "equipo": "Venusaur @ Venusaurite\nAbility: Chlorophyll\nModest Nature\n- Sludge Bomb\n- Earth Power\n- Giga Drain\n- Protect\n\nGrimmsnarl @ Light Clay\nAbility: Prankster\nCareful Nature\n- Spirit Break\n- Reflect\n- Parting Shot\n- Light Screen\n\nArchaludon @ Assault Vest\nAbility: Stamina\nModest Nature\n- Electro Shot\n- Aura Sphere\n- Snarl\n- Dragon Pulse\n\nPelipper @ Sitrus Berry\nAbility: Drizzle\nBold Nature\n- Weather Ball\n- Tailwind\n- Hurricane\n- Wide Guard\n\nDondozo @ Leftovers\nAbility: Unaware\nAdamant Nature\n- Wave Crash\n- Body Press\n- Order Up\n- Protect\n\nTatsugiri @ Tatsugirinite\nAbility: Commander\nTimid Nature\n- Muddy Water\n- Draco Meteor\n- Icy Wind\n- Protect"
 },
 {
  "id": "failure-toxic-glory-of-champions-4-20261224",
@@ -13535,22 +13265,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "Failure_toxic",
  "fuente": "Puesto 5 de 97 en GLORY OF CHAMPIONS #4",
- "enlace": "https://crob.at/es/tournaments/glory-of-champions-4-regulation-m-d-6366be01",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b240ad7d3a8bbad6366be01/player/failure_toxic/teamlist",
  "pais": "Portugal",
  "fecha": "2026-12-23",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de Failure_toxic, puesto 5 en GLORY OF CHAMPIONS #4 con Delphox y Tatsugiri delante en la lista. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "Failure_toxic's team, 5 at GLORY OF CHAMPIONS #4 led by Delphox and Tatsugiri. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de Failure_toxic, puesto 5 en GLORY OF CHAMPIONS #4 con Delphox y Tatsugiri delante en la lista. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "Failure_toxic's team, 5 at GLORY OF CHAMPIONS #4 led by Delphox and Tatsugiri. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "GLORY OF CHAMPIONS #4",
  "puesto": 5,
  "resultado": "Puesto 5 de 97 (8-2)",
- "equipo": "Delphox\n\nTatsugiri\n\nClefable\n\nIncineroar\n\nSneasler\n\nKingambit"
+ "equipo": "Delphox @ Delphoxite\nAbility: Magician\nTimid Nature\n- Heat Wave\n- Nasty Plot\n- Psychic\n- Protect\n\nTatsugiri @ Tatsugirinite\nAbility: Storm Drain\nModest Nature\n- Dragon Pulse\n- Icy Wind\n- Muddy Water\n- Protect\n\nClefable @ Sitrus Berry\nAbility: Unaware\nModest Nature\n- Moonblast\n- Thunderbolt\n- Follow Me\n- Protect\n\nIncineroar @ Bright Powder\nAbility: Intimidate\nCareful Nature\n- Fake Out\n- Flare Blitz\n- Darkest Lariat\n- Parting Shot\n\nSneasler @ White Herb\nAbility: Unburden\nJolly Nature\n- Fake Out\n- Close Combat\n- Dire Claw\n- Protect\n\nKingambit @ Life Orb\nAbility: Defiant\nAdamant Nature\n- Sucker Punch\n- Protect\n- Swords Dance\n- Kowtow Cleave"
 },
 {
  "id": "wb-vg-sitrus-series-x-uspa-2027-88-20261224",
@@ -13655,22 +13385,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "Henves",
  "fuente": "Puesto 1 de 42 en Off Meta Fight Club #16",
- "enlace": "https://play.limitlesstcg.com/tournament/6b2868dd688eccc4e903e960/details",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b2868dd688eccc4e903e960/player/henves/teamlist",
  "pais": "",
  "fecha": "2026-12-24",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de Henves, puesto 1 en Off Meta Fight Club #16 con Lopunny y Hippowdon delante en la lista. Torneo con formato restringido: máximo 2 Pokémon de los más usados por equipo, no es M-D normal. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "Henves's team, 1 at Off Meta Fight Club #16 led by Lopunny and Hippowdon. Restricted format: at most 2 of the most used Pokémon per team. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de Henves, puesto 1 en Off Meta Fight Club #16 con Lopunny y Hippowdon delante en la lista. Torneo con formato restringido: máximo 2 Pokémon de los más usados por equipo, no es M-D normal. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "Henves's team, 1 at Off Meta Fight Club #16 led by Lopunny and Hippowdon. Restricted format: at most 2 of the most used Pokémon per team. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "Off Meta Fight Club #16",
  "puesto": 1,
  "resultado": "Puesto 1 de 42 (7-1)",
- "equipo": "Lopunny\n\nHippowdon\n\nArcanine\n\nHydreigon\n\nToxapex\n\nAzumarill"
+ "equipo": "Lopunny @ Lopunnite\nAbility: Cute Charm\nJolly Nature\n- Close Combat\n- Giga Impact\n- Fake Out\n- Protect\n\nHippowdon @ Sitrus Berry\nAbility: Sand Stream\nCareful Nature\n- High Horsepower\n- Stone Edge\n- Yawn\n- Protect\n\nArcanine @ Choice Band\nAbility: Intimidate\nAdamant Nature\n- Flare Blitz\n- Close Combat\n- Wild Charge\n- Extreme Speed\n\nHydreigon @ Focus Sash\nAbility: Levitate\nModest Nature\n- Draco Meteor\n- Dark Pulse\n- Tailwind\n- Protect\n\nToxapex @ Leftovers\nAbility: Regenerator\nBold Nature\n- Infestation\n- Toxic\n- Wide Guard\n- Baneful Bunker\n\nAzumarill @ Life Orb\nAbility: Huge Power\nAdamant Nature\n- Liquidation\n- Play Rough\n- Aqua Jet\n- Protect"
 },
 {
  "id": "knz-off-meta-fight-club-16-20261224",
@@ -13679,22 +13409,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "knz",
  "fuente": "Puesto 2 de 42 en Off Meta Fight Club #16",
- "enlace": "https://play.limitlesstcg.com/tournament/6b2868dd688eccc4e903e960/details",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b2868dd688eccc4e903e960/player/knz/teamlist",
  "pais": "",
  "fecha": "2026-12-24",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de knz, puesto 2 en Off Meta Fight Club #16 con Golurk y Dragalge delante en la lista. Torneo con formato restringido: máximo 2 Pokémon de los más usados por equipo, no es M-D normal. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "knz's team, 2 at Off Meta Fight Club #16 led by Golurk and Dragalge. Restricted format: at most 2 of the most used Pokémon per team. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de knz, puesto 2 en Off Meta Fight Club #16 con Golurk y Dragalge delante en la lista. Torneo con formato restringido: máximo 2 Pokémon de los más usados por equipo, no es M-D normal. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "knz's team, 2 at Off Meta Fight Club #16 led by Golurk and Dragalge. Restricted format: at most 2 of the most used Pokémon per team. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "Off Meta Fight Club #16",
  "puesto": 2,
  "resultado": "Puesto 2 de 42 (6-2)",
- "equipo": "Golurk\n\nDragalge\n\nKingambit\n\nScovillain\n\nFarigiraf\n\nBlastoise"
+ "equipo": "Golurk @ Life Orb\nAbility: Iron Fist\nAdamant Nature\n- Protect\n- Headlong Rush\n- Poltergeist\n- Ice Punch\n\nDragalge @ Choice Specs\nAbility: Adaptability\nQuiet Nature\n- Draco Meteor\n- Dragon Pulse\n- Sludge Bomb\n- Sludge Wave\n\nKingambit @ Black Glasses\nAbility: Defiant\nAdamant Nature\n- Protect\n- Sucker Punch\n- Kowtow Cleave\n- Swords Dance\n\nScovillain @ Scovillainite\nAbility: Moody\nBold Nature\n- Protect\n- Rage Powder\n- Overheat\n- Giga Drain\n\nFarigiraf @ Sitrus Berry\nAbility: Armor Tail\nRelaxed Nature\n- Protect\n- Helping Hand\n- Psychic\n- Trick Room\n\nBlastoise @ Blastoisinite\nAbility: Rain Dish\nQuiet Nature\n- Fake Out\n- Aura Sphere\n- Dark Pulse\n- Water Spout"
 },
 {
  "id": "ronak-off-meta-fight-club-16-20261224",
@@ -13703,22 +13433,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "Ronak",
  "fuente": "Puesto 3 de 42 en Off Meta Fight Club #16",
- "enlace": "https://play.limitlesstcg.com/tournament/6b2868dd688eccc4e903e960/details",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b2868dd688eccc4e903e960/player/ronak/teamlist",
  "pais": "",
  "fecha": "2026-12-24",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de Ronak, puesto 3 en Off Meta Fight Club #16 con Sceptile y Jolteon delante en la lista. Torneo con formato restringido: máximo 2 Pokémon de los más usados por equipo, no es M-D normal. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "Ronak's team, 3 at Off Meta Fight Club #16 led by Sceptile and Jolteon. Restricted format: at most 2 of the most used Pokémon per team. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de Ronak, puesto 3 en Off Meta Fight Club #16 con Sceptile y Jolteon delante en la lista. Torneo con formato restringido: máximo 2 Pokémon de los más usados por equipo, no es M-D normal. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "Ronak's team, 3 at Off Meta Fight Club #16 led by Sceptile and Jolteon. Restricted format: at most 2 of the most used Pokémon per team. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "Off Meta Fight Club #16",
  "puesto": 3,
  "resultado": "Puesto 3 de 42 (5-2)",
- "equipo": "Sceptile\n\nJolteon\n\nBasculegion\n\nSylveon\n\nHawlucha\n\nSnorlax"
+ "equipo": "Sceptile @ Sceptilite\nAbility: Overgrow\nModest Nature\n- Detect\n- Dragon Pulse\n- Energy Ball\n- Earth Power\n\nJolteon @ Focus Sash\nAbility: Volt Absorb\nTimid Nature\n- Yawn\n- Discharge\n- Electroweb\n- Detect\n\nBasculegion @ Choice Scarf\nAbility: Adaptability\nJolly Nature\n- Wave Crash\n- Last Respects\n- Aqua Jet\n- Flip Turn\n\nSylveon @ Fairy Feather\nAbility: Pixilate\nModest Nature\n- Calm Mind\n- Hyper Voice\n- Hyper Beam\n- Detect\n\nHawlucha @ Hawluchanite\nAbility: Mold Breaker\nJolly Nature\n- Detect\n- Entrainment\n- Close Combat\n- Brave Bird\n\nSnorlax @ Leftovers\nAbility: Thick Fat\nRelaxed Nature\n- Body Press\n- Fissure\n- Stockpile\n- Protect"
 },
 {
  "id": "shaikhvgc786-off-meta-fight-club-16-20261224",
@@ -13727,22 +13457,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "shaikhvgc786",
  "fuente": "Puesto 4 de 42 en Off Meta Fight Club #16",
- "enlace": "https://play.limitlesstcg.com/tournament/6b2868dd688eccc4e903e960/details",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b2868dd688eccc4e903e960/player/shaikhvgc786/teamlist",
  "pais": "",
  "fecha": "2026-12-24",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de shaikhvgc786, puesto 4 en Off Meta Fight Club #16 con Rillaboom y Incineroar delante en la lista. Torneo con formato restringido: máximo 2 Pokémon de los más usados por equipo, no es M-D normal. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "shaikhvgc786's team, 4 at Off Meta Fight Club #16 led by Rillaboom and Incineroar. Restricted format: at most 2 of the most used Pokémon per team. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de shaikhvgc786, puesto 4 en Off Meta Fight Club #16 con Rillaboom y Incineroar delante en la lista. Torneo con formato restringido: máximo 2 Pokémon de los más usados por equipo, no es M-D normal. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "shaikhvgc786's team, 4 at Off Meta Fight Club #16 led by Rillaboom and Incineroar. Restricted format: at most 2 of the most used Pokémon per team. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "Off Meta Fight Club #16",
  "puesto": 4,
  "resultado": "Puesto 4 de 42 (5-2)",
- "equipo": "Rillaboom\n\nIncineroar\n\nAzumarill\n\nVivillon\n\nAbsol\n\nSirfetch'd"
+ "equipo": "Rillaboom @ Assault Vest\nAbility: Grassy Surge\nAdamant Nature\n- Fake Out\n- Grassy Glide\n- Wood Hammer\n- High Horsepower\n\nIncineroar @ Leftovers\nAbility: Intimidate\nCareful Nature\n- Fake Out\n- Parting Shot\n- Helping Hand\n- Flare Blitz\n\nAzumarill @ Sitrus Berry\nAbility: Huge Power\nAdamant Nature\n- Belly Drum\n- Aqua Jet\n- Play Rough\n- Protect\n\nVivillon @ Focus Sash\nAbility: Compound Eyes\nTimid Nature\n- Sleep Powder\n- Hurricane\n- Rage Powder\n- Protect\n\nAbsol @ Absolite Z\nAbility: Super Luck\nJolly Nature\n- Night Slash\n- Taunt\n- Psycho Cut\n- Protect\n\nSirfetch'd @ Leek\nAbility: Scrappy\nAdamant Nature\n- Meteor Assault\n- Close Combat\n- Detect\n- Grassy Glide"
 },
 {
  "id": "gaergaeaf-off-meta-fight-club-16-20261224",
@@ -13751,22 +13481,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "gaergaeaf",
  "fuente": "Puesto 5 de 42 en Off Meta Fight Club #16",
- "enlace": "https://play.limitlesstcg.com/tournament/6b2868dd688eccc4e903e960/details",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b2868dd688eccc4e903e960/player/gaergaeaf/teamlist",
  "pais": "",
  "fecha": "2026-12-24",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de gaergaeaf, puesto 5 en Off Meta Fight Club #16 con Scovillain y Scolipede delante en la lista. Torneo con formato restringido: máximo 2 Pokémon de los más usados por equipo, no es M-D normal. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "gaergaeaf's team, 5 at Off Meta Fight Club #16 led by Scovillain and Scolipede. Restricted format: at most 2 of the most used Pokémon per team. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de gaergaeaf, puesto 5 en Off Meta Fight Club #16 con Scovillain y Scolipede delante en la lista. Torneo con formato restringido: máximo 2 Pokémon de los más usados por equipo, no es M-D normal. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "gaergaeaf's team, 5 at Off Meta Fight Club #16 led by Scovillain and Scolipede. Restricted format: at most 2 of the most used Pokémon per team. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "Off Meta Fight Club #16",
  "puesto": 5,
  "resultado": "Puesto 5 de 42 (5-1)",
- "equipo": "Scovillain\n\nScolipede\n\nPelipper\n\nArchaludon\n\nWeavile\n\nHatterene"
+ "equipo": "Scovillain @ Scovillainite\nAbility: Chlorophyll\nBold Nature\n- Overheat\n- Leech Seed\n- Rage Powder\n- Protect\n\nScolipede @ Scolipite\nAbility: Speed Boost\nAdamant Nature\n- Leech Life\n- Poison Jab\n- Rock Slide\n- Protect\n\nPelipper @ Damp Rock\nAbility: Drizzle\nBold Nature\n- Muddy Water\n- Hurricane\n- Tailwind\n- Wide Guard\n\nArchaludon @ Leftovers\nAbility: Stamina\nCalm Nature\n- Electro Shot\n- Flash Cannon\n- Roar\n- Protect\n\nWeavile @ Focus Sash\nAbility: Pickpocket\nJolly Nature\n- Fake Out\n- Icicle Crash\n- Knock Off\n- Protect\n\nHatterene @ Sitrus Berry\nAbility: Magic Bounce\nRelaxed Nature\n- Expanding Force\n- Trick Room\n- Imprison\n- Magic Powder"
 },
 {
  "id": "jengelberg-off-meta-fight-club-16-20261224",
@@ -13775,22 +13505,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "Jengelberg",
  "fuente": "Puesto 6 de 42 en Off Meta Fight Club #16",
- "enlace": "https://play.limitlesstcg.com/tournament/6b2868dd688eccc4e903e960/details",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b2868dd688eccc4e903e960/player/jengelberg/teamlist",
  "pais": "",
  "fecha": "2026-12-24",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de Jengelberg, puesto 6 en Off Meta Fight Club #16 con Jolteon y Sceptile delante en la lista. Torneo con formato restringido: máximo 2 Pokémon de los más usados por equipo, no es M-D normal. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "Jengelberg's team, 6 at Off Meta Fight Club #16 led by Jolteon and Sceptile. Restricted format: at most 2 of the most used Pokémon per team. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de Jengelberg, puesto 6 en Off Meta Fight Club #16 con Jolteon y Sceptile delante en la lista. Torneo con formato restringido: máximo 2 Pokémon de los más usados por equipo, no es M-D normal. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "Jengelberg's team, 6 at Off Meta Fight Club #16 led by Jolteon and Sceptile. Restricted format: at most 2 of the most used Pokémon per team. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "Off Meta Fight Club #16",
  "puesto": 6,
  "resultado": "Puesto 6 de 42 (5-1)",
- "equipo": "Jolteon\n\nSceptile\n\nTinkaton\n\nAzumarill\n\nGarchomp\n\nCharizard"
+ "equipo": "Jolteon @ Focus Sash\nAbility: Volt Absorb\nTimid Nature\n- Electroweb\n- Discharge\n- Thunderbolt\n- Protect\n\nSceptile @ Sceptilite\nAbility: Overgrow\nModest Nature\n- Energy Ball\n- Dragon Pulse\n- Earth Power\n- Protect\n\nTinkaton @ Assault Vest\nAbility: Own Tempo\nAdamant Nature\n- Fake Out\n- Gigaton Hammer\n- Play Rough\n- Knock Off\n\nAzumarill @ Life Orb\nAbility: Huge Power\nAdamant Nature\n- Aqua Jet\n- Liquidation\n- Play Rough\n- Protect\n\nGarchomp @ Choice Scarf\nAbility: Rough Skin\nAdamant Nature\n- Dragon Claw\n- Earthquake\n- Stomping Tantrum\n- Rock Slide\n\nCharizard @ Charizardite Y\nAbility: Blaze\nModest Nature\n- Heat Wave\n- Weather Ball\n- Scorching Sands\n- Protect"
 },
 {
  "id": "monkeyt-off-meta-fight-club-16-20261224",
@@ -13799,22 +13529,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "MonkeyT",
  "fuente": "Puesto 7 de 42 en Off Meta Fight Club #16",
- "enlace": "https://play.limitlesstcg.com/tournament/6b2868dd688eccc4e903e960/details",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b2868dd688eccc4e903e960/player/monkeyt/teamlist",
  "pais": "",
  "fecha": "2026-12-24",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de MonkeyT, puesto 7 en Off Meta Fight Club #16 con Hatterene y Mawile delante en la lista. Torneo con formato restringido: máximo 2 Pokémon de los más usados por equipo, no es M-D normal. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "MonkeyT's team, 7 at Off Meta Fight Club #16 led by Hatterene and Mawile. Restricted format: at most 2 of the most used Pokémon per team. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de MonkeyT, puesto 7 en Off Meta Fight Club #16 con Hatterene y Mawile delante en la lista. Torneo con formato restringido: máximo 2 Pokémon de los más usados por equipo, no es M-D normal. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "MonkeyT's team, 7 at Off Meta Fight Club #16 led by Hatterene and Mawile. Restricted format: at most 2 of the most used Pokémon per team. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "Off Meta Fight Club #16",
  "puesto": 7,
  "resultado": "Puesto 7 de 42 (4-2)",
- "equipo": "Hatterene\n\nMawile\n\nAraquanid\n\nIndeedee\n\nMudsdale\n\nTorkoal"
+ "equipo": "Hatterene @ Life Orb\nAbility: Magic Bounce\nQuiet Nature\n- Dazzling Gleam\n- Expanding Force\n- Trick Room\n- Protect\n\nMawile @ Mawilite\nAbility: Intimidate\nBrave Nature\n- Play Rough\n- Iron Head\n- Rock Slide\n- Protect\n\nAraquanid @ Choice Band\nAbility: Water Bubble\nBrave Nature\n- Liquidation\n- Leech Life\n- Wide Guard\n- Poison Jab\n\nIndeedee @ Colbur Berry\nAbility: Psychic Surge\nRelaxed Nature\n- Follow Me\n- Trick Room\n- Psychic\n- Helping Hand\n\nMudsdale @ Leftovers\nAbility: Stamina\nRelaxed Nature\n- High Horsepower\n- Body Press\n- Iron Defense\n- Protect\n\nTorkoal @ Choice Specs\nAbility: Drought\nQuiet Nature\n- Ancient Power\n- Earth Power\n- Eruption\n- Weather Ball"
 },
 {
  "id": "devintlegend-off-meta-fight-club-16-20261224",
@@ -13823,22 +13553,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "DevinTLegend",
  "fuente": "Puesto 8 de 42 en Off Meta Fight Club #16",
- "enlace": "https://play.limitlesstcg.com/tournament/6b2868dd688eccc4e903e960/details",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b2868dd688eccc4e903e960/player/devintlegend/teamlist",
  "pais": "",
  "fecha": "2026-12-24",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de DevinTLegend, puesto 8 en Off Meta Fight Club #16 con Farigiraf y Drampa delante en la lista. Torneo con formato restringido: máximo 2 Pokémon de los más usados por equipo, no es M-D normal. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "DevinTLegend's team, 8 at Off Meta Fight Club #16 led by Farigiraf and Drampa. Restricted format: at most 2 of the most used Pokémon per team. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de DevinTLegend, puesto 8 en Off Meta Fight Club #16 con Farigiraf y Drampa delante en la lista. Torneo con formato restringido: máximo 2 Pokémon de los más usados por equipo, no es M-D normal. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "DevinTLegend's team, 8 at Off Meta Fight Club #16 led by Farigiraf and Drampa. Restricted format: at most 2 of the most used Pokémon per team. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "Off Meta Fight Club #16",
  "puesto": 8,
  "resultado": "Puesto 8 de 42 (4-2)",
- "equipo": "Farigiraf\n\nDrampa\n\nMimikyu\n\nBlastoise\n\nChandelure\n\nIncineroar"
+ "equipo": "Farigiraf @ Sitrus Berry\nAbility: Armor Tail\nRelaxed Nature\n- Psychic Noise\n- Thunderbolt\n- Helping Hand\n- Trick Room\n\nDrampa @ Life Orb\nAbility: Cloud Nine\nQuiet Nature\n- Dragon Pulse\n- Earth Power\n- Hyper Voice\n- Protect\n\nMimikyu @ Bright Powder\nAbility: Disguise\nBrave Nature\n- Play Rough\n- Shadow Claw\n- Shadow Sneak\n- Trick Room\n\nBlastoise @ Blastoisinite\nAbility: Rain Dish\nQuiet Nature\n- Water Pulse\n- Fake Out\n- Dark Pulse\n- Aura Sphere\n\nChandelure @ Focus Sash\nAbility: Flash Fire\nQuiet Nature\n- Shadow Ball\n- Heat Wave\n- Protect\n- Trick Room\n\nIncineroar @ Charcoal\nAbility: Intimidate\nBrave Nature\n- Fake Out\n- Flare Blitz\n- Darkest Lariat\n- Close Combat"
 },
 {
  "id": "chumba-pomelo-late-night-practice-20261224",
@@ -13847,22 +13577,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "chumba",
  "fuente": "Puesto 4 de 28 en Pomelo Late Night Practice",
- "enlace": "https://www.pikalytics.com/tournaments/limitless/pomelo-late-night-practice-m-d-f6298e",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b2c7a925f0cd3586df6298e/player/chumba/teamlist",
  "pais": "",
  "fecha": "2026-12-24",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de chumba, puesto 4 en Pomelo Late Night Practice con Blaziken y Latios delante en la lista. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "chumba's team, 4 at Pomelo Late Night Practice led by Blaziken and Latios. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de chumba, puesto 4 en Pomelo Late Night Practice con Blaziken y Latios delante en la lista. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "chumba's team, 4 at Pomelo Late Night Practice led by Blaziken and Latios. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "Pomelo Late Night Practice",
  "puesto": 4,
  "resultado": "Puesto 4 de 28 (5-3)",
- "equipo": "Blaziken\n\nLatios\n\nRillaboom\n\nFarigiraf\n\nKingambit\n\nCamerupt"
+ "equipo": "Blaziken @ Blazikenite\nAbility: Speed Boost\nAdamant Nature\n- Flare Blitz\n- Close Combat\n- Rock Slide\n- Detect\n\nLatios @ Choice Scarf\nAbility: Levitate\nModest Nature\n- Draco Meteor\n- Luster Purge\n- Ice Beam\n- Aura Sphere\n\nRillaboom @ Assault Vest\nAbility: Grassy Surge\nAdamant Nature\n- Fake Out\n- Wood Hammer\n- Grassy Glide\n- High Horsepower\n\nFarigiraf @ Sitrus Berry\nAbility: Armor Tail\nCalm Nature\n- Psychic\n- Thunderbolt\n- Helping Hand\n- Trick Room\n\nKingambit @ Chople Berry\nAbility: Defiant\nAdamant Nature\n- Kowtow Cleave\n- Sucker Punch\n- Iron Head\n- Low Kick\n\nCamerupt @ Cameruptite\nAbility: Solid Rock\nModest Nature\n- Heat Wave\n- Earth Power\n- Ancient Power\n- Protect"
 },
 {
  "id": "byfrost1-curry-champions-vgc-5-20261224",
@@ -13871,22 +13601,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "Byfrost1",
  "fuente": "Puesto 1 de 11 en Curry Champions VGC #5",
- "enlace": "https://www.pikalytics.com/tournaments/limitless/curry-champions-vgc-5-7ab9d2",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b2aaf85ef9304f9b97ab9d2/player/byfrost1/teamlist",
  "pais": "",
  "fecha": "2026-12-23",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de Byfrost1, puesto 1 en Curry Champions VGC #5 con Zangoose y Sneasler delante en la lista. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "Byfrost1's team, 1 at Curry Champions VGC #5 led by Zangoose and Sneasler. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de Byfrost1, puesto 1 en Curry Champions VGC #5 con Zangoose y Sneasler delante en la lista. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "Byfrost1's team, 1 at Curry Champions VGC #5 led by Zangoose and Sneasler. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "Curry Champions VGC #5",
  "puesto": 1,
  "resultado": "Puesto 1 de 11 (5-1)",
- "equipo": "Zangoose\n\nSneasler\n\nFloette-Eternal\n\nKingambit\n\nRillaboom\n\nSalamence"
+ "equipo": "Zangoose @ Toxic Orb\nAbility: Toxic Boost\nJolly Nature\n- Fake Out\n- Facade\n- Close Combat\n- Protect\n\nSneasler @ White Herb\nAbility: Unburden\nAdamant Nature\n- Close Combat\n- Dire Claw\n- Fake Out\n- Protect\n\nFloette-Eternal @ Floettite\nAbility: Flower Veil\nTimid Nature\n- Dazzling Gleam\n- Draining Kiss\n- Calm Mind\n- Protect\n\nKingambit @ Life Orb\nAbility: Defiant\nAdamant Nature\n- Kowtow Cleave\n- Sucker Punch\n- Swords Dance\n- Protect\n\nRillaboom @ Assault Vest\nAbility: Grassy Surge\nAdamant Nature\n- Fake Out\n- Wood Hammer\n- Grassy Glide\n- High Horsepower\n\nSalamence @ Salamencite\nAbility: Intimidate\nTimid Nature\n- Hyper Voice\n- Draco Meteor\n- Tailwind\n- Protect"
 },
 {
  "id": "cokesebas-curry-champions-vgc-5-20261224",
@@ -13895,22 +13625,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "CokeSebas",
  "fuente": "Puesto 2 de 11 en Curry Champions VGC #5",
- "enlace": "https://www.pikalytics.com/tournaments/limitless/curry-champions-vgc-5-7ab9d2",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b2aaf85ef9304f9b97ab9d2/player/cokesebas/teamlist",
  "pais": "",
  "fecha": "2026-12-23",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de CokeSebas, puesto 2 en Curry Champions VGC #5 con Regieleki y Armarouge delante en la lista. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "CokeSebas's team, 2 at Curry Champions VGC #5 led by Regieleki and Armarouge. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de CokeSebas, puesto 2 en Curry Champions VGC #5 con Regieleki y Armarouge delante en la lista. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "CokeSebas's team, 2 at Curry Champions VGC #5 led by Regieleki and Armarouge. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "Curry Champions VGC #5",
  "puesto": 2,
  "resultado": "Puesto 2 de 11 (5-1)",
- "equipo": "Regieleki\n\nArmarouge\n\nInteleon\n\nIndeedee\n\nStaraptor\n\nDragapult"
+ "equipo": "Regieleki @ Magnet\nAbility: Transistor\nTimid Nature\n- Electroweb\n- Thunderbolt\n- Protect\n- Assurance\n\nArmarouge @ Weakness Policy\nAbility: Weak Armor\nModest Nature\n- Expanding Force\n- Heat Wave\n- Aura Sphere\n- Protect\n\nInteleon @ Choice Scarf\nAbility: Sniper\nTimid Nature\n- Snipe Shot\n- Ice Beam\n- Flip Turn\n- Mud Shot\n\nIndeedee @ Focus Sash\nAbility: Psychic Surge\nTimid Nature\n- Expanding Force\n- Trick Room\n- Protect\n- Imprison\n\nStaraptor @ Staraptite\nAbility: Intimidate\nJolly Nature\n- Close Combat\n- Brave Bird\n- Tailwind\n- Protect\n\nDragapult @ Life Orb\nAbility: Clear Body\nJolly Nature\n- Dragon Darts\n- Phantom Force\n- Protect\n- Psychic Fangs"
 },
 {
  "id": "camnair-vgc-3-torneo-express-reg-m-d-20261224",
@@ -13919,22 +13649,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "Camnair .",
  "fuente": "Puesto 2 de 18 en VGC #3 Torneo Express Reg M-D",
- "enlace": "https://www.pikalytics.com/tournaments/limitless/vgc-3-torneo-express-reg-m-d-7ac4e6",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b2bdf38ef9304f9b97ac4e6/player/marhiz/teamlist",
  "pais": "",
  "fecha": "2026-12-24",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de Camnair ., puesto 2 en VGC #3 Torneo Express Reg M-D con Feraligatr y Incineroar delante en la lista. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "Camnair .'s team, 2 at VGC #3 Torneo Express Reg M-D led by Feraligatr and Incineroar. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de Camnair ., puesto 2 en VGC #3 Torneo Express Reg M-D con Feraligatr y Incineroar delante en la lista. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "Camnair .'s team, 2 at VGC #3 Torneo Express Reg M-D led by Feraligatr and Incineroar. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "VGC #3 Torneo Express Reg M-D",
  "puesto": 2,
  "resultado": "Puesto 2 de 18 (4-2)",
- "equipo": "Feraligatr\n\nIncineroar\n\nFarigiraf\n\nSylveon\n\nPelipper\n\nRillaboom"
+ "equipo": "Feraligatr @ Feraligite\nAbility: Sheer Force\nAdamant Nature\n- Double-Edge\n- Swords Dance\n- Liquidation\n- Protect\n\nIncineroar @ Rocky Helmet\nAbility: Intimidate\nImpish Nature\n- Fake Out\n- Parting Shot\n- Throat Chop\n- Flare Blitz\n\nFarigiraf @ Sitrus Berry\nAbility: Armor Tail\nBold Nature\n- Trick Room\n- Psychic\n- Protect\n- Helping Hand\n\nSylveon @ Fairy Feather\nAbility: Pixilate\nModest Nature\n- Hyper Voice\n- Moonblast\n- Calm Mind\n- Protect\n\nPelipper @ Life Orb\nAbility: Drizzle\nModest Nature\n- Muddy Water\n- Weather Ball\n- Protect\n- Hurricane\n\nRillaboom @ Assault Vest\nAbility: Grassy Surge\nAdamant Nature\n- Fake Out\n- Wood Hammer\n- U-turn\n- Grassy Glide"
 },
 {
  "id": "gothicrose-hatterene-series-weekly-17-20261224",
@@ -13943,22 +13673,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "Gothicrose",
  "fuente": "Puesto 1 de 9 en Hatterene Series Weekly #17",
- "enlace": "https://www.pikalytics.com/tournaments/limitless/hatterene-series-weekly-17-2027-7pm-est-m-d-4d32e6",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b0877a4ada8eea1c94d32e6/player/gothicrose/teamlist",
  "pais": "",
  "fecha": "2026-12-24",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de Gothicrose, puesto 1 en Hatterene Series Weekly #17 con Gardevoir y Basculegion delante en la lista. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "Gothicrose's team, 1 at Hatterene Series Weekly #17 led by Gardevoir and Basculegion. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de Gothicrose, puesto 1 en Hatterene Series Weekly #17 con Gardevoir y Basculegion delante en la lista. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "Gothicrose's team, 1 at Hatterene Series Weekly #17 led by Gardevoir and Basculegion. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "Hatterene Series Weekly #17",
  "puesto": 1,
  "resultado": "Puesto 1 de 9 (5-1)",
- "equipo": "Gardevoir\n\nBasculegion\n\nGarchomp\n\nTalonflame\n\nIndeedee\n\nSneasler"
+ "equipo": "Gardevoir @ Gardevoirite\nAbility: Trace\nModest Nature\n- Protect\n- Expanding Force\n- Hyper Voice\n- Thunderbolt\n\nBasculegion @ Choice Scarf\nAbility: Adaptability\nJolly Nature\n- Aqua Jet\n- Last Respects\n- Wave Crash\n- Flip Turn\n\nGarchomp @ Garchompite Z\nAbility: Rough Skin\nModest Nature\n- Protect\n- Flamethrower\n- Dragon Pulse\n- Earth Power\n\nTalonflame @ Focus Sash\nAbility: Gale Wings\nTimid Nature\n- Tailwind\n- Overheat\n- Sunny Day\n- Protect\n\nIndeedee @ Rocky Helmet\nAbility: Psychic Surge\nSassy Nature\n- Follow Me\n- Trick Room\n- Psychic\n- Helping Hand\n\nSneasler @ Psychic Seed\nAbility: Unburden\nAdamant Nature\n- Protect\n- Throat Chop\n- Dire Claw\n- Close Combat"
 },
 {
  "id": "potatothingy-hatterene-series-weekly-17-20261224",
@@ -13967,22 +13697,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "PotatoThingy",
  "fuente": "Puesto 3 de 9 en Hatterene Series Weekly #17",
- "enlace": "https://www.pikalytics.com/tournaments/limitless/hatterene-series-weekly-17-2027-7pm-est-m-d-4d32e6",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b0877a4ada8eea1c94d32e6/player/potatothingy/teamlist",
  "pais": "",
  "fecha": "2026-12-24",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de PotatoThingy, puesto 3 en Hatterene Series Weekly #17 con Tatsugiri y Froslass delante en la lista. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "PotatoThingy's team, 3 at Hatterene Series Weekly #17 led by Tatsugiri and Froslass. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de PotatoThingy, puesto 3 en Hatterene Series Weekly #17 con Tatsugiri y Froslass delante en la lista. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "PotatoThingy's team, 3 at Hatterene Series Weekly #17 led by Tatsugiri and Froslass. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "Hatterene Series Weekly #17",
  "puesto": 3,
  "resultado": "Puesto 3 de 9 (3-2)",
- "equipo": "Tatsugiri\n\nFroslass\n\nRegieleki\n\nTalonflame\n\nRillaboom\n\nSneasler"
+ "equipo": "Tatsugiri @ Tatsugirinite\nAbility: Storm Drain\nModest Nature\n- Muddy Water\n- Draco Meteor\n- Dragon Pulse\n- Protect\n\nFroslass @ Froslassite\nAbility: Snow Cloak\nTimid Nature\n- Blizzard\n- Shadow Ball\n- Aurora Veil\n- Protect\n\nRegieleki @ Focus Sash\nAbility: Transistor\nModest Nature\n- Thunderbolt\n- Volt Switch\n- Electroweb\n- Protect\n\nTalonflame @ Life Orb\nAbility: Gale Wings\nJolly Nature\n- Dual Wingbeat\n- Flare Blitz\n- Tailwind\n- Protect\n\nRillaboom @ Assault Vest\nAbility: Grassy Surge\nAdamant Nature\n- Wood Hammer\n- Grassy Glide\n- High Horsepower\n- Fake Out\n\nSneasler @ White Herb\nAbility: Unburden\nAdamant Nature\n- Close Combat\n- Dire Claw\n- Fake Out\n- Protect"
 },
 {
  "id": "brightpool353-hatterene-series-weekly-17-20261224",
@@ -13991,22 +13721,22 @@ window.EQUIPOS.unshift(
  "codigo": "",
  "autor": "Brightpool353",
  "fuente": "Puesto 4 de 9 en Hatterene Series Weekly #17",
- "enlace": "https://www.pikalytics.com/tournaments/limitless/hatterene-series-weekly-17-2027-7pm-est-m-d-4d32e6",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b0877a4ada8eea1c94d32e6/player/brightpool353/teamlist",
  "pais": "",
  "fecha": "2026-12-24",
  "regulacion": "M-D",
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de Brightpool353, puesto 4 en Hatterene Series Weekly #17 con Heatran y Ninetales-Alola delante en la lista. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "Brightpool353's team, 4 at Hatterene Series Weekly #17 led by Heatran and Ninetales-Alola. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de Brightpool353, puesto 4 en Hatterene Series Weekly #17 con Heatran y Ninetales-Alola delante en la lista. Hoja completa verificada en Limitless (objetos, habilidades, naturalezas y movimientos); faltan ID y puntos.",
+ "frase_en": "Brightpool353's team, 4 at Hatterene Series Weekly #17 led by Heatran and Ninetales-Alola. Full team sheet verified on Limitless (items, abilities, natures and moves); team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "Hatterene Series Weekly #17",
  "puesto": 4,
  "resultado": "Puesto 4 de 9 (3-2)",
- "equipo": "Heatran\n\nNinetales-Alola\n\nRillaboom\n\nGarchomp\n\nSalamence\n\nIncineroar"
+ "equipo": "Heatran @ Heatranite\nAbility: Flash Fire\nModest Nature\n- Heat Wave\n- Protect\n- Flash Cannon\n- Earth Power\n\nNinetales-Alola @ Light Clay\nAbility: Snow Warning\nTimid Nature\n- Blizzard\n- Protect\n- Encore\n- Aurora Veil\n\nRillaboom @ Assault Vest\nAbility: Grassy Surge\nAdamant Nature\n- Fake Out\n- U-turn\n- Grassy Glide\n- Knock Off\n\nGarchomp @ Choice Band\nAbility: Rough Skin\nJolly Nature\n- Earthquake\n- Rock Slide\n- Dragon Claw\n- Stomping Tantrum\n\nSalamence @ Salamencite\nAbility: Intimidate\nJolly Nature\n- Double-Edge\n- Protect\n- Dragon Claw\n- Tailwind\n\nIncineroar @ Sitrus Berry\nAbility: Intimidate\nJolly Nature\n- Fake Out\n- Parting Shot\n- Flare Blitz\n- Stomping Tantrum"
 },
 {
  "id": "luca-junquera-copa-santa-fe-2026-20261224",
