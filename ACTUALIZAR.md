@@ -29,7 +29,7 @@ Cada archivo empieza con una explicación de qué es cada cosa. El diseño y las
 
 Los equipos nuevos van siempre en `datos/equipos.js` o en un archivo diario. La página se abre con los equipos que tienen ID, vídeo o todos los datos, y carga el resto después.
 
-La carpeta `equipos-partes/` guarda miles de equipos fijos de torneos anteriores: `suckerpunch.json`, `limitless.json` y `detalles.json`. No hace falta tocarla cada día. Si un equipo está también en `datos/equipos.js` o en un archivo diario, manda ese. Al cambiarla, sube el número `V` de `equipos-partes.js` y ejecuta `node --test scripts/partes.test.mjs`.
+La carpeta `equipos-partes/` guarda miles de equipos fijos de torneos anteriores: `suckerpunch.json`, `limitless.json` y `detalles.json`. No hace falta tocarla cada día. Si un equipo está también en `datos/equipos.js` o en un archivo diario, manda ese. Si añades hojas a `detalles.json` o pones ID a un equipo, ejecuta `node scripts/reparte-fichas.mjs`: pasa a `fichas-publicadas.js` las hojas de los equipos con ID, que se ven al abrir la página, y sube también su `?v=` en `index.html`. Al cambiarla, sube el número `V` de `equipos-partes.js` y ejecuta `node --test scripts/partes.test.mjs`.
 
 La carpeta `torneos-jugados/` se actualiza sola cada día con la tarea [Torneos jugados](https://github.com/alexxdelgado11-ui/entrenador-champions/actions/workflows/torneos-jugados.yml), que ejecuta `scripts/torneos-jugados.mjs`. Trae de la API pública de Limitless los torneos terminados con 16 jugadores o más. No se edita a mano y sus equipos no se suman a Comunidad.
 

@@ -3197,7 +3197,7 @@ function datosWeb(){destacados7=null;const N=NV,lis=x=>Array.isArray(x)?x:[];mal
  VID.unshift(destacado);
  CAL={rev:dia0(N.torneosRevisado),fu:lis(N.torneosFuentes).filter(f=>vale(f[1])),ev:lis(N.torneos).filter(e=>e?.nombre&&!isNaN(new Date(e.fecha))&&vale(e.enlace)).map(sinEnt).map(e=>({ti:CA_T[e.tipo]?e.tipo:'online',n:e.nombre,o:e.organiza,t:e.fecha,fin:Number.isFinite(Date.parse(e.fin))?e.fin:'',lu:e.lugar,pais:e.pais||'',es:e.inscripcion,ins:e.abre,cierre:Number.isFinite(Date.parse(e.cierre))?e.cierre:'',nacional:e.nacional,p:e.premio,j:e.apuntados,idi:e.idioma,eu:e.europa,of:e.oficial||e.tipo==='oficial',url:e.enlace}))};
  // Para abrir basta con los equipos que se ven primero. El resto llega con traeEquipos()
- const pide=urgentes();ponEquipos(unicos(lis(window.EQUIPOS)).map((e,i)=>[e,i]).filter(([e])=>e.codigo||e.video||e.archivado||e.regulacion!==M.reg||pide.has(e.id)||String(e.equipo).split('EVs:').length>6).map(([e,i])=>preparaEq(e,i)));
+ const pide=urgentes();ponEquipos(unicos(lis(window.EQUIPOS)).map((e,i)=>[e,i]).filter(([e])=>e.codigo||e.video||e.archivado||e.regulacion!==M.reg||pide.has(e.id)||String(e.equipo).split('EVs:').length>6).map(([e,i])=>preparaEq(conFichaPublicada(e),i)));
 }
 // ---------- equipos por partes ----------
 // Abrir la página no espera a los miles de equipos: primero los que tienen ID, vídeo o todos los datos, y los que hagan falta por un enlace o por lo guardado

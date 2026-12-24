@@ -20,7 +20,7 @@ test('se juntan todos, sin repetir ninguno',()=>{
 });
 test('los que tienen ID o vídeo están al abrir la página',()=>{
  assert.deepEqual(partes.fichas.filter(e=>e.codigo||e.video).map(e=>e.id),[])
- assert.deepEqual([...abre().EQUIPOS].filter(e=>e.codigo&&partes.detalles[e.id]).map(e=>e.id),[],'su detalle va en fichas-publicadas.js')
+ assert.deepEqual([...abre().EQUIPOS].filter(e=>e.codigo&&partes.detalles[e.id]).map(e=>e.id),[],'su detalle va en fichas-publicadas.js: node scripts/reparte-fichas.mjs')
 });
 test('lo diario manda sobre los fijos',()=>{
  const c=abre(),f=partes.fichas[0],[ruta]=partes.listas[0];
