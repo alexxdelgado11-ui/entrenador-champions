@@ -2,10 +2,15 @@
 // Se carga solo al abrirla. Las cartas se dibujan una sola vez: lo que se ve es lo que se descarga.
 const EquipoCartas=(()=>{
  let K;   // lo que presta app.js en cada llamada
- const ESTILOS=[['tipo','Color'],['brillo','Brillante'],['noche','Noche']];
+ const F=CartasFondos,FX=CartasEfectos;
  const CORTO=['PS','Atq','Def','AtE','DefE','Vel'],W=750,H=1050,HUECOS=9;
- const ajustes=()=>{const a=K.ls.g('cartas',{})||{};return {estilo:ESTILOS.some(e=>e[0]===a.estilo)?a.estilo:'tipo',oculto:!!a.oculto}};
+ const ajustes=()=>{const a=K.ls.g('cartas',{})||{};return {estilo:a.estilo,oculto:!!a.oculto}};
  const ajusta=o=>K.ls.s('cartas',{...ajustes(),...o});
+
+ // El estilo de cada carta del equipo: {id del equipo: {Pokémon: estilo}}
+ const estilos=()=>{const e=K.ls.g('cartasEst',{});return e&&typeof e==='object'&&!Array.isArray(e)?e:{}};
+ const estilo=(t,x)=>F.sana(estilos()[t.id]?.[x.s]||ajustes().estilo);
+ function ponEstilo(t,L,e){const a=estilos();a[t.id]={...a[t.id]};for(const x of L)a[t.id][x.s]=e;if(!K.ls.s('cartasEst',a))K.toast('No se ha podido guardar.')}
 
  // ---------- dibujo ----------
  const fotos=new Map,trazos={},logos={};
@@ -32,28 +37,25 @@ const EquipoCartas=(()=>{
   g.save();g.fillStyle=color(t);caja(g,x,y,l,l,l*.26);g.fill();g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=l*.04;g.stroke();
   g.translate(x+l*.17,y+l*.17);g.scale(l*.66/24,l*.66/24);g.fillStyle='#fff';g.fill(trazos[t]??=new Path2D(K.EM[t]),'evenodd');g.restore()
  }
- // Fondo con los colores de sus tipos: rayos, facetas de brillo o noche
- function fondo(g,m,est,x,y,w,h){
-  const a=color(m.t[0]),b=m.t[1]?color(m.t[1]):K.mez(a,-.35),cx=x+w*.52,cy=y+h*.55,R=Math.hypot(w,h);
-  const l=g.createLinearGradient(x,y,x+w,y+h);
-  if(est==='noche'){l.addColorStop(0,'#2a1658');l.addColorStop(1,'#0e0720')}else{l.addColorStop(0,K.mez(a,.28));l.addColorStop(.5,a);l.addColorStop(1,b)}
-  g.fillStyle=l;g.fillRect(x,y,w,h);
-  if(est==='brillo'){
-   const C=['#ff9ad5','#ffe08a','#a6ffcb','#8ad7ff','#c9a3ff','#ffffff'],n=5,p=w/n,f=Math.ceil(h/p);g.globalCompositeOperation='overlay';
-   for(let i=0;i<n;i++)for(let j=0;j<f;j++)for(const z of [0,1]){
-    const q=(i*7+j*13+z*5)%C.length,X=x+i*p,Y=y+j*p;g.globalAlpha=.3+((i*5+j*3+z*7)%6)*.12;g.fillStyle=C[q];g.beginPath();
-    if((i+j)%2){g.moveTo(X,Y);g.lineTo(X+p,Y+(z?p:0));g.lineTo(z?X:X+p,Y+p)}else{g.moveTo(X+p,Y);g.lineTo(X,Y+(z?p:0));g.lineTo(z?X+p:X,Y+p)}g.closePath();g.fill()
-   }
-   g.globalCompositeOperation='source-over';
-  }else{
-   g.fillStyle=est==='noche'?a:'#fff';g.globalAlpha=est==='noche'?.34:.13;
-   for(let i=0;i<18;i++){const t=i*Math.PI/9+.08,d=i%2?.055:.09;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(t-d)*R,cy+Math.sin(t-d)*R);g.lineTo(cx+Math.cos(t+d)*R,cy+Math.sin(t+d)*R);g.fill()}
-  }
-  g.globalAlpha=1;const c=g.createRadialGradient(cx,cy,0,cx,cy,w*.55);c.addColorStop(0,est==='noche'?a+'99':'rgba(255,255,255,.42)');c.addColorStop(1,est==='noche'?a+'00':'rgba(255,255,255,0)');g.fillStyle=c;g.fillRect(x,y,w,h)
+ const suyos=(m,e)=>F.colores(e.p,color(m.t[0]),m.t[1]?color(m.t[1]):F.claro(color(m.t[0]),.18));
+ const fondo=(g,m,e,im,x,y,w,h)=>F.retrato(g,e,suyos(m,e),x,y,w,h,im?recorta(im).luz:.5);
+ // Las imágenes traen márgenes distintos: se busca dónde está el Pokémon, y lo claro que es
+ const recortes=new WeakMap;
+ function recorta(im){
+  if(recortes.has(im))return recortes.get(im);
+  const n=128,c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,n,n);const d=g.getImageData(0,0,n,n).data;let a=n,b=n,p=-1,q=-1,s=0,t=0,u=0;
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const v=d[(y*n+x)*4+3];if(v<40)continue;a=Math.min(a,x);p=Math.max(p,x);b=Math.min(b,y);q=Math.max(q,y);s+=v;t+=v*x;const i=(y*n+x)*4;u+=v*(.3*d[i]+.59*d[i+1]+.11*d[i+2])/255}
+  if(p<0){a=b=0;p=q=n-1;s=1;t=n/2;u=.5}
+  const k=im.naturalWidth/n,o={x:a*k,y:b*k,w:(p-a+1)*k,h:(q-b+1)*k,luz:u/s,peso:s>1?(t/s-a+.5)/(p-a+1):.5};
+  recortes.set(im,o);return o
  }
- function mono(g,im,m,x,y,l){
-  if(im){g.save();g.imageSmoothingQuality='high';g.shadowColor='rgba(12,4,34,.55)';g.shadowBlur=l*.05;g.shadowOffsetY=l*.03;g.drawImage(im,x,y,l,l);g.restore()}
-  else pon(g,[...m.e][0],x+l/2,y+l*.68,l*.5,l,{al:'center',f:TIT,peso:800,c:'rgba(255,255,255,.75)'})
+ // Centrado en el hueco (x, y, w, h), apoyado abajo y con sombra
+ function mono(g,im,m,x,y,w,h){
+  if(!im)return pon(g,[...m.e][0],x+w/2,y+h*.72,h*.6,w,{al:'center',f:TIT,peso:800,c:'rgba(255,255,255,.85)'});
+  const o=recorta(im),k=Math.min(w/o.w,h/o.h),a=o.w*k,b=o.h*k;
+  // El centro es una mezcla del dibujo y de su peso: una cola larga no lo echa a un lado
+  const X=Math.max(x,Math.min(x+w-a,x+w/2-a*(.5+o.peso)/2)),Y=y+(h-b)*.6;
+  g.save();g.imageSmoothingQuality='high';g.shadowColor='rgba(12,4,34,.6)';g.shadowBlur=w*.045;g.shadowOffsetY=w*.02;g.drawImage(im,o.x,o.y,o.w,o.h,X,Y,a,b);g.restore()
  }
  function objeto(g,im,x,y,l){if(im){g.save();g.imageSmoothingEnabled=false;g.drawImage(im,x,y,l,l);g.restore()}}
  // Lo que no está confirmado en el set se dice, no se inventa
@@ -75,21 +77,23 @@ const EquipoCartas=(()=>{
  const lienzo=(c,w,h,e)=>{c.width=Math.round(w*e);c.height=Math.round(h*e);const g=c.getContext('2d');g.scale(e,e);return g};
  // Una carta, 750 × 1050. «e» la reduce para las miniaturas
  async function carta(c,x,est,oculto,e=1){
-  const d=datos(x,oculto),{m}=d,a=color(m.t[0]),[im,ob]=await Promise.all([foto(casa(m,x.shiny)),x.i&&!(x.sc||'').includes('i')?foto(K.fotosObj(x.i)):null,tipos(m,d.movs),letras()]);
-  const g=lienzo(c,W,H,e);caja(g,0,0,W,H,46);g.fillStyle=est==='noche'?'#c1fa58':'#f4eeff';g.fill();g.save();caja(g,11,11,W-22,H-22,37);g.clip();
+  const vez=c.vez=(c.vez||0)+1,d=datos(x,oculto),{m}=d,C=suyos(m,est),nn=est.n||['#c1fa58',F.claro(m.t[1]?color(m.t[1]):color(m.t[0]),.5)],[im,ob]=await Promise.all([foto(casa(m,x.shiny)),x.i&&!(x.sc||'').includes('i')?foto(K.fotosObj(x.i)):null,tipos(m,d.movs),letras()]);
+  if(c.vez!==vez)return false;   // ya se ha pedido otra encima
+  const g=lienzo(c,W,H,e);caja(g,0,0,W,H,46);g.fillStyle=F.marco(g,est.m,C,0,0,W,H);g.fill();g.save();caja(g,11,11,W-22,H-22,37);g.clip();
   g.fillStyle='#140b2b';g.fillRect(0,0,W,H);
   // Dibujo, cortado en diagonal
-  g.save();g.beginPath();g.moveTo(150,0);g.lineTo(W,0);g.lineTo(W,500);g.lineTo(150,590);g.fill();g.clip();fondo(g,m,est,150,0,W-150,590);g.restore();
-  g.strokeStyle='#c1fa58';g.lineWidth=5;g.beginPath();g.moveTo(150,592);g.lineTo(W,502);g.stroke();
-  const s=g.createLinearGradient(0,0,0,150);s.addColorStop(0,'rgba(16,6,40,.62)');s.addColorStop(1,'rgba(16,6,40,0)');g.fillStyle=s;g.fillRect(150,0,W-150,150);
-  mono(g,im,m,208,92,484);
+  g.save();g.beginPath();g.moveTo(150,0);g.lineTo(W,0);g.lineTo(W,500);g.lineTo(150,590);g.fill();g.clip();fondo(g,m,est,im,150,0,W-150,590);g.restore();
+  g.strokeStyle=nn[0];g.lineWidth=5;g.beginPath();g.moveTo(150,592);g.lineTo(W,502);g.stroke();
+  const s=g.createLinearGradient(0,0,0,190);s.addColorStop(0,'rgba(16,6,40,.88)');s.addColorStop(.55,'rgba(16,6,40,.62)');s.addColorStop(1,'rgba(16,6,40,0)');g.fillStyle=s;g.fillRect(150,0,W-150,190);
+  mono(g,im,m,190,128,510,400);
   pon(g,d.objeto,180,66,33,ob?430:530,{peso:800});pon(g,d.habilidad,180,106,27,ob?430:530,{peso:600,c:'#efe6ff'});
   if(ob){g.fillStyle='rgba(20,11,43,.6)';g.beginPath();g.arc(676,78,46,0,7);g.fill();objeto(g,ob,639,41,74)}
   // Banda con el nombre en vertical
-  const v=g.createLinearGradient(0,0,0,H);v.addColorStop(0,'#1f1146');v.addColorStop(1,'#0c0619');g.fillStyle=v;g.fillRect(0,0,150,H);g.fillStyle=a;g.fillRect(146,0,5,H);
+  const v=g.createLinearGradient(0,0,0,H);v.addColorStop(0,'#1f1146');v.addColorStop(1,'#0c0619');g.fillStyle=v;g.fillRect(0,0,150,H);g.fillStyle=est.p==='tipo'||est.p==='noche'?color(m.t[0]):C[1];g.fillRect(146,0,5,H);
   m.t.forEach((t,i)=>icono(g,t,44,40+i*78,66));
-  g.save();g.translate(104,H-42);g.rotate(-Math.PI/2);const n=g.createLinearGradient(0,0,760,0);n.addColorStop(0,'#c1fa58');n.addColorStop(1,K.mez(m.t[1]?color(m.t[1]):a,.5));
-  pon(g,d.nombre.toLocaleUpperCase(K.loc()),0,0,82,H-90-m.t.length*80,{f:TIT,peso:800,c:n,min:.3});g.restore();
+  g.save();g.translate(104,H-42);g.rotate(-Math.PI/2);const N=d.nombre.toLocaleUpperCase(K.loc()),ancho=H-90-m.t.length*80;pon(g,N,0,-9999,82,ancho,{f:TIT,peso:800,min:.3});
+  // El degradado ocupa justo lo que mide el nombre
+  const n=g.createLinearGradient(0,0,Math.min(ancho,g.measureText(N).width),0);n.addColorStop(.08,nn[0]);n.addColorStop(.92,nn[1]);pon(g,N,0,0,82,ancho,{f:TIT,peso:800,c:n,min:.3});g.restore();
   // Datos
   if(oculto)movimientos(g,d.movs,176,650,W-212,78,33);
   else{
@@ -98,11 +102,11 @@ const EquipoCartas=(()=>{
    movimientos(g,d.movs,176,732,W-212,62,29)
   }
   pon(g,'ENTRENADOR CHAMPIONS',178,1014,20,400,{f:TIT,peso:800,c:'#b9a7e6'});caja(g,W-122,988,86,36,18);g.fillStyle='#c1fa58';g.fill();pon(g,K.reg,W-79,1014,22,70,{al:'center',peso:800,c:'#1b0a3d'});
-  g.restore()
+  g.restore();return true
  }
  // El equipo entero en una sola imagen, dos por fila
- async function poster(c,t,est,oculto){
-  const F=Math.ceil(t.mons.length/2),AT=oculto?372:480,CW=1500,CH=212+F*(AT+26)+66,L=await Promise.all([letras(),...t.mons.map(async x=>({x,d:datos(x,oculto),ti:await tipos(K.forma(x),x.m.filter(k=>K.D.moves[k])),im:await foto(casa(K.forma(x),x.shiny)),ob:x.i&&!(x.sc||'').includes('i')?await foto(K.fotosObj(x.i)):null}))]);L.shift();
+ async function poster(c,t,oculto){
+  const FI=Math.ceil(t.mons.length/2),AT=oculto?372:480,CW=1500,CH=212+FI*(AT+26)+66,L=await Promise.all([letras(),...t.mons.map(async x=>({x,d:datos(x,oculto),ti:await tipos(K.forma(x),x.m.filter(k=>K.D.moves[k])),im:await foto(casa(K.forma(x),x.shiny)),ob:x.i&&!(x.sc||'').includes('i')?await foto(K.fotosObj(x.i)):null}))]);L.shift();
   const g=lienzo(c,CW,CH,1),l=g.createLinearGradient(0,0,CW,CH);l.addColorStop(0,'#6133de');l.addColorStop(.4,'#2c1466');l.addColorStop(1,'#100a23');g.fillStyle=l;g.fillRect(0,0,CW,CH);
   g.fillStyle='rgba(255,255,255,.045)';for(let i=0;i<16;i++){const q=i*Math.PI/8;g.beginPath();g.moveTo(1180,90);g.lineTo(1180+Math.cos(q-.08)*2400,90+Math.sin(q-.08)*2400);g.lineTo(1180+Math.cos(q+.08)*2400,90+Math.sin(q+.08)*2400);g.fill()}
   pon(g,'ENTRENADOR CHAMPIONS',40,66,26,800,{f:TIT,peso:800,c:'#c1fa58'});pon(g,t.name,40,148,68,oculto||!t.codigo?1230:980,{f:TIT,peso:800,min:.4});
@@ -110,14 +114,14 @@ const EquipoCartas=(()=>{
   // El ID enseña los puntos dentro del juego: si se ocultan, tampoco sale
   if(t.codigo&&!oculto)pon(g,'ID '+t.codigo,CW-40,146,38,400,{al:'right',peso:800});
   L.forEach(({x,d,im,ob},i)=>{
-   const X=40+i%2*723,Y=190+(i>>1)*(AT+26),w=697,A=oculto?AT:352,m=d.m;g.save();caja(g,X,Y,w,AT,30);g.fillStyle='#150c2e';g.fill();g.clip();
-   g.save();g.beginPath();g.moveTo(X,Y);g.lineTo(X+322,Y);g.lineTo(X+266,Y+A);g.lineTo(X,Y+A);g.clip();fondo(g,m,est,X,Y,322,A);
-   const s=g.createLinearGradient(0,Y+A-130,0,Y+A);s.addColorStop(0,'rgba(16,6,40,0)');s.addColorStop(1,'rgba(16,6,40,.85)');mono(g,im,m,X+16,Y+22,262);g.fillStyle=s;g.fillRect(X,Y+A-130,322,130);g.restore();
+   const est=estilo(t,x),X=40+i%2*723,Y=190+(i>>1)*(AT+26),w=697,A=oculto?AT:352,m=d.m;g.save();caja(g,X,Y,w,AT,30);g.fillStyle='#150c2e';g.fill();g.clip();
+   g.save();g.beginPath();g.moveTo(X,Y);g.lineTo(X+322,Y);g.lineTo(X+266,Y+A);g.lineTo(X,Y+A);g.clip();fondo(g,m,est,im,X,Y,322,A);
+   const s=g.createLinearGradient(0,Y+A-130,0,Y+A);s.addColorStop(0,'rgba(16,6,40,0)');s.addColorStop(1,'rgba(16,6,40,.85)');mono(g,im,m,X+22,Y+66,238,A-134);g.fillStyle=s;g.fillRect(X,Y+A-130,322,130);g.restore();
    m.t.forEach((t,j)=>icono(g,t,X+16+j*50,Y+16,42));pon(g,d.nombre,X+18,Y+A-20,32,238,{f:TIT,peso:800,min:.45});
    if(ob)objeto(g,ob,X+334,Y+14,48);pon(g,d.objeto,X+(ob?390:338),Y+48,27,w-(ob?406:354),{peso:700,c:'#c1fa58'});
    pon(g,[d.habilidad,d.naturaleza].filter(Boolean).join(' · '),X+334,Y+88,23,w-352,{peso:600,c:'#d9ccf7'});movimientos(g,d.movs,X+330,Y+108,w-348,oculto?62:59,25);
    if(!oculto){if(d.puntos)numeros(g,x,d,X+14,Y+386,w-28,30);else pon(g,K.tr('Puntos pendientes'),X+w/2,Y+425,26,w-40,{al:'center',c:'#b9a7e6',peso:600})}
-   g.restore();caja(g,X,Y,w,AT,30);g.strokeStyle='rgba(244,238,255,.85)';g.lineWidth=5;g.stroke()
+   g.restore();caja(g,X,Y,w,AT,30);g.strokeStyle=F.marco(g,est.m,suyos(m,est),X,Y,w,AT);g.lineWidth=6;g.stroke()
   });
   pon(g,'alexxdelgado11-ui.github.io/entrenador-champions',CW/2,CH-28,24,1200,{al:'center',c:'#cdbdf2',peso:600})
  }
@@ -135,9 +139,9 @@ const EquipoCartas=(()=>{
  // ---------- álbum: una lista de {id, x: set, e: estilo, o: puntos ocultos, r: regulación, t: cuándo} ----------
  const album=()=>{const l=K.ls.g('album',[]);return Array.isArray(l)?l.filter(c=>c?.x&&typeof c.x.s==='string'):[]};
  const pinta=c=>K.P[c.x.s]&&Array.isArray(c.x.m)&&Array.isArray(c.x.p);
- const igual=c=>JSON.stringify([K.limpio(c.x),c.e,!!c.o]);
- function mete(L){
-  const a=album(),ya=new Set(a.filter(pinta).map(igual)),n=L.map(x=>({id:K.uidn(),x:K.limpio(x),e:ajustes().estilo,o:ajustes().oculto,r:K.reg,t:Date.now()})).filter(c=>!ya.has(igual(c)));
+ const igual=c=>JSON.stringify([K.limpio(c.x),F.sana(c.e),!!c.o]);
+ function mete(L,de){
+  const a=album(),ya=new Set(a.filter(pinta).map(igual)),n=L.map(x=>({id:K.uidn(),x:K.limpio(x),e:de(x),o:ajustes().oculto,r:K.reg,t:Date.now()})).filter(c=>!ya.has(igual(c)));
   if(!n.length)return K.toast(L.length>1?'Ya tienes estas cartas en el álbum.':'Ya tienes esta carta en el álbum.');
   K.toast(!K.ls.s('album',[...a,...n])?'No se ha podido guardar.':n.length===1?'Carta guardada en el álbum':n.length+' cartas guardadas en el álbum')
  }
@@ -145,33 +149,55 @@ const EquipoCartas=(()=>{
  // Las formas regionales van detrás de su Pokémon, como las megas
  const base=m=>{const q=K.IMG.p[m.of||m.n]?.[1]||9e5;if(q<1e4)return q;const r=K.IMG.p[(m.of||m.n).split('-')[0]]?.[1];return (r<1e4?r:q)+.5};
 
- // ---------- la carta en grande ----------
- // grupo: cartas del álbum del mismo Pokémon. Sin grupo es una del equipo
- function grande(x,grupo,alCambiar){
-  const d=K.$('#dlg'),z=K.$('#dl');let i=0,vez=0;
+ // ---------- la carta en grande, con su taller ----------
+ const TALLER=[['f','Fondo'],['p','Colores'],['n','Nombre'],['m','Marco'],['a','Efecto']];
+ // grupo: cartas del álbum del mismo Pokémon. Sin grupo es una del equipo «t»
+ function grande(x,t,grupo,alCambiar){
+  const d=K.$('#dlg'),z=K.$('#dl'),q=(s)=>K.$(s,z);let i=0,parte='f',vez=0,tocada=false,e;
+  const cual=()=>grupo?.[i],set=()=>cual()?.x||x,oc=()=>cual()?!!cual().o:ajustes().oculto;
+  d.classList.add('cartaD');d.addEventListener('close',()=>{d.classList.remove('cartaD');if(tocada)alCambiar?.()},{once:true});
+  const enAlbum=o=>{const c=cual();Object.assign(c,o);const a=album(),k=a.find(k=>k.id===c.id);if(k){Object.assign(k,o);if(!K.ls.s('album',a))K.toast('No se ha podido guardar.')}};
+  const vuela=()=>FX.lanza(q('.escenaG'),e.a,C()),dibuja=ini=>{const mia=++vez,B=K.$$('[data-saca]',z);B.forEach(b=>b.disabled=true);carta(q('.giraG canvas'),set(),e,oc()).then(ok=>{if(ok&&mia===vez)B.forEach(b=>b.disabled=false)}).catch(e=>console.error(e)).finally(()=>{if(ini&&d.open&&q('.vueloG'))vuela()})};
+  const pon=o=>{e={...e,...o};tocada=true;cual()?enAlbum({e}):ponEstilo(t,[x],e);marca();if('a' in o&&!('f' in o))vuela();else dibuja('a' in o)};
+  const C=()=>suyos(K.forma(set()),e),igualN=(a,b)=>(a||[]).join().toLowerCase()===(b||[]).join().toLowerCase();
+  const marca=()=>K.$$('[data-op]',z).forEach(b=>{const v=JSON.parse(b.dataset.op);b.setAttribute('aria-pressed',String(parte==='n'?igualN(v,e.n):v===e[parte]))});
+  const op=(v,n,dentro)=>`<button class="opT" data-op="${K.esc(JSON.stringify(v))}">${dentro}<small>${n}</small></button>`,mues=c=>`<i style="background:${c}"></i>`,rueda=(v,k,n)=>`<input type="color" data-propio="${k}" value="${v}" aria-label="${n}">`;
+  function tira(){
+   const T=q('.tiraT'),L=C(),m=K.forma(set());
+   T.innerHTML=parte==='f'?Object.entries(F.FONDOS).map(([k,[n]])=>op(k,n,`<canvas width="120" height="120" data-f="${k}"></canvas>`)).join('')
+    :parte==='p'?`<div class="propioT"><span>${(Array.isArray(e.p)?e.p:L.slice(0,3)).map((c,j)=>rueda(c,j,'Color '+(j+1))).join('')}</span><small>Los tuyos</small></div>`+Object.entries(F.PALETAS).map(([k,[n]])=>{const c=suyos(m,{p:k});return op(k,n,mues(`linear-gradient(90deg,${c.map((h,j)=>`${h} ${j*20}% ${j*20+20}%`).join()})`))}).join('')
+    :parte==='n'?`<div class="propioT"><span>${(e.n||F.NOMBRES[0]).map((c,j)=>rueda(c,j,'Color '+(j+1))).join('')}</span><small>Los tuyos</small></div>`+op(null,'Automático','<i class="letraT">Aa</i>')+F.NOMBRES.map(c=>`<button class="opT" data-op="${K.esc(JSON.stringify(c))}" aria-label="Degradado ${K.V_(c.join(' '))}"><i class="letraT" data-nt style="--g:linear-gradient(90deg,${c.join()})">Aa</i></button>`).join('')
+    :parte==='a'?Object.entries(FX.EFECTOS).map(([k,[n]])=>op(k,n,`<i class="cajaT"><i data-fx="${k}"></i></i>`)).join('')+op('azar','Cada vez uno','<i class="cajaT"><b data-nt>?</b></i>')
+    :`<div class="propioT"><span>${rueda(/^#/.test(e.m)?e.m:'#ff5ea8',0,'Color del marco')}</span><small>El tuyo</small></div>`+Object.entries(F.MARCOS).map(([k,[n,...c]])=>op(k,n,mues(F.css(k==='paleta'?[L[0],L[3],L[1],L[2]]:c)))).join('');
+   T.classList.toggle('dosT',parte!=='m');const M=K.$$('[data-f]',T),ee=e,sigue=()=>{if(!M[0]?.isConnected)return;for(const c of M.splice(0,5))F.pinta(c.getContext('2d'),{...ee,f:c.dataset.f},L,0,0,120,120);setTimeout(sigue,0)};sigue();
+   K.$$('[data-fx]',T).forEach(b=>FX.muestra(b,b.dataset.fx));
+   K.$$('[data-op]',T).forEach(b=>b.onclick=()=>pon({[parte]:JSON.parse(b.dataset.op),...(parte==='f'&&b.getAttribute('aria-pressed')==='true'?{v:e.v+1}:{})}));
+   let reloj;K.$$('[data-propio]',T).forEach(b=>b.oninput=()=>{clearTimeout(reloj);reloj=setTimeout(()=>{if(!T.isConnected)return;const v=K.$$('[data-propio]',T).map(b=>b.value);pon({[parte]:parte==='m'?v[0]:v})},60)});
+   marca();T.scrollLeft=0;const s=K.$('[aria-pressed=true]',T);if(s)T.scrollLeft=Math.max(0,s.offsetLeft-T.offsetLeft-T.clientWidth/2+40)
+  }
   const re=()=>{
-   const c=grupo?.[i],y=c?c.x:x,est=c?c.e:ajustes().estilo,oc=c?!!c.o:ajustes().oculto,n=K.nomx(y);
-   z.innerHTML=`<div class="hd"><div class="row"><h3 class="x" data-nt>${K.esc(n)}</h3><button id="z-c">Cerrar</button></div></div>
-   <div class="cartaG"><div class="giraG"><canvas role="img" aria-label="${K.esc(descr(y))}" data-nt></canvas></div></div>
-   ${grupo?.length>1?`<div class="row pasaG"><button data-pasa="-1">Anterior</button><b class="x" data-nt>${i+1} / ${grupo.length}</b><button data-pasa="1">Siguiente</button></div>`:''}
-   <div class="seg" role="group" aria-label="Estilo de la carta">${ESTILOS.map(([k,t])=>`<button data-est="${k}" aria-pressed="${k===est}">${t}</button>`).join('')}</div>
-   <button class="tg" data-oc aria-pressed="${oc}">Ocultar puntos y naturaleza</button>
-   <div class="accG">${c?'<button data-quita>Quitar del álbum</button>':'<button data-guarda>Guardar en el álbum</button>'}${botones()}</div>`;
-   const cv=K.$('canvas',z),mia=++vez,accs=K.$$('[data-saca]',z);cv.width=W;cv.height=H;accs.forEach(b=>b.disabled=true);
-   carta(cv,y,est,oc).then(()=>{if(mia===vez)accs.forEach(b=>b.disabled=false)}).catch(e=>console.error(e));gira(K.$('.giraG',z));enlazaSaca(z,()=>cv,()=>n);
-   const cambia=(o,f)=>{if(c){Object.assign(c,o);const a=album(),q=a.find(q=>q.id===c.id);if(q){Object.assign(q,o);K.ls.s('album',a)}}else ajusta('e' in o?{estilo:o.e}:{oculto:o.o});re();K.$(f,z)?.focus({preventScroll:true});alCambiar?.()};
-   K.$('#z-c').onclick=()=>d.close();
-   K.$$('[data-est]',z).forEach(b=>b.onclick=()=>cambia({e:b.dataset.est},`[data-est="${b.dataset.est}"]`));K.$('[data-oc]',z).onclick=()=>cambia({o:!oc},'[data-oc]');
-   K.$$('[data-pasa]',z).forEach(b=>b.onclick=()=>{i=(i+ +b.dataset.pasa+grupo.length)%grupo.length;re();K.$(`[data-pasa="${b.dataset.pasa}"]`,z).focus({preventScroll:true})});
-   if(K.$('[data-guarda]',z))K.$('[data-guarda]',z).onclick=()=>mete([y]);
-   if(K.$('[data-quita]',z))K.$('[data-quita]',z).onclick=()=>{K.ls.s('album',album().filter(q=>q.id!==c.id));d.close();alCambiar?.();K.toast('Carta quitada del álbum','Deshacer',()=>{K.ls.s('album',[...album(),c]);alCambiar?.()})}
+   const y=set(),n=K.nomx(y);e=cual()?F.sana(cual().e):estilo(t,x);
+   z.innerHTML=`<div class="hd"><div class="row"><h3 class="x" data-nt>${K.esc(n)}</h3><button id="z-c">Cerrar</button></div></div><div class="tallerG">
+   <div class="cartaG"><div class="escenaG"><div class="haloG"></div><div class="giraG" title="Repetir el efecto"><div class="vueloG" style="opacity:0"><i class="dorsoG"></i><i class="cantoG"></i><i class="cantoG c2"></i><div class="caraG"><canvas width="${W}" height="${H}" role="img" aria-label="${K.esc(descr(y))}" data-nt></canvas><i class="brilloG"></i></div></div></div><div class="chispasG" aria-hidden="true"></div></div>
+   ${grupo?.length>1?`<div class="row pasaG"><button data-pasa="-1">Anterior</button><b class="x" data-nt>${i+1} / ${grupo.length}</b><button data-pasa="1">Siguiente</button></div>`:''}</div>
+   <div class="ladoG"><div class="seg" role="group" aria-label="Personalizar la carta">${TALLER.map(([k,t])=>`<button data-ta="${k}" aria-pressed="${k===parte}">${t}</button>`).join('')}</div><div class="tiraT"></div>
+   <div class="extraG"><button data-azar>Al azar</button>${grupo?'':'<button data-todas>Usar en todo el equipo</button>'}<button data-oc aria-pressed="${oc()}">Ocultar puntos</button></div>
+   <div class="accG">${cual()?'<button data-quita>Quitar del álbum</button>':'<button data-guarda>Guardar en el álbum</button>'}${botones()}</div></div></div>`;
+   dibuja(true);tira();gira(q('.giraG'));q('.giraG').onclick=vuela;enlazaSaca(z,()=>q('.giraG canvas'),()=>n);q('#z-c').onclick=()=>d.close();
+   K.$$('[data-ta]',z).forEach(b=>b.onclick=()=>{parte=b.dataset.ta;K.$$('[data-ta]',z).forEach(q=>q.setAttribute('aria-pressed',String(q===b)));tira()});
+   q('[data-azar]').onclick=()=>{pon({...F.sorpresa(),a:Object.keys(FX.EFECTOS)[Math.floor(Math.random()*Object.keys(FX.EFECTOS).length)]});tira()};
+   q('[data-oc]').onclick=()=>{tocada=true;const v=!oc();cual()?enAlbum({o:v}):ajusta({oculto:v});q('[data-oc]').setAttribute('aria-pressed',String(v));dibuja()};
+   if(q('[data-todas]'))q('[data-todas]').onclick=()=>{ponEstilo(t,t.mons,e);tocada=true;K.toast('Estilo puesto en todo el equipo')};
+   K.$$('[data-pasa]',z).forEach(b=>b.onclick=()=>{i=(i+ +b.dataset.pasa+grupo.length)%grupo.length;re();q(`[data-pasa="${b.dataset.pasa}"]`).focus({preventScroll:true})});
+   if(q('[data-guarda]'))q('[data-guarda]').onclick=()=>mete([y],()=>e);
+   if(q('[data-quita]'))q('[data-quita]').onclick=()=>{const c=cual();K.ls.s('album',album().filter(k=>k.id!==c.id));tocada=true;d.close();K.toast('Carta quitada del álbum','Deshacer',()=>{K.ls.s('album',[...album(),c]);alCambiar?.()})}
   };
-  re();if(!d.open)d.showModal();d.scrollTop=0
+  re();if(!d.open)d.showModal();tira();d.scrollTop=0
  }
  const descr=x=>[K.nomx(x),x.i&&K.obj(x.i),...x.m.filter(Boolean).map(K.mov)].filter(Boolean).join(', ');
  // Se inclina siguiendo el ratón o el dedo, con un reflejo encima
  function gira(e){
-  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  if(FX.quieto())return;
   e.onpointermove=v=>{const r=e.parentElement.getBoundingClientRect(),x=(v.clientX-r.left)/r.width,y=(v.clientY-r.top)/r.height;e.style.setProperty('--ry',(x-.5)*22+'deg');e.style.setProperty('--rx',(.5-y)*16+'deg');e.style.setProperty('--lx',x*100+'%');e.style.setProperty('--ly',y*100+'%');e.classList.add('viva')};
   e.onpointerleave=e.onpointercancel=()=>{e.classList.remove('viva');e.style.removeProperty('--rx');e.style.removeProperty('--ry')}
  }
@@ -183,10 +209,11 @@ const EquipoCartas=(()=>{
   const a=ajustes();z.innerHTML=`<div class="cartasS">${t.mons.map((x,i)=>`<button class="cartaS" data-ca="${i}" aria-label="Ver la carta de ${K.V_(K.esc(K.nomx(x)))}"><canvas width="${W}" height="${H}"></canvas></button>`).join('')}</div>
   <div class="dosS"><button id="ca-img">Imagen del equipo</button><button id="ca-alb">Mi álbum</button></div>`;
   const re=()=>{if(z.isConnected)cartas(z,t)};K.$('#ca-img').onclick=()=>imagen(t,re);K.$('#ca-alb').onclick=()=>{pag=null;binder(z,t)};
-  K.$$('[data-ca]',z).forEach(b=>{const x=t.mons[b.dataset.ca];carta(K.$('canvas',b),x,a.estilo,a.oculto,min()).catch(e=>console.error(e));b.onclick=()=>grande(x,null,re)})
+  K.$$('[data-ca]',z).forEach(b=>{const x=t.mons[b.dataset.ca];carta(K.$('canvas',b),x,estilo(t,x),a.oculto,min()).catch(e=>console.error(e));b.onclick=()=>grande(x,t,null,re)})
  }
- let pag=null,solo=true;
+ let pag=null,solo=true,abierto=false;   // «abierto»: si la página se repinta, el álbum no se cierra
  function binder(z,t){
+  abierto=true;
   const A=album().filter(pinta).sort((a,b)=>b.t-a.t),de=new Map;for(const c of A){const n=K.forma(c.x).n;de.has(n)?de.get(n).push(c):de.set(n,[c])}
   const todos=orden(),L=solo?todos.filter(m=>de.has(m.n)):todos,N=Math.max(1,Math.ceil(L.length/HUECOS)),ult=A[0]&&todos.findIndex(m=>m.n===K.forma(A[0].x).n);
   if(pag==null)pag=ult>0?Math.floor(ult/HUECOS):0;pag=Math.max(0,Math.min(N-1,pag));
@@ -197,10 +224,10 @@ const EquipoCartas=(()=>{
   <div class="pieB"><button data-pg7="-1"${pag?'':' disabled'}>Anterior</button><b data-nt>${pag+1} / ${N}</b><button data-pg7="1"${pag<N-1?'':' disabled'}>Siguiente</button></div></div>
   <small>El álbum se guarda solo en este navegador.</small>`;
   const re=()=>{if(z.isConnected)binder(z,t)};
-  K.$('#al-v').onclick=()=>cartas(z,t);K.$('#al-mas').onclick=()=>{mete(t.mons);pag=null;re();K.$('#al-mas').focus({preventScroll:true})};
+  K.$('#al-v').onclick=()=>{abierto=false;cartas(z,t)};K.$('#al-mas').onclick=()=>{mete(t.mons,x=>estilo(t,x));pag=null;re();K.$('#al-mas').focus({preventScroll:true})};
   K.$('#al-solo').onclick=()=>{solo=!solo;pag=solo?0:null;re();K.$('#al-solo').focus({preventScroll:true})};
   K.$$('[data-pg7]',z).forEach(b=>b.onclick=()=>{pag+=+b.dataset.pg7;re();const q=K.$(`[data-pg7="${b.dataset.pg7}"]`,z);(q.disabled?K.$('[data-pg7]:not(:disabled)',z):q)?.focus({preventScroll:true})});
-  K.$$('[data-al]',z).forEach(b=>{const G=de.get(b.dataset.al);carta(K.$('canvas',b),G[0].x,G[0].e,G[0].o,min()).catch(e=>console.error(e));b.onclick=()=>grande(null,G,re)})
+  K.$$('[data-al]',z).forEach(b=>{const G=de.get(b.dataset.al);carta(K.$('canvas',b),G[0].x,F.sana(G[0].e),G[0].o,min()).catch(e=>console.error(e));b.onclick=()=>grande(null,t,G,re)})
  }
  // La imagen del equipo, en su ventana
  function imagen(t,alCambiar){
@@ -209,8 +236,8 @@ const EquipoCartas=(()=>{
   <button class="tg" data-oc aria-pressed="${a.oculto}">Ocultar puntos y naturaleza</button><div class="accG">${botones()}</div>`;
   const c=K.$('canvas',z),B=K.$$('[data-saca]',z);B.forEach(b=>b.disabled=true);K.$('#z-c').onclick=()=>d.close();enlazaSaca(z,()=>c,()=>t.name);
   K.$('[data-oc]',z).onclick=()=>{ajusta({oculto:!a.oculto});imagen(t,alCambiar);K.$('[data-oc]',z).focus({preventScroll:true});alCambiar()};
-  poster(c,t,a.estilo,a.oculto).then(()=>B.forEach(b=>b.disabled=false)).catch(e=>console.error(e));if(!d.open)d.showModal()
+  poster(c,t,a.oculto).then(()=>B.forEach(b=>b.disabled=false)).catch(e=>console.error(e));if(!d.open)d.showModal()
  }
 
- return {abre:(z,t,K_)=>{K=K_;pag=null;z.classList.add('cartasV');cartas(z,t)}}
+ return {abre:(z,t,K_)=>{K=K_;pag=null;z.classList.add('cartasV');abierto?binder(z,t):cartas(z,t)}}
 })();
