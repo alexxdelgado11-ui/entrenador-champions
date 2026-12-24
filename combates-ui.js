@@ -1406,7 +1406,7 @@ const VistaArena = (() => {
     if (nueva) {
       const x = c.pasos ? c : pasosAntiguos(c, (rep && rep.pasos[s.paso - 1]) || memoria.vista)
       if (modo === 'repeticion') detener()
-      if (x.antes && x.pasos.length) encolar({ ...x, jugadores: c.jugadores }, clave)
+      if (x.antes && x.pasos.length) encolar({ ...x, jugadores: c.jugadores, previa: memoria.vista }, clave)
     }
     memoria = { clave, version: c.version, vista: c }
     ultimaVista = c
@@ -2158,7 +2158,8 @@ const VistaArena = (() => {
       else if (ar === 'cajon') abrirCajon(v)
       else if (ar === 'cerrar') b.closest('dialog')?.close()
       else if (ar === 'ficha') {
-        const c = vistaActual()
+        // Mientras se ve el turno, la ficha es la de antes de empezarlo: no adelanta lo que está por salir.
+        const c = repro?.c.previa ? { ...repro.c.previa, jugadores: repro.c.jugadores } : vistaActual()
         explicar(nomP(c.lados[l].equipo[i].nombre), fichaHoja(c, +l, +i, ultimo, true))
       } else if (ar === 'que') explicar(NOMBRE_COND[b.dataset.q] || mayus(b.dataset.q), `<p class="ar-que-t">${e(EXPLICA[b.dataset.q] || '')}</p>`)
       else if (ar === 'hueco') {

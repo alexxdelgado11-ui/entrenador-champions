@@ -4944,6 +4944,11 @@ html[data-modo='dark'] #arena .ar-ord[aria-pressed='true'] {
     gap: 5px;
     padding-inline: 4px;
     font-size: 13.5px;
+  }
+  #arena .ar-rep-barra .go .ar-ico {
+    display: none;
+  }
+  #arena .ar-rep-barra .go span {
     white-space: nowrap;
   }
 }
