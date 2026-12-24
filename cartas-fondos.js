@@ -5,6 +5,9 @@ const CartasFondos=(()=>{
  // Cinco colores: dos principales, un tercero, uno claro y uno oscuro
  const PALETAS={
   tipo:['Su tipo'],noche:['Noche'],
+  cielo:['Cereza y cielo','#BC0829','#A9DAFF','#E8455C','#EAF6FF','#4A0312'],cobalto:['Cobalto','#163DDF','#FFAA98','#2FA8FF','#FFE3D6','#0A1766'],
+  ganache:['Ganache','#502417','#FFA5CD','#8A4A32','#FFE4F0','#26100A'],mango:['Mango','#008859','#FFB51C','#1FC47F','#FFF0C2','#003D2B'],
+  frambuesa:['Frambuesa','#C2185B','#FFE9A0','#F0588F','#FFF8DC','#570A2A'],ciruela:['Ciruela','#552052','#B9DD78','#A8206A','#EDF8D3','#260C2B'],
   calendula:['Caléndula','#F2A32A','#D65997','#E8572A','#F6E4B6','#6B2B1A'],pino:['Pino','#0F5D5A','#FE5536','#F8C84F','#F2EAD0','#741D38'],
   uva:['Uva','#6920A5','#FF601A','#FF3D7A','#FFE450','#250D3F'],lavanda:['Lavanda','#9B68E8','#D5A45E','#7431DC','#EFE4FB','#3A1D6E'],
   esmeralda:['Esmeralda','#1A8F5D','#FAC53B','#4DBE8B','#EEF0DC','#10211A'],primaria:['Circo','#1D35DC','#EF5533','#FAC53B','#ECE9E2','#0E1A6B'],
