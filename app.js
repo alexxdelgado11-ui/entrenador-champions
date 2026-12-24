@@ -2444,6 +2444,12 @@ function filaStat(z,k,x,m,q,clave){
  ${flechaPt('data-paso',z+k+',-1',n,-1)}<input id="pt-${z}${k}" type="range" min="0" max="32" step="1" value="${v}" data-puntos="${z}${k}" style="--v:${v/32*100}%" aria-label="Puntos de ${V_(n)} de ${V_(esc(m.e))}">${flechaPt('data-paso',z+k+',1',n,1)}
  <output id="pts-${z}${k}" aria-hidden="true">${v}</output></div>`
 }
+// Al arrastrar tampoco se pasa de 66: la barra se para donde se acaban los puntos. Va antes que el aviso de cada modo
+for(const t of ['input','change'])document.addEventListener(t,e=>{
+ const b=e.target;if(!b.dataset?.puntos)return;
+ const otras=$$('[data-puntos]',b.closest('.stats3')).reduce((a,x)=>a+(x===b?0:+x.value),0),tope=Math.max(0,66-otras);
+ if(+b.value>tope)b.value=tope
+},true);
 // Las flechas mueven la barra y avisan igual que al arrastrarla: así sirven en todos los modos de la calculadora
 document.addEventListener('click',e=>{
  const b=e.target.closest?.('[data-paso]');if(!b)return;
@@ -2750,7 +2756,20 @@ function enlazaCab(c){
  $('#d-re').onclick=()=>{Object.assign(U,{a:null,b:null,d:null,mv:null,mb:null,f2:null,det:'',pregunta:'',consulta:false});if(U.muchos)Object.assign(U.muchos,{mv:-1,sel:null,bo:null,q:''});const y=scrollY;dano();scrollTo(0,y)}
 }
 
-function dano(){const c=$('#da');if(!U.a){U.a=deMon(opMon()[hoy*3%20].v)}if(!U.d)U.d=deMon(opMon().map(o=>o.v).filter(v=>v!==U.a.s)[(hoy*5+2)%20]);const f=U.f2??={w:'',t:'',A:lado(),B:lado()};f.A2??=lado();f.R??=lado();
+// La calculadora recuerda los dos Pokémon con sus puntos. Si no se ha tocado nada, sigue saliendo la pareja del día
+let danoVisto='',danoLeido=false;const parDano=()=>JSON.stringify([U.a,U.d]);
+function recuperaDano(){
+ // Solo al abrir la página. Si luego se quedan vacíos es por «Reiniciar», que también olvida lo guardado
+ if(danoLeido)return ls.quita('danoPar');
+ danoLeido=true;
+ const L=ls.g('danoPar',null),vale=new Set(opMon().map(o=>o.v)),hay=(o,k)=>Object.hasOwn(o,k);
+ const bien=x=>vale.has(x?.s)&&Array.isArray(x.m)&&Array.isArray(x.p)&&x.p.length===6&&x.p.every(n=>Number.isInteger(n)&&n>=0&&n<=32);
+ if(!Array.isArray(L)||L.length!==2||!L.every(bien))return;
+ // Los datos pueden haber cambiado desde entonces: lo que ya no exista se queda sin poner
+ [U.a,U.d]=L.map(x=>limpio({...x,i:hay(D.items,x.i)?x.i:'',a:P[x.s].a.includes(x.a)?x.a:'',m:x.m.map(k=>hay(D.moves,k)?k:'')}));danoVisto=parDano()
+}
+for(const e of ['pagehide','visibilitychange'])addEventListener(e,()=>{if((e==='pagehide'||document.hidden)&&U.a&&U.d&&parDano()!==danoVisto){danoVisto=parDano();ls.s('danoPar',[U.a,U.d])}});
+function dano(){const c=$('#da');if(!U.a&&!U.d)recuperaDano();danoLeido=true;const nueva=!U.a;if(!U.a){U.a=deMon(opMon()[hoy*3%20].v)}if(!U.d)U.d=deMon(opMon().map(o=>o.v).filter(v=>v!==U.a.s)[(hoy*5+2)%20]);if(nueva)danoVisto=parDano();const f=U.f2??={w:'',t:'',A:lado(),B:lado()};f.A2??=lado();f.R??=lado();
  if(modoDano()!=='uno')return DanoModos.abre(c,f,kDano(),cabDano(),enlazaCab);
  ajustaPS(U.a,f.A);ajustaPS(U.d,f.B);
  const res=(z,o)=>{const a=U[z],d=U[o];return a.m.map(k=>golpe(a,d,k,opg(f,z==='a')))},RA=res('a','d'),RD=res('d','a');
