@@ -23,10 +23,10 @@ const CartasEfectos=(()=>{
  const para=z=>z.getAnimations?.({subtree:true}).forEach(a=>a.cancel());
  // z es .escenaG: dentro lleva .haloG, .vueloG (la carta, con dorso y canto), .brilloG y .chispasG. C son los colores de la carta
  function lanza(z,k,C){
-  para(z);const q=s=>z.querySelector(s),v=q('.vueloG');v.style.opacity='';if(quieto()||!v.animate)return;
+  para(z);const q=s=>z.querySelector(s),v=q('.vueloG');v.style.opacity='';if(quieto()||!v.animate)return z.classList.add('quietaG');z.classList.remove('quietaG');
   if(k==='azar'){const L=Object.keys(EFECTOS);k=L[Math.floor(Math.random()*L.length)]}
   const [,ms,P,luz,n]=EFECTOS[k]||EFECTOS.giro,t=ms*luz;
-  v.animate(pasos(P),{duration:ms,fill:'backwards'}).onfinish=()=>v.animate([{transform:T({})},{transform:T({ry:7,rx:-3})},{transform:T({ry:-7,rx:3})},{transform:T({})}],{duration:7000,iterations:Infinity,easing:'ease-in-out'});
+  v.animate(pasos(P),{duration:ms,fill:'backwards'}).onfinish=()=>z.classList.add('quietaG');   // ya no se ve el dorso: recta y sin 3D anidado, las letras salen lisas
   q('.haloG').style.background=`radial-gradient(circle at 25% 40%,${C[0]},transparent 55%),radial-gradient(circle at 78% 35%,${C[1]},transparent 55%),radial-gradient(circle at 50% 85%,${C[2]},transparent 55%)`;
   q('.haloG').animate([{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'scale(1.12)',offset:.35},{opacity:.55,transform:'scale(1)'}],{duration:1500,delay:t,fill:'both',easing:'ease-out'});
   q('.brilloG').animate([{transform:'translate(70%,70%)',opacity:1},{transform:'translate(-70%,-70%)',opacity:1}],{duration:750,delay:t+120,fill:'backwards',easing:'ease-in-out'});
