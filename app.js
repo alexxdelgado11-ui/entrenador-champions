@@ -1214,7 +1214,7 @@ async function abreRival(z,t){
 // Las cartas, el álbum y la imagen del equipo se descargan solo al abrirlos
 const kCartas=()=>({...kEquipo(),EM,IMG,mez,fotos,letra,imagen,uidn,reg:M.reg,stat,
  fotosObj:objCh,fotosTipo:t=>[PA1,PA2].map(b=>`${b}types/generation-ix/champions/small/${TN[t]}.png`)});
-let cartasPedidas=null;const cargaCartas=()=>cartasPedidas??=cargaArchivos(['cartas-efectos.js','cartas-vivos.js','equipo-cartas.css'],'?v=6').then(()=>cargaArchivos(['cartas-fondos.js'],'?v=6')).then(()=>cargaArchivos(['equipo-cartas.js'],'?v=6')).catch(e=>{cartasPedidas=null;throw e});
+let cartasPedidas=null;const cargaCartas=()=>cartasPedidas??=cargaArchivos(['cartas-efectos.js','cartas-vivos.js','equipo-cartas.css'],'?v=7').then(()=>cargaArchivos(['cartas-fondos.js'],'?v=7')).then(()=>cargaArchivos(['equipo-cartas.js'],'?v=7')).catch(e=>{cartasPedidas=null;throw e});
 async function abreCartas(z,t){
  if(typeof EquipoCartas==='undefined'){z.innerHTML='<p class="mut" role="status">Cargando…</p>';try{await cargaCartas()}catch{if(!z.isConnected)return;z.innerHTML='<div class="box vacio"><p>No se ha podido cargar. Revisa tu conexión.</p><button id="ca-re">Reintentar</button></div>';$('#ca-re').onclick=()=>abreCartas(z,t);return}}
  if(z.isConnected)EquipoCartas.abre(z,t,kCartas())
