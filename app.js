@@ -392,12 +392,14 @@ function botonesObjeto4(y){
  return megas+(lista.length?`<div class="objetos4"><b>Objetos de sus sets</b>${lista.map(([k,v])=>`<button data-obj4="${esc(k)}" aria-pressed="${k===y.i}">${obI(k)}<small>${porque(y.s,k,v)}</small></button>`).join('')}</div>`:megas?'':'<small>Uso de objetos pendiente.</small>')
 }
 
+// Flecha de un extremo de la barra: un toque, un punto. El \uFE0E evita que el móvil la pinte como emoji
+const flechaPt=(at,v,n,d)=>`<button type="button" class="flechaPt" ${at}="${v}" aria-label="${d<0?'Quitar punto de':'Sumar punto a'} ${V_(n)}"><span aria-hidden="true">${d<0?'◀':'▶'}\uFE0E</span></button>`;
 function editor(x,done,quita,dan,enCaja,modo){const d=$('#dlg'),sabe=k=>{y.sc=(y.sc||'').replace(k,'')};let y=limpio(x),tab=dan?'stats':'objeto';const p=()=>{const m=forma(y),b=P[y.s],tot=y.p.reduce((a,c)=>a+c,0),mg=mega(y.s,y.i);
  const ob=`<div class="grid" style="grid-template-columns:1fr 1fr"><label>Pokémon<button id="e-s">${esc(b.e)}</button></label><label>Objeto<button id="e-i">${imO(y.i)}${esc(y.sc?.includes('i')?tr('Sin confirmar'):obj(y.i))}</button></label>
  <label>Habilidad<select id="e-a">${y.sc?.includes('a')?`<option value="" selected>≈ ${esc(hab(y.a))} · ${esc(tr('sin confirmar'))}</option>`:''}${b.a.map(a=>`<option value="${a}"${a===y.a&&!y.sc?.includes('a')?' selected':''}>${esc(hab(a))}</option>`).join('')}</select></label><label>Naturaleza<select id="e-n">${y.sc?.includes('n')?`<option value="" selected>${esc(tr('Sin confirmar'))}</option>`:''}${ntOrden().map(n=>`<option value="${n}"${n===y.n&&!y.sc?.includes('n')?' selected':''}>${ntx(n)}</option>`).join('')}</select></label></div>
  <small><span data-nt>${esc(D.abil[y.a]?.d||'')}</span>${mg?` <b>Al megaevolucionar, ${V_(esc(hab(mg.a[0])))}:</b> <span data-nt>${esc(D.abil[mg.a[0]]?.d||'')}</span>`:''}</small>`,mo=`<div class="grid" style="grid-template-columns:1fr 1fr;gap:8px">${y.m.map((k,i)=>`<button data-mv="${i}" style="line-height:1.25">${k?esc(mov(k))+'<br>'+tag(D.moves[k].t)+lin(k):'Elegir movimiento'}</button>`).join('')}</div>`,se=`${S[y.s]?.s.length?`<details ${y.m.some(Boolean)?'':'open'}><summary>Mejores sets de torneo</summary><div style="display:grid;gap:8px;padding-top:10px">${opSet(y.s,y.i)}</div></details>`:''}`,pu=`<div class="row"><h3 class="x">Estadísticas</h3><b id="total4" class="${tot>66?'err':''}">${tot} de 66</b></div><small>Repartes 66 puntos, 32 como máximo en cada estadística. El número grande es el valor final en combate.</small>
  <b style="font-size:14px;font-weight:600">Repartos rápidos</b><div class="row" style="margin-top:-6px">${[['Físico rápido',[2,32,0,0,0,32]],['Especial rápido',[2,0,0,32,0,32]],['Físico con PS',[32,32,2,0,0,0]],['Especial con PS',[32,0,2,32,0,0]]].map(r=>`<button data-rp="${r[1]}" style="font-size:14px">${r[0]}</button>`).join('')}</div>
- ${K.map((k,i)=>`<div class="pt"><span>${KE[i]}${marcaNaturaleza(y,i)}</span><button data-d="${i},-1" aria-label="Quitar punto de ${V_(KE[i])}">−</button><input type="range" id="e-p${i}" min="0" max="32" value="${y.p[i]}" aria-label="Puntos de ${V_(KE[i])}"><button data-d="${i},1" aria-label="Sumar punto a ${V_(KE[i])}">+</button><b>${stat(m,y,i)}<small style="display:block">${y.p[i]}</small></b></div>`).join('')}`,arr=d.open?d.scrollTop:0;
+ ${K.map((k,i)=>`<div class="pt"><span>${KE[i]}${marcaNaturaleza(y,i)}</span>${flechaPt('data-d',i+',-1',KE[i],-1)}<input type="range" id="e-p${i}" min="0" max="32" value="${y.p[i]}" aria-label="Puntos de ${V_(KE[i])}">${flechaPt('data-d',i+',1',KE[i],1)}<b>${stat(m,y,i)}<small style="display:block">${y.p[i]}</small></b></div>`).join('')}`,arr=d.open?d.scrollTop:0;
  $('#dl').innerHTML=`<div class="hd"><div class="row">${fx(y,48)}<div class="x">${dan?'<small>Editar estadísticas</small>':''}<h3>${esc(m.e)}</h3><div class="row" style="gap:4px">${m.t.map(tag).join('')}</div></div><button id="e-ok" style="background:var(--lima);color:#1d1530;font-weight:600">Listo</button></div></div>
  <div class="editor4">
  <div class="tabs4" role="group" aria-label="Editar Pokémon">${[['objeto','Objeto y habilidad'],['stats','Estadísticas'],['moves','Movimientos']].map(([k,n])=>`<button data-ed4="${k}" aria-pressed="${tab===k}">${n}</button>`).join('')}</div>
@@ -1061,7 +1063,7 @@ function fichaEquipo(t,c,ctx){
  <div>${m.t.map(tag).join(' ')}</div>${m.of?`<small>Mega · ${esc(hab(m.a[0]))}</small>`:''}</div>
  <div class="ataquesFicha"><strong>Movimientos</strong>${x.m.map((k,j)=>`<button data-campo="${j}" aria-label="Movimiento ${j+1} · ${esc(mov(k))}">${k?imT(D.moves[k].t)+esc(mov(k)):'＋ Elegir movimiento'}</button>`).join('')}</div>
  <div class="puntosFicha"><div><strong>Estadísticas</strong><b id="sumaEq"></b></div>
- ${KE.map((n,j)=>`<label><span>${n}${marcaNaturaleza(x,j)}</span><input aria-label="Puntos de ${V_(n)}" type="range" min="0" max="32" value="${x.p[j]}"><b></b><input type="number" aria-label="Repartir en ${V_(n)}" min="0" max="32" value="${x.p[j]}"></label>`).join('')}</div></div>
+ ${KE.map((n,j)=>`<label for="ptEq${ctx?'C':''}${j}"><span>${n}${marcaNaturaleza(x,j)}</span>${flechaPt('data-pt',j+',-1',n,-1)}<input id="ptEq${ctx?'C':''}${j}" aria-label="Puntos de ${V_(n)}" type="range" min="0" max="32" value="${x.p[j]}">${flechaPt('data-pt',j+',1',n,1)}<b></b><input type="number" aria-label="Repartir en ${V_(n)}" min="0" max="32" value="${x.p[j]}"></label>`).join('')}</div></div>
  <div class="pieFicha"><button id="avanzadoEq">Sets, repartos y consejos</button>${ctx?'':'<button id="cajaFicha">Guardar en Mi caja</button><button id="compartirFicha">Compartir enlace</button><button class="go" id="combatirFicha">Buscar combate</button>'}</div>`;
  const quitar=()=>{t.mons.splice(i,1);guardar();toast('Pokémon quitado','Deshacer',()=>deshace(t))};
  if(ctx)$('#avanzadoEq',zona).onclick=()=>editor(x,y=>{t.mons[i]=y;ctx.reabrir()},null,false,true);
@@ -1077,6 +1079,8 @@ function fichaEquipo(t,c,ctx){
  $('#natEq',zona).value=x.sc?.includes('n')?'':x.n;
  $('#natEq',zona).onchange=e=>{if(e.target.value){x.n=e.target.value;confirmar('n');guardar()}};
  function confirmar(k){if(x.sc)x.sc=x.sc.replace(k,'')}
+ // Al guardar se repinta la ficha: el foco vuelve al mismo control de la ficha nueva
+ const enfoca=s=>$('#fichaEquipo '+s,ctx?c:document).focus({preventScroll:true});
  $$('.puntosFicha label',zona).forEach((fila,j)=>{
   const [barra,num]=$$('input',fila);
   function actualizar(v,cambio=true){
@@ -1087,8 +1091,12 @@ function fichaEquipo(t,c,ctx){
   }
   actualizar(x.p[j],false);
   barra.oninput=()=>actualizar(barra.value);
-  barra.onchange=()=>{guardar();$$('.puntosFicha input[type=range]',zona)[j].focus({preventScroll:true})};
-  num.onchange=()=>{actualizar(num.value);guardar()}
+  barra.onchange=()=>{guardar();enfoca('#'+barra.id)};
+  num.onchange=()=>{actualizar(num.value);guardar()};
+  $$('[data-pt]',fila).forEach(b=>b.onclick=()=>{
+   const antes=x.p[j];actualizar(antes+ +b.dataset.pt.split(',')[1]);
+   if(x.p[j]!==antes){guardar();enfoca('[data-pt="'+b.dataset.pt+'"]')}
+  })
  });
  $$('[data-campo]',zona).forEach(b=>b.onclick=()=>buscar(b.dataset.campo,b));
  $('#masMov',zona).onclick=()=>{
@@ -2433,9 +2441,18 @@ function filaStat(z,k,x,m,q,clave){
  return `<div class="st3${clave?' clave':''}">
  <label for="pt-${z}${k}"><span class="lg">${n}</span><span class="ct" aria-hidden="true">${LG==="es"?KC[k]:["HP","Atk","Def","SpA","SpD","Spe"][k]}</span><b id="stat-${z}${k}">${stat(m,x,k)}</b>${marcaNaturaleza(x,k)}</label>
  ${k?`<select data-bo="${z}${k}" aria-label="Subidas o bajadas de ${V_(n)}" class="${q.bo[k]>0?'mas':q.bo[k]<0?'menos':''}">${SUBE.map(s=>`<option value="${s}"${q.bo[k]===s?' selected':''}>${s>0?'+'+s:s===0?'±0':s}</option>`).join('')}</select>`:'<span class="sinSube"></span>'}
- <input id="pt-${z}${k}" type="range" min="0" max="32" step="1" value="${v}" data-puntos="${z}${k}" style="--v:${v/32*100}%" aria-label="Puntos de ${V_(n)} de ${V_(esc(m.e))}">
+ ${flechaPt('data-paso',z+k+',-1',n,-1)}<input id="pt-${z}${k}" type="range" min="0" max="32" step="1" value="${v}" data-puntos="${z}${k}" style="--v:${v/32*100}%" aria-label="Puntos de ${V_(n)} de ${V_(esc(m.e))}">${flechaPt('data-paso',z+k+',1',n,1)}
  <output id="pts-${z}${k}" aria-hidden="true">${v}</output></div>`
 }
+// Las flechas mueven la barra y avisan igual que al arrastrarla: así sirven en todos los modos de la calculadora
+document.addEventListener('click',e=>{
+ const b=e.target.closest?.('[data-paso]');if(!b)return;
+ const [id,d]=b.dataset.paso.split(','),barra=$('#pt-'+id),n=+barra.value+ +d;
+ const suma=$$('[data-puntos]',b.closest('.stats3')).reduce((a,x)=>a+ +x.value,0);
+ if(n<0||n>32||d>0&&suma>=66)return;
+ barra.value=n;barra.dispatchEvent(new Event('input'));barra.dispatchEvent(new Event('change'));
+ $('[data-paso="'+b.dataset.paso+'"]')?.focus({preventScroll:true})
+});
 // Botón de la tarjeta: se enciende con un toque y se apaga con otro
 const cx2=(id,t,on)=>`<button class="co2" data-cx="${id}" data-n="${esc(t)}" aria-pressed="${!!on}">${esc(t)}</button>`;
 const PANT=[['rf','Reflejo'],['lz','Pantalla de Luz'],['av','Velo Aurora']];
