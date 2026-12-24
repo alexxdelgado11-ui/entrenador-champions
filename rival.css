@@ -22,7 +22,7 @@
 .cruces.riTabla .par button :is(b,span){display:block;background:none;font-weight:800}.cruces.riTabla .par button span{font-weight:600;opacity:.92}
 .cruces.riTabla .par button.bb :is(b,span){color:#1b0a3d}.cruces.riTabla .par button.mm :is(b,span){color:#25050c}
 .cruces.riTabla .par i{font-size:.6em;font-style:normal;margin-left:2px;vertical-align:.25em}
-.cruces.riTabla .no{opacity:.62}
+.cruces.riTabla .no{opacity:.78}
 .riLey{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:max(13px,var(--t11))}.riLey span{display:flex;align-items:center;gap:6px}
 .riLey i{width:14px;height:14px;border-radius:4px;background:#1e0f47;border:1px solid #ffffff55}.riLey .bb{background:#c1fa58}.riLey .b{background:#2f7d4d}.riLey .m{background:#8a2f58}.riLey .mm{background:#ff5f6d}
 #ri-det{display:grid;gap:10px}#ri-det p{margin:0}.riDet{grid-template-columns:1fr 1fr;gap:10px}
