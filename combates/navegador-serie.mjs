@@ -180,6 +180,27 @@ try {
   }
   assert.match(await texto(a, '.ar-partida'), /BO3 2–1/)
   assert.match(await texto(b, '.ar-partida'), /BO3 1–2/)
+  // Una búsqueda nueva empieza su minuto de cero, aunque antes se pulsara «Seguir esperando».
+  await pulsa(a, '[data-accion=jugar]')
+  await pulsa(a, '[data-accion=entrar]')
+  await a.locator('.ar-buscando').waitFor()
+  await a.waitForTimeout(1200)
+  assert.equal(await a.locator('.ar-minuto').isVisible(), false)
+  // Si el servidor rechaza el cambio, se sigue en la cola de antes.
+  await pulsa(a, '[data-accion=cancelarSala]')
+  await env.db.query('DELETE FROM arena.versiones WHERE id=3')
+  await pulsa(a, '[data-ar=bo][data-v="1"]')
+  await pulsa(a, '[data-accion=entrar]')
+  await a.locator('.ar-buscando').waitFor()
+  salto += 61000
+  await enBase('UPDATE arena.usuarios SET visto=' + (Date.now() + salto))
+  await a.locator('.ar-minuto').waitFor({ timeout: 25000 })
+  await pulsa(a, '[data-accion=otroBo]')
+  await a.getByText('se activa muy pronto').waitFor()
+  assert.equal((await enBase('SELECT reglas FROM arena.salas'))[0].reglas.includes('"bo":1'), true)
+  await a.locator('.ar-buscando').waitFor()
+  await pulsa(a, '[data-accion=cancelarSala]')
+  await env.db.query('INSERT INTO arena.versiones(id) VALUES(3)')
   // Sin rival: seguir contra la IA con la misma serie.
   await pulsa(c, '[data-accion=entrar]')
   await c.locator('.ar-buscando').waitFor()

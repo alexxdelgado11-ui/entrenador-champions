@@ -625,7 +625,9 @@ const Combates = (() => {
           try {
             recibir(await pedir('entrar', contraIA(d)), true)
           } catch (e) {
-            recibir(await pedir('estado'), true)
+            // No se ha podido cambiar: se vuelve a la búsqueda de antes en vez de dejarle fuera de la cola.
+            const vuelta = await pedir('entrar', { ...sala.reglas, liga: sala.liga, equipo, modo: sala.modo }).catch(() => pedir('estado'))
+            recibir(vuelta, true)
             throw e
           }
           recordar('partida', { ...d, nombre: s.estado.yo.nombre })

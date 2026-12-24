@@ -219,7 +219,9 @@ export function servicio(transaccion, avisar = () => {}, tiempo = Date.now, pres
       // Quién no está: ni tiene la página conectada ni ha dado señales en 40 segundos. Contra la máquina no se mira.
       async function ausentes(c) {
         if (!c.b) return [false, false]
-        const { todos } = presentes()
+        const { todos, desde = 0 } = presentes()
+        // Recién arrancado el servidor nadie ha podido volver a conectarse: no se cuenta como abandono.
+        if (t - desde < 60000) return [false, false]
         const us = await q('SELECT id,visto FROM usuarios WHERE id IN ($1,$2)', c.a, c.b)
         return [c.a, c.b].map((n) => !todos.has(n) && t - Number(us.find((u) => u.id === n).visto) > 40000)
       }

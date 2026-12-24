@@ -208,6 +208,16 @@ test('BO3 por puntos en los cuatro modos: colas, 2–0, 2–1, tablas aparte, re
   const s3 = (await J.Sol('estado', { anterior: s2.id })).combate
   assert.deepEqual([s3.fase, s3.ganador, s3.motivo], ['fin', 0, 'Abandono'])
   assert.equal((await J.Sol('estado')).combate, null, 'queda libre para jugar otra vez')
+  // Si se cae el servidor y a alguien se le acaba el tiempo mientras tanto, pierde esa partida, no la serie.
+  J.Mar = Object.assign(await cliente(e.url, 'Mar'), { eq: J.Mar.eq })
+  await entra('Sol', 'aleatorio', 3)
+  const s4 = (await entra('Mar', 'aleatorio', 3)).combate
+  await J.Sol('orden', { id: s4.id, version: s4.version, orden: [0, 1, 2, 3] })
+  ahora += 91000
+  await e.reiniciar()
+  const [{ estado }] = (await e.db.query('SELECT estado FROM arena.combates WHERE id=$1', [s4.id])).rows
+  assert.deepEqual([JSON.parse(estado).fase, JSON.parse(estado).marcador], ['entre', [1, 0]])
+  J.Luz = await cliente(e.url, 'Luz')
   // Perfil: las dos clasificaciones y el resultado de cada serie.
   const p = await J.Luz('perfil')
   assert.deepEqual(p.ligas3.map((x) => [x.liga, x.bo, x.victorias, x.derrotas]), ligas.map((l) => [l, 3, 1, 1]))

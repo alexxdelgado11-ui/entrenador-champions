@@ -509,7 +509,7 @@ const VistaArena = (() => {
   // Tras un minuto sin rival se ofrecen otras salidas. combates.js lo enseña cuando toca (ver data-minuto).
   function minuto(s, sala) {
     const otro = sala.reglas.bo === 3 ? 1 : 3
-    return `<div class="ar-minuto" data-minuto="${s.sigue || sala.caduca - 600000}" role="status" hidden><p><b>Ahora no hay nadie buscando lo mismo.</b></p>
+    return `<div class="ar-minuto" data-minuto="${Math.max(s.sigue || 0, sala.caduca - 600000)}" role="status" hidden><p><b>Ahora no hay nadie buscando lo mismo.</b></p>
     ${botonH('seguir', `${ico('reloj')}Seguir esperando`, '', 'class="ar-sec"')}
     ${botonH('otroBo', `${ico('cambio')}${otro === 3 ? 'Buscar al mejor de 3' : 'Buscar a una partida'}`, otro, 'class="ar-sec"')}
     ${botonH('conIA', `${ico('robot')}Jugar contra la IA`, '', 'class="go"')}</div>`
