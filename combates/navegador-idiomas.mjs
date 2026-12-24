@@ -155,7 +155,7 @@ async function recorrido(l, medida) {
   await p.keyboard.press('Escape')
   await p.locator('[data-ar=cajon][data-v=ar-menu-c]').click()
   await mira('9menu')
-  await p.locator('[data-ar=cajon][data-v=ar-cajon-log]').click()
+  await p.locator('#ar-menu-c [data-v=ar-cajon-log]').click()
   await mira('9registro')
   await p.keyboard.press('Escape')
   await p.locator('[data-ar=vista][data-v=cambiar]').click()
@@ -180,7 +180,7 @@ async function recorrido(l, medida) {
   await p.locator('.ar-fin').waitFor({ timeout: 30000 })
   await mira('Dfin')
   await p.locator('[data-ar=cajon][data-v=ar-menu-c]').click()
-  await p.locator('[data-ar=cajon][data-v=ar-cajon-log]').click()
+  await p.locator('#ar-menu-c [data-v=ar-cajon-log]').click()
   await mira('Dregistro')
   await p.keyboard.press('Escape')
   await p.locator('#ar-cajon-log[open]').waitFor({ state: 'detached' })
@@ -216,7 +216,7 @@ async function recorrido(l, medida) {
     await p.waitForTimeout(120)
   }
   await p.locator('.ar-mando [data-accion=confirmar]').click()
-  await p.waitForFunction(() => document.querySelectorAll('.ar-viendo .ar-narra p').length > 2)
+  await p.waitForFunction(() => document.querySelectorAll('.ar-viendo .ar-cronica section:last-child p').length > 1)
   await mira('Hnarracion')
   await ctx.close()
 }

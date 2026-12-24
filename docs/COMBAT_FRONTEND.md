@@ -23,4 +23,8 @@ La web conserva el enrutador de app.js y la sección de partidas anteriores. La 
 - La cámara de `combates-campo.js` y la de `estadio.py` tienen los mismos números. Si cambias una, cambia la otra y vuelve a renderizar.
 - Un `.ar-puesto` mide 0×0: es el punto del suelo. El dibujo es `.ar-cuerpo`.
 - La animación nunca decide el resultado: se aplican los pasos del motor y, si un dibujo falla, el turno sigue.
+- Los números de daño y de cura salen de `medirPasos`: la diferencia de vida entre un paso y el anterior, la misma que mueve la barra. PS exactos solo en los propios. `NarraArena.conCantidad` los mete en la frase. `cifra` los pinta y `situar` evita que se monten con otros letreros.
+- La crónica (`cronicaHtml`) es el combate entero por turnos. Baja sola salvo que se suba a leer (`leyendo`). En una partida se guarda en `sessionStorage` para no perderla al recargar.
+- `seisDe` pinta los dos equipos en pequeño a partir de la escena que se está viendo, no del resultado.
+- `CampoArena.despejar` encoge al tuyo si tapa al rival que tiene detrás.
 - Prueba con `npm --prefix combates test` y `CHROMIUM=ruta npm --prefix combates run test:ui`.

@@ -145,6 +145,29 @@ const CampoArena = (() => {
       ky = h / m[1]
     return [w, h, m[2] * kx, m[3] * ky, m[4] * kx, m[5] * ky]
   }
+  // Los tuyos están delante: uno alto puede tapar al rival que tiene detrás. Si lo pisa, se encoge lo justo para
+  // que del rival se vea al menos la parte de arriba (sin bajar del 60 % de su tamaño).
+  function despejar(esc, P) {
+    const en = (pos) => esc.querySelector(`.ar-puesto[data-pos="${pos}"]`)
+    for (const pos of ['p0', 'p1']) {
+      const el = en(pos)
+      if (!el?._caja) continue
+      let tope = Infinity
+      for (const r of [en('r0'), en('r1')]) {
+        const a = el._caja,
+          b = r?._caja
+        if (!b) continue
+        const ancho = Math.min(a.x + a.w / 2, b.x + b.w / 2) - Math.max(a.x - a.w / 2, b.x - b.w / 2)
+        if (ancho < Math.min(b.w * 0.16, 14)) continue
+        const pisa = b.y - b.flota - (a.y - a.flota - a.h) // cuánto sube el tuyo por encima de los pies del rival
+        if (pisa > b.h * 0.3) tope = Math.min(tope, a.h - (pisa - b.h * 0.3))
+      }
+      if (tope < Infinity) {
+        el._tope = { de: el.dataset.imagen + P.cam.W + 'x' + P.cam.H, alto: Math.max(tope, el._caja.h * 0.6) }
+        colocar(el, P)
+      }
+    }
+  }
   // Coloca un puesto: los pies del dibujo (no el borde de la imagen) caen en el punto del suelo.
   function colocar(el, P) {
     const p = P[el.dataset.pos]
@@ -158,6 +181,7 @@ const CampoArena = (() => {
       forma = lim(w / h, 0.45, 2.2)
     // Área parecida para todos a igual altura; ni más ancho ni más alto que su sitio, ni ampliado hasta verse borroso.
     const talla = p.talla * factor(+el.dataset.altura)
+    const tope = el._tope?.de === el.dataset.imagen + P.cam.W + 'x' + P.cam.H ? el._tope.alto : Infinity
     const flota = FLOTAN.has(el.dataset.imagen) ? p.talla * (h * ((talla * Math.sqrt(forma)) / w) < p.maxAlto * 0.8 ? 0.16 : 0.08) : 0
     const escala = (W, w, h, flota) => {
       const k = Math.min((talla * Math.sqrt(lim(w / h, 0.45, 2.2))) / w, (p.maxAncho * (w / h > 2.6 ? 1.1 : 1)) / w, (p.maxAlto - flota) / h)
@@ -171,6 +195,7 @@ const CampoArena = (() => {
         h0 = normal[5] - normal[3]
       k = Math.min(k, (1.3 * escala(normal[0], w0, h0, 0) * Math.sqrt(w0 * h0)) / Math.sqrt(w * h))
     }
+    k = Math.min(k, tope / h)
     const cw = w * k,
       ch = h * k
     // Que no se salga por los lados.
@@ -225,7 +250,8 @@ const CampoArena = (() => {
     for (const img of esc.querySelectorAll('.ar-placa-foto img')) encuadrar(img)
     const P = puestos(esc.clientWidth, esc.clientHeight)
     esc._P = P
-    for (const el of esc.querySelectorAll('.ar-puesto')) colocar(el, P)
+    for (const el of esc.querySelectorAll('.ar-puesto')) (el._tope = null), colocar(el, P)
+    despejar(esc, P)
     for (const el of esc.querySelectorAll('.ar-vacio-p')) {
       const p = P[el.dataset.pos]
       const a = p.talla * 0.8
@@ -246,5 +272,5 @@ const CampoArena = (() => {
     esc.style.setProperty('--sombra-y', e.sombra[1])
     esc.style.setProperty('--sombra-o', e.sombra[2] * (nublado ? 0.55 : 1))
   }
-  return { ESCENAS, camara, puestos, colocar, encuadrar, recolocar, fondo, iluminar, factor, medir, FLOTAN }
+  return { ESCENAS, camara, puestos, colocar, despejar, encuadrar, recolocar, fondo, iluminar, factor, medir, FLOTAN }
 })()

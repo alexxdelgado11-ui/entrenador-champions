@@ -1,4 +1,5 @@
 import { createServer } from 'node:http'
+import { gzipSync } from 'node:zlib'
 import { WebSocketServer } from 'ws'
 import { servicio } from './servicio.mjs'
 import { exigir } from './catalogo.mjs'
@@ -36,6 +37,8 @@ export async function equipoShowdown(url, pedir = fetch) {
   const { team, title } = JSON.parse(texto.replace(/^\]/, ''))
   return { team: team ? String(team) : null, title: String(title || '').slice(0, 100) }
 }
+// Repetición compartida con un enlace. Solo entra el identificador; el resto de la dirección no vale.
+const REPETICION = /^\/repeticion\?id=([\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12})$/
 export async function abrir({ transaccion, config, identificar = verificar, tiempo = Date.now }) {
   const http = createServer((req, res) => {
     const permitida = req.headers.origin === config.origen
@@ -47,6 +50,21 @@ export async function abrir({ transaccion, config, identificar = verificar, tiem
         .then((e) => res.end(JSON.stringify(e)))
         .catch(() => {
           res.writeHead(502)
+          res.end('{}')
+        })
+      return
+    }
+    const rep = permitida && req.method === 'GET' && REPETICION.exec(req.url)?.[1]
+    if (rep) {
+      publica(rep)
+        .then((b) => {
+          if (b === null) res.writeHead(404)
+          else if (/\bgzip\b/.test(req.headers['accept-encoding'] || '')) res.setHeader('Content-Encoding', 'gzip')
+          res.end(b === null ? '{}' : /\bgzip\b/.test(req.headers['accept-encoding'] || '') ? b.gzip : b.texto)
+        })
+        .catch((e) => {
+          if (!e.muchas) console.error('Repetición', e.code || e.name)
+          res.writeHead(e.muchas ? 429 : 500)
           res.end('{}')
         })
       return
@@ -98,6 +116,22 @@ export async function abrir({ transaccion, config, identificar = verificar, tiem
     tiempo,
     presentes,
   )
+  // Las últimas repeticiones pedidas se guardan en memoria: un enlace que se comparte mucho no vuelve a la base cada vez.
+  const guardadas = new Map()
+  let ventana = 0,
+    pedidas = 0
+  async function publica(id) {
+    if (guardadas.has(id)) return guardadas.get(id)
+    if (tiempo() - ventana > 10000) (ventana = tiempo()), (pedidas = 0)
+    if (++pedidas > 40) throw Object.assign(Error('Demasiadas'), { muchas: true })
+    const r = await ejecutar('publica', null, { id })
+    if (!r) return null
+    const texto = JSON.stringify(r),
+      b = { texto, gzip: gzipSync(texto) }
+    guardadas.set(id, b)
+    if (guardadas.size > 20) guardadas.delete(guardadas.keys().next().value)
+    return b
+  }
   await ejecutar('inicializar')
   await ejecutar('reloj')
   let ocupado = false

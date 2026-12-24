@@ -77,6 +77,26 @@ test('todas las frases del combate se traducen', () => {
   assert(frases > 500)
   assert.deepEqual([...fallos], [])
 })
+test('cada golpe y cada cura dicen cuánto, en PS y porcentaje si es tuyo y solo en porcentaje si no', () => {
+  const c = { yo: 0, jugadores: [{ nombre: 'a' }, { nombre: 'b' }] }
+  const T = (s, ...v) => { let i = 0; return (dic[s.join('{}')] ?? s.join('{}')).replace(/\{(\d*)\}/g, (_, n) => v[n === '' ? i++ : +n]) }
+  const di = (t, p) => Narra.conCantidad(t, p)
+  const casos = [
+    ['Pikachu rival recibe un golpe muy eficaz.', { k: 'daño', va: { pct: 48, ps: null } }, 'Pikachu rival recibe un golpe muy eficaz. Pierde un 48 % de sus PS.', 'Foe Pikachu takes a super effective hit. It loses 48% of its HP.'],
+    ['Pikachu recibe un golpe.', { k: 'daño', va: { pct: 48, ps: 83 } }, 'Pikachu recibe un golpe. Pierde 83 PS (48 %).'],
+    ['Pikachu rival pierde PS por el veneno.', { k: 'herido', va: { pct: 12, ps: null } }, 'Pikachu rival pierde un 12 % de sus PS por el veneno.'],
+    ['Pikachu gasta parte de sus PS.', { k: 'herido', va: { pct: 50, ps: 80 } }, 'Pikachu gasta 80 PS (50 %).'],
+    ['Pikachu recupera PS por Restos.', { k: 'cura', va: { pct: 6, ps: 12, sube: true } }, 'Pikachu recupera 12 PS (6 %) por Restos.'],
+    ['Pikachu rival recupera PS.', { k: 'cura', va: { pct: '<1', ps: null, sube: true } }, 'Pikachu rival recupera un <1 % de sus PS.'],
+    ['Pikachu crea un sustituto.', { k: 'efecto', va: { pct: 25, ps: 40 } }, 'Pikachu crea un sustituto. Pierde 40 PS (25 %).'],
+  ]
+  for (const [t, p, es, en] of casos) {
+    assert.equal(di(t, p), es)
+    for (const f of es.split(/(?<=\.) (?=Pierde|Recupera)/)) assert.deepEqual(falta(f, c), [], f)
+    if (en) assert.equal(Narra.traducir(es, c, { T, nom: (_, x) => x }), en)
+  }
+  assert.equal(di('Pikachu se quema.', { k: 'sufre' }), 'Pikachu se quema.')
+})
 test('el final y los nombres de los jugadores', () => {
   const T = (s, ...v) => (dic[s.join('{}')] ?? s.join('{}')).replace(/\{(\d*)\}/g, (_, n) => (n === '' ? v.shift() : v[n]))
   const c = { yo: -1, jugadores: [{ nombre: 'Ana_1' }, { nombre: 'Máquina' }] }

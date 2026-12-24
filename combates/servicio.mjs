@@ -45,6 +45,7 @@ export function servicio(transaccion, avisar = () => {}, tiempo = Date.now, pres
           'directos',
           'amigos',
           'repeticion',
+          'publica',
           'estado',
           'linea',
         ].includes(op)
@@ -143,6 +144,7 @@ export function servicio(transaccion, avisar = () => {}, tiempo = Date.now, pres
             +(!gana && !pierde),
           )
         }
+        return { antes: puntos, cambio: [delta, -delta] }
       }
       async function persistir(c, g, anterior) {
         // Puede encadenar varios relevos (p. ej. ida y vuelta y una baja por trampas).
@@ -153,8 +155,10 @@ export function servicio(transaccion, avisar = () => {}, tiempo = Date.now, pres
           if (g.version === version) break
           if (g.log !== log) encadenar(g, { log, pasos, antes })
         }
-        c.estado = json(g)
         const fin = g.fase === 'fin'
+        // Lo que ha cambiado el Elo se guarda con la partida para enseñarlo al terminar.
+        if (fin && c.modo === 'clasificatorio') g.elo = await puntuar(c, g)
+        c.estado = json(g)
         const actualizado = await uno(
           'UPDATE combates SET estado=$1,cerrado=$2,ganador=$3 WHERE id=$4 AND cerrado IS NULL RETURNING id',
           c.estado,
@@ -174,10 +178,7 @@ export function servicio(transaccion, avisar = () => {}, tiempo = Date.now, pres
           t,
         )
         await q('INSERT INTO repeticiones VALUES($1,$2,$3)', c.id, g.version, json(vista(g)))
-        if (fin) {
-          await q('DELETE FROM activos WHERE combate=$1', c.id)
-          if (c.modo === 'clasificatorio') await puntuar(c, g)
-        }
+        if (fin) await q('DELETE FROM activos WHERE combate=$1', c.id)
         cambios.add(c.a)
         if (c.b) cambios.add(c.b)
         cambios.add(c.id)
@@ -258,6 +259,13 @@ export function servicio(transaccion, avisar = () => {}, tiempo = Date.now, pres
         }
         return
       }
+      // Repetición de un enlace compartido: sin cuenta y solo con lo que vio quien miraba. Una serie en juego no se enseña.
+      const vistas = async (c) => (await q('SELECT vista FROM repeticiones WHERE combate=$1 ORDER BY version', c.id)).map((x) => leer(x.vista))
+      if (op === 'publica') {
+        const c = await uno('SELECT * FROM combates WHERE id=$1 AND cerrado IS NOT NULL', d.id)
+        if (!c) return null
+        return { liga: c.liga, modo: c.modo, jugadores: (await jugadores(c)).map(({ nombre, avatar }) => ({ nombre, avatar })), pasos: await vistas(c) }
+      }
       exigir(typeof cuenta === 'string' && d && typeof d === 'object' && !Array.isArray(d))
       if (op === 'alta') {
         exigir(
@@ -335,12 +343,14 @@ export function servicio(transaccion, avisar = () => {}, tiempo = Date.now, pres
         uno('SELECT c.* FROM combates c JOIN activos x ON x.combate=c.id WHERE x.usuario=$1', id)
       const sala = () => uno('SELECT * FROM salas WHERE usuario=$1', id)
       async function presentar(c, espectador = false) {
+        const g = leer(c.estado)
         return {
           id: c.id,
           jugadores: await jugadores(c),
           modo: c.modo,
           liga: c.liga,
-          ...vista(leer(c.estado), espectador ? -1 : [c.a, c.b].indexOf(id)),
+          ...(g.elo ? { elo: g.elo } : {}),
+          ...vista(g, espectador ? -1 : [c.a, c.b].indexOf(id)),
         }
       }
       async function estado(anterior) {
@@ -614,9 +624,7 @@ export function servicio(transaccion, avisar = () => {}, tiempo = Date.now, pres
           exigir(c.cerrado !== null, 'La serie sigue en juego')
           return {
             jugadores: await jugadores(c),
-            pasos: (await q('SELECT vista FROM repeticiones WHERE combate=$1 ORDER BY version', c.id)).map(
-              (x) => leer(x.vista),
-            ),
+            pasos: await vistas(c),
           }
         }
         default:

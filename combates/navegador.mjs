@@ -164,7 +164,8 @@ async function abrir(ancho, nombre) {
     await campo(p, 'clave').fill('SoloPrueba888')
     await p.getByRole('button', { name: 'Iniciar sesión' }).click()
     await accion(p, 'entrar').waitFor()
-    await p.locator('#modo').click()
+    // En el móvil el botón del tema no está a la vista dentro de Combates.
+    await p.locator('#modo').evaluate((b) => b.click())
   }
   await foto(p, 'inicio')
   return p
@@ -201,6 +202,8 @@ try {
   for (const p of [a, b]) {
     await accion(p, 'elegir').waitFor()
     await foto(p, 'seleccion')
+    // Sin red, cada imagen prueba sus copias y acaba en un marcador: se espera a que termine antes de comparar.
+    await p.waitForTimeout(1500)
     // Elegir, quitar, reordenar, deshacer o vaciar no mueve la página ni vuelve a crear las imágenes.
     await p.evaluate(() => {
       window.__img = [...document.querySelectorAll('.ar-e4 img')]
