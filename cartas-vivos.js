@@ -41,7 +41,8 @@ o=vec4(c,1.);}`;
 
  // ---------- el movimiento: un solo reloj para todas las cartas que haya a la vista ----------
  const L=new Map;let raf=0;
- const quieto=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+ // Con las animaciones del sistema desactivadas todo se queda quieto, salvo que se pida moverlo desde las cartas
+ let pedido=false;const sistemaQuieto=()=>matchMedia('(prefers-reduced-motion:reduce)').matches,quieto=()=>!pedido&&sistemaQuieto();
  function vuelta(ms){
   raf=0;let visto=false;const tapado=!!document.querySelector('dialog[open]');
   for(const [c,o] of L){
@@ -55,5 +56,5 @@ o=vec4(c,1.);}`;
   if(visto)raf=requestAnimationFrame(vuelta);else{raf=-1;setTimeout(()=>{raf=requestAnimationFrame(vuelta)},400)}
  }
  function mueve(c,fn,fps=30){if(!fn||quieto()){L.delete(c);return}L.set(c,{fn,cada:1000/fps-4,antes:0});raf||=requestAnimationFrame(vuelta)}
- return {MODOS,pinta,mueve,quieto,instante:c=>L.get(c)?.t||0,hay:()=>!!monta(),esVivo:f=>Object.hasOwn(MODOS,f)}
+ return {MODOS,pinta,mueve,quieto,sistemaQuieto,pide:v=>{pedido=!!v},instante:c=>L.get(c)?.t||0,hay:()=>!!monta(),esVivo:f=>Object.hasOwn(MODOS,f)}
 })();
