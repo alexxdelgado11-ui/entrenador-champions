@@ -83,6 +83,8 @@ async function recorre(ancho, modo) {
   assert.equal(p.url(), origen + '/#combates')
   assert.equal(await p.locator('[name=cuenta]').inputValue(), correo)
   await foto('nueva')
+  // Una versión nueva de la página no puede recargarla ahora: se perdería el enlace.
+  assert(await p.evaluate(() => document.documentElement.classList.contains('en-clave')))
   const antes = pedidas.length
   await p.locator('[name=clave]').fill('corta')
   await enviar()

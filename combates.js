@@ -11,6 +11,8 @@ const Combates = (() => {
     const h = new URLSearchParams(location.hash.slice(1))
     if (h.get('type') === 'recovery' && h.get('access_token'))
       recupera = { token: h.get('access_token'), renovar: h.get('refresh_token'), vence: Date.now() + (Number(h.get('expires_in')) || 3600) * 1000 }
+    // El enlace vale una sola vez: que version.js no recargue la página a medias.
+    if (recupera) document.documentElement.classList.add('en-clave')
     else if (h.has('error')) recupera = { caducado: true }
     history.replaceState(null, '', location.pathname + '#combates')
   }
