@@ -3913,7 +3913,6 @@
 "usa la página en total": "ページ全体の使用量",
 "de {} MB que deja el navegador": "ブラウザーの上限 {} MB",
 "No hay un límite de partidas, pero sí de sitio en tu navegador. Aquí no se borra nada solo. Si borras los datos del navegador, se pierden: haz copias.": "対戦数に上限はありませんが、ブラウザーの容量には限りがあります。自動で消えることはありません。ブラウザーのデータを消すと失われるので、バックアップを取ってください。",
-"Un archivo con todo: partidas, correcciones, equipos, versiones, informes y objetivos. Lleva tus notas: no lo compartas.": "対戦、修正、チーム、バージョン、レポート、目標をすべて含むファイルです。メモも入っているので、共有しないでください。",
 "Recuperar suma lo que falte y no duplica lo que ya tienes. También vale el archivo partidas.json del lector.": "復元では足りないものだけを追加し、重複しません。リーダーのpartidas.jsonも使えます。",
 "Solo el historial": "履歴だけ",
 "Las partidas, sin equipos ni informes. Para analizarlas con una IA usa mejor «Analizar con IA», en Coach IA.": "チームやレポートを除いた対戦だけです。AIで分析するなら、AIコーチの「AIで分析」が便利です。",
@@ -5636,7 +5635,6 @@
  "Carta quitada del álbum": "カードをアルバムから外しました",
  "Mi álbum": "マイアルバム",
  "Solo las mías": "持っているカードだけ",
- "El álbum se guarda solo en este navegador.": "アルバムはこのブラウザにのみ保存されます。",
  "Añade algún Pokémon para crear sus cartas.": "ポケモンを追加するとカードを作れます。",
  "No se ha podido crear la imagen.": "画像を作成できませんでした。",
  "No se ha podido cargar. Revisa tu conexión.": "読み込めませんでした。接続を確認してください。",
@@ -5749,5 +5747,10 @@
  "Huellas": "足あと",
  "Garras": "ツメ",
  "Ecualizador": "イコライザー",
- "Hierba alta": "草むら"
+ "Hierba alta": "草むら",
+ "Un archivo con partidas, correcciones, equipos, cartas y su álbum, versiones, informes y objetivos. Lleva tus notas: no lo compartas.": "対戦、修正、チーム、カードとアルバム、バージョン、レポート、目標をまとめたファイルです。メモも含まれるので共有しないでください。",
+ "1 carta añadida al álbum.": "カード1枚をアルバムに追加しました。",
+ "{} cartas añadidas al álbum.": "カード{}枚をアルバムに追加しました。",
+ "Las cartas no caben en este navegador.": "カードがこのブラウザに入りきりません。",
+ "El álbum se guarda en este navegador. Para no perderlo, haz una copia.": "アルバムはこのブラウザに保存されます。失わないようにバックアップを取ってください。"
 }

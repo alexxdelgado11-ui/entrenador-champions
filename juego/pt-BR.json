@@ -3913,7 +3913,6 @@
 "usa la página en total": "usados pela página no total",
 "de {} MB que deja el navegador": "de {} MB que o navegador permite",
 "No hay un límite de partidas, pero sí de sitio en tu navegador. Aquí no se borra nada solo. Si borras los datos del navegador, se pierden: haz copias.": "Não há limite de partidas, mas o espaço do navegador é limitado. Nada é excluído sozinho. Se você limpar os dados do navegador, eles se perdem: faça cópias.",
-"Un archivo con todo: partidas, correcciones, equipos, versiones, informes y objetivos. Lleva tus notas: no lo compartas.": "Um arquivo com tudo: partidas, correções, equipes, versões, relatórios e objetivos. Inclui suas notas: não compartilhe.",
 "Recuperar suma lo que falte y no duplica lo que ya tienes. También vale el archivo partidas.json del lector.": "Recuperar acrescenta o que falta e não duplica o que você já tem. O arquivo partidas.json do leitor também serve.",
 "Solo el historial": "Só o histórico",
 "Las partidas, sin equipos ni informes. Para analizarlas con una IA usa mejor «Analizar con IA», en Coach IA.": "As partidas, sem equipes nem relatórios. Para analisá-las com uma IA, prefira “Analisar com IA”, em Coach IA.",
@@ -5636,7 +5635,6 @@
  "Carta quitada del álbum": "Carta removida do álbum",
  "Mi álbum": "Meu álbum",
  "Solo las mías": "Só as minhas",
- "El álbum se guarda solo en este navegador.": "O álbum fica salvo só neste navegador.",
  "Añade algún Pokémon para crear sus cartas.": "Adicione um Pokémon para criar as cartas.",
  "No se ha podido crear la imagen.": "Não foi possível criar a imagem.",
  "No se ha podido cargar. Revisa tu conexión.": "Não foi possível carregar. Verifique sua conexão.",
@@ -5749,5 +5747,10 @@
  "Huellas": "Pegadas",
  "Garras": "Garras",
  "Ecualizador": "Equalizador",
- "Hierba alta": "Grama alta"
+ "Hierba alta": "Grama alta",
+ "Un archivo con partidas, correcciones, equipos, cartas y su álbum, versiones, informes y objetivos. Lleva tus notas: no lo compartas.": "Um arquivo com partidas, correções, equipes, cartas e o álbum, versões, relatórios e objetivos. Contém suas notas: não o compartilhe.",
+ "1 carta añadida al álbum.": "1 carta adicionada ao álbum.",
+ "{} cartas añadidas al álbum.": "{} cartas adicionadas ao álbum.",
+ "Las cartas no caben en este navegador.": "As cartas não cabem neste navegador.",
+ "El álbum se guarda en este navegador. Para no perderlo, haz una copia.": "O álbum fica salvo neste navegador. Para não perdê-lo, faça uma cópia."
 }

@@ -27,7 +27,7 @@ const CartasFondos=(()=>{
  // Ondas suaves que cambian con la variación, entre 0 y 1
  const ondas=r=>{const L=Array.from({length:4},()=>[r()*.011+.004,r()*.011+.004,r()*7,r()<.5?-1:1]);return (x,y)=>.5+L.reduce((s,[a,b,c,d])=>s+Math.sin(x*a+y*b*d+c),0)/7};
  const poli=(g,c,P)=>{g.fillStyle=c;g.beginPath();P.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill()};
- const W=600;
+ const W=600,puntos=g=>Math.max(.15,Math.min(2,g.getTransform().a));   // puntos reales por unidad de dibujo
  const grado=(g,C,H)=>{const l=g.createLinearGradient(0,0,W,H);l.addColorStop(0,C[2]);l.addColorStop(.5,C[0]);l.addColorStop(1,C[1]);g.fillStyle=l;g.fillRect(0,0,W,H)};
  function bandas(g,C,H,r){
   const k=(r()-.5)*260,a=74,L=[C[0],C[3],C[1],C[4]],n0=Math.floor(r()*4);g.lineWidth=a+1.5;
@@ -59,9 +59,9 @@ const CartasFondos=(()=>{
    g.fillStyle=C[2];g.beginPath();g.arc(cx,cy,34,0,7);g.fill()}],
   anillos:['Anillos',(g,C,H,r)=>{const L=[C[0],C[3],C[2],C[1],C[4]],P=[[r()*160,H*(.7+r()*.3)],[W-r()*160,H*r()*.3]];for(const [k,[x,y]] of P.entries()){g.save();g.beginPath();if(k){g.moveTo(0,0);g.lineTo(W,0);g.lineTo(W,H);g.clip()}for(let R=960,i=k;R>8;R-=46,i++)disco(g,L[i%5],x,y,R);g.restore()}}],
   manchas:['Manchas',(g,C,H,r)=>{
-   const w=300,h=Math.ceil(H/2),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),I=x.createImageData(w,h),B=Array.from({length:8},()=>[r()*w,r()*h,(r()*34+22)**2]),L=[C[4],C[0],C[2],C[1],C[3]].map(n16),T=[.55,.85,1.25,1.8];
-   for(let j=0,q=0;j<h;j++)for(let i=0;i<w;i++,q+=4){let s=0;for(const [a,b,m] of B)s+=m/((i-a)**2+(j-b)**2+60);let k=0;while(k<4&&s>T[k])k++;const f=k<4?Math.max(0,1-(T[k]-s)/(T[k]*.022)):0;for(let z=0;z<3;z++)I.data[q+z]=k<4?L[k][z]+(L[k+1][z]-L[k][z])*f*.5:L[k][z];I.data[q+3]=255}
-   x.putImageData(I,0,0);g.imageSmoothingQuality='high';g.drawImage(c,0,0,W,h*2)}],
+   const e=puntos(g),w=Math.round(W*e),h=Math.ceil(H*e),z2=2*e,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),I=x.createImageData(w,h),B=Array.from({length:8},()=>[r()*300,r()*H/2,(r()*34+22)**2]),L=[C[4],C[0],C[2],C[1],C[3]].map(n16),T=[.55,.85,1.25,1.8];
+   for(let j=0,q=0;j<h;j++)for(let i=0;i<w;i++,q+=4){let s=0;for(const [a,b,m] of B)s+=m/((i/z2-a)**2+(j/z2-b)**2+60);let k=0;while(k<4&&s>T[k])k++;const f=k<4?Math.max(0,1-(T[k]-s)/(T[k]*.022/Math.max(.5,e))):0;for(let z=0;z<3;z++)I.data[q+z]=k<4?L[k][z]+(L[k+1][z]-L[k][z])*f*.5:L[k][z];I.data[q+3]=255}
+   x.putImageData(I,0,0);g.imageSmoothingQuality='high';g.drawImage(c,0,0,w/e,h/e)}],
   pixeles:['Píxeles',(g,C,H,r)=>{const f=ondas(r),l=25;for(let y=0;y<H;y+=l)for(let x=0;x<W;x+=l){g.fillStyle=corte(C,f(x,y)+(r()-.5)*.28);g.fillRect(x,y,l+.5,l+.5)}g.strokeStyle='rgba(0,0,0,.09)';g.lineWidth=1;g.beginPath();for(let x=0;x<W;x+=l){g.moveTo(x,0);g.lineTo(x,H)}for(let y=0;y<H;y+=l){g.moveTo(0,y);g.lineTo(W,y)}g.stroke()}],
   triangulos:['Triángulos',(g,C,H,r)=>{const f=ondas(r),l=40;for(let y=0;y<H;y+=l)for(let x=0;x<W;x+=l){g.fillStyle=corte(C,f(x,y)+(r()-.5)*.3);g.fillRect(x,y,l+.6,l+.6);const z=Math.floor(r()*4),E=[[x,y],[x+l,y],[x+l,y+l],[x,y+l]];E.splice(z,1);poli(g,corte(C,f(x+l,y)+(r()-.5)*.45),E)}}],
   cubos:['Cubos',(g,C,H,r)=>{const f=ondas(r),a=30;for(let j=-1;j*15<H+130;j++)for(let i=-1;i<12;i++){const x=i*60+(j%2?30:0),y=j*15,v=f(x*1.4,y*1.8);cubo(g,x,y,a,v*105,escala(C,v))}}],
@@ -83,7 +83,7 @@ const CartasFondos=(()=>{
   hexagonos:['Hexágonos',(g,C,H,r)=>{const f=ondas(r),q=38;g.fillStyle=C[4];g.fillRect(0,0,W,H);for(let j=-1;j*57<H+60;j++)for(let i=-1;i<11;i++){const x=i*66+(j%2?33:0),y=j*57,c=corte(C,f(x,y)+(r()-.5)*.3),h=k=>Array.from({length:6},(_,n)=>[x+Math.sin(n*Math.PI/3)*k,y+Math.cos(n*Math.PI/3)*k]);poli(g,c,h(q-3));poli(g,claro(c,.13),h(q-13))}}],
   circuito:['Circuito',(g,C,H,r)=>{g.fillStyle=C[4];g.fillRect(0,0,W,H);g.lineJoin=g.lineCap='round';for(let i=0;i<34;i++){const c=[C[0],C[1],C[2]][i%3];let x=Math.round(r()*20)*30,y=Math.round(r()*H/30)*30,o=Math.floor(r()*8);g.strokeStyle=c;g.lineWidth=5;g.beginPath();g.moveTo(x,y);const x0=x,y0=y;for(let k=0;k<4;k++){const l=30*(1+Math.floor(r()*4)),t=o*Math.PI/4;x+=Math.round(Math.cos(t))*l;y+=Math.round(Math.sin(t))*l;g.lineTo(x,y);o+=r()<.5?1:-1}g.stroke();for(const [a,b] of [[x0,y0],[x,y]]){disco(g,c,a,b,10);disco(g,C[4],a,b,4.5)}}}],
   cristal:['Cristal',(g,C,H,r)=>{const l=86,n=Math.ceil(W/l)+2,m=Math.ceil(H/l)+2,f=ondas(r),P=Array.from({length:(n+1)*(m+1)},(_,i)=>[(i%(n+1)-1+(r()-.5)*.75)*l,(Math.floor(i/(n+1))-1+(r()-.5)*.75)*l]),t=(a,b,c)=>{const x=(a[0]+b[0]+c[0])/3,y=(a[1]+b[1]+c[1])/3,k=escala(C,f(x,y)+(r()-.5)*.35);poli(g,k,[a,b,c]);g.strokeStyle='rgba(255,255,255,.28)';g.lineWidth=1.5;g.stroke()};for(let j=0;j<m;j++)for(let i=0;i<n;i++){const k=j*(n+1)+i,[a,b,c,d]=[P[k],P[k+1],P[k+n+2],P[k+n+1]];r()<.5?(t(a,b,c),t(a,c,d)):(t(a,b,d),t(b,c,d))}}],
-  relieve:['Relieve',(g,C,H,r)=>{const f=ondas(r),w=150,h=Math.ceil(H/4),c=document.createElement('canvas');c.width=w*2;c.height=h*2;const x=c.getContext('2d'),I=x.createImageData(w*2,h*2),L=[C[4],C[0],C[2],C[1],C[3]].map(n16);for(let j=0,q=0;j<h*2;j++)for(let i=0;i<w*2;i++,q+=4){const v=f(i*2,j*2)*13,k=Math.floor(v),z=v-k,b=z<.1?0:1,m=L[Math.max(0,Math.min(4,Math.floor(v/13*5)))];for(let a=0;a<3;a++)I.data[q+a]=b?m[a]:m[a]+(255-m[a])*.55;I.data[q+3]=255}x.putImageData(I,0,0);g.imageSmoothingQuality='high';g.drawImage(c,0,0,W,h*4)}],
+  relieve:['Relieve',(g,C,H,r)=>{const f=ondas(r),e=puntos(g),w=Math.round(W*e),h=Math.ceil(H*e),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),I=x.createImageData(w,h),L=[C[4],C[0],C[2],C[1],C[3]].map(n16);for(let j=0,q=0;j<h;j++)for(let i=0;i<w;i++,q+=4){const v=f(i/e,j/e)*13,k=Math.floor(v),z=v-k,b=Math.max(0,1-Math.abs(z-.06)/.06),m=L[Math.max(0,Math.min(4,Math.floor(v/13*5)))];for(let a=0;a<3;a++)I.data[q+a]=m[a]+(255-m[a])*.7*b;I.data[q+3]=255}x.putImageData(I,0,0);g.imageSmoothingQuality='high';g.drawImage(c,0,0,w/e,h/e)}],
   mosaico:['Mosaico',(g,C,H,r)=>{const l=75;for(let y=0;y<H;y+=l)for(let x=0;x<W;x+=l){const a=Math.floor(r()*5),b=(a+1+Math.floor(r()*4))%5,z=Math.floor(r()*4),X=x+(z%3?l:0),Y=y+(z>1?l:0);g.save();g.beginPath();g.rect(x,y,l+.6,l+.6);g.clip();g.fillStyle=C[a];g.fillRect(x,y,l+1,l+1);disco(g,C[b],X,Y,l);if(r()<.5)disco(g,C[(b+2)%5],X,Y,l*.5);g.restore()}}],
   caminos:['Caminos',(g,C,H,r)=>{const l=60,z=Math.floor(r()*1e6);g.fillStyle=C[4];g.fillRect(0,0,W,H);for(const [c,w] of [[C[0],30],[C[1],14],[C[3],3]]){const q=azar(z);g.strokeStyle=c;g.lineWidth=w;for(let y=0;y<H;y+=l)for(let x=0;x<W;x+=l){const s=q()<.5;g.beginPath();g.arc(s?x:x+l,y,l/2,s?0:Math.PI/2,s?Math.PI/2:Math.PI);g.stroke();g.beginPath();g.arc(s?x+l:x,y+l,l/2,s?Math.PI:-Math.PI/2,s?-Math.PI/2:0);g.stroke()}}}],
   laberinto:['Laberinto',(g,C,H,r)=>{grado(g,[C[0],C[2],C[4]],H);g.lineCap='round';g.lineWidth=11;const l=40;for(let y=0;y<H;y+=l)for(let x=0;x<W;x+=l){g.strokeStyle=r()<.18?C[1]:C[3];g.beginPath();if(r()<.5){g.moveTo(x,y);g.lineTo(x+l,y+l)}else{g.moveTo(x+l,y);g.lineTo(x,y+l)}g.stroke()}}],
@@ -125,11 +125,20 @@ const CartasFondos=(()=>{
  // Pinta un fondo en ese rectángulo. Quien llama recorta
  function pinta(g,e,C,x,y,w,h){const k=w/W;g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.translate(x,y);g.scale(k,k);(FONDOS[e.f]||FONDOS.rayos)[1](g,C,h/k,azar(e.v*7919+e.f.length*31),e.p);g.restore()}
  // El fondo detrás de un Pokémon: nítido en los bordes y desenfocado en el centro, como un retrato. Y al revés de lo claro u oscuro que sea él
- // El desenfoque se hace encogiendo y agrandando: el filtro de lienzo no existe en Safari
+ // El desenfoque se calcula aquí, punto a punto: el filtro de lienzo no existe en Safari, y encoger y agrandar deja cuadraditos
+ function desenfoca(c,an,radio){
+  const w=an,h=Math.max(1,Math.round(an*c.height/c.width)),b=document.createElement('canvas');b.width=w;b.height=h;const g=b.getContext('2d',{willReadFrequently:true});
+  // Se encoge por mitades, para no saltarse puntos
+  let o=c;while(o.width>w*2){const m=document.createElement('canvas');m.width=Math.ceil(o.width/2);m.height=Math.ceil(o.height/2);const q=m.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(o,0,0,m.width,m.height);o=m}
+  g.imageSmoothingQuality='high';g.drawImage(o,0,0,w,h);const I=g.getImageData(0,0,w,h),d=I.data;let A=new Float32Array(d.length),B=new Float32Array(d.length);A.set(d);
+  // Tres medias seguidas, en horizontal y en vertical, equivalen a un desenfoque suave
+  const pasa=(X,Y,n,m,a,s)=>{const k=2*radio+1;for(let j=0;j<m;j++)for(let z=0;z<3;z++){const p=j*s+z,v=i=>X[p+Math.max(0,Math.min(n-1,i))*a];let t=0;for(let i=-radio;i<=radio;i++)t+=v(i);for(let i=0;i<n;i++){Y[p+i*a]=t/k;t+=v(i+radio+1)-v(i-radio)}}};
+  for(let q=0;q<3;q++){pasa(A,B,w,h,4,w*4);pasa(B,A,h,w,w*4,4)}
+  for(let i=0;i<d.length;i++)d[i]=i%4===3?255:A[i]+.5;g.putImageData(I,0,0);return b
+ }
  function retrato(g,e,C,x,y,w,h,brillo=.5){
-  const a=document.createElement('canvas');a.width=Math.ceil(w);a.height=Math.ceil(h);const p=a.getContext('2d');pinta(p,e,C,0,0,w,h);g.drawImage(a,x,y,w,h);
-  let c=a;for(const n of [90,34]){const b=document.createElement('canvas');b.width=n;b.height=Math.ceil(n*h/w);const q=b.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(c,0,0,b.width,b.height);c=b}
-  const m=document.createElement('canvas');m.width=a.width;m.height=a.height;const q=m.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(c,0,0,w,h);
+  const k=Math.max(.5,Math.min(2,g.getTransform().a)),a=document.createElement('canvas');a.width=Math.ceil(w*k);a.height=Math.ceil(h*k);pinta(a.getContext('2d'),e,C,0,0,a.width,a.height);g.imageSmoothingQuality='high';g.drawImage(a,x,y,w,h);
+  const c=desenfoca(a,200,5),m=document.createElement('canvas');m.width=a.width;m.height=a.height;const q=m.getContext('2d');q.scale(a.width/w,a.height/h);q.imageSmoothingQuality='high';q.drawImage(c,0,0,w,h);
   const osc=brillo>.42,base=osc?oscuro(mez(C[0],C[4],.6),.35):claro(mez(C[0],C[3],.6),.35);q.globalAlpha=.42;q.fillStyle=base;q.fillRect(0,0,w,h);q.globalAlpha=1;q.globalCompositeOperation='destination-in';
   q.save();q.translate(w/2,h*.55);q.scale(1,h/w*1.02);const l=q.createRadialGradient(0,0,0,0,0,w*.6);l.addColorStop(0,'rgba(0,0,0,.96)');l.addColorStop(.52,'rgba(0,0,0,.86)');l.addColorStop(1,'rgba(0,0,0,0)');q.fillStyle=l;q.fillRect(-w,-w*2,w*2,w*4);q.restore();
   g.drawImage(m,x,y,w,h)

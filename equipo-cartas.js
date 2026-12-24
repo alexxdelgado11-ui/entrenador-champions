@@ -150,6 +150,7 @@ const EquipoCartas=(()=>{
  const base=m=>{const q=K.IMG.p[m.of||m.n]?.[1]||9e5;if(q<1e4)return q;const r=K.IMG.p[(m.of||m.n).split('-')[0]]?.[1];return (r<1e4?r:q)+.5};
 
  // ---------- la carta en grande, con su taller ----------
+ const NIT=1.5;   // la carta grande y la descargada, a 1125 × 1575
  const TALLER=[['f','Fondo'],['p','Colores'],['n','Nombre'],['m','Marco'],['a','Efecto']];
  // grupo: cartas del álbum del mismo Pokémon. Sin grupo es una del equipo «t»
  function grande(x,t,grupo,alCambiar){
@@ -157,7 +158,7 @@ const EquipoCartas=(()=>{
   const cual=()=>grupo?.[i],set=()=>cual()?.x||x,oc=()=>cual()?!!cual().o:ajustes().oculto;
   d.classList.add('cartaD');d.addEventListener('close',()=>{d.classList.remove('cartaD');if(tocada)alCambiar?.()},{once:true});
   const enAlbum=o=>{const c=cual();Object.assign(c,o);const a=album(),k=a.find(k=>k.id===c.id);if(k){Object.assign(k,o);if(!K.ls.s('album',a))K.toast('No se ha podido guardar.')}};
-  const vuela=()=>FX.lanza(q('.escenaG'),e.a,C()),dibuja=ini=>{const mia=++vez,B=K.$$('[data-saca]',z);B.forEach(b=>b.disabled=true);carta(q('.giraG canvas'),set(),e,oc()).then(ok=>{if(ok&&mia===vez)B.forEach(b=>b.disabled=false)}).catch(e=>console.error(e)).finally(()=>{if(ini&&d.open&&q('.vueloG'))vuela()})};
+  const vuela=()=>FX.lanza(q('.escenaG'),e.a,C()),dibuja=ini=>{const mia=++vez,B=K.$$('[data-saca]',z);B.forEach(b=>b.disabled=true);carta(q('.giraG canvas'),set(),e,oc(),NIT).then(ok=>{if(ok&&mia===vez)B.forEach(b=>b.disabled=false)}).catch(e=>console.error(e)).finally(()=>{if(ini&&d.open&&q('.vueloG'))vuela()})};
   const pon=o=>{e={...e,...o};tocada=true;cual()?enAlbum({e}):ponEstilo(t,[x],e);marca();if('a' in o&&!('f' in o))vuela();else dibuja('a' in o)};
   const C=()=>suyos(K.forma(set()),e),igualN=(a,b)=>(a||[]).join().toLowerCase()===(b||[]).join().toLowerCase();
   const marca=()=>K.$$('[data-op]',z).forEach(b=>{const v=JSON.parse(b.dataset.op);b.setAttribute('aria-pressed',String(parte==='n'?igualN(v,e.n):v===e[parte]))});
@@ -222,7 +223,7 @@ const EquipoCartas=(()=>{
   <div class="binder"><div class="cabB"><h3>Mi álbum</h3><span class="cuentaB">${todos.filter(m=>de.has(m.n)).length} de ${todos.length}</span><button class="tg" id="al-solo" aria-pressed="${solo}">Solo las mías</button></div>
   ${V.length?`<div class="hojaB">${V.map(m=>{const G=de.get(m.n);return G?`<button class="cartaS" data-al="${K.esc(m.n)}" aria-label="Ver la carta de ${K.V_(K.esc(m.e))}"><canvas width="${W}" height="${H}"></canvas>${G.length>1?`<b class="masB" data-nt>×${G.length}</b>`:''}</button>`:`<div class="huecoB">${K.imagen('silB',[...casa(m),K.letra(m.e)],' loading="lazy"')}<small data-nt>${K.esc(m.e)}</small></div>`}).join('')}</div>`:'<p class="nadaB">Todavía no tienes cartas. Pulsa «Añadir este equipo».</p>'}
   <div class="pieB"><button data-pg7="-1"${pag?'':' disabled'}>Anterior</button><b data-nt>${pag+1} / ${N}</b><button data-pg7="1"${pag<N-1?'':' disabled'}>Siguiente</button></div></div>
-  <small>El álbum se guarda solo en este navegador.</small>`;
+  <small>El álbum se guarda en este navegador. Para no perderlo, haz una copia. <a href="#almacen">Copia de seguridad</a></small>`;
   const re=()=>{if(z.isConnected)binder(z,t)};
   K.$('#al-v').onclick=()=>{abierto=false;cartas(z,t)};K.$('#al-mas').onclick=()=>{mete(t.mons,x=>estilo(t,x));pag=null;re();K.$('#al-mas').focus({preventScroll:true})};
   K.$('#al-solo').onclick=()=>{solo=!solo;pag=solo?0:null;re();K.$('#al-solo').focus({preventScroll:true})};

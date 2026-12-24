@@ -243,12 +243,36 @@ const Almacen=(()=>{
 
  // El plan de un equipo: salidas con nombre y notas
  const sanaPlan=p=>{let n=txt(p?.notas,2000);const salidas=(Array.isArray(p?.salidas)?p.salidas:[]).slice(0,12).map(s=>({n:txt(s?.n,40),x:(Array.isArray(s?.x)?s.x:[]).filter(q=>Object.hasOwn(J.P,q)).slice(0,4),nota:txt(s?.nota,200)}));return salidas.length||n?{plan:{salidas,notas:n}}:{}};
+ // ---------- Las cartas de Mi equipo: álbum, estilo de cada carta y ajustes. Viven en el almacenamiento local, en estas claves
+ const leeLS=(k,d)=>{try{return JSON.parse(ls.crudo(k))??d}catch{return d}},esObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
+ const leeCartas=()=>({album:leeLS('album',[]),estilos:leeLS('cartasEst',{}),ajustes:leeLS('cartas',null)});
+ // Una carta de un Pokémon que hoy no está en los datos también se conserva: puede volver con otra regulación
+ const claveOk=k=>typeof k==='string'&&/^[a-z0-9]{1,40}$/.test(k)&&!(k in {}),especieOk=s=>typeof s==='string'&&/^[\p{L}\p{M}\d .:'’%-]{1,40}$/u.test(s)&&!(s in {});
+ const sanaCarta=x=>{const m=Array.isArray(x?.m)?x.m:[],p=Array.isArray(x?.p)&&x.p.length===6?x.p:[0,0,0,0,0,0];return x&&especieOk(x.s)?{s:x.s,i:claveOk(x.i)?x.i:'',a:claveOk(x.a)?x.a:'',n:/^[A-Z][a-z]{2,9}$/.test(x.n)?x.n:'Hardy',m:[0,1,2,3].map(i=>claveOk(m[i])?m[i]:''),p:p.map(v=>Math.max(0,Math.min(32,Math.round(num(v))))),
+  ...(x.shiny?{shiny:true}:{}),...(/^[MF]$/.test(x.sexo)?{sexo:x.sexo}:{}),...(x.apodo?{apodo:txt(x.apodo,20)}:{}),...(especieOk(x.formaPublicada)?{formaPublicada:x.formaPublicada}:{}),...(/^[ani]{1,3}$/.test(x.sc)?{sc:x.sc}:{})}:null};
+ const sanaEstilo=e=>{if(typeof e==='string')return txt(e,12);if(!esObj(e))return null;const v=x=>Array.isArray(x)?x.slice(0,3).map(c=>txt(c,12)):x==null?null:txt(x,20);return {f:v(e.f),p:v(e.p),n:v(e.n),m:v(e.m),a:v(e.a),v:Math.round(num(e.v,1))}};
+ function sanaCartas(c){
+  const album=(Array.isArray(c?.album)?c.album:[]).slice(0,5000).map(k=>{const x=k&&idOk(k.id)?sanaCarta(k.x):null;return x?{id:k.id,x,e:sanaEstilo(k.e),o:!!k.o,r:txt(k.r,8).replace(/[^\w-]/g,''),t:num(k.t)}:null}).filter(Boolean);
+  const estilos=Object.fromEntries((esObj(c?.estilos)?Object.entries(c.estilos):[]).slice(0,2000).filter(([id,o])=>idOk(id)&&!(id in {})&&esObj(o)).map(([id,o])=>[id,Object.fromEntries(Object.entries(o).slice(0,40).filter(([s])=>especieOk(s)).map(([s,e])=>[s,sanaEstilo(e)]).filter(([,e])=>e))]));
+  return {album,estilos,ajustes:esObj(c?.ajustes)?{oculto:!!c.ajustes.oculto,...(typeof c.ajustes.estilo==='string'?{estilo:txt(c.ajustes.estilo,12)}:{})}:null}
+ }
+ // Suma lo que falta. Lo que ya hay aquí manda. Devuelve cuántas cartas entran, y si no han cabido
+ function sumaCartas(c){
+  const mio=leeCartas(),a=Array.isArray(mio.album)?mio.album:[],E=esObj(mio.estilos)?mio.estilos:{},ya=new Set(a.map(k=>k?.id)),n=c.album.filter(k=>!ya.has(k.id)&&ya.add(k.id));
+  try{
+   if(n.length)ls.pon('album',JSON.stringify([...a,...n]));
+   if(Object.keys(c.estilos).length){const T={...E};for(const [id,o] of Object.entries(c.estilos))T[id]={...o,...(esObj(E[id])?E[id]:{})};ls.pon('cartasEst',JSON.stringify(T))}
+   if(c.ajustes&&!mio.ajustes)ls.pon('cartas',JSON.stringify(c.ajustes));
+   return {cartas:n.length,sinSitio:false}
+  }catch(e){console.error(e);return {cartas:0,sinSitio:true}}
+ }
+
  // ---------- Copia de seguridad: un archivo JSON con todo. No es el archivo para la IA
  const FORMATO='entrenador-champions-copia',MAXCOPIA=300e6;
  async function copia({solo=false}={}){
   const ids=await tx(['partidas'],'r',t=>t.claves('partidas')),trozos=[`{"formato":"${FORMATO}","version":1,"creada":${JSON.stringify(new Date().toISOString())},"partidas":[`];
   for(let i=0;i<ids.length;i+=50){const l=await varias(ids.slice(i,i+50));trozos.push((i?',':'')+l.map(f=>JSON.stringify(f)).join());await pausa()}trozos.push(']');
-  if(!solo){for(const n of ['equipos','versiones','informes','objetivos','dudas'])trozos.push(`,"${n}":${JSON.stringify(await tx([n],'r',t=>t.todos(n)))}`);let teams=[];try{teams=JSON.parse(ls.crudo('teams'))||[]}catch{}trozos.push(`,"misEquipos":${JSON.stringify(teams)},"calidad":${JSON.stringify(cfgCal||null)}`)}
+  if(!solo){for(const n of ['equipos','versiones','informes','objetivos','dudas'])trozos.push(`,"${n}":${JSON.stringify(await tx([n],'r',t=>t.todos(n)))}`);let teams=[];try{teams=JSON.parse(ls.crudo('teams'))||[]}catch{}trozos.push(`,"misEquipos":${JSON.stringify(teams)},"calidad":${JSON.stringify(cfgCal||null)},"cartas":${JSON.stringify(leeCartas())}`)}
   trozos.push('}');return {n:ids.length,blob:new Blob(trozos,{type:'application/json'})}
  }
  // Se comprueba entera antes de escribir nada. Vale la copia completa, solo el historial o la lista de partidas del lector (partidas.json)
@@ -259,8 +283,8 @@ const Almacen=(()=>{
   const c=(n,s)=>(Array.isArray(o[n])?o[n]:[]).map(s).filter(Boolean),R={partidas,malas,versiones:c('versiones',sanaVersion),informes:c('informes',sanaInforme),objetivos:c('objetivos',sanaObjetivo),teams:c('misEquipos',t=>t&&idOk(t.id)&&sanaMons(t.mons).length?{id:t.id,name:txt(t.name,40)||'Equipo',ts:num(t.ts),rev:1,...(t.reg?{reg:txt(t.reg,8).replace(/[^\w-]/g,'')}:{}),...(idOk(t.codigo)?{codigo:t.codigo}:{}),...(t.soloCaja?{soloCaja:true}:{}),...sanaPlan(t.plan),mons:sanaMons(t.mons)}:null)};
   R.equipos=c('equipos',e=>e&&idOk(e.id)?{id:e.id,nombre:txt(e.nombre,60),ts:num(e.ts),hist:(Array.isArray(e.hist)?e.hist:[]).filter(h=>R.versiones.some(v=>v.id===h?.ver)).map(h=>({ver:h.ver,ts:num(h.ts)}))}:null);
   R.distintas=(Array.isArray(o.dudas)?o.dudas:[]).filter(d=>d?.es==='distintas'&&idOk(d.a)&&idOk(d.b)).map(d=>({id:[d.a,d.b].sort().join('|'),a:d.a,b:d.b,ts:num(d.ts),es:'distintas'}));
-  R.calidad=sanaCal(o.calidad);
-  if(!partidas.length&&!R.versiones.length&&!R.informes.length&&!R.teams.length)throw fallo('vacia');return R
+  R.calidad=sanaCal(o.calidad);R.cartas=sanaCartas(o.cartas);
+  if(!partidas.length&&!R.versiones.length&&!R.informes.length&&!R.teams.length&&!R.cartas.album.length)throw fallo('vacia');return R
  }
  async function restaura(t){
   const R=typeof t==='string'?valida(t):t;
@@ -269,7 +293,7 @@ const Almacen=(()=>{
    for(const e of R.equipos){const a=await t.get('equipos',e.id);await t.pon('equipos',a?{...a,hist:[...a.hist,...e.hist.filter(h=>!a.hist.some(x=>x.ver===h.ver&&x.ts===h.ts))].sort((x,y)=>x.ts-y.ts)}:e)}
    for(const n of ['informes','objetivos'])for(const x of R[n])if(!await t.get(n,x.id))await t.pon(n,x);for(const d of R.distintas)await t.pon('dudas',d)});
   if(R.calidad&&!cfgCal)await ponCalidad(R.calidad);   // si aquí ya hay ajustes propios, mandan esos
-  const r=await mete(R.partidas,{equipos:R.teams});anuncia('todo');return {...r,malas:R.malas,teams:R.teams,informes:R.informes.length}
+  const r=await mete(R.partidas,{equipos:R.teams});const k=sumaCartas(R.cartas);anuncia('todo');return {...r,...k,malas:R.malas,teams:R.teams,informes:R.informes.length}
  }
 
  // ---------- Espacio

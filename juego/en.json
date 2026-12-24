@@ -3905,7 +3905,6 @@
 "de {} MB que deja el navegador": "of {} MB the browser allows",
 "No hay un límite de partidas, pero sí de sitio en tu navegador. Aquí no se borra nada solo. Si borras los datos del navegador, se pierden: haz copias.": "There is no battle limit, but your browser's space is limited. Nothing here is deleted automatically. If you clear your browser data, it is lost: make backups.",
 "Copia de seguridad": "Backup",
-"Un archivo con todo: partidas, correcciones, equipos, versiones, informes y objetivos. Lleva tus notas: no lo compartas.": "One file with everything: battles, corrections, teams, versions, reports and goals. It includes your notes: don't share it.",
 "Crear una copia": "Create a backup",
 "Guardar copia de mis partidas": "Back up my matches",
 "Última copia: {}": "Last backup: {}",
@@ -5636,7 +5635,6 @@
  "Carta quitada del álbum": "Card removed from album",
  "Mi álbum": "My album",
  "Solo las mías": "Only mine",
- "El álbum se guarda solo en este navegador.": "The album is saved only in this browser.",
  "Añade algún Pokémon para crear sus cartas.": "Add a Pokémon to create its card.",
  "No se ha podido crear la imagen.": "The image could not be created.",
  "No se ha podido cargar. Revisa tu conexión.": "Could not load. Check your connection.",
@@ -5749,5 +5747,10 @@
  "Huellas": "Paw prints",
  "Garras": "Claws",
  "Ecualizador": "Equaliser",
- "Hierba alta": "Tall grass"
+ "Hierba alta": "Tall grass",
+ "Un archivo con partidas, correcciones, equipos, cartas y su álbum, versiones, informes y objetivos. Lleva tus notas: no lo compartas.": "A file with games, corrections, teams, cards and their album, versions, reports and goals. It contains your notes: do not share it.",
+ "1 carta añadida al álbum.": "1 card added to the album.",
+ "{} cartas añadidas al álbum.": "{} cards added to the album.",
+ "Las cartas no caben en este navegador.": "The cards do not fit in this browser.",
+ "El álbum se guarda en este navegador. Para no perderlo, haz una copia.": "The album is saved in this browser. To avoid losing it, make a backup."
 }
