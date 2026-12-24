@@ -932,5 +932,21 @@
  "La siguiente empieza en": "다음 배틀까지",
  "Se juega con los mismos seis. Vuelves a elegir los cuatro.": "같은 여섯 마리로 진행합니다. 네 마리는 다시 고릅니다.",
  "Abandono": "이탈",
- "El BO3 por puntos se activa muy pronto. Mientras, juega a una partida o sin puntos": "점수전 3판 2선승은 곧 시작됩니다. 그동안 단판이나 비점수전로 즐기세요"
+ "El BO3 por puntos se activa muy pronto. Mientras, juega a una partida o sin puntos": "점수전 3판 2선승은 곧 시작됩니다. 그동안 단판이나 비점수전로 즐기세요",
+ "He olvidado mi contraseña": "비밀번호를 잊었어요",
+ "Mira tu correo": "이메일을 확인하세요",
+ "Si hay una cuenta con ese correo, te llegará un enlace para poner una contraseña nueva. Mira también en el correo no deseado. El enlace dura una hora.": "이 이메일로 만든 계정이 있으면 새 비밀번호를 설정하는 링크를 보내드립니다. 스팸함도 확인하세요. 링크는 한 시간 동안 유효합니다.",
+ "Volver a iniciar sesión": "로그인으로 돌아가기",
+ "Recupera tu cuenta": "계정 복구",
+ "Escribe el correo de tu cuenta y te mandamos un enlace para poner una contraseña nueva. Tu perfil y tus puntos siguen igual.": "계정 이메일을 입력하면 새 비밀번호를 설정하는 링크를 보내드립니다. 프로필과 점수는 그대로입니다.",
+ "Enviar el enlace": "링크 보내기",
+ "Pon una contraseña nueva": "새 비밀번호 설정",
+ "Cuenta": "계정",
+ "Contraseña nueva": "새 비밀번호",
+ "Guardar y entrar": "저장하고 들어가기",
+ "El enlace ha caducado o ya se ha usado. Pide otro.": "링크가 만료되었거나 이미 사용되었습니다. 다시 요청하세요.",
+ "No se pudo enviar el correo. Inténtalo más tarde.": "이메일을 보내지 못했습니다. 나중에 다시 시도하세요.",
+ "No se pudo guardar la contraseña. Inténtalo otra vez.": "비밀번호를 저장하지 못했습니다. 다시 시도하세요.",
+ "No se pudo guardar la contraseña. Prueba con otra más larga.": "비밀번호를 저장하지 못했습니다. 더 긴 비밀번호를 사용하세요.",
+ "Contraseña guardada.": "비밀번호를 저장했습니다."
 }

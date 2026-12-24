@@ -5,8 +5,15 @@ const Combates = (() => {
   const base = window.SERVIDOR_COMBATES.replace(/\/$/, '')
   const local = /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/
   // Supabase puede volver de la confirmación con credenciales en el fragmento.
-  if (location.search.includes('confirmado=1') && /^#(access_token=|error=|$)/.test(location.hash))
+  // El enlace de «He olvidado mi contraseña» vuelve igual, con type=recovery: se guarda aquí y se quita de la dirección.
+  let recupera = null
+  if (location.search.includes('confirmado=1') && /^#(access_token=|error=|$)/.test(location.hash)) {
+    const h = new URLSearchParams(location.hash.slice(1))
+    if (h.get('type') === 'recovery' && h.get('access_token'))
+      recupera = { token: h.get('access_token'), renovar: h.get('refresh_token'), vence: Date.now() + (Number(h.get('expires_in')) || 3600) * 1000 }
+    else if (h.has('error')) recupera = { caducado: true }
     history.replaceState(null, '', location.pathname + '#combates')
+  }
   const MEMORIA = 'ec-combates-ultimo'
   let apagar
   function cerrar() {
@@ -82,7 +89,7 @@ const Combates = (() => {
       // En pleno combate solo se cambia lo que ha cambiado; el campo y sus imágenes siguen siendo los mismos.
       if (!misma || !UI.refrescar(s)) {
         contenedor(UI.pintar(s))
-        if (p === 'acceso') UI.rotaPortada(raiz)
+        if (['acceso', 'olvido', 'claveNueva'].includes(p)) UI.rotaPortada(raiz)
         if (p === 'editor') ordenarEditor()
       }
       // Al pasar a otra pantalla se empieza por arriba. En la misma, la página no se mueve nunca.
@@ -125,11 +132,11 @@ const Combates = (() => {
         ws.send(JSON.stringify({ n: id, op, d }))
       })
     }
-    async function auth(ruta, body, acceso = false) {
+    async function auth(ruta, body, acceso = false, method = 'POST') {
       const headers = { apikey: config.publica, 'Content-Type': 'application/json' }
       if (acceso) headers.Authorization = 'Bearer ' + sesion.token
       const r = await fetch(config.supabase + '/auth/v1/' + ruta, {
-        method: 'POST',
+        method,
         headers,
         body: JSON.stringify(body),
         signal: AbortSignal.any([fin.signal, AbortSignal.timeout(20000)]),
@@ -140,8 +147,12 @@ const Combates = (() => {
             ? 'Demasiados intentos. Espera antes de repetir.'
             : ruta.startsWith('signup')
               ? 'No se pudo crear la cuenta. Revisa el correo y la contraseña.'
-              : 'Comprueba el correo, su confirmación y la contraseña.',
+              : ruta.startsWith('recover')
+                ? 'No se pudo enviar el correo. Inténtalo más tarde.'
+                : 'Comprueba el correo, su confirmación y la contraseña.',
         )
+        error.estado = r.status
+        error.motivo = (await r.json().catch(() => null))?.error_code
         if (ruta.includes('refresh') && [400, 401, 403].includes(r.status)) error.codigo = 401
         throw error
       }
@@ -378,6 +389,21 @@ const Combates = (() => {
           '<a href="#mas">Volver a Más</a></div>',
       )
     }
+    // De qué cuenta es el enlace, para que se vea antes de poner la contraseña.
+    function correoDe(token) {
+      try {
+        const b = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
+        return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b), (x) => x.charCodeAt(0)))).email || ''
+      } catch {
+        return ''
+      }
+    }
+    function enlaceCaducado() {
+      recupera = null
+      s.enviado = ''
+      pintar('olvido')
+      aviso('El enlace ha caducado o ya se ha usado. Pide otro.')
+    }
     async function despertar() {
       if (!activo()) return
       config = null
@@ -422,6 +448,11 @@ const Combates = (() => {
       if (!activo()) return
       if (!config) return fallo(motivo || 'El servidor no ha respondido en 100 segundos. Puedes reintentar o volver a Más.')
       if (enlazada()) return verEnlazada()
+      if (recupera?.caducado) return enlaceCaducado()
+      if (recupera) {
+        s.correo = correoDe(recupera.token)
+        return pintar('claveNueva')
+      }
       if (sesion) await conectar()
       else pintar('acceso')
     }
@@ -505,6 +536,45 @@ const Combates = (() => {
           }
           input('clave').value = ''
           aviso('Revisa tu correo para confirmar la cuenta y después inicia sesión.')
+          break
+        }
+        case 'olvido':
+          s.correo = valor('email').trim()
+          s.enviado = ''
+          pintar(a)
+          break
+        case 'volverAcceso':
+          recupera = null
+          pintar('acceso')
+          break
+        case 'enviarClave': {
+          if (!$('#ar-acceso').reportValidity()) return
+          const email = valor('email').trim()
+          await auth('recover?redirect_to=' + encodeURIComponent(location.origin + location.pathname + '?confirmado=1'), { email })
+          s.correo = s.enviado = email
+          pintar()
+          break
+        }
+        case 'cambiarClave': {
+          if (!$('#ar-acceso').reportValidity()) return
+          const previa = sesion
+          sesion = recupera
+          try {
+            await auth('user', { password: valor('clave') }, true, 'PUT')
+          } catch (e) {
+            // Si repite la que ya tenía no hay nada que cambiar: entra igual.
+            if (e.motivo !== 'same_password') {
+              sesion = previa
+              if (e.estado === 401 || e.estado === 403) return enlaceCaducado()
+              if (e.motivo === 'weak_password') throw Error('No se pudo guardar la contraseña. Prueba con otra más larga.')
+              throw e.estado && e.estado !== 429 ? Error('No se pudo guardar la contraseña. Inténtalo otra vez.') : e
+            }
+          }
+          recupera = null
+          guardar()
+          input('clave').value = ''
+          await conectar()
+          aviso('Contraseña guardada.')
           break
         }
         case 'salir':
@@ -849,7 +919,7 @@ const Combates = (() => {
       'submit',
       (ev) => {
         ev.preventDefault()
-        ejecutar('acceso')
+        ejecutar({ olvido: 'enviarClave', claveNueva: 'cambiarClave' }[s.pagina] || 'acceso')
       },
       opciones,
     )

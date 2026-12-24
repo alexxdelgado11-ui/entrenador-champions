@@ -932,5 +932,21 @@
  "La siguiente empieza en": "A próxima começa em",
  "Se juega con los mismos seis. Vuelves a elegir los cuatro.": "Joga-se com os mesmos seis. Você escolhe os quatro de novo.",
  "Abandono": "Abandono",
- "El BO3 por puntos se activa muy pronto. Mientras, juega a una partida o sin puntos": "Melhor de 3 pontuada chega em breve. Enquanto isso, jogue partida única ou sem pontos"
+ "El BO3 por puntos se activa muy pronto. Mientras, juega a una partida o sin puntos": "Melhor de 3 pontuada chega em breve. Enquanto isso, jogue partida única ou sem pontos",
+ "He olvidado mi contraseña": "Esqueci minha senha",
+ "Mira tu correo": "Confira seu e-mail",
+ "Si hay una cuenta con ese correo, te llegará un enlace para poner una contraseña nueva. Mira también en el correo no deseado. El enlace dura una hora.": "Se houver uma conta com esse e-mail, você receberá um link para criar uma nova senha. Confira também o spam. O link dura uma hora.",
+ "Volver a iniciar sesión": "Voltar para entrar",
+ "Recupera tu cuenta": "Recupere sua conta",
+ "Escribe el correo de tu cuenta y te mandamos un enlace para poner una contraseña nueva. Tu perfil y tus puntos siguen igual.": "Escreva o e-mail da sua conta e enviaremos um link para criar uma nova senha. Seu perfil e seus pontos continuam iguais.",
+ "Enviar el enlace": "Enviar o link",
+ "Pon una contraseña nueva": "Crie uma nova senha",
+ "Cuenta": "Conta",
+ "Contraseña nueva": "Nova senha",
+ "Guardar y entrar": "Salvar e entrar",
+ "El enlace ha caducado o ya se ha usado. Pide otro.": "O link expirou ou já foi usado. Peça outro.",
+ "No se pudo enviar el correo. Inténtalo más tarde.": "Não foi possível enviar o e-mail. Tente mais tarde.",
+ "No se pudo guardar la contraseña. Inténtalo otra vez.": "Não foi possível salvar a senha. Tente de novo.",
+ "No se pudo guardar la contraseña. Prueba con otra más larga.": "Não foi possível salvar a senha. Tente uma mais longa.",
+ "Contraseña guardada.": "Senha salva."
 }
