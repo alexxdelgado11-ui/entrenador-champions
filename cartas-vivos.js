@@ -23,10 +23,10 @@ else if(M==6){float k=.052;vec2 i=floor(p/k),f=(fract(p/k)-.5);float v=campo((i+
 else if(M==7){float k=.105;vec2 i=floor(p/k),f=fract(p/k);float z=h(i+S);if(z<.5)f.x=1.-f.x;float w=1./(k*P),d=f.x-f.y,v=campo((i+.5)*k);vec3 a=corte(v+(h(i+S+7.)-.5)*.34),b=corte(v+(h(i+S+19.)-.5)*.5);c=mix(a,b,smoothstep(-w,w,d));}
 else{float k=.0165;vec2 i=floor(p/k),q=(i+.5)*k;float v=pow(campo(q),1.6)*1.15,z=h(i+S);c=v>z?(v>z+.5?mix(K[1],K[3],.45):v>z+.22?K[1]:K[2]):mix(K[4]*.55,K[4],v);}
 o=vec4(c,1.);}`;
- let G=null,roto=false;
+ let G=null,roto=false,fallos=0,otra=0;
  function monta(){
-  if(G&&!G.g.isContextLost())return G;if(roto)return null;
-  const c=document.createElement('canvas'),g=c.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'low-power'});if(!g){roto=true;return null}
+  if(G&&!G.g.isContextLost())return G;if(roto||performance.now()<otra)return null;
+  const c=document.createElement('canvas'),g=c.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'low-power'});if(!g){roto=++fallos>4;otra=performance.now()+3000;return null}   // puede ser un corte pasajero: se prueba más tarde
   const s=(t,x)=>{const h=g.createShader(t);g.shaderSource(h,x);g.compileShader(h);return h},p=g.createProgram();g.attachShader(p,s(g.VERTEX_SHADER,VERT));g.attachShader(p,s(g.FRAGMENT_SHADER,FRAG));g.linkProgram(p);
   if(!g.getProgramParameter(p,g.LINK_STATUS)){if(!g.isContextLost()){roto=true;console.error(g.getProgramInfoLog(p),g.getShaderInfoLog(g.getAttachedShaders(p)[1]))}return null}
   g.useProgram(p);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);const a=g.getAttribLocation(p,'a');g.enableVertexAttribArray(a);g.vertexAttribPointer(a,2,g.FLOAT,false,0,0);
@@ -43,15 +43,17 @@ o=vec4(c,1.);}`;
  const L=new Map;let raf=0;
  const quieto=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
  function vuelta(ms){
-  raf=0;const tapado=!!document.querySelector('dialog[open]');
+  raf=0;let visto=false;const tapado=!!document.querySelector('dialog[open]');
   for(const [c,o] of L){
    if(!c.isConnected){L.delete(c);continue}
    // Debajo de una ventana, fuera de la pantalla o en otra pestaña no se gasta
-   if(document.hidden||tapado&&!c.closest('dialog')||ms-o.antes<o.cada)continue;const r=c.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight||!r.width)continue;
-   o.antes=ms;try{o.fn(o.t0+(ms-(o.ini??=ms))/1000)}catch(e){console.error(e);L.delete(c)}
+   if(document.hidden||tapado&&!c.closest('dialog'))continue;const r=c.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight||!r.width)continue;visto=true;if(ms-o.antes<o.cada)continue;
+   o.antes=ms;try{o.fn(o.t=(ms-(o.ini??=ms))/1000)}catch(e){console.error(e);L.delete(c)}
   }
-  if(L.size)raf=requestAnimationFrame(vuelta)
+  if(!L.size)return;
+  // Si no se ve ninguna, se mira de vez en cuando en lugar de 60 veces por segundo
+  if(visto)raf=requestAnimationFrame(vuelta);else{raf=-1;setTimeout(()=>{raf=requestAnimationFrame(vuelta)},400)}
  }
- function mueve(c,fn,fps=30){if(!fn||quieto()){L.delete(c);return}L.set(c,{fn,cada:1000/fps-4,antes:0,t0:0});raf||=requestAnimationFrame(vuelta)}
- return {MODOS,pinta,mueve,hay:()=>!!monta(),esVivo:f=>Object.hasOwn(MODOS,f)}
+ function mueve(c,fn,fps=30){if(!fn||quieto()){L.delete(c);return}L.set(c,{fn,cada:1000/fps-4,antes:0});raf||=requestAnimationFrame(vuelta)}
+ return {MODOS,pinta,mueve,quieto,instante:c=>L.get(c)?.t||0,hay:()=>!!monta(),esVivo:f=>Object.hasOwn(MODOS,f)}
 })();

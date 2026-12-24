@@ -139,7 +139,7 @@ const EquipoCartas=(()=>{
  const botones=()=>`${puedeCompartir()?'<button data-saca="comparte">Compartir</button>':''}<button data-saca="baja" class="v">Descargar</button>`;
  function enlazaSaca(z,c,nombre){
   const baja=f=>{const a=document.createElement('a'),u=URL.createObjectURL(f);a.href=u;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),6e4)};
-  K.$$('[data-saca]',z).forEach(b=>b.onclick=async()=>{try{const f=await archivo(c(),limpiaN(nombre())+'.png');if(b.dataset.saca==='baja')return baja(f);
+  K.$$('[data-saca]',z).forEach(b=>b.onclick=async()=>{try{const f=await archivo(await c(),limpiaN(nombre())+'.png');if(b.dataset.saca==='baja')return baja(f);
    try{await navigator.share({files:[f]})}catch(e){if(e.name!=='AbortError')baja(f)}}catch{K.toast('No se ha podido crear la imagen.')}})
  }
 
@@ -157,7 +157,9 @@ const EquipoCartas=(()=>{
  const base=m=>{const q=K.IMG.p[m.of||m.n]?.[1]||9e5;if(q<1e4)return q;const r=K.IMG.p[(m.of||m.n).split('-')[0]]?.[1];return (r<1e4?r:q)+.5};
 
  // ---------- la carta en grande, con su taller ----------
- const NIT=1.5;   // la carta grande y la descargada, a 1125 × 1575
+ const NIT=1.5;   // la descargada, a 1125 × 1575
+ // La de pantalla, a los puntos justos de esa pantalla: ni borrosa ni dentada al encogerla
+ const nitida=z=>Math.max(.5,Math.min(2,z.clientWidth*(devicePixelRatio||1)*(visualViewport?.scale||1)/W));
  const TALLER=[['f','Fondo'],['p','Colores'],['n','Nombre'],['m','Marco'],['a','Efecto']];
  // grupo: cartas del álbum del mismo Pokémon. Sin grupo es una del equipo «t»
  function grande(x,t,grupo,alCambiar){
@@ -165,14 +167,14 @@ const EquipoCartas=(()=>{
   const cual=()=>grupo?.[i],set=()=>cual()?.x||x,oc=()=>cual()?!!cual().o:ajustes().oculto;
   d.classList.add('cartaD');d.addEventListener('close',()=>{d.classList.remove('cartaD');if(tocada)alCambiar?.()},{once:true});
   const enAlbum=o=>{const c=cual();Object.assign(c,o);const a=album(),k=a.find(k=>k.id===c.id);if(k){Object.assign(k,o);if(!K.ls.s('album',a))K.toast('No se ha podido guardar.')}};
-  const vuela=()=>FX.lanza(q('.escenaG'),e.a,C()),dibuja=ini=>{const mia=++vez,B=K.$$('[data-saca]',z);B.forEach(b=>b.disabled=true);carta(q('.giraG canvas'),set(),e,oc(),NIT).then(ok=>{if(!ok||mia!==vez)return;B.forEach(b=>b.disabled=false);CartasVivos.mueve(q('.giraG canvas'),ok.anima)}).catch(e=>console.error(e)).finally(()=>{if(ini&&d.open&&q('.vueloG'))vuela()})};
+  const vuela=()=>FX.lanza(q('.escenaG'),e.a,C()),dibuja=ini=>{const mia=++vez,B=K.$$('[data-saca]',z);B.forEach(b=>b.disabled=true);carta(q('.giraG canvas'),set(),e,oc(),nitida(q('.escenaG'))).then(ok=>{if(!ok||mia!==vez)return;B.forEach(b=>b.disabled=false);CartasVivos.mueve(q('.giraG canvas'),ok.anima)}).catch(e=>console.error(e)).finally(()=>{if(ini&&d.open&&q('.vueloG'))vuela()})};
   const pon=o=>{e={...e,...o};tocada=true;cual()?enAlbum({e}):ponEstilo(t,[x],e);marca();if('a' in o&&!('f' in o))vuela();else dibuja('a' in o)};
   const C=()=>suyos(K.forma(set()),e),igualN=(a,b)=>(a||[]).join().toLowerCase()===(b||[]).join().toLowerCase();
   const marca=()=>K.$$('[data-op]',z).forEach(b=>{const v=JSON.parse(b.dataset.op);b.setAttribute('aria-pressed',String(parte==='n'?igualN(v,e.n):v===e[parte]))});
   const op=(v,n,dentro)=>`<button class="opT" data-op="${K.esc(JSON.stringify(v))}">${dentro}<small>${n}</small></button>`,mues=c=>`<i style="background:${c}"></i>`,rueda=(v,k,n)=>`<input type="color" data-propio="${k}" value="${v}" aria-label="${n}">`;
   function tira(){
    const T=q('.tiraT'),L=C(),m=K.forma(set());
-   T.innerHTML=parte==='f'?Object.entries(F.FONDOS).map(([k,[n]])=>op(k,n,`<canvas width="180" height="180" data-f="${k}"></canvas>${CartasVivos.esVivo(k)?'<i class="vivoT" aria-hidden="true">▶</i>':''}`)).join('')
+   T.innerHTML=parte==='f'?Object.entries(F.FONDOS).filter(([k])=>!CartasVivos.esVivo(k)||k===e.f||CartasVivos.hay()).map(([k,[n]])=>op(k,n,`<canvas width="180" height="180" data-f="${k}"></canvas>${CartasVivos.esVivo(k)&&!CartasVivos.quieto()?'<i class="vivoT" aria-hidden="true">▶</i>':''}`)).join('')
     :parte==='p'?`<div class="propioT"><span>${(Array.isArray(e.p)?e.p:L.slice(0,3)).map((c,j)=>rueda(c,j,'Color '+(j+1))).join('')}</span><small>Los tuyos</small></div>`+Object.entries(F.PALETAS).map(([k,[n]])=>{const c=suyos(m,{p:k});return op(k,n,mues(`linear-gradient(90deg,${c.map((h,j)=>`${h} ${j*20}% ${j*20+20}%`).join()})`))}).join('')
     :parte==='n'?`<div class="propioT"><span>${(e.n||F.NOMBRES[0]).map((c,j)=>rueda(c,j,'Color '+(j+1))).join('')}</span><small>Los tuyos</small></div>`+op(null,'Automático','<i class="letraT">Aa</i>')+F.NOMBRES.map(c=>`<button class="opT" data-op="${K.esc(JSON.stringify(c))}" aria-label="Degradado ${K.V_(c.join(' '))}"><i class="letraT" data-nt style="--g:linear-gradient(90deg,${c.join()})">Aa</i></button>`).join('')
     :parte==='a'?Object.entries(FX.EFECTOS).map(([k,[n]])=>op(k,n,`<i class="cajaT"><i data-fx="${k}"></i></i>`)).join('')+op('azar','Cada vez uno','<i class="cajaT"><b data-nt>?</b></i>')
@@ -191,7 +193,7 @@ const EquipoCartas=(()=>{
    <div class="ladoG"><div class="seg" role="group" aria-label="Personalizar la carta">${TALLER.map(([k,t])=>`<button data-ta="${k}" aria-pressed="${k===parte}">${t}</button>`).join('')}</div><div class="tiraT"></div>
    <div class="extraG"><button data-azar>Al azar</button>${grupo?'':'<button data-todas>Usar en todo el equipo</button>'}<button data-oc aria-pressed="${oc()}">Ocultar puntos</button></div>
    <div class="accG">${cual()?'<button data-quita>Quitar del álbum</button>':'<button data-guarda>Guardar en el álbum</button>'}${botones()}</div></div></div>`;
-   dibuja(true);tira();gira(q('.giraG'));q('.giraG').onclick=vuela;enlazaSaca(z,()=>q('.giraG canvas'),()=>n);q('#z-c').onclick=()=>d.close();
+   dibuja(true);tira();gira(q('.giraG'));q('.giraG').onclick=vuela;enlazaSaca(z,async()=>{const c=document.createElement('canvas'),t=CartasVivos.instante(q('.giraG canvas')),o=await carta(c,set(),e,oc(),NIT);o.anima?.(t);return c},()=>n);q('#z-c').onclick=()=>d.close();
    K.$$('[data-ta]',z).forEach(b=>b.onclick=()=>{parte=b.dataset.ta;K.$$('[data-ta]',z).forEach(q=>q.setAttribute('aria-pressed',String(q===b)));tira()});
    q('[data-azar]').onclick=()=>{pon({...F.sorpresa(),a:Object.keys(FX.EFECTOS)[Math.floor(Math.random()*Object.keys(FX.EFECTOS).length)]});tira()};
    q('[data-oc]').onclick=()=>{tocada=true;const v=!oc();cual()?enAlbum({o:v}):ajusta({oculto:v});q('[data-oc]').setAttribute('aria-pressed',String(v));dibuja()};
