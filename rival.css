@@ -1,0 +1,36 @@
+/* Vista «Rival» de Mi equipo. Se descarga al abrirla */
+.riHuecos{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.riHuecos button{display:grid;justify-items:center;align-content:center;gap:4px;min-width:0;min-height:88px;padding:6px 2px;border-radius:14px;line-height:1.15}
+.riHuecos button>span:last-child:not(.vac){max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:max(13px,var(--t11));font-weight:650}
+.riHuecos .duda{outline:2px dashed #ffb347;outline-offset:-2px}
+#ri-f{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.riUsados{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.riUsados button{display:grid;place-items:center;min-width:0;min-height:44px;padding:3px}
+#ri-av:empty,#ri-det:empty{display:none}
+.riOp{display:flex;flex-wrap:wrap;gap:8px 14px}.riOp .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}.riOp .seg button{min-width:max-content;padding-inline:14px}
+.riCartas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.riCarta{display:grid;gap:6px;align-content:start;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--soft);line-height:1.4}
+.riCarta .row{flex-wrap:nowrap;align-items:center}.riCarta .x{min-width:0;display:grid}.riCarta p{margin:0}
+.riCarta.del{border:2px solid var(--key)}
+.riCuenta{display:flex;gap:3px;font-weight:800;font-variant-numeric:tabular-nums}
+.riCuenta i{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;font-style:normal;background:#1e0f47;color:#fff}.riCuenta .b{background:#2f7d4d}.riCuenta .m{background:#a13350}
+.riFuera{display:grid;gap:6px}.riFuera p{display:flex;gap:10px;align-items:center;margin:0;line-height:1.35}
+.cruces.riTabla tr>:first-child{width:48px}
+.cruces.riTabla :is(td,.par button){height:52px}
+.cruces.riTabla .par button{grid-template-columns:1fr;gap:0;align-content:center;justify-items:center;line-height:1.2;background:var(--n)}
+.cruces.riTabla .par button.b{background:var(--b)}.cruces.riTabla .par button.m{background:var(--m)}.cruces.riTabla .par button.bb{background:var(--bb)}.cruces.riTabla .par button.mm{background:var(--mm)}
+.cruces.riTabla .par button :is(b,span){display:block;background:none;font-weight:800}.cruces.riTabla .par button span{font-weight:600;opacity:.92}
+.cruces.riTabla .par button.bb :is(b,span){color:#1b0a3d}.cruces.riTabla .par button.mm :is(b,span){color:#25050c}
+.cruces.riTabla .par i{font-size:.6em;font-style:normal;margin-left:2px;vertical-align:.25em}
+.cruces.riTabla .no{opacity:.78}
+.riLey{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:max(13px,var(--t11))}.riLey span{display:flex;align-items:center;gap:6px}
+.riLey i{width:14px;height:14px;border-radius:4px;background:#1e0f47;border:1px solid #ffffff55}.riLey .bb{background:#c1fa58}.riLey .b{background:#2f7d4d}.riLey .m{background:#8a2f58}.riLey .mm{background:#ff5f6d}
+#ri-det{display:grid;gap:10px}#ri-det p{margin:0}.riDet{grid-template-columns:1fr 1fr;gap:10px}
+.riSet{display:grid;gap:6px}
+@media(max-width:600px){
+ .riHuecos{grid-template-columns:repeat(3,minmax(0,1fr))}.riHuecos button{min-height:78px}
+ .riUsados{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .riOp .seg{width:100%}
+ .riCartas,.riDet{grid-template-columns:1fr}
+ .cruces.riTabla tr>:first-child{width:36px}
+}

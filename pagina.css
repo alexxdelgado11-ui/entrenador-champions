@@ -2615,3 +2615,6 @@ body[data-tab=copiar] #nav{border-radius:0}
 .modV8{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.modV8 select{width:auto;min-height:44px}
 #vel8 tbody th .lk{min-height:40px;padding:4px 0;text-align:left;color:inherit;font-weight:700;overflow-wrap:anywhere}#vel8 tbody .det8 td{width:auto;text-align:left;padding:10px;background:var(--chip)}
 .det8 p{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0;padding:4px 0}#vel8 .det8 .f{float:none;margin:0}
+
+/* ===== Suben y bajan (Los más usados) ===== */
+.tend{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px}.tend>div{display:grid;gap:6px;align-content:start}.tend .bar{grid-template-columns:auto minmax(0,1fr) auto auto}.tend h4{margin:0}
