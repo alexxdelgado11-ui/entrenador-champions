@@ -5,6 +5,13 @@ const CartasFondos=(()=>{
  // Cinco colores: dos principales, un tercero, uno claro y uno oscuro
  const PALETAS={
   tipo:['Su tipo'],noche:['Noche'],
+  curcuma:['Cúrcuma y arándano','#E3A72F','#3B4A8C','#F5C95E','#FFF1CC','#151C42'],matcha:['Matcha','#8FAE5A','#C7345A','#B9D184','#F2F7E2','#2F3F17'],
+  espresso:['Espresso','#4B2E22','#EADFC9','#8C6047','#FBF6EA','#1F110B'],mandarina:['Mandarina','#F28A2E','#1D8CC5','#FFB765','#E2F5FF','#0A3A5C'],
+  mora:['Mora y lima','#3B1F3E','#B5CC4A','#7A3F80','#F0F6CF','#170A1A'],sandia:['Sandía','#E8505B','#C9E3A8','#FF8A8F','#F6FCEB','#4F1019'],
+  tokio:['Tokio','#E61E6E','#1B1F2A','#FF6FA6','#FFE1EC','#0B0D14'],lisboa:['Lisboa','#E5B318','#1D4E89','#6FA0D8','#FBF8EE','#0C2443'],
+  paris:['París','#E6DCC8','#2F6F62','#B8A88A','#FAF6EC','#12332C'],kioto:['Kioto','#D1381F','#3B5E2B','#EE7350','#F4F1DC','#17270F'],
+  marrakech:['Marrakech','#C65D3B','#1B3FA0','#E89A78','#FBEADF','#0B1B4A'],estambul:['Estambul','#127C8E','#7A1B33','#3FB8C4','#F3F1E2','#0A2F4A'],
+  glaciar:['Glaciar','#8BB8F2','#35284F','#6C7FC9','#E6F0FF','#1A1330'],
   cielo:['Cereza y cielo','#BC0829','#A9DAFF','#E8455C','#EAF6FF','#4A0312'],cobalto:['Cobalto','#163DDF','#FFAA98','#2FA8FF','#FFE3D6','#0A1766'],
   ganache:['Ganache','#502417','#FFA5CD','#8A4A32','#FFE4F0','#26100A'],mango:['Mango','#008859','#FFB51C','#1FC47F','#FFF0C2','#003D2B'],
   frambuesa:['Frambuesa','#C2185B','#FFE9A0','#F0588F','#FFF8DC','#570A2A'],ciruela:['Ciruela','#552052','#B9DD78','#A8206A','#EDF8D3','#260C2B'],
@@ -45,7 +52,10 @@ const CartasFondos=(()=>{
  const ola=(g,c,H,y,a,f,o,pico)=>{g.fillStyle=c;g.beginPath();g.moveTo(0,H);for(let x=0;x<=W;x+=6){const t=x*f+o;g.lineTo(x,y+a*(pico?Math.abs((t/Math.PI%2+2)%2-1)*2-1+Math.sin(t*2.7)*.22:Math.sin(t)+Math.sin(t*2.1+1)*.35))}g.lineTo(W,H);g.fill()};
  // Reparte sin que se amontonen: casillas con un poco de desorden
  const reparte=(H,l,r,fn)=>{let n=0;for(let j=-1;j*l<H+l;j++)for(let i=-1;i*l<W+l;i++)fn((i+(j%2?.5:0)+r()*.4)*l,(j+r()*.4)*l,n++)};
+ // Los que se mueven van primero. «segundo» es el instante que se dibuja
+ let segundo=0;
  const FONDOS={
+  ...Object.fromEntries(Object.entries(CartasVivos.MODOS).map(([k,[n]])=>[k,[n,(g,C,H,r,p)=>{const s=r()*40;if(!CartasVivos.pinta(g,k,C,H,puntos(g),s,segundo))FONDOS.suave[1](g,C,H,r,p)}]])),
   rayos:['Rayos',(g,C,H,r,p)=>{
    grado(g,C,H);const cx=312,cy=H*.55,R=Math.hypot(W,H),o=r()*.3;g.fillStyle=p==='noche'?C[1]:C[3];g.globalAlpha=p==='noche'?.34:.22;
    for(let i=0;i<18;i++){const t=i*Math.PI/9+o,d=i%2?.055:.09;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(t-d)*R,cy+Math.sin(t-d)*R);g.lineTo(cx+Math.cos(t+d)*R,cy+Math.sin(t+d)*R);g.fill()}g.globalAlpha=1}],
@@ -126,11 +136,11 @@ const CartasFondos=(()=>{
   hierba:['Hierba alta',(g,C,H,r)=>{cielo(g,[C[1],C[3]],H);for(let k=0;k<5;k++){const y=H*(.5+k*.13);for(let x=-10;x<W+10;x+=9){const h=80+r()*80,d=(r()-.5)*56,c=mez(claro(C[0],.3-k*.06),C[4],k*.11+r()*.2);g.fillStyle=c;g.beginPath();g.moveTo(x-7,y+90);g.quadraticCurveTo(x-3,y,x+d,y-h*.7);g.quadraticCurveTo(x+7,y,x+8,y+90);g.fill()}}}]
  };
  // Pinta un fondo en ese rectángulo. Quien llama recorta
- function pinta(g,e,C,x,y,w,h){const k=w/W;g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.translate(x,y);g.scale(k,k);(FONDOS[e.f]||FONDOS.rayos)[1](g,C,h/k,azar(e.v*7919+e.f.length*31),e.p);g.restore()}
+ function pinta(g,e,C,x,y,w,h,t=0){const k=w/W;segundo=t;g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.translate(x,y);g.scale(k,k);(FONDOS[e.f]||FONDOS.rayos)[1](g,C,h/k,azar(e.v*7919+e.f.length*31),e.p);g.restore()}
  // El fondo detrás de un Pokémon: el dibujo nítido con un velo igual en toda la imagen, sin manchas ni halos.
  // El velo va al revés de lo claro u oscuro que sea el Pokémon, para que resalte
- function retrato(g,e,C,x,y,w,h,brillo=.5){
-  pinta(g,e,C,x,y,w,h);g.save();g.globalAlpha=.4;g.fillStyle=brillo>.42?oscuro(mez(C[0],C[4],.6),.4):claro(mez(C[0],C[3],.6),.35);g.fillRect(x,y,w,h);g.restore()
+ function retrato(g,e,C,x,y,w,h,brillo=.5,t=0){
+  pinta(g,e,C,x,y,w,h,t);g.save();g.globalAlpha=CartasVivos.esVivo(e.f)?.22:.4;g.fillStyle=brillo>.42?oscuro(mez(C[0],C[4],.6),.4):claro(mez(C[0],C[3],.6),.35);g.fillRect(x,y,w,h);g.restore()
  }
  function marco(g,m,C,x,y,w,h){const L=HEX.test(m)?[m]:m==='paleta'?[C[0],C[3],C[1],C[2]]:MARCOS[m]?.slice(1)||MARCOS.blanco.slice(1);if(L.length<2)return L[0];const l=g.createLinearGradient(x,y,x+w,y+h);L.forEach((c,i)=>l.addColorStop(i/(L.length-1),c));return l}
  const css=L=>L.length>1?`linear-gradient(135deg,${L.join()})`:L[0];

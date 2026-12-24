@@ -46,7 +46,7 @@ new MutationObserver(L=>{if(LG==='es')return;for(const m of L){if(m.type==='char
 let cambioIdioma=0;
 async function idioma(l,ini){const turno=++cambioIdioma;const x=extraL[l];if(l!=='es'&&!x&&!IDI.some(i=>i[0]===l))l='es';
  ORI??={e:D.mons.map(m=>m.e),M:Object.fromEntries(Object.entries(D.moves).map(([k,v])=>[k,[v.e,v.d]])),I:Object.fromEntries(Object.entries(D.items).map(([k,v])=>[k,[v.e,v.d]])),A:Object.fromEntries(Object.entries(D.abil).map(([k,v])=>[k,[v.e,v.d]])),T:Object.fromEntries(Object.entries(TY).map(([k,v])=>[k,v[0]])),N:Object.fromEntries(Object.entries(NT).map(([k,v])=>[k,v[0]])),K:[...KE]};
- let d={},n=null,dc={};if(l!=='es')try{const nf=x?'en':l;[dc,d,n]=await Promise.all([x?{}:fetch('juego/combates-'+l+'.json?v=6').then(r=>r.ok?r.json():{}).catch(()=>({})),x?x.d:fetch('juego/'+l+'.json?v=cartas4').then(r=>r.json()),fetch('juego/nombres-'+nf+'.json').then(r=>r.json())])}catch{l='es';d={};n=null}
+ let d={},n=null,dc={};if(l!=='es')try{const nf=x?'en':l;[dc,d,n]=await Promise.all([x?{}:fetch('juego/combates-'+l+'.json?v=6').then(r=>r.ok?r.json():{}).catch(()=>({})),x?x.d:fetch('juego/'+l+'.json?v=cartas5').then(r=>r.json()),fetch('juego/nombres-'+nf+'.json').then(r=>r.json())])}catch{l='es';d={};n=null}
  if(turno!==cambioIdioma)return;
  D.mons.forEach((m,i)=>{m.e=n?.P[m.n]||ORI.e[i];m.es=ORI.e[i]});for(const [O,q] of [[D.moves,'M'],[D.items,'I'],[D.abil,'A']])for(const k in O){const v=n?.[q][k]||ORI[q][k];O[k].e=v[0];O[k].d=v[1]||(n?'':ORI[q][k][1]);O[k].es=ORI[q][k][0]}
  const ut=l==='pt-BR'||x;for(const k in TY)TY[k][0]=ut?d[ORI.T[k]]||n.T[k]||k:n?.T[k]||ORI.T[k];for(const k in NT)NT[k][0]=n?.N[k]||ORI.N[k];KE.forEach((_,i)=>KE[i]=ut?d[ORI.K[i]]||n.S[K[i]]||ORI.K[i]:n?.S[K[i]]||ORI.K[i]);
@@ -1196,7 +1196,7 @@ function equipo(){const z=$('#eq');z.style.cssText='display:grid;gap:16px';const
 // Las cartas, el álbum y la imagen del equipo se descargan solo al abrirlos
 const kCartas=()=>({...kEquipo(),EM,IMG,mez,fotos,letra,imagen,uidn,reg:M.reg,stat,
  fotosObj:objCh,fotosTipo:t=>[PA1,PA2].map(b=>`${b}types/generation-ix/champions/small/${TN[t]}.png`)});
-let cartasPedidas=null;const cargaCartas=()=>cartasPedidas??=cargaArchivos(['cartas-efectos.js','cartas-fondos.js','equipo-cartas.css'],'?v=4').then(()=>cargaArchivos(['equipo-cartas.js'],'?v=3')).catch(e=>{cartasPedidas=null;throw e});
+let cartasPedidas=null;const cargaCartas=()=>cartasPedidas??=cargaArchivos(['cartas-efectos.js','cartas-vivos.js','equipo-cartas.css'],'?v=5').then(()=>cargaArchivos(['cartas-fondos.js'],'?v=5')).then(()=>cargaArchivos(['equipo-cartas.js'],'?v=5')).catch(e=>{cartasPedidas=null;throw e});
 async function abreCartas(z,t){
  if(typeof EquipoCartas==='undefined'){z.innerHTML='<p class="mut" role="status">Cargando…</p>';try{await cargaCartas()}catch{if(!z.isConnected)return;z.innerHTML='<div class="box vacio"><p>No se ha podido cargar. Revisa tu conexión.</p><button id="ca-re">Reintentar</button></div>';$('#ca-re').onclick=()=>abreCartas(z,t);return}}
  if(z.isConnected)EquipoCartas.abre(z,t,kCartas())
