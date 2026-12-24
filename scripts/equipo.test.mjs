@@ -56,15 +56,3 @@ test('el plan se guarda y se recupera con la copia de seguridad, y un equipo de 
 test('al abrir la página, el equipo conserva el plan',()=>{
  const t=ctx.corre('valida')({id:'a',name:'a',rev:1,reg:'M-D',mons:copia([garchomp]),plan:{salidas:[],notas:'hola'}});assert.equal(t.plan.notas,'hola')
 });
-test('los cálculos fijados vuelven con la copia de seguridad y los rotos se tiran',async()=>{
- const c=contexto(),{Almacen:A,LS}=c,mons=copia([garchomp]),r=copia(incineroar),bueno={q:'ida',s:'Garchomp',k:'earthquake',r,a:[50,60]};
- LS.set('teams',JSON.stringify([{id:'confijos1',name:'x',ts:1,rev:1,reg:'M-D',mons,fijos:[bueno,{q:'vel',s:'Garchomp',k:'',r,a:[169,80]},{q:'otra',s:'Garchomp',k:'earthquake',r},{q:'ida',s:'Nadie',k:'earthquake',r},{q:'ida',s:'Garchomp',k:'noexiste',r},{q:'ida',s:'Garchomp',k:'earthquake',r:null}]}]));await A._memoria(null);
- const {blob}=await A.copia(),[t]=copia(A.valida(await blob.text()).teams);
- assert.deepEqual(t.fijos.map(f=>[f.q,f.k,f.r.s,f.a]),[['ida','earthquake','Incineroar',[50,60]],['vel','','Incineroar',[169,80]]])
-});
-test('Estudio: el daño fijado es el de la calculadora y se recalcula al cambiar los puntos',()=>{
- ctx.corre(fs.readFileSync(new URL('../equipo-estudio.js',import.meta.url),'utf8'),'equipo-estudio.js');ctx.corre('globalThis.Es=EquipoEstudio;globalThis.KS=kEstudio()');
- const f={q:'ida',s:'Garchomp',k:'earthquake',r:incineroar},m=ctx.Es.mide(f,garchomp,ctx.KS),r=ctx.golpe(garchomp,incineroar,'earthquake');
- assert.deepEqual(copia(m.a),[r.lo,r.hi]);assert(ctx.Es.mide(f,{...garchomp,p:[2,0,0,0,0,32]},ctx.KS).a[1]<m.a[1]);
- const v=ctx.Es.mide({q:'vel',s:'Garchomp',k:'',r:incineroar},garchomp,ctx.KS);assert.deepEqual(copia(v.a),[169,80]);assert.equal(v.t,'Vas primero')
-});
