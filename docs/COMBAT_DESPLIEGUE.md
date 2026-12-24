@@ -18,6 +18,10 @@ La página sigue en GitHub Pages. Render ejecuta un solo servidor de Node.js con
 5. En Connect y Settings → [API Keys](https://supabase.com/docs/guides/api/api-keys) localiza la Project URL y la clave **Publishable** que comienza por `sb_publishable_`. No uses secret ni service_role.
 6. En Connect → [Session pooler](https://supabase.com/docs/guides/database/connecting-to-postgres) copia la URI de PostgreSQL del puerto 5432, compatible con IPv4. Sustituye el marcador de contraseña por su valor codificado para URL (por ejemplo, @ se escribe %40). Elimina los parámetros después de ? si aparecen. No escribas la URI en GitHub, Pages, el chat ni el frontend.
 
+### Contraseña olvidada
+
+«He olvidado mi contraseña» usa el enlace de recuperación de Supabase y vuelve a `https://entrenadorchampions.com/?confirmado=1`, que tiene que estar en Redirect URLs. Sin SMTP propio, Supabase solo manda ese correo a los miembros del proyecto, dos por hora y en inglés. Con SMTP llega a todo el mundo y se puede traducir en Authentication → Emails.
+
 ### Migraciones
 
 Después de 001 pega y ejecuta igual [combates/002.sql](../combates/002.sql) (modos y un Top 100 por modo). Va en una transacción, no borra nada y se puede repetir. Aplícala **antes** de desplegar el servidor que la necesita. `select id from arena.versiones;` debe devolver 1 y 2.

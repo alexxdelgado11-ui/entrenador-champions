@@ -524,6 +524,14 @@
 #arena .ar-clave button[aria-pressed='true'] {
   color: var(--pri);
 }
+#arena .ar-olvido {
+  justify-self: center;
+  min-height: 44px;
+}
+#arena .ar-acceso-form p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
 #arena .ar-o {
   display: flex;
   align-items: center;

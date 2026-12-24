@@ -4,7 +4,7 @@
  const VER=/(?:src|href)="([^"]+\?v=[^"]+)"/g;
  let ultima=0,tocada=false;
  for(const e of ['pointerdown','keydown'])addEventListener(e,()=>{tocada=true},{passive:true,capture:true});
- const quieta=/\bobs\b|solo-|en-vivo|presentacion/;
+ const quieta=/\bobs\b|solo-|en-vivo|presentacion|en-clave/;
  async function mira(){
   if(document.hidden||!navigator.onLine||Date.now()-ultima<60000||quieta.test(document.documentElement.className+location.hash))return;
   ultima=Date.now();

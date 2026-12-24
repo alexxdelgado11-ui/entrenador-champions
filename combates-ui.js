@@ -413,15 +413,29 @@ const VistaArena = (() => {
       if (!document.hidden) cambia()
     }, 6000)
   }
-  function entrada() {
+  function entrada(s) {
+    const correo = (v = '') => campo('email', 'Correo electrónico', v, 'type="email" autocomplete="email" inputmode="email" placeholder="tu@correo.com" required')
+    const vuelve = boton('volverAcceso', 'Volver a iniciar sesión', '', 'class="ar-sec"')
+    const cuerpo =
+      s.pagina === 'olvido'
+        ? s.enviado
+          ? `<h3>Mira tu correo</h3><p data-nt><b>${e(s.enviado)}</b></p><p>Si hay una cuenta con ese correo, te llegará un enlace para poner una contraseña nueva. Mira también en el correo no deseado. El enlace dura una hora.</p>${vuelve}`
+          : `<h3>Recupera tu cuenta</h3><p>Escribe el correo de tu cuenta y te mandamos un enlace para poner una contraseña nueva. Tu perfil y tus puntos siguen igual.</p>
+   <form id="ar-acceso">${correo(s.correo)}<button class="go" type="submit">Enviar el enlace</button>${vuelve}</form>`
+        : s.pagina === 'claveNueva'
+          ? `<h3>Pon una contraseña nueva</h3>
+   <form id="ar-acceso"><label class="ar-campo-f">Cuenta<input name="cuenta" type="email" autocomplete="username" value="${e(s.correo)}" readonly></label>
+   <div class="ar-clave">${campo('clave', 'Contraseña nueva', '', 'type="password" minlength="10" maxlength="128" autocomplete="new-password" placeholder="10 caracteres o más" required')}${local('clave', ico('ojo'), 'aria-label="Ver la contraseña" aria-pressed="false"')}</div>
+   <button class="go" type="submit">Guardar y entrar</button>${vuelve}</form>`
+          : `<h3>Accede para jugar</h3>
+   <form id="ar-acceso">${correo()}
+   <div class="ar-clave">${campo('clave', 'Contraseña', '', 'type="password" minlength="10" maxlength="128" autocomplete="current-password" placeholder="10 caracteres o más" required')}${local('clave', ico('ojo'), 'aria-label="Ver la contraseña" aria-pressed="false"')}</div>
+   <button class="go" type="submit">Iniciar sesión</button>${boton('olvido', 'He olvidado mi contraseña', '', 'class="lk ar-olvido"')}<p class="ar-o"><span>¿Es tu primera vez?</span></p>${boton('registro', 'Crear cuenta', '', 'class="ar-sec"')}</form>
+   <small>Esta cuenta es solo para Combates: tus equipos guardados en el navegador siguen igual. Usa una contraseña nueva. <a href="privacidad.html">Privacidad</a></small>`
     return `<div class="ar-acceso">
    <div class="ar-acceso-arte"><div class="ar-galeria" aria-hidden="true">${ilustra(PORTADA[turnoPortada])}</div>
    <div class="ar-acceso-lema"><h3>Dobles competitivos en tiempo real</h3><ul><li>${ico('trofeo')}Por puntos</li><li>${ico('amigos')}Con amigos</li><li>${ico('espadas')}Contra la IA</li></ul></div></div>
-   <div class="ar-acceso-form"><h3>Accede para jugar</h3>
-   <form id="ar-acceso">${campo('email', 'Correo electrónico', '', 'type="email" autocomplete="email" inputmode="email" placeholder="tu@correo.com" required')}
-   <div class="ar-clave">${campo('clave', 'Contraseña', '', 'type="password" minlength="10" maxlength="128" autocomplete="current-password" placeholder="10 caracteres o más" required')}${local('clave', ico('ojo'), 'aria-label="Ver la contraseña" aria-pressed="false"')}</div>
-   <button class="go" type="submit">Iniciar sesión</button><p class="ar-o"><span>¿Es tu primera vez?</span></p>${boton('registro', 'Crear cuenta', '', 'class="ar-sec"')}</form>
-   <small>Esta cuenta es solo para Combates: tus equipos guardados en el navegador siguen igual. Usa una contraseña nueva. <a href="privacidad.html">Privacidad</a></small></div></div>`
+   <div class="ar-acceso-form">${cuerpo}</div></div>`
   }
   function alta(s) {
     return caja(
@@ -1985,7 +1999,7 @@ const VistaArena = (() => {
   function pintar(s) {
     ultimo = s
     let h
-    if (s.pagina === 'acceso') h = entrada()
+    if (['acceso', 'olvido', 'claveNueva'].includes(s.pagina)) h = entrada(s)
     else if (s.pagina === 'alta') h = alta(s)
     else if (s.pagina === 'combate') h = combate(s.estado.combate, s)
     else if (s.pagina === 'observar') h = combate(s.vista, s, 'observar')
@@ -2024,7 +2038,7 @@ const VistaArena = (() => {
   function idioma() {
     if (abierto?.id === 'ar-que') $('#ar-que')?.close()
     const app = $('.ar-app')
-    if (app && ultimo && !['acceso', 'alta', 'editor'].includes(app.dataset.pagina)) repintar()
+    if (app && ultimo && !['acceso', 'olvido', 'claveNueva', 'alta', 'editor'].includes(app.dataset.pagina)) repintar()
   }
   function repintar() {
     const app = $('.ar-app')

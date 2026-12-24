@@ -932,5 +932,21 @@
  "La siguiente empieza en": "次の対戦まで",
  "Se juega con los mismos seis. Vuelves a elegir los cuatro.": "同じ6匹で戦います。4匹はもう一度選びます。",
  "Abandono": "切断負け",
- "El BO3 por puntos se activa muy pronto. Mientras, juega a una partida o sin puntos": "レートありの2本先取は間もなく始まります。それまでは1本勝負かレートなしで遊べます"
+ "El BO3 por puntos se activa muy pronto. Mientras, juega a una partida o sin puntos": "レートありの2本先取は間もなく始まります。それまでは1本勝負かレートなしで遊べます",
+ "He olvidado mi contraseña": "パスワードを忘れた",
+ "Mira tu correo": "メールを確認してください",
+ "Si hay una cuenta con ese correo, te llegará un enlace para poner una contraseña nueva. Mira también en el correo no deseado. El enlace dura una hora.": "このメールアドレスのアカウントがあれば、新しいパスワードを設定するリンクが届きます。迷惑メールも確認してください。リンクの有効期限は1時間です。",
+ "Volver a iniciar sesión": "ログインに戻る",
+ "Recupera tu cuenta": "アカウントを復旧",
+ "Escribe el correo de tu cuenta y te mandamos un enlace para poner una contraseña nueva. Tu perfil y tus puntos siguen igual.": "アカウントのメールアドレスを入力すると、新しいパスワードを設定するリンクを送ります。プロフィールとポイントはそのままです。",
+ "Enviar el enlace": "リンクを送る",
+ "Pon una contraseña nueva": "新しいパスワードを設定",
+ "Cuenta": "アカウント",
+ "Contraseña nueva": "新しいパスワード",
+ "Guardar y entrar": "保存して入る",
+ "El enlace ha caducado o ya se ha usado. Pide otro.": "リンクの期限が切れているか、すでに使われています。もう一度送ってください。",
+ "No se pudo enviar el correo. Inténtalo más tarde.": "メールを送れませんでした。あとでもう一度お試しください。",
+ "No se pudo guardar la contraseña. Inténtalo otra vez.": "パスワードを保存できませんでした。もう一度お試しください。",
+ "No se pudo guardar la contraseña. Prueba con otra más larga.": "パスワードを保存できませんでした。もっと長いものにしてください。",
+ "Contraseña guardada.": "パスワードを保存しました。"
 }
