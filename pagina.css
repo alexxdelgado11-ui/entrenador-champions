@@ -2345,6 +2345,10 @@ body[data-tab=copiar] #nav{border-radius:0}
 #fichaEquipo.box :is(strong,h3,.retratoFicha strong){color:white}
 #fichaEquipo.box label,#fichaEquipo.box small{color:#e6dcff}
 #fichaEquipo.box #sumaEq{color:#fff1a7}
+/* La ficha es morada también en modo claro: botones con su tinta, y barra y nivel en claro */
+#dl #fichaEquipo button:not(.flechaPt,.go,#quitarFicha){color:var(--ink)}
+#fichaEquipo .lineaFicha b{color:white}
+#fichaEquipo .puntosFicha input[type=range]{color-scheme:dark;accent-color:#b79cff}
 :root[data-modo=light] #fichaEquipo.box .retratoFicha strong{color:var(--ink)}
 :root[data-modo=light] #fichaEquipo .puntosFicha{--nat-sube:#ffd9df;--nat-baja:#bdeaff}
 :root[data-modo=light] #fichaEquipo .puntosFicha label:not(:has(.marcaNat))>:is(span,b){color:white}
