@@ -2,7 +2,7 @@
 
 La página fácil en español para Pokémon Champions: crear equipos, copiar equipos con ID, calcular el daño y ver qué se juega en cada país.
 
-**Página:** https://alexxdelgado11-ui.github.io/entrenador-champions/
+**Página:** https://entrenadorchampions.com/
 
 Para cambiar los datos, lee [ACTUALIZAR.md](ACTUALIZAR.md). Para comprobar que están bien, abre `revisar.html` en la página.
 

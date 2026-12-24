@@ -9,7 +9,7 @@ const tonoGolpe=(g,ps,aguanta=0)=>!g?.hi?'cero':g.hi<ps?'':aguanta===1?'banda':g
 const ALIAS_PANEL={'Floette-Eternal':['Floette Eterna','Floette Flor Eterna'],'Raichu-Alola':['Raichu forma Alola'],'Basculegion-F':['Basculegion femenino'],'Indeedee-F':['Indeedee femenino'],'Rotom-Heat':['Rotom Calor'],'Rotom-Wash':['Rotom Lavado'],'Rotom-Frost':['Rotom Frío'],'Rotom-Fan':['Rotom Ventilador'],'Rotom-Mow':['Rotom Corte'],'Lycanroc-Midnight':['Lycanroc Nocturno'],'Lycanroc-Dusk':['Lycanroc Crepuscular'],'Toxtricity-Low-Key':['Toxtricity Grave'],'Greninja-Bond':['Greninja Ash']};
 // ---------- Lo que comparten «Analizar combate» y el panel
 // El lector sirve la página en PC_LECTOR y no sirve archivos .zip: el tutorial y los equipos guardados están en la web publicada
-const PC_LECTOR='http://127.0.0.1:8771/',WEB_LECTOR='https://alexxdelgado11-ui.github.io/entrenador-champions/';
+const PC_LECTOR='http://127.0.0.1:8771/',WEB_LECTOR='https://entrenadorchampions.com/';
 // Los equipos que se mandan: de la regulación actual, con algún Pokémon y 40 como mucho, que son los que guarda el lector
 const equiposLector=(teams,reg)=>teams.filter(t=>t.mons.length&&(t.reg||'M-D')===reg).slice(0,40);
 const enlaceLector=l=>PC_LECTOR+'#panel?equipos='+encodeURIComponent(JSON.stringify(l));
