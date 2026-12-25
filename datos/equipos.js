@@ -11668,7 +11668,7 @@ Brave Nature
   evento: "RookideeVGC Qualifier",
   puesto: 4,
   resultado: "Puesto 4 de 67 (8-2)",
-  equipo: "Charizard @ Charizardite Y\nAbility: Blaze\nModest Nature\n- Heat Wave\n- Weather Ball\n- Solar Beam\n- Protect\n\nMetagross @ Metagrossite\nAbility: Clear Body\nJolly Nature\n- Iron Head\n- Stomping Tantrum\n- Psychic Fangs\n- Protect\n\nRegidrago @ Life Orb\nAbility: Dragon's Maw\nTimid Nature\n- Dragon Energy\n- Earth Power\n- Draco Meteor\n- Protect\n\nSneasler @ Psychic Seed\nAbility: Unburden\nAdamant Nature\n- Close Combat\n- Rock Tomb\n- Dire Claw\n- Protect\n\nIndeedee @ Rocky Helmet\nAbility: Psychic Surge\nBold Nature\n- Psychic\n- Helping Hand\n- Follow Me\n- Protect\n\nWhimsicott @ Focus Sash\nAbility: Prankster\nTimid Nature\n- Moonblast\n- Tailwind\n- Encore\n- Protect"
+  equipo: "Charizard @ Charizardite Y\nAbility: Blaze\nModest Nature\n- Heat Wave\n- Weather Ball\n- Solar Beam\n- Protect\n\nMetagross @ Metagrossite\nAbility: Clear Body\nJolly Nature\n- Iron Head\n- Stomping Tantrum\n- Psychic Fangs\n- Protect\n\nRegidrago @ Life Orb\nAbility: Dragon's Maw\nTimid Nature\n- Dragon Energy\n- Earth Power\n- Draco Meteor\n- Protect\n\nSneasler @ Psychic Seed\nAbility: Unburden\nAdamant Nature\n- Close Combat\n- Rock Tomb\n- Dire Claw\n- Protect\n\nIndeedee-F @ Rocky Helmet\nAbility: Psychic Surge\nBold Nature\n- Psychic\n- Helping Hand\n- Follow Me\n- Protect\n\nWhimsicott @ Focus Sash\nAbility: Prankster\nTimid Nature\n- Moonblast\n- Tailwind\n- Encore\n- Protect"
  },
  {
   id: "kaitokunnnnn-rookideevgc-qualifier",
@@ -13544,7 +13544,7 @@ window.EQUIPOS.unshift(
  "evento": "Off Meta Fight Club #16",
  "puesto": 7,
  "resultado": "Puesto 7 de 42 (4-2)",
- "equipo": "Hatterene @ Life Orb\nAbility: Magic Bounce\nQuiet Nature\n- Dazzling Gleam\n- Expanding Force\n- Trick Room\n- Protect\n\nMawile @ Mawilite\nAbility: Intimidate\nBrave Nature\n- Play Rough\n- Iron Head\n- Rock Slide\n- Protect\n\nAraquanid @ Choice Band\nAbility: Water Bubble\nBrave Nature\n- Liquidation\n- Leech Life\n- Wide Guard\n- Poison Jab\n\nIndeedee @ Colbur Berry\nAbility: Psychic Surge\nRelaxed Nature\n- Follow Me\n- Trick Room\n- Psychic\n- Helping Hand\n\nMudsdale @ Leftovers\nAbility: Stamina\nRelaxed Nature\n- High Horsepower\n- Body Press\n- Iron Defense\n- Protect\n\nTorkoal @ Choice Specs\nAbility: Drought\nQuiet Nature\n- Ancient Power\n- Earth Power\n- Eruption\n- Weather Ball"
+ "equipo": "Hatterene @ Life Orb\nAbility: Magic Bounce\nQuiet Nature\n- Dazzling Gleam\n- Expanding Force\n- Trick Room\n- Protect\n\nMawile @ Mawilite\nAbility: Intimidate\nBrave Nature\n- Play Rough\n- Iron Head\n- Rock Slide\n- Protect\n\nAraquanid @ Choice Band\nAbility: Water Bubble\nBrave Nature\n- Liquidation\n- Leech Life\n- Wide Guard\n- Poison Jab\n\nIndeedee-F @ Colbur Berry\nAbility: Psychic Surge\nRelaxed Nature\n- Follow Me\n- Trick Room\n- Psychic\n- Helping Hand\n\nMudsdale @ Leftovers\nAbility: Stamina\nRelaxed Nature\n- High Horsepower\n- Body Press\n- Iron Defense\n- Protect\n\nTorkoal @ Choice Specs\nAbility: Drought\nQuiet Nature\n- Ancient Power\n- Earth Power\n- Eruption\n- Weather Ball"
 },
 {
  "id": "devintlegend-off-meta-fight-club-16-20261224",
@@ -13688,7 +13688,7 @@ window.EQUIPOS.unshift(
  "evento": "Hatterene Series Weekly #17",
  "puesto": 1,
  "resultado": "Puesto 1 de 9 (5-1)",
- "equipo": "Gardevoir @ Gardevoirite\nAbility: Trace\nModest Nature\n- Protect\n- Expanding Force\n- Hyper Voice\n- Thunderbolt\n\nBasculegion @ Choice Scarf\nAbility: Adaptability\nJolly Nature\n- Aqua Jet\n- Last Respects\n- Wave Crash\n- Flip Turn\n\nGarchomp @ Garchompite Z\nAbility: Rough Skin\nModest Nature\n- Protect\n- Flamethrower\n- Dragon Pulse\n- Earth Power\n\nTalonflame @ Focus Sash\nAbility: Gale Wings\nTimid Nature\n- Tailwind\n- Overheat\n- Sunny Day\n- Protect\n\nIndeedee @ Rocky Helmet\nAbility: Psychic Surge\nSassy Nature\n- Follow Me\n- Trick Room\n- Psychic\n- Helping Hand\n\nSneasler @ Psychic Seed\nAbility: Unburden\nAdamant Nature\n- Protect\n- Throat Chop\n- Dire Claw\n- Close Combat"
+ "equipo": "Gardevoir @ Gardevoirite\nAbility: Trace\nModest Nature\n- Protect\n- Expanding Force\n- Hyper Voice\n- Thunderbolt\n\nBasculegion @ Choice Scarf\nAbility: Adaptability\nJolly Nature\n- Aqua Jet\n- Last Respects\n- Wave Crash\n- Flip Turn\n\nGarchomp @ Garchompite Z\nAbility: Rough Skin\nModest Nature\n- Protect\n- Flamethrower\n- Dragon Pulse\n- Earth Power\n\nTalonflame @ Focus Sash\nAbility: Gale Wings\nTimid Nature\n- Tailwind\n- Overheat\n- Sunny Day\n- Protect\n\nIndeedee-F @ Rocky Helmet\nAbility: Psychic Surge\nSassy Nature\n- Follow Me\n- Trick Room\n- Psychic\n- Helping Hand\n\nSneasler @ Psychic Seed\nAbility: Unburden\nAdamant Nature\n- Protect\n- Throat Chop\n- Dire Claw\n- Close Combat"
 },
 {
  "id": "potatothingy-hatterene-series-weekly-17-20261224",
