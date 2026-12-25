@@ -13296,15 +13296,15 @@ window.EQUIPOS.unshift(
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de Wb_vg, puesto 2 en Sitrus Series x USPA 2027 #88 con Regieleki y Pelipper delante en la lista. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "Wb_vg's team, 2 at Sitrus Series x USPA 2027 #88 led by Regieleki and Pelipper. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de Wb_vg, puesto 2 en Sitrus Series x USPA 2027 #88 con Regieleki y Pelipper delante en la lista. Lleva objetos, habilidades, naturalezas y movimientos de su hoja de Limitless; faltan ID del juego y puntos.",
+ "frase_en": "Wb_vg's team, 2 at Sitrus Series x USPA 2027 #88 led by Regieleki and Pelipper. Items, abilities, natures and moves come from its Limitless teamlist; team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "Sitrus Series x USPA 2027 #88",
  "puesto": 2,
  "resultado": "Puesto 2 de 92 (8-3)",
- "equipo": "Regieleki\n\nPelipper\n\nBasculegion-F\n\nArchaludon\n\nGolisopod\n\nGrimmsnarl"
+ "equipo": "Regieleki @ Focus Sash\nAbility: Transistor\nTimid Nature\n- Protect\n- Electroweb\n- Thunder\n- Volt Switch\n\nPelipper @ Damp Rock\nAbility: Drizzle\nBold Nature\n- Wide Guard\n- Helping Hand\n- Weather Ball\n- Hurricane\n\nBasculegion-F @ Choice Specs\nAbility: Swift Swim\nModest Nature\n- Hydro Pump\n- Muddy Water\n- Shadow Ball\n- Ice Beam\n\nArchaludon @ Assault Vest\nAbility: Stamina\nBold Nature\n- Electro Shot\n- Draco Meteor\n- Snarl\n- Flash Cannon\n\nGolisopod @ Golisopite\nAbility: Emergency Exit\nAdamant Nature\n- Protect\n- Leech Life\n- Sucker Punch\n- Iron Head\n\nGrimmsnarl @ Light Clay\nAbility: Prankster\nCareful Nature\n- Spirit Break\n- Reflect\n- Light Screen\n- Parting Shot"
 },
 {
  "id": "mdharmon625-sitrus-series-x-uspa-2027-88-20261224",
@@ -13320,15 +13320,15 @@ window.EQUIPOS.unshift(
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de Mdharmon625, puesto 3 en Sitrus Series x USPA 2027 #88 con Staraptor y Charizard delante en la lista. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "Mdharmon625's team, 3 at Sitrus Series x USPA 2027 #88 led by Staraptor and Charizard. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de Mdharmon625, puesto 3 en Sitrus Series x USPA 2027 #88 con Staraptor y Charizard delante en la lista. Lleva objetos, habilidades, naturalezas y movimientos de su hoja de Limitless; faltan ID del juego y puntos.",
+ "frase_en": "Mdharmon625's team, 3 at Sitrus Series x USPA 2027 #88 led by Staraptor and Charizard. Items, abilities, natures and moves come from its Limitless teamlist; team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "Sitrus Series x USPA 2027 #88",
  "puesto": 3,
  "resultado": "Puesto 3 de 92 (8-2)",
- "equipo": "Staraptor\n\nCharizard\n\nGlimmora\n\nWhimsicott\n\nBasculegion\n\nGarchomp"
+ "equipo": "Staraptor @ Staraptite\nAbility: Intimidate\nJolly Nature\n- Brave Bird\n- Close Combat\n- Roost\n- Protect\n\nCharizard @ Charizardite Y\nAbility: Blaze\nModest Nature\n- Heat Wave\n- Weather Ball\n- Solar Beam\n- Protect\n\nGlimmora @ Life Orb\nAbility: Toxic Debris\nModest Nature\n- Power Gem\n- Sludge Bomb\n- Earth Power\n- Spiky Shield\n\nWhimsicott @ Focus Sash\nAbility: Prankster\nTimid Nature\n- Moonblast\n- Tailwind\n- Protect\n- Charm\n\nBasculegion @ Choice Scarf\nAbility: Adaptability\nJolly Nature\n- Wave Crash\n- Last Respects\n- Aqua Jet\n- Flip Turn\n\nGarchomp @ Assault Vest\nAbility: Rough Skin\nAdamant Nature\n- Dragon Claw\n- Stomping Tantrum\n- Rock Slide\n- Earthquake"
 },
 {
  "id": "superdialga-sitrus-series-x-uspa-2027-88-20261224",
@@ -13344,15 +13344,15 @@ window.EQUIPOS.unshift(
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de SuperDialga, puesto 4 en Sitrus Series x USPA 2027 #88 con Charizard y Incineroar delante en la lista. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "SuperDialga's team, 4 at Sitrus Series x USPA 2027 #88 led by Charizard and Incineroar. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de SuperDialga, puesto 4 en Sitrus Series x USPA 2027 #88 con Charizard y Incineroar delante en la lista. Lleva objetos, habilidades, naturalezas y movimientos de su hoja de Limitless; faltan ID del juego y puntos.",
+ "frase_en": "SuperDialga's team, 4 at Sitrus Series x USPA 2027 #88 led by Charizard and Incineroar. Items, abilities, natures and moves come from its Limitless teamlist; team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "Sitrus Series x USPA 2027 #88",
  "puesto": 4,
  "resultado": "Puesto 4 de 92 (8-2)",
- "equipo": "Charizard\n\nIncineroar\n\nGarchomp\n\nVenusaur\n\nPrimarina\n\nFarigiraf"
+ "equipo": "Charizard @ Charizardite Y\nAbility: Blaze\nModest Nature\n- Heat Wave\n- Weather Ball\n- Scorching Sands\n- Protect\n\nIncineroar @ Chople Berry\nAbility: Intimidate\nAdamant Nature\n- Fake Out\n- Flare Blitz\n- Darkest Lariat\n- Parting Shot\n\nGarchomp @ Choice Scarf\nAbility: Rough Skin\nAdamant Nature\n- Dragon Claw\n- Earthquake\n- Stomping Tantrum\n- Rock Slide\n\nVenusaur @ Focus Sash\nAbility: Chlorophyll\nModest Nature\n- Leaf Storm\n- Sludge Bomb\n- Sleep Powder\n- Protect\n\nPrimarina @ Leftovers\nAbility: Liquid Voice\nModest Nature\n- Hyper Voice\n- Moonblast\n- Calm Mind\n- Protect\n\nFarigiraf @ Sitrus Berry\nAbility: Armor Tail\nQuiet Nature\n- Psychic\n- Thunderbolt\n- Trick Room\n- Protect"
 },
 {
  "id": "evelyn-k-sitrus-series-x-uspa-2027-88-20261224",
@@ -13368,15 +13368,15 @@ window.EQUIPOS.unshift(
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de Evelyn K, puesto 6 en Sitrus Series x USPA 2027 #88 con Froslass y Sneasler delante en la lista. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
- "frase_en": "Evelyn K's team, 6 at Sitrus Series x USPA 2027 #88 led by Froslass and Sneasler. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+ "frase": "Equipo de Evelyn K, puesto 6 en Sitrus Series x USPA 2027 #88 con Froslass y Sneasler delante en la lista. Lleva objetos, habilidades, naturalezas y movimientos de su hoja de Limitless; faltan ID del juego y puntos.",
+ "frase_en": "Evelyn K's team, 6 at Sitrus Series x USPA 2027 #88 led by Froslass and Sneasler. Items, abilities, natures and moves come from its Limitless teamlist; team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "Sitrus Series x USPA 2027 #88",
  "puesto": 6,
  "resultado": "Puesto 6 de 92 (6-3)",
- "equipo": "Froslass\n\nSneasler\n\nKingambit\n\nBasculegion\n\nHeatran\n\nDragapult"
+ "equipo": "Froslass @ Froslassite\nAbility: Cursed Body\nTimid Nature\n- Protect\n- Blizzard\n- Shadow Ball\n- Aurora Veil\n\nSneasler @ White Herb\nAbility: Unburden\nAdamant Nature\n- Protect\n- Gunk Shot\n- Close Combat\n- Fake Out\n\nKingambit @ Black Glasses\nAbility: Defiant\nAdamant Nature\n- Protect\n- Kowtow Cleave\n- Sucker Punch\n- Swords Dance\n\nBasculegion @ Sitrus Berry\nAbility: Adaptability\nAdamant Nature\n- Protect\n- Wave Crash\n- Last Respects\n- Aqua Jet\n\nHeatran @ Shuca Berry\nAbility: Flash Fire\nModest Nature\n- Protect\n- Heat Wave\n- Power Gem\n- Earth Power\n\nDragapult @ Life Orb\nAbility: Clear Body\nModest Nature\n- Protect\n- Draco Meteor\n- Shadow Ball\n- Will-O-Wisp"
 },
 {
  "id": "henves-off-meta-fight-club-16-20261224",
@@ -13761,5 +13761,72 @@ window.EQUIPOS.unshift(
  "puesto": 4,
  "resultado": "Puesto 4 de 7 (2-2)",
  "equipo": "Staraptor\n\nSwampert\n\nRaichu\n\nIncineroar\n\nGarchomp\n\nPelipper"
+}
+);
+
+/* Equipos del 24-25 dic 2026 (Coup Critique, OP.GG, Rai): con ID; ver frase de cada uno para lo que falta. */
+window.EQUIPOS.unshift(
+{
+ "id": "v1nz-coup-critique-20261225",
+ "nombre": "Frío Polar que no falla: equipo de v1nz",
+ "nombre_en": "Sheer Cold that never misses: v1nz team",
+ "codigo": "3FD4W3MK6H",
+ "autor": "v1nz",
+ "fuente": "Coup Critique (Francia), equipo de comunidad dobles M-D",
+ "enlace": "https://www.coupcritique.fr/entity/teams/8935",
+ "pais": "",
+ "fecha": "2026-12-24",
+ "regulacion": "M-D",
+ "tipo": "raro",
+ "estilos": [],
+ "dificultad": 3,
+ "frase": "Mega Hawlucha pasa Sin Guardia a Cryogonal con Danza Amiga y Frío Polar acierta siempre; Mega Delphox pasa Levitación a Heatran. Faltan algunos movimientos y un objeto en la ficha leída; ID y puntos sí constan en parte.",
+ "frase_en": "Mega Hawlucha passes No Guard to Cryogonal with Entrainment so Sheer Cold always hits; Mega Delphox passes Levitate to Heatran. Some moves and one item were not read on the sheet; ID and points are partly published.",
+ "salida": [],
+ "detras": [],
+ "origen": "comunidad",
+ "equipo": "Heatran @ Life Orb\nAbility: Flash Fire\nEVs: 32 HP / 19 SpA / 15 Spe\nModest Nature\n- Heat Wave\n- Earth Power\n- Flash Cannon\n\nHawlucha @ Hawluchanite\nAbility: No Guard\nEVs: 32 HP / 1 Def / 1 SpD / 32 Spe\nJolly Nature\n- Entrainment\n- Feint\n- Cross Chop\n\nDelphox @ Delphoxite\nAbility: Levitate\nEVs: 5 HP / 4 Def / 25 SpA / 32 Spe\nTimid Nature\n- Skill Swap\n- Heat Wave\n- Psychic\n\nCryogonal @ Choice Scarf\nAbility: Levitate\nEVs: 3 HP / 31 Def / 19 SpD / 13 Spe\nRelaxed Nature\n- Sheer Cold\n- Freeze-Dry\n- Blizzard\n- Icy Wind\n\nWhimsicott @ Focus Sash\nAbility: Prankster\nEVs: 2 HP / 32 SpA / 32 Spe\nTimid Nature\n- Tailwind\n- Encore\n- Moonblast\n\nIndeedee-F\nAbility: Psychic Surge\nEVs: 32 HP / 25 Def / 9 SpD\nRelaxed Nature\n- Follow Me\n- Helping Hand\n- Trick Room\n- Psychic"
+},
+{
+ "id": "aztekghost-opgg-20261225",
+ "nombre": "Mega Skarmory equilibrado: equipo de AztekGhost",
+ "nombre_en": "Balanced Mega Skarmory: AztekGhost team",
+ "codigo": "E5AYDML29V",
+ "autor": "AztekGhost",
+ "fuente": "OP.GG, equipo réplica dobles M-D",
+ "enlace": "https://op.gg/pokemon-champions/replica-teams/E5AYDML29V",
+ "pais": "",
+ "fecha": "2026-12-25",
+ "regulacion": "M-D",
+ "tipo": "raro",
+ "estilos": [],
+ "dificultad": 2,
+ "frase": "Equipo equilibrado con Mega Skarmory, Grafaiai y Malamar, poco vistos. Constan ID, objetos, naturalezas y puntos; faltan habilidades y movimientos en la ficha leída.",
+ "frase_en": "Balanced team with Mega Skarmory plus rarely seen Grafaiai and Malamar. ID, items, natures and points are published; abilities and moves were not read on the sheet.",
+ "salida": [],
+ "detras": [],
+ "origen": "comunidad",
+ "equipo": "Grafaiai @ Focus Sash\nEVs: 2 HP / 32 Atk / 32 Spe\nJolly Nature\n\nSkarmory @ Skarmorite\nEVs: 2 HP / 32 Atk / 32 Spe\nJolly Nature\n\nIncineroar @ Sitrus Berry\nEVs: 32 HP / 18 Def / 16 SpD\nImpish Nature\n\nPrimarina @ Choice Specs\nEVs: 21 HP / 21 Def / 14 SpA / 10 Spe\nModest Nature\n\nMalamar @ Leftovers\nEVs: 2 HP / 32 Def / 32 SpD\nCareful Nature\n\nRillaboom @ Life Orb\nEVs: 22 HP / 15 Atk / 21 SpD / 8 Spe\nAdamant Nature"
+},
+{
+ "id": "rai25-mega-falinks-20261225",
+ "nombre": "Mega Falinks top 700 ranked: equipo de Rai",
+ "nombre_en": "Mega Falinks top 700 ranked: Rai team",
+ "codigo": "KLGNSFDE95",
+ "autor": "Rai",
+ "fuente": "YouTube Rai, ranked dobles M-D (top 700)",
+ "enlace": "https://www.youtube.com/watch?v=Z747-yDASso",
+ "pais": "",
+ "fecha": "2026-12-24",
+ "regulacion": "M-D",
+ "tipo": "raro",
+ "estilos": [],
+ "dificultad": 3,
+ "frase": "Pantallas de Grimmsnarl y Mega Falinks usa Sin Retirada; Flamigo copia la subida con Receptor. Hoja completa con ID; Klefki y Mega Slowbro aguantan detrás.",
+ "frase_en": "Grimmsnarl screens and Mega Falinks uses No Retreat; Flamigo copies the boost with Costar. Full sheet with ID; Klefki and Mega Slowbro hold the back.",
+ "salida": [],
+ "detras": [],
+ "origen": "creador",
+ "equipo": "Falinks @ Falinksite\nAbility: Defiant\nEVs: 1 HP / 32 Atk / 1 SpD / 32 Spe\nJolly Nature\n- No Retreat\n- Poison Jab\n- Brick Break\n- Rock Slide\n\nFlamigo @ Focus Sash\nAbility: Costar\nEVs: 2 HP / 32 Atk / 32 Spe\nJolly Nature\n- Dual Wingbeat\n- Close Combat\n- Wide Guard\n- Throat Chop\n\nGrimmsnarl @ Light Clay\nAbility: Prankster\nEVs: 32 HP / 17 Def / 17 SpD\nImpish Nature\n- Fake Out\n- Light Screen\n- Reflect\n- Parting Shot\n\nKlefki @ Leftovers\nAbility: Prankster\nEVs: 32 HP / 17 Def / 17 SpD\nCalm Nature\n- Stored Power\n- Draining Kiss\n- Iron Defense\n- Calm Mind\n\nSlowbro @ Slowbronite\nAbility: Regenerator\nEVs: 32 HP / 2 SpA / 32 SpD\nCalm Nature\n- Psych Up\n- Slack Off\n- Scald\n- Psychic\n\nOverqwil @ Sitrus Berry\nAbility: Intimidate\nEVs: 32 HP / 16 Def / 16 SpD / 2 Spe\nCareful Nature\n- Barb Barrage\n- Minimize\n- Stockpile\n- Throat Chop"
 }
 );
