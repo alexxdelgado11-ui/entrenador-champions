@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1536" height="384" viewBox="0 0 1284 321">
+<defs>
+<linearGradient id="barro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#372b2f"/><stop offset="1" stop-color="#241d21"/></linearGradient>
+<linearGradient id="borde" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7e4c26"/><stop offset=".7" stop-color="#6b3e1f"/><stop offset="1" stop-color="#6b3e1f" stop-opacity="0"/></linearGradient>
+<linearGradient id="mella" x1="0" y1="70" x2="0" y2="200" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6fc282"/><stop offset=".42" stop-color="#8fcb95"/><stop offset=".62" stop-color="#e6cdb2"/><stop offset="1" stop-color="#ecd3ba"/></linearGradient>
+</defs>
+<rect width="1284" height="321" fill="url(#barro)"/>
+<rect width="1284" height="46" fill="url(#borde)"/>
+<path d="M0 274H1284V321H0Z" fill="#efe6d0"/>
+<path d="M247 148Q258 178 284 192Q300 222 304 246L316 278H178Q180 254 200 226Q236 196 247 148Z" fill="#f1ddc6"/>
+<path d="M702 0C696 40 680 84 660 124C646 154 642 180 638 204C628 236 606 262 582 278H1166C1144 262 1126 246 1118 226L1126 190L1114 180L1098 98L1056 72L1050 0Z" fill="#f2ead7"/>
+<path d="M1040 72L1056 70L1100 100L1116 180L1128 190L1118 204L1086 204L1040 194L998 164Q1006 104 1040 72Z" fill="url(#mella)"/>
+<g fill="none" stroke="#74c587" stroke-linejoin="round" stroke-linecap="round">
+<path d="M222 -4Q206 34 178 60T112 122" stroke-width="17"/>
+<path d="M1204 -4Q1204 34 1222 58T1300 126M-12 100L34 134" stroke-width="15"/>
+<path d="M392 -4Q400 40 446 100" stroke-width="15"/>
+<path d="M560 -4Q548 44 520 62T446 104" stroke-width="15"/>
+<path d="M446 100Q450 170 444 276" stroke-width="13"/>
+</g>
+<path d="M22 116Q64 104 116 108L126 124L98 150L68 192L40 164Z" fill="#74c587"/>
+<g fill="none" stroke="#231c20" stroke-linecap="round" stroke-linejoin="round" stroke-width="7.5">
+<path d="M640 206C672 232 716 224 744 184C722 176 706 148 706 114C706 74 724 46 752 46C782 46 800 78 800 116C800 156 782 184 752 186C730 186 722 150 722 114C722 82 734 62 750 62C768 62 778 86 778 114C778 142 770 162 756 178C772 200 812 222 868 226C916 228 960 216 984 168C956 170 938 138 938 98C938 56 954 26 982 26C1012 26 1028 60 1028 98C1028 136 1012 166 984 168C964 160 954 130 954 98C954 66 966 42 982 42C1000 42 1008 68 1008 98C1008 130 1000 152 986 168C980 196 990 208 1040 206"/>
+<path d="M664 160L706 168M656 186L704 190M692 232L688 266M732 226L738 264M1016 214L1014 252M1056 208L1062 246"/>
+</g>
+<path d="M800 206L822 232L842 222ZM902 226L926 240L944 218Z" fill="#231c20"/>
+</svg>
