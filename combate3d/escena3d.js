@@ -51,6 +51,7 @@ export class Pokemon {
       // Mismo material para todos, venga de donde venga el modelo: así parecen del mismo juego.
       const n = fuego ? this.m.matFuego() : claro ? new T.MeshLambertMaterial({ map: v.map, color: v.color, transparent: true, opacity: 0.34, depthWrite: false, side: T.FrontSide }) : this.m.piel ? this.m.piel(v, f.figura) : new T.MeshToonMaterial({ map: v.map, color: v.color, gradientMap: this.m.tex.tonos, side: v.side, alphaTest: v.alphaTest })
       if (v.map) { v.map.anisotropy = 4 }
+      if (!this.m.piel && !fuego && !claro) n.color.multiplyScalar(0.84) // al sol, la luz suma más de 1 y blanqueaba los colores
       o.material = n; o.frustumCulled = false; o.castShadow = !fuego && !claro; o.receiveShadow = !!this.m.piel && !fuego && !claro && !f.figura; if (f.figura && this.m.piel) n.color.multiplyScalar(0.72); if (claro) { o.renderOrder = 1; continue }
       if (!fuego) this.mats.push(n)
       if (!fuego && this.m.q.borde && !this.m.piel && !f.figura && !f.sinBorde) { const b = new T.SkinnedMesh(o.geometry, this.m.matBorde); b.bind(o.skeleton, o.bindMatrix); b.frustumCulled = false; b.position.copy(o.position); b.quaternion.copy(o.quaternion); b.scale.copy(o.scale); o.parent.add(b) }

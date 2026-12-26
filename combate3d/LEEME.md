@@ -38,5 +38,7 @@ Reglas:
 - Las figuras (`figura: true`) llevan un hueso `m…` en cada punta de su silueta para que ondeen: `volumen.mjs`.
 - Los entrenadores salen del dibujo del perfil redibujado con trazos limpios (`trazos.mjs`) y llevan un hueso `m…` en cada mano, pelo, capa o bajo de abrigo (`volumen.mjs`, tipo `persona`). `entrenadores.js` elige el brazo que lanza por el color de la mano. Para revisarlos: `node combates/entrenadores-3d.mjs pc|movil salida.jpg nombre nombre…`.
 - En la carpeta de Switch la numeración no siempre es la de la Pokédex: `EN_SWITCH` de `modelos.mjs`. Para ver qué hay en un archivo: `node modelos.mjs --salida=carpeta @0846`.
-- Para revisar muchos de un vistazo: `node combates/galeria-3d.mjs salida.jpg nombre nombre…` (nombre en rojo: sin espera propia).
+- Para revisar muchos de un vistazo: `node combates/galeria-3d.mjs salida.jpg oficial nombre nombre…` (nombre en rojo: sin espera propia; `oficial` pone delante su dibujo para comparar; `@lista.txt` lee los nombres).
+- Copiar la postura del modelo de Switch no siempre mejora: los de `ORIGEN` (y los que llevan `sinClip`) conservan la suya. `TAL=1` los saca todos tal como vienen, para comparar.
+- **El color va siempre después de `modelos.mjs`**, porque rehacer un modelo le devuelve el color de su fuente. Primero se mide contra el dibujo oficial (`node combates/colores-3d.mjs medida.json oficial=carpeta nombre…`) y luego se corrige (`node scripts/combate3d/colores.mjs medida.json nombre…`). Los que el emparejado no acierta van a mano en `PARES`.
 - Los modelos son de Nintendo, Creatures y GAME FREAK. La licencia que ponga quien los subió no cambia eso.
