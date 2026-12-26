@@ -16,7 +16,7 @@
 | movil.js, movil.css | Solo móvil: campo de hierba. |
 | pc-tarjetas.css, movil-tarjetas.css | Tarjetas de vida, ataques y avisos de clima dentro de Combates: Battle Revolution en PC, Zafiro Alfa en móvil. Solo con el 3D puesto. |
 | ambiente.js | Clima, campos y Espacio Raro en la escena. |
-| pc.js, pc.css | Solo ordenador: los dos coliseos, las cámaras y los marcos. |
+| pc.js, pc.css | Solo ordenador: los tres coliseos (nocturno, planetario y ruinas), la pantalla gigante, las cámaras y los marcos. Qué estadio sale en cada combate: `ESTADIO3D` en puente.js. |
 | entrenadores.js | Común: los dos entrenadores, hechos con el mismo dibujo del perfil. En el ordenador están siempre; en el móvil solo al lanzar y al acabar. |
 | entrenadores/ | Una figura ligera por avatar. Se generan con `scripts/combate3d/entrenadores.mjs`. Los que no quedan bien van en `AV_FUERA` (combates-ui.js) y no se ofrecen en el perfil. |
 | partida.js | Convierte una partida de «Tus partidas» en guion para el visor (`?partida=1`). |
