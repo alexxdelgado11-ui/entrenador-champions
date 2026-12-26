@@ -13,10 +13,11 @@
 | escena3d.js | Lo común del 3D: Pokémon con su física (inercia, peso, rebote) y órdenes del combate. |
 | ataques.js | A qué estilo va cada movimiento y los gestos de cada estilo. |
 | efectos.js | Partículas, rayos, marcas de golpe, picos y lo que deja cada tipo. Todo dibujado por código. |
-| movil.js, movil.css | Solo móvil: campo de hierba. |
-| pc-tarjetas.css, movil-tarjetas.css | Tarjetas de vida, ataques y avisos de clima dentro de Combates: Battle Revolution en PC, Zafiro Alfa en móvil. Solo con el 3D puesto. |
+| movil.js | Campo «Zafiro Alfa», para móvil y ordenador: seis lugares (`LUGARES`) pintados por código. movil.css es solo de la página de prueba. |
+| pc-tarjetas.css, revo-movil.css, movil-tarjetas.css, zafiro-pc.css | Tarjetas de vida, ataques y avisos dentro de Combates: Battle Revolution en ordenador y en móvil, y Zafiro Alfa en móvil y, encima, lo que cambia en ordenador. |
+| vistas/ | Miniaturas del selector (2D, Zafiro Alfa, Battle Revolution). |
 | ambiente.js | Clima, campos y Espacio Raro en la escena. |
-| pc.js, pc.css | Solo ordenador: los tres coliseos (nocturno, planetario y ruinas), la pantalla gigante, las cámaras y los marcos. Qué estadio sale en cada combate: `ESTADIO3D` en puente.js. |
+| pc.js | Battle Revolution, para móvil y ordenador: los tres coliseos (nocturno, planetario y ruinas), la pantalla gigante, las cámaras y el vuelo de entrada. Qué sitio sale en cada combate: `ESTILOS` en puente.js. pc.css es solo de la página de prueba. |
 | entrenadores.js | Común: los dos entrenadores, hechos con el mismo dibujo del perfil. En el ordenador están siempre; en el móvil solo al lanzar y al acabar. |
 | entrenadores/ | Una figura ligera por avatar. Se generan con `scripts/combate3d/entrenadores.mjs`. Los que no quedan bien van en `AV_FUERA` (combates-ui.js) y no se ofrecen en el perfil. |
 | partida.js | Convierte una partida de «Tus partidas» en guion para el visor (`?partida=1`). |
@@ -28,7 +29,7 @@
 
 Reglas:
 
-- El móvil no importa `pc.*` ni el ordenador `movil.*`.
+- Quien juega elige cómo verlo (2D, Zafiro Alfa o Battle Revolution) en cualquier aparato, antes o en mitad del combate: `VISTAS` en combates-ui.js. Solo se descarga el juego elegido, y cada uno guarda su calidad.
 - La escena nunca decide el resultado: la vida sale de `turnos.js`. Si falla un dibujo, el combate sigue.
 - Ninguno en T: el preparador baja los brazos, quita piezas sueltas y pone un esqueleto sencillo a los que vienen sin huesos (lista FORMA). Los retoques a mano van en RETOQUES.
 - Los que no tienen modelo en ninguna fuente llevan `figura: true` en modelos.json: su dibujo oficial de frente y de espaldas con volumen (`scripts/combate3d/figuras.mjs`), que mira siempre a la cámara. No se inventan modelos (Palafin usa el de Finizen, que es casi igual). Si un modelo no carga, sale su imagen.

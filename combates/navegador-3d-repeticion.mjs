@@ -4,6 +4,8 @@ import { chromium } from 'playwright-core'
 import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
 import { entorno } from './entorno-prueba.mjs'
+// VISTA=zafiro|revolution elige el juego; si no, el de cada aparato.
+const VISTA = process.env.VISTA || (process.argv[2] === 'pc' ? 'revolution' : 'zafiro'), ve = async (p, v) => { await p.locator('.ar-b-3d[data-ar=vistas]').click(); await p.locator(`.ar-vistas [data-v='${v}']`).click() }
 const vista = process.argv[2] || 'movil', pc = vista === 'pc'
 const origen = 'http://combates.prueba', supabase = 'https://demo.invalid'
 const env = await entorno({ origen, supabase, publica: 'sb_publishable_demo' })
@@ -43,7 +45,7 @@ try {
   await p.locator('[data-accion=repeticion]').first().click(); await p.locator('.ar-rep-m').waitFor()
   await p.evaluate(() => { const a = JSON.parse(localStorage.getItem('ec-combates-ajustes')); a.anim = 'normal'; localStorage.setItem('ec-combates-ajustes', JSON.stringify(a)) })
   await p.evaluate(() => document.querySelector('[data-ar="anim"][data-v="rapida"]')?.click())
-  await p.locator('[data-ar=tres].ar-b-3d').click(); await p.locator('.ar-3d canvas.c3').waitFor(); await cuadra('principio'); await p.waitForTimeout(1200); await foto('principio')
+  await ve(p, VISTA); await p.locator('.ar-3d canvas.c3').waitFor(); await cuadra('principio'); await p.waitForTimeout(1200); await foto('principio')
   await p.locator('[data-accion=paso][data-valor="1"]').click(); await p.waitForTimeout(2500); await foto('turno'); await cuadra('turno en marcha')
   await p.locator('[data-ar=lado]').click(); await p.waitForTimeout(1500); await cuadra('otro lado'); await foto('lado')
   await p.locator('[data-accion=irpaso][data-valor=fin]').click(); await p.waitForTimeout(1000); await cuadra('final'); await foto('final')

@@ -4,6 +4,8 @@ import { chromium } from 'playwright-core'
 import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
 import { entorno } from './entorno-prueba.mjs'
+// VISTA=zafiro|revolution elige el juego; si no, el de cada aparato.
+const VISTA = process.env.VISTA || (process.argv[2] === 'pc' ? 'revolution' : 'zafiro'), ve = async (p, v) => { await p.locator('.ar-b-3d[data-ar=vistas]').click(); await p.locator(`.ar-vistas [data-v='${v}']`).click() }
 const vista = process.argv[2] || 'movil', pc = vista === 'pc', TURNOS = +process.env.TURNOS || 40
 const origen = 'http://combates.prueba', supabase = 'https://demo.invalid', CDN = /raw\.githubusercontent\.com|play\.pokemonshowdown\.com/
 const env = await entorno({ origen, supabase, publica: 'sb_publishable_demo' })
@@ -31,14 +33,16 @@ try {
   await p.goto(origen + '/#combates'); await env.cuenta('ana')
   await p.locator('[name=email]').fill('ana@example.invalid'); await p.locator('[name=clave]').fill('SoloPrueba888'); await p.locator('[data-accion=registro]').click()
   await p.locator('#arena [name=nombre]').fill('Ana'); await p.locator('[data-accion=alta]').click(); await p.locator('[data-accion=entrar]').waitFor()
-  assert(!pedidos.some((x) => /combate3d/.test(x)), 'El 3D se descarga sin pedirlo')
+  assert(!pedidos.some((x) => /combate3d\/(?!vistas)/.test(x)), 'El 3D se descarga sin pedirlo')
   await p.evaluate(() => { document.querySelector('[data-ar="liga"][data-v="aleatorio"]')?.click(); document.querySelector('[data-ar="modo"][data-v="ia"]')?.click() })
+  if (process.env.CAPTURAS) await p.locator('.ar-visual-p').scrollIntoViewIfNeeded()
   await foto('jugar')
   await p.locator('[data-accion=entrar]').first().click()
-  await p.locator('[data-accion=elegir]').first().waitFor(); assert(!pedidos.some((x) => /combate3d/.test(x)), 'El 3D se descarga sin pedirlo')
+  await p.locator('[data-accion=elegir]').first().waitFor(); assert(!pedidos.some((x) => /combate3d\/(?!vistas)/.test(x)), 'El 3D se descarga sin pedirlo')
   for (const i of [0, 1, 2, 3]) await p.locator('[data-accion=elegir]').nth(i).click()
   await p.locator('[data-accion=confirmar]').click()
-  await p.locator('[data-ar=tres].ar-b-3d').click(); await p.locator('.ar-3d canvas.c3').waitFor(); await p.waitForTimeout(3500); await foto('entra')
+  if (process.env.CAPTURAS) { await p.waitForTimeout(2500); await foto('2d'); await p.locator('.ar-b-3d[data-ar=vistas]').click(); await foto('selector'); await p.keyboard.press('Escape'); assert(await p.locator('.ar-vistas').isHidden(), 'El selector no se cierra con Escape') }
+  await ve(p, VISTA); await p.locator('.ar-3d canvas.c3').waitFor(); await p.waitForTimeout(3500); await foto('entra')
   let fotos = 0
   for (let t = 0; t < TURNOS; t++) {
     const fin = await p.waitForFunction(() => document.querySelector('.ar-fin') ? 'fin' : document.querySelector('.ar-mando:not(.ar-viendo) .ar-mov:not([aria-disabled]), .ar-mando:not(.ar-viendo) .ar-banco:not([aria-disabled]), .ar-mando .ar-obj') ? 'orden' : false, null, { timeout: 60000 }).then((h) => h.jsonValue())
@@ -57,9 +61,11 @@ try {
   await foto('fin')
   const e = await p.evaluate(() => ({ d: [document.documentElement.scrollWidth, document.documentElement.clientWidth], final: document.querySelector('.ar-final')?.textContent?.trim().slice(0, 80) }))
   console.log(vista, e, 'hubo mega', mega, 'modelos pedidos', new Set(pedidos.filter((x) => /\.glb/.test(x))).size)
-  assert(!pedidos.some((x) => (pc ? /combate3d\/movil/ : /combate3d\/pc/).test(x)), 'Ha bajado la vista contraria')
+  assert(!pedidos.some((x) => (VISTA === 'zafiro' ? /combate3d\/pc[-.]/ : /combate3d\/movil[-.]/).test(x)), 'Ha bajado el juego que no se ha elegido')
+  // Cambiar de juego en pleno combate: otro campo y otras tarjetas, sin perder a nadie
+  for (const v of [VISTA === 'zafiro' ? 'revolution' : 'zafiro', VISTA]) { await ve(p, v); await p.waitForFunction((v) => document.querySelector('.ar-3d-' + v + ' canvas.c3') && document.documentElement.classList.contains(v === 'zafiro' ? 'ar-zafiro' : 'ar-revo') && !document.documentElement.classList.contains(v === 'zafiro' ? 'ar-revo' : 'ar-zafiro'), v); assert.equal(await p.locator('.ar-3d canvas.c3').count(), 1) }
   // Quitar el 3D deja el 2D de siempre
-  await p.locator('[data-ar=tres].ar-b-3d').click(); assert.equal(await p.locator('.ar-3d').count(), 0)
+  await ve(p, '2d'); assert.equal(await p.locator('.ar-3d').count(), 0)
   assert(await p.locator('.ar-puesto .ar-cuerpo').count() >= 0)
 } catch (e) { await foto('fallo'); console.error(vista, e.message.slice(0, 600)); process.exitCode = 1 }
 console.log(vista, 'errores', errores.length, [...new Set(errores)].slice(0, 6)); if (errores.length) process.exitCode = 1

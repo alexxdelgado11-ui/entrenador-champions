@@ -1,0 +1,28 @@
+/* Zafiro Alfa en ordenador: el combate ocupa la ventana y encima van las mismas tarjetas de 3DS, a tamaño grande. Los tuyos a la izquierda y los del rival a la derecha. */
+html.ar-grande.ar-zafiro #arena .ar-huds{width:min(25vw,350px);gap:8px;top:68px}
+html.ar-grande.ar-zafiro #arena .ar-placa-caja{height:76px;border-radius:7px 7px 20px 7px;background:linear-gradient(90deg,var(--lado) 0 6px,#0000 6px),linear-gradient(100deg,#081226e6 0,#081226c0 70%,#08122650)}
+html.ar-grande.ar-zafiro #arena .ar-huds-r .ar-placa-caja{border-radius:7px 7px 7px 20px}
+html.ar-grande.ar-zafiro #arena .ar-placa-cab{left:16px;right:10px;top:4px;height:28px}
+html.ar-grande.ar-zafiro #arena .ar-placa-cab b{font-size:21px;-webkit-text-stroke-width:4.5px}
+html.ar-grande.ar-zafiro #arena .ar-sexo{font-size:21px}
+html.ar-grande.ar-zafiro #arena .ar-placa-caja::before{left:14px;right:10px;top:33px;height:17px;padding-left:8px;font-size:13.5px;line-height:17px;box-shadow:0 0 0 2px #e9eef6}
+html.ar-grande.ar-zafiro #arena .ar-vida{left:44px;right:14px;top:36px;height:11px}
+html.ar-grande.ar-zafiro #arena .ar-ps{right:14px;bottom:1px;font-size:20px;-webkit-text-stroke-width:4.5px}
+html.ar-grande.ar-zafiro #arena .ar-huds .ar-placa-pie{margin-top:-23px;height:21px;padding-left:15px;width:calc(100% - 100px);font-size:12.5px;gap:4px}
+html.ar-grande.ar-zafiro #arena .ar-placa-t :is(.ar-tipo,.ar-ti){width:18px;height:18px}
+html.ar-grande.ar-zafiro #arena :is(.ar-alt,.ar-mod,.ar-vol,.ar-mas-n){line-height:18px;padding:0 6px}
+html.ar-grande.ar-zafiro #arena .ar-huds-r .ar-tramo{flex-direction:column;align-items:flex-end}
+html.ar-grande.ar-zafiro #arena .ar-huds-r .ar-condiciones{flex:none;justify-content:flex-end}
+html.ar-grande.ar-zafiro #arena .ar-cond{min-height:30px;font-size:14px;padding:3px 14px 3px 8px}
+/* La pantalla de abajo de la consola, como una franja azul al pie */
+html.ar-grande.ar-zafiro #arena .ar-barra{background:linear-gradient(#062246d0,#06224600)}
+html.ar-grande.ar-zafiro #arena .ar-bajo{background:none;bottom:16px;width:min(1120px,calc(100vw - 40px))}
+html.ar-grande.ar-zafiro #arena .ar-mando:not(.ar-viendo){background:radial-gradient(circle at 50% 50%,#0000 0 70px,#ffffff10 71px 94px,#0000 95px),repeating-linear-gradient(135deg,#ffffff08 0 10px,#0000 10px 22px),linear-gradient(#1c6fb4f2,#0b3468f2);border:2.5px solid #d6ecff;border-radius:20px;box-shadow:0 10px 26px #0008,inset 0 0 0 2px #0b346888}
+html.ar-grande.ar-zafiro #arena .ar-tabs button{min-height:46px}
+html.ar-grande.ar-zafiro #arena .ar-movs .ar-mov{min-height:104px;align-content:center}
+html.ar-grande.ar-zafiro #arena .ar-mov>b{font-size:18px}
+html.ar-grande.ar-zafiro #arena .ar-viendo .ar-cronica{font-size:16px;height:138px;padding:8px 14px}
+html.ar-grande.ar-zafiro #arena .ar-viendo .ar-cronica section:last-child p:last-child{font-size:20px}
+html.ar-grande.ar-zafiro #arena .ar-viendo>button{background:linear-gradient(180deg,#ffffff52 0 46%,#0000 47%),#12508f;border:2px solid #fff}
+html.ar-grande.ar-zafiro #arena :is(.ar-fin,.ar-rep-m){background:linear-gradient(#1c6fb4f2,#0b3468f2);border:2.5px solid #d6ecff}
+@media(max-height:760px){html.ar-grande.ar-zafiro #arena .ar-movs .ar-mov{min-height:92px}html.ar-grande.ar-zafiro #arena .ar-viendo .ar-cronica{height:104px}}

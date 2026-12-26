@@ -1,77 +1,218 @@
-// Vista del móvil: campo de hierba y cámara tranquila detrás de los tuyos, como en los juegos de 3DS. Aquí no hay nada del coliseo.
+// Campo «Zafiro Alfa»: al aire libre y con cámara tranquila detrás de los tuyos, como en los juegos de 3DS. Vale para móvil y para ordenador. Aquí no hay nada del coliseo.
+// Todo se pinta por código al abrir: no se descarga ninguna imagen. Cada sitio de LUGARES es la misma escena con otros colores, otro fondo y otra vegetación.
 import { ambiente } from './ambiente.js'
 import { entrenadores } from './entrenadores.js'
 import { Mundo, al, lim } from './escena3d.js'
-const PUESTOS = { p0: [-0.8, 2.35, Math.PI - 0.16], p1: [0.98, 2.35, Math.PI + 0.12], r0: [-1.45, -4.5, 0.14], r1: [1.6, -4.9, -0.18] }
+export const LUGARES = { bosque: 'Claro del bosque', pradera: 'Pradera', canon: 'Cañón', otono: 'Bosque de otoño', nieve: 'Monte nevado', liga: 'Sala de la Liga' }
+
+// Sitio de cada uno: en pantallas altas, de frente; en las anchas, en diagonal, los tuyos a la izquierda y los rivales a la derecha.
+const ALTO = { puestos: { p0: [-0.86, 2.3, Math.PI - 0.16], p1: [0.98, 2.4, Math.PI + 0.12], r0: [-1.5, -4.3, 0.14], r1: [1.6, -4.7, -0.18] }, bases: [[0.05, 2.35, 2.75, 1.72], [0.05, -4.5, 3.35, 1.9]], entrena: { p: [0.1, 3.1], r: [0.1, -6.4] } }
+const ANCHO = { puestos: { p0: [-2.85, 2.2, Math.PI - 0.5], p1: [-0.6, 2.95, Math.PI - 0.42], r0: [0.85, -3.7, -0.42], r1: [3.35, -3.1, -0.5] }, bases: [[-1.75, 2.6, 3.05, 1.95], [2.1, -3.4, 3.15, 2]], entrena: { p: [-4.6, 3.9], r: [4.9, -4.9] } }
+
+// hojas y tronco: de lo más oscuro a lo más claro. cielo: de arriba abajo. suelo: base, sombra, luz y brizna. aro: el de la hierba alta de las bases.
+const VERDE = ['#0c4a1e', '#15692a', '#239038', '#3bb548', '#74d95c', '#b4f07a'], MADERA = ['#3b2416', '#5a3820', '#7c5230', '#a07646']
+const SITIO = {
+  bosque: { cielo: ['#0a49bd', '#1f7fe6', '#6cbcf7', '#d2f0ff'], nube: '#ffffff', nubes: 8, hojas: VERDE, suelo: ['#37b43f', '#1f9032', '#63d552', '#8aea68'], aro: ['#0b5a22', '#1c8a33', '#48c44a'], base: ['#157a30', '#3ecb4c', '#a2f36c'], niebla: '#9fdcb4', arboles: 26, arbustos: 26, flores: ['#ffffff', '#ffe04f', '#ff8fc0'], cae: ['hoja', '#8fe35a', 16], sol: ['#fff2d0', 2.9], techo: ['#d8f0ff', '#6fbf5a', 1.75] },
+  pradera: { cielo: ['#0b55cf', '#2f93f0', '#86cdfb', '#e4f7ff'], nube: '#ffffff', nubes: 12, hojas: VERDE, suelo: ['#43c446', '#27a038', '#74e05a', '#a0f274'], aro: ['#0e6326', '#249a39', '#5ad352'], base: ['#1a8a35', '#4cd654', '#b2f878'], niebla: '#b9e8c8', arboles: 8, arbustos: 12, valla: true, colinas: true, flores: ['#ffffff', '#ffd83a', '#ff9ac6', '#b79aff'], cae: ['mota', '#fff6c0', 22], sol: ['#fff4d8', 3], techo: ['#dff3ff', '#7fcf60', 1.8] },
+  canon: { cielo: ['#0f58cc', '#3a97ee', '#93d0f8', '#ffeccb'], nube: '#fffaf0', nubes: 7, hojas: ['#0f4d1c', '#1b6f29', '#2b9438', '#49b648', '#83d45c', '#bdec7c'], suelo: ['#d9924e', '#b8703a', '#efb673', '#f7cd93'], aro: ['#0e5a20', '#1f8c33', '#4fc34a'], base: ['#17803a', '#41c74c', '#a4ef6c'], niebla: '#eec393', arboles: 5, arbustos: 5, rocas: 14, roca: ['#6d3a20', '#93532d', '#bc7541', '#dc9a5c', '#f3c587'], cae: ['mota', '#ffdca0', 20], sol: ['#ffe9c4', 3], techo: ['#fff0dc', '#c98a52', 1.7] },
+  otono: { cielo: ['#1a5fc4', '#4a9be6', '#9dd2f4', '#fff0cf'], nube: '#ffffff', nubes: 9, hojas: ['#5a2608', '#8c400c', '#bf6512', '#e08f1f', '#f5bb3c', '#ffe27a'], hojas2: ['#4a3a08', '#77600f', '#a58a1a', '#cbb02c', '#e8d350', '#fbf08c'], suelo: ['#d6c545', '#b09a30', '#ecdf68', '#fbf38e'], aro: ['#6d6512', '#a39a24', '#d8ce48'], base: ['#a08f22', '#e0d24c', '#fff79a'], niebla: '#ecdca0', arboles: 26, arbustos: 22, flores: ['#e8792a', '#c7461f', '#ffd24a'], cae: ['hoja', '#ee8a24', 30], sol: ['#ffe6b4', 2.9], techo: ['#fff2d8', '#b89a40', 1.7] },
+  nieve: { cielo: ['#5e7fae', '#8fb2d6', '#c3dcee', '#f2f9ff'], nube: '#f4f9ff', nubes: 14, hojas: ['#0f3b36', '#1a544a', '#2a7060', '#4a937c', '#cfe6ee', '#ffffff'], suelo: ['#e9f3fb', '#c4d9ec', '#ffffff', '#ffffff'], hielo: true, niebla: '#dcebf6', arboles: 26, arbustos: 8, pinos: true, rocas: 5, roca: ['#4a5a70', '#66788f', '#8a9db2', '#c6d6e4', '#ffffff'], cae: ['copo', '#ffffff', 60], sol: ['#fff7ec', 2.2], techo: ['#e6f2ff', '#b8cce0', 1.6] },
+  liga: { cielo: ['#07040f', '#120a26', '#241242', '#3a1f68'], nubes: 0, sala: true, suelo: ['#575270', '#403a5a', '#76708f', '#9a94b4'], niebla: '#1a0f33', arboles: 0, arbustos: 0, cae: ['mota', '#9fb8ff', 26], sol: ['#efe8ff', 2.5], techo: ['#c4b8ff', '#4a3a80', 1.35] },
+}
+const TAU = Math.PI * 2
 
 export function crear(op) {
-  const m = new Mundo({ ...op, puestos: PUESTOS, oscuro: false }), { T, escena, q } = m, L = (c, o) => new T.MeshLambertMaterial({ color: c, ...o })
-  m.topeAncho = 2.25; m.topeCerca = 1.85; m.alzaCara = 0.24 /* la cámara está alta: los rivales levantan la cara hacia ella */ // en vertical, uno con las alas abiertas se saldría de la pantalla
-  m.pinta.setClearColor('#8fd0ff'); escena.fog = new T.Fog('#a8dca0', 24, 95)
-  m.sol.color.set('#fff3d8'); m.sol.intensity = 2.9; m.sol.position.set(-6, 11, 5); m.cielo.color.set('#dff1ff'); m.cielo.groundColor.set('#7fae5a'); m.cielo.intensity = 1.75
-  // En vertical el campo es pequeño: se dibuja a más resolución que en el ordenador por el mismo coste.
-  if (q.px === 1.5) m.q = { ...q, px: 2 }
-  const fijo = (sem) => () => ((sem = (sem * 16807) % 2147483647) - 1) / 2147483646, az = fijo(77), en = (a, b) => a + az() * (b - a) // el paisaje es siempre el mismo
-  // Paisaje: cielo, nubes, montañas y bosque pintados en una sola banda alrededor. Una orden de dibujo.
-  const banda = m.lienzo(2048, 512, (g, w, h) => {
-    const r = g.createLinearGradient(0, 0, 0, h * 0.8); for (const [k, c] of [[0, '#2a86e6'], [0.45, '#6fbdf8'], [0.8, '#c9eafe'], [1, '#eefaff']]) r.addColorStop(k, c); g.fillStyle = r; g.fillRect(0, 0, w, h)
-    for (let i = 0; i < 9; i++) { const x = (i + en(0.1, 0.8)) * (w / 9), y = en(40, 190), e = en(0.6, 1.25); for (const [c, dy] of [['#d3e9fb', 7], ['#ffffff', 0]]) { g.fillStyle = c; g.beginPath(); for (const [a, b, q2] of [[-62, 6, 24], [-32, -10, 32], [6, -20, 38], [42, -6, 29], [70, 8, 20]]) { g.moveTo(x + a * e + q2 * e, y + (b + dy) * e); g.arc(x + a * e, y + (b + dy) * e, q2 * e, 0, 7) } g.rect(x - 78 * e, y + (dy - 2) * e, 160 * e, 28 * e); g.fill() } }
-    const sierra = (base, alto, paso, c1, c2, nieve) => { const P = []; for (let x = -paso; x <= w + paso; x += paso) P.push([x + en(-paso * 0.2, paso * 0.2), base - alto * en(0.45, 1)]); P[P.length - 1] = [w + P[1][0], P[1][1]]; const l = g.createLinearGradient(0, base - alto, 0, base); l.addColorStop(0, c1); l.addColorStop(1, c2); g.fillStyle = l; g.beginPath(); g.moveTo(0, h); P.forEach((p, i) => { if (i) { const o = P[i - 1]; g.lineTo((o[0] + p[0]) / 2, Math.max(o[1], p[1]) + alto * 0.34) } g.lineTo(...p) }); g.lineTo(w, h); g.fill()
-      for (const [x, y] of P) { g.fillStyle = '#0a2a5a1f'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + paso * 0.5, y + alto * 0.62); g.lineTo(x + paso * 0.08, y + alto * 0.5); g.fill(); if (nieve) { g.fillStyle = '#ffffffe0'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + paso * 0.13, y + alto * 0.17); g.lineTo(x + paso * 0.05, y + alto * 0.13); g.lineTo(x, y + alto * 0.21); g.lineTo(x - paso * 0.06, y + alto * 0.13); g.lineTo(x - paso * 0.13, y + alto * 0.17); g.fill() } } }
-    sierra(392, 150, 170, '#7fa9d8', '#cfe6f7', true); sierra(400, 84, 120, '#6fa99a', '#a9d3b4', false)
-    for (const [y0, c, c2, t] of [[402, '#4f9a5c', '#7cc074', 17], [420, '#3a8a44', '#63b356', 23]]) for (let x = -20; x < w - 24; x += t * 0.72) { const y = y0 + en(-8, 5), k = t * en(0.8, 1.25); for (const X of [0, x < 40 ? w : -w]) { g.fillStyle = c; g.beginPath(); g.arc(x + X, y, k, 0, 7); g.rect(x + X - k, y, k * 2, 130); g.fill(); g.fillStyle = c2; g.beginPath(); g.arc(x + X - k * 0.24, y - k * 0.3, k * 0.56, 0, 7); g.fill() } }
+  const nombre = SITIO[op.escenario] ? op.escenario : 'bosque', D = SITIO[nombre], sala = !!D.sala, P = op.ancho ? ANCHO : ALTO
+  const m = new Mundo({ ...op, puestos: P.puestos, oscuro: sala }), { T, escena, q } = m, fino = m.calidad !== 'baja', L = (c, o) => new T.MeshLambertMaterial({ color: c, ...o })
+  m.topeAncho = op.ancho ? 3 : 2.25; m.topeCerca = op.ancho ? 2.5 : 1.85; m.alzaCara = op.ancho ? 0.12 : 0.24 /* la cámara está alta: los rivales levantan la cara hacia ella */ // en vertical, uno con las alas abiertas se saldría de la pantalla
+  m.pinta.setClearColor(D.cielo[3]); escena.fog = new T.Fog(D.niebla, sala ? 18 : 20, sala ? 70 : 88)
+  m.sol.color.set(D.sol[0]); m.sol.intensity = D.sol[1]; m.sol.position.set(-6, 11, 5); m.cielo.color.set(D.techo[0]); m.cielo.groundColor.set(D.techo[1]); m.cielo.intensity = D.techo[2]
+  if (sala) { const l = new T.DirectionalLight('#8a6bff', 1.1); l.position.set(7, 4, -8); escena.add(l) }
+  // En vertical el campo es pequeño: se dibuja a más resolución que en grande por el mismo coste.
+  if (q.px === 1.5 && !op.ancho) m.q = { ...q, px: 2 }
+  const fijo = (sem) => () => ((sem = (sem * 16807) % 2147483647) - 1) / 2147483646, az = fijo(77 + nombre.length * 131), en = (a, b) => a + az() * (b - a), de = (l) => l[Math.floor(az() * l.length) % l.length] // el paisaje es siempre el mismo
+
+  // ---- Pinceles ----
+  const papel = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')] }
+  const mancha = (g, x, y, r, c, a = 'ff') => { const d = g.createRadialGradient(x, y, 0, x, y, r); d.addColorStop(0, c + a); d.addColorStop(1, c + '00'); g.fillStyle = d; g.fillRect(x - r, y - r, r * 2, r * 2) }
+  // Una mata de hojas: ramilletes de lo oscuro a lo claro, con la luz arriba a la izquierda. «claro» sube o baja toda la mata.
+  function fronda(g, cx, cy, rx, ry, pal, n, hoja, claro = 0) {
+    g.fillStyle = pal[0]; for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU; g.beginPath(); g.arc(cx + Math.cos(a) * rx * 0.8, cy + Math.sin(a) * ry * 0.8, hoja * en(1.1, 1.8), 0, 7); g.fill() } g.beginPath(); g.ellipse(cx, cy, rx * 0.86, ry * 0.86, 0, 0, 7); g.fill()
+    const l = [...Array(n)].map(() => { const a = en(0, TAU), r = Math.sqrt(az()), x = Math.cos(a) * r, y = Math.sin(a) * r; return [x, y, -x * 0.42 - y * 0.82 + claro + en(-0.24, 0.24)] }).sort((a, b) => a[2] - b[2])
+    for (const [x, y, luz] of l) {
+      const k = Math.max(0, Math.min(pal.length - 1, Math.round((luz * 0.5 + 0.42) * (pal.length - 1)))), X = cx + x * rx, Y = cy + y * ry
+      for (const [c, dx, dy] of [[pal[Math.max(0, k - 1)], 1.5, hoja * 0.42], [pal[k], 0, 0]]) { g.fillStyle = c; g.beginPath(); for (let i = 0; i < 4; i++) { const b = -2.5 + i * 0.66 + x * 0.5, px = X + dx + Math.cos(b) * hoja * 0.66, py = Y + dy + Math.sin(b) * hoja * 0.5, h2 = hoja * (0.62 - 0.08 * (i % 2)); g.moveTo(px + h2, py); g.arc(px, py, h2, 0, 7) } g.fill() }
+    }
+  }
+  const sombraDe = (g, x, y, rx, ry, c) => { g.save(); g.globalCompositeOperation = 'source-atop'; g.translate(x, y); g.scale(rx, ry); mancha(g, 0, 0, 1, c, '9a'); g.restore() }
+  function tronco(g, x, y0, y1, w, ramas) {
+    const f = g.createLinearGradient(x - w, 0, x + w, 0); f.addColorStop(0, MADERA[3]); f.addColorStop(0.35, MADERA[2]); f.addColorStop(1, MADERA[0]); g.fillStyle = f; g.beginPath(); g.moveTo(x - w * 1.75, y0); g.quadraticCurveTo(x - w * 0.7, y0 - w * 0.8, x - w * 0.55, y1); g.lineTo(x + w * 0.5, y1); g.quadraticCurveTo(x + w * 0.75, y0 - w * 0.8, x + w * 1.8, y0); g.lineTo(x + w * 0.5, y0 - w * 0.22); g.lineTo(x, y0 + 2); g.lineTo(x - w * 0.6, y0 - w * 0.2); g.fill()
+    g.strokeStyle = MADERA[1]; g.lineCap = 'round'; for (const [dx, dy] of ramas) { g.lineWidth = w * 0.5; g.beginPath(); g.moveTo(x, y1 + w * 1.6); g.quadraticCurveTo(x + dx * 0.4, y1 + w * 0.6, x + dx, y1 + dy); g.stroke() }
+    g.strokeStyle = MADERA[0] + 'aa'; g.lineWidth = 2; for (let i = 0; i < 7; i++) { const X = x + en(-0.4, 0.45) * w, Y = en(y1, y0 - w); g.beginPath(); g.moveTo(X, Y); g.lineTo(X + en(-3, 3), Y + en(14, 34)); g.stroke() }
+  }
+  function arbol(g, pal, forma) {
+    tronco(g, 256, 506, 330, 27, [[-74, -30], [80, -36], [8, -60]])
+    const B = [[[-104, 262, 88, 66, -0.42], [104, 256, 90, 68, -0.42], [0, 292, 96, 50, -0.55], [-64, 186, 104, 82, -0.08], [82, 176, 102, 84, -0.12], [-132, 226, 66, 50, -0.12], [140, 220, 66, 50, -0.2], [4, 232, 104, 60, -0.1], [2, 112, 116, 84, 0.24]], [[-92, 286, 84, 56, -0.45], [96, 280, 84, 58, -0.45], [0, 236, 128, 84, -0.18], [-76, 190, 84, 70, 0], [84, 182, 84, 72, -0.06], [0, 140, 104, 78, 0.12], [4, 74, 72, 54, 0.3]], [[-120, 270, 80, 54, -0.4], [118, 262, 86, 58, -0.42], [6, 284, 110, 52, -0.5], [-90, 206, 98, 70, -0.05], [92, 200, 100, 72, -0.12], [-4, 164, 122, 80, 0.14]]][forma]
+    for (const [x, y, rx, ry, c] of B) { sombraDe(g, 256 + x + 8, y + ry * 0.62, rx * 1.02, ry * 0.7, pal[0]); fronda(g, 256 + x, y, rx, ry, pal, Math.round(rx * ry * (fino ? 0.021 : 0.013)), 11.5, c) }
+  }
+  // Pino de pisos con la nieve encima de cada rama
+  function pino(g, pal, ancho) {
+    g.fillStyle = MADERA[0]; g.fillRect(244, 430, 24, 78)
+    for (let i = 0; i < 6; i++) { const y = 452 - i * 68, w = ancho * (1 - i * 0.145), al2 = 118, n = Math.round(w / 15), pinta = (c, dy, k) => { g.fillStyle = c; g.beginPath(); g.moveTo(256, y - al2 + dy); for (let j = 0; j <= n; j++) { const x = 256 + w * k * (1 - (2 * j) / n), f = 1 - Math.abs(x - 256) / w; g.lineTo(x, y + dy - 16 + (j % 2 ? -20 : 12) - (1 - f) * -14) } g.fill() }; pinta(pal[0], 8, 1); pinta(pal[1], 0, 0.98); pinta(pal[2], -10, 0.8); g.save(); g.beginPath(); g.rect(0, 0, 268, 512); g.clip(); pinta(pal[3], -22, 0.62); g.restore()
+      for (const [c, dy] of [[pal[4], 3], [pal[5], -3]]) { g.fillStyle = c; g.beginPath(); g.moveTo(256, y - al2 - 5 + dy); for (let j = 0; j <= 8; j++) { const x = 256 + w * 0.74 * (1 - j / 4); g.lineTo(x, y - 40 + dy + (j % 2 ? -26 : -2) + Math.abs(j - 4) * 7) } g.closePath(); g.fill() } }
+  }
+  function roca(g, x, y, w, h, pal, vetas = 5) {
+    const N = 9, borde = [...Array(N + 1)].map((_, i) => { const k = i / N; return [x - w / 2 + k * w, y - h * (Math.min(1, 0.35 + 2.6 * Math.min(k, 1 - k)) * en(0.82, 1.04))] }); g.save(); g.beginPath(); g.moveTo(x - w * 0.56, y); borde.forEach((p) => g.lineTo(...p)); g.lineTo(x + w * 0.56, y); g.closePath(); g.fillStyle = pal[2]; g.fill(); g.clip()
+    // Cada cara baja torcida y se parte en dos: arriba le da la luz y abajo queda en sombra.
+    const medio = borde.map(([X, Y]) => [X + en(-0.05, 0.05) * w, y - (y - Y) * en(0.34, 0.66)]), pie = borde.map(([X]) => [X + en(-0.07, 0.07) * w, y + 4])
+    for (let i = 0; i < N; i++) { const luz = lim(3.4 - (i / N) * 3.2 + en(-0.9, 0.9), 0, 4), cara = (l, k) => { g.fillStyle = pal[Math.round(lim(k, 0, 4))]; g.beginPath(); l.forEach((p, n) => (n ? g.lineTo(...p) : g.moveTo(...p))); g.closePath(); g.fill(); g.strokeStyle = g.fillStyle; g.lineWidth = 1.5; g.stroke() }; cara([borde[i], borde[i + 1], medio[i + 1], medio[i]], luz); cara([medio[i], medio[i + 1], pie[i + 1], pie[i]], luz - 1); if (i % 2) cara([medio[i], [(borde[i][0] + borde[i + 1][0]) / 2, (borde[i][1] + medio[i][1]) / 2], medio[i + 1]], luz - 0.6) }
+    for (let i = 0; i < vetas * 3; i++) { const X = x + en(-0.5, 0.5) * w, Y = y - en(0.08, 0.86) * h, l = en(0.06, 0.2) * w; g.strokeStyle = pal[i % 3 ? 0 : 4] + (i % 3 ? '70' : '88'); g.lineWidth = Math.max(1.5, h * 0.007); g.beginPath(); g.moveTo(X, Y); g.lineTo(X + l * 0.5, Y + en(-0.012, 0.02) * h); g.lineTo(X + l, Y + en(-0.01, 0.03) * h); g.stroke() }
+    g.globalAlpha = 0.85; g.strokeStyle = pal[4]; g.lineWidth = Math.max(3, h * 0.045); g.lineJoin = 'round'; g.beginPath(); borde.slice(0, 7).forEach((p, i) => (i ? g.lineTo(...p) : g.moveTo(...p))); g.stroke(); g.restore()
+    const s = g.createLinearGradient(0, y - h * 0.3, 0, y); g.save(); g.globalCompositeOperation = 'source-atop'; s.addColorStop(0, pal[0] + '00'); s.addColorStop(1, pal[0] + '88'); g.fillStyle = s; g.fillRect(x - w * 0.6, y - h * 0.3, w * 1.2, h * 0.3); g.restore()
+  }
+
+  // Lámina con cuatro árboles arriba y, abajo, dos arbustos, una roca y una mata con flores. De ella salen también los del fondo.
+  const [lamina, gl] = papel(2048, 1024), casilla = (i, f) => { gl.save(); gl.translate((i % 4) * 512, i > 3 ? 512 : 0); gl.beginPath(); gl.rect(2, 2, 508, 508); gl.clip(); f(gl); gl.restore() }
+  if (!sala) {
+    for (let i = 0; i < 4; i++) casilla(i, (g) => (D.pinos && i < 3 ? pino(g, D.hojas, [150, 172, 132][i]) : arbol(g, i % 2 && D.hojas2 ? D.hojas2 : D.hojas, i % 3)))
+    const mata = (g, x, y, e, col) => { for (let i = 0; i < 26; i++) { const k = (i / 25 - 0.5) * 2, h = en(150, 250) * e * (1 - Math.abs(k) * 0.42), w = 15 * e; g.fillStyle = col[i % 3]; g.beginPath(); g.moveTo(x + k * 92 * e - w, y); g.quadraticCurveTo(x + k * 118 * e - w * 0.3, y - h * 0.6, x + k * 170 * e, y - h); g.quadraticCurveTo(x + k * 122 * e + w * 0.7, y - h * 0.5, x + k * 92 * e + w, y); g.fill() } }
+    for (const i of [4, 5]) casilla(i, (g) => { const pal = D.hojas2 && i === 5 ? D.hojas2 : D.hojas; for (const [x, y, rx, ry, c] of [[120, 420, 104, 78, -0.3], [392, 424, 104, 76, -0.34], [256, 396, 150, 104, -0.1], [180, 350, 100, 72, 0.12], [330, 342, 96, 70, 0.04]]) { sombraDe(g, x, y + ry * 0.6, rx, ry * 0.7, pal[0]); fronda(g, x, y, rx, ry, pal, Math.round(rx * ry * 0.016), 14, c) } })
+    casilla(6, (g) => roca(g, 256, 506, 440, 380, D.roca || ['#4c4a44', '#6b675d', '#8f8a7c', '#b5ae9d', '#ddd6c2']))
+    casilla(7, (g) => { mata(g, 256, 508, 1, D.aro || ['#9fc0da', '#c6dcec', '#eef7ff']); (D.flores || []).forEach((c, k) => { for (let i = 0; i < 2; i++) { const x = 150 + ((k * 2 + i) * 211) % 230, y = 230 + ((k * 3 + i * 5) * 47) % 130; g.fillStyle = c; for (let j = 0; j < 5; j++) { const a = (j / 5) * TAU; g.beginPath(); g.arc(x + Math.cos(a) * 17, y + Math.sin(a) * 15, 14, 0, 7); g.fill() } g.fillStyle = '#ffb820'; g.beginPath(); g.arc(x, y, 9, 0, 7); g.fill() } }) })
+  }
+  const estampa = (g, i, x, y, e, tinte, a) => { const w = 512 * e; if (!tinte) return g.drawImage(lamina, (i % 4) * 512, i > 3 ? 512 : 0, 512, 512, x - w / 2, y - w, w, w); const [c, k] = (estampa.t ||= papel(512, 512)); k.globalCompositeOperation = 'copy'; k.globalAlpha = 1; k.drawImage(lamina, (i % 4) * 512, i > 3 ? 512 : 0, 512, 512, 0, 0, 512, 512); k.globalCompositeOperation = 'source-atop'; k.globalAlpha = a; k.fillStyle = tinte; k.fillRect(0, 0, 512, 512); g.drawImage(c, x - w / 2, y - w, w, w) }
+
+  // ---- Cielo ----
+  const banda = m.lienzo(2048, 768, (g, w, h) => {
+    const r = g.createLinearGradient(0, h * 0.18, 0, h * 0.78); D.cielo.forEach((c, i) => r.addColorStop([0, 0.42, 0.78, 1][i], c)); g.fillStyle = r; g.fillRect(0, 0, w, h); if (sala) return
+    // Velos altos en diagonal y, más abajo, cúmulos con la panza azulada
+    const vuelta = (x, r2, f) => { for (const X of [x, x < r2 ? x + w : x > w - r2 ? x - w : null]) if (X !== null) f(X) }
+    for (let i = 0; i < D.nubes * 5; i++) { const x = en(0, w), y = en(h * 0.2, h * 0.58), l = en(90, 260); vuelta(x, 280, (X) => { g.save(); g.translate(X, y); g.rotate(-0.16); g.scale(l, en(5, 15)); mancha(g, 0, 0, 1, D.nube, '4a'); g.restore() }) }
+    for (let i = 0; i < D.nubes; i++) { const x = ((i + en(0.2, 0.8)) / D.nubes) * w, y = en(h * 0.4, h * 0.7), e = en(0.5, 1.05) * (1.5 - y / h), B = [...Array(26)].map(() => { const k = en(-1, 1); return [k * 130 * e, -Math.pow(1 - k * k, 0.7) * en(0, 62) * e, en(20, 44) * e] }); for (const [c, dy, a] of [['#8fb8e0', 13, '70'], [D.nube, 0, 'c8'], [D.nube, -7, 'e8']]) for (const [dx, y2, r2] of B) vuelta(x + dx, 200, (X) => mancha(g, X, y + y2 * (dy < 0 ? 1.12 : 1) + dy * e, r2 * (dy < 0 ? 0.72 : 1), c, a)) }
+    // Lejanía: dos o tres lomas azuladas por la distancia
+    const loma = (y0, a, c1, c2, f) => { const l = g.createLinearGradient(0, y0 - a, 0, y0 + 90); l.addColorStop(0, c1); l.addColorStop(1, c2); g.fillStyle = l; g.beginPath(); g.moveTo(0, h); for (let x = 0; x <= w; x += 8) { const t = (x / w) * TAU; g.lineTo(x, y0 - a * (0.5 + 0.3 * Math.sin(t * f + f) + 0.2 * Math.sin(t * (f * 2 + 1) + 2))) } g.lineTo(w, h); g.fill() }
+    const lejos = { canon: ['#c79a86', '#e6bd96', '#d89a68', '#eebb84'], nieve: ['#a9c2da', '#dfeaf4', '#c2d5e6', '#f1f7fc'], otono: ['#9fae9a', '#d3cf9a', '#c2a84e', '#dfd070'] }[nombre] || ['#6fb0c8', '#a5dcc4', '#5dbb74', '#8fdc84']; loma(h * 0.755, 40, lejos[0], lejos[1], 3); loma(h * 0.78, 26, lejos[2], lejos[3], 5)
   })
   banda.wrapS = T.RepeatWrapping; banda.repeat.x = 2
-  const cielo = new T.Mesh(new T.CylinderGeometry(78, 78, 62, 40, 1, true), new T.MeshBasicMaterial({ side: T.BackSide, fog: false, map: banda })); cielo.position.y = 19.5; escena.add(cielo); m.fondo = cielo.material
-  // Césped: briznas nítidas que se repiten sin costura y, encima, manchas grandes de luz para que no se note la repetición.
-  const hierba = m.lienzo(512, 512, (g) => {
-    g.fillStyle = '#6abb47'; g.fillRect(0, 0, 512, 512); g.lineCap = 'round'
-    for (let i = 0; i < 1500; i++) { const x = en(0, 512), y = en(0, 512), a = en(6, 15), d = en(-4, 4); g.strokeStyle = ['#7bcb55', '#58a83c', '#8ad863', '#62b242'][i & 3]; g.lineWidth = en(1.6, 3); for (const [X, Y] of [[0, 0], [x > 490 ? -512 : 0, y < 20 ? 512 : 0]]) { g.beginPath(); g.moveTo(x + X, y + Y); g.quadraticCurveTo(x + X + d * 0.3, y + Y - a * 0.6, x + X + d, y + Y - a); g.stroke() } }
-  }, 30); hierba.anisotropy = 8
-  const suelo = new T.Mesh(new T.CircleGeometry(76, 40), L('#fff', { map: hierba })); suelo.rotation.x = -Math.PI / 2; suelo.receiveShadow = true; escena.add(suelo)
-  const luces = new T.Mesh(new T.PlaneGeometry(46, 46), L('#fff', { transparent: true, depthWrite: false, map: m.lienzo(256, 256, (g) => { for (let i = 0; i < 60; i++) { const x = en(0, 256), y = en(0, 256), k = en(14, 44), d = g.createRadialGradient(x, y, 0, x, y, k); d.addColorStop(0, i % 2 ? '#c9f07a55' : '#2f7a2f3d'); d.addColorStop(1, i % 2 ? '#c9f07a00' : '#2f7a2f00'); g.fillStyle = d; g.fillRect(x - k, y - k, k * 2, k * 2) } }) })); luces.rotation.x = -Math.PI / 2; luces.position.set(0, 0.006, -5); luces.receiveShadow = true; escena.add(luces)
-  // Los dos círculos de combate: tierra apisonada con el borde comido por la hierba, línea blanca y la Poké Ball en el centro.
-  const marca = m.lienzo(1024, 640, (g) => {
-    g.scale(1, 0.625); const borde = (r, t) => { g.beginPath(); for (let i = 0; i <= 90; i++) { const a = (i / 90) * 6.283, k = r + (i % 90 ? en(-t, t) : 0); g.lineTo(512 + Math.cos(a) * k, 512 + Math.sin(a) * k) } g.closePath() }
-    g.fillStyle = '#4c983588'; borde(498, 12); g.fill(); const d = g.createRadialGradient(512, 440, 60, 512, 512, 490); d.addColorStop(0, '#f2e3b0'); d.addColorStop(0.7, '#e4cf94'); d.addColorStop(1, '#cbb075'); g.fillStyle = d; borde(478, 9); g.fill()
-    for (let i = 0; i < 420; i++) { const a = en(0, 6.28), r = 465 * Math.sqrt(az()); g.fillStyle = i % 3 ? '#b99a5e3a' : '#fff6d566'; g.beginPath(); g.ellipse(512 + Math.cos(a) * r, 512 + Math.sin(a) * r, en(2, 9), en(2, 5), 0, 0, 7); g.fill() }
-    g.strokeStyle = '#ffffffeb'; g.lineWidth = 13; g.beginPath(); g.arc(512, 512, 408, 0, 7); g.stroke(); g.strokeStyle = '#ffffff8c'; g.lineWidth = 9; g.beginPath(); g.moveTo(106, 512); g.lineTo(440, 512); g.moveTo(584, 512); g.lineTo(918, 512); g.stroke(); g.beginPath(); g.arc(512, 512, 72, 0, 7); g.stroke()
-  }); marca.anisotropy = 8
-  for (const [z, r] of [[2.35, 6], [-4.7, 6.8]]) { const c = new T.Mesh(m.geo.plano, new T.MeshLambertMaterial({ map: marca, transparent: true, depthWrite: false })); c.rotation.x = -Math.PI / 2; c.position.set(0, 0.012, z); c.scale.set(r, r * 0.62, 1); c.receiveShadow = true; escena.add(c) }
+  const cielo = new T.Mesh(new T.CylinderGeometry(82, 82, 62, 48, 1, true), new T.MeshBasicMaterial({ side: T.BackSide, fog: false, map: banda })); cielo.position.y = 21; escena.add(cielo); m.fondo = cielo.material
+
+  // ---- Telón: lo que cierra el campo por detrás. Un cuarto de vuelta pintado con detalle y repetido cuatro veces ----
+  const S0v = D.suelo[0], CLARO = op.ancho ? 0.42 : 0.5, TW = fino ? 2048 : 1024, telon = m.lienzo(TW, TW / 2, (g) => {
+    g.scale(TW / 2048, TW / 2048); const W = 2048, H = 1024, da = (x, e, f) => { f(x); if (x < e) f(x + W); if (x > W - e) f(x - W) }
+    if (sala) {
+      // Muro de sillares morados, pilares y vidrieras azules que dan luz
+      const f = g.createLinearGradient(0, 0, 0, H); f.addColorStop(0, '#0b0618'); f.addColorStop(0.55, '#1d1036'); f.addColorStop(1, '#33205c'); g.fillStyle = f; g.fillRect(0, 0, W, H); for (let y = 0; y < H; y += 46) for (let x = -60; x < W; x += 128) { g.fillStyle = de(['#ffffff08', '#00000022', '#8a6bff0c']); g.fillRect(x + ((y / 46) % 2) * 64 + 2, y + 2, 124, 42) }
+      for (let i = 0; i < 4; i++) { const x = i * 512 + 256; for (const dx of [-118, 0, 118]) { g.save(); g.translate(x + dx, 420); g.shadowColor = '#4a7bff'; g.shadowBlur = 30; g.fillStyle = '#16245e'; g.beginPath(); g.moveTo(-46, 200); g.lineTo(-46, -90); g.arc(0, -90, 46, Math.PI, 0); g.lineTo(46, 200); g.fill(); g.shadowBlur = 0; g.clip(); for (let y = -140; y < 200; y += 48) for (let k = -1; k < 1; k++) { g.fillStyle = de(['#3f7bff', '#5fb4ff', '#8a5bff', '#2f55d8', '#a9dcff']); g.beginPath(); g.moveTo(k * 46 + 23, y + 2); g.lineTo(k * 46 + 43, y + 24); g.lineTo(k * 46 + 23, y + 46); g.lineTo(k * 46 + 3, y + 24); g.fill() } g.strokeStyle = '#0c0a24'; g.lineWidth = 5; g.beginPath(); g.moveTo(0, -140); g.lineTo(0, 200); g.stroke(); g.restore() }
+        const p = g.createLinearGradient(i * 512 - 44, 0, i * 512 + 44, 0); p.addColorStop(0, '#7a62b8'); p.addColorStop(0.35, '#4a3580'); p.addColorStop(1, '#170d30'); for (const X of i ? [i * 512] : [0, W]) { g.fillStyle = p; g.save(); if (X === W) g.translate(W, 0); g.fillRect(X === W ? -44 : X - 44, 90, 88, H); g.fillRect(X === W ? -60 : X - 60, 90, 120, 34); g.fillRect(X === W ? -62 : X - 62, 800, 124, 60); g.restore() } }
+      g.fillStyle = '#b48bff'; g.shadowColor = '#a05bff'; g.shadowBlur = 24; g.fillRect(0, 716, W, 9); g.fillStyle = '#6fb4ff'; g.shadowColor = '#4a9bff'; g.fillRect(0, 238, W, 6); g.shadowBlur = 0
+      const n = g.createLinearGradient(0, 730, 0, H); n.addColorStop(0, '#2a1a4e'); n.addColorStop(1, '#120a26'); g.fillStyle = n; g.fillRect(0, 730, W, H)
+    } else if (D.colinas) {
+      const prado = (y0, a, c1, c2, k) => { const f = g.createLinearGradient(0, y0 - a, 0, H); f.addColorStop(0, c1); f.addColorStop(1, c2); g.fillStyle = f; g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W; x += 16) { const t = (x / W) * TAU; g.lineTo(x, y0 - a * (0.5 + 0.35 * Math.sin(t * k + k * 2) + 0.15 * Math.sin(t * (k + 3)))) } g.lineTo(W, H); g.fill() }
+      prado(905, 62, '#8fdc94', '#62ca66', 2); for (let i = 0; i < 17; i++) { const x = en(0, W), e = en(0.07, 0.12); da(x, 60, (X) => estampa(g, i % 4, X, 905 - 26 * az(), e, '#9fdcd0', 0.36)) }
+      prado(940, 44, '#6cd266', '#4cbf50', 3); for (const x of [420, 452, 1500, 1532, 1566]) { const y = 948; g.fillStyle = '#176c38'; g.beginPath(); g.ellipse(x, y - 42, 11, 48, 0, 0, 7); g.fill(); g.fillStyle = '#37a050'; g.beginPath(); g.ellipse(x - 3, y - 48, 5.5, 38, 0, 0, 7); g.fill() }
+      for (let i = 0; i < 11; i++) { const x = ((i + en(0.1, 0.9)) / 11) * W, y = en(938, 956), e = en(0.13, 0.26); da(x, 140, (X) => estampa(g, i % 3 ? i % 4 : 4, X, y, e, '#7fd0b0', 0.16)) }
+      prado(975, 22, '#54cb54', S0v, 1)
+    } else if (D.rocas && nombre === 'canon') {
+      const claras = ['#a9705a', '#c48a6c', '#dba682', '#eec29c', '#ffe0ba']; for (let i = 0; i < 7; i++) { const x = ((i + 0.5) / 7) * W + en(-60, 60), w = en(300, 460), h = en(230, 400); da(x, 320, (X) => { const s = az; roca(g, X, 960, w, h, claras, 6) }) }
+      for (let i = 0; i < 8; i++) { const x = ((i + 0.2) / 8) * W + en(-70, 70), w = en(240, 400), h = en(110, 250); da(x, 300, (X) => roca(g, X, 985, w, h, D.roca, 5)) } for (let i = 0; i < 7; i++) { const x = en(0, W), e = en(0.13, 0.26); da(x, 120, (X) => estampa(g, i % 2 ? 3 : 4, X, 975, e)) }
+      g.fillStyle = D.suelo[1]; g.fillRect(0, 962, W, 80)
+    } else {
+      // Tres filas de árboles: la de atrás, más clara y azulada; la de delante, con toda su fuerza
+      const aire = { nieve: '#c4d8ea', otono: '#e8cf8a' }[nombre] || '#5fb8a0', oscuro = { nieve: '#4a6a78', otono: '#6a4210' }[nombre] || '#0d4a24'
+      const claro = (x) => 1 - 0.5 * Math.pow(0.5 + 0.5 * Math.cos(((x - CLARO * W) / W) * TAU), 2.2) // hacia ahí los árboles son más bajos
+      for (const [n, y, a, b, t, k] of [[22, 925, 0.5, 0.64, aire, 0.42], [19, 962, 0.54, 0.74, aire, 0.12]]) for (let i = 0; i < n; i++) { const x = ((i + en(0.1, 0.9)) / n) * W, e = en(a, b) * claro(x), f = Math.floor(az() * (D.pinos ? 3 : 4)); da(x, 300, (X) => estampa(g, f, X, y + en(-6, 6), e, t, k)) }
+      const s = g.createLinearGradient(0, 800, 0, H); s.addColorStop(0, oscuro + '00'); s.addColorStop(0.7, oscuro + 'd8'); s.addColorStop(1, oscuro); g.save(); g.globalCompositeOperation = 'source-atop'; g.fillStyle = s; g.fillRect(0, 800, W, H); g.restore(); g.fillStyle = oscuro; g.fillRect(0, 930, W, H)
+      for (let i = 0; i < 25; i++) { const x = ((i + en(0.2, 0.8)) / 25) * W, e = en(0.24, 0.4); da(x, 180, (X) => estampa(g, D.pinos && i % 3 ? i % 3 : 4 + (i % 2), X, 1004, e)) }
+    }
+  }); telon.wrapS = T.RepeatWrapping; telon.repeat.x = 4; telon.anisotropy = 4
+  const RT = sala ? 23 : D.colinas ? 42 : 31, AT = (RT * TAU) / 8, fondo2 = new T.Mesh(new T.CylinderGeometry(RT, RT, AT, 64, 1, true, Math.PI * 0.75), new T.MeshBasicMaterial({ side: T.BackSide, map: telon, transparent: !sala, alphaTest: sala ? 0 : 0.35, fog: false })); fondo2.position.y = AT / 2 - (sala ? 3.6 : AT * 0.035); fondo2.material.color = cielo.material.color /* el clima tiñe los dos a la vez */; escena.add(fondo2)
+
+  // ---- Suelo ----
+  const [S0, S1, S2, S3] = D.suelo, pinta4 = (x, y, r, f) => { for (const X of [0, x < r ? 1024 : x > 1024 - r ? -1024 : null]) for (const Y of [0, y < r ? 1024 : y > 1024 - r ? -1024 : null]) if (X !== null && Y !== null) f(x + X, y + Y) }
+  const cesped = m.lienzo(1024, 1024, (g) => {
+    g.fillStyle = S0; g.fillRect(0, 0, 1024, 1024)
+    if (sala) { for (let y = 0; y < 1024; y += 128) for (let x = 0; x < 1024; x += 256) { const X = x + ((y / 128) % 2) * 128; for (const X2 of [X, X - 1024]) { g.fillStyle = de(D.suelo); g.fillRect(X2 + 3, y + 3, 250, 122); g.fillStyle = '#ffffff12'; g.fillRect(X2 + 3, y + 3, 250, 5); g.fillStyle = '#0000001f'; g.fillRect(X2 + 3, y + 118, 250, 7) } } for (let i = 0; i < 120; i++) pinta4(en(0, 1024), en(0, 1024), 60, (x, y) => mancha(g, x, y, 60, '#1a1030', '20')); return }
+    for (let i = 0; i < 120; i++) { const r = en(50, 150), c = i % 2 ? S1 : S2; pinta4(en(0, 1024), en(0, 1024), r, (x, y) => mancha(g, x, y, r, c, '4c')) }
+    if (nombre === 'canon' || D.hielo) { // tierra seca o nieve pisada: piedrecitas, ondas y brillos
+      for (let i = 0; i < 520; i++) { const a = en(2, 9), c = de(D.suelo.slice(1)); pinta4(en(0, 1024), en(0, 1024), 12, (x, y) => { g.fillStyle = S1 + '99'; g.beginPath(); g.ellipse(x + 1, y + 2, a, a * 0.55, 0, 0, 7); g.fill(); g.fillStyle = c; g.beginPath(); g.ellipse(x, y, a, a * 0.55, 0, 0, 7); g.fill() }) }
+      for (let i = 0; i < 46; i++) { const l = en(60, 190); pinta4(en(0, 1024), en(0, 1024), 200, (x, y) => { g.strokeStyle = i % 2 ? S1 + '66' : S2 + '88'; g.lineWidth = en(3, 8); g.lineCap = 'round'; g.beginPath(); g.moveTo(x - l / 2, y); g.quadraticCurveTo(x, y + en(-22, 22), x + l / 2, y); g.stroke() }) }
+      return
+    }
+    // Briznas cortas de poco contraste y, sueltas, unas matitas claras
+    g.lineCap = 'round'; for (let i = 0; i < 3400; i++) { const l = en(7, 17), d = en(-5, 5), c = [S1 + '8c', S2 + '8c', S1 + '66', S3 + '66'][i & 3], w = en(1.6, 3.2); pinta4(en(0, 1024), en(0, 1024), 20, (x, y) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + d * 0.3, y - l * 0.6, x + d, y - l); g.stroke() }) }
+    for (let i = 0; i < 46; i++) { const e = en(0.8, 1.5); pinta4(en(0, 1024), en(0, 1024), 34, (x, y) => { for (const [c, dy] of [[S1, 2], [S3, 0]]) { g.fillStyle = c; for (let k = -2; k <= 2; k++) { g.beginPath(); g.moveTo(x + k * 5 * e - 3 * e, y + dy); g.lineTo(x + k * 8.5 * e, y + dy - (22 - Math.abs(k) * 4) * e); g.lineTo(x + k * 5 * e + 3 * e, y + dy); g.fill() } } }) }
+  }, 17); cesped.anisotropy = 8
+  const suelo = new T.Mesh(new T.CircleGeometry(80, 48), L('#fff', { map: cesped })); suelo.rotation.x = -Math.PI / 2; suelo.receiveShadow = true; escena.add(suelo)
+  // Sombras de nube que cruzan el campo despacio: rompen la repetición y le dan vida.
+  if (!sala) { const nubes = m.lienzo(256, 256, (g) => { for (let i = 0; i < 26; i++) { const x = en(0, 256), y = en(0, 256), r = en(26, 62); for (const X of [x, x - 256, x + 256]) for (const Y of [y, y - 256, y + 256]) mancha(g, X, Y, r, i % 3 ? S1 : S3, i % 3 ? '52' : '48') } }); nubes.wrapS = nubes.wrapT = T.RepeatWrapping; nubes.repeat.set(3, 3); const o = new T.Mesh(new T.PlaneGeometry(90, 90), L('#fff', { map: nubes, transparent: true, depthWrite: false })); o.rotation.x = -Math.PI / 2; o.position.set(0, 0.006, -10); o.receiveShadow = true; escena.add(o); m.adornos.push((dt, t) => nubes.offset.set(t * 0.006, t * 0.003)) }
+
+  // ---- Las dos bases ----
+  const base = m.lienzo(1024, 1024, (g) => {
+    const c = 512, borde = (r, t, n = 110) => { g.beginPath(); for (let i = 0; i <= n; i++) { const a = (i / n) * TAU, k = r + (i % n ? en(-t, t) : 0); g.lineTo(c + Math.cos(a) * k, c + Math.sin(a) * k) } g.closePath() }
+    if (sala) { // plataforma de piedra con un disco azul encendido
+      const aro = (r, col, w) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.arc(c, c, r, 0, 7); g.stroke() }; g.fillStyle = '#2b2348'; g.beginPath(); g.arc(c, c, 506, 0, 7); g.fill(); for (let i = 0; i < 20; i++) { const a = (i / 20) * TAU; g.fillStyle = i % 2 ? '#8a84a8' : '#77709a'; g.beginPath(); g.arc(c, c, 494, a + 0.012, a + TAU / 20 - 0.012); g.arc(c, c, 396, a + TAU / 20 - 0.014, a + 0.014, true); g.fill() }
+      const d = g.createRadialGradient(c, c, 20, c, c, 384); d.addColorStop(0, '#5a7dff'); d.addColorStop(0.6, '#2f3fae'); d.addColorStop(1, '#1b1f66'); g.fillStyle = d; g.beginPath(); g.arc(c, c, 384, 0, 7); g.fill(); aro(384, '#8fb6ff', 9); aro(300, '#6f8fff66', 5); aro(120, '#a9c6ff88', 6); g.strokeStyle = '#a9c6ff88'; g.lineWidth = 6; g.beginPath(); g.moveTo(130, c); g.lineTo(392, c); g.moveTo(632, c); g.lineTo(894, c); g.stroke(); return }
+    if (D.hielo) { // hielo pulido con el borde de nieve
+      g.fillStyle = '#ffffffcc'; borde(500, 9); g.fill(); g.fillStyle = '#b9cdf0'; borde(462, 5); g.fill(); const d = g.createRadialGradient(c - 90, c - 120, 30, c, c, 440); d.addColorStop(0, '#ffffff'); d.addColorStop(0.5, '#e2ecfb'); d.addColorStop(1, '#c3d5f2'); g.fillStyle = d; borde(436, 4); g.fill(); g.strokeStyle = '#ffffffcc'; for (let i = 0; i < 22; i++) { const a = en(0, TAU), r = en(40, 380); g.lineWidth = en(3, 9); g.beginPath(); g.arc(c, c, r, a, a + en(0.2, 0.7)); g.stroke() } g.strokeStyle = '#9fb6e2aa'; g.lineWidth = 7; g.beginPath(); g.arc(c, c, 452, 0, 7); g.stroke(); return }
+    const [b0, b1, b2] = D.base; g.fillStyle = D.aro[0] + '55'; borde(508, 4); g.fill(); g.fillStyle = b0; borde(478, 16); g.fill(); const d = g.createRadialGradient(c, c + 40, 30, c, c, 440); d.addColorStop(0, b2); d.addColorStop(0.42, b1); d.addColorStop(1, b0); g.fillStyle = d; borde(446, 14); g.fill(); g.lineCap = 'round'
+    for (let i = 0; i < 1700; i++) { const a = en(0, TAU), r = 450 * Math.sqrt(az()), x = c + Math.cos(a) * r, y = c + Math.sin(a) * r, l = en(16, 38), k = r / 450; g.strokeStyle = [D.aro[1], b1, k < 0.6 ? b2 : b1, D.aro[2]][i & 3] + (k < 0.7 ? '58' : '9c'); g.lineWidth = en(2, 4.5); g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + en(-3, 3), y - l * 0.6, x + en(-9, 9), y - l); g.stroke() }
+  }); base.anisotropy = 8
+  for (const [x, z, rx, rz] of P.bases) { const o = new T.Mesh(sala ? new T.CircleGeometry(0.5, 64) : m.geo.plano, L('#fff', { map: base, transparent: !sala, depthWrite: sala, ...(sala ? { emissive: '#5a78ff', emissiveIntensity: 0.22, emissiveMap: base } : {}) })); o.rotation.x = -Math.PI / 2; o.position.set(x, sala ? 0.03 : 0.012, z); o.scale.set(rx * 2, rz * 2, 1); o.receiveShadow = true; escena.add(o) }
+
   // Muchas copias de una pieza en una sola orden de dibujo
-  const copias = (geo, mat, n, pon, sombra) => { const x = new T.InstancedMesh(geo, mat, n), o = new T.Object3D(), c = new T.Color(); for (let i = 0; i < n; i++) { o.rotation.set(0, 0, 0); o.scale.setScalar(1); const tono = pon(o, i); o.updateMatrix(); x.setMatrixAt(i, o.matrix); x.setColorAt(i, c.set(tono || '#fff')) } x.castShadow = !!sombra; escena.add(x); return x }
-  // Matas de hierba que se mueven con el viento
-  const mata = new T.BufferGeometry(), v = []; for (let i = 0; i < 5; i++) { const x = (i - 2) * 0.05; v.push(x - 0.02, 0, 0, x + 0.02, 0, 0, x * 2.1, 0.2 + 0.07 * (i % 2), 0.02 * i) } mata.setAttribute('position', new T.BufferAttribute(new Float32Array(v), 3)); mata.setAttribute('normal', new T.BufferAttribute(new Float32Array(v.length).map((_, i) => +(i % 3 === 1)), 3))
-  const viento = L('#fff', { side: T.DoubleSide }); viento.onBeforeCompile = (s) => { s.uniforms.uT = m.tiempo; s.vertexShader = 'uniform float uT;\n' + s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed=position;transformed.x+=sin(uT*2.+instanceMatrix[3].x*1.7+instanceMatrix[3].z)*.35*position.y;') }
-  copias(mata, viento, Math.round(1000 * q.adorno), (o, i) => { let x, z; do { x = al(-11, 11); z = al(-13, 5) } while (((x / 3.05) ** 2 + ((z - 2.35) / 1.9) ** 2) < 1 || ((x / 3.45) ** 2 + ((z + 4.7) / 2.15) ** 2) < 1); if (i % 4 === 0) { const a = al(0, 6.283), c = i % 8 ? [2.35, 3.06, 1.9] : [-4.7, 3.46, 2.15], k = al(1, 1.09); x = Math.cos(a) * c[1] * k; z = c[0] + Math.sin(a) * c[2] * k } o.position.set(x, 0, z); o.rotation.y = al(-0.7, 0.7); o.scale.setScalar(al(0.7, i % 4 ? 1.6 : 1.05)); return ['#86d95a', '#5fb343', '#a6ea74', '#74c94f'][i & 3] })
-  // Flores: tallo corto y cinco pétalos en una pieza
-  const flor = new T.BufferGeometry(), fv = []; for (let i = 0; i < 5; i++) { const a = (i / 5) * 6.283, b = a + 0.62; fv.push(0, 0.2, 0, Math.cos(a) * 0.075, 0.215, Math.sin(a) * 0.075, Math.cos(b) * 0.075, 0.215, Math.sin(b) * 0.075) } flor.setAttribute('position', new T.BufferAttribute(new Float32Array(fv), 3)); flor.setAttribute('normal', new T.BufferAttribute(new Float32Array(fv.length).map((_, i) => +(i % 3 === 1)), 3))
-  copias(flor, new T.MeshBasicMaterial({ side: T.DoubleSide }), Math.round(150 * q.adorno), (o, i) => { const s = i % 2 ? 1 : -1; o.position.set(s * al(3.6, 10), 0.02, al(-13, 1)); if (i % 5 === 0) o.position.set(al(-9, 9), 0.02, al(-13.5, -8.2)); o.rotation.set(0.35, al(0, 6), 0); o.scale.setScalar(al(1.1, 1.9)); return ['#ffffff', '#ffd94a', '#ff8fb8', '#b9a0ff'][i & 3] })
-  // Árboles redondos de dos tonos, arbustos y rocas
-  const arboles = [...Array(22)].map((_, i) => { const l = i % 2 ? 1 : -1; return [l * en(6.2, 19), en(-25, -13), en(1.25, 1.95)] })
-  copias(new T.CylinderGeometry(0.18, 0.34, 2, 7), L('#fff'), arboles.length, (o, i) => { const [x, z, e] = arboles[i]; o.position.set(x, e, z); o.scale.setScalar(e); return '#8a5f3c' }, true)
-  const copa = new T.IcosahedronGeometry(1, 2)
-  copias(copa, L('#fff', { emissive: '#1d4a1a' }), arboles.length * 4, (o, i) => { const [x, z, e] = arboles[(i / 4) | 0], n = i % 4; o.position.set(x + [0, -0.72, 0.74, -0.16][n] * e, [2.15, 1.95, 2.02, 2.95][n] * e, z + [0.1, -0.1, 0.05, 0.25][n] * e); o.scale.set(e * [1.12, 0.88, 0.86, 0.82][n], e * [0.98, 0.78, 0.76, 0.7][n], e * 0.92); return ['#44a144', '#3c9440', '#4aab48', '#7bcb58'][n] }, true)
-  copias(copa, L('#fff', { emissive: '#1d4a1a' }), 40, (o, i) => { const s = i % 2 ? 1 : -1; o.position.set(s * en(4.4, 14), 0.12, en(-11.5, -8.8)); o.scale.set(en(0.5, 1), en(0.36, 0.7), en(0.45, 0.8)); return i % 3 ? '#54b148' : '#79c957' })
-  copias(new T.IcosahedronGeometry(1, 1), L('#fff', { flatShading: true, emissive: '#2c2a26' }), 16, (o, i) => { const s = i % 2 ? 1 : -1, c = i > 9; o.position.set(c ? 9.5 + (i - 12.5) * 2.3 : s * en(3.9, 7), c ? 0.8 : 0.05, c ? -29 : en(-9, 0.5)); o.scale.set(...(c ? [1.7, en(2.4, 4.2), 1.8] : [en(0.16, 0.42), en(0.12, 0.3), en(0.16, 0.36)])); o.rotation.set(en(-0.2, 0.2), en(0, 3), 0); return ['#b9b2a4', '#a49d90', '#cbc5b8'][i % 3] }, true)
-  const agua = m.lienzo(64, 128, (g) => { g.fillStyle = '#d8f2ff'; g.fillRect(0, 0, 64, 128); for (let i = 0; i < 46; i++) { g.fillStyle = i % 2 ? '#9fd8fb' : '#fff'; g.fillRect(al(0, 64), al(-20, 128), al(1, 4), al(20, 70)) } }); agua.wrapS = agua.wrapT = T.RepeatWrapping
-  const cascada = new T.Mesh(new T.PlaneGeometry(1.7, 3.8), new T.MeshBasicMaterial({ map: agua })); cascada.position.set(9.4, 1.5, -27); escena.add(cascada)
-  m.adornos.push((dt, t) => { agua.offset.y = t * 0.55; banda.offset.x = t * 0.00012 })
-  m.radioSuelo = 16; m.sitioSol = [-7, 13, -40]; ambiente(m)
+  const copias = (geo, mat, n, pon, sombra) => { const x = new T.InstancedMesh(geo, mat, n), o = new T.Object3D(), c = new T.Color(); for (let i = 0; i < n; i++) { o.rotation.set(0, 0, 0); o.scale.setScalar(1); const tono = pon(o, i); o.updateMatrix(); x.setMatrixAt(i, o.matrix); x.setColorAt(i, c.set(tono || '#fff')) } x.frustumCulled = false; x.castShadow = !!sombra; escena.add(x); return x }
+  const sopla = (fuerza, por) => (s) => { s.uniforms.uT = m.tiempo; s.vertexShader = 'uniform float uT;\n' + s.vertexShader.replace('#include <begin_vertex>', `vec3 transformed=position;transformed.x+=sin(uT*${por}+instanceMatrix[3].x*1.7+instanceMatrix[3].z)*${fuerza}*position.y;`) }
+  // Hierba alta: cada mata son siete hojas curvas, oscuras abajo y claras en la punta. Cerca, llena el borde de las bases; lejos, salpica el campo.
+  if (D.aro) {
+    const v = [], col = [], N = 7; for (let i = 0; i < N; i++) { const k = i / (N - 1) - 0.5, x = k * 0.34, w = 0.034, h = 0.3 - Math.abs(k) * 0.14 + (i % 2) * 0.05, dx = k * 0.34, z = (i % 2) * 0.05; const A = [x - w, 0, z], B = [x + w, 0, z], C = [x + dx * 0.45 - w * 0.8, h * 0.6, z], E = [x + dx * 0.45 + w * 0.8, h * 0.6, z], F = [x + dx, h, z]; for (const [p, t] of [[A, 0], [B, 0], [E, 0.6], [A, 0], [E, 0.6], [C, 0.6], [C, 0.6], [E, 0.6], [F, 1]]) { v.push(...p); const s = 0.42 + 0.58 * t; col.push(s, s, s) } }
+    const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(new Float32Array(v), 3)); geo.setAttribute('color', new T.BufferAttribute(new Float32Array(col), 3)); geo.setAttribute('normal', new T.BufferAttribute(new Float32Array(v.length).map((_, i) => +(i % 3 === 1)), 3))
+    const mat = L('#fff', { side: T.DoubleSide, vertexColors: true }); mat.onBeforeCompile = sopla('.3', '2.1'); const NA = fino ? 210 : 110, libre = Math.round((nombre === 'canon' ? 90 : 520) * q.adorno)
+    copias(geo, mat, NA * 2 + libre, (o, i) => {
+      if (i < NA * 2) { const [x, z, rx, rz] = P.bases[i % 2], a = ((i >> 1) / NA) * TAU + al(-0.02, 0.02), k = al(0.88, 1.01), cerca = Math.sin(a) > 0; o.position.set(x + Math.cos(a) * rx * k, 0, z + Math.sin(a) * rz * k); o.rotation.y = al(-0.5, 0.5); o.scale.set(al(1.1, 1.6), al(0.75, 1.15) * (cerca ? 0.85 : 1), 1); return [D.aro[1], D.aro[2], D.aro[1], D.base[1]][(i >> 1) & 3] }
+      let x, z, dentro; do { x = al(-13, 13); z = al(-15, 5.5); dentro = P.bases.some(([a, b, rx, rz]) => ((x - a) / rx) ** 2 + ((z - b) / rz) ** 2 < 1.15) } while (dentro)
+      o.position.set(x, 0, z); o.rotation.y = al(-0.8, 0.8); o.scale.set(al(0.7, 1.2), al(0.4, 0.9), 1); return nombre === 'canon' ? D.aro[i % 3] : [S2, D.aro[2], S3][i % 3]
+    })
+  }
+  // Árboles, arbustos, rocas y flores: láminas pintadas que miran al frente y reciben la luz desde arriba, con su sombra en el suelo.
+  if (!sala) {
+    const L2 = [], hueco = (x, z, r) => Math.abs(x) < r && z > -13, mapa = new T.CanvasTexture(lamina); mapa.colorSpace = T.SRGBColorSpace; mapa.anisotropy = 4
+    const pon = (n, casillas, e0, e1, z0, z1, x0, x1, pie = 0.02) => { for (let i = 0; i < n; i++) { const l = i % 2 ? 1 : -1, x = l * en(x0, x1); L2.push([de(casillas), x, en(z0, z1), en(e0, e1) * (e0 > 4 && x > 0 ? 0.74 : 1), pie]) } }
+    pon(D.arboles, D.pinos ? [0, 1, 2, 0, 1, 3] : [0, 1, 2, 3], 4.6, 6.6, -22, -12, op.ancho ? 6.5 : 5, 20); if (nombre !== 'pradera') pon(Math.round(D.arboles * 0.25), D.pinos ? [0, 1, 2] : [0, 1, 2, 3], 5.6, 7.6, -11, -5, 9, 13.5)
+    pon(D.arbustos, [4, 5], 1.6, 2.7, -12.5, -9.5, 1.5, 13, 0.1); if (D.rocas) pon(D.rocas, [6], 1, 3.4, -14, -6, 4.6, 13, 0.04); if (D.flores) pon(Math.round(46 * q.adorno), [7], 0.42, 0.7, -11, 3, 4, 10, 0.02)
+    L2.sort((a, b) => a[2] - b[2]); const geo = new T.PlaneGeometry(1, 1); geo.translate(0, 0.5, 0); geo.setAttribute('normal', new T.BufferAttribute(new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0]), 3)); const uv = new Float32Array(L2.length * 2); L2.forEach(([c], i) => { uv[i * 2] = (c % 4) / 4; uv[i * 2 + 1] = c > 3 ? 0 : 0.5 }); geo.setAttribute('aU', new T.InstancedBufferAttribute(uv, 2))
+    const mat = L('#fff', { map: mapa, side: T.DoubleSide, alphaTest: 0.45, alphaToCoverage: fino }), viento = sopla('.012', '1.3'); mat.onBeforeCompile = (s) => { viento(s); s.vertexShader = 'attribute vec2 aU;\n' + s.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\nvMapUv=uv*vec2(.25,.5)+aU;') }
+    copias(geo, mat, L2.length, (o, i) => { const [c, x, z, e, pie] = L2[i]; o.position.set(x, -e * pie, z); o.rotation.y = -x * 0.012; o.scale.set(e * (i % 3 ? 1 : -1), e, 1); return c > 5 ? '#fff' : ['#ffffff', '#eef6e6', '#e2eedc'][i % 3] })
+    const som = m.lienzo(64, 64, (g) => mancha(g, 32, 32, 32, { canon: '#5a2c12', nieve: '#5a7aa0', otono: '#5c4c08' }[nombre] || '#083c18', 'd0')), oscuros = L2.filter((x) => x[0] !== 7); copias(m.geo.plano, new T.MeshBasicMaterial({ map: som, transparent: true, depthWrite: false, opacity: 0.55 }), oscuros.length, (o, i) => { const [c, x, z, e] = oscuros[i]; o.position.set(x + e * 0.1, 0.02, z + 0.1); o.rotation.x = -Math.PI / 2; o.scale.set(e * (c < 4 ? 0.74 : 0.95), e * (c < 4 ? 0.3 : 0.34), 1) })
+  }
+  if (D.valla) { const madera = L('#fff'), X = (i) => -15.4 + i * 1.4, Z = (x) => -9.4 - 0.012 * x * x; copias(new T.BoxGeometry(0.17, 1.15, 0.17), madera, 23, (o, i) => { o.position.set(X(i), 0.55, Z(X(i))); return i % 2 ? '#f3e2bd' : '#e6d1a6' }, true); copias(new T.BoxGeometry(1.5, 0.13, 0.08), madera, 44, (o, i) => { const k = i >> 1, a = X(k), b = X(k + 1); o.position.set((a + b) / 2, i % 2 ? 0.44 : 0.83, (Z(a) + Z(b)) / 2 + 0.09); o.rotation.y = -Math.atan2(Z(b) - Z(a), b - a); return i % 2 ? '#dcc497' : '#efdcb4' }, true) }
+
+  // Lo que flota en el aire: hojas, copos o motas de luz. Lo mueve la tarjeta gráfica en una sola orden.
+  { const [forma, color, cuantos] = D.cae, n = Math.round(cuantos * Math.max(0.5, q.adorno)), g = new T.PlaneGeometry(1, 1), p = new Float32Array(n * 4).map(() => Math.random()); g.setAttribute('aP', new T.InstancedBufferAttribute(p, 4))
+    const mat = new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: { uT: m.tiempo, uC: { value: new T.Color(color) } }, vertexShader: `attribute vec4 aP;uniform float uT;varying vec2 v;varying float vl;
+void main(){v=uv;vec3 B=vec3(18.,6.5,16.),V=vec3(${forma === 'mota' ? '.12,.1,.05' : forma === 'copo' ? '-.35,-.75,.1' : '-.8,-.5,.25'});vec3 c=mod(aP.xyz*B+V*uT*(.6+.8*aP.w),B)-vec3(9.,0.,11.);c.x+=sin(uT*(.7+aP.w)+aP.w*30.)*.5;float a=uT*(1.+aP.w*1.6)+aP.w*20.;vec2 q=position.xy*${forma === 'hoja' ? '.17' : forma === 'copo' ? '.075' : '.09'}*(.7+.6*aP.x);${forma === 'hoja' ? 'q.x*=.35+.65*abs(cos(a));q=mat2(cos(a*.5),sin(a*.5),-sin(a*.5),cos(a*.5))*q;' : ''}vl=${forma === 'mota' ? '.5+.5*sin(a*1.3)' : '1.'};vec4 mv=modelViewMatrix*vec4(c,1.);mv.xy+=q;gl_Position=projectionMatrix*mv;}`, fragmentShader: `uniform vec3 uC;varying vec2 v;varying float vl;void main(){vec2 p=v-.5;float a=${forma === 'hoja' ? 'smoothstep(.5,.44,length(vec2(p.x*1.9*(1.+p.y*.7),p.y)))' : forma === 'copo' ? 'smoothstep(.5,.2,length(p))*.9' : 'pow(max(0.,1.-length(p)*2.),1.6)'};gl_FragColor=vec4(uC*(1.${forma === 'hoja' ? '-.25*step(0.,p.x)' : ''}),a*vl);
+#include <colorspace_fragment>
+}` }), o = new T.InstancedMesh(g, mat, n), id = new T.Matrix4(); for (let i = 0; i < n; i++) o.setMatrixAt(i, id); o.frustumCulled = false; o.renderOrder = 2; escena.add(o) }
+
+  if (!sala) m.adornos.push((dt, t) => { banda.offset.x = t * 0.0004 })
+  m.radioSuelo = 18; m.sitioSol = [-7, 13, -40]; ambiente(m)
 
   // Los entrenadores solo salen al empezar, para lanzar la Poké Ball, y al acabar. Pequeños y sin tapar a nadie.
-  m.entrenadores = entrenadores(m, { p: [0.1, 3.1], r: [0.1, -6.6], talla: 1.45, aRatos: true })
+  m.entrenadores = entrenadores(m, { ...P.entrena, talla: 1.45, aRatos: true })
 
   // ---- Cámara: casi fija. Acompaña un poco al que actúa, se acerca al golpe y vuelve. Nunca gira ni corta ----
-  const base = new T.Vector3(), mira = new T.Vector3(), ojo = new T.Vector3(), blanco = new T.Vector3(); let foco = null, cerca = 0, hacia = 0, rap = 4, desde = 0, dura = 9
-  m.encuadra = (w, h) => { const r = w / h, alto = lim((1.05 - r) / 0.5, 0, 1); m.camara.fov = 38 + 8 * alto; base.set(0.1, 3.4 + 0.55 * alto, 7.9 + 1.5 * alto); mira.set(0, 0.75 - 0.15 * alto, -1.1); if (r > 1.3) { base.set(0.6, 2.9, 7.6); m.camara.fov = 36 } }
+  const casa = new T.Vector3(), mira = new T.Vector3(), ojo = new T.Vector3(), blanco = new T.Vector3(); let foco = null, cerca = 0, hacia = 0, rap = 4, desde = 0, dura = 9
+  m.encuadra = (w, h) => { const r = w / h, alto = lim((1.05 - r) / 0.5, 0, 1); if (op.ancho) { const e = lim((1.78 - r) / 0.8, 0, 1); m.camara.fov = 36 + 10 * e; casa.set(0.3, 2.35, 10.3 + 0.8 * e); mira.set(0.25, 1.5, -1.4) } else { m.camara.fov = 40 + 8 * alto; casa.set(0.1, 2.7 + 0.5 * alto, 8.3 + 1.4 * alto); mira.set(0, 1.42, -1.4); if (r > 1.3) { casa.set(0.6, 2.7, 7.8); m.camara.fov = 36 } } }
   // [cuánto se acerca, cuánto mira hacia él, rapidez, cuánto dura]
-  const PLANOS = { prepara: [0.04, 0.12, 3.5, 9], viaje: [0.05, 0.14, 4, 9], lanza: [0.04, 0.12, 4, 9], impacto: [0.17, 0.3, 9, 0.34], cae: [0.13, 0.26, 3.5, 1.4], mega: [0.24, 0.42, 4, 9], apoyo: [0.07, 0.16, 4, 0.8], retira: [0.05, 0.12, 4, 9] }
-  m.plano = (que, a) => { const p = PLANOS[que]; if (!p || !a) { foco = null; rap = 3; return } foco = a; [cerca, hacia, rap, dura] = p; if (a.pos[0] === 'p') cerca *= 0.6; desde = m.tiempo.value } // los tuyos ya están cerca
-  let primero = true
+  const PLANOS = { prepara: [0.04, 0.12, 3.5, 9], viaje: [0.05, 0.14, 4, 9], lanza: [0.04, 0.12, 4, 9], impacto: [0.17, 0.3, 9, 0.34], cae: [0.13, 0.26, 3.5, 1.4], mega: [0.24, 0.42, 4, 9], apoyo: [0.07, 0.16, 4, 0.8], retira: [0.05, 0.12, 4, 9] }, F = op.ancho ? 1.5 : 1
+  m.plano = (que, a) => { const p = PLANOS[que]; if (!p || !a) { foco = null; rap = 3; return } foco = a; [cerca, hacia, rap, dura] = p; cerca *= F; if (a.pos[0] === 'p') cerca *= 0.6; desde = m.tiempo.value } // los tuyos ya están cerca
+  let primero = true, vuelo = null
+  // Entrada: la cámara baja del cielo al campo.
+  m.vuela = (fin) => { vuelo = { t: m.tiempo.value, fin }; return '' }
+  m.aterriza = () => { const f = vuelo?.fin; vuelo = null; f?.() }
   m.mueveCamara = (dt, t) => {
-    ojo.copy(base); blanco.copy(mira)
-    if (!m.quieto) { ojo.x += Math.sin(t * 0.25) * 0.22; if (foco && t - desde < dura) { const c = foco.centro(0.5); blanco.lerp(c, hacia); ojo.lerp(c, cerca) } else if (foco) rap = 3.2 }
+    ojo.copy(casa); blanco.copy(mira)
+    if (vuelo) { const k = Math.max(0, Math.min(1, (t - vuelo.t) / 2.2)), s = 1 - (1 - k) ** 3; ojo.x += 3.4 * (1 - s); ojo.y += 1.6 * (1 - s); blanco.y += 5.2 * (1 - s); blanco.x -= 2.5 * (1 - s); m.ojo.copy(ojo); m.blanco.copy(blanco); primero = false; if (k === 1) m.aterriza(); return }
+    if (!m.quieto) { ojo.x += Math.sin(t * 0.25) * (op.ancho ? 0.42 : 0.22); ojo.y += Math.sin(t * 0.17) * 0.06; if (foco && t - desde < dura) { const c = foco.centro(0.5); blanco.lerp(c, hacia); ojo.lerp(c, cerca) } else if (foco) rap = 3.2 }
     if (primero) { m.ojo.copy(ojo); m.blanco.copy(blanco); primero = false }
     m.lleva(dt, ojo, blanco, rap)
   }

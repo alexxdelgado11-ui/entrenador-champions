@@ -4,21 +4,26 @@
 import { pide, recorta } from './guardado.js'
 import { Reloj } from './reloj.js'
 import { brilla, lim } from './escena3d.js'
-import { CONTACTO, estilo } from './ataques.js'
+import { CONTACTO, estilo as gestoDe } from './ataques.js'
 
-const BASE = new URL('.', import.meta.url).href, PUESTOS = ['p0', 'p1', 'r0', 'r1'], CLAVE = 'ec-3d-calidad-auto'
+const BASE = new URL('.', import.meta.url).href, PUESTOS = ['p0', 'p1', 'r0', 'r1'], CLAVE = 'ec-3d-calidad-'
 const PC = !matchMedia('(max-width:759px),(pointer:coarse) and (hover:none) and (max-height:560px)').matches, LIMITE = (PC ? 80 : 40) * 1048576
-// Qué estadio 3D toca con cada estadio de la pantalla de Combates. Los demás van al nocturno.
-const ESTADIO3D = { glaciar: 'planeta', carmesi: 'planeta', atardecer: 'piedra', pradera: 'piedra' }
+// Los dos juegos que se pueden elegir. Cada uno trae su campo, su cámara y sus tarjetas, y vale igual en móvil y en ordenador. Solo se descarga el elegido.
+// sitios: qué lugar toca con cada estadio de la pantalla de Combates.
+const ESTILOS = {
+  zafiro: { js: './movil.js', css: ['movil-tarjetas.css', ...(PC ? ['zafiro-pc.css'] : [])], sitios: { arena: 'pradera', final: 'liga', carmesi: 'canon', atardecer: 'otono', pradera: 'bosque', glaciar: 'nieve' }, otro: 'bosque' },
+  revolution: { js: './pc.js', css: [PC ? 'pc-tarjetas.css' : 'revo-movil.css'], sitios: { glaciar: 'planeta', carmesi: 'planeta', atardecer: 'piedra', pradera: 'piedra' }, otro: 'neon' },
+}
 const CHISPA = { quemadura: 'Fuego', veneno: 'Veneno', tóxico: 'Veneno', parálisis: 'Eléctrico', congelación: 'Hielo', sueño: 'Psíquico' }
-const guarda = { leer: () => { try { return localStorage.getItem(CLAVE) } catch {} }, poner: (v) => { try { localStorage.setItem(CLAVE, v) } catch {} } }
+const guarda = { leer: (e) => { try { return localStorage.getItem(CLAVE + e) } catch {} }, poner: (e, v) => { try { localStorage.setItem(CLAVE + e, v) } catch {} } }
 
 // op: { imagenes: IMG.p, avisa(texto), alApagar() }
 export async function crear(op) {
   const c0 = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: !op.fuerza })
   if (!c0) throw new Error('Sin WebGL'); c0.getExtension('WEBGL_lose_context')?.loseContext()
-  if (!document.querySelector('link[data-c3]')) for (const f of ['puente.css', PC ? 'pc-tarjetas.css' : 'movil-tarjetas.css']) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = BASE + f; l.dataset.c3 = 1; document.head.append(l) }
-  const [T, V, modelos] = await Promise.all([import('./motor/three.js'), import(PC ? './pc.js' : './movil.js'), fetch(BASE + 'modelos/modelos.json', { cache: 'no-cache' }).then((r) => r.json())])
+  const hoja = (f) => document.querySelector(`link[data-c3="${f}"]`) || new Promise((ok) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = BASE + f; l.dataset.c3 = f; l.onload = l.onerror = ok; document.head.append(l) })
+  const campos = {}, prepara = async (e) => { const x = ESTILOS[e]; if (!campos[e]) campos[e] = (await Promise.all([import(x.js), hoja('puente.css'), ...x.css.map(hoja)]))[0] }
+  const [T, modelos] = await Promise.all([import('./motor/three.js'), fetch(BASE + 'modelos/modelos.json', { cache: 'no-cache' }).then((r) => r.json())])
   const crudos = new Map(), fichas = {}, ruta = (id) => `${BASE}modelos/${modelos[id].archivo}?v=${modelos[id].v}`
   // Cada modelo se pide una vez. Si falla la red, se puede volver a pedir.
   const bytes = (id) => { if (!modelos[id]) return Promise.reject(new Error('Sin modelo: ' + id)); if (!crudos.has(id)) crudos.set(id, pide(ruta(id)).catch((e) => { crudos.delete(id); throw e })); return crudos.get(id) }
@@ -26,35 +31,46 @@ export async function crear(op) {
   const persona = async (a) => { if (!/^[a-z0-9-]+$/.test(a || '')) throw 0; const l = new T.GLTFLoader(); l.setMeshoptDecoder(T.MeshoptDecoder); return l.parseAsync((await pide(`${BASE}entrenadores/${a}.glb?v=2`)).slice(0), '') }
   const imagen = (id) => new Promise((ok, mal) => { const brillo = id.endsWith('*'); id = id.replace('*', ''); const n = op.imagenes[id]?.[1] || op.imagenes[id?.split('-')[0]]?.[1]; if (!n) return mal(); const l = new T.TextureLoader(); l.setCrossOrigin('anonymous'); l.load(`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/${brillo ? 'shiny/' : ''}${n}.png`, (t) => { t.colorSpace = T.SRGBColorSpace; ok(t) }, undefined, mal) })
 
-  let m = null, esc = null, lienzo = null, reloj = null, calidad = op.calidad || guarda.leer() || (PC ? 'alta' : 'media'), claves = {}, pend = new Set(), vel = () => 1, bucle = 0, medidas = [], calma = 30, ultimo = null, cine = null
+  let m = null, esc = null, lienzo = null, reloj = null, estilo = 'zafiro', calidad, claves = {}, pend = new Set(), vel = () => 1, bucle = 0, medidas = [], calma = 30, ultimo = null, cine = null
   const actor = (el) => m?.actores[el?.dataset?.pos], quieto = () => matchMedia('(prefers-reduced-motion:reduce)').matches
   const sigue = (p) => { p = Promise.resolve(p).catch((e) => console.error('3D', e)); pend.add(p); p.finally(() => pend.delete(p)); return p }
 
-  function monta(e) {
-    desmonta(); esc = e; reloj = new Reloj()
+  // clave: qué combate es. La primera vez que se abre cada uno, la cámara entra volando.
+  const volados = new Set()
+  function monta(e, cual = estilo, clave) {
+    desmonta(); estilo = cual; calidad = op.calidad || guarda.leer(estilo) || (PC ? 'alta' : 'media'); esc = e; reloj = new Reloj()
     lienzo = document.createElement('canvas'); lienzo.className = 'c3'; lienzo.setAttribute('aria-hidden', 'true'); e.querySelector('.ar-estadio').after(lienzo)
-    m = V.crear({ T, lienzo, reloj, calidad, fichas, modelo, persona, imagen, escenario: ESTADIO3D[e.dataset.escenario] || 'neon', quieto: quieto() }); m.sube = PC ? 0.1 : 0.075 // las barras de vida tapan la parte de abajo
+    const E = ESTILOS[estilo]; m = campos[estilo].crear({ T, lienzo, reloj, calidad, fichas, modelo, persona, imagen, escenario: E.sitios[e.dataset.escenario] || E.otro, quieto: quieto(), ancho: PC }); m.sube = PC ? (estilo === 'zafiro' ? 0.17 : 0.1) : 0.075 // las barras de vida tapan la parte de abajo
     lienzo.addEventListener('webglcontextlost', (ev) => { ev.preventDefault(); if (ev.target === lienzo) apaga('El 3D se ha parado: sigues en 2D.') })
     cine = document.createElement('div'); cine.className = 'c3-titular'; cine.setAttribute('aria-hidden', 'true'); cine.dataset.nt = ''; cine.innerHTML = '<span></span><b></b>'; e.append(cine)
-    e.classList.add('ar-3d', PC ? 'ar-3d-pc' : 'ar-3d-movil'); claves = {}; medidas = []; calma = 30; m.plano('general')
+    e.classList.add('ar-3d', PC ? 'ar-3d-pc' : 'ar-3d-movil', 'ar-3d-' + estilo); claves = {}; medidas = []; calma = 30; m.plano('general')
+    const entra = clave && !volados.has(clave) && !quieto() && !op.sinVuelo; if (clave) volados.add(clave); let listos = 0 // el campo aparece cuando ya se ha pintado unas veces: antes, la gráfica aún está preparándolo
     const yo = ++bucle; let antes = performance.now(), n = 0
     const paso = (t) => {
       if (yo !== bucle) return
       requestAnimationFrame(paso)
-      const dt = t - antes; antes = t
+      const dt = Math.max(0, t - antes); antes = t
       grande(esc.isConnected && !!esc.closest('.ar-juego'))
       if (document.hidden || !esc.isConnected) return
       const w = esc.clientWidth, h = esc.clientHeight; if (!w || !h) return
       if (w !== m.w || h !== m.h) m.mide(w, h)
       reloj.vel = vel()
       try { m.cuadro(dt); if (++n % 3 === 0) PUESTOS.forEach((p) => coloca(sitio(p))) } catch (err) { console.error(err); return apaga('El 3D ha fallado: sigues en 2D.') }
+      if (listos >= 0 && (++listos > 40 || (listos > 4 && dt < 90))) { listos = -1; lienzo.classList.add('c3-ya'); if (entra) vuela() }
       vigila(dt)
     }
     requestAnimationFrame(paso)
   }
-  // En el ordenador el combate ocupa toda la ventana mientras se ve en 3D. En el móvil, la clase pone las tarjetas y los ataques como en Zafiro Alfa.
-  const grande = (si) => document.documentElement.classList.toggle(PC ? 'ar-grande' : 'ar-zafiro', si)
-  function desmonta() { grande(false); bucle++; reloj?.rompe(); if (m) try { m.cierra() } catch {} m = null; lienzo?.remove(); cine?.remove(); esc?.classList.remove('ar-3d', 'ar-3d-pc', 'ar-3d-movil', 'ar-cine', 'ar-pega'); esc = null; pend.clear() }
+  // Rótulo del coliseo mientras dura el vuelo. Un toque o el primer ataque lo cortan.
+  function vuela() {
+    const e = esc, r = document.createElement('div'); r.className = 'c3-vuelo'; r.setAttribute('aria-hidden', 'true')
+    const corta = () => m?.aterriza(), n = m.vuela(() => { r.remove(); e.classList.remove('ar-vuela'); e.removeEventListener('pointerdown', corta) })
+    if (n) { for (const [k, t] of [['b', n], ['span', 'Combate doble']]) { const x = document.createElement(k); x.textContent = t; r.append(x) } e.append(r); e.classList.add('ar-vuela') }
+    e.addEventListener('pointerdown', corta)
+  }
+  // En el ordenador el combate ocupa toda la ventana mientras se ve en 3D. La otra clase pone las tarjetas y los ataques del juego elegido.
+  const grande = (si) => { const c = document.documentElement.classList; c.toggle('ar-grande', si && PC); c.toggle('ar-zafiro', si && estilo === 'zafiro'); c.toggle('ar-revo', si && estilo === 'revolution') }
+  function desmonta() { m?.aterriza(); grande(false); bucle++; reloj?.rompe(); if (m) try { m.cierra() } catch {} m = null; lienzo?.remove(); cine?.remove(); esc?.classList.remove('ar-3d', 'ar-3d-pc', 'ar-3d-movil', 'ar-3d-zafiro', 'ar-3d-revolution', 'ar-cine', 'ar-pega'); esc = null; pend.clear() }
   function apaga(texto) { const e = esc; desmonta(); if (texto) op.avisa(texto); op.alApagar(e) }
   // Si no llega a unos 35 fotogramas por segundo baja un escalón; si ni en baja llega a 16, vuelve al 2D.
   function vigila(dt) {
@@ -63,7 +79,7 @@ export async function crear(op) {
     const x = medidas.sort((a, b) => a - b)[22]; medidas = []
     if (calidad === 'baja' ? x > 62 : x > 27) {
       if (calidad === 'baja') return apaga('Tu aparato va justo con el 3D: sigues en 2D.')
-      calidad = calidad === 'alta' ? 'media' : 'baja'; guarda.poner(calidad); const e = esc, u = ultimo; monta(e); if (u) estado(e, u[0], u[1], u[2], false, u[3])
+      calidad = calidad === 'alta' ? 'media' : 'baja'; guarda.poner(estilo, calidad); const e = esc, u = ultimo; monta(e); if (u) estado(e, u[0], u[1], u[2], false, u[3])
     }
   }
 
@@ -81,6 +97,7 @@ export async function crear(op) {
   // Pone la escena como dice la página. Con «vivo», quien entra o cambia de forma lo hace con su animación.
   function estado(e, S, c, lista, vivo, quien) {
     if (!m || e !== esc) return
+    if (vivo) m.aterriza()
     quien ||= ultimo?.[3]; ultimo = [S, c, lista, quien]
     for (const f in quien) { m.lado(f, S.lados[quien[f].l].cond || {}); m.entrenadores?.viste(f, quien[f].avatar, quien[f].nombre) }
     for (const [pos, x] of lista) {
@@ -113,8 +130,8 @@ export async function crear(op) {
   let vuelta = Promise.resolve() // el que ataca puede estar volviendo a su sitio cuando empieza el siguiente
   const X = {
     prepara: nada, acompana: nada, estela: nada, chorro: nada, rafaga: nada, parar: nada, pausa: nada, camara: nada, onda: nada, luz: nada, rocia: nada, polvo: nada, entra: nada, eleva: nada, megaAparece: nada,
-    // Anuncio del ataque: en PC, la cámara lo enseña de frente y las barras se apartan.
-    anuncia(el, quien, mov, tipo, color) { const a = actor(el); if (!a) return; if (PC) { m.mirada?.(el.dataset.pos); cine.children[0].textContent = quien; cine.children[1].textContent = mov; cine.style.setProperty('--tipo', color); esc.classList.remove('ar-pega'); esc.classList.add('ar-cine') } },
+    // Anuncio del ataque: en Battle Revolution, la cámara lo enseña de frente y las barras se apartan.
+    anuncia(el, quien, mov, tipo, color) { const a = actor(el); if (!a) return; m.aterriza(); if (estilo === 'revolution') { m.mirada?.(el.dataset.pos); cine.children[0].textContent = quien; cine.children[1].textContent = mov; cine.style.setProperty('--tipo', color); esc.classList.remove('ar-pega'); esc.classList.add('ar-cine') } },
     golpe(el, { tipo, quita = 20, crit }) { const a = actor(el), f = lim(quita / 60 + (crit ? 0.35 : 0), 0.15, 1); pega(); if (a) sigue(m.recibe(a, tipo, X.contacto, 0.5 + 0.7 * f)); return f },
     esquiva(el) { const a = actor(el); pega(); if (a) sigue(m.esquiva(a)) },
     inmune(el) { const a = actor(el); pega(); if (a) m.onda(a.centro(), '#c8c8e8', 2, 420) },
@@ -127,7 +144,9 @@ export async function crear(op) {
   const sinCine = () => esc?.classList.remove('ar-cine', 'ar-pega')
 
   return {
-    PC, modelos,
+    PC, modelos, prepara,
+    // Con qué juego se está viendo y cuáles están ya descargados.
+    estilo: () => estilo, lista: (e) => !!campos[e],
     viva: (e) => !!m && e === esc,
     monta, estado, apaga, coloca,
     // Quién se ve de verdad en cada puesto: lo usan las pruebas para comparar las dos pantallas.
@@ -138,7 +157,7 @@ export async function crear(op) {
     async ataca(el, destinos, { tipo, clase, id }, corto) {
       const a = actor(el); if (!a) return 0
       await vuelta
-      const obj = destinos.map((d) => d.dataset.pos).filter((p) => m?.actores[p]); X.contacto = m && CONTACTO.has(estilo(id, tipo, clase))
+      const obj = destinos.map((d) => d.dataset.pos).filter((p) => m?.actores[p]); X.contacto = m && CONTACTO.has(gestoDe(id, tipo, clase))
       if (!m) return 0
       if (clase === 'estado' || !obj.length) { await m.apoyo(el.dataset.pos, obj, { tipo, id }); return 0 }
       if (corto) { m.golpeado = { marca: X.contacto ? 'puno' : '', t: reloj.ahora }; a.haz('garra1', 28); await reloj.espera(170); a.haz('quieto', 9); return 0 }

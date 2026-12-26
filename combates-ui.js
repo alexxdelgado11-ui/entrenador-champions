@@ -66,6 +66,13 @@ const VistaArena = (() => {
   const claves = ['PS', 'Ataque', 'Defensa', 'At. esp.', 'Def. esp.', 'Velocidad']
   const cortas = { 1: 'Atq', 2: 'Def', 3: 'AtE', 4: 'DfE', 5: 'Vel', puntería: 'Prec', evasión: 'Eva' }
 
+  // Las tres maneras de ver un combate, en cualquier aparato: [clave, nombre, corto para el botón, explicación].
+  const VISTAS = [
+    ['2d', '2D', '2D', 'La de siempre. Ligera y rápida.'],
+    ['zafiro', 'Zafiro Alfa', 'Zafiro', '3D al aire libre, como en 3DS.'],
+    ['revolution', 'Battle Revolution', 'Revolution', '3D en un gran estadio, con cámara de cine.'],
+  ]
+
   // ---------- Preferencias guardadas en este navegador ----------
   const AJ = 'ec-combates-ajustes'
   const menosMovimiento = matchMedia('(prefers-reduced-motion: reduce)')
@@ -79,7 +86,8 @@ const VistaArena = (() => {
       sonido: !!p.sonido,
       escenario: p.escenario || 'auto',
       velRep: [0.5, 1, 2, 4].includes(p.velRep) ? p.velRep : 1,
-      tres: !!p.tres,
+      // Cómo se ve el combate. Quien ya tenía puesto el 3D sigue con el que veía en su aparato.
+      vista: VISTAS.some((x) => x[0] === p.vista) ? p.vista : p.tres ? (matchMedia('(max-width:759px),(pointer:coarse) and (hover:none) and (max-height:560px)').matches ? 'zafiro' : 'revolution') : '2d',
     }
   })()
   const guardarPref = () => {
@@ -103,28 +111,39 @@ const VistaArena = (() => {
         apagado3()
         avisar('No se ha podido abrir el 3D: sigues en 2D.')
       }))
-  const marcar3 = () => $$('[data-ar="tres"]').forEach((b) => b.setAttribute('aria-pressed', pref.tres))
+  const es3 = () => pref.vista !== '2d'
+  function marcar3() {
+    for (const b of $$('[data-ar="juego3"]')) b.setAttribute('aria-pressed', b.dataset.v === pref.vista)
+    for (const b of $$('.ar-b-3d[data-ar="vistas"]')) (b.textContent = VISTAS.find((x) => x[0] === pref.vista)[2]), (b.dataset.v = pref.vista)
+  }
   function apagado3(esc) {
-    pref.tres = false
+    pref.vista = '2d'
     guardarPref()
     marcar3()
     if (esc?.isConnected) CampoArena.recolocar(esc), marcarCampo()
   }
-  function poner3(si) {
-    pref.tres = si
+  function ponerVista(v) {
+    if (v === pref.vista) return
+    pref.vista = v
     guardarPref()
     marcar3()
-    if (!si) return D3?.apaga()
+    if (!escViva?.isConnected) return
+    if (!es3()) return D3?.apaga()
     avisar('Preparando el 3D…')
     precargar3(vistaActual())
     escena3(escViva)
   }
   // Monta el 3D sobre la escena que se está viendo y lo deja como va el combate.
   function escena3(esc) {
-    if (!pref.tres || !esc?.isConnected || en3(esc)) return
-    if (!D3) return void cargar3().then(() => D3 && escena3(escViva))
+    const v = pref.vista
+    if (!es3() || !esc?.isConnected || (en3(esc) && D3.estilo() === v)) return
+    if (!D3?.lista(v))
+      return void cargar3()
+        .then(() => D3?.prepara(v))
+        .then(() => D3?.lista(v) && escena3(escViva))
+        .catch((err) => (console.error(err), D3.apaga(), apagado3(), avisar('No se ha podido abrir el 3D: sigues en 2D.')))
     try {
-      D3.monta(esc)
+      D3.monta(esc, v, (repro ? repro.c : ultimaVista)?.id)
     } catch (err) {
       console.error(err)
       return D3.apaga('No se ha podido abrir el 3D: sigues en 2D.')
@@ -136,7 +155,7 @@ const VistaArena = (() => {
   const estado3 = (esc, V, c, vivo) => D3.estado(esc, V, c, filas(c).flatMap(([l, f]) => [0, 1].map((k) => [f + k, ocupante(V, l, k)])), vivo, Object.fromEntries(filas(c).map(([l, f]) => [f, { l, avatar: c.jugadores[l].avatar, nombre: nombreAv(c.jugadores[l].avatar || 'red') }])))
   // Los doce del combate se van bajando mientras se eligen los cuatro. Primero, los que están en el campo.
   function precargar3(c) {
-    if (!pref.tres || !c?.lados) return
+    if (!es3() || !c?.lados) return
     const id = (x) => x.especieId || x.nombre
     cargar3().then(() => D3?.precarga(c.lados.flatMap((l) => (l.campo || []).map((n) => l.equipo[n]).filter(Boolean).map(id)), c.lados.flatMap((l) => l.equipo.map(id))))
   }
@@ -714,7 +733,8 @@ const VistaArena = (() => {
    <section class="box ar-p3 ar-p3-fin" aria-labelledby="ar-p3"><h3 id="ar-p3"><i>3</i>Contra quién</h3>
     <input type="hidden" name="modo" value="${modo}">
     <div class="ar-modos" role="group" aria-label="Contra quién juegas">${MODOS.map(([v, t, d, ic]) => local('modo', `${ico(ic)}<span><b>${t}</b><small>${d}</small></span>`, `data-v="${v}" aria-pressed="${v === modo}" class="ar-modo-t"`)).join('')}</div>
-    <div class="ar-dificultad" ${modo === 'ia' ? '' : 'hidden'}>
+    <div class="ar-visual-p"><h4>Cómo ver el combate</h4><div class="ar-visual" role="group" aria-label="Cómo ver el combate">${vistas()}</div><small>Se puede cambiar en mitad del combate. El 3D descarga cerca de 1 MB la primera vez.</small></div>
+     <div class="ar-dificultad" ${modo === 'ia' ? '' : 'hidden'}>
       ${select('dificultad', 'Dificultad de la IA', [['facil','Fácil · para empezar'], ['medio','Medio · piensa el turno entero'], ['dificil','Difícil · cuenta con lo que harás'], ['campeon','CAMPEÓN VGC · calcula el daño exacto']], s.dificultad || s.partida?.dificultad || 'medio')}
       <small>La IA usa equipos de la comunidad si los hay compatibles con el modo.</small>
     </div>
@@ -1364,9 +1384,21 @@ const VistaArena = (() => {
       }
     }
   }
-  const boton3 = () => local('tres', '3D', `class="ar-b-3d" aria-pressed="${pref.tres}" aria-label="Ver combate 3D" title="Ver combate 3D"`) + local('llena', '⛶', 'class="ar-b-3d ar-b-llena" aria-label="Pantalla completa" title="Pantalla completa"')
+  const vistas = (clase = '') => VISTAS.map(([v, n, , d]) => local('juego3', `<i class="ar-vista-f" data-f="${v}"></i><span><b>${n}</b><small>${d}</small></span>`, `data-v="${v}" aria-pressed="${v === pref.vista}" class="ar-vista ${clase}"`)).join('')
+  const boton3 = () => `<span class="ar-vistas-c">${local('vistas', VISTAS.find((x) => x[0] === pref.vista)[2], `class="ar-b-3d" data-v="${pref.vista}" aria-expanded="false" aria-label="Cómo ver el combate" title="Cómo ver el combate"`)}<span class="ar-vistas" role="group" aria-label="Cómo ver el combate" hidden>${vistas()}</span></span>` + local('llena', '⛶', 'class="ar-b-3d ar-b-llena" aria-label="Pantalla completa" title="Pantalla completa"')
+  // El desplegable del botón. Se cierra al elegir, al pulsar fuera o con Escape.
+  function cerrarVistas() {
+    for (const x of $$('.ar-vistas')) (x.hidden = true), x.previousElementSibling.setAttribute('aria-expanded', false)
+  }
+  function abrirVistas(b) {
+    const x = b.nextElementSibling,
+      abre = x.hidden
+    x.hidden = !abre
+    b.setAttribute('aria-expanded', abre)
+    if (abre) x.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true })
+  }
   function ajustesCombate() {
-    return `<div class="ar-ajustes"><div role="group" aria-label="Vista"><h4>Vista</h4><div class="ar-seg">${local('tres', 'Ver combate 3D', `aria-pressed="${pref.tres}"`)}</div><small>La primera vez descarga cerca de 1 MB.</small></div><div role="group" aria-label="Animaciones"><h4>Animaciones</h4><div class="ar-seg">${[
+    return `<div class="ar-ajustes"><div role="group" aria-label="Cómo ver el combate"><h4>Cómo ver el combate</h4><div class="ar-visual">${vistas()}</div><small>El 3D descarga cerca de 1 MB la primera vez.</small></div><div role="group" aria-label="Animaciones"><h4>Animaciones</h4><div class="ar-seg">${[
       ['normal', 'Normales'],
       ['rapida', 'Rápidas'],
       ['no', 'Sin animación'],
@@ -2299,8 +2331,11 @@ const VistaArena = (() => {
         pintarSeleccion()
       } else if (ar === 'llena') {
         document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => {})
-      } else if (ar === 'tres') {
-        poner3(!pref.tres)
+      } else if (ar === 'vistas') {
+        abrirVistas(b)
+      } else if (ar === 'juego3') {
+        cerrarVistas()
+        ponerVista(v)
       } else if (ar === 'anim') {
         pref.anim = v
         guardarPref()
@@ -2332,9 +2367,11 @@ const VistaArena = (() => {
     })
     raiz.addEventListener('click', (ev) => {
       if (ev.target.tagName === 'DIALOG') ev.target.close()
+      if (!ev.target.closest('.ar-vistas-c')) cerrarVistas()
     })
     raiz.addEventListener('keydown', (ev) => {
       if (ev.key !== 'Escape') return
+      if ($('.ar-vistas:not([hidden])')) return cerrarVistas(), $('.ar-b-3d[data-ar="vistas"]').focus()
       if (man.vista === 'objetivo' && $('.ar-objs')) $('[data-ar="atras"]')?.click()
       else if (mueve4 !== null) (mueve4 = null), pintarSeleccion()
     })
@@ -2361,7 +2398,7 @@ const VistaArena = (() => {
         const nuevo = escenarioDe(c, esc.dataset.clave || c.id || 'x')
         $('.ar-fondo', esc).outerHTML = CampoArena.fondo(nuevo)
         esc.dataset.escenario = nuevo
-        if (en3(esc)) D3.monta(esc), estado3(esc, repro?.V || estadoFinal(c), c, false)
+        if (en3(esc)) D3.monta(esc, pref.vista), estado3(esc, repro?.V || estadoFinal(c), c, false)
         return CampoArena.iluminar(esc, nuevo, c.clima?.nombre)
       }
       if (t.matches('[data-ar-vel]')) {
