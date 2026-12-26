@@ -53,3 +53,29 @@ html.ar-zafiro #arena .ar-viendo>.ar-sec{color:#fff;border:2px solid #fff;border
 html.ar-zafiro #arena .ar-huds-r .ar-tramo{flex-wrap:wrap}html.ar-zafiro #arena .ar-huds-r .ar-condiciones{order:2;flex:1 0 100%}html.ar-zafiro #arena .ar-condiciones:empty{display:none}html.ar-zafiro #arena .ar-cond{white-space:nowrap}
 html.ar-zafiro #arena .ar-mando:not(.ar-viendo) .ar-sec{color:#fff;border:2px solid #d6ecff;border-radius:99px;background:linear-gradient(180deg,#ffffff38 0 48%,#0000 49%),#12508f}
 html.ar-zafiro #arena .ar-viendo .ar-cronica .ar-l-cae{color:#b3141f;font-weight:700}
+/* ==== Como el original, con acabado de ahora: placa negra inclinada, cápsula de PS con puntas rojas, caja de texto azul verdosa y botones limpios ==== */
+html.ar-zafiro #arena .ar-placa{filter:drop-shadow(0 2px 3px #0008)}
+html.ar-zafiro #arena :is(.ar-huds,.ar-huds-r) .ar-placa-caja{border-radius:0;box-shadow:none;clip-path:polygon(13px 0,100% 0,calc(100% - 13px) 100%,0 100%);background:linear-gradient(0deg,var(--lado) 0 3px,#0000 3px),linear-gradient(100deg,#05070d,#141c2e 62%,color-mix(in srgb,var(--lado) 34%,#0c1220))}
+html.ar-zafiro #arena .ar-placa-cab{left:18px;right:9px}
+html.ar-zafiro #arena .ar-placa-cab b{font-weight:700;-webkit-text-stroke-width:0;text-shadow:0 1px 2px #000}
+html.ar-zafiro #arena .ar-placa-caja::before{left:13px;right:14px;border-radius:99px;background:linear-gradient(90deg,#d6323c 0 5px,#0a0c12 5px calc(100% - 5px),#d6323c calc(100% - 5px));box-shadow:0 0 0 1px #0a0c12;padding-left:8px;color:#ffa21f}
+html.ar-zafiro #arena .ar-vida{left:35px;right:21px;background:#2b3140}
+html.ar-zafiro #arena .ar-vida>i{background:linear-gradient(#a9ff86,#2fd23a 45%,#19a52a)}
+html.ar-zafiro #arena .ar-ps{right:22px;-webkit-text-stroke-width:0;font-weight:700;text-shadow:0 1px 2px #000}
+html.ar-zafiro #arena .ar-huds .ar-placa-pie{padding-left:13px}
+html.ar-zafiro #arena .ar-placa.ar-ordena{filter:drop-shadow(0 0 1px #ffe45c) drop-shadow(0 0 1px #ffe45c) drop-shadow(0 0 6px #ffd83a)}html.ar-zafiro #arena .ar-placa.ar-ordena .ar-placa-caja{box-shadow:none}
+html.ar-zafiro #arena .ar-hud.ar-actua .ar-placa{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 0 7px #fff)}html.ar-zafiro #arena .ar-hud.ar-actua .ar-placa-caja{box-shadow:none}
+html.ar-zafiro #arena .ar-fuerzas{background:linear-gradient(90deg,#0b1220e0,#1b2740d0)}
+html.ar-zafiro #arena .ar-bajo{--glifo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='260' fill='none' stroke='%23bfe6ff' stroke-opacity='.13' stroke-width='5' stroke-linecap='round'%3E%3Cpath d='M-10 70h90l34 34h120l40-40h160M-10 190h60l40-40h70l30 30h110l38-38h100M210 104a42 42 0 1 1-1 0M70 104v46M330 64v78M150 180v90M300 180v90'/%3E%3Ccircle cx='210' cy='146' r='16'/%3E%3C/svg%3E");background:var(--glifo) 50% 0/420px 260px,radial-gradient(120% 80% at 50% 0,#2f8fd0,#0000 70%),linear-gradient(#145a9c,#072c5c)}
+html.ar-zafiro #arena :is(.ar-ord,.ar-banco,.ar-obj){border:1.5px solid #a9d8ff;border-radius:10px;background:linear-gradient(#1f6fb8,#0f4684);box-shadow:0 2px 0 #041c3aaa,inset 0 1px 0 #ffffff55}
+html.ar-zafiro #arena .ar-ord[aria-pressed=true]{background:linear-gradient(#3b9be8,#1866b4);box-shadow:0 0 0 1.5px #ffe45c,0 2px 0 #041c3aaa,inset 0 1px 0 #ffffff70}
+html.ar-zafiro #arena .ar-tabs button{border-width:1.5px;border-radius:14px;background:linear-gradient(#ff6a55,#c4242a);box-shadow:0 3px 0 #0626,inset 0 1px 0 #ffffff80}
+html.ar-zafiro #arena .ar-tabs button:last-child{background:linear-gradient(#4cc76a,#1b7d38)}
+html.ar-zafiro #arena .ar-mov{border:1.5px solid #ffffffe0;border-radius:14px;background:linear-gradient(90deg,color-mix(in srgb,var(--t) 62%,#000) 0 6px,#0000 6px),linear-gradient(180deg,color-mix(in srgb,var(--t) 82%,#fff),var(--t) 38%,color-mix(in srgb,var(--t) 68%,#000));box-shadow:0 3px 0 color-mix(in srgb,var(--t) 38%,#000),inset 0 1px 0 #ffffff90;transition:transform .08s}
+html.ar-zafiro #arena .ar-mov:active{transform:translateY(2px)}
+html.ar-zafiro #arena .ar-mov>b{-webkit-text-stroke:0;text-shadow:0 1px 1px #000a,0 0 4px #0009,0 0 2px #000a}
+html.ar-zafiro #arena .ar-mega{border-width:1.5px;border-radius:14px;background:linear-gradient(#ffffff40,#0000 50%),linear-gradient(100deg,#e0407f,#8a3ff0 45%,#2b7bff)}
+html.ar-zafiro #arena .ar-viendo .ar-cronica{--ink:#fff;--mut:#d6f1f5;color:#fff;border:0;border-radius:0;box-shadow:none;clip-path:polygon(0 0,16px 0,24px 7px,calc(100% - 24px) 7px,calc(100% - 16px) 0,100% 0,100% 100%,0 100%);padding:14px 12px 10px;background:linear-gradient(#ff9d86 0 10px,#0000 10px),linear-gradient(#1f7f8f,#1f5a94 60%,#1b4380);text-shadow:0 1px 2px #0a2440}
+html.ar-zafiro #arena .ar-viendo .ar-cronica h4{background:#123f6e;color:#cfeaff}
+html.ar-zafiro #arena .ar-viendo .ar-cronica .ar-l-cae{color:#ffd0c4}
+html.ar-zafiro #arena .ar-viendo>.ar-sec{border-width:1.5px;border-radius:14px;background:linear-gradient(#1f6fb8,#0f4684)}

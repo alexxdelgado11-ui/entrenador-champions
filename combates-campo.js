@@ -17,6 +17,9 @@ const CampoArena = (() => {
     atardecer: { nombre: 'Coliseo al atardecer', tinte: 'brightness(.95) sepia(.2) saturate(1.12)', luz: '255,186,120', sombra: [38, 0.46, 0.46] },
     pradera: { nombre: 'Campo abierto', tinte: 'brightness(1.02) saturate(1.04)', luz: '255,250,225', sombra: [30, 0.3, 0.42] },
     glaciar: { nombre: 'Pabellón glaciar', tinte: 'brightness(1) saturate(.94) hue-rotate(-4deg)', luz: '205,242,255', sombra: [-16, 0.3, 0.4] },
+    playa: { nombre: 'Playa', tinte: 'brightness(1.03) saturate(1.05)', luz: '255,246,214', sombra: [28, 0.32, 0.42] },
+    cueva: { nombre: 'Gruta de cristal', tinte: 'brightness(.93) saturate(.96) hue-rotate(4deg)', luz: '150,196,255', sombra: [-14, 0.3, 0.5] },
+    agua: { nombre: 'Lago subterráneo', tinte: 'brightness(.95) saturate(1.02) hue-rotate(4deg)', luz: '140,226,255', sombra: [-14, 0.28, 0.46] },
   }
   // El clima también cambia la luz.
   const TINTE_CLIMA = { sol: 'brightness(1.07) sepia(.08)', lluvia: 'brightness(.88) saturate(.9)', arena: 'brightness(.97) sepia(.24)', nieve: 'brightness(1.03) saturate(.86)', turbulencia: 'brightness(.93)' }

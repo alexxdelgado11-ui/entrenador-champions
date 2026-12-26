@@ -53,3 +53,4 @@ Reglas:
 - Copiar la postura del modelo de Switch no siempre mejora: los de `ORIGEN` (y los que llevan `sinClip`) conservan la suya. `TAL=1` los saca todos tal como vienen, para comparar.
 - **El color va siempre después de `modelos.mjs`**, porque rehacer un modelo le devuelve el color de su fuente. Primero se mide contra el dibujo oficial (`node combates/colores-3d.mjs medida.json oficial=carpeta nombre…`) y luego se corrige (`node scripts/combate3d/colores.mjs medida.json nombre…`). Los que el emparejado no acierta van a mano en `PARES`.
 - Los modelos son de Nintendo, Creatures y GAME FREAK. La licencia que ponga quien los subió no cambia eso.
+- En los golpes con contacto, Battle Revolution pone la cámara tras el hombro de quien ataca y corta de plano; en Zafiro Alfa quien ataca llega de costado (`m.flanco`). Los fondos 2D de playa, cueva y agua (`combates-fondos`) salen de los decorados 3D de Zafiro.

@@ -26,3 +26,17 @@ html.ar-grande.ar-zafiro #arena .ar-viendo .ar-cronica section:last-child p:last
 html.ar-grande.ar-zafiro #arena .ar-viendo>button{background:linear-gradient(180deg,#ffffff52 0 46%,#0000 47%),#12508f;border:2px solid #fff}
 html.ar-grande.ar-zafiro #arena :is(.ar-fin,.ar-rep-m){background:linear-gradient(#1c6fb4f2,#0b3468f2);border:2.5px solid #d6ecff}
 @media(max-height:760px){html.ar-grande.ar-zafiro #arena .ar-movs .ar-mov{min-height:92px}html.ar-grande.ar-zafiro #arena .ar-viendo .ar-cronica{height:104px}}
+/* ==== Como el original: la caja de texto cruza la pantalla por abajo ==== */
+html.ar-grande.ar-zafiro #arena :is(.ar-huds,.ar-huds-r) .ar-placa-caja{height:72px;border-radius:0;clip-path:polygon(20px 0,100% 0,calc(100% - 20px) 100%,0 100%);background:linear-gradient(0deg,var(--lado) 0 4px,#0000 4px),linear-gradient(100deg,#05070d,#141c2e 62%,color-mix(in srgb,var(--lado) 34%,#0c1220))}
+html.ar-grande.ar-zafiro #arena .ar-placa-cab{left:28px;right:14px;top:3px}html.ar-grande.ar-zafiro #arena .ar-placa-cab b{font-size:20px;-webkit-text-stroke-width:0}
+html.ar-grande.ar-zafiro #arena .ar-placa-caja::before{left:19px;right:22px;top:31px;height:16px;line-height:16px;padding-left:10px;box-shadow:0 0 0 1.5px #0a0c12}
+html.ar-grande.ar-zafiro #arena .ar-vida{left:50px;right:31px;top:34px;height:10px}
+html.ar-grande.ar-zafiro #arena .ar-ps{right:32px;bottom:3px;font-size:18px;-webkit-text-stroke-width:0}
+html.ar-grande.ar-zafiro #arena .ar-huds .ar-placa-pie{padding-left:18px;margin-top:-24px}
+html.ar-grande.ar-zafiro #arena .ar-mando:not(.ar-viendo){background:var(--glifo) 50% 50%/420px 260px,radial-gradient(120% 90% at 50% 0,#2f8fd0,#0000 70%),linear-gradient(#145a9cf5,#072c5cf5);border:1.5px solid #bfe4ff;border-radius:18px;box-shadow:0 10px 26px #0008,inset 0 1px 0 #ffffff66}
+html.ar-grande.ar-zafiro #arena .ar-bajo:has(.ar-viendo){left:0;bottom:0;width:100%;transform:none}
+html.ar-grande.ar-zafiro #arena .ar-viendo{position:relative;display:block;height:auto;min-height:0}
+html.ar-grande.ar-zafiro #arena .ar-viendo .ar-cronica h4{display:none}
+html.ar-grande.ar-zafiro #arena .ar-viendo .ar-cronica{height:138px;border:0;border-radius:0;padding:22px max(24px,calc(50vw - 540px)) 12px;clip-path:polygon(0 0,max(16px,calc(50vw - 640px)) 0,max(34px,calc(50vw - 622px)) 12px,min(calc(100% - 34px),calc(50vw + 622px)) 12px,min(calc(100% - 16px),calc(50vw + 640px)) 0,100% 0,100% 100%,0 100%);background:linear-gradient(#ff9d86 0 16px,#0000 16px),linear-gradient(#1f7f8ff0,#1f5a94f0 60%,#1b4380f5)}
+html.ar-grande.ar-zafiro #arena .ar-viendo>button{position:absolute;right:max(24px,calc(50vw - 540px));bottom:16px;border:1.5px solid #cfeaff;background:linear-gradient(#1f6fb8,#0f4684)}
+@media(max-height:760px){html.ar-grande.ar-zafiro #arena .ar-viendo .ar-cronica{height:118px}}

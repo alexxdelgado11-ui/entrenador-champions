@@ -57,13 +57,7 @@ html.ar-grande.ar-revo #arena .ar-tabs button[aria-pressed=false]{filter:saturat
 html.ar-grande.ar-revo #arena .ar-mando .ar-mega{position:absolute;right:0;bottom:0;width:180px;height:58px;min-height:0;justify-content:flex-start;padding:4px 10px;background:linear-gradient(180deg,#ffffff6b 0,#ffffff1f 48%,#0000 49%),linear-gradient(100deg,#d0427f,#7a3ff0 50%,#2b7bff)}
 html.ar-grande.ar-revo #arena .ar-mega small{color:#fff;font-size:11px}html.ar-grande.ar-revo #arena .ar-mega b{font-size:14px}
 html.ar-grande.ar-revo #arena .ar-mega[aria-pressed=true]{border-color:#ffe45c;box-shadow:0 0 0 2px #04102ecc,0 0 24px #ff8ae0}
-/* La cruz de ataques */
-html.ar-grande.ar-revo #arena .ar-movs{position:relative;display:grid;grid-template:repeat(3,72px)/minmax(0,1fr) 92px 230px 92px minmax(0,1fr);gap:0;height:auto}
-html.ar-grande.ar-revo #arena .ar-movs::before{content:"";grid-area:2/3;align-self:center;justify-self:center;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle,#0000 0 9px,#fff 9.5px 12px,#0000 12.5px),conic-gradient(from 45deg,#5fa8ff,#2f6fd8 90deg,#5fa8ff 180deg,#2f6fd8 270deg,#5fa8ff);border:3px solid #dcecff;box-shadow:0 0 0 2px #04102e,0 0 18px #6fb4ff}
-html.ar-grande.ar-revo #arena .ar-movs>:nth-child(1){grid-area:1/2/2/5}html.ar-grande.ar-revo #arena .ar-movs>:nth-child(2){grid-area:2/1/3/3}html.ar-grande.ar-revo #arena .ar-movs>:nth-child(3){grid-area:2/4/3/6}html.ar-grande.ar-revo #arena .ar-movs>:nth-child(4){grid-area:3/2/4/5}
-html.ar-grande.ar-revo #arena .ar-movs>:nth-child(2){margin-right:-60px}html.ar-grande.ar-revo #arena .ar-movs>:nth-child(3){margin-left:-60px}
-html.ar-grande.ar-revo #arena .ar-movs>:nth-child(odd){z-index:1}
-html.ar-grande.ar-revo #arena .ar-movs .ar-celda{padding:3px 4px}html.ar-grande.ar-revo #arena .ar-movs>:nth-child(1),html.ar-grande.ar-revo #arena .ar-movs>:nth-child(4){margin-inline:4px}
+
 html.ar-grande.ar-revo #arena .ar-movs .ar-mov{min-height:0;height:66px;grid-template:auto auto/30px minmax(0,1fr) auto;gap:1px 8px;padding:5px 14px;color:#fff;border:2.5px solid #eef5ff;border-radius:33px;background:linear-gradient(180deg,#ffffff85 0,#ffffff24 47%,#0000 48%),linear-gradient(180deg,color-mix(in srgb,var(--t) 88%,#fff),color-mix(in srgb,var(--t) 70%,#000));box-shadow:0 0 0 2px #04102ed9,0 5px 12px #0009;text-shadow:0 1px 2px #000c}
 html.ar-grande.ar-revo #arena .ar-mov-i{grid-row:1/3;width:32px;height:32px}
 html.ar-grande.ar-revo #arena .ar-mov>b{font-size:17px;font-weight:800;white-space:nowrap;-webkit-text-stroke:3px #0009;paint-order:stroke}
@@ -82,3 +76,44 @@ html.ar-grande.ar-revo #arena .ar-viendo>button,html.ar-grande.ar-revo #arena .a
 @media(max-width:1150px){html.ar-grande.ar-revo #arena .ar-mando:not(.ar-viendo,.ar-en-espera){grid-template-columns:170px minmax(0,1fr) 150px}html.ar-grande.ar-revo #arena .ar-mando .ar-mega{width:150px}html.ar-grande.ar-revo #arena .ar-movs{grid-template-columns:minmax(0,1fr) 60px 200px 60px minmax(0,1fr)}html.ar-grande.ar-revo #arena .ar-mov>b{font-size:15px}html.ar-grande.ar-revo #arena .ar-huds{width:290px}}
 @media(max-height:760px){html.ar-grande.ar-revo #arena .ar-movs{grid-template-rows:repeat(3,62px)}html.ar-grande.ar-revo #arena .ar-movs .ar-mov{height:58px;min-height:0}html.ar-grande.ar-revo #arena .ar-placa-caja{height:74px}html.ar-grande.ar-revo #arena .ar-placa-foto{width:79px;height:79px}html.ar-grande.ar-revo #arena .ar-vida{top:36px;height:12px}html.ar-grande.ar-revo #arena .ar-placa-cab{height:30px}html.ar-grande.ar-revo #arena .ar-ps{font-size:18px}}
 html.ar-grande.ar-revo #arena .ar-mando:not(.ar-viendo) .ar-sec{color:#fff;border:2.5px solid #c9defa;border-radius:12px;background:linear-gradient(180deg,#ffffff5c 0,#ffffff17 48%,#0000 49%),linear-gradient(90deg,#1d57b8,#0a2a78)}
+/* ==== Como el original, con acabado de ahora: placas oscuras de esquinas cortadas, ataques en 2×2 de cristal ahumado, naranja al elegir y texto en caja negra ==== */
+html.ar-grande.ar-revo #arena .ar-huds{width:min(24vw,340px);gap:7px}
+html.ar-grande.ar-revo #arena .ar-tramo{order:-1}
+html.ar-grande.ar-revo #arena .ar-placa-foto{display:none}
+html.ar-grande.ar-revo #arena :is(.ar-huds,.ar-huds-r) .ar-placa-caja{height:62px;border:0;border-radius:0;box-shadow:none;background:var(--canto);clip-path:polygon(0 0,100% 0,100% 62%,calc(100% - 20px) 100%,20px 100%,0 62%)}
+html.ar-grande.ar-revo #arena .ar-placa{filter:drop-shadow(0 3px 6px #000a);gap:3px}
+html.ar-grande.ar-revo #arena .ar-placa-caja::before{content:"";position:absolute;inset:2px;clip-path:polygon(0 0,100% 0,100% 62%,calc(100% - 19px) 100%,19px 100%,0 62%);background:linear-gradient(#ffffff2e,#0000 42%),linear-gradient(#17345cf5,#0a1730f8)}
+html.ar-grande.ar-revo #arena .ar-huds-r .ar-placa-caja::before{background:linear-gradient(#ffffff2e,#0000 42%),linear-gradient(#5c1622f5,#2a0810f8)}
+html.ar-grande.ar-revo #arena :is(.ar-huds,.ar-huds-r) .ar-placa-cab{left:14px;right:12px;top:2px;height:28px}
+html.ar-grande.ar-revo #arena .ar-placa-cab b{font-size:18px;color:#ffe9a6;letter-spacing:.02em;-webkit-text-stroke-width:0;text-shadow:0 1px 2px #000,0 0 3px #000}
+html.ar-grande.ar-revo #arena :is(.ar-huds,.ar-huds-r) .ar-vida{left:14px;right:14px;top:30px;height:11px;border-radius:2px;box-shadow:0 0 0 1.5px #05080f,0 0 0 2.5px #ffffff40}html.ar-grande.ar-revo #arena .ar-vida>*,html.ar-grande.ar-revo #arena .ar-vida::after{border-radius:2px}
+html.ar-grande.ar-revo #arena .ar-vida::after{inset:1px 1px 60%;background:linear-gradient(#ffffff90,#ffffff10)}
+html.ar-grande.ar-revo #arena .ar-vida>i{background:linear-gradient(#6dff4a,#1fd324 50%,#12a01c)}
+html.ar-grande.ar-revo #arena :is(.ar-huds,.ar-huds-r) .ar-ps{right:24px;bottom:0;font-size:15.5px;-webkit-text-stroke-width:0;text-shadow:0 1px 2px #000}
+html.ar-grande.ar-revo #arena .ar-huds .ar-placa-pie,html.ar-grande.ar-revo #arena .ar-huds-r .ar-placa-pie{justify-content:flex-start;margin-top:-22px;height:18px;min-height:0;padding:0 0 0 24px;width:calc(100% - 100px);box-sizing:border-box;position:relative;z-index:1;font-size:12px}
+html.ar-grande.ar-revo #arena .ar-placa.ar-ordena{filter:drop-shadow(0 0 1px #ff8a1f) drop-shadow(0 0 9px #ff8a1f)}html.ar-grande.ar-revo #arena .ar-placa.ar-ordena .ar-placa-caja{background:#ff9a3a;box-shadow:none}
+html.ar-grande.ar-revo #arena .ar-hud.ar-actua .ar-placa{filter:drop-shadow(0 0 9px #fff)}html.ar-grande.ar-revo #arena .ar-hud.ar-actua .ar-placa-caja{background:#fff;box-shadow:none}
+html.ar-grande.ar-revo #arena .ar-fuerzas,html.ar-grande.ar-revo #arena .ar-huds-r .ar-fuerzas{background:#05080fb8;border:1px solid #ffffff38;box-shadow:none}
+html.ar-grande.ar-revo #arena .ar-mando:not(.ar-viendo,.ar-en-espera){grid-template-columns:200px minmax(0,780px) 180px;justify-content:center}
+html.ar-grande.ar-revo #arena .ar-movs{display:grid;grid-template:auto repeat(2,78px)/repeat(2,minmax(0,1fr));gap:8px;height:auto}
+html.ar-grande.ar-revo #arena .ar-movs::before{content:attr(aria-label);grid-column:1/-1;justify-self:center;padding:3px 60px 4px;font-weight:700;font-size:17px;color:#fff;text-shadow:0 1px 3px #000;background:linear-gradient(90deg,#0000,#05080fd0 18% 82%,#0000)}
+html.ar-grande.ar-revo #arena .ar-movs .ar-celda{padding:0;margin:0}
+html.ar-grande.ar-revo #arena .ar-movs .ar-mov{height:78px;padding:8px 14px;border:2px solid #f2f5fb;border-radius:7px;background:linear-gradient(#ffffff59 0,#ffffff1a 34%,#0000 60%),linear-gradient(color-mix(in srgb,var(--t) 58%,#0a0f1cd0),color-mix(in srgb,var(--t) 34%,#05080fe0));box-shadow:0 4px 12px #0009,inset 0 0 0 1px #05080f80}
+html.ar-grande.ar-revo #arena .ar-mov>b{-webkit-text-stroke-width:0;font-size:18px;text-shadow:0 1px 3px #000,0 0 3px #000}
+html.ar-grande.ar-revo #arena .ar-mov-d i,html.ar-grande.ar-revo #arena .ar-mov-e .ar-ef{border-radius:4px}
+html.ar-grande.ar-revo #arena .ar-mov:is([aria-pressed=true],:focus-visible),html.ar-grande.ar-revo #arena .ar-mov:hover:not([aria-disabled=true]){border-color:#ff8a1f;box-shadow:0 0 0 1px #ff8a1f,0 0 18px #ff8a1fb0;filter:brightness(1.12)}
+html.ar-grande.ar-revo #arena :is(.ar-ord,.ar-tabs button,.ar-mega,.ar-banco,.ar-obj,.ar-viendo>button),html.ar-grande.ar-revo #arena .ar-mando:not(.ar-viendo) .ar-sec{border:2px solid #e6ecf7;border-radius:7px;background:linear-gradient(#ffffff4d 0,#ffffff14 36%,#0000 60%),linear-gradient(#24406ae0,#0b1730ea);box-shadow:0 4px 12px #0008}
+html.ar-grande.ar-revo #arena .ar-tabs button:first-child{background:linear-gradient(#ffffff4d 0,#ffffff14 36%,#0000 60%),linear-gradient(#9c2a2ae6,#4a0d12ee)}html.ar-grande.ar-revo #arena .ar-tabs button:last-child{background:linear-gradient(#ffffff4d 0,#ffffff14 36%,#0000 60%),linear-gradient(#23703ae6,#0c3318ee)}
+html.ar-grande.ar-revo #arena .ar-mando .ar-mega{background:linear-gradient(#ffffff5c 0,#ffffff1a 40%,#0000 62%),linear-gradient(100deg,#b0386e,#6432c8 50%,#2363d6)}
+html.ar-grande.ar-revo #arena :is(.ar-ord,.ar-tabs button,.ar-mega)[aria-pressed=true]{border-color:#ff8a1f;box-shadow:0 0 0 1px #ff8a1f,0 0 16px #ff8a1f99}
+html.ar-grande.ar-revo #arena .ar-viendo .ar-cronica{border:0;border-left:4px solid #ff8a1f;border-radius:3px;box-shadow:none;background:#05080fc9}
+html.ar-grande.ar-revo #arena .ar-cronica h4{background:#1d212e}html.ar-grande.ar-revo #arena .ar-viendo .ar-cronica h4{display:none}
+@media(max-height:760px){html.ar-grande.ar-revo #arena .ar-movs{grid-template-rows:auto repeat(2,64px)}html.ar-grande.ar-revo #arena .ar-movs .ar-mov{height:64px;padding-block:4px}html.ar-grande.ar-revo #arena :is(.ar-huds,.ar-huds-r) .ar-placa-caja{height:58px}html.ar-grande.ar-revo #arena .ar-ps{font-size:14px}}
+/* Arriba, el nombre y la potencia; debajo, lo eficaz que es y los PP */
+html.ar-grande.ar-revo #arena .ar-movs .ar-mov{grid-template:auto auto/32px minmax(0,1fr) auto auto;align-content:center}
+html.ar-grande.ar-revo #arena .ar-movs .ar-mov>b{grid-column:2;grid-row:1}
+html.ar-grande.ar-revo #arena .ar-movs .ar-mov .ar-mov-d{display:contents;line-height:0}
+html.ar-grande.ar-revo #arena .ar-movs .ar-mov-d>*{grid-column:3;grid-row:1;align-self:center;line-height:20px}html.ar-grande.ar-revo #arena .ar-movs .ar-mov-d>b{grid-column:4}html.ar-grande.ar-revo #arena .ar-movs .ar-mov-d>i{grid-column:3/5;grid-row:2;justify-self:end}
+html.ar-grande.ar-revo #arena .ar-movs .ar-mov .ar-mov-e{grid-column:2;grid-row:2}html.ar-grande.ar-revo #arena .ar-movs .ar-ef{flex:none}
+html.ar-grande.ar-revo #arena .ar-mando:not(:has(.ar-movs)) .ar-m-cuerpo{border:2px solid #e6ecf7;border-radius:7px;background:linear-gradient(#ffffff24,#0000 40%),#0a1428e6;box-shadow:0 8px 20px #0009}
+@media(max-width:1150px){html.ar-grande.ar-revo #arena .ar-mando:not(.ar-viendo,.ar-en-espera){grid-template-columns:150px minmax(0,1fr) 124px;gap:10px}html.ar-grande.ar-revo #arena .ar-mando .ar-mega{width:124px}html.ar-grande.ar-revo #arena .ar-movs{grid-template-columns:repeat(2,minmax(0,1fr))}html.ar-grande.ar-revo #arena .ar-movs .ar-mov{padding-inline:10px;grid-template-columns:28px minmax(0,1fr) auto auto;column-gap:6px}html.ar-grande.ar-revo #arena .ar-mov-i{width:28px;height:28px}html.ar-grande.ar-revo #arena .ar-condiciones{top:104px}}

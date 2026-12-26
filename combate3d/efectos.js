@@ -127,7 +127,7 @@ export class Efectos {
     else if (que === 'diente') { const t = une('diente', (g) => { for (let i = 0; i < 5; i++) { const h = [120, 170, 150, 170, 120][i]; g.beginPath(); g.moveTo(18 + i * 44, 60); g.lineTo(62 + i * 44, 60); g.lineTo(40 + i * 44, 60 + h); g.fill() } g.fillRect(18, 44, 220, 18) }); for (const y of [1, -1]) pinta(t, 1.7, 420, (s, k) => { const j = 1 - Math.min(1, k * 4) ** 2; s.position.copy(c); s.position.y += y * (0.32 + j * 0.75) * tam; s.scale.y *= y }) }
     else { // puño o choque: estallido de puntas
       const n = que === 'puno' ? 9 : 14, t = une('choque' + n, (g) => { g.translate(128, 128); g.beginPath(); for (let i = 0; i < n * 2; i++) { const a = (i / n) * Math.PI, r = i % 2 ? (n === 9 ? 52 : 74) : 122 - (i % 4) * 14; g.lineTo(Math.cos(a) * r, Math.sin(a) * r) } g.fill(); g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(0, 0, n === 9 ? 0 : 58, 0, 7); g.fill() })
-      const giro = al(0, 6); pinta(t, 2, 340, (s, k) => { pop(s, k); s.material.rotation = giro }); pinta(t, 1.2, 190, (s, k) => { pop(s, k); s.material.rotation = giro + 0.3 }, '#ffffff', 0.7)
+      const giro = al(0, 6), x = this.m.particula ? 0.62 : 1 /* en los planos cercanos taparía a los dos */; pinta(t, 2 * x, 340, (s, k) => { pop(s, k); s.material.rotation = giro }); pinta(t, 1.2 * x, 190, (s, k) => { pop(s, k); s.material.rotation = giro + 0.3 }, '#ffffff', 0.7)
     }
   }
   // Un tajo que sale volando hacia el rival.
