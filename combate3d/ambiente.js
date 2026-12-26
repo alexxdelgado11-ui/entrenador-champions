@@ -7,12 +7,21 @@ const CLIMA = {
   sol: { luz: 1.45, cielo: 1.05, color: '#ffdf9a', tine: '#fff0c8', bruma: '#ffe2a0', cerca: 0.95 },
   arena: { luz: 0.8, cielo: 0.95, color: '#ffd698', tine: '#cfa566', bruma: '#c79c60', cerca: 0.3 },
   nieve: { luz: 0.85, cielo: 1.1, color: '#dcefff', tine: '#b9cfe4', bruma: '#d5e6f4', cerca: 0.42 },
+  niebla: { luz: 0.76, cielo: 1.08, color: '#cfebff', tine: '#bbd7e5', bruma: '#bddded', cerca: 0.32 },
   turbulencia: { luz: 0.8, cielo: 1, color: '#b4ffe4', tine: '#6fb3ac', bruma: '#6aa9a4', cerca: 0.6 },
 }
 const TERRENO = { hierba: ['#4fe05a', '#d2ff8a'], eléctrico: ['#ffd91f', '#fffbc8'], psíquico: ['#ff4fc0', '#ffd2f4'], niebla: ['#ff9fe0', '#fff0fb'] }
 
 export function ambiente(m) {
   const { T, escena, q, sol, cielo } = m, V = (x, y, z) => new T.Vector3(x, y, z), casa = { sol: sol.intensity, cielo: cielo.intensity, color: sol.color.clone(), bruma: escena.fog?.color.clone(), near: escena.fog?.near, far: escena.fog?.far }, c = new T.Color(), blanco = new T.Color('#fff')
+  // Atenuar una sola vez cada golpe fuerte. El motor desvanece el resto.
+  let anterior = 0
+  m.adornos.push(() => {
+    if (m.temblor > anterior) m.temblor = m.temblor < 0.10 || m.quieto ? 0 : m.temblor * 0.32
+    anterior = m.temblor
+  })
+  m.vistaCampo = 0
+  let cambio = -10
   let clima = null, quiere = null, k = 0, terreno = null, quiereT = null, kt = 0, raro = false, kr = 0; const hechos = {}
 
   // Una nube de gotas, copos, granos o charcos que se repite sin fin en una caja.
@@ -33,9 +42,10 @@ gl_Position=projectionMatrix*mv;}`, fragmentShader: `uniform vec3 uC;uniform flo
   // Manto en el suelo (nieve, arena) que aparece poco a poco.
   const manto = (color, alfa) => { const o = new T.Mesh(new T.CircleGeometry(m.radioSuelo || 11.4, 48), new T.MeshLambertMaterial({ color, transparent: true, depthWrite: false, map: m.lienzo(256, 256, (g) => { g.clearRect(0, 0, 256, 256); for (let i = 0; i < 420; i++) { const x = al(0, 256), y = al(0, 256), r = al(6, 26), d = g.createRadialGradient(x, y, 0, x, y, r); d.addColorStop(0, '#ffffff66'); d.addColorStop(1, '#fff0'); g.fillStyle = d; g.fillRect(x - r, y - r, r * 2, r * 2) } }) })); o.rotation.x = -Math.PI / 2; o.position.y = 0.016; o.receiveShadow = true; escena.add(o); return (x) => { o.material.opacity = alfa * x; o.visible = x > 0.01 } }
   const HAZ = {
-    lluvia: () => [cae(1500, { vel: [-1.6, -15, 0.6], ancho: 0.022, alto: 0.85, color: '#dcebff', alfa: 0.62, forma: 'raya' }), cae(170, { vel: [0, 0, 0], ancho: 0.75, alto: 1, color: '#e2f0ff', alfa: 0.6, forma: 'charco' })],
+    lluvia: () => [cae(1500, { vel: [-1.6, -15, 0.6], ancho: 0.018, alto: 0.69, color: '#dcebff', alfa: 0.52, forma: 'raya' }), cae(170, { vel: [0, 0, 0], ancho: 0.75, alto: 1, color: '#e2f0ff', alfa: 0.6, forma: 'charco' })],
     nieve: () => [cae(1000, { vel: [-0.5, -1.5, 0.2], ancho: 0.1, alto: 0.1, color: '#ffffff', alfa: 0.95, forma: 'copo', vaiven: 0.35 }), manto('#f4faff', 0.9)],
     arena: () => [cae(1500, { vel: [-13, -0.7, 2], ancho: 0.03, alto: 0.75, color: '#f3d7a0', alfa: 0.6, forma: 'raya' }), cae(70, { vel: [-8, 0, 1], ancho: 2.6, alto: 2.6, color: '#dcb57a', alfa: 0.16, forma: 'copo', vaiven: 0.01 }), manto('#d9b072', 0.6)],
+    niebla: () => [cae(65, { vel: [0.8, -0.08, 0], ancho: 5, alto: 2, color: '#d7f0ff', alfa: 0.11, forma: 'copo', vaiven: 0.25 })],
     turbulencia: () => [cae(800, { vel: [-15, 1.2, -5], ancho: 0.035, alto: 1.7, color: '#dcfff2', alfa: 0.45, forma: 'raya' })],
     // Rayos de sol que bajan del cielo, un disco muy vivo y motas doradas.
     sol: () => {
@@ -56,7 +66,9 @@ gl_Position=projectionMatrix*mv;}`, fragmentShader: `uniform vec3 uC;uniform flo
   const campo = (n) => suelo[n] ||= (() => {
     const [c1, c2] = TERRENO[n], g = new T.Group(), brilla = n !== 'niebla' && n !== 'hierba'
     const fondo = new T.Mesh(new T.CircleGeometry(R, 56), new T.MeshBasicMaterial({ color: c1, transparent: true, depthWrite: false, map: m.lienzo(128, 128, (x) => { const r = x.createRadialGradient(64, 64, 4, 64, 64, 63); r.addColorStop(0, '#fff4'); r.addColorStop(0.75, '#ffff'); r.addColorStop(1, '#fff0'); x.fillStyle = r; x.fillRect(0, 0, 128, 128) }) })), dibujo = new T.Mesh(fondo.geometry, new T.MeshBasicMaterial({ transparent: true, depthWrite: false, map: m.lienzo(512, 512, DIBUJO[n]), ...(brilla && m.particula ? { blending: T.AdditiveBlending } : {}) }))
-    for (const [o, y] of [[fondo, 0.02], [dibujo, 0.03]]) { o.rotation.x = -Math.PI / 2; o.position.y = y; g.add(o) }
+    // Orla fina para leer el límite incluso sobre el hielo.
+    const orla = new T.Mesh(new T.RingGeometry(R - 0.09, R, 96), new T.MeshBasicMaterial({ color: c2, transparent: true, depthWrite: false }))
+    for (const [o, y] of [[fondo, 0.04], [dibujo, 0.046], [orla, 0.05]]) { o.rotation.x = -Math.PI / 2; o.position.y = y; g.add(o) }
     let matas = null, nubes = []
     if (n === 'hierba') { // brotes que crecen al ponerse el campo
       const v = []; for (let i = 0; i < 5; i++) { const x = (i - 2) * 0.05; v.push(x - 0.022, 0, 0, x + 0.022, 0, 0, x * 2.4, 0.26 + 0.09 * (i % 2), 0.02 * i) } const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(new Float32Array(v), 3)); geo.setAttribute('normal', new T.BufferAttribute(new Float32Array(v.length).map((_, i) => +(i % 3 === 1)), 3))
@@ -65,7 +77,8 @@ gl_Position=projectionMatrix*mv;}`, fragmentShader: `uniform vec3 uC;uniform flo
     if (n === 'niebla') { const map = m.lienzo(128, 128, (x) => { const r = x.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, '#ffffffc0'); r.addColorStop(0.5, '#ffe6f860'); r.addColorStop(1, '#fff0'); x.fillStyle = r; x.fillRect(0, 0, 128, 128) }); nubes = [...Array(Math.round(9 + 11 * q.adorno))].map((_, i) => { const s = new T.Sprite(new T.SpriteMaterial({ map, color: i % 3 ? '#ffe4f6' : '#ffb8e8', transparent: true, depthWrite: false })); s.userData = { a: al(0, 6.3), r: al(1.5, R), v: al(0.03, 0.09), y: al(0.25, 0.7) }; s.scale.set(al(3, 5), al(1, 1.8), 1); g.add(s); return s }) }
     escena.add(g); let t0 = 0
     return (x, t, dt) => {
-      g.visible = x > 0.01; if (!g.visible) return; const l = 0.8 + 0.2 * Math.sin(t * (n === 'eléctrico' ? 7 : 1.6)); fondo.material.opacity = x * { hierba: 0.32, eléctrico: 0.4, psíquico: 0.42, niebla: 0.45 }[n] * l; dibujo.material.opacity = x * (n === 'hierba' ? 0.9 : l); g.scale.setScalar(0.25 + 0.75 * x)
+      g.visible = x > 0.01; if (!g.visible) return; const l = 0.8 + 0.2 * Math.sin(t * (n === 'eléctrico' ? 7 : 1.6)); fondo.material.opacity = x * { hierba: 0.32, eléctrico: 0.29, psíquico: 0.32, niebla: 0.34 }[n] * l; dibujo.material.opacity = x * (n === 'hierba' ? 0.9 : l); g.scale.setScalar(0.25 + 0.75 * x)
+      orla.material.opacity = x * (0.25 + 0.48 * l)
       if (n === 'psíquico') dibujo.rotation.z = t * 0.16; if (matas) matas.scale.y = Math.max(0.01, x)
       nubes.forEach((s) => { const u = s.userData; u.a += u.v * dt * 0.001; s.position.set(Math.cos(u.a) * u.r, u.y, Math.sin(u.a) * u.r); s.material.opacity = 0.42 * x })
       if ((t0 += dt) < 210 / q.partes || m.reloj.salta) return; t0 = 0; const a = al(0, 6.3), r = al(1, R * 0.85), p = V(Math.cos(a) * r, 0.1, Math.sin(a) * r)
@@ -84,13 +97,21 @@ gl_Position=projectionMatrix*mv;}`, fragmentShader: `uniform vec3 uC;uniform flo
     if (terreno !== quiereT && kt <= 0) terreno = quiereT; kt = va(kt, terreno && terreno === quiereT); kr = va(kr, raro)
     const C = CLIMA[clima], e = k * k * (3 - 2 * k); for (const n in hechos) if (n !== clima) hechos[n].forEach((f) => f(0, t))
     if (C) (hechos[clima] ||= HAZ[clima]()).forEach((f) => f(e, t))
+    const lluvia = clima === 'lluvia' ? e : 0
+    m.moja?.(lluvia)
+    m.vistaCampo = m.quieto ? 0 : Math.sin(Math.PI * Math.min(1, Math.max(0, t - cambio) / 1.5))
     const X = C || CLIMA.sol, y = C ? e : 0; sol.intensity = casa.sol * (1 + (X.luz - 1) * y); cielo.intensity = casa.cielo * (1 + (X.cielo - 1) * y); sol.color.copy(casa.color).lerp(c.set(X.color), 0.6 * y); m.fondo?.color.copy(blanco).lerp(c.set(X.tine), y)
     if (escena.fog) { escena.fog.color.copy(casa.bruma).lerp(c.set(X.bruma), 0.8 * y); escena.fog.near = casa.near * (1 + (X.cerca * 0.6 - 1) * y); escena.fog.far = casa.far * (1 + (X.cerca - 1) * y) }
     for (const n in suelo) if (n !== terreno) suelo[n](0, t, dt); if (terreno) campo(terreno)(kt * kt * (3 - 2 * kt), t, dt)
     if (raro || sala) haySala()(kr, t)
   })
-  m.clima = (n) => { quiere = CLIMA[n] ? n : null }
-  m.terreno = (n) => { n = TERRENO[n] ? n : null; if (n && n !== quiereT) { m.onda(V(0, 0, 0), TERRENO[n][0], 8, 1000, true); m.temblor = Math.max(m.temblor, 0.03) } quiereT = n }
+  m.clima = (n) => {
+    if (n === 'granizo') n = 'nieve'
+    n = CLIMA[n] ? n : null
+    if (n !== quiere) cambio = m.tiempo.value
+    quiere = n
+  }
+  m.terreno = (n) => { n = TERRENO[n] ? n : null; if (n !== quiereT) cambio = m.tiempo.value; if (n && n !== quiereT) { m.onda(V(0, 0, 0), TERRENO[n][0], 8, 1000, true) } quiereT = n }
   m.espacio = (si) => { raro = !!si }
   m.despeja = () => { quiere = quiereT = null; raro = false }
 }

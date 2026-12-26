@@ -154,7 +154,7 @@ float mA=(1.-uMez)*smoothstep(.3,.6,pA.a)+.0001,mB=uMez*smoothstep(.3,.6,pB.a);f
       else this.dibujo.scale.set(this.talla * 1.15 * (1 - F.s * 0.5), this.talla * 1.15 * e, 1)
     }
     if (this.cartel) this.cartel.rotation.y = this.m.camara.rotation.y - this.grupo.rotation.y
-    this.contacto.material.opacity = 0.5 * lim(1 - this.grupo.position.y / 2.5, 0, 1) * this.cuerpo.scale.y
+    this.contacto.material.opacity = (this.m.q.sombra ? 0.57 : 0.67) * lim(1 - this.grupo.position.y / 2.5, 0, 1) * this.cuerpo.scale.y
     this.contacto.position.y = 0.015 - this.grupo.position.y
     for (const x of this.mats) { x.emissive.copy(this.tinte); x.emissiveIntensity = this.brillo * (this.m.destelloPiel || 1) }
     if (this.cartel) this.cartel.material.color.setScalar(1 + this.brillo * 3)
@@ -170,15 +170,15 @@ export class Mundo {
     this.pinta = new T.WebGLRenderer({ canvas: lienzo, antialias: calidad !== 'baja', powerPreference: 'high-performance' }); this.pinta.debug.checkShaderErrors = !!globalThis.PRUEBA3D // preguntarlo obliga a esperar a la gráfica
     this.pinta.shadowMap.enabled = !!this.q.sombra; this.pinta.shadowMap.type = T.PCFShadowMap
     this.escena = new T.Scene(); this.camara = new T.PerspectiveCamera(40, 1, 0.1, 260)
-    const tonos = new T.DataTexture(new Uint8Array([140, 205, 255, 255]), 4, 1, T.RedFormat); tonos.minFilter = tonos.magFilter = T.LinearFilter; tonos.needsUpdate = true
-    this.tex = { tonos, sombra: this.lienzo(64, 64, (g) => { const r = g.createRadialGradient(32, 32, 2, 32, 32, 31); r.addColorStop(0, '#000'); r.addColorStop(0.55, '#000a'); r.addColorStop(1, '#0000'); g.fillStyle = r; g.fillRect(0, 0, 64, 64) }) }
+    const tonos = new T.DataTexture(new Uint8Array([123, 194, 248, 255]), 4, 1, T.RedFormat); tonos.minFilter = tonos.magFilter = T.LinearFilter; tonos.needsUpdate = true
+    this.tex = { tonos, sombra: this.lienzo(64, 64, (g) => { const r = g.createRadialGradient(32, 32, 2, 32, 32, 31); r.addColorStop(0, '#000'); r.addColorStop(0.31, '#090925cf'); r.addColorStop(0.66, '#120f2844'); r.addColorStop(1, '#0000'); g.fillStyle = r; g.fillRect(0, 0, 64, 64) }) }
     this.geo = { plano: new T.PlaneGeometry(1, 1), aro: new T.RingGeometry(0.93, 1, 48), bola: new T.SphereGeometry(0.16, 14, 10) }
     this.matBorde = new T.MeshBasicMaterial({ color: oscuro ? '#120a24' : '#1d1530', side: T.BackSide })
     this.matBorde.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = position + normalize(normal) * .011;') }
     this.tiempo = { value: 0 }; this.emocion = { value: 0 }
     this.chispas = new Chispas(this); this.efectos = new Efectos(this); this.firmas = new Firmas(this); this.eje = new T.Vector3(0, 1, 0); this.temblor = 0; this.polvo = 'Polvo' /* lo que levantan los pies: la vista lo cambia si el suelo es otro, por ejemplo 'Agua' */; this.ojo = new T.Vector3(0, 3, 9); this.blanco = new T.Vector3()
     this.sol = new T.DirectionalLight('#fff', 2.5); this.cielo = new T.HemisphereLight('#fff', '#889', 1.7); this.escena.add(this.sol, this.sol.target, this.cielo)
-    if (this.q.sombra) { const s = this.sol; s.castShadow = true; s.shadow.mapSize.set(this.q.sombra, this.q.sombra); Object.assign(s.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 40 }); s.shadow.bias = -0.002; s.shadow.normalBias = 0.03 }
+    if (this.q.sombra) { const s = this.sol; s.castShadow = true; s.shadow.mapSize.set(this.q.sombra, this.q.sombra); Object.assign(s.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 40 }); s.shadow.radius = 1.6; s.shadow.bias = -0.0015; s.shadow.normalBias = 0.03 }
   }
   lienzo(w, h, fn, repite) { const { T } = this, c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d', { willReadFrequently: w <= 512 && h <= 256 /* los dibujos pequeños de los ataques, sin ir y volver de la gráfica: si no, da un tirón la primera vez */ }), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; if (repite) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(repite, repite) } return t }
   matFuego() {

@@ -17,9 +17,9 @@ float r3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
 vec3 gp=vL*vec3(150.,46.,150.);float cerca=clamp(1.2-length(fwidth(gp))*.7,0.,1.);
 if(cerca>0.){float hh=(r3(gp)+.5*r3(gp*2.1))*.0006*cerca;vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float d=dot(sx,r1);vec3 g=sign(d)*(dFdx(hh)*r1+dFdy(hh)*r2);normal=normalize(abs(d)*normal-g);}`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-float bo=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.6);totalEmissiveRadiance+=uRim*bo*(.45+.55*clamp(normal.y+.4,0.,1.))*(diffuseColor.rgb*.75+.12);`)
+float bo=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.1);totalEmissiveRadiance+=uRim*bo*(.34+.84*clamp(normal.y+.4,0.,1.))*(diffuseColor.rgb*.75+.12);`)
   }
-  return (v, dibujo) => { const n = new T.MeshStandardMaterial({ map: v.map, color: v.color, roughness: dibujo ? 0.95 : 0.62, metalness: 0, side: v.side, alphaTest: v.alphaTest }); n.onBeforeCompile = dibujo ? deDibujo : arregla; n.customProgramCacheKey = () => (dibujo ? 'dibujo' : 'piel'); return n }
+  return (v, dibujo) => { const n = new T.MeshStandardMaterial({ map: v.map, color: v.color, roughness: dibujo ? 0.95 : 0.71, metalness: 0, side: v.side, alphaTest: v.alphaTest }); n.onBeforeCompile = dibujo ? deDibujo : arregla; n.customProgramCacheKey = () => (dibujo ? 'dibujo' : 'piel'); return n }
 }
 
 // ---- Reflejo: se dibuja la escena desde el otro lado del suelo y se mezcla con él ----
@@ -29,11 +29,12 @@ export function reflejo(T, m, suelo, { fuerza, base, oculta = [], res }) {
     Object.assign(s.uniforms, uR)
     s.vertexShader = 'uniform mat4 uM;varying vec4 vR;varying vec3 vW;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvec4 wp=modelMatrix*vec4(transformed,1.);vW=wp.xyz;vR=uM*wp;')
     s.fragmentShader = 'uniform sampler2D tRef;uniform float uF,uB;varying vec4 vR;varying vec3 vW;\n' + s.fragmentShader.replace('#include <opaque_fragment>', `
-vec2 q=vR.xy/vR.w;vec3 re=vec3(0.);float dv=length(cameraPosition-vW),sp=.005+.03/dv;for(int i=0;i<18;i++){float an=float(i)*2.4,ra=sqrt((float(i)+.5)/18.);re+=min(texture2D(tRef,q+vec2(cos(an),sin(an)*1.8)*ra*sp).rgb,vec3(4.));}re/=18.;
+vec2 q=vR.xy/vR.w;vec3 re=vec3(0.);float dv=length(cameraPosition-vW),sp=.0035+.023/dv;for(int i=0;i<12;i++){float an=float(i)*2.4,ra=sqrt((float(i)+.5)/12.);re+=min(texture2D(tRef,q+vec2(cos(an),sin(an)*1.8)*ra*sp).rgb,vec3(4.));}re/=12.;
 float co=clamp(normalize(cameraPosition-vW).y,0.,1.);outgoingLight+=re*(uB+uF*pow(1.-co,2.5));
 #include <opaque_fragment>`)
   }
   return {
+    lluvia(k) { uR.uB.value = base + k * 0.065; uR.uF.value = fuerza + k * 0.15 },
     mide: (w, h) => rt.setSize(Math.round(w * res), Math.round(h * res)),
     pinta() {
       const c = m.camara; cam.fov = c.fov; cam.aspect = c.aspect; cam.near = c.near; cam.far = c.far; cam.updateProjectionMatrix()
@@ -59,7 +60,7 @@ void main(){vec3 c=texture2D(t,v).rgb;c+=k*(texture2D(b0,v).rgb*.5+texture2D(b1,
   const pasa = (material, rt) => { hoja.material = material; m.pinta.setRenderTarget(rt); m.pinta.render(casa, cam) }
   return {
     fin,
-    mide(w, h) { const r = m.pinta.getPixelRatio(); w = Math.round(w * r); h = Math.round(h * r); escena.setSize(w, h); B.forEach((p, i) => p.forEach((x) => x.setSize(Math.max(2, w >> (i + 1)), Math.max(2, h >> (i + 1))))) },
+    mide(w, h) { const r = m.pinta.getPixelRatio(); w = Math.round(w * r); h = Math.round(h * r); escena.setSize(w, h); B.forEach((p, i) => p.forEach((x) => x.setSize(Math.max(2, w >> (i + 2)), Math.max(2, h >> (i + 2))))) },
     pinta() {
       m.pinta.setRenderTarget(escena); m.pinta.clear(); m.pinta.render(m.escena, m.camara)
       let de = escena
@@ -140,7 +141,7 @@ export function publico(T, m, sitios, { ropa, luz, borde }) {
   const geo = new T.PlaneGeometry(0.62, 1.24); geo.translate(0, 0.62, 0); geo.setAttribute('aC', new T.InstancedBufferAttribute(new Float32Array(sitios.length).map(() => (Math.random() * COL) | 0), 1))
   const mat = new T.MeshBasicMaterial({ map: atlas, alphaTest: 0.5, side: T.DoubleSide }), uE = m.emocion, uT = m.tiempo
   mat.onBeforeCompile = (s) => { Object.assign(s.uniforms, { uT, uE }); s.vertexShader = 'attribute float aC;uniform float uT,uE;\n' + s.vertexShader.replace('#include <uv_vertex>', `#include <uv_vertex>
-float fa=fract(sin(dot(instanceMatrix[3].xz,vec2(12.9,78.2)))*43758.5);float al=step(.72-.65*min(uE,1.),fract(fa*7.+uT*(.12+.1*fa)));vMapUv=vec2((uv.x+aC)/${COL}.,(uv.y+1.-al)/2.);`).replace('#include <begin_vertex>', 'vec3 transformed=position;transformed.y+=(.02+.2*uE)*abs(sin(uT*(2.5+4.*uE)+fa*20.));') }
+float fa=fract(sin(dot(instanceMatrix[3].xz,vec2(12.9,78.2)))*43758.5);float al=step(.72-.65*min(uE,1.),fract(fa*7.+uT*(.12+.1*fa)));vMapUv=vec2((uv.x+aC)/${COL}.,(uv.y+1.-al)/2.);`).replace('#include <begin_vertex>', 'vec3 transformed=position;transformed.x+=.048*sin(1.7*uT+fa*28.)*uv.y;transformed.y+=(.02+.16*uE)*abs(sin(uT*(2.5+4.*uE)+fa*20.));') }
   const x = new T.InstancedMesh(geo, mat, sitios.length), o = new T.Object3D(), c = new T.Color()
   sitios.forEach(([a, r, y, e], i) => { o.position.set(Math.sin(a) * r, y, Math.cos(a) * r); o.rotation.y = a + Math.PI; o.scale.set(Math.random() < 0.5 ? -e : e, e, e); o.updateMatrix(); x.setMatrixAt(i, o.matrix); x.setColorAt(i, c.set(Array.isArray(luz) ? luz[(((a / 6.2832) * luz.length) | 0) % luz.length] : luz).multiplyScalar(al(0.55, 0.98) * (1.08 - (y / 9) * 0.45))) })
   x.frustumCulled = false; m.escena.add(x)

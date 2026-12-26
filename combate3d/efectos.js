@@ -107,6 +107,19 @@ export class Efectos {
   marca(que, p, color, tam = 1) {
     const { T, camara } = this.m, c = p.clone().add(camara.position.clone().sub(p).normalize().multiplyScalar(0.6)), une = (n, fn) => this.dibuja(n, 256, 256, (g) => { g.fillStyle = g.strokeStyle = '#fff'; fn(g) })
     const pinta = (map, e, ms, fn, col = color, x = 1.15) => { const s = new T.Sprite(new T.SpriteMaterial({ map, color: col, transparent: true, depthWrite: false, depthTest: false, fog: false })); this.luz(s.material, x); s.position.copy(c); s.renderOrder = 5; this.pon(s, ms, (k) => { s.scale.setScalar(e * tam); s.material.opacity = 1 - Math.max(0, (k - 0.45) / 0.55); fn?.(s, k) }, true); return s }
+    // Destellos radiales finos. Comparten textura entre impactos y se apagan antes de la marca.
+    if (this.m.q.partes > 0.4 && !this.m.quieto) {
+      const rayos = une('radiales', (g) => {
+        g.translate(128, 128)
+        const d = g.createRadialGradient(0, 0, 24, 0, 0, 126)
+        d.addColorStop(0, '#fff0'); d.addColorStop(0.4, '#ffff'); d.addColorStop(1, '#fff0')
+        g.fillStyle = d
+        for (let i = 0; i < 13; i++) {
+          g.rotate(2.4); g.beginPath(); g.moveTo(20, 0); g.lineTo(72, 2 + i % 3); g.lineTo(126 - i % 4 * 10, 0); g.fill()
+        }
+      })
+      pinta(rayos, 3.4, 225, (s, k) => { s.scale.multiplyScalar(0.55 + k); s.material.rotation = k * 0.12 }, color, 0.6)
+    }
     const zarpa = (g, x, w) => { g.beginPath(); g.moveTo(x + 70, 12); g.quadraticCurveTo(x + 40 + w, 130, x - 40, 246); g.quadraticCurveTo(x + 18, 130, x + 70, 12); g.fill() }
     const pop = (s, k) => s.scale.multiplyScalar(0.55 + 0.45 * Math.min(1, k * 5))
     if (que === 'garra') { const t = une('garra', (g) => [48, 112, 176].forEach((x) => zarpa(g, x, 26))); pinta(t, 2.5, 380, pop); pinta(t, 1.7, 200, pop, '#ffffff', 0.5) }
@@ -130,7 +143,11 @@ export class Efectos {
   }
   // Bola de energía que se carga y luego viaja. sitio() devuelve dónde está en cada momento.
   orbe(tipo, ms, tam, sitio) {
-    const { T } = this.m, [c1, c2] = TIPOS[tipo] || TIPOS.Normal, osc = OSCUROS.has(tipo), map = this.dibuja('orbe' + tipo, 128, 128, (g) => { const r = g.createRadialGradient(64, 64, 2, 64, 64, 62); for (const [k, c] of osc ? [[0, '#0d0518'], [0.42, '#241040'], [0.58, c1], [0.72, c2 + 'cc'], [1, c1 + '00']] : [[0, '#fff'], [0.3, c2], [0.55, c1], [0.72, c1 + '88'], [1, c1 + '00']]) r.addColorStop(k, c); g.fillStyle = r; g.fillRect(0, 0, 128, 128) })
+    const { T } = this.m, [c1, c2] = TIPOS[tipo] || TIPOS.Normal, osc = OSCUROS.has(tipo), map = this.dibuja('orbe' + tipo, 128, 128, (g) => { const r = g.createRadialGradient(64, 64, 2, 64, 64, 62); for (const [k, c] of osc ? [[0, '#0d0518'], [0.42, '#241040'], [0.58, c1], [0.72, c2 + 'cc'], [1, c1 + '00']] : [[0, '#fff'], [0.3, c2], [0.55, c1], [0.72, c1 + '88'], [1, c1 + '00']]) r.addColorStop(k, c); g.fillStyle = r; g.fillRect(0, 0, 128, 128)
+      g.strokeStyle = c2 + 'ba'; g.lineWidth = 2
+      for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(64, 64, 37 + i * 5, i * 2, i * 2 + 1.3); g.stroke() }
+      g.fillStyle = '#ffffffbe'; g.beginPath(); g.ellipse(49, 44, 9, 4, -0.56, 0, 7); g.fill()
+    })
     const s = new T.Sprite(new T.SpriteMaterial({ map, transparent: true, depthWrite: false, fog: false })); if (!osc) this.luz(s.material, 0.9); s.renderOrder = 4
     this.pon(s, ms, (k, t = 0) => { const [p, e = 1] = sitio(k); s.position.copy(p); s.scale.setScalar(tam * e * (1 + 0.08 * Math.sin(t * 0.05))); if (Math.random() < 0.5 * this.m.q.partes + 0.15) this.m.chispas.una(tipo, p.clone(), new T.Vector3(al(-0.5, 0.5), al(-0.3, 0.6), al(-0.5, 0.5)), { ms: 380, tam: tam * 0.3, giro: 3 }) }, true)
   }

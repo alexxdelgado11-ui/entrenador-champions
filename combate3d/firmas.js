@@ -30,10 +30,10 @@ export class Firmas {
   // Materia que corre: el borde ondula y se repite sin costura.
   flujo(tipo) {
     const [c1, c2] = this.col(tipo), osc = tipo === 'Fantasma' || tipo === 'Siniestro', t = this.E.dibuja('flujo' + tipo, 256, 64, (g) => {
-      for (let x = 0; x < 256; x += 4) {
+      for (let x = 0; x < 256; x += 2) {
         const u = (x / 256) * TAU, r = 21 + 5 * Math.sin(u * 2) + 3.500 * Math.sin(u * 5 + 1) + 2 * Math.sin(u * 11 + 2), y = 32 + 3 * Math.sin(u * 3 + 0.6), q = g.createLinearGradient(0, y - r, 0, y + r), n = 0.42 + 0.05 * Math.sin(u * 7)
         for (const [k, c] of [[0, c1 + '00'], [0.16, c1 + 'cc'], [0.3, c1], [n, c2], [0.5, osc ? '#1c0c30' : '#ffffff'], [1 - n, c2], [0.7, c1], [0.84, c1 + 'cc'], [1, c1 + '00']]) q.addColorStop(k, c)
-        g.fillStyle = q; g.fillRect(x, 0, 4, 64)
+        g.fillStyle = q; g.fillRect(x, 0, 2, 64)
       }
     }); t.wrapS = this.m.T.RepeatWrapping; return t
   }
@@ -43,9 +43,9 @@ export class Firmas {
   // Llamas, agua, veneno, barro…: sale fino de la boca y se abre hasta cubrir al otro.
   chorro(tipo, de, a, { ms = 900, ancho = 0.75, sale = 0.32, n = 24 } = {}) {
     const eje = a.clone().sub(de), arr = tipo === 'Fuego' ? 0.35 : tipo === 'Agua' ? -0.1 : 0
-    for (const [f, e, al1, fase] of [[1, 1, 0.9, 0], [0.55, 1.5, 1, 1.7]]) this.tira(this.flujo(tipo), { ms, alfa: al1, luz: 0.62, apaga: 0.8 }, (k, t, x, p) => {
-      const fin = Math.min(1, k / sale), ini = k > 0.7 ? ((k - 0.7) / 0.3) * 0.75 : 0, y = ini + (fin - ini) * x; p.copy(de).addScaledVector(eje, y); p.y += Math.sin(y * 8 - t * 0.018 + fase) * 0.09 * y + arr * y * y * 0.6; p.x += Math.cos(y * 7 - t * 0.015 + fase) * 0.06 * y
-      return [ancho * f * (0.16 + 0.84 * y) * Math.min(1, (1 - x) * 5 + 0.35), y * 1.8 - t * 0.0042 * e]
+    for (const [f, e, al1, fase] of [[1, 1, 0.9, 0], [0.43, 1.5, 0.82, 1.7]]) this.tira(this.flujo(tipo), { ms, alfa: al1, luz: fase ? 0.48 : 0, apaga: 0.8 }, (k, t, x, p) => {
+      const fin = Math.min(1, k / sale), ini = k > 0.7 ? ((k - 0.7) / 0.3) * 0.75 : 0, y = ini + (fin - ini) * x; p.copy(de).addScaledVector(eje, y); p.y += Math.sin(y * 8 - t * 0.018 + fase) * 0.12 * y + arr * y * y * 0.6; p.x += Math.cos(y * 7 - t * 0.015 + fase) * 0.06 * y
+      return [ancho * f * (0.18 + 0.82 * y + 0.07 * Math.sin(y * 19 - t * 0.024)) * Math.min(1, (1 - x) * 5 + 0.35), y * 1.8 - t * 0.0042 * e]
     })
     const { reloj, q } = this.m, V = this.v(0, 0, 0); for (let i = 0; i < Math.max(6, n * q.partes); i++) this.luego((i * ms * 0.6) / (n * q.partes), () => { const f = a.clone().add(this.v(al(-0.4, 0.4), al(-0.4, 0.4), al(-0.4, 0.4))); this.C.una(tipo, de, V.copy(f.sub(de)).divideScalar(0.4), { ms: 420, tam: al(0.22, 0.36) * (ancho + 0.3), crece: 1.7, giro: 2, alfa: 0.9 }) })
   }
