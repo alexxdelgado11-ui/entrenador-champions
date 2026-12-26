@@ -12,6 +12,8 @@ const arg = (k) => process.argv.find((x) => x.startsWith('--' + k + '='))?.slice
 const MED = JSON.parse(readFileSync(medida, 'utf8')), indice = JSON.parse(readFileSync(MOD + 'modelos.json', 'utf8')), destino = existsSync(SAL + 'modelos.json') ? JSON.parse(readFileSync(SAL + 'modelos.json', 'utf8')) : {}
 // Aquí el emparejado se equivoca y su color de origen es mejor. Ni esto ni los pares a mano valen para los modelos propios, que ya traen los colores del juego.
 const IGUAL = new Set('Bellibolt Lucario-Mega-Z Chesnaught-Mega Glimmora Greninja-Mega Vivillon'.split(' '))
+// Propios que se quedan con el color del juego: el humo del dibujo de uno le volvía beige el metal, y al otro le apagaba el azul.
+const JUEGO = new Set('Heatran-Mega Metagross-Mega'.split(' '))
 // Rotom con electrodoméstico: la fuente los trae rosas y son naranjas.
 const ROTOM = [[[254, 71, 116], [250, 128, 54]], [[235, 60, 100], [240, 112, 44]], [[213, 86, 116], [230, 104, 46]], [[251, 184, 176], [255, 214, 170]], [[221, 156, 167], [250, 190, 140]]]
 // A mano, cuando la fuente trae otra variante: [de, a] en RGB.
@@ -49,7 +51,7 @@ const cambia = (T, r, g, b) => { const v = [r, g, b].map((x) => Math.max(0, Math
 if (medida) {
   await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready]); const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder }); let n = 0
   for (const nom of ped.length ? ped : Object.keys(MED)) {
-    const m = MED[nom], x = indice[nom], propio = x?.fuente?.startsWith('propio/'); if (!m || !x || x.figura || (!propio && IGUAL.has(nom)) || (x.color && MOD === SAL)) continue
+    const m = MED[nom], x = indice[nom], propio = x?.fuente?.startsWith('propio/'); if (!m || !x || x.figura || (!propio && IGUAL.has(nom)) || (propio && JUEGO.has(nom)) || (x.color && MOD === SAL)) continue
     const { P, antes, queda } = pares(m, propio ? null : PARES[nom]); if (queda !== null && (antes < 5 || antes - queda < 1.2)) continue
     const doc = await io.read(MOD + x.archivo), T = tabla(P), srgb = (v) => 255 * (v > 0.0031308 ? 1.055 * v ** (1 / 2.4) - 0.055 : 12.92 * v)
     for (const t of doc.getRoot().listTextures()) { const { data: d, info } = await sharp(t.getImage()).ensureAlpha().raw().toBuffer({ resolveWithObject: true }); for (let i = 0; i < d.length; i += 4) { const c = cambia(T, d[i], d[i + 1], d[i + 2]); d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2] } t.setImage(new Uint8Array(await sharp(d, { raw: { width: info.width, height: info.height, channels: 4 } }).webp({ quality: 80 }).toBuffer())).setMimeType('image/webp') }
