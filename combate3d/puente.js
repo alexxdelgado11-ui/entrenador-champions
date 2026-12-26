@@ -9,11 +9,12 @@ import { CONTACTO, estilo as gestoDe } from './ataques.js'
 const BASE = new URL('.', import.meta.url).href, PUESTOS = ['p0', 'p1', 'r0', 'r1'], CLAVE = 'ec-3d-calidad-'
 const PC = !matchMedia('(max-width:759px),(pointer:coarse) and (hover:none) and (max-height:560px)').matches, LIMITE = (PC ? 80 : 40) * 1048576
 // Los dos juegos que se pueden elegir. Cada uno trae su campo, su cámara y sus tarjetas, y vale igual en móvil y en ordenador. Solo se descarga el elegido.
-// sitios: qué lugar toca con cada estadio de la pantalla de Combates.
+// sitios: qué lugar toca con cada estadio de la pantalla de Combates. suple: con cuál se queda mientras la vista no tenga ese decorado (LUGARES).
 const ESTILOS = {
-  zafiro: { js: './movil.js', css: ['movil-tarjetas.css', ...(PC ? ['zafiro-pc.css'] : [])], sitios: { arena: 'pradera', final: 'liga', carmesi: 'canon', atardecer: 'otono', pradera: 'bosque', glaciar: 'nieve' }, otro: 'bosque' },
+  zafiro: { js: './movil.js', css: ['movil-tarjetas.css', ...(PC ? ['zafiro-pc.css'] : [])], sitios: { arena: 'pradera', final: 'liga', carmesi: 'canon', atardecer: 'otono', pradera: 'bosque', glaciar: 'nieve', playa: 'playa', cueva: 'cueva', agua: 'agua' }, suple: { playa: 'pradera', cueva: 'canon', agua: 'pradera' }, otro: 'bosque' },
   revolution: { js: './pc.js', css: [PC ? 'pc-tarjetas.css' : 'revo-movil.css'], sitios: { glaciar: 'planeta', carmesi: 'planeta', atardecer: 'piedra', pradera: 'piedra' }, otro: 'neon' },
 }
+const lugar = (E, campo, estadio) => { const l = E.sitios[estadio] || E.otro; return campo.LUGARES && !campo.LUGARES[l] ? E.suple?.[l] || E.otro : l }
 const CHISPA = { quemadura: 'Fuego', veneno: 'Veneno', tóxico: 'Veneno', parálisis: 'Eléctrico', congelación: 'Hielo', sueño: 'Psíquico' }
 const guarda = { leer: (e) => { try { return localStorage.getItem(CLAVE + e) } catch {} }, poner: (e, v) => { try { localStorage.setItem(CLAVE + e, v) } catch {} } }
 
@@ -41,7 +42,7 @@ export async function crear(op) {
   function monta(e, cual = estilo, clave) {
     desmonta(); estilo = cual; calidad = op.calidad || guarda.leer(estilo) || (PC ? 'alta' : 'media'); esc = e; reloj = new Reloj()
     lienzo = document.createElement('canvas'); lienzo.className = 'c3'; lienzo.setAttribute('aria-hidden', 'true'); e.querySelector('.ar-estadio').after(lienzo)
-    const E = ESTILOS[estilo]; m = campos[estilo].crear({ T, lienzo, reloj, calidad, fichas, modelo, persona, imagen, escenario: E.sitios[e.dataset.escenario] || E.otro, quieto: quieto(), ancho: PC }); m.sube = PC ? (estilo === 'zafiro' ? 0.17 : 0.1) : 0.075 // las barras de vida tapan la parte de abajo
+    const E = ESTILOS[estilo]; m = campos[estilo].crear({ T, lienzo, reloj, calidad, fichas, modelo, persona, imagen, escenario: lugar(E, campos[estilo], e.dataset.escenario), quieto: quieto(), ancho: PC }); m.sube = PC ? (estilo === 'zafiro' ? 0.17 : 0.1) : 0.075 // las barras de vida tapan la parte de abajo
     lienzo.addEventListener('webglcontextlost', (ev) => { ev.preventDefault(); if (ev.target === lienzo) apaga('El 3D se ha parado: sigues en 2D.') })
     cine = document.createElement('div'); cine.className = 'c3-titular'; cine.setAttribute('aria-hidden', 'true'); cine.dataset.nt = ''; cine.innerHTML = '<span></span><b></b>'; e.append(cine)
     e.classList.add('ar-3d', PC ? 'ar-3d-pc' : 'ar-3d-movil', 'ar-3d-' + estilo); claves = {}; medidas = []; calma = 30; m.plano('general')
@@ -134,7 +135,7 @@ export async function crear(op) {
     prepara: nada, acompana: nada, estela: nada, chorro: nada, rafaga: nada, parar: nada, pausa: nada, camara: nada, onda: nada, luz: nada, rocia: nada, polvo: nada, entra: nada, eleva: nada, megaAparece: nada,
     // Anuncio del ataque: en Battle Revolution, la cámara lo enseña de frente y las barras se apartan.
     anuncia(el, quien, mov, tipo, color) { const a = actor(el); if (!a) return; m.aterriza(); if (estilo === 'revolution') { m.mirada?.(el.dataset.pos); cine.children[0].textContent = quien; cine.children[1].textContent = mov; cine.style.setProperty('--tipo', color); esc.classList.remove('ar-pega'); esc.classList.add('ar-cine') } },
-    golpe(el, { tipo, quita = 20, crit }) { const a = actor(el), f = lim(quita / 60 + (crit ? 0.35 : 0), 0.15, 1); pega(); if (a) sigue(m.recibe(a, tipo, X.contacto, 0.5 + 0.7 * f)); return f },
+    golpe(el, { tipo, quita = 20, crit }) { const a = actor(el), f = lim(quita / 60 + (crit ? 0.35 : 0), 0.15, 1); pega(); if (a) sigue(m.recibe(a, tipo, X.contacto, 0.5 + 0.7 * f, !!crit)); return f },
     esquiva(el) { const a = actor(el); pega(); if (a) sigue(m.esquiva(a)) },
     inmune(el) { const a = actor(el); pega(); if (a) m.onda(a.centro(), '#c8c8e8', 2, 420) },
     sale(el) { if (actor(el)) sigue(m.retira(el.dataset.pos)).then(() => { claves[el.dataset.pos] = '' }) },
