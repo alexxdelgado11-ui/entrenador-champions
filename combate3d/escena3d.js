@@ -27,6 +27,20 @@ const MARCA = { garra: 'garra', puno: 'puno', patada: 'puno', mordisco: 'diente'
 // Contacto: altura del salto, duración del viaje e inclinación del cuerpo.
 const VIAJE = { embestida: [0.12, 360, 0.3], garra: [0.4, 380, 0.15], puno: [0.18, 360, 0.18], patada: [0.85, 420, -0.25], mordisco: [0.3, 380, 0.2], cola: [0.45, 420, 0.05], salto: [2.3, 560, 0.55], giro: [0.25, 420, 0.1] }
 const CERO = [0, 0, 0], TAU = 6.283
+// De la altura oficial (m) a lo que mide en el campo. La curva sube siempre: uno de 20 cm se ve, uno de 12 m cabe y nunca sale más grande el que es más pequeño. medida: [tope al que se acerca, curva, fuerza].
+export const enCampo = (h, [M, c, p] = [3.2, 1.549, 0.664]) => (M * h ** p) / (c + h ** p)
+// Lo que cuenta como su tamaño: de pie, el alto; a cuatro patas o alargado, también el largo; con las alas abiertas, parte del ancho.
+export const bulto = ([x, y, z]) => Math.max(y, 0.62 * z, 0.5 * x)
+// Los puntos que pueden tocar el suelo: de cada hueso, lo más bajo, lo más alto y lo más alejado que mueve. Con ellos se sabe en cada momento hasta dónde llega el cuerpo sin mirar toda la malla.
+function puntas(mallas, T) {
+  const v = new T.Vector3(), c = new T.Vector3(), L = []
+  for (const o of mallas) {
+    const P = o.geometry.attributes.position, S = o.geometry.attributes.skinIndex, W = o.geometry.attributes.skinWeight, H = new Map(); if (!S) continue
+    for (let i = 0; i < P.count; i++) { let h = 0, w = -1; for (let k = 0; k < 4; k++) if (W.getComponent(i, k) > w) { w = W.getComponent(i, k); h = S.getComponent(i, k) } v.fromBufferAttribute(P, i); const e = H.get(h) || H.set(h, { n: 0, c: [0, 0, 0], y0: [9e9, 0], y1: [-9e9, 0], z0: [9e9, 0], z1: [-9e9, 0], x0: [9e9, 0], x1: [-9e9, 0], a0: [9e9, 0], a1: [-9e9, 0], b0: [9e9, 0], b1: [-9e9, 0] }).get(h); e.n++; for (const [k, x] of [['y', v.y], ['z', v.z], ['x', v.x], ['a', v.y + v.z], ['b', v.y - v.z]]) { if (x < e[k + 0][0]) e[k + 0] = [x, i]; if (x > e[k + 1][0]) e[k + 1] = [x, i] } }
+    for (const e of H.values()) for (const k of new Set([e.y0[1], e.y1[1], e.z0[1], e.z1[1], e.x0[1], e.x1[1], e.a0[1], e.a1[1], e.b0[1], e.b1[1]])) L.push([o, k])
+  }
+  return L
+}
 // Esferas de cambio: colores de las ondas, dibujo de la esfera, chispas y tinte del cuerpo.
 const MODOS = {
   mega: [['#ff5ac8', '#5ad0ff', '#ffe08a'], ['#ff5ac8', '#ffd0f4', '#8a7bff', '#5ad0ff', '#ffe08a', '#ff5ac8'], ['Hada', 'Luz', 'Dragón', 'Eléctrico'], '#ffffff'],
@@ -38,8 +52,8 @@ export class Pokemon {
     const { T } = m
     this.m = m; this.pos = pos; this.mon = mon.replace('*', ''); this.f = m.fichas[mon] || {}; this.post = POSTURAS[this.mon] // «Charizard*» es el variocolor
     this.grupo = new T.Group(); this.cuerpo = new T.Group(); this.grupo.add(this.cuerpo)
-    this.talla = lim(1.62 * Math.pow((this.f.alto || 1.5) / 1.6, m.escala || 0.55), 0.85, 3.3); this.talla0 = this.talla // uno de 30 cm se ve y uno de 9 m cabe
-    this.flota = this.f.flota || 0; this.alto = this.talla * (this.f.largo ? 0.6 : 1)
+    this.talla = this.talla0 = enCampo(this.f.alto || 1.5, m.medida)
+    this.flota = this.f.flota || this.post?.flota || 0; this.alto = this.talla * (this.f.largo ? 0.6 : 1)
     this.masa = lim((this.f.alto || 1.5) / 1.5, 0.6, 2.2) // los grandes se mueven y rebotan más despacio
     this.gesto = 'quieto'; this.rapidez = 9; this.corre = 0; this.fis = { x: 0, vx: 0, z: 0, vz: 0, s: 0, vs: 0 }; this.muelles = {}; this.vel = new T.Vector3(); this.donde = null; this.fase = al(0, 9); this.brillo = 0; this.tinte = new T.Color(1, 1, 1); this.mats = []; this.huesos = {}; this.actual = {}
     const p = m.puestos[pos]; this.casa = new T.Vector3(p[0], 0, p[1]); this.mira = p[2]
@@ -56,7 +70,8 @@ export class Pokemon {
     if (this.post?.caja) f.caja = this.post.caja
     if (!f.caja) { const b = new T.Box3().setFromObject(r, true), v = b.getSize(new T.Vector3()); f.caja = [v.x, v.y, v.z] }
 // La altura de la Pokédex es la que se ve. A los alargados (cuatro patas, peces) el modelo viene medido de largo: se pasa a su altura.
-    const alto = f.enrosca ? Math.max(1.5, this.talla0 * 0.74) : this.talla0, tope = (this.pos[0] === 'p' && this.m.topeCerca) || this.m.topeAncho || 3.4; this.talla = f.largo ? Math.min((alto * 0.92) / f.caja[1], tope * 1.12 / f.caja[2]) : alto; this.talla = Math.min(this.talla, (tope * (f.alas ? 1.15 : 1)) / f.caja[0])
+    if (f.persona) this.talla = this.talla0
+    else { this.talla = (this.talla0 * (f.enrosca ? 0.9 : 1)) / (this.post?.mide === 'largo' ? Math.max(...f.caja) : bulto(f.caja)); const tope = (this.pos[0] === 'p' && this.m.topeCerca) || this.m.topeAncho || 4.4, an = this.talla * f.caja[0]; if (an > tope) this.talla *= (tope / an) ** 0.7 /* los muy anchos ceden un poco, sin perder su sitio entre los demás */ }
     this.ancho = this.talla * f.caja[0]; this.alto = this.talla * f.caja[1]; this.fondo = this.talla * f.caja[2]; this.contacto.scale.setScalar(this.talla * lim(Math.max(f.caja[0], f.caja[2]) * 0.8, 0.7, 1.3)); r.scale.setScalar(this.talla)
     r.traverse((o) => { if (o.isBone || o.name.startsWith('ec_')) this.huesos[o.name.slice(3)] = o })
     // A cuatro patas los «brazos» son las patas de delante: los gestos se suavizan.
@@ -76,6 +91,7 @@ export class Pokemon {
       if (!fuego) this.mats.push(n)
       if (!fuego && this.m.q.borde && !this.m.piel && !f.figura && !f.vistas && !f.sinBorde) { const b = new T.SkinnedMesh(o.geometry, this.m.matBorde); b.bind(o.skeleton, o.bindMatrix); b.frustumCulled = false; b.position.copy(o.position); b.quaternion.copy(o.quaternion); b.scale.copy(o.scale); o.parent.add(b) }
     }
+    this.pisa = f.persona || f.figura ? null : puntas(mallas.filter((o) => !/^(claro|fuego)$/.test(o.material.name)), T); this.alza = 0
     this.dibujo = r; r.rotation.order = 'YXZ'; if (f.figura) this.caras = [r.getObjectByName('cuerpo'), r.getObjectByName('espalda')]; this.cuerpo.add(r); this.en3d = true
   }
   // Mientras el modelo no llega (o si no existe) se ve su imagen, siempre de cara a la cámara.
@@ -171,6 +187,13 @@ float mA=(1.-uMez)*smoothstep(.3,.6,pA.a)+.0001,mB=uMez*smoothstep(.3,.6,pB.a);f
       const F = this.fis, e = 1 + F.s + (propia ? 0 : 0.012 * r * vivo); this.dibujo.position.y = (this.cartel ? this.talla * 0.575 : 0) + this.flota * (1 + 0.18 * Math.sin(s * 1.7)) + (vuela ? -bat * 0.12 : 0) + cs; this.giroCap = cg
       if (!this.cartel) { const x = this.talla * (1 - F.s * 0.5 - 0.005 * r * vivo); this.dibujo.scale.set(x * (this.caras ? this.gira2d() : 1), this.talla * e, x); this.dibujo.rotation.x = F.x; if (!this.caras) this.dibujo.rotation.y = this.giroCap; this.dibujo.rotation.z = (this.tumba || 0) + F.z + (propia ? 0 : this.flota ? 0.04 * l : 0.012 * l) * vivo }
       else this.dibujo.scale.set(this.talla * 1.15 * (1 - F.s * 0.5), this.talla * 1.15 * e, 1)
+    }
+    // Nadie atraviesa el suelo: si alguna punta quedó por debajo, sube lo justo. Al caer debilitado se nota más el peso, así que se le deja hundirse un poco.
+    if (this.pisa && this.dibujo && !this.oculto) {
+      // En reposo basta con mirarlo una vez de cada tres.
+      const v = (this.m.vPisa ||= new this.m.T.Vector3()); let y = 9; if (this.gesto !== 'quieto' || (this.turnoPisa = ((this.turnoPisa || 0) + 1) % 3) === 1) for (const [o, i] of this.pisa) { const h = o.getVertexPosition(i, v).applyMatrix4(o.matrixWorld).y; if (h < y) y = h }
+      if (y < 9 && Math.abs(y) < 9) { const falta = this.alza - y + (this.gesto === 'caido' ? -0.05 : 0.01), va = Math.max(0, Math.min(this.talla, falta)); this.alza += (va - this.alza) * Math.min(1, dt / (va > this.alza ? 18 : 260)) }
+      this.dibujo.position.y += this.alza / Math.max(0.2, this.cuerpo.scale.y)
     }
     if (this.cartel) this.cartel.rotation.y = this.m.camara.rotation.y - this.grupo.rotation.y
     this.contacto.material.opacity = (this.m.q.sombra ? 0.57 : 0.67) * lim(1 - this.grupo.position.y / 2.5, 0, 1) * this.cuerpo.scale.y
@@ -488,7 +511,7 @@ export class Mundo {
   }
   // Clima o campo que empieza en el visor de partidas: { clima, terreno, espacio }.
   async campo(v) { if (typeof v === 'string') v = { terreno: v }; if ('clima' in v) this.clima(v.clima); if ('terreno' in v) this.terreno(v.terreno); if ('espacio' in v) this.espacio(v.espacio) }
-  asienta() { this.chispas.limpia(); this.efectos.limpia(); if (this.esfera) { this.escena.remove(this.esfera); this.esfera = null } this.temblor = 0; for (const p in this.actores) { const a = this.actores[p]; if (a) { a.haz('quieto', 20); a.corre = 0; a.flota = a.f.flota || 0; a.brillo = 0; a.cuerpo.position.set(0, 0, 0); a.cuerpo.rotation.set(0, 0, 0); a.cuerpo.scale.setScalar(1); a.grupo.position.copy(a.casa); a.grupo.rotation.y = a.mira } } this.plano('general') }
+  asienta() { this.chispas.limpia(); this.efectos.limpia(); if (this.esfera) { this.escena.remove(this.esfera); this.esfera = null } this.temblor = 0; for (const p in this.actores) { const a = this.actores[p]; if (a) { a.haz('quieto', 20); a.corre = 0; a.flota = a.f.flota || a.post?.flota || 0; a.brillo = 0; a.cuerpo.position.set(0, 0, 0); a.cuerpo.rotation.set(0, 0, 0); a.cuerpo.scale.setScalar(1); a.grupo.position.copy(a.casa); a.grupo.rotation.y = a.mira } } this.plano('general') }
   // Movimiento de apoyo o sin objetivo conocido.
   aura(pos, tipo, id) { return this.apoyo(pos, [], { tipo, id }) }
   // Para probar los colores de cada tipo sin guion.

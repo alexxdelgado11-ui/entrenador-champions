@@ -157,10 +157,13 @@ export class Efectos {
     this.pon(o, ms, (k) => { o.position.lerpVectors(de, a, k); const r = r0 + (r1 - r0) * k; o.scale.set(r, r, grueso); o.material.opacity = 0.85 * Math.min(1, k * 5) * (1 - Math.max(0, (k - 0.6) / 0.4)) }, true)
   }
   // Cúpula de los movimientos de protección.
-  escudo(a, tipo, ms = 760) {
+  // golpe: ya estaba protegido y le han dado. La cúpula aparece de golpe, se hunde un poco y suelta ondas.
+  escudo(a, tipo, ms = 1350, golpe = false) {
     const { T } = this.m, map = this.dibuja('panal', 256, 128, (g) => { g.strokeStyle = '#fff'; g.lineWidth = 3; g.fillStyle = '#fff3'; g.fillRect(0, 0, 256, 128); for (let y = -1; y < 6; y++) for (let x = -1; x < 10; x++) { const X = x * 28 + (y % 2) * 14, Y = y * 24; g.beginPath(); for (let i = 0; i < 6; i++) g.lineTo(X + Math.sin(i * 1.047) * 16, Y + Math.cos(i * 1.047) * 16); g.closePath(); g.stroke() } })
     const o = new T.Mesh(new T.SphereGeometry(1, 28, 18), new T.MeshBasicMaterial({ map, color: tipo === 'Normal' || !tipo ? '#7de8b0' : this.color(tipo), transparent: true, depthWrite: false, side: T.DoubleSide, fog: false })), r = Math.max(a.talla, a.ancho || 0) * 0.66; this.luz(o.material, 1.2); o.position.copy(a.centro(0.48))
-    this.pon(o, ms, (k) => { o.scale.setScalar(r * (0.7 + 0.3 * Math.min(1, k * 6) + 0.03 * Math.sin(k * 30))); o.rotation.y = k * 1.2; o.material.opacity = 0.5 * Math.min(1, k * 8) * (k > 0.65 ? 1 - (k - 0.65) / 0.35 : 1) })
+    // Entra creciendo, se queda y se deshace despacio: sin parpadeos ni cortes al acabar.
+    this.pon(o, ms, (k, t = 0) => { const s = 1 - (1 - Math.min(1, t / (golpe ? 90 : 260))) ** 3, z = golpe ? 0.09 * Math.exp(-t / 150) * Math.cos(t * 0.03) : 0, f = k > 0.6 ? (k - 0.6) / 0.4 : 0; o.position.copy(a.centro(0.48)); o.scale.setScalar(r * (0.72 + 0.28 * s - z + 0.05 * f)); o.rotation.y = t * 0.0009; o.material.opacity = 0.5 * s * (1 - f * f * (3 - 2 * f)) })
+    if (golpe) { const c = a.centro(0.5); this.m.onda(c, '#c8ffe4', 1.6, 420); this.m.chispas.rocia('Cura', c.add(a.delante().multiplyScalar(r * 0.9)), { n: 10, fuerza: 1.5, tam: 0.24, ms: 480 }) }
   }
 
   // Lo que cada tipo deja en quien recibe el golpe. Es lo que los distingue de un vistazo.

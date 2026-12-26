@@ -149,6 +149,7 @@ export async function crear(op) {
     sale(el) { if (actor(el)) sigue(m.retira(el.dataset.pos)).then(() => { claves[el.dataset.pos] = '' }) },
     cae(el) { if (actor(el)) sigue(m.cae(el.dataset.pos)) },
     megaCarga(el, tipo, ms) { if (actor(el)) sigue(m.carga(el.dataset.pos, ms)) },
+    escudo(el, golpe) { const a = actor(el); if (!a) return; pega(); m.efectos.escudo(a, '', golpe ? 1150 : 1350, !!golpe); if (golpe) { a.haz('cruza', 16); sigue(reloj.espera(700).then(() => a.gesto === 'cruza' && a.haz('quieto', 7))) } },
     cambia(el, modo, ms) { if (actor(el)) { modos[el.dataset.pos] = modo; sigue(m.carga(el.dataset.pos, ms, modo)) } },
     hecho: () => Promise.all([...pend]),
   }

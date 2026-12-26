@@ -16,7 +16,7 @@
 | objetos.js, efectos3d.glb | Los objetos originales de los ataques (espadas, meteoros, rocas, púas, troncos, conchas, el muñeco de Sustituto…), de Pokémon X/Y en The Models Resource. Qué ataque usa cuál: `TIROS`, `GOLPES` y `apoyo()`. Si no cargan, queda el efecto dibujado. Se generan con `scripts/combate3d/propios/efectos.mjs`. |
 | ball.js | La Poké Ball que se abre en dos y su rayo para recoger. |
 | posturas.js | Correcciones de postura sin rehacer el modelo (Primarina sentada, Palafin en horizontal, Stunfisk plano…). |
-| musica.js | Música propia generada con notas, sonidos y gritos (de Pokémon Showdown). La usan también los combates en 2D. |
+| musica.js, sonido/ | Música y sonidos grabados, todos CC0 (`sonido/LICENCIAS.md`), y gritos de Pokémon Showdown. También en 2D. Se preparan con `scripts/combate3d/sonido.mjs`. |
 | efectos.js | Partículas, rayos, marcas de golpe, picos y lo que deja cada tipo. Todo dibujado por código. |
 | movil.js | Campo «Zafiro Alfa», para móvil y ordenador: seis lugares (`LUGARES`) pintados por código. movil.css es solo de la página de prueba. |
 | pc-tarjetas.css, revo-movil.css, movil-tarjetas.css, zafiro-pc.css | Tarjetas de vida, ataques y avisos dentro de Combates: Battle Revolution en ordenador y en móvil, y Zafiro Alfa en móvil y, encima, lo que cambia en ordenador. |
@@ -36,6 +36,8 @@
 
 Reglas:
 
+- **Tamaños**: salen siempre de la altura oficial (`enCampo` y `bulto` en escena3d.js; en el estadio, `m.medida`). **Suelo**: cada Pokémon mira su punto más bajo y sube si se hunde (`puntas`). Tras cambiar un modelo, una postura o los tamaños: `node scripts/combate3d/suelo.mjs vista=movil` y `vista=pc`, que dicen quién atraviesa el suelo y quién sale más grande de lo que toca.
+- Palafin Heroico es la forma de Pokémon HOME, pintada con `video/pinta.mjs` (The Models Resource no tiene a Palafin).
 - **El combate se mueve aunque el aparato tenga las animaciones apagadas** (Windows: Accesibilidad › Efectos visuales). Lo decide «Ritmo del combate» (`RITMOS` en combates-ui.js); con ese ajuste solo se calman el temblor y el vuelo de cámara, hasta que se elija un ritmo a mano. Probar siempre también con `QUIETO=1 node combates/navegador-3d.mjs pc`.
 - El tiempo que se tarda en ver un turno se suma al reloj (`paraVer` en combates/motor.mjs). Si se cambia el ritmo, revisar esa cuenta.
 - `carga(pos, ms, modo)` y `transforma` sirven para la megaevolución, la ilusión de Zoroark (`ilusion`) y Ditto (`copia`): colores en `MODOS`. El dueño de Zoroark lo ve disfrazado en el campo por el campo `dis` que manda el motor.

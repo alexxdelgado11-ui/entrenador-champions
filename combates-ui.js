@@ -382,7 +382,7 @@ const VistaArena = (() => {
   // Todo está en combate3d/musica.js y no se descarga hasta que hay un combate en pantalla. Sirve igual para el 2D y para el 3D.
   let SON = null
   const conSonido = () =>
-    (SON ||= import('./combate3d/musica.js?v=1')
+    (SON ||= import('./combate3d/musica.js?v=2')
       .then((m) => m.crear(() => ({ musica: pref.musica, efectos: pref.efectos })))
       .catch(() => ({ despierta() {}, ajusta() {}, pon() {}, tension() {}, fx() {}, grito() {}, fin() {} })))
   const sonar = (tipo, x) => void (SON && pref.efectos && SON.then((s) => s.fx(tipo, x)))
@@ -392,7 +392,7 @@ const VistaArena = (() => {
   addEventListener('keydown', () => SON?.then((s) => s.despierta()))
   let temaPuesto = null
   function ponerMusica(esc) {
-    const cual = esc && !$('.ar-final.ver', esc) ? (pref.vista === 'revolution' ? 'revolution' : 'zafiro') : null
+    const cual = esc && !$('.ar-final.ver', esc) ? ({ revolution: 'revolution', zafiro: 'zafiro' }[pref.vista] || 'clasico') : null
     if (cual === temaPuesto) return
     temaPuesto = cual
     if (cual || SON) conSonido().then((s) => (s.pon(cual), cual && s.despierta()))
@@ -2974,9 +2974,10 @@ const VistaArena = (() => {
         letrero(p.roto ? 'Sustituto roto' : 'Sustituto', el, 'poco')
       } else if (p.k === 'protege') {
         paso(p)
-        efecto('escudo', el, { n: 1, tam: 1.3, ms: 800 })
+        if (en3(esc)) !quieto() && X.escudo(el, true)
+        else efecto('escudo', el, { n: 1, tam: 1.3, ms: 800 })
         letrero('Protegido', el, 'poco')
-        sonar('escudo')
+        sonar('escudoGolpe')
       } else if (p.k === 'inmune') {
         paso(p)
         if (el && !quieto()) X.inmune(el)
@@ -3223,7 +3224,9 @@ const VistaArena = (() => {
           break
         case 'protege':
           paso(p)
-          if (p.equipo) for (const k of [0, 1]) efecto('escudo', sitio(p.l, k), { n: 1, tam: 1.3, ms: 800 })
+          // En 3D la cúpula ya ha salido con el propio movimiento: solo falta la del compañero si protege a los dos.
+          if (en3(esc)) p.equipo && !quieto() && [0, 1].filter((k) => k !== uso?.p && sitio(p.l, k)).forEach((k) => X.escudo(sitio(p.l, k)))
+          else if (p.equipo) for (const k of [0, 1]) efecto('escudo', sitio(p.l, k), { n: 1, tam: 1.3, ms: 800 })
           else efecto('escudo', el, { n: 1, tam: 1.3, ms: 800 })
           sonar('escudo')
           await leer(660)

@@ -55,7 +55,7 @@ export function entrenadores(m, { p, r, talla = 1.95, tarima, neon, aRatos }) {
         // Nunca del todo quieto: respira, cambia el peso y sigue el combate con la cabeza.
         const s = t + a.fase, l = Math.sin(s * 0.55), b = Math.sin(s * 1.9), libre = x.acto ? 0.3 : 1; pose.pecho = [0.025 * b, 0.05 * l * libre, 0.03 * l]; pose.cabeza = [0.03 * b, 0.22 * Math.sin(s * 0.37) * libre, 0.03 * l]; pose.brazoI = [0.035 * b, 0, 0.02 * b]; pose.brazoD = [0.035 * Math.sin(s * 1.9 + 0.6), 0, -0.02 * b]; pose.antebrazoI = [-0.05 * b, 0, 0]
         if (x.gana > 0) { pose.brazoD[0] += 0.25 * Math.sin(t * 9); pose.brazoD[2] += 0.12 * Math.sin(t * 9 + 1) }
-        const tiene = A?.ball && x.ta > A.ball[0] && x.ta < A.ball[1]; if (tiene) { x.ball ||= new Ball(m, 0.13); x.ball.g.position.copy(enMano(lado)); x.ball.g.rotation.y = a.grupo.rotation.y } else if (x.ball) { x.ball.quita(); x.ball = null } }
+        const tiene = A?.ball && x.ta > A.ball[0] && x.ta < A.ball[1]; if (tiene) { x.ball ||= new Ball(m, 0.07); x.ball.g.position.copy(enMano(lado)); x.ball.g.rotation.y = a.grupo.rotation.y } else if (x.ball) { x.ball.quita(); x.ball = null } }
       const dcha = a.dcha ? -1 : 1; a.extra = pose; a.tumba = inclina * dcha; a.grupo.position.y = y; a.cuadro(dt, m.reloj.ahora)
     }
   })

@@ -1,7 +1,7 @@
 // La Poké Ball: se abre en dos mitades, sale de la mano, vuela, suelta al Pokémon y lo recoge con su rayo rojo.
 const TAU = 6.283
 export class Ball {
-  constructor(m, r = 0.17) {
+  constructor(m, r = 0.1) {
     const { T } = m; this.m = m; this.g = new T.Group(); this.r = r
     const mat = (c, x) => new T.MeshStandardMaterial({ color: c, roughness: 0.28, metalness: 0.1, side: T.DoubleSide, ...x })
     this.arriba = new T.Group(); this.abajo = new T.Group()

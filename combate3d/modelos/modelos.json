@@ -235,6 +235,7 @@
 "Orthworm":{"archivo":"orthworm.glb","v":"604a8c55","peso":94996,"num":968,"alto":2.5,"largo":true,"fuente":"switch/0968","espera":true,"color":true},
 "Overqwil":{"archivo":"overqwil.glb","v":"053464a0","peso":72652,"num":904,"alto":2.5,"fuente":"propio/Overqwil","espera":"prestada","raro":{"archivo":"overqwil.webp","v":"656af5ff","peso":7066,"t":{"v0":[0,512,512],"v1":[512,128,128],"v2":[640,32,32]}},"color":true},
 "Palafin":{"archivo":"palafin.glb","v":"abddae89","peso":87232,"num":964,"alto":1.3,"largo":true,"fuente":"switch/0963","espera":true,"color":true},
+"Palafin-Hero":{"archivo":"palafin-hero.glb","v":"7312cf17","peso":55320,"num":10256,"alto":1.8,"fuente":"video/palafin-hero","espera":"prestada"},
 "Pangoro":{"archivo":"pangoro.glb","v":"ace9077b","peso":87684,"num":675,"alto":2.1,"fuente":"regular/675","espera":"prestada"},
 "Passimian":{"archivo":"passimian.glb","v":"a672a524","peso":103676,"num":766,"alto":2,"largo":true,"fuente":"propio/Passimian","espera":"prestada","raro":{"archivo":"passimian.webp","v":"e2965000","peso":30918,"t":{"v0":[0,512,512],"v1":[512,512,512]}},"color":true},
 "Pawmot":{"archivo":"pawmot.glb","v":"f9c1fc13","peso":83240,"num":923,"alto":0.9,"fuente":"regular/923","espera":true},
