@@ -18,13 +18,13 @@
 | posturas.js | Correcciones de postura sin rehacer el modelo (Primarina sentada, Palafin en horizontal, Stunfisk plano…). |
 | musica.js, sonido/ | Música y sonidos grabados, todos CC0 (`sonido/LICENCIAS.md`), y gritos de Pokémon Showdown. También en 2D. Se preparan con `scripts/combate3d/sonido.mjs`. |
 | efectos.js | Partículas, rayos, marcas de golpe, picos y lo que deja cada tipo. Todo dibujado por código. |
-| movil.js | Campo «Zafiro Alfa», para móvil y ordenador: seis lugares (`LUGARES`) pintados por código. movil.css es solo de la página de prueba. |
-| pc-tarjetas.css, revo-movil.css, movil-tarjetas.css, zafiro-pc.css | Tarjetas de vida, ataques y avisos dentro de Combates: Battle Revolution en ordenador y en móvil, y Zafiro Alfa en móvil y, encima, lo que cambia en ordenador. |
-| vistas/ | Miniaturas del selector (2D, Zafiro Alfa, Battle Revolution). |
+| movil.js | Campo «Campo Libre», para móvil y ordenador: seis lugares (`LUGARES`) pintados por código. movil.css es solo de la página de prueba. |
+| pc-tarjetas.css, revo-movil.css, movil-tarjetas.css, zafiro-pc.css | Tarjetas de vida, ataques y avisos dentro de Combates: Gran Coliseo en ordenador y en móvil, y Campo Libre en móvil y, encima, lo que cambia en ordenador. |
+| vistas/ | Miniaturas del selector (2D, Campo Libre, Gran Coliseo). |
 | ambiente.js | Clima, campos y Espacio Raro en la escena. |
-| pc.js | Battle Revolution, para móvil y ordenador: los tres coliseos (nocturno, planetario y ruinas), la pantalla gigante, las cámaras y el vuelo de entrada. Qué sitio sale en cada combate: `ESTILOS` en puente.js. pc.css es solo de la página de prueba. |
+| pc.js | Gran Coliseo, para móvil y ordenador: los tres coliseos (nocturno, planetario y ruinas), la pantalla gigante, las cámaras y el vuelo de entrada. Qué sitio sale en cada combate: `ESTILOS` en puente.js. pc.css es solo de la página de prueba. |
 | entrenadores.js | Común: los dos entrenadores, hechos con el mismo dibujo del perfil. En el ordenador están siempre; en el móvil solo al lanzar y al acabar. |
-| modelos3ds/ | Pokémon con modelo de 3DS, solo para Zafiro Alfa. Quien no esté en su `modelos.json` usa el de modelos/. Battle Revolution no los pide. Se preparan con `propios/de-zip.mjs` (pone de pie los de 3ds Max, colorea el fuego y empareja los brillantes), `modelos.mjs --todos` y `colores.mjs`. |
+| modelos3ds/ | Pokémon con modelo de 3DS, solo para Campo Libre. Quien no esté en su `modelos.json` usa el de modelos/. Gran Coliseo no los pide. Se preparan con `propios/de-zip.mjs` (pone de pie los de 3ds Max, colorea el fuego y empareja los brillantes), `modelos.mjs --todos` y `colores.mjs`. |
 | personas/ | Entrenadores en 3D, sacados de sus juegos (3DS y Switch). `personas.json` dice cuáles hay; el resto usa la figura de entrenadores/. Se preparan con `propios/de-zip.mjs` y `modelos.mjs --personas`; retoques y descartados en `scripts/combate3d/personas.json`. Los que solo tienen dibujo están en `AV_FUERA` (combates-ui.js) hasta tener modelo. |
 | entrenadores/ | Una figura ligera por avatar. Se generan con `scripts/combate3d/entrenadores.mjs`. Los que no quedan bien van en `AV_FUERA` (combates-ui.js) y no se ofrecen en el perfil. |
 | partida.js | Convierte una partida de «Tus partidas» en guion para el visor (`?partida=1`). |
@@ -41,9 +41,12 @@ Reglas:
 - **El combate se mueve aunque el aparato tenga las animaciones apagadas** (Windows: Accesibilidad › Efectos visuales). Lo decide «Ritmo del combate» (`RITMOS` en combates-ui.js); con ese ajuste solo se calman el temblor y el vuelo de cámara, hasta que se elija un ritmo a mano. Probar siempre también con `QUIETO=1 node combates/navegador-3d.mjs pc`.
 - El tiempo que se tarda en ver un turno se suma al reloj (`paraVer` en combates/motor.mjs). Si se cambia el ritmo, revisar esa cuenta.
 - `carga(pos, ms, modo)` y `transforma` sirven para la megaevolución, la ilusión de Zoroark (`ilusion`) y Ditto (`copia`): colores en `MODOS`. El dueño de Zoroark lo ve disfrazado en el campo por el campo `dis` que manda el motor.
-- Battle Revolution con el móvil en horizontal usa la vista de ordenador: clases `ar-grande` y `ar-tumbado`, y `revo-tumbado.css`.
+- **Nombres de cara a la gente**: «Campo Libre» y «Gran Coliseo» (por dentro siguen siendo `zafiro` y `revolution`). Escenarios de cada uno: `SITIOS` en combates-ui.js, con su foto en `vistas/`; al añadir un lugar en movil.js o pc.js hay que ponerlo ahí y sacar su foto.
+- Mientras carga el campo elegido se ve su portada (`ponerCarga3`) y el combate espera a que acabe el vuelo de entrada (`lista3`). Prueba: `DIRECTO=1 VISTA=revolution node combates/navegador-3d.mjs pc`.
+- Con el móvil en horizontal los dos juegos van a pantalla completa (clases `ar-grande` y `ar-tumbado`) con los mandos mínimos de `tumbado.css`: una fila abajo, placas pequeñas y lo que pasa en un subtítulo. Probar con `TUMBADO=740x320` (alto real con la barra del navegador).
+- Al pegar no sale ningún número encima del Pokémon (lo pidió Alex): se ve en la barra y se lee en el texto. Al debilitarse no llega al suelo: el rayo de la Ball se lo lleva a media caída.
 
-- Quien juega elige cómo verlo (2D, Zafiro Alfa o Battle Revolution) en cualquier aparato, antes o en mitad del combate: `VISTAS` en combates-ui.js. Solo se descarga el juego elegido, y cada uno guarda su calidad.
+- Quien juega elige cómo verlo (2D, Campo Libre o Gran Coliseo) en cualquier aparato, antes o en mitad del combate: `VISTAS` en combates-ui.js. Solo se descarga el juego elegido, y cada uno guarda su calidad.
 - La escena nunca decide el resultado: la vida sale de `turnos.js`. Si falla un dibujo, el combate sigue.
 - Ninguno en T: el preparador baja los brazos, quita piezas sueltas y pone un esqueleto sencillo a los que vienen sin huesos (lista FORMA). Los retoques a mano van en RETOQUES.
 - Los que no tienen modelo en ninguna fuente llevan `figura: true` en modelos.json: su dibujo oficial de frente y de espaldas con volumen (`scripts/combate3d/figuras.mjs`), que mira siempre a la cámara. No se inventan modelos (Palafin usa el de Finizen, que es casi igual). Si un modelo no carga, sale su imagen.
@@ -64,4 +67,4 @@ Reglas:
 - Copiar la postura del modelo de Switch no siempre mejora: los de `ORIGEN` (y los que llevan `sinClip`) conservan la suya. `TAL=1` los saca todos tal como vienen, para comparar.
 - **El color va siempre después de `modelos.mjs`**, porque rehacer un modelo le devuelve el color de su fuente. Primero se mide contra el dibujo oficial (`node combates/colores-3d.mjs medida.json oficial=carpeta nombre…`) y luego se corrige (`node scripts/combate3d/colores.mjs medida.json nombre…`). Los que el emparejado no acierta van a mano en `PARES`.
 - Los modelos son de Nintendo, Creatures y GAME FREAK. La licencia que ponga quien los subió no cambia eso.
-- En los golpes con contacto, Battle Revolution pone la cámara tras el hombro de quien ataca y corta de plano; en Zafiro Alfa quien ataca llega de costado (`m.flanco`). Los fondos 2D de playa, cueva y agua (`combates-fondos`) salen de los decorados 3D de Zafiro.
+- En los golpes con contacto, Gran Coliseo pone la cámara tras el hombro de quien ataca y corta de plano; en Campo Libre quien ataca llega de costado (`m.flanco`). Los fondos 2D de playa, cueva y agua (`combates-fondos`) salen de los decorados 3D de Zafiro.

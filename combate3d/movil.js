@@ -1,4 +1,4 @@
-// Campo «Zafiro Alfa»: al aire libre y con cámara tranquila detrás de los tuyos, como en los juegos de 3DS. Vale para móvil y para ordenador. Aquí no hay nada del coliseo.
+// Campo «Campo Libre»: al aire libre y con cámara tranquila detrás de los tuyos, como en los juegos de 3DS. Vale para móvil y para ordenador. Aquí no hay nada del coliseo.
 // Todo se pinta por código al abrir: no se descarga ninguna imagen. Cada sitio de LUGARES es la misma escena con otros colores, otro fondo y otra vegetación.
 import { ambiente } from './ambiente.js'
 import { CONTACTO } from './ataques.js'
@@ -332,7 +332,7 @@ void main(){v=uv;vec3 B=vec3(18.,6.5,16.),V=vec3(${forma === 'mota' ? '.12,.1,.0
 
   // ---- Cámara: casi fija. Acompaña un poco al que actúa, se acerca al golpe y vuelve. Nunca gira ni corta ----
   const casa = new T.Vector3(), mira = new T.Vector3(), ojo = new T.Vector3(), blanco = new T.Vector3(); let foco = null, cerca = 0, hacia = 0, rap = 4, desde = 0, dura = 9, lado = 0 /* se aparta hacia fuera para que quien lanza no tape lo que lanza */
-  m.encuadra = (w, h) => { const r = w / h, alto = lim((1.05 - r) / 0.5, 0, 1); if (op.ancho) { const e = lim((1.78 - r) / 0.8, 0, 1); m.camara.fov = 36 + 10 * e; casa.set(0.3, 2.35, 10.95 + 0.8 * e); mira.set(0.25, 1.5, -1.4) } else { m.camara.fov = 40 + 8 * alto; casa.set(0.1, 2.7 + 0.5 * alto, 8.6 + 1.7 * alto); mira.set(0, 1.42, -1.4); if (r > 1.3) { casa.set(0.6, 2.7, 7.8); m.camara.fov = 36 } } }
+  m.encuadra = (w, h) => { const r = w / h, alto = lim((1.05 - r) / 0.5, 0, 1); if (op.ancho) { const e = lim((1.78 - r) / 0.8, 0, 1); m.camara.fov = 36 + 10 * e; casa.set(0.3, 2.35, 10.95 + 0.8 * e); mira.set(0.25, 1.5, -1.4); if (r > 1.95) { casa.set(0.35, 2.25, 9.5); mira.set(0.3, 1.32, -1.4) } /* móvil tumbado: sobra ancho, así que más cerca */ } else { m.camara.fov = 40 + 8 * alto; casa.set(0.1, 2.7 + 0.5 * alto, 8.6 + 1.7 * alto); mira.set(0, 1.42, -1.4); if (r > 1.3) { casa.set(0.6, 2.7, 7.8); m.camara.fov = 36 } } }
   // [cuánto se acerca, cuánto mira hacia él, rapidez, cuánto dura]
   const PLANOS = { entra: [0.09, 0.21, 4, 0.85], gana: [0.1, 0.3, 3, 2], area: [-0.06, 0, 4, 1], critico: [0.22, 0.4, 10, 0.34], prepara: [0.04, 0.12, 3.5, 9], viaje: [0.05, 0.14, 4, 9], lanza: [0.04, 0.12, 4, 9], impacto: [0.24, 0.4, 9, 0.5], cae: [0.13, 0.26, 3.5, 1.4], mega: [0.24, 0.42, 4, 9], apoyo: [0.07, 0.16, 4, 0.8], retira: [0.05, 0.12, 4, 9] }, F = op.ancho ? 1.5 : 1
   m.flanco = 0.72; m.bolaTam = 0.82
@@ -362,7 +362,7 @@ void main(){v=uv;vec3 B=vec3(18.,6.5,16.),V=vec3(${forma === 'mota' ? '.12,.1,.0
       const alto = Math.max(m.actores.p0?.alto || 0, m.actores.p1?.alto || 0)
       ojo.y += lim((alto - 1.25) * 1.6, 0, 1.45)
     }
-    if (vuelo) { const k = Math.max(0, Math.min(1, (t - vuelo.t) / 2.2)), s = 1 - (1 - k) ** 3; ojo.x += 3.4 * (1 - s); ojo.y += 1.6 * (1 - s); blanco.y += 5.2 * (1 - s); blanco.x -= 2.5 * (1 - s); m.ojo.copy(ojo); m.blanco.copy(blanco); primero = false; if (k === 1) m.aterriza(); return }
+    if (vuelo) { const k = Math.max(0, Math.min(1, (t - vuelo.t) / 2.6)), s = 1 - (1 - k) ** 3; ojo.x += 3.4 * (1 - s); ojo.y += 1.6 * (1 - s); blanco.y += 5.2 * (1 - s); blanco.x -= 2.5 * (1 - s); m.ojo.copy(ojo); m.blanco.copy(blanco); primero = false; if (k === 1) m.aterriza(); return }
     if (!m.quieto) { ojo.x += Math.sin(t * 0.25) * (op.ancho ? 0.28 : 0.14); ojo.y += Math.sin(t * 0.17) * 0.06; if (lado) { ojo.x += lado * (op.ancho ? 1.6 : 2.6); ojo.y += op.ancho ? 0.4 : 0.9 } if (foco && t - desde < dura) { const c = foco.centro(0.5); if (destino) c.lerp(destino.centro(0.5), lim((t - desde) * 2.3, 0, 1)); if (cerca < 0) { ojo.z -= cerca * 9; ojo.y -= cerca * 5 } else { blanco.lerp(c, hacia); ojo.lerp(c, cerca) } } else if (foco) rap = 3.2 }
     if (!m.quieto && !foco) { ojo.y += m.vistaCampo * 0.55; ojo.z += m.vistaCampo * 0.4 }
     if (primero || m.quieto) { m.ojo.copy(ojo); m.blanco.copy(blanco); primero = false }

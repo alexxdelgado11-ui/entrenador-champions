@@ -801,6 +801,8 @@ function comenzar(g, ahora) {
 export function paraVer(pasos = []) {
   let ms = 0
   for (const p of pasos) ms += p.k === 'usa' && p.t ? 5500 : p.mega ? 5500 : p.k === 'entra' ? 3000 : p.k === 'cae' ? 4000 : p.t ? 1500 : 0
+  // Al empezar, además, la carga del campo y el vuelo de entrada.
+  if (pasos.filter((p) => p.k === 'entra').length > 3 && !pasos.some((p) => p.k === 'turno')) ms += 9000
   return Math.min(75000, ms)
 }
 function abrir(g, fase, ahora) {

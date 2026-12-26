@@ -167,7 +167,7 @@ float mA=(1.-uMez)*smoothstep(.3,.6,pA.a)+.0001,mB=uMez*smoothstep(.3,.6,pB.a);f
   }
   cuadro(dt, t) {
     this.fisica(dt)
-    const g = GESTOS[this.gesto] || GESTOS.quieto, s = t / 1000 + this.fase, vivo = this.gesto === 'caido' ? 0 : 1, vive = s / Math.sqrt(this.masa) // los grandes respiran más lento
+    const g = GESTOS[this.gesto] || GESTOS.quieto, s = t / 1000 + this.fase, vivo = this.gesto === 'caido' || this.gesto === 'vencido' ? 0 : 1, vive = s / Math.sqrt(this.masa) // los grandes respiran más lento
     const r = Math.sin(vive * 2.3), l = Math.sin(vive * 1.05), c = this.corre * Math.sin(t * 0.024), q4 = this.cuatro, propia = this.espera, alas = this.f.alas, vuela = this.aletea && (this.flota > 0 || this.corre > 0 || this.grupo.position.y > 0.3), bat = this.aletea && !propia ? Math.sin((s * 8.5) / Math.sqrt(this.talla)) * (vuela ? 0.5 : 0.07) * vivo : 0, bat2 = this.aletea && !propia ? Math.sin((s * 8.5) / Math.sqrt(this.talla) - 0.9) * (vuela ? 0.3 : 0.04) * vivo : 0
     if (propia) this.respira(dt, vivo); const [cx, cy, ct, cg, cs] = this.capricho(dt), poca = this.f.espera === 'prestada' ? 0.8 : 0.35 /* a quien toma el movimiento de otro se le nota poco: se le suma parte del calculado */
     const idle = propia ? { torso: [0.03 * r * poca + ct, 0.04 * l * poca, 0.015 * l * poca], pecho: [0.03 * r * poca, 0, 0], cabeza: [-0.035 * r * poca + cx, 0.09 * Math.sin(vive * 0.8) * poca + cy, 0], cola1: [0, 0.09 * Math.sin(vive * 1.6) * poca, 0], brazoI: [-c, 0, 0], brazoD: [c * (q4 ? 0.8 : 1), 0, 0], musloI: [q4 ? -c : c, 0, 0], musloD: [q4 ? -c * 0.8 : -c, 0, 0] } : { torso: [0.035 * r + ct, 0.05 * l, 0.02 * l], pecho: [0.04 * r, 0.03 * l, 0], cabeza: [-0.05 * r + cx, 0.13 * Math.sin(vive * 0.8) + 0.05 * l + cy, 0.03 * l], brazoI: q4 ? [c, 0, 0] : alas ? [0, 0, bat] : [0.05 * r - c, 0, 0.06 * r], brazoD: q4 ? [c * 0.8, 0, 0] : alas ? [0, 0, -bat] : [0.05 * r + c, 0, -0.06 * r], antebrazoI: alas ? [0, 0, bat2] : [-0.05 * r, 0, 0], antebrazoD: alas ? [0, 0, -bat2] : [-0.05 * r, 0, 0], alaI: [0, 0, bat], alaD: [0, 0, -bat], musloI: [q4 ? -c : c, 0, 0], musloD: [q4 ? -c * 0.8 : -c, 0, 0], cola1: [0.05 * r, 0.16 * Math.sin(vive * 1.6), 0], cola2: [0, 0.18 * Math.sin(vive * 1.6 - 0.7), 0], cola3: [0, 0.2 * Math.sin(vive * 1.6 - 1.4), 0], mandibula: [0.03 + 0.03 * r, 0, 0] }
@@ -192,8 +192,9 @@ float mA=(1.-uMez)*smoothstep(.3,.6,pA.a)+.0001,mB=uMez*smoothstep(.3,.6,pB.a);f
     if (this.pisa && this.dibujo && !this.oculto) {
       // En reposo basta con mirarlo una vez de cada tres.
       const v = (this.m.vPisa ||= new this.m.T.Vector3()); let y = 9; if (this.gesto !== 'quieto' || (this.turnoPisa = ((this.turnoPisa || 0) + 1) % 3) === 1) for (const [o, i] of this.pisa) { const h = o.getVertexPosition(i, v).applyMatrix4(o.matrixWorld).y; if (h < y) y = h }
-      if (y < 9 && Math.abs(y) < 9) { const falta = this.alza - y + (this.gesto === 'caido' ? -0.05 : 0.01), va = Math.max(0, Math.min(this.talla, falta)); this.alza += (va - this.alza) * Math.min(1, dt / (va > this.alza ? 18 : 260)) }
-      this.dibujo.position.y += this.alza / Math.max(0.2, this.cuerpo.scale.y)
+      if (y < 9 && Math.abs(y) < 9) { const falta = this.alza - y + (this.gesto === 'vencido' ? -0.03 : 0.01), va = Math.max(0, Math.min(this.talla, falta)); this.alza += (va - this.alza) * Math.min(1, dt / (va > this.alza ? 18 : 260)) }
+      // Siempre hacia el cielo, también con el cuerpo tumbado.
+      v.set(0, this.alza / Math.max(0.2, this.cuerpo.scale.y), 0).applyQuaternion((this.m.qPisa ||= new this.m.T.Quaternion()).copy(this.cuerpo.quaternion).invert()); this.dibujo.position.x = v.x; this.dibujo.position.z = v.z; this.dibujo.position.y += v.y
     }
     if (this.cartel) this.cartel.rotation.y = this.m.camara.rotation.y - this.grupo.rotation.y
     this.contacto.material.opacity = (this.m.q.sombra ? 0.57 : 0.67) * lim(1 - this.grupo.position.y / 2.5, 0, 1) * this.cuerpo.scale.y
@@ -237,7 +238,7 @@ export class Mundo {
 
   // ---- Un cuadro ----
   cuadro(dtReal) {
-    const dt = this.reloj.avanza(dtReal); this.tiempo.value = this.reloj.ahora / 1000
+    const dt = this.reloj.avanza(dtReal * (this.lento || 1)) /* cámara lenta en los momentos grandes */; this.tiempo.value = this.reloj.ahora / 1000
     this.emocion.value *= Math.exp(-dt / 900)
     for (const p in this.actores) this.actores[p]?.cuadro(dt, this.reloj.ahora)
     this.chispas.cuadro(dt); this.efectos.cuadro(dt)
@@ -288,11 +289,11 @@ export class Mundo {
     await this.recoge(a); this.quita(pos); this.plano('general')
   }
   async recoge(a, apagado) {
-    const { reloj, T } = this, L = a.pos[0], falta = this.entrenadores?.recoge(L) || 0
-    this.plano(falta ? 'mirada' : 'retira', a); await reloj.espera(falta || 120)
-    const mano = () => this.entrenadores?.mano(L) || a.casa.clone().multiplyScalar(1.8).add(new T.Vector3(0, 1.3, 0)), c = a.centro(apagado ? 0.25 : 0.5), haz = rayo(this, '#ff2a35'), x0 = a.grupo.position.clone(); let u = 0
+    const { reloj, T } = this, L = a.pos[0], falta = apagado ? 0 : this.entrenadores?.recoge(L) || 0 // al debilitarse, el entrenador ya está apuntando
+    if (!apagado) { this.plano(falta ? 'mirada' : 'retira', a); await reloj.espera(falta || 120) }
+    const mano = () => this.entrenadores?.mano(L) || a.casa.clone().multiplyScalar(1.8).add(new T.Vector3(0, 1.3, 0)), c = a.centro(apagado ? 0.42 : 0.5), haz = rayo(this, '#ff2a35'), x0 = a.grupo.position.clone(); let u = 0
     this.suena?.('recoge'); a.tinte.set('#ff3038')
-    await reloj.anima(240, (k) => { haz.pon(mano(), c, k) })
+    await reloj.anima(apagado ? 170 : 240, (k) => { haz.pon(mano(), c, k) })
     if (!reloj.salta) { this.onda(c, '#ff5a60', 1.8, 420); this.chispas.rocia('Rojo', c, { n: 12, tam: 0.3 }) }
     await reloj.anima(420, (k) => { haz.pon(mano(), c, 1); a.brillo = Math.min(2.2, k * 3.2) })
     // Ya es solo luz: se encoge mientras corre por el rayo hacia la Ball.
@@ -495,19 +496,23 @@ export class Mundo {
     else if (que === 'baja') this.chispas.rocia('Baja', a.centro(0.6), { n: 6, radio: 1.8, tam: 0.26, ms: 700 })
     else { a.haz('dolor', 16); a.tinte.set(que === 'susto' ? '#8090ff' : '#ff6060'); await this.reloj.anima(420, (k) => { a.brillo = 0.45 * (1 - k); a.cuerpo.position.x = Math.sin(k * 40) * 0.05 * (1 - k) }); a.brillo = 0; a.haz('quieto', 6) }
   }
+  // Se debilita: el golpe se congela un instante, se tambalea sin fuerzas y empieza a caer. Antes de tocar el suelo lo alcanza el rayo de su entrenador y se mete en la Ball.
   async cae(pos) {
-    const a = this.actores[pos]; if (!a) return
-    this.plano('cae', a); a.haz('caido', 5); this.suena?.('cae', a.mon); this.entrenadores?.sobresalta(pos[0]); this.emocion.value = 1.4
-    // Se le van las fuerzas, cae con su peso y rebota un poco. A cuatro patas o a ras de suelo cae de lado; el que flota, baja primero.
-    const plano = !!a.caras, lado = a.cuatro || a.f.largo || !!a.cartel, ms = 780 * Math.sqrt(a.masa), baja = a.flota; let toco = false
-    await this.reloj.anima(ms, (k) => {
-      const c = lim((k - 0.22) / 0.42, 0, 1), rebote = k > 0.64 ? Math.abs(Math.sin(((k - 0.64) / 0.36) * Math.PI * 1.5)) * (1 - k) * 0.35 : 0, giro = (c * c * 1 - rebote * 0.5) * (lado ? 1.4 : 1.42)
-      if (plano) { a.tumba = giro; a.cuerpo.position.y = 0.1 * a.ancho * c } else if (lado) { a.cuerpo.rotation.z = giro; a.cuerpo.position.y = 0.12 * (a.ancho || 1) * c } else a.cuerpo.rotation.x = -giro
-      a.flota = baja * (1 - c); a.cuerpo.position.x = k < 0.22 ? Math.sin(k * 60) * 0.05 : 0
-      if (k >= 0.64 && !toco) { toco = true; a.haz('dolor', 8); this.temblor = 0.05 * a.masa; if (!this.reloj.salta) this.chispas.rocia(this.polvo, a.casa, { n: 14, tam: 0.8 }) }
-    })
-    await this.reloj.espera(650); await this.recoge(a, true)
-    this.quita(pos); this.plano('general')
+    const { T, reloj } = this, a = this.actores[pos]; if (!a) return
+    const plano = !!a.caras || !!a.cartel, peso = Math.min(1.25, Math.sqrt(a.masa)), baja = a.flota, fuera = a.casa.x >= (this.actores[pos[0] + (1 - pos[1])]?.casa.x ?? 0) ? 1 : -1, dir = fuera * (Math.cos(a.grupo.rotation.y) < 0 ? -1 : 1) /* hacia el lado contrario a su compañero, para que no se tapen */
+    this.plano('cae', a); this.suena?.('cae', a.mon); this.entrenadores?.sobresalta(pos[0]); this.emocion.value = 1.4
+    // 1. El instante en que se acaba: cámara lenta y un destello corto.
+    a.haz('dolor', 18); a.tinte.set('#ffffff'); if (!this.quieto) this.lento = 0.38
+    await reloj.anima(230, (k) => { a.brillo = 0.55 * (1 - k) ** 2; a.cuerpo.position.z = -0.12 * sale2(k); a.cuerpo.rotation.x = -0.1 * sale2(k) }); this.lento = 1; a.brillo = 0
+    // 2. Intenta aguantar: un paso a cada lado, cada vez más bajo. El que vuela pierde altura dando tumbos.
+    a.haz('tambalea0', 7); await reloj.anima(430 * peso, (k) => { const q = Math.sin(k * Math.PI); a.cuerpo.position.set(0.09 * suave(k) * dir, 0, -0.12 * (1 - k)); a.cuerpo.rotation.set(-0.1 * (1 - k) + 0.07 * k, 0.14 * q, 0.09 * suave(k) * -dir); a.flota = baja * (1 - 0.3 * suave(k)) })
+    if (!reloj.salta && !baja) this.chispas.una(this.polvo, a.casa.clone().add(new T.Vector3(0.3 * fuera, 0.1, 0.1)), new T.Vector3(0.3 * fuera, 0.3, 0), { ms: 520, tam: 0.45, crece: 1.2, alfa: 0.5 })
+    let apunta = false; a.haz('tambalea1', 6); await reloj.anima(520 * peso, (k) => { const q = suave(k); a.cuerpo.position.set((0.09 - 0.17 * q) * dir, 0, 0); a.cuerpo.rotation.set(0.07 + 0.09 * q, 0.14 * -Math.sin(k * Math.PI), (-0.09 + 0.17 * q) * dir); a.flota = baja * (0.7 - 0.2 * q); if (k > 0.45 && !apunta) { apunta = true; this.entrenadores?.recoge(pos[0]) /* ya tiene la Ball en la mano */ } })
+    // 3. Se vence y empieza a caer, cada vez más rápido… y a media caída llega el rayo, que lo sujeta en el aire y se lo lleva.
+    a.haz('vencido', 6); this.plano('mirada', a)
+    const cayendo = (g) => { if (plano) a.tumba = -dir * 0.75 * g; else { a.cuerpo.rotation.set(0.16 + 0.24 * g, 0.22 * g * dir, dir * (0.08 - 0.82 * g)); a.cuerpo.position.x = (-0.08 * (1 - g) - a.alto * 0.12 * g) * dir } a.flota = baja * (0.5 - 0.3 * g) }
+    await reloj.anima(300 * peso, (k) => cayendo(0.62 * k * k)); reloj.anima(620, (k) => cayendo(0.62 + 0.38 * sale2(k)))
+    await this.recoge(a, true); this.quita(pos); this.plano('general')
   }
   // Clima o campo que empieza en el visor de partidas: { clima, terreno, espacio }.
   async campo(v) { if (typeof v === 'string') v = { terreno: v }; if ('clima' in v) this.clima(v.clima); if ('terreno' in v) this.terreno(v.terreno); if ('espacio' in v) this.espacio(v.espacio) }

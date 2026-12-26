@@ -69,9 +69,14 @@ const VistaArena = (() => {
   // Las tres maneras de ver un combate, en cualquier aparato: [clave, nombre, corto para el botón, explicación].
   const VISTAS = [
     ['2d', '2D', '2D', 'La de siempre. Ligera y rápida.'],
-    ['zafiro', 'Zafiro Alfa', 'Zafiro', '3D al aire libre, como en 3DS.'],
-    ['revolution', 'Battle Revolution', 'Revolution', '3D en un gran estadio, con cámara de cine.'],
+    ['zafiro', 'Campo Libre', 'Campo', '3D al aire libre, con vista de siempre.'],
+    ['revolution', 'Gran Coliseo', 'Coliseo', '3D en un gran estadio, con cámara de cine.'],
   ]
+  // Los campos de cada manera de verlo: [clave, nombre]. Los del 3D son los de movil.js (LUGARES) y pc.js (ESCENARIOS); los del 2D salen de CampoArena.
+  const SITIOS = {
+    zafiro: [['bosque', 'Claro del bosque'], ['pradera', 'Pradera'], ['canon', 'Cañón'], ['otono', 'Bosque de otoño'], ['nieve', 'Monte nevado'], ['playa', 'Costa de coral'], ['cueva', 'Gruta de cristal'], ['agua', 'Lago subterráneo'], ['liga', 'Sala de la Liga']],
+    revolution: [['neon', 'Coliseo nocturno'], ['planeta', 'Coliseo planetario'], ['piedra', 'Ruinas al atardecer']],
+  }
 
   // ---------- Preferencias guardadas en este navegador ----------
   const AJ = 'ec-combates-ajustes'
@@ -93,6 +98,7 @@ const VistaArena = (() => {
       musica: p.musica !== false,
       efectos: p.efectos !== false,
       escenario: p.escenario || 'auto',
+      sitios: { zafiro: 'auto', revolution: 'auto', ...p.sitios },
       velRep: [0.5, 1, 2, 4].includes(p.velRep) ? p.velRep : 1,
       // Cómo se ve el combate. Quien ya tenía puesto el 3D sigue con el que veía en su aparato.
       vista: VISTAS.some((x) => x[0] === p.vista) ? p.vista : p.tres ? (matchMedia('(max-width:759px),(pointer:coarse) and (hover:none) and (max-height:560px)').matches ? 'zafiro' : 'revolution') : '2d',
@@ -111,7 +117,7 @@ const VistaArena = (() => {
   const en3 = (esc) => !!esc && !!D3?.viva(esc)
   const cargar3 = () =>
     (pide3 ||= import('./combate3d/puente.js')
-      .then((m) => m.crear({ ...window.PRUEBA3D, quieto: () => pref.anim === 'no', calma: enCalma, suena: (k, mon) => (sonar(k), ['sale', 'mega', 'ilusion', 'copia'].includes(k) ? gritar(mon) : k === 'cae' && gritar(mon, { grave: 0.72, vol: 0.24 })), imagenes: IMG.p, avisa: avisar, alApagar: apagado3, aligera: aligerar3 }))
+      .then((m) => m.crear({ ...window.PRUEBA3D, quieto: () => pref.anim === 'no', calma: enCalma, sitio: (v) => (SITIOS[v]?.some(([k]) => k === pref.sitios[v]) ? pref.sitios[v] : ''), suena: (k, mon) => (sonar(k), ['sale', 'mega', 'ilusion', 'copia'].includes(k) ? gritar(mon) : k === 'cae' && gritar(mon, { grave: 0.72, vol: 0.24 })), imagenes: IMG.p, avisa: avisar, alApagar: apagado3, aligera: aligerar3, alListo: () => quitarCarga3() }))
       .then((d) => ((D3 = d), window.PRUEBA3D && (window.PRUEBA3D.puente = d), d))
       .catch((err) => {
         console.error(err)
@@ -121,19 +127,48 @@ const VistaArena = (() => {
       }))
   const es3 = () => pref.vista !== '2d'
   function marcar3() {
+    for (const x of $$('.ar-sitios')) x.outerHTML = sitios()
     for (const b of $$('[data-ar="juego3"]')) b.setAttribute('aria-pressed', b.dataset.v === pref.vista)
     for (const b of $$('.ar-b-3d[data-ar="vistas"]')) (b.textContent = VISTAS.find((x) => x[0] === pref.vista)[2]), (b.dataset.v = pref.vista)
   }
+  // Mientras se prepara el campo elegido no se enseña otro: una portada suya lo tapa todo, y el combate no arranca hasta que se ve y acaba la entrada.
+  let carga3 = null
+  function ponerCarga3(v) {
+    if (carga3?.dataset.v === v) return
+    quitarCarga3(true)
+    const d = (carga3 = document.createElement('div'))
+    d.className = 'ar-carga3'
+    d.dataset.v = v
+    d.setAttribute('role', 'status')
+    d.innerHTML = `<i></i><b data-nt>${VISTAS.find((x) => x[0] === v)[1]}</b><span>${T`Preparando el campo…`}</span>`
+    document.body.append(d)
+    // Si algo tarda demasiado, nunca se queda tapado.
+    d._t = setTimeout(() => carga3 === d && quitarCarga3(), 15000)
+  }
+  function quitarCarga3(ya) {
+    const d = carga3
+    carga3 = null
+    if (!d) return
+    clearTimeout(d._t)
+    if (ya) return d.remove()
+    d.classList.add('fuera')
+    setTimeout(() => d.remove(), 450)
+  }
+  const lista3 = async (r) => {
+    const t = performance.now()
+    while (es3() && !r.saltar && !r.cancelado && performance.now() - t < 20000 && (carga3 || escViva?.classList.contains('ar-vuela'))) await new Promise((ok) => setTimeout(ok, 60))
+  }
   function apagado3(esc) {
+    quitarCarga3()
     pref.vista = '2d'
     guardarPref()
     marcar3()
     if (esc?.isConnected) CampoArena.recolocar(esc), marcarCampo()
   }
-  // El aparato no llega a mover Battle Revolution ni en calidad baja: sigue en Zafiro Alfa, que es mucho más ligero.
+  // El aparato no llega a mover el Gran Coliseo ni en calidad baja: sigue en Campo Libre, que es mucho más ligero.
   function aligerar3() {
     ponerVista('zafiro')
-    avisar('Tu aparato va justo con Battle Revolution: te pasamos a Zafiro Alfa.')
+    avisar('Tu aparato va justo con el Gran Coliseo: te pasamos a Campo Libre.')
   }
   function ponerVista(v) {
     if (v === pref.vista) return
@@ -143,7 +178,6 @@ const VistaArena = (() => {
     if (!escViva?.isConnected) return
     ponerMusica(escViva)
     if (!es3()) return D3?.apaga()
-    avisar('Preparando el 3D…')
     precargar3(vistaActual())
     escena3(escViva)
   }
@@ -151,6 +185,7 @@ const VistaArena = (() => {
   function escena3(esc) {
     const v = pref.vista
     if (!es3() || !esc?.isConnected || (en3(esc) && D3.estilo() === v)) return
+    ponerCarga3(v)
     if (!D3?.lista(v))
       return void cargar3()
         .then(() => D3?.prepara(v))
@@ -171,6 +206,7 @@ const VistaArena = (() => {
   function precargar3(c) {
     if (!es3() || !c?.lados) return
     const id = (x) => x.especieId || x.nombre
+    cargar3().then(() => D3?.prepara(pref.vista).catch(() => {})) // el propio campo, también desde que se eligen los cuatro
     cargar3().then(() => D3?.precarga(c.lados.flatMap((l) => (l.campo || []).map((n) => l.equipo[n]).filter(Boolean).map(id)), c.lados.flatMap((l) => l.equipo.map(id)), pref.vista))
   }
 
@@ -382,7 +418,7 @@ const VistaArena = (() => {
   // Todo está en combate3d/musica.js y no se descarga hasta que hay un combate en pantalla. Sirve igual para el 2D y para el 3D.
   let SON = null
   const conSonido = () =>
-    (SON ||= import('./combate3d/musica.js?v=2')
+    (SON ||= import('./combate3d/musica.js?v=3')
       .then((m) => m.crear(() => ({ musica: pref.musica, efectos: pref.efectos })))
       .catch(() => ({ despierta() {}, ajusta() {}, pon() {}, tension() {}, fx() {}, grito() {}, fin() {} })))
   const sonar = (tipo, x) => void (SON && pref.efectos && SON.then((s) => s.fx(tipo, x)))
@@ -730,7 +766,7 @@ const VistaArena = (() => {
    <section class="box ar-p3 ar-p3-fin" aria-labelledby="ar-p3"><h3 id="ar-p3"><i>3</i>Contra quién</h3>
     <input type="hidden" name="modo" value="${modo}">
     <div class="ar-modos" role="group" aria-label="Contra quién juegas">${MODOS.map(([v, t, d, ic]) => local('modo', `${ico(ic)}<span><b>${t}</b><small>${d}</small></span>`, `data-v="${v}" aria-pressed="${v === modo}" class="ar-modo-t"`)).join('')}</div>
-    <div class="ar-visual-p"><h4>Cómo ver el combate</h4><div class="ar-visual" role="group" aria-label="Cómo ver el combate">${vistas()}</div><small>Se puede cambiar en mitad del combate. El 3D descarga cerca de 1 MB la primera vez.</small></div>
+    <div class="ar-visual-p"><h4>Cómo ver el combate</h4><div class="ar-visual" role="group" aria-label="Cómo ver el combate">${vistas()}</div>${sitios()}<small>Se puede cambiar en mitad del combate. El 3D descarga cerca de 1 MB la primera vez.</small></div>
      <div class="ar-dificultad" ${modo === 'ia' ? '' : 'hidden'}>
       ${select('dificultad', 'Dificultad de la IA', [['facil','Fácil · para empezar'], ['medio','Medio · piensa el turno entero'], ['dificil','Difícil · cuenta con lo que harás'], ['campeon','CAMPEÓN VGC · calcula el daño exacto']], s.dificultad || s.partida?.dificultad || 'medio')}
       <small>La IA usa equipos de la comunidad si los hay compatibles con el modo.</small>
@@ -1416,7 +1452,35 @@ const VistaArena = (() => {
     }
   }
   const vistas = (clase = '') => VISTAS.map(([v, n, , d]) => local('juego3', `<i class="ar-vista-f" data-f="${v}"></i><span><b>${n}</b><small>${d}</small></span>`, `data-v="${v}" aria-pressed="${v === pref.vista}" class="ar-vista ${clase}"`)).join('')
-  const boton3 = () => `<span class="ar-vistas-c">${local('vistas', VISTAS.find((x) => x[0] === pref.vista)[2], `class="ar-b-3d" data-v="${pref.vista}" aria-expanded="false" aria-label="Cómo ver el combate" title="Cómo ver el combate"`)}<span class="ar-vistas" role="group" aria-label="Cómo ver el combate" hidden>${vistas()}</span></span>` + botonSon() + local('llena', '⛶', 'class="ar-b-3d ar-b-llena" aria-label="Pantalla completa" title="Pantalla completa"')
+  // Dónde se juega: todos los campos de la vista elegida, con su foto. «Al azar» pone uno distinto en cada combate.
+  const sitioDe = (v = pref.vista) => (v === '2d' ? pref.escenario : pref.sitios[v])
+  function sitios() {
+    const v = pref.vista,
+      l = v === '2d' ? Object.entries(CampoArena.ESCENAS).map(([k, x]) => [k, x.nombre]) : SITIOS[v],
+      hay = l.some(([k]) => k === sitioDe()) ? sitioDe() : 'auto'
+    return `<div class="ar-sitios" role="group" aria-label="Escenario"><b>Escenario</b><div class="ar-sitios-l">${[['auto', 'Al azar'], ...l].map(([k, n]) => local('sitio', `<i style="${k === 'auto' ? '' : `background-image:url(combate3d/vistas/${v}-${k}.webp)`}">${k === 'auto' ? '?' : ''}</i><span>${n}</span>`, `data-v="${k}" aria-pressed="${k === hay}"`)).join('')}</div></div>`
+  }
+  function ponerSitio(k) {
+    if (pref.vista === '2d') pref.escenario = k
+    else pref.sitios[pref.vista] = k
+    guardarPref()
+    for (const b of $$('.ar-sitios [data-ar="sitio"]')) b.setAttribute('aria-pressed', b.dataset.v === k)
+    const esc = $('.ar-escena')
+    if (!esc) return
+    const c = vistaActual(),
+      nuevo = escenarioDe(c, esc.dataset.clave || c.id || 'x')
+    if (pref.vista === '2d' || k === 'auto') {
+      $('.ar-fondo', esc).outerHTML = CampoArena.fondo(nuevo)
+      esc.dataset.escenario = nuevo
+    }
+    if (en3(esc)) {
+      ponerCarga3(pref.vista)
+      D3.monta(esc, pref.vista)
+      estado3(esc, repro?.V || estadoFinal(c), c, false)
+    }
+    CampoArena.iluminar(esc, nuevo, c.clima?.nombre)
+  }
+  const boton3 = () => `<span class="ar-vistas-c">${local('vistas', VISTAS.find((x) => x[0] === pref.vista)[2], `class="ar-b-3d" data-v="${pref.vista}" aria-expanded="false" aria-label="Cómo ver el combate" title="Cómo ver el combate"`)}<span class="ar-vistas" role="group" aria-label="Cómo ver el combate" hidden>${vistas()}${sitios()}</span></span>` + botonSon() + local('llena', '⛶', 'class="ar-b-3d ar-b-llena" aria-label="Pantalla completa" title="Pantalla completa"')
   // El desplegable del botón. Se cierra al elegir, al pulsar fuera o con Escape.
   function cerrarVistas() {
     for (const x of $$('.ar-vistas')) (x.hidden = true), x.previousElementSibling.setAttribute('aria-expanded', false)
@@ -1429,11 +1493,11 @@ const VistaArena = (() => {
     if (abre) x.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true })
   }
   function ajustesCombate() {
-    return `<div class="ar-ajustes"><div role="group" aria-label="Cómo ver el combate"><h4>Cómo ver el combate</h4><div class="ar-visual">${vistas()}</div><small>El 3D descarga cerca de 1 MB la primera vez.</small></div><div role="group" aria-label="Ritmo del combate"><h4>Ritmo del combate</h4><div class="ar-seg">${Object.entries(RITMOS)
+    return `<div class="ar-ajustes"><div role="group" aria-label="Cómo ver el combate"><h4>Cómo ver el combate</h4><div class="ar-visual">${vistas()}</div>${sitios()}<small>El 3D descarga cerca de 1 MB la primera vez.</small></div><div role="group" aria-label="Ritmo del combate"><h4>Ritmo del combate</h4><div class="ar-seg">${Object.entries(RITMOS)
       .map(([v, [n]]) => local('anim', n, `data-v="${v}" aria-pressed="${pref.anim === v}"`))
       .join('')}</div>${enCalma() ? '<small>Tu aparato tiene las animaciones apagadas: el combate se mueve, pero la cámara va suave. Elige un ritmo para verla completa.</small>' : ''}</div>
      <div role="group" aria-label="Sonido"><h4>Sonido</h4><div class="ar-seg">${[['musica', 'Música'], ['efectos', 'Efectos y gritos']].map(([k, n]) => local('sonido', n, `data-v="${k}" aria-pressed="${pref[k]}"`)).join('')}</div></div>
-     <label class="ar-campo-f">Estadio<select data-ar-escenario>${opciones([['auto', 'Automático'], ...Object.entries(CampoArena.ESCENAS).map(([k, v]) => [k, v.nombre])], pref.escenario)}</select></label></div>`
+     </div>`
   }
   function reloj(c) {
     if (!c.limite) return ''
@@ -2332,7 +2396,8 @@ const VistaArena = (() => {
         for (const x of $$('[data-ar="avatar"]')) x.setAttribute('aria-pressed', x === b)
       } else if (ar === 'copiar') copiar(v)
       else if (ar === 'mov' && b.dataset.largo) delete b.dataset.largo
-      else if (['paso', 'editar-orden', 'vista', 'atras', 'mega', 'mov', 'obj', 'banco'].includes(ar)) accionMando(b)
+      else if (['paso', 'editar-orden', 'vista', 'atras', 'mega', 'mov', 'obj', 'banco'].includes(ar) && b.getAttribute('aria-disabled') === 'true') sonar('nop'), accionMando(b)
+      else if (['paso', 'editar-orden', 'vista', 'atras', 'mega', 'mov', 'obj', 'banco'].includes(ar)) sonar(ar === 'atras' ? 'atras' : ar === 'mov' || ar === 'obj' ? 'elige' : 'clic'), accionMando(b)
       else if (ar === 'saltar') saltar()
       else if (ar === 'cajon') abrirCajon(v)
       else if (ar === 'cerrar') b.closest('dialog')?.close()
@@ -2361,6 +2426,8 @@ const VistaArena = (() => {
         document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => {})
       } else if (ar === 'vistas') {
         abrirVistas(b)
+      } else if (ar === 'sitio') {
+        ponerSitio(v)
       } else if (ar === 'juego3') {
         cerrarVistas()
         ponerVista(v)
@@ -2425,18 +2492,6 @@ const VistaArena = (() => {
     raiz.addEventListener('change', (ev) => {
       if (ev.target.name === 'dificultad') ultimo.dificultad = ev.target.value
       const t = ev.target
-      if (t.matches('[data-ar-escenario]')) {
-        pref.escenario = t.value
-        guardarPref()
-        const c = vistaActual(),
-          esc = $('.ar-escena')
-        if (!esc) return
-        const nuevo = escenarioDe(c, esc.dataset.clave || c.id || 'x')
-        $('.ar-fondo', esc).outerHTML = CampoArena.fondo(nuevo)
-        esc.dataset.escenario = nuevo
-        if (en3(esc)) D3.monta(esc, pref.vista), estado3(esc, repro?.V || estadoFinal(c), c, false)
-        return CampoArena.iluminar(esc, nuevo, c.clima?.nombre)
-      }
       if (t.matches('[data-ar-vel]')) {
         pref.velRep = +t.value
         guardarPref()
@@ -2664,6 +2719,7 @@ const VistaArena = (() => {
     const nueva = $('.ar-escena')
     if (!nueva) {
       ponerMusica(null)
+      quitarCarga3(true)
       escViva = null
       return detener()
     }
@@ -2683,6 +2739,7 @@ const VistaArena = (() => {
       r.V = escenaInicial(r.c)
       r.saltar = false
       sincronizar(escViva, r.V, r.c, true)
+      await lista3(r)
       r.anda = true
       try {
         await reproducir(r, escViva)
@@ -2834,9 +2891,10 @@ const VistaArena = (() => {
       d.textContent = txt
       situar(d, x, y - (el._caja?.h || w) * 0.42)
     }
-    // El número de lo que se acaba de perder o recuperar, sobre el cuerpo. En golpes seguidos, cada uno sustituye al anterior.
+    // El número de lo que se acaba de recuperar, sobre el cuerpo.
     const cifra = (p, el) => {
-      if (!p.va || !el || r.saltar) return
+      // Al pegar no sale ningún número encima: se ve en la barra y se lee en el texto. Al recuperar PS, sí.
+      if (!p.va?.sube || !el || r.saltar) return
       const { pct, ps, sube } = p.va,
         lugar = p.l + '.' + p.p,
         signo = sube ? '+' : '−'
@@ -2965,7 +3023,9 @@ const VistaArena = (() => {
         cifra(p, el)
         if (p.crit) letrero('¡Golpe crítico!', el, 'crit')
         if (p.ef) letrero(p.ef === 'muy eficaz' ? '¡Muy eficaz!' : 'Poco eficaz', el, p.ef === 'muy eficaz' ? 'eficaz' : 'poco')
-        sonar('golpe', { tipo: p.tipo, crit: p.crit, fuerza: Math.min(1, quita / 60) })
+        sonar('golpe', { tipo: p.tipo, crit: p.crit, ef: p.ef, fuerza: Math.min(1, quita / 60) })
+        // Como en los juegos: si uno de los tuyos se queda en rojo, avisa.
+        if (p.vida > 0 && p.vida <= 20 && p.l === abajoDe(c) && c.yo >= 0) setTimeout(() => !r.saltar && sonar('alarma'), 900 / vel())
         return f
       } else if (p.k === 'sustituto') {
         paso(p)

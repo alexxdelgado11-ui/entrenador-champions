@@ -1,4 +1,4 @@
-/* Móvil: tarjetas y ataques como en Zafiro Alfa. Nombre con borde negro, cápsula negra con «PS» y la barra, y los números debajo; la pantalla de abajo, azul y con botones del color de su tipo. */
+/* Móvil: tarjetas y ataques como en Campo Libre. Nombre con borde negro, cápsula negra con «PS» y la barra, y los números debajo; la pantalla de abajo, azul y con botones del color de su tipo. */
 html.ar-zafiro #arena .ar-placa-forma,html.ar-zafiro #arena .ar-placa-foto{display:none}
 html.ar-zafiro #arena .ar-huds{gap:4px 10px}
 html.ar-zafiro #arena .ar-hud{position:relative}

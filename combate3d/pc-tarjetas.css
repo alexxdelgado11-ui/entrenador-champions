@@ -1,4 +1,4 @@
-/* Battle Revolution en ordenador: tarjetas de vida y mando como en Battle Revolution. Cristal brillante con canto plateado: azul el tuyo, rojo el rival. */
+/* Gran Coliseo en ordenador: tarjetas de vida y mando como en Gran Coliseo. Cristal brillante con canto plateado: azul el tuyo, rojo el rival. */
 html.ar-grande.ar-revo #arena{--a1:#a9dcff;--a2:#2f7fe0;--a3:#0b3a9c;--a4:#061f5e;--canto:#dcecff}
 html.ar-grande.ar-revo #arena .ar-huds{width:min(25vw,360px);gap:10px;top:66px}
 html.ar-grande.ar-revo #arena .ar-huds-r{--a1:#ffc0b8;--a2:#e23a4c;--a3:#9c0f2a;--a4:#560414;--canto:#ffe3e0}

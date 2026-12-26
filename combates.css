@@ -2321,6 +2321,129 @@ html.ar-inmersivo main {
   padding-inline: 10px;
   font-weight: 700;
 }
+/* Elegir escenario: fotos en una tira que se desliza */
+#arena .ar-sitios {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  margin-top: 10px;
+}
+#arena .ar-sitios > b {
+  font-size: 13px;
+}
+#arena .ar-sitios-l {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  padding: 2px 2px 8px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+}
+#arena .ar-sitios-l button {
+  flex: 0 0 122px;
+  display: grid;
+  gap: 0;
+  width: 122px;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  scroll-snap-align: start;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: var(--soft);
+  color: var(--ink);
+}
+#arena .ar-sitios-l i {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  font: 800 26px Unbounded, Lexend, sans-serif;
+  background: linear-gradient(135deg, #5a2be0, #ff5ac8) 50% / cover;
+  color: #fff;
+}
+#arena .ar-sitios-l span {
+  padding: 4px 6px 5px;
+  font-size: 12px;
+  line-height: 1.15;
+  font-weight: 700;
+}
+#arena .ar-sitios-l button[aria-pressed='true'] {
+  border-color: var(--lima);
+  box-shadow: 0 0 0 1.5px var(--lima);
+}
+#arena .ar-vistas .ar-sitios {
+  margin-top: 4px;
+  padding: 6px 4px 0;
+  border-top: 1px solid var(--line);
+  max-width: min(380px, calc(100vw - 40px));
+}
+#arena .ar-vistas .ar-sitios-l button {
+  flex-basis: 96px;
+  width: 96px;
+}
+#arena .ar-vistas .ar-sitios-l span {
+  font-size: 11px;
+}
+/* Portada mientras carga el campo 3D elegido */
+.ar-carga3 {
+  position: fixed;
+  z-index: 9000;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  color: #fff;
+  text-align: center;
+  background: radial-gradient(120% 80% at 50% 110%, #7a3bff88, #0000 60%), radial-gradient(90% 60% at 50% 0, #ff4fd044, #0000 70%), #0b0620;
+  transition: opacity 0.4s;
+}
+.ar-carga3[data-v='zafiro'] {
+  background: radial-gradient(120% 80% at 50% 110%, #3fb0ff99, #0000 62%), radial-gradient(90% 60% at 50% 0, #7fe0ff44, #0000 70%), #062a55;
+}
+.ar-carga3.fuera {
+  opacity: 0;
+  pointer-events: none;
+}
+.ar-carga3 b {
+  font: 800 clamp(26px, 6vw, 62px) / 1.05 Unbounded, Lexend, sans-serif;
+  padding: 0 14px;
+}
+.ar-carga3 span {
+  font: 600 15px Lexend, sans-serif;
+  opacity: 0.8;
+}
+.ar-carga3 i {
+  position: relative;
+  width: 54px;
+  height: 54px;
+  border: 4px solid #17141f;
+  border-radius: 50%;
+  background: linear-gradient(#e8222e 0 44%, #17141f 44% 56%, #f7f7f7 56%);
+  box-shadow: 0 0 24px #fff5;
+  animation: ar-carga3 1s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+}
+.ar-carga3 i::after {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 14px;
+  height: 14px;
+  translate: -50% -50%;
+  border: 4px solid #17141f;
+  border-radius: 50%;
+  background: #fff;
+}
+@keyframes ar-carga3 {
+  50% {
+    transform: translateY(-14px) rotate(180deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
 #arena .ar-b-son {
   min-width: 40px;
   padding-inline: 4px;
@@ -5272,6 +5395,35 @@ html[data-modo='dark'] #arena .ar-ord[aria-pressed='true'] {
     grid-row: 1 / -1;
     grid-template-rows: auto minmax(0, 1fr);
     padding: 6px;
+  }
+  /* Solo «… trae»: el nivel y el origen no caben y se pisaban con los Pokémon. */
+  #arena .ar-vs-rival > small {
+    display: none;
+  }
+  #arena .ar-vs-rival h3 {
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #arena .ar-vs-rival .ar-vs-f {
+    grid-template-rows: minmax(0, 1fr) auto auto;
+    align-content: stretch;
+    overflow: hidden;
+    padding: 1px;
+    gap: 0;
+    border-radius: 9px;
+  }
+  #arena .ar-vs-rival .ar-vs-f .ar-mini {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  }
+  #arena .ar-vs-rival .ar-vs-f b {
+    font-size: 10px;
+    max-height: 1.2em;
+    white-space: nowrap;
+    width: 100%;
   }
   #arena .ar-vs-seis {
     grid-template-columns: repeat(2, minmax(0, 1fr));

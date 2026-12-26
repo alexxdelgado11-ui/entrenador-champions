@@ -1,4 +1,4 @@
-/* Zafiro Alfa en ordenador: el combate ocupa la ventana y encima van las mismas tarjetas de 3DS, a tamaño grande. Los tuyos a la izquierda y los del rival a la derecha. */
+/* Campo Libre en ordenador: el combate ocupa la ventana y encima van las mismas tarjetas de 3DS, a tamaño grande. Los tuyos a la izquierda y los del rival a la derecha. */
 html.ar-grande.ar-zafiro #arena .ar-huds{width:min(25vw,350px);gap:8px;top:68px}
 html.ar-grande.ar-zafiro #arena .ar-placa-caja{height:76px;border-radius:7px 7px 20px 7px;background:linear-gradient(90deg,var(--lado) 0 6px,#0000 6px),linear-gradient(100deg,#081226e6 0,#081226c0 70%,#08122650)}
 html.ar-grande.ar-zafiro #arena .ar-huds-r .ar-placa-caja{border-radius:7px 7px 7px 20px}

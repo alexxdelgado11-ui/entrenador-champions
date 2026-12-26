@@ -153,7 +153,7 @@ try {
     const [v3] = opciones.find(([, t]) => t === 'Turno 2') || opciones[2]
     await p.locator('[data-ar-turno]').selectOption(v3)
     assert.equal(await nPaso(), +v3 + 1)
-    await p.locator('.ar-cifra').first().waitFor({ timeout: 15000 }).catch(() => {})
+    await p.locator('.ar-vida-anda').first().waitFor({ timeout: 15000 }).catch(() => {})
     await quieto()
     await foto(p, 'turno')
     const quien = await abajo(p)

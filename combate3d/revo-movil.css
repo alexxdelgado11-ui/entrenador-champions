@@ -1,4 +1,4 @@
-/* Battle Revolution en móvil: el mismo cristal azul y rojo de su versión grande, en las tarjetas y los botones de siempre. */
+/* Gran Coliseo en móvil: el mismo cristal azul y rojo de su versión grande, en las tarjetas y los botones de siempre. */
 html.ar-revo:not(.ar-grande) #arena .ar-placa-forma,html.ar-revo:not(.ar-grande) #arena .ar-placa-foto{display:none}
 html.ar-revo:not(.ar-grande) #arena .ar-huds{--a2:#2f7fe0;--a3:#0b3a9c;--a4:#061f5e;--canto:#dcecff;--orla:#041034;gap:5px 8px}
 html.ar-revo:not(.ar-grande) #arena .ar-huds-r{--a2:#e23a4c;--a3:#9c0f2a;--a4:#560414;--canto:#ffe3e0;--orla:#3a0410}

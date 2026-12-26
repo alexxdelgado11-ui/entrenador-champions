@@ -8,13 +8,13 @@ import { CONTACTO, estilo as gestoDe } from './ataques.js'
 
 const BASE = new URL('.', import.meta.url).href, PUESTOS = ['p0', 'p1', 'r0', 'r1'], CLAVE = 'ec-3d-calidad-'
 const PC = !matchMedia('(max-width:759px),(pointer:coarse) and (hover:none) and (max-height:560px)').matches, LIMITE = (PC ? 80 : 40) * 1048576
-// Un móvil en horizontal tiene sitio de sobra: Battle Revolution se ve como en ordenador. Cambia solo al girarlo.
+// Con el móvil en horizontal, los dos juegos van a pantalla completa como en ordenador, con los mandos mínimos de tumbado.css. Cambia solo al girarlo.
 const TUMBADO = matchMedia('(orientation:landscape) and (max-height:560px)')
 // Los dos juegos que se pueden elegir. Cada uno trae su campo, su cámara y sus tarjetas, y vale igual en móvil y en ordenador. Solo se descarga el elegido.
 // sitios: qué lugar toca con cada estadio de la pantalla de Combates. suple: con cuál se queda mientras la vista no tenga ese decorado (LUGARES).
 const ESTILOS = {
-  zafiro: { js: './movil.js', css: ['movil-tarjetas.css', ...(PC ? ['zafiro-pc.css'] : [])], sitios: { arena: 'pradera', final: 'liga', carmesi: 'canon', atardecer: 'otono', pradera: 'bosque', glaciar: 'nieve', playa: 'playa', cueva: 'cueva', agua: 'agua' }, suple: { playa: 'pradera', cueva: 'canon', agua: 'pradera' }, otro: 'bosque' },
-  revolution: { js: './pc.js', css: PC ? ['pc-tarjetas.css'] : ['revo-movil.css', 'pc-tarjetas.css', 'revo-tumbado.css'], sitios: { glaciar: 'planeta', carmesi: 'planeta', atardecer: 'piedra', pradera: 'piedra' }, otro: 'neon' },
+  zafiro: { js: './movil.js', css: ['movil-tarjetas.css', 'zafiro-pc.css', ...(PC ? [] : ['tumbado.css'])], sitios: { arena: 'pradera', final: 'liga', carmesi: 'canon', atardecer: 'otono', pradera: 'bosque', glaciar: 'nieve', playa: 'playa', cueva: 'cueva', agua: 'agua' }, suple: { playa: 'pradera', cueva: 'canon', agua: 'pradera' }, otro: 'bosque' },
+  revolution: { js: './pc.js', css: PC ? ['pc-tarjetas.css'] : ['revo-movil.css', 'pc-tarjetas.css', 'tumbado.css'], sitios: { glaciar: 'planeta', carmesi: 'planeta', atardecer: 'piedra', pradera: 'piedra' }, otro: 'neon' },
 }
 const lugar = (E, campo, estadio) => { const l = E.sitios[estadio] || E.otro; return campo.LUGARES && !campo.LUGARES[l] ? E.suple?.[l] || E.otro : l }
 const CHISPA = { quemadura: 'Fuego', veneno: 'Veneno', tóxico: 'Veneno', parálisis: 'Eléctrico', congelación: 'Hielo', sueño: 'Psíquico' }
@@ -27,7 +27,7 @@ export async function crear(op) {
   const hoja = (f) => document.querySelector(`link[data-c3="${f}"]`) || new Promise((ok) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = BASE + f; l.dataset.c3 = f; l.onload = l.onerror = ok; document.head.append(l) })
   const campos = {}, prepara = async (e) => { const x = ESTILOS[e]; if (!campos[e]) campos[e] = (await Promise.all([import(x.js), hoja('puente.css'), ...x.css.map(hoja)]))[0] }
   const [T, tresDS, personas, modelos] = await Promise.all([import('./motor/three.js'), fetch(BASE + 'modelos3ds/modelos.json', { cache: 'no-cache' }).then((r) => r.json()).catch(() => ({})), fetch(BASE + 'personas/personas.json', { cache: 'no-cache' }).then((r) => r.json()).catch(() => ({})), fetch(BASE + 'modelos/modelos.json', { cache: 'no-cache' }).then((r) => r.json())])
-  // En Zafiro Alfa, quien tiene modelo de 3DS sale con él; los demás, y todos en Battle Revolution, con el de siempre.
+  // En Campo Libre, quien tiene modelo de 3DS sale con él; los demás, y todos en Gran Coliseo, con el de siempre.
   const suyo = (id) => (estilo === 'zafiro' && tresDS[id] ? { ...tresDS[id], sitio: 'modelos3ds/' } : modelos[id] && { ...modelos[id], sitio: 'modelos/' }), crudos = new Map(), fichas = {}, ruta = (id) => { const x = suyo(id); return `${BASE}${x.sitio}${x.archivo}?v=${x.v}` }
   // Cada modelo se pide una vez. Si falla la red, se puede volver a pedir.
   const bytes = (id) => { if (!modelos[id]) return Promise.reject(new Error('Sin modelo: ' + id)); const k = ruta(id); if (!crudos.has(k)) crudos.set(k, pide(k).catch((e) => { crudos.delete(k); throw e })); return crudos.get(k) }
@@ -44,23 +44,24 @@ export async function crear(op) {
   function monta(e, cual = estilo, clave) {
     desmonta(); estilo = cual; calidad = op.calidad || guarda.leer(estilo) || (PC ? 'alta' : 'media'); esc = e; reloj = new Reloj()
     lienzo = document.createElement('canvas'); lienzo.className = 'c3'; lienzo.setAttribute('aria-hidden', 'true'); e.querySelector('.ar-estadio').after(lienzo)
-    const E = ESTILOS[estilo]; m = campos[estilo].crear({ T, lienzo, reloj, calidad, fichas, modelo, persona, imagen, escenario: lugar(E, campos[estilo], e.dataset.escenario), quieto: quieto(), ancho: PC }); m.calma = enCalma(); m.suena = op.suena; m.sube = comoPC() ? (estilo === 'zafiro' ? 0.17 : 0.1) : 0.075 // las barras de vida tapan la parte de abajo
+    const E = ESTILOS[estilo]; m = campos[estilo].crear({ T, lienzo, reloj, calidad, fichas, modelo, persona, imagen, escenario: op.sitio?.(estilo) || e.dataset.sitio3 || lugar(E, campos[estilo], e.dataset.escenario), quieto: quieto(), ancho: comoPC() }); anchoDe = comoPC(); m.calma = enCalma(); m.suena = op.suena; m.sube = hueco() // las barras de vida tapan la parte de abajo
     lienzo.addEventListener('webglcontextlost', (ev) => { ev.preventDefault(); if (ev.target === lienzo) apaga('El 3D se ha parado: sigues en 2D.') })
     cine = document.createElement('div'); cine.className = 'c3-titular'; cine.setAttribute('aria-hidden', 'true'); cine.dataset.nt = ''; cine.innerHTML = '<span></span><b></b>'; e.append(cine)
     e.classList.add('ar-3d', comoPC() ? 'ar-3d-pc' : 'ar-3d-movil', 'ar-3d-' + estilo); claves = {}; medidas = []; calma = 30; m.plano('general')
-    const entra = clave && !volados.has(clave) && !quieto() && !enCalma() && !op.sinVuelo; if (clave) volados.add(clave); let listos = 0 // el campo aparece cuando ya se ha pintado unas veces: antes, la gráfica aún está preparándolo
+    const entra = clave && !volados.has(clave) && !quieto() && !op.sinVuelo; if (clave) volados.add(clave); let listos = 0 // el campo aparece cuando ya se ha pintado unas veces: antes, la gráfica aún está preparándolo
     const yo = ++bucle; let antes = performance.now(), n = 0
     const paso = (t) => {
       if (yo !== bucle) return
       requestAnimationFrame(paso)
       const dt = Math.max(0, t - antes); antes = t
       grande(esc.isConnected && !!esc.closest('.ar-juego'))
+      if (estilo === 'zafiro' && anchoDe !== comoPC()) { const e = esc, u = ultimo; monta(e); if (u) estado(e, u[0], u[1], u[2], false, u[3]); return } // al girar, su campo tiene otra colocación
       if (document.hidden || !esc.isConnected) return
       const w = esc.clientWidth, h = esc.clientHeight; if (!w || !h) return
       if (w !== m.w || h !== m.h) m.mide(w, h)
       reloj.vel = vel(); m.quieto = quieto(); m.calma = enCalma()
       try { m.cuadro(dt); if (++n % 3 === 0) PUESTOS.forEach((p) => coloca(sitio(p))) } catch (err) { console.error(err); return apaga('El 3D ha fallado: sigues en 2D.') }
-      if (listos >= 0 && (++listos > 40 || (listos > 4 && dt < 90))) { listos = -1; lienzo.classList.add('c3-ya'); if (entra) vuela() }
+      if (listos >= 0 && (++listos > 40 || (listos > 4 && dt < 90))) { listos = -1; lienzo.classList.add('c3-ya'); if (entra) vuela(); op.alListo?.(esc) }
       vigila(dt)
     }
     requestAnimationFrame(paso)
@@ -72,12 +73,12 @@ export async function crear(op) {
   function vuela() {
     const e = esc, r = document.createElement('div'); r.className = 'c3-vuelo'; r.setAttribute('aria-hidden', 'true')
     const corta = () => m?.aterriza(), n = m.vuela(() => { r.remove(); e.classList.remove('ar-vuela'); e.removeEventListener('pointerdown', corta) })
-    if (n) { for (const [k, t] of [['b', n], ['span', 'Combate doble']]) { const x = document.createElement(k); x.textContent = t; r.append(x) } e.append(r); e.classList.add('ar-vuela') }
+    if (n) { for (const [k, t] of [['b', n], ['span', 'Combate doble']]) { const x = document.createElement(k); x.textContent = t; r.append(x) } e.append(r) } e.classList.add('ar-vuela') // el combate espera a que acabe (lista3 en combates-ui.js)
     e.addEventListener('pointerdown', corta)
   }
   // En el ordenador el combate ocupa toda la ventana mientras se ve en 3D. La otra clase pone las tarjetas y los ataques del juego elegido.
-  const comoPC = () => PC || (estilo === 'revolution' && TUMBADO.matches)
-  const grande = (si) => { const c = document.documentElement.classList, g = comoPC(); c.toggle('ar-grande', si && g); c.toggle('ar-tumbado', si && g && !PC); if (si && m && esc.classList.contains('ar-3d-pc') !== g) { esc.classList.toggle('ar-3d-pc', g); esc.classList.toggle('ar-3d-movil', !g); m.sube = g ? (estilo === 'zafiro' ? 0.17 : 0.1) : 0.075; m.w = 0 /* se vuelve a medir */ } c.toggle('ar-zafiro', si && estilo === 'zafiro'); c.toggle('ar-revo', si && estilo === 'revolution') }
+  const comoPC = () => PC || TUMBADO.matches, hueco = () => (PC ? (estilo === 'zafiro' ? 0.17 : 0.1) : TUMBADO.matches ? (estilo === 'zafiro' ? 0.06 : 0.045) : 0.075); let anchoDe = PC
+  const grande = (si) => { const c = document.documentElement.classList, g = comoPC(); c.toggle('ar-grande', si && g); c.toggle('ar-tumbado', si && g && !PC); if (si && m && esc.classList.contains('ar-3d-pc') !== g) { esc.classList.toggle('ar-3d-pc', g); esc.classList.toggle('ar-3d-movil', !g); m.sube = hueco(); m.w = 0 /* se vuelve a medir */ } c.toggle('ar-zafiro', si && estilo === 'zafiro'); c.toggle('ar-revo', si && estilo === 'revolution') }
   function desmonta() { m?.aterriza(); grande(false); bucle++; reloj?.rompe(); if (m) try { m.cierra() } catch {} m = null; lienzo?.remove(); cine?.remove(); esc?.classList.remove('ar-3d', 'ar-3d-pc', 'ar-3d-movil', 'ar-3d-zafiro', 'ar-3d-revolution', 'ar-cine', 'ar-pega'); esc = null; pend.clear() }
   function apaga(texto) { const e = esc; desmonta(); if (texto) op.avisa(texto); op.alApagar(e) }
   // Si no llega a unos 35 fotogramas por segundo baja un escalón; si ni en baja llega a 16, vuelve al 2D.
@@ -141,7 +142,7 @@ export async function crear(op) {
   let vuelta = Promise.resolve() // el que ataca puede estar volviendo a su sitio cuando empieza el siguiente
   const X = {
     prepara: nada, acompana: nada, estela: nada, chorro: nada, rafaga: nada, parar: nada, pausa: nada, camara: nada, onda: nada, luz: nada, rocia: nada, polvo: nada, entra: nada, eleva: nada, megaAparece: nada,
-    // Anuncio del ataque: en Battle Revolution, la cámara lo enseña de frente y las barras se apartan.
+    // Anuncio del ataque: en Gran Coliseo, la cámara lo enseña de frente y las barras se apartan.
     anuncia(el, quien, mov, tipo, color) { const a = actor(el); if (!a) return; m.aterriza(); if (estilo === 'revolution') { m.mirada?.(el.dataset.pos); cine.children[0].textContent = quien; cine.children[1].textContent = mov; cine.style.setProperty('--tipo', color); esc.classList.remove('ar-pega'); esc.classList.add('ar-cine') } },
     golpe(el, { tipo, quita = 20, crit }) { const a = actor(el), f = lim(quita / 60 + (crit ? 0.35 : 0), 0.15, 1); pega(); if (a) sigue(m.recibe(a, tipo, X.contacto, 0.5 + 0.7 * f, !!crit)); return f },
     esquiva(el) { const a = actor(el); pega(); if (a) sigue(m.esquiva(a)) },
@@ -178,7 +179,7 @@ export async function crear(op) {
     },
     // Saltar el turno: todo termina de golpe y cada uno en su sitio.
     salta() { if (reloj) reloj.salta = true },
-    asienta() { if (!m) return; sinCine(); const r = reloj; r.salta = true; vuelta = Promise.resolve(); setTimeout(() => { if (r === reloj && m) { r.salta = false; m.asienta() } }, 60) },
+    asienta() { if (!m) return; sinCine(); const r = reloj; r.salta = true; vuelta = Promise.resolve(); setTimeout(() => { if (r === reloj && m) { r.salta = false; m.lento = 1; m.asienta() } }, 60) },
     fin(gana) { if (m) { m.emocion.value = 3; m.entrenadores?.fin(gana); for (const p of PUESTOS) if (m.actores[p]) m.actores[p].haz(p[0] === gana ? 'alza' : 'caido', 4) } },
     // Descarga en segundo plano: primero los del campo, luego el resto de los doce. Nunca bloquea nada.
     async precarga(campo, resto, cual) {
