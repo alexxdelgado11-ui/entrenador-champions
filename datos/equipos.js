@@ -14061,15 +14061,15 @@ window.EQUIPOS.unshift(
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de Vailurie, puesto 5 en VGC Indigo League #12 con Whimsicott y Regidrago delante en la lista. Faltan ID del juego, habilidades, naturaleza, movimientos y puntos.",
- "frase_en": "Vailurie's team, 5 at VGC Indigo League #12 led by Whimsicott and Regidrago. Team ID, abilities, nature, moves and points are missing.",
+ "frase": "Equipo de Vailurie, puesto 5 en VGC Indigo League #12 con Whimsicott y Regidrago delante en la lista. La fuente repite Life Orb en Regidrago y Basculegion, así que el objeto de Basculegion queda pendiente de confirmar. Faltan ID del juego, habilidades, naturaleza, movimientos y puntos.",
+ "frase_en": "Vailurie's team, 5 at VGC Indigo League #12 led by Whimsicott and Regidrago. The source repeats Life Orb on Regidrago and Basculegion, so Basculegion's item is pending confirmation. Team ID, abilities, nature, moves and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "VGC Indigo League #12",
  "puesto": 5,
  "resultado": "Puesto 5 de 27 (3-2-1)",
- "equipo": "Whimsicott @ Focus Sash\n\nRegidrago @ Life Orb\n\nStaraptor @ Staraptite\n\nRaichu @ Raichunite Y\n\nKingambit @ Black Glasses\n\nBasculegion @ Life Orb"
+ "equipo": "Whimsicott @ Focus Sash\n\nRegidrago @ Life Orb\n\nStaraptor @ Staraptite\n\nRaichu @ Raichunite Y\n\nKingambit @ Black Glasses\n\nBasculegion"
 },
 {
  "id": "truitetop-vgc-indigo-league-12-20261225",
@@ -14361,12 +14361,12 @@ window.EQUIPOS.unshift(
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Mega Blaziken y Floette pegando sin parar, con Farigiraf de Espacio Raro de plan B. Constan naturalezas y puntos y parte de objetos y movimientos; faltan ID, habilidades y el resto de la hoja.",
- "frase_en": "Mega Blaziken and Floette hitting non-stop, with Farigiraf Trick Room as plan B. Natures, points and part of the items and moves are published; team ID, abilities and the rest of the sheet are missing.",
+ "frase": "Mega Blaziken y Mega Floette pegando sin parar, con Farigiraf de Espacio Raro de plan B. Constan naturalezas y puntos y parte de objetos y movimientos; faltan ID, habilidades y el resto de la hoja.",
+ "frase_en": "Mega Blaziken and Mega Floette hitting non-stop, with Farigiraf Trick Room as plan B. Natures, points and part of the items and moves are published; team ID, abilities and the rest of the sheet are missing.",
  "salida": [],
  "detras": [],
  "origen": "comunidad",
- "equipo": "Blaziken\nEVs: 15 HP / 32 Atk / 19 Spe\nAdamant Nature\n- Close Combat\n- Flare Blitz\n- Rock Slide\n\nFloette\nEVs: 12 HP / 27 Def / 5 SpA / 22 Spe\nModest Nature\n- Dazzling Gleam\n- Moonblast\n- Light of Ruin\n\nKingambit @ Focus Sash\nEVs: 8 HP / 32 Atk / 26 Spe\nAdamant Nature\n\nRillaboom @ Assault Vest\nEVs: 32 HP / 15 Atk / 1 Def / 4 SpD / 14 Spe\nAdamant Nature\n- Wood Hammer\n- Grassy Glide\n- High Horsepower\n- Fake Out\n\nBasculegion\nEVs: 32 Atk / 4 Def / 30 Spe\nJolly Nature\n\nFarigiraf @ Sitrus Berry\nEVs: 25 HP / 26 Def / 15 SpD\nBold Nature\n- Psychic\n- Trick Room\n- Helping Hand"
+ "equipo": "Blaziken\nEVs: 15 HP / 32 Atk / 19 Spe\nAdamant Nature\n- Close Combat\n- Flare Blitz\n- Rock Slide\n\nFloette-Eternal @ Floettite\nEVs: 12 HP / 27 Def / 5 SpA / 22 Spe\nModest Nature\n- Dazzling Gleam\n- Moonblast\n- Light of Ruin\n\nKingambit @ Focus Sash\nEVs: 8 HP / 32 Atk / 26 Spe\nAdamant Nature\n\nRillaboom @ Assault Vest\nEVs: 32 HP / 15 Atk / 1 Def / 4 SpD / 14 Spe\nAdamant Nature\n- Wood Hammer\n- Grassy Glide\n- High Horsepower\n- Fake Out\n\nBasculegion\nEVs: 32 Atk / 4 Def / 30 Spe\nJolly Nature\n\nFarigiraf @ Sitrus Berry\nEVs: 25 HP / 26 Def / 15 SpD\nBold Nature\n- Psychic\n- Trick Room\n- Helping Hand"
 },
 {
  "id": "neo-master-ball-20261225",
