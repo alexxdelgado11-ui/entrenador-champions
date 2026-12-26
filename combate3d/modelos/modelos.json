@@ -1,0 +1,49 @@
+{
+ "Rillaboom": {
+  "archivo": "rillaboom.glb",
+  "v": "594c14aa",
+  "peso": 106748,
+  "num": 812,
+  "alto": 2.1,
+  "fuente": "https://raw.githubusercontent.com/Pokemon-3D-api/assets/main/models/opt/regular/812.glb",
+  "autor": "pokemonaweonao (https://sketchfab.com/pokemonaweonao)"
+ },
+ "Sneasler": {
+  "archivo": "sneasler.glb",
+  "v": "f5f5aa7d",
+  "peso": 78732,
+  "num": 903,
+  "alto": 1.3,
+  "fuente": "https://raw.githubusercontent.com/Pokemon-3D-api/assets/main/models/opt/regular/903.glb",
+  "autor": "Cubone0711 (https://sketchfab.com/Cubone0711)"
+ },
+ "Incineroar": {
+  "archivo": "incineroar.glb",
+  "v": "27efd045",
+  "peso": 92464,
+  "num": 727,
+  "alto": 1.8,
+  "fuente": "https://raw.githubusercontent.com/Pokemon-3D-api/assets/main/models/opt/regular/727.glb",
+  "autor": ""
+ },
+ "Basculegion-F": {
+  "archivo": "basculegion-f.glb",
+  "v": "6334e216",
+  "peso": 82028,
+  "num": 10248,
+  "alto": 3,
+  "largo": true,
+  "flota": 0.45,
+  "fuente": "https://raw.githubusercontent.com/Pokemon-3D-api/assets/main/models/opt/regular/902.glb",
+  "autor": "LunaEagle (https://sketchfab.com/LunaEagle)"
+ },
+ "Garchomp": {
+  "archivo": "garchomp.glb",
+  "v": "374db4ef",
+  "peso": 86704,
+  "num": 445,
+  "alto": 1.9,
+  "fuente": "https://raw.githubusercontent.com/Pokemon-3D-api/assets/main/models/opt/regular/445.glb",
+  "autor": ""
+ }
+}

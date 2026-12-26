@@ -1,0 +1,21 @@
+/* Lo común al combate en móvil y en ordenador. Dónde va cada cosa lo dice movil.css o pc.css. */
+body.jugando{overflow:hidden}.jugando #portada{display:none}
+#juego{position:fixed;inset:0;background:var(--noche);user-select:none;-webkit-user-select:none}
+.escena{position:absolute;inset:0;overflow:hidden}.escena canvas{display:block;width:100%;height:100%}
+.ficha{position:relative;background:#1c1233e8;border:1.5px solid #6a4bb0;border-radius:14px;padding:7px 10px 6px;transition:opacity .25s,transform .25s,border-color .2s}.ficha.fuera{opacity:0;transform:translateY(-6px)}.ficha.activa{border-color:var(--lima)}
+.nom{display:flex;align-items:baseline;gap:5px;white-space:nowrap}.nom b{font-weight:700;overflow:hidden;text-overflow:ellipsis}.nom small{margin-left:auto;color:#c9bbe8}.signo{font-style:normal;color:#ff9ac0}
+.barra{position:relative;height:9px;border-radius:5px;background:#0a0616;box-shadow:0 0 0 1px #ffffff2e;overflow:hidden;margin:3px 0 4px}.barra i{position:absolute;inset:0;transform:scaleX(var(--v));transform-origin:0;border-radius:4px}
+.barra .vida{background:linear-gradient(#a8f56a,#4fc23a);transition:transform var(--ms) cubic-bezier(.3,.6,.4,1)}.barra .cola{background:#fff;transition:transform calc(var(--ms)*1.2) cubic-bezier(.6,0,.6,1) calc(var(--ms)*.5)}[data-nivel=regular] .vida{background:linear-gradient(#ffe06a,#f0a81f)}[data-nivel=mal] .vida{background:linear-gradient(#ff8a7a,#e0342a)}
+.pie{display:flex;align-items:center;gap:6px;justify-content:space-between}.tipos{display:flex;gap:4px}.tipos em{font-style:normal;background:var(--c);color:#fff;border-radius:5px;padding:0 6px;font-size:11.5px;line-height:18px;font-weight:600}.ps{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.marca{position:absolute;right:8px;bottom:-12px;background:#2f8536;border-radius:7px;padding:0 8px;font-size:12px;line-height:20px;font-weight:700}.marca.baja{background:#3f5fd8}
+.turno,.campo{position:absolute;background:#1c1233d9;border-radius:99px;padding:3px 14px;font-weight:600;font-size:14px;white-space:nowrap}.campo{background:#2f8536e8}
+.texto{margin:0;font-weight:600;border-left:5px solid var(--tipo,transparent);padding-left:10px;transition:border-color .2s}
+.cronica{list-style:none;margin:0;padding:0;overflow:auto;overscroll-behavior:contain;color:#c9bbe8;font-size:13.5px}.cronica .sep{color:var(--lima);font-weight:700;margin-top:4px}
+.mandos button{background:#ffffff1c;font-weight:700}.mandos svg,.salir svg{width:22px;height:22px;fill:currentColor;display:block}.mandos [data-m=repite]{background:var(--lima);color:#1d1530}.salir{position:absolute;background:#1c1233d9;border-radius:50%;width:44px;height:44px;padding:0;display:grid;place-items:center}
+#aviso{position:fixed;z-index:20;left:50%;top:38%;transform:translateX(-50%);width:max-content;max-width:88vw;background:#1c1233f2;border:1px solid #6a4bb0;border-radius:12px;padding:10px 16px;font-weight:600;text-align:center}
+dialog{border:1px solid #6a4bb0;border-radius:18px;background:#1c1233;color:var(--tinta);width:min(520px,94vw);max-height:88dvh;padding:16px;overflow:auto}dialog::backdrop{background:#0a0616b0}
+dialog h2{margin:0;font-size:20px}dialog h3{margin:16px 0 8px;font-size:15px}.cab{display:flex;justify-content:space-between;align-items:center}dialog button{background:#ffffff1c;padding:6px 14px}.ops{display:flex;flex-wrap:wrap;gap:8px}.ops [aria-pressed=true]{background:var(--lima);color:#1d1530;font-weight:700}.ops [data-tipo]{background:var(--c);color:#fff}
+dl{display:grid;grid-template-columns:1fr auto;gap:4px 14px;margin:0 0 14px}dt{color:#c9bbe8}dd{margin:0;font-weight:700;text-align:right}
+/* 2D */
+.plano{position:absolute;inset:0;background-size:cover;background-position:50% 70%}.p2{position:absolute;display:grid;place-items:end center;translate:-50% -100%;transform-origin:50% 100%}.p2::before{content:"";position:absolute;left:8%;right:8%;bottom:-6px;height:16px;border-radius:50%;background:#0006}.p2 img{position:relative;display:block;width:auto;max-width:44vw}.p2 img.fija{height:150px}.p2 b{background:#1c1233;border-radius:10px;padding:18px 12px}.fx2{position:absolute;inset:0;margin:auto;width:120px;height:120px;border-radius:50%;background:radial-gradient(#fff,var(--c) 45%,transparent 70%)}
+@media(prefers-reduced-motion:reduce){.ficha{transition:none}}

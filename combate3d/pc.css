@@ -1,0 +1,10 @@
+/* Ordenador: el coliseo a pantalla completa y los datos en las esquinas. */
+.fila{position:absolute;top:22px;display:grid;gap:18px;width:min(330px,28vw)}.mia{left:24px}.rival{right:82px}
+.ficha{clip-path:none;border-radius:6px 18px 6px 18px;padding:9px 14px 8px}.mia .ficha{border-color:#8a5bff}.rival .ficha{border-color:#e0567a}.nom{font-size:19px}.barra{height:12px}.ps{font-size:15px}
+.turno{top:22px;left:50%;transform:translateX(-50%);font-size:16px;padding:5px 20px;border:1px solid #6a4bb0}.campo{top:66px;left:50%;transform:translateX(-50%)}.salir{right:22px;top:22px}
+.caja{position:absolute;left:24px;right:24px;bottom:22px;display:grid;grid-template-columns:minmax(0,1fr) 300px auto;gap:14px;align-items:stretch;pointer-events:none}.caja>*{pointer-events:auto}
+.texto{align-self:end;font-size:clamp(19px,1.7vw,26px);line-height:1.35;background:#1c1233eb;border:1.5px solid #6a4bb0;border-left:7px solid var(--tipo,#6a4bb0);border-radius:6px 20px 6px 20px;padding:18px 24px;min-height:92px;display:flex;align-items:center}
+.cronica{align-self:end;height:128px;background:#1c1233c4;border-radius:12px;padding:8px 12px}
+.mandos{align-self:end;display:grid;grid-template-columns:1fr 1fr;gap:8px}.mandos button{background:#1c1233eb;border:1px solid #6a4bb0;min-width:104px;min-height:60px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:17px;line-height:1.1}.mandos button:hover{background:#3a2470}.mandos [data-m=repite]{background:var(--lima)}.mandos span{font-size:13px;font-weight:600}
+.p2 img{height:auto;zoom:1.7}.p2.p0{left:22%;top:80%}.p2.p1{left:42%;top:78%}.p2.r0{left:62%;top:58%}.p2.r1{left:80%;top:57%}
+@media(max-width:1000px){.caja{grid-template-columns:minmax(0,1fr) auto}.cronica{display:none}}

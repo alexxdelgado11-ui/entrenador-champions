@@ -1,0 +1,16 @@
+{
+  "private": true,
+  "type": "module",
+  "description": "Solo para preparar los modelos y el motor 3D. La página no usa nada de aquí.",
+  "scripts": { "modelos": "node modelos.mjs", "motor": "node motor.mjs" },
+  "dependencies": {
+    "@gltf-transform/core": "^4",
+    "@gltf-transform/extensions": "^4",
+    "@gltf-transform/functions": "^4",
+    "draco3dgltf": "^1.5.7",
+    "esbuild": "^0.25",
+    "meshoptimizer": "^0.22",
+    "sharp": "^0.34",
+    "three": "^0.180"
+  }
+}

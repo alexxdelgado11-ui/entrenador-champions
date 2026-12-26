@@ -1,0 +1,24 @@
+# Combate 3D (prueba, sin publicar)
+
+Página aparte: `combate3d/`. Nada del resto de la web la carga ni la enlaza.
+
+| Archivo | Qué hace |
+| --- | --- |
+| inicio.js | Portada, descarga al pulsar, calidad automática y ajustes. Arriba están los parámetros de prueba. |
+| turnos.js | El combate de ejemplo, ya escrito. |
+| director.js | Reloj (pausa, velocidad, saltar) y lectura de los turnos. |
+| hud.js, combate.css | Barras, textos y mandos. |
+| escena3d.js | Lo común del 3D: Pokémon, gestos compartidos y efectos por tipo. |
+| movil.js, movil.css | Solo móvil: campo de hierba. |
+| pc.js, pc.css | Solo ordenador: los dos coliseos y la cámara. |
+| plano.js | Versión 2D. |
+| guardado.js | Modelos guardados en el navegador y límite de espacio (40 MB en móvil, 80 MB en PC). |
+| modelos/ | Modelos ligeros y `modelos.json` (peso, fuente y autor). Se generan con `scripts/combate3d/modelos.mjs`. |
+| motor/three.js | three.js recortado. Se genera con `scripts/combate3d/motor.mjs`. |
+
+Reglas:
+
+- El móvil no importa `pc.*` ni el ordenador `movil.*`.
+- La escena nunca decide el resultado: la vida sale de `turnos.js`. Si falla un dibujo, el combate sigue.
+- Un Pokémon sin modelo sale con su imagen. No se inventan modelos.
+- Los modelos son de Nintendo, Creatures y GAME FREAK. La licencia que ponga quien los subió no cambia eso.
