@@ -8,7 +8,8 @@ import { CONTACTO, estilo } from './ataques.js'
 
 const BASE = new URL('.', import.meta.url).href, PUESTOS = ['p0', 'p1', 'r0', 'r1'], CLAVE = 'ec-3d-calidad-auto'
 const PC = !matchMedia('(max-width:759px),(pointer:coarse) and (hover:none) and (max-height:560px)').matches, LIMITE = (PC ? 80 : 40) * 1048576
-const PIEDRA = new Set(['atardecer', 'carmesi', 'pradera'])
+// Qué estadio 3D toca con cada estadio de la pantalla de Combates. Los demás van al nocturno.
+const ESTADIO3D = { glaciar: 'planeta', carmesi: 'planeta', atardecer: 'piedra', pradera: 'piedra' }
 const CHISPA = { quemadura: 'Fuego', veneno: 'Veneno', tóxico: 'Veneno', parálisis: 'Eléctrico', congelación: 'Hielo', sueño: 'Psíquico' }
 const guarda = { leer: () => { try { return localStorage.getItem(CLAVE) } catch {} }, poner: (v) => { try { localStorage.setItem(CLAVE, v) } catch {} } }
 
@@ -32,7 +33,7 @@ export async function crear(op) {
   function monta(e) {
     desmonta(); esc = e; reloj = new Reloj()
     lienzo = document.createElement('canvas'); lienzo.className = 'c3'; lienzo.setAttribute('aria-hidden', 'true'); e.querySelector('.ar-estadio').after(lienzo)
-    m = V.crear({ T, lienzo, reloj, calidad, fichas, modelo, persona, imagen, escenario: PIEDRA.has(e.dataset.escenario) ? 'piedra' : 'neon', quieto: quieto() }); m.sube = PC ? 0.1 : 0.075 // las barras de vida tapan la parte de abajo
+    m = V.crear({ T, lienzo, reloj, calidad, fichas, modelo, persona, imagen, escenario: ESTADIO3D[e.dataset.escenario] || 'neon', quieto: quieto() }); m.sube = PC ? 0.1 : 0.075 // las barras de vida tapan la parte de abajo
     lienzo.addEventListener('webglcontextlost', (ev) => { ev.preventDefault(); if (ev.target === lienzo) apaga('El 3D se ha parado: sigues en 2D.') })
     cine = document.createElement('div'); cine.className = 'c3-titular'; cine.setAttribute('aria-hidden', 'true'); cine.dataset.nt = ''; cine.innerHTML = '<span></span><b></b>'; e.append(cine)
     e.classList.add('ar-3d', PC ? 'ar-3d-pc' : 'ar-3d-movil'); claves = {}; medidas = []; calma = 30; m.plano('general')
