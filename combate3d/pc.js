@@ -1,5 +1,6 @@
 // Vista del ordenador: coliseo con grada llena, pantalla gigante y cámara de retransmisión. Dos escenarios. Aquí no hay nada del campo del móvil.
 import { Mundo, al } from './escena3d.js'
+import { entrenadores } from './pc-entrenadores.js'
 import { acabado, flashes, golpes, particula, piel, publico, reflejo } from './pc-luz.js'
 export const ESCENARIOS = { neon: 'Coliseo nocturno', piedra: 'Coliseo al atardecer' }
 const PUESTOS = { p0: [-1.7, 4.3, Math.PI - 0.1], p1: [1.7, 3.7, Math.PI + 0.1], r0: [-1.7, -3.9, 0.1], r1: [1.7, -4.4, -0.1] }
@@ -17,6 +18,8 @@ export function crear(op) {
   const contra = (c, i, x, y, z) => { const l = new T.DirectionalLight(c, i); l.position.set(x, y, z); escena.add(l) }
   if (neon) { m.sol.color.set('#fffaf4'); m.sol.intensity = 3.9; m.sol.position.set(6, 12, 5); m.cielo.color.set('#a58cff'); m.cielo.groundColor.set('#6a2fd0'); m.cielo.intensity = 0.55; contra('#b86bff', 1.5, -9, 5, -7); contra('#5f9bff', 1.2, -6, 4, 10); escena.fog = new T.Fog('#1a0d3c', 30, 130) }
   else { m.sol.color.set('#ffdcb4'); m.sol.intensity = 4; m.sol.position.set(8, 7, -5); m.cielo.color.set('#f4dcd6'); m.cielo.groundColor.set('#9a6a4a'); m.cielo.intensity = 1.1; contra('#ffa066', 1.3, -9, 4, -6); contra('#9fb0ff', 1.1, -4, 6, 9); escena.fog = new T.Fog('#e89a6a', 45, 180) }
+  // Luz de relleno que acompaña a la cámara: las caras no se quedan a oscuras.
+  const relleno = new T.DirectionalLight(neon ? '#f4eeff' : '#fff0dc', neon ? 1.5 : 0.7); escena.add(relleno, relleno.target)
   m.pinta.shadowMap.type = T.PCFSoftShadowMap; if (m.sol.shadow) { const s = m.sol.shadow.camera; s.left = s.bottom = -8.5; s.right = s.top = 8.5; if (m.calidad === 'alta') m.sol.shadow.mapSize.set(2048, 2048); m.sol.shadow.radius = 4 }
 
   // Cielo
@@ -105,7 +108,7 @@ export function crear(op) {
 
   // Piel, golpes y acabado
   m.topePx = 3e6 // más allá no se nota y a una gráfica normal le cuesta el doble
-  m.piel = piel(T, m, neon ? '#b9a0ff' : '#ffc090'); m.destelloPiel = 0.4; m.ondaSuave = true; m.particula = particula(T, m); golpes(T, m, neon ? '#2c1d55' : '#a87448')
+  m.piel = piel(T, m, neon ? '#b9a0ff' : '#ffc090'); m.destelloPiel = 0.4; m.escala = 0.85 /* tamaños casi reales */; const tr = entrenadores(T, m, neon); m.ondaSuave = true; m.particula = particula(T, m); golpes(T, m, neon ? '#2c1d55' : '#a87448')
   // Los materiales reciben la luz del propio coliseo.
   if (bueno) { const pm = new T.PMREMGenerator(m.pinta); escena.environment = pm.fromScene(escena, 0.03, 0.1, 220, { size: 128, position: new T.Vector3(0, 2, 0) }).texture; escena.environmentIntensity = neon ? 0.6 : 0.5; pm.dispose() }
   const post = bueno ? acabado(T, m, neon ? { brillo: 0.3, exposicion: 0.92, tinte: '#ffffff' } : { brillo: 0.22, exposicion: 0.72, tinte: '#fff8f0' }) : null
@@ -135,6 +138,8 @@ export function crear(op) {
   ]
   let abre = 40
   m.encuadra = (w, h) => { m.fov = w / h > 1.5 ? 1 : 1.18 }
+  // Quien va a atacar se ve de frente y desde abajo, con su entrenador detrás.
+  m.mirada = (pos) => { const x = m.actores[pos]; if (x) { m.plano('mirada', x); tr.manda(pos[0]) } }
   m.plano = (q2, x, y) => { const antes = que; que = q2; a = x; o = y; desde = m.tiempo.value; if (x) enTele = x; if (q2 === 'general' && antes !== 'general') toma = (toma + 1) % TOMAS.length; corte = q2 !== 'impacto' && q2 !== 'lanza' || antes === 'lanza' }
   m.mueveCamara = (dt, t) => {
     const s = t - desde; let rap = 5, f = 40
@@ -145,9 +150,11 @@ export function crear(op) {
       if (que === 'prepara' || que === 'lanza') { ojo.copy(c).addScaledVector(n, -3 + s * 0.7).addScaledVector(l, 1.75); ojo.y = c.y + 0.25; blanco.copy(c).lerp(de, 0.35); blanco.y = c.y + 0.12; f = 44 }
       else if (que === 'viaje') { ojo.copy(c).lerp(de, 0.62).addScaledVector(l, 5); ojo.y = 1.05; blanco.copy(c).lerp(de, 0.62); blanco.y = 1.05; f = 44 }
       else if (que === 'impacto') { ojo.copy(c).addScaledVector(l, 3.5).addScaledVector(n, 1); ojo.y = 1.0; blanco.copy(c).addScaledVector(n, 0.45); blanco.y = 1.05; rap = 8; f = 40 }
+      else if (que === 'mirada') { const d = V(Math.sin(a.mira), 0, Math.cos(a.mira)), g = a.talla * (a.f.largo ? 1.15 : 1); ojo.copy(a.casa).addScaledVector(d, 1.1 + g * 1.5 - s * 0.35); ojo.x += (a.casa.x > 0 ? -1 : 1) * (0.9 + s * 0.25); ojo.y = 0.42; blanco.copy(a.casa); blanco.y = g * (a.f.largo ? 0.32 : 0.56) + a.flota; f = 46 }
       else { const d = V(Math.sin(a.mira), 0, Math.cos(a.mira)), cae = que === 'cae'; ojo.copy(a.casa).addScaledVector(d, cae ? 4.2 : 4.4 - s * 0.6); ojo.x += cae ? 1.8 : 1.3 - s * 0.3; ojo.y = cae ? 1.7 : 0.6 + s * 0.25; blanco.copy(a.casa); blanco.y = cae ? 0.5 : a.talla * 0.55 + a.flota; f = 40 }
     }
     if (corte) { m.ojo.copy(ojo); m.blanco.copy(blanco); abre = f; corte = false } else { m.lleva(dt, ojo, blanco, rap); abre += (f - abre) * Math.min(1, dt * 0.006) }
+    relleno.position.copy(m.ojo); relleno.position.y += 2.5; relleno.target.position.copy(m.blanco); relleno.target.updateMatrixWorld()
     const v = abre * (m.fov || 1); if (Math.abs(v - m.camara.fov) > 0.01) { m.camara.fov = v; m.camara.updateProjectionMatrix() }
   }
   return m

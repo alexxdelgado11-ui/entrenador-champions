@@ -97,7 +97,7 @@ export function golpes(T, m, colorSuelo) {
     const n = m.camara.position.clone().sub(p).normalize().multiplyScalar(0.5), c = p.clone().add(n)
     pon(suave, c, col, 4.2, 420, 0, 0.8); pon(suave, c, '#ffffff', 1.3, 170, 0, 1.6)
     if (contacto) { const g = al(-0.9, -0.3); for (let i = -1; i < 2; i++) pon(tajo, c.clone().add(new T.Vector3(0, i * 0.3, 0)), i ? col : '#ffffff', 3.2, 300 + 60 * Math.abs(i), g, 2.2) }
-    for (let i = 0; i < 16; i++) vivos.push({ i: turno++ % N, p: new T.Vector3(x.grupo.position.x + al(-0.4, 0.4), 0.1, x.grupo.position.z + al(-0.4, 0.4)), v: new T.Vector3(al(-2.6, 2.6), al(2, 5.5), al(-2.6, 2.6)), g: al(0, 6), e: al(0.4, 1.5), t: 0 })
+    for (let i = 0; i < 16; i++) vivos.push({ i: turno++ % N, p: new T.Vector3(x.grupo.position.x + al(-0.4, 0.4), 0.1, x.grupo.position.z + al(-0.4, 0.4)), v: new T.Vector3(al(-2.6, 2.6), al(2, 5.5), al(-2.6, 2.6)), g: al(0, 6), e: al(0.3, 0.95), t: 0 })
     m.chispas.rocia('Polvo', x.grupo.position.clone(), { n: 4, tam: 0.6 })
   }
   m.adornos.push((dt) => {

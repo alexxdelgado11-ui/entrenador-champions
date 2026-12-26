@@ -11,12 +11,12 @@ export class Hud {
     casa.innerHTML = `<div class="turno" role="status"></div><div class="campo" hidden></div>
 <div class="fila rival"><div class="ficha" data-p="r0" hidden></div><div class="ficha" data-p="r1" hidden></div></div>
 <div class="fila mia"><div class="ficha" data-p="p0" hidden></div><div class="ficha" data-p="p1" hidden></div></div>
-<div class="caja"><p class="texto" aria-live="polite"></p><ol class="cronica" aria-label="Lo que ha pasado"></ol>
+<div class="titular" aria-hidden="true"><span></span><b></b></div><div class="caja"><p class="texto" aria-live="polite"></p><ol class="cronica" aria-label="Lo que ha pasado"></ol>
 <div class="mandos"><button data-m="pausa" aria-label="Pausa">${icono('pausa')}<span>Pausa</span></button><button data-m="vel" aria-label="Velocidad">1×<span>Velocidad</span></button><button data-m="salta" aria-label="Saltar turno">${icono('salta')}<span>Saltar turno</span></button><button data-m="ajustes" aria-label="Ajustes">${icono('ajustes')}<span>Ajustes</span></button></div></div>
 <button class="salir" data-m="sale" aria-label="Salir del combate">${icono('sale')}</button>`
     this.vaciar()
   }
-  vaciar() { this.casa.querySelectorAll('.ficha').forEach((f) => { f.hidden = true }); $('.cronica', this.casa).innerHTML = ''; $('.campo', this.casa).hidden = true; $('.texto', this.casa).textContent = ''; this.casa.classList.remove('acabado') }
+  vaciar() { this.casa.querySelectorAll('.ficha').forEach((f) => { f.hidden = true }); $('.cronica', this.casa).innerHTML = ''; $('.campo', this.casa).hidden = true; $('.texto', this.casa).textContent = ''; this.casa.classList.remove('acabado', 'cine', 'pega') }
   ficha(p) { return $(`[data-p="${p}"]`, this.casa) }
   turno(t) { $('.turno', this.casa).textContent = t; const l = document.createElement('li'); l.className = 'sep'; l.textContent = t; $('.cronica', this.casa).append(l) }
   texto(t, tipo) {
@@ -41,6 +41,10 @@ export class Hud {
   marca(pos, m, baja) { const x = $('.marca', this.ficha(pos)); x.textContent = m; x.hidden = !m; x.classList.toggle('baja', !!baja) }
   campo(v) { const c = $('.campo', this.casa); c.hidden = !v; c.textContent = 'Campo de Hierba' }
   activo(pos) { this.casa.querySelectorAll('.ficha').forEach((f) => f.classList.toggle('activa', f.dataset.p === pos)) }
+  // Anuncio del ataque. En PC se quitan las barras mientras tanto y al pegar vuelven solo las de quien recibe.
+  anuncia(quien, mov, tipo) { const t = $('.titular', this.casa); t.firstChild.textContent = quien + ' usa'; t.lastChild.textContent = `¡${mov}!`; t.style.setProperty('--tipo', COLOR[tipo]); this.casa.classList.add('cine'); this.casa.querySelectorAll('.ficha').forEach((f) => f.classList.remove('ver')) }
+  pega(puestos) { puestos.forEach((p) => this.ficha(p).classList.add('ver')); this.casa.classList.add('pega') }
+  sinAnuncio() { this.casa.classList.remove('cine', 'pega') }
   final() { this.casa.classList.add('acabado'); const b = $('[data-m=pausa]', this.casa); b.innerHTML = icono('repite') + '<span>Repetir</span>'; b.dataset.m = 'repite'; b.setAttribute('aria-label', 'Repetir') }
   pausado(si) { const b = $('[data-m=pausa]', this.casa); if (!b) return; b.innerHTML = icono(si ? 'sigue' : 'pausa') + `<span>${si ? 'Seguir' : 'Pausa'}</span>`; b.setAttribute('aria-label', si ? 'Seguir' : 'Pausa') }
   empieza() { const b = $('[data-m=repite]', this.casa); if (b) b.dataset.m = 'pausa'; this.vaciar(); this.pausado(false) }

@@ -25,7 +25,7 @@ class Pokemon {
     const { T } = m
     this.m = m; this.pos = pos; this.mon = mon; this.f = m.fichas[mon] || {}
     this.grupo = new T.Group(); this.cuerpo = new T.Group(); this.grupo.add(this.cuerpo)
-    this.talla = 1.62 * Math.pow((this.f.alto || 1.5) / 1.6, 0.55)
+    this.talla = 1.62 * Math.pow((this.f.alto || 1.5) / 1.6, m.escala || 0.55)
     this.flota = this.f.flota || 0
     this.gesto = 'quieto'; this.rapidez = 9; this.fase = al(0, 9); this.brillo = 0; this.tinte = new T.Color(1, 1, 1); this.mats = []; this.huesos = {}; this.actual = {}
     const p = m.puestos[pos]; this.casa = new T.Vector3(p[0], 0, p[1]); this.mira = p[2]

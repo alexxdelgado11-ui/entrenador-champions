@@ -1,4 +1,5 @@
 /* Móvil: campo arriba, texto y mandos abajo. Los del rival arriba y los tuyos justo encima del texto. */
+.titular{display:none}
 #juego{--caja:calc(214px + env(safe-area-inset-bottom))}
 .escena{bottom:calc(var(--caja) - 18px)}
 .fila{position:absolute;left:8px;right:8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mia .marca{bottom:auto;top:-13px}.fila [data-p$="1"]{grid-column:2}.fila [data-p$="0"]{grid-column:1}.fila .ficha{grid-row:1}

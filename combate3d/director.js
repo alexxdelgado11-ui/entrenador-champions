@@ -60,13 +60,13 @@ export class Combate {
       case 'cae': this.hud.texto(p.t); await this.ve('cae', p.pos); this.hud.sale(p.pos); return r.espera(450)
       case 'cambia': this.hud.texto(p.t); await this.ve('retira', p.pos); this.hud.sale(p.pos); this.hud.texto(p.luego); await this.entra(p.pos, p.mon); return r.espera(450)
       case 'usa': {
-        this.hud.texto(p.t, p.tipo); this.hud.activo(p.pos)
+        this.hud.texto(p.t, p.tipo); this.hud.activo(p.pos); this.hud.anuncia(EQUIPO[this.quien[p.pos]].nombre, p.mov, p.tipo)
         let dado = false
-        const golpe = () => { if (dado) return; dado = true; Object.entries(p.a).forEach(([x, v]) => this.pon(x, v)) }
-        await r.espera(380)
+        const golpe = () => { if (dado) return; dado = true; this.hud.pega([...Object.keys(p.a), ...(p.falla || [])]); Object.entries(p.a).forEach(([x, v]) => this.pon(x, v)) }
+        await this.ve('mirada', p.pos); await r.espera(380)
         await this.ve('ataca', p.pos, Object.keys(p.a), { tipo: p.tipo, contacto: p.contacto, falla: p.falla || [] }, golpe)
         golpe() // aunque el dibujo falle, la vida baja
-        this.hud.activo(null)
+        this.hud.activo(null); this.hud.sinAnuncio()
         return p.luego ? this.texto(p.luego, 1000) : r.espera(320)
       }
     }
