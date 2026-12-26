@@ -108,7 +108,7 @@ export function crear(op) {
 
   // Piel, golpes y acabado
   m.topePx = 3e6 // más allá no se nota y a una gráfica normal le cuesta el doble
-  m.piel = piel(T, m, neon ? '#b9a0ff' : '#ffc090'); m.destelloPiel = 0.4; m.escala = 0.85 /* tamaños casi reales */; const tr = entrenadores(T, m, neon); m.ondaSuave = true; m.particula = particula(T, m); golpes(T, m, neon ? '#2c1d55' : '#a87448')
+  m.piel = piel(T, m, neon ? '#b9a0ff' : '#ffc090'); m.destelloPiel = 0.4; m.escala = 0.8 /* tamaños casi reales */; const tr = entrenadores(T, m, neon); m.ondaSuave = true; m.particula = particula(T, m); golpes(T, m, neon ? '#2c1d55' : '#a87448')
   // Los materiales reciben la luz del propio coliseo.
   if (bueno) { const pm = new T.PMREMGenerator(m.pinta); escena.environment = pm.fromScene(escena, 0.03, 0.1, 220, { size: 128, position: new T.Vector3(0, 2, 0) }).texture; escena.environmentIntensity = neon ? 0.6 : 0.5; pm.dispose() }
   const post = bueno ? acabado(T, m, neon ? { brillo: 0.3, exposicion: 0.92, tinte: '#ffffff' } : { brillo: 0.22, exposicion: 0.72, tinte: '#fff8f0' }) : null
@@ -137,12 +137,12 @@ export function crear(op) {
     [[8.8, 3.9, 4.6], [8.2, 3.2, 3.2], [-0.4, 0.95, -0.4], 40],
   ]
   let abre = 40
-  m.encuadra = (w, h) => { m.fov = w / h > 1.5 ? 1 : 1.18 }
+  m.encuadra = (w, h) => { m.fov = Math.min(1.45, Math.max(0.94, 1.65 / (w / h))) }
   // Quien va a atacar se ve de frente y desde abajo, con su entrenador detrás.
   m.mirada = (pos) => { const x = m.actores[pos]; if (x) { m.plano('mirada', x); tr.manda(pos[0]) } }
   m.plano = (q2, x, y) => { const antes = que; que = q2; a = x; o = y; desde = m.tiempo.value; if (x) enTele = x; if (q2 === 'general' && antes !== 'general') toma = (toma + 1) % TOMAS.length; corte = q2 !== 'impacto' && q2 !== 'lanza' || antes === 'lanza' }
   m.mueveCamara = (dt, t) => {
-    const s = t - desde; let rap = 5, f = 40
+    const s = que === 'general' ? t - desde : Math.min(t - desde, 1.6); let rap = 5, f = 40
     if (que === 'general' || m.quieto || !a) { const [d, h, b, ap] = TOMAS[m.quieto ? 0 : toma], k = m.quieto ? 0 : 0.5 - 0.5 * Math.cos(Math.min(s, 40) * 0.32); ojo.set(...d).lerp(V(...h), k); blanco.set(...b); f = ap; if (m.quieto) { corte = false; rap = 99 } }
     else {
       const c = a.centro(0.55), de = o ? o.centro(0.5) : V(), n = de.clone().sub(c).setY(0).normalize(), l = V(n.z, 0, -n.x), fuera = que === 'viaje' ? o : a
@@ -151,7 +151,7 @@ export function crear(op) {
       else if (que === 'viaje') { ojo.copy(c).lerp(de, 0.62).addScaledVector(l, 5); ojo.y = 1.05; blanco.copy(c).lerp(de, 0.62); blanco.y = 1.05; f = 44 }
       else if (que === 'impacto') { ojo.copy(c).addScaledVector(l, 3.5).addScaledVector(n, 1); ojo.y = 1.0; blanco.copy(c).addScaledVector(n, 0.45); blanco.y = 1.05; rap = 8; f = 40 }
       else if (que === 'mirada') { const d = V(Math.sin(a.mira), 0, Math.cos(a.mira)), g = a.talla * (a.f.largo ? 1.15 : 1); ojo.copy(a.casa).addScaledVector(d, 1.1 + g * 1.5 - s * 0.35); ojo.x += (a.casa.x > 0 ? -1 : 1) * (0.9 + s * 0.25); ojo.y = 0.42; blanco.copy(a.casa); blanco.y = g * (a.f.largo ? 0.32 : 0.56) + a.flota; f = 46 }
-      else { const d = V(Math.sin(a.mira), 0, Math.cos(a.mira)), cae = que === 'cae'; ojo.copy(a.casa).addScaledVector(d, cae ? 4.2 : 4.4 - s * 0.6); ojo.x += cae ? 1.8 : 1.3 - s * 0.3; ojo.y = cae ? 1.7 : 0.6 + s * 0.25; blanco.copy(a.casa); blanco.y = cae ? 0.5 : a.talla * 0.55 + a.flota; f = 40 }
+      else { const d = V(Math.sin(a.mira), 0, Math.cos(a.mira)), cae = que === 'cae', lejos = Math.max(0, a.talla - 1.7) * 1.3; ojo.copy(a.casa).addScaledVector(d, lejos + (cae ? 4.2 : 4.4 - s * 0.6)); ojo.x += cae ? 1.8 : 1.3 - s * 0.3; ojo.y = cae ? 1.7 : 0.6 + s * 0.25; blanco.copy(a.casa); blanco.y = cae ? 0.5 : a.talla * 0.55 + a.flota; f = 40 }
     }
     if (corte) { m.ojo.copy(ojo); m.blanco.copy(blanco); abre = f; corte = false } else { m.lleva(dt, ojo, blanco, rap); abre += (f - abre) * Math.min(1, dt * 0.006) }
     relleno.position.copy(m.ojo); relleno.position.y += 2.5; relleno.target.position.copy(m.blanco); relleno.target.updateMatrixWorld()

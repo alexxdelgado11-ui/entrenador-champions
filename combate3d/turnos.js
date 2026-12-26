@@ -1,11 +1,11 @@
 // Combate de ejemplo, ya escrito. El daño sale de la calculadora de la página con sets normales (nivel 50, dobles, Campo de Hierba e Intimidación).
 // Puestos: p0 y p1 son los tuyos; r0 y r1, los del rival.
 export const EQUIPO = {
-  Rillaboom: { nombre: 'Rillaboom', tipos: ['Planta'], ps: 207 },
-  Sneasler: { nombre: 'Sneasler', tipos: ['Lucha', 'Veneno'], ps: 155 },
-  Incineroar: { nombre: 'Incineroar', tipos: ['Fuego', 'Siniestro'], ps: 202 },
-  'Basculegion-F': { nombre: 'Basculegion', signo: '♀', tipos: ['Agua', 'Fantasma'], ps: 195, gif: 'basculegion-f' },
-  Garchomp: { nombre: 'Garchomp', tipos: ['Dragón', 'Tierra'], ps: 183 },
+  Rillaboom: { nombre: 'Rillaboom', alto: 2.1, tipos: ['Planta'], ps: 207 },
+  Sneasler: { nombre: 'Sneasler', alto: 1.3, tipos: ['Lucha', 'Veneno'], ps: 155 },
+  Incineroar: { nombre: 'Incineroar', alto: 1.8, tipos: ['Fuego', 'Siniestro'], ps: 202 },
+  'Basculegion-F': { nombre: 'Basculegion', alto: 3, signo: '♀', tipos: ['Agua', 'Fantasma'], ps: 195, gif: 'basculegion-f' },
+  Garchomp: { nombre: 'Garchomp', alto: 1.9, tipos: ['Dragón', 'Tierra'], ps: 183 },
 }
 export const SALEN = { p0: 'Rillaboom', p1: 'Sneasler', r0: 'Incineroar', r1: 'Basculegion-F' }
 export const RESERVA = ['Garchomp']

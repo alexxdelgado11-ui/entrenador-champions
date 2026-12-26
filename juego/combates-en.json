@@ -948,5 +948,16 @@
  "No se pudo enviar el correo. Inténtalo más tarde.": "The email could not be sent. Try again later.",
  "No se pudo guardar la contraseña. Inténtalo otra vez.": "The password could not be saved. Try again.",
  "No se pudo guardar la contraseña. Prueba con otra más larga.": "The password could not be saved. Try a longer one.",
- "Contraseña guardada.": "Password saved."
+ "Contraseña guardada.": "Password saved.",
+ "{} usa": "{} used",
+ "¡{}!": "{}!",
+ "Vista": "View",
+ "Ver combate 3D": "Watch in 3D",
+ "La primera vez descarga cerca de 1 MB.": "The first time it downloads about 1 MB.",
+ "Preparando el 3D…": "Getting the 3D ready…",
+ "No se ha podido abrir el 3D: sigues en 2D.": "The 3D couldn't be opened: you're still in 2D.",
+ "El 3D se ha parado: sigues en 2D.": "The 3D has stopped: you're still in 2D.",
+ "El 3D ha fallado: sigues en 2D.": "The 3D has failed: you're still in 2D.",
+ "Tu aparato va justo con el 3D: sigues en 2D.": "Your device struggles with 3D: you're still in 2D.",
+ "Pantalla completa": "Full screen"
 }

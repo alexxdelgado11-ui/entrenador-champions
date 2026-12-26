@@ -948,5 +948,16 @@
  "No se pudo enviar el correo. Inténtalo más tarde.": "無法寄出郵件。請稍後再試。",
  "No se pudo guardar la contraseña. Inténtalo otra vez.": "無法儲存密碼。請再試一次。",
  "No se pudo guardar la contraseña. Prueba con otra más larga.": "無法儲存密碼。請試試更長的密碼。",
- "Contraseña guardada.": "密碼已儲存。"
+ "Contraseña guardada.": "密碼已儲存。",
+ "{} usa": "{}使出了",
+ "¡{}!": "{}！",
+ "Vista": "檢視",
+ "Ver combate 3D": "以 3D 觀看",
+ "La primera vez descarga cerca de 1 MB.": "第一次會下載約 1 MB。",
+ "Preparando el 3D…": "正在準備 3D…",
+ "No se ha podido abrir el 3D: sigues en 2D.": "無法開啟 3D，繼續以 2D 顯示。",
+ "El 3D se ha parado: sigues en 2D.": "3D 已停止，繼續以 2D 顯示。",
+ "El 3D ha fallado: sigues en 2D.": "3D 發生錯誤，繼續以 2D 顯示。",
+ "Tu aparato va justo con el 3D: sigues en 2D.": "你的裝置跑 3D 有點吃力，繼續以 2D 顯示。",
+ "Pantalla completa": "全螢幕"
 }

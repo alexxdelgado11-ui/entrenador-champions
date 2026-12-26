@@ -4,18 +4,8 @@ const Combates = (() => {
   const T = (s, ...v) => IdiomaCombates.T(s, ...v)
   const base = window.SERVIDOR_COMBATES.replace(/\/$/, '')
   const local = /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/
-  // Supabase puede volver de la confirmación con credenciales en el fragmento.
-  // El enlace de «He olvidado mi contraseña» vuelve igual, con type=recovery: se guarda aquí y se quita de la dirección.
-  let recupera = null
-  if (location.search.includes('confirmado=1') && /^#(access_token=|error=|$)/.test(location.hash)) {
-    const h = new URLSearchParams(location.hash.slice(1))
-    if (h.get('type') === 'recovery' && h.get('access_token'))
-      recupera = { token: h.get('access_token'), renovar: h.get('refresh_token'), vence: Date.now() + (Number(h.get('expires_in')) || 3600) * 1000 }
-    // El enlace vale una sola vez: que version.js no recargue la página a medias.
-    if (recupera) document.documentElement.classList.add('en-clave')
-    else if (h.has('error')) recupera = { caducado: true }
-    history.replaceState(null, '', location.pathname + '#combates')
-  }
+  // Vuelta del correo de confirmación o de «He olvidado mi contraseña»: la lee index.html nada más abrir la página.
+  let recupera = window.VUELTA_COMBATES || null
   const MEMORIA = 'ec-combates-ultimo'
   let apagar
   function cerrar() {

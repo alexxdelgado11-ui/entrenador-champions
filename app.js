@@ -46,7 +46,7 @@ new MutationObserver(L=>{if(LG==='es')return;for(const m of L){if(m.type==='char
 let cambioIdioma=0;
 async function idioma(l,ini){const turno=++cambioIdioma;const x=extraL[l];if(l!=='es'&&!x&&!IDI.some(i=>i[0]===l))l='es';
  ORI??={e:D.mons.map(m=>m.e),M:Object.fromEntries(Object.entries(D.moves).map(([k,v])=>[k,[v.e,v.d]])),I:Object.fromEntries(Object.entries(D.items).map(([k,v])=>[k,[v.e,v.d]])),A:Object.fromEntries(Object.entries(D.abil).map(([k,v])=>[k,[v.e,v.d]])),T:Object.fromEntries(Object.entries(TY).map(([k,v])=>[k,v[0]])),N:Object.fromEntries(Object.entries(NT).map(([k,v])=>[k,v[0]])),K:[...KE]};
- let d={},n=null,dc={};if(l!=='es')try{const nf=x?'en':l;[dc,d,n]=await Promise.all([x?{}:fetch('juego/combates-'+l+'.json?v=7').then(r=>r.ok?r.json():{}).catch(()=>({})),x?x.d:fetch('juego/'+l+'.json?v=vivas1').then(r=>r.json()),fetch('juego/nombres-'+nf+'.json').then(r=>r.json())])}catch{l='es';d={};n=null}
+ let d={},n=null,dc={};if(l!=='es')try{const nf=x?'en':l;[dc,d,n]=await Promise.all([x?{}:fetch('juego/combates-'+l+'.json?v=8').then(r=>r.ok?r.json():{}).catch(()=>({})),x?x.d:fetch('juego/'+l+'.json?v=vivas1').then(r=>r.json()),fetch('juego/nombres-'+nf+'.json').then(r=>r.json())])}catch{l='es';d={};n=null}
  if(turno!==cambioIdioma)return;
  D.mons.forEach((m,i)=>{m.e=n?.P[m.n]||ORI.e[i];m.es=ORI.e[i]});for(const [O,q] of [[D.moves,'M'],[D.items,'I'],[D.abil,'A']])for(const k in O){const v=n?.[q][k]||ORI[q][k];O[k].e=v[0];O[k].d=v[1]||(n?'':ORI[q][k][1]);O[k].es=ORI[q][k][0]}
  const ut=l==='pt-BR'||x;for(const k in TY)TY[k][0]=ut?d[ORI.T[k]]||n.T[k]||k:n?.T[k]||ORI.T[k];for(const k in NT)NT[k][0]=n?.N[k]||ORI.N[k];KE.forEach((_,i)=>KE[i]=ut?d[ORI.K[i]]||n.S[K[i]]||ORI.K[i]:n?.S[K[i]]||ORI.K[i]);
@@ -1243,10 +1243,26 @@ function costeE(t){
 const duplicaEq=t=>{const {id,reg,name,ts,rev,mons,codigo,soloCaja,borrador,...resto}=JSON.parse(JSON.stringify(t));nuevoEq(nombreCopia(name),mons,borrador,soloCaja,resto);toast('Copia guardada. El original no cambia.')};
 // Cuándo se abrió cada equipo por última vez, para ordenarlos
 const usaEq=t=>{if(U.usoEq===t.id)return;U.usoEq=t.id;ls.s('usoEq',{...ls.g('usoEq',{}),[t.id]:Date.now()})};
+// Combates pesa y no lo usa todo el mundo: sus programas y su diseño se bajan la primera vez que se entra, no en el resto de la página.
+// Si cambias uno de estos archivos, sube su número aquí y el de app.js en index.html.
+const PARTES_CB=['combates.css?v=3d1','combates-medidas.js?v=2','combates-campo.js?v=4','combates-anim.js?v=2','combates-efectos.js?v=2','combates-bola.js?v=1','combates-narra.js?v=3','combates-ui.js?v=3d1','combates.js?v=3d1'];
+const hechasCb=new Set();let cargaCb=null;const hayCb=()=>typeof Combates!=='undefined';
+const cargaCombates=()=>cargaCb||=Promise.all(PARTES_CB.filter(f=>!hechasCb.has(f)).map(f=>new Promise((ok,mal)=>{
+ const css=f.startsWith('combates.css'),x=document.createElement(css?'link':'script');
+ if(css){x.rel='stylesheet';x.href=f}else{x.src=f;x.async=false}   // async=false: se bajan a la vez y se ejecutan en orden
+ x.onload=()=>{hechasCb.add(f);ok()};x.onerror=()=>{x.remove();mal(new Error(f))};document.head.append(x)
+}))).catch(e=>{cargaCb=null;throw e});
+function abreCombates(){
+ if(hayCb())return Combates.abrir(editorCombates);
+ const z=$('#arena');z.innerHTML=`<div class="box vacio" role="status"><h2>Cargando…</h2></div>`;
+ cargaCombates().then(()=>{if(U.tab==='combates'){z.replaceChildren();Combates.abrir(editorCombates)}},()=>{
+  if(U.tab!=='combates')return;z.innerHTML='<div class="box vacio" role="alert"><h2>No se ha podido cargar Combates</h2><p>Revisa tu conexión y vuelve a probar.</p><button class="go">Reintentar</button></div>';$('button',z).onclick=abreCombates})
+}
+const preparaCombates=o=>cargaCombates().then(()=>{Combates.preparar(o);ir('combates')},()=>ir('combates'));
 // «Buscar combate» va a nuestros Combates con este equipo ya puesto. Showdown sigue en Importar y exportar
 function aCombates(t){
  ls.s('teams',teams);guarda('teams',t);const v=U.vuelta||{};
- Combates.preparar({equipo:t.id,nombre:t.name,liga:v.liga||'personalizado',modo:v.modo});U.vuelta=null;ir('combates')
+ U.vuelta=null;preparaCombates({equipo:t.id,nombre:t.name,liga:v.liga||'personalizado',modo:v.modo})
 }
 // Equipo que se está haciendo para Combates: qué le falta para ese modo y el botón de volver.
 function barraCombates(t,c){
@@ -1254,7 +1270,7 @@ function barraCombates(t,c){
  const b=document.createElement('div');b.className='box vueltaCombates';b.setAttribute('role','status');
  b.innerHTML=`<div><b>Equipo para Combates · ${ModosArena.nombre(liga)}</b><small${mal.length?' class="err"':''}>${mal.length?esc(mal.join(' · ')):'Listo para jugar. Cambia lo que quieras y vuelve.'}</small></div><button class="go">Guardar y volver a Combates</button>`;
  c.prepend(b);
- $('button',b).onclick=()=>{ls.s('teams',teams);guarda('teams',t);Combates.preparar({equipo:t.id,nombre:t.name,liga,modo});U.vuelta=null;ir('combates')}
+ $('button',b).onclick=()=>{ls.s('teams',teams);guarda('teams',t);U.vuelta=null;preparaCombates({equipo:t.id,nombre:t.name,liga,modo})}
 }
 const cero=()=>{const b=Array(6).fill(null);seis(b,()=>{if(b.some(Boolean))nuevoEq(nombreLibre(),montaSets(b.filter(Boolean)))})};
 // Mismas opciones al empezar y al crear otro equipo.
@@ -1293,7 +1309,7 @@ function importa(codigo){codigo=typeof codigo==='string'?codigo:'';const d=$('#d
   if(!r.L.length){$('#i-r').innerHTML=avisaImp(r)+'<p class="err">No he encontrado ningún Pokémon de Champions en ese texto. Tiene que ser como el ejemplo.</p>';return}const meter=()=>{d.close();const t=nuevoEq(codigo?'Equipo '+codigo:titulo||'Equipo importado',r.L.slice(0,6),null,false,codigo?{codigo}:{});if(r.fuera.length){t.fuera=r.fuera;equipo()}};if(r.fuera.length||r.raros.length){$('#i-r').innerHTML=avisaImp(r)+'<button class="go" id="i-s1">Guardar el resto</button>';$('#i-s1').onclick=meter}else meter()}catch(e){$('#i-r').innerHTML=`<p class="err">${fallo(e)}</p>`}finally{b.disabled=false;b.textContent='Importar'}};if(!d.open)d.showModal();d.scrollTop=0}
 // Importar desde una captura. El lector y su pantalla se descargan solo al usarlos
 const VER_IMAGEN='?v=1';let imagenPedida=null;
-const cargaArchivos=(L,v)=>Promise.all(L.map(f=>new Promise((ok,mal)=>{const css=f.endsWith('css'),x=document.createElement(css?'link':'script');if(css){x.rel='stylesheet';x.href=f+v}else x.src=f+v;x.onload=ok;x.onerror=()=>{x.remove();mal(Error('red'))};document.head.append(x)})));
+const cargaArchivos=(L,v)=>Promise.all(L.map(f=>new Promise((ok,mal)=>{const css=f.endsWith('css'),x=document.createElement(css?'link':'script');if(css){x.rel='stylesheet';x.href=f+v}else x.src=f+v;x.onload=()=>{hechasCb.add(f);ok()};x.onerror=()=>{x.remove();mal(Error('red'))};document.head.append(x)})));
 const cargaImagen=()=>imagenPedida??=cargaArchivos(['equipo-imagen-datos.js','equipo-imagen-lector.js','equipo-imagen.js','equipo-imagen.css'],VER_IMAGEN).catch(e=>{imagenPedida=null;throw e});
 async function importaImagen(codigo,archivos){try{await cargaImagen()}catch{toast('No se ha podido cargar el lector. Revisa tu conexión y prueba otra vez.');return}
  ImagenEquipo.abre({$,$$,D,P,NT,KE,TY,esc,V_,tr,fx,imO,imT,nk,nomx,obj,hab,mov,ntx,ntOrden,mega,stat,forma,limpio,completaSet,FALTA,elige,editor,opMon,opObj,opMov,limpiaId,nuevoEq,toast,lectorLetras,codigo:typeof codigo==='string'?codigo:'',archivos})}
@@ -3032,7 +3048,7 @@ const editorCombates={
    p:[...x.puntos],m:x.movs.map(m=>cat.movimientos[m]?.id||'')},done,null,0,0,modo);
  }
 };
-const V={combates:()=>Combates.abrir(editorCombates),ranked:()=>verRanked(document.getElementById('ranked'),esc,n=>{const m=P[busca(n==='Sinistcha-Masterpiece'?'Sinistcha':n)];return m?ficha(m,36,!!m.of):''},fichaRanked),practica:()=>entrenar({M,D,esc,forma,ficha,stat,velo,lado,golpe,elegido4,mov,ha,nk,mejores}),ruta:()=>rutaVGC(M.reg,ls),ia:ia7,aprende:aprende7,comparar,directos,panel:panel8,inicio,combate,equipo,copiar,torneos,dano,tablas,mas},ZO={combates:'#arena',ranked:'#ranked',practica:'#practica',ruta:'#ruta',ia:'#consulta7',aprende:'#aprende7',comparar:'#comparar5',directos:'#directos',panel:'#panelauto',inicio:'#in',combate:'#cb',equipo:'#eq',copiar:'#co',torneos:'#to',dano:'#da',tablas:'#ta',mas:'#ma'};
+const V={combates:()=>abreCombates(),ranked:()=>verRanked(document.getElementById('ranked'),esc,n=>{const m=P[busca(n==='Sinistcha-Masterpiece'?'Sinistcha':n)];return m?ficha(m,36,!!m.of):''},fichaRanked),practica:()=>entrenar({M,D,esc,forma,ficha,stat,velo,lado,golpe,elegido4,mov,ha,nk,mejores}),ruta:()=>rutaVGC(M.reg,ls),ia:ia7,aprende:aprende7,comparar,directos,panel:panel8,inicio,combate,equipo,copiar,torneos,dano,tablas,mas},ZO={combates:'#arena',ranked:'#ranked',practica:'#practica',ruta:'#ruta',ia:'#consulta7',aprende:'#aprende7',comparar:'#comparar5',directos:'#directos',panel:'#panelauto',inicio:'#in',combate:'#cb',equipo:'#eq',copiar:'#co',torneos:'#to',dano:'#da',tablas:'#ta',mas:'#ma'};
 const ALI={panel:['combate','modo','partidas'],partidas:['combate','modo','partidas'],estadisticas:['combate','modo','estadisticas'],coach:['combate','modo','coach'],evolucion:['combate','modo','evolucion'],almacen:['combate','modo','almacen'],plantillas:['copiar'],cruces:['equipo','eq','cruces'],chat:['equipo','eq','chat'],ayuda:['equipo','eq','chat'],analisis:['equipo','eq','analisis'],plan:['equipo','eq','plan'],rival:['equipo','eq','rival'],cartas:['equipo','eq','cartas'],copypaste:['equipo','eq','copia'],calendario:['torneos','to','proximos'],jugados:['torneos','to','jugados'],noticias:['torneos','to','noticias'],videos:['torneos','to','videos'],paises:['torneos','to','paises'],usados:['torneos','to','top'],pokedex:['tablas','sel2',2],tipos:['tablas','sel2',0],velocidades:['tablas','sel2',1],probabilidades:['tablas','sel2',3]};
 const TIT={combates:'Combates',ranked:'Ranked',practica:'Practicar contra la máquina',ruta:'Ruta a ranked',ia:'Pregunta a una IA',aprende:'Aprende jugando',comparar:'Comparar Pokémon',directos:'Panel manual',panel:'Ver daño en directo',inicio:'',equipo:'Mi equipo',copiar:'Equipos de la comunidad',dano:'Calculadora de daño',torneos:'Lo nuevo',tablas:'Tablas',combate:'Analizar combate',mas:'Más',
  // Apartados dentro de otra sección: la pestaña del navegador dice el nombre del apartado.
@@ -3081,7 +3097,7 @@ const torneoDe=t=>/^torneo-([\da-f]{24})$/.exec(t)?.[1]||'';
 function ir(t,h){
  if(fuera8(t))return void location[h?'replace':'assign'](WEB+location.search+(location.hash.startsWith('#combates')?location.hash:'#combates'));
  if(/^combates[?&]/.test(t))t='combates';
- if(U.tab==='combates'&&t!=='combates')Combates.cerrar();
+ if(U.tab==='combates'&&t!=='combates'){if(hayCb())Combates.cerrar();else $('#arena').replaceChildren()}
  if(U.tab==='equipo'&&t!=='equipo'&&Object.keys(ls.g('ver-pend',{})).length)versiona8();
  if(!$('#toast button'))$('#toast')?.classList.remove('on');
  const antes=history.state?.ec5;

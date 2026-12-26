@@ -25,7 +25,7 @@ class Pokemon {
     const { T } = m
     this.m = m; this.pos = pos; this.mon = mon; this.f = m.fichas[mon] || {}
     this.grupo = new T.Group(); this.cuerpo = new T.Group(); this.grupo.add(this.cuerpo)
-    this.talla = 1.62 * Math.pow((this.f.alto || 1.5) / 1.6, m.escala || 0.55)
+    this.talla = lim(1.62 * Math.pow((this.f.alto || 1.5) / 1.6, m.escala || 0.55), 0.85, this.f.largo ? 4.2 : 3.3) // uno de 30 cm se ve y uno de 9 m cabe
     this.flota = this.f.flota || 0
     this.gesto = 'quieto'; this.rapidez = 9; this.fase = al(0, 9); this.brillo = 0; this.tinte = new T.Color(1, 1, 1); this.mats = []; this.huesos = {}; this.actual = {}
     const p = m.puestos[pos]; this.casa = new T.Vector3(p[0], 0, p[1]); this.mira = p[2]
@@ -42,7 +42,7 @@ class Pokemon {
     for (const o of mallas) {
       const v = o.material, fuego = v.name === 'fuego'
       // Mismo material para todos, venga de donde venga el modelo: así parecen del mismo juego.
-      const n = fuego ? this.m.matFuego() : this.m.piel ? this.m.piel(v) : new T.MeshToonMaterial({ map: v.map, gradientMap: this.m.tex.tonos, side: T.DoubleSide, alphaTest: v.alphaTest })
+      const n = fuego ? this.m.matFuego() : this.m.piel ? this.m.piel(v) : new T.MeshToonMaterial({ map: v.map, color: v.color, gradientMap: this.m.tex.tonos, side: T.DoubleSide, alphaTest: v.alphaTest })
       if (v.map) { v.map.anisotropy = 4 }
       o.material = n; o.frustumCulled = false; o.castShadow = !fuego; o.receiveShadow = !!this.m.piel && !fuego
       if (!fuego) this.mats.push(n)
@@ -75,6 +75,8 @@ class Pokemon {
     this.contacto.position.y = 0.015 - this.grupo.position.y
     for (const x of this.mats) { x.emissive.copy(this.tinte); x.emissiveIntensity = this.brillo * (this.m.destelloPiel || 1) }
     if (this.cartel) this.cartel.material.color.setScalar(1 + this.brillo * 3)
+    // Quemado, envenenado, paralizado…: de vez en cuando le salta una chispa de su color.
+    if (this.sufre && (this.reloj3 = (this.reloj3 || 0) + dt) > 420) { this.reloj3 = 0; const { T } = this.m; this.m.chispas.una(this.sufre, this.centro(al(0.3, 0.8)).add(new T.Vector3(al(-0.4, 0.4), 0, al(-0.4, 0.4))), new T.Vector3(0, 0.7, 0), { ms: 700, tam: 0.2 }) }
   }
 }
 
@@ -167,7 +169,7 @@ export class Mundo {
     }
     return m
   }
-  mide(w, h) { this.w = w; this.h = h; this.pinta.setPixelRatio(Math.min(devicePixelRatio || 1, this.q.px, Math.max(1, Math.sqrt((this.topePx || 1e9) / (w * h))))); this.pinta.setSize(w, h, false); this.camara.aspect = w / h; this.encuadra?.(w, h); this.camara.updateProjectionMatrix(); this.alMedir?.(w, h) }
+  mide(w, h) { this.w = w; this.h = h; this.pinta.setPixelRatio(Math.min(devicePixelRatio || 1, this.q.px, Math.max(1, Math.sqrt((this.topePx || 1e9) / (w * h))))); this.pinta.setSize(w, h, false); this.camara.aspect = w / h; this.encuadra?.(w, h); if (this.sube) this.camara.setViewOffset(w, h, 0, h * this.sube, w, h); this.camara.updateProjectionMatrix(); this.alMedir?.(w, h) }
   actor(pos) { return this.actores[pos] }
 
   // ---- Un cuadro ----
@@ -222,7 +224,7 @@ export class Mundo {
     if (!this.reloj.salta) this.chispas.rocia('Rojo', a.centro(), { n: 10 })
     this.quita(pos); this.plano('general')
   }
-  async ataca(pos, objetivos, { tipo, contacto, falla = [] }, golpe) {
+  async ataca(pos, objetivos, { tipo, contacto, falla = [], seco }, golpe) {
     const { T, reloj } = this, a = this.actores[pos], todos = [...objetivos, ...falla].map((p) => this.actores[p]).filter(Boolean), o = this.actores[objetivos[0]] || todos[0]
     if (!a || !o) return golpe()
     const col = (TIPOS[tipo] || TIPOS.Normal)[0], punto = (x) => x.centro(0.6)
@@ -234,15 +236,7 @@ export class Mundo {
       a.grupo.rotation.y = gira0 + vuelta * suave(k); a.cuerpo.position.z = -0.22 * suave(k); a.cuerpo.scale.y = 1 - 0.07 * suave(k)
       if (k - ult > 0.12 && !reloj.salta) { ult = k; const an = al(0, 6.3), c = a.centro(0.5), p = c.clone().add(new T.Vector3(Math.cos(an) * 1.1, al(-0.4, 0.7), Math.sin(an) * 1.1)); this.chispas.una(tipo, p, c.sub(p).multiplyScalar(2.3), { ms: 400, tam: 0.24, brilla: this.oscuro }) }
     })
-    const esquiva = (x) => reloj.anima(520, (k) => { const s = Math.sin(k * Math.PI); x.cuerpo.position.x = s * 1.05; x.cuerpo.position.y = s * 0.45; x.cuerpo.rotation.z = -s * 0.25 }).then(() => { x.cuerpo.position.set(0, 0, 0); x.cuerpo.rotation.z = 0 })
-    const da = async (x) => {
-      const p = punto(x)
-      if (!reloj.salta) { this.chispas.rocia(tipo, p, { n: 22, fuerza: 1.25, tam: 0.34, ms: 700 }); this.chispas.rocia('Luz', p, { n: 5, tam: 0.4, ms: 260 }); this.onda(p, '#ffffff', 1.3, 260); this.onda(p, col, 2, 460); this.onda(x.grupo.position, col, 2.3, 520, true) }
-      if (!reloj.salta) this.impacto?.(p, col, x, contacto)
-      x.haz('dolor', 22); x.tinte.set('#ffffff'); this.temblor = Math.max(this.temblor, contacto ? 0.12 : 0.09); this.emocion.value = 1
-      await reloj.anima(420, (k) => { x.brillo = k < 0.35 ? 0.5 * (1 - k / 0.35) : 0; x.cuerpo.position.z = -0.55 * Math.sin(Math.min(1, k * 1.25) * Math.PI) * (1 - k * 0.4); x.cuerpo.position.x = Math.sin(k * 38) * 0.06 * (1 - k) })
-      x.brillo = 0; x.cuerpo.position.set(0, 0, 0); x.haz('quieto', 6)
-    }
+    const esquiva = (x) => this.esquiva(x), da = (x) => seco ? null : this.recibe(x, tipo, contacto)
     if (contacto) {
       const de = a.grupo.position.clone(), n = d.clone().normalize(), hasta = o.grupo.position.clone().addScaledVector(n, -(0.42 * a.talla + 0.42 * o.talla) * (a.f.largo ? 1.15 : 1))
       this.plano('viaje', a, o); if (!reloj.salta) this.chispas.rocia('Polvo', de, { n: 6, tam: 0.5 })
@@ -269,6 +263,41 @@ export class Mundo {
     a.grupo.rotation.y = gira0; a.cuerpo.position.set(0, 0, 0); a.cuerpo.rotation.set(0, 0, 0); a.cuerpo.scale.setScalar(1)
     this.plano('general')
   }
+  esquiva(x) { return this.reloj.anima(520, (k) => { const s = Math.sin(k * Math.PI); x.cuerpo.position.x = s * 1.05; x.cuerpo.position.y = s * 0.45; x.cuerpo.rotation.z = -s * 0.25 }).then(() => { x.cuerpo.position.set(0, 0, 0); x.cuerpo.rotation.z = 0 }) }
+  // Lo que se ve al recibir un golpe. fuerza: 1 es un golpe normal.
+  async recibe(x, tipo, contacto, fuerza = 1) {
+    const { reloj } = this, col = (TIPOS[tipo] || TIPOS.Normal)[0], p = x.centro(0.6)
+    if (!reloj.salta) { this.chispas.rocia(tipo, p, { n: 22 * fuerza, fuerza: 1.25, tam: 0.34, ms: 700 }); this.chispas.rocia('Luz', p, { n: 5, tam: 0.4, ms: 260 }); this.onda(p, '#ffffff', 1.3, 260); this.onda(p, col, 2, 460); this.onda(x.grupo.position, col, 2.3, 520, true); this.impacto?.(p, col, x, contacto) }
+    x.haz('dolor', 22); x.tinte.set('#ffffff'); this.temblor = Math.max(this.temblor, (contacto ? 0.12 : 0.09) * fuerza); this.emocion.value = 1
+    await reloj.anima(420, (k) => { x.brillo = k < 0.35 ? 0.5 * (1 - k / 0.35) : 0; x.cuerpo.position.z = -0.55 * fuerza * Math.sin(Math.min(1, k * 1.25) * Math.PI) * (1 - k * 0.4); x.cuerpo.position.x = Math.sin(k * 38) * 0.06 * (1 - k) })
+    x.brillo = 0; x.cuerpo.position.set(0, 0, 0); x.haz('quieto', 6)
+  }
+  // Megaevolución: la energía lo envuelve en una esfera…
+  async carga(pos, ms = 800) {
+    const { T } = this, a = this.actores[pos]; if (!a) return
+    this.plano('mega', a); a.haz('carga', 6); a.tinte.set('#ffffff')
+    const e = new T.Mesh(new T.SphereGeometry(1, 32, 20), new T.MeshBasicMaterial({ color: '#ff5ac8', transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide, map: this.tex.mega ||= this.lienzo(256, 128, (g) => { const r = g.createLinearGradient(0, 0, 256, 128); ['#ff5ac8', '#ffd0f4', '#8a7bff', '#5ad0ff', '#ffe08a', '#ff5ac8'].forEach((c, i) => r.addColorStop(i / 5, c)); g.fillStyle = r; g.fillRect(0, 0, 256, 128); g.strokeStyle = '#fff'; g.lineWidth = 3; for (let i = 0; i < 14; i++) { g.beginPath(); g.moveTo(al(0, 256), 0); g.bezierCurveTo(al(0, 256), 40, al(0, 256), 90, al(0, 256), 128); g.stroke() } }) }))
+    this.esfera = e; e.position.copy(a.centro(0.5)); this.escena.add(e); let u = 0
+    await this.reloj.anima(ms, (k) => { e.scale.setScalar(a.talla * (1.5 - 0.62 * suave(k))); e.rotation.set(k * 2, k * 7, 0); e.material.opacity = 0.75 * k; a.brillo = 2 * k; if (k - u > 0.05 && !this.reloj.salta) { u = k; const t = al(0, 6.3), c = a.centro(0.5), p = c.clone().add(new T.Vector3(Math.cos(t), al(-0.7, 0.9), Math.sin(t)).multiplyScalar(a.talla * 1.3)); this.chispas.una(k > 0.5 ? 'Hada' : 'Luz', p, c.sub(p).multiplyScalar(2.2), { ms: 420, tam: 0.35 }) } })
+  }
+  // …que revienta y deja ver la forma nueva, de frente. También sirve para los cambios de forma, sin esfera.
+  async transforma(pos, mon) {
+    const v = this.actores[pos], e = this.esfera; this.esfera = null
+    if (!e && v) { v.tinte.set('#ffffff'); await this.reloj.anima(240, (k) => { v.brillo = 2 * k }) }
+    this.quita(pos); const a = this.coloca(pos, mon); a.tinte.set('#ffffff'); a.brillo = 2
+    await Promise.race([a.listo, new Promise((ok) => setTimeout(ok, 1500))])
+    if (e) { this.escena.remove(e); e.geometry.dispose(); e.material.dispose(); this.plano('mega', a) }
+    const p = a.centro(0.55); if (!this.reloj.salta) { this.chispas.rocia('Luz', p, { n: 16, fuerza: 1.6, tam: 0.4 }); if (e) { this.chispas.rocia('Hada', p, { n: 24, fuerza: 1.8, tam: 0.4, ms: 900 }); this.temblor = 0.12; this.emocion.value = 1.5 } this.onda(a.casa, '#ff8ad8', 3.4, 700, true) }
+    a.haz('especial', 9); await this.reloj.anima(700, (k) => { a.brillo = 2 * (1 - suave(k)); a.cuerpo.scale.setScalar(0.88 + 0.12 * suave(Math.min(1, k * 1.6))) }); a.brillo = 0; a.haz('quieto', 5)
+    await this.reloj.espera(e ? 500 : 100); this.plano('general')
+  }
+  // Campo activo: tiñe el suelo.
+  terreno(n) {
+    if (n === this.hayTerreno) return; this.hayTerreno = n; const { T } = this, c = { hierba: '#5fe05a', eléctrico: '#ffe04a', psíquico: '#ff6ac0', niebla: '#ffc0ea' }[n]
+    if (!this.disco) { this.disco = new T.Mesh(new T.CircleGeometry(8.5, 48), new T.MeshBasicMaterial({ transparent: true, depthWrite: false, opacity: 0, map: this.lienzo(128, 128, (g) => { const r = g.createRadialGradient(64, 64, 6, 64, 64, 63); r.addColorStop(0, '#fff6'); r.addColorStop(0.7, '#fffa'); r.addColorStop(1, '#fff0'); g.fillStyle = r; g.fillRect(0, 0, 128, 128) }) })); this.disco.rotation.x = -Math.PI / 2; this.disco.position.y = 0.02; this.escena.add(this.disco); let s = 0
+      this.adornos.push((dt) => { const m = this.disco.material, q = this.hayTerreno ? 0.42 : 0; m.opacity += (q - m.opacity) * Math.min(1, dt / 400); this.disco.visible = m.opacity > 0.01; s += dt; if (this.hayTerreno && s > 260 / this.q.partes) { s = 0; this.chispas.una({ hierba: 'Planta', eléctrico: 'Eléctrico', psíquico: 'Psíquico', niebla: 'Hada' }[this.hayTerreno] || 'Luz', new T.Vector3(al(-5, 5), 0.1, al(-6, 5)), new T.Vector3(al(-0.2, 0.2), al(0.4, 0.9), 0), { ms: 1300, tam: 0.16 }) } }) }
+    if (c) this.disco.material.color.set(c)
+  }
   async chispa(pos, que) {
     const a = this.actores[pos]; if (!a || this.reloj.salta) return
     if (que === 'cura') this.chispas.rocia('Cura', a.centro(0.3), { n: 9, radio: 1.6, tam: 0.2, ms: 850 })
@@ -285,7 +314,7 @@ export class Mundo {
     this.quita(pos); this.plano('general')
   }
   async campo(v) { if (v === 'hierba' && !this.reloj.salta) { this.onda(new this.T.Vector3(), '#8be05a', 7, 1100, true); for (const x of [-3, 0, 3]) this.chispas.rocia('Planta', new this.T.Vector3(x, 0.4, al(-2, 2)), { n: 9, radio: 2, ms: 1100, tam: 0.22 }) } this.hierba?.() }
-  asienta() { this.chispas.limpia(); this.temblor = 0; for (const p in this.actores) { const a = this.actores[p]; if (a) { a.haz('quieto', 20); a.brillo = 0; a.cuerpo.position.set(0, 0, 0); a.cuerpo.rotation.set(0, 0, 0); a.cuerpo.scale.setScalar(1); a.grupo.position.copy(a.casa); a.grupo.rotation.y = a.mira } } this.plano('general') }
+  asienta() { this.chispas.limpia(); if (this.esfera) { this.escena.remove(this.esfera); this.esfera = null } this.temblor = 0; for (const p in this.actores) { const a = this.actores[p]; if (a) { a.haz('quieto', 20); a.brillo = 0; a.cuerpo.position.set(0, 0, 0); a.cuerpo.rotation.set(0, 0, 0); a.cuerpo.scale.setScalar(1); a.grupo.position.copy(a.casa); a.grupo.rotation.y = a.mira } } this.plano('general') }
   // Para probar los colores de cada tipo sin guion.
   async muestra(tipo) { const o = this.actores.r1 ? 'r1' : 'r0'; await this.ataca('p0', [o], { tipo }, () => {}) }
   // Saca a un Pokémon y suelta la memoria que ocupaba.
@@ -295,7 +324,7 @@ export class Mundo {
     a.grupo.traverse((o) => { if (o.isSkinnedMesh) { o.geometry.dispose(); o.skeleton.dispose() } if (o.material && o.material !== this.matBorde) { if (o.isSkinnedMesh) o.material.map?.dispose(); o.material.dispose() } })
   }
   // Pone a uno en su sitio sin animación: al cambiar de calidad o de escenario a mitad de combate.
-  coloca(pos, mon) { const a = new Pokemon(this, pos, mon); this.actores[pos] = a; this.escena.add(a.grupo); this.modelo(mon).then((g) => a.viste(g)).catch(() => this.pideImagen(mon).then((t) => a.imagen(t)).catch(() => {})) }
+  coloca(pos, mon) { this.quita(pos); const a = new Pokemon(this, pos, mon); this.actores[pos] = a; this.escena.add(a.grupo); a.listo = this.modelo(mon).then((g) => { if (this.actores[pos] === a) a.viste(g) }).catch(() => this.pideImagen(mon).then((t) => a.imagen(t)).catch(() => {})); return a }
   vacia() { for (const p in this.actores) this.quita(p); this.actores = {}; this.chispas.limpia(); this.sinCampo?.() }
   cierra() { this.vacia(); this.alCerrar?.(); this.escena.traverse((o) => { o.geometry?.dispose(); [].concat(o.material || []).forEach((m) => { m.map?.dispose(); m.dispose() }) }); this.pinta.dispose() }
 }

@@ -43,7 +43,7 @@ export function crear(op) {
   // ---- Cámara: casi fija, con un acercamiento corto al golpe ----
   const base = new T.Vector3(), mira = new T.Vector3(), ojo = new T.Vector3(), blanco = new T.Vector3(); let foco = null, cerca = 0
   m.encuadra = (w, h) => { const r = w / h, alto = lim((1.05 - r) / 0.5, 0, 1); m.camara.fov = 38 + 8 * alto; base.set(0.1, 3.5 + 0.75 * alto, 7.9 + 1.5 * alto); mira.set(0, 0.75 - 0.15 * alto, -1.1); if (r > 1.3) { base.set(0.6, 2.9, 7.6); m.camara.fov = 36 } }
-  m.plano = (que, a) => { if (que === 'general' || que === 'entra') { foco = null; cerca = 0 } else if (que === 'impacto' || que === 'cae') { foco = a; cerca = que === 'cae' ? 0.16 : 0.18 } else { foco = a; cerca = 0.07 } }
+  m.plano = (que, a) => { if (que === 'general' || que === 'entra') { foco = null; cerca = 0 } else if (que === 'impacto' || que === 'cae' || que === 'mega') { foco = a; cerca = que === 'cae' ? 0.16 : que === 'mega' ? 0.26 : 0.18 } else { foco = a; cerca = 0.07 } }
   let primero = true
   m.mueveCamara = (dt, t) => {
     ojo.copy(base); blanco.copy(mira)

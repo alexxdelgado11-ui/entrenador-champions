@@ -948,5 +948,16 @@
  "No se pudo enviar el correo. Inténtalo más tarde.": "メールを送れませんでした。あとでもう一度お試しください。",
  "No se pudo guardar la contraseña. Inténtalo otra vez.": "パスワードを保存できませんでした。もう一度お試しください。",
  "No se pudo guardar la contraseña. Prueba con otra más larga.": "パスワードを保存できませんでした。もっと長いものにしてください。",
- "Contraseña guardada.": "パスワードを保存しました。"
+ "Contraseña guardada.": "パスワードを保存しました。",
+ "{} usa": "{}の",
+ "¡{}!": "{}！",
+ "Vista": "表示",
+ "Ver combate 3D": "3Dで見る",
+ "La primera vez descarga cerca de 1 MB.": "初回は約1MBをダウンロードします。",
+ "Preparando el 3D…": "3Dを準備中…",
+ "No se ha podido abrir el 3D: sigues en 2D.": "3Dを開けませんでした。2Dのまま続けます。",
+ "El 3D se ha parado: sigues en 2D.": "3Dが停止しました。2Dのまま続けます。",
+ "El 3D ha fallado: sigues en 2D.": "3Dでエラーが起きました。2Dのまま続けます。",
+ "Tu aparato va justo con el 3D: sigues en 2D.": "この端末では3Dが重いため、2Dのまま続けます。",
+ "Pantalla completa": "全画面"
 }

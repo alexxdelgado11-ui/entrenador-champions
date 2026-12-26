@@ -79,12 +79,66 @@ const VistaArena = (() => {
       sonido: !!p.sonido,
       escenario: p.escenario || 'auto',
       velRep: [0.5, 1, 2, 4].includes(p.velRep) ? p.velRep : 1,
+      tres: !!p.tres,
     }
   })()
   const guardarPref = () => {
     try {
       localStorage.setItem(AJ, JSON.stringify(pref))
     } catch {}
+  }
+
+  // ---------- Combate en 3D ----------
+  // Todo lo del 3D está en combate3d/ y no se descarga hasta que se pide. Aquí solo se le avisa de lo que pasa.
+  let D3 = null, // el puente (combate3d/puente.js), cuando está cargado
+    pide3 = null
+  const en3 = (esc) => !!esc && !!D3?.viva(esc)
+  const cargar3 = () =>
+    (pide3 ||= import('./combate3d/puente.js')
+      .then((m) => m.crear({ ...window.PRUEBA3D, imagenes: IMG.p, avisa: avisar, alApagar: apagado3 }))
+      .then((d) => ((D3 = d), window.PRUEBA3D && (window.PRUEBA3D.puente = d), d))
+      .catch((err) => {
+        console.error(err)
+        pide3 = null
+        apagado3()
+        avisar('No se ha podido abrir el 3D: sigues en 2D.')
+      }))
+  const marcar3 = () => $$('[data-ar="tres"]').forEach((b) => b.setAttribute('aria-pressed', pref.tres))
+  function apagado3(esc) {
+    pref.tres = false
+    guardarPref()
+    marcar3()
+    if (esc?.isConnected) CampoArena.recolocar(esc), marcarCampo()
+  }
+  function poner3(si) {
+    pref.tres = si
+    guardarPref()
+    marcar3()
+    if (!si) return D3?.apaga()
+    avisar('Preparando el 3D…')
+    precargar3(vistaActual())
+    escena3(escViva)
+  }
+  // Monta el 3D sobre la escena que se está viendo y lo deja como va el combate.
+  function escena3(esc) {
+    if (!pref.tres || !esc?.isConnected || en3(esc)) return
+    if (!D3) return void cargar3().then(() => D3 && escena3(escViva))
+    try {
+      D3.monta(esc)
+    } catch (err) {
+      console.error(err)
+      return D3.apaga('No se ha podido abrir el 3D: sigues en 2D.')
+    }
+    const c = repro ? repro.c : ultimaVista
+    if (c) estado3(esc, repro?.V || estadoFinal(c), c, false)
+    marcarCampo()
+  }
+  const estado3 = (esc, V, c, vivo) => D3.estado(esc, V, c, filas(c).flatMap(([l, f]) => [0, 1].map((k) => [f + k, ocupante(V, l, k)])), vivo)
+  // Los doce del combate se van bajando mientras se eligen los cuatro. Primero, los que están en el campo.
+  function precargar3(c) {
+    if (!pref.tres || !c?.lados) return
+    const id = (x) => x.especieId || x.nombre
+    cargar3().then(() => D3?.precarga(c.lados.flatMap((l) => (l.campo || []).map((n) => l.equipo[n]).filter(Boolean).map(id)), c.lados.flatMap((l) => l.equipo.map(id))))
   }
 
   // ---------- Tipos, colores e iconos ----------
@@ -1287,6 +1341,7 @@ const VistaArena = (() => {
     cartel._fase = c.fase + c.version
     esc.classList.toggle('ar-quieto', pref.anim === 'no')
     ajustarChips(esc)
+    if (en3(esc)) estado3(esc, V, c, enCurso && !!repro?.anda && !repro.saltar && !sinMovimiento())
   }
   // Los efectos que no caben en la placa se cuentan en «+n»; al tocarla se ven todos explicados.
   function ajustarChips(esc) {
@@ -1304,8 +1359,9 @@ const VistaArena = (() => {
       }
     }
   }
+  const boton3 = () => local('tres', '3D', `class="ar-b-3d" aria-pressed="${pref.tres}" aria-label="Ver combate 3D" title="Ver combate 3D"`) + local('llena', '⛶', 'class="ar-b-3d ar-b-llena" aria-label="Pantalla completa" title="Pantalla completa"')
   function ajustesCombate() {
-    return `<div class="ar-ajustes"><div role="group" aria-label="Animaciones"><h4>Animaciones</h4><div class="ar-seg">${[
+    return `<div class="ar-ajustes"><div role="group" aria-label="Vista"><h4>Vista</h4><div class="ar-seg">${local('tres', 'Ver combate 3D', `aria-pressed="${pref.tres}"`)}</div><small>La primera vez descarga cerca de 1 MB.</small></div><div role="group" aria-label="Animaciones"><h4>Animaciones</h4><div class="ar-seg">${[
       ['normal', 'Normales'],
       ['rapida', 'Rápidas'],
       ['no', 'Sin animación'],
@@ -1482,7 +1538,7 @@ const VistaArena = (() => {
     const eligiendo = !enCurso && c.fase === 'seleccion' && modo !== 'repeticion'
     const V = enCurso ? repro.V || escenaInicial(c) : estadoFinal(c)
     const jug = (l, lado) => `<div class="ar-mj ar-mj-${lado}">${avatar(j[l])}<span><b data-nt>${e(nombres[l])}</b>${c.fase === 'seleccion' && !enCurso ? `<small>${c.yo === l ? 'Tú' : j[l].conectado ? 'En línea' : 'Sin conexión'}</small>` : ''}</span></div>`
-    const cab = `<div class="ar-barra">${local('cajon', `${ico('menu')}<span class="ar-sr">Menú</span>`, 'data-v="ar-menu-c" class="ar-b-menu"')}${jug(abajo, 'a')}
+    const cab = `<div class="ar-barra">${local('cajon', `${ico('menu')}<span class="ar-sr">Menú</span>`, 'data-v="ar-menu-c" class="ar-b-menu"')}${eligiendo ? '' : boton3()}${jug(abajo, 'a')}
      <div class="ar-mc">${r.bo > 1 ? `<span class="ar-score" aria-label="${T`Marcador ${m[abajo]} a ${m[arriba]}`}">${m[abajo]}–${m[arriba]}</span>` : eligiendo ? '<strong class="ar-vs-x">VS</strong>' : ''}<b class="ar-fase-v">${e(fase)}</b></div>
      ${jug(arriba, 'b')}${eligiendo ? reloj(ultimaVista) : ''}</div>`
     const cajones = hojaCajon(c, arriba, s, 'ar-cajon-' + arriba) + hojaCajon(c, abajo, s, 'ar-cajon-' + abajo) + logCajon() + menuCajon(c, s, modo, abajo, arriba) + '<dialog class="ar-cajon ar-cajon-que" id="ar-que" aria-labelledby="ar-que-t"></dialog>'
@@ -1585,7 +1641,7 @@ const VistaArena = (() => {
   }
   function salida(c, s, modo) {
     if (c.fase === 'fin') {
-      const r = s.resumen?.id === c.id ? s.resumen : null
+      const r = s.resumen?.id === c.id && s.resumen.caidos ? s.resumen : null // mientras llega solo trae el id
       const yo = c.yo >= 0 ? c.yo : 0
       return `<section class="ar-fin" aria-label="Resumen del combate">
        ${r?.turno ? `<div class="ar-fin-clave"><small>Turno clave</small><b>Turno ${r.turno}</b><p>${e(r.frase)}</p></div>` : ''}
@@ -2236,6 +2292,10 @@ const VistaArena = (() => {
         else ultimo.seleccion.pop()
         mueve4 = null
         pintarSeleccion()
+      } else if (ar === 'llena') {
+        document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => {})
+      } else if (ar === 'tres') {
+        poner3(!pref.tres)
       } else if (ar === 'anim') {
         pref.anim = v
         guardarPref()
@@ -2296,6 +2356,7 @@ const VistaArena = (() => {
         const nuevo = escenarioDe(c, esc.dataset.clave || c.id || 'x')
         $('.ar-fondo', esc).outerHTML = CampoArena.fondo(nuevo)
         esc.dataset.escenario = nuevo
+        if (en3(esc)) D3.monta(esc), estado3(esc, repro?.V || estadoFinal(c), c, false)
         return CampoArena.iluminar(esc, nuevo, c.clima?.nombre)
       }
       if (t.matches('[data-ar-vel]')) {
@@ -2412,7 +2473,7 @@ const VistaArena = (() => {
     }
     if (app.dataset.pagina === 'jugar') sincronizarJugar()
     if ($('.ar-bandeja')) pintarSeleccion()
-    if ($('.ar-juego')) AnimArena.cargar().then(precargarMovs)
+    if ($('.ar-juego')) AnimArena.cargar().then(precargarMovs), precargar3(vistaActual())
     prepararEscena()
     ajustarPantalla()
     // El campo cambia de tamaño al girar el móvil o mover la ventana: los Pokémon se recolocan solos.
@@ -2506,6 +2567,7 @@ const VistaArena = (() => {
     for (const el of $$('.ar-llega', esc)) el.classList.remove('ar-llega')
     $('.ar-texto', esc).classList.remove('ver')
     for (const el of $$('.ar-actua', esc)) el.classList.remove('ar-actua')
+    if (en3(esc)) D3.asienta()
   }
   function detener() {
     if (!repro) return
@@ -2516,6 +2578,7 @@ const VistaArena = (() => {
   function saltar() {
     if (!repro) return
     repro.saltar = true
+    D3?.salta()
     guiadas(escViva).forEach((a) => a.finish())
   }
   // Coloca la escena viva en la página recién pintada y arranca lo que esté pendiente.
@@ -2530,6 +2593,7 @@ const VistaArena = (() => {
     if (escViva && escViva.dataset.clave === clave) nueva.replaceWith(escViva)
     else escViva = nueva
     escViva.dataset.clave = clave
+    escena3(escViva)
     if (!repro) return sincronizar(escViva, estadoFinal(c), c)
     if (!repro.V) correr(repro)
   }
@@ -2539,12 +2603,14 @@ const VistaArena = (() => {
       r.V = escenaInicial(r.c)
       r.saltar = false
       sincronizar(escViva, r.V, r.c, true)
+      r.anda = true
       try {
         await reproducir(r, escViva)
       } catch (err) {
         // Un fallo al animar nunca deja el turno a medias: se enseña el resultado.
         console.error(err)
       }
+      r.anda = false
       if (r.cancelado) return
       limpiar(escViva)
       if (!r.cola.length) break
@@ -2647,6 +2713,7 @@ const VistaArena = (() => {
     const cuerpo = (el) => el && $('.ar-cuerpo', el)
     // Centro del cuerpo en reposo (sin contar el movimiento que lleve en ese momento).
     const centro = (el) => {
+      if (en3(esc)) D3.coloca(el)
       const c = el._caja || { cx: 0, cy: 0, w: 80, h: 80 }
       return { x: c.cx, y: c.cy, w: Math.max(c.w, c.h) }
     }
@@ -2720,7 +2787,11 @@ const VistaArena = (() => {
         { transform: 'translateX(-3px)', filter: 'brightness(1.5)', offset: 0.7 },
         { transform: 'translateX(0)', filter: 'brightness(1)' },
       ], 380)
-    const X = EfectosArena.crear({ esc, capa, suelo: $('.ar-suelo-fx', esc), velo: $('.ar-destellos', esc), vel })
+    // Se decide en cada efecto: el 3D se puede encender o apagar a mitad de turno.
+    const plano = EfectosArena.crear({ esc, capa, suelo: $('.ar-suelo-fx', esc), velo: $('.ar-destellos', esc), vel })
+    const X = new Proxy(plano, { get: (o, k) => (en3(esc) ? D3.efectos(vel)[k] || (() => {}) : o[k]) })
+    // Con el 3D, el paso siguiente espera a que acabe la animación, pero nunca más de unos segundos.
+    const hecho = () => (en3(esc) && !quieto() ? Promise.race([D3.efectos(vel).hecho(), espera(4500)]) : null)
     // Espera a que la imagen que va a salir esté descargada y medida. Con mala conexión no se queda parado.
     const lista = (p) => (p.x && !r.saltar ? Promise.race([preparar(...fichaPaso(c, p)), espera(1200)]) : null)
     // ---- Animaciones de Showdown sobre este campo ----
@@ -2734,7 +2805,7 @@ const VistaArena = (() => {
     }
     // Monta una animación y devuelve cuándo llega el golpe (ms). Se limpia sola al terminar.
     function animacion(nombre, de, a = [], op) {
-      if (quieto() || !AnimArena.listo() || !de?._caja || !esc._P) return null
+      if (en3(esc) || quieto() || !AnimArena.listo() || !de?._caja || !esc._P) return null
       const A = AnimArena.crear({ capa: $('.ar-capa-ps', esc), destellos: $('.ar-destellos', esc), suelo: $('.ar-estadio', esc), geo: geometria(), vel })
       const act = (el) => A.actor(el, el.dataset.pos[0] === 'r')
       const D = a.filter((x) => x?._caja).map(act)
@@ -2761,6 +2832,10 @@ const VistaArena = (() => {
       sobra = 0
       if (!a || quieto()) return espera(quieto() ? 0 : 200)
       const destinos = blancos.map(([l, k]) => sitio(l, k)).filter((el) => el && el !== a)
+      if (en3(esc)) {
+        sobra = (await Promise.race([D3.ataca(a, destinos, { tipo, clase }, corto), espera(5000)])) || 0
+        return
+      }
       const nombre = AnimArena.listo() && AnimArena.elegir(idMov(mov), tipo, clase)
       const t = nombre && animacion(nombre, a, destinos)
       const ofensivo = clase !== 'estado'
@@ -2866,6 +2941,7 @@ const VistaArena = (() => {
         const sigue = esImpacto(pasos[n + 1])
         const lee = sigue && !quieto() ? 300 : Math.max(T_LEER, grupo.some((q) => q.crit || q.ef) ? 860 : 700)
         await espera(Math.max(lee, sigue ? 0 : sobra))
+        if (!sigue && en3(esc)) D3.sinCine()
         sobra = 0
         continue
       }
@@ -2876,6 +2952,7 @@ const VistaArena = (() => {
           uso = p
           yendo = new Set()
           activar(p.l, p.p)
+          if (en3(esc) && p.t && !p.quieto && el && !quieto()) X.anuncia(el, T`${nomC(c.lados[p.l].equipo[p.i].nombre)} usa`, T`¡${nom('M', p.mov)}!`, tipoDe(p.tipo).c)
           if (p.t && !p.quieto && el && !quieto()) X.prepara(el, p.tipo, p.clase, 430)
           await (p.t ? espera(sinMovimiento() ? T_LEER : 430) : 0)
           if (r.saltar || p.quieto) {
@@ -2913,7 +2990,7 @@ const VistaArena = (() => {
                 efecto('vuelve', s, { n: 1, ms: 460 })
                 X.sale(s, 300)
               }
-            await espera(300)
+            await Promise.all([espera(300), hecho()])
           }
           await Promise.all(entran.map(lista))
           if (!seguir()) return
@@ -2924,7 +3001,7 @@ const VistaArena = (() => {
             if (z && !quieto()) X.entra(z)
           }
           sonar('entra')
-          await leer(720)
+          await Promise.all([leer(720), hecho()])
           break
         }
         case 'revela':
@@ -2945,7 +3022,7 @@ const VistaArena = (() => {
             const alto = z?._caja ? Math.max(8, Math.min(z._caja.cy - z._caja.h / 2 - 92, esc.clientHeight * 0.24)) : esc.clientHeight * 0.24
             if (!r.saltar) nodo('ar-letrero-mega', `--t:${tipoDe(p.x?.tipos).c};top:${alto}px`, 1500, `<small>Megaevolución</small><b>${e(p.x?.especie || 'Mega')}</b>`)
             sonar('forma')
-            await espera(1400)
+            await Promise.all([espera(1400), hecho()])
             break
           }
           efecto('forma', el, { n: 8, ms: 900 })
@@ -2960,7 +3037,7 @@ const VistaArena = (() => {
           if (nuevo?._caja?.flota && !flotaba && !quieto()) X.eleva(nuevo, 650)
           letrero(p.transforma ? 'Transformación' : p.k === 'revela' ? 'Se descubre' : 'Cambia de forma', sitio(p.l, p.p), 'habilidad')
           sonar('forma')
-          await leer(700)
+          await Promise.all([leer(700), hecho()])
           break
         }
         case 'permuta': {
@@ -3004,7 +3081,7 @@ const VistaArena = (() => {
           sonar('cae')
           if (el && !quieto()) X.cae(el, 620)
           mueve(hud(p.l, p.p), [{ opacity: 1 }, { opacity: 1, offset: 0.5 }, { opacity: 0 }], 620, { fill: 'forwards' })
-          await leer(620)
+          await Promise.all([leer(620), hecho()])
           paso(p)
           await espera(180)
           break
@@ -3085,6 +3162,7 @@ const VistaArena = (() => {
           await espera(350)
           paso(p)
           $('.ar-final', esc)?.classList.add('ver')
+          if (en3(esc) && p.l != null) D3.fin(p.l === abajoDe(c) ? 'p' : 'r')
           // Entre dos partidas, un momento más para ver quién ha ganado y cómo va la serie.
           if (c.fase === 'entre') await espera(1500)
           sonar(c.yo < 0 || p.l == null || p.l === c.yo ? 'victoria' : 'derrota')

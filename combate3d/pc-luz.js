@@ -17,7 +17,7 @@ if(cerca>0.){float hh=(r3(gp)+.5*r3(gp*2.1))*.0017*cerca;vec3 sx=dFdx(-vViewPosi
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 float bo=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.6);totalEmissiveRadiance+=uRim*bo*(.45+.55*clamp(normal.y+.4,0.,1.))*(diffuseColor.rgb*.75+.12);`)
   }
-  return (v) => { const n = new T.MeshStandardMaterial({ map: v.map, roughness: 0.58, metalness: 0, side: T.DoubleSide, alphaTest: v.alphaTest }); n.onBeforeCompile = arregla; return n }
+  return (v) => { const n = new T.MeshStandardMaterial({ map: v.map, color: v.color, roughness: 0.58, metalness: 0, side: T.DoubleSide, alphaTest: v.alphaTest }); n.onBeforeCompile = arregla; return n }
 }
 
 // ---- Reflejo: se dibuja la escena desde el otro lado del suelo y se mezcla con él ----

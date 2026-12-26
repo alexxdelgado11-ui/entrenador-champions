@@ -1,12 +1,14 @@
 # Combate 3D (prueba, sin publicar)
 
-Página aparte: `combate3d/`. Nada del resto de la web la carga ni la enlaza.
+`index.html` es una página de prueba aparte. En la web, el 3D entra por `puente.js`, que solo se carga desde Combates al pulsar «Ver combate 3D».
 
 | Archivo | Qué hace |
 | --- | --- |
 | inicio.js | Portada, descarga al pulsar, calidad automática y ajustes. Arriba están los parámetros de prueba. |
 | turnos.js | El combate de ejemplo, ya escrito. |
-| director.js | Reloj (pausa, velocidad, saltar) y lectura de los turnos. |
+| puente.js, puente.css | Une la pantalla de Combates con la escena 3D. |
+| reloj.js | Pausa, velocidad y saltar. |
+| director.js | Lectura de los turnos de ejemplo. |
 | hud.js, combate.css | Barras, textos y mandos. |
 | escena3d.js | Lo común del 3D: Pokémon, gestos compartidos y efectos por tipo. |
 | movil.js, movil.css | Solo móvil: campo de hierba. |

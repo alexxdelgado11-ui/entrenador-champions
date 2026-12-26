@@ -15,6 +15,14 @@ La web conserva el enrutador de app.js y la sección de partidas anteriores. La 
 | combates-medidas.js | Margen transparente de cada sprite. Se genera con `scripts/medidas.py`. |
 | combates-fondos/ | Estadios renderizados con `scripts/estadio/estadio.py` (Blender). |
 
+## Carga y 3D
+
+- Combates no se carga con la página: `cargaCombates` (app.js) baja sus programas y su CSS la primera vez que se entra. Al cambiar uno, sube su número en `PARTES_CB` y el de app.js en index.html.
+- El 3D está en `combate3d/` y solo se baja al pulsar «Ver combate 3D» (`pref.tres`). `combate3d/puente.js` recibe los mismos pasos que el 2D y sustituye el dibujo del campo; barras, textos, tiempos y resultado siguen siendo los de aquí. Si falla, se quita y queda el 2D.
+- En el ordenador, con el 3D el combate ocupa toda la ventana (clase `ar-grande` en `html`, estilos en `combate3d/puente.css`).
+- Modelos: `scripts/combate3d/modelos.mjs`. Quien no tiene modelo sale con su imagen.
+- Pruebas: `node navegador-3d.mjs movil`, `node navegador-3d.mjs pc` y `node navegador-3d-online.mjs` (dos personas, corte de internet y recarga).
+
 ## Reglas para no estropearlo
 
 - **Un solo editor de equipos.** «Crear equipo» y «Editar» usan `editorCombates` de app.js: abren el buscador de siempre, terminan en Mi equipo con el aviso «Guardar y volver a Combates» y vuelven al mismo modo. Un equipo de la página y su copia en el servidor se enseñan como uno (`copias` en `ec-combates-ultimo`).

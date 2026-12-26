@@ -25,6 +25,7 @@ async function abre() {
   let j
   try {
     const [guardado, { Reloj, Combate }, { Hud, COLOR }, turnos, fichas] = await Promise.all([import('./guardado.js'), import('./director.js'), import('./hud.js'), import('./turnos.js'), fetch('modelos/modelos.json', { cache: 'no-cache' }).then((r) => r.json()), css('combate.css'), css(PC ? 'pc.css' : 'movil.css')])
+    for (const n in turnos.EQUIPO) fichas[n] = { ...fichas[n], alto: turnos.EQUIPO[n].alto }
     j = juego = { Reloj, Combate, guardado, fichas, turnos, COLOR, reloj: new Reloj(), t0, crudos: {} }
     let modo = elegida === '2d' ? '2d' : elegida === 'auto' ? g.leer('auto', PC ? 'alta' : 'media') : elegida
     if (modo !== '2d' && !hayWebgl(elegida === 'auto')) { modo = '2d'; j.aviso = 'Este aparato no puede con el 3D: lo ves en 2D.' }

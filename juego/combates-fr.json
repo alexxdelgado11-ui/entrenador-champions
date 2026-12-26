@@ -948,5 +948,16 @@
  "No se pudo enviar el correo. Inténtalo más tarde.": "L’e-mail n’a pas pu être envoyé. Réessaie plus tard.",
  "No se pudo guardar la contraseña. Inténtalo otra vez.": "Le mot de passe n’a pas pu être enregistré. Réessaie.",
  "No se pudo guardar la contraseña. Prueba con otra más larga.": "Le mot de passe n’a pas pu être enregistré. Essaies-en un plus long.",
- "Contraseña guardada.": "Mot de passe enregistré."
+ "Contraseña guardada.": "Mot de passe enregistré.",
+ "{} usa": "{} utilise",
+ "¡{}!": "{} !",
+ "Vista": "Vue",
+ "Ver combate 3D": "Voir en 3D",
+ "La primera vez descarga cerca de 1 MB.": "La première fois, environ 1 Mo est téléchargé.",
+ "Preparando el 3D…": "Préparation de la 3D…",
+ "No se ha podido abrir el 3D: sigues en 2D.": "Impossible d'ouvrir la 3D : tu restes en 2D.",
+ "El 3D se ha parado: sigues en 2D.": "La 3D s'est arrêtée : tu restes en 2D.",
+ "El 3D ha fallado: sigues en 2D.": "La 3D a échoué : tu restes en 2D.",
+ "Tu aparato va justo con el 3D: sigues en 2D.": "Ton appareil peine avec la 3D : tu restes en 2D.",
+ "Pantalla completa": "Plein écran"
 }

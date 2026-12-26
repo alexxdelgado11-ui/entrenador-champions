@@ -1,29 +1,53 @@
 // Aligera los modelos 3D del combate: menos polígonos, texturas pequeñas, sin animaciones y con los huesos renombrados por su papel.
 // Uso: npm i && npm run modelos. Descarga los originales, deja los ligeros en combate3d/modelos/ y escribe modelos.json con el peso real.
-// Para añadir un Pokémon basta con una línea en LISTA; si no trae brazos en T no hace falta «pose».
+// Sin nombres, prepara todos los de la página; con nombres, solo esos: npm run modelos -- Rillaboom Garchomp-Mega. --salida=carpeta los deja en otro sitio.
 import { Document, NodeIO } from '@gltf-transform/core'
 import { ALL_EXTENSIONS, EXTMeshoptCompression, EXTTextureWebP, KHRTextureTransform } from '@gltf-transform/extensions'
-import { dedup, prune, quantize, reorder, simplify, textureCompress, weld } from '@gltf-transform/functions'
+import { dedup, normals, prune, quantize, reorder, simplify, textureCompress, weld } from '@gltf-transform/functions'
 import draco from 'draco3dgltf'
 import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer'
 import sharp from 'sharp'
 import { createHash } from 'node:crypto'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 
 const FUENTE = 'https://raw.githubusercontent.com/Pokemon-3D-api/assets/main/models/opt/'
-const DESTINO = new URL('../../combate3d/modelos/', import.meta.url).pathname
+let DESTINO = new URL('../../combate3d/modelos/', import.meta.url).pathname
 const TRIANGULOS = 6000
 const BRAZOS_T = { brazoI: [0.1, 0, -1.05], brazoD: [0.1, 0, 1.05], antebrazoI: [-0.35, 0, -0.1], antebrazoD: [-0.35, 0, 0.1] }
 
-// alto: tamaño real en metros (en los alargados, el largo). pose: giros de huesos, por papel o por su nombre original, para bajar los brazos de los que vienen en T.
+// El tamaño en el campo sale de la altura real que manda el motor.
 // tinte: color de una textura que en el juego llega en gris.
-const LISTA = {
-  Rillaboom: { num: 812, archivo: 'regular/812', alto: 2.1, quita: /Steick/, tinte: [/BodyA02/, '#a5937c'], pose: { ...BRAZOS_T, HairB1: [0.75, 0, 0], HairB3: [0.55, 0, 0], HairB5: [0.35, 0, 0], HairB7: [0.2, 0, 0] } },
-  Sneasler: { num: 903, archivo: 'regular/903', alto: 1.3 },
-  Incineroar: { num: 727, archivo: 'regular/727', alto: 1.8, quitaMaterial: /FireSten/, fuego: /^BodyC/, pose: { brazoI: [0.1, 0, -0.6], brazoD: [0.1, 0, 0.6], antebrazoI: [-0.6, 0, 0], antebrazoD: [-0.6, 0, 0] } },
-  'Basculegion-F': { num: 10248, archivo: 'regular/902', alto: 3, largo: true, flota: 0.45 },
-  Garchomp: { num: 445, archivo: 'regular/445', alto: 1.9, pose: { cola1: [0.42, 0, 0], cola3: [0.2, 0, 0], brazoI: [0.15, 0, -0.35], brazoD: [0.15, 0, 0.35], antebrazoI: [-0.5, 0, 0], antebrazoD: [-0.5, 0, 0] } },
+// Solo van aquí los que necesitan un retoque a mano. El resto se deduce del nombre y del propio modelo.
+const RETOQUES = {
+  Rillaboom: { quita: /Steick/, tinte: [/BodyA02/, '#a5937c'], pose: { ...BRAZOS_T, HairB1: [0.75, 0, 0], HairB3: [0.55, 0, 0], HairB5: [0.35, 0, 0], HairB7: [0.2, 0, 0] } },
+  Incineroar: { quitaMaterial: /FireSten/, fuego: /^BodyC/, pose: { brazoI: [0.1, 0, -0.6], brazoD: [0.1, 0, 0.6], antebrazoI: [-0.6, 0, 0], antebrazoD: [-0.6, 0, 0] } },
+  Pikachu: { gira: [-Math.PI / 2, 0, 0] },
+  Flareon: { gira: [0, Math.PI, 0] },
+  Garchomp: { pose: { cola1: [0.42, 0, 0], cola3: [0.2, 0, 0], brazoI: [0.15, 0, -0.35], brazoD: [0.15, 0, 0.35], antebrazoI: [-0.5, 0, 0], antebrazoD: [-0.5, 0, 0] } },
 }
+// Vienen rotos, estirados o sin colocar en la fuente: mejor su imagen que un muñeco mal hecho.
+const SOLO_2D = new Set('Araquanid Reuniclus Rotom Arbok Chesnaught-Mega Cofagrigus Corviknight Dragalge Excadrill-Mega Florges Gholdengo Greninja-Mega Milotic Quaquaval Runerigus Salazzle Seviper Serperior Skeledirge Spiritomb Steelix-Mega'.split(' '))
+// Los Pokémon de la página (juego/imagenes.js) y los que no apoyan los pies (combates-campo.js).
+const lee = (f) => readFileSync(new URL('../../' + f, import.meta.url), 'utf8')
+const P = JSON.parse(lee('juego/imagenes.js').match(/window\.IMG=(\{.*\})/s)[1]).p
+const FLOTAN = new Set([...lee('combates-campo.js').match(/FLOTAN = new Set\(([\s\S]*?)\.split/)[1].matchAll(/'([^']*)'/g)].flatMap((m) => m[1].trim().split(' ')))
+// Dónde puede estar cada forma en la fuente. Si no está, no se inventa: se ve en 2D y queda en pendientes.
+function caminos(n) {
+  if (SOLO_2D.has(n)) return []
+  const base = n.replace(/-(Mega|Alola|Hisui|Galar|Paldea|F|M|Bond|Eternal|Curly).*$/, ''), num = P[n][1] < 10000 ? P[n][1] : P[base]?.[1]
+  if (n === 'Basculegion-F') return ['regular/902'] // el modelo de la fuente es la hembra
+  if (n === 'Basculegion') return []
+  if (/-Mega$/.test(n)) return base === n.slice(0, -5) ? ['mega/' + num] : []
+  if (/-Mega/.test(n)) return []
+  if (/-Alola$/.test(n)) return ['alolan/' + num]
+  if (/-Hisui$/.test(n)) return ['hisuian/' + num]
+  if (/-F$/.test(n)) return [`regular/${num}-F`]
+  if (P[n][1] >= 10000) return []
+  return [`regular/${num}`, `regular/${num}-M`]
+}
+const pedidos = process.argv.slice(2).filter((x) => !x.startsWith('--')), SALIDA = process.argv.find((x) => x.startsWith('--salida='))?.slice(9)
+if (SALIDA) DESTINO = SALIDA.replace(/\/?$/, '/')
+const LISTA = pedidos.length ? pedidos : Object.keys(P)
 
 // Cada juego llama a los huesos de una forma. Aquí se les da un nombre común para que todos usen los mismos gestos.
 const PAPELES = [
@@ -51,11 +75,18 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies(
 })
 mkdirSync(DESTINO, { recursive: true })
 const indice = {}
-for (const [nombre, f] of Object.entries(LISTA)) {
-  const r = await fetch(FUENTE + f.archivo + '.glb')
-  if (!r.ok) { console.log(nombre, 'sin modelo en la fuente: se verá en 2D'); continue }
-  const bruto = new Uint8Array(await r.arrayBuffer())
+// Se añade a lo que ya hubiera: así se puede preparar uno suelto sin rehacer los demás.
+const previo = DESTINO + 'modelos.json'
+if (existsSync(previo) && pedidos.length) Object.assign(indice, JSON.parse(readFileSync(previo)))
+const pendientes = []
+async function uno(nombre) {
+  if (!P[nombre]) return console.log(nombre, 'no está en juego/imagenes.js')
+  const f = { ...RETOQUES[nombre] }
+  let bruto = null, archivoFuente = ''
+  for (const c of caminos(nombre)) { const r = await fetch(FUENTE + c + '.glb').catch(() => null); if (r?.ok) { bruto = new Uint8Array(await r.arrayBuffer()); archivoFuente = c; break } }
+  if (!bruto) { pendientes.push(nombre); return }
   const doc = await io.readBinary(bruto)
+  await doc.transform(normals({ overwrite: false }), weld())
   const raiz = doc.getRoot()
   const autor = raiz.getAsset().extras?.author || ''
   // Papeles de los huesos: gana el primero que aparece desde la raíz.
@@ -67,6 +98,16 @@ for (const [nombre, f] of Object.entries(LISTA)) {
     n.listChildren().forEach(recorre)
   }
   raiz.listScenes()[0].listChildren().forEach(recorre)
+  // Brazos en T: si salen casi horizontales y no son alas, se bajan hasta unos 60 grados.
+  if (!f.pose) {
+    const de = (p) => [...papel].find((x) => x[1] === p)?.[0], alas = raiz.listNodes().some((n) => /wing/i.test(n.getName()))
+    for (const [l, s2] of [['I', -1], ['D', 1]]) {
+      const b = de('brazo' + l), a = de('antebrazo' + l); if (!a || !b || alas) continue
+      const p = b.getWorldTranslation(), q = a.getWorldTranslation(), d = q.map((v, i) => v - p[i]), h = Math.hypot(d[0], d[2]) || 1e-9, sube = Math.atan2(d[1], h)
+      if (Math.abs(d[0]) < Math.abs(d[2]) || sube < -0.5) continue
+      f.pose = { ...f.pose, ['brazo' + l]: [0.1, 0, Math.sign(d[0]) * -(sube + 1.0)], ['antebrazo' + l]: [-0.35, 0, 0] }
+    }
+  }
   // Baja los brazos de los que vienen en T, girando el hueso en el espacio del modelo.
   for (const n of raiz.listNodes()) { const g = f.pose?.[papel.get(n)] || f.pose?.[n.getName().replace(/_\d+$/, '')]; if (g) giraEnMundo(n, g) }
 
@@ -100,9 +141,13 @@ for (const [nombre, f] of Object.entries(LISTA)) {
       const I = p.getIndices(); for (let i = 0; i < I.getCount(); i++) g.ind.push(base + I.getScalar(i))
     }
   }
+  // Algunos vienen mirando a otro lado.
+  if (f.gira) { const [a, b2, c] = f.gira, q = qm(qm(eje(0, a), eje(1, b2)), eje(2, c)), inv = [-q[0], -q[1], -q[2], q[3]], rota = (l) => { for (let i = 0; i < l.length; i += 3) { const r = qm(qm(q, [l[i], l[i + 1], l[i + 2], 0]), inv); l[i] = r[0]; l[i + 1] = r[1]; l[i + 2] = r[2] } }; for (const g of piezas.values()) { rota(g.pos); rota(g.nor) } }
   // Misma escala para todos: 1 de alto (o de largo), pies en el suelo y centrado.
   const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]
   for (const g of piezas.values()) g.pos.forEach((x, i) => { lo[i % 3] = Math.min(lo[i % 3], x); hi[i % 3] = Math.max(hi[i % 3], x) })
+  if (piezas.size === 0) { pendientes.push(nombre); return }
+  f.largo = hi[2] - lo[2] > 1.5 * (hi[1] - lo[1])
   const k = 1 / (f.largo ? hi[2] - lo[2] : hi[1] - lo[1]), centro = f.largo ? (lo[2] + hi[2]) / 2 : 0
   const norma = (v) => [v[0] * k, (v[1] - lo[1]) * k, (v[2] - centro) * k]
 
@@ -121,7 +166,7 @@ for (const [nombre, f] of Object.entries(LISTA)) {
   for (const [mat, g] of piezas) {
     antes += g.ind.length / 3
     for (let i = 0; i < g.pos.length; i += 3) norma(g.pos.slice(i, i + 3)).forEach((x, e) => (g.pos[i + e] = x))
-    const nuevo = out.createMaterial(f.fuego?.test(mat.getName()) ? 'fuego' : 'piel').setDoubleSided(true).setMetallicFactor(0)
+    const nuevo = out.createMaterial(f.fuego?.test(mat.getName()) ? 'fuego' : 'piel').setDoubleSided(true).setMetallicFactor(0).setBaseColorFactor([...mat.getBaseColorFactor().slice(0, 3), 1])
     const tex = mat.getBaseColorTexture()
     if (tex && nuevo.getName() !== 'fuego') {
       // Las coordenadas se llevan a 0-1 para poder guardarlas en 2 bytes; la textura deshace el cambio.
@@ -141,6 +186,11 @@ for (const [nombre, f] of Object.entries(LISTA)) {
   const caras = () => malla.listPrimitives().reduce((a, p) => a + p.getIndices().getCount() / 3, 0)
   await out.transform(weld())
   if (antes > TRIANGULOS) await out.transform(simplify({ simplifier: MeshoptSimplifier, ratio: TRIANGULOS / antes, error: 0.006 }))
+  // Los facetados no se dejan reducir: se sueldan por posición y se les calcula la luz de nuevo.
+  if (caras() > TRIANGULOS * 1.6) {
+    malla.listPrimitives().forEach((p) => { p.setAttribute('NORMAL', null); if (!p.getMaterial().getBaseColorTexture()) p.setAttribute('TEXCOORD_0', null) })
+    await out.transform(weld(), simplify({ simplifier: MeshoptSimplifier, ratio: TRIANGULOS / caras(), error: 0.02 }), normals({ overwrite: true }), weld())
+  }
   await out.transform(dedup(), prune({ keepLeaves: true, keepAttributes: true }), textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [512, 512], quality: 82 }), reorder({ encoder: MeshoptEncoder }),
     quantize({ quantizePosition: 14, quantizeNormal: 8, quantizeTexcoord: 12 }))
   out.createExtension(EXTTextureWebP).setRequired(true)
@@ -148,8 +198,11 @@ for (const [nombre, f] of Object.entries(LISTA)) {
   const sale = await io.writeBinary(out)
   const archivo = nombre.toLowerCase() + '.glb'
   writeFileSync(DESTINO + archivo, sale)
-  const { num, alto, largo, flota } = f
-  indice[nombre] = { archivo, v: createHash('sha1').update(sale).digest('hex').slice(0, 8), peso: sale.length, num, alto, largo, flota, fuente: FUENTE + f.archivo + '.glb', autor }
-  console.log(nombre.padEnd(14), (bruto.length / 1024).toFixed(0).padStart(4), 'KB →', (sale.length / 1024).toFixed(0).padStart(4), 'KB ·', antes, '→', Math.round(caras()), 'triángulos · huesos:', orden.length)
+  indice[nombre] = { archivo, v: createHash('sha1').update(sale).digest('hex').slice(0, 8), peso: sale.length, num: P[nombre][1], ...(f.largo ? { largo: true } : {}), ...(FLOTAN.has(nombre) || nombre.startsWith('Basculegion') ? { flota: 0.45 } : {}), fuente: archivoFuente, ...(autor ? { autor } : {}) }
+  console.log(nombre.padEnd(20), (bruto.length / 1024).toFixed(0).padStart(5), 'KB →', (sale.length / 1024).toFixed(0).padStart(4), 'KB ·', antes, '→', Math.round(caras()), '· huesos', orden.length, f.pose && !RETOQUES[nombre] ? '· brazos bajados' : '')
 }
-writeFileSync(DESTINO + 'modelos.json', JSON.stringify(indice, null, 1) + '\n')
+const cola = [...LISTA]
+await Promise.all([1, 2, 3].map(async () => { while (cola.length) { const n = cola.shift(); try { await uno(n) } catch (e) { pendientes.push(n); console.log(n, 'FALLO', e.message.slice(0, 120)) } } }))
+writeFileSync(previo, '{\n' + Object.keys(indice).sort().map((k) => JSON.stringify(k) + ':' + JSON.stringify(indice[k])).join(',\n') + '\n}\n')
+const total = Object.values(indice).reduce((s, x) => s + x.peso, 0)
+console.log(Object.keys(indice).length, 'modelos,', (total / 1048576).toFixed(1), 'MB. Pendientes (se ven en 2D):', pendientes.length, pendientes.sort().join(' '))

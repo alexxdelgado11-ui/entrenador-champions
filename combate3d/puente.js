@@ -1,0 +1,155 @@
+// Une la pantalla de Combates (combates-ui.js) con la escena 3D. Solo se descarga cuando alguien pide el 3D.
+// La pantalla sigue mandando: barras, textos, tiempos, crónica y resultado son los de siempre. Aquí solo se sustituye el dibujo del campo.
+// Si algo falla o el aparato no puede, se quita el 3D y debajo está la versión 2D de siempre, con el combate en el mismo punto.
+import { pide, recorta } from './guardado.js'
+import { Reloj } from './reloj.js'
+import { lim } from './escena3d.js'
+
+const BASE = new URL('.', import.meta.url).href, PUESTOS = ['p0', 'p1', 'r0', 'r1'], CLAVE = 'ec-3d-calidad-auto'
+const PC = !matchMedia('(max-width:759px),(pointer:coarse) and (hover:none) and (max-height:560px)').matches, LIMITE = (PC ? 80 : 40) * 1048576
+const PIEDRA = new Set(['atardecer', 'carmesi', 'pradera'])
+const CHISPA = { quemadura: 'Fuego', veneno: 'Veneno', tóxico: 'Veneno', parálisis: 'Eléctrico', congelación: 'Hielo', sueño: 'Psíquico' }
+const guarda = { leer: () => { try { return localStorage.getItem(CLAVE) } catch {} }, poner: (v) => { try { localStorage.setItem(CLAVE, v) } catch {} } }
+
+// op: { imagenes: IMG.p, avisa(texto), alApagar() }
+export async function crear(op) {
+  const c0 = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: !op.fuerza })
+  if (!c0) throw new Error('Sin WebGL'); c0.getExtension('WEBGL_lose_context')?.loseContext()
+  if (!document.querySelector('link[data-c3]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = BASE + 'puente.css'; l.dataset.c3 = 1; document.head.append(l) }
+  const [T, V, modelos] = await Promise.all([import('./motor/three.js'), import(PC ? './pc.js' : './movil.js'), fetch(BASE + 'modelos/modelos.json', { cache: 'no-cache' }).then((r) => r.json())])
+  const crudos = new Map(), fichas = {}, ruta = (id) => `${BASE}modelos/${modelos[id].archivo}?v=${modelos[id].v}`
+  // Cada modelo se pide una vez. Si falla la red, se puede volver a pedir.
+  const bytes = (id) => { if (!modelos[id]) return Promise.reject(new Error('Sin modelo: ' + id)); if (!crudos.has(id)) crudos.set(id, pide(ruta(id)).catch((e) => { crudos.delete(id); throw e })); return crudos.get(id) }
+  const modelo = async (id) => { const b = await bytes(id), l = new T.GLTFLoader(); l.setMeshoptDecoder(T.MeshoptDecoder); return l.parseAsync(b.slice(0), '') }
+  const imagen = (id) => new Promise((ok, mal) => { const n = op.imagenes[id]?.[1] || op.imagenes[id?.split('-')[0]]?.[1]; if (!n) return mal(); const l = new T.TextureLoader(); l.setCrossOrigin('anonymous'); l.load(`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/${n}.png`, (t) => { t.colorSpace = T.SRGBColorSpace; ok(t) }, undefined, mal) })
+
+  let m = null, esc = null, lienzo = null, reloj = null, calidad = op.calidad || guarda.leer() || (PC ? 'alta' : 'media'), claves = {}, pend = new Set(), vel = () => 1, bucle = 0, medidas = [], calma = 30, ultimo = null, cine = null
+  const actor = (el) => m?.actores[el?.dataset?.pos], quieto = () => matchMedia('(prefers-reduced-motion:reduce)').matches
+  const sigue = (p) => { p = Promise.resolve(p).catch((e) => console.error('3D', e)); pend.add(p); p.finally(() => pend.delete(p)); return p }
+
+  function monta(e) {
+    desmonta(); esc = e; reloj = new Reloj()
+    lienzo = document.createElement('canvas'); lienzo.className = 'c3'; lienzo.setAttribute('aria-hidden', 'true'); e.querySelector('.ar-estadio').after(lienzo)
+    m = V.crear({ T, lienzo, reloj, calidad, fichas, modelo, imagen, escenario: PIEDRA.has(e.dataset.escenario) ? 'piedra' : 'neon', quieto: quieto() }); m.sube = PC ? 0.1 : 0.075 // las barras de vida tapan la parte de abajo
+    lienzo.addEventListener('webglcontextlost', (ev) => { ev.preventDefault(); if (ev.target === lienzo) apaga('El 3D se ha parado: sigues en 2D.') })
+    cine = document.createElement('div'); cine.className = 'c3-titular'; cine.setAttribute('aria-hidden', 'true'); cine.dataset.nt = ''; cine.innerHTML = '<span></span><b></b>'; e.append(cine)
+    e.classList.add('ar-3d', PC ? 'ar-3d-pc' : 'ar-3d-movil'); claves = {}; medidas = []; calma = 30; m.plano('general')
+    const yo = ++bucle; let antes = performance.now(), n = 0
+    const paso = (t) => {
+      if (yo !== bucle) return
+      requestAnimationFrame(paso)
+      const dt = t - antes; antes = t
+      if (PC) grande(esc.isConnected && !!esc.closest('.ar-juego'))
+      if (document.hidden || !esc.isConnected) return
+      const w = esc.clientWidth, h = esc.clientHeight; if (!w || !h) return
+      if (w !== m.w || h !== m.h) m.mide(w, h)
+      reloj.vel = vel()
+      try { m.cuadro(dt); if (++n % 3 === 0) PUESTOS.forEach((p) => coloca(sitio(p))) } catch (err) { console.error(err); return apaga('El 3D ha fallado: sigues en 2D.') }
+      vigila(dt)
+    }
+    requestAnimationFrame(paso)
+  }
+  // En el ordenador el combate ocupa toda la ventana mientras se ve en 3D.
+  const grande = (si) => document.documentElement.classList.toggle('ar-grande', si)
+  function desmonta() { grande(false); bucle++; reloj?.rompe(); if (m) try { m.cierra() } catch {} m = null; lienzo?.remove(); cine?.remove(); esc?.classList.remove('ar-3d', 'ar-3d-pc', 'ar-3d-movil', 'ar-cine', 'ar-pega'); esc = null; pend.clear() }
+  function apaga(texto) { const e = esc; desmonta(); if (texto) op.avisa(texto); op.alApagar(e) }
+  // Si no llega a unos 35 fotogramas por segundo baja un escalón; si ni en baja llega a 16, vuelve al 2D.
+  function vigila(dt) {
+    if (calma-- > 0 || dt > 1000 || op.calidad) return
+    medidas.push(dt); if (medidas.length < 45) return
+    const x = medidas.sort((a, b) => a - b)[22]; medidas = []
+    if (calidad === 'baja' ? x > 62 : x > 27) {
+      if (calidad === 'baja') return apaga('Tu aparato va justo con el 3D: sigues en 2D.')
+      calidad = calidad === 'alta' ? 'media' : 'baja'; guarda.poner(calidad); const e = esc, u = ultimo; monta(e); if (u) estado(e, u[0], u[1], u[2], false)
+    }
+  }
+
+  const sitio = (p) => esc?.querySelector(`.ar-puesto[data-pos="${p}"]`)
+  // Lleva a la página dónde cae cada Pokémon en la pantalla: así los números, los avisos y los botones de objetivo salen encima de él.
+  const pr = new T.Vector3()
+  function coloca(el) {
+    const a = actor(el); if (!a) return
+    const y = a.talla * (a.f.largo ? 0.6 : 1), P = (h) => { pr.set(a.grupo.position.x, a.grupo.position.y + h, a.grupo.position.z).project(m.camara); return [((pr.x + 1) / 2) * m.w, ((1 - pr.y) / 2) * m.h, pr.z < 1] }
+    const [x, y0, delante] = P(0), [, y1] = P(y + a.flota); if (!delante) return
+    const h = lim(Math.abs(y0 - y1), 24, m.h * 1.2), w = h * (a.f.largo ? 1.3 : 0.8)
+    el._caja = { w, h, flota: 0, x, y: y0, cx: x, cy: y0 - h / 2 }; el.style.left = x + 'px'; el.style.top = y0 + 'px'
+  }
+
+  // Pone la escena como dice la página. Con «vivo», quien entra o cambia de forma lo hace con su animación.
+  function estado(e, S, c, lista, vivo) {
+    if (!m || e !== esc) return
+    ultimo = [S, c, lista]
+    for (const [pos, x] of lista) {
+      const id = x && (modelos[x.especieId] || op.imagenes[x.especieId] ? x.especieId : modelos[x.nombre] || op.imagenes[x.nombre] ? x.nombre : x.especieId), k = x ? id + '|' + x.i : ''
+      if (x) fichas[id] = { ...modelos[id], alto: x.altura || 1.5 }
+      if ((claves[pos] || '') !== k) {
+        const mismo = x && claves[pos]?.endsWith('|' + x.i); claves[pos] = k
+        if (!x) m.quita(pos)
+        else if (!vivo) m.coloca(pos, id)
+        else sigue(mismo ? m.transforma(pos, id) : m.entra(pos, id))
+      }
+      const a = m.actores[pos]; if (!a) continue
+      const vol = x.vol || []
+      a.grupo.visible = !(vol.includes('oculto') || vol.includes('comandando')); a.sufre = CHISPA[x.estado]; muneco(a, vol.includes('sustituto'))
+    }
+    m.terreno(S.terreno?.nombre)
+    PUESTOS.forEach((p) => coloca(sitio(p)))
+  }
+  // Sustituto: un muñeco verde ocupa su sitio.
+  function muneco(a, si) {
+    if (!!a.doble === si) return
+    if (!si) { a.grupo.remove(a.doble); a.doble = null; a.cuerpo.visible = true; return }
+    const g = new T.Group(), mt = new T.MeshLambertMaterial({ color: '#6fc27c' }), pon = (r, x, y, z, sx = 1, sy = 1) => { const o = new T.Mesh(new T.SphereGeometry(r, 18, 12), mt); o.position.set(x, y, z); o.scale.set(sx, sy, 1); o.castShadow = true; g.add(o) }
+    pon(0.42, 0, 0.42, 0, 1, 1); pon(0.4, 0, 0.98, 0, 1.1, 0.95); pon(0.13, 0.28, 1.36, 0, 1, 1.7); pon(0.13, -0.28, 1.36, 0, 1, 1.7); pon(0.14, 0.36, 0.5, 0.18); pon(0.14, -0.36, 0.5, 0.18)
+    a.doble = g; a.grupo.add(g); a.cuerpo.visible = false
+  }
+
+  // El mismo juego de efectos que EfectosArena, pero en la escena. Lo que no hace falta en 3D se queda en nada.
+  const nada = () => {}
+  let vuelta = Promise.resolve() // el que ataca puede estar volviendo a su sitio cuando empieza el siguiente
+  const X = {
+    prepara: nada, acompana: nada, estela: nada, chorro: nada, rafaga: nada, parar: nada, pausa: nada, camara: nada, onda: nada, luz: nada, rocia: nada, polvo: nada, entra: nada, eleva: nada, megaAparece: nada,
+    // Anuncio del ataque: en PC, la cámara lo enseña de frente y las barras se apartan.
+    anuncia(el, quien, mov, tipo, color) { const a = actor(el); if (!a) return; if (PC) { m.mirada?.(el.dataset.pos); cine.children[0].textContent = quien; cine.children[1].textContent = mov; cine.style.setProperty('--tipo', color); esc.classList.remove('ar-pega'); esc.classList.add('ar-cine') } },
+    golpe(el, { tipo, quita = 20, crit }) { const a = actor(el), f = lim(quita / 60 + (crit ? 0.35 : 0), 0.15, 1); pega(); if (a) sigue(m.recibe(a, tipo, X.contacto, 0.5 + 0.7 * f)); return f },
+    esquiva(el) { const a = actor(el); pega(); if (a) sigue(m.esquiva(a)) },
+    inmune(el) { const a = actor(el); pega(); if (a) m.onda(a.centro(), '#c8c8e8', 2, 420) },
+    sale(el) { if (actor(el)) sigue(m.retira(el.dataset.pos)).then(() => { claves[el.dataset.pos] = '' }) },
+    cae(el) { if (actor(el)) sigue(m.cae(el.dataset.pos)) },
+    megaCarga(el, tipo, ms) { if (actor(el)) sigue(m.carga(el.dataset.pos, ms)) },
+    hecho: () => Promise.all([...pend]),
+  }
+  const pega = () => esc?.classList.contains('ar-cine') && esc.classList.add('ar-pega')
+  const sinCine = () => esc?.classList.remove('ar-cine', 'ar-pega')
+
+  return {
+    PC, modelos,
+    viva: (e) => !!m && e === esc,
+    monta, estado, apaga, coloca,
+    // Quién se ve de verdad en cada puesto: lo usan las pruebas para comparar las dos pantallas.
+    visto: () => Object.fromEntries(PUESTOS.map((p) => [p, m?.actores[p]?.mon || ''])),
+    efectos(v) { vel = v; return X },
+    sinCine,
+    // Del atacante a sus objetivos. Se cumple en el momento del golpe y devuelve lo que falta de animación (ms).
+    async ataca(el, destinos, { tipo, clase }, corto) {
+      const a = actor(el); if (!a) return 0
+      await vuelta
+      const obj = destinos.map((d) => d.dataset.pos).filter((p) => m?.actores[p]); X.contacto = clase === 'físico'
+      if (!m) return 0
+      if (clase === 'estado' || !obj.length) { a.haz('especial', 12); m.chispas.rocia(tipo, a.centro(0.5), { n: 12, radio: 1.4 }); for (const p of obj) if (p !== el.dataset.pos) m.chispas.rocia(tipo, m.actores[p].centro(0.6), { n: 10, radio: 1.2 }); await reloj.espera(420); a.haz('quieto', 6); m?.plano('general'); return 0 }
+      if (corto) { a.haz('golpe', 28); await reloj.espera(170); a.haz('quieto', 9); return 0 }
+      return new Promise((ok) => { vuelta = sigue(m.ataca(el.dataset.pos, obj, { tipo, contacto: clase === 'físico', seco: true }, () => ok(620))).then(() => ok(0)) })
+    },
+    // Saltar el turno: todo termina de golpe y cada uno en su sitio.
+    salta() { if (reloj) reloj.salta = true },
+    asienta() { if (!m) return; sinCine(); const r = reloj; r.salta = true; vuelta = Promise.resolve(); setTimeout(() => { if (r === reloj && m) { r.salta = false; m.asienta() } }, 60) },
+    fin(gana) { if (m) { m.emocion.value = 3; for (const p of PUESTOS) if (m.actores[p]) m.actores[p].haz(p[0] === gana ? 'especial' : 'caido', 4) } },
+    // Descarga en segundo plano: primero los del campo, luego el resto de los doce. Nunca bloquea nada.
+    async precarga(campo, resto) {
+      const l = [...new Set([...campo, ...resto])].filter((id) => modelos[id] && !crudos.has(id))
+      for (let i = 0; i < l.length; i += 3) await Promise.allSettled(l.slice(i, i + 3).map(bytes))
+      if (crudos.size > 40) for (const k of [...crudos.keys()].slice(0, crudos.size - 24)) if (!campo.includes(k)) crudos.delete(k)
+      recorta(LIMITE, [...crudos.keys()].map(ruta)).catch(() => {})
+    },
+  }
+}

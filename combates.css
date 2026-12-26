@@ -2315,6 +2315,16 @@ html.ar-inmersivo main {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
+#arena .ar-b-3d {
+  flex: none;
+  min-width: 44px;
+  padding-inline: 10px;
+  font-weight: 700;
+}
+#arena .ar-b-3d[aria-pressed='true'] {
+  background: var(--lima);
+  color: #1d1530;
+}
 #arena .ar-barra {
   display: flex;
   align-items: center;

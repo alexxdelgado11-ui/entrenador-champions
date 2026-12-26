@@ -88,17 +88,22 @@
 <script src="caja-fondos.js?v=1"></script>
 <script src="caja-vista.js?v=2"></script>
 <script src="ranked.js?v=6"></script>
-<link rel="stylesheet" href="combates.css?v=clave1">
+<!-- Combates se carga al entrar en Combates (cargaCombates, en app.js). Aquí solo queda lo que usan otras secciones -->
 <script src="combates-config.js?v=2"></script>
-<script src="combates-medidas.js?v=2"></script>
-<script src="combates-campo.js?v=4"></script>
-<script src="combates-anim.js?v=2"></script>
-<script src="combates-efectos.js?v=2"></script>
-<script src="combates-bola.js?v=1"></script>
+<script>
+// Supabase puede volver de la confirmación con credenciales en el fragmento. Se leen aquí, nada más abrir, porque el resto de Combates se carga después.
+// El enlace de «He olvidado mi contraseña» vuelve igual, con type=recovery: se guarda y se quita de la dirección.
+if (location.search.includes('confirmado=1') && /^#(access_token=|error=|$)/.test(location.hash)) {
+  const h = new URLSearchParams(location.hash.slice(1))
+  if (h.get('type') === 'recovery' && h.get('access_token'))
+    window.VUELTA_COMBATES = { token: h.get('access_token'), renovar: h.get('refresh_token'), vence: Date.now() + (Number(h.get('expires_in')) || 3600) * 1000 }
+  // El enlace vale una sola vez: que version.js no recargue la página a medias.
+  if (window.VUELTA_COMBATES) document.documentElement.classList.add('en-clave')
+  else if (h.has('error')) window.VUELTA_COMBATES = { caducado: true }
+  history.replaceState(null, '', location.pathname + '#combates')
+}
+</script>
 <script src="combates-modos.js?v=2"></script>
-<script src="combates-narra.js?v=3"></script>
-<script src="combates-ui.js?v=clave1"></script>
-<script src="combates.js?v=clave1"></script>
 <script src="showdown.js?v=2"></script>
 <script src="cruces.js?v=2"></script>
 <script src="equipo-vistas.js?v=2"></script>
@@ -106,4 +111,4 @@
 <script src="lo-nuevo.js?v=1"></script>
 <script src="jugados.js?v=2"></script>
 <script src="jugados-vista.js?v=1"></script>
-<script src="app.js?v=clave1"></script><script src="iconos.js?v=3"></script><script src="version.js?v=2"></script><script src="visitas.js?v=2"></script></body></html>
+<script src="app.js?v=aparte1"></script><script src="iconos.js?v=3"></script><script src="version.js?v=2"></script><script src="visitas.js?v=2"></script></body></html>
