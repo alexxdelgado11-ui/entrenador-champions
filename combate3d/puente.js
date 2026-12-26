@@ -78,6 +78,7 @@ export async function crear(op) {
     medidas.push(dt); if (medidas.length < 45) return
     const x = medidas.sort((a, b) => a - b)[22]; medidas = []
     if (calidad === 'baja' ? x > 62 : x > 27) {
+      if (calidad === 'baja' && estilo === 'revolution' && op.aligera) return op.aligera() // no puede con el estadio: se pasa al campo, que pide mucho menos
       if (calidad === 'baja') return apaga('Tu aparato va justo con el 3D: sigues en 2D.')
       calidad = calidad === 'alta' ? 'media' : 'baja'; guarda.poner(estilo, calidad); const e = esc, u = ultimo; monta(e); if (u) estado(e, u[0], u[1], u[2], false, u[3])
     }

@@ -103,7 +103,7 @@ const VistaArena = (() => {
   const en3 = (esc) => !!esc && !!D3?.viva(esc)
   const cargar3 = () =>
     (pide3 ||= import('./combate3d/puente.js')
-      .then((m) => m.crear({ ...window.PRUEBA3D, imagenes: IMG.p, avisa: avisar, alApagar: apagado3 }))
+      .then((m) => m.crear({ ...window.PRUEBA3D, imagenes: IMG.p, avisa: avisar, alApagar: apagado3, aligera: aligerar3 }))
       .then((d) => ((D3 = d), window.PRUEBA3D && (window.PRUEBA3D.puente = d), d))
       .catch((err) => {
         console.error(err)
@@ -121,6 +121,11 @@ const VistaArena = (() => {
     guardarPref()
     marcar3()
     if (esc?.isConnected) CampoArena.recolocar(esc), marcarCampo()
+  }
+  // El aparato no llega a mover Battle Revolution ni en calidad baja: sigue en Zafiro Alfa, que es mucho más ligero.
+  function aligerar3() {
+    ponerVista('zafiro')
+    avisar('Tu aparato va justo con Battle Revolution: te pasamos a Zafiro Alfa.')
   }
   function ponerVista(v) {
     if (v === pref.vista) return
