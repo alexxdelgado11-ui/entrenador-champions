@@ -78,7 +78,7 @@ const ORIGEN = new Set('Absol Absol-Mega Aerodactyl Barbaracle Aromatisse Banett
 // Los que vienen sin huesos: aquí se les pone un esqueleto sencillo a partir de su forma.
 // brazo/ala: [dónde empieza a los lados, desde qué altura, hasta qué altura, giro para bajarlo]. El giro puede ser [x, y, z]. Medidas con el Pokémon de 1 de alto (o de largo).
 // Sin animación propia ni de su especie: de quién toma el movimiento (número en la carpeta de Switch). Solo se copia cuánto se mueve, no la postura.
-const PRESTAMO = { 'Castform-Sunny': 358, 'Castform-Rainy': 358, 'Castform-Snowy': 358, 'Rotom-Wash': 474, Perrserker: 52, 'Mr. Rime': 122, Sinistcha: 354, 'Floette-Eternal': 282, 'Absol-Mega-Z': 359, Barbaracle: 214, Aromatisse: 685, Pangoro: 448, Thievul: 229, Tyrantrum: 248, Heliolisk: 461, Aurorus: 389, Primarina: 282, Passimian: 214, Salazzle: 461, Gourgeist: 354, 'Gourgeist-Small': 354, 'Gourgeist-Large': 354, 'Gourgeist-Super': 354, Maushold: 184, Rotom: 474, 'Rotom-Heat': 474, 'Rotom-Frost': 474, 'Rotom-Fan': 474, 'Rotom-Mow': 474, Vivillon: 637, Aegislash: 354, 'Aegislash-Blade': 354, Alcremie: 685, Florges: 282, Furfrou: 229, Overqwil: 211, Toucannon: 18, Toxapex: 685, Tsareena: 282, Castform: 358, 'Lycanroc-Dusk': 229, Mimikyu: 354, Oranguru: 199, Polteageist: 354, 'Sirfetch’d': 83, Tatsugiri: 977, 'Tatsugiri-Droopy': 977, 'Tatsugiri-Stretchy': 977, Araquanid: 168, Falinks: 184, Pincurchin: 211, 'Starmie-Mega': 121 }
+const PRESTAMO = { Runerigus: 354, 'Barbaracle-Mega': 214, 'Falinks-Mega': 214, 'Drampa-Mega': 130, 'Toxtricity-Low-Key': 448, 'Castform-Sunny': 358, 'Castform-Rainy': 358, 'Castform-Snowy': 358, 'Rotom-Wash': 474, Perrserker: 52, 'Mr. Rime': 122, Sinistcha: 354, 'Floette-Eternal': 282, 'Absol-Mega-Z': 359, Barbaracle: 214, Aromatisse: 685, Pangoro: 448, Thievul: 229, Tyrantrum: 248, Heliolisk: 461, Aurorus: 389, Primarina: 282, Passimian: 214, Salazzle: 461, Gourgeist: 354, 'Gourgeist-Small': 354, 'Gourgeist-Large': 354, 'Gourgeist-Super': 354, Maushold: 184, Rotom: 474, 'Rotom-Heat': 474, 'Rotom-Frost': 474, 'Rotom-Fan': 474, 'Rotom-Mow': 474, Vivillon: 637, Aegislash: 354, 'Aegislash-Blade': 354, Alcremie: 685, Florges: 282, Furfrou: 229, Overqwil: 211, Toucannon: 18, Toxapex: 685, Tsareena: 282, Castform: 358, 'Lycanroc-Dusk': 229, Mimikyu: 354, Oranguru: 199, Polteageist: 354, 'Sirfetch’d': 83, Tatsugiri: 977, 'Tatsugiri-Droopy': 977, 'Tatsugiri-Stretchy': 977, Araquanid: 168, Falinks: 184, Pincurchin: 211, 'Starmie-Mega': 121 }
 const FORMA = {
   Abomasnow: { brazo: [0.32, 0.42, 0.76, 0.85] }, Arboliva: { brazo: [0.12, 0.18, 0.62, 0] }, 'Ampharos-Mega': { brazo: [0.14, 0.44, 0.62, 0.75] }, Banette: { brazo: [0.16, 0.3, 0.45, 0.8] },
   Beartic: { brazo: [0.28, 0.55, 0.8, 1.1] }, Cinderace: { brazo: [0.09, 0.5, 0.66, 1.05] }, Conkeldurr: { brazo: [0.3, 0.56, 0.92, 0.6], carga: /Cylinder/ }, Crabominable: { brazo: [0.33, 0.2, 0.72, [0, 1, 0.12]] },
@@ -90,6 +90,40 @@ const FORMA = {
   'Absol-Mega-Z': { cuatro: true }, 'Barbaracle-Mega': {}, Appletun: { cuatro: true, patas: false }, 'Raichu-Alola': { atras: 0.2, eje: 0.36 }, 'Kangaskhan-Mega': {}, Falinks: {}, Hydrapple: {}, Sharpedo: {}, 'Sableye-Mega': {}, Tsareena: {}, Ceruledge: {}, 'Starmie-Mega': {}, 'Sirfetch’d': {},
   Forretress: {}, Alcremie: {}, Ditto: {}, Swalot: {}, Chimecho: {}, Polteageist: {}, Vanilluxe: {}, Toxapex: {}, Pincurchin: {}, Cryogonal: {}, Musharna: {}, Maushold: {}, Chandelure: { ala: [0.18, -0.1, 0.4, 0] },
 }
+// Los que vienen ya montados con sus colores, sus ojos y su variocolor (propios/, hechos con de-zip.mjs). Mandan sobre las demás fuentes y tienen sus propios retoques.
+// pega: [hueso, dónde va, separación] para piezas que el juego engancha al vuelo. guia: lleva una cadena de huesos por un camino (largo recorrido → sitio), en las medidas del archivo. suelta: huesos que no copian el movimiento de su especie.
+const TATSUGIRI = (centro, izq, der) => ({ liso: [/body_f/, '#f2652e'], pega: [['root_waist_' + centro, 'origin', [0, 0.1, -0.04]], ['root_waist_' + izq, 'origin', [-0.17, -0.02, 0.08], [0, -0.2, 0]], ['root_waist_' + der, 'origin', [0.17, -0.02, 0.04], [0, 0.35, 0]]], pose: { ['tail_' + centro + '_01']: [0.55, 0, 0], ['tail_' + centro + '_03']: [0.5, 0, 0], ['spine_' + centro + '_02']: [-0.25, 0, 0] } })
+const RETOQUES_PROPIOS = {
+  Garchomp: { donante: 'za/445' }, 'Garchomp-Mega': { donante: 'za/445' }, 'Garchomp-Mega-Z': { donante: 'za/445' }, Pikachu: { donante: 26 },
+  // Párpados que vienen cerrados y piezas de más.
+  Heracross: { quita: /wing_mesh|up_eye|low_eye/ }, 'Heracross-Mega': { quita: /up_eye|low_eye/ }, 'Golurk-Mega': { quita: /rocket_mesh/ }, 'Farfetch’d': { quita: /onion_b/ }, 'Froslass-Mega': { claro: /body_b_01/ }, Gengar: { quita: /longtongue|eye_b/ }, Medicham: { quita: /eye_b/ }, 'Medicham-Mega': { quita: /eye_b/ }, Chesnaught: { quita: /shield/ }, Gholdengo: { quita: /board|coin/ },
+  Slowbro: { quita: /eyelid/ }, 'Slowbro-Mega': { quita: /eyelid/ }, 'Slowbro-Galar': { quita: /eyelid/, pega: [['feeler_b', 'feeler_a', [0, 0, 0]]] }, Clefable: { quita: /eyelash/ }, 'Clefable-Mega': { quita: /eyelash/ }, Ariados: { quita: /eyelid/ }, Stunfisk: { quita: /eyelid/ }, 'Heatran-Mega': { quita: /eyelid/ }, Chandelure: { quita: /eyelid/ }, 'Chandelure-Mega': { quita: /eyelid/ }, 'Excadrill-Mega': { quita: /eyelid/ }, 'Feraligatr-Mega': { quita: /eyelid/ },
+  Lopunny: { quita: /eyelid/, pose: { left_ear_03: [0, 0, -1.25], right_ear_03: [0, 0, 1.25] } }, 'Lopunny-Mega': { quita: /eyelid/, pose: { left_ear_03: [0, 0, -1.05], right_ear_03: [0, 0, 1.05] } },
+  Mawile: { pose: { brazoI: [0.1, 0, -0.95], brazoD: [0.1, 0, 0.95] } }, 'Mawile-Mega': { pose: { brazoI: [0.1, 0, -0.8], brazoD: [0.1, 0, 0.8] } },
+  // Llevan una capa de brillo por fuera: solo se ve por dentro, y hace de contorno.
+  Rotom: { cara: true, sinBorde: true }, 'Rotom-Heat': { cara: true, sinBorde: true }, 'Rotom-Wash': { cara: true, sinBorde: true }, 'Rotom-Frost': { cara: true, sinBorde: true }, 'Rotom-Fan': { cara: true, sinBorde: true }, 'Rotom-Mow': { cara: true, sinBorde: true }, Cofagrigus: { cara: true, sinBorde: true },
+  Meowstic: { quita: /head_b|eye_[cd]/ },
+  // MONTADOS
+  // Vienen con las piezas sueltas por el suelo, como las guarda el juego: aquí se montan mirando su dibujo oficial.
+  'Drampa-Mega': { pose: { neck_01: [-0.4, 0, 0], neck_03: [0.25, 0, 0], neck_04: [0.35, 0, 0], neck_05: [0.4, 0, 0], head: [0.75, 0, 0] } },
+  'Scovillain-Mega': { pega: [['head_a', 'left_neck_05', [0.13, 0.02, 0.08], [0, 0.35, 0]], ['head_b', 'right_neck_05', [0.02, 0.12, 0.05], [0, -0.1, 0]]] },
+  'Barbaracle-Mega': { quita: /closed_arm|twist_arm/, pega: [['a', 1.42, 0.55, 0.12], ['b', 1.33, 1.05, 0.12], ['c', 1.3, 1.5, 0.16], ['d', 1.2, 1.95, 0.14]].flatMap(([l, y, g, x], i) => [['left', 1], ['right', -1]].map(([s, k]) => [`${s}_shoulder_${l}`, 'origin', [k * x, y, i % 2 ? 0.08 : -0.08], [0, 0, -k * g]])) },
+  Runerigus: { cara: true, sinBorde: true, pega: [['feeler_b_01', 'left_arm_09', [0.45, 0.12, 0]], ['feeler_c_01', 'right_arm_09', [-0.45, 0.12, 0]], ['feeler_a_01', 'head_05', [0, 0, 0.05], [0.25, 0, 0]], ['feeler_d_01', 'tail_17', [0, 0, 0]]], guia: [['tail', (s) => [0.89 - 0.75 * Math.cos(s / 0.75), Math.max(0.05, 0.45 - s * 0.8) + Math.max(0, s - 2.1) * 0.45, -0.1 - 0.75 * Math.sin(s / 0.75)]]], pose: { left_arm_01: [0, 0, 0.35], right_arm_01: [0, 0, -0.35], left_arm_05: [0, 0, -1.4], right_arm_05: [0, 0, 1.4] } },
+  'Falinks-Mega': { quita: /shield_a|foot_[abcd]/, pega: [['waist_a', 'origin', [0, 0.92, 0]], ['waist_d', 'origin', [0, 0.52, 0.12]], ['waist_e', 'origin', [0.22, 0.17, 0]], ['waist_f', 'origin', [-0.22, 0.17, 0]], ['waist_b', 'origin', [-0.72, 0.87, 0.1], [0, 0, 0.9]], ['waist_c', 'origin', [0.72, 0.87, 0.1], [0, 0.3, 0]], ['feeler_a_01', 'origin', [0.85, 0.9, 0.42], [1.25, 0, -0.35]]] },
+  'Dragalge-Mega': { cara: true, capa: [/body_b_01/, '#d2475a'] },
+  // En la fuente van los tres juntos: el de delante es el que da nombre a la forma y es el que lleva las huevas.
+  'Tatsugiri-Curly-Mega': { quita: /ikura_[ab]/, ...TATSUGIRI('c', 'a', 'b') }, 'Tatsugiri-Droopy-Mega': { quita: /ikura_[ac]/, ...TATSUGIRI('b', 'c', 'a') }, 'Tatsugiri-Stretchy-Mega': { quita: /ikura_[bc]/, ...TATSUGIRI('a', 'b', 'c') },
+  // FIN MONTADOS
+  'Victreebel-Mega': { suelta: /feeler_[bc]|horn/, guia: [['feeler_b', (s) => { const a = Math.min(s, 1.5) / 0.5, q = Math.max(0, s - 1.5); return [Math.cos(a - 0.4) * 0.5 * (1 - q * 0.75), 2.16 + s * 0.05 + q * 0.95, -Math.sin(a - 0.4) * 0.5 * (1 - q * 0.2)] }], ['feeler_c', (s) => { const v = Math.min(s, 5.6), a = -v / 0.52, q = Math.max(0, s - 5.6); return [Math.cos(a - 0.4) * (0.52 + q * 0.62), 2.1 - v * 0.03 - Math.max(0, q - 0.55) * 0.75, -Math.sin(a - 0.4) * (0.52 + q * 0.62)] }]] },
+}
+// Comparados uno a uno, estos se ven mejor con el modelo que ya había.
+const VIEJOS = new Set('Alakazam-Mega|Aegislash|Annihilape|Armarouge|Audino|Audino-Mega|Aromatisse|Aurorus|Avalugg|Avalugg-Hisui|Banette|Barbaracle|Camerupt|Camerupt-Mega|Ceruledge|Chandelure|Clawitzer|Cofagrigus|Corviknight|Cryogonal|Dedenne|Delphox|Delphox-Mega|Diggersby|Dragonite|Drampa|Eelektross|Eelektross-Mega|Excadrill-Mega|Floette-Eternal|Floette-Mega|Florges|Feraligatr-Mega|Garganacl|Glalie|Glimmora|Gogoat|Golisopod|Golurk|Goodra-Hisui|Grapploct|Greninja|Greninja-Mega|Gyarados-Mega|Hawlucha|Heliolisk|Malamar|Malamar-Mega|Mawile|Meowstic|Metagross-Mega|Mimikyu|Mr. Mime|Mr. Rime|Pangoro|Perrserker|Pyroar|Raichu-Mega-X|Sableye-Mega|Sharpedo-Mega|Slowbro-Mega|Sirfetch’d|Steelix|Steelix-Mega|Stunfisk-Galar|Talonflame|Terrakion|Thievul|Tinkaton|Toxtricity|Tyrantrum|Vanilluxe|Virizion|Vivillon'.split('|'))
+// Lo que el juego solo enseña en un ataque o en otra postura, y las copias de una pieza hechas para un brillo que aquí no hay.
+const SOBRA = /_uv1|eff_|particle|closewing|closed_(wing|arm)|twist_arm|jet_mesh|wingopen|^pm\d+_\d+_\d+_open_|vine_mesh/
+// A estos la postura de su especie en el otro juego los sienta o los tuerce: se quedan con la suya y solo toman el movimiento.
+const QUIETOS = new Set('Absol Absol-Mega Absol-Mega-Z Aerodactyl Aerodactyl-Mega Ampharos Ampharos-Mega Camerupt Chandelure-Mega Espeon Jolteon Golurk-Mega Heracross Heracross-Mega Lopunny Lopunny-Mega Mawile Mawile-Mega Metagross Metagross-Mega Pidgeot-Mega Raichu-Mega-X Sableye-Mega Salamence Skarmory-Mega Dragonite-Mega Swampert-Mega Watchog Gyarados-Mega Chesnaught-Mega Hawlucha-Mega Drampa-Mega Scovillain-Mega Barbaracle-Mega Runerigus Falinks-Mega Tatsugiri-Curly-Mega Tatsugiri-Droopy-Mega Tatsugiri-Stretchy-Mega'.split(' '))
+// Los párpados se quedan como vienen: con el parpadeo de otro esqueleto se cerraban.
+const PARPADO = /eye|lid|brow|lash|pupil/i
 // Sus brazos son alas: no se bajan, se baten.
 const ALA_BRAZO = new Set('Pidgeot Pidgeot-Mega Talonflame Toucannon Altaria Altaria-Mega Aerodactyl Aerodactyl-Mega Noivern Skarmory-Mega Salamence-Mega Latias Latias-Mega Latios Latios-Mega Porygon-Z Gyarados-Mega Sharpedo-Mega Regieleki'.split(' '))
 // En el combate van por el aire aunque el dibujo 2D los apoye.
@@ -114,6 +148,7 @@ const P = JSON.parse(lee('juego/imagenes.js').match(/window\.IMG=(\{.*\})/s)[1])
 const FLOTAN = new Set([...lee('combates-campo.js').match(/FLOTAN = new Set\(([\s\S]*?)\.split/)[1].matchAll(/'([^']*)'/g)].flatMap((m) => m[1].trim().split(' ')))
 // Dónde puede estar cada forma en la fuente. Si no está, no se inventa: se ve en 2D y queda en pendientes.
 function caminos(n) {
+  if (PROPIOS && !VIEJOS.has(n) && existsSync(PROPIOS + '/' + ficha(n) + '.glb')) return ['propio/' + n]
   if (process.argv.includes('--switch') && P[n][1] < 1100) return [enSwitch(P[n][1])].filter(Boolean)
   if (SIN_MODELO.has(n)) return []
   if (FUENTES[n]) return [FUENTES[n]]
@@ -127,6 +162,7 @@ function caminos(n) {
   if (P[n][1] >= 10000) return []
   return [`regular/${num}`, `regular/${num}-M`]
 }
+const PROPIOS = process.argv.find((x) => x.startsWith('--propios='))?.slice(10), ficha = (n) => n.toLowerCase().replace(/ /g, '-')
 const pedidos = process.argv.slice(2).filter((x) => !x.startsWith('--')), SALIDA = process.argv.find((x) => x.startsWith('--salida='))?.slice(9)
 for (const n of pedidos) if (n[0] === '@') { P[n] = ['', 1]; FUENTES[n] = 'switch/' + n.slice(1) } // @0846: mirar qué hay en un archivo de Switch
 if (SALIDA) DESTINO = SALIDA.replace(/\/?$/, '/')
@@ -197,7 +233,7 @@ const previo = DESTINO + 'modelos.json'
 if (existsSync(previo) && pedidos.length) Object.assign(indice, JSON.parse(readFileSync(previo)))
 const pendientes = [], CACHE = process.argv.find((x) => x.startsWith('--cache='))?.slice(8)
 if (CACHE) mkdirSync(CACHE, { recursive: true })
-const baja = async (c) => { if (c.startsWith('video/')) { const v = new URL('video/fuentes/' + c.slice(6) + '.glb', import.meta.url); return existsSync(v) ? new Uint8Array(readFileSync(v)) : null } const f = CACHE && CACHE + '/' + c.replace('/', '_') + '.glb'; if (f && existsSync(f)) return new Uint8Array(readFileSync(f)); const r = await fetch(c.startsWith('switch/') ? FUENTE_SWITCH + c.slice(7) + '/regular.glb' : FUENTE + c + '.glb').catch(() => null); if (!r?.ok) return null; const b = new Uint8Array(await r.arrayBuffer()); if (f) writeFileSync(f, b); return b }
+const baja = async (c) => { if (c.startsWith('propio/')) return new Uint8Array(readFileSync(PROPIOS + '/' + ficha(c.slice(7)) + '.glb')); if (c.startsWith('video/')) { const v = new URL('video/fuentes/' + c.slice(6) + '.glb', import.meta.url); return existsSync(v) ? new Uint8Array(readFileSync(v)) : null } const f = CACHE && CACHE + '/' + c.replace('/', '_') + '.glb'; if (f && existsSync(f)) return new Uint8Array(readFileSync(f)); const r = await fetch(c.startsWith('switch/') ? FUENTE_SWITCH + c.slice(7) + '/regular.glb' : FUENTE + c + '.glb').catch(() => null); if (!r?.ok) return null; const b = new Uint8Array(await r.arrayBuffer()); if (f) writeFileSync(f, b); return b }
 // Los juegos pintan los ojos con capas que aquí no llegan: se dibujan mirando el dibujo oficial. Lienzo de 0 a 100, repetido.
 const elipse = (x, y, a, b, c) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${c}"/>`, brillo = (x, y, r) => elipse(x, y, r, r * 1.2, '#fff')
 const vivo = (blanco, iris, x = 50, y = 50, a = 24, b = 32) => [blanco, elipse(x, y, a, b, iris) + elipse(x, y, a * 0.5, b * 0.56, '#120d12') + brillo(x - a * 0.4, y - b * 0.42, a * 0.24)]
@@ -253,7 +289,7 @@ async function floral(im) {
 }
 async function uno(nombre) {
   if (!P[nombre]) return console.log(nombre, 'no está en juego/imagenes.js')
-  const f = { ...RETOQUES[nombre] }; if (process.env.TAL || ORIGEN.has(nombre)) f.sinClip = true // TAL=1: tal como viene, sin tomar postura de otro. Para comparar.
+  const propio = caminos(nombre)[0]?.startsWith('propio/'), f = { ...(propio ? RETOQUES_PROPIOS : RETOQUES)[nombre] }; if (process.env.TAL || (propio ? QUIETOS : ORIGEN).has(nombre)) f.sinClip = true // TAL=1: tal como viene, sin tomar postura de otro. Para comparar.
   let bruto = null, archivoFuente = ''
   for (const c of caminos(nombre)) { bruto = await baja(c); if (bruto) { archivoFuente = c; break } }
   if (!bruto) { pendientes.push(nombre); return }
@@ -268,6 +304,14 @@ async function uno(nombre) {
     if (b) { const dd = await io.readBinary(b), g = f.gira || [0, 0, 0]; injerto = injerta(doc, dd, eje(0, Math.PI / 2), qm(qm(eje(0, g[0]), eje(1, g[1])), eje(2, g[2])), f.quita, f.rigida); if (injerto < (f.injerta || 0.07)) { doc = dd; bruto = b; archivoFuente = enSwitch(especie); f.gira = [Math.PI / 2, 0, 0]; f.quita = null; f.injertado = true } else console.log(nombre, 'no encaja', injerto.toFixed(3)) }
   }
   const raiz = doc.getRoot()
+  if (f.pega || f.guia) {
+    const H = new Map(raiz.listNodes().map((n) => [n.getName(), n])), rel = (n, p) => { const w = n.getParentNode()?.getWorldMatrix() || ID, d = [0, 1, 2].map((e) => p[e] - w[12 + e]), s = [0, 1, 2].map((c) => w[c * 4] ** 2 + w[c * 4 + 1] ** 2 + w[c * 4 + 2] ** 2); n.setTranslation([0, 1, 2].map((c) => (w[c * 4] * d[0] + w[c * 4 + 1] * d[1] + w[c * 4 + 2] * d[2]) / s[c])) }
+    for (const [de, a, sep, giro] of f.pega || []) { const n = H.get(de), p = H.get(a); if (!n || !p) { console.log(nombre, 'sin hueso', de, a); continue } const q = n.getWorldRotation(), w = p.getWorldRotation(), sitio = p.getWorldTranslation(); p.addChild(n); n.setRotation(qm([-w[0], -w[1], -w[2], w[3]], q)); rel(n, sitio.map((x, e) => x + sep[e])); if (giro) giraEnMundo(n, giro) }
+    for (const [pre, camino] of f.guia || []) {
+      const L = []; for (let i = 1; H.has(pre + '_' + String(i).padStart(2, '0')); i++) L.push(H.get(pre + '_' + String(i).padStart(2, '0'))); const S0 = L.map((n) => n.getWorldTranslation()); let s = 0; rel(L[0], camino(0))
+      for (let i = 0; i < L.length - 1; i++) { const largo = Math.hypot(...S0[i + 1].map((x, e) => x - S0[i][e])), a = L[i].getWorldTranslation(), b = L[i + 1].getWorldTranslation(), v = b.map((x, e) => x - a[e]), w = camino((s += largo)).map((x, e) => x - a[e]), lv = Math.hypot(...v), lw = Math.hypot(...w), c = [v[1] * w[2] - v[2] * w[1], v[2] * w[0] - v[0] * w[2], v[0] * w[1] - v[1] * w[0]].map((x) => x / lv / lw), q = [...c, 1 + (v[0] * w[0] + v[1] * w[1] + v[2] * w[2]) / lv / lw], l = Math.hypot(...q), P = L[i].getParentNode().getWorldRotation(); L[i].setRotation(qm(qm(qm([-P[0], -P[1], -P[2], P[3]], q.map((x) => x / l)), P), L[i].getRotation())) }
+    }
+  }
   // La animación de espera del propio juego, si la trae: da la postura de verdad y el movimiento.
   const clips = raiz.listAnimations(); let clip = f.sinClip ? null : elige(clips, archivoFuente), canales = (clip?.listChannels() || []).filter((c) => c.getTargetNode() && ['translation', 'rotation', 'scale'].includes(c.getTargetPath())), dura = Math.max(0, ...canales.map((c) => c.getSampler().getInput().getMax([])[0])), don = null
   // «encima»: giros de más sobre su propio movimiento, para levantar a los que vienen tiesos sin perderlo.
@@ -283,7 +327,7 @@ async function uno(nombre) {
   const papel = new Map(), nodos = raiz.listNodes()
   if (!clip && !f.sinClip && raiz.listSkins().length) {
     const num = especie, ruta = typeof num === 'string' ? num : num && enSwitch(num), b = ruta && (await baja(ruta))
-    if (b) { const g = f.gira || [0, 0, 0], dd = await io.readBinary(b), X = traspasa(articula, (n) => (f.rigida && /^Tail\d+$/.test(limpio(n)) ? 'suelto' : f.nombres?.(limpio(n)) || limpio(n)), dd, elige(dd.getRoot().listAnimations(), ruta), ruta.startsWith('switch/') ? eje(0, Math.PI / 2) : [0, 0, 0, 1], qm(qm(eje(0, g[0]), eje(1, g[1])), eje(2, g[2]))); if (process.env.VER) console.log(nombre, 'pares', X.pares, 'de', articula.length, X.canales.length); if (X.pares >= 6 && (X.pares > articula.length * 0.2 || X.pares >= 11)) { don = X; canales = X.canales; dura = Math.max(...canales.map((c) => c.getSampler().getInput().getMax([])[0])); clip = {}; for (const n of nodos) { const q = f.pose?.[limpio(n)]; if (q && !X.tiene(n)) giraEnMundo(n, q) } ponEn(0) } }
+    if (b) { const g = f.gira || [0, 0, 0], dd = await io.readBinary(b), X = traspasa(articula, (n) => (f.rigida && /^Tail\d+$/.test(limpio(n)) ? 'suelto' : f.nombres?.(limpio(n)) || (propio && (PARPADO.test(limpio(n)) || f.suelta?.test(limpio(n))) ? 'nada_' : '') + limpio(n)), dd, elige(dd.getRoot().listAnimations(), ruta), ruta.startsWith('switch/') ? eje(0, Math.PI / 2) : [0, 0, 0, 1], qm(qm(eje(0, g[0]), eje(1, g[1])), eje(2, g[2]))); if (process.env.VER) console.log(nombre, 'pares', X.pares, 'de', articula.length, X.canales.length); if (X.pares >= 6 && (X.pares > articula.length * 0.2 || X.pares >= 11)) { don = X; canales = X.canales; dura = Math.max(...canales.map((c) => c.getSampler().getInput().getMax([])[0])); clip = {}; for (const n of nodos) { const q = f.pose?.[limpio(n)]; if (q && !X.tiene(n)) giraEnMundo(n, q) } ponEn(0) } }
   }
   const recorre = (n) => {
     const l = limpio(n)
@@ -306,11 +350,11 @@ async function uno(nombre) {
     }
   }
   // Baja los brazos de los que vienen en T, girando el hueso en el espacio del modelo.
-  if (!clip) for (const n of raiz.listNodes()) { const g = f.pose?.[papel.get(n)] || f.pose?.[limpio(n)]; if (g) giraEnMundo(n, g) }
+  if (!clip) for (const n of raiz.listNodes()) { const g = f.pose?.[papel.get(n)] || f.pose?.[limpio(n)] || f.pose?.[n.getName()]; if (g) giraEnMundo(n, g) }
 
   // Se congela la postura en los vértices y cada hueso secundario pasa su peso al hueso con papel más cercano.
   // Quedan unos 14 huesos sin giro propio en vez de 40-160: pesa menos y todos responden igual a los mismos gestos.
-  const quitada = (n, m) => f.quita?.test(n.getName()) || f.quita?.test(m.getName())
+  const quitada = (n, m) => [n.getName(), m.getName()].some((x) => f.quita?.test(x) || (propio && SOBRA.test(x)))
   if (papel.size) {
     const peso = new Map(); let total = 0
     for (const n of nodos) { const m = n.getMesh(), J = n.getSkin()?.listJoints(); if (!m || !J || quitada(n, m)) continue; for (const p of m.listPrimitives()) { const JO = p.getAttribute('JOINTS_0'), W = p.getAttribute('WEIGHTS_0'); if (!JO) continue; for (let i = 0; i < JO.getCount(); i++) { const j = JO.getElement(i, []); W.getElement(i, []).forEach((w, k) => peso.set(J[j[k]], (peso.get(J[j[k]]) || 0) + w)); total++ } } }
@@ -363,6 +407,8 @@ async function uno(nombre) {
       const I = p.getIndices(), v3 = (l, i) => l.slice(i * 3, i * 3 + 3); for (let i = 0; i < I.getCount(); i += 3) { const t = [0, 1, 2].map((e) => base + I.getScalar(i + e)), [a, b, c] = t.map((x) => v3(g.pos, x)), u = b.map((x, e) => x - a[e]), w = c.map((x, e) => x - a[e]), n3 = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], s = t.reduce((x, k) => x + n3[0] * g.nor[k * 3] + n3[1] * g.nor[k * 3 + 1] + n3[2] * g.nor[k * 3 + 2], 0); g.ind.push(...(s < 0 && !f.cara ? [t[0], t[2], t[1]] : t)) }
     }
   }
+  // Capa con el forro de otro color: las caras que miran hacia fuera van con ese color liso.
+  if (f.capa) for (const [mat, g] of [...piezas]) { if (!f.capa[0].test(mat.getName())) continue; const m2 = doc.createMaterial('capa').setBaseColorFactor([...hex(f.capa[1]).map((x) => (x / 255) ** 2.2), 1]), fuera = [], dentro = []; for (let i = 0; i < g.ind.length; i += 3) { const t = g.ind.slice(i, i + 3), c = [0, 1, 2].map((e) => t.reduce((a, v) => a + g.pos[v * 3 + e] / 3, 0)), n = [0, 1, 2].map((e) => t.reduce((a, v) => a + g.nor[v * 3 + e], 0)); (n[0] * c[0] + n[1] * 0.3 + n[2] * (c[2] - 0.3) > 0 ? fuera : dentro).push(...t) } g.ind = dentro; piezas.set(m2, { pos: [...g.pos], nor: [...g.nor], uv: [...g.uv], hue: [...g.hue], pes: [...g.pes], ind: fuera }) }
   // Algunos vienen mirando a otro lado.
   let giraSitio = (p) => p
   if (f.gira) { const [a, b2, c] = f.gira, q = qm(qm(eje(0, a), eje(1, b2)), eje(2, c)), inv = [-q[0], -q[1], -q[2], q[3]], rota = (l) => { for (let i = 0; i < l.length; i += 3) { const r = qm(qm(q, [l[i], l[i + 1], l[i + 2], 0]), inv); l[i] = r[0]; l[i + 1] = r[1]; l[i + 2] = r[2] } }; giraSitio = (p) => { const l = [...p]; rota(l); return l }; for (const g of piezas.values()) { rota(g.pos); rota(g.nor) } }
@@ -456,7 +502,7 @@ async function uno(nombre) {
   let prestado = null
   if (!clip && !f.serpiente && !f.sinEspera) {
     const num = PRESTAMO[nombre] || especie, ruta = num && enSwitch(num), b = ruta && (await baja(ruta)); if (b) {
-      const dd = await io.readBinary(b), an0 = dd.getRoot().listAnimations()[0], cs = an0.listChannels().filter((c) => c.getTargetNode() && ['translation', 'rotation', 'scale'].includes(c.getTargetPath())), D = Math.max(...cs.map((c) => c.getSampler().getInput().getMax([])[0])), pon = (s) => mueve(cs, s), nom = huesos.map((h) => h.getName().slice(3)), cuatro = !!nuevoEsq?.cuatro || RETOQUES[nombre]?.cuatro || (!nuevoEsq && f.largo)
+      const dd = await io.readBinary(b), an0 = dd.getRoot().listAnimations()[0], cs = an0.listChannels().filter((c) => c.getTargetNode() && ['translation', 'rotation', 'scale'].includes(c.getTargetPath())), D = Math.max(...cs.map((c) => c.getSampler().getInput().getMax([])[0])), pon = (s) => mueve(cs, s), nom = huesos.map((h) => h.getName().slice(3)), cuatro = !!nuevoEsq?.cuatro || f.cuatro || (!nuevoEsq && f.largo)
       pon(0); const X = presta(dd, an0, eje(0, Math.PI / 2), nom, { quieto: cuatro ? /^(muslo|brazo|antebrazo)/ : /^muslo/ }), N = Math.max(8, Math.min(40, Math.round(D * 10))), vuela = FLOTAN.has(nombre) || VUELAN.has(nombre)
       if (X.hay >= 1) {
         const pa = huesos.map((h) => huesos.indexOf(h.getParentNode())), fotos = []; for (let i = 0; i <= N; i++) { pon((D * i) / N); fotos.push(X.lee()) }
@@ -472,7 +518,7 @@ async function uno(nombre) {
   const inversas = new Float32Array(mundo.flatMap((t) => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -t[0], -t[1], -t[2], 1]))
   const piel = out.createSkin().setInverseBindMatrices(acc('MAT4', inversas)); huesos.forEach((h) => piel.addJoint(h))
   const malla = out.createMesh('cuerpo'), trans = out.createExtension(KHRTextureTransform)
-  let antes = 0
+  let antes = 0; const raros = new Map()
   for (const [mat, g] of piezas) {
     antes += g.ind.length / 3
     for (let i = 0; i < g.pos.length; i += 3) norma(g.pos.slice(i, i + 3)).forEach((x, e) => (g.pos[i + e] = x))
@@ -485,13 +531,16 @@ async function uno(nombre) {
       const m = [...bajo].sort((a, b) => luz(a) - luz(b))[bajo.length >> 2], uv = [g.uv[m * 2], g.uv[m * 2 + 1]]; for (const i of bajo) { g.uv[i * 2] = uv[0]; g.uv[i * 2 + 1] = uv[1] }
     }
     const pintaOjo = f.ojos && /eye/i.test(mat.getName())
-    if ((tex || pintaOjo) && nuevo.getName() !== 'fuego') {
+    if (f.liso?.[0].test(mat.getName())) nuevo.setBaseColorFactor([...hex(f.liso[1]).map((x) => (x / 255) ** 2.2), 1])
+    else if ((tex || pintaOjo) && nuevo.getName() !== 'fuego') {
       // Las coordenadas se llevan a 0-1 para poder guardarlas en 2 bytes; la textura deshace el cambio.
       const mn = [1e9, 1e9], mx = [-1e9, -1e9]; g.uv.forEach((x, i) => { mn[i % 2] = Math.min(mn[i % 2], x); mx[i % 2] = Math.max(mx[i % 2], x) })
       for (const e of [0, 1]) { const f0 = Math.floor(mn[e] + 0.001); if (f0 && mx[e] - f0 < 1.01) { mn[e] -= f0; mx[e] -= f0; for (let i = e; i < g.uv.length; i += 2) g.uv[i] -= f0 } } // fuera de 0-1 y sin repetir: saldría del color del borde
       const g0 = { ...g, uv: g.uv.slice() }, es = [0, 1].map((e) => mx[e] - mn[e] || 1); g.uv = g.uv.map((x, i) => (x - mn[i % 2]) / es[i % 2])
       const im = f.floral?.test(mat.getName()) ? await floral(tex.getImage()) : pintaOjo ? new Uint8Array(await ojo(nombre)) : f.matiz ? await matiza(tex.getImage(), f.matiz) : f.pinta ? await pinta(tex.getImage(), g0, (v) => v, f.pinta) : f.tinte?.[0].test(mat.getName()) ? new Uint8Array(await sharp(tex.getImage()).tint(f.tinte[1]).webp({ quality: 90 }).toBuffer()) : tex.getImage()
       nuevo.setBaseColorTexture(out.createTexture().setImage(im).setMimeType(pintaOjo || f.matiz || f.floral?.test(mat.getName()) ? 'image/png' : tex.getMimeType()))
+      const vario = mat.getEmissiveTexture()?.getImage()
+      if (vario) { const x = raros.get(vario) || { n: 'v' + raros.size, normal: im, vario }; raros.set(vario, x); nuevo.getBaseColorTexture().setName(x.n) }
       const de = mat.getBaseColorTextureInfo(), a = nuevo.getBaseColorTextureInfo(); if (de) a.setWrapS(de.getWrapS()).setWrapT(de.getWrapT())
       a.setExtension('KHR_texture_transform', trans.createTransform().setOffset(mn).setScale(es))
       if (mat.getAlphaMode() !== 'OPAQUE' && !f.opaco) nuevo.setAlphaMode('MASK').setAlphaCutoff(0.4)
@@ -520,9 +569,14 @@ async function uno(nombre) {
   out.createExtension(EXTTextureWebP).setRequired(true)
   out.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.QUANTIZE })
   const sale = await io.writeBinary(out)
-  const archivo = nombre.toLowerCase().replace(/ /g, '-') + '.glb'
+  const archivo = ficha(nombre) + '.glb', tiras = [], sitios = {}; let alto2 = 0, ancho2 = 0, raro = null
+  for (const x of raros.values()) {
+    const lado2 = f.lado || 512, mini = (b) => sharp(b).resize(32, 32, { fit: 'fill' }).removeAlpha().raw().toBuffer(), [a, b] = await Promise.all([mini(x.normal), mini(x.vario)]); let d = 0; a.forEach((v, i) => (d += Math.abs(v - b[i]))); if (d / a.length < 0.6) continue
+    const { data, info } = await sharp(x.vario).resize(lado2, lado2, { fit: 'inside', withoutEnlargement: true }).png().toBuffer({ resolveWithObject: true }); sitios[x.n] = [alto2, info.width, info.height]; tiras.push({ input: data, left: 0, top: alto2 }); alto2 += info.height; ancho2 = Math.max(ancho2, info.width)
+  }
+  if (tiras.length) { const b = await sharp({ create: { width: ancho2, height: alto2, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } }).composite(tiras).webp({ quality: 72 }).toBuffer(); raro = { archivo: ficha(nombre) + '.webp', v: createHash('sha1').update(b).digest('hex').slice(0, 8), peso: b.length, t: sitios }; writeFileSync(DESTINO + raro.archivo, b) }
   writeFileSync(DESTINO + archivo, sale)
-  indice[nombre] = { archivo, v: createHash('sha1').update(sale).digest('hex').slice(0, 8), peso: sale.length, num: P[nombre][1], alto: altura(nombre), ...(f.largo ? { largo: true } : {}), ...(FLOTAN.has(nombre) || VUELAN.has(nombre) || nombre.startsWith('Basculegion') ? { flota: 0.45 } : {}), ...((f.serpiente && !clip) || /^(Gyarados|Eelektross|Steelix|Dragapult|Gyarados-Mega|Steelix-Mega)$/.test(nombre) ? { enrosca: true } : {}), ...(nuevoEsq?.cuatro ? { cuatro: true } : {}), ...(ALA_BRAZO.has(nombre) ? { alas: true } : {}), fuente: origen, ...(clip ? { espera: true } : prestado ? { espera: 'prestada' } : {}), ...(f.sinBorde ? { sinBorde: true } : {}), ...(autor ? { autor } : {}) }
+  indice[nombre] = { archivo, v: createHash('sha1').update(sale).digest('hex').slice(0, 8), peso: sale.length, num: P[nombre][1], alto: altura(nombre), ...(f.largo ? { largo: true } : {}), ...(FLOTAN.has(nombre) || VUELAN.has(nombre) || nombre.startsWith('Basculegion') ? { flota: 0.45 } : {}), ...((f.serpiente && !clip) || /^(Gyarados|Eelektross|Steelix|Dragapult|Gyarados-Mega|Steelix-Mega)$/.test(nombre) ? { enrosca: true } : {}), ...(nuevoEsq?.cuatro ? { cuatro: true } : {}), ...(ALA_BRAZO.has(nombre) ? { alas: true } : {}), fuente: origen, ...(clip ? { espera: true } : prestado ? { espera: 'prestada' } : {}), ...(f.sinBorde ? { sinBorde: true } : {}), ...(raro ? { raro } : {}), ...(autor ? { autor } : {}) }
   console.log(nombre.padEnd(20), (bruto.length / 1024).toFixed(0).padStart(5), 'KB →', (sale.length / 1024).toFixed(0).padStart(4), 'KB ·', antes, '→', Math.round(caras()), '· huesos', huesos.length - 1, sin ? 'inventados' : '', clip ? '· espera ' + dura.toFixed(1) + ' s' + (f.injertado ? ` (injerto ${injerto.toFixed(3)})` : '') + (don ? ` (de Switch, ${don.pares}/${don.de} huesos)` : '') : f.pose && !RETOQUES[nombre] ? '· brazos bajados' : '')
 }
 // Altura real, de Pokémon Showdown (hace falta npm ci en combates/).

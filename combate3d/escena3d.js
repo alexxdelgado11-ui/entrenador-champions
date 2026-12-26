@@ -13,6 +13,12 @@ export const CALIDADES = {
 }
 
 // ---- Pokémon ----
+// El variocolor es el mismo modelo con otras texturas: van todas en una imagen, una debajo de otra, y solo se descarga si hace falta. r.t: { nombre de la textura: [desde qué altura, ancho, alto] }
+export async function brilla(g, r, bytes) {
+  const im = new Blob([bytes], { type: 'image/webp' }), hechas = new Map(), mapas = new Set()
+  g.scene.traverse((o) => { const m = o.material?.map; if (m && r.t[m.name]) mapas.add(m) })
+  for (const m of mapas) { const [y, w, h] = r.t[m.name]; if (!hechas.has(m.source)) hechas.set(m.source, createImageBitmap(im, 0, y, w, h, { premultiplyAlpha: 'none' }).then((b) => { m.image = b })); await hechas.get(m.source); m.needsUpdate = true }
+}
 const MARCA = { garra: 'garra', puno: 'puno', patada: 'puno', mordisco: 'diente', cola: 'tajo', latigo: 'tajo', tajo: 'tajo' }
 // Contacto: altura del salto, duración del viaje e inclinación del cuerpo.
 const VIAJE = { embestida: [0.12, 360, 0.3], garra: [0.4, 380, 0.15], puno: [0.18, 360, 0.18], patada: [0.85, 420, -0.25], mordisco: [0.3, 380, 0.2], cola: [0.45, 420, 0.05], salto: [2.3, 560, 0.55], giro: [0.25, 420, 0.1] }
@@ -20,7 +26,7 @@ const CERO = [0, 0, 0]
 export class Pokemon {
   constructor(m, pos, mon) {
     const { T } = m
-    this.m = m; this.pos = pos; this.mon = mon; this.f = m.fichas[mon] || {}
+    this.m = m; this.pos = pos; this.mon = mon.replace('*', ''); this.f = m.fichas[mon] || {} // «Charizard*» es el variocolor
     this.grupo = new T.Group(); this.cuerpo = new T.Group(); this.grupo.add(this.cuerpo)
     this.talla = lim(1.62 * Math.pow((this.f.alto || 1.5) / 1.6, m.escala || 0.55), 0.85, 3.3); this.talla0 = this.talla // uno de 30 cm se ve y uno de 9 m cabe
     this.flota = this.f.flota || 0; this.alto = this.talla * (this.f.largo ? 0.6 : 1)
@@ -49,7 +55,7 @@ export class Pokemon {
     for (const o of mallas) {
       const v = o.material, fuego = v.name === 'fuego', claro = v.name === 'claro'
       // Mismo material para todos, venga de donde venga el modelo: así parecen del mismo juego.
-      const n = fuego ? this.m.matFuego() : claro ? new T.MeshLambertMaterial({ map: v.map, color: v.color, transparent: true, opacity: 0.34, depthWrite: false, side: T.FrontSide }) : this.m.piel ? this.m.piel(v, f.figura || !!f.vistas) : new T.MeshToonMaterial({ map: v.map, color: v.color, gradientMap: this.m.tex.tonos, side: v.side, alphaTest: v.alphaTest })
+      const n = fuego ? this.m.matFuego() : claro ? new T.MeshLambertMaterial({ map: v.map, color: v.color, transparent: true, opacity: 0.34, depthWrite: false, side: 0 }) : this.m.piel ? this.m.piel(v, f.figura || !!f.vistas) : new T.MeshToonMaterial({ map: v.map, color: v.color, gradientMap: this.m.tex.tonos, side: v.side, alphaTest: v.alphaTest })
       if (v.map) { v.map.anisotropy = 4 }
       if (!this.m.piel && !fuego && !claro) n.color.multiplyScalar(0.84) // al sol, la luz suma más de 1 y blanqueaba los colores
       // Figuras en móvil: el contorno de los demás. Su transparencia dice a qué distancia está el borde: lo de fuera, hasta donde llega el recorte, va del color de la línea.

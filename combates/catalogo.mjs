@@ -107,7 +107,7 @@ export function validar(equipo) {
         movs.every((m) => ficha.movimientos.includes(m)),
       'Elige de uno a cuatro movimientos distintos que aprenda',
     )
-    return { nombre, objeto, habilidad, naturaleza, puntos, movs }
+    return { nombre, objeto, habilidad, naturaleza, puntos, movs, ...(x.brillo === true ? { brillo: true } : {}) }
   })
 }
 

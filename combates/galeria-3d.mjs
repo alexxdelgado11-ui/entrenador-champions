@@ -1,5 +1,5 @@
 // Galería para revisar los modelos: cuerpo entero (en varios momentos de su espera) y cara de cada Pokémon.
-// CHROMIUM=ruta node galeria-3d.mjs salida.jpg [modelos=carpeta] [uv] [t=300,900] nombre nombre…   («uv» pinta los ojos con una cuadrícula; «oficial» pone delante su dibujo oficial para comparar; @archivo.txt lee los nombres, uno por línea)
+// CHROMIUM=ruta node galeria-3d.mjs salida.jpg [modelos=carpeta] [uv] [t=300,900] nombre nombre…   («uv» pinta los ojos con una cuadrícula; «oficial» pone delante su dibujo oficial para comparar; @archivo.txt lee los nombres, uno por línea; «Charizard*» es su variocolor)
 import { chromium } from 'playwright-core'
 import { fileURLToPath } from 'node:url'
 import { existsSync, readFileSync } from 'node:fs'
@@ -10,7 +10,9 @@ await p.route('**/*', (r) => { const u = decodeURIComponent(new URL(r.request().
 await p.goto('http://x.prueba/')
 await p.evaluate(async ([W, C, lejos, giro, giro0]) => {
   const [T, V, { Reloj }, fichas] = await Promise.all([import('/combate3d/motor/three.js'), import('/combate3d/movil.js'), import('/combate3d/reloj.js'), fetch('/M/modelos.json').then((r) => r.json())])
-  const modelo = async (id) => { const l = new T.GLTFLoader(); l.setMeshoptDecoder(T.MeshoptDecoder); return l.parseAsync(await (await fetch('/M/' + fichas[id].archivo)).arrayBuffer(), '') }
+  const { brilla } = await import('/combate3d/escena3d.js'), trae = async (f) => (await fetch('/M/' + f)).arrayBuffer()
+  for (const n in fichas) if (fichas[n].raro) fichas[n + '*'] = fichas[n] // con * detrás, el variocolor
+  const modelo = async (id) => { const l = new T.GLTFLoader(); l.setMeshoptDecoder(T.MeshoptDecoder); const g = await l.parseAsync(await trae(fichas[id].archivo), ''); if (id.endsWith('*')) await brilla(g, fichas[id].raro, await trae(fichas[id].raro.archivo)); return g }
   const m = V.crear({ T, lienzo: document.querySelector('#c'), reloj: new Reloj(), calidad: 'media', fichas, modelo, persona: () => Promise.reject(), imagen: () => Promise.reject(), escenario: 'neon', quieto: false }); m.mide(W, C)
   const E = new T.Scene(), cam = new T.PerspectiveCamera(26, 1, 0.05, 60); E.background = new T.Color('#9fb7c9'); const h = new T.HemisphereLight('#fff', '#a9b48c', 2.1), d = new T.DirectionalLight('#fff', 2.2); d.position.set(2, 4, 5); E.add(h, d)
   const LEJOS = 1.12 * lejos, GIRO = giro, GIRO0 = giro0
@@ -26,4 +28,4 @@ await p.evaluate(async ([W, C, lejos, giro, giro0]) => {
   }
 }, [W, C, +val('lejos', 1), +val('giro', -0.7), +val('giro0', 0.5)])
 for (const n of L) { fotos.push([n, await p.evaluate(([n, t]) => G(n, t), [n, TT]).catch((e) => (console.log(n, e.message.slice(0, 200)), null))]); if (process.env.VER) console.log(n, fotos.at(-1)[1]?.slice(1)) }
-const A = OF ? C : 0, q = await nav.newPage({ viewport: { width: (W + A) * COL, height: 100 } }); await q.setContent(`<body style="margin:0;background:#111;display:grid;grid-template-columns:repeat(${COL},${W + A}px)">` + fotos.map(([n, f]) => `<div style="position:relative;height:${C}px;outline:1px solid #000">${OF ? `<img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/${OF[n]?.[1]}.png" style="float:left;width:${C}px;height:${C}px;background:#fff">` : ''}${f ? `<img src="${f[0]}" style="float:left">` : ''}<b style="position:absolute;left:2px;top:0;font:11px sans-serif;color:${f?.[3] ? '#013' : '#c00'}">${n}</b></div>`).join(''), { waitUntil: 'networkidle' }); await q.screenshot({ path: sal, fullPage: true, type: 'jpeg', quality: 88 }); await nav.close()
+const A = OF ? C : 0, q = await nav.newPage({ viewport: { width: (W + A) * COL, height: 100 } }); await q.setContent(`<body style="margin:0;background:#111;display:grid;grid-template-columns:repeat(${COL},${W + A}px)">` + fotos.map(([n, f]) => `<div style="position:relative;height:${C}px;outline:1px solid #000">${OF ? `<img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/${n.endsWith('*') ? 'shiny/' : ''}${OF[n.replace('*', '')]?.[1]}.png" style="float:left;width:${C}px;height:${C}px;background:#fff">` : ''}${f ? `<img src="${f[0]}" style="float:left">` : ''}<b style="position:absolute;left:2px;top:0;font:11px sans-serif;color:${f?.[3] ? '#013' : '#c00'}">${n}</b></div>`).join(''), { waitUntil: 'networkidle' }); await q.screenshot({ path: sal, fullPage: true, type: 'jpeg', quality: 88 }); await nav.close()

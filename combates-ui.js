@@ -861,6 +861,7 @@ const VistaArena = (() => {
           naturaleza: nat(m.n),
           puntos: (m.p || [0, 0, 0, 0, 0, 0]).map((v) => Math.min(32, Math.max(0, +v || 0))),
           movs: (m.m || []).filter(Boolean).map((id) => por(cat.movimientos, id) || id),
+          ...(m.shiny ? { brillo: true } : {}),
         }
       }),
     }

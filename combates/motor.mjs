@@ -97,6 +97,7 @@ function conjunto(x, i) {
     evs: { hp, atk, def, spa, spd, spe },
     ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
     level: 50,
+    ...(x.brillo ? { shiny: true } : {}),
   }
 }
 // Rehace la batalla de la partida actual con la misma semilla y las mismas órdenes.
@@ -183,6 +184,7 @@ function aspecto(p, disfraz = true) {
     vol: efectos(p),
     transformado: !!p.transformed,
     mega: !!e.isMega,
+    ...(((disfraz && p.illusion) || p).set.shiny ? { brillo: true } : {}),
   }
 }
 // Mientras se resuelve una decisión, guarda cómo está el campo en el momento de cada línea del registro.
@@ -743,8 +745,8 @@ function retrato(g, b) {
   })
 }
 // Lo visible justo antes de una resolución: la interfaz parte de aquí y aplica los pasos en orden.
-const VISIBLE = ['especie', 'especieId', 'tipos', 'altura', 'sexo', 'vida', 'estado', 'mod', 'vol', 'transformado', 'mega']
-const visible = (x) => Object.fromEntries(VISIBLE.map((k) => [k, x[k]]))
+const VISIBLE = ['especie', 'especieId', 'tipos', 'altura', 'sexo', 'vida', 'estado', 'mod', 'vol', 'transformado', 'mega', 'brillo']
+const visible = (x) => Object.fromEntries(VISIBLE.filter((k) => k !== 'brillo' || x.brillo).map((k) => [k, x[k]]))
 const recordar = (g) => ({
   clima: g.clima,
   terreno: g.terreno,
@@ -1120,7 +1122,7 @@ export function vista(g, yo = -1) {
           if (ots || v.objeto) ficha.objeto = x.objeto
           if (ots || v.habilidad) ficha.habilidad = x.habilidad
           if (propio || v.campo)
-            Object.assign(ficha, { altura: SD.species.get(ficha.especieId || criaturas[x.nombre].id).heightm, sexo: x.sexo, vida: x.vida, estado: x.estado, mod: x.mod, vol: x.vol || [], transformado: !!x.transformado, mega: !!x.mega })
+            Object.assign(ficha, { altura: SD.species.get(ficha.especieId || criaturas[x.nombre].id).heightm, sexo: x.sexo, vida: x.vida, estado: x.estado, mod: x.mod, vol: x.vol || [], transformado: !!x.transformado, mega: !!x.mega, ...(x.brillo ? { brillo: true } : {}) })
           if (propio) {
             const orig = g.equipos[l][i]
             const puesto = s.campo.indexOf(i)

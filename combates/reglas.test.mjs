@@ -310,6 +310,17 @@ test('los equipos del combate guiado son legales y la partida es corta', () => {
   }
   assert(total / 12 <= 6, 'media de turnos ' + total / 12)
 })
+test('Shiny: se ve en el campo, sigue al megaevolucionar y nadie más lo lleva', () => {
+  const s = set('Scizor', ['Danza Espada', PRO], { habilidad: 'Experto' })
+  s.objeto = criaturas.Scizor.megas[0].piedra
+  s.brillo = true
+  const g = partida([s, set('Umbreon', [PRO])], [set('Snorlax', [PRO]), set('Corviknight', [PRO])])
+  const campo = () => [0, 1].flatMap((l) => vista(g, 1).lados[l].puestos.map((x) => x.brillo))
+  assert.deepEqual(campo(), [true, undefined, undefined, undefined])
+  juega(g, [['Danza Espada', undefined, true], PRO], [PRO, PRO])
+  assert.equal(vista(g, 1).lados[0].puestos[0].especieId, 'Scizor-Mega')
+  assert.deepEqual(campo(), [true, undefined, undefined, undefined])
+})
 test('Ilusión: el disfraz no megaevoluciona con el imitado y los intercambios van al Pokémon real', () => {
   const z = set('Zoroark', ['Triturar', PRO], { habilidad: 'Ilusión' })
   const s = set('Scizor', ['Danza Espada', PRO], { objeto: 'Scizorita', habilidad: 'Experto' })

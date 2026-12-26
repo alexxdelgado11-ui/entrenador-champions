@@ -3,7 +3,7 @@
 // Si algo falla o el aparato no puede, se quita el 3D y debajo está la versión 2D de siempre, con el combate en el mismo punto.
 import { pide, recorta } from './guardado.js'
 import { Reloj } from './reloj.js'
-import { lim } from './escena3d.js'
+import { brilla, lim } from './escena3d.js'
 import { CONTACTO, estilo } from './ataques.js'
 
 const BASE = new URL('.', import.meta.url).href, PUESTOS = ['p0', 'p1', 'r0', 'r1'], CLAVE = 'ec-3d-calidad-auto'
@@ -22,9 +22,9 @@ export async function crear(op) {
   const crudos = new Map(), fichas = {}, ruta = (id) => `${BASE}modelos/${modelos[id].archivo}?v=${modelos[id].v}`
   // Cada modelo se pide una vez. Si falla la red, se puede volver a pedir.
   const bytes = (id) => { if (!modelos[id]) return Promise.reject(new Error('Sin modelo: ' + id)); if (!crudos.has(id)) crudos.set(id, pide(ruta(id)).catch((e) => { crudos.delete(id); throw e })); return crudos.get(id) }
-  const modelo = async (id) => { const b = await bytes(id), l = new T.GLTFLoader(); l.setMeshoptDecoder(T.MeshoptDecoder); return l.parseAsync(b.slice(0), '') }
+  const modelo = async (id) => { const n = id.replace('*', ''), b = await bytes(n), l = new T.GLTFLoader(); l.setMeshoptDecoder(T.MeshoptDecoder); const g = await l.parseAsync(b.slice(0), ''); if (n !== id) await brilla(g, modelos[n].raro, await pide(`${BASE}modelos/${modelos[n].raro.archivo}?v=${modelos[n].raro.v}`)).catch((e) => console.warn('Sin variocolor', n, e)); return g }
   const persona = async (a) => { if (!/^[a-z0-9-]+$/.test(a || '')) throw 0; const l = new T.GLTFLoader(); l.setMeshoptDecoder(T.MeshoptDecoder); return l.parseAsync((await pide(`${BASE}entrenadores/${a}.glb?v=2`)).slice(0), '') }
-  const imagen = (id) => new Promise((ok, mal) => { const n = op.imagenes[id]?.[1] || op.imagenes[id?.split('-')[0]]?.[1]; if (!n) return mal(); const l = new T.TextureLoader(); l.setCrossOrigin('anonymous'); l.load(`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/${n}.png`, (t) => { t.colorSpace = T.SRGBColorSpace; ok(t) }, undefined, mal) })
+  const imagen = (id) => new Promise((ok, mal) => { const brillo = id.endsWith('*'); id = id.replace('*', ''); const n = op.imagenes[id]?.[1] || op.imagenes[id?.split('-')[0]]?.[1]; if (!n) return mal(); const l = new T.TextureLoader(); l.setCrossOrigin('anonymous'); l.load(`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/${brillo ? 'shiny/' : ''}${n}.png`, (t) => { t.colorSpace = T.SRGBColorSpace; ok(t) }, undefined, mal) })
 
   let m = null, esc = null, lienzo = null, reloj = null, calidad = op.calidad || guarda.leer() || (PC ? 'alta' : 'media'), claves = {}, pend = new Set(), vel = () => 1, bucle = 0, medidas = [], calma = 30, ultimo = null, cine = null
   const actor = (el) => m?.actores[el?.dataset?.pos], quieto = () => matchMedia('(prefers-reduced-motion:reduce)').matches
@@ -84,8 +84,8 @@ export async function crear(op) {
     quien ||= ultimo?.[3]; ultimo = [S, c, lista, quien]
     for (const f in quien) { m.lado(f, S.lados[quien[f].l].cond || {}); m.entrenadores?.viste(f, quien[f].avatar, quien[f].nombre) }
     for (const [pos, x] of lista) {
-      const id = x && (modelos[x.especieId] || op.imagenes[x.especieId] ? x.especieId : modelos[x.nombre] || op.imagenes[x.nombre] ? x.nombre : x.especieId), k = x ? id + '|' + x.i : ''
-      if (x) fichas[id] = { ...modelos[id], alto: x.altura || 1.5 }
+      const base = x && (modelos[x.especieId] || op.imagenes[x.especieId] ? x.especieId : modelos[x.nombre] || op.imagenes[x.nombre] ? x.nombre : x.especieId), id = x?.brillo && modelos[base]?.raro ? base + '*' : base, k = x ? id + '|' + x.i : ''
+      if (x) fichas[id] = { ...modelos[base], alto: x.altura || 1.5 }
       if ((claves[pos] || '') !== k) {
         const mismo = x && claves[pos]?.endsWith('|' + x.i); claves[pos] = k
         if (!x) m.quita(pos)
