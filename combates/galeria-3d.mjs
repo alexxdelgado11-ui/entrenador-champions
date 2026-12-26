@@ -4,7 +4,7 @@ import { chromium } from 'playwright-core'
 import { fileURLToPath } from 'node:url'
 import { existsSync, readFileSync } from 'node:fs'
 const op = process.argv.slice(3), sal = process.argv[2], val = (k, d) => op.find((x) => x.startsWith(k + '='))?.slice(k.length + 1) || d, R = fileURLToPath(new URL('..', import.meta.url)), M = val('modelos', R + 'combate3d/modelos').replace(/\/?$/, '/'), L = op.filter((x) => !/^(modelos|t|col|c|lejos|giro)=|^uv$/.test(x)), TT = val('t', '300,1100').split(',').map(Number), COL = +val('col', 8), C = +val('c', 118)
-const nav = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), W = C * (TT.length + 1), p = await nav.newPage({ viewport: { width: W, height: C } }), fotos = []
+const nav = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: process.env.GPU ? ['--use-angle=d3d11', '--ignore-gpu-blocklist'] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), W = C * (TT.length + 1), p = await nav.newPage({ viewport: { width: W, height: C } }), fotos = []
 p.on('pageerror', (e) => console.log(e.stack))
 await p.route('**/*', (r) => { const u = decodeURIComponent(new URL(r.request().url()).pathname); if (u === '/') return r.fulfill({ contentType: 'text/html', body: `<body style="margin:0"><canvas id=c style="width:${W}px;height:${C}px"></canvas>` }); const f = u.startsWith('/M/') ? M + u.slice(3) : R + u.slice(1); return existsSync(f) ? r.fulfill({ path: f }) : r.abort() })
 await p.goto('http://x.prueba/')

@@ -4,7 +4,7 @@ import { chromium } from 'playwright-core'
 import { fileURLToPath } from 'node:url'
 import { existsSync } from 'node:fs'
 const [vista, sal, ...op] = process.argv.slice(2), val = (k, d) => op.find((x) => x.startsWith(k + '='))?.slice(k.length + 1) || d, pc = vista === 'pc', R = fileURLToPath(new URL('..', import.meta.url)), M = val('carpeta', R + 'combate3d/entrenadores').replace(/[\\/]?$/, '/'), L = op.filter((x) => !/^(carpeta|t|c|col)=/.test(x)), TT = val('t', 'espera,300,480,700,gana').split(','), C = +val('c', 220), H = Math.round(C * 1.25), W = C * TT.length, COL = +val('col', Math.max(1, Math.floor(1900 / W)))
-const nav = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await nav.newPage({ viewport: { width: C, height: H } }), fotos = []; let fallos = 0
+const nav = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: process.env.GPU ? ['--use-angle=d3d11', '--ignore-gpu-blocklist'] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await nav.newPage({ viewport: { width: C, height: H } }), fotos = []; let fallos = 0
 p.on('pageerror', (e) => { fallos++; console.log(e.stack) })
 await p.route('**/*', (r) => { const u = decodeURIComponent(new URL(r.request().url()).pathname); if (u === '/') return r.fulfill({ contentType: 'text/html', body: `<body style="margin:0"><canvas id=c style="width:${C}px;height:${H}px"></canvas>` }); const f = u.startsWith('/E/') ? M + u.slice(3) : R + u.slice(1); return existsSync(f) ? r.fulfill({ path: f }) : r.abort() })
 await p.goto('http://x.prueba/')

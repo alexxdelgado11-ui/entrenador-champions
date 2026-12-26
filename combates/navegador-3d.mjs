@@ -1,5 +1,5 @@
 // Combate en 3D de principio a fin contra la máquina, con los datos reales del servidor. Móvil y ordenador.
-// CHROMIUM=ruta node navegador-3d.mjs movil|pc   (CAPTURAS=carpeta guarda las pantallas; TURNOS=n limita lo que se juega)
+// CHROMIUM=ruta node navegador-3d.mjs movil|pc   (GPU=1 usa la gráfica; CALIDAD=alta y ESTADIO=arena los fuerzan; CAPTURAS=carpeta guarda las pantallas; TURNOS=n limita lo que se juega)
 import { chromium } from 'playwright-core'
 import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
@@ -7,10 +7,10 @@ import { entorno } from './entorno-prueba.mjs'
 const vista = process.argv[2] || 'movil', pc = vista === 'pc', TURNOS = +process.env.TURNOS || 40
 const origen = 'http://combates.prueba', supabase = 'https://demo.invalid', CDN = /raw\.githubusercontent\.com|play\.pokemonshowdown\.com/
 const env = await entorno({ origen, supabase, publica: 'sb_publishable_demo' })
-const nav = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests'] })
+const nav = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: [...(process.env.GPU ? ['--use-angle=d3d11', '--ignore-gpu-blocklist'] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']), '--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests'] })
 const errores = [], pedidos = []
 const ctx = await nav.newContext({ viewport: pc ? { width: 1536, height: 864 } : { width: 390, height: 844 }, isMobile: !pc, hasTouch: !pc, locale: 'es-ES' })
-await ctx.addInitScript(() => { localStorage.setItem('ec-instala', '"no"'); localStorage.setItem('ec-combates-ultimo', '{"guiado":true}'); if (!localStorage.getItem('ec-combates-ajustes')) localStorage.setItem('ec-combates-ajustes', '{"anim":"rapida"}'); window.PRUEBA3D = { fuerza: true, calidad: 'baja' } })
+await ctx.addInitScript(([cal, estadio]) => { localStorage.setItem('ec-instala', '"no"'); localStorage.setItem('ec-combates-ultimo', '{"guiado":true}'); if (!localStorage.getItem('ec-combates-ajustes')) localStorage.setItem('ec-combates-ajustes', JSON.stringify({ anim: 'rapida', ...(estadio ? { escenario: estadio } : {}) })); window.PRUEBA3D = { fuerza: true, calidad: cal } }, [process.env.CALIDAD || 'baja', process.env.ESTADIO])
 await ctx.route('**/*', async (r) => {
   const u = new URL(r.request().url())
   if (u.origin === env.url) return r.continue()

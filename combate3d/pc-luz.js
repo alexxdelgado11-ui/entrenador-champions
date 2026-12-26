@@ -4,6 +4,8 @@ import { al } from './escena3d.js'
 // ---- Piel: luz real, algo de grano y borde iluminado. Las texturas son planas, así que el relieve fino se calcula aquí ----
 export function piel(T, m, rim) {
   const uRim = { value: new T.Color(rim) }
+  // Dibujos con volumen (entrenadores y figuras): sin relieve fino, que los llena de grano, y con parte de su color propio para que la luz del estadio no los apague.
+  const deDibujo = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=normalize(mix(normal,normalize(vViewPosition),.55));').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*.34;') }
   const arregla = (s) => {
     s.uniforms.uRim = uRim
     s.vertexShader = 'varying vec3 vL;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvL=position;')
@@ -13,11 +15,11 @@ float r3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
 ` + s.fragmentShader
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 vec3 gp=vL*vec3(150.,46.,150.);float cerca=clamp(1.2-length(fwidth(gp))*.7,0.,1.);
-if(cerca>0.){float hh=(r3(gp)+.5*r3(gp*2.1))*.0017*cerca;vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float d=dot(sx,r1);vec3 g=sign(d)*(dFdx(hh)*r1+dFdy(hh)*r2);normal=normalize(abs(d)*normal-g);}`)
+if(cerca>0.){float hh=(r3(gp)+.5*r3(gp*2.1))*.0006*cerca;vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float d=dot(sx,r1);vec3 g=sign(d)*(dFdx(hh)*r1+dFdy(hh)*r2);normal=normalize(abs(d)*normal-g);}`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 float bo=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.6);totalEmissiveRadiance+=uRim*bo*(.45+.55*clamp(normal.y+.4,0.,1.))*(diffuseColor.rgb*.75+.12);`)
   }
-  return (v) => { const n = new T.MeshStandardMaterial({ map: v.map, color: v.color, roughness: 0.58, metalness: 0, side: v.side, alphaTest: v.alphaTest }); n.onBeforeCompile = arregla; return n }
+  return (v, dibujo) => { const n = new T.MeshStandardMaterial({ map: v.map, color: v.color, roughness: dibujo ? 0.95 : 0.62, metalness: 0, side: v.side, alphaTest: v.alphaTest }); n.onBeforeCompile = dibujo ? deDibujo : arregla; n.customProgramCacheKey = () => (dibujo ? 'dibujo' : 'piel'); return n }
 }
 
 // ---- Reflejo: se dibuja la escena desde el otro lado del suelo y se mezcla con él ----
@@ -27,7 +29,7 @@ export function reflejo(T, m, suelo, { fuerza, base, oculta = [], res }) {
     Object.assign(s.uniforms, uR)
     s.vertexShader = 'uniform mat4 uM;varying vec4 vR;varying vec3 vW;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvec4 wp=modelMatrix*vec4(transformed,1.);vW=wp.xyz;vR=uM*wp;')
     s.fragmentShader = 'uniform sampler2D tRef;uniform float uF,uB;varying vec4 vR;varying vec3 vW;\n' + s.fragmentShader.replace('#include <opaque_fragment>', `
-vec2 q=vR.xy/vR.w;vec3 re=vec3(0.);float dv=length(cameraPosition-vW),sp=.0022+.012/dv;for(int i=0;i<9;i++){float an=float(i)*2.4,ra=sqrt(float(i)/9.);re+=min(texture2D(tRef,q+vec2(cos(an),sin(an)*1.8)*ra*sp).rgb,vec3(4.));}re/=9.;
+vec2 q=vR.xy/vR.w;vec3 re=vec3(0.);float dv=length(cameraPosition-vW),sp=.005+.03/dv;for(int i=0;i<18;i++){float an=float(i)*2.4,ra=sqrt((float(i)+.5)/18.);re+=min(texture2D(tRef,q+vec2(cos(an),sin(an)*1.8)*ra*sp).rgb,vec3(4.));}re/=18.;
 float co=clamp(normalize(cameraPosition-vW).y,0.,1.);outgoingLight+=re*(uB+uF*pow(1.-co,2.5));
 #include <opaque_fragment>`)
   }
@@ -128,8 +130,8 @@ export function publico(T, m, sitios, { ropa, luz, borde }) {
       if (tipo === 3) { g.fillStyle = c; g.beginPath(); g.arc(gx - lado * 13, 60, 10, 0, 7); g.fill() } // moño
       if (i % 7 === 5) { g.strokeStyle = borde; g.lineWidth = 9; g.beginPath(); g.moveTo(50, 126); g.quadraticCurveTo(64, 138, 78, 126); g.stroke() } // bufanda
       // Sombras: la cara y el cuerpo se apagan hacia abajo
-      g.globalCompositeOperation = 'source-atop'; let s = g.createLinearGradient(0, 40, 0, 250); s.addColorStop(0, '#0000'); s.addColorStop(0.3, '#0a061440'); s.addColorStop(1, '#0a0614d0'); g.fillStyle = s; g.fillRect(0, 0, 128, 256)
-      s = g.createRadialGradient(gx, 98, 2, gx, 96, 19); s.addColorStop(0, '#0a061459'); s.addColorStop(1, '#0a061400'); g.fillStyle = s; g.fillRect(gx - 20, 76, 40, 40); g.globalCompositeOperation = 'source-over'
+      g.globalCompositeOperation = 'source-atop'; let s = g.createLinearGradient(0, 40, 0, 250); s.addColorStop(0, '#0000'); s.addColorStop(0.4, '#0a061418'); s.addColorStop(1, '#0a061488'); g.fillStyle = s; g.fillRect(0, 0, 128, 256)
+      s = g.createRadialGradient(gx, 98, 2, gx, 96, 19); s.addColorStop(0, '#0a061430'); s.addColorStop(1, '#0a061400'); g.fillStyle = s; g.fillRect(gx - 20, 76, 40, 40); g.globalCompositeOperation = 'source-over'
       // Borde de luz: la silueta menos ella misma corrida hacia abajo
       k.globalCompositeOperation = 'source-over'; k.clearRect(0, 0, 128, 256); k.drawImage(hoja, 0, 0); k.globalCompositeOperation = 'destination-out'; k.drawImage(hoja, -lado * 2.5, 4); k.globalCompositeOperation = 'source-in'; k.fillStyle = borde; k.fillRect(0, 0, 128, 256)
       G.drawImage(hoja, i * 128, j * 256); G.globalAlpha = 0.75; G.drawImage(tmp, i * 128, j * 256); G.globalAlpha = 1
@@ -140,7 +142,7 @@ export function publico(T, m, sitios, { ropa, luz, borde }) {
   mat.onBeforeCompile = (s) => { Object.assign(s.uniforms, { uT, uE }); s.vertexShader = 'attribute float aC;uniform float uT,uE;\n' + s.vertexShader.replace('#include <uv_vertex>', `#include <uv_vertex>
 float fa=fract(sin(dot(instanceMatrix[3].xz,vec2(12.9,78.2)))*43758.5);float al=step(.72-.65*min(uE,1.),fract(fa*7.+uT*(.12+.1*fa)));vMapUv=vec2((uv.x+aC)/${COL}.,(uv.y+1.-al)/2.);`).replace('#include <begin_vertex>', 'vec3 transformed=position;transformed.y+=(.02+.2*uE)*abs(sin(uT*(2.5+4.*uE)+fa*20.));') }
   const x = new T.InstancedMesh(geo, mat, sitios.length), o = new T.Object3D(), c = new T.Color()
-  sitios.forEach(([a, r, y, e], i) => { o.position.set(Math.sin(a) * r, y, Math.cos(a) * r); o.rotation.y = a + Math.PI; o.scale.set(Math.random() < 0.5 ? -e : e, e, e); o.updateMatrix(); x.setMatrixAt(i, o.matrix); x.setColorAt(i, c.set(luz).multiplyScalar(al(0.55, 1.05) * (1.15 - (y / 9) * 0.55))) })
+  sitios.forEach(([a, r, y, e], i) => { o.position.set(Math.sin(a) * r, y, Math.cos(a) * r); o.rotation.y = a + Math.PI; o.scale.set(Math.random() < 0.5 ? -e : e, e, e); o.updateMatrix(); x.setMatrixAt(i, o.matrix); x.setColorAt(i, c.set(Array.isArray(luz) ? luz[(((a / 6.2832) * luz.length) | 0) % luz.length] : luz).multiplyScalar(al(0.55, 0.98) * (1.08 - (y / 9) * 0.45))) })
   x.frustumCulled = false; m.escena.add(x)
   return x
 }
