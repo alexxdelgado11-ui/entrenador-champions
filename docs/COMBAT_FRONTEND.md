@@ -21,6 +21,7 @@ La web conserva el enrutador de app.js y la sección de partidas anteriores. La 
 - El 3D está en `combate3d/` y solo se baja al pulsar «Ver combate 3D» (`pref.tres`). `combate3d/puente.js` recibe los mismos pasos que el 2D y sustituye el dibujo del campo; barras, textos, tiempos y resultado siguen siendo los de aquí. Si falla, se quita y queda el 2D.
 - En el ordenador, con el 3D el combate ocupa toda la ventana (clase `ar-grande` en `html`, estilos en `combate3d/puente.css`).
 - Modelos: `scripts/combate3d/modelos.mjs`. Quien no tiene modelo sale con su imagen.
+- Tarjetas, ataques y avisos de clima con el 3D puesto: `combate3d/pc-tarjetas.css` (Battle Revolution) y `combate3d/movil-tarjetas.css` (Zafiro Alfa). En 2D siguen los de `combates.css`. El clima y los campos los dibuja `combate3d/ambiente.js`.
 - Ataques en 3D: `combate3d/ataques.js` lleva cada movimiento a un estilo (garra, puño, rayo, suelo…) por su `id` del motor. Uno nuevo del juego se añade ahí; si falta, decide su clase y su tipo. `node muestrario-3d.mjs pc|movil carpeta caso` (en `combates/`) saca fotos de cualquier ataque con cualquier Pokémon.
 - Pruebas: `node navegador-3d.mjs movil`, `node navegador-3d.mjs pc` y `node navegador-3d-online.mjs` (dos personas, corte de internet y recarga).
 

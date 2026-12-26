@@ -1,11 +1,12 @@
 // Convierte una partida de «Tus partidas» en un guion para el visor 3D. Solo se descarga al pulsar «Ver en 3D».
 // Sale de lo que leyó el lector: quién usó qué, a quién dio y cuánta vida quedó. Lo que no se leyó no se inventa: ese turno se ve sin esa jugada.
 // p: registro con las correcciones ya aplicadas (docs/COACH.md). J: { P, D, tipo(t), mega(especie, objeto) }.
+const CAMPO = { Sun: ['clima', 'sol', 'El sol pega fuerte.'], Rain: ['clima', 'lluvia', 'Empieza a llover.'], Sand: ['clima', 'arena', 'Se levanta una tormenta de arena.'], Snow: ['clima', 'nieve', 'Empieza a nevar.'], Grassy: ['terreno', 'hierba', 'El campo se cubre de hierba.'], Electric: ['terreno', 'eléctrico', 'Se electrifica el campo.'], Psychic: ['terreno', 'psíquico', 'El campo se vuelve muy raro.'], Misty: ['terreno', 'niebla', 'Una niebla cubre el campo.'] }
 export function guion(p, { P, D, tipo, mega }) {
   const ln = (w) => (w > 9 ? 1 : 0), reg = (w) => (w > 9 ? p.riv[w - 10] : p.yo[w]), EQUIPO = {}, clave = (w, m) => (w > 9 ? 'r' + (w - 10) : 'y' + w) + (m ? 'm' : '')
   const ficha = (w, forma) => { const s = forma || reg(w)?.s, x = P[s]; if (!x) return null; const k = clave(w, !!forma); EQUIPO[k] ||= { nombre: x.e, id: s, tipos: x.t.map(tipo), ps: 100, pct: true }; return k }
   const nombre = (w) => { const r = P[reg(w)?.s]?.e || 'Pokémon'; return ln(w) ? r + ' rival' : r }
-  const campo = [[null, null], [null, null]], vida = new Map(), megas = new Set(), pos = (w) => { const l = ln(w), k = campo[l].indexOf(w); return k < 0 ? null : (l ? 'r' : 'p') + k }
+  const campo = [[null, null], [null, null]], vida = new Map(), hay = {}, megas = new Set(), pos = (w) => { const l = ln(w), k = campo[l].indexOf(w); return k < 0 ? null : (l ? 'r' : 'p') + k }
   const ps = (w) => vida.get(w) ?? 100, foto = (t) => p.tu.find((x) => x.t === t)
   const mete = (w, t) => {
     // Hueco libre o, si no hay, el sitio de quien ya no está en el turno siguiente.
@@ -39,7 +40,7 @@ export function guion(p, { P, D, tipo, mega }) {
       } else if (e.q === 'k') { if (donde) { vida.set(w, 0); campo[ln(w)][+donde[1]] = null; pasos.push({ k: 'cae', pos: donde, t: `${nombre(w)} se debilita.` }) } }
       else if (e.q === 'h') { if (donde && Number.isFinite(+e.a)) { const a = Math.max(0, Math.min(100, Math.round(e.a))); if (a === ps(w)) continue; const baja = a < ps(w); vida.set(w, a); pasos.push({ k: 'vida', pos: { [donde]: a }, herido: baja, t: `${nombre(w)} ${baja ? 'pierde' : 'recupera'} vida.` }) } }
       else if (e.q === 'g') { const f = donde && mega(reg(w).s, reg(w).i)?.n; if (f && !megas.has(w)) { megas.add(w); pasos.push({ k: 'mega', pos: donde, mon: pon(w), t: `¡${nombre(w)} megaevoluciona!` }) } }
-      else if (e.q === 'c' && !e.f && ['grassyterrain', 'grassy'].includes(e.v)) pasos.push({ k: 'campo', v: 'hierba', t: 'El campo se cubre de hierba.' })
+      else if (e.q === 'c' && CAMPO[e.v]) { const [que, n, t] = CAMPO[e.v]; if (e.f ? hay[que] !== n : false) continue; hay[que] = e.f ? null : n; pasos.push({ k: 'campo', v: { [que]: hay[que] }, t: e.f ? (que === 'clima' ? 'El tiempo vuelve a la normalidad.' : 'El campo vuelve a la normalidad.') : t }) }
     }
     // Lo que no se vio en los sucesos pero sí en la foto del turno siguiente: la vida que tenía cada uno.
     const f = foto(t + 1), cura = {}

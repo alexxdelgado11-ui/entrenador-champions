@@ -318,13 +318,6 @@ export class Mundo {
     a.haz('especial', 9); await this.reloj.anima(700, (k) => { a.brillo = 2 * (1 - suave(k)); a.cuerpo.scale.setScalar(0.88 + 0.12 * suave(Math.min(1, k * 1.6))) }); a.brillo = 0; a.haz('quieto', 5)
     await this.reloj.espera(e ? 500 : 100); this.plano('general')
   }
-  // Campo activo: tiñe el suelo.
-  terreno(n) {
-    if (n === this.hayTerreno) return; this.hayTerreno = n; const { T } = this, c = { hierba: '#5fe05a', eléctrico: '#ffe04a', psíquico: '#ff6ac0', niebla: '#ffc0ea' }[n]
-    if (!this.disco) { this.disco = new T.Mesh(new T.CircleGeometry(8.5, 48), new T.MeshBasicMaterial({ transparent: true, depthWrite: false, opacity: 0, map: this.lienzo(128, 128, (g) => { const r = g.createRadialGradient(64, 64, 6, 64, 64, 63); r.addColorStop(0, '#fff6'); r.addColorStop(0.7, '#fffa'); r.addColorStop(1, '#fff0'); g.fillStyle = r; g.fillRect(0, 0, 128, 128) }) })); this.disco.rotation.x = -Math.PI / 2; this.disco.position.y = 0.02; this.escena.add(this.disco); let s = 0
-      this.adornos.push((dt) => { const m = this.disco.material, q = this.hayTerreno ? 0.42 : 0; m.opacity += (q - m.opacity) * Math.min(1, dt / 400); this.disco.visible = m.opacity > 0.01; s += dt; if (this.hayTerreno && s > 260 / this.q.partes) { s = 0; this.chispas.una({ hierba: 'Planta', eléctrico: 'Eléctrico', psíquico: 'Psíquico', niebla: 'Hada' }[this.hayTerreno] || 'Luz', new T.Vector3(al(-5, 5), 0.1, al(-6, 5)), new T.Vector3(al(-0.2, 0.2), al(0.4, 0.9), 0), { ms: 1300, tam: 0.16 }) } }) }
-    if (c) this.disco.material.color.set(c)
-  }
   // Lo que tiene activo cada lado: muros de luz, viento a favor y trampas en el suelo. lado: 'p' (tú) o 'r' (rival).
   lado(l, cond) {
     const { T } = this, k = Object.keys(cond).map((n) => n + cond[n]).join(); this.lados ||= {}
@@ -354,7 +347,7 @@ export class Mundo {
     const a = this.actores[pos]; if (!a) return
     this.plano('cae', a); a.haz('caido', 5); this.emocion.value = 1.4
     // Se le van las fuerzas, cae con su peso y rebota un poco. A cuatro patas o a ras de suelo cae de lado; el que flota, baja primero.
-    const lado = a.cuatro || a.f.largo, ms = 780 * Math.sqrt(a.masa), baja = a.flota; let toco = false
+    const lado = a.cuatro || a.f.largo || !!a.cartel, ms = 780 * Math.sqrt(a.masa), baja = a.flota; let toco = false
     await this.reloj.anima(ms, (k) => {
       const c = lim((k - 0.22) / 0.42, 0, 1), rebote = k > 0.64 ? Math.abs(Math.sin(((k - 0.64) / 0.36) * Math.PI * 1.5)) * (1 - k) * 0.35 : 0, giro = (c * c * 1 - rebote * 0.5) * (lado ? 1.4 : 1.42)
       if (lado) { a.cuerpo.rotation.z = giro; a.cuerpo.position.y = 0.12 * (a.ancho || 1) * c } else a.cuerpo.rotation.x = -giro
@@ -365,7 +358,8 @@ export class Mundo {
     await this.reloj.anima(420, (k) => { a.brillo = k * 1.2; a.cuerpo.scale.setScalar(Math.max(0.001, 1 - k)) })
     this.quita(pos); this.plano('general')
   }
-  async campo(v) { if (v === 'hierba' && !this.reloj.salta) { this.onda(new this.T.Vector3(), '#8be05a', 7, 1100, true); for (const x of [-3, 0, 3]) this.chispas.rocia('Planta', new this.T.Vector3(x, 0.4, al(-2, 2)), { n: 9, radio: 2, ms: 1100, tam: 0.22 }) } this.hierba?.() }
+  // Clima o campo que empieza en el visor de partidas: { clima, terreno, espacio }.
+  async campo(v) { if (typeof v === 'string') v = { terreno: v }; if ('clima' in v) this.clima(v.clima); if ('terreno' in v) this.terreno(v.terreno); if ('espacio' in v) this.espacio(v.espacio) }
   asienta() { this.chispas.limpia(); this.efectos.limpia(); if (this.esfera) { this.escena.remove(this.esfera); this.esfera = null } this.temblor = 0; for (const p in this.actores) { const a = this.actores[p]; if (a) { a.haz('quieto', 20); a.corre = 0; a.flota = a.f.flota || 0; a.brillo = 0; a.cuerpo.position.set(0, 0, 0); a.cuerpo.rotation.set(0, 0, 0); a.cuerpo.scale.setScalar(1); a.grupo.position.copy(a.casa); a.grupo.rotation.y = a.mira } } this.plano('general') }
   // Movimiento de apoyo o sin objetivo conocido.
   aura(pos, tipo, id) { return this.apoyo(pos, [], { tipo, id }) }
@@ -379,6 +373,6 @@ export class Mundo {
   }
   // Pone a uno en su sitio sin animación: al cambiar de calidad o de escenario a mitad de combate.
   coloca(pos, mon) { this.quita(pos); const a = new Pokemon(this, pos, mon); this.actores[pos] = a; this.escena.add(a.grupo); a.listo = this.modelo(mon).then((g) => { if (this.actores[pos] === a) a.viste(g) }).catch(() => this.pideImagen(mon).then((t) => a.imagen(t)).catch(() => {})); return a }
-  vacia() { for (const p in this.actores) this.quita(p); this.actores = {}; for (const l in this.lados) this.lado(l, {}); this.chispas.limpia(); this.efectos.limpia(); this.sinCampo?.() }
+  vacia() { for (const p in this.actores) this.quita(p); this.actores = {}; for (const l in this.lados) this.lado(l, {}); this.chispas.limpia(); this.efectos.limpia(); this.despeja?.() }
   cierra() { this.vacia(); this.alCerrar?.(); this.escena.traverse((o) => { o.geometry?.dispose(); [].concat(o.material || []).forEach((m) => { m.map?.dispose(); m.dispose() }) }); this.pinta.dispose() }
 }

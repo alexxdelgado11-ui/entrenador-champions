@@ -14,6 +14,8 @@
 | ataques.js | A qué estilo va cada movimiento y los gestos de cada estilo. |
 | efectos.js | Partículas, rayos, marcas de golpe, picos y lo que deja cada tipo. Todo dibujado por código. |
 | movil.js, movil.css | Solo móvil: campo de hierba. |
+| pc-tarjetas.css, movil-tarjetas.css | Tarjetas de vida, ataques y avisos de clima dentro de Combates: Battle Revolution en PC, Zafiro Alfa en móvil. Solo con el 3D puesto. |
+| ambiente.js | Clima, campos y Espacio Raro en la escena. |
 | pc.js, pc.css | Solo ordenador: los dos coliseos, las cámaras y los marcos. |
 | pc-entrenadores.js | Solo ordenador: los dos entrenadores, con el aspecto del avatar del perfil (lista ASPECTO). Quien no está sale como silueta con su nombre. |
 | partida.js | Convierte una partida de «Tus partidas» en guion para el visor (`?partida=1`). |

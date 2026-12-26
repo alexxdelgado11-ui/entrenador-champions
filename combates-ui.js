@@ -1173,9 +1173,11 @@ const VistaArena = (() => {
   }
   // Pantallas, viento y trampas de cada lado, dibujados en su mitad del suelo.
   const ladoFx = (V, l) => Object.keys(V.lados[l].cond || {}).map((k) => `<i class="ar-lc ar-lc-${claseCond(k)}"></i>`).join('')
+  // De qué tipo es cada efecto: le da color e icono a su aviso.
+  const TIPO_COND = { sol: 'Fuego', lluvia: 'Agua', arena: 'Roca', nieve: 'Hielo', turbulencia: 'Volador', hierba: 'Planta', eléctrico: 'Eléctrico', psíquico: 'Psíquico', niebla: 'Hada', espacio: 'Psíquico', viento: 'Volador', reflejo: 'Lucha', pantalla: 'Psíquico', velo: 'Hielo', velosagrado: 'Normal', neblina: 'Hielo', rocas: 'Roca', púas: 'Tierra', toxipúas: 'Veneno', red: 'Bicho' }
   const chipsCond = (V, c) =>
     condiciones({ ...V, yo: c.yo }, abajoDe(c))
-      .map(([k, t, de]) => `<button type="button" data-ar="que" data-q="${e(k)}" class="ar-cond ar-cond-${claseCond(k)} ${de || ''}">${e(t)}${de ? oculto(de === 'mio' ? ' en tu lado' : ' en el lado rival') : ''}</button>`)
+      .map(([k, t, de]) => `<button type="button" data-ar="que" data-q="${e(k)}" class="ar-cond ar-cond-${claseCond(k)} ${de || ''}" style="--t:${tipoDe(TIPO_COND[k]).c}">${icoTipo(TIPO_COND[k])}<span>${e(t)}</span>${de ? oculto(de === 'mio' ? ' en tu lado' : ' en el lado rival') : ''}</button>`)
       .join('')
   const hueco = (V, c, l, k, pos, enCurso) => (!enCurso && c.fase === 'relevo' && V.lados[l].faltan?.includes(k) ? `<div class="ar-vacio-p" data-pos="${pos}" aria-hidden="true"></div>` : '')
   // Quién ganó una partida de la serie, dicho para quien mira.

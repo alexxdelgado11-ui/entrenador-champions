@@ -24,3 +24,9 @@
 .titular span{font-size:clamp(24px,2.3vw,38px)}.titular b{font-size:clamp(34px,3.7vw,62px);padding-left:4vw;font-style:italic}
 .cine:not(.pega) .titular{opacity:1;transform:none}
 .cine .ficha:not(.ver){opacity:0;transform:translateY(-14px)}.cine .texto{opacity:0;transform:translateY(20px)}.texto{transition:opacity .2s,transform .25s}.cine .campo{opacity:0}
+/* Tarjetas de cristal, como en Battle Revolution: azul el tuyo, rojo el rival */
+.fila .ficha,.rival [data-p=r1]{--m:#2f7fe0;padding:8px 18px 9px;border:2.5px solid #dcecff;border-radius:12px;background:linear-gradient(180deg,#ffffff70 0,#ffffff1f 46%,#0000 47%),linear-gradient(90deg,#2f7fe0,#0b3a9c 55%,#061f5e);filter:none;box-shadow:0 0 0 2px #04102ecc,0 6px 16px #000a}
+.rival .ficha,.rival [data-p=r1]{border-color:#ffe3e0;background:linear-gradient(180deg,#ffffff70 0,#ffffff1f 46%,#0000 47%),linear-gradient(270deg,#e23a4c,#9c0f2a 55%,#560414)}
+.fila .ficha::before{display:none}.mia .ficha,.rival .ficha{clip-path:none}.fila .ficha.activa{border-color:#ffe45c;box-shadow:0 0 0 2px #04102ecc,0 0 22px #ffd83a}
+.nom b{font-weight:800;text-transform:uppercase;-webkit-text-stroke:4px #041034;paint-order:stroke}.fila .barra{height:14px;border-radius:99px;background:#0a0f1c;box-shadow:0 0 0 2px #0a0f1c,0 0 0 3.5px #cfd9ea}.fila .barra i{border-radius:99px}.fila .nom small{color:#fff}
+.fila .marca{left:auto;right:14px;bottom:-13px;border-radius:99px;border:1.5px solid #fff}

@@ -16,7 +16,7 @@ export class Hud {
 <button class="salir" data-m="sale" aria-label="Salir del combate">${icono('sale')}</button>`
     this.vaciar()
   }
-  vaciar() { this.casa.querySelectorAll('.ficha').forEach((f) => { f.hidden = true }); $('.cronica', this.casa).innerHTML = ''; $('.campo', this.casa).hidden = true; $('.texto', this.casa).textContent = ''; this.casa.classList.remove('acabado', 'cine', 'pega') }
+  vaciar() { this.hay = {}; this.casa.querySelectorAll('.ficha').forEach((f) => { f.hidden = true }); $('.cronica', this.casa).innerHTML = ''; $('.campo', this.casa).hidden = true; $('.texto', this.casa).textContent = ''; this.casa.classList.remove('acabado', 'cine', 'pega') }
   ficha(p) { return $(`[data-p="${p}"]`, this.casa) }
   turno(t) { $('.turno', this.casa).textContent = t; const l = document.createElement('li'); l.className = 'sep'; l.textContent = t; $('.cronica', this.casa).append(l) }
   texto(t, tipo) {
@@ -39,7 +39,7 @@ export class Hud {
     $('.barra', f).setAttribute('aria-label', `Vida: ${pct} %`)
   }
   marca(pos, m, baja) { const x = $('.marca', this.ficha(pos)); x.textContent = m; x.hidden = !m; x.classList.toggle('baja', !!baja) }
-  campo(v) { const c = $('.campo', this.casa); c.hidden = !v; c.textContent = 'Campo de Hierba' }
+  campo(v) { Object.assign(this.hay ||= {}, typeof v === 'string' ? { terreno: v } : v); const N = { sol: 'Sol', lluvia: 'Lluvia', arena: 'Tormenta de arena', nieve: 'Nieve', hierba: 'Campo de Hierba', eléctrico: 'Campo Eléctrico', psíquico: 'Campo Psíquico', niebla: 'Campo de Niebla' }, c = $('.campo', this.casa), t = [this.hay.clima, this.hay.terreno].filter(Boolean); c.hidden = !t.length; c.textContent = t.map((x) => N[x]).join(' · ') }
   activo(pos) { this.casa.querySelectorAll('.ficha').forEach((f) => f.classList.toggle('activa', f.dataset.p === pos)) }
   // Anuncio del ataque. En PC se quitan las barras mientras tanto y al pegar vuelven solo las de quien recibe.
   anuncia(quien, mov, tipo) { const t = $('.titular', this.casa); t.firstChild.textContent = quien + ' usa'; t.lastChild.textContent = `¡${mov}!`; t.style.setProperty('--tipo', COLOR[tipo]); this.casa.classList.add('cine'); this.casa.querySelectorAll('.ficha').forEach((f) => f.classList.remove('ver')) }

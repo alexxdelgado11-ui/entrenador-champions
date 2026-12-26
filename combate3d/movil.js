@@ -1,4 +1,5 @@
 // Vista del móvil: campo de hierba y cámara tranquila detrás de los tuyos, como en los juegos de 3DS. Aquí no hay nada del coliseo.
+import { ambiente } from './ambiente.js'
 import { Mundo, al, lim } from './escena3d.js'
 const PUESTOS = { p0: [-1.02, 2.35, Math.PI - 0.16], p1: [1.18, 2.35, Math.PI + 0.12], r0: [-1.45, -4.5, 0.14], r1: [1.6, -4.9, -0.18] }
 
@@ -8,7 +9,7 @@ export function crear(op) {
   m.pinta.setClearColor('#8fd0ff'); escena.fog = new T.Fog('#bfe4f7', 26, 90)
   m.sol.color.set('#fff3d8'); m.sol.intensity = 2.7; m.sol.position.set(-6, 11, 5); m.cielo.color.set('#dff1ff'); m.cielo.groundColor.set('#7fae5a'); m.cielo.intensity = 1.75
   // Cielo
-  const cielo = new T.Mesh(new T.SphereGeometry(150, 20, 12), new T.MeshBasicMaterial({ side: T.BackSide, fog: false, map: m.lienzo(8, 256, (g) => { const r = g.createLinearGradient(0, 0, 0, 256); r.addColorStop(0, '#2f8fe8'); r.addColorStop(0.38, '#7cc6fb'); r.addColorStop(0.5, '#e2f5ff'); r.addColorStop(1, '#bfe4f7'); g.fillStyle = r; g.fillRect(0, 0, 8, 256) }) })); escena.add(cielo)
+  const cielo = new T.Mesh(new T.SphereGeometry(150, 20, 12), new T.MeshBasicMaterial({ side: T.BackSide, fog: false, map: m.lienzo(8, 256, (g) => { const r = g.createLinearGradient(0, 0, 0, 256); r.addColorStop(0, '#2f8fe8'); r.addColorStop(0.38, '#7cc6fb'); r.addColorStop(0.5, '#e2f5ff'); r.addColorStop(1, '#bfe4f7'); g.fillStyle = r; g.fillRect(0, 0, 8, 256) }) })); escena.add(cielo); m.fondo = cielo.material
   // Suelo pintado aquí mismo: no se descarga ninguna textura.
   const hierba = m.lienzo(512, 512, (g) => {
     g.fillStyle = '#69b445'; g.fillRect(0, 0, 512, 512)
@@ -39,7 +40,7 @@ export function crear(op) {
   const nube = m.lienzo(128, 64, (g) => { for (const [x, y, r] of [[40, 40, 22], [64, 30, 27], [90, 40, 21], [64, 46, 20]]) { const d = g.createRadialGradient(x, y, 2, x, y, r); d.addColorStop(0, '#fff'); d.addColorStop(0.7, '#ffffffd0'); d.addColorStop(1, '#fff0'); g.fillStyle = d; g.fillRect(0, 0, 128, 64) } })
   const nubes = [[-26, 25, 24], [14, 31, 30], [34, 22, 20], [-6, 38, 26]].map(([x, y, e]) => { const s = new T.Sprite(new T.SpriteMaterial({ map: nube, fog: false, depthWrite: false })); s.position.set(x, y, -80); s.scale.set(e, e / 2, 1); escena.add(s); return s })
   m.adornos.push((dt, t) => { agua.offset.y = t * 0.55; nubes.forEach((n, i) => { n.position.x += dt * 0.0003 * (1 + i * 0.3) }) })
-  m.hierba = () => matas.scale.set(1, 1.7, 1); m.sinCampo = () => matas.scale.set(1, 1, 1)
+  m.radioSuelo = 16; m.sitioSol = [-7, 13, -40]; ambiente(m)
 
   // ---- Cámara: casi fija. Acompaña un poco al que actúa, se acerca al golpe y vuelve. Nunca gira ni corta ----
   const base = new T.Vector3(), mira = new T.Vector3(), ojo = new T.Vector3(), blanco = new T.Vector3(); let foco = null, cerca = 0, hacia = 0, rap = 4, desde = 0, dura = 9

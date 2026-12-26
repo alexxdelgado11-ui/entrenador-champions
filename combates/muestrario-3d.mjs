@@ -1,5 +1,5 @@
 // Muestrario de ataques en 3D: pone a cuatro Pokémon, avanza el tiempo a mano y hace fotos en momentos fijos. No depende de lo rápido que vaya la máquina.
-// CHROMIUM=ruta node muestrario-3d.mjs movil|pc carpeta [calidad=media] caso caso…   caso: p0,p1,r0,r1:quien>a:movimiento   (ej. Garchomp,Sneasler,Snorlax,Pikachu:p0>r0:dragonclaw)
+// CHROMIUM=ruta node muestrario-3d.mjs movil|pc carpeta [calidad=media] caso caso…   caso: p0,p1,r0,r1:quien>a:movimiento   y al final, si se quiere, :clima=lluvia+terreno=hierba+espacio   (ej. Garchomp,Sneasler,Snorlax,Pikachu:p0>r0:dragonclaw)
 import { chromium } from 'playwright-core'
 import { fileURLToPath } from 'node:url'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -15,17 +15,17 @@ await p.evaluate(async ([pc, calidad, W, H]) => {
   const m = V.crear({ T, lienzo: c, reloj, calidad, fichas, modelo, imagen: () => Promise.reject(), escenario: 'neon', quieto: false }); m.sube = pc ? 0.1 : 0.075; m.mide(W, H); m.plano('general')
   const pinta = m.dibuja, nada = () => {}, espera = () => new Promise((ok) => setTimeout(ok, 0))
   window.L = {
-    async pon(l) { m.vacia(); await Promise.all(['p0', 'p1', 'r0', 'r1'].map((q, i) => l[i] && m.coloca(q, l[i]).listo)); m.plano('general'); await this.anda(1500) },
+    async pon(l, campo) { m.vacia(); m.clima(null); for (const x of campo.split('+')) { const [q, v] = x.split('='); if (q) m[q](v || true) } await Promise.all(['p0', 'p1', 'r0', 'r1'].map((q, i) => l[i] && m.coloca(q, l[i]).listo)); m.plano('general'); await this.anda(1500) },
     async anda(ms) { m.dibuja = nada; for (let t = 0; t < ms; t += 20) { m.cuadro(Math.min(20, ms - t)); await espera() } },
     foto() { if (pinta) m.dibuja = pinta; else delete m.dibuja; m.cuadro(1); return c.toDataURL('image/jpeg', 0.85) },
-    empieza(de, a, mv) { this.fin = false; const o = { tipo: mv.tipo, clase: mv.clase, id: mv.id }; if (pc) m.mirada(de); const va = async () => { await reloj.espera(pc ? 380 : 100); if (mv.id === 'cae') return m.cae(de); return mv.clase === 'estado' ? m.apoyo(de, a, o) : m.ataca(de, a, o, () => {}) }; va().then(() => { this.fin = true }) },
+    empieza(de, a, mv) { this.fin = false; const o = { tipo: mv.tipo, clase: mv.clase, id: mv.id }; if (pc && mv.id !== 'quieto') m.mirada(de); const va = async () => { await reloj.espera(pc ? 380 : 100); if (mv.id === 'cae') return m.cae(de); if (mv.id === 'quieto') return; return mv.clase === 'estado' ? m.apoyo(de, a, o) : m.ataca(de, a, o, () => {}) }; va().then(() => { this.fin = true }) },
   }
 }, [pc, calidad, W, H])
 for (const caso of resto) {
-  const [equipo, quien, mov] = caso.split(':'), [de, a] = quien.split('>'), l = equipo.split(','), mv = movs[mov] || { id: mov, tipo: 'Normal', clase: 'físico' }, T = (process.env.T || (pc ? '300,650,900,1080,1200,1330,1600,2100' : '300,480,700,850,980,1100,1350,1900')).split(',').map(Number)
-  await p.evaluate((l) => L.pon(l), l); await p.evaluate(([d, a, m]) => L.empieza(d, a, m), [de, (a || '').split('+').filter(Boolean), mv]); const F = []; let t = 0
+  const [equipo, quien, mov, campo = ''] = caso.split(':'), [de, a] = quien.split('>'), l = equipo.split(','), mv = movs[mov] || { id: mov, tipo: 'Normal', clase: 'físico' }, T = (process.env.T || (pc ? '300,650,900,1080,1200,1330,1600,2100' : '300,480,700,850,980,1100,1350,1900')).split(',').map(Number)
+  await p.evaluate(([l, c]) => L.pon(l, c), [l, campo]); await p.evaluate(([d, a, m]) => L.empieza(d, a, m), [de, (a || '').split('+').filter(Boolean), mv]); const F = []; let t = 0
   for (const x of T) { F.push(await p.evaluate(async (d) => { await L.anda(d); return L.foto() }, x - t)); t = x }
-  const q = await nav.newPage({ viewport: { width: W * (pc ? Math.min(4, T.length) : 8) * (pc ? 1 : 0.6), height: 100 } }); await q.setContent(`<body style="margin:0;background:#111;color:#fff;font:14px sans-serif"><div>${caso}</div><div style="display:grid;grid-template-columns:repeat(${pc ? Math.min(4, T.length) : 8},1fr);gap:2px">${F.map((x, i) => `<div style="position:relative"><img src="${x}" style="width:100%;display:block"><b style="position:absolute;left:4px;top:4px">${T[i]}</b></div>`).join('')}</div>`)
-  await q.screenshot({ path: `${carpeta}/${vista}-${mov}-${l[+de[1] + (de[0] === 'r' ? 2 : 0)]}.jpg`, fullPage: true, type: 'jpeg', quality: 82 }); await q.close()
+  const q = await nav.newPage({ viewport: { width: W * Math.min(pc ? 4 : 8, T.length) * (pc ? 1 : 0.6), height: 100 } }); await q.setContent(`<body style="margin:0;background:#111;color:#fff;font:14px sans-serif"><div>${caso}</div><div style="display:grid;grid-template-columns:repeat(${pc ? Math.min(4, T.length) : Math.min(8, T.length)},1fr);gap:2px">${F.map((x, i) => `<div style="position:relative"><img src="${x}" style="width:100%;display:block"><b style="position:absolute;left:4px;top:4px">${T[i]}</b></div>`).join('')}</div>`)
+  await q.screenshot({ path: `${carpeta}/${vista}-${campo.replace(/\W+/g, '') + mov}-${l[+de[1] + (de[0] === 'r' ? 2 : 0)]}.jpg`, fullPage: true, type: 'jpeg', quality: 82 }); await q.close()
 }
 console.log(vista, resto.length, 'casos, fallos', fallos); await nav.close(); if (fallos) process.exitCode = 1

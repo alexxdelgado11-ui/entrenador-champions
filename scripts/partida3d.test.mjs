@@ -16,3 +16,4 @@ test('todas las partidas de prueba dan un guion que se puede reproducir',()=>{
   assert.equal(g.TURNOS.flatMap(t=>t.pasos).filter(x=>x.k==='cae').length,p.ev.filter(e=>e.q==='k').length)}
 });
 test('un registro sin ataques no se ofrece',()=>{const p=partida(ctx,{semilla:3});p.ev=p.ev.filter(e=>e.q==='e');assert.equal(guion(p,J),null)});
+test('el clima y los campos leídos salen en el guion y se quitan al acabar',()=>{const p=partida(ctx,{semilla:3});p.ev=[...p.ev.filter(e=>e.q!=='c'),{t:1,q:'c',v:'Rain'},{t:1,q:'c',v:'Grassy'},{t:2,q:'c',v:'Rain',f:1},{t:2,q:'c',v:'Sand',f:1}].sort((a,b)=>a.t-b.t);const c=guion(p,J).TURNOS.flatMap(t=>t.pasos).filter(x=>x.k==='campo').map(x=>x.v);assert.deepEqual(c,[{clima:'lluvia'},{terreno:'hierba'},{clima:null}])});

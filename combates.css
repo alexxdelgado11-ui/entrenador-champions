@@ -3277,6 +3277,11 @@ html.ar-inmersivo main {
   background: #120a29d1;
   border: 1.5px solid #ffffff40;
 }
+#arena .ar-cond > .ar-ti {
+  display: inline-block;
+  vertical-align: -3px;
+  margin-right: 5px;
+}
 #arena .ar-cond::after {
   content: '';
   position: absolute;

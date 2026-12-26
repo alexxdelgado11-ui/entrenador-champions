@@ -16,7 +16,7 @@ const guarda = { leer: () => { try { return localStorage.getItem(CLAVE) } catch 
 export async function crear(op) {
   const c0 = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: !op.fuerza })
   if (!c0) throw new Error('Sin WebGL'); c0.getExtension('WEBGL_lose_context')?.loseContext()
-  if (!document.querySelector('link[data-c3]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = BASE + 'puente.css'; l.dataset.c3 = 1; document.head.append(l) }
+  if (!document.querySelector('link[data-c3]')) for (const f of ['puente.css', PC ? 'pc-tarjetas.css' : 'movil-tarjetas.css']) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = BASE + f; l.dataset.c3 = 1; document.head.append(l) }
   const [T, V, modelos] = await Promise.all([import('./motor/three.js'), import(PC ? './pc.js' : './movil.js'), fetch(BASE + 'modelos/modelos.json', { cache: 'no-cache' }).then((r) => r.json())])
   const crudos = new Map(), fichas = {}, ruta = (id) => `${BASE}modelos/${modelos[id].archivo}?v=${modelos[id].v}`
   // Cada modelo se pide una vez. Si falla la red, se puede volver a pedir.
@@ -40,7 +40,7 @@ export async function crear(op) {
       if (yo !== bucle) return
       requestAnimationFrame(paso)
       const dt = t - antes; antes = t
-      if (PC) grande(esc.isConnected && !!esc.closest('.ar-juego'))
+      grande(esc.isConnected && !!esc.closest('.ar-juego'))
       if (document.hidden || !esc.isConnected) return
       const w = esc.clientWidth, h = esc.clientHeight; if (!w || !h) return
       if (w !== m.w || h !== m.h) m.mide(w, h)
@@ -50,8 +50,8 @@ export async function crear(op) {
     }
     requestAnimationFrame(paso)
   }
-  // En el ordenador el combate ocupa toda la ventana mientras se ve en 3D.
-  const grande = (si) => document.documentElement.classList.toggle('ar-grande', si)
+  // En el ordenador el combate ocupa toda la ventana mientras se ve en 3D. En el móvil, la clase pone las tarjetas y los ataques como en Zafiro Alfa.
+  const grande = (si) => document.documentElement.classList.toggle(PC ? 'ar-grande' : 'ar-zafiro', si)
   function desmonta() { grande(false); bucle++; reloj?.rompe(); if (m) try { m.cierra() } catch {} m = null; lienzo?.remove(); cine?.remove(); esc?.classList.remove('ar-3d', 'ar-3d-pc', 'ar-3d-movil', 'ar-cine', 'ar-pega'); esc = null; pend.clear() }
   function apaga(texto) { const e = esc; desmonta(); if (texto) op.avisa(texto); op.alApagar(e) }
   // Si no llega a unos 35 fotogramas por segundo baja un escalón; si ni en baja llega a 16, vuelve al 2D.
@@ -94,7 +94,7 @@ export async function crear(op) {
       const vol = x.vol || []
       a.grupo.visible = !(vol.includes('oculto') || vol.includes('comandando')); a.sufre = CHISPA[x.estado]; muneco(a, vol.includes('sustituto'))
     }
-    m.terreno(S.terreno?.nombre)
+    m.terreno(S.terreno?.nombre); m.clima(S.clima?.nombre); m.espacio(!!S.espacio)
     PUESTOS.forEach((p) => coloca(sitio(p)))
   }
   // Sustituto: un muñeco verde ocupa su sitio.
