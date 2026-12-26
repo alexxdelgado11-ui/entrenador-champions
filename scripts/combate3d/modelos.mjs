@@ -169,7 +169,7 @@ const P = JSON.parse(lee('juego/imagenes.js').match(/window\.IMG=(\{.*\})/s)[1])
 const FLOTAN = new Set([...lee('combates-campo.js').match(/FLOTAN = new Set\(([\s\S]*?)\.split/)[1].matchAll(/'([^']*)'/g)].flatMap((m) => m[1].trim().split(' ')))
 // Dónde puede estar cada forma en la fuente. Si no está, no se inventa: se ve en 2D y queda en pendientes.
 function caminos(n) {
-  if (PROPIOS && !VIEJOS.has(n) && existsSync(PROPIOS + '/' + ficha(n) + '.glb')) return ['propio/' + n]
+  if (PROPIOS && (!VIEJOS.has(n) || process.argv.includes('--todos')) && existsSync(PROPIOS + '/' + ficha(n) + '.glb')) return ['propio/' + n]
   if (process.argv.includes('--switch') && P[n][1] < 1100) return [enSwitch(P[n][1])].filter(Boolean)
   if (SIN_MODELO.has(n)) return []
   if (FUENTES[n]) return [FUENTES[n]]

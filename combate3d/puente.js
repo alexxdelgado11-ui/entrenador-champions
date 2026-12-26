@@ -23,11 +23,12 @@ export async function crear(op) {
   if (!c0) throw new Error('Sin WebGL'); c0.getExtension('WEBGL_lose_context')?.loseContext()
   const hoja = (f) => document.querySelector(`link[data-c3="${f}"]`) || new Promise((ok) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = BASE + f; l.dataset.c3 = f; l.onload = l.onerror = ok; document.head.append(l) })
   const campos = {}, prepara = async (e) => { const x = ESTILOS[e]; if (!campos[e]) campos[e] = (await Promise.all([import(x.js), hoja('puente.css'), ...x.css.map(hoja)]))[0] }
-  const [T, personas, modelos] = await Promise.all([import('./motor/three.js'), fetch(BASE + 'personas/personas.json', { cache: 'no-cache' }).then((r) => r.json()).catch(() => ({})), fetch(BASE + 'modelos/modelos.json', { cache: 'no-cache' }).then((r) => r.json())])
-  const crudos = new Map(), fichas = {}, ruta = (id) => `${BASE}modelos/${modelos[id].archivo}?v=${modelos[id].v}`
+  const [T, tresDS, personas, modelos] = await Promise.all([import('./motor/three.js'), fetch(BASE + 'modelos3ds/modelos.json', { cache: 'no-cache' }).then((r) => r.json()).catch(() => ({})), fetch(BASE + 'personas/personas.json', { cache: 'no-cache' }).then((r) => r.json()).catch(() => ({})), fetch(BASE + 'modelos/modelos.json', { cache: 'no-cache' }).then((r) => r.json())])
+  // En Zafiro Alfa, quien tiene modelo de 3DS sale con él; los demás, y todos en Battle Revolution, con el de siempre.
+  const suyo = (id) => (estilo === 'zafiro' && tresDS[id] ? { ...tresDS[id], sitio: 'modelos3ds/' } : modelos[id] && { ...modelos[id], sitio: 'modelos/' }), crudos = new Map(), fichas = {}, ruta = (id) => { const x = suyo(id); return `${BASE}${x.sitio}${x.archivo}?v=${x.v}` }
   // Cada modelo se pide una vez. Si falla la red, se puede volver a pedir.
-  const bytes = (id) => { if (!modelos[id]) return Promise.reject(new Error('Sin modelo: ' + id)); if (!crudos.has(id)) crudos.set(id, pide(ruta(id)).catch((e) => { crudos.delete(id); throw e })); return crudos.get(id) }
-  const modelo = async (id) => { const n = id.replace('*', ''), b = await bytes(n), l = new T.GLTFLoader(); l.setMeshoptDecoder(T.MeshoptDecoder); const g = await l.parseAsync(b.slice(0), ''); if (n !== id) await brilla(g, modelos[n].raro, await pide(`${BASE}modelos/${modelos[n].raro.archivo}?v=${modelos[n].raro.v}`)).catch((e) => console.warn('Sin variocolor', n, e)); return g }
+  const bytes = (id) => { if (!modelos[id]) return Promise.reject(new Error('Sin modelo: ' + id)); const k = ruta(id); if (!crudos.has(k)) crudos.set(k, pide(k).catch((e) => { crudos.delete(k); throw e })); return crudos.get(k) }
+  const modelo = async (id) => { const n = id.replace('*', ''), x = suyo(n), b = await bytes(n), l = new T.GLTFLoader(); l.setMeshoptDecoder(T.MeshoptDecoder); const g = await l.parseAsync(b.slice(0), ''); if (n !== id) await brilla(g, x.raro, await pide(`${BASE}${x.sitio}${x.raro.archivo}?v=${x.raro.v}`)).catch((e) => console.warn('Sin variocolor', n, e)); return g }
   const persona = async (a) => { if (!/^[a-z0-9-]+$/.test(a || '')) throw 0; const l = new T.GLTFLoader(); l.setMeshoptDecoder(T.MeshoptDecoder); const v = personas[a], g = await l.parseAsync((await pide(v ? `${BASE}personas/${a}.glb?v=${v}` : `${BASE}entrenadores/${a}.glb?v=2`)).slice(0), ''); g.real = !!v; return g }
   const imagen = (id) => new Promise((ok, mal) => { const brillo = id.endsWith('*'); id = id.replace('*', ''); const n = op.imagenes[id]?.[1] || op.imagenes[id?.split('-')[0]]?.[1]; if (!n) return mal(); const l = new T.TextureLoader(); l.setCrossOrigin('anonymous'); l.load(`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/${brillo ? 'shiny/' : ''}${n}.png`, (t) => { t.colorSpace = T.SRGBColorSpace; ok(t) }, undefined, mal) })
 
@@ -102,8 +103,8 @@ export async function crear(op) {
     quien ||= ultimo?.[3]; ultimo = [S, c, lista, quien]
     for (const f in quien) { m.lado(f, S.lados[quien[f].l].cond || {}); m.entrenadores?.viste(f, quien[f].avatar, quien[f].nombre) }
     for (const [pos, x] of lista) {
-      const base = x && (modelos[x.especieId] || op.imagenes[x.especieId] ? x.especieId : modelos[x.nombre] || op.imagenes[x.nombre] ? x.nombre : x.especieId), id = x?.brillo && modelos[base]?.raro ? base + '*' : base, k = x ? id + '|' + x.i : ''
-      if (x) fichas[id] = { ...modelos[base], alto: x.altura || 1.5 }
+      const base = x && (modelos[x.especieId] || op.imagenes[x.especieId] ? x.especieId : modelos[x.nombre] || op.imagenes[x.nombre] ? x.nombre : x.especieId), id = x?.brillo && suyo(base)?.raro ? base + '*' : base, k = x ? id + '|' + x.i : ''
+      if (x) fichas[id] = { ...suyo(base), alto: x.altura || 1.5 }
       if ((claves[pos] || '') !== k) {
         const mismo = x && claves[pos]?.endsWith('|' + x.i); claves[pos] = k
         if (!x) m.quita(pos)
@@ -169,11 +170,12 @@ export async function crear(op) {
     asienta() { if (!m) return; sinCine(); const r = reloj; r.salta = true; vuelta = Promise.resolve(); setTimeout(() => { if (r === reloj && m) { r.salta = false; m.asienta() } }, 60) },
     fin(gana) { if (m) { m.emocion.value = 3; m.entrenadores?.fin(gana); for (const p of PUESTOS) if (m.actores[p]) m.actores[p].haz(p[0] === gana ? 'alza' : 'caido', 4) } },
     // Descarga en segundo plano: primero los del campo, luego el resto de los doce. Nunca bloquea nada.
-    async precarga(campo, resto) {
-      const l = [...new Set([...campo, ...resto])].filter((id) => modelos[id] && !crudos.has(id))
+    async precarga(campo, resto, cual) {
+      if (!m && ESTILOS[cual]) estilo = cual // aún no se ha abierto: se bajan los del juego elegido
+      const l = [...new Set([...campo, ...resto])].filter((id) => modelos[id] && !crudos.has(ruta(id)))
       for (let i = 0; i < l.length; i += 3) await Promise.allSettled(l.slice(i, i + 3).map(bytes))
-      if (crudos.size > 40) for (const k of [...crudos.keys()].slice(0, crudos.size - 24)) if (!campo.includes(k)) crudos.delete(k)
-      recorta(LIMITE, [...crudos.keys()].map(ruta)).catch(() => {})
+      const quedan = new Set(campo.filter((id) => modelos[id]).map(ruta)); if (crudos.size > 40) for (const k of [...crudos.keys()].slice(0, crudos.size - 24)) if (!quedan.has(k)) crudos.delete(k)
+      recorta(LIMITE, [...crudos.keys()]).catch(() => {})
     },
   }
 }

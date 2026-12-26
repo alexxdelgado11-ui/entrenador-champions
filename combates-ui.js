@@ -162,7 +162,7 @@ const VistaArena = (() => {
   function precargar3(c) {
     if (!es3() || !c?.lados) return
     const id = (x) => x.especieId || x.nombre
-    cargar3().then(() => D3?.precarga(c.lados.flatMap((l) => (l.campo || []).map((n) => l.equipo[n]).filter(Boolean).map(id)), c.lados.flatMap((l) => l.equipo.map(id))))
+    cargar3().then(() => D3?.precarga(c.lados.flatMap((l) => (l.campo || []).map((n) => l.equipo[n]).filter(Boolean).map(id)), c.lados.flatMap((l) => l.equipo.map(id)), pref.vista))
   }
 
   // ---------- Tipos, colores e iconos ----------
