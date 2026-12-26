@@ -797,7 +797,16 @@ function comenzar(g, ahora) {
   g.fin = ahora + g.reglas.duracion * 1000
   abrir(g, 'seleccion', ahora)
 }
+// Lo que se tarda en ver el turno que se acaba de resolver, a ritmo tranquilo: se suma al reloj para que nadie pierda tiempo de decidir por mirar.
+export function paraVer(pasos = []) {
+  let ms = 0
+  for (const p of pasos) ms += p.k === 'usa' && p.t ? 5500 : p.mega ? 5500 : p.k === 'entra' ? 3000 : p.k === 'cae' ? 4000 : p.t ? 1500 : 0
+  return Math.min(75000, ms)
+}
 function abrir(g, fase, ahora) {
+  const ver = fase === 'seleccion' ? 0 : paraVer(g.pasos)
+  g.fin += ver
+  ahora += ver
   g.version++
   g.fase = fase
   g.limite = Math.min(g.fin, ahora + 1000 * (fase === 'seleccion' ? g.reglas.seleccion : g.reglas.turno))
@@ -1055,16 +1064,18 @@ function pasosPara(g, yo) {
     p.t = limpiar(p.t)
     if (propio && r !== undefined) p.i = r
     if (propio && ps !== undefined) p.ps = ps
-    if (x) p.x = propio ? x.propio : x.visto
+    if (x) p.x = propio ? { ...x.propio, ...(p.k === 'entra' || p.k === 'revela' ? { dis: p.k === 'entra' && r !== undefined ? comoSeVe(x.visto) : null } : {}) } : x.visto
     return p
   })
 }
 // Quién se ve en cada puesto. Con Ilusión, el rival ve el disfraz, aunque el imitado también esté en el campo.
+// «dis»: con qué aspecto se dibuja en el campo de su dueño, que en la placa sigue viendo quién es de verdad.
+const comoSeVe = (x) => x && { especieId: x.especieId, altura: x.altura, brillo: !!x.brillo }
 const ocupantes = (s, propio) =>
   s.campo.map((n) => {
     if (n === null) return null
     const x = s.equipo[n]
-    return propio ? { i: n, ...visible(x), ps: x.ps } : { i: n, ...visible(x), ...s.disfraz?.[n] }
+    return propio ? { i: n, ...visible(x), ps: x.ps, ...(s.disfraz?.[n] ? { dis: comoSeVe(s.disfraz[n]) } : {}) } : { i: n, ...visible(x), ...s.disfraz?.[n] }
   })
 function antesPara(g, yo) {
   if (!g.antes) return null

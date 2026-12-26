@@ -127,7 +127,9 @@ test('prioridad, protección, clima, campo, inmunidad, megaevolución y tiempos'
   assert(g.log.includes('Charizard es inmune'))
   assert(g.log.includes('Venusaur se protege'))
   decidir(g, 0, g.version, [{ mov: 1 }, { mov: 1 }], 4)
-  assert(reloj(g, 40000))
+  // El tiempo para decidir se cuenta desde que se ha podido ver el turno.
+  assert(g.limite > 4 + 30000 && !reloj(g, 4 + 30000))
+  assert(reloj(g, g.limite))
   assert.equal(g.ganador, 0)
 })
 test('estados, efectos extra, cambios de estadísticas, Ditto y relevo', () => {

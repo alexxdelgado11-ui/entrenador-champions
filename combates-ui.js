@@ -76,14 +76,22 @@ const VistaArena = (() => {
   // ---------- Preferencias guardadas en este navegador ----------
   const AJ = 'ec-combates-ajustes'
   const menosMovimiento = matchMedia('(prefers-reduced-motion: reduce)')
+  // Ritmo del turno: [nombre, velocidad de los movimientos, cuánto se alargan las pausas para leer].
+  const RITMOS = { lenta: ['Tranquilo', 0.72, 2], normal: ['Normal', 0.95, 1.35], rapida: ['Rápido', 1.8, 1], no: ['Sin animación', 1, 1.5] }
+  // Con las animaciones del aparato apagadas, el combate se mueve pero la cámara no tiembla ni vuela, hasta que se elija un ritmo a mano.
+  const enCalma = () => menosMovimiento.matches && !pref.animE
   const pref = (() => {
     let p = {}
     try {
       p = JSON.parse(localStorage.getItem(AJ)) || {}
     } catch {}
     return {
-      anim: ['normal', 'rapida', 'no'].includes(p.anim) ? p.anim : menosMovimiento.matches ? 'no' : 'normal',
-      sonido: !!p.sonido,
+      // El combate se mueve siempre, salvo que se elija «Sin animación» aquí. Antes, quien tenía apagadas las animaciones de Windows veía el combate parado
+      // y se le guardaba «no» sin haberlo elegido: animE dice que la elección es suya.
+      anim: p.animE && RITMOS[p.anim] ? p.anim : p.anim === 'rapida' ? 'rapida' : p.anim === 'no' && !menosMovimiento.matches ? 'no' : 'lenta',
+      animE: !!p.animE,
+      musica: p.musica !== false,
+      efectos: p.efectos !== false,
       escenario: p.escenario || 'auto',
       velRep: [0.5, 1, 2, 4].includes(p.velRep) ? p.velRep : 1,
       // Cómo se ve el combate. Quien ya tenía puesto el 3D sigue con el que veía en su aparato.
@@ -103,7 +111,7 @@ const VistaArena = (() => {
   const en3 = (esc) => !!esc && !!D3?.viva(esc)
   const cargar3 = () =>
     (pide3 ||= import('./combate3d/puente.js')
-      .then((m) => m.crear({ ...window.PRUEBA3D, imagenes: IMG.p, avisa: avisar, alApagar: apagado3, aligera: aligerar3 }))
+      .then((m) => m.crear({ ...window.PRUEBA3D, quieto: () => pref.anim === 'no', calma: enCalma, suena: (k, mon) => (sonar(k), ['sale', 'mega', 'ilusion', 'copia'].includes(k) ? gritar(mon) : k === 'cae' && gritar(mon, { grave: 0.72, vol: 0.24 })), imagenes: IMG.p, avisa: avisar, alApagar: apagado3, aligera: aligerar3 }))
       .then((d) => ((D3 = d), window.PRUEBA3D && (window.PRUEBA3D.puente = d), d))
       .catch((err) => {
         console.error(err)
@@ -133,6 +141,7 @@ const VistaArena = (() => {
     guardarPref()
     marcar3()
     if (!escViva?.isConnected) return
+    ponerMusica(escViva)
     if (!es3()) return D3?.apaga()
     avisar('Preparando el 3D…')
     precargar3(vistaActual())
@@ -157,7 +166,7 @@ const VistaArena = (() => {
     if (c) estado3(esc, repro?.V || estadoFinal(c), c, false)
     marcarCampo()
   }
-  const estado3 = (esc, V, c, vivo) => D3.estado(esc, V, c, filas(c).flatMap(([l, f]) => [0, 1].map((k) => [f + k, ocupante(V, l, k)])), vivo, Object.fromEntries(filas(c).map(([l, f]) => [f, { l, avatar: c.jugadores[l].avatar, nombre: nombreAv(c.jugadores[l].avatar || 'red') }])))
+  const estado3 = (esc, V, c, vivo) => D3.estado(esc, V, c, filas(c).flatMap(([l, f]) => [0, 1].map((k) => [f + k, disfrazado(ocupante(V, l, k))])), vivo, Object.fromEntries(filas(c).map(([l, f]) => [f, { l, avatar: c.jugadores[l].avatar, nombre: nombreAv(c.jugadores[l].avatar || 'red') }])))
   // Los doce del combate se van bajando mientras se eligen los cuatro. Primero, los que están en el campo.
   function precargar3(c) {
     if (!es3() || !c?.lados) return
@@ -369,43 +378,26 @@ const VistaArena = (() => {
     true,
   )
 
-  // ---------- Sonidos sintetizados (desactivados por ahora) ----------
-  // Todo el código está listo, pero no suena nada. Para volver a usarlos: pon SONIDOS = true y añade
-  // de nuevo el selector «Sonido» en ajustesCombate() (guarda pref.sonido como antes).
-  const SONIDOS = false
-  let audio
-  function sonar(tipo) {
-    if (!SONIDOS || !pref.sonido) return
-    try {
-      audio ||= new AudioContext()
-      const t = audio.currentTime
-      const nota = (f, ini, dur, forma = 'triangle', vol = 0.12, fin = f) => {
-        const o = audio.createOscillator(),
-          g = audio.createGain()
-        o.type = forma
-        o.frequency.setValueAtTime(f, t + ini)
-        o.frequency.exponentialRampToValueAtTime(Math.max(30, fin), t + ini + dur)
-        g.gain.setValueAtTime(vol, t + ini)
-        g.gain.exponentialRampToValueAtTime(0.001, t + ini + dur)
-        o.connect(g).connect(audio.destination)
-        o.start(t + ini)
-        o.stop(t + ini + dur + 0.02)
-      }
-      const S = {
-        clic: () => nota(660, 0, 0.06, 'square', 0.05),
-        entra: () => (nota(330, 0, 0.12), nota(660, 0.1, 0.18)),
-        golpe: () => nota(180, 0, 0.18, 'sawtooth', 0.12, 60),
-        critico: () => (nota(240, 0, 0.12, 'square', 0.12, 80), nota(120, 0.1, 0.25, 'sawtooth', 0.12, 40)),
-        cae: () => nota(440, 0, 0.6, 'triangle', 0.12, 70),
-        escudo: () => nota(880, 0, 0.25, 'sine', 0.08, 1200),
-        cura: () => (nota(523, 0, 0.15, 'sine', 0.08), nota(784, 0.12, 0.2, 'sine', 0.08)),
-        forma: () => [392, 523, 659, 784].forEach((f, i) => nota(f, i * 0.07, 0.2, 'sine', 0.08)),
-        victoria: () => [523, 659, 784, 1046].forEach((f, i) => nota(f, i * 0.13, 0.3, 'triangle', 0.1)),
-        derrota: () => [392, 330, 262].forEach((f, i) => nota(f, i * 0.18, 0.35, 'triangle', 0.1)),
-      }
-      S[tipo]?.()
-    } catch {}
+  // ---------- Música y sonidos ----------
+  // Todo está en combate3d/musica.js y no se descarga hasta que hay un combate en pantalla. Sirve igual para el 2D y para el 3D.
+  let SON = null
+  const conSonido = () =>
+    (SON ||= import('./combate3d/musica.js?v=1')
+      .then((m) => m.crear(() => ({ musica: pref.musica, efectos: pref.efectos })))
+      .catch(() => ({ despierta() {}, ajusta() {}, pon() {}, tension() {}, fx() {}, grito() {}, fin() {} })))
+  const sonar = (tipo, x) => void (SON && pref.efectos && SON.then((s) => s.fx(tipo, x)))
+  const gritar = (n, o) => void (SON && SON.then((s) => s.grito(n, o)))
+  // El navegador no deja sonar nada hasta que se toca la página.
+  addEventListener('pointerdown', () => SON?.then((s) => s.despierta()), { passive: true })
+  addEventListener('keydown', () => SON?.then((s) => s.despierta()))
+  let temaPuesto = null
+  function ponerMusica(esc) {
+    const cual = esc && !$('.ar-final.ver', esc) ? (pref.vista === 'revolution' ? 'revolution' : 'zafiro') : null
+    if (cual === temaPuesto) return
+    temaPuesto = cual
+    if (cual || SON) conSonido().then((s) => (s.pon(cual), cual && s.despierta()))
   }
+  const botonSon = () => local('son', pref.musica || pref.efectos ? '♪' : '♪̸', `class="ar-b-3d ar-b-son" aria-pressed="${pref.musica || pref.efectos}" aria-label="Música y sonidos" title="Música y sonidos"`)
   // ---------- Entrenadores ----------
   // Imágenes de Pokémon Showdown. Si una no carga, sale una silueta propia: nunca un hueco roto.
   const RESERVA_AV =
@@ -1117,7 +1109,10 @@ const VistaArena = (() => {
     return `ar-puesto ${x.mega || x.transformado ? 'ar-transformado' : ''} ${vol.includes('sustituto') ? 'ar-con-sustituto' : ''} ${vol.includes('oculto') || vol.includes('comandando') ? 'ar-oculto' : ''} ${x.estado ? 'ar-est-' + x.estado.normalize('NFD').replace(/[^a-z]/gi, '') : ''}`
   }
   // El punto de apoyo es el suelo: CampoArena coloca el dibujo encima, con sus sombras.
+  // Tu Zoroark se dibuja con su disfraz hasta que se rompe la ilusión; en la placa sigues viendo quién es.
+  const disfrazado = (x) => (x?.dis ? { ...x, ...x.dis } : x)
   function puesto(x, l, k, pos, vista) {
+    x = disfrazado(x)
     const lista = fotos(x, vista === 'espalda'),
       m = lista[0]?.match(/\/(ani|ani-back)\/([^/]+)\.gif/),
       probada = buenas.get(lista[0]) // la que ya se ha descargado y medido
@@ -1272,6 +1267,39 @@ const VistaArena = (() => {
     <div class="ar-cartel">${cartelFinal(c, enCurso)}</div>
     </div>`
   }
+  // Cuánto tarda la barra en recorrer esos puntos (ms reales): un golpe pequeño se ve y uno grande no se hace eterno.
+  const barraMs = (pct) => (pct ? (520 + 15 * Math.min(100, pct)) / Math.max(0.5, RITMOS[pref.anim][1]) : 0)
+  function moverVida(b, ps, x, despacio) {
+    const v = x.vida ?? 0,
+      pv = x.stats ? x.ps : v,
+      [i, u] = b.children,
+      q = b._v
+    if (q && q.v === v && q.pv === pv && (despacio || !q.anda)) return
+    const v0 = q ? q.va : +(/[\d.]+/.exec(i.style.transform)?.[0] ?? 1) * 100,
+      pv0 = q ? q.pva : parseInt(ps.textContent)
+    const n = (b._v = { v, pv, va: v0, pva: Number.isFinite(pv0) ? pv0 : pv, anda: true })
+    const pon = (k) => {
+      n.va = v0 + (v - v0) * k
+      n.pva = Math.round((Number.isFinite(pv0) ? pv0 : pv) + (pv - (Number.isFinite(pv0) ? pv0 : pv)) * k)
+      i.style.transform = `scaleX(${n.va / 100})`
+      b.dataset.nivel = barra(n.va)
+      ps.innerHTML = psDePlaca(x.stats ? { ...x, ps: n.pva } : { ...x, vida: n.pva })
+    }
+    const fin = () => (pon(1), (n.anda = false), (u.style.transform = `scaleX(${v / 100})`), b.classList.remove('ar-vida-anda'))
+    if (!despacio || Math.abs(v - v0) < 0.5) return fin()
+    if (v > v0) u.style.transform = `scaleX(${v / 100})`
+    b.classList.add('ar-vida-anda')
+    const ms = barraMs(Math.abs(v - v0)),
+      t0 = performance.now()
+    const paso = (t) => {
+      if (b._v !== n) return
+      const k = Math.max(0, Math.min(1, (t - t0) / ms))
+      if (k >= 1 || !b.isConnected || repro?.saltar) return fin()
+      pon(1 - (1 - k) ** 1.6)
+      requestAnimationFrame(paso)
+    }
+    requestAnimationFrame(paso)
+  }
   // Lleva la escena viva al estado V cambiando solo lo distinto: ni parpadeos ni imágenes que se recargan.
   function sincronizar(esc, V, c, enCurso = false) {
     const cambia = (el, h) => {
@@ -1287,12 +1315,12 @@ const VistaArena = (() => {
         const x = ocupante(V, l, k),
           pos = fila + k
         const viejo = $(`[data-pos="${pos}"]`, caja)
-        if (viejo && x && viejo.dataset.ficha === String(x.i) && viejo.dataset.imagen === x.especieId) {
+        if (viejo && x && viejo.dataset.ficha === String(x.i) && viejo.dataset.imagen === disfrazado(x).especieId) {
           const extra = ['ar-actua', 'ar-ordena', 'ar-flota', 'ar-diana-si'].filter((q) => viejo.classList.contains(q))
           viejo.className = clasePuesto(x)
           viejo.classList.add(...extra)
           viejo.style.setProperty('--t', tipoDe(x.tipos).c)
-          viejo.dataset.altura = x.altura || ''
+          viejo.dataset.altura = disfrazado(x).altura || ''
         } else if (viejo || x || c.fase === 'relevo') {
           // Solo se crea el sprite cuando cambia: cada imagen animada nueva ocupa mucha memoria.
           const actua = x && viejo?.dataset.ficha === String(x.i) && viejo.classList.contains('ar-actua')
@@ -1313,8 +1341,7 @@ const VistaArena = (() => {
             v = x.vida ?? 0
           b.setAttribute('aria-valuenow', v)
           rotulo(b, T`PS de ${nomP(x.nombre)}`)
-          b.dataset.nivel = barra(v)
-          for (const i of b.children) i.style.transform = `scaleX(${v / 100})`
+          moverVida(b, $('.ar-ps', p), x, enCurso && !repro?.saltar && !sinMovimiento())
           const foto = $('.ar-placa-foto', p)
           if (foto.dataset.imagen !== x.especieId) {
             foto.dataset.imagen = x.especieId
@@ -1324,7 +1351,6 @@ const VistaArena = (() => {
             antes = cab._html
           cambia(cab, cabDePlaca(x))
           if (cab._html !== antes) cabe($('b', cab))
-          cambia($('.ar-ps', p), psDePlaca(x))
           cambia($('.ar-placa-pie', p), pieDePlaca(x))
         }
       }
@@ -1390,7 +1416,7 @@ const VistaArena = (() => {
     }
   }
   const vistas = (clase = '') => VISTAS.map(([v, n, , d]) => local('juego3', `<i class="ar-vista-f" data-f="${v}"></i><span><b>${n}</b><small>${d}</small></span>`, `data-v="${v}" aria-pressed="${v === pref.vista}" class="ar-vista ${clase}"`)).join('')
-  const boton3 = () => `<span class="ar-vistas-c">${local('vistas', VISTAS.find((x) => x[0] === pref.vista)[2], `class="ar-b-3d" data-v="${pref.vista}" aria-expanded="false" aria-label="Cómo ver el combate" title="Cómo ver el combate"`)}<span class="ar-vistas" role="group" aria-label="Cómo ver el combate" hidden>${vistas()}</span></span>` + local('llena', '⛶', 'class="ar-b-3d ar-b-llena" aria-label="Pantalla completa" title="Pantalla completa"')
+  const boton3 = () => `<span class="ar-vistas-c">${local('vistas', VISTAS.find((x) => x[0] === pref.vista)[2], `class="ar-b-3d" data-v="${pref.vista}" aria-expanded="false" aria-label="Cómo ver el combate" title="Cómo ver el combate"`)}<span class="ar-vistas" role="group" aria-label="Cómo ver el combate" hidden>${vistas()}</span></span>` + botonSon() + local('llena', '⛶', 'class="ar-b-3d ar-b-llena" aria-label="Pantalla completa" title="Pantalla completa"')
   // El desplegable del botón. Se cierra al elegir, al pulsar fuera o con Escape.
   function cerrarVistas() {
     for (const x of $$('.ar-vistas')) (x.hidden = true), x.previousElementSibling.setAttribute('aria-expanded', false)
@@ -1403,13 +1429,10 @@ const VistaArena = (() => {
     if (abre) x.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true })
   }
   function ajustesCombate() {
-    return `<div class="ar-ajustes"><div role="group" aria-label="Cómo ver el combate"><h4>Cómo ver el combate</h4><div class="ar-visual">${vistas()}</div><small>El 3D descarga cerca de 1 MB la primera vez.</small></div><div role="group" aria-label="Animaciones"><h4>Animaciones</h4><div class="ar-seg">${[
-      ['normal', 'Normales'],
-      ['rapida', 'Rápidas'],
-      ['no', 'Sin animación'],
-    ]
-      .map(([v, n]) => local('anim', n, `data-v="${v}" aria-pressed="${pref.anim === v}"`))
-      .join('')}</div>${menosMovimiento.matches ? '<small>Tu dispositivo pide reducir el movimiento: no se animan.</small>' : ''}</div>
+    return `<div class="ar-ajustes"><div role="group" aria-label="Cómo ver el combate"><h4>Cómo ver el combate</h4><div class="ar-visual">${vistas()}</div><small>El 3D descarga cerca de 1 MB la primera vez.</small></div><div role="group" aria-label="Ritmo del combate"><h4>Ritmo del combate</h4><div class="ar-seg">${Object.entries(RITMOS)
+      .map(([v, [n]]) => local('anim', n, `data-v="${v}" aria-pressed="${pref.anim === v}"`))
+      .join('')}</div>${enCalma() ? '<small>Tu aparato tiene las animaciones apagadas: el combate se mueve, pero la cámara va suave. Elige un ritmo para verla completa.</small>' : ''}</div>
+     <div role="group" aria-label="Sonido"><h4>Sonido</h4><div class="ar-seg">${[['musica', 'Música'], ['efectos', 'Efectos y gritos']].map(([k, n]) => local('sonido', n, `data-v="${k}" aria-pressed="${pref[k]}"`)).join('')}</div></div>
      <label class="ar-campo-f">Estadio<select data-ar-escenario>${opciones([['auto', 'Automático'], ...Object.entries(CampoArena.ESCENAS).map(([k, v]) => [k, v.nombre])], pref.escenario)}</select></label></div>`
   }
   function reloj(c) {
@@ -2341,8 +2364,16 @@ const VistaArena = (() => {
       } else if (ar === 'juego3') {
         cerrarVistas()
         ponerVista(v)
+      } else if (ar === 'son' || ar === 'sonido') {
+        if (ar === 'son') pref.musica = pref.efectos = !(pref.musica || pref.efectos)
+        else pref[v] = !pref[v]
+        guardarPref()
+        for (const x of $$('[data-ar="sonido"]')) x.setAttribute('aria-pressed', pref[x.dataset.v])
+        for (const x of $$('[data-ar="son"]')) (x.textContent = pref.musica || pref.efectos ? '♪' : '♪̸'), x.setAttribute('aria-pressed', pref.musica || pref.efectos)
+        conSonido().then((s) => (s.ajusta(), s.despierta()))
       } else if (ar === 'anim') {
         pref.anim = v
+        pref.animE = true
         guardarPref()
         for (const x of $$('[data-ar="anim"]')) x.setAttribute('aria-pressed', x.dataset.v === v)
         const esc = $('.ar-escena')
@@ -2594,7 +2625,7 @@ const VistaArena = (() => {
   // Si llegan más turnos mientras tanto, esperan en la cola. Con la pestaña oculta se queda en pausa.
   let repro = null, // { clave, cola, c, V, saltar, cancelado }
     escViva = null // la escena que se conserva entre repintados del mismo combate
-  const sinMovimiento = () => pref.anim === 'no' || menosMovimiento.matches
+  const sinMovimiento = () => pref.anim === 'no'
   // Ataques que son un rayo o un chorro continuo.
   const CHORROS = new Set('flamethrower hydropump icebeam hyperbeam solarbeam flashcannon dragonpulse watergun bubblebeam psybeam aurorabeam signalbeam chargebeam steelbeam meteorbeam overheat moongeistbeam eternabeam sparklingaria scald steameruption dragonbreath frostbreath lusterpurge armorcannon prismaticlaser'.split(' '))
   const T_LEER = 640 // tiempo mínimo de lectura de una frase
@@ -2632,6 +2663,7 @@ const VistaArena = (() => {
   function prepararEscena() {
     const nueva = $('.ar-escena')
     if (!nueva) {
+      ponerMusica(null)
       escViva = null
       return detener()
     }
@@ -2641,6 +2673,7 @@ const VistaArena = (() => {
     else escViva = nueva
     escViva.dataset.clave = clave
     escena3(escViva)
+    ponerMusica(escViva)
     if (!repro) return sincronizar(escViva, estadoFinal(c), c)
     if (!repro.V) correr(repro)
   }
@@ -2731,7 +2764,7 @@ const VistaArena = (() => {
     const capa = $('.ar-capa-fx', esc)
     const seguir = () => !r.cancelado && esc.isConnected
     let prisa = 1 // los golpes repetidos de un mismo movimiento van más seguidos
-    const vel = () => (enRepeticion ? pref.velRep : 1) * (pref.anim === 'rapida' ? 1.8 : 1) * (r.cola.length ? 1.8 : 1) * prisa
+    const vel = () => (enRepeticion ? pref.velRep : 1) * RITMOS[pref.anim][1] * (r.cola.length ? 1.8 : 1) * prisa
     // Espera en tramos cortos: se puede saltar, cambia de velocidad al momento y se para si la pestaña no se ve.
     const espera = (ms) =>
       new Promise((ok) => {
@@ -2746,7 +2779,9 @@ const VistaArena = (() => {
         }
         setTimeout(tic, Math.min(60, ms / vel()))
       })
-    const leer = (ms) => espera(Math.max(T_LEER, ms))
+    const lee = (ms) => ms * RITMOS[pref.anim][2]
+    const PAUSA = pref.anim === 'rapida' ? 120 : pref.anim === 'normal' ? 300 : 520 // el silencio entre dos acciones, para que no se peguen
+    const leer = (ms) => espera(lee(Math.max(T_LEER, ms)))
     const quieto = () => r.saltar || sinMovimiento()
     const mueve = (el, cuadros, ms, op = {}) => (el && !quieto() ? el.animate(cuadros, { duration: ms / vel(), ...op }) : null)
     const poner = () => sincronizar(esc, V, c, true)
@@ -2838,7 +2873,7 @@ const VistaArena = (() => {
     const plano = EfectosArena.crear({ esc, capa, suelo: $('.ar-suelo-fx', esc), velo: $('.ar-destellos', esc), vel })
     const X = new Proxy(plano, { get: (o, k) => (en3(esc) ? D3.efectos(vel)[k] || (() => {}) : o[k]) })
     // Con el 3D, el paso siguiente espera a que acabe la animación, pero nunca más de unos segundos.
-    const hecho = () => (en3(esc) && !quieto() ? Promise.race([D3.efectos(vel).hecho(), espera(4500)]) : null)
+    const hecho = () => (en3(esc) && !quieto() ? Promise.race([D3.efectos(vel).hecho(), espera(7500)]) : null)
     // Espera a que la imagen que va a salir esté descargada y medida. Con mala conexión no se queda parado.
     const lista = (p) => (p.x && !r.saltar ? Promise.race([preparar(...fichaPaso(c, p)), espera(1200)]) : null)
     // ---- Animaciones de Showdown sobre este campo ----
@@ -2880,7 +2915,7 @@ const VistaArena = (() => {
       if (!a || quieto()) return espera(quieto() ? 0 : 200)
       const destinos = blancos.map(([l, k]) => sitio(l, k)).filter((el) => el && el !== a)
       if (en3(esc)) {
-        sobra = (await Promise.race([D3.ataca(a, destinos, { tipo, clase, id: idMov(mov) }, corto), espera(5000)])) || 0
+        sobra = (await Promise.race([D3.ataca(a, destinos, { tipo, clase, id: idMov(mov) }, corto), espera(6500)])) || 0
         return
       }
       if ([a, ...destinos].some((el) => !el._caja)) return espera(corto ? 160 : 380) // la escena ha cambiado a mitad de turno: no hay dónde dibujar
@@ -2930,7 +2965,7 @@ const VistaArena = (() => {
         cifra(p, el)
         if (p.crit) letrero('¡Golpe crítico!', el, 'crit')
         if (p.ef) letrero(p.ef === 'muy eficaz' ? '¡Muy eficaz!' : 'Poco eficaz', el, p.ef === 'muy eficaz' ? 'eficaz' : 'poco')
-        sonar(p.crit ? 'critico' : 'golpe')
+        sonar('golpe', { tipo: p.tipo, crit: p.crit, fuerza: Math.min(1, quita / 60) })
         return f
       } else if (p.k === 'sustituto') {
         paso(p)
@@ -2987,9 +3022,11 @@ const VistaArena = (() => {
         // Pausa mínima: el golpe se queda clavado un instante.
         if (fuerza && !quieto()) X.parar(fuerza, grupo.some((q) => q.crit))
         const sigue = esImpacto(pasos[n + 1])
-        const lee = sigue && !quieto() ? 300 : Math.max(T_LEER, grupo.some((q) => q.crit || q.ef) ? 860 : 700)
-        await espera(Math.max(lee, sigue ? 0 : sobra))
-        if (!sigue && en3(esc)) D3.sinCine()
+        const pausa = sigue && !quieto() ? 340 : lee(Math.max(T_LEER, grupo.some((q) => q.crit || q.ef) ? 860 : 700))
+        // La barra acaba de bajar antes de seguir.
+        await espera(Math.max(pausa, sigue ? 0 : sobra, sigue ? 0 : barraMs(Math.max(0, ...grupo.map((q) => q.va?.pct || 0))) * vel() + 260))
+        // Cada uno vuelve a su sitio antes de que empiece el siguiente.
+        if (!sigue && en3(esc)) await hecho(), D3.sinCine()
         sobra = 0
         continue
       }
@@ -2999,10 +3036,12 @@ const VistaArena = (() => {
           if (p.quieto && !p.t) break
           uso = p
           yendo = new Set()
+          if (n > 1 && p.t && !p.quieto) await espera(PAUSA) // un respiro entre una acción y la siguiente
           activar(p.l, p.p)
           if (en3(esc) && p.t && !p.quieto && el && !quieto()) X.anuncia(el, T`${nomC(c.lados[p.l].equipo[p.i].nombre)} usa`, T`¡${nom('M', p.mov)}!`, tipoDe(p.tipo).c)
           if (p.t && !p.quieto && el && !quieto()) X.prepara(el, p.tipo, p.clase, 430)
-          await (p.t ? espera(sinMovimiento() ? T_LEER : 430) : 0)
+          if (p.t && !p.quieto) sonar('carga', p.tipo)
+          await (p.t ? espera(lee(sinMovimiento() ? T_LEER : 430)) : 0)
           if (r.saltar || p.quieto) {
             paso(p)
             if (p.quieto) await espera(200)
@@ -3048,7 +3087,7 @@ const VistaArena = (() => {
             const z = sitio(q.l, q.p)
             if (z && !quieto()) X.entra(z)
           }
-          sonar('entra')
+          if (!en3(esc)) for (const q of entran) sonar('sale'), gritar(V.lados[q.l].puestos[q.p]?.especieId)
           await Promise.all([leer(720), hecho()])
           break
         }
@@ -3059,8 +3098,8 @@ const VistaArena = (() => {
             const tipo = p.x?.tipos?.[0],
               flotaba = el?._caja?.flota
             activar(p.l, p.p)
-            if (el && !quieto()) X.megaCarga(el, tipo, 850)
-            await Promise.all([espera(850), lista(p)])
+            if (el && !quieto()) X.megaCarga(el, tipo, 1700)
+            await Promise.all([espera(en3(esc) ? 1700 : 850), lista(p)])
             if (!seguir()) return
             parar(cuerpo(el))
             paso(p)
@@ -3068,9 +3107,24 @@ const VistaArena = (() => {
             if (z && !quieto()) X.megaAparece(z, tipo, !flotaba)
             // El letrero va en el fondo, por encima de todos: no tapa a nadie.
             const alto = z?._caja ? Math.max(8, Math.min(z._caja.cy - z._caja.h / 2 - 92, esc.clientHeight * 0.24)) : esc.clientHeight * 0.24
-            if (!r.saltar) nodo('ar-letrero-mega', `--t:${tipoDe(p.x?.tipos).c};top:${alto}px`, 1500, `<small>Megaevolución</small><b>${e(p.x?.especie || 'Mega')}</b>`)
-            sonar('forma')
-            await Promise.all([espera(1400), hecho()])
+            if (!r.saltar) nodo('ar-letrero-mega', `--t:${tipoDe(p.x?.tipos).c};top:${alto}px`, 2300, `<small>Megaevolución</small><b>${e(p.x?.especie || 'Mega')}</b>`)
+            if (!en3(esc)) sonar('mega'), gritar(p.x?.especieId)
+            SON?.then((s) => s.tension(true))
+            await Promise.all([espera(lee(1100)), hecho()])
+            break
+          }
+          // En 3D, la ilusión se rompe y Ditto se transforma con su propia esfera, como la megaevolución pero de otro color.
+          const modo = p.k === 'revela' ? 'ilusion' : p.transforma ? 'copia' : ''
+          if (modo && en3(esc) && el && !quieto()) {
+            activar(p.l, p.p)
+            const ms = modo === 'ilusion' ? 1500 : 1250
+            X.cambia(el, modo, ms)
+            await Promise.all([espera(ms), lista(p)])
+            if (!seguir()) return
+            paso(p)
+            letrero(modo === 'copia' ? 'Transformación' : '¡La ilusión se rompe!', sitio(p.l, p.p), 'habilidad')
+            await Promise.all([leer(700), hecho()])
+            await espera(PAUSA)
             break
           }
           efecto('forma', el, { n: 8, ms: 900 })
@@ -3126,17 +3180,18 @@ const VistaArena = (() => {
           await (p.t ? leer(700) : espera(350))
           break
         case 'cae':
-          sonar('cae')
+          if (!en3(esc)) sonar('cae'), gritar(V.lados[p.l].puestos[p.p]?.especieId, { grave: 0.72, vol: 0.24 })
           if (el && !quieto()) X.cae(el, 620)
           mueve(hud(p.l, p.p), [{ opacity: 1 }, { opacity: 1, offset: 0.5 }, { opacity: 0 }], 620, { fill: 'forwards' })
           await Promise.all([leer(620), hecho()])
           paso(p)
-          await espera(180)
+          await espera(PAUSA)
           break
         case 'mod': {
           paso(p)
           if (p.v) {
             efecto(p.v > 0 ? 'sube' : 'baja', el, { n: 8, ms: 800 })
+            sonar(p.v > 0 ? 'sube' : 'baja')
             letrero((p.v > 0 ? '▲ ' : '▼ ') + T([mayus(p.que)]) + (Math.abs(p.v) > 1 ? ' ×' + Math.abs(p.v) : ''), el, p.v > 0 ? 'sube' : 'baja')
           }
           await (p.t ? leer(600) : 0)
@@ -3213,7 +3268,8 @@ const VistaArena = (() => {
           if (en3(esc) && p.l != null) D3.fin(p.l === abajoDe(c) ? 'p' : 'r')
           // Entre dos partidas, un momento más para ver quién ha ganado y cómo va la serie.
           if (c.fase === 'entre') await espera(1500)
-          sonar(c.yo < 0 || p.l == null || p.l === c.yo ? 'victoria' : 'derrota')
+          temaPuesto = null
+          SON?.then((s) => s.fin(c.yo < 0 || p.l == null || p.l === c.yo))
           await espera(1100)
           break
         default:

@@ -244,7 +244,7 @@ vec3 c=mix(vec3(.028,.04,.09),cielo,.1+.85*f);float s=max(dot(R,uS),0.);c+=vec3(
   m.sitioSol = ruinas ? [-24, 9, -23] : [-20, 17, -16]
   // Piel, golpes y acabado
   m.topePx = op.ancho ? 3e6 : bueno ? 1.25e6 : 6e5 // más allá no se nota y a una gráfica normal le cuesta el doble
-  m.piel = piel(T, m, planeta ? '#b9a0ff' : neon ? '#a48cf0' : '#ffa870'); m.destelloPiel = 0.4; m.escala = 0.8 /* tamaños casi reales */; const tr = (m.entrenadores = entrenadores(m, { p: [0, 8.9], r: [0, -9.1], tarima: planeta ? '#4a4654' : neon ? '#241548' : '#8f6e56', neon })); m.ondaSuave = true; m.particula = particula(T, m); golpes(T, m, planeta ? '#6a6460' : neon ? '#2c1d55' : '#a87448'); ambiente(m)
+  m.piel = piel(T, m, planeta ? '#b9a0ff' : neon ? '#a48cf0' : '#ffa870'); m.destelloPiel = 0.4; m.escala = 0.8 /* tamaños casi reales */; const tr = (m.entrenadores = entrenadores(m, { p: [0, 10.3], r: [0, -10.4], tarima: planeta ? '#4a4654' : neon ? '#241548' : '#8f6e56', neon })); m.ondaSuave = true; m.particula = particula(T, m); golpes(T, m, planeta ? '#6a6460' : neon ? '#2c1d55' : '#a87448'); ambiente(m)
   // Los materiales reciben la luz del propio coliseo.
   if (bueno) { const pm = new T.PMREMGenerator(m.pinta); escena.environment = pm.fromScene(escena, 0.03, 0.1, 220, { size: 128, position: new T.Vector3(0, 2, 0) }).texture; escena.environmentIntensity = neon ? 0.42 : 0.5; pm.dispose() }
   const post = bueno ? acabado(T, m, neon ? { brillo: 0.19, exposicion: 0.95, tinte: '#ffffff' } : { brillo: 0.19, exposicion: 0.94, tinte: '#fffaf6' }) : null
@@ -296,7 +296,7 @@ vec3 c=mix(vec3(.028,.04,.09),cielo,.1+.85*f);float s=max(dot(R,uS),0.);c+=vec3(
   m.aterriza = () => { const f = vuelo?.fin; vuelo = null; f?.() }
   m.encuadra = (w, h) => { tomas = w / h < 1.15 ? ALTAS : TOMAS; toma %= tomas.length; m.fov = tomas === ALTAS ? 1.12 : Math.min(1.45, Math.max(0.94, 1.65 / (w / h))) }
   // Quien va a atacar se ve de frente y desde abajo, con su entrenador detrás.
-  m.mirada = (pos) => { const x = m.actores[pos]; if (x) { m.plano('mirada', x); tr.manda(pos[0]) } }
+  m.mirada = (pos) => { const x = m.actores[pos]; if (x) { m.plano('mirada', x); tr.ordena(pos[0]) } }
   const pieGolpe = V(0, 0, 0) // dónde estaba quien ataca al dar el golpe
   m.plano = (q2, x, y, e, crit = false) => {
     if (q2 === 'impacto' && y) pieGolpe.copy(y.grupo.position)
@@ -370,7 +370,7 @@ vec3 c=mix(vec3(.028,.04,.09),cielo,.1+.85*f);float s=max(dot(R,uS),0.);c+=vec3(
     for (const p in m.actores) { const x = m.actores[p]; if (!x) continue; let tapa = false; if (a && x !== a && !m.quieto && ['mirada', 'prepara', 'apoyo', 'mega', 'viaje', 'impacto'].includes(que) && (x !== o || que === 'mirada')) { const vx = a.grupo.position.x - m.ojo.x, vz = a.grupo.position.z - m.ojo.z, L = Math.hypot(vx, vz) || 1, qx = x.grupo.position.x - m.ojo.x, qz = x.grupo.position.z - m.ojo.z, h = (qx * vx + qz * vz) / L; tapa = h > -0.6 && h < L * 0.85 && Math.abs(qx * vz - qz * vx) / L < ancho(x) * 0.45 + ancho(a) * 0.3 } x.grupo.visible = !tapa && !x.oculto }
     golpeCam *= Math.exp(-dt / 130)
     relleno.position.copy(m.ojo); relleno.position.y += 2.5; relleno.target.position.copy(m.blanco); relleno.target.updateMatrixWorld()
-    const v = abre * (m.fov || 1) * (1 - (m.quieto ? 0 : golpeCam * 0.07)); if (Math.abs(v - m.camara.fov) > 0.01) { m.camara.fov = v; m.camara.updateProjectionMatrix() }
+    const v = abre * (m.fov || 1) * (1 - (m.quieto || m.calma ? 0 : golpeCam * 0.07)); if (Math.abs(v - m.camara.fov) > 0.01) { m.camara.fov = v; m.camara.updateProjectionMatrix() }
   }
   return m
 }

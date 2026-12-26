@@ -65,8 +65,8 @@ export class Firmas {
   }
   // Rocas o carámbanos de verdad que caen, golpean y rebotan.
   caen(tipo, f, { n = 5, tam = 0.62, alto = 6, ms = 480, abre = 0.95 } = {}) {
-    const { T, geo } = this.m, hielo = tipo === 'Hielo', g = new T.Group(), forma = hielo ? (geo.carambano ||= new T.ConeGeometry(0.26, 1.5, 5)) : (geo.piedra ||= new T.IcosahedronGeometry(0.5, 0)), mat = new T.MeshLambertMaterial({ color: { Hielo: '#a8ecff', Acero: '#93a4b4', Planta: '#6b8a3f' }[tipo] || '#94805c', flatShading: true, emissive: hielo ? '#2a7fa8' : '#000' })
-    for (let i = 0; i < n; i++) { const o = new T.Mesh(forma, mat), an = (i / n) * TAU + al(0, 0.8), r = i ? abre * al(0.5, 1) : 0; o.castShadow = true; o.userData = { x: f.x + Math.cos(an) * r, z: f.z + Math.sin(an) * r, dx: Math.cos(an), dz: Math.sin(an), d: i * 60, e: tam * (i ? al(0.65, 1.15) : 1.35), g: al(0, 6) }; o.scale.setScalar(0); g.add(o) }
+    const { T, geo } = this.m, hielo = tipo === 'Hielo', g = new T.Group(), forma = hielo ? (geo.carambano ||= new T.ConeGeometry(0.26, 1.5, 5)) : (geo.piedra ||= new T.IcosahedronGeometry(0.5, 0)), pz = tipo === 'Roca' && this.m.objetos?.piezas?.piedra, mat = pz ? new T.MeshLambertMaterial({ map: pz.material.map }) : new T.MeshLambertMaterial({ color: { Hielo: '#a8ecff', Acero: '#93a4b4', Planta: '#6b8a3f' }[tipo] || '#94805c', flatShading: true, emissive: hielo ? '#2a7fa8' : '#000' })
+    for (let i = 0; i < n; i++) { const o = new T.Mesh(pz ? pz.geometry : forma, mat), an = (i / n) * TAU + al(0, 0.8), r = i ? abre * al(0.5, 1) : 0; o.castShadow = true; o.userData = { x: f.x + Math.cos(an) * r, z: f.z + Math.sin(an) * r, dx: Math.cos(an), dz: Math.sin(an), d: i * 60, e: tam * (i ? al(0.65, 1.15) : 1.35), g: al(0, 6) }; o.scale.setScalar(0); g.add(o) }
     this.E.pon(g, ms + n * 60 + 620, (k, t = 0) => {
       for (const o of g.children) {
         const u = o.userData, q = (t - u.d) / ms, suelo = u.e * (hielo ? 0.6 : 0.42); if (q <= 0) continue

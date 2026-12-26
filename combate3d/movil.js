@@ -7,8 +7,8 @@ import { Mundo, al, lim } from './escena3d.js'
 export const LUGARES = { playa: 'Costa de coral', cueva: 'Gruta de cristal', agua: 'Lago subterráneo', bosque: 'Claro del bosque', pradera: 'Pradera', canon: 'Cañón', otono: 'Bosque de otoño', nieve: 'Monte nevado', liga: 'Sala de la Liga' }
 
 // Sitio de cada uno: en pantallas altas, de frente; en las anchas, en diagonal, los tuyos a la izquierda y los rivales a la derecha.
-const ALTO = { puestos: { p0: [-0.86, 2.3, Math.PI - 0.16], p1: [0.98, 2.4, Math.PI + 0.12], r0: [-1.5, -4.3, 0.14], r1: [1.6, -4.7, -0.18] }, bases: [[0.05, 2.35, 2.75, 1.72], [0.05, -4.5, 3.35, 1.9]], entrena: { p: [0.1, 3.1], r: [0.1, -6.4] } }
-const ANCHO = { puestos: { p0: [-2.85, 2.2, Math.PI - 0.5], p1: [-0.6, 2.95, Math.PI - 0.42], r0: [0.85, -3.7, -0.42], r1: [3.35, -3.1, -0.5] }, bases: [[-1.75, 2.6, 3.05, 1.95], [2.1, -3.4, 3.15, 2]], entrena: { p: [-4.5, 0.7], r: [4.9, -4.9] } }
+const ALTO = { puestos: { p0: [-1.38, 2.1, Math.PI - 0.2], p1: [1.36, 2.5, Math.PI + 0.18], r0: [-1.45, -4.3, 0.14], r1: [2.55, -4.8, -0.24] }, bases: [[0.05, 2.3, 3.25, 1.85], [0.5, -4.55, 3.95, 2.05]], entrena: { p: [0.05, 4.5], r: [0.6, -8.3] } }
+const ANCHO = { puestos: { p0: [-3.1, 1.9, Math.PI - 0.5], p1: [-0.3, 3.05, Math.PI - 0.4], r0: [0.35, -4.1, -0.38], r1: [4.05, -3.2, -0.5] }, bases: [[-2, 2.5, 3.5, 2.1], [2.2, -3.65, 3.7, 2.15]], entrena: { p: [-5.7, -0.4], r: [6.3, -6.6] } }
 
 // hojas y tronco: de lo más oscuro a lo más claro. cielo: de arriba abajo. suelo: base, sombra, luz y brizna. aro: el de la hierba alta de las bases.
 const VERDE = ['#093355', '#075450', '#05845d', '#36ac56', '#96da4d', '#daff81'], MADERA = ['#3b2416', '#5a3820', '#7c5230', '#a07646']
@@ -335,7 +335,7 @@ void main(){v=uv;vec3 B=vec3(18.,6.5,16.),V=vec3(${forma === 'mota' ? '.12,.1,.0
   m.encuadra = (w, h) => { const r = w / h, alto = lim((1.05 - r) / 0.5, 0, 1); if (op.ancho) { const e = lim((1.78 - r) / 0.8, 0, 1); m.camara.fov = 36 + 10 * e; casa.set(0.3, 2.35, 10.95 + 0.8 * e); mira.set(0.25, 1.5, -1.4) } else { m.camara.fov = 40 + 8 * alto; casa.set(0.1, 2.7 + 0.5 * alto, 8.6 + 1.7 * alto); mira.set(0, 1.42, -1.4); if (r > 1.3) { casa.set(0.6, 2.7, 7.8); m.camara.fov = 36 } } }
   // [cuánto se acerca, cuánto mira hacia él, rapidez, cuánto dura]
   const PLANOS = { entra: [0.09, 0.21, 4, 0.85], gana: [0.1, 0.3, 3, 2], area: [-0.06, 0, 4, 1], critico: [0.22, 0.4, 10, 0.34], prepara: [0.04, 0.12, 3.5, 9], viaje: [0.05, 0.14, 4, 9], lanza: [0.04, 0.12, 4, 9], impacto: [0.24, 0.4, 9, 0.5], cae: [0.13, 0.26, 3.5, 1.4], mega: [0.24, 0.42, 4, 9], apoyo: [0.07, 0.16, 4, 0.8], retira: [0.05, 0.12, 4, 9] }, F = op.ancho ? 1.5 : 1
-  m.flanco = 0.72
+  m.flanco = 0.72; m.bolaTam = 0.82
   let destino = null
   m.plano = (que, a, o, e, critico) => {
     const area = (que === 'prepara' || que === 'lanza') && ['suelo', 'estallido'].includes(e)

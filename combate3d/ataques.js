@@ -73,7 +73,20 @@ export const GESTOS = {
   mente1: { cabeza: [0.12, 0, 0], brazoD: [-1.15, 0, -0.5], brazoI: [-1.15, 0, 0.5], antebrazoD: [-0.5, 0, 0], antebrazoI: [-0.5, 0, 0], cola1: [0.2, 0, 0] },
   cruza: { torso: [0.18, 0, 0], cabeza: [0.2, 0, 0], brazoD: [-1.2, 0, 0.6], brazoI: [-1.2, 0, -0.6], antebrazoD: [-0.7, 0, 0.3], antebrazoI: [-0.7, 0, -0.3], alaI: [0, 0.9, 0], alaD: [0, -0.9, 0] },
   alza: { torso: [-0.18, 0, 0], pecho: [-0.12, 0, 0], cabeza: [-0.3, 0, 0], brazoD: [-0.9, 0, -0.9], brazoI: [-0.9, 0, 0.9], antebrazoD: [-0.9, 0, 0], antebrazoI: [-0.9, 0, 0], alaI: [0, 0, 0.7], alaD: [0, 0, -0.7], mandibula: [0.35, 0, 0], cola1: [0.35, 0, 0] },
-  // Los de los entrenadores: coger impulso y lanzar la Poké Ball
+  // Los entrenadores en reposo: los modelos vienen con los brazos abiertos. Relajado, con la mano en la cintura o con los puños listos.
+  reposo0: { brazoI: [0.06, 0, -0.5], brazoD: [-0.04, 0, 0.5], antebrazoI: [-0.28, 0, 0], antebrazoD: [-0.34, 0, 0], musloI: [-0.05, 0, 0.05], musloD: [0.05, 0, -0.05] },
+  reposo1: { torso: [0, 0.1, 0.03], pecho: [0, 0.05, 0.03], cabeza: [0, -0.1, -0.05], brazoI: [0.05, 0, -0.5], antebrazoI: [-0.25, 0, 0], brazoD: [0.42, 0, -0.1], antebrazoD: [-0.55, 0, 0.8], musloI: [0, 0, 0.08], musloD: [0.02, 0, -0.1] },
+  reposo2: { torso: [0.05, 0.16, 0], pecho: [0.04, 0.08, 0], cabeza: [-0.05, -0.2, 0], brazoI: [-0.35, 0, -0.42], brazoD: [-0.12, 0, 0.42], antebrazoI: [-1.15, 0, -0.2], antebrazoD: [-0.95, 0, 0.2], musloI: [-0.16, 0, 0.07], musloD: [0.14, 0, -0.07] },
+  // Con la Ball: la coge del cinturón, la enseña, la lanza y acompaña el gesto. Para recogerlo, la apunta con el brazo estirado y la guarda.
+  saca: { torso: [0.1, -0.22, 0], pecho: [0.05, -0.1, 0], cabeza: [0.16, 0.1, 0], brazoD: [0.25, 0, 0.42], antebrazoD: [-0.75, 0, 0.3], brazoI: [-0.1, 0, -0.45], antebrazoI: [-0.4, 0, 0] },
+  sigue: { torso: [0.3, -0.42, 0], pecho: [0.14, -0.2, 0], cabeza: [-0.25, 0.5, 0], brazoD: [-0.7, 0, 0.55], antebrazoD: [-0.15, 0, 0], brazoI: [0.35, 0, 0.1], musloI: [-0.45, 0, 0], musloD: [0.4, 0, 0] },
+  apunta: { torso: [0.02, -0.3, 0], pecho: [0, -0.15, 0], cabeza: [0, 0.4, 0], brazoD: [-1.5, 0, 0.12], antebrazoD: [-0.03, 0, 0], brazoI: [0.12, 0, -0.42], antebrazoI: [-0.35, 0, 0], musloI: [-0.2, 0, 0.05], musloD: [0.18, 0, -0.05] },
+  guarda: { torso: [0.08, 0, 0], pecho: [0.05, 0, 0], cabeza: [0.35, 0.05, 0], brazoD: [-0.75, 0, 0.42], antebrazoD: [-1.35, 0, 0], brazoI: [0.05, 0, -0.48], antebrazoI: [-0.3, 0, 0] },
+  ordena: { torso: [0.14, -0.38, 0], pecho: [0.06, -0.18, 0], cabeza: [-0.05, 0.45, 0], brazoD: [-1.55, 0, 0.05], antebrazoD: [-0.05, 0, 0], brazoI: [0.3, 0, -0.35], antebrazoI: [-0.9, 0, 0], musloI: [-0.32, 0, 0.05], musloD: [0.26, 0, -0.05] },
+  celebra: { torso: [-0.12, 0, 0], pecho: [-0.1, 0, 0], cabeza: [-0.22, 0, 0], brazoD: [-2.75, 0, -0.2], antebrazoD: [-0.35, 0, 0], brazoI: [-0.5, 0, -0.4], antebrazoI: [-1.4, 0, 0], musloI: [-0.12, 0, 0.08], musloD: [0.12, 0, -0.08] },
+  lamenta: { torso: [0.3, 0, 0], pecho: [0.22, 0, 0], cabeza: [0.55, 0, 0], brazoD: [-0.15, 0, 0.5], brazoI: [-0.15, 0, -0.5], antebrazoD: [-0.2, 0, 0], antebrazoI: [-0.2, 0, 0] },
+  sobresalta: { torso: [-0.18, 0.1, 0], pecho: [-0.1, 0, 0], cabeza: [-0.18, 0, 0.06], brazoD: [-0.9, 0, 0.1], antebrazoD: [-1.5, 0, 0], brazoI: [-0.7, 0, -0.1], antebrazoI: [-1.3, 0, 0], musloD: [0.25, 0, 0] },
+  // Coger impulso y lanzar la Poké Ball
   lanza0: { torso: [-0.08, 0.5, 0], pecho: [0, 0.2, 0], cabeza: [0.05, -0.55, 0], brazoD: [-1.9, 0, -0.55], antebrazoD: [-1.1, 0, 0], brazoI: [-0.8, 0, 0.3], musloI: [-0.25, 0, 0], musloD: [0.2, 0, 0] },
   lanza1: { torso: [0.22, -0.5, 0], pecho: [0.1, -0.2, 0], cabeza: [-0.1, 0.55, 0], brazoD: [-1.35, 0, 0.25], antebrazoD: [-0.05, 0, 0], brazoI: [0.5, 0, 0.35], musloI: [-0.4, 0, 0], musloD: [0.35, 0, 0] },
   senala: { torso: [0.15, -0.35, 0], cabeza: [0, 0.25, 0], brazoD: [-1.5, 0, 0.1], brazoI: [0.2, 0, 0.35], alaD: [0, -0.6, 0], cola1: [0, 0.4, 0] },

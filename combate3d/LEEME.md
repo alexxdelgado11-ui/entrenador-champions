@@ -13,6 +13,10 @@
 | escena3d.js | Lo común del 3D: Pokémon con su física (inercia, peso, rebote) y órdenes del combate. |
 | ataques.js | A qué estilo va cada movimiento y los gestos de cada estilo. |
 | firmas.js | Los efectos grandes (chorros con cuerpo, ráfagas, rocas, meteoros, grietas, la ola) y el sello propio de algunos movimientos, por identificador: `lanza()` para los ataques y `apoyo()` para los de estado. Sirve para las dos vistas. |
+| objetos.js, efectos3d.glb | Los objetos originales de los ataques (espadas, meteoros, rocas, púas, troncos, conchas, el muñeco de Sustituto…), de Pokémon X/Y en The Models Resource. Qué ataque usa cuál: `TIROS`, `GOLPES` y `apoyo()`. Si no cargan, queda el efecto dibujado. Se generan con `scripts/combate3d/propios/efectos.mjs`. |
+| ball.js | La Poké Ball que se abre en dos y su rayo para recoger. |
+| posturas.js | Correcciones de postura sin rehacer el modelo (Primarina sentada, Palafin en horizontal, Stunfisk plano…). |
+| musica.js | Música propia generada con notas, sonidos y gritos (de Pokémon Showdown). La usan también los combates en 2D. |
 | efectos.js | Partículas, rayos, marcas de golpe, picos y lo que deja cada tipo. Todo dibujado por código. |
 | movil.js | Campo «Zafiro Alfa», para móvil y ordenador: seis lugares (`LUGARES`) pintados por código. movil.css es solo de la página de prueba. |
 | pc-tarjetas.css, revo-movil.css, movil-tarjetas.css, zafiro-pc.css | Tarjetas de vida, ataques y avisos dentro de Combates: Battle Revolution en ordenador y en móvil, y Zafiro Alfa en móvil y, encima, lo que cambia en ordenador. |
@@ -31,6 +35,11 @@
 | motor/three.js | three.js recortado. Se genera con `scripts/combate3d/motor.mjs`. |
 
 Reglas:
+
+- **El combate se mueve aunque el aparato tenga las animaciones apagadas** (Windows: Accesibilidad › Efectos visuales). Lo decide «Ritmo del combate» (`RITMOS` en combates-ui.js); con ese ajuste solo se calman el temblor y el vuelo de cámara, hasta que se elija un ritmo a mano. Probar siempre también con `QUIETO=1 node combates/navegador-3d.mjs pc`.
+- El tiempo que se tarda en ver un turno se suma al reloj (`paraVer` en combates/motor.mjs). Si se cambia el ritmo, revisar esa cuenta.
+- `carga(pos, ms, modo)` y `transforma` sirven para la megaevolución, la ilusión de Zoroark (`ilusion`) y Ditto (`copia`): colores en `MODOS`. El dueño de Zoroark lo ve disfrazado en el campo por el campo `dis` que manda el motor.
+- Battle Revolution con el móvil en horizontal usa la vista de ordenador: clases `ar-grande` y `ar-tumbado`, y `revo-tumbado.css`.
 
 - Quien juega elige cómo verlo (2D, Zafiro Alfa o Battle Revolution) en cualquier aparato, antes o en mitad del combate: `VISTAS` en combates-ui.js. Solo se descarga el juego elegido, y cada uno guarda su calidad.
 - La escena nunca decide el resultado: la vida sale de `turnos.js`. Si falla un dibujo, el combate sigue.

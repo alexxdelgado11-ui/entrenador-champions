@@ -11,8 +11,8 @@ const origen = 'http://combates.prueba', supabase = 'https://demo.invalid', CDN 
 const env = await entorno({ origen, supabase, publica: 'sb_publishable_demo' })
 const nav = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: [...(process.env.GPU ? ['--use-angle=d3d11', '--ignore-gpu-blocklist'] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']), '--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests'] })
 const errores = [], pedidos = []
-const ctx = await nav.newContext({ viewport: pc ? { width: 1536, height: 864 } : { width: 390, height: 844 }, isMobile: !pc, hasTouch: !pc, locale: 'es-ES' })
-await ctx.addInitScript(([cal, estadio]) => { localStorage.setItem('ec-instala', '"no"'); localStorage.setItem('ec-combates-ultimo', '{"guiado":true}'); if (!localStorage.getItem('ec-combates-ajustes')) localStorage.setItem('ec-combates-ajustes', JSON.stringify({ anim: 'rapida', ...(estadio ? { escenario: estadio } : {}) })); window.PRUEBA3D = { fuerza: true, calidad: cal } }, [process.env.LENTO ? undefined : process.env.CALIDAD || 'baja', process.env.ESTADIO])
+const ctx = await nav.newContext({ ...(process.env.QUIETO ? { reducedMotion: 'reduce' } : {}) /* como un Windows con las animaciones apagadas */, viewport: pc ? { width: 1536, height: 864 } : process.env.TUMBADO ? { width: 844, height: 390 } : { width: 390, height: 844 }, isMobile: !pc, hasTouch: !pc, locale: 'es-ES' })
+await ctx.addInitScript(([cal, estadio, ritmo]) => { localStorage.setItem('ec-instala', '"no"'); localStorage.setItem('ec-combates-ultimo', '{"guiado":true}'); if (!localStorage.getItem('ec-combates-ajustes')) localStorage.setItem('ec-combates-ajustes', JSON.stringify({ ...ritmo, ...(estadio ? { escenario: estadio } : {}) })); window.PRUEBA3D = { fuerza: true, calidad: cal } }, [process.env.LENTO ? undefined : process.env.CALIDAD || 'baja', process.env.ESTADIO, process.env.QUIETO ? { anim: 'no' } /* lo que se guardaba solo, sin elegirlo */ : { anim: process.env.RITMO || 'rapida', animE: true }])
 // LENTO=1 VISTA=revolution: aparato que no llega. Tiene que acabar en Zafiro Alfa, sin romperse.
 if (process.env.LENTO) await ctx.addInitScript(() => { const r = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = (f) => setTimeout(() => r(f), document.querySelector('.ar-3d-revolution') ? 75 : 0) })
 await ctx.route('**/*', async (r) => {
@@ -47,8 +47,10 @@ try {
   await ve(p, VISTA); await p.locator('.ar-3d canvas.c3').waitFor(); await p.waitForTimeout(3500); await foto('entra')
   if (process.env.LENTO) { await p.locator('.ar-3d-zafiro canvas.c3').waitFor({ timeout: 60000 }); assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('ec-combates-ajustes')).vista), 'zafiro'); console.log(vista, 'aparato lento: pasa a Zafiro'); throw new Error('FIN-LENTO') }
   let fotos = 0
+  let mira = Date.now()
   for (let t = 0; t < TURNOS; t++) {
-    const fin = await p.waitForFunction(() => document.querySelector('.ar-fin') ? 'fin' : document.querySelector('.ar-mando:not(.ar-viendo) .ar-mov:not([aria-disabled]), .ar-mando:not(.ar-viendo) .ar-banco:not([aria-disabled]), .ar-mando .ar-obj') ? 'orden' : false, null, { timeout: 60000 }).then((h) => h.jsonValue())
+    const fin = await p.waitForFunction(() => document.querySelector('.ar-fin') ? 'fin' : document.querySelector('.ar-mando:not(.ar-viendo) .ar-mov:not([aria-disabled]), .ar-mando:not(.ar-viendo) .ar-banco:not([aria-disabled]), .ar-mando .ar-obj') ? 'orden' : false, null, { timeout: 90000 }).then((h) => h.jsonValue())
+    if (t) console.log('turno', t, 'se ha visto en', Math.round((Date.now() - mira) / 1000), 's'); mira = Date.now()
     if (fin === 'fin') break
     if (t < 2) await foto('orden')
     for (let k = 0; k < 9; k++) {
@@ -64,9 +66,12 @@ try {
   await foto('fin')
   const e = await p.evaluate(() => ({ d: [document.documentElement.scrollWidth, document.documentElement.clientWidth], final: document.querySelector('.ar-final')?.textContent?.trim().slice(0, 80) }))
   console.log(vista, e, 'hubo mega', mega, 'modelos pedidos', new Set(pedidos.filter((x) => /\.glb/.test(x))).size)
+  if (!pc) { const an = process.env.TUMBADO ? 844 : 390, sale = await p.evaluate((an) => [...document.querySelectorAll('body *')].filter((x) => x.getBoundingClientRect().right > an + 1 && getComputedStyle(x).position !== 'fixed' && x.offsetParent).slice(0, 8).map((x) => x.tagName + '.' + x.className + ' ' + Math.round(x.getBoundingClientRect().right)), an); if (e.d[0] > an) console.log('SE SALE', JSON.stringify(sale)) }
   assert(!pedidos.some((x) => (VISTA === 'zafiro' ? /combate3d\/pc[-.]/ : /combate3d\/movil[-.]/).test(x)), 'Ha bajado el juego que no se ha elegido')
   // Cambiar de juego en pleno combate: otro campo y otras tarjetas, sin perder a nadie
   for (const v of [VISTA === 'zafiro' ? 'revolution' : 'zafiro', VISTA]) { await ve(p, v); await p.waitForFunction((v) => document.querySelector('.ar-3d-' + v + ' canvas.c3') && document.documentElement.classList.contains(v === 'zafiro' ? 'ar-zafiro' : 'ar-revo') && !document.documentElement.classList.contains(v === 'zafiro' ? 'ar-revo' : 'ar-zafiro'), v); assert.equal(await p.locator('.ar-3d canvas.c3').count(), 1) }
+  // Al girar el móvil, Battle Revolution pasa a pantalla completa, y al volver, a la vista partida
+  if (!pc && VISTA === 'revolution') for (const [w, h, si] of [[844, 390, true], [390, 844, false], [844, 390, true]]) { await p.setViewportSize({ width: w, height: h }); await p.waitForFunction((si) => { const c = document.documentElement.classList; return c.contains('ar-grande') === si && c.contains('ar-tumbado') === si && !!document.querySelector(si ? '.ar-3d-pc' : '.ar-3d-movil') }, si); await p.waitForTimeout(700); await foto('giro' + w) }
   // Quitar el 3D deja el 2D de siempre
   await ve(p, '2d'); assert.equal(await p.locator('.ar-3d').count(), 0)
   assert(await p.locator('.ar-puesto .ar-cuerpo').count() >= 0)

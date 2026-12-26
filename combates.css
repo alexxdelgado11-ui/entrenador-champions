@@ -2321,6 +2321,32 @@ html.ar-inmersivo main {
   padding-inline: 10px;
   font-weight: 700;
 }
+#arena .ar-b-son {
+  min-width: 40px;
+  padding-inline: 4px;
+  font-size: 17px;
+}
+#arena .ar-b-son[aria-pressed='false'] {
+  opacity: 0.7;
+}
+@media (max-width: 480px) and (orientation: portrait) {
+  #arena .ar-barra {
+    gap: 5px;
+    padding-inline: 6px;
+  }
+  #arena .ar-barra .ar-b-3d[data-ar='vistas'] {
+    padding-inline: 7px;
+    font-size: 13px;
+  }
+  #arena .ar-barra .ar-b-son {
+    min-width: 32px;
+  }
+  #arena .ar-barra .ar-avatar {
+    flex: none;
+    width: 32px;
+    height: 32px;
+  }
+}
 #arena .ar-b-3d[aria-pressed='true'] {
   background: var(--lima);
   color: #1d1530;
@@ -3025,12 +3051,16 @@ html.ar-inmersivo main {
 #arena .ar-vida > i {
   z-index: 1;
   background: linear-gradient(#58e84c 35%, #f2ee3c);
-  transition: transform 0.45s cubic-bezier(0.3, 0.7, 0.3, 1);
 }
-/* Lo que se acaba de perder se ve un momento en blanco. */
+/* La vida baja poco a poco (moverVida); lo que se va perdiendo queda en blanco y se recoge al final. */
 #arena .ar-vida > u {
   background: #ffffffd0;
-  transition: transform 0.5s ease-in 0.45s;
+  transition: transform 0.45s ease-in 0.12s;
+}
+#arena .ar-vida-anda {
+  box-shadow:
+    0 0 0 1px #0006,
+    0 0 10px 1px #fff8;
 }
 #arena .ar-vida[data-nivel='media'] > i {
   background: linear-gradient(#ffd93a 35%, #ff9d1f);
@@ -5300,10 +5330,11 @@ html[data-modo='dark'] #arena .ar-ord[aria-pressed='true'] {
 #arena .ar-quieto .ar-vida > * {
   transition: none;
 }
+/* Lo de alrededor respeta el ajuste del aparato. El combate en sí lo decide «Ritmo del combate». */
 @media (prefers-reduced-motion: reduce) {
-  #arena *,
-  #arena *::before,
-  #arena *::after {
+  #arena :not(.ar-escena, .ar-escena *),
+  #arena :not(.ar-escena, .ar-escena *)::before,
+  #arena :not(.ar-escena, .ar-escena *)::after {
     animation: none !important;
     transition: none !important;
   }

@@ -331,7 +331,25 @@ test('Ilusión: el disfraz no megaevoluciona con el imitado y los intercambios v
   juega(g, [PRO, ['Danza Espada', undefined, true]], [PRO, PRO])
   const v = vista(g, 1).lados[0].puestos
   assert.deepEqual([v[0].especieId, v[0].mega, v[1].especieId, v[1].mega], ['Scizor', false, 'Scizor-Mega', true])
-  assert.equal(vista(g, 0).lados[0].puestos[0].especieId, 'Zoroark')
+  // Su dueño lo ve disfrazado en el campo, pero sus datos son los de verdad.
+  const mio = vista(g, 0).lados[0].puestos[0]
+  assert.deepEqual([mio.especieId, mio.dis.especieId], ['Zoroark', 'Scizor'])
+})
+test('Ilusión: entra con el aspecto del último de los cuatro y se descubre al recibir un golpe', () => {
+  const g = partida([set('Zoroark de Hisui', [PRO, 'Bola Sombra'], { habilidad: 'Ilusión' }), set('Umbreon', [PRO]), set('Milotic', [PRO]), set('Corviknight', [PRO])], [set('Garchomp', ['Garra Dragón', PRO]), set('Snorlax', [PRO])])
+  const entra = vista(g, 0).pasos.find((p) => p.k === 'entra' && p.l === 0 && p.p === 0)
+  assert.equal(entra.x.dis.especieId, 'Corviknight')
+  juega(g, [['Bola Sombra', 0], PRO], [['Garra Dragón', 0], PRO])
+  const sale = vista(g, 0).pasos.find((p) => p.k === 'revela')
+  assert.equal(sale.x.dis, null)
+  assert.equal(vista(g, 1).pasos.find((p) => p.k === 'revela').x.especieId, 'Zoroark-Hisui')
+  assert.equal(vista(g, 0).lados[0].puestos[0]?.dis, undefined)
+})
+test('Impostor: Ditto se transforma en el rival que tiene delante', () => {
+  const g = partida([set('Ditto', ['Transformación'], { habilidad: 'Impostor' }), set('Umbreon', [PRO])], [set('Garchomp', [PRO]), set('Snorlax', [PRO])])
+  const x = vista(g, 0).lados[0].puestos[0]
+  assert(x.transformado)
+  assert.equal(x.especieId, vista(g, 0).lados[1].puestos[1].especieId)
 })
 test('un movimiento de un solo objetivo también puede dirigirse al compañero', () => {
   const cura = Object.keys(movimientos).find((m) => movimientos[m].id === 'healpulse')
