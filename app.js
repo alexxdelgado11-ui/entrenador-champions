@@ -33,6 +33,9 @@ const IDI=[['es','Español'],['en','English'],['ja','日本語'],['pt-BR','Portu
 let LG='es',DIC={},DICC={},ORI=null;const extraL={};
 const V_=x=>'\u2063'+x+'\u2063';
 const nomL=()=>IDI.find(i=>i[0]===LG)?.[1]||extraL[LG]?.n||'Español',loc=()=>LG==='es'||extraL[LG]?'es-ES':({en:'en-GB','pt-BR':'pt-BR'})[LG]||LG;
+// Combates cerrado al público (combates-config.js): sin botones y, a quien llega con un enlace, «Próximamente».
+const CERRADOS=window.COMBATES_CERRADOS===true;
+const combatesCerrados=()=>{const c=document.getElementById('arena');c.innerHTML='<h2>Combates</h2><div class="box"><h3>Próximamente</h3><p>Estamos preparando los combates. Muy pronto podrás jugar aquí.</p><button class="go">Practicar contra la máquina</button></div>';c.querySelector('button').onclick=()=>ir('practica')};
 const pon=(h,v)=>{let i=0;return h.replace(/\{(\d*)\}/g,(_,n)=>v[n===''?i++:+n]??'')};
 // DICC es el diccionario propio de Combates (juego/combates-*.json): dentro de #arena manda sobre el general
 function tr(s,c){if(LG==='es'||!s||!/\p{L}/u.test(s))return s;const t=s.trim();const a=s.slice(0,s.indexOf(t)),z=s.slice(s.indexOf(t)+t.length);const q=t=>c&&q1(t,DICC)||q1(t,DIC),q1=(t,DIC)=>{if(Object.hasOwn(DIC,t))return DIC[t];const v=[];const k=t.replace(/\u2063([^\u2063]*)\u2063|\d+(?:[.,]\d+)*/g,(m,b)=>{v.push(b??m);return '{}'});if(Object.hasOwn(DIC,k))return pon(DIC[k],v);return null};
@@ -46,7 +49,7 @@ new MutationObserver(L=>{if(LG==='es')return;for(const m of L){if(m.type==='char
 let cambioIdioma=0;
 async function idioma(l,ini){const turno=++cambioIdioma;const x=extraL[l];if(l!=='es'&&!x&&!IDI.some(i=>i[0]===l))l='es';
  ORI??={e:D.mons.map(m=>m.e),M:Object.fromEntries(Object.entries(D.moves).map(([k,v])=>[k,[v.e,v.d]])),I:Object.fromEntries(Object.entries(D.items).map(([k,v])=>[k,[v.e,v.d]])),A:Object.fromEntries(Object.entries(D.abil).map(([k,v])=>[k,[v.e,v.d]])),T:Object.fromEntries(Object.entries(TY).map(([k,v])=>[k,v[0]])),N:Object.fromEntries(Object.entries(NT).map(([k,v])=>[k,v[0]])),K:[...KE]};
- let d={},n=null,dc={};if(l!=='es')try{const nf=x?'en':l;[dc,d,n]=await Promise.all([x?{}:fetch('juego/combates-'+l+'.json?v=7').then(r=>r.ok?r.json():{}).catch(()=>({})),x?x.d:fetch('juego/'+l+'.json?v=vivas1').then(r=>r.json()),fetch('juego/nombres-'+nf+'.json').then(r=>r.json())])}catch{l='es';d={};n=null}
+ let d={},n=null,dc={};if(l!=='es')try{const nf=x?'en':l;[dc,d,n]=await Promise.all([x?{}:fetch('juego/combates-'+l+'.json?v=8').then(r=>r.ok?r.json():{}).catch(()=>({})),x?x.d:fetch('juego/'+l+'.json?v=vivas1').then(r=>r.json()),fetch('juego/nombres-'+nf+'.json').then(r=>r.json())])}catch{l='es';d={};n=null}
  if(turno!==cambioIdioma)return;
  D.mons.forEach((m,i)=>{m.e=n?.P[m.n]||ORI.e[i];m.es=ORI.e[i]});for(const [O,q] of [[D.moves,'M'],[D.items,'I'],[D.abil,'A']])for(const k in O){const v=n?.[q][k]||ORI[q][k];O[k].e=v[0];O[k].d=v[1]||(n?'':ORI[q][k][1]);O[k].es=ORI[q][k][0]}
  const ut=l==='pt-BR'||x;for(const k in TY)TY[k][0]=ut?d[ORI.T[k]]||n.T[k]||k:n?.T[k]||ORI.T[k];for(const k in NT)NT[k][0]=n?.N[k]||ORI.N[k];KE.forEach((_,i)=>KE[i]=ut?d[ORI.K[i]]||n.S[K[i]]||ORI.K[i]:n?.S[K[i]]||ORI.K[i]);
@@ -999,7 +1002,7 @@ const paisH=({p,u,n,sig})=>`<button class="pais8" data-pais="${esc(p)}"><span cl
 ${sig?`<span class="p8-s"><small>${tpYa(sig)?'Se está jugando':'Próximo torneo'}</small> <span data-nt>${tpFecha(sig)} · ${esc(sig.nombre)}</span></span>`:''}</button>`;
 function inicio(){desmonta7();const c=$('#in'),bo=seisOk(U.bo??ls.g('borr',null)),hay=bo.filter(Boolean).length,six=bo.map(x=>{if(!x)return {m:null};const m=forma(deMon(x));return {m,ms:!!m.of}}),T=vivos(),ofi=T.find(e=>e.of&&e.ins&&new Date(e.ins)-Date.now()<4*864e5)||T.find(e=>e.of&&new Date(e.t)-Date.now()<8*864e5)||T.find(e=>estado(e)==='abierta')||T[0],n=NOT[0],id=resumenComunidad().codigos,top=M.uso.slice(0,5),pc=paisesInicio();
  c.innerHTML=`<div class="hero"><div class="he"><h2>${hay===6?'Equipo completo':hay?`Van ${hay} de 6`:'Crea tu equipo'}</h2><p>La página fácil para jugar a Pokémon Champions: crea tu equipo, copia equipos con ID y mira cuánto daño haces. Sin palabras raras.</p><div class="row"><button class="go" id="i-a">${hay?'Seguir eligiendo':'Crear mi equipo'}</button><button class="gh" id="i-e">${hay?'Vaciar':'Copiar uno ya hecho'}</button></div></div><canvas id="i-c" aria-hidden="true"></canvas><div class="sr">${six.map((o,i)=>`<button data-mi="${i}">${o.m?esc(o.m.e):'Elegir Pokémon'}</button>`).join('')}</div></div>
- <div class="row pc7"><a class="bt entra-live" href="#combates">Combates</a><a class="bt entra-live" href="#partidas"><span>Analizar combate</span><span class="corto">Analizar</span></a><a class="bt rankedInicio" href="#ranked">Ranked</a><a class="bt danoInicio" href="#dano">Daño</a><a class="bt" href="#velocidades">Velocidades</a><a class="bt" href="#pokedex">Pokédex</a></div>
+ <div class="row pc7">${CERRADOS?'':'<a class="bt entra-live" href="#combates">Combates</a>'}<a class="bt entra-live" href="#partidas"><span>Analizar combate</span><span class="corto">Analizar</span></a><a class="bt rankedInicio" href="#ranked">Ranked</a><a class="bt danoInicio" href="#dano">Daño</a><a class="bt" href="#velocidades">Velocidades</a><a class="bt" href="#pokedex">Pokédex</a></div>
  <div class="mos">
  <article class="po lim an" id="i-comunidad" data-ir="copiar"><h3>Equipos de la comunidad</h3><p>${id?`<b>${id}</b> <span>códigos para copiar.</span>`:'Elige el que te guste y empieza a jugar.'}</p>
  <div id="i-seis"></div>
@@ -1064,7 +1067,7 @@ function fichaEquipo(t,c,ctx){
  <div class="ataquesFicha"><strong>Movimientos</strong>${x.m.map((k,j)=>`<button data-campo="${j}" aria-label="Movimiento ${j+1} · ${esc(mov(k))}">${k?imT(D.moves[k].t)+esc(mov(k)):'＋ Elegir movimiento'}</button>`).join('')}</div>
  <div class="puntosFicha"><div><strong>Estadísticas</strong><b id="sumaEq"></b></div>
  ${KE.map((n,j)=>`<label for="ptEq${ctx?'C':''}${j}"><span>${n}${marcaNaturaleza(x,j)}</span>${flechaPt('data-pt',j+',-1',n,-1)}<input id="ptEq${ctx?'C':''}${j}" aria-label="Puntos de ${V_(n)}" type="range" min="0" max="32" value="${x.p[j]}">${flechaPt('data-pt',j+',1',n,1)}<b></b><input type="number" aria-label="Repartir en ${V_(n)}" min="0" max="32" value="${x.p[j]}"></label>`).join('')}</div></div>
- <div class="pieFicha"><button id="avanzadoEq">Sets, repartos y consejos</button>${ctx?'':'<button id="cajaFicha">Guardar en Mi caja</button><button id="compartirFicha">Compartir enlace</button><button class="go" id="combatirFicha">Buscar combate</button>'}</div>`;
+ <div class="pieFicha"><button id="avanzadoEq">Sets, repartos y consejos</button>${ctx?'':'<button id="cajaFicha">Guardar en Mi caja</button><button id="compartirFicha">Compartir enlace</button>'+(CERRADOS?'':'<button class="go" id="combatirFicha">Buscar combate</button>')}</div>`;
  const quitar=()=>{t.mons.splice(i,1);guardar();toast('Pokémon quitado','Deshacer',()=>deshace(t))};
  if(ctx)$('#avanzadoEq',zona).onclick=()=>editor(x,y=>{t.mons[i]=y;ctx.reabrir()},null,false,true);
  else{
@@ -1198,7 +1201,7 @@ function equipo(){const z=$('#eq');z.style.cssText='display:grid;gap:16px';const
  }
  Ordenar.activar($('.six',c),{celda:'.pk',libre:'#q-a',busca:()=>$('#eq2 .six'),nombre:(b,i)=>nomx(t.mons[i]),mover:o=>{const i=seleccionFicha.id===t.id?Math.min(seleccionFicha.i,t.mons.length-1):0;t.mons=Ordenar.aplicar(t.mons,o).filter(Boolean);seleccionFicha={id:t.id,i:o.indexOf(i)};guardaT(t);equipo()}});
  if($('#q-r'))$('#q-r').onclick=()=>EquipoVistas.rellena(t,kEquipo());
- if(q==='mios'&&t.mons.length)$('#combatirFicha').onclick=()=>aCombates(t);
+ if(q==='mios'&&t.mons.length&&!CERRADOS)$('#combatirFicha').onclick=()=>aCombates(t);
  if(q==='cartas')abreCartas($('#vistaE'),t);else if(q==='rival')abreRival($('#vistaE'),t);else if(q!=='mios')EquipoVistas[q]($('#vistaE'),t,kEquipo())
 }
 // A quién sacar contra un rival (rival.js). También se descarga al abrirlo
@@ -2336,7 +2339,7 @@ function mas(){const c=$('#ma');
  c.onclick=e=>{if(e.target.id==='pantalla')alternaPantalla(e.target)};
  // Un nombre por sección (el mismo que su título). Lo que ya está en el menú, en la cabecera, en el pie o en las pestañas de Lo nuevo no se repite aquí.
  const grupos=[
- ['Entrenar',[['rival','A quién sacar'],['combates','Combates'],['practica','Practicar contra la máquina'],['ranked','Ranked'],['ruta','Ruta a ranked'],['aprende','Aprende jugando']]],
+ ['Entrenar',[['rival','A quién sacar'],...(CERRADOS?[]:[['combates','Combates']]),['practica','Practicar contra la máquina'],['ranked','Ranked'],['ruta','Ruta a ranked'],['aprende','Aprende jugando']]],
  ['Consultas',[['pokedex','Pokédex'],['tipos','Tabla de tipos'],['velocidades','Velocidades'],['probabilidades','Probabilidades'],['comparar','Comparar Pokémon'],['cruces','Tabla de cruces']]],
  ['Vídeos y directos',[['panel','Ver daño en directo']],botonPantalla()],
  ['Ayuda',[['chat','Ayuda para tu equipo'],['ia','Pregunta a una IA'],['copypaste','Importar y exportar']],GUARDAR_APP]
@@ -3032,7 +3035,7 @@ const editorCombates={
    p:[...x.puntos],m:x.movs.map(m=>cat.movimientos[m]?.id||'')},done,null,0,0,modo);
  }
 };
-const V={combates:()=>Combates.abrir(editorCombates),ranked:()=>verRanked(document.getElementById('ranked'),esc,n=>{const m=P[busca(n==='Sinistcha-Masterpiece'?'Sinistcha':n)];return m?ficha(m,36,!!m.of):''},fichaRanked),practica:()=>entrenar({M,D,esc,forma,ficha,stat,velo,lado,golpe,elegido4,mov,ha,nk,mejores}),ruta:()=>rutaVGC(M.reg,ls),ia:ia7,aprende:aprende7,comparar,directos,panel:panel8,inicio,combate,equipo,copiar,torneos,dano,tablas,mas},ZO={combates:'#arena',ranked:'#ranked',practica:'#practica',ruta:'#ruta',ia:'#consulta7',aprende:'#aprende7',comparar:'#comparar5',directos:'#directos',panel:'#panelauto',inicio:'#in',combate:'#cb',equipo:'#eq',copiar:'#co',torneos:'#to',dano:'#da',tablas:'#ta',mas:'#ma'};
+const V={combates:()=>CERRADOS?combatesCerrados():Combates.abrir(editorCombates),ranked:()=>verRanked(document.getElementById('ranked'),esc,n=>{const m=P[busca(n==='Sinistcha-Masterpiece'?'Sinistcha':n)];return m?ficha(m,36,!!m.of):''},fichaRanked),practica:()=>entrenar({M,D,esc,forma,ficha,stat,velo,lado,golpe,elegido4,mov,ha,nk,mejores}),ruta:()=>rutaVGC(M.reg,ls),ia:ia7,aprende:aprende7,comparar,directos,panel:panel8,inicio,combate,equipo,copiar,torneos,dano,tablas,mas},ZO={combates:'#arena',ranked:'#ranked',practica:'#practica',ruta:'#ruta',ia:'#consulta7',aprende:'#aprende7',comparar:'#comparar5',directos:'#directos',panel:'#panelauto',inicio:'#in',combate:'#cb',equipo:'#eq',copiar:'#co',torneos:'#to',dano:'#da',tablas:'#ta',mas:'#ma'};
 const ALI={panel:['combate','modo','partidas'],partidas:['combate','modo','partidas'],estadisticas:['combate','modo','estadisticas'],coach:['combate','modo','coach'],evolucion:['combate','modo','evolucion'],almacen:['combate','modo','almacen'],plantillas:['copiar'],cruces:['equipo','eq','cruces'],chat:['equipo','eq','chat'],ayuda:['equipo','eq','chat'],analisis:['equipo','eq','analisis'],plan:['equipo','eq','plan'],rival:['equipo','eq','rival'],cartas:['equipo','eq','cartas'],copypaste:['equipo','eq','copia'],calendario:['torneos','to','proximos'],jugados:['torneos','to','jugados'],noticias:['torneos','to','noticias'],videos:['torneos','to','videos'],paises:['torneos','to','paises'],usados:['torneos','to','top'],pokedex:['tablas','sel2',2],tipos:['tablas','sel2',0],velocidades:['tablas','sel2',1],probabilidades:['tablas','sel2',3]};
 const TIT={combates:'Combates',ranked:'Ranked',practica:'Practicar contra la máquina',ruta:'Ruta a ranked',ia:'Pregunta a una IA',aprende:'Aprende jugando',comparar:'Comparar Pokémon',directos:'Panel manual',panel:'Ver daño en directo',inicio:'',equipo:'Mi equipo',copiar:'Equipos de la comunidad',dano:'Calculadora de daño',torneos:'Lo nuevo',tablas:'Tablas',combate:'Analizar combate',mas:'Más',
  // Apartados dentro de otra sección: la pestaña del navegador dice el nombre del apartado.
@@ -3118,7 +3121,7 @@ const navega=()=>{const m=pantalla7.matches,aqui=m?sitioM()[0]:U.tab==='combate'
 // ---------- móvil: cabecera de una fila, cinco pestañas con sus apartados y menú ----------
 // Todo esto solo se ve hasta 759 px (movil.css). En el ordenador siguen la cabecera y el menú de siempre
 const GRUPOS={equipo:[['equipo','Mi equipo'],['copiar','Comunidad'],['caja','Mi caja']],
- jugar:[['combates','Combates'],['practica','Practicar'],['ranked','Ranked'],['partidas','Analizar combate']],
+ jugar:[...(CERRADOS?[]:[['combates','Combates']]),['practica','Practicar'],['ranked','Ranked'],['partidas','Analizar combate']],
  explorar:[['torneos','Lo nuevo'],['pokedex','Pokédex'],['tipos','Tipos'],['velocidades','Velocidades'],['probabilidades','Probabilidades'],['comparar','Comparar']]};
 const NAVM=[...['inicio','equipo','dano'].map(k=>NAV.find(n=>n[0]===k)),['jugar','Jugar','<rect x="2.500" y="7" width="19" height="11" rx="5.500"/><path d="M8 10.500v4M6 12.500h4M15.500 11.500h.01M18 13.500h.01"/>'],['explorar','Explorar','<circle cx="12" cy="12" r="9"/><path d="M15.500 8.500l-2 5-5 2 2-5z"/>']];
 // Pestaña y apartado en los que se está
