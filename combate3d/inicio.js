@@ -50,7 +50,7 @@ async function abre() {
     const casa = $('#juego'); casa.hidden = false; casa.innerHTML = '<div class="escena"></div><div class="hud"></div>'
     j.casa = $('.escena', casa); j.hud = new Hud($('.hud', casa), j.reloj)
     j.modelo = async (n) => { const b = await j.bytes(n), l = new j.T.GLTFLoader(); l.setMeshoptDecoder(j.T.MeshoptDecoder); return l.parseAsync(b.slice(0), '') }
-    j.persona = async (a) => { const l = new j.T.GLTFLoader(); l.setMeshoptDecoder(j.T.MeshoptDecoder); return l.parseAsync((await guardado.pide(`entrenadores/${a}.glb?v=1`)).slice(0), '') }
+    j.persona = async (a) => { const l = new j.T.GLTFLoader(); l.setMeshoptDecoder(j.T.MeshoptDecoder); return l.parseAsync((await guardado.pide(`entrenadores/${a}.glb?v=2`)).slice(0), '') }
     j.imagen = (n) => new Promise((ok, mal) => { const l = new j.T.TextureLoader(); l.setCrossOrigin('anonymous'); l.load(`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/${fichas[n]?.num}.png`, (t) => { t.colorSpace = j.T.SRGBColorSpace; ok(t) }, 0, mal) })
     await monta(modo)
     mandos(); bucle()

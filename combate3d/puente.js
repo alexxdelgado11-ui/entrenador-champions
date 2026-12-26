@@ -22,7 +22,7 @@ export async function crear(op) {
   // Cada modelo se pide una vez. Si falla la red, se puede volver a pedir.
   const bytes = (id) => { if (!modelos[id]) return Promise.reject(new Error('Sin modelo: ' + id)); if (!crudos.has(id)) crudos.set(id, pide(ruta(id)).catch((e) => { crudos.delete(id); throw e })); return crudos.get(id) }
   const modelo = async (id) => { const b = await bytes(id), l = new T.GLTFLoader(); l.setMeshoptDecoder(T.MeshoptDecoder); return l.parseAsync(b.slice(0), '') }
-  const persona = async (a) => { if (!/^[a-z0-9-]+$/.test(a || '')) throw 0; const l = new T.GLTFLoader(); l.setMeshoptDecoder(T.MeshoptDecoder); return l.parseAsync((await pide(`${BASE}entrenadores/${a}.glb?v=1`)).slice(0), '') }
+  const persona = async (a) => { if (!/^[a-z0-9-]+$/.test(a || '')) throw 0; const l = new T.GLTFLoader(); l.setMeshoptDecoder(T.MeshoptDecoder); return l.parseAsync((await pide(`${BASE}entrenadores/${a}.glb?v=2`)).slice(0), '') }
   const imagen = (id) => new Promise((ok, mal) => { const n = op.imagenes[id]?.[1] || op.imagenes[id?.split('-')[0]]?.[1]; if (!n) return mal(); const l = new T.TextureLoader(); l.setCrossOrigin('anonymous'); l.load(`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/${n}.png`, (t) => { t.colorSpace = T.SRGBColorSpace; ok(t) }, undefined, mal) })
 
   let m = null, esc = null, lienzo = null, reloj = null, calidad = op.calidad || guarda.leer() || (PC ? 'alta' : 'media'), claves = {}, pend = new Set(), vel = () => 1, bucle = 0, medidas = [], calma = 30, ultimo = null, cine = null

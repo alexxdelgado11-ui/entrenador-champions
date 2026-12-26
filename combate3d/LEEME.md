@@ -36,6 +36,7 @@ Reglas:
 - La postura y la espera son las del juego: `scripts/combate3d/postura.mjs` las pasa del modelo de Switch al nuestro, hueso a hueso (o le injerta los huesos si no tiene). Van en la animación `espera` de cada `.glb` y los gestos de ataque se suman encima. Quien no la tiene (`espera` falta en `modelos.json`) respira con el movimiento calculado de `escena3d.js`.
 - Quien no tiene animación de su especie (`espera: 'prestada'`) conserva su postura y toma el movimiento de otro parecido: `PRESTAMO` en `modelos.mjs`. Las formas que solo cambian de color usan `matiz`.
 - Las figuras (`figura: true`) llevan un hueso `m…` en cada punta de su silueta para que ondeen: `volumen.mjs`.
+- Los entrenadores salen del dibujo del perfil redibujado con trazos limpios (`trazos.mjs`) y llevan un hueso `m…` en cada mano, pelo, capa o bajo de abrigo (`volumen.mjs`, tipo `persona`). `entrenadores.js` elige el brazo que lanza por el color de la mano. Para revisarlos: `node combates/entrenadores-3d.mjs pc|movil salida.jpg nombre nombre…`.
 - En la carpeta de Switch la numeración no siempre es la de la Pokédex: `EN_SWITCH` de `modelos.mjs`. Para ver qué hay en un archivo: `node modelos.mjs --salida=carpeta @0846`.
 - Para revisar muchos de un vistazo: `node combates/galeria-3d.mjs salida.jpg nombre nombre…` (nombre en rojo: sin espera propia).
 - Los modelos son de Nintendo, Creatures y GAME FREAK. La licencia que ponga quien los subió no cambia eso.
