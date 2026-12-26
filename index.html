@@ -13,6 +13,8 @@
 <link rel="stylesheet" href="estilos.css?v=movil1"><link rel="stylesheet" href="pagina.css?v=flechas2"><link rel="stylesheet" href="iconos.css?v=2"><link rel="stylesheet" href="coach.css?v=6"><link rel="stylesheet" href="equipo.css?v=4"><link rel="stylesheet" href="lo-nuevo.css?v=movil1"><link rel="stylesheet" href="caja.css?v=3"><link rel="stylesheet" href="movil.css?v=4" media="(max-width:759px)">
 <script>if(location.hash.startsWith('#directos?')&&new URLSearchParams(location.hash.split('?')[1]).has('obs'))document.documentElement.classList.add('solo-obs')</script><script>if(/^#panel\?.*\bobs\b/.test(location.hash))document.documentElement.classList.add('solo-panel')</script>
 
+<link rel="stylesheet" href="privacidad.css?v=1">
+<script defer src="privacidad.js?v=1"></script>
 </head><body data-tab="inicio">
 <a class="salta" href="#cont">Saltar al contenido</a>
 <header><button id="m-atras" class="m-b" aria-label="Atrás" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button id="modo"></button><div><div><h1><a href="#inicio">Entrenador Champions</a></h1><small id="reg">Solo Pokémon Champions</small></div><select id="idi" aria-label="Idioma"></select><button id="cmp" aria-label="Compartir la página" title="Compartir la página"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button></div><span id="m-acc"><button id="m-lupa" class="m-b" aria-label="Buscar un Pokémon en toda la página" aria-expanded="false" aria-controls="barra4"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></svg></button><button id="m-fav" class="m-b" aria-label="Favoritos" aria-expanded="false" aria-controls="barra4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900-4.300-4.100 5.900-.8z"/></svg></button><button id="m-menu" class="m-b" aria-label="Menú" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></span></header>
@@ -25,12 +27,18 @@
 <main id="cont" tabindex="-1" style="outline:0">
 <p id="avd" hidden></p>
 <section id="s-inicio" class="on"><div id="in"><noscript><div class="hero"><div class="he"><h2>Crea tu equipo</h2><p>La página fácil para jugar a Pokémon Champions: crea tu equipo, copia equipos con ID y mira cuánto daño haces. Sin palabras raras.</p></div></div>
-<h3>Qué puedes hacer aquí</h3><ul><li>Crear un equipo de seis Pokémon con objetos, movimientos y puntos.</li><li>Copiar equipos de Pokémon Champions con su ID.</li><li>Calcular el daño de cada ataque, explicado en una frase.</li><li>Ver los Pokémon más usados, los próximos torneos, noticias y vídeos de varios países.</li></ul><p>Para usar la página, activa JavaScript en tu navegador.</p></noscript></div><div id="instala" class="aviso-app"><div><strong id="instala-t">Guárdala como una app, en 10 segundos</strong><p id="instala-p"><b>iPhone:</b> en Safari toca <b>⋯ → Compartir → Ver más → Añadir a pantalla de inicio</b>.<br><b>Android:</b> en Chrome toca <b>⋮ → Añadir a pantalla de inicio</b> o <b>Instalar app</b>.</p></div><button id="instala-x" aria-label="Cerrar">✕</button></div><script>try{if(localStorage.getItem("ec-instala")==="no")document.getElementById("instala").remove();else document.getElementById("instala-x").onclick=()=>{localStorage.setItem("ec-instala","no");document.getElementById("instala").remove()}}catch{}</script>
+<h3>Qué puedes hacer aquí</h3><ul><li>Crear un equipo de seis Pokémon con objetos, movimientos y puntos.</li><li>Copiar equipos de Pokémon Champions con su ID.</li><li>Calcular el daño de cada ataque, explicado en una frase.</li><li>Ver los Pokémon más usados, los próximos torneos, noticias y vídeos de varios países.</li></ul><p>Para usar la página, activa JavaScript en tu navegador.</p></noscript></div>
+<aside class="ec-anuncio" data-hueco="inicio">Anuncio</aside>
+<div id="instala" class="aviso-app"><div><strong id="instala-t">Guárdala como una app, en 10 segundos</strong><p id="instala-p"><b>iPhone:</b> en Safari toca <b>⋯ → Compartir → Ver más → Añadir a pantalla de inicio</b>.<br><b>Android:</b> en Chrome toca <b>⋮ → Añadir a pantalla de inicio</b> o <b>Instalar app</b>.</p></div><button id="instala-x" aria-label="Cerrar">✕</button></div><script>try{if(localStorage.getItem("ec-instala")==="no")document.getElementById("instala").remove();else document.getElementById("instala-x").onclick=()=>{localStorage.setItem("ec-instala","no");document.getElementById("instala").remove()}}catch{}</script>
 </section>
 <section id="s-combate"><button class="lk pt-at" id="cb-v" hidden>‹ Volver</button><div id="cb"></div></section>
 <section id="s-equipo"><div id="eq"></div></section>
-<section id="s-copiar"><div id="co" style="display:grid;gap:16px"></div></section>
-<section id="s-torneos"><div id="to" style="display:grid;gap:18px"></div></section>
+<section id="s-copiar"><div id="co" style="display:grid;gap:16px"></div>
+<aside class="ec-anuncio" data-hueco="copiar">Anuncio</aside>
+</section>
+<section id="s-torneos"><div id="to" style="display:grid;gap:18px"></div>
+<aside class="ec-anuncio" data-hueco="torneos">Anuncio</aside>
+</section>
 <section id="s-dano"><div id="da" style="display:grid;gap:16px"></div></section>
 <section id="s-tablas"><div id="ta" style="display:grid;gap:18px"></div></section>
 <section id="s-directos"><div id="directos"></div></section>
@@ -40,11 +48,13 @@
 <section id="s-aprende"><div id="aprende7"></div></section>
 <section id="s-combates"><div id="arena"></div></section>
 <section id="s-practica"><div id="practica"></div></section>
-<section id="s-ranked"><div id="ranked"></div></section>
+<section id="s-ranked"><div id="ranked"></div>
+<aside class="ec-anuncio" data-hueco="ranked">Anuncio</aside>
+</section>
 <section id="s-ruta"><div id="ruta"></div></section>
 <section id="s-mas"><div id="ma" style="display:grid;gap:16px"></div></section>
 </main>
-<footer><div class="row"><a href="quien-soy.html">Quién soy</a><a href="contacto.html">Contacto</a><a href="privacidad.html">Privacidad</a><a href="contacto.html#fallos">Enviar un fallo o una idea</a></div><p id="pie"></p><p>Página de aficionado, sin relación con Nintendo ni The Pokémon Company. Pokémon y sus nombres son marcas de sus dueños. Los datos del juego salen de Pokémon Showdown.</p></footer>
+<footer><div class="row"><a href="quien-soy.html">Quién soy</a><a href="contacto.html">Contacto</a><a href="privacidad.html">Privacidad</a><button type="button" class="ec-preferencias" hidden>Cambiar cookies</button><a href="contacto.html#fallos">Enviar un fallo o una idea</a></div><p id="pie"></p><p>Entrenador Champions es una página de aficionado. No está afiliada ni respaldada por Nintendo, Game Freak ni The Pokémon Company. Pokémon y los nombres de los Pokémon son marcas de sus dueños. Los datos del juego salen de Pokémon Showdown.</p></footer>
 
 <dialog id="dlg" aria-label="Ventana"><div id="dl"></div></dialog><dialog id="pick" aria-labelledby="pt"><div><div class="hd"><div class="row"><h3 class="x" id="pt"></h3><button id="pc">Cerrar</button></div><input id="pq" type="search" placeholder="Buscar" autocomplete="off" aria-label="Buscar"></div><div id="pl" style="display:grid;gap:6px"></div></div></dialog>
 <dialog id="menuM" aria-labelledby="menuM-t"><div><div class="row"><h3 class="x" id="menuM-t">Menú</h3><button id="menuM-x">Cerrar</button></div><div id="menuM-a"></div><div id="menuM-l"></div></div></dialog>

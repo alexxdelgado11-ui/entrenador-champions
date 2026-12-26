@@ -1,0 +1,59 @@
+/* Espacios estáticos. No insertar código de AdSense sin renovar el consentimiento. */
+.ec-anuncio {
+  display:grid;
+  place-items:center;
+  min-height:64px;
+  margin:24px auto;
+  width:100%;
+  box-sizing:border-box;
+  max-width:728px;
+  border:1px dashed var(--line);
+  border-radius:12px;
+  color:var(--mut);
+  font-size:13px;
+}
+.ec-preferencias {
+  background:none;
+  color:inherit;
+  font:inherit;
+  padding:8px 0;
+  border:0;
+  text-decoration:underline;
+  cursor:pointer;
+}
+#ec-cookies {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px 20px;
+  width:var(--lim,calc(100% - 32px));
+  max-width:1216px;
+  margin:12px auto;
+  padding:12px 16px;
+  background:var(--soft);
+  color:var(--ink);
+  border:1px solid var(--line);
+  border-radius:14px;
+  font-size:14px;
+  line-height:1.45;
+  box-sizing:border-box;
+}
+#ec-cookies p {flex:1 1 400px;margin:0}
+#ec-cookies a {color:inherit;text-decoration:underline}
+#ec-cookies div {display:flex;flex:1 1 240px;gap:8px;max-width:400px}
+#ec-cookies button {
+  flex:1;
+  background:var(--chip,var(--bg));
+  color:var(--ink);
+  border:1px solid var(--pri);
+  font:inherit;
+  font-weight:600;
+  min-height:44px;
+  padding:6px;
+  border-radius:10px;
+  cursor:pointer;
+}
+#ec-cookies button:hover {border-color:var(--ink)}
+.txt #ec-cookies,footer #ec-cookies {width:100%;margin:0}
+.txt a {overflow-wrap:anywhere}
+:is(.solo-obs,.solo-panel,.solo-mando,.en-vivo,.presentacion) #ec-cookies {display:none}
