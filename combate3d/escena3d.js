@@ -256,16 +256,17 @@ export class Mundo {
     const pre = cerca ? 400 : 560; let ult = 0
     if (ve() && ['proyectil', 'rayo'].includes(e)) E.orbe(tipo, pre + 40, e === 'rayo' ? 0.7 : 0.95, (k) => [e === 'rayo' ? a.boca() : a.manos(), 0.2 + 0.8 * k])
     await reloj.anima(pre, (k) => {
-      a.grupo.rotation.y = gira0 + vuelta * suave(k); a.cuerpo.position.z = -0.24 * suave(k); a.cuerpo.position.y = e === 'mente' || e === 'estallido' ? 0.25 * suave(k) : 0
+      a.grupo.rotation.y = gira0 + vuelta * suave(k); a.cuerpo.position.z = -0.24 * suave(k); if (cerca) { a.cuerpo.rotation.x = -0.12 * suave(k); const s = Math.sin(k * Math.PI) * 0.05; a.cuerpo.scale.set(1 + s, 1 - s, 1 + s) /* se encoge un poco para coger impulso */ } a.cuerpo.position.y = e === 'mente' || e === 'estallido' ? 0.25 * suave(k) : 0
       if (k - ult > (cerca ? 0.17 : 0.1) && ve()) { ult = k; const an = al(0, 6.3), c = a.centro(0.5), p = c.clone().add(new T.Vector3(Math.cos(an) * 1.1, al(-0.4, 0.7), Math.sin(an) * 1.1)); C.una(tipo, p, c.sub(p).multiplyScalar(2.3), { ms: 400, tam: 0.24 }) }
     })
     const esquiva = (x) => this.esquiva(x), da = (x) => seco ? null : this.recibe(x, tipo, cerca), dan = () => [...objetivos.map((p) => this.actores[p]).filter(Boolean).map(da), ...falla.map((p) => this.actores[p]).filter(Boolean).map(esquiva)]
     if (cerca) {
-      const [alto, ms, inclina] = VIAJE[e], de = a.grupo.position.clone(), n = d.clone().normalize(), hueco = Math.min(0.42 * a.talla, 1.1) + Math.min(0.42 * o.talla, 1.1) + (a.f.largo || a.cuatro ? 0.25 * Math.min(a.fondo || 0, 2.6) : 0), hasta = o.grupo.position.clone().addScaledVector(n, -hueco * (e === 'salto' ? 0.7 : 1)); let l = 0, fuera = false
+      const [alto, ms, inclina] = VIAJE[e], de = a.grupo.position.clone(), n = d.clone().normalize(), hueco = Math.min(0.42 * a.talla, 1.1) + Math.min(0.42 * o.talla, 1.1) + (a.f.largo || a.cuatro ? 0.25 * Math.min(a.fondo || 0, 2.6) : 0), hasta = o.grupo.position.clone().addScaledVector(n.clone().applyAxisAngle(this.eje, (this.flanco || 0) * (o.casa.x < 0 ? 1 : -1) * Math.sign(n.z || 1) * (e === 'salto' ? 0 : -1)) /* de costado, donde la vista lo pida: así no tapa a quien golpea */, -hueco * (e === 'salto' ? 0.7 : 1)); let l = 0, fuera = false
+      const encara = Math.atan2(o.grupo.position.x - hasta.x, o.grupo.position.z - hasta.z), tuerce = this.flanco && e !== 'salto' ? Math.atan2(Math.sin(encara - giro), Math.cos(encara - giro)) : 0
       this.plano('viaje', a, o, e); if (ve()) { C.rocia(this.polvo, de, { n: 7, tam: 0.55 }); if (e === 'embestida' && tipo !== 'Normal') this.firmas.estela(tipo, a, de.clone().setY(a.centro(0.5).y), ms) }
       a.corre = alto < 0.5 && e !== 'giro' ? 0.85 : 0
       await reloj.anima(ms, (k) => {
-        const x = e === 'salto' ? suave(k) : entra2(k); a.grupo.position.lerpVectors(de, hasta, x); a.grupo.position.y = Math.sin((e === 'salto' ? k ** 0.8 : x) * Math.PI) * alto; a.cuerpo.position.z = -0.24 * (1 - k); a.cuerpo.rotation.x = inclina * suave(k)
+        const x = e === 'salto' ? suave(k) : entra2(k); a.grupo.position.lerpVectors(de, hasta, x); a.grupo.position.y = Math.sin((e === 'salto' ? k ** 0.8 : x) * Math.PI) * alto; a.cuerpo.position.z = -0.24 * (1 - k); a.cuerpo.rotation.x = -0.12 * (1 - k) * (1 - k) + inclina * suave(k); a.grupo.rotation.y = giro + tuerce * suave(Math.max(0, (k - 0.45) / 0.55))
         if (e === 'giro') a.cuerpo.rotation.y = x * 18.85; else if (e === 'cola') a.cuerpo.rotation.y = Math.max(0, (k - 0.5) * 2) ** 2 * 3
         if (!fuera && k > 0.62) { fuera = true; a.corre = 0; a.haz(g1, 24) }
         if (k - l > 0.09 && ve()) { l = k; C.una(tipo, (k > 0.5 && !a.cuatro ? a.manos() : a.centro(0.45)), new T.Vector3(al(-0.4, 0.4), al(0, 0.6), al(-0.4, 0.4)), { ms: 440, tam: 0.34, giro: 3 }); if (alto < 0.5) C.una(this.polvo, a.grupo.position.clone().setY(0.12), new T.Vector3(al(-0.3, 0.3), 0.3, al(-0.3, 0.3)), { ms: 500, tam: 0.4, crece: 1.2, alfa: 0.4 }) }
@@ -274,9 +275,9 @@ export class Mundo {
       this.plano('impacto', o, a, e); golpe(); if (e === 'salto') { a.bota(1.4); if (ve()) this.onda(o.grupo.position, '#ffffff', 3, 520, true) }
       const dano = Promise.all(dan())
       if (VARIOS.has(id) && ve()) for (let i = 1; i < 6; i++) this.firmas.luego(i * 75, () => { a.haz(i % 2 ? g0 : g1, 34); E.marca('puno', o.centro(al(0.3, 0.75)).add(new T.Vector3(al(-0.6, 0.6), 0, al(-0.3, 0.3))), E.color(tipo), 0.7); this.temblor = Math.max(this.temblor, 0.08) })
-      await reloj.anima(VARIOS.has(id) ? 460 : 230, (k) => { a.cuerpo.position.z = 0.2 * Math.sin(k * Math.PI); if (e === 'cola') a.cuerpo.rotation.y = 3 + 3.28 * suave(k) }) // el golpe se queda un instante pegado
+      await reloj.anima(VARIOS.has(id) ? 460 : 230, (k) => { a.cuerpo.position.z = 0.26 * Math.sin(Math.min(1, k * 1.5) * Math.PI * 0.62); a.cuerpo.rotation.x = inclina + 0.14 * Math.sin(k * Math.PI); if (e === 'cola') a.cuerpo.rotation.y = 3 + 3.28 * suave(k) }) // el golpe se queda un instante pegado
       a.haz('quieto', 8); if (e === 'cola' || e === 'giro') a.cuerpo.rotation.y = 0
-      await reloj.anima(440, (k) => { const x = suave(k); a.grupo.position.lerpVectors(hasta, de, x); a.grupo.position.y = Math.sin(k * Math.PI) * 0.6; a.cuerpo.rotation.x = inclina * (1 - k); a.grupo.rotation.y = gira0 + vuelta * (1 - x) })
+      await reloj.anima(440, (k) => { const x = suave(k); a.grupo.position.lerpVectors(hasta, de, x); a.grupo.position.y = Math.sin(k * Math.PI) * 0.6; a.cuerpo.rotation.x = inclina * (1 - k); a.grupo.rotation.y = gira0 + (vuelta + tuerce) * (1 - x) })
       a.grupo.position.copy(de); a.bota(0.5)
       await dano
     } else {
@@ -352,8 +353,8 @@ export class Mundo {
     x.haz('dolor', 22); x.tinte.set('#ffffff'); this.temblor = Math.max(this.temblor, (contacto ? 0.13 : 0.09) * fuerza); this.emocion.value = 1; let polvo = 0
     const suelto = critico && !g?.a // sin un ataque en marcha (golpes repetidos), nadie devolvería la cámara a su sitio: lo hace este al acabar
     if (critico && !reloj.salta) { this.temblor = Math.max(this.temblor, 0.2); this.plano('impacto', x, g?.a || undefined, g?.e || '', true) }
-    await reloj.anima(480, (k) => { x.brillo = k < 0.3 ? 0.5 * (1 - k / 0.3) : 0; const e = k < 0.3 ? sale2(k / 0.3) : 1 - suave((k - 0.3) / 0.7); x.cuerpo.position.z = -lejos * e; x.cuerpo.position.y = fuerza > 0.85 ? Math.sin(Math.min(1, k * 2.4) * Math.PI) * 0.2 * fuerza : 0; x.cuerpo.position.x = Math.sin(k * 38) * 0.05 * (1 - k); if (k > 0.42 && x.gesto === 'dolor') x.haz('quieto', 7); if (contacto && k - polvo > 0.12 && k < 0.45 && !reloj.salta && !x.flota) { polvo = k; this.chispas.una(this.polvo, x.grupo.position.clone().setY(0.12), new this.T.Vector3(al(-0.5, 0.5), 0.4, al(-0.5, 0.5)), { ms: 520, tam: 0.5, crece: 1.1, alfa: 0.5 }) } })
-    x.brillo = 0; x.cuerpo.position.set(0, 0, 0); if (x.gesto === 'dolor') x.haz('quieto', 6)
+    await reloj.anima(480, (k) => { x.brillo = k < 0.22 ? (this.particula ? 0.24 : 0.42) * (1 - k / 0.22) : 0; const e = k < 0.3 ? sale2(k / 0.3) : 1 - suave((k - 0.3) / 0.7); x.cuerpo.position.z = -lejos * e; x.cuerpo.position.y = fuerza > 0.85 ? Math.sin(Math.min(1, k * 2.4) * Math.PI) * 0.2 * fuerza : 0; x.cuerpo.position.x = Math.sin(k * 38) * 0.05 * (1 - k); x.cuerpo.rotation.x = -0.2 * Math.min(1.2, fuerza) * e /* el golpe lo echa hacia atrás */; if (k > 0.42 && x.gesto === 'dolor') x.haz('quieto', 7); if (contacto && k - polvo > 0.12 && k < 0.45 && !reloj.salta && !x.flota) { polvo = k; this.chispas.una(this.polvo, x.grupo.position.clone().setY(0.12), new this.T.Vector3(al(-0.5, 0.5), 0.4, al(-0.5, 0.5)), { ms: 520, tam: 0.5, crece: 1.1, alfa: 0.5 }) } })
+    x.brillo = 0; x.cuerpo.position.set(0, 0, 0); x.cuerpo.rotation.x = 0; if (x.gesto === 'dolor') x.haz('quieto', 6)
     if (suelto && !reloj.salta && (!this.golpeado || !this.golpeado.a)) this.plano('general')
   }
   // Megaevolución: la energía lo envuelve en una esfera…

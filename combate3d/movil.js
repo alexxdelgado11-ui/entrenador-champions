@@ -325,7 +325,7 @@ void main(){v=uv;vec3 B=vec3(18.,6.5,16.),V=vec3(${forma === 'mota' ? '.12,.1,.0
 }` }), o = new T.InstancedMesh(g, mat, n), id = new T.Matrix4(); for (let i = 0; i < n; i++) o.setMatrixAt(i, id); o.frustumCulled = false; o.renderOrder = 2; escena.add(o) }
 
   if (!sala && !D.gruta) m.adornos.push((dt, t) => { banda.offset.x = t * 0.0004 })
-  m.radioSuelo = 18; m.sitioSol = [-7, 13, -40]; ambiente(m)
+  m.radioSuelo = 18; m.sitioSol = [-7, 13, -40]; m.brumaMin = [13, 46]; if (!sala) m.radioFondo = RT - 0.6; ambiente(m)
 
   // Los entrenadores solo salen al empezar, para lanzar la Poké Ball, y al acabar. Pequeños y sin tapar a nadie.
   m.entrenadores = entrenadores(m, { ...P.entrena, talla: 1.45, aRatos: true })
@@ -334,7 +334,8 @@ void main(){v=uv;vec3 B=vec3(18.,6.5,16.),V=vec3(${forma === 'mota' ? '.12,.1,.0
   const casa = new T.Vector3(), mira = new T.Vector3(), ojo = new T.Vector3(), blanco = new T.Vector3(); let foco = null, cerca = 0, hacia = 0, rap = 4, desde = 0, dura = 9, lado = 0 /* se aparta hacia fuera para que quien lanza no tape lo que lanza */
   m.encuadra = (w, h) => { const r = w / h, alto = lim((1.05 - r) / 0.5, 0, 1); if (op.ancho) { const e = lim((1.78 - r) / 0.8, 0, 1); m.camara.fov = 36 + 10 * e; casa.set(0.3, 2.35, 10.95 + 0.8 * e); mira.set(0.25, 1.5, -1.4) } else { m.camara.fov = 40 + 8 * alto; casa.set(0.1, 2.7 + 0.5 * alto, 8.6 + 1.7 * alto); mira.set(0, 1.42, -1.4); if (r > 1.3) { casa.set(0.6, 2.7, 7.8); m.camara.fov = 36 } } }
   // [cuánto se acerca, cuánto mira hacia él, rapidez, cuánto dura]
-  const PLANOS = { entra: [0.09, 0.21, 4, 0.85], gana: [0.1, 0.3, 3, 2], area: [-0.06, 0, 4, 1], critico: [0.22, 0.4, 10, 0.34], prepara: [0.04, 0.12, 3.5, 9], viaje: [0.05, 0.14, 4, 9], lanza: [0.04, 0.12, 4, 9], impacto: [0.17, 0.3, 9, 0.34], cae: [0.13, 0.26, 3.5, 1.4], mega: [0.24, 0.42, 4, 9], apoyo: [0.07, 0.16, 4, 0.8], retira: [0.05, 0.12, 4, 9] }, F = op.ancho ? 1.5 : 1
+  const PLANOS = { entra: [0.09, 0.21, 4, 0.85], gana: [0.1, 0.3, 3, 2], area: [-0.06, 0, 4, 1], critico: [0.22, 0.4, 10, 0.34], prepara: [0.04, 0.12, 3.5, 9], viaje: [0.05, 0.14, 4, 9], lanza: [0.04, 0.12, 4, 9], impacto: [0.24, 0.4, 9, 0.5], cae: [0.13, 0.26, 3.5, 1.4], mega: [0.24, 0.42, 4, 9], apoyo: [0.07, 0.16, 4, 0.8], retira: [0.05, 0.12, 4, 9] }, F = op.ancho ? 1.5 : 1
+  m.flanco = 0.72
   let destino = null
   m.plano = (que, a, o, e, critico) => {
     const area = (que === 'prepara' || que === 'lanza') && ['suelo', 'estallido'].includes(e)

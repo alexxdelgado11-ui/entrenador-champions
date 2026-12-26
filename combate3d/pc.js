@@ -289,7 +289,7 @@ vec3 c=mix(vec3(.028,.04,.09),cielo,.1+.85*f);float s=max(dot(R,uS),0.);c+=vec3(
     [[-4.6, 3.5, 9.2], [-3.4, 3.1, 9.7], [0.1, 1, -1], 44],
     [[5.6, 4.6, 8.4], [4.6, 3.9, 9], [-0.1, 0.8, -0.9], 44],
   ]
-  let critico = false, salida = -1, abre = 40, golpeCam = 0, tomas = TOMAS
+  let salta = false, critico = false, salida = -1, abre = 40, golpeCam = 0, tomas = TOMAS
   // Vuelo de entrada: baja desde lo alto de la grada hasta el campo, como al empezar en Battle Revolution.
   const RUTA = [...(ruinas ? [V(-12, 13.5, 12), V(-3, 9, 16), V(8, 4.5, 13)] /* por dentro del muro */ : [V(-19, 15.5, 17), V(-4, 10, 20), V(9, 4.5, 14)]), V(7.4, 2, 7.2)], VUELO = 4.2; let vuelo = null
   m.vuela = (fin) => { vuelo = { t: m.tiempo.value, fin }; return ESCENARIOS[planeta ? 'planeta' : ruinas ? 'piedra' : 'neon'] }
@@ -297,7 +297,11 @@ vec3 c=mix(vec3(.028,.04,.09),cielo,.1+.85*f);float s=max(dot(R,uS),0.);c+=vec3(
   m.encuadra = (w, h) => { tomas = w / h < 1.15 ? ALTAS : TOMAS; toma %= tomas.length; m.fov = tomas === ALTAS ? 1.12 : Math.min(1.45, Math.max(0.94, 1.65 / (w / h))) }
   // Quien va a atacar se ve de frente y desde abajo, con su entrenador detrás.
   m.mirada = (pos) => { const x = m.actores[pos]; if (x) { m.plano('mirada', x); tr.manda(pos[0]) } }
+  const pieGolpe = V(0, 0, 0) // dónde estaba quien ataca al dar el golpe
   m.plano = (q2, x, y, e, crit = false) => {
+    if (q2 === 'impacto' && y) pieGolpe.copy(y.grupo.position)
+    // Como en la tele: al arrancar la carrera y al volver del golpe se corta de plano, en vez de cruzar todo el campo.
+    if (q2 === 'viaje' || (q2 === 'general' && que === 'impacto' && CONTACTO.has(est))) salta = true
     critico = crit && !m.quieto
     if (q2 === 'prepara') salida = -1
     if (q2 === 'lanza') salida = m.tiempo.value
@@ -336,6 +340,14 @@ vec3 c=mix(vec3(.028,.04,.09),cielo,.1+.85*f);float s=max(dot(R,uS),0.);c+=vec3(
           ojo.z += hacia * k * 0.46
         }
       }
+      else if ((que === 'viaje' || que === 'impacto') && o && CONTACTO.has(est)) { // detrás del hombro de quien ataca: los dos en el plano desde la carrera hasta el golpe
+        const va = que === 'viaje', at = va ? a : o, ob = va ? o : a, pie = va ? at.grupo.position : pieGolpe, u = V(ob.casa.x - at.casa.x, 0, ob.casa.z - at.casa.z).normalize(), l = V(-u.z, 0, u.x), amigo = m.actores[at.pos[0] + (1 - at.pos[1])]
+        if (amigo && l.dot(V(amigo.casa.x - at.casa.x, 0, amigo.casa.z - at.casa.z)) > 0) l.negate()
+        const g = Math.max(alto(at), alto(ob) * 0.85), w = Math.max(ancho(at), ancho(ob) * 0.8), e2 = Math.min(1.55, Math.max(1, 1.35 / m.camara.aspect))
+        f = critico ? 41 : 46; r = va ? 8 : 9
+        ojo.set(pie.x, 0, pie.z).addScaledVector(u, -(0.9 + 0.62 * g + 0.25 * w) * e2).addScaledVector(l, (1.5 + 0.7 * w) * e2); ojo.y = 0.55 + g * 0.42 + pie.y * 0.25
+        blanco.set(pie.x, 0, pie.z).lerp(ob.casa, va ? 0.45 : 0.56); blanco.y = g * 0.44 + pie.y * 0.45
+      }
       else if (que === 'viaje') { const g = Math.max(alto(a), alto(o)); f = 48; r = 7; const z = a.grupo.position.z * 0.4 + o.casa.z * 0.5; ojo.set(Math.max(a.casa.x, o.casa.x) + 3.6 + g * 0.8, 0.8 + g * 0.12, z * 0.35); blanco.set((a.grupo.position.x + o.casa.x) / 2, g * 0.45 + a.grupo.position.y * 0.3, z) }
       else if (que === 'impacto') { f = critico ? 38 : 42; r = critico ? 9 : 6.5; const g = Math.max(alto(a), o && est !== 'x' ? alto(o) * 0.8 : 0), d = Math.max(3.1, lejos(a, f, 1.5)); ojo.copy(a.casa).addScaledVector(V(1.05, 0, hacia * 0.95).normalize(), d + 0.4); ojo.y = (critico ? 0.24 : 0.55) + g * 0.18; blanco.copy(a.casa); blanco.z += hacia * 0.55; blanco.y = alto(a) * 0.48 + 0.05 }
       else if (que === 'apoyo') { f = 44; r = 4; retrato(a, V(0.95 - a.casa.x * 0.1, 0, hacia), f, 1.75, s) }
@@ -350,7 +362,7 @@ vec3 c=mix(vec3(.028,.04,.09),cielo,.1+.85*f);float s=max(dot(R,uS),0.);c+=vec3(
     }
     // Arranca y frena con suavidad: la rapidez también se desliza.
     rap += (r - rap) * Math.min(1, dt * 0.012)
-    if (primero || m.quieto) { m.ojo.copy(ojo); m.blanco.copy(blanco); abre = f; primero = false } else { m.lleva(dt, ojo, blanco, rap); abre += (f - abre) * Math.min(1, dt * 0.005) }
+    if (primero || salta || m.quieto) { m.ojo.copy(ojo); m.blanco.copy(blanco); abre = f; primero = salta = false } else { m.lleva(dt, ojo, blanco, rap); abre += (f - abre) * Math.min(1, dt * 0.005) }
     m.ojo.y = Math.max(0.35, m.ojo.y)
     // Si al pasar roza a alguien que no es el protagonista, se aparta por fuera en vez de atravesarlo.
     if (!m.quieto) for (const p in m.actores) { const x = m.actores[p]; if (!x) continue; const dx = m.ojo.x - x.grupo.position.x, dz = m.ojo.z - x.grupo.position.z, d = Math.hypot(dx, dz) || 0.01, hueco = Math.max(0.9, ancho(x) * 0.55 + 0.35); if (d < hueco && m.ojo.y < alto(x) + 0.5) { const e = ((hueco - d) / d) * Math.min(1, dt * 0.012); m.ojo.x += dx * e; m.ojo.z += dz * e } }

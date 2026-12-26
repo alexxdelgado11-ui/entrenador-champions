@@ -39,8 +39,10 @@ gl_Position=projectionMatrix*mv;}`, fragmentShader: `uniform vec3 uC;uniform flo
 }` })
     const o = new T.InstancedMesh(g, mat, n), id = new T.Matrix4(); for (let i = 0; i < n; i++) o.setMatrixAt(i, id); o.frustumCulled = false; o.renderOrder = 2; escena.add(o); return (x) => { u.uA.value = alfa * x; o.visible = x > 0.01 }
   }
+  // Al aire libre: bruma pintada delante del paisaje, para que el fondo se difumine con el clima y no queden árboles recortados.
+  const velo = m.radioFondo && (() => { const map = m.lienzo(4, 128, (g) => { const r = g.createLinearGradient(0, 0, 0, 128); r.addColorStop(0, '#fff0'); r.addColorStop(0.45, '#ffffff60'); r.addColorStop(0.8, '#ffffffd0'); r.addColorStop(1, '#ffffffe8'); g.fillStyle = r; g.fillRect(0, 0, 4, 128) }), h = 20, o = new T.Mesh(new T.CylinderGeometry(m.radioFondo, m.radioFondo, h, 48, 1, true), new T.MeshBasicMaterial({ map, side: T.BackSide, transparent: true, depthWrite: false, fog: false })); o.position.y = h / 2 - 1; o.renderOrder = 1; o.visible = false; escena.add(o); return o })()
   // Manto en el suelo (nieve, arena) que aparece poco a poco.
-  const manto = (color, alfa) => { const o = new T.Mesh(new T.CircleGeometry(m.radioSuelo || 11.4, 48), new T.MeshLambertMaterial({ color, transparent: true, depthWrite: false, map: m.lienzo(256, 256, (g) => { g.clearRect(0, 0, 256, 256); for (let i = 0; i < 420; i++) { const x = al(0, 256), y = al(0, 256), r = al(6, 26), d = g.createRadialGradient(x, y, 0, x, y, r); d.addColorStop(0, '#ffffff66'); d.addColorStop(1, '#fff0'); g.fillStyle = d; g.fillRect(x - r, y - r, r * 2, r * 2) } }) })); o.rotation.x = -Math.PI / 2; o.position.y = 0.016; o.receiveShadow = true; escena.add(o); return (x) => { o.material.opacity = alfa * x; o.visible = x > 0.01 } }
+  const manto = (color, alfa) => { const o = new T.Mesh(new T.CircleGeometry(m.radioSuelo || 11.4, 48), new T.MeshLambertMaterial({ color, transparent: true, depthWrite: false, map: m.lienzo(256, 256, (g) => { g.clearRect(0, 0, 256, 256); for (let i = 0; i < 420; i++) { const x = al(0, 256), y = al(0, 256), r = al(6, 26), d = g.createRadialGradient(x, y, 0, x, y, r); d.addColorStop(0, '#ffffff66'); d.addColorStop(1, '#fff0'); g.fillStyle = d; g.fillRect(x - r, y - r, r * 2, r * 2) } }) })); o.rotation.x = -Math.PI / 2; o.position.y = 0.016; o.renderOrder = 1 /* también sobre las bases */; o.receiveShadow = true; escena.add(o); return (x) => { o.material.opacity = alfa * (m.particula ? 1 : 0.8) * x; o.visible = x > 0.01 } }
   const HAZ = {
     lluvia: () => [cae(1500, { vel: [-1.6, -15, 0.6], ancho: 0.018, alto: 0.69, color: '#dcebff', alfa: 0.52, forma: 'raya' }), cae(170, { vel: [0, 0, 0], ancho: 0.75, alto: 1, color: '#e2f0ff', alfa: 0.6, forma: 'charco' })],
     nieve: () => [cae(1000, { vel: [-0.5, -1.5, 0.2], ancho: 0.1, alto: 0.1, color: '#ffffff', alfa: 0.95, forma: 'copo', vaiven: 0.35 }), manto('#f4faff', 0.9)],
@@ -68,7 +70,7 @@ gl_Position=projectionMatrix*mv;}`, fragmentShader: `uniform vec3 uC;uniform flo
     const fondo = new T.Mesh(new T.CircleGeometry(R, 56), new T.MeshBasicMaterial({ color: c1, transparent: true, depthWrite: false, map: m.lienzo(128, 128, (x) => { const r = x.createRadialGradient(64, 64, 4, 64, 64, 63); r.addColorStop(0, '#fff4'); r.addColorStop(0.75, '#ffff'); r.addColorStop(1, '#fff0'); x.fillStyle = r; x.fillRect(0, 0, 128, 128) }) })), dibujo = new T.Mesh(fondo.geometry, new T.MeshBasicMaterial({ transparent: true, depthWrite: false, map: m.lienzo(512, 512, DIBUJO[n]), ...(brilla && m.particula ? { blending: T.AdditiveBlending } : {}) }))
     // Orla fina para leer el límite incluso sobre el hielo.
     const orla = new T.Mesh(new T.RingGeometry(R - 0.09, R, 96), new T.MeshBasicMaterial({ color: c2, transparent: true, depthWrite: false }))
-    for (const [o, y] of [[fondo, 0.04], [dibujo, 0.046], [orla, 0.05]]) { o.rotation.x = -Math.PI / 2; o.position.y = y; g.add(o) }
+    for (const [o, y] of [[fondo, 0.04], [dibujo, 0.046], [orla, 0.05]]) { o.rotation.x = -Math.PI / 2; o.position.y = y; o.renderOrder = 1; g.add(o) }
     let matas = null, nubes = []
     if (n === 'hierba') { // brotes que crecen al ponerse el campo
       const v = []; for (let i = 0; i < 5; i++) { const x = (i - 2) * 0.05; v.push(x - 0.022, 0, 0, x + 0.022, 0, 0, x * 2.4, 0.26 + 0.09 * (i % 2), 0.02 * i) } const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(new Float32Array(v), 3)); geo.setAttribute('normal', new T.BufferAttribute(new Float32Array(v.length).map((_, i) => +(i % 3 === 1)), 3))
@@ -100,8 +102,9 @@ gl_Position=projectionMatrix*mv;}`, fragmentShader: `uniform vec3 uC;uniform flo
     const lluvia = clima === 'lluvia' ? e : 0
     m.moja?.(lluvia)
     m.vistaCampo = m.quieto ? 0 : Math.sin(Math.PI * Math.min(1, Math.max(0, t - cambio) / 1.5))
-    const X = C || CLIMA.sol, y = C ? e : 0; sol.intensity = casa.sol * (1 + (X.luz - 1) * y); cielo.intensity = casa.cielo * (1 + (X.cielo - 1) * y); sol.color.copy(casa.color).lerp(c.set(X.color), 0.6 * y); m.fondo?.color.copy(blanco).lerp(c.set(X.tine), y)
-    if (escena.fog) { escena.fog.color.copy(casa.bruma).lerp(c.set(X.bruma), 0.8 * y); escena.fog.near = casa.near * (1 + (X.cerca * 0.6 - 1) * y); escena.fog.far = casa.far * (1 + (X.cerca - 1) * y) }
+    const X = C || CLIMA.sol, y = C ? e : 0; sol.intensity = casa.sol * (1 + ((m.particula ? X.luz : Math.min(X.luz, 1.18)) - 1) * y); cielo.intensity = casa.cielo * (1 + (X.cielo - 1) * y); sol.color.copy(casa.color).lerp(c.set(X.color), 0.6 * y); m.fondo?.color.copy(blanco).lerp(c.set(X.tine), y)
+    if (escena.fog) { escena.fog.color.copy(casa.bruma).lerp(c.set(X.bruma), 0.8 * y); const [n0, f0] = m.brumaMin || [0, 0] /* los rivales se ven siempre */; escena.fog.near = Math.max(n0 * y, casa.near * (1 + (X.cerca * 0.6 - 1) * y)); escena.fog.far = Math.max(f0 * y, casa.far * (1 + (X.cerca - 1) * y)) }
+    if (velo) { const v = y * { lluvia: 0.5, arena: 0.85, nieve: 0.75, niebla: 0.92, turbulencia: 0.4, sol: 0.12 }[clima || 'sol']; velo.visible = v > 0.01; velo.material.opacity = v; velo.material.color.set(X.bruma) }
     for (const n in suelo) if (n !== terreno) suelo[n](0, t, dt); if (terreno) campo(terreno)(kt * kt * (3 - 2 * kt), t, dt)
     if (raro || sala) haySala()(kr, t)
   })
