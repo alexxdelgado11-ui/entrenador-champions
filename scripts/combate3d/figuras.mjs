@@ -14,8 +14,9 @@ const baja = async (u) => { const r = await fetch(u).catch(() => null); return r
 const { default: showdown } = await import('../../combates/node_modules/pokemon-showdown/dist/sim/index.js'), altura = (n) => showdown.Dex.species.get(n).heightm
 async function uno(n) {
   const frente = await baja(`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/${P[n][1]}.png`); if (!frente) return console.log(n, 'sin dibujo de frente')
-  const espalda = await baja(`https://play.pokemonshowdown.com/sprites/ani-back/${sd(n)}.gif`) || await baja(`https://play.pokemonshowdown.com/sprites/ani-back/${sd(n).split('-')[0]}.gif`)
-  const caras = [['cuerpo', await pieza(frente, 384, 56)], ...(espalda ? [['espalda', await pieza(await limpia(espalda, frente), 256, 40, true)]] : [])], ind = caras.flatMap((c) => c[1].ind)
+  // Los tres peces se ven de lado: por detrás son lo mismo del revés, y su dibujo de espaldas está mal.
+  const espalda = /^Tatsugiri-.*Mega$/.test(n) ? null : await baja(`https://play.pokemonshowdown.com/sprites/ani-back/${sd(n)}.gif`) || await baja(`https://play.pokemonshowdown.com/sprites/ani-back/${sd(n).split('-')[0]}.gif`)
+  const caras = [['cuerpo', await pieza(frente, 384, 56, false, 0.17, 5)], ...(espalda ? [['espalda', await pieza(await limpia(espalda, frente), 320, 44, true, 0.17, 5)]] : [])], ind = caras.flatMap((c) => c[1].ind)
   const sale = await monta(caras), archivo = n.toLowerCase().replace(/ /g, '-') + '.glb'; writeFileSync(DESTINO + archivo, sale)
   indice[n] = { archivo, v: createHash('sha1').update(sale).digest('hex').slice(0, 8), peso: sale.length, num: P[n][1], alto: altura(n), figura: true, ...(FLOTAN.has(n) ? { flota: 0.35 } : {}), fuente: 'dibujo oficial' }
   console.log(n.padEnd(24), (sale.length / 1024).toFixed(0), 'KB', ind.length / 3, espalda ? '' : 'SIN ESPALDA')

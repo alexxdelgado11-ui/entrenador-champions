@@ -7,7 +7,7 @@ import { dedup, normals, prune, quantize, reorder, simplify, textureCompress, we
 import draco from 'draco3dgltf'
 import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer'
 import sharp from 'sharp'
-import { injerta, traspasa } from './postura.mjs'
+import { injerta, presta, traspasa } from './postura.mjs'
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 
@@ -38,7 +38,7 @@ const RETOQUES = {
   'Garchomp-Mega': { donante: 'za/445' },
   'Lucario-Mega-Z': { gira: [0, -0.4, 0] }, Pikachu: { donante: 26, gira: [-Math.PI / 2, 0, 0] },
   Flareon: { gira: [0, Math.PI / 2, 0] },
-  'Basculegion-F': { gira: [-0.4, 0, 0] }, Samurott: { gira: [0, Math.PI / 2, 0] }, Espeon: { gira: [0, 0.6, 0] }, Musharna: { gira: [0, 0.6, 0] }, 'Kangaskhan-Mega': { gira: [0, -0.6, 0] },
+  Samurott: { gira: [0, Math.PI / 2, 0] }, Espeon: { gira: [0, 0.6, 0] }, Musharna: { gira: [0, 0.6, 0] }, 'Kangaskhan-Mega': { gira: [0, -0.6, 0] },
   Garchomp: { donante: 'za/445', pose: { cola1: [0.42, 0, 0], cola3: [0.2, 0, 0], brazoI: [0.15, 0, -0.35], brazoD: [0.15, 0, 0.35], antebrazoI: [-0.5, 0, 0], antebrazoD: [-0.5, 0, 0] } },
   // Traen a la vez las piezas de dos posturas (alas abiertas y plegadas) o accesorios sueltos por el suelo.
   'Decidueye-Hisui': { quita: /Arrow/ }, Inteleon: { quita: /MantleOpen/ }, Delphox: { quita: /Stick/, quitaMaterial: /#8[01]/ }, Azumarill: { quita: /TailGlow/ }, Gogoat: { quita: /Vines/ }, Thievul: { quita: /ClawSkin|TongueSkin/ },
@@ -51,6 +51,8 @@ const RETOQUES = {
   Arbok: { serpiente: 1 }, Seviper: { serpiente: 1 }, Milotic: { serpiente: 1 }, 'Aegislash-Blade': { quita: /ShieldGuard/, pose: { LFeeler1: [0, 0, 0.9], RFeeler1: [0, 0, 0.35], LFeeler9: [0, -0.8, 0] } },
   Talonflame: { quita: /WingsClosed/ }, Meowscarada: { quita: /^Object_(9|11|13)$/ }, Ariados: { quitaMaterial: /Refl/ }, Falinks: { quitaMaterial: /Material_0\.001/, patas: 0.27 },
   // Cintas, orejas y brazos de más que vienen tiesos hacia los lados.
+  'Tatsugiri-Droopy': { matiz: [['#f2a480', '#f0708c'], ['#e96535', '#e23a62']] }, 'Tatsugiri-Stretchy': { matiz: [['#f2a480', '#fbe04a'], ['#e96535', '#f0bf1c']] },
+  'Toxtricity-Low-Key': { matiz: [['#f8df4e', '#7fd8f2']], tono: '#a5e6f5' }, 'Basculegion-F': { gira: [-0.4, 0, 0] }, Basculegion: { gira: [-0.4, 0, 0], matiz: [['#d4f2ee', '#f21d6b'], ['#c6eeee', '#f21d6b'], ['#e6ebe8', '#d9dfdc'], ['#5f8d70', '#566c60'], ['#6b3027', '#a8184c']] },
   Blaziken: { quitaMaterial: /#2[89]/ }, Charizard: { fuego: /_16$/, quitaMaterial: /_15$/ }, 'Charizard-Mega-Y': { fuego: /_16$/, quitaMaterial: /_15$/ },
   Sylveon: { nombres: (n) => { const m = n.match(/^([LR])Feeler(H)(\d)$/); return m ? (m[1] === 'L' ? 'left' : 'right') + '_feeler_a_0' + m[3] : n.match(/^LFeeler[BC]\d$/) ? 'feeler_' + (n[7] === 'B' ? 'c' : 'd') + '_0' + n[8] : null }, pose: { LFeelerH1: [0, 0.9, -0.6], LFeelerH3: [0, 0, -0.5], LFeelerH6: [0, 0, 0.6], RFeelerH1: [0, -0.9, 0.6], RFeelerH3: [0, 0, 0.5], RFeelerH6: [0, 0, -0.6], LFeelerB1: [0, 0.6, -1.1], LFeelerB3: [0, 0, 0.3], LFeelerC1: [0, 0.6, 1], LFeelerC3: [0, 0, -0.3] } },
   Raichu: { rigida: true, talla: 0.55 }, 'Raichu-Alola': { rigida: true, talla: 0.55, ojos: true }, Dedenne: { rigida: true },
@@ -65,6 +67,8 @@ const RETOQUES = {
 }
 // Los que vienen sin huesos: aquí se les pone un esqueleto sencillo a partir de su forma.
 // brazo/ala: [dónde empieza a los lados, desde qué altura, hasta qué altura, giro para bajarlo]. El giro puede ser [x, y, z]. Medidas con el Pokémon de 1 de alto (o de largo).
+// Sin animación propia ni de su especie: de quién toma el movimiento (número en la carpeta de Switch). Solo se copia cuánto se mueve, no la postura.
+const PRESTAMO = { Primarina: 282, Passimian: 214, Salazzle: 461, Gourgeist: 354, 'Gourgeist-Small': 354, 'Gourgeist-Large': 354, 'Gourgeist-Super': 354, Maushold: 184, Rotom: 474, 'Rotom-Heat': 474, 'Rotom-Frost': 474, 'Rotom-Fan': 474, 'Rotom-Mow': 474, Vivillon: 637, Aegislash: 354, 'Aegislash-Blade': 354, Alcremie: 685, Florges: 282, Furfrou: 229, Overqwil: 211, Toucannon: 18, Toxapex: 685, Tsareena: 282, Castform: 358, 'Lycanroc-Dusk': 229, Mimikyu: 354, Oranguru: 199, Polteageist: 354, 'Sirfetch’d': 83, Tatsugiri: 977, 'Tatsugiri-Droopy': 977, 'Tatsugiri-Stretchy': 977, Araquanid: 168, Falinks: 184, Pincurchin: 211, 'Starmie-Mega': 121 }
 const FORMA = {
   Abomasnow: { brazo: [0.32, 0.42, 0.76, 0.85] }, Arboliva: { brazo: [0.12, 0.18, 0.62, 0] }, 'Ampharos-Mega': { brazo: [0.14, 0.44, 0.62, 0.75] }, Banette: { brazo: [0.16, 0.3, 0.45, 0.8] },
   Beartic: { brazo: [0.28, 0.55, 0.8, 1.1] }, Cinderace: { brazo: [0.09, 0.5, 0.66, 1.05] }, Conkeldurr: { brazo: [0.3, 0.56, 0.92, 0.6], carga: /Cylinder/ }, Crabominable: { brazo: [0.33, 0.2, 0.72, [0, 1, 0.12]] },
@@ -81,9 +85,10 @@ const ALA_BRAZO = new Set('Pidgeot Pidgeot-Mega Talonflame Toucannon Altaria Alt
 // En el combate van por el aire aunque el dibujo 2D los apoye.
 const VUELAN = new Set('Pidgeot Staraptor'.split(' '))
 // Sin modelo que valga en la fuente: se ven con su dibujo oficial en volumen (scripts/combate3d/figuras.mjs). La lista completa sale al final como «pendientes».
-const SIN_MODELO = new Set('Floette-Eternal Basculegion Cofagrigus Runerigus Hydrapple Crabominable'.split(' '))
+const SIN_MODELO = new Set('Floette-Eternal Cofagrigus Runerigus Hydrapple Crabominable'.split(' '))
 // Formas que no están donde diría su número.
 const FUENTES = {
+  Basculegion: 'regular/902', 'Tatsugiri-Droopy': 'regular/978', 'Tatsugiri-Stretchy': 'regular/978', 'Toxtricity-Low-Key': 'regular/849',
   Tauros: 'switch/0128', Torterra: 'switch/0389', Bastiodon: 'switch/0411', Luxray: 'switch/0405', Mamoswine: 'switch/0473', Rhyperior: 'switch/0464', Volcarona: 'switch/0637', Whimsicott: 'switch/0547', Registeel: 'switch/0379', Regice: 'switch/0378', Torkoal: 'switch/0324', Arboliva: 'switch/0930', Cinderace: 'switch/0815', Indeedee: 'switch/0876', Ditto: 'switch/0132',
   Armarouge: 'switch/0936', Bellibolt: 'switch/0939', Dondozo: 'switch/0977', Espathra: 'switch/0956', Glimmora: 'switch/0970', Grapploct: 'switch/0853', Grimmsnarl: 'switch/0861', Houndstone: 'switch/0972', 'Indeedee-F': 'switch/0876', Orthworm: 'switch/0968', Scovillain: 'switch/0952',
   Squawkabilly: 'switch/0931', 'Squawkabilly-Blue': 'switch/0931', 'Squawkabilly-White': 'switch/0931', 'Squawkabilly-Yellow': 'switch/0931',
@@ -102,7 +107,6 @@ function caminos(n) {
   if (FUENTES[n]) return [FUENTES[n]]
   const base = n.replace(/-(Mega|Alola|Hisui|Galar|Paldea|F|M|Bond|Eternal|Curly).*$/, ''), num = P[n][1] < 10000 ? P[n][1] : P[base]?.[1]
   if (n === 'Basculegion-F') return ['regular/902'] // el modelo de la fuente es la hembra
-  if (n === 'Basculegion') return []
   if (/-Mega$/.test(n)) return base === n.slice(0, -5) ? ['mega/' + num] : []
   if (/-Mega/.test(n)) return []
   if (/-Alola$/.test(n)) return ['alolan/' + num]
@@ -200,6 +204,13 @@ const OJOS = {
   Armarouge: ['#ffd927', elipse(52, 57, 9, 12, '#d9480f')], Bellibolt: ['#0fa588', elipse(24, 20, 4, 7, '#f2d21c')],
 }
 const ojo = (n) => { const [f, d] = OJOS[n.startsWith('Squawk') ? 'Squawkabilly' : n] || ['#fff', '']; return sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 100 100"><rect width="100" height="100" fill="${f}"/>${d}</svg>`)).png().toBuffer() }
+// Misma forma con otro color: cada color de la textura se cambia por el suyo. [de, a] en hexadecimal; lo que no se parece a ninguno se queda igual.
+const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16))
+async function matiza(im, pares) {
+  const { data: d, info } = await sharp(im).ensureAlpha().raw().toBuffer({ resolveWithObject: true }), L = pares.map(([a, b]) => [hex(a), hex(b)])
+  for (let i = 0; i < d.length; i += 4) { let s = 0; const m = [0, 0, 0]; for (const [a, b] of L) { const q = Math.exp(-((d[i] - a[0]) ** 2 + (d[i + 1] - a[1]) ** 2 + (d[i + 2] - a[2]) ** 2) / 900); s += q; for (let e = 0; e < 3; e++) m[e] += (b[e] - a[e]) * q } if (s > 0.02) { const f = Math.min(1, s * 1.4) / s; for (let e = 0; e < 3; e++) d[i + e] = Math.max(0, Math.min(255, d[i + e] + m[e] * f)) } }
+  return new Uint8Array(await sharp(d, { raw: { width: info.width, height: info.height, channels: 4 } }).png().toBuffer())
+}
 // Pinta la textura según el sitio del cuerpo donde cae cada punto: color(x, y, z, normal) devuelve [r, g, b, fuerza]. Solo toca los grises claros.
 async function pinta(im, g, norma, color) {
   const { data: d, info: { width: w, height: h } } = await sharp(im).ensureAlpha().raw().toBuffer({ resolveWithObject: true }), o = Buffer.from(d), vale = (i) => { const a = Math.max(d[i], d[i + 1], d[i + 2]), b = Math.min(d[i], d[i + 1], d[i + 2]); return a > 105 && a - b < 26 }
@@ -217,6 +228,8 @@ async function pinta(im, g, norma, color) {
 // Squawkabilly: pecho, cara y puntas de las alas blancos; el resto, del color de cada plumaje.
 const LORO = (c) => ({ pinta: (x, y, z, n) => { const X = Math.abs(x), pecho = S(-0.05, 0.12, z) * S(0.05, 0.45, n[2]) * (1 - S(0.15, 0.21, X)) * (1 - S(0.62, 0.7, y)), cara = S(0.6, 0.66, y) * S(0.19, 0.25, z), punta = S(0.36, 0.42, X); return [...c, 1 - Math.max(pecho, cara, punta)] } })
 const elige = (l, ruta) => (ruta.startsWith('switch/') ? l[0] : l.find((a) => /battlewait01|ba10_wait/i.test(a.getName())) || l.find((a) => /defaultwait01/i.test(a.getName())))
+// Coloca los huesos como están en el segundo s de su animación.
+const mueve = (canales, s) => { for (const c of canales) { const m = c.getSampler(), T = m.getInput().getArray(), O = m.getOutput(), cub = m.getInterpolation() === 'CUBICSPLINE', el = (i) => O.getElement(cub ? i * 3 + 1 : i, []); let i = 0; while (i < T.length - 2 && T[i + 1] <= s) i++; const a = el(Math.min(i, T.length - 1)); let v = a; if (T.length > 1 && s > T[i] && m.getInterpolation() !== 'STEP') { const b = el(i + 1), k = Math.min(1, (s - T[i]) / (T[i + 1] - T[i])), sg = c.getTargetPath() === 'rotation' && a.reduce((x, y, e) => x + y * b[e], 0) < 0 ? -1 : 1; v = a.map((x, e) => x + (b[e] * sg - x) * k); if (c.getTargetPath() === 'rotation') { const l = Math.hypot(...v); v = v.map((x) => x / l) } } const q = c.getTargetPath(); c.getTargetNode()['set' + q[0].toUpperCase() + q.slice(1)](v) } }
 async function uno(nombre) {
   if (!P[nombre]) return console.log(nombre, 'no está en juego/imagenes.js')
   const f = { ...RETOQUES[nombre] }
@@ -236,7 +249,7 @@ async function uno(nombre) {
   const raiz = doc.getRoot()
   // La animación de espera del propio juego, si la trae: da la postura de verdad y el movimiento.
   const clips = raiz.listAnimations(); let clip = f.sinClip ? null : elige(clips, archivoFuente), canales = (clip?.listChannels() || []).filter((c) => c.getTargetNode() && ['translation', 'rotation', 'scale'].includes(c.getTargetPath())), dura = Math.max(0, ...canales.map((c) => c.getSampler().getInput().getMax([])[0])), don = null
-  const ponEn = (s) => { for (const c of canales) { const m = c.getSampler(), T = m.getInput().getArray(), O = m.getOutput(), cub = m.getInterpolation() === 'CUBICSPLINE', el = (i) => O.getElement(cub ? i * 3 + 1 : i, []); let i = 0; while (i < T.length - 2 && T[i + 1] <= s) i++; const a = el(Math.min(i, T.length - 1)); let v = a; if (T.length > 1 && s > T[i] && m.getInterpolation() !== 'STEP') { const b = el(i + 1), k = Math.min(1, (s - T[i]) / (T[i + 1] - T[i])), sg = c.getTargetPath() === 'rotation' && a.reduce((x, y, e) => x + y * b[e], 0) < 0 ? -1 : 1; v = a.map((x, e) => x + (b[e] * sg - x) * k); if (c.getTargetPath() === 'rotation') { const l = Math.hypot(...v); v = v.map((x) => x / l) } } const q = c.getTargetPath(); c.getTargetNode()['set' + q[0].toUpperCase() + q.slice(1)](v) } don?.aplica() }
+  const ponEn = (s) => { mueve(canales, s); don?.aplica() }
   if (clip) ponEn(0)
   // Papeles de los huesos: gana el primero que aparece desde la raíz.
   const articula = [...new Set(raiz.listSkins().flatMap((k) => k.listJoints()))]
@@ -412,6 +425,22 @@ async function uno(nombre) {
     const an = out.createAnimation('espera'), T = acc('SCALAR', new Float32Array(Array.from({ length: PASOS + 1 }, (_, i) => (dura * i) / PASOS))), pista = (h, ruta, salida) => { const s = out.createAnimationSampler().setInput(T).setOutput(salida); an.addSampler(s).addChannel(out.createAnimationChannel().setTargetNode(h).setTargetPath(ruta).setSampler(s)) }
     serie.forEach((s, j) => { if (Math.max(...s.q.map((q) => Math.hypot(q[0], q[1], q[2]))) > 0.004) pista(huesos[j + 1], 'rotation', out.createAccessor().setType('VEC4').setNormalized(true).setArray(new Int16Array(s.q.flat().map((x) => Math.round(Math.max(-1, Math.min(1, x)) * 32767)))).setBuffer(buf)); if (Math.max(...s.p.map((p) => Math.hypot(...p.map((x, e) => x - s.p[0][e])))) > 0.003) pista(huesos[j + 1], 'translation', acc('VEC3', new Float32Array(s.p.flat()))) })
   }
+  let prestado = null
+  if (!clip && !f.serpiente) {
+    const num = PRESTAMO[nombre] || especie, ruta = num && enSwitch(num), b = ruta && (await baja(ruta)); if (b) {
+      const dd = await io.readBinary(b), an0 = dd.getRoot().listAnimations()[0], cs = an0.listChannels().filter((c) => c.getTargetNode() && ['translation', 'rotation', 'scale'].includes(c.getTargetPath())), D = Math.max(...cs.map((c) => c.getSampler().getInput().getMax([])[0])), pon = (s) => mueve(cs, s), nom = huesos.map((h) => h.getName().slice(3)), cuatro = !!nuevoEsq?.cuatro || RETOQUES[nombre]?.cuatro || (!nuevoEsq && f.largo)
+      pon(0); const X = presta(dd, an0, eje(0, Math.PI / 2), nom, { quieto: cuatro ? /^(muslo|brazo|antebrazo)/ : /^muslo/ }), N = Math.max(8, Math.min(40, Math.round(D * 10))), vuela = FLOTAN.has(nombre) || VUELAN.has(nombre)
+      if (X.hay >= 1) {
+        const pa = huesos.map((h) => huesos.indexOf(h.getParentNode())), fotos = []; for (let i = 0; i <= N; i++) { pon((D * i) / N); fotos.push(X.lee()) }
+        // Giro de cada parte en el mundo, recortado si se pasa; quien no tiene pareja sigue a su padre y los pies se quedan quietos.
+        const ang = (q) => 2 * Math.acos(Math.min(1, Math.abs(q[3]))), mide = nom.map((_, j) => Math.max(0, ...fotos.map((x) => (x[j] ? ang(x[j].D) : 0)))), baja1 = (q, k) => { const s = q[3] < 0 ? -1 : 1, r2 = [q[0] * k * s, q[1] * k * s, q[2] * k * s, q[3] * s], l = Math.hypot(...r2); return r2.map((x) => x / l) }
+        const S2 = nom.map(() => ({ q: [], p: [] })); for (const x of fotos) { const W = []; nom.forEach((n, j) => { const orden2 = (k) => { if (W[k]) return W[k]; const padre = pa[k] < 0 ? [0, 0, 0, 1] : orden2(pa[k]); const clava = /^(muslo|raiz)/.test(n = nom[k]) || (cuatro && /^brazo/.test(n)); return (W[k] = clava ? [0, 0, 0, 1] : x[k] ? baja1(x[k].D, Math.min(1, (/^ala/.test(n) ? 0.9 : 0.4) / (mide[k] || 1))) : padre) }; const w = orden2(j), p = pa[j] < 0 ? [0, 0, 0, 1] : orden2(pa[j]); S2[j].q.push(qm([-p[0], -p[1], -p[2], p[3]], w)); const t0 = huesos[j].getTranslation(); S2[j].p.push(n === 'pelvis' && x[j] && vuela ? t0.map((v, e) => v + Math.max(-0.1, Math.min(0.1, x[j].p[e]))) : t0) }) }
+        const an = out.createAnimation('espera'), T = acc('SCALAR', new Float32Array(Array.from({ length: N + 1 }, (_, i) => (D * i) / N))), pista = (h, r2, o) => { const s = out.createAnimationSampler().setInput(T).setOutput(o); an.addSampler(s).addChannel(out.createAnimationChannel().setTargetNode(h).setTargetPath(r2).setSampler(s)) }
+        S2.forEach((s, j) => { let a = null; s.q = s.q.map((q) => (a = a && a.reduce((m, x, e) => m + x * q[e], 0) < 0 ? q.map((x) => -x) : q)); if (Math.max(...s.q.map((q) => Math.hypot(q[0], q[1], q[2]))) > 0.004) pista(huesos[j], 'rotation', out.createAccessor().setType('VEC4').setNormalized(true).setArray(new Int16Array(s.q.flat().map((x) => Math.round(Math.max(-1, Math.min(1, x)) * 32767)))).setBuffer(buf)); if (Math.max(...s.p.map((p) => Math.hypot(...p.map((x, e) => x - s.p[0][e])))) > 0.003) pista(huesos[j], 'translation', acc('VEC3', new Float32Array(s.p.flat()))) })
+        prestado = num
+      }
+    }
+  }
   const inversas = new Float32Array(mundo.flatMap((t) => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -t[0], -t[1], -t[2], 1]))
   const piel = out.createSkin().setInverseBindMatrices(acc('MAT4', inversas)); huesos.forEach((h) => piel.addJoint(h))
   const malla = out.createMesh('cuerpo'), trans = out.createExtension(KHRTextureTransform)
@@ -419,7 +448,7 @@ async function uno(nombre) {
   for (const [mat, g] of piezas) {
     antes += g.ind.length / 3
     for (let i = 0; i < g.pos.length; i += 3) norma(g.pos.slice(i, i + 3)).forEach((x, e) => (g.pos[i + e] = x))
-    const nuevo = out.createMaterial(f.fuego?.test(mat.getName()) ? 'fuego' : f.claro?.test(mat.getName()) ? 'claro' : 'piel').setDoubleSided(!f.cara).setMetallicFactor(0).setBaseColorFactor([...mat.getBaseColorFactor().slice(0, 3), 1])
+    const nuevo = out.createMaterial(f.fuego?.test(mat.getName()) ? 'fuego' : f.claro?.test(mat.getName()) ? 'claro' : 'piel').setDoubleSided(!f.cara).setMetallicFactor(0).setBaseColorFactor([...(f.tono && !mat.getBaseColorTexture() ? hex(f.tono).map((x) => (x / 255) ** 2.2) : mat.getBaseColorFactor().slice(0, 3)), 1])
     const tex = mat.getBaseColorTexture()
     // Patas con la textura rota: se pintan enteras con su propio color más repetido.
     if (tex && f.patas) {
@@ -431,9 +460,10 @@ async function uno(nombre) {
     if ((tex || pintaOjo) && nuevo.getName() !== 'fuego') {
       // Las coordenadas se llevan a 0-1 para poder guardarlas en 2 bytes; la textura deshace el cambio.
       const mn = [1e9, 1e9], mx = [-1e9, -1e9]; g.uv.forEach((x, i) => { mn[i % 2] = Math.min(mn[i % 2], x); mx[i % 2] = Math.max(mx[i % 2], x) })
+      for (const e of [0, 1]) { const f0 = Math.floor(mn[e] + 0.001); if (f0 && mx[e] - f0 < 1.01) { mn[e] -= f0; mx[e] -= f0; for (let i = e; i < g.uv.length; i += 2) g.uv[i] -= f0 } } // fuera de 0-1 y sin repetir: saldría del color del borde
       const g0 = { ...g, uv: g.uv.slice() }, es = [0, 1].map((e) => mx[e] - mn[e] || 1); g.uv = g.uv.map((x, i) => (x - mn[i % 2]) / es[i % 2])
-      const im = pintaOjo ? new Uint8Array(await ojo(nombre)) : f.pinta ? await pinta(tex.getImage(), g0, (v) => v, f.pinta) : f.tinte?.[0].test(mat.getName()) ? new Uint8Array(await sharp(tex.getImage()).tint(f.tinte[1]).webp({ quality: 90 }).toBuffer()) : tex.getImage()
-      nuevo.setBaseColorTexture(out.createTexture().setImage(im).setMimeType(pintaOjo ? 'image/png' : tex.getMimeType()))
+      const im = pintaOjo ? new Uint8Array(await ojo(nombre)) : f.matiz ? await matiza(tex.getImage(), f.matiz) : f.pinta ? await pinta(tex.getImage(), g0, (v) => v, f.pinta) : f.tinte?.[0].test(mat.getName()) ? new Uint8Array(await sharp(tex.getImage()).tint(f.tinte[1]).webp({ quality: 90 }).toBuffer()) : tex.getImage()
+      nuevo.setBaseColorTexture(out.createTexture().setImage(im).setMimeType(pintaOjo || f.matiz ? 'image/png' : tex.getMimeType()))
       const de = mat.getBaseColorTextureInfo(), a = nuevo.getBaseColorTextureInfo(); if (de) a.setWrapS(de.getWrapS()).setWrapT(de.getWrapT())
       a.setExtension('KHR_texture_transform', trans.createTransform().setOffset(mn).setScale(es))
       if (mat.getAlphaMode() !== 'OPAQUE' && !f.opaco) nuevo.setAlphaMode('MASK').setAlphaCutoff(0.4)
@@ -458,7 +488,7 @@ async function uno(nombre) {
   const sale = await io.writeBinary(out)
   const archivo = nombre.toLowerCase().replace(/ /g, '-') + '.glb'
   writeFileSync(DESTINO + archivo, sale)
-  indice[nombre] = { archivo, v: createHash('sha1').update(sale).digest('hex').slice(0, 8), peso: sale.length, num: P[nombre][1], alto: altura(nombre), ...(f.largo ? { largo: true } : {}), ...(FLOTAN.has(nombre) || VUELAN.has(nombre) || nombre.startsWith('Basculegion') ? { flota: 0.45 } : {}), ...((f.serpiente && !clip) || /^(Gyarados|Eelektross|Steelix|Dragapult|Gyarados-Mega|Steelix-Mega)$/.test(nombre) ? { enrosca: true } : {}), ...(nuevoEsq?.cuatro ? { cuatro: true } : {}), ...(ALA_BRAZO.has(nombre) ? { alas: true } : {}), fuente: origen, ...(clip ? { espera: true } : {}), ...(f.sinBorde ? { sinBorde: true } : {}), ...(autor ? { autor } : {}) }
+  indice[nombre] = { archivo, v: createHash('sha1').update(sale).digest('hex').slice(0, 8), peso: sale.length, num: P[nombre][1], alto: altura(nombre), ...(f.largo ? { largo: true } : {}), ...(FLOTAN.has(nombre) || VUELAN.has(nombre) || nombre.startsWith('Basculegion') ? { flota: 0.45 } : {}), ...((f.serpiente && !clip) || /^(Gyarados|Eelektross|Steelix|Dragapult|Gyarados-Mega|Steelix-Mega)$/.test(nombre) ? { enrosca: true } : {}), ...(nuevoEsq?.cuatro ? { cuatro: true } : {}), ...(ALA_BRAZO.has(nombre) ? { alas: true } : {}), fuente: origen, ...(clip ? { espera: true } : prestado ? { espera: 'prestada' } : {}), ...(f.sinBorde ? { sinBorde: true } : {}), ...(autor ? { autor } : {}) }
   console.log(nombre.padEnd(20), (bruto.length / 1024).toFixed(0).padStart(5), 'KB →', (sale.length / 1024).toFixed(0).padStart(4), 'KB ·', antes, '→', Math.round(caras()), '· huesos', huesos.length - 1, sin ? 'inventados' : '', clip ? '· espera ' + dura.toFixed(1) + ' s' + (f.injertado ? ` (injerto ${injerto.toFixed(3)})` : '') + (don ? ` (de Switch, ${don.pares}/${don.de} huesos)` : '') : f.pose && !RETOQUES[nombre] ? '· brazos bajados' : '')
 }
 // Altura real, de Pokémon Showdown (hace falta npm ci en combates/).

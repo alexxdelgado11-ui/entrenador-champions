@@ -64,3 +64,11 @@ export function injerta(doc, donante, G, O, quita, rigida) {
   return suma / n / alto
 }
 const mulM = (a, b) => { const o = new Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o }
+// Quien ya tiene una postura buena pero ningún movimiento propio toma prestado el de otro: solo cuánto se mueve cada parte desde su punto de partida. Los pies se quedan clavados.
+const BUSCA = { pelvis: ['waist'], torso: ['spine_01', 'spine', 'spine_a', 'waist_a'], pecho: ['spine_02', 'spine_01', 'spine'], cabeza: ['head', 'head_a', 'neck', 'neck_01'], mandibula: ['jaw', 'lower_jaw', 'jaw_a', 'lower_jaw_01'], cola1: ['tail_01', 'tail_a_01'], cola2: ['tail_02', 'tail_a_02'], cola3: ['tail_03', 'tail_a_03'] }
+for (const [i, l] of [['I', 'left'], ['D', 'right']]) Object.assign(BUSCA, { ['brazo' + i]: ['arm_01', 'arm_a_01', 'a_arm_01', 'feeler_01', 'wing_a_01'].map((x) => l + '_' + x), ['antebrazo' + i]: ['arm_02', 'arm_a_02', 'a_arm_02', 'feeler_02', 'wing_a_02'].map((x) => l + '_' + x), ['ala' + i]: ['wing_01', 'wing_a_01', 'wing', 'arm_01'].map((x) => l + '_' + x) })
+export function presta(donante, clip, G, papeles, { quieto = /^muslo/, tope = 0.45, fuerza = 1 } = {}) {
+  const J = donante.getRoot().listSkins()[0].listJoints(), por = new Map(J.map((n) => [n.getName().replace(/_\d{3}$/, ''), n])), de = papeles.map((p) => (quieto.test(p) ? null : (BUSCA[p] || []).map((x) => por.get(x)).find(Boolean) || null)), q0 = de.map((n) => n && cj(un(n.getWorldRotation()))), ps = de.map((n) => n && gira(G, n.getWorldTranslation())), todo = J.map((n) => gira(G, n.getWorldTranslation())), alto = Math.max(...[0, 1, 2].map((e) => Math.max(...todo.map((p) => p[e])) - Math.min(...todo.map((p) => p[e])))) || 1, Gi = cj(G)
+  return { hay: de.filter(Boolean).length, lee: () => de.map((n, i) => (n ? { D: un(qm(qm(G, qm(un(n.getWorldRotation()), q0[i])), Gi)), p: menos(gira(G, n.getWorldTranslation()), ps[i]).map((x) => x / alto) } : null)), tope, fuerza }
+}
+export const giros = { qm, cj, un, gira }
