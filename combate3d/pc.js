@@ -2,7 +2,7 @@
 import { CONTACTO } from './ataques.js'
 import { ambiente } from './ambiente.js'
 import { Mundo, al } from './escena3d.js'
-import { entrenadores } from './pc-entrenadores.js'
+import { entrenadores } from './entrenadores.js'
 import { acabado, flashes, golpes, particula, piel, publico, reflejo } from './pc-luz.js'
 export const ESCENARIOS = { neon: 'Coliseo nocturno', piedra: 'Coliseo al atardecer' }
 const PUESTOS = { p0: [-1.7, 4.3, Math.PI - 0.1], p1: [1.7, 3.7, Math.PI + 0.1], r0: [-1.7, -3.9, 0.1], r1: [1.7, -4.4, -0.1] }
@@ -63,15 +63,22 @@ export function crear(op) {
 
   // Muro con rótulo de luces y grada con gente
   const FILAS = 11, perfil = [[15, -0.6], [15, 1.7], [15.25, 1.7]]; for (let i = 0; i < FILAS; i++) perfil.push([15.25 + i * 0.98, 1.3 + i * 0.68], [16.23 + i * 0.98, 1.3 + i * 0.68]); perfil.push([26.1, 9.8], [27, 9.8], [27, 0])
-  pon(new T.LatheGeometry(perfil.map((p) => new T.Vector2(...p)), 90), S(neon ? '#150c2e' : '#8f6e56', { flatShading: true, roughness: 0.9 }))
+  // Cada fila: respaldos de los asientos, canto iluminado y una escalera cada quince grados.
+  const PASILLOS = 24, gradas = m.lienzo(1024, 128, (g) => {
+    const [suelo, silla, luz, canto, paso] = neon ? ['#120a28', '#33206a', '#4b3192', '#8a5be8', '#c9a4ff'] : ['#8a6a52', '#8c3a2c', '#ab4f3a', '#d8b48c', '#f0d8ae']
+    g.fillStyle = suelo; g.fillRect(0, 0, 1024, 128); g.fillStyle = canto; g.fillRect(0, 60, 1024, 4)
+    for (let i = 0; i < 8; i++) { const x = 84 + i * 116; g.fillStyle = silla; g.beginPath(); g.roundRect(x, 68, 104, 50, 14); g.fill(); g.fillStyle = luz; g.beginPath(); g.roundRect(x + 5, 70, 94, 9, 5); g.fill(); g.fillStyle = silla; g.beginPath(); g.roundRect(x, 24, 104, 30, 8); g.fill() }
+    g.fillStyle = neon ? '#22164a' : '#b8977a'; g.fillRect(0, 0, 38, 128); g.fillRect(986, 0, 38, 128); g.fillStyle = paso; g.fillRect(0, 56, 32, 8); g.fillRect(992, 56, 32, 8)
+  }); gradas.wrapS = gradas.wrapT = T.RepeatWrapping; gradas.repeat.set(PASILLOS, 13.5); gradas.anisotropy = 8
+  pon(new T.LatheGeometry(perfil.map((p) => new T.Vector2(...p)), 90), S('#fff', { map: gradas, flatShading: true, roughness: 0.9, ...(neon ? { emissive: '#fff', emissiveMap: gradas, emissiveIntensity: 0.35 } : {}) }))
   const rotulo = m.lienzo(2048, 128, (g) => {
     g.fillStyle = neon ? '#12072e' : '#5a2418'; g.fillRect(0, 0, 2048, 128); g.font = '800 62px Unbounded,Lexend,sans-serif'; g.textBaseline = 'middle'
     for (let i = 0; i < 2; i++) { g.fillStyle = neon ? '#e6c8ff' : '#ffd890'; g.fillText('ENTRENADOR CHAMPIONS', 40 + i * 1024, 68, 900); g.fillStyle = neon ? '#bdf04f' : '#ff9a4a'; for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(958 + i * 1024 + k * 20, 40); g.lineTo(974 + i * 1024 + k * 20, 66); g.lineTo(958 + i * 1024 + k * 20, 92); g.lineTo(966 + i * 1024 + k * 20, 92); g.lineTo(984 + i * 1024 + k * 20, 66); g.lineTo(966 + i * 1024 + k * 20, 40); g.fill() } }
     if (neon) { g.fillStyle = '#0005'; for (let y = 0; y < 128; y += 4) g.fillRect(0, y, 2048, 1) }
   }); rotulo.wrapS = T.RepeatWrapping; rotulo.repeat.set(-5, 1); rotulo.anisotropy = 8
   pon(new T.CylinderGeometry(14.96, 14.96, 0.62, 90, 1, true), B('#fff', neon ? 0.5 : 0.5, { map: rotulo, side: T.BackSide }), 0, 1.2); m.adornos.push((dt) => { rotulo.offset.x = (rotulo.offset.x + dt * 0.000018) % 1 })
-  const sitios = []; for (let f = 0; f < FILAS; f++) { const r = 15.72 + f * 0.98, n = Math.floor((TAU * r) / 0.56); for (let i = 0; i < n; i++) if (Math.random() < 0.93 * Math.max(q.adorno, 0.45)) sitios.push([((i + al(-0.2, 0.2)) / n) * TAU, r + al(-0.12, 0.12), 1.24 + f * 0.68, al(0.92, 1.1)]) }
-  oculta.push(publico(T, m, sitios, neon ? { ropa: ['#7a3bd8', '#c0479f', '#2f78c0', '#e0d4f4', '#40307a', '#8fae3f', '#b04070', '#3a8a90'], luz: '#8478b4' } : { ropa: ['#b8402c', '#d8973a', '#ece0c4', '#4f6fa8', '#7a3f28', '#5f8250', '#a85a7a', '#e8e0d8'], luz: '#c9a88c' }))
+  const sitios = []; for (let f = 0; f < FILAS; f++) { const r = 15.72 + f * 0.98, n = Math.floor((TAU * r) / 0.56); for (let i = 0; i < n; i++) { const a = ((i + al(-0.16, 0.16)) / n) * TAU, h = (a / TAU) * PASILLOS; if (Math.abs(h - Math.round(h)) > 0.42 / r * PASILLOS / TAU + 0.02 && Math.random() < 0.95 * Math.max(q.adorno, 0.45)) sitios.push([a, r + al(-0.12, 0.12), 1.24 + f * 0.68, al(0.84, 1.08)]) } }
+  oculta.push(publico(T, m, sitios, neon ? { ropa: ['#3b3560', '#6a4a7c', '#33506e', '#a9a2bd', '#2a2540', '#5c6a4c', '#74455a', '#3a5c62'], luz: '#8a80b0', borde: '#c9a6ff' } : { ropa: ['#7d4636', '#a07a48', '#c4b698', '#4d5f7c', '#5a3a2c', '#5f6e4c', '#7c5262', '#bdb4a8'], luz: '#cfae92', borde: '#ffe0b0' }))
   oculta.push(flashes(T, m, sitios, Math.round((neon ? 420 : 110) * q.adorno), neon ? '#d8c4ff' : '#fff0d0'))
 
   if (neon) {
@@ -107,11 +114,17 @@ export function crear(op) {
   mk(new T.BoxGeometry(12.2, 7.2, 0.5), S(neon ? '#24154e' : '#6a4224', { side: 0, roughness: 0.4, metalness: 0.4 }), -0.3)
   if (neon) for (const [w, h, x, y] of [[11.7, 0.07, 0, 3.35], [11.7, 0.07, 0, -3.35], [0.07, 6.7, 5.85, 0], [0.07, 6.7, -5.85, 0]]) mk(new T.BoxGeometry(w, h, 0.05), B('#e07bff', 2.4), 0.02).position.set(x, y, 0.02)
   const cristal = mk(new T.PlaneGeometry(11.2, 6.3), B(viva ? '#fff' : neon ? '#7a3fd0' : '#d08a4a', 1, { map: tele?.texture || null, fog: false }), 0)
+  // Rótulo de retransmisión y trama de la pantalla
+  mk(new T.PlaneGeometry(11.2, 6.3), new T.MeshBasicMaterial({ transparent: true, depthWrite: false, fog: false, map: m.lienzo(512, 288, (g) => {
+    g.fillStyle = '#0000001f'; for (let y = 0; y < 288; y += 3) g.fillRect(0, y, 512, 1)
+    const r = g.createLinearGradient(0, 226, 0, 288); r.addColorStop(0, '#0000'); r.addColorStop(1, neon ? '#160638e6' : '#3a160ce6'); g.fillStyle = r; g.fillRect(0, 226, 512, 62); g.font = '800 20px Unbounded,Lexend,sans-serif'; g.fillStyle = '#fff'; g.fillText('CHAMPIONS', 22, 268)
+    g.fillStyle = '#e8334a'; g.beginPath(); g.arc(478, 28, 9, 0, 7); g.fill(); g.strokeStyle = neon ? '#e9c8ff88' : '#ffe0b088'; g.lineWidth = 3; g.strokeRect(8, 8, 496, 272)
+  }) }), 0.03)
 
   m.sitioSol = [-20, 17, -16]
   // Piel, golpes y acabado
   m.topePx = 3e6 // más allá no se nota y a una gráfica normal le cuesta el doble
-  m.piel = piel(T, m, neon ? '#b9a0ff' : '#ffc090'); m.destelloPiel = 0.4; m.escala = 0.8 /* tamaños casi reales */; const tr = (m.entrenadores = entrenadores(T, m, neon)); m.ondaSuave = true; m.particula = particula(T, m); golpes(T, m, neon ? '#2c1d55' : '#a87448'); ambiente(m)
+  m.piel = piel(T, m, neon ? '#b9a0ff' : '#ffc090'); m.destelloPiel = 0.4; m.escala = 0.8 /* tamaños casi reales */; const tr = (m.entrenadores = entrenadores(m, { p: [0, 8.9], r: [0, -9.1], tarima: neon ? '#241548' : '#8f6e56', neon })); m.ondaSuave = true; m.particula = particula(T, m); golpes(T, m, neon ? '#2c1d55' : '#a87448'); ambiente(m)
   // Los materiales reciben la luz del propio coliseo.
   if (bueno) { const pm = new T.PMREMGenerator(m.pinta); escena.environment = pm.fromScene(escena, 0.03, 0.1, 220, { size: 128, position: new T.Vector3(0, 2, 0) }).texture; escena.environmentIntensity = neon ? 0.6 : 0.5; pm.dispose() }
   const post = bueno ? acabado(T, m, neon ? { brillo: 0.3, exposicion: 0.92, tinte: '#ffffff' } : { brillo: 0.22, exposicion: 0.72, tinte: '#fff8f0' }) : null
@@ -124,7 +137,10 @@ export function crear(op) {
     m.camara.updateMatrixWorld()
     if (viva && ++cuadro % 3 === 1) {
       const a = enTele?.grupo.parent ? enTele : m.actores.p0 || m.actores.r0
-      if (a) { const c = a.centro(0.65), d = new T.Vector3(Math.sin(a.grupo.rotation.y), 0.12, Math.cos(a.grupo.rotation.y)); camTele.position.copy(c).addScaledVector(d, 4.4); camTele.position.x += 0.8; camTele.lookAt(c); cristal.visible = false; m.pinta.setRenderTarget(tele); m.pinta.clear(); m.pinta.render(escena, camTele); m.pinta.setRenderTarget(null); cristal.visible = true }
+      if (a) { const c = a.centro(0.65), d = new T.Vector3(Math.sin(a.grupo.rotation.y), 0.12, Math.cos(a.grupo.rotation.y)); camTele.position.copy(c).addScaledVector(d, 4.4); camTele.position.x += 0.8; camTele.lookAt(c); cristal.visible = false
+        // Las figuras miran a la cámara: mientras se pinta la pantalla, a la suya.
+        const giran = [a, ...Object.values(m.actores)].filter((x, i, l) => x?.caras && x.dibujo && l.indexOf(x) === i).map((x) => { const p = x.grupo.position, [f, e] = x.caras, v = [x, x.dibujo.rotation.y, f.visible, e?.visible], de = x === a || !e || Math.cos(Math.atan2(camTele.position.x - p.x, camTele.position.z - p.z) - x.grupo.rotation.y) > 0; x.dibujo.rotation.y = Math.atan2(camTele.position.x - p.x, camTele.position.z - p.z) - x.grupo.rotation.y; f.visible = de; if (e) e.visible = !de; return v })
+        m.pinta.setRenderTarget(tele); m.pinta.clear(); m.pinta.render(escena, camTele); giran.forEach(([x, y, f, e]) => { x.dibujo.rotation.y = y; x.caras[0].visible = f; if (x.caras[1]) x.caras[1].visible = e }); m.pinta.setRenderTarget(null); cristal.visible = true }
     }
     espejo?.pinta()
     if (post) post.pinta(); else m.pinta.render(escena, m.camara)
@@ -144,7 +160,7 @@ export function crear(op) {
   m.encuadra = (w, h) => { m.fov = Math.min(1.45, Math.max(0.94, 1.65 / (w / h))) }
   // Quien va a atacar se ve de frente y desde abajo, con su entrenador detrás.
   m.mirada = (pos) => { const x = m.actores[pos]; if (x) { m.plano('mirada', x); tr.manda(pos[0]) } }
-  m.plano = (q2, x, y, e) => { const antes = que; if (q2 === 'prepara' && antes === 'mirada' && a === x && CONTACTO.has(e)) { o = y; est = e; return } /* ya lo está enfocando */ if (q2 === 'prepara' && y && e && !CONTACTO.has(e)) q2 = 'lanza'; if (q2 === 'apoyo' && y && y.pos[0] !== x.pos[0]) q2 = 'lanza'; if (q2 === 'lanza' && antes === 'lanza') { est = e || ''; return } que = q2; a = x; o = y; est = e || ''; if (q2 === 'entra' && x) tr.manda(x.pos[0]); desde = m.tiempo.value; if (x) enTele = x; if (q2 === 'impacto') golpeCam = 1; if (q2 === 'general' && antes !== 'general') toma = (toma + 1) % TOMAS.length }
+  m.plano = (q2, x, y, e) => { const antes = que; if (q2 === 'prepara' && antes === 'mirada' && a === x && CONTACTO.has(e)) { o = y; est = e; return } /* ya lo está enfocando */ if (q2 === 'prepara' && y && e && !CONTACTO.has(e)) q2 = 'lanza'; if (q2 === 'apoyo' && y && y.pos[0] !== x.pos[0]) q2 = 'lanza'; if (q2 === 'lanza' && antes === 'lanza') { est = e || ''; return } que = q2; a = x; o = y; est = e || ''; desde = m.tiempo.value; if (x) enTele = x; if (q2 === 'impacto') golpeCam = 1; if (q2 === 'general' && antes !== 'general') toma = (toma + 1) % TOMAS.length }
   const alto = (x) => x.alto + x.flota, ancho = (x) => Math.max(x.ancho || x.talla * 0.8, (x.fondo || 0) * 0.8)
   // A qué distancia cabe entero, con aire alrededor. Sirve igual para uno de 30 cm que para uno de 9 m.
   const lejos = (x, f, aire = 1.35) => { const t = Math.tan((f * (m.fov || 1) * Math.PI) / 360); return Math.max((alto(x) * aire) / (2 * t), (ancho(x) * aire) / (2 * t * m.camara.aspect)) + (x.fondo || 0.6) * 0.35 }
@@ -169,6 +185,7 @@ export function crear(op) {
       else if (que === 'impacto') { f = 42; r = 6.5; const g = Math.max(alto(a), o && est !== 'x' ? alto(o) * 0.8 : 0), d = Math.max(3.1, lejos(a, f, 1.5)); ojo.copy(a.casa).addScaledVector(V(1.05, 0, hacia * 0.95).normalize(), d + 0.4); ojo.y = 0.55 + g * 0.18; blanco.copy(a.casa); blanco.z += hacia * 0.55; blanco.y = alto(a) * 0.48 + 0.05 }
       else if (que === 'apoyo') { f = 44; r = 4; retrato(a, V(0.95 - a.casa.x * 0.1, 0, hacia), f, 1.75, s) }
       else if (que === 'cae') { f = 42; r = 4; retrato(a, V(0.8, 0, hacia), f, 1.7, 0); ojo.y = 0.75 + alto(a) * 0.22; blanco.y = alto(a) * 0.32 }
+      else if (que === 'gana') { f = 44; r = 2.4; retrato(a, V(0.55, 0, hacia), f, 2.5, s); ojo.y = 1.1; blanco.y = 1.35 }
       else { f = 42; r = que === 'mega' ? 4 : 3.4; retrato(a, V(0.45, 0, hacia), f, que === 'mega' ? 1.6 : 1.7, s) } // entra, retira, mega
     }
     // Arranca y frena con suavidad: la rapidez también se desliza.

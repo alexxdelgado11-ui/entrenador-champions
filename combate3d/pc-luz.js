@@ -17,7 +17,7 @@ if(cerca>0.){float hh=(r3(gp)+.5*r3(gp*2.1))*.0017*cerca;vec3 sx=dFdx(-vViewPosi
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 float bo=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.6);totalEmissiveRadiance+=uRim*bo*(.45+.55*clamp(normal.y+.4,0.,1.))*(diffuseColor.rgb*.75+.12);`)
   }
-  return (v) => { const n = new T.MeshStandardMaterial({ map: v.map, color: v.color, roughness: 0.58, metalness: 0, side: T.DoubleSide, alphaTest: v.alphaTest }); n.onBeforeCompile = arregla; return n }
+  return (v) => { const n = new T.MeshStandardMaterial({ map: v.map, color: v.color, roughness: 0.58, metalness: 0, side: v.side, alphaTest: v.alphaTest }); n.onBeforeCompile = arregla; return n }
 }
 
 // ---- Reflejo: se dibuja la escena desde el otro lado del suelo y se mezcla con él ----
@@ -106,22 +106,34 @@ export function golpes(T, m, colorSuelo) {
   })
 }
 
-// ---- Público: personas dibujadas aquí mismo, con brazos abajo o en alto. Dos triángulos cada una: cabe una grada llena ----
-export function publico(T, m, sitios, { ropa, luz }) {
-  const COL = 12, W = 1536, H = 512, piel = ['#f2c7a0', '#d9a077', '#a86f47', '#6f4528', '#ffd9b8'], pelo = ['#1c1410', '#3a2415', '#6b4423', '#c79a4a', '#8a2f1f', '#4a4a58'], uno = (l) => l[(Math.random() * l.length) | 0]
-  const atlas = m.lienzo(W, H, (g) => {
-    for (let i = 0; i < COL; i++) { const p = uno(piel), c = uno(pelo), r = ropa[i % ropa.length], gorra = i % 4 === 1, larga = i % 3 === 0
-      for (let j = 0; j < 2; j++) { g.save(); g.translate(i * 128, j * 256); g.lineCap = 'round'
-        const s = g.createLinearGradient(24, 0, 104, 0); s.addColorStop(0, '#0007'); s.addColorStop(0.35, '#0000'); s.addColorStop(0.7, '#0000'); s.addColorStop(1, '#0008')
-        if (larga) { g.fillStyle = c; g.beginPath(); g.ellipse(64, 92, 27, 40, 0, 0, 7); g.fill() }
-        const brazo = (d) => { g.strokeStyle = r; g.lineWidth = 19; g.beginPath(); g.moveTo(64 + d * 26, 142); if (j) g.quadraticCurveTo(64 + d * 48, 118, 64 + d * 44, 74); else g.quadraticCurveTo(64 + d * 44, 180, 64 + d * 30, 212); g.stroke(); g.strokeStyle = p; g.lineWidth = 14; g.beginPath(); g.moveTo(64 + d * (j ? 44 : 30), j ? 66 : 214); g.lineTo(64 + d * (j ? 41 : 25), j ? 40 : 222); g.stroke() }
-        brazo(-1); brazo(1)
-        g.fillStyle = r; g.beginPath(); g.moveTo(34, 256); g.lineTo(32, 150); g.quadraticCurveTo(36, 126, 64, 124); g.quadraticCurveTo(92, 126, 96, 150); g.lineTo(94, 256); g.fill(); g.fillStyle = s; g.fill()
-        if (i % 2) { g.fillStyle = '#fff5'; g.fillRect(40, 170, 48, 12) }
-        g.fillStyle = p; g.fillRect(56, 108, 16, 20); g.beginPath(); g.ellipse(64, 88, 21, 25, 0, 0, 7); g.fill(); g.fillStyle = '#0003'; g.beginPath(); g.ellipse(74, 94, 11, 18, 0, 0, 7); g.fill()
-        g.fillStyle = gorra ? r : c; g.beginPath(); g.ellipse(64, 78, 24, 21, 0, Math.PI, 0); g.fill(); if (gorra) g.fillRect(38, 74, 42, 7); else { g.beginPath(); g.ellipse(52, 76, 15, 9, -0.5, 0, 7); g.fill() }
-        g.fillStyle = '#1a1018'; g.fillRect(54, 88, 5, 6); g.fillRect(69, 88, 5, 6); if (j) { g.beginPath(); g.ellipse(64, 103, 6, 5, 0, 0, 7); g.fill() }
-        g.restore() } }
+// ---- Público: siluetas a contraluz, sin cara, con ropa apagada y el borde iluminado. Dos triángulos cada una: cabe una grada llena ----
+export function publico(T, m, sitios, { ropa, luz, borde }) {
+  const COL = 16, W = 2048, H = 512, piel = ['#c99b7c', '#b07f60', '#7f543a', '#553726', '#d8ae90'], pelo = ['#17110f', '#2b1c14', '#4c3322', '#8d6c3c', '#5c2a20', '#3a3a46']
+  const hoja = document.createElement('canvas'), tmp = document.createElement('canvas'); hoja.width = tmp.width = 128; hoja.height = tmp.height = 256
+  const atlas = m.lienzo(W, H, (G) => {
+    for (let i = 0; i < COL; i++) for (let j = 0; j < 2; j++) {
+      const g = hoja.getContext('2d'), k = tmp.getContext('2d'), p = piel[(i * 3) % 5], c = pelo[(i * 5) % 6], r = ropa[i % ropa.length], tipo = i % 5, an = [0, 3, -4, 5, -2][(i * 2) % 5], lado = i % 2 ? 1 : -1, gx = 64 + lado * 2.5
+      g.clearRect(0, 0, 128, 256); g.lineCap = g.lineJoin = 'round'
+      if (tipo === 1) { g.fillStyle = c; g.beginPath(); g.moveTo(gx - 21, 78); g.quadraticCurveTo(gx - 28, 118, gx - 24, 146); g.lineTo(gx + 24, 146); g.quadraticCurveTo(gx + 28, 118, gx + 21, 78); g.fill() } // melena
+      // Tronco con hombros caídos; abajo se pierde detrás del asiento de delante
+      const h = 31 + an; g.fillStyle = r; g.beginPath(); g.moveTo(64 - h + 3, 256); g.bezierCurveTo(64 - h - 2, 200, 64 - h - 3, 160, 64 - h + 4, 144); g.quadraticCurveTo(64 - h + 12, 129, 64 - 9, 122); g.lineTo(64 + 9, 122); g.quadraticCurveTo(64 + h - 12, 129, 64 + h - 4, 144); g.bezierCurveTo(64 + h + 3, 160, 64 + h + 2, 200, 64 + h - 3, 256); g.fill()
+      // Brazos: apoyados, aplaudiendo, uno arriba o los dos
+      const brazo = (d, P) => { g.strokeStyle = r; g.lineWidth = 15; g.beginPath(); g.moveTo(64 + d * (h - 7), 146); g.quadraticCurveTo(64 + d * P[0], P[1], 64 + d * P[2], P[3]); g.stroke(); g.strokeStyle = p; g.lineWidth = 9; g.beginPath(); g.moveTo(64 + d * P[2], P[3]); g.lineTo(64 + d * P[4], P[5]); g.stroke(); g.fillStyle = p; g.beginPath(); g.ellipse(64 + d * P[4], P[5], 6, 7.5, 0, 0, 7); g.fill() }
+      const baja = [h + 7, 188, h - 6, 212, 12, 218], palmas = [h + 12, 180, h - 4, 172, 6, 150], arriba = [h + 15, 122, h + 9, 82, h + 5, 48], medio = [h + 18, 142, h + 13, 108, h + 3, 78]
+      brazo(-1, j ? (i % 4 === 2 ? palmas : i % 4 === 3 ? baja : arriba) : baja); brazo(1, j ? (i % 4 === 2 ? palmas : i % 3 ? arriba : medio) : i % 6 === 4 ? palmas : baja)
+      // Cabeza un poco vuelta hacia el campo: cuello, cara en sombra y pelo, gorra o capucha
+      g.fillStyle = p; g.fillRect(57, 106, 14, 20); g.beginPath(); g.ellipse(gx, 90, 17.5, 22, 0, 0, 7); g.fill()
+      g.fillStyle = tipo === 2 || tipo === 4 ? r : c; g.beginPath(); g.ellipse(gx - lado * 1.5, 82, tipo === 4 ? 24 : 20.5, tipo === 4 ? 26 : 20, 0, Math.PI * 0.94, Math.PI * 2.06); g.quadraticCurveTo(gx + lado * 6, 80, gx - 19, 86); g.fill()
+      if (tipo === 2) { g.beginPath(); g.ellipse(gx + lado * 11, 81, 17, 4.5, lado * 0.12, 0, 7); g.fill() } // visera
+      if (tipo === 3) { g.fillStyle = c; g.beginPath(); g.arc(gx - lado * 13, 60, 10, 0, 7); g.fill() } // moño
+      if (i % 7 === 5) { g.strokeStyle = borde; g.lineWidth = 9; g.beginPath(); g.moveTo(50, 126); g.quadraticCurveTo(64, 138, 78, 126); g.stroke() } // bufanda
+      // Sombras: la cara y el cuerpo se apagan hacia abajo
+      g.globalCompositeOperation = 'source-atop'; let s = g.createLinearGradient(0, 40, 0, 250); s.addColorStop(0, '#0000'); s.addColorStop(0.3, '#0a061440'); s.addColorStop(1, '#0a0614d0'); g.fillStyle = s; g.fillRect(0, 0, 128, 256)
+      s = g.createRadialGradient(gx, 98, 2, gx, 96, 19); s.addColorStop(0, '#0a061459'); s.addColorStop(1, '#0a061400'); g.fillStyle = s; g.fillRect(gx - 20, 76, 40, 40); g.globalCompositeOperation = 'source-over'
+      // Borde de luz: la silueta menos ella misma corrida hacia abajo
+      k.globalCompositeOperation = 'source-over'; k.clearRect(0, 0, 128, 256); k.drawImage(hoja, 0, 0); k.globalCompositeOperation = 'destination-out'; k.drawImage(hoja, -lado * 2.5, 4); k.globalCompositeOperation = 'source-in'; k.fillStyle = borde; k.fillRect(0, 0, 128, 256)
+      G.drawImage(hoja, i * 128, j * 256); G.globalAlpha = 0.75; G.drawImage(tmp, i * 128, j * 256); G.globalAlpha = 1
+    }
   }); atlas.anisotropy = 4; atlas.generateMipmaps = true
   const geo = new T.PlaneGeometry(0.62, 1.24); geo.translate(0, 0.62, 0); geo.setAttribute('aC', new T.InstancedBufferAttribute(new Float32Array(sitios.length).map(() => (Math.random() * COL) | 0), 1))
   const mat = new T.MeshBasicMaterial({ map: atlas, alphaTest: 0.5, side: T.DoubleSide }), uE = m.emocion, uT = m.tiempo

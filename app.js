@@ -1245,7 +1245,7 @@ const duplicaEq=t=>{const {id,reg,name,ts,rev,mons,codigo,soloCaja,borrador,...r
 const usaEq=t=>{if(U.usoEq===t.id)return;U.usoEq=t.id;ls.s('usoEq',{...ls.g('usoEq',{}),[t.id]:Date.now()})};
 // Combates pesa y no lo usa todo el mundo: sus programas y su diseño se bajan la primera vez que se entra, no en el resto de la página.
 // Si cambias uno de estos archivos, sube su número aquí y el de app.js en index.html.
-const PARTES_CB=['combates.css?v=3d2','combates-medidas.js?v=2','combates-campo.js?v=4','combates-anim.js?v=2','combates-efectos.js?v=2','combates-bola.js?v=1','combates-narra.js?v=3','combates-ui.js?v=3d3','combates.js?v=3d1'];
+const PARTES_CB=['combates.css?v=3d2','combates-medidas.js?v=2','combates-campo.js?v=4','combates-anim.js?v=2','combates-efectos.js?v=2','combates-bola.js?v=1','combates-narra.js?v=3','combates-ui.js?v=3d4','combates.js?v=3d1'];
 const hechasCb=new Set();let cargaCb=null;const hayCb=()=>typeof Combates!=='undefined';
 const cargaCombates=()=>cargaCb||=Promise.all(PARTES_CB.filter(f=>!hechasCb.has(f)).map(f=>new Promise((ok,mal)=>{
  const css=f.startsWith('combates.css'),x=document.createElement(css?'link':'script');

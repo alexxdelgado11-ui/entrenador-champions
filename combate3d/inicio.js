@@ -50,6 +50,7 @@ async function abre() {
     const casa = $('#juego'); casa.hidden = false; casa.innerHTML = '<div class="escena"></div><div class="hud"></div>'
     j.casa = $('.escena', casa); j.hud = new Hud($('.hud', casa), j.reloj)
     j.modelo = async (n) => { const b = await j.bytes(n), l = new j.T.GLTFLoader(); l.setMeshoptDecoder(j.T.MeshoptDecoder); return l.parseAsync(b.slice(0), '') }
+    j.persona = async (a) => { const l = new j.T.GLTFLoader(); l.setMeshoptDecoder(j.T.MeshoptDecoder); return l.parseAsync((await guardado.pide(`entrenadores/${a}.glb?v=1`)).slice(0), '') }
     j.imagen = (n) => new Promise((ok, mal) => { const l = new j.T.TextureLoader(); l.setCrossOrigin('anonymous'); l.load(`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/${fichas[n]?.num}.png`, (t) => { t.colorSpace = j.T.SRGBColorSpace; ok(t) }, 0, mal) })
     await monta(modo)
     mandos(); bucle()
@@ -73,7 +74,8 @@ async function monta(modo) {
   if (modo !== '2d') try {
     if (!j.T) [j.T, j.V] = await Promise.all([import('./motor/three.js'), import(PC ? './pc.js' : './movil.js')])
     const c = document.createElement('canvas'); c.setAttribute('aria-label', 'Combate en 3D'); c.setAttribute('role', 'img'); j.casa.append(c)
-    j.vista = j.V.crear({ T: j.T, lienzo: c, reloj: j.reloj, calidad: modo, fichas: j.fichas, modelo: j.modelo, imagen: j.imagen, escenario, quieto })
+    j.vista = j.V.crear({ T: j.T, lienzo: c, reloj: j.reloj, calidad: modo, fichas: j.fichas, modelo: j.modelo, persona: j.persona, imagen: j.imagen, escenario, quieto })
+    const [yo, el] = PARTIDA?.entrenadores || ['red', 'blue']; j.vista.entrenadores?.viste('p', yo, ''); j.vista.entrenadores?.viste('r', el, '')
     c.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (juego === j && j.vista?.pinta?.domElement === c) { avisa('El 3D se ha parado: sigues en 2D.'); monta('2d') } })
   } catch (e) { console.error(e); modo = '2d'; j.casa.innerHTML = ''; avisa('No se pudo abrir el 3D: lo ves en 2D.') }
   if (modo === '2d') { const { Plano } = await import('./plano.js'); j.vista = new Plano({ casa: j.casa, reloj: j.reloj, fichas: j.fichas, pc: PC }) }

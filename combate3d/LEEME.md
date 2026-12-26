@@ -17,7 +17,8 @@
 | pc-tarjetas.css, movil-tarjetas.css | Tarjetas de vida, ataques y avisos de clima dentro de Combates: Battle Revolution en PC, Zafiro Alfa en móvil. Solo con el 3D puesto. |
 | ambiente.js | Clima, campos y Espacio Raro en la escena. |
 | pc.js, pc.css | Solo ordenador: los dos coliseos, las cámaras y los marcos. |
-| pc-entrenadores.js | Solo ordenador: los dos entrenadores, con el aspecto del avatar del perfil (lista ASPECTO). Quien no está sale como silueta con su nombre. |
+| entrenadores.js | Común: los dos entrenadores, hechos con el mismo dibujo del perfil. En el ordenador están siempre; en el móvil solo al lanzar y al acabar. |
+| entrenadores/ | Una figura ligera por avatar. Se generan con `scripts/combate3d/entrenadores.mjs`. Los que no quedan bien van en `AV_FUERA` (combates-ui.js) y no se ofrecen en el perfil. |
 | partida.js | Convierte una partida de «Tus partidas» en guion para el visor (`?partida=1`). |
 | pc-luz.js | Solo ordenador: piel con volumen, reflejo del suelo, resplandor, golpes y público. |
 | plano.js | Versión 2D. |
@@ -30,5 +31,6 @@ Reglas:
 - El móvil no importa `pc.*` ni el ordenador `movil.*`.
 - La escena nunca decide el resultado: la vida sale de `turnos.js`. Si falla un dibujo, el combate sigue.
 - Ninguno en T: el preparador baja los brazos, quita piezas sueltas y pone un esqueleto sencillo a los que vienen sin huesos (lista FORMA). Los retoques a mano van en RETOQUES.
-- Un Pokémon sin modelo sale con su imagen. No se inventan modelos.
+- Los que no tienen modelo en ninguna fuente llevan `figura: true` en modelos.json: su dibujo oficial de frente y de espaldas con volumen (`scripts/combate3d/figuras.mjs`), que mira siempre a la cámara. No se inventan modelos. Si un modelo no carga, sale su imagen.
+- Los de `switch/…` se colocan con su propia animación de espera y sus ojos se pintan a mano (lista OJOS).
 - Los modelos son de Nintendo, Creatures y GAME FREAK. La licencia que ponga quien los subió no cambia eso.

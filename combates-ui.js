@@ -394,9 +394,11 @@ const VistaArena = (() => {
   }
   const srcAv = (a) => (/^[a-z0-9-]+$/.test(a || '') ? 'https://play.pokemonshowdown.com/sprites/trainers/' + a + '.png' : RESERVA_AV)
   const avatar = (u, clase = '') => `<span class="ar-avatar ${clase}" aria-hidden="true"><img src="${srcAv(u?.avatar)}" alt="" width="80" height="80" decoding="async" draggable="false"></span>`
+  // De momento no se ofrecen: en el dibujo salen sentados, tumbados, en grupo o con piezas sueltas y en el campo no quedan bien. Quien ya tuviera uno lo conserva.
+  const AV_FUERA = new Set('alder atticus az brock bruno caitlin chuck dancer doctor elesa fisherman guzma hexmaniac-gen6 birdkeeper roughneck roxie ruinmaniac shauntal sidney-gen3 swimmer teamrocket wallace wikstrom yellow'.split(' '))
   const selectorAvatar = (lista, actual) =>
     `<input type="hidden" name="avatar" value="${e(actual)}"><label class="ar-campo-f">Busca un entrenador<input type="search" data-ar-buscar-av placeholder="Red, Cynthia, nadadora…" autocomplete="off" enterkeyhint="search"></label>
-     <div class="ar-avatares" role="group" aria-label="Elige avatar">${lista.map((a) => local('avatar', `<img src="${srcAv(a)}" alt="" width="80" height="80" loading="lazy" decoding="async" draggable="false"><small data-nt>${e(nombreAv(a))}</small>`, `data-v="${e(a)}" aria-pressed="${a === actual}"`)).join('')}</div><p class="ar-av-nada" hidden>No hay ningún entrenador con ese nombre.</p>`
+     <div class="ar-avatares" role="group" aria-label="Elige avatar">${lista.filter((a) => !AV_FUERA.has(a) || a === actual).map((a) => local('avatar', `<img src="${srcAv(a)}" alt="" width="80" height="80" loading="lazy" decoding="async" draggable="false"><small data-nt>${e(nombreAv(a))}</small>`, `data-v="${e(a)}" aria-pressed="${a === actual}"`)).join('')}</div><p class="ar-av-nada" hidden>No hay ningún entrenador con ese nombre.</p>`
   // ---------- Pantallas generales ----------
   function carga(titulo, detalle) {
     return `<div class="ar-carga" role="status"><canvas class="ar-bola" width="480" height="480" aria-hidden="true"></canvas><h3>${e(titulo)}</h3><p>${e(detalle)}</p><span id="ar-espera"></span><a href="#mas">Volver a Más</a></div>`

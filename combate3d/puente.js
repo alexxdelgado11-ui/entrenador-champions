@@ -22,6 +22,7 @@ export async function crear(op) {
   // Cada modelo se pide una vez. Si falla la red, se puede volver a pedir.
   const bytes = (id) => { if (!modelos[id]) return Promise.reject(new Error('Sin modelo: ' + id)); if (!crudos.has(id)) crudos.set(id, pide(ruta(id)).catch((e) => { crudos.delete(id); throw e })); return crudos.get(id) }
   const modelo = async (id) => { const b = await bytes(id), l = new T.GLTFLoader(); l.setMeshoptDecoder(T.MeshoptDecoder); return l.parseAsync(b.slice(0), '') }
+  const persona = async (a) => { if (!/^[a-z0-9-]+$/.test(a || '')) throw 0; const l = new T.GLTFLoader(); l.setMeshoptDecoder(T.MeshoptDecoder); return l.parseAsync((await pide(`${BASE}entrenadores/${a}.glb?v=1`)).slice(0), '') }
   const imagen = (id) => new Promise((ok, mal) => { const n = op.imagenes[id]?.[1] || op.imagenes[id?.split('-')[0]]?.[1]; if (!n) return mal(); const l = new T.TextureLoader(); l.setCrossOrigin('anonymous'); l.load(`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/${n}.png`, (t) => { t.colorSpace = T.SRGBColorSpace; ok(t) }, undefined, mal) })
 
   let m = null, esc = null, lienzo = null, reloj = null, calidad = op.calidad || guarda.leer() || (PC ? 'alta' : 'media'), claves = {}, pend = new Set(), vel = () => 1, bucle = 0, medidas = [], calma = 30, ultimo = null, cine = null
@@ -31,7 +32,7 @@ export async function crear(op) {
   function monta(e) {
     desmonta(); esc = e; reloj = new Reloj()
     lienzo = document.createElement('canvas'); lienzo.className = 'c3'; lienzo.setAttribute('aria-hidden', 'true'); e.querySelector('.ar-estadio').after(lienzo)
-    m = V.crear({ T, lienzo, reloj, calidad, fichas, modelo, imagen, escenario: PIEDRA.has(e.dataset.escenario) ? 'piedra' : 'neon', quieto: quieto() }); m.sube = PC ? 0.1 : 0.075 // las barras de vida tapan la parte de abajo
+    m = V.crear({ T, lienzo, reloj, calidad, fichas, modelo, persona, imagen, escenario: PIEDRA.has(e.dataset.escenario) ? 'piedra' : 'neon', quieto: quieto() }); m.sube = PC ? 0.1 : 0.075 // las barras de vida tapan la parte de abajo
     lienzo.addEventListener('webglcontextlost', (ev) => { ev.preventDefault(); if (ev.target === lienzo) apaga('El 3D se ha parado: sigues en 2D.') })
     cine = document.createElement('div'); cine.className = 'c3-titular'; cine.setAttribute('aria-hidden', 'true'); cine.dataset.nt = ''; cine.innerHTML = '<span></span><b></b>'; e.append(cine)
     e.classList.add('ar-3d', PC ? 'ar-3d-pc' : 'ar-3d-movil'); claves = {}; medidas = []; calma = 30; m.plano('general')
@@ -145,7 +146,7 @@ export async function crear(op) {
     // Saltar el turno: todo termina de golpe y cada uno en su sitio.
     salta() { if (reloj) reloj.salta = true },
     asienta() { if (!m) return; sinCine(); const r = reloj; r.salta = true; vuelta = Promise.resolve(); setTimeout(() => { if (r === reloj && m) { r.salta = false; m.asienta() } }, 60) },
-    fin(gana) { if (m) { m.emocion.value = 3; m.entrenadores?.fin(gana); for (const p of PUESTOS) if (m.actores[p]) m.actores[p].haz(p[0] === gana ? 'especial' : 'caido', 4) } },
+    fin(gana) { if (m) { m.emocion.value = 3; m.entrenadores?.fin(gana); for (const p of PUESTOS) if (m.actores[p]) m.actores[p].haz(p[0] === gana ? 'alza' : 'caido', 4) } },
     // Descarga en segundo plano: primero los del campo, luego el resto de los doce. Nunca bloquea nada.
     async precarga(campo, resto) {
       const l = [...new Set([...campo, ...resto])].filter((id) => modelos[id] && !crudos.has(id))
