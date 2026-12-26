@@ -37,7 +37,7 @@ export class Pokemon {
     this.quitaDibujo()
     // La espera del propio juego: giros de cada hueso, que se suman a los gestos de aquí.
     const c = gltf.animations?.find((a) => a.name === 'espera'); this.espera = c && { dura: c.duration, pistas: c.tracks.map((x) => { const [h, que] = x.name.split('.'); return { h: h.replace(/^ec_/, ''), giro: que === 'quaternion', t: x.times, v: x.values } }), q: {} }
-    if (!f.caja) { const b = new T.Box3().setFromObject(r, true), v = b.getSize(new T.Vector3()); f.caja = [v.x, v.y, v.z] }
+    if (!f.caja) { const b = new T.Box3().setFromObject(r, true), v = b.getSize(new T.Vector3()); f.caja = [v.x, v.y, v.z]; if (f.figura && !f.persona) { const w = (n) => { const o = r.getObjectByName(n); return o ? new T.Box3().setFromObject(o, true).getSize(new T.Vector3()) : { x: 0, y: 0 } }, a = w('cuerpo'), e = w('espalda'); f.caja = [Math.max(a.x, e.x / 1.35), a.y, v.z] } } // en las figuras manda el dibujo de frente
 // La altura de la Pokédex es la que se ve. A los alargados (cuatro patas, peces) el modelo viene medido de largo: se pasa a su altura.
     const alto = f.enrosca ? Math.max(1.5, this.talla0 * 0.74) : this.talla0, tope = (this.pos[0] === 'p' && this.m.topeCerca) || this.m.topeAncho || 3.4; this.talla = f.largo ? Math.min((alto * 0.92) / f.caja[1], tope * 1.12 / f.caja[2]) : alto; this.talla = Math.min(this.talla, (tope * (f.alas ? 1.15 : 1)) / f.caja[0])
     this.ancho = this.talla * f.caja[0]; this.alto = this.talla * f.caja[1]; this.fondo = this.talla * f.caja[2]; this.contacto.scale.setScalar(this.talla * lim(Math.max(f.caja[0], f.caja[2]) * 0.8, 0.7, 1.3)); r.scale.setScalar(this.talla)

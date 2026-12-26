@@ -31,7 +31,7 @@ Reglas:
 - El móvil no importa `pc.*` ni el ordenador `movil.*`.
 - La escena nunca decide el resultado: la vida sale de `turnos.js`. Si falla un dibujo, el combate sigue.
 - Ninguno en T: el preparador baja los brazos, quita piezas sueltas y pone un esqueleto sencillo a los que vienen sin huesos (lista FORMA). Los retoques a mano van en RETOQUES.
-- Los que no tienen modelo en ninguna fuente llevan `figura: true` en modelos.json: su dibujo oficial de frente y de espaldas con volumen (`scripts/combate3d/figuras.mjs`), que mira siempre a la cámara. No se inventan modelos. Si un modelo no carga, sale su imagen.
+- Los que no tienen modelo en ninguna fuente llevan `figura: true` en modelos.json: su dibujo oficial de frente y de espaldas con volumen (`scripts/combate3d/figuras.mjs`), que mira siempre a la cámara. La espalda va tal cual su dibujo original, con sus píxeles, y a la misma escala que el frente. No se inventan modelos (Palafin usa el de Finizen, que es casi igual). Si un modelo no carga, sale su imagen.
 - Los de `switch/…` se colocan con su propia animación de espera y sus ojos se pintan a mano (lista OJOS).
 - La postura y la espera son las del juego: `scripts/combate3d/postura.mjs` las pasa del modelo de Switch al nuestro, hueso a hueso (o le injerta los huesos si no tiene). Van en la animación `espera` de cada `.glb` y los gestos de ataque se suman encima. Quien no la tiene (`espera` falta en `modelos.json`) respira con el movimiento calculado de `escena3d.js`.
 - Quien no tiene animación de su especie (`espera: 'prestada'`) conserva su postura y toma el movimiento de otro parecido: `PRESTAMO` en `modelos.mjs`. Las formas que solo cambian de color usan `matiz`.

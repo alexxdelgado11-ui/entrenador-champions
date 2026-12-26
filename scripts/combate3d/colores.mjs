@@ -11,7 +11,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 const arg = (k) => process.argv.find((x) => x.startsWith('--' + k + '='))?.slice(k.length + 3), MOD = (arg('modelos') || fileURLToPath(new URL('../../combate3d/modelos', import.meta.url))).replace(/[\\/]?$/, '/'), SAL = (arg('salida') || MOD).replace(/[\\/]?$/, '/'), [medida, ...ped] = process.argv.slice(2).filter((x) => !x.startsWith('--')); mkdirSync(SAL, { recursive: true })
 const MED = JSON.parse(readFileSync(medida, 'utf8')), indice = JSON.parse(readFileSync(MOD + 'modelos.json', 'utf8')), destino = existsSync(SAL + 'modelos.json') ? JSON.parse(readFileSync(SAL + 'modelos.json', 'utf8')) : {}
 // Aquí el emparejado se equivoca y su color de origen es mejor.
-const IGUAL = new Set('Bellibolt Lucario-Mega-Z Chesnaught-Mega Glimmora Greninja-Mega'.split(' '))
+const IGUAL = new Set('Bellibolt Lucario-Mega-Z Chesnaught-Mega Glimmora Greninja-Mega Vivillon'.split(' '))
 // Rotom con electrodoméstico: la fuente los trae rosas y son naranjas.
 const ROTOM = [[[254, 71, 116], [250, 128, 54]], [[235, 60, 100], [240, 112, 44]], [[213, 86, 116], [230, 104, 46]], [[251, 184, 176], [255, 214, 170]], [[221, 156, 167], [250, 190, 140]]]
 // A mano, cuando la fuente trae otra variante: [de, a] en RGB.
@@ -21,7 +21,6 @@ const PARES = {
   Morpeko: [[[99, 26, 125], [250, 238, 150]], [[92, 37, 116], [250, 238, 150]], [[86, 56, 104], [214, 204, 131]], [[40, 10, 53], [60, 44, 30]], [[218, 4, 3], [40, 32, 32]], [[84, 81, 93], [86, 89, 89]]],
   Hippowdon: [[[88, 103, 119], [203, 172, 34]], [[137, 149, 167], [226, 198, 74]], [[53, 59, 68], [99, 104, 107]], [[3, 6, 9], [6, 6, 6]]],
   Toxicroak: [[[86, 122, 170], [53, 156, 192]], [[131, 166, 218], [86, 200, 236]], [[255, 0, 0], [249, 71, 107]], [[204, 85, 73], [249, 84, 110]], [[86, 106, 136], [37, 108, 135]]],
-  Vivillon: [[[237, 236, 234], [250, 139, 182]], [[185, 185, 184], [184, 1, 85]], [[65, 66, 67], [20, 16, 18]]],
   Snorlax: [[[18, 85, 90], [0, 106, 142]], [[187, 171, 147], [250, 243, 228]], [[154, 139, 103], [216, 207, 188]], [[73, 101, 89], [70, 120, 140]]],
   Abomasnow: [[[172, 179, 181], [246, 247, 248]], [[132, 137, 139], [204, 206, 213]], [[59, 117, 105], [62, 122, 128]]],
   Meowscarada: [[[25, 37, 13], [38, 118, 54]], [[104, 117, 92], [70, 160, 86]], [[183, 196, 170], [226, 246, 212]]],
