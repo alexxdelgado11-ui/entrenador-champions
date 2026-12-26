@@ -1,0 +1,60 @@
+{
+ "retoques": {
+  "bugcatcher": {
+   "sinHueso": "ButterflyNet"
+  },
+  "clemont": {
+   "quita": "backarm"
+  },
+  "magnolia": {
+   "quita": "PartsSkin"
+  },
+  "malva": {
+   "quita": "desk"
+  },
+  "diantha": {
+   "sinHueso": "^Bag"
+  },
+  "giacomo": {
+   "quita": "^pc|^disk"
+  },
+  "adaman": {
+   "pulgadas": true
+  },
+  "irida": {
+   "pulgadas": true
+  },
+  "opal": {
+   "quita": "kasa"
+  },
+  "yellgrunt": {
+   "quita": "vuvuzela"
+  },
+  "raihan": {
+   "quita": "_roto"
+  },
+  "sonia": {
+   "quita": "_roto|gadget"
+  },
+  "piers": {
+   "quita": "microphone"
+  },
+  "olympia": {
+   "quita": "accs"
+  },
+  "ramos": {
+   "sinHueso": "^Scissor"
+  }
+ },
+ "dae": {
+  "rose": "Suit"
+ },
+ "fuera": [
+  "malva",
+  "oak-gen3",
+  "furisodegirl-pink",
+  "cynthia-anime",
+  "elio",
+  "volo"
+ ]
+}

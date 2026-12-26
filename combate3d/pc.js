@@ -322,7 +322,7 @@ vec3 c=mix(vec3(.028,.04,.09),cielo,.1+.85*f);float s=max(dot(R,uS),0.);c+=vec3(
       else if (que === 'impacto') { f = 42; r = 6.5; const g = Math.max(alto(a), o && est !== 'x' ? alto(o) * 0.8 : 0), d = Math.max(3.1, lejos(a, f, 1.5)); ojo.copy(a.casa).addScaledVector(V(1.05, 0, hacia * 0.95).normalize(), d + 0.4); ojo.y = 0.55 + g * 0.18; blanco.copy(a.casa); blanco.z += hacia * 0.55; blanco.y = alto(a) * 0.48 + 0.05 }
       else if (que === 'apoyo') { f = 44; r = 4; retrato(a, V(0.95 - a.casa.x * 0.1, 0, hacia), f, 1.75, s) }
       else if (que === 'cae') { f = 42; r = 4; retrato(a, V(0.8, 0, hacia), f, 1.7, 0); ojo.y = 0.75 + alto(a) * 0.22; blanco.y = alto(a) * 0.32 }
-      else if (que === 'gana') { f = 44; r = 2.4; retrato(a, V(0.55, 0, hacia), f, 2.5, s); ojo.y = 1.1; blanco.y = 1.35 }
+      else if (que === 'gana') { f = 44; r = 2.4; retrato(a, V(0.04, 0, hacia) /* por el pasillo entre los dos Pokémon */, f, 1.75, s); ojo.y = 1.3; blanco.y = 1.3 }
       else { f = 42; r = que === 'mega' ? 4 : 3.4; retrato(a, V(0.45, 0, hacia), f, que === 'mega' ? 1.6 : 1.7, s) } // entra, retira, mega
     }
     // Arranca y frena con suavidad: la rapidez también se desliza.

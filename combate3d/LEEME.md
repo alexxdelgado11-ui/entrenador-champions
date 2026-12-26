@@ -19,6 +19,7 @@
 | ambiente.js | Clima, campos y Espacio Raro en la escena. |
 | pc.js | Battle Revolution, para móvil y ordenador: los tres coliseos (nocturno, planetario y ruinas), la pantalla gigante, las cámaras y el vuelo de entrada. Qué sitio sale en cada combate: `ESTILOS` en puente.js. pc.css es solo de la página de prueba. |
 | entrenadores.js | Común: los dos entrenadores, hechos con el mismo dibujo del perfil. En el ordenador están siempre; en el móvil solo al lanzar y al acabar. |
+| personas/ | Entrenadores en 3D, sacados de sus juegos (3DS y Switch). `personas.json` dice cuáles hay; el resto usa la figura de entrenadores/. Se preparan con `propios/de-zip.mjs` y `modelos.mjs --personas`; retoques y descartados en `scripts/combate3d/personas.json`. Los que solo tienen dibujo están en `AV_FUERA` (combates-ui.js) hasta tener modelo. |
 | entrenadores/ | Una figura ligera por avatar. Se generan con `scripts/combate3d/entrenadores.mjs`. Los que no quedan bien van en `AV_FUERA` (combates-ui.js) y no se ofrecen en el perfil. |
 | partida.js | Convierte una partida de «Tus partidas» en guion para el visor (`?partida=1`). |
 | pc-luz.js | Solo ordenador: piel con volumen, reflejo del suelo, resplandor, golpes y público. |

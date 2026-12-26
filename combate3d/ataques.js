@@ -73,6 +73,9 @@ export const GESTOS = {
   mente1: { cabeza: [0.12, 0, 0], brazoD: [-1.15, 0, -0.5], brazoI: [-1.15, 0, 0.5], antebrazoD: [-0.5, 0, 0], antebrazoI: [-0.5, 0, 0], cola1: [0.2, 0, 0] },
   cruza: { torso: [0.18, 0, 0], cabeza: [0.2, 0, 0], brazoD: [-1.2, 0, 0.6], brazoI: [-1.2, 0, -0.6], antebrazoD: [-0.7, 0, 0.3], antebrazoI: [-0.7, 0, -0.3], alaI: [0, 0.9, 0], alaD: [0, -0.9, 0] },
   alza: { torso: [-0.18, 0, 0], pecho: [-0.12, 0, 0], cabeza: [-0.3, 0, 0], brazoD: [-0.9, 0, -0.9], brazoI: [-0.9, 0, 0.9], antebrazoD: [-0.9, 0, 0], antebrazoI: [-0.9, 0, 0], alaI: [0, 0, 0.7], alaD: [0, 0, -0.7], mandibula: [0.35, 0, 0], cola1: [0.35, 0, 0] },
+  // Los de los entrenadores: coger impulso y lanzar la Poké Ball
+  lanza0: { torso: [-0.08, 0.5, 0], pecho: [0, 0.2, 0], cabeza: [0.05, -0.55, 0], brazoD: [-1.9, 0, -0.55], antebrazoD: [-1.1, 0, 0], brazoI: [-0.8, 0, 0.3], musloI: [-0.25, 0, 0], musloD: [0.2, 0, 0] },
+  lanza1: { torso: [0.22, -0.5, 0], pecho: [0.1, -0.2, 0], cabeza: [-0.1, 0.55, 0], brazoD: [-1.35, 0, 0.25], antebrazoD: [-0.05, 0, 0], brazoI: [0.5, 0, 0.35], musloI: [-0.4, 0, 0], musloD: [0.35, 0, 0] },
   senala: { torso: [0.15, -0.35, 0], cabeza: [0, 0.25, 0], brazoD: [-1.5, 0, 0.1], brazoI: [0.2, 0, 0.35], alaD: [0, -0.6, 0], cola1: [0, 0.4, 0] },
 }
 // Gesto al prepararse y gesto al soltar el golpe.

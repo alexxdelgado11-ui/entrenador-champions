@@ -95,6 +95,7 @@ const FORMA = {
 // remata: como pega, pero después de colocar las cadenas. moldea: cambia la forma de las piezas de un material. mueven: los únicos huesos que ondean solos.
 // Camino suave por unos puntos [número de hueso, x, y, z]; la cadena se estira o encoge lo que haga falta para pasar por ellos.
 const hilo = (...P) => (s, i) => { let k = 0; while (k < P.length - 2 && i > P[k + 1][0]) k++; const [a, b, c, d] = [P[Math.max(0, k - 1)], P[k], P[k + 1], P[Math.min(P.length - 1, k + 2)]], h = c[0] - b[0], u = Math.min(1, (i - b[0]) / h), u2 = u * u, u3 = u2 * u; return [1, 2, 3].map((e) => (2 * u3 - 3 * u2 + 1) * b[e] + ((u3 - 2 * u2 + u) * h * (c[e] - a[e])) / (c[0] - a[0]) + (3 * u2 - 2 * u3) * c[e] + ((u3 - u2) * h * (d[e] - b[e])) / (d[0] - b[0])) }
+const PERSONA_RETOQUES = existsSync(new URL('personas.json', import.meta.url)) ? JSON.parse(readFileSync(new URL('personas.json', import.meta.url), 'utf8')).retoques : {}
 const TATSUGIRI = (centro, izq, der) => ({ liso: [/body_f/, '#f2652e'], pega: [['root_waist_' + centro, 'origin', [0, 0.1, -0.04]], ['root_waist_' + izq, 'origin', [-0.17, -0.02, 0.08], [0, -0.2, 0]], ['root_waist_' + der, 'origin', [0.17, -0.02, 0.04], [0, 0.35, 0]]], pose: { ['tail_' + centro + '_01']: [0.55, 0, 0], ['tail_' + centro + '_03']: [0.5, 0, 0], ['spine_' + centro + '_02']: [-0.25, 0, 0] } })
 const RETOQUES_PROPIOS = {
   
@@ -182,6 +183,8 @@ function caminos(n) {
   if (P[n][1] >= 10000) return []
   return [`regular/${num}`, `regular/${num}-M`]
 }
+// --personas: los mismos pasos para los entrenadores (entrenadores3d.mjs). Sin especie de la que copiar: se les bajan los brazos y se mueven con los gestos de escena3d.js.
+const PERSONAS = process.argv.includes('--personas')
 const PROPIOS = process.argv.find((x) => x.startsWith('--propios='))?.slice(10), ficha = (n) => n.toLowerCase().replace(/ /g, '-')
 const pedidos = process.argv.slice(2).filter((x) => !x.startsWith('--')), SALIDA = process.argv.find((x) => x.startsWith('--salida='))?.slice(9)
 for (const n of pedidos) if (n[0] === '@') { P[n] = ['', 1]; FUENTES[n] = 'switch/' + n.slice(1) } // @0846: mirar qué hay en un archivo de Switch
@@ -308,8 +311,9 @@ async function floral(im) {
   return new Uint8Array(await sharp(o, { raw: { width: w, height: h, channels: 3 } }).png().toBuffer())
 }
 async function uno(nombre) {
+  if (PERSONAS) P[nombre] ||= [nombre, 0]
   if (!P[nombre]) return console.log(nombre, 'no está en juego/imagenes.js')
-  const propio = caminos(nombre)[0]?.startsWith('propio/'), f = { ...(propio ? RETOQUES_PROPIOS : RETOQUES)[nombre] }; if (process.env.TAL || (propio ? QUIETOS : ORIGEN).has(nombre)) f.sinClip = true // TAL=1: tal como viene, sin tomar postura de otro. Para comparar.
+  const propio = caminos(nombre)[0]?.startsWith('propio/'), f = { ...(propio ? RETOQUES_PROPIOS : RETOQUES)[nombre], ...(PERSONAS ? { sinClip: true, sinEspera: true, quita: /_lod\d/, ...PERSONA_RETOQUES[nombre] } : {}) }; if (typeof f.quita === 'string') f.quita = new RegExp(f.quita + '|_lod\\d'); if (process.env.TAL || (propio ? QUIETOS : ORIGEN).has(nombre)) f.sinClip = true // TAL=1: tal como viene, sin tomar postura de otro. Para comparar.
   let bruto = null, archivoFuente = ''
   for (const c of caminos(nombre)) { bruto = await baja(c); if (bruto) { archivoFuente = c; break } }
   if (!bruto) { pendientes.push(nombre); return }
@@ -324,6 +328,9 @@ async function uno(nombre) {
     if (b) { const dd = await io.readBinary(b), g = f.gira || [0, 0, 0]; injerto = injerta(doc, dd, eje(0, Math.PI / 2), qm(qm(eje(0, g[0]), eje(1, g[1])), eje(2, g[2])), f.quita, f.rigida); if (injerto < (f.injerta || 0.07)) { doc = dd; bruto = b; archivoFuente = enSwitch(especie); f.gira = [Math.PI / 2, 0, 0]; f.quita = null; f.injertado = true } else console.log(nombre, 'no encaja', injerto.toFixed(3)) }
   }
   const raiz = doc.getRoot()
+  // El esqueleto viene tumbado y en pulgadas, y la malla no: se endereza y se vuelven a unir.
+  if (f.pulgadas) { const g = doc.createNode('pulgadas').setRotation(eje(0, -Math.PI / 2)).setScale([2.54, 2.54, 2.54]), e = raiz.listScenes()[0], J = new Set(raiz.listSkins().flatMap((k) => k.listJoints())), tiene = (n) => J.has(n) || n.listChildren().some(tiene); for (const n of e.listChildren()) if (tiene(n)) g.addChild(n); e.addChild(g); for (const k of raiz.listSkins()) k.setInverseBindMatrices(doc.createAccessor().setType('MAT4').setArray(new Float32Array(k.listJoints().flatMap((n) => { const m = n.getWorldMatrix(), s = [0, 1, 2].map((q) => m[q * 4] ** 2 + m[q * 4 + 1] ** 2 + m[q * 4 + 2] ** 2), o = new Array(16).fill(0); for (let r = 0; r < 3; r++) { for (let q = 0; q < 3; q++) o[q * 4 + r] = m[r * 4 + q] / s[r]; o[12 + r] = -(m[r * 4] * m[12] + m[r * 4 + 1] * m[13] + m[r * 4 + 2] * m[14]) / s[r] } o[15] = 1; return o })))) }
+  if (PERSONAS && !f.pulgadas) { /* los de 3ds Max vienen tumbados: se ponen de pie antes de nada */ const c = raiz.listNodes().find((n) => /^(tr\d+_)?head$/i.test(n.getName())), w = c?.getWorldTranslation(); if (w && Math.abs(w[2]) > Math.abs(w[1]) * 2) { const g = doc.createNode('pie').setRotation(eje(0, -Math.PI / 2)), e = raiz.listScenes()[0]; for (const n of e.listChildren()) g.addChild(n); e.addChild(g) } }
   if (f.pega || f.guia) {
     const H = new Map(raiz.listNodes().map((n) => [n.getName(), n])), rel = (n, p) => { const w = n.getParentNode()?.getWorldMatrix() || ID, d = [0, 1, 2].map((e) => p[e] - w[12 + e]), s = [0, 1, 2].map((c) => w[c * 4] ** 2 + w[c * 4 + 1] ** 2 + w[c * 4 + 2] ** 2); n.setTranslation([0, 1, 2].map((c) => (w[c * 4] * d[0] + w[c * 4 + 1] * d[1] + w[c * 4 + 2] * d[2]) / s[c])) }
     const engancha = (l) => { for (const [de, a, sep, giro] of l || []) { const n = H.get(de), p = H.get(a); if (!n || !p) { console.log(nombre, 'sin hueso', de, a); continue } const q = n.getWorldRotation(), w = p.getWorldRotation(), sitio = p.getWorldTranslation(); p.addChild(n); n.setRotation(qm([-w[0], -w[1], -w[2], w[3]], q)); rel(n, sitio.map((x, e) => x + sep[e])); if (giro) giraEnMundo(n, giro) } }; engancha(f.pega)
@@ -426,7 +433,7 @@ async function uno(nombre) {
         g.hue.push(...e.map((x) => x[0])); g.pes.push(...e.map((x) => x[1] / t))
       }
       // Caras con el orden al revés de su luz: el contorno las taparía de negro.
-      const I = p.getIndices(), v3 = (l, i) => l.slice(i * 3, i * 3 + 3); for (let i = 0; i < I.getCount(); i += 3) { const t = [0, 1, 2].map((e) => base + I.getScalar(i + e)), [a, b, c] = t.map((x) => v3(g.pos, x)), u = b.map((x, e) => x - a[e]), w = c.map((x, e) => x - a[e]), n3 = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], s = t.reduce((x, k) => x + n3[0] * g.nor[k * 3] + n3[1] * g.nor[k * 3 + 1] + n3[2] * g.nor[k * 3 + 2], 0); g.ind.push(...(s < 0 && !f.cara ? [t[0], t[2], t[1]] : t)) }
+      const I = p.getIndices(), v3 = (l, i) => l.slice(i * 3, i * 3 + 3), sobra = f.sinHueso && JO ? new RegExp(f.sinHueso) : null, suya = (i) => { const w = W.getElement(i, []); return sobra.test(J[JO.getElement(i, [])[w.indexOf(Math.max(...w))]].getName()) }; for (let i = 0; i < I.getCount(); i += 3) { if (sobra && suya(I.getScalar(i))) continue; const t = [0, 1, 2].map((e) => base + I.getScalar(i + e)), [a, b, c] = t.map((x) => v3(g.pos, x)), u = b.map((x, e) => x - a[e]), w = c.map((x, e) => x - a[e]), n3 = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], s = t.reduce((x, k) => x + n3[0] * g.nor[k * 3] + n3[1] * g.nor[k * 3 + 1] + n3[2] * g.nor[k * 3 + 2], 0); g.ind.push(...(s < 0 && !f.cara ? [t[0], t[2], t[1]] : t)) }
     }
   }
   // Capa con el forro de otro color: las caras que miran hacia fuera van con ese color liso.
@@ -474,6 +481,7 @@ async function uno(nombre) {
   // Sin esqueleto, el centro es el del dibujo; con él, solo si viene muy desplazado de su sitio.
   let cx = sin || Math.abs(mitad(0)) * k > 0.3 ? mitad(0) : 0, centro = f.largo || sin || Math.abs(mitad(2)) * k > 0.6 ? mitad(2) : 0
   // Con esqueleto, su sitio es el de la cadera: si no, una cola larga o un origen raro lo sacan del puesto.
+  if (PERSONAS) cx = centro = 0
   const cad = clip && !f.largo && (orden.find((n) => papel.get(n) === 'torso') || orden.find((n) => papel.get(n) === 'pelvis')), sitio = cad && giraSitio(cad.getWorldTranslation()); if (sitio && Math.abs(sitio[2]) * k > 0.15) centro = sitio[2]; if (sitio && Math.abs(sitio[0]) * k > 0.15) cx = sitio[0]
   const norma = (v) => [(v[0] - cx) * k, (v[1] - lo[1]) * k, (v[2] - centro) * k]
 
