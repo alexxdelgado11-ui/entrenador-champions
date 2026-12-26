@@ -1,6 +1,7 @@
 // Campo «Zafiro Alfa»: al aire libre y con cámara tranquila detrás de los tuyos, como en los juegos de 3DS. Vale para móvil y para ordenador. Aquí no hay nada del coliseo.
 // Todo se pinta por código al abrir: no se descarga ninguna imagen. Cada sitio de LUGARES es la misma escena con otros colores, otro fondo y otra vegetación.
 import { ambiente } from './ambiente.js'
+import { CONTACTO } from './ataques.js'
 import { entrenadores } from './entrenadores.js'
 import { Mundo, al, lim } from './escena3d.js'
 export const LUGARES = { bosque: 'Claro del bosque', pradera: 'Pradera', canon: 'Cañón', otono: 'Bosque de otoño', nieve: 'Monte nevado', liga: 'Sala de la Liga' }
@@ -200,11 +201,11 @@ void main(){v=uv;vec3 B=vec3(18.,6.5,16.),V=vec3(${forma === 'mota' ? '.12,.1,.0
   m.entrenadores = entrenadores(m, { ...P.entrena, talla: 1.45, aRatos: true })
 
   // ---- Cámara: casi fija. Acompaña un poco al que actúa, se acerca al golpe y vuelve. Nunca gira ni corta ----
-  const casa = new T.Vector3(), mira = new T.Vector3(), ojo = new T.Vector3(), blanco = new T.Vector3(); let foco = null, cerca = 0, hacia = 0, rap = 4, desde = 0, dura = 9
+  const casa = new T.Vector3(), mira = new T.Vector3(), ojo = new T.Vector3(), blanco = new T.Vector3(); let foco = null, cerca = 0, hacia = 0, rap = 4, desde = 0, dura = 9, lado = 0 /* se aparta hacia fuera para que quien lanza no tape lo que lanza */
   m.encuadra = (w, h) => { const r = w / h, alto = lim((1.05 - r) / 0.5, 0, 1); if (op.ancho) { const e = lim((1.78 - r) / 0.8, 0, 1); m.camara.fov = 36 + 10 * e; casa.set(0.3, 2.35, 10.3 + 0.8 * e); mira.set(0.25, 1.5, -1.4) } else { m.camara.fov = 40 + 8 * alto; casa.set(0.1, 2.7 + 0.5 * alto, 8.3 + 1.4 * alto); mira.set(0, 1.42, -1.4); if (r > 1.3) { casa.set(0.6, 2.7, 7.8); m.camara.fov = 36 } } }
   // [cuánto se acerca, cuánto mira hacia él, rapidez, cuánto dura]
   const PLANOS = { prepara: [0.04, 0.12, 3.5, 9], viaje: [0.05, 0.14, 4, 9], lanza: [0.04, 0.12, 4, 9], impacto: [0.17, 0.3, 9, 0.34], cae: [0.13, 0.26, 3.5, 1.4], mega: [0.24, 0.42, 4, 9], apoyo: [0.07, 0.16, 4, 0.8], retira: [0.05, 0.12, 4, 9] }, F = op.ancho ? 1.5 : 1
-  m.plano = (que, a) => { const p = PLANOS[que]; if (!p || !a) { foco = null; rap = 3; return } foco = a; [cerca, hacia, rap, dura] = p; cerca *= F; if (a.pos[0] === 'p') cerca *= 0.6; desde = m.tiempo.value } // los tuyos ya están cerca
+  m.plano = (que, a, o, e) => { const p = PLANOS[que]; if (!p || !a) { foco = null; rap = 3; lado = 0; return } if (que === 'prepara' || que === 'lanza') lado = a.pos[0] === 'p' && e && !CONTACTO.has(e) ? (a.pos === 'p0' ? -1 : 1) : 0; else if (que !== 'impacto') lado = 0; foco = a; [cerca, hacia, rap, dura] = p; cerca *= F; if (a.pos[0] === 'p') cerca *= 0.6; desde = m.tiempo.value } // los tuyos ya están cerca
   let primero = true, vuelo = null
   // Entrada: la cámara baja del cielo al campo.
   m.vuela = (fin) => { vuelo = { t: m.tiempo.value, fin }; return '' }
@@ -212,7 +213,7 @@ void main(){v=uv;vec3 B=vec3(18.,6.5,16.),V=vec3(${forma === 'mota' ? '.12,.1,.0
   m.mueveCamara = (dt, t) => {
     ojo.copy(casa); blanco.copy(mira)
     if (vuelo) { const k = Math.max(0, Math.min(1, (t - vuelo.t) / 2.2)), s = 1 - (1 - k) ** 3; ojo.x += 3.4 * (1 - s); ojo.y += 1.6 * (1 - s); blanco.y += 5.2 * (1 - s); blanco.x -= 2.5 * (1 - s); m.ojo.copy(ojo); m.blanco.copy(blanco); primero = false; if (k === 1) m.aterriza(); return }
-    if (!m.quieto) { ojo.x += Math.sin(t * 0.25) * (op.ancho ? 0.42 : 0.22); ojo.y += Math.sin(t * 0.17) * 0.06; if (foco && t - desde < dura) { const c = foco.centro(0.5); blanco.lerp(c, hacia); ojo.lerp(c, cerca) } else if (foco) rap = 3.2 }
+    if (!m.quieto) { ojo.x += Math.sin(t * 0.25) * (op.ancho ? 0.42 : 0.22); ojo.y += Math.sin(t * 0.17) * 0.06; if (lado) { ojo.x += lado * (op.ancho ? 1.6 : 2.6); ojo.y += op.ancho ? 0.4 : 0.9 } if (foco && t - desde < dura) { const c = foco.centro(0.5); blanco.lerp(c, hacia); ojo.lerp(c, cerca) } else if (foco) rap = 3.2 }
     if (primero) { m.ojo.copy(ojo); m.blanco.copy(blanco); primero = false }
     m.lleva(dt, ojo, blanco, rap)
   }

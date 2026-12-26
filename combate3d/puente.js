@@ -113,7 +113,7 @@ export async function crear(op) {
       }
       const a = m.actores[pos]; if (!a) continue
       const vol = x.vol || []
-      a.grupo.visible = !(vol.includes('oculto') || vol.includes('comandando')); a.sufre = CHISPA[x.estado]; muneco(a, vol.includes('sustituto'))
+      a.oculto = vol.includes('oculto') || vol.includes('comandando'); a.grupo.visible = !a.oculto; a.sufre = CHISPA[x.estado]; muneco(a, vol.includes('sustituto'))
     }
     m.terreno(S.terreno?.nombre); m.clima(S.clima?.nombre); m.espacio(!!S.espacio)
     PUESTOS.forEach((p) => coloca(sitio(p)))

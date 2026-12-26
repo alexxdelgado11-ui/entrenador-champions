@@ -12,6 +12,7 @@
 | hud.js, combate.css | Barras, textos y mandos. |
 | escena3d.js | Lo común del 3D: Pokémon con su física (inercia, peso, rebote) y órdenes del combate. |
 | ataques.js | A qué estilo va cada movimiento y los gestos de cada estilo. |
+| firmas.js | Los efectos grandes (chorros con cuerpo, ráfagas, rocas, meteoros, grietas, la ola) y el sello propio de algunos movimientos, por identificador: `lanza()` para los ataques y `apoyo()` para los de estado. Sirve para las dos vistas. |
 | efectos.js | Partículas, rayos, marcas de golpe, picos y lo que deja cada tipo. Todo dibujado por código. |
 | movil.js | Campo «Zafiro Alfa», para móvil y ordenador: seis lugares (`LUGARES`) pintados por código. movil.css es solo de la página de prueba. |
 | pc-tarjetas.css, revo-movil.css, movil-tarjetas.css, zafiro-pc.css | Tarjetas de vida, ataques y avisos dentro de Combates: Battle Revolution en ordenador y en móvil, y Zafiro Alfa en móvil y, encima, lo que cambia en ordenador. |

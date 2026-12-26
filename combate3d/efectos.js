@@ -20,7 +20,7 @@ export class Chispas {
   textura(tipo) {
     if (this.tex[tipo]) return this.tex[tipo]
     if (this.m.particula) return (this.tex[tipo] = this.m.particula(tipo, TIPOS[tipo] || TIPOS.Normal, FORMAS))
-    const [a, b, forma] = TIPOS[tipo] || TIPOS.Normal, c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 64
+    const [a, b, forma] = TIPOS[tipo] || TIPOS.Normal, c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }); c.width = c.height = 64
     if (FORMAS[forma]) {
       const p = new Path2D(FORMAS[forma]); g.scale(2.5, 2.5); g.translate(0.8, 0.8); g.fillStyle = a; g.strokeStyle = a; g.lineWidth = 1.6; g.lineJoin = 'round'; g.stroke(p); g.fill(p)
       if (forma === 'roca') { g.fillStyle = b; g.fill(new Path2D('M6.5 6.500 13 3.800l5.400 4-4 4.700-6 .500z')) } else { g.translate(12, forma === 'llama' || forma === 'gota' ? 14 : 12); g.scale(0.58, 0.58); g.translate(-12, -12); g.fillStyle = b; g.fill(p) }
@@ -159,12 +159,12 @@ export class Efectos {
       case 'Lucha': this.aro('Lucha', c, c, { r0: 0.3, r1: 2.2 * t, ms: 300 }); C.rocia('Lucha', c, { n: 8, fuerza: 1.8, tam: 0.3, ms: 380 }); break
       case 'Veneno': llueve(9, 60, () => C.una('Veneno', cerca(0.8), arriba(al(0.4, 1)), { ms: 1100, tam: al(0.18, 0.42), crece: 0.4 })); break
       case 'Tierra': for (let i = 0; i < 9 * m.q.partes; i++) C.una('Tierra', pie.clone().setY(0.15), new T.Vector3(al(-2, 2), al(2, 4.5), al(-2, 2)), { ms: 900, tam: al(0.16, 0.34), peso: 11, giro: 6 }); C.rocia('Polvo', pie, { n: 8, tam: 0.8, ms: 800 }); break
-      case 'Volador': this.cinta('Volador', pie, x.centro(1.1), { ms: 520, ancho: 0.16, camino: 'ronda', vueltas: 2.5, amplio: 0.8 * t, alfa: 0.8 }); llueve(5, 60, () => C.una('Volador', cerca(), new T.Vector3(al(-0.8, 0.8), 0.5, al(-0.8, 0.8)), { ms: 1200, tam: 0.26, giro: 2, peso: 0.7 })); break
+      case 'Volador': m.firmas.embudo('Volador', pie, x.alto * 1.1, 0.8 * t, { ms: 520, n: 2, ancho: 0.14 }); llueve(5, 60, () => C.una('Volador', cerca(), new T.Vector3(al(-0.8, 0.8), 0.5, al(-0.8, 0.8)), { ms: 1200, tam: 0.26, giro: 2, peso: 0.7 })); break
       case 'Psíquico': llueve(3, 110, () => this.aro('Psíquico', c, c, { r0: 2 * t, r1: 0.15, ms: 380 })); break
       case 'Bicho': llueve(12, 30, (i) => C.una('Bicho', cerca(0.9), new T.Vector3(Math.cos(i * 2.4) * 2, al(-1, 1.6), Math.sin(i * 2.4) * 2), { ms: 420, tam: 0.18, giro: 8 })); break
       case 'Roca': for (let i = 0; i < 9 * m.q.partes; i++) C.una('Roca', cerca(0.6), new T.Vector3(al(-2.4, 2.4), al(1.5, 4), al(-2.4, 2.4)), { ms: 1100, tam: al(0.2, 0.46), peso: 13, giro: 7 }); break
       case 'Fantasma': llueve(8, 70, () => C.una('Fantasma', cerca(0.6), arriba(al(0.5, 1.1)), { ms: 1000, tam: 0.75, crece: 0.7, alfa: 0.75 })); this.aro('Fantasma', c, c, { r0: 1.8 * t, r1: 0.2, ms: 460 }); break
-      case 'Dragón': this.cinta('Dragón', pie, x.centro(1.25), { ms: 620, ancho: 0.24, camino: 'ronda', vueltas: 2, amplio: 0.75 * t }); this.cinta('Dragón', pie, x.centro(1.25), { ms: 620, ancho: 0.14, camino: 'ronda', vueltas: 2, amplio: 0.75 * t, fase: 3.14 }); break
+      case 'Dragón': m.firmas.embudo('Dragón', pie, x.alto * 1.2, 0.7 * t, { ms: 640, n: 2, vueltas: 1.2, ancho: 0.24 }); llueve(7, 50, () => C.una('Dragón', cerca(0.7), arriba(al(1, 2)), { ms: 560, tam: 0.5 * t, crece: -0.6 })); break
       case 'Siniestro': this.marca('tajo', c, '#8a4aa0', 1.1); llueve(6, 60, () => C.una('Fantasma', cerca(0.6), arriba(0.5), { ms: 700, tam: 0.6, crece: 0.6, alfa: 0.55 })); break
       case 'Acero': for (let i = 0; i < 14 * m.q.partes; i++) C.una('Acero', c.clone(), new T.Vector3(al(-3.4, 3.4), al(0.5, 4), al(-3.4, 3.4)), { ms: 620, tam: 0.24, peso: 9, giro: 9 }); break
       case 'Hada': llueve(12, 55, () => C.una('Hada', cerca(0.9), arriba(al(0.3, 0.8)), { ms: 1000, tam: al(0.14, 0.4), giro: 2, crece: -0.6 })); break

@@ -1,6 +1,7 @@
 // Lo común a las dos vistas 3D: Pokémon (gestos y física), ataques y calidad. Los estilos de ataque están en ataques.js y los dibujos en efectos.js. El escenario y la cámara los pone cada vista (movil.js o pc.js).
 import { CONTACTO, GESTOS, POSES, estilo } from './ataques.js'
 import { Chispas, Efectos, TIPOS } from './efectos.js'
+import { Firmas, VARIOS } from './firmas.js'
 export const al = (a, b) => a + Math.random() * (b - a)
 export const lim = (v, a, b) => Math.max(a, Math.min(b, v))
 export const suave = (k) => k * k * (3 - 2 * k)
@@ -175,11 +176,11 @@ export class Mundo {
     this.matBorde = new T.MeshBasicMaterial({ color: oscuro ? '#120a24' : '#1d1530', side: T.BackSide })
     this.matBorde.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = position + normalize(normal) * .011;') }
     this.tiempo = { value: 0 }; this.emocion = { value: 0 }
-    this.chispas = new Chispas(this); this.efectos = new Efectos(this); this.eje = new T.Vector3(0, 1, 0); this.temblor = 0; this.ojo = new T.Vector3(0, 3, 9); this.blanco = new T.Vector3()
+    this.chispas = new Chispas(this); this.efectos = new Efectos(this); this.firmas = new Firmas(this); this.eje = new T.Vector3(0, 1, 0); this.temblor = 0; this.ojo = new T.Vector3(0, 3, 9); this.blanco = new T.Vector3()
     this.sol = new T.DirectionalLight('#fff', 2.5); this.cielo = new T.HemisphereLight('#fff', '#889', 1.7); this.escena.add(this.sol, this.sol.target, this.cielo)
     if (this.q.sombra) { const s = this.sol; s.castShadow = true; s.shadow.mapSize.set(this.q.sombra, this.q.sombra); Object.assign(s.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 40 }); s.shadow.bias = -0.002; s.shadow.normalBias = 0.03 }
   }
-  lienzo(w, h, fn, repite) { const { T } = this, c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; if (repite) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(repite, repite) } return t }
+  lienzo(w, h, fn, repite) { const { T } = this, c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d', { willReadFrequently: w <= 512 && h <= 256 /* los dibujos pequeños de los ataques, sin ir y volver de la gráfica: si no, da un tirón la primera vez */ }), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; if (repite) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(repite, repite) } return t }
   matFuego() {
     const m = new this.T.MeshBasicMaterial({ color: '#fff', side: this.T.DoubleSide })
     m.onBeforeCompile = (s) => {
@@ -261,7 +262,7 @@ export class Mundo {
     const esquiva = (x) => this.esquiva(x), da = (x) => seco ? null : this.recibe(x, tipo, cerca), dan = () => [...objetivos.map((p) => this.actores[p]).filter(Boolean).map(da), ...falla.map((p) => this.actores[p]).filter(Boolean).map(esquiva)]
     if (cerca) {
       const [alto, ms, inclina] = VIAJE[e], de = a.grupo.position.clone(), n = d.clone().normalize(), hueco = Math.min(0.42 * a.talla, 1.1) + Math.min(0.42 * o.talla, 1.1) + (a.f.largo || a.cuatro ? 0.25 * Math.min(a.fondo || 0, 2.6) : 0), hasta = o.grupo.position.clone().addScaledVector(n, -hueco * (e === 'salto' ? 0.7 : 1)); let l = 0, fuera = false
-      this.plano('viaje', a, o, e); if (ve()) C.rocia('Polvo', de, { n: 7, tam: 0.55 })
+      this.plano('viaje', a, o, e); if (ve()) { C.rocia('Polvo', de, { n: 7, tam: 0.55 }); if (e === 'embestida' && tipo !== 'Normal') this.firmas.estela(tipo, a, de.clone().setY(a.centro(0.5).y), ms) }
       a.corre = alto < 0.5 && e !== 'giro' ? 0.85 : 0
       await reloj.anima(ms, (k) => {
         const x = e === 'salto' ? suave(k) : entra2(k); a.grupo.position.lerpVectors(de, hasta, x); a.grupo.position.y = Math.sin((e === 'salto' ? k ** 0.8 : x) * Math.PI) * alto; a.cuerpo.position.z = -0.24 * (1 - k); a.cuerpo.rotation.x = inclina * suave(k)
@@ -272,14 +273,15 @@ export class Mundo {
       a.corre = 0; this.golpeado.t = reloj.ahora
       this.plano('impacto', o, a, e); golpe(); if (e === 'salto') { a.bota(1.4); if (ve()) this.onda(o.grupo.position, '#ffffff', 3, 520, true) }
       const dano = Promise.all(dan())
-      await reloj.anima(230, (k) => { a.cuerpo.position.z = 0.2 * Math.sin(k * Math.PI); if (e === 'cola') a.cuerpo.rotation.y = 3 + 3.28 * suave(k) }) // el golpe se queda un instante pegado
+      if (VARIOS.has(id) && ve()) for (let i = 1; i < 6; i++) this.firmas.luego(i * 75, () => { a.haz(i % 2 ? g0 : g1, 34); E.marca('puno', o.centro(al(0.3, 0.75)).add(new T.Vector3(al(-0.6, 0.6), 0, al(-0.3, 0.3))), E.color(tipo), 0.7); this.temblor = Math.max(this.temblor, 0.08) })
+      await reloj.anima(VARIOS.has(id) ? 460 : 230, (k) => { a.cuerpo.position.z = 0.2 * Math.sin(k * Math.PI); if (e === 'cola') a.cuerpo.rotation.y = 3 + 3.28 * suave(k) }) // el golpe se queda un instante pegado
       a.haz('quieto', 8); if (e === 'cola' || e === 'giro') a.cuerpo.rotation.y = 0
       await reloj.anima(440, (k) => { const x = suave(k); a.grupo.position.lerpVectors(hasta, de, x); a.grupo.position.y = Math.sin(k * Math.PI) * 0.6; a.cuerpo.rotation.x = inclina * (1 - k); a.grupo.rotation.y = gira0 + vuelta * (1 - x) })
       a.grupo.position.copy(de); a.bota(0.5)
       await dano
     } else {
       a.haz(g1, 17); this.plano('lanza', a, o, e)
-      const llega = ve() ? this.lanza(e, tipo, a, todos, punto) : 1
+      const llega = ve() ? this.lanza(e, tipo, a, todos, punto, id) : 1
       await reloj.anima(llega, (k) => { a.cuerpo.position.z = -0.24 + 0.42 * suave(Math.min(1, k * 1.6)); a.cuerpo.position.y *= 0.9; if (e === 'tajo' || e === 'latigo') a.cuerpo.rotation.y = -0.35 * Math.sin(k * Math.PI) })
       this.golpeado.t = reloj.ahora; this.plano('impacto', o, a, e); golpe()
       await Promise.all([...dan(), reloj.anima(440, (k) => { a.grupo.rotation.y = gira0 + vuelta * (1 - suave(k)); a.cuerpo.position.z = 0.18 * (1 - k); if (k > 0.45 && a.gesto === g1) a.haz('quieto', 7) })])
@@ -289,15 +291,16 @@ export class Mundo {
     this.plano('general')
   }
   // Lo que sale del atacante a distancia, según el estilo. Devuelve cuándo llega (ms).
-  lanza(e, tipo, a, todos, punto) {
+  lanza(e, tipo, a, todos, punto, id) {
     const { T, reloj, efectos: E, chispas: C } = this, q = this.q.partes, V = (x, y, z) => new T.Vector3(x, y, z), luego = (ms, fn) => reloj.espera(Math.max(1, ms)).then(() => reloj.salta || fn()), veces = (n, cada, fn) => { for (let i = 0; i < Math.max(3, n * q); i++) luego(i * cada / Math.min(1, q + 0.2), () => fn(i)) }
     const grande = lim(a.talla / 2, 0.75, 1.5), va = (x, ini, ms, op, abre = 0.35) => { const f = punto(x).add(V(al(-abre, abre), al(-abre, abre), al(-abre, abre))); C.una(op.tipo || tipo, ini, f.sub(ini).divideScalar(ms / 1000), { ms, ...op }) }
     const camino = { Eléctrico: 'zigzag', Psíquico: 'espiral', Dragón: 'espiral', Hada: 'espiral' }[tipo] || 'recta'
+    const F = this.firmas, propio = F.lanza(id, tipo, a, todos, punto, grande); if (propio) return propio
     switch (e) {
       case 'rayo': {
         const b = a.boca(); for (const x of todos) { const f = punto(x); if (camino !== 'zigzag') E.cinta(tipo, b, f, { ms: 860, ancho: 0.42 * grande, sale: 0.26 }); else for (let i = 0; i < 3; i++) E.cinta(tipo, b, f, { ms: 760, ancho: i ? 0.09 : 0.17, camino, sale: 0.2, amplio: 0.3 + i * 0.15 }); if (camino === 'espiral') for (const fase of [0, 3.14]) E.cinta(tipo, b, f, { ms: 860, ancho: 0.13, camino, fase, vueltas: 4, amplio: 0.45, sale: 0.26 }) }
         E.orbe(tipo, 800, 1.1 * grande, () => [a.boca(), 1]); veces(8, 50, () => todos.forEach((x) => va(x, a.boca(), 330, { tam: 0.22, giro: 4 }, 0.5))); this.temblor = Math.max(this.temblor, 0.03); return 400 }
-      case 'chorro': for (const x of todos) { E.cinta(tipo, a.boca(), punto(x), { ms: 820, ancho: 0.34 * grande, sale: 0.35, alfa: 0.55 }); veces(20, 24, () => va(x, a.boca(), 400, { tam: al(0.3, 0.5) * grande, crece: 0.9, giro: 2 }, 0.4)) } return 430
+      case 'chorro': for (const x of todos) F.chorro(tipo, a.boca(), punto(x), { ancho: 1.05 * grande }); this.temblor = Math.max(this.temblor, 0.03); return 430
       case 'proyectil': for (const x of todos) { const b = a.manos(), f = punto(x), t = (tipo === 'Normal' ? 0.9 : 1.05) * grande; E.orbe(tipo, 420, t, (k) => { const p = b.clone().lerp(f, k * (0.6 + 0.4 * k)); p.y += Math.sin(k * Math.PI) * 0.45; return [p, 1] }) } return 420
       case 'rafaga': for (const x of todos) veces(9, 42, (i) => va(x, a.manos().add(V(al(-0.4, 0.4), al(-0.2, 0.5), 0)), 300, { tam: al(0.34, 0.5), giro: 7 }, i % 2 ? 0.5 : 0.2)); return 430
       case 'tajo': for (const x of todos) for (const y of [0.25, -0.2]) luego(y < 0 ? 110 : 0, () => E.filo(tipo, a.manos().add(V(0, y, 0)), punto(x).add(V(0, y, 0)), 340)); return 400
@@ -305,14 +308,15 @@ export class Mundo {
       case 'cielo': for (const x of todos) {
         const f = punto(x), pie = x.grupo.position
         if (tipo === 'Eléctrico') { luego(230, () => { for (let i = 0; i < 3; i++) E.cinta(tipo, V(pie.x + al(-0.8, 0.8), 9, pie.z + al(-0.8, 0.8)), V(pie.x, 0.05, pie.z), { ms: 480, ancho: i ? 0.14 : 0.42, camino: 'zigzag', sale: 0.12, amplio: 0.55 }); this.temblor = 0.14 }); continue }
-        if (tipo === 'Dragón') { for (let i = 0; i < 3; i++) luego(i * 90, () => { const de = f.clone().add(V(al(-2.5, 2.5), 7, al(-2, 2))), fin = f.clone().add(V(al(-0.6, 0.6), -0.3, al(-0.6, 0.6))); E.orbe(tipo, 380, 1.1, (k) => [de.clone().lerp(fin, k * k), 1]) }); continue }
+        if (tipo === 'Dragón') { for (let i = 0; i < 4; i++) luego(i * 130, () => { const de = f.clone().add(V(al(-3, 3), 6.500, al(-2, 1))), fin = i ? V(pie.x + al(-1, 1), 0.3, pie.z + al(-0.9, 0.9)) : f.clone(); F.cometa(tipo, de, fin, 480, i ? 1.1 : 1.7) }); continue }
+        if (tipo === 'Roca' || tipo === 'Hielo') { F.caen(tipo, pie, { n: Math.max(3, Math.round(6 * q)), tam: 0.62 * lim(x.talla / 2, 0.8, 1.3) }); continue }
         veces(13, 28, () => { const fin = f.clone().add(V(al(-0.7, 0.7), al(-0.6, 0.3), al(-0.7, 0.7))), ini = fin.clone().add(V(al(-0.6, 0.6), 5.5, al(-0.6, 0.6))); C.una(tipo, ini, fin.sub(ini).divideScalar(0.36), { ms: 360, tam: al(0.45, 0.85), giro: 5 }) })
-      } return 460
-      case 'suelo': { const de = a.grupo.position; a.bota(1.2); this.temblor = Math.max(this.temblor, 0.1); this.onda(de, E.color(tipo), 3, 480, true); C.rocia('Polvo', de, { n: 8, tam: 0.6 })
+      } return 500
+      case 'suelo': { const de = a.grupo.position; a.bota(1.2); const firme = tipo !== 'Agua' && tipo !== 'Veneno'; this.temblor = Math.max(this.temblor, firme ? 0.24 : 0.1); this.onda(de, E.color(tipo), 3, 480, true); C.rocia('Polvo', de, { n: 8, tam: 0.6 }); if (firme) F.grieta(de, { r: 1.7, ...(tipo === 'Fuego' ? { color: '#ff6a1a' } : {}) })
         for (const x of todos) { const f = x.grupo.position
           if (tipo === 'Agua' || tipo === 'Veneno') veces(26, 13, (i) => { const k = i / (26 * q), p = de.clone().lerp(f, k), l = V(f.z - de.z, 0, de.x - f.x).normalize(); C.una(tipo, p.addScaledVector(l, al(-1.3, 1.3)).setY(0.1), f.clone().sub(de).multiplyScalar(0.35).setY(al(2.6, 4.4)), { ms: 620, tam: al(0.4, 0.75), peso: 9 }) })
-          else for (let i = 1; i <= 4; i++) luego(i * 85, () => { const p = de.clone().lerp(f, i / 4); E.brotan(tipo, p, { n: i === 4 ? 7 : 3, r: i === 4 ? 0.75 : 0.3, alto: i === 4 ? 1.15 : 0.45, ms: i === 4 ? 900 : 420 }); C.rocia(tipo, p.setY(0.3), { n: 5, tam: 0.24, fuerza: 0.8 }) }) } return 400 }
-      case 'viento': for (const x of todos) { const pie = x.grupo.position.clone(), al2 = x.centro(1.4); for (const fase of [0, 2.1, 4.2]) E.cinta(tipo, pie, al2, { ms: 900, ancho: 0.15, camino: 'ronda', vueltas: 2.6, amplio: 0.9 * grande, fase, sale: 0.4, alfa: 0.85 }) ; veces(16, 24, () => va(x, a.centro(al(0.3, 1)).add(V(al(-1.2, 1.2), 0, 0)), 420, { tam: al(0.24, 0.42), giro: 6 }, 0.9)) } return 440
+          else for (let i = 1; i <= 4; i++) luego(i * 85, () => { if (i % 2 === 0) F.grieta(de.clone().lerp(f, i / 4), { r: i === 4 ? 2.5 : 1.500, ...(tipo === 'Fuego' ? { color: '#ff6a1a' } : {}) }); if (i === 4) this.temblor = Math.max(this.temblor, 0.26); const p = de.clone().lerp(f, i / 4); E.brotan(tipo, p, { n: i === 4 ? 8 : 4, r: i === 4 ? 0.95 : 0.4, alto: i === 4 ? 1.500 * lim(x.talla / 2, 0.8, 1.3) : 0.65, ms: i === 4 ? 900 : 420 }); C.rocia(tipo, p.setY(0.3), { n: 5, tam: 0.24, fuerza: 0.8 }) }) } return 400 }
+      case 'viento': for (const x of todos) F.barre(tipo, a, x); return 460
       case 'estallido': { const c = a.centro(0.5); E.orbe(tipo, 420, 3.4 * grande, (k) => [c, 0.15 + k]); this.onda(a.grupo.position, E.color(tipo), 7, 620, true); C.rocia(tipo, c, { n: 26, fuerza: 2.6, tam: 0.4, ms: 620 }); for (const x of todos) if (tipo === 'Eléctrico') for (let i = 0; i < 2; i++) E.cinta(tipo, c, punto(x), { ms: 560, ancho: 0.16, camino: 'zigzag', sale: 0.3 }); this.temblor = 0.1; return 360 }
       case 'sonido': for (const x of todos) for (let i = 0; i < 5; i++) luego(i * 75, () => E.aro(tipo, a.boca(), punto(x), { r0: 0.2, r1: 1.35 * grande, ms: 360 })); return 400
       default: for (const x of todos) { x.tinte.set(E.color(tipo)); for (let i = 0; i < 4; i++) luego(i * 85, () => { const c = punto(x); E.aro(tipo, c, c, { r0: 2.1, r1: 0.1, ms: 330 }) }); reloj.anima(420, (k) => { x.brillo = 0.55 * Math.sin(k * Math.PI); x.cuerpo.position.y = 0.28 * Math.sin(k * Math.PI * 0.5) }).then(() => { x.brillo = 0; reloj.anima(200, (k) => { x.cuerpo.position.y = 0.28 * (1 - k * k) }) }) } return 430
@@ -324,7 +328,7 @@ export class Mundo {
     const e = estilo(id, tipo, 'estado'), [g0, g1] = POSES[e], otros = objetivos.filter((p) => p !== pos).map((p) => this.actores[p]).filter(Boolean), V = (x, y, z) => new T.Vector3(x, y, z), rival = otros.find((x) => x.pos[0] !== pos[0])
     this.plano('apoyo', a, otros[0], e); a.haz(g0, 10); await reloj.anima(200, (k) => { a.cuerpo.position.y = -0.05 * k })
     a.haz(g1, 13); const pie = a.grupo.position, col = E.color(tipo)
-    if (!reloj.salta) switch (e) {
+    if (!reloj.salta && !this.firmas.apoyo(id, tipo, a)) switch (e) {
       case 'escudo': E.escudo(a, tipo); break
       case 'sube': for (let i = 0; i < 3; i++) reloj.espera(1 + i * 110).then(() => reloj.salta || this.onda(V(pie.x, 0, pie.z), col, 1.7, 460, true)); E.cinta(tipo, pie.clone(), a.centro(1.2), { ms: 640, ancho: 0.17, camino: 'ronda', vueltas: 2.4, amplio: 0.75 * Math.max(1, a.talla / 2) }); C.rocia(tipo, a.centro(0.3), { n: 12, fuerza: 0.9, tam: 0.3, ms: 800, radio: 1.6 }); break
       case 'baile': C.rocia(tipo, a.centro(0.5), { n: 16, fuerza: 0.8, tam: 0.32, ms: 900, radio: 1.8 }); for (const fase of [0, 3.14]) E.cinta(tipo, pie.clone(), a.centro(1.1), { ms: 760, ancho: 0.15, camino: 'ronda', vueltas: 2, amplio: 0.9, fase }); break

@@ -331,6 +331,8 @@ vec3 c=mix(vec3(.028,.04,.09),cielo,.1+.85*f);float s=max(dot(R,uS),0.);c+=vec3(
     m.ojo.y = Math.max(0.35, m.ojo.y)
     // Si al pasar roza a alguien que no es el protagonista, se aparta por fuera en vez de atravesarlo.
     if (!m.quieto) for (const p in m.actores) { const x = m.actores[p]; if (!x) continue; const dx = m.ojo.x - x.grupo.position.x, dz = m.ojo.z - x.grupo.position.z, d = Math.hypot(dx, dz) || 0.01, hueco = Math.max(0.9, ancho(x) * 0.55 + 0.35); if (d < hueco && m.ojo.y < alto(x) + 0.5) { const e = ((hueco - d) / d) * Math.min(1, dt * 0.012); m.ojo.x += dx * e; m.ojo.z += dz * e } }
+    // En un plano cerrado, quien no actúa y se queda justo delante del protagonista no se dibuja mientras dure.
+    for (const p in m.actores) { const x = m.actores[p]; if (!x) continue; let tapa = false; if (a && x !== a && !m.quieto && ['mirada', 'prepara', 'apoyo', 'mega', 'viaje', 'impacto'].includes(que) && (x !== o || que === 'mirada')) { const vx = a.grupo.position.x - m.ojo.x, vz = a.grupo.position.z - m.ojo.z, L = Math.hypot(vx, vz) || 1, qx = x.grupo.position.x - m.ojo.x, qz = x.grupo.position.z - m.ojo.z, h = (qx * vx + qz * vz) / L; tapa = h > -0.6 && h < L * 0.85 && Math.abs(qx * vz - qz * vx) / L < ancho(x) * 0.45 + ancho(a) * 0.3 } x.grupo.visible = !tapa && !x.oculto }
     golpeCam *= Math.exp(-dt / 130)
     relleno.position.copy(m.ojo); relleno.position.y += 2.5; relleno.target.position.copy(m.blanco); relleno.target.updateMatrixWorld()
     const v = abre * (m.fov || 1) * (1 - (m.quieto ? 0 : golpeCam * 0.07)); if (Math.abs(v - m.camara.fov) > 0.01) { m.camara.fov = v; m.camara.updateProjectionMatrix() }
