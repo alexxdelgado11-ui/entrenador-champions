@@ -37,7 +37,7 @@ export class Pokemon {
     this.quitaDibujo()
     // La espera del propio juego: giros de cada hueso, que se suman a los gestos de aquí.
     const c = gltf.animations?.find((a) => a.name === 'espera'); this.espera = c && { dura: c.duration, pistas: c.tracks.map((x) => { const [h, que] = x.name.split('.'); return { h: h.replace(/^ec_/, ''), giro: que === 'quaternion', t: x.times, v: x.values } }), q: {} }
-    if (!f.caja) { const b = new T.Box3().setFromObject(r, true), v = b.getSize(new T.Vector3()); f.caja = [v.x, v.y, v.z]; if (f.figura && !f.persona) { const w = (n) => { const o = r.getObjectByName(n); return o ? new T.Box3().setFromObject(o, true).getSize(new T.Vector3()) : { x: 0, y: 0 } }, a = w('cuerpo'), e = w('espalda'); f.caja = [Math.max(a.x, e.x / 1.35), a.y, v.z] } } // en las figuras manda el dibujo de frente
+    if (!f.caja) { const b = new T.Box3().setFromObject(r, true), v = b.getSize(new T.Vector3()); f.caja = [v.x, v.y, v.z] }
 // La altura de la Pokédex es la que se ve. A los alargados (cuatro patas, peces) el modelo viene medido de largo: se pasa a su altura.
     const alto = f.enrosca ? Math.max(1.5, this.talla0 * 0.74) : this.talla0, tope = (this.pos[0] === 'p' && this.m.topeCerca) || this.m.topeAncho || 3.4; this.talla = f.largo ? Math.min((alto * 0.92) / f.caja[1], tope * 1.12 / f.caja[2]) : alto; this.talla = Math.min(this.talla, (tope * (f.alas ? 1.15 : 1)) / f.caja[0])
     this.ancho = this.talla * f.caja[0]; this.alto = this.talla * f.caja[1]; this.fondo = this.talla * f.caja[2]; this.contacto.scale.setScalar(this.talla * lim(Math.max(f.caja[0], f.caja[2]) * 0.8, 0.7, 1.3)); r.scale.setScalar(this.talla)
@@ -49,12 +49,15 @@ export class Pokemon {
     for (const o of mallas) {
       const v = o.material, fuego = v.name === 'fuego', claro = v.name === 'claro'
       // Mismo material para todos, venga de donde venga el modelo: así parecen del mismo juego.
-      const n = fuego ? this.m.matFuego() : claro ? new T.MeshLambertMaterial({ map: v.map, color: v.color, transparent: true, opacity: 0.34, depthWrite: false, side: T.FrontSide }) : this.m.piel ? this.m.piel(v, f.figura) : new T.MeshToonMaterial({ map: v.map, color: v.color, gradientMap: this.m.tex.tonos, side: v.side, alphaTest: v.alphaTest })
+      const n = fuego ? this.m.matFuego() : claro ? new T.MeshLambertMaterial({ map: v.map, color: v.color, transparent: true, opacity: 0.34, depthWrite: false, side: T.FrontSide }) : this.m.piel ? this.m.piel(v, f.figura || !!f.vistas) : new T.MeshToonMaterial({ map: v.map, color: v.color, gradientMap: this.m.tex.tonos, side: v.side, alphaTest: v.alphaTest })
       if (v.map) { v.map.anisotropy = 4 }
       if (!this.m.piel && !fuego && !claro) n.color.multiplyScalar(0.84) // al sol, la luz suma más de 1 y blanqueaba los colores
+      // Figuras en móvil: el contorno de los demás. Su transparencia dice a qué distancia está el borde: lo de fuera, hasta donde llega el recorte, va del color de la línea.
+      if (f.vistas) { this.proyecta(n, f, o.geometry); o.onBeforeRender = (_, __, cam) => this.angulo(cam) }
+      if (f.figura && !f.persona && !this.m.piel && this.m.q.borde) { n.alphaTest = 0.3; n.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\nfloat orilla = diffuseColor.a;').replace('#include <opaque_fragment>', 'outgoingLight = mix( vec3( 0.012, 0.007, 0.03 ), outgoingLight, smoothstep( 0.46, 0.56, orilla ) );\n#include <opaque_fragment>') } }
       o.material = n; o.frustumCulled = false; o.castShadow = !fuego && !claro; o.receiveShadow = !!this.m.piel && !fuego && !claro && !f.figura; if (f.figura && this.m.piel) n.color.multiplyScalar(0.72); if (claro) { o.renderOrder = 1; continue }
       if (!fuego) this.mats.push(n)
-      if (!fuego && this.m.q.borde && !this.m.piel && !f.figura && !f.sinBorde) { const b = new T.SkinnedMesh(o.geometry, this.m.matBorde); b.bind(o.skeleton, o.bindMatrix); b.frustumCulled = false; b.position.copy(o.position); b.quaternion.copy(o.quaternion); b.scale.copy(o.scale); o.parent.add(b) }
+      if (!fuego && this.m.q.borde && !this.m.piel && !f.figura && !f.vistas && !f.sinBorde) { const b = new T.SkinnedMesh(o.geometry, this.m.matBorde); b.bind(o.skeleton, o.bindMatrix); b.frustumCulled = false; b.position.copy(o.position); b.quaternion.copy(o.quaternion); b.scale.copy(o.scale); o.parent.add(b) }
     }
     this.dibujo = r; r.rotation.order = 'YXZ'; if (f.figura) this.caras = [r.getObjectByName('cuerpo'), r.getObjectByName('espalda')]; this.cuerpo.add(r); this.en3d = true
   }
@@ -89,10 +92,31 @@ export class Pokemon {
   }
   // Las figuras hechas con su dibujo oficial miran siempre hacia la cámara, con un poco de giro propio, y enseñan la espalda si van de espaldas. Devuelve -1 si hay que reflejarlas para que miren hacia donde toca.
   gira2d() {
-    const c = this.m.camara.position, p = this.grupo.position, cam = Math.atan2(c.x - p.x, c.z - p.z), y = this.grupo.rotation.y, en = (a) => Math.atan2(Math.sin(a), Math.cos(a)), rel = en(y - cam), atras = !!this.caras[1] && Math.abs(rel) > (this.atras ? 1.85 : 2.15) && !this.f.persona, res = lim(atras ? en(rel - Math.PI) : rel, -0.38, 0.38)
+    const c = this.m.camara.position, p = this.grupo.position, cam = Math.atan2(c.x - p.x, c.z - p.z), y = this.grupo.rotation.y, en = (a) => Math.atan2(Math.sin(a), Math.cos(a)), rel = en(y - cam)
+    const atras = !!this.caras[1] && Math.abs(rel) > (this.atras ? 1.85 : 2.15) && !this.f.persona, res = lim(atras ? en(rel - Math.PI) : rel, -0.38, 0.38)
     if (this.atras !== atras) { this.atras = atras; this.caras[0].visible = !atras; if (this.caras[1]) this.caras[1].visible = atras }
     if (Math.abs(rel) > 0.12 && Math.abs(rel) < 3.02) this.dcha = rel > 0
     this.dibujo.rotation.y = en(cam + res * 0.8 - y); return this.dcha === !atras ? -1 : 1
+  }
+  // Pokémon sacados de un vídeo girándolos: la forma es 3D y su color es el fotograma del ángulo desde el que se mira, proyectado sobre ella como desde la cámara que lo grabó. Se mezclan los dos ángulos vecinos.
+  proyecta(n, f, g) {
+    const antes = n.onBeforeCompile, clave = n.customProgramCacheKey?.() || '', linea = !this.m.piel && this.m.q.borde, u = (this.proy ||= { uAng: { value: [0, 0] }, uCas: { value: [0, 0, 0, 0] }, uMez: { value: 0 }, uDim: { value: [f.columnas, Math.ceil(f.vistas.length / f.columnas)] }, uCam: { value: f.camara }, uGir: { value: [0, 1, 0] } }), alto = (q) => { q.computeBoundingBox?.(); let a = Infinity, b = -Infinity; for (let i = 0; i < q.count; i++) { const v = q.getY(i); a = Math.min(a, v); b = Math.max(b, v) } return b - a }; u.uGir.value[2] = alto(g.attributes.position) / alto(g.attributes._base)
+    n.alphaTest = linea ? 0.4 : 0.5; n.defines = { ...n.defines, APLASTA: (f.aplasta ?? 0.7).toFixed(2) } // la forma sacada de siluetas engorda en los huecos: se acerca en parte a la imagen, sin perder el volumen
+    n.customProgramCacheKey = () => clave + 'proyecta' + (linea ? 1 : 0)
+    n.onBeforeCompile = (s, r) => {
+      antes?.call(n, s, r); Object.assign(s.uniforms, u)
+      s.vertexShader = `attribute vec3 _base;uniform vec2 uAng;uniform vec3 uGir;uniform vec4 uCam;varying vec4 vPro;
+vec2 desde(vec3 p,float t){float s=sin(t),q=cos(t),a=sin(uCam.x),b=cos(uCam.x),x=p.x*q+p.z*s,z=-p.x*s+p.z*q,f=uCam.y/(uCam.y-z*b-p.y*a);return vec2(.5+.5*x*f,1.-((p.y*b-z*a)*f+uCam.w)/uCam.z);}
+` + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed-=vec3(-uGir.x,0.,uGir.y)*(_base.z*uGir.y-_base.x*uGir.x)*uGir.z*APLASTA;\nvPro=vec4(desde(_base,uAng.x),desde(_base,uAng.y));')
+      s.fragmentShader = 'uniform vec4 uCas;uniform vec2 uDim;uniform float uMez;varying vec4 vPro;\n' + s.fragmentShader.replace('#include <map_fragment>', `vec4 pA=texture2D(map,(uCas.xy+clamp(vPro.xy,.006,.994))/uDim),pB=texture2D(map,(uCas.zw+clamp(vPro.zw,.006,.994))/uDim);
+float mA=(1.-uMez)*smoothstep(.3,.6,pA.a)+.0001,mB=uMez*smoothstep(.3,.6,pB.a);float orilla=mix(pA.a,pB.a,uMez);diffuseColor.rgb*=(pA.rgb*mA+pB.rgb*mB)/(mA+mB);diffuseColor.a*=orilla;`)
+      if (linea) s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight=mix(vec3(.012,.007,.03),outgoingLight,smoothstep(.44,.52,orilla));\n#include <opaque_fragment>')
+    }
+  }
+  // Los dos fotogramas entre los que está la cámara.
+  angulo(cam) {
+    const c = { x: cam.matrixWorld.elements[12], z: cam.matrixWorld.elements[14] }, p = this.grupo.position, V = this.f.vistas, n = V.length, G = 2 * Math.PI, den = (a) => ((a % G) + G) % G, r = this.grupo.rotation.y - Math.atan2(c.x - p.x, c.z - p.z), k = this.f.columnas; let a = 0, m = 9; for (let i = 0; i < n; i++) { const d = den(r - V[i]); if (d < m) { m = d; a = i } } const b = (a + 1) % n, x = lim(m / Math.max(0.01, den(V[b] - V[a])), 0, 1), u = this.proy, t = lim((x - 0.25) * 2, 0, 1)
+    u.uGir.value[0] = Math.sin(r); u.uGir.value[1] = Math.cos(r); u.uAng.value = [V[a], V[b]]; u.uCas.value = [a % k, Math.floor(a / k), b % k, Math.floor(b / k)]; u.uMez.value = t * t * (3 - 2 * t)
   }
   bota(f = 1) { this.fis.vs -= 2.2 * f }
   // Dónde va la espera en este momento. «fuerza» la apaga poco a poco al caer.
