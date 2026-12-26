@@ -1,116 +1,154 @@
-// Vista del ordenador: coliseo con grada, pantalla gigante y cámara de retransmisión. Dos escenarios. Aquí no hay nada del campo del móvil.
+// Vista del ordenador: coliseo con grada llena, pantalla gigante y cámara de retransmisión. Dos escenarios. Aquí no hay nada del campo del móvil.
 import { Mundo, al } from './escena3d.js'
+import { acabado, flashes, golpes, particula, piel, publico, reflejo } from './pc-luz.js'
 export const ESCENARIOS = { neon: 'Coliseo nocturno', piedra: 'Coliseo al atardecer' }
-const PUESTOS = { p0: [-1.6, 4.3, Math.PI - 0.1], p1: [1.6, 3.8, Math.PI + 0.1], r0: [-1.6, -4, 0.1], r1: [1.6, -4.5, -0.1] }
+const PUESTOS = { p0: [-1.7, 4.3, Math.PI - 0.1], p1: [1.7, 3.7, Math.PI + 0.1], r0: [-1.7, -3.9, 0.1], r1: [1.7, -4.4, -0.1] }
 
 export function crear(op) {
-  const neon = op.escenario !== 'piedra', m = new Mundo({ ...op, puestos: PUESTOS, oscuro: neon }), { T, escena, q } = m
-  const L = (c, o) => new T.MeshLambertMaterial({ color: c, side: T.DoubleSide, ...o }), B = (c, o) => new T.MeshBasicMaterial({ color: c, ...o }), TAU = Math.PI * 2
+  const neon = op.escenario !== 'piedra', m = new Mundo({ ...op, puestos: PUESTOS, oscuro: neon }), { T, escena, q } = m, bueno = m.calidad !== 'baja', TAU = Math.PI * 2
+  const S = (c, o) => new T.MeshStandardMaterial({ color: c, roughness: 0.75, side: T.DoubleSide, ...o })
+  // Lo que da luz pasa de 1 para que el acabado lo haga resplandecer.
+  const B = (c, x = 1, o) => { const b = new T.MeshBasicMaterial({ color: c, ...o }); b.color.multiplyScalar(bueno ? x : 1); return b }
   const pon = (g, mat, x = 0, y = 0, z = 0) => { const o = new T.Mesh(g, mat); o.position.set(x, y, z); escena.add(o); return o }
   const copias = (geo, mat, n, fn) => { const x = new T.InstancedMesh(geo, mat, n), o = new T.Object3D(), c = new T.Color(); for (let i = 0; i < n; i++) { o.rotation.set(0, 0, 0); o.scale.setScalar(1); const t = fn(o, i); o.updateMatrix(); x.setMatrixAt(i, o.matrix); if (t) x.setColorAt(i, c.set(t)) } x.frustumCulled = false; escena.add(x); return x }
-  if (neon) { m.sol.color.set('#e9e2ff'); m.sol.intensity = 2.5; m.sol.position.set(5, 11, 6); m.cielo.color.set('#b9a4ff'); m.cielo.groundColor.set('#5a2fb0'); m.cielo.intensity = 1.9; escena.fog = new T.Fog('#1a0d3c', 34, 130) }
-  else { m.sol.color.set('#ffd9a0'); m.sol.intensity = 2.9; m.sol.position.set(9, 8, -3); m.cielo.color.set('#ffd2b8'); m.cielo.groundColor.set('#a8623a'); m.cielo.intensity = 1.8; escena.fog = new T.Fog('#e89a6a', 45, 170) }
+  const aro = (r, y, g, c, x) => { const o = pon(new T.TorusGeometry(r, g, 6, 110), B(c, x, { fog: false }), 0, y); o.rotation.x = Math.PI / 2; return o }
+
+  // Luces: una principal que hace sombra y dos por detrás que recortan la silueta.
+  const contra = (c, i, x, y, z) => { const l = new T.DirectionalLight(c, i); l.position.set(x, y, z); escena.add(l) }
+  if (neon) { m.sol.color.set('#fffaf4'); m.sol.intensity = 3.9; m.sol.position.set(6, 12, 5); m.cielo.color.set('#a58cff'); m.cielo.groundColor.set('#6a2fd0'); m.cielo.intensity = 0.55; contra('#b86bff', 1.5, -9, 5, -7); contra('#5f9bff', 1.2, -6, 4, 10); escena.fog = new T.Fog('#1a0d3c', 30, 130) }
+  else { m.sol.color.set('#ffdcb4'); m.sol.intensity = 4; m.sol.position.set(8, 7, -5); m.cielo.color.set('#f4dcd6'); m.cielo.groundColor.set('#9a6a4a'); m.cielo.intensity = 1.1; contra('#ffa066', 1.3, -9, 4, -6); contra('#9fb0ff', 1.1, -4, 6, 9); escena.fog = new T.Fog('#e89a6a', 45, 180) }
+  m.pinta.shadowMap.type = T.PCFSoftShadowMap; if (m.sol.shadow) { const s = m.sol.shadow.camera; s.left = s.bottom = -8.5; s.right = s.top = 8.5; if (m.calidad === 'alta') m.sol.shadow.mapSize.set(2048, 2048); m.sol.shadow.radius = 4 }
 
   // Cielo
-  pon(new T.SphereGeometry(190, 32, 18), B('#fff', { side: T.BackSide, fog: false, map: m.lienzo(neon ? 1024 : 512, 512, (g, w, h) => {
-    const r = g.createLinearGradient(0, 0, 0, h); for (const [k, c] of neon ? [[0, '#070318'], [0.35, '#160a3c'], [0.5, '#4a1f8f'], [0.56, '#1a0d3c'], [1, '#0a0520']] : [[0, '#4a4a9a'], [0.25, '#a8628f'], [0.4, '#f08a5a'], [0.49, '#ffd38a'], [0.53, '#e89a6a'], [1, '#7a4a3a']]) r.addColorStop(k, c)
+  pon(new T.SphereGeometry(190, 32, 18), B('#fff', 1, { side: T.BackSide, fog: false, map: m.lienzo(neon ? 1024 : 512, 512, (g, w, h) => {
+    const r = g.createLinearGradient(0, 0, 0, h); for (const [k, c] of neon ? [[0, '#05020f'], [0.35, '#120732'], [0.49, '#4a1c94'], [0.56, '#1a0d3c'], [1, '#0a0520']] : [[0, '#3f4394'], [0.25, '#9a5a90'], [0.4, '#ec7f52'], [0.49, '#ffd08a'], [0.53, '#e89a6a'], [1, '#7a4a3a']]) r.addColorStop(k, c)
     g.fillStyle = r; g.fillRect(0, 0, w, h)
-    if (neon) for (let i = 0; i < 420; i++) { g.fillStyle = `rgba(255,255,255,${al(0.2, 0.95)})`; g.fillRect(al(0, w), al(0, h * 0.46), al(0.6, 1.8), al(0.6, 1.8)) }
+    if (neon) for (let i = 0; i < 520; i++) { g.fillStyle = `rgba(255,255,255,${al(0.2, 0.95)})`; g.fillRect(al(0, w), al(0, h * 0.46), al(0.6, 1.8), al(0.6, 1.8)) }
     else for (let i = 0; i < 34; i++) { g.fillStyle = ['#ffb98a55', '#ff8a7a44', '#ffe0b055'][i % 3]; g.beginPath(); g.ellipse(al(0, w), al(h * 0.22, h * 0.46), al(30, 90), al(3, 9), 0, 0, 7); g.fill() }
   }) }))
 
-  // Suelo de combate
-  const dib = m.lienzo(1024, 1024, (g) => {
-    const c = 512, aro = (r, a, col) => { g.strokeStyle = col; g.lineWidth = a; g.beginPath(); g.arc(c, c, r, 0, 7); g.stroke() }
+  // Suelo pulido: dibujo, luz de los aros y, encima, el reflejo de lo que hay sobre él
+  const aroD = (g, r, a, col) => { g.strokeStyle = col; g.lineWidth = a; g.beginPath(); g.arc(512, 512, r, 0, 7); g.stroke() }
+  const base = m.lienzo(1024, 1024, (g) => {
+    const c = 512
     if (neon) {
-      g.fillStyle = '#1b1136'; g.fillRect(0, 0, 1024, 1024)
-      g.strokeStyle = '#2c1d55'; g.lineWidth = 3; for (let i = 0; i <= 1024; i += 64) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 1024); g.moveTo(0, i); g.lineTo(1024, i); g.stroke() }
-      g.shadowColor = '#b04bff'; g.shadowBlur = 22; aro(490, 9, '#d79bff'); aro(330, 5, '#a55bff'); aro(318, 2, '#e8c8ff'); aro(120, 5, '#c98bff'); aro(60, 3, '#a55bff')
-      for (let i = 0; i < 36; i++) { const a = (i / 36) * TAU, r0 = 345 + (i % 3) * 22, r1 = r0 + 60; g.strokeStyle = '#8a48e0'; g.lineWidth = 3; g.beginPath(); g.arc(c, c, r0, a, a + 0.12); g.lineTo(c + Math.cos(a + 0.12) * r1, c + Math.sin(a + 0.12) * r1); g.stroke() }
-      g.shadowColor = '#bdf04f'; g.strokeStyle = '#bdf04f'; g.lineWidth = 5; g.beginPath(); g.moveTo(182, c); g.lineTo(390, c); g.moveTo(634, c); g.lineTo(842, c); g.stroke()
+      g.fillStyle = '#120b26'; g.fillRect(0, 0, 1024, 1024)
+      for (let r = 512; r > 40; r -= 58) { const n = Math.max(6, Math.round(r / 26)); for (let i = 0; i < n; i++) { const a = ((i + (r % 4) / 4) / n) * TAU; g.fillStyle = ['#17102e', '#1d1438', '#120c26', '#211642'][(Math.random() * 4) | 0]; g.beginPath(); g.arc(c, c, r, a, a + TAU / n); g.arc(c, c, Math.max(0, r - 58), a + TAU / n, a, true); g.fill(); g.strokeStyle = '#080414'; g.lineWidth = 3; g.stroke() } }
     } else {
-      g.fillStyle = '#c99a6a'; g.fillRect(0, 0, 1024, 1024)
-      for (let r = 500; r > 30; r -= 47) { const n = Math.max(8, Math.round(r / 11)); for (let i = 0; i < n; i++) { const a = ((i + (r % 2) / 2) / n) * TAU; g.fillStyle = ['#d3a675', '#c4925f', '#dcb285', '#b98755'][(Math.random() * 4) | 0]; g.beginPath(); g.arc(c, c, r, a, a + TAU / n); g.arc(c, c, r - 47, a + TAU / n, a, true); g.closePath(); g.fill(); g.strokeStyle = '#8f6238'; g.lineWidth = 3; g.stroke() } }
-      aro(330, 10, '#f3dcae'); aro(120, 8, '#f3dcae'); g.strokeStyle = '#f3dcae'; g.lineWidth = 8; g.beginPath(); g.moveTo(182, c); g.lineTo(390, c); g.moveTo(634, c); g.lineTo(842, c); g.stroke()
+      g.fillStyle = '#a3836b'; g.fillRect(0, 0, 1024, 1024)
+      for (let r = 512; r > 30; r -= 43) { const n = Math.max(8, Math.round(r / 13)); for (let i = 0; i < n; i++) { const a = ((i + (r % 2) / 2) / n) * TAU; g.fillStyle = ['#b0917a', '#a3836b', '#bd9f86', '#967760', '#ab8b72'][(Math.random() * 5) | 0]; g.beginPath(); g.arc(c, c, r, a, a + TAU / n); g.arc(c, c, Math.max(0, r - 43), a + TAU / n, a, true); g.fill(); g.strokeStyle = '#5c4636'; g.lineWidth = 3; g.stroke() } }
+      aroD(g, 330, 12, '#ecd09a'); aroD(g, 120, 9, '#ecd09a')
     }
-  }); dib.anisotropy = 8
-  const suelo = pon(new T.CircleGeometry(11.5, 72), L('#fff', { map: dib, side: 0, ...(neon ? { emissive: '#fff', emissiveMap: dib, emissiveIntensity: 0.55 } : {}) })); suelo.rotation.x = -Math.PI / 2; suelo.receiveShadow = true
-  const borde = neon ? '#2a1a52' : '#b8844f'
-  pon(new T.LatheGeometry([[11.5, 0], [11.9, 0.28], [12.5, 0.28], [12.5, -0.6], [15, -0.6]].map((p) => new T.Vector2(...p)), 72), L(borde))
+    // Desgaste: manchas y rayas finas para que no parezca plástico
+    for (let i = 0; i < 260; i++) { g.fillStyle = i % 2 ? '#ffffff07' : '#0000000d'; g.beginPath(); g.ellipse(al(0, 1024), al(0, 1024), al(10, 70), al(5, 30), al(0, 3), 0, 7); g.fill() }
+    for (let i = 0; i < 240; i++) { const x = al(0, 1024), y = al(0, 1024), a = al(0, 6.3), l = al(10, 60); g.strokeStyle = '#ffffff0b'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke() }
+  })
+  const brilla = neon ? m.lienzo(1024, 1024, (g) => {
+    const c = 512; g.fillStyle = '#000'; g.fillRect(0, 0, 1024, 1024); g.shadowColor = '#a03bff'; g.shadowBlur = 18
+    aroD(g, 494, 7, '#c88bff'); aroD(g, 330, 5, '#b06bff'); aroD(g, 316, 2, '#e8c8ff'); aroD(g, 126, 4, '#b06bff'); aroD(g, 64, 3, '#8a4be0')
+    for (let i = 0; i < 48; i++) { const a = (i / 48) * TAU, r0 = 350 + (i % 3) * 24, r1 = r0 + 52; g.strokeStyle = '#7a3bd0'; g.lineWidth = 2.5; g.beginPath(); g.arc(c, c, r0, a, a + 0.09); g.lineTo(c + Math.cos(a + 0.09) * r1, c + Math.sin(a + 0.09) * r1); g.stroke() }
+    for (let i = 0; i < 24; i++) { const a = (i / 24) * TAU; g.strokeStyle = '#6a32c0'; g.lineWidth = 2; g.beginPath(); g.moveTo(c + Math.cos(a) * 140, c + Math.sin(a) * 140); g.lineTo(c + Math.cos(a) * (i % 2 ? 200 : 300), c + Math.sin(a) * (i % 2 ? 200 : 300)); g.stroke() }
+    g.shadowColor = '#bdf04f'; g.strokeStyle = '#a5d83a'; g.lineWidth = 4; g.beginPath(); g.moveTo(182, c); g.lineTo(386, c); g.moveTo(638, c); g.lineTo(842, c); g.stroke()
+  }) : null
+  base.anisotropy = 8; if (brilla) brilla.anisotropy = 8
+  const suelo = pon(new T.CircleGeometry(11.5, 90), S('#fff', { map: base, side: 0, roughness: 1, ...(brilla ? { emissive: '#fff', emissiveMap: brilla, emissiveIntensity: bueno ? 0.85 : 0.9 } : {}) })); suelo.rotation.x = -Math.PI / 2; suelo.receiveShadow = true
+  const oculta = [] // lo que no se refleja: con toda la grada dentro, el suelo se comía a los Pokémon
+  const espejo = bueno ? reflejo(T, m, suelo, { fuerza: neon ? 0.75 : 0.28, base: neon ? 0.22 : 0.04, oculta, res: m.calidad === 'alta' ? 0.5 : 0.33 }) : null
+  pon(new T.LatheGeometry([[11.5, 0], [11.55, 0.16], [12.1, 0.16], [12.2, -0.6], [15, -0.6]].map((p) => new T.Vector2(...p)), 90), S(neon ? '#1a1036' : '#8f6238', { roughness: 0.5 }))
 
-  // Grada: escalones en redondo y público (una sola orden de dibujo)
-  const FILAS = 9, perfil = [[15, -0.6], [15, 1.5]]; for (let i = 0; i < FILAS; i++) perfil.push([15.3 + i * 1.15, 1.5 + i * 0.78], [16.45 + i * 1.15, 1.5 + i * 0.78]); perfil.push([25.8, 9.6], [27, 9.6], [27, 0])
-  pon(new T.LatheGeometry(perfil.map((p) => new T.Vector2(...p)), 72), L(neon ? '#241746' : '#c08a58', { flatShading: true }))
-  const ropa = neon ? ['#6a3ad0', '#c04aa8', '#3a86c8', '#8a7ad8', '#b8acd8', '#4a2f90', '#7d9a3a'] : ['#b8452f', '#d89a3a', '#ead9b8', '#5a7ab0', '#8a4a2f', '#6a8a5a'], cara = neon ? ['#b88ab0', '#8a5a88', '#caa0c0'] : ['#f0c49a', '#c48a5a', '#8a5a3a']
-  const salta = (c) => { const t = L(c, { side: 0 }); t.onBeforeCompile = (s) => { s.uniforms.uT = m.tiempo; s.uniforms.uE = m.emocion; s.vertexShader = 'uniform float uT;uniform float uE;\n' + s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed=position;float f=instanceMatrix[3].x*3.1+instanceMatrix[3].z*2.3;transformed.y+=(.03+.28*uE)*abs(sin(uT*(3.+4.*uE)+f));') }; return t }
-  // Cada persona: cuerpo y cabeza, con un hueco parecido entre asientos.
-  const N = Math.round(3600 * q.adorno), sitios = [...Array(N)].map((_, i) => { const f = i % FILAS; return [al(0, TAU), 15.75 + f * 1.15 + al(0, 0.5), 1.5 + f * 0.78, al(0.85, 1.12)] })
-  const sienta = (h) => (o, i) => { const [a, r, y, e] = sitios[i]; o.position.set(Math.sin(a) * r, y + h * e, Math.cos(a) * r); o.rotation.y = a; o.scale.setScalar(e) }
-  const cuerpo = sienta(0.3), cabeza = sienta(0.68), uno = (l) => l[(Math.random() * l.length) | 0]
-  copias(new T.CylinderGeometry(0.12, 0.2, 0.6, 6), salta('#fff'), N, (o, i) => (cuerpo(o, i), uno(ropa)))
-  copias(new T.IcosahedronGeometry(0.135, 1), salta('#fff'), N, (o, i) => (cabeza(o, i), uno(cara)))
+  // Muro con rótulo de luces y grada con gente
+  const FILAS = 11, perfil = [[15, -0.6], [15, 1.7], [15.25, 1.7]]; for (let i = 0; i < FILAS; i++) perfil.push([15.25 + i * 0.98, 1.3 + i * 0.68], [16.23 + i * 0.98, 1.3 + i * 0.68]); perfil.push([26.1, 9.8], [27, 9.8], [27, 0])
+  pon(new T.LatheGeometry(perfil.map((p) => new T.Vector2(...p)), 90), S(neon ? '#150c2e' : '#8f6e56', { flatShading: true, roughness: 0.9 }))
+  const rotulo = m.lienzo(2048, 128, (g) => {
+    g.fillStyle = neon ? '#12072e' : '#5a2418'; g.fillRect(0, 0, 2048, 128); g.font = '800 62px Unbounded,Lexend,sans-serif'; g.textBaseline = 'middle'
+    for (let i = 0; i < 2; i++) { g.fillStyle = neon ? '#e6c8ff' : '#ffd890'; g.fillText('ENTRENADOR CHAMPIONS', 40 + i * 1024, 68, 900); g.fillStyle = neon ? '#bdf04f' : '#ff9a4a'; for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(958 + i * 1024 + k * 20, 40); g.lineTo(974 + i * 1024 + k * 20, 66); g.lineTo(958 + i * 1024 + k * 20, 92); g.lineTo(966 + i * 1024 + k * 20, 92); g.lineTo(984 + i * 1024 + k * 20, 66); g.lineTo(966 + i * 1024 + k * 20, 40); g.fill() } }
+    if (neon) { g.fillStyle = '#0005'; for (let y = 0; y < 128; y += 4) g.fillRect(0, y, 2048, 1) }
+  }); rotulo.wrapS = T.RepeatWrapping; rotulo.repeat.set(-5, 1); rotulo.anisotropy = 8
+  pon(new T.CylinderGeometry(14.96, 14.96, 0.62, 90, 1, true), B('#fff', neon ? 0.5 : 0.5, { map: rotulo, side: T.BackSide }), 0, 1.2); m.adornos.push((dt) => { rotulo.offset.x = (rotulo.offset.x + dt * 0.000018) % 1 })
+  const sitios = []; for (let f = 0; f < FILAS; f++) { const r = 15.72 + f * 0.98, n = Math.floor((TAU * r) / 0.56); for (let i = 0; i < n; i++) if (Math.random() < 0.93 * Math.max(q.adorno, 0.45)) sitios.push([((i + al(-0.2, 0.2)) / n) * TAU, r + al(-0.12, 0.12), 1.24 + f * 0.68, al(0.92, 1.1)]) }
+  oculta.push(publico(T, m, sitios, neon ? { ropa: ['#7a3bd8', '#c0479f', '#2f78c0', '#e0d4f4', '#40307a', '#8fae3f', '#b04070', '#3a8a90'], luz: '#8478b4' } : { ropa: ['#b8402c', '#d8973a', '#ece0c4', '#4f6fa8', '#7a3f28', '#5f8250', '#a85a7a', '#e8e0d8'], luz: '#c9a88c' }))
+  oculta.push(flashes(T, m, sitios, Math.round((neon ? 420 : 110) * q.adorno), neon ? '#d8c4ff' : '#fff0d0'))
 
   if (neon) {
-    // Aros de luz, focos y ciudad
-    for (const [r, y, g, c] of [[15, 1.55, 0.06, '#e07bff'], [12.5, 0.3, 0.05, '#bdf04f'], [26.4, 9.7, 0.13, '#b05bff'], [21, 14.5, 0.2, '#a24bff'], [22.4, 15.3, 0.09, '#ff7ae0']]) { const x = pon(new T.TorusGeometry(r, g, 6, 90), B(c, { fog: false }), 0, y); x.rotation.x = Math.PI / 2 }
-    pon(new T.CylinderGeometry(22, 21.2, 0.8, 72, 1, true), L('#1e1240'), 0, 14.9)
-    copias(new T.BoxGeometry(0.5, 14, 0.8), L('#33206a', { side: 0 }), 12, (o, i) => { const a = ((i + 0.5) / 12) * TAU; o.position.set(Math.sin(a) * 26.6, 8, Math.cos(a) * 26.6); o.rotation.y = a; return '#4a2f90' })
-    copias(new T.BoxGeometry(0.16, 13.6, 0.1), B('#fff', { fog: false }), 12, (o, i) => { const a = ((i + 0.5) / 12) * TAU; o.position.set(Math.sin(a) * 26.1, 8, Math.cos(a) * 26.1); o.rotation.y = a; return i % 2 ? '#d77bff' : '#7ab8ff' })
-    const ventanas = m.lienzo(64, 128, (g) => { g.fillStyle = '#120a2e'; g.fillRect(0, 0, 64, 128); for (let y = 4; y < 128; y += 8) for (let x = 4; x < 64; x += 8) if (Math.random() < 0.5) { g.fillStyle = ['#8a6bff', '#ff8ad8', '#6ac8ff', '#ffe08a'][(Math.random() * 4) | 0]; g.fillRect(x, y, 4, 4) } })
-    copias(new T.BoxGeometry(1, 1, 1), B('#fff', { map: ventanas, fog: false }), 46, (o, i) => { const a = (i / 46) * TAU, r = al(62, 95), h = al(18, 52); o.position.set(Math.sin(a) * r, h / 2 - 3, Math.cos(a) * r); o.scale.set(al(6, 11), h, al(6, 11)); o.rotation.y = a; return ['#8a7ac0', '#6a5aa8', '#a88ad0'][i % 3] })
-    const luz = m.lienzo(4, 128, (g) => { const r = g.createLinearGradient(0, 0, 0, 128); r.addColorStop(0, '#fff'); r.addColorStop(1, '#000'); g.fillStyle = r; g.fillRect(0, 0, 4, 128) })
-    const focos = q.adorno < 0.5 ? [] : [0, 1, 2, 3, 4, 5].map((i) => { const a = (i / 6) * TAU + 0.4, f = pon(new T.ConeGeometry(2.4, 24, 18, 1, true), B(['#8a5bff', '#ff5ad0', '#5aa8ff'][i % 3], { map: luz, transparent: true, opacity: 0.16, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, fog: false }), Math.sin(a) * 21, 14, Math.cos(a) * 21); f.geometry.translate(0, -12, 0); return f })
-    m.adornos.push((dt, t) => focos.forEach((f, i) => { f.rotation.set(Math.sin(t * 0.5 + i) * 0.5, 0, Math.cos(t * 0.4 + i * 1.7) * 0.5) }))
+    for (const x of [[15, 1.72, 0.045, '#e07bff', 2.6], [15, 0.8, 0.025, '#9a5bff', 2.4], [11.85, 0.18, 0.04, '#bdf04f', 1.8], [26.4, 9.95, 0.12, '#b05bff', 2.6], [21.6, 14.4, 0.18, '#a24bff', 3], [22.8, 15.3, 0.08, '#ff7ae0', 2.6], [19.5, 13.7, 0.06, '#7ab8ff', 2.4]]) aro(...x)
+    pon(new T.LatheGeometry([[19.4, 13.7], [21.4, 14.3], [23, 15.4], [22.6, 16.2], [20, 15]].map((p) => new T.Vector2(...p)), 90), S('#20124a', { roughness: 0.35, metalness: 0.5 }))
+    copias(new T.BoxGeometry(0.9, 15, 1.4), S('#fff', { side: 0, roughness: 0.4, metalness: 0.4 }), 12, (o, i) => { const a = ((i + 0.5) / 12) * TAU; o.position.set(Math.sin(a) * 26.8, 8, Math.cos(a) * 26.8); o.rotation.y = a; return '#3a2478' })
+    copias(new T.BoxGeometry(0.13, 13, 0.1), B('#fff', 2.6, { fog: false }), 24, (o, i) => { const k = i >> 1, a = ((k + 0.5) / 12) * TAU + (i % 2 ? 0.012 : -0.012); o.position.set(Math.sin(a) * 26, 9.6, Math.cos(a) * 26); o.rotation.y = a; return k % 2 ? '#d77bff' : '#6aa8ff' })
+    const ventanas = m.lienzo(64, 128, (g) => { g.fillStyle = '#0c0622'; g.fillRect(0, 0, 64, 128); for (let y = 4; y < 128; y += 6) for (let x = 4; x < 64; x += 6) if (Math.random() < 0.5) { g.fillStyle = ['#8a6bff', '#ff8ad8', '#6ac8ff', '#ffe08a'][(Math.random() * 4) | 0]; g.fillRect(x, y, 3, 3) } })
+    copias(new T.BoxGeometry(1, 1, 1), B('#fff', 1.5, { map: ventanas, fog: false }), 60, (o, i) => { const a = (i / 60) * TAU, r = al(62, 95), h = al(22, 60); o.position.set(Math.sin(a) * r, h / 2 - 3, Math.cos(a) * r); o.scale.set(al(5, 10), h, al(5, 10)); o.rotation.y = a; return ['#8a7ac0', '#6a5aa8', '#a88ad0'][i % 3] })
+    const luz = m.lienzo(64, 128, (g) => { const r = g.createLinearGradient(0, 0, 0, 128); r.addColorStop(0, '#fff'); r.addColorStop(1, '#000'); g.fillStyle = r; g.fillRect(0, 0, 64, 128) })
+    const focos = !bueno ? [] : [0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const a = (i / 8) * TAU + 0.4, f = pon(new T.ConeGeometry(1.5, 15, 20, 1, true), B(['#8a5bff', '#ff5ad0', '#5aa8ff'][i % 3], 1, { map: luz, transparent: true, opacity: 0.05, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, fog: false }), Math.sin(a) * 20.5, 14, Math.cos(a) * 20.5); f.geometry.translate(0, -7.5, 0); return f })
+    m.adornos.push((dt, t) => focos.forEach((f, i) => { const a = (i / 8) * TAU + 0.4, s = 0.75 + 0.3 * Math.sin(t * 0.5 + i * 1.3); f.rotation.set(Math.cos(a) * s, 0, -Math.sin(a) * s) }))
   } else {
-    // Columnas con arcos, estandartes, fuegos y montañas
     const N2 = 20, en = (i, r) => { const a = (i / N2) * TAU; return [Math.sin(a) * r, Math.cos(a) * r, a] }
-    copias(new T.CylinderGeometry(0.62, 0.75, 8, 10), L('#fff', { side: 0 }), N2, (o, i) => { const [x, z] = en(i, 26.6); o.position.set(x, 13.4, z); return '#e2b483' })
-    copias(new T.BoxGeometry(2, 0.6, 2), L('#fff', { side: 0 }), N2 * 2, (o, i) => { const [x, z, a] = en(i >> 1, 26.6); o.position.set(x, i % 2 ? 17.5 : 9.7, z); o.rotation.y = a; return '#cf9c69' })
-    copias(new T.TorusGeometry(3.6, 0.5, 6, 14, Math.PI), L('#fff', { side: 0 }), N2, (o, i) => { const [x, z, a] = en(i + 0.5, 26.3); o.position.set(x, 17.7, z); o.rotation.y = a; return '#dba975' })
-    copias(new T.BoxGeometry(8.9, 1.3, 1.7), L('#fff', { side: 0 }), N2, (o, i) => { const [x, z, a] = en(i + 0.5, 26.4); o.position.set(x, 22, z); o.rotation.y = a; return '#d5a26e' })
-    const tela2 = m.lienzo(64, 160, (g) => { g.fillStyle = '#9a1f2f'; g.fillRect(0, 0, 64, 160); g.strokeStyle = '#f0c060'; g.lineWidth = 5; g.strokeRect(5, 5, 54, 150); g.fillStyle = '#f0c060'; g.translate(32, 74); g.rotate(0.785); g.fillRect(-13, -13, 26, 26); g.clearRect(-6, -6, 12, 12) })
-    copias(new T.PlaneGeometry(1.7, 4.6), L('#fff', { map: tela2 }), N2, (o, i) => { const [x, z, a] = en(i, 25.7); o.position.set(x, 14, z); o.rotation.y = a + Math.PI; return '#fff' })
-    const pies = [...Array(8)].map((_, i) => { const a = ((i + 0.5) / 8) * TAU; return [Math.sin(a) * 13.7, Math.cos(a) * 13.7] })
-    copias(new T.CylinderGeometry(0.62, 0.36, 1.5, 8), L('#fff', { side: 0 }), 8, (o, i) => { o.position.set(pies[i][0], 0.2, pies[i][1]); return '#8a5a35' })
-    let s = 0; m.adornos.push((dt) => { s += dt; if (s > 90 / q.partes) { s = 0; for (const [x, z] of pies) if (Math.random() < 0.5) m.chispas.una('Fuego', new T.Vector3(x + al(-0.3, 0.3), 1.1, z + al(-0.3, 0.3)), new T.Vector3(al(-0.2, 0.2), al(1, 1.8), 0), { ms: 620, tam: al(0.6, 1), crece: -0.6 }) } })
-    copias(new T.ConeGeometry(1, 1, 5), L('#fff', { side: 0, flatShading: true }), 30, (o, i) => { const a = (i / 30) * TAU, h = al(16, 38); o.position.set(Math.sin(a) * 120, h / 2 - 4, Math.cos(a) * 120); o.scale.set(al(18, 30), h, al(18, 30)); return ['#7a4a6a', '#8a5570', '#6a4268'][i % 3] })
-    const sol = new T.Sprite(new T.SpriteMaterial({ map: m.lienzo(128, 128, (g) => { const r = g.createRadialGradient(64, 64, 8, 64, 64, 64); r.addColorStop(0, '#fffbe0'); r.addColorStop(0.25, '#ffe29a'); r.addColorStop(1, '#ff9a5000'); g.fillStyle = r; g.fillRect(0, 0, 128, 128) }), fog: false, depthWrite: false })); sol.position.set(140, 24, -70); sol.scale.setScalar(70); escena.add(sol)
+    copias(new T.CylinderGeometry(0.62, 0.78, 8, 14), S('#fff', { side: 0 }), N2, (o, i) => { const [x, z] = en(i, 26.6); o.position.set(x, 13.6, z); return '#d6b394' })
+    copias(new T.BoxGeometry(2, 0.6, 2), S('#fff', { side: 0 }), N2 * 2, (o, i) => { const [x, z, a] = en(i >> 1, 26.6); o.position.set(x, i % 2 ? 17.7 : 9.9, z); o.rotation.y = a; return '#bf9a7a' })
+    copias(new T.TorusGeometry(3.6, 0.5, 8, 20, Math.PI), S('#fff', { side: 0 }), N2, (o, i) => { const [x, z, a] = en(i + 0.5, 26.3); o.position.set(x, 17.9, z); o.rotation.y = a; return '#cba585' })
+    copias(new T.BoxGeometry(8.9, 1.3, 1.7), S('#fff', { side: 0 }), N2, (o, i) => { const [x, z, a] = en(i + 0.5, 26.4); o.position.set(x, 22.2, z); o.rotation.y = a; return '#c59f7e' })
+    const tela2 = m.lienzo(64, 160, (g) => { const r = g.createLinearGradient(0, 0, 64, 0); for (let i = 0; i <= 6; i++) r.addColorStop(i / 6, i % 2 ? '#a5202f' : '#74121f'); g.fillStyle = r; g.fillRect(0, 0, 64, 160); g.strokeStyle = '#f0c060'; g.lineWidth = 5; g.strokeRect(5, 5, 54, 150); g.fillStyle = '#f0c060'; g.translate(32, 74); g.rotate(0.785); g.fillRect(-13, -13, 26, 26); g.clearRect(-6, -6, 12, 12) })
+    copias(new T.PlaneGeometry(1.7, 4.6), S('#fff', { map: tela2 }), N2, (o, i) => { const [x, z, a] = en(i, 25.7); o.position.set(x, 14.2, z); o.rotation.y = a + Math.PI; return '#fff' })
+    const pies = [...Array(8)].map((_, i) => { const a = ((i + 0.5) / 8) * TAU; return [Math.sin(a) * 13.5, Math.cos(a) * 13.5] })
+    copias(new T.CylinderGeometry(0.62, 0.36, 1.5, 12), S('#fff', { side: 0, roughness: 0.4, metalness: 0.5 }), 8, (o, i) => { o.position.set(pies[i][0], 0.1, pies[i][1]); return '#6a4224' })
+    const llama = particula(T, m)('Fuego', ['#ff5a10', '#ffd24a', 'llama']), fuegos = pies.flatMap(([x, z]) => [0, 1, 2].map((k) => { const s = new T.Sprite(new T.SpriteMaterial({ map: llama, blending: T.AdditiveBlending, transparent: true, depthWrite: false })); s.material.color.multiplyScalar(0.8); s.position.set(x, 1.2 + k * 0.32, z); escena.add(s); return [s, k] }))
+    m.adornos.push((dt, t) => fuegos.forEach(([s, k], i) => { const f = 1 + 0.18 * Math.sin(t * 11 + i * 2.1) + 0.1 * Math.sin(t * 23 + i); s.scale.set((1.5 - k * 0.38) * f, (1.8 - k * 0.3) * f, 1) }))
+    copias(new T.ConeGeometry(1, 1, 7), S('#fff', { side: 0, flatShading: true }), 34, (o, i) => { const a = (i / 34) * TAU, h = al(16, 40); o.position.set(Math.sin(a) * 120, h / 2 - 4, Math.cos(a) * 120); o.scale.set(al(18, 30), h, al(18, 30)); return ['#7a4a6a', '#8a5570', '#6a4268'][i % 3] })
+    const sol = new T.Sprite(new T.SpriteMaterial({ map: m.lienzo(128, 128, (g) => { const r = g.createRadialGradient(64, 64, 4, 64, 64, 64); r.addColorStop(0, '#fffbe0'); r.addColorStop(0.2, '#ffe29a'); r.addColorStop(1, '#ff9a5000'); g.fillStyle = r; g.fillRect(0, 0, 128, 128) }), fog: false, depthWrite: false })); sol.material.color.multiplyScalar(1.5); sol.position.set(-140, 34, -40); sol.scale.setScalar(80); escena.add(sol)
   }
 
-  // Pantalla gigante: enseña de cerca al que actúa. En calidad baja se queda con un dibujo fijo.
-  const marco = new T.Group(); marco.position.set(-18.9, 7.4, -5.2); marco.rotation.y = 1.3; marco.rotation.order = 'YXZ'; marco.rotation.x = 0.12; escena.add(marco)
-  const viva = q.adorno > 0.5, tele = viva ? new T.WebGLRenderTarget(384, 216) : null, camTele = new T.PerspectiveCamera(30, 16 / 9, 0.1, 120)
+  // Pantalla gigante: enseña de cerca al que actúa.
+  const marco = new T.Group(); marco.position.set(-18.9, 7.6, -5.2); marco.rotation.y = 1.3; marco.rotation.order = 'YXZ'; marco.rotation.x = 0.12; escena.add(marco)
+  const viva = q.adorno > 0.5, tele = viva ? new T.WebGLRenderTarget(480, 270) : null, camTele = new T.PerspectiveCamera(30, 16 / 9, 0.1, 120)
   const mk = (g, mat, z) => { const o = new T.Mesh(g, mat); o.position.z = z; marco.add(o); return o }
-  mk(new T.BoxGeometry(12, 7, 0.5), L(neon ? '#3a2478' : '#8a5a35', { side: 0 }), -0.3)
-  const cristal = mk(new T.PlaneGeometry(11.2, 6.3), B(viva ? '#fff' : neon ? '#7a3fd0' : '#d08a4a', { map: tele?.texture || null, fog: false }), 0)
+  mk(new T.BoxGeometry(12.2, 7.2, 0.5), S(neon ? '#24154e' : '#6a4224', { side: 0, roughness: 0.4, metalness: 0.4 }), -0.3)
+  if (neon) for (const [w, h, x, y] of [[11.7, 0.07, 0, 3.35], [11.7, 0.07, 0, -3.35], [0.07, 6.7, 5.85, 0], [0.07, 6.7, -5.85, 0]]) mk(new T.BoxGeometry(w, h, 0.05), B('#e07bff', 2.4), 0.02).position.set(x, y, 0.02)
+  const cristal = mk(new T.PlaneGeometry(11.2, 6.3), B(viva ? '#fff' : neon ? '#7a3fd0' : '#d08a4a', 1, { map: tele?.texture || null, fog: false }), 0)
+
+  // Piel, golpes y acabado
+  m.topePx = 3e6 // más allá no se nota y a una gráfica normal le cuesta el doble
+  m.piel = piel(T, m, neon ? '#b9a0ff' : '#ffc090'); m.destelloPiel = 0.4; m.ondaSuave = true; m.particula = particula(T, m); golpes(T, m, neon ? '#2c1d55' : '#a87448')
+  // Los materiales reciben la luz del propio coliseo.
+  if (bueno) { const pm = new T.PMREMGenerator(m.pinta); escena.environment = pm.fromScene(escena, 0.03, 0.1, 220, { size: 128, position: new T.Vector3(0, 2, 0) }).texture; escena.environmentIntensity = neon ? 0.6 : 0.5; pm.dispose() }
+  const post = bueno ? acabado(T, m, neon ? { brillo: 0.3, exposicion: 0.92, tinte: '#ffffff' } : { brillo: 0.22, exposicion: 0.72, tinte: '#fff8f0' }) : null
+  m.alMedir = (w, h) => { post?.mide(w, h); espejo?.mide(w, h) }; m.alCerrar = () => { post?.cierra(); espejo?.cierra(); tele?.dispose() }
+
   let enTele = null, cuadro = 0
-  m.antesDePintar = () => {
-    if (!viva || ++cuadro % 3) return
-    const a = enTele?.grupo.parent ? enTele : m.actores.p0 || m.actores.r0; if (!a) return
-    const c = a.centro(0.65), d = new T.Vector3(Math.sin(a.grupo.rotation.y), 0.12, Math.cos(a.grupo.rotation.y)); camTele.position.copy(c).addScaledVector(d, 4.4); camTele.position.x += 0.8; camTele.lookAt(c)
-    cristal.visible = false; m.pinta.setRenderTarget(tele); m.pinta.render(escena, camTele); m.pinta.setRenderTarget(null); cristal.visible = true
+  m.pinta.shadowMap.autoUpdate = false
+  m.dibuja = () => {
+    m.pinta.shadowMap.needsUpdate = true // una vez por cuadro, aunque la escena se dibuje varias
+    m.camara.updateMatrixWorld()
+    if (viva && ++cuadro % 3 === 1) {
+      const a = enTele?.grupo.parent ? enTele : m.actores.p0 || m.actores.r0
+      if (a) { const c = a.centro(0.65), d = new T.Vector3(Math.sin(a.grupo.rotation.y), 0.12, Math.cos(a.grupo.rotation.y)); camTele.position.copy(c).addScaledVector(d, 4.4); camTele.position.x += 0.8; camTele.lookAt(c); cristal.visible = false; m.pinta.setRenderTarget(tele); m.pinta.clear(); m.pinta.render(escena, camTele); m.pinta.setRenderTarget(null); cristal.visible = true }
+    }
+    espejo?.pinta()
+    if (post) post.pinta(); else m.pinta.render(escena, m.camara)
   }
 
-  // ---- Cámara de retransmisión: cortes al preparar, al pegar y al caer; vuelta lenta cuando no pasa nada ----
-  const V = (x, y, z) => new T.Vector3(x, y, z), ojo = V(), blanco = V(); let que = 'general', a = null, o = null, desde = 0, corte = true
-  m.encuadra = (w, h) => { m.camara.fov = w / h > 1.5 ? 36 : 44 }
-  m.plano = (q2, x, y) => {
-    const antes = que; que = q2; a = x; o = y; desde = m.tiempo.value; if (x) enTele = x
-    corte = ['prepara', 'viaje', 'entra', 'cae', 'retira', 'general'].includes(q2) || (q2 === 'impacto' && antes === 'lanza')
-  }
+  // ---- Cámara de retransmisión: baja y cercana; corta al preparar, al correr y al caer, y cambia de plano entre ataques ----
+  const V = (x, y, z) => new T.Vector3(x, y, z), ojo = V(), blanco = V(); let que = 'general', a = null, o = null, desde = 0, corte = true, toma = 0
+  // [desde, hacia, mira, apertura]: cada plano se desliza despacio de un punto a otro.
+  const TOMAS = [
+    [[7.6, 1.55, 6.4], [6.6, 1.3, 7.2], [-0.9, 1.35, -0.6], 40],
+    [[9.4, 1.7, -0.9], [9.2, 2, 1.1], [0, 1.45, -0.1], 42],
+    [[6.4, 1.2, 8.4], [5.3, 1.6, 8.9], [-0.5, 1.4, -1.2], 38],
+    [[8.8, 3.9, 4.6], [8.2, 3.2, 3.2], [-0.4, 0.95, -0.4], 40],
+  ]
+  let abre = 40
+  m.encuadra = (w, h) => { m.fov = w / h > 1.5 ? 1 : 1.18 }
+  m.plano = (q2, x, y) => { const antes = que; que = q2; a = x; o = y; desde = m.tiempo.value; if (x) enTele = x; if (q2 === 'general' && antes !== 'general') toma = (toma + 1) % TOMAS.length; corte = q2 !== 'impacto' && q2 !== 'lanza' || antes === 'lanza' }
   m.mueveCamara = (dt, t) => {
-    const s = t - desde; let rap = 4
-    if (que === 'general' || m.quieto || !a) { const g = 1.3 + Math.sin(t * 0.16) * 0.34; ojo.set(Math.sin(g) * 11.3, 2.3 + Math.sin(t * 0.21) * 0.35, Math.cos(g) * 11.3); blanco.set(0, 1.6, 0.75); if (m.quieto) { ojo.set(10.4, 2.6, 4.2); corte = false; rap = 99 } }
+    const s = t - desde; let rap = 5, f = 40
+    if (que === 'general' || m.quieto || !a) { const [d, h, b, ap] = TOMAS[m.quieto ? 0 : toma], k = m.quieto ? 0 : 0.5 - 0.5 * Math.cos(Math.min(s, 40) * 0.32); ojo.set(...d).lerp(V(...h), k); blanco.set(...b); f = ap; if (m.quieto) { corte = false; rap = 99 } }
     else {
       const c = a.centro(0.55), de = o ? o.centro(0.5) : V(), n = de.clone().sub(c).setY(0).normalize(), l = V(n.z, 0, -n.x), fuera = que === 'viaje' ? o : a
       if (l.x * (fuera?.casa.x || 1) < 0) l.negate() // siempre por el lado de fuera: el compañero no tapa
-      if (que === 'prepara' || que === 'lanza') { ojo.copy(c).addScaledVector(n, -4.3 + s * 0.6).addScaledVector(l, 1.9); ojo.y = c.y + 0.8; blanco.copy(c).lerp(de, 0.4) }
-      // De lado, con los dos en plano: se ve la carrera entera y la cámara se acerca al pegar, sin otro corte.
-      else if (que === 'viaje') { ojo.copy(c).lerp(de, 0.62).addScaledVector(l, 5.6); ojo.y = 1.5; blanco.copy(c).lerp(de, 0.62); blanco.y = 1 }
-      else if (que === 'impacto') { ojo.copy(c).addScaledVector(l, 4.3).addScaledVector(n, 0.9); ojo.y = 1.35; blanco.copy(c).addScaledVector(n, 0.45); blanco.y = 1.05; rap = 6 }
-      else { const f = V(Math.sin(a.mira), 0, Math.cos(a.mira)); ojo.copy(a.casa).addScaledVector(f, que === 'cae' ? 4.6 : 4.9 - s * 0.5); ojo.x += que === 'cae' ? 1.8 : 1.3; ojo.y = que === 'cae' ? 2.3 : 0.95; blanco.copy(a.casa); blanco.y = que === 'cae' ? 0.5 : 1 }
+      if (que === 'prepara' || que === 'lanza') { ojo.copy(c).addScaledVector(n, -3 + s * 0.7).addScaledVector(l, 1.75); ojo.y = c.y + 0.25; blanco.copy(c).lerp(de, 0.35); blanco.y = c.y + 0.12; f = 44 }
+      else if (que === 'viaje') { ojo.copy(c).lerp(de, 0.62).addScaledVector(l, 5); ojo.y = 1.05; blanco.copy(c).lerp(de, 0.62); blanco.y = 1.05; f = 44 }
+      else if (que === 'impacto') { ojo.copy(c).addScaledVector(l, 3.5).addScaledVector(n, 1); ojo.y = 1.0; blanco.copy(c).addScaledVector(n, 0.45); blanco.y = 1.05; rap = 8; f = 40 }
+      else { const d = V(Math.sin(a.mira), 0, Math.cos(a.mira)), cae = que === 'cae'; ojo.copy(a.casa).addScaledVector(d, cae ? 4.2 : 4.4 - s * 0.6); ojo.x += cae ? 1.8 : 1.3 - s * 0.3; ojo.y = cae ? 1.7 : 0.6 + s * 0.25; blanco.copy(a.casa); blanco.y = cae ? 0.5 : a.talla * 0.55 + a.flota; f = 40 }
     }
-    if (corte) { m.ojo.copy(ojo); m.blanco.copy(blanco); corte = false } else m.lleva(dt, ojo, blanco, rap)
+    if (corte) { m.ojo.copy(ojo); m.blanco.copy(blanco); abre = f; corte = false } else { m.lleva(dt, ojo, blanco, rap); abre += (f - abre) * Math.min(1, dt * 0.006) }
+    const v = abre * (m.fov || 1); if (Math.abs(v - m.camara.fov) > 0.01) { m.camara.fov = v; m.camara.updateProjectionMatrix() }
   }
   return m
 }

@@ -10,7 +10,8 @@ Página aparte: `combate3d/`. Nada del resto de la web la carga ni la enlaza.
 | hud.js, combate.css | Barras, textos y mandos. |
 | escena3d.js | Lo común del 3D: Pokémon, gestos compartidos y efectos por tipo. |
 | movil.js, movil.css | Solo móvil: campo de hierba. |
-| pc.js, pc.css | Solo ordenador: los dos coliseos y la cámara. |
+| pc.js, pc.css | Solo ordenador: los dos coliseos, las cámaras y los marcos. |
+| pc-luz.js | Solo ordenador: piel con volumen, reflejo del suelo, resplandor, golpes y público. |
 | plano.js | Versión 2D. |
 | guardado.js | Modelos guardados en el navegador y límite de espacio (40 MB en móvil, 80 MB en PC). |
 | modelos/ | Modelos ligeros y `modelos.json` (peso, fuente y autor). Se generan con `scripts/combate3d/modelos.mjs`. |

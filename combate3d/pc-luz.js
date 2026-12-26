@@ -1,0 +1,144 @@
+// Aspecto del ordenador: piel con volumen, reflejo del suelo, resplandor y destellos. El móvil no descarga este archivo.
+import { al } from './escena3d.js'
+
+// ---- Piel: luz real, algo de grano y borde iluminado. Las texturas son planas, así que el relieve fino se calcula aquí ----
+export function piel(T, m, rim) {
+  const uRim = { value: new T.Color(rim) }
+  const arregla = (s) => {
+    s.uniforms.uRim = uRim
+    s.vertexShader = 'varying vec3 vL;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvL=position;')
+    s.fragmentShader = `varying vec3 vL;uniform vec3 uRim;
+float h3(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float r3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+` + s.fragmentShader
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+vec3 gp=vL*vec3(150.,46.,150.);float cerca=clamp(1.2-length(fwidth(gp))*.7,0.,1.);
+if(cerca>0.){float hh=(r3(gp)+.5*r3(gp*2.1))*.0017*cerca;vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float d=dot(sx,r1);vec3 g=sign(d)*(dFdx(hh)*r1+dFdy(hh)*r2);normal=normalize(abs(d)*normal-g);}`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+float bo=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.6);totalEmissiveRadiance+=uRim*bo*(.45+.55*clamp(normal.y+.4,0.,1.))*(diffuseColor.rgb*.75+.12);`)
+  }
+  return (v) => { const n = new T.MeshStandardMaterial({ map: v.map, roughness: 0.58, metalness: 0, side: T.DoubleSide, alphaTest: v.alphaTest }); n.onBeforeCompile = arregla; return n }
+}
+
+// ---- Reflejo: se dibuja la escena desde el otro lado del suelo y se mezcla con él ----
+export function reflejo(T, m, suelo, { fuerza, base, oculta = [], res }) {
+  const rt = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType }), cam = new T.PerspectiveCamera(), mira = new T.Vector3(), uR = { tRef: { value: rt.texture }, uM: { value: new T.Matrix4() }, uF: { value: fuerza }, uB: { value: base } }
+  suelo.material.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, uR)
+    s.vertexShader = 'uniform mat4 uM;varying vec4 vR;varying vec3 vW;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvec4 wp=modelMatrix*vec4(transformed,1.);vW=wp.xyz;vR=uM*wp;')
+    s.fragmentShader = 'uniform sampler2D tRef;uniform float uF,uB;varying vec4 vR;varying vec3 vW;\n' + s.fragmentShader.replace('#include <opaque_fragment>', `
+vec2 q=vR.xy/vR.w;vec3 re=vec3(0.);float dv=length(cameraPosition-vW),sp=.0022+.012/dv;for(int i=0;i<9;i++){float an=float(i)*2.4,ra=sqrt(float(i)/9.);re+=min(texture2D(tRef,q+vec2(cos(an),sin(an)*1.8)*ra*sp).rgb,vec3(4.));}re/=9.;
+float co=clamp(normalize(cameraPosition-vW).y,0.,1.);outgoingLight+=re*(uB+uF*pow(1.-co,2.5));
+#include <opaque_fragment>`)
+  }
+  return {
+    mide: (w, h) => rt.setSize(Math.round(w * res), Math.round(h * res)),
+    pinta() {
+      const c = m.camara; cam.fov = c.fov; cam.aspect = c.aspect; cam.near = c.near; cam.far = c.far; cam.updateProjectionMatrix()
+      cam.position.set(c.position.x, -c.position.y, c.position.z); mira.set(0, 0, -1).applyQuaternion(c.quaternion); mira.y *= -1; cam.up.set(0, -1, 0); cam.lookAt(mira.add(cam.position)); cam.updateMatrixWorld()
+      uR.uM.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(cam.projectionMatrix).multiply(cam.matrixWorldInverse)
+      const ve = [suelo, ...oculta].map((o) => [o, o.visible]); ve.forEach(([o]) => { o.visible = false })
+      m.pinta.setRenderTarget(rt); m.pinta.clear(); m.pinta.render(m.escena, cam); m.pinta.setRenderTarget(null); ve.forEach(([o, v]) => { o.visible = v })
+    },
+    cierra: () => rt.dispose(),
+  }
+}
+
+// ---- Acabado: resplandor de lo que brilla, contraste de cámara y esquinas oscuras ----
+export function acabado(T, m, { brillo, exposicion, tinte }) {
+  const HF = { type: T.HalfFloatType }, escena = new T.WebGLRenderTarget(4, 4, { ...HF, samples: m.calidad === 'alta' ? 4 : 2 }), B = [0, 1, 2, 3].map(() => [new T.WebGLRenderTarget(4, 4, HF), new T.WebGLRenderTarget(4, 4, HF)])
+  const mat = (u, f) => new T.ShaderMaterial({ uniforms: u, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy*2.,0.,1.);}', fragmentShader: 'varying vec2 v;' + f })
+  const corta = mat({ t: { value: null }, p: { value: new T.Vector2() } }, 'uniform sampler2D t;uniform vec2 p;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec2 o=vec2(i%2==0?-1.:1.,i<2?-1.:1.);c+=min(texture2D(t,v+o*p).rgb,vec3(6.));}c/=4.;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(.85,1.7,l),1.);}')
+  const borra = mat({ t: { value: null }, p: { value: new T.Vector2() } }, 'uniform sampler2D t;uniform vec2 p;void main(){vec3 c=texture2D(t,v).rgb*.227;c+=(texture2D(t,v+p*1.385).rgb+texture2D(t,v-p*1.385).rgb)*.316;c+=(texture2D(t,v+p*3.231).rgb+texture2D(t,v-p*3.231).rgb)*.0703;gl_FragColor=vec4(c,1.);}')
+  const fin = mat({ t: { value: escena.texture }, b0: { value: B[0][0].texture }, b1: { value: B[1][0].texture }, b2: { value: B[2][0].texture }, b3: { value: B[3][0].texture }, k: { value: brillo }, e: { value: exposicion }, w: { value: new T.Color(tinte) }, f: { value: 0 } }, `uniform sampler2D t,b0,b1,b2,b3;uniform float k,e,f;uniform vec3 w;
+vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
+void main(){vec3 c=texture2D(t,v).rgb;c+=k*(texture2D(b0,v).rgb*.5+texture2D(b1,v).rgb*.7+texture2D(b2,v).rgb*.9+texture2D(b3,v).rgb);c*=e*w*(1.+f);float l=dot(c,vec3(.2126,.7152,.0722));c=max(mix(vec3(l),c,1.06),0.);c=aces(c);vec2 q=v-.5;c*=1.-dot(q,q)*.6;c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));gl_FragColor=vec4(c,1.);}`)
+  const hoja = new T.Mesh(new T.PlaneGeometry(1, 1), fin), casa = new T.Scene(), cam = new T.PerspectiveCamera(); hoja.frustumCulled = false; casa.add(hoja)
+  const pasa = (material, rt) => { hoja.material = material; m.pinta.setRenderTarget(rt); m.pinta.render(casa, cam) }
+  return {
+    fin,
+    mide(w, h) { const r = m.pinta.getPixelRatio(); w = Math.round(w * r); h = Math.round(h * r); escena.setSize(w, h); B.forEach((p, i) => p.forEach((x) => x.setSize(Math.max(2, w >> (i + 1)), Math.max(2, h >> (i + 1))))) },
+    pinta() {
+      m.pinta.setRenderTarget(escena); m.pinta.clear(); m.pinta.render(m.escena, m.camara)
+      let de = escena
+      B.forEach(([a, b], i) => {
+        const q = i ? borra : corta; q.uniforms.t.value = de.texture; q.uniforms.p.value.set(0.5 / de.width, i ? 0 : 0.5 / de.height); pasa(q, a)
+        borra.uniforms.t.value = a.texture; borra.uniforms.p.value.set(1 / a.width, 0); pasa(borra, b)
+        borra.uniforms.t.value = b.texture; borra.uniforms.p.value.set(0, 1 / a.height); pasa(borra, a); de = a
+      })
+      pasa(fin, null)
+    },
+    cierra() { escena.dispose(); B.flat().forEach((x) => x.dispose()); [corta, borra, fin].forEach((x) => x.dispose()) },
+  }
+}
+
+// ---- Partículas sin contorno, con luz propia ----
+export function particula(T, m) {
+  return (tipo, [a, b, forma], FORMAS) => m.lienzo(128, 128, (g) => {
+    const bola = (paradas, e = 1) => { g.save(); g.translate(64, 64); g.scale(e, 1); const r = g.createRadialGradient(0, 0, 0, 0, 0, 62); paradas.forEach(([k, c]) => r.addColorStop(k, c)); g.fillStyle = r; g.fillRect(-90, -64, 180, 128); g.restore() }
+    if (forma === 'llama') return bola([[0, b], [0.18, b + 'dd'], [0.42, a + '99'], [1, a + '00']], 0.75)
+    if (forma === 'gota') { bola([[0, '#fff'], [0.16, b], [0.4, a + '77'], [1, a + '00']], 0.7); return }
+    if (forma === 'mota' || forma === 'burbuja') return bola([[0, '#fff'], [0.18, b], [0.45, a + '66'], [1, a + '00']])
+    if (forma === 'humo') return bola([[0, b + '99'], [0.5, a + '55'], [1, a + '00']])
+    const p = new Path2D(FORMAS[forma]); bola([[0, a + '55'], [1, a + '00']])
+    g.translate(22, 22); g.scale(3.5, 3.5); const r = g.createLinearGradient(3, 1, 20, 23); r.addColorStop(0, b); r.addColorStop(0.55, a); r.addColorStop(1, forma === 'roca' ? '#3f3524' : a); g.fillStyle = r; g.fill(p)
+    if (forma === 'roca') { g.fillStyle = '#fff3'; g.fill(new Path2D('M6.500 6.500 13 3.800l5.400 4-4 4.700-6 .500z')) }
+  })
+}
+
+// ---- Golpe: destello con luz, tajos y trozos de suelo que saltan ----
+export function golpes(T, m, colorSuelo) {
+  const N = 48, trozos = new T.InstancedMesh(new T.IcosahedronGeometry(0.1, 0), new T.MeshStandardMaterial({ color: colorSuelo, roughness: 0.85, flatShading: true }), N), o = new T.Object3D(), vivos = []; let turno = 0
+  trozos.frustumCulled = false; trozos.castShadow = true; o.scale.setScalar(0); o.updateMatrix(); for (let i = 0; i < N; i++) trozos.setMatrixAt(i, o.matrix); m.escena.add(trozos)
+  const suave = m.lienzo(128, 128, (g) => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, '#fff'); r.addColorStop(0.2, '#ffffffb0'); r.addColorStop(0.5, '#ffffff30'); r.addColorStop(1, '#fff0'); g.fillStyle = r; g.fillRect(0, 0, 128, 128) })
+  const tajo = m.lienzo(256, 256, (g) => { const r = g.createLinearGradient(20, 0, 236, 0); r.addColorStop(0, '#fff0'); r.addColorStop(0.5, '#fff'); r.addColorStop(1, '#fff0'); g.fillStyle = r; g.beginPath(); g.moveTo(10, 150); g.quadraticCurveTo(128, 70, 246, 150); g.quadraticCurveTo(128, 98, 10, 150); g.fill() })
+  const luces = [], pon = (map, p, col, e, ms, giro = 0, x = 1) => { const s = new T.Sprite(new T.SpriteMaterial({ map, blending: T.AdditiveBlending, transparent: true, depthWrite: false, depthTest: false, rotation: giro })); s.material.color.set(col).multiplyScalar(x); s.position.copy(p); m.escena.add(s); luces.push({ s, e, ms, t: 0, c: s.material.color.clone() }) }
+  m.impacto = (p, col, x, contacto) => {
+    const n = m.camara.position.clone().sub(p).normalize().multiplyScalar(0.5), c = p.clone().add(n)
+    pon(suave, c, col, 4.2, 420, 0, 0.8); pon(suave, c, '#ffffff', 1.3, 170, 0, 1.6)
+    if (contacto) { const g = al(-0.9, -0.3); for (let i = -1; i < 2; i++) pon(tajo, c.clone().add(new T.Vector3(0, i * 0.3, 0)), i ? col : '#ffffff', 3.2, 300 + 60 * Math.abs(i), g, 2.2) }
+    for (let i = 0; i < 16; i++) vivos.push({ i: turno++ % N, p: new T.Vector3(x.grupo.position.x + al(-0.4, 0.4), 0.1, x.grupo.position.z + al(-0.4, 0.4)), v: new T.Vector3(al(-2.6, 2.6), al(2, 5.5), al(-2.6, 2.6)), g: al(0, 6), e: al(0.4, 1.5), t: 0 })
+    m.chispas.rocia('Polvo', x.grupo.position.clone(), { n: 4, tam: 0.6 })
+  }
+  m.adornos.push((dt) => {
+    const d = dt / 1000
+    for (let i = luces.length - 1; i >= 0; i--) { const l = luces[i]; l.t += dt; const k = l.t / l.ms; if (k >= 1) { m.escena.remove(l.s); l.s.material.dispose(); luces.splice(i, 1); continue } l.s.scale.setScalar(l.e * (0.35 + 0.65 * (1 - (1 - k) ** 3))); l.s.material.color.copy(l.c).multiplyScalar((1 - k) ** 1.6) }
+    for (let i = vivos.length - 1; i >= 0; i--) { const q = vivos[i]; q.t += dt; q.v.y -= 11 * d; q.p.addScaledVector(q.v, d); if (q.p.y < 0.05) { q.p.y = 0.05; q.v.set(q.v.x * 0.5, -q.v.y * 0.35, q.v.z * 0.5) } o.position.copy(q.p); o.rotation.set(q.g + q.t * 0.008, q.g, 0); o.scale.setScalar(q.t > 1300 ? 0 : q.e * Math.min(1, (1300 - q.t) / 300)); o.updateMatrix(); trozos.setMatrixAt(q.i, o.matrix); if (q.t > 1300) vivos.splice(i, 1) }
+    trozos.instanceMatrix.needsUpdate = true
+  })
+}
+
+// ---- Público: personas dibujadas aquí mismo, con brazos abajo o en alto. Dos triángulos cada una: cabe una grada llena ----
+export function publico(T, m, sitios, { ropa, luz }) {
+  const COL = 12, W = 1536, H = 512, piel = ['#f2c7a0', '#d9a077', '#a86f47', '#6f4528', '#ffd9b8'], pelo = ['#1c1410', '#3a2415', '#6b4423', '#c79a4a', '#8a2f1f', '#4a4a58'], uno = (l) => l[(Math.random() * l.length) | 0]
+  const atlas = m.lienzo(W, H, (g) => {
+    for (let i = 0; i < COL; i++) { const p = uno(piel), c = uno(pelo), r = ropa[i % ropa.length], gorra = i % 4 === 1, larga = i % 3 === 0
+      for (let j = 0; j < 2; j++) { g.save(); g.translate(i * 128, j * 256); g.lineCap = 'round'
+        const s = g.createLinearGradient(24, 0, 104, 0); s.addColorStop(0, '#0007'); s.addColorStop(0.35, '#0000'); s.addColorStop(0.7, '#0000'); s.addColorStop(1, '#0008')
+        if (larga) { g.fillStyle = c; g.beginPath(); g.ellipse(64, 92, 27, 40, 0, 0, 7); g.fill() }
+        const brazo = (d) => { g.strokeStyle = r; g.lineWidth = 19; g.beginPath(); g.moveTo(64 + d * 26, 142); if (j) g.quadraticCurveTo(64 + d * 48, 118, 64 + d * 44, 74); else g.quadraticCurveTo(64 + d * 44, 180, 64 + d * 30, 212); g.stroke(); g.strokeStyle = p; g.lineWidth = 14; g.beginPath(); g.moveTo(64 + d * (j ? 44 : 30), j ? 66 : 214); g.lineTo(64 + d * (j ? 41 : 25), j ? 40 : 222); g.stroke() }
+        brazo(-1); brazo(1)
+        g.fillStyle = r; g.beginPath(); g.moveTo(34, 256); g.lineTo(32, 150); g.quadraticCurveTo(36, 126, 64, 124); g.quadraticCurveTo(92, 126, 96, 150); g.lineTo(94, 256); g.fill(); g.fillStyle = s; g.fill()
+        if (i % 2) { g.fillStyle = '#fff5'; g.fillRect(40, 170, 48, 12) }
+        g.fillStyle = p; g.fillRect(56, 108, 16, 20); g.beginPath(); g.ellipse(64, 88, 21, 25, 0, 0, 7); g.fill(); g.fillStyle = '#0003'; g.beginPath(); g.ellipse(74, 94, 11, 18, 0, 0, 7); g.fill()
+        g.fillStyle = gorra ? r : c; g.beginPath(); g.ellipse(64, 78, 24, 21, 0, Math.PI, 0); g.fill(); if (gorra) g.fillRect(38, 74, 42, 7); else { g.beginPath(); g.ellipse(52, 76, 15, 9, -0.5, 0, 7); g.fill() }
+        g.fillStyle = '#1a1018'; g.fillRect(54, 88, 5, 6); g.fillRect(69, 88, 5, 6); if (j) { g.beginPath(); g.ellipse(64, 103, 6, 5, 0, 0, 7); g.fill() }
+        g.restore() } }
+  }); atlas.anisotropy = 4; atlas.generateMipmaps = true
+  const geo = new T.PlaneGeometry(0.62, 1.24); geo.translate(0, 0.62, 0); geo.setAttribute('aC', new T.InstancedBufferAttribute(new Float32Array(sitios.length).map(() => (Math.random() * COL) | 0), 1))
+  const mat = new T.MeshBasicMaterial({ map: atlas, alphaTest: 0.5, side: T.DoubleSide }), uE = m.emocion, uT = m.tiempo
+  mat.onBeforeCompile = (s) => { Object.assign(s.uniforms, { uT, uE }); s.vertexShader = 'attribute float aC;uniform float uT,uE;\n' + s.vertexShader.replace('#include <uv_vertex>', `#include <uv_vertex>
+float fa=fract(sin(dot(instanceMatrix[3].xz,vec2(12.9,78.2)))*43758.5);float al=step(.72-.65*min(uE,1.),fract(fa*7.+uT*(.12+.1*fa)));vMapUv=vec2((uv.x+aC)/${COL}.,(uv.y+1.-al)/2.);`).replace('#include <begin_vertex>', 'vec3 transformed=position;transformed.y+=(.02+.2*uE)*abs(sin(uT*(2.5+4.*uE)+fa*20.));') }
+  const x = new T.InstancedMesh(geo, mat, sitios.length), o = new T.Object3D(), c = new T.Color()
+  sitios.forEach(([a, r, y, e], i) => { o.position.set(Math.sin(a) * r, y, Math.cos(a) * r); o.rotation.y = a + Math.PI; o.scale.set(Math.random() < 0.5 ? -e : e, e, e); o.updateMatrix(); x.setMatrixAt(i, o.matrix); x.setColorAt(i, c.set(luz).multiplyScalar(al(0.55, 1.05) * (1.15 - (y / 9) * 0.55))) })
+  x.frustumCulled = false; m.escena.add(x)
+  return x
+}
+// Flashes de cámara y luces de móvil entre el público.
+export function flashes(T, m, sitios, n, color) {
+  const g = new T.BufferGeometry(), v = []; for (let i = 0; i < n; i++) { const [a, r, y] = sitios[(Math.random() * sitios.length) | 0]; v.push(Math.sin(a) * (r - 0.3), y + 0.95, Math.cos(a) * (r - 0.3)) }
+  g.setAttribute('position', new T.BufferAttribute(new Float32Array(v), 3))
+  const mt = new T.PointsMaterial({ color, size: 0.34, transparent: true, depthWrite: false, blending: T.AdditiveBlending, map: m.lienzo(32, 32, (c) => { const r = c.createRadialGradient(16, 16, 0, 16, 16, 16); r.addColorStop(0, '#fff'); r.addColorStop(1, '#fff0'); c.fillStyle = r; c.fillRect(0, 0, 32, 32) }) }); mt.color.multiplyScalar(2.4)
+  mt.onBeforeCompile = (s) => { Object.assign(s.uniforms, { uT: m.tiempo, uE: m.emocion }); s.vertexShader = 'uniform float uT,uE;\n' + s.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\nfloat fz=fract(position.x*3.7+position.z*1.9);gl_PointSize*=.35+1.6*step(.93-.12*uE,fract(fz+uT*(.6+fz)));') }
+  const p = new T.Points(g, mt); p.frustumCulled = false; m.escena.add(p); return p
+}
