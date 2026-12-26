@@ -35,6 +35,8 @@ export class Pokemon {
   viste(gltf) {
     const { T } = this.m, r = gltf.scene, f = this.f
     this.quitaDibujo()
+    // La espera del propio juego: giros de cada hueso, que se suman a los gestos de aquí.
+    const c = gltf.animations?.find((a) => a.name === 'espera'); this.espera = c && { dura: c.duration, pistas: c.tracks.map((x) => { const [h, que] = x.name.split('.'); return { h: h.replace(/^ec_/, ''), giro: que === 'quaternion', t: x.times, v: x.values } }), q: {} }
     if (!f.caja) { const b = new T.Box3().setFromObject(r, true), v = b.getSize(new T.Vector3()); f.caja = [v.x, v.y, v.z] }
 // La altura de la Pokédex es la que se ve. A los alargados (cuatro patas, peces) el modelo viene medido de largo: se pasa a su altura.
     const alto = f.enrosca ? Math.max(1.5, this.talla0 * 0.74) : this.talla0, tope = (this.pos[0] === 'p' && this.m.topeCerca) || this.m.topeAncho || 3.4; this.talla = f.largo ? Math.min((alto * 0.92) / f.caja[1], tope * 1.12 / f.caja[2]) : alto; this.talla = Math.min(this.talla, (tope * (f.alas ? 1.15 : 1)) / f.caja[0])
@@ -51,7 +53,7 @@ export class Pokemon {
       if (v.map) { v.map.anisotropy = 4 }
       o.material = n; o.frustumCulled = false; o.castShadow = !fuego && !claro; o.receiveShadow = !!this.m.piel && !fuego && !claro && !f.figura; if (f.figura && this.m.piel) n.color.multiplyScalar(0.8); if (claro) { o.renderOrder = 1; continue }
       if (!fuego) this.mats.push(n)
-      if (!fuego && this.m.q.borde && !this.m.piel && !f.figura) { const b = new T.SkinnedMesh(o.geometry, this.m.matBorde); b.bind(o.skeleton, o.bindMatrix); b.frustumCulled = false; b.position.copy(o.position); b.quaternion.copy(o.quaternion); b.scale.copy(o.scale); o.parent.add(b) }
+      if (!fuego && this.m.q.borde && !this.m.piel && !f.figura && !f.sinBorde) { const b = new T.SkinnedMesh(o.geometry, this.m.matBorde); b.bind(o.skeleton, o.bindMatrix); b.frustumCulled = false; b.position.copy(o.position); b.quaternion.copy(o.quaternion); b.scale.copy(o.scale); o.parent.add(b) }
     }
     this.dibujo = r; r.rotation.order = 'YXZ'; if (f.figura) this.caras = [r.getObjectByName('cuerpo'), r.getObjectByName('espalda')]; this.cuerpo.add(r); this.en3d = true
   }
@@ -92,23 +94,30 @@ export class Pokemon {
     this.dibujo.rotation.y = en(cam + res * 0.8 - y); return this.dcha === !atras ? -1 : 1
   }
   bota(f = 1) { this.fis.vs -= 2.2 * f }
+  // Dónde va la espera en este momento. «fuerza» la apaga poco a poco al caer.
+  respira(dt, vivo) {
+    const { T } = this.m, e = this.espera; e.f = (e.f ?? 1) + (vivo - (e.f ?? 1)) * Math.min(1, dt / 250); e.t = ((e.t ?? this.fase) + (dt / 1000) * vivo) % e.dura; if (this.m.quieto) e.t = 0
+    for (const p of e.pistas) { const n = p.t.length - 1, x = (e.t / e.dura) * n, i = Math.min(n - 1, Math.floor(x)), k = x - i, a = p.giro ? 4 : 3, q = [0, 0, 0, 0]; for (let j = 0; j < a; j++) q[j] = p.v[i * a + j] * (1 - k) + p.v[(i + 1) * a + j] * k; if (p.giro) (e.q[p.h] ||= new T.Quaternion()).set((q[0] *= e.f), (q[1] *= e.f), (q[2] *= e.f), q[3]).normalize(); else this.huesos[p.h]?.position.set(q[0], q[1], q[2]) }
+  }
   cuadro(dt, t) {
     this.fisica(dt)
     const g = GESTOS[this.gesto] || GESTOS.quieto, s = t / 1000 + this.fase, vivo = this.gesto === 'caido' ? 0 : 1, vive = s / Math.sqrt(this.masa) // los grandes respiran más lento
-    const r = Math.sin(vive * 2.3), l = Math.sin(vive * 1.05), c = this.corre * Math.sin(t * 0.024), q4 = this.cuatro, alas = this.f.alas, vuela = this.aletea && (this.flota > 0 || this.corre > 0 || this.grupo.position.y > 0.3), bat = this.aletea ? Math.sin((s * 8.5) / Math.sqrt(this.talla)) * (vuela ? 0.5 : 0.07) * vivo : 0, bat2 = this.aletea ? Math.sin((s * 8.5) / Math.sqrt(this.talla) - 0.9) * (vuela ? 0.3 : 0.04) * vivo : 0
-    const idle = { torso: [0.035 * r, 0.05 * l, 0.02 * l], pecho: [0.04 * r, 0.03 * l, 0], cabeza: [-0.05 * r, 0.13 * Math.sin(vive * 0.8) + 0.05 * l, 0.03 * l], brazoI: q4 ? [c, 0, 0] : alas ? [0, 0, bat] : [0.05 * r - c, 0, 0.06 * r], brazoD: q4 ? [c * 0.8, 0, 0] : alas ? [0, 0, -bat] : [0.05 * r + c, 0, -0.06 * r], antebrazoI: alas ? [0, 0, bat2] : [-0.05 * r, 0, 0], antebrazoD: alas ? [0, 0, -bat2] : [-0.05 * r, 0, 0], alaI: [0, 0, bat], alaD: [0, 0, -bat], musloI: [q4 ? -c : c, 0, 0], musloD: [q4 ? -c * 0.8 : -c, 0, 0], cola1: [0.05 * r, 0.16 * Math.sin(vive * 1.6), 0], cola2: [0, 0.18 * Math.sin(vive * 1.6 - 0.7), 0], cola3: [0, 0.2 * Math.sin(vive * 1.6 - 1.4), 0], mandibula: [0.03 + 0.03 * r, 0, 0] }
+    const r = Math.sin(vive * 2.3), l = Math.sin(vive * 1.05), c = this.corre * Math.sin(t * 0.024), q4 = this.cuatro, propia = this.espera, alas = this.f.alas, vuela = this.aletea && (this.flota > 0 || this.corre > 0 || this.grupo.position.y > 0.3), bat = this.aletea && !propia ? Math.sin((s * 8.5) / Math.sqrt(this.talla)) * (vuela ? 0.5 : 0.07) * vivo : 0, bat2 = this.aletea && !propia ? Math.sin((s * 8.5) / Math.sqrt(this.talla) - 0.9) * (vuela ? 0.3 : 0.04) * vivo : 0
+    if (propia) this.respira(dt, vivo)
+    const idle = propia ? { brazoI: [-c, 0, 0], brazoD: [c * (q4 ? 0.8 : 1), 0, 0], musloI: [q4 ? -c : c, 0, 0], musloD: [q4 ? -c * 0.8 : -c, 0, 0] } : { torso: [0.035 * r, 0.05 * l, 0.02 * l], pecho: [0.04 * r, 0.03 * l, 0], cabeza: [-0.05 * r, 0.13 * Math.sin(vive * 0.8) + 0.05 * l, 0.03 * l], brazoI: q4 ? [c, 0, 0] : alas ? [0, 0, bat] : [0.05 * r - c, 0, 0.06 * r], brazoD: q4 ? [c * 0.8, 0, 0] : alas ? [0, 0, -bat] : [0.05 * r + c, 0, -0.06 * r], antebrazoI: alas ? [0, 0, bat2] : [-0.05 * r, 0, 0], antebrazoD: alas ? [0, 0, -bat2] : [-0.05 * r, 0, 0], alaI: [0, 0, bat], alaD: [0, 0, -bat], musloI: [q4 ? -c : c, 0, 0], musloD: [q4 ? -c * 0.8 : -c, 0, 0], cola1: [0.05 * r, 0.16 * Math.sin(vive * 1.6), 0], cola2: [0, 0.18 * Math.sin(vive * 1.6 - 0.7), 0], cola3: [0, 0.2 * Math.sin(vive * 1.6 - 1.4), 0], mandibula: [0.03 + 0.03 * r, 0, 0] }
     // Cada hueso va hacia su gesto como un muelle: arranca, se pasa un poco y se asienta.
     const w = this.rapidez * 1.35, n = Math.max(1, Math.ceil(dt / 14)), h = dt / 1000 / n
     for (const b in this.huesos) {
       const a = (this.actual[b] ||= [0, 0, 0, 0, 0, 0]), o = g[b] || CERO, i = idle[b] || CERO, m = this.muelles[b], pata = q4 && /^(ante)?brazo|^muslo/.test(b), ala = alas && /brazo/.test(b), kx = pata ? 0.55 : ala ? 0.15 : q4 && b === 'torso' ? 0.6 : 1, kz = pata ? 0.2 : 1
       const O = [o[0] * kx, ala ? 0 : o[1], o[2] * kz]
       for (let e = 0; e < 3; e++) { for (let j = 0; j < n; j++) { a[e + 3] += (w * w * (O[e] - a[e]) - 1.3 * w * a[e + 3]) * h; a[e] += a[e + 3] * h } }
-      const y = b[0] === 'm' && b[1] < 'a' ? 0.05 * Math.sin(vive * 1.9 + b.charCodeAt(1) * 1.7) * vivo : 0
+      const y = !propia && b[0] === 'm' && b[1] < 'a' ? 0.05 * Math.sin(vive * 1.9 + b.charCodeAt(1) * 1.7) * vivo : 0
       this.huesos[b].rotation.set(a[0] + i[0] * vivo + (m ? m[0] : 0) + y - (b === 'cabeza' && this.pos[0] === 'r' && this.f.num !== 303 ? (this.m.alzaCara || 0) * vivo : 0), a[1] + i[1] * vivo + (m ? m[1] : 0), a[2] + i[2] * vivo + (m ? m[2] : 0) + y)
+      if (propia?.q[b]) this.huesos[b].quaternion.premultiply(propia.q[b])
     }
     if (this.dibujo) {
-      const F = this.fis, e = 1 + F.s + 0.012 * r * vivo; this.dibujo.position.y = (this.cartel ? this.talla * 0.575 : 0) + this.flota * (1 + 0.18 * Math.sin(s * 1.7)) + (vuela ? -bat * 0.12 : 0)
-      if (!this.cartel) { const x = this.talla * (1 - F.s * 0.5 - 0.005 * r * vivo); this.dibujo.scale.set(x * (this.caras ? this.gira2d() : 1), this.talla * e, x); this.dibujo.rotation.x = F.x; this.dibujo.rotation.z = (this.tumba || 0) + F.z + (this.flota ? 0.04 * l : 0.012 * l) * vivo }
+      const F = this.fis, e = 1 + F.s + (propia ? 0 : 0.012 * r * vivo); this.dibujo.position.y = (this.cartel ? this.talla * 0.575 : 0) + this.flota * (1 + 0.18 * Math.sin(s * 1.7)) + (vuela ? -bat * 0.12 : 0)
+      if (!this.cartel) { const x = this.talla * (1 - F.s * 0.5 - 0.005 * r * vivo); this.dibujo.scale.set(x * (this.caras ? this.gira2d() : 1), this.talla * e, x); this.dibujo.rotation.x = F.x; this.dibujo.rotation.z = (this.tumba || 0) + F.z + (propia ? 0 : this.flota ? 0.04 * l : 0.012 * l) * vivo }
       else this.dibujo.scale.set(this.talla * 1.15 * (1 - F.s * 0.5), this.talla * 1.15 * e, 1)
     }
     if (this.cartel) this.cartel.rotation.y = this.m.camara.rotation.y - this.grupo.rotation.y
