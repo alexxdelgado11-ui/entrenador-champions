@@ -21,41 +21,41 @@
 window.NOVEDADES = {
 
  /* 1. FECHA Y REGULACIÓN. Cambia la fecha cada vez que actualices. */
- actualizado: "2026-12-25",
+ actualizado: "2026-12-26",
  regulacion: "M-D",
 
  /* 2. LOS MÁS USADOS. De más a menos: ["Pokémon", % de equipos que lo llevan, % de victorias] */
  masUsados: {
-  fecha: "2026-12-24",
-  muestra: 100702, /* cuántos equipos se han contado */
+  fecha: "2026-12-26",
+  muestra: null, /* Agent Rotom no publica el total contado en esta pagina */
   fuente: "Agent Rotom",
   enlace: "https://agentrotom.com/pokemon",
   lista: [
-   ["Rillaboom", 58.3, null],
-   ["Sneasler", 51.3, null],
-   ["Basculegion", 38.5, null],
-   ["Incineroar", 33.8, null],
-   ["Salamence", 28.9, null],
-   ["Floette-Eternal", 28.4, null],
-   ["Heatran", 22.8, null],
-   ["Raichu", 19.1, null],
-   ["Kingambit", 18.4, null],
-   ["Whimsicott", 17.6, null],
-   ["Garchomp", 17.2, null],
-   ["Primarina", 16.6, null],
-   ["Charizard", 14.6, null],
-   ["Regidrago", 14.4, null],
-   ["Staraptor", 14.2, null],
-   ["Froslass", 13.9, null],
-   ["Farigiraf", 13.2, null],
-   ["Gholdengo", 12.6, null],
-   ["Regieleki", 11.3, null],
-   ["Archaludon", 8.6, null],
-   ["Indeedee-F", 8.3, null],
+   ["Rillaboom", 55.5, null],
+   ["Sneasler", 52.8, null],
+   ["Basculegion", 40.2, null],
+   ["Incineroar", 32.4, null],
+   ["Salamence", 29.4, null],
+   ["Floette-Eternal", 27.3, null],
+   ["Kingambit", 22.4, null],
+   ["Heatran", 20.5, null],
+   ["Raichu", 19.2, null],
+   ["Garchomp", 16.8, null],
+   ["Whimsicott", 16.4, null],
+   ["Primarina", 14.9, null],
+   ["Staraptor", 14.7, null],
+   ["Charizard", 14.7, null],
+   ["Farigiraf", 13.9, null],
+   ["Regidrago", 13.5, null],
+   ["Froslass", 13.0, null],
+   ["Gholdengo", 12.4, null],
+   ["Regieleki", 9.9, null],
+   ["Indeedee-F", 9.6, null],
+   ["Archaludon", 8.8, null],
    ["Pelipper", 7.2, null],
-   ["Sylveon", 6.6, null],
-   ["Tyranitar", 5.8, null],
-   ["Metagross", 5.5, null]
+   ["Sylveon", 6.5, null],
+   ["Tyranitar", 6.3, null],
+   ["Excadrill", 5.8, null]
   ]
  },
 
@@ -80,11 +80,10 @@ window.NOVEDADES = {
        pokemon: los que más destacan allí, por ejemplo ["Rillaboom", "Sneasler"].
        Con el resumen vacío, el país sale como «pendiente». */
  paises: [
-  { pais: "Japón", resumen: "En Japón mandan Rillaboom, Sneasler y Heatran, con Whimsicott y Primarina detrás según el uso del 23 de diciembre. Gotou fue sexto en el GLORY OF CHAMPIONS 4 y el 29 se juega el torneo SAVOGE.", resumen_en: "In Japan Rillaboom, Sneasler and Heatran lead, with Whimsicott and Primarina behind in the 23 December usage. Gotou was sixth at GLORY OF CHAMPIONS 4 and the SAVOGE event runs on the 29th.", pokemon: ["Rillaboom", "Sneasler", "Heatran", "Whimsicott", "Primarina"], fecha: "2026-12-23", fuente: "pokechamp", enlace: "https://pokechamp.elggum.com/parties/usage/" },
+  { pais: "Japón", resumen: "En Japón mandan Rillaboom, Sneasler, Heatran y Whimsicott según el informe de meta del 25 de diciembre, con Incineroar subiendo al octavo puesto. El 29 se juega el torneo SAVOGE y un equipo japonés llegó al rango 4 de Master Ball con Mega Metagross y Mega Charizard.", resumen_en: "In Japan Rillaboom, Sneasler, Heatran and Whimsicott lead in the 25 December meta report, with Incineroar up to eighth. The SAVOGE event runs on the 29th and a Japanese team reached Master Ball rank 4 with Mega Metagross and Mega Charizard.", pokemon: ["Rillaboom", "Sneasler", "Heatran", "Whimsicott", "Incineroar"], fecha: "2026-12-25", fuente: "note.com", enlace: "https://note.com/doublemetaobs/n/n0374af237b43" },
   { pais: "Estados Unidos", resumen: "Estados Unidos ganó los dos torneos grandes del 22 de diciembre: Venumm el Beaniest Battle 9, de 86 jugadores, con Mega Charizard y Mega Metagross, y AlexIannoneVGC el Neme Weekly 79 con Tyranitar y Mega Latias.", resumen_en: "The United States won both big 22 December events: Venumm took the 86-player Beaniest Battle 9 with Mega Charizard and Mega Metagross, and AlexIannoneVGC won Neme Weekly 79 with Tyranitar and Mega Latias.", pokemon: ["Charizard", "Metagross", "Regidrago", "Tyranitar", "Latias"], fecha: "2026-12-22", fuente: "Limitless", enlace: "https://play.limitlesstcg.com/tournament/6b22d8e2d3a8bbad6366b340/standings" },
   { pais: "Brasil", resumen: "Brasil ganó el RookideeVGC Qualifier del 21 de diciembre: Kaique Amorim quedó primero entre 67 jugadores con Regirock que se sube la Defensa y pega con Plancha Corporal tras el campo de hierba de Rillaboom, y LpZ fue cuarto.", resumen_en: "Brazil won the 21 December RookideeVGC Qualifier: Kaique Amorim finished first of 67 players with Regirock boosting its Defense and hitting with Body Press behind Rillaboom's Grassy Terrain, and LpZ came fourth.", pokemon: ["Regirock", "Rillaboom", "Raichu", "Floette-Eternal", "Basculegion"], fecha: "2026-12-21", fuente: "crob.at", enlace: "https://crob.at/tournaments/rookideevgc-qualifier-prize-shiny-incineroar-b351590c" },
-  { pais: "España", resumen: "En España ya está en marcha el Desafío Global III, desde hoy 25 de diciembre a las 03:00 hasta el 28: dobles M-D y Sneasler de regalo por terminar 3 combates. La final ESM de Madrid tiene campeón oficial, Alex Soto (LenVGC), pero su equipo y el top 8 siguen sin publicar.", resumen_en: "In Spain Global Challenge III is now live, from today 25 December at 03:00 until the 28th: M-D doubles and a free Sneasler for finishing 3 battles. The ESM Madrid final has an official champion, Alex Soto (LenVGC), but his team and the top 8 are still unpublished.", pokemon: ["Sneasler", "Rillaboom", "Heatran", "Whimsicott", "Primarina"], fecha: "2026-12-25", fuente: "Pokémon España", enlace: "https://www.pokemon.com/es/noticias/compite-en-el-torneo-en-linea-desafio-global-iii-de-2027" },
-  { pais: "Italia", resumen: "Italia metió a Lait segundo en el Alpensee Tour 89 del 23 de diciembre, entre 118 jugadores, con Mega Charizard Y y Dragapult, un día después de que AndreVGC ganara el UmbreNews 45 con arena.", resumen_en: "Italy placed Lait second at Alpensee Tour 89 on 23 December, among 118 players, with Mega Charizard Y and Dragapult, a day after AndreVGC won UmbreNews 45 with sand.", pokemon: ["Charizard", "Dragapult", "Sneasler", "Basculegion", "Kingambit"], fecha: "2026-12-23", fuente: "crob.at", enlace: "https://crob.at/es/tournaments/alpensee-tour-reg-m-d-89-c94ce8cc" },
+    { pais: "Italia", resumen: "Italia metió a Lait segundo en el Alpensee Tour 89 del 23 de diciembre, entre 118 jugadores, con Mega Charizard Y y Dragapult, un día después de que AndreVGC ganara el UmbreNews 45 con arena.", resumen_en: "Italy placed Lait second at Alpensee Tour 89 on 23 December, among 118 players, with Mega Charizard Y and Dragapult, a day after AndreVGC won UmbreNews 45 with sand.", pokemon: ["Charizard", "Dragapult", "Sneasler", "Basculegion", "Kingambit"], fecha: "2026-12-23", fuente: "crob.at", enlace: "https://crob.at/es/tournaments/alpensee-tour-reg-m-d-89-c94ce8cc" },
   { pais: "Francia", resumen: "Francia ganó el GLORY OF CHAMPIONS 4 del 23 de diciembre con Redsilver, y el 24 apareció un equipo raro francés con ID para copiar: Mega Hawlucha pasa Sin Guardia a Cryogonal para que Frío Polar no falle. Su Champions Collective vuelve el 28.", resumen_en: "France won GLORY OF CHAMPIONS 4 on 23 December with Redsilver, and on the 24th a quirky French team with a copy ID appeared: Mega Hawlucha passes No Guard to Cryogonal so Sheer Cold never misses. Its Champions Collective returns on the 28th.", pokemon: ["Gengar", "Hawlucha", "Cryogonal", "Heatran", "Whimsicott"], fecha: "2026-12-24", fuente: "Coup Critique", enlace: "https://www.coupcritique.fr/entity/teams/8935" },
   { pais: "Alemania", resumen: "Alemania ganó el HeroicTitan del 23 de diciembre con KST KAMPFI y su Mega Floette, y Amethyst_sys fue tercero en el UmbreNews 45 con Mega Camerupt y Zoroark. El Alpensee Tour 89 se juega hoy, 23 de diciembre.", resumen_en: "Germany won the 23 December HeroicTitan event with KST KAMPFI and Mega Floette, and Amethyst_sys was third at UmbreNews 45 with Mega Camerupt and Zoroark. Alpensee Tour 89 runs today, 23 December.", pokemon: ["Floette-Eternal", "Camerupt", "Sneasler", "Sinistcha", "Kingambit"], fecha: "2026-12-23", fuente: "Limitless", enlace: "https://play.limitlesstcg.com/tournament/6b2887b2d5f70d6bd1a1d86d/standings" },
     { pais: "Reino Unido", resumen: "Reino Unido metió a leafbeef octavo en el RookideeVGC Qualifier del 21 de diciembre, con Mega Lucario Z y Mega Salamence. Su semanal de Londres lo ganó IbrahimM el 17 con Regidrago y Mega Metagross en campo psíquico.", resumen_en: "The United Kingdom placed leafbeef eighth at the 21 December RookideeVGC Qualifier with Mega Lucario Z and Mega Salamence. IbrahimM won its London weekly on the 17th with Regidrago and Mega Metagross in Psychic Terrain.", pokemon: ["Lucario", "Salamence", "Kingambit", "Basculegion", "Rillaboom"], fecha: "2026-12-21", fuente: "crob.at", enlace: "https://crob.at/tournaments/rookideevgc-qualifier-prize-shiny-incineroar-b351590c" },
@@ -179,11 +178,16 @@ window.NOVEDADES = {
 {"nombre":"BellyDrumBeasts (Kick)","enlace":"https://kick.com/bellydrumbeasts","pais":""},
 {"nombre":"MichaelderBeste","enlace":"https://www.youtube.com/@michaelderbeste2","pais":""},
   { nombre: "parkervgc (Twitch)", enlace: "https://www.twitch.tv/parkervgc", pais: "" },
-  { nombre: "Rai", enlace: "https://www.twitch.tv/raiisbae", pais: "" }
+  { nombre: "Rai", enlace: "https://www.twitch.tv/raiisbae", pais: "" },
+  { nombre: "hidaka_rei", enlace: "https://www.youtube.com/@hidaka_rei", pais: "Japón" },
+  { nombre: "White 壞特", enlace: "https://www.youtube.com/@white2000", pais: "" },
+  { nombre: "pikachulebron", enlace: "https://www.youtube.com/@pikachulebron", pais: "" }
  ],
 
  /* 6. VÍDEOS. En «canal» pon el nombre igual que en la lista de canales. La portada los va rotando. */
  videos: [
+{"titulo": "Racha de 9 victorias en Master Ball con el monstruo de hielo antiguo", "canal": "hidaka_rei", "enlace": "https://www.youtube.com/watch?v=lvxo1hGINMQ", "fecha": "2026-12-25", "idioma": "japonés"},
+{"titulo": "Desafío Global III en dobles M-D, en directo", "canal": "White 壞特", "enlace": "https://www.youtube.com/watch?v=bU3jdj5LfCQ", "fecha": "2026-12-25", "idioma": "chino"},
 {"titulo": "Estrategia rota en dobles con Mega Staraptor y Mega Delphox", "canal": "TM05", "enlace": "https://www.youtube.com/watch?v=AjxVgbCX1Jo", "fecha": "2026-12-24", "idioma": "español"},
 {"titulo": "Mega Falinks llega al top 700 del ranked copiando No Retreat", "canal": "Rai", "enlace": "https://www.youtube.com/watch?v=Z747-yDASso", "fecha": "2026-12-24", "idioma": "inglés"},
 {"titulo":"Mega Scovillain y Gyarados, infravalorados en Champions","canal":"PokeAlexVGC","enlace":"https://www.youtube.com/watch?v=IS6vKkFPrhs","fecha":"2026-12-22","idioma":"español"},
@@ -272,12 +276,11 @@ window.NOVEDADES = {
        tipo: "online", "presencial" u "oficial".   fecha: en hora UTC, acabada en Z.
        inscripcion: "abierta", "pronto", "agotado" o "clasif" (solo clasificados).
        abre: cuándo se abre la inscripción, si aún no está abierta. */
- torneosRevisado: "2026-12-25",
+ torneosRevisado: "2026-12-26",
  torneosFuentes: [["ESM Pokémon (Madrid)", "https://esm.victoryroad.pro/"], ["Limitless", "https://play.limitlesstcg.com/tournaments/upcoming?game=VGC"], ["Victory Road", "https://victoryroad.pro/2027-season-calendar/"], ["RK9", "https://www.rk9.gg/tournaments"]],
  torneos: [
 {"nombre": "Alpensee Tour (Reg M-D) #90", "organiza": "Alpensee eSports e.V.", "fecha": "2026-12-30T18:00:00.000Z", "tipo": "online", "pais": "Internacional", "inscripcion": "abierta", "enlace": "https://play.limitlesstcg.com/tournament/6afff41de0b5cca158bb96d2/details"},
 {"nombre": "SAVOGE Pokémon Champions: torneo del 29 de diciembre", "organiza": "SAVOGE", "fecha": "2026-12-29T09:00:00.000Z", "tipo": "online", "pais": "Japón", "inscripcion": "pronto", "enlace": "https://home.kingsoft.jp/news/ent/nijimen/691415.html"},
-{"nombre":"Off Meta Fight Club #16","organiza":"DevinTLegend","fecha":"2026-12-24T01:00:00.000Z","tipo":"online","pais":"Internacional","inscripcion":"abierta","apuntados":26,"regulacion":"M-D","enlace":"https://play.limitlesstcg.com/tournament/6b2868dd688eccc4e903e960/details"},
 {"nombre":"Friday Fight Night 87! $50 Prize & Team Report M-D","organiza":"Team Rainbow Gaming","fecha":"2026-12-25T17:00:00.000Z","tipo":"online","pais":"Internacional","inscripcion":"abierta","apuntados":57,"regulacion":"M-D","enlace":"https://play.limitlesstcg.com/tournament/6b2622ded5f70d6bd1a1c064/details"},
 {"nombre":"Champions Collective #23","organiza":"Champions Collective FR","fecha":"2026-12-28T17:30:00.000Z","tipo":"online","pais":"Internacional","inscripcion":"abierta","apuntados":5,"regulacion":"M-D","enlace":"https://play.limitlesstcg.com/tournament/6b180e8910f9412be58b89a1/details"},
 {"nombre":"Amyverse VGC Champions Arena #25","organiza":"The Amyverse","fecha":"2026-12-28T19:00:00.000Z","tipo":"online","pais":"Internacional","inscripcion":"abierta","apuntados":3,"regulacion":"M-D","enlace":"https://play.limitlesstcg.com/tournament/6b29f478ef9304f9b97ab41c/details"},
@@ -348,6 +351,7 @@ window.NOVEDADES = {
 
  /* 8. NOTICIAS, la más nueva arriba. Resume con tus palabras y enlaza la fuente. */
  noticias: [
+{"fecha": "2026-12-26", "pais": "Internacional", "titulo": "Resultados del 25: Altkyle gana el Friday Fight Night 87 y Abnaa el Indigo League 12", "titulo_en": "25 December results: Altkyle wins Friday Fight Night 87 and Abnaa the Indigo League 12", "texto": "Ni en Navidad paró el meta: Altkyle ganó el Friday Fight Night 87 de 176 jugadores y Abnaa el VGC Indigo League 12 con doble mega Salamence y Froslass. Sus equipos y los del top ya están en Copiar. El Desafío Global III sigue hasta el 28 a las 02:59 hora de España.", "texto_en": "The meta did not stop for Christmas: Altkyle won the 176-player Friday Fight Night 87 and Abnaa the VGC Indigo League 12 with double Mega Salamence and Froslass. Their teams and the top cuts are already in Copy. Global Challenge III runs until the 28th at 02:59 Spanish time.", "fuente": "Limitless", "enlace": "https://play.limitlesstcg.com/tournament/6b2622ded5f70d6bd1a1c064/standings"},
 {"fecha": "2026-12-25", "pais": "Internacional", "titulo": "Ya está en marcha el Desafío Global III: Sneasler por 3 combates", "titulo_en": "Global Challenge III is live: free Sneasler for 3 battles", "texto": "Empezó hoy 25 de diciembre a las 03:00 hora de España y termina el 28 a las 02:59. Dobles en Regulación M-D: termina al menos 3 combates y te llevas un Sneasler de regalo. Sin torneos nuevos el 24 por Navidad; los próximos semanales vuelven el 26-28.", "texto_en": "It started today 25 December at 03:00 Spanish time and ends on the 28th at 02:59. Regulation M-D doubles: finish at least 3 battles to get a free Sneasler. No new tournaments on the 24th for Christmas; weeklies return on 26-28.", "fuente": "Pokémon España", "enlace": "https://www.pokemon.com/es/noticias/compite-en-el-torneo-en-linea-desafio-global-iii-de-2027"},
 {"fecha": "2026-12-24", "pais": "Internacional", "titulo": "Mañana empieza el Desafío Global III: Sneasler de regalo por 3 combates", "titulo_en": "Global Challenge III starts tomorrow: free Sneasler for 3 battles", "texto": "Los combates del Desafío Global III van del 25 de diciembre a las 03:00 al 28 a las 02:59, hora de España, en dobles Regulación M-D. Termina al menos 3 combates, ganes o pierdas, y te llevas un Sneasler. Todavía puedes apuntarte con el torneo empezado.", "texto_en": "Global Challenge III battles run from 25 December 02:00 UTC to 28 December 01:59 UTC, in Regulation M-D doubles. Finish at least 3 battles, win or lose, to get a Sneasler. You can still sign up after it starts.", "fuente": "Pokémon", "enlace": "https://www.pokemon.com/es/noticias/compite-en-el-torneo-en-linea-desafio-global-iii-de-2027"},
 {"fecha": "2026-12-23", "pais": "Internacional", "titulo": "Resultados del 23: IdoLazer, Redsilver y mir_merchant ganan sus torneos", "titulo_en": "23 December results: IdoLazer, Redsilver and mir_merchant win their events", "texto": "IdoLazer ganó invicto el Alpensee Tour 89, de 118 jugadores, con Mega Charizard Y y Mega Floette. Redsilver, de Francia, ganó también sin perder el GLORY OF CHAMPIONS 4, de 97, con Mega Gengar e Hippowdon. Y mir_merchant se llevó el Sitrus Series 88 con Regieleki y Mega Salamence.", "texto_en": "IdoLazer won the 118-player Alpensee Tour 89 undefeated with Mega Charizard Y and Mega Floette. France's Redsilver also went undefeated to win the 97-player GLORY OF CHAMPIONS 4 with Mega Gengar and Hippowdon. And mir_merchant took Sitrus Series 88 with Regieleki and Mega Salamence.", "fuente": "crob.at", "enlace": "https://crob.at/es/tournaments/alpensee-tour-reg-m-d-89-c94ce8cc"},
