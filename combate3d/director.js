@@ -42,8 +42,8 @@ export class Combate {
         let dado = false
         const golpe = () => { if (dado) return; dado = true; this.hud.pega([...Object.keys(p.a), ...(p.falla || [])]); Object.entries(p.a).forEach(([x, v]) => this.pon(x, v)) }
         await this.ve('mirada', p.pos); await r.espera(380)
-        if (!Object.keys(p.a).length && !p.falla?.length) await this.ve('aura', p.pos, p.tipo)
-        else await this.ve('ataca', p.pos, Object.keys(p.a), { tipo: p.tipo, contacto: p.contacto, falla: p.falla || [] }, golpe)
+        if (!Object.keys(p.a).length && !p.falla?.length) await this.ve('aura', p.pos, p.tipo, p.id)
+        else await this.ve('ataca', p.pos, Object.keys(p.a), { tipo: p.tipo, contacto: p.contacto, id: p.id, falla: p.falla || [] }, golpe)
         golpe() // aunque el dibujo falle, la vida baja
         this.hud.activo(null); this.hud.sinAnuncio()
         return p.luego ? this.texto(p.luego, 1000) : r.espera(320)

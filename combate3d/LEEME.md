@@ -10,7 +10,9 @@
 | reloj.js | Pausa, velocidad y saltar. |
 | director.js | Lectura de los turnos de ejemplo. |
 | hud.js, combate.css | Barras, textos y mandos. |
-| escena3d.js | Lo común del 3D: Pokémon, gestos compartidos y efectos por tipo. |
+| escena3d.js | Lo común del 3D: Pokémon con su física (inercia, peso, rebote) y órdenes del combate. |
+| ataques.js | A qué estilo va cada movimiento y los gestos de cada estilo. |
+| efectos.js | Partículas, rayos, marcas de golpe, picos y lo que deja cada tipo. Todo dibujado por código. |
 | movil.js, movil.css | Solo móvil: campo de hierba. |
 | pc.js, pc.css | Solo ordenador: los dos coliseos, las cámaras y los marcos. |
 | pc-entrenadores.js | Solo ordenador: los dos entrenadores, con el aspecto del avatar del perfil (lista ASPECTO). Quien no está sale como silueta con su nombre. |
@@ -25,5 +27,6 @@ Reglas:
 
 - El móvil no importa `pc.*` ni el ordenador `movil.*`.
 - La escena nunca decide el resultado: la vida sale de `turnos.js`. Si falla un dibujo, el combate sigue.
+- Ninguno en T: el preparador baja los brazos, quita piezas sueltas y pone un esqueleto sencillo a los que vienen sin huesos (lista FORMA). Los retoques a mano van en RETOQUES.
 - Un Pokémon sin modelo sale con su imagen. No se inventan modelos.
 - Los modelos son de Nintendo, Creatures y GAME FREAK. La licencia que ponga quien los subió no cambia eso.

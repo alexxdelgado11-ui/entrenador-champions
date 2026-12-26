@@ -4,6 +4,7 @@
 import { pide, recorta } from './guardado.js'
 import { Reloj } from './reloj.js'
 import { lim } from './escena3d.js'
+import { CONTACTO, estilo } from './ataques.js'
 
 const BASE = new URL('.', import.meta.url).href, PUESTOS = ['p0', 'p1', 'r0', 'r1'], CLAVE = 'ec-3d-calidad-auto'
 const PC = !matchMedia('(max-width:759px),(pointer:coarse) and (hover:none) and (max-height:560px)').matches, LIMITE = (PC ? 80 : 40) * 1048576
@@ -69,7 +70,7 @@ export async function crear(op) {
   const pr = new T.Vector3()
   function coloca(el) {
     const a = actor(el); if (!a) return
-    const y = a.talla * (a.f.largo ? 0.6 : 1), P = (h) => { pr.set(a.grupo.position.x, a.grupo.position.y + h, a.grupo.position.z).project(m.camara); return [((pr.x + 1) / 2) * m.w, ((1 - pr.y) / 2) * m.h, pr.z < 1] }
+    const y = a.alto, P = (h) => { pr.set(a.grupo.position.x, a.grupo.position.y + h, a.grupo.position.z).project(m.camara); return [((pr.x + 1) / 2) * m.w, ((1 - pr.y) / 2) * m.h, pr.z < 1] }
     const [x, y0, delante] = P(0), [, y1] = P(y + a.flota); if (!delante) return
     const h = lim(Math.abs(y0 - y1), 24, m.h * 1.2), w = h * (a.f.largo ? 1.3 : 0.8)
     el._caja = { w, h, flota: 0, x, y: y0, cx: x, cy: y0 - h / 2 }; el.style.left = x + 'px'; el.style.top = y0 + 'px'
@@ -132,14 +133,14 @@ export async function crear(op) {
     efectos(v) { vel = v; return X },
     sinCine,
     // Del atacante a sus objetivos. Se cumple en el momento del golpe y devuelve lo que falta de animación (ms).
-    async ataca(el, destinos, { tipo, clase }, corto) {
+    async ataca(el, destinos, { tipo, clase, id }, corto) {
       const a = actor(el); if (!a) return 0
       await vuelta
-      const obj = destinos.map((d) => d.dataset.pos).filter((p) => m?.actores[p]); X.contacto = clase === 'físico'
+      const obj = destinos.map((d) => d.dataset.pos).filter((p) => m?.actores[p]); X.contacto = m && CONTACTO.has(estilo(id, tipo, clase))
       if (!m) return 0
-      if (clase === 'estado' || !obj.length) { a.haz('especial', 12); m.chispas.rocia(tipo, a.centro(0.5), { n: 12, radio: 1.4 }); for (const p of obj) if (p !== el.dataset.pos) m.chispas.rocia(tipo, m.actores[p].centro(0.6), { n: 10, radio: 1.2 }); await reloj.espera(420); a.haz('quieto', 6); m?.plano('general'); return 0 }
-      if (corto) { a.haz('golpe', 28); await reloj.espera(170); a.haz('quieto', 9); return 0 }
-      return new Promise((ok) => { vuelta = sigue(m.ataca(el.dataset.pos, obj, { tipo, contacto: clase === 'físico', seco: true }, () => ok(620))).then(() => ok(0)) })
+      if (clase === 'estado' || !obj.length) { await m.apoyo(el.dataset.pos, obj, { tipo, id }); return 0 }
+      if (corto) { m.golpeado = { marca: X.contacto ? 'puno' : '', t: reloj.ahora }; a.haz('garra1', 28); await reloj.espera(170); a.haz('quieto', 9); return 0 }
+      return new Promise((ok) => { vuelta = sigue(m.ataca(el.dataset.pos, obj, { tipo, clase, id, seco: true }, () => ok(620))).then(() => ok(0)) })
     },
     // Saltar el turno: todo termina de golpe y cada uno en su sitio.
     salta() { if (reloj) reloj.salta = true },

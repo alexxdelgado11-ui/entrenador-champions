@@ -2833,9 +2833,10 @@ const VistaArena = (() => {
       if (!a || quieto()) return espera(quieto() ? 0 : 200)
       const destinos = blancos.map(([l, k]) => sitio(l, k)).filter((el) => el && el !== a)
       if (en3(esc)) {
-        sobra = (await Promise.race([D3.ataca(a, destinos, { tipo, clase }, corto), espera(5000)])) || 0
+        sobra = (await Promise.race([D3.ataca(a, destinos, { tipo, clase, id: idMov(mov) }, corto), espera(5000)])) || 0
         return
       }
+      if ([a, ...destinos].some((el) => !el._caja)) return espera(corto ? 160 : 380) // la escena ha cambiado a mitad de turno: no hay dónde dibujar
       const nombre = AnimArena.listo() && AnimArena.elegir(idMov(mov), tipo, clase)
       const t = nombre && animacion(nombre, a, destinos)
       const ofensivo = clase !== 'estado'

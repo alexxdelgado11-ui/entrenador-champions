@@ -35,7 +35,7 @@ export function guion(p, { P, D, tipo, mega }) {
         for (const [x, , queda] of e.d || []) { const q = pos(x); if (q && q !== donde) { a[q] = Math.max(0, Math.min(100, Math.round(queda))); vida.set(x, a[q]) } }
         for (const x of [].concat(e.x || []).flat()) { const q = typeof x === 'number' ? pos(x) : null; if (q && !(q in a)) falla.push(q) }
         const que = m?.e || 'un movimiento que no se leyó'
-        pasos.push({ k: 'usa', pos: donde, mov: que, tipo: m ? tipo(m.t) : 'Normal', contacto: m?.c === 'P', a, falla, t: `${nombre(w)} usa ${que}.`, luego: e.f ? 'Pero falla.' : e.c ? '¡Golpe crítico!' : '' })
+        pasos.push({ k: 'usa', pos: donde, mov: que, id: e.k, tipo: m ? tipo(m.t) : 'Normal', contacto: m?.c === 'P', a, falla, t: `${nombre(w)} usa ${que}.`, luego: e.f ? 'Pero falla.' : e.c ? '¡Golpe crítico!' : '' })
       } else if (e.q === 'k') { if (donde) { vida.set(w, 0); campo[ln(w)][+donde[1]] = null; pasos.push({ k: 'cae', pos: donde, t: `${nombre(w)} se debilita.` }) } }
       else if (e.q === 'h') { if (donde && Number.isFinite(+e.a)) { const a = Math.max(0, Math.min(100, Math.round(e.a))); if (a === ps(w)) continue; const baja = a < ps(w); vida.set(w, a); pasos.push({ k: 'vida', pos: { [donde]: a }, herido: baja, t: `${nombre(w)} ${baja ? 'pierde' : 'recupera'} vida.` }) } }
       else if (e.q === 'g') { const f = donde && mega(reg(w).s, reg(w).i)?.n; if (f && !megas.has(w)) { megas.add(w); pasos.push({ k: 'mega', pos: donde, mon: pon(w), t: `¡${nombre(w)} megaevoluciona!` }) } }

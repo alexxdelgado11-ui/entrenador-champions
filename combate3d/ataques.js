@@ -1,0 +1,83 @@
+// Qué hace el cuerpo en cada movimiento. No hay una animación por movimiento: cada uno cae en un estilo, y el estilo se adapta a los huesos que tenga cada Pokémon.
+// Los identificadores son los del motor (combates/juego.json). Lo que no esté aquí se decide por clase y tipo.
+const LISTA = {
+  // Con contacto
+  garra: 'dragonclaw shadowclaw crushclaw slash xscissor crosspoison nightslash leafblade razorshell stoneaxe sacredsword ceaselessedge bitterblade kowtowcleave solarblade aerialace direclaw throatchop knockoff thief covet assurance lashout payback crosschop brickbreak fakeout populationbomb woodhammer crabhammer gigatonhammer',
+  puno: 'firepunch focuspunch thunderpunch icepunch drainpunch meteormash bulletpunch dynamicpunch shadowpunch hammerarm headlongrush machpunch icehammer jetpunch ragefist poisonjab closecombat counter upperhand suckerpunch superpower hardpress comeuppance doubleshock reversal beatup',
+  patada: 'megakick blazekick highjumpkick lowkick lowsweep axekick tropkick tripleaxel stompingtantrum highhorsepower aquastep trailblaze',
+  mordisco: 'bite crunch firefang icefang poisonfang psychicfangs thunderfang jawlock bugbite leechlife superfang snaptrap fellstinger pluck',
+  cola: 'irontail aquatail dragontail tailslap breakingswipe brutalswing firelash skittersmack',
+  salto: 'bodyslam bodypress fly bounce dig dive heavyslam heatcrash pounce flyingpress steelroller supercellslam seismictoss stormthrow circlethrow acrobatics playrough phantomforce lunge avalanche',
+  giro: 'rapidspin gyroball icespinner mortalspin darkestlariat drillrun flipturn drillpeck',
+  // Sin contacto, contra alguien
+  latigo: 'powerwhip wrap bind grassknot infestation octolock',
+  rayo: 'hyperbeam solarbeam icebeam flashcannon steelbeam meteorbeam chargebeam thunderbolt electroshot twinbeam zapcannon triattack lusterpurge freezedry lightofruin dragonenergy voltswitch spiritshackle gigadrain drainingkiss',
+  chorro: 'flamethrower fireblast firespin overheat inferno blastburn hydropump hydrocannon scald waterspout snipeshot chillingwater mudshot mudslap acidspray belch burnup torchsong mysticalfire frostbreath armorcannon matchagotcha appleacid fierydance clearsmog spitup',
+  proyectil: 'pyroball energyball sludgebomb weatherball focusblast pollenpuff electroball shadowball mistball syrupbomb aurasphere moonblast gunkshot seedbomb rockwrecker beakblast fling futuresight luminacrash ficklebeam gravapple flowertrick orderup finalgambit',
+  rafaga: 'triplearrows bulletseed rockblast pinmissile iceshard iciclespear scaleshot powergem watershuriken venoshock barbbarrage dragondarts smackdown bonerush makeitrain ancientpower aurawheel shellsidearm feint leafstorm petaldance saltcure',
+  tajo: 'psychocut aquacutter aircutter airslash vacuumwave',
+  cielo: 'rockslide rocktomb iciclecrash dracometeor thunder mountaingale meteorassault skyattack thundercage',
+  suelo: 'earthquake bulldoze stoneedge earthpower fissure sandtomb muddywater surf scorchingsands eruption lavaplume frenzyplant drumbeating magmastorm whirlpool sludgewave',
+  viento: 'heatwave hurricane blizzard icywind petalblizzard electroweb burningjealousy sheercold',
+  estallido: 'explosion selfdestruct mistyexplosion discharge dazzlinggleam paraboliccharge risingvoltage nightdaze ragingfury expandingforce metalburst mirrorcoat',
+  sonido: 'round snore bugbuzz uproar snarl alluringvoice psychicnoise hypervoice eeriespell boomburst sparklingaria clangingscales overdrive strugglebug terrainpulse dragonpulse darkpulse waterpulse',
+  mente: 'psychic psyshock storedpower extrasensory hex nightshade infernalparade lastrespects poltergeist bittermalice',
+  // De apoyo
+  escudo: 'protect detect endure spikyshield kingsshield banefulbunker wideguard quickguard substitute lightscreen reflect auroraveil safeguard',
+  sube: 'shellsmash conversion2 magnetrise shedtail lockon amnesia growth swordsdance bellydrum irondefense agility focusenergy stockpile charge nastyplot calmmind cosmicpower bulkup rockpolish minimize acidarmor cottonguard shiftgear noretreat clangoroussoul coil tidyup doubleteam howl coaching helpinghand dragoncheer aromaticmist acupressure decorate stuffcheeks ragepowder followme destinybond powertrick conversion',
+  baile: 'dragondance quiverdance teeterdance featherdance raindance batonpass encore',
+  cura: 'ingrain rest synthesis roost aquaring swallow wish healingwish moonlight morningsun recover slackoff shelter recycle revivalblessing healpulse lifedew milkdrink healbell strengthsap painsplit',
+  campo: 'grassyterrain sunnyday sandstorm haze electricterrain magicroom psychicterrain gravity mistyterrain wonderroom snowscape trickroom chillyreception fairylock courtchange tailwind toxicspikes stealthrock spikes stickyweb magneticflux defog perishsong teatime corrosivegas',
+  polvo: 'leechseed poisonpowder sleeppowder toxic stunspore willowisp magicpowder sweetscent cottonspore stringshot toxicthread soak worryseed yawn thunderwave confuseray',
+}
+const DE = new Map(Object.entries(LISTA).flatMap(([e, l]) => l.split(' ').map((id) => [id, e])))
+export const CONTACTO = new Set(['garra', 'puno', 'patada', 'mordisco', 'cola', 'salto', 'giro', 'embestida'])
+export const APOYO = new Set(['escudo', 'sube', 'baile', 'cura', 'campo', 'polvo', 'mira'])
+// Sin identificador conocido: el tipo da el carácter.
+const ESPECIAL = { Fuego: 'chorro', Agua: 'chorro', Eléctrico: 'rayo', Hielo: 'rayo', Volador: 'viento', Psíquico: 'mente', Fantasma: 'proyectil', Tierra: 'suelo', Roca: 'rafaga', Acero: 'rayo', Dragón: 'rayo', Bicho: 'sonido', Siniestro: 'sonido', Veneno: 'chorro' }
+export function estilo(id, tipo, clase) {
+  const e = DE.get(id)
+  if (clase === 'estado') return APOYO.has(e) ? e : 'mira'
+  if (e && !APOYO.has(e)) return e
+  return clase === 'físico' ? 'embestida' : ESPECIAL[tipo] || 'proyectil'
+}
+export const conocidos = () => [...DE.keys()]
+
+// ---- Gestos ----
+// Giros [x, y, z] por hueso en los ejes del modelo (mira a +z). A quien no tiene un hueso solo le mueven lo que tiene; el resto lo pone el cuerpo entero (CUERPO).
+export const GESTOS = {
+  quieto: {},
+  dolor: { torso: [-0.3, 0.12, 0.06], pecho: [-0.15, 0, 0], cabeza: [-0.35, 0.2, 0.14], brazoD: [-0.45, 0, -0.55], brazoI: [-0.45, 0, 0.55], alaI: [0, 0, 0.6], alaD: [0, 0, -0.6], cola1: [0.35, 0, 0], musloI: [-0.2, 0, 0], musloD: [0.15, 0, 0], mandibula: [0.35, 0, 0] },
+  caido: { torso: [0.35, 0, 0.1], pecho: [0.3, 0, 0], cabeza: [0.55, 0, 0.1], brazoD: [-0.3, 0, -0.1], brazoI: [-0.3, 0, 0.1], alaI: [0, 0, -0.7], alaD: [0, 0, 0.7] },
+  agacha: { torso: [0.32, 0, 0], pecho: [0.12, 0, 0], cabeza: [-0.35, 0, 0], brazoD: [0.55, 0, -0.25], brazoI: [0.55, 0, 0.25], antebrazoD: [-0.6, 0, 0], antebrazoI: [-0.6, 0, 0], alaI: [0, 0, 0.7], alaD: [0, 0, -0.7], cola1: [0.25, 0, 0] },
+  embiste: { torso: [0.5, 0, 0], pecho: [0.2, 0, 0], cabeza: [0.15, 0, 0], brazoD: [0.8, 0, -0.35], brazoI: [0.8, 0, 0.35], alaI: [0, -0.7, 0.2], alaD: [0, 0.7, -0.2], cola1: [-0.25, 0, 0] },
+  garra0: { torso: [-0.15, 0.55, 0], pecho: [-0.08, 0.25, 0], cabeza: [0.05, -0.55, 0], brazoD: [-2.3, 0, -0.35], antebrazoD: [-0.7, 0, 0], brazoI: [-0.6, 0, 0.2], alaI: [0, 0, 0.6], alaD: [0, 0, -0.9], cola1: [0.15, 0.4, 0] },
+  garra1: { torso: [0.38, -0.6, 0], pecho: [0.15, -0.3, 0], cabeza: [-0.2, 0.55, 0], brazoD: [-0.45, 0, 0.75], antebrazoD: [-0.1, 0, 0], brazoI: [0.7, 0, 0.4], mandibula: [0.4, 0, 0], alaD: [0, 0, 0.5], alaI: [0, 0, 0.4], cola1: [0.1, -0.5, 0], cola2: [0, -0.3, 0] },
+  puno0: { torso: [0.05, 0.6, 0], pecho: [0, 0.25, 0], cabeza: [0, -0.6, 0], brazoD: [0.85, 0, -0.15], antebrazoD: [-1.7, 0, 0], brazoI: [-1.1, 0, 0.1], antebrazoI: [-0.8, 0, 0], cola1: [0.1, 0.35, 0] },
+  puno1: { torso: [0.25, -0.65, 0], pecho: [0.1, -0.3, 0], cabeza: [-0.1, 0.65, 0], brazoD: [-1.6, 0, 0.2], antebrazoD: [0, 0, 0], brazoI: [0.6, 0, 0.25], antebrazoI: [-1.1, 0, 0], cola1: [0.05, -0.4, 0] },
+  patada0: { torso: [0.2, 0.4, 0], cabeza: [-0.1, -0.35, 0], musloD: [0.75, 0, 0], musloI: [-0.25, 0, 0], brazoD: [0.4, 0, -0.6], brazoI: [-0.7, 0, 0.6], cola1: [0.1, 0.3, 0] },
+  patada1: { torso: [-0.35, -0.3, 0], cabeza: [0.3, 0.2, 0], musloD: [-1.65, 0, 0], musloI: [0.35, 0, 0], brazoD: [0.5, 0, -0.7], brazoI: [-0.3, 0, 0.8], cola1: [-0.2, -0.3, 0] },
+  mordisco0: { torso: [-0.25, 0, 0], pecho: [-0.12, 0, 0], cabeza: [-0.4, 0, 0], mandibula: [0.75, 0, 0], brazoD: [0.5, 0, -0.3], brazoI: [0.5, 0, 0.3], cola1: [0.3, 0, 0] },
+  mordisco1: { torso: [0.45, 0, 0], pecho: [0.15, 0, 0], cabeza: [0.3, 0, 0.18], mandibula: [0.05, 0, 0], brazoD: [-0.7, 0, 0.2], brazoI: [-0.7, 0, -0.2], cola1: [-0.2, 0, 0] },
+  cola0: { torso: [0.1, 0.6, 0], pecho: [0, 0.3, 0], cabeza: [0, -0.7, 0], cola1: [0.1, 0.7, 0], cola2: [0, 0.5, 0], cola3: [0, 0.4, 0], brazoD: [0.2, 0, -0.5], brazoI: [0.2, 0, 0.5] },
+  cola1: { torso: [0.15, -0.4, 0], cabeza: [0, 0.4, 0], cola1: [0.15, -0.8, 0], cola2: [0, -0.6, 0], cola3: [0, -0.5, 0], brazoD: [0.1, 0, -0.8], brazoI: [0.1, 0, 0.8] },
+  salto1: { torso: [0.3, 0, 0], cabeza: [0.2, 0, 0], brazoD: [-1, 0, -0.8], brazoI: [-1, 0, 0.8], musloD: [-0.6, 0, 0], musloI: [-0.6, 0, 0], alaI: [0, 0, 0.7], alaD: [0, 0, -0.7], cola1: [0.4, 0, 0] },
+  giro1: { torso: [0.1, 0, 0], brazoD: [0, 0, -1.1], brazoI: [0, 0, 1.1], cabeza: [0.1, 0, 0] },
+  // A distancia
+  boca0: { torso: [-0.3, 0, 0], pecho: [-0.2, 0, 0], cabeza: [-0.35, 0, 0], brazoD: [0.35, 0, -0.45], brazoI: [0.35, 0, 0.45], alaI: [0, 0, 0.6], alaD: [0, 0, -0.6], cola1: [0.25, 0, 0] },
+  boca1: { torso: [0.32, 0, 0], pecho: [0.15, 0, 0], cabeza: [-0.15, 0, 0], mandibula: [0.65, 0, 0], brazoD: [0.75, 0, -0.35], brazoI: [0.75, 0, 0.35], alaI: [0, -0.4, 0.3], alaD: [0, 0.4, -0.3], cola1: [-0.15, 0, 0] },
+  manos0: { torso: [-0.08, 0.3, 0], pecho: [0, 0.15, 0], cabeza: [0.05, -0.35, 0], brazoD: [-0.7, 0, 0.35], brazoI: [-1, 0, -0.45], antebrazoD: [-1, 0, 0], antebrazoI: [-0.8, 0, 0], alaI: [0, 0.4, 0], alaD: [0, -0.4, 0] },
+  manos1: { torso: [0.3, -0.1, 0], pecho: [0.1, 0, 0], cabeza: [-0.2, 0, 0], brazoD: [-1.65, 0, 0.1], brazoI: [-1.65, 0, -0.1], mandibula: [0.35, 0, 0], alaI: [0, 0.6, 0.2], alaD: [0, -0.6, -0.2], cola1: [0.2, 0, 0] },
+  cielo0: { torso: [-0.2, 0, 0], pecho: [-0.12, 0, 0], cabeza: [-0.45, 0, 0], brazoD: [-2.7, 0, -0.35], brazoI: [-2.7, 0, 0.35], mandibula: [0.4, 0, 0], alaI: [0, 0, 0.9], alaD: [0, 0, -0.9], cola1: [0.3, 0, 0] },
+  suelo1: { torso: [0.6, 0, 0], pecho: [0.2, 0, 0], cabeza: [-0.45, 0, 0], brazoD: [-0.55, 0, -0.1], brazoI: [-0.55, 0, 0.1], alaI: [0, 0, -0.6], alaD: [0, 0, 0.6], musloD: [-0.3, 0, 0], musloI: [-0.3, 0, 0], cola1: [0.4, 0, 0] },
+  mente1: { cabeza: [0.12, 0, 0], brazoD: [-1.15, 0, -0.5], brazoI: [-1.15, 0, 0.5], antebrazoD: [-0.5, 0, 0], antebrazoI: [-0.5, 0, 0], cola1: [0.2, 0, 0] },
+  cruza: { torso: [0.18, 0, 0], cabeza: [0.2, 0, 0], brazoD: [-1.2, 0, 0.6], brazoI: [-1.2, 0, -0.6], antebrazoD: [-0.7, 0, 0.3], antebrazoI: [-0.7, 0, -0.3], alaI: [0, 0.9, 0], alaD: [0, -0.9, 0] },
+  alza: { torso: [-0.18, 0, 0], pecho: [-0.12, 0, 0], cabeza: [-0.3, 0, 0], brazoD: [-0.9, 0, -0.9], brazoI: [-0.9, 0, 0.9], antebrazoD: [-0.9, 0, 0], antebrazoI: [-0.9, 0, 0], alaI: [0, 0, 0.7], alaD: [0, 0, -0.7], mandibula: [0.35, 0, 0], cola1: [0.35, 0, 0] },
+  senala: { torso: [0.15, -0.35, 0], cabeza: [0, 0.25, 0], brazoD: [-1.5, 0, 0.1], brazoI: [0.2, 0, 0.35], alaD: [0, -0.6, 0], cola1: [0, 0.4, 0] },
+}
+// Gesto al prepararse y gesto al soltar el golpe.
+export const POSES = {
+  embestida: ['agacha', 'embiste'], garra: ['garra0', 'garra1'], puno: ['puno0', 'puno1'], patada: ['patada0', 'patada1'], mordisco: ['mordisco0', 'mordisco1'], cola: ['cola0', 'cola1'], salto: ['agacha', 'salto1'], giro: ['agacha', 'giro1'],
+  latigo: ['garra0', 'garra1'], rayo: ['boca0', 'boca1'], chorro: ['boca0', 'boca1'], proyectil: ['manos0', 'manos1'], rafaga: ['manos0', 'senala'], tajo: ['garra0', 'garra1'], cielo: ['agacha', 'cielo0'], suelo: ['cielo0', 'suelo1'], viento: ['agacha', 'alza'], estallido: ['agacha', 'alza'], sonido: ['boca0', 'boca1'], mente: ['agacha', 'mente1'],
+  escudo: ['quieto', 'cruza'], sube: ['agacha', 'alza'], baile: ['quieto', 'alza'], cura: ['agacha', 'mente1'], campo: ['agacha', 'cielo0'], polvo: ['agacha', 'senala'], mira: ['agacha', 'senala'],
+}

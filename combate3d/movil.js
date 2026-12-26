@@ -4,6 +4,7 @@ const PUESTOS = { p0: [-1.02, 2.35, Math.PI - 0.16], p1: [1.18, 2.35, Math.PI + 
 
 export function crear(op) {
   const m = new Mundo({ ...op, puestos: PUESTOS, oscuro: false }), { T, escena, q } = m, L = (c, o) => new T.MeshLambertMaterial({ color: c, ...o })
+  m.topeAncho = 2.5 // en vertical, uno con las alas abiertas se saldría de la pantalla
   m.pinta.setClearColor('#8fd0ff'); escena.fog = new T.Fog('#bfe4f7', 26, 90)
   m.sol.color.set('#fff3d8'); m.sol.intensity = 2.7; m.sol.position.set(-6, 11, 5); m.cielo.color.set('#dff1ff'); m.cielo.groundColor.set('#7fae5a'); m.cielo.intensity = 1.75
   // Cielo
@@ -40,16 +41,18 @@ export function crear(op) {
   m.adornos.push((dt, t) => { agua.offset.y = t * 0.55; nubes.forEach((n, i) => { n.position.x += dt * 0.0003 * (1 + i * 0.3) }) })
   m.hierba = () => matas.scale.set(1, 1.7, 1); m.sinCampo = () => matas.scale.set(1, 1, 1)
 
-  // ---- Cámara: casi fija, con un acercamiento corto al golpe ----
-  const base = new T.Vector3(), mira = new T.Vector3(), ojo = new T.Vector3(), blanco = new T.Vector3(); let foco = null, cerca = 0
+  // ---- Cámara: casi fija. Acompaña un poco al que actúa, se acerca al golpe y vuelve. Nunca gira ni corta ----
+  const base = new T.Vector3(), mira = new T.Vector3(), ojo = new T.Vector3(), blanco = new T.Vector3(); let foco = null, cerca = 0, hacia = 0, rap = 4, desde = 0, dura = 9
   m.encuadra = (w, h) => { const r = w / h, alto = lim((1.05 - r) / 0.5, 0, 1); m.camara.fov = 38 + 8 * alto; base.set(0.1, 3.5 + 0.75 * alto, 7.9 + 1.5 * alto); mira.set(0, 0.75 - 0.15 * alto, -1.1); if (r > 1.3) { base.set(0.6, 2.9, 7.6); m.camara.fov = 36 } }
-  m.plano = (que, a) => { if (que === 'general' || que === 'entra') { foco = null; cerca = 0 } else if (que === 'impacto' || que === 'cae' || que === 'mega') { foco = a; cerca = que === 'cae' ? 0.16 : que === 'mega' ? 0.26 : 0.18 } else { foco = a; cerca = 0.07 } }
+  // [cuánto se acerca, cuánto mira hacia él, rapidez, cuánto dura]
+  const PLANOS = { prepara: [0.04, 0.12, 3.5, 9], viaje: [0.05, 0.14, 4, 9], lanza: [0.04, 0.12, 4, 9], impacto: [0.17, 0.3, 9, 0.34], cae: [0.13, 0.26, 3.5, 1.4], mega: [0.24, 0.42, 4, 9], apoyo: [0.07, 0.16, 4, 0.8], retira: [0.05, 0.12, 4, 9] }
+  m.plano = (que, a) => { const p = PLANOS[que]; if (!p || !a) { foco = null; rap = 3; return } foco = a; [cerca, hacia, rap, dura] = p; if (a.pos[0] === 'p') cerca *= 0.6; desde = m.tiempo.value } // los tuyos ya están cerca
   let primero = true
   m.mueveCamara = (dt, t) => {
     ojo.copy(base); blanco.copy(mira)
-    if (!m.quieto) { ojo.x += Math.sin(t * 0.25) * 0.22; if (foco) { const c = foco.centro(0.5); blanco.lerp(c, cerca * 1.6); ojo.lerp(c, cerca) } }
+    if (!m.quieto) { ojo.x += Math.sin(t * 0.25) * 0.22; if (foco && t - desde < dura) { const c = foco.centro(0.5); blanco.lerp(c, hacia); ojo.lerp(c, cerca) } else if (foco) rap = 3.2 }
     if (primero) { m.ojo.copy(ojo); m.blanco.copy(blanco); primero = false }
-    m.lleva(dt, ojo, blanco, 5)
+    m.lleva(dt, ojo, blanco, rap)
   }
   return m
 }

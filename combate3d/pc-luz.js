@@ -91,12 +91,10 @@ export function golpes(T, m, colorSuelo) {
   const N = 48, trozos = new T.InstancedMesh(new T.IcosahedronGeometry(0.1, 0), new T.MeshStandardMaterial({ color: colorSuelo, roughness: 0.85, flatShading: true }), N), o = new T.Object3D(), vivos = []; let turno = 0
   trozos.frustumCulled = false; trozos.castShadow = true; o.scale.setScalar(0); o.updateMatrix(); for (let i = 0; i < N; i++) trozos.setMatrixAt(i, o.matrix); m.escena.add(trozos)
   const suave = m.lienzo(128, 128, (g) => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, '#fff'); r.addColorStop(0.2, '#ffffffb0'); r.addColorStop(0.5, '#ffffff30'); r.addColorStop(1, '#fff0'); g.fillStyle = r; g.fillRect(0, 0, 128, 128) })
-  const tajo = m.lienzo(256, 256, (g) => { const r = g.createLinearGradient(20, 0, 236, 0); r.addColorStop(0, '#fff0'); r.addColorStop(0.5, '#fff'); r.addColorStop(1, '#fff0'); g.fillStyle = r; g.beginPath(); g.moveTo(10, 150); g.quadraticCurveTo(128, 70, 246, 150); g.quadraticCurveTo(128, 98, 10, 150); g.fill() })
   const luces = [], pon = (map, p, col, e, ms, giro = 0, x = 1) => { const s = new T.Sprite(new T.SpriteMaterial({ map, blending: T.AdditiveBlending, transparent: true, depthWrite: false, depthTest: false, rotation: giro })); s.material.color.set(col).multiplyScalar(x); s.position.copy(p); m.escena.add(s); luces.push({ s, e, ms, t: 0, c: s.material.color.clone() }) }
   m.impacto = (p, col, x, contacto) => {
     const n = m.camara.position.clone().sub(p).normalize().multiplyScalar(0.5), c = p.clone().add(n)
     pon(suave, c, col, 4.2, 420, 0, 0.8); pon(suave, c, '#ffffff', 1.3, 170, 0, 1.6)
-    if (contacto) { const g = al(-0.9, -0.3); for (let i = -1; i < 2; i++) pon(tajo, c.clone().add(new T.Vector3(0, i * 0.3, 0)), i ? col : '#ffffff', 3.2, 300 + 60 * Math.abs(i), g, 2.2) }
     for (let i = 0; i < 16; i++) vivos.push({ i: turno++ % N, p: new T.Vector3(x.grupo.position.x + al(-0.4, 0.4), 0.1, x.grupo.position.z + al(-0.4, 0.4)), v: new T.Vector3(al(-2.6, 2.6), al(2, 5.5), al(-2.6, 2.6)), g: al(0, 6), e: al(0.3, 0.95), t: 0 })
     m.chispas.rocia('Polvo', x.grupo.position.clone(), { n: 4, tam: 0.6 })
   }
