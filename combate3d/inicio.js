@@ -7,6 +7,9 @@ const VISTA = Q.get('vista') || (matchMedia('(max-width:759px),(pointer:coarse) 
 document.documentElement.dataset.vista = VISTA
 let elegida = Q.get('calidad') || g.leer('calidad', 'auto'), escenario = Q.get('escenario') || g.leer('escenario', 'neon'), juego = null, abriendo = false
 const LIMITE = (+Q.get('limite') || (PC ? 80 : 40)) * 1048576
+// Una partida de «Tus partidas»: la deja partida.js en esta pestaña.
+let PARTIDA = null; if (Q.has('partida')) try { PARTIDA = JSON.parse(sessionStorage.getItem('ec-3d-partida')) } catch {}
+if (PARTIDA) { $('h1').textContent = PARTIDA.titulo; $('.et').textContent = 'Tus partidas'; $('#que').textContent = 'Se ve lo que leyó el lector: ataques, vida, cambios y debilitados. Lo que no se leyó no aparece.'; const v = $('.vuelve'); v.textContent = '‹ Volver a la partida'; v.href = '../#combate?p=' + PARTIDA.id }
 const mb = (b) => (b < 1048576 ? Math.round(b / 1024) + ' KB' : (b / 1048576).toFixed(1).replace('.', ',') + ' MB')
 
 if (PC) {
@@ -25,15 +28,16 @@ async function abre() {
   let j
   try {
     const [guardado, { Reloj, Combate }, { Hud, COLOR }, turnos, fichas] = await Promise.all([import('./guardado.js'), import('./director.js'), import('./hud.js'), import('./turnos.js'), fetch('modelos/modelos.json', { cache: 'no-cache' }).then((r) => r.json()), css('combate.css'), css(PC ? 'pc.css' : 'movil.css')])
-    for (const n in turnos.EQUIPO) fichas[n] = { ...fichas[n], alto: turnos.EQUIPO[n].alto }
+    if (PARTIDA) turnos.usa(PARTIDA)
+    for (const n in turnos.EQUIPO) { const x = turnos.EQUIPO[n]; fichas[n] = { ...fichas[x.id || n], alto: x.alto || fichas[x.id || n]?.alto || 1.6 } }
     j = juego = { Reloj, Combate, guardado, fichas, turnos, COLOR, reloj: new Reloj(), t0, crudos: {} }
     let modo = elegida === '2d' ? '2d' : elegida === 'auto' ? g.leer('auto', PC ? 'alta' : 'media') : elegida
     if (modo !== '2d' && !hayWebgl(elegida === 'auto')) { modo = '2d'; j.aviso = 'Este aparato no puede con el 3D: lo ves en 2D.' }
 
     // Bytes de un modelo: del navegador si ya se guardó; si no, de la red. Cada uno se pide una sola vez.
     const ruta = (n) => `modelos/${fichas[n].archivo}?v=${fichas[n].v}`
-    const salen = Object.values(turnos.SALEN), total = salen.reduce((s, n) => s + (fichas[n]?.peso || 0), 0); let van = 0
-    j.bytes = (n, avance) => (j.crudos[n] ||= fichas[n] ? guardado.pide(ruta(n), avance).catch((e) => { delete j.crudos[n]; throw e }) : Promise.reject(new Error('Sin modelo: ' + n)))
+    const salen = Object.values(turnos.SALEN), total = salen.reduce((s, n) => s + (fichas[n]?.peso || 0), 1); let van = 0
+    j.bytes = (n, avance) => (j.crudos[n] ||= fichas[n]?.archivo ? guardado.pide(ruta(n), avance).catch((e) => { delete j.crudos[n]; throw e }) : Promise.reject(new Error('Sin modelo: ' + n)))
     if (modo !== '2d') {
       const pasa = (b) => { van += b; barra.style.setProperty('--k', Math.min(1, van / total)); nota.textContent = `Descargando los Pokémon: ${mb(van)} de ${mb(total)}` }
       const plan = $('#enplano'); plan.hidden = false
@@ -54,7 +58,7 @@ async function abre() {
     if (j.aviso) avisa(j.aviso)
     if (Q.has('prueba')) globalThis.combate3d = j
     // La reserva llega mientras se ve el primer turno. Luego se hace sitio si se pasó el límite.
-    if (j.modo !== '2d') Promise.all(turnos.RESERVA.map((n) => j.bytes(n).catch(() => {}))).then(() => guardado.recorta(LIMITE, Object.keys(j.crudos).map(ruta)))
+    if (j.modo !== '2d') Promise.all(turnos.RESERVA.map((n) => j.bytes(n).catch(() => {}))).then(() => guardado.recorta(LIMITE, Object.keys(j.crudos).filter((n) => fichas[n]?.archivo).map(ruta)))
   } catch (e) {
     console.error(e); cierra(); nota.textContent = 'No se pudo abrir el combate. Revisa tu conexión y vuelve a probar.'
   } finally { abriendo = false; boton.disabled = false; barra.hidden = true; $('#enplano').hidden = true }

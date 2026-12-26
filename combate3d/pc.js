@@ -108,7 +108,7 @@ export function crear(op) {
 
   // Piel, golpes y acabado
   m.topePx = 3e6 // más allá no se nota y a una gráfica normal le cuesta el doble
-  m.piel = piel(T, m, neon ? '#b9a0ff' : '#ffc090'); m.destelloPiel = 0.4; m.escala = 0.8 /* tamaños casi reales */; const tr = entrenadores(T, m, neon); m.ondaSuave = true; m.particula = particula(T, m); golpes(T, m, neon ? '#2c1d55' : '#a87448')
+  m.piel = piel(T, m, neon ? '#b9a0ff' : '#ffc090'); m.destelloPiel = 0.4; m.escala = 0.8 /* tamaños casi reales */; const tr = (m.entrenadores = entrenadores(T, m, neon)); m.ondaSuave = true; m.particula = particula(T, m); golpes(T, m, neon ? '#2c1d55' : '#a87448')
   // Los materiales reciben la luz del propio coliseo.
   if (bueno) { const pm = new T.PMREMGenerator(m.pinta); escena.environment = pm.fromScene(escena, 0.03, 0.1, 220, { size: 128, position: new T.Vector3(0, 2, 0) }).texture; escena.environmentIntensity = neon ? 0.6 : 0.5; pm.dispose() }
   const post = bueno ? acabado(T, m, neon ? { brillo: 0.3, exposicion: 0.92, tinte: '#ffffff' } : { brillo: 0.22, exposicion: 0.72, tinte: '#fff8f0' }) : null
@@ -140,7 +140,7 @@ export function crear(op) {
   m.encuadra = (w, h) => { m.fov = Math.min(1.45, Math.max(0.94, 1.65 / (w / h))) }
   // Quien va a atacar se ve de frente y desde abajo, con su entrenador detrás.
   m.mirada = (pos) => { const x = m.actores[pos]; if (x) { m.plano('mirada', x); tr.manda(pos[0]) } }
-  m.plano = (q2, x, y) => { const antes = que; que = q2; a = x; o = y; desde = m.tiempo.value; if (x) enTele = x; if (q2 === 'general' && antes !== 'general') toma = (toma + 1) % TOMAS.length; corte = q2 !== 'impacto' && q2 !== 'lanza' || antes === 'lanza' }
+  m.plano = (q2, x, y) => { const antes = que; que = q2; a = x; o = y; if (q2 === 'entra' && x) tr.manda(x.pos[0]); desde = m.tiempo.value; if (x) enTele = x; if (q2 === 'general' && antes !== 'general') toma = (toma + 1) % TOMAS.length; corte = q2 !== 'impacto' && q2 !== 'lanza' || antes === 'lanza' }
   m.mueveCamara = (dt, t) => {
     const s = que === 'general' ? t - desde : Math.min(t - desde, 1.6); let rap = 5, f = 40
     if (que === 'general' || m.quieto || !a) { const [d, h, b, ap] = TOMAS[m.quieto ? 0 : toma], k = m.quieto ? 0 : 0.5 - 0.5 * Math.cos(Math.min(s, 40) * 0.32); ojo.set(...d).lerp(V(...h), k); blanco.set(...b); f = ap; if (m.quieto) { corte = false; rap = 99 } }

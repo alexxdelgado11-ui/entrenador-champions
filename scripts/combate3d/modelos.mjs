@@ -198,9 +198,11 @@ async function uno(nombre) {
   const sale = await io.writeBinary(out)
   const archivo = nombre.toLowerCase() + '.glb'
   writeFileSync(DESTINO + archivo, sale)
-  indice[nombre] = { archivo, v: createHash('sha1').update(sale).digest('hex').slice(0, 8), peso: sale.length, num: P[nombre][1], ...(f.largo ? { largo: true } : {}), ...(FLOTAN.has(nombre) || nombre.startsWith('Basculegion') ? { flota: 0.45 } : {}), fuente: archivoFuente, ...(autor ? { autor } : {}) }
+  indice[nombre] = { archivo, v: createHash('sha1').update(sale).digest('hex').slice(0, 8), peso: sale.length, num: P[nombre][1], alto: altura(nombre), ...(f.largo ? { largo: true } : {}), ...(FLOTAN.has(nombre) || nombre.startsWith('Basculegion') ? { flota: 0.45 } : {}), fuente: archivoFuente, ...(autor ? { autor } : {}) }
   console.log(nombre.padEnd(20), (bruto.length / 1024).toFixed(0).padStart(5), 'KB →', (sale.length / 1024).toFixed(0).padStart(4), 'KB ·', antes, '→', Math.round(caras()), '· huesos', orden.length, f.pose && !RETOQUES[nombre] ? '· brazos bajados' : '')
 }
+// Altura real, de Pokémon Showdown (hace falta npm ci en combates/).
+const altura = await import('../../combates/node_modules/pokemon-showdown/dist/sim/index.js').then((m) => (n) => (m.Dex || m.default.Dex).species.get(n).heightm).catch(() => (console.log('Sin alturas: falta npm ci en combates/'), () => undefined))
 const cola = [...LISTA]
 await Promise.all([1, 2, 3].map(async () => { while (cola.length) { const n = cola.shift(); try { await uno(n) } catch (e) { pendientes.push(n); console.log(n, 'FALLO', e.message.slice(0, 120)) } } }))
 writeFileSync(previo, '{\n' + Object.keys(indice).sort().map((k) => JSON.stringify(k) + ':' + JSON.stringify(indice[k])).join(',\n') + '\n}\n')

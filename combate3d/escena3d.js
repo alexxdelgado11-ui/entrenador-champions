@@ -298,6 +298,25 @@ export class Mundo {
       this.adornos.push((dt) => { const m = this.disco.material, q = this.hayTerreno ? 0.42 : 0; m.opacity += (q - m.opacity) * Math.min(1, dt / 400); this.disco.visible = m.opacity > 0.01; s += dt; if (this.hayTerreno && s > 260 / this.q.partes) { s = 0; this.chispas.una({ hierba: 'Planta', eléctrico: 'Eléctrico', psíquico: 'Psíquico', niebla: 'Hada' }[this.hayTerreno] || 'Luz', new T.Vector3(al(-5, 5), 0.1, al(-6, 5)), new T.Vector3(al(-0.2, 0.2), al(0.4, 0.9), 0), { ms: 1300, tam: 0.16 }) } }) }
     if (c) this.disco.material.color.set(c)
   }
+  // Lo que tiene activo cada lado: muros de luz, viento a favor y trampas en el suelo. lado: 'p' (tú) o 'r' (rival).
+  lado(l, cond) {
+    const { T } = this, k = Object.keys(cond).map((n) => n + cond[n]).join(); this.lados ||= {}
+    const v = (this.lados[l] ||= { k: '' }); if (v.k === k) return
+    if (v.g) { this.escena.remove(v.g); v.g.traverse((o) => { o.geometry?.dispose(); o.material?.dispose() }) }
+    v.muros = []; v.k = k; v.viento = 'viento' in cond; const g = (v.g = new T.Group()), [a, b] = [this.puestos[l + '0'], this.puestos[l + '1']], z = (a[1] + b[1]) / 2, s = l === 'p' ? -1 : 1 // hacia el otro lado
+    let i = 0
+    for (const [n, c] of [['reflejo', '#ffb84a'], ['pantalla', '#c88aff'], ['velo', '#6affe0'], ['velosagrado', '#bfe8ff'], ['neblina', '#e8f0ff']]) if (n in cond) {
+      const w = new T.Mesh(new T.PlaneGeometry(5.6, 2.3), new T.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.2, side: T.DoubleSide, depthWrite: false, map: this.tex.muro ||= this.lienzo(256, 128, (q) => { q.fillStyle = '#fff5'; q.fillRect(0, 0, 256, 128); q.strokeStyle = '#fff'; q.lineWidth = 2; for (let x = -128; x < 256; x += 22) { q.beginPath(); q.moveTo(x, 128); q.lineTo(x + 128, 0); q.stroke() } q.lineWidth = 7; q.strokeRect(3, 3, 250, 122) }) }))
+      w.position.set((a[0] + b[0]) / 2, 1.2, z + s * (1.5 + i++ * 0.22)); g.add(w); (v.muros ||= []).push(w)
+    }
+    const suelo = (n, geo, color, y, ex) => { const mt = new T.MeshLambertMaterial({ color, flatShading: true }); for (let j = 0; j < n; j++) { const o = new T.Mesh(geo, mt), t = (j / n) * 6.283; o.position.set((a[0] + b[0]) / 2 + Math.cos(t) * 2.7, y, z + Math.sin(t) * 1.15 + s * 0.3); ex?.(o, j); o.castShadow = true; g.add(o) } }
+    if ('rocas' in cond) suelo(9, new T.IcosahedronGeometry(0.2, 0), '#9a8468', 0.55, (o, j) => { o.scale.set(0.8, 1.3, 0.8); o.rotation.set(j, j * 2, 0); o.position.y += (j % 3) * 0.16 })
+    if ('púas' in cond) suelo(8 + 4 * cond['púas'], new T.ConeGeometry(0.08, 0.2, 4), '#a8b0bc', 0.1, (o, j) => { o.position.x *= 0.8 + (j % 3) * 0.12 })
+    if ('toxipúas' in cond) suelo(8 + 4 * cond['toxipúas'], new T.ConeGeometry(0.08, 0.2, 4), '#a050d8', 0.1, (o, j) => { o.position.z += (j % 2) * 0.35 })
+    if ('red' in cond) { const w = new T.Mesh(new T.RingGeometry(0.2, 2.6, 8, 5), new T.MeshBasicMaterial({ color: '#f4f8ff', wireframe: true, transparent: true, opacity: 0.55 })); w.rotation.x = -Math.PI / 2; w.position.set((a[0] + b[0]) / 2, 0.04, z); g.add(w) }
+    this.escena.add(g)
+    if (!this.soplos) { let t = 0; this.soplos = 1; this.adornos.push((dt) => { t += dt; for (const q in this.lados) for (const w of this.lados[q].muros || []) w.material.opacity = 0.03 + 0.17 * lim((this.camara.position.distanceTo(w.position) - 5) / 3, 0, 1); /* de cerca no lavan la imagen */ if (t < 130 / this.q.partes) return; t = 0; for (const q of ['p', 'r']) if (this.lados[q]?.viento) { const d = q === 'p' ? -1 : 1, z0 = this.puestos[q + '0'][1]; this.chispas.una('Volador', new T.Vector3(al(-3.4, 3.4), al(0.2, 2), z0 - d * 2.4), new T.Vector3(0, al(-0.1, 0.2), d * 7), { ms: 650, tam: 0.2 }) } }) }
+  }
   async chispa(pos, que) {
     const a = this.actores[pos]; if (!a || this.reloj.salta) return
     if (que === 'cura') this.chispas.rocia('Cura', a.centro(0.3), { n: 9, radio: 1.6, tam: 0.2, ms: 850 })
@@ -315,6 +334,8 @@ export class Mundo {
   }
   async campo(v) { if (v === 'hierba' && !this.reloj.salta) { this.onda(new this.T.Vector3(), '#8be05a', 7, 1100, true); for (const x of [-3, 0, 3]) this.chispas.rocia('Planta', new this.T.Vector3(x, 0.4, al(-2, 2)), { n: 9, radio: 2, ms: 1100, tam: 0.22 }) } this.hierba?.() }
   asienta() { this.chispas.limpia(); if (this.esfera) { this.escena.remove(this.esfera); this.esfera = null } this.temblor = 0; for (const p in this.actores) { const a = this.actores[p]; if (a) { a.haz('quieto', 20); a.brillo = 0; a.cuerpo.position.set(0, 0, 0); a.cuerpo.rotation.set(0, 0, 0); a.cuerpo.scale.setScalar(1); a.grupo.position.copy(a.casa); a.grupo.rotation.y = a.mira } } this.plano('general') }
+  // Movimiento de apoyo o sin objetivo conocido.
+  async aura(pos, tipo) { const a = this.actores[pos]; if (!a) return; a.haz('especial', 12); if (!this.reloj.salta) this.chispas.rocia(tipo, a.centro(0.5), { n: 14, radio: 1.4 }); await this.reloj.espera(620); a.haz('quieto', 6); this.plano('general') }
   // Para probar los colores de cada tipo sin guion.
   async muestra(tipo) { const o = this.actores.r1 ? 'r1' : 'r0'; await this.ataca('p0', [o], { tipo }, () => {}) }
   // Saca a un Pokémon y suelta la memoria que ocupaba.
@@ -325,6 +346,6 @@ export class Mundo {
   }
   // Pone a uno en su sitio sin animación: al cambiar de calidad o de escenario a mitad de combate.
   coloca(pos, mon) { this.quita(pos); const a = new Pokemon(this, pos, mon); this.actores[pos] = a; this.escena.add(a.grupo); a.listo = this.modelo(mon).then((g) => { if (this.actores[pos] === a) a.viste(g) }).catch(() => this.pideImagen(mon).then((t) => a.imagen(t)).catch(() => {})); return a }
-  vacia() { for (const p in this.actores) this.quita(p); this.actores = {}; this.chispas.limpia(); this.sinCampo?.() }
+  vacia() { for (const p in this.actores) this.quita(p); this.actores = {}; for (const l in this.lados) this.lado(l, {}); this.chispas.limpia(); this.sinCampo?.() }
   cierra() { this.vacia(); this.alCerrar?.(); this.escena.traverse((o) => { o.geometry?.dispose(); [].concat(o.material || []).forEach((m) => { m.map?.dispose(); m.dispose() }) }); this.pinta.dispose() }
 }

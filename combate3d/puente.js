@@ -60,7 +60,7 @@ export async function crear(op) {
     const x = medidas.sort((a, b) => a - b)[22]; medidas = []
     if (calidad === 'baja' ? x > 62 : x > 27) {
       if (calidad === 'baja') return apaga('Tu aparato va justo con el 3D: sigues en 2D.')
-      calidad = calidad === 'alta' ? 'media' : 'baja'; guarda.poner(calidad); const e = esc, u = ultimo; monta(e); if (u) estado(e, u[0], u[1], u[2], false)
+      calidad = calidad === 'alta' ? 'media' : 'baja'; guarda.poner(calidad); const e = esc, u = ultimo; monta(e); if (u) estado(e, u[0], u[1], u[2], false, u[3])
     }
   }
 
@@ -76,9 +76,10 @@ export async function crear(op) {
   }
 
   // Pone la escena como dice la página. Con «vivo», quien entra o cambia de forma lo hace con su animación.
-  function estado(e, S, c, lista, vivo) {
+  function estado(e, S, c, lista, vivo, quien) {
     if (!m || e !== esc) return
-    ultimo = [S, c, lista]
+    quien ||= ultimo?.[3]; ultimo = [S, c, lista, quien]
+    for (const f in quien) { m.lado(f, S.lados[quien[f].l].cond || {}); m.entrenadores?.viste(f, quien[f].avatar, quien[f].nombre) }
     for (const [pos, x] of lista) {
       const id = x && (modelos[x.especieId] || op.imagenes[x.especieId] ? x.especieId : modelos[x.nombre] || op.imagenes[x.nombre] ? x.nombre : x.especieId), k = x ? id + '|' + x.i : ''
       if (x) fichas[id] = { ...modelos[id], alto: x.altura || 1.5 }
@@ -143,7 +144,7 @@ export async function crear(op) {
     // Saltar el turno: todo termina de golpe y cada uno en su sitio.
     salta() { if (reloj) reloj.salta = true },
     asienta() { if (!m) return; sinCine(); const r = reloj; r.salta = true; vuelta = Promise.resolve(); setTimeout(() => { if (r === reloj && m) { r.salta = false; m.asienta() } }, 60) },
-    fin(gana) { if (m) { m.emocion.value = 3; for (const p of PUESTOS) if (m.actores[p]) m.actores[p].haz(p[0] === gana ? 'especial' : 'caido', 4) } },
+    fin(gana) { if (m) { m.emocion.value = 3; m.entrenadores?.fin(gana); for (const p of PUESTOS) if (m.actores[p]) m.actores[p].haz(p[0] === gana ? 'especial' : 'caido', 4) } },
     // Descarga en segundo plano: primero los del campo, luego el resto de los doce. Nunca bloquea nada.
     async precarga(campo, resto) {
       const l = [...new Set([...campo, ...resto])].filter((id) => modelos[id] && !crudos.has(id))

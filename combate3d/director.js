@@ -36,12 +36,14 @@ export class Combate {
       case 'susto': await Promise.all([this.texto(p.t), this.ve('chispa', p.pos, 'susto')]); return
       case 'cae': this.hud.texto(p.t); await this.ve('cae', p.pos); this.hud.sale(p.pos); return r.espera(450)
       case 'cambia': this.hud.texto(p.t); await this.ve('retira', p.pos); this.hud.sale(p.pos); this.hud.texto(p.luego); await this.entra(p.pos, p.mon); return r.espera(450)
+      case 'mega': { const v = this.vida[p.pos]; this.hud.texto(p.t); await this.ve('carga', p.pos); this.quien[p.pos] = p.mon; this.hud.entra(p.pos, p.mon, v); await this.ve('transforma', p.pos, p.mon); return r.espera(300) }
       case 'usa': {
         this.hud.texto(p.t, p.tipo); this.hud.activo(p.pos); this.hud.anuncia(EQUIPO[this.quien[p.pos]].nombre, p.mov, p.tipo)
         let dado = false
         const golpe = () => { if (dado) return; dado = true; this.hud.pega([...Object.keys(p.a), ...(p.falla || [])]); Object.entries(p.a).forEach(([x, v]) => this.pon(x, v)) }
         await this.ve('mirada', p.pos); await r.espera(380)
-        await this.ve('ataca', p.pos, Object.keys(p.a), { tipo: p.tipo, contacto: p.contacto, falla: p.falla || [] }, golpe)
+        if (!Object.keys(p.a).length && !p.falla?.length) await this.ve('aura', p.pos, p.tipo)
+        else await this.ve('ataca', p.pos, Object.keys(p.a), { tipo: p.tipo, contacto: p.contacto, falla: p.falla || [] }, golpe)
         golpe() // aunque el dibujo falle, la vida baja
         this.hud.activo(null); this.hud.sinAnuncio()
         return p.luego ? this.texto(p.luego, 1000) : r.espera(320)

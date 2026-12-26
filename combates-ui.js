@@ -133,7 +133,7 @@ const VistaArena = (() => {
     if (c) estado3(esc, repro?.V || estadoFinal(c), c, false)
     marcarCampo()
   }
-  const estado3 = (esc, V, c, vivo) => D3.estado(esc, V, c, filas(c).flatMap(([l, f]) => [0, 1].map((k) => [f + k, ocupante(V, l, k)])), vivo)
+  const estado3 = (esc, V, c, vivo) => D3.estado(esc, V, c, filas(c).flatMap(([l, f]) => [0, 1].map((k) => [f + k, ocupante(V, l, k)])), vivo, Object.fromEntries(filas(c).map(([l, f]) => [f, { l, avatar: c.jugadores[l].avatar, nombre: nombreAv(c.jugadores[l].avatar || 'red') }])))
   // Los doce del combate se van bajando mientras se eligen los cuatro. Primero, los que están en el campo.
   function precargar3(c) {
     if (!pref.tres || !c?.lados) return

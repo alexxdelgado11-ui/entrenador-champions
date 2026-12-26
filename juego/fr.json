@@ -5845,5 +5845,8 @@
  "Últimos {} días contra los {} anteriores, en puntos de uso. Contados {} y {} equipos publicados.": "{} derniers jours contre les {} précédents, en points d’utilisation. {} et {} équipes publiées comptées.",
  "Este apartado no se ha podido abrir. Revisa tu conexión.": "Impossible d’ouvrir cette section. Vérifiez votre connexion.",
  "Probar otra vez": "Réessayer",
- "Al leer el equipo rival desde una captura, la imagen tampoco sale de tu navegador. Los dibujos con los que se compara se descargan desde jsDelivr o GitHub.": "Lors de la lecture de l’équipe adverse depuis une capture, l’image ne quitte pas non plus votre navigateur. Les icônes de comparaison sont téléchargées depuis jsDelivr ou GitHub."
+ "Al leer el equipo rival desde una captura, la imagen tampoco sale de tu navegador. Los dibujos con los que se compara se descargan desde jsDelivr o GitHub.": "Lors de la lecture de l’équipe adverse depuis une capture, l’image ne quitte pas non plus votre navigateur. Les icônes de comparaison sont téléchargées depuis jsDelivr ou GitHub.",
+ "Ver esta partida en 3D": "Voir ce combat en 3D",
+ "De esta partida no se leyó ningún ataque": "Aucune attaque n'a été lue dans ce combat",
+ "No se ha podido abrir. Revisa tu conexión.": "Impossible de l'ouvrir. Vérifie ta connexion."
 }

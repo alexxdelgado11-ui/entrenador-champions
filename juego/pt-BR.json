@@ -5845,5 +5845,8 @@
  "Últimos {} días contra los {} anteriores, en puntos de uso. Contados {} y {} equipos publicados.": "Últimos {} dias contra os {} anteriores, em pontos de uso. Contados {} e {} times publicados.",
  "Este apartado no se ha podido abrir. Revisa tu conexión.": "Não foi possível abrir esta seção. Verifique sua conexão.",
  "Probar otra vez": "Tentar de novo",
- "Al leer el equipo rival desde una captura, la imagen tampoco sale de tu navegador. Los dibujos con los que se compara se descargan desde jsDelivr o GitHub.": "Ao ler o time rival de uma captura, a imagem também não sai do seu navegador. Os ícones usados na comparação são baixados do jsDelivr ou do GitHub."
+ "Al leer el equipo rival desde una captura, la imagen tampoco sale de tu navegador. Los dibujos con los que se compara se descargan desde jsDelivr o GitHub.": "Ao ler o time rival de uma captura, a imagem também não sai do seu navegador. Os ícones usados na comparação são baixados do jsDelivr ou do GitHub.",
+ "Ver esta partida en 3D": "Ver esta batalha em 3D",
+ "De esta partida no se leyó ningún ataque": "Nenhum golpe foi lido nesta batalha",
+ "No se ha podido abrir. Revisa tu conexión.": "Não foi possível abrir. Verifique sua conexão."
 }

@@ -38,3 +38,9 @@ html.ar-grande #arena .ar-cartel .ar-final{padding-bottom:26vh}
 html.ar-grande #arena .ar-mando:not(.ar-viendo):not(.ar-en-espera)>:not(.ar-m-cab,.ar-m-cuerpo){display:none}
 html.ar-grande #arena .ar-tramo{justify-content:flex-start;justify-self:start;margin:0}html.ar-grande #arena .ar-huds-r .ar-tramo{justify-self:end}
 html.ar-grande #arena .ar-tramo{transition:opacity .2s}html.ar-grande #arena .ar-cine:not(.ar-pega) .ar-tramo{opacity:0}
+/* Repetición en grande: mandos en una franja baja para no tapar a nadie */
+html.ar-grande #arena .ar-rep-m{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;max-width:1120px;padding:10px 12px}
+html.ar-grande #arena .ar-rep-m .ar-cronica{display:none}
+html.ar-grande #arena .ar-rep-m>*{flex:0 1 auto;margin:0}html.ar-grande #arena .ar-rep-m .ar-rep-n{flex:1 1 130px;max-width:190px}html.ar-grande #arena .ar-rep-m>button{width:auto}
+html.ar-grande #arena .ar-huds-r .ar-tramo{flex-direction:column;align-items:flex-end}
+html.ar-grande #arena .ar-condiciones{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;max-width:none}html.ar-grande #arena .ar-cond{white-space:nowrap}

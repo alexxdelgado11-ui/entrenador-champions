@@ -11,7 +11,7 @@ export class Plano {
   mide() {}
   coloca(pos, mon) {
     this.quita(pos)
-    const d = document.createElement('div'), im = new Image(), m = EQUIPO[mon], f = m.gif || mon.toLowerCase(), mio = pos[0] === 'p'
+    const d = document.createElement('div'), im = new Image(), m = EQUIPO[mon], f = m.gif || (m.id || mon).toLowerCase().replace(/[^a-z0-9-]/g, '').replace(/^([^-]+-)(.*)$/, (_, a, b) => a + b.replace(/-/g, '')), mio = pos[0] === 'p'
     d.className = 'p2 ' + pos; im.alt = m.nombre
     // Si falla la imagen animada, la fija; si también falla, su nombre. Nunca un hueco.
     im.onerror = () => { if (!im.dataset.f) { im.dataset.f = 1; im.src = HOME + this.fichas[mon].num + '.png'; im.classList.add('fija'); if (mio) im.style.transform = 'scaleX(-1)' } else { const b = document.createElement('b'); b.textContent = m.nombre; im.replaceWith(b) } }
@@ -33,6 +33,9 @@ export class Plano {
     this.asienta()
   }
   async chispa(pos, que) { this.chasquido(this.en[pos], que === 'cura' ? 'Planta' : que === 'baja' ? 'Agua' : 'Fuego') }
+  async aura(pos, tipo) { this.chasquido(this.en[pos], tipo); await this.reloj.espera(500) }
+  async carga(pos) { await this.reloj.anima(600, (k) => this.pon(this.en[pos], 0, 0, 1 + 0.08 * k, 1 + 2 * k)) }
+  async transforma(pos, mon) { const d = this.coloca(pos, mon); await this.reloj.anima(500, (k) => this.pon(d, 0, 0, 1.08 - 0.08 * k, 3 - 2 * k)) }
   async muestra(tipo) { await this.ataca('p0', [this.en.r1 ? 'r1' : 'r0'], { tipo }, () => {}) }
   asienta() { Object.values(this.en).forEach((d) => this.pon(d, 0, 0)) }
   vacia() { Object.keys(this.en).forEach((p) => this.quita(p)) }

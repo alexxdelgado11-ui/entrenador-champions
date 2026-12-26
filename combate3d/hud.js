@@ -27,7 +27,7 @@ export class Hud {
   entra(pos, mon, v) {
     const m = EQUIPO[mon], f = this.ficha(pos)
     f.innerHTML = `<div class="nom"><b>${m.nombre}</b>${m.signo ? `<i class="signo">${m.signo}</i>` : ''}<small>Nv. 50</small></div><div class="barra" role="img"><i class="cola"></i><i class="vida"></i></div><div class="pie"><span class="tipos">${m.tipos.map((t) => `<em style="--c:${COLOR[t]}">${t}</em>`).join('')}</span><span class="ps"></span></div><span class="marca" hidden></span>`
-    f.dataset.max = m.ps; f.hidden = false; f.classList.remove('fuera'); this.vida(pos, v)
+    f.dataset.max = m.ps; f.dataset.mon = mon; f.hidden = false; f.classList.remove('fuera'); this.vida(pos, v)
   }
   sale(pos) { this.ficha(pos).classList.add('fuera') }
   vida(pos, v) {
@@ -35,7 +35,7 @@ export class Hud {
     f.style.setProperty('--v', k); f.style.setProperty('--ms', (this.reloj.salta ? 0 : 600 / this.reloj.vel) + 'ms')
     f.dataset.nivel = k > 0.5 ? 'bien' : k > 0.2 ? 'regular' : 'mal'
     // Como en el juego: de los tuyos sabes los PS exactos (la barra lo dice en su etiqueta); del rival, el tanto por ciento.
-    $('.ps', f).textContent = pos[0] === 'p' ? `${v}/${max}` : `${pct} %`
+    $('.ps', f).textContent = pos[0] === 'p' && !EQUIPO[f.dataset.mon].pct ? `${v}/${max}` : `${pct} %`
     $('.barra', f).setAttribute('aria-label', `Vida: ${pct} %`)
   }
   marca(pos, m, baja) { const x = $('.marca', this.ficha(pos)); x.textContent = m; x.hidden = !m; x.classList.toggle('baja', !!baja) }

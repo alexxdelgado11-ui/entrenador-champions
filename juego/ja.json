@@ -5845,5 +5845,8 @@
  "Últimos {} días contra los {} anteriores, en puntos de uso. Contados {} y {} equipos publicados.": "直近{}日とその前の{}日の使用率の差（ポイント）。公開チーム{}件と{}件を集計。",
  "Este apartado no se ha podido abrir. Revisa tu conexión.": "このページを開けませんでした。接続を確認してください。",
  "Probar otra vez": "もう一度試す",
- "Al leer el equipo rival desde una captura, la imagen tampoco sale de tu navegador. Los dibujos con los que se compara se descargan desde jsDelivr o GitHub.": "相手のチームを画像から読み取るときも、画像はブラウザの外に送られません。比較用のアイコンはjsDelivrまたはGitHubからダウンロードされます。"
+ "Al leer el equipo rival desde una captura, la imagen tampoco sale de tu navegador. Los dibujos con los que se compara se descargan desde jsDelivr o GitHub.": "相手のチームを画像から読み取るときも、画像はブラウザの外に送られません。比較用のアイコンはjsDelivrまたはGitHubからダウンロードされます。",
+ "Ver esta partida en 3D": "この対戦を3Dで見る",
+ "De esta partida no se leyó ningún ataque": "この対戦では技が読み取れませんでした",
+ "No se ha podido abrir. Revisa tu conexión.": "開けませんでした。接続を確認してください。"
 }

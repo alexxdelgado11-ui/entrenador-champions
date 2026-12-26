@@ -5845,5 +5845,8 @@
  "Últimos {} días contra los {} anteriores, en puntos de uso. Contados {} y {} equipos publicados.": "최근 {}일과 이전 {}일의 사용률 차이(포인트). 공개된 팀 {}개와 {}개를 집계.",
  "Este apartado no se ha podido abrir. Revisa tu conexión.": "이 항목을 열 수 없습니다. 연결을 확인하세요.",
  "Probar otra vez": "다시 시도",
- "Al leer el equipo rival desde una captura, la imagen tampoco sale de tu navegador. Los dibujos con los que se compara se descargan desde jsDelivr o GitHub.": "스크린샷에서 상대 팀을 읽을 때도 이미지는 브라우저 밖으로 나가지 않습니다. 비교용 아이콘은 jsDelivr 또는 GitHub에서 내려받습니다."
+ "Al leer el equipo rival desde una captura, la imagen tampoco sale de tu navegador. Los dibujos con los que se compara se descargan desde jsDelivr o GitHub.": "스크린샷에서 상대 팀을 읽을 때도 이미지는 브라우저 밖으로 나가지 않습니다. 비교용 아이콘은 jsDelivr 또는 GitHub에서 내려받습니다.",
+ "Ver esta partida en 3D": "이 배틀을 3D로 보기",
+ "De esta partida no se leyó ningún ataque": "이 배틀에서 읽은 기술이 없습니다",
+ "No se ha podido abrir. Revisa tu conexión.": "열 수 없습니다. 연결을 확인하세요."
 }

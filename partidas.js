@@ -87,7 +87,7 @@ async function buscaLector(PC,LOCAL,pulsa){
 }
 
 // ---------- Pantalla
-function verPartidas({z,una:fi,L,dudas,pag,barra,ata,extras,exporta,informe,ir,balance,D,P,M,A,T_,V_,esc,nom,mov,tipo,ficha,ls,loc,toast,pregunta,comparte,BASE,LOCAL,PC,apunta,quita,ver,abre,video,otra,trae,tr,copiar,envio,vivo}){
+function verPartidas({j3,z,una:fi,L,dudas,pag,barra,ata,extras,exporta,informe,ir,balance,D,P,M,A,T_,V_,esc,nom,mov,tipo,ficha,ls,loc,toast,pregunta,comparte,BASE,LOCAL,PC,apunta,quita,ver,abre,video,otra,trae,tr,copiar,envio,vivo}){
  const ve=f=>{const p=CoachModelo.aplica(f,{D,P});return {...p,res:CoachModelo.resultado(f,p).v}};
  const $=s=>z.querySelector(s),pt=v=>Math.round(v),dia=t=>new Date(t).toLocaleDateString(loc(),{day:'numeric',month:'short'})+', '+new Date(t).toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'});
  const ic=(s,c='',t=34)=>`<span class="pt-ic ${c}" title="${esc(nom(s))}">${ficha(P[s],t)}</span>`,SAL={G:'Victoria',P:'Derrota',E:'Empate','':'Sin resultado'};
@@ -227,6 +227,7 @@ function verPartidas({z,una:fi,L,dudas,pag,barra,ata,extras,exporta,informe,ir,b
    ${x.op.length?`<details><summary>Opciones de ese turno</summary><div class="pt-op">${x.op.map(o=>`<div><span>${q(o.a,26,1)}<span data-nt>${esc(n(o.a))} →</span> ${q(o.r,26,1)}<span data-nt>${esc(n(o.r))}</span> <i>${pt(o.ps)} % de vida</i></span>${o.b?`<b data-nt class="${o.b.g.lo>=o.ps?'k':''}">${esc(a.mv(o.a,o.b.k))} ${Math.floor(o.b.g.lo)}–${Math.ceil(o.b.g.hi)} %</b>`:'<b>Ningún ataque le afecta</b>'}<small>${o.d?`<span>Su respuesta:</span> <span data-nt>${esc(mov(o.d.k))} ${Math.floor(o.d.g.lo)}–${Math.ceil(o.d.g.hi)} %</span>`:''}</small></div>`).join('')}</div></details>`:''}</div>`).join('')}</div></div>`:''}
   ${jugadas.length?`<div class="pt-jug"><h3>Otras jugadas</h3><div class="pt-ley"><span><i class="m"></i>Mejorable</span><span><i class="b"></i>Acertada</span><span><i class="s"></i>Azar</span></div><ul class="pt-fr">${jugadas.map(f=>`<li class="${f.c}"><b data-nt>${f.t?'T'+f.t:'·'}</b><span>${f.pre?`<span>${f.pre}</span> `:''}<span data-nt>${esc(punto(f.hecho||f.txt))}</span>${f.alt?`<em data-nt>${esc(f.alt)}</em>`:''}</span></li>`).join('')}</ul></div>`:''}
   <details class="pt-tt"><summary><h3>Cifras por Pokémon</h3></summary><div class="pt-dos2">${tabla(a.cifras.yo,'Tu equipo')}${tabla(a.cifras.riv,'Equipo rival')}</div></details>
+  <button class="lk" id="pt-3d">Ver esta partida en 3D</button>
   <details class="pt-tt" id="pt-tt"><summary><h3>Turno a turno</h3></summary><div class="pt-turnos">${a.paso.map(t=>{const e=t.t?estado(t.van):null;return `<div class="pt-t" data-t="${t.t}"><div class="pt-th"><b>${t.t?'Turno '+t.t:'Al empezar'}</b>${e?`<span class="${e[0]}">${e[1]}</span>`:''}</div><ul>${t.l.map(lin).join('')}</ul></div>`}).join('')}</div></details>
   <button class="pt-mas8" data-ot="despues">Contar el combate a la IA</button></div>
   <div id="pt-ex"></div>
@@ -237,6 +238,7 @@ function verPartidas({z,una:fi,L,dudas,pag,barra,ata,extras,exporta,informe,ir,b
   z.querySelectorAll('[data-tn]').forEach(b=>b.onclick=()=>{const d=$('#pt-tt'),t=$(`.pt-t[data-t="${b.dataset.tn}"]`);d.open=true;if(!t)return toast('De ese turno no se leyó ninguna acción');z.querySelectorAll('.pt-t.ve').forEach(x=>x.classList.remove('ve'));t.classList.add('ve');t.scrollIntoView({block:'center',behavior:'smooth'})});z.querySelectorAll('[data-ot]').forEach(b=>b.onclick=()=>otra(b.dataset.ot,p));
   z.querySelectorAll('[data-rs]').forEach(b=>b.onclick=async()=>{fi=await Almacen.cambia(fi.id,f=>{f.corr=[...(f.corr||[]),{c:'res',ts:Date.now(),v:b.dataset.rs,de:p.res}]});const q=ve(fi);apunta(q);detalle(q);scrollTo(0,0)});
   $('#pt-m').onclick=async()=>{const c=$('#pt-qr');try{const u=BASE+'#'+await Partidas.enlace([p]),svg=qrSvg([BASE+'#',...await Partidas.qr(p)]);c.innerHTML=`<div class="box pt-caja" role="group" aria-label="Análisis de mi partida"><div class="pt-cod">${svg}</div><div><h3>Ábrela en el móvil</h3><p>Apunta al código con la cámara del móvil y toca el enlace. El análisis se guarda en el navegador que se abra.</p><button id="pt-l">Enviar el enlace</button></div></div>`;$('#pt-l').onclick=()=>comparte($('.pt-caja').getAttribute('aria-label'),u);c.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){console.error(e);c.innerHTML='<p class="err">Este navegador no puede crear el código. Actualízalo y prueba otra vez.</p>'}};
+  $('#pt-3d').onclick=e=>{const b=e.currentTarget;b.disabled=true;import('./combate3d/partida.js').then(m=>{if(!m.abre(p,j3))toast('De esta partida no se leyó ningún ataque')},()=>toast('No se ha podido abrir. Revisa tu conexión.')).finally(()=>b.disabled=false)};
   pie(p)
  }
  function pie(p){$('#pt-at').onclick=()=>abre('');$('#pt-b').onclick=()=>pregunta('¿Borrar esta partida?','Borrar',async()=>{await Partidas.borra(p.id);quita(p.id);abre('')})}

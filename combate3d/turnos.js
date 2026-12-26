@@ -1,16 +1,19 @@
 // Combate de ejemplo, ya escrito. El daño sale de la calculadora de la página con sets normales (nivel 50, dobles, Campo de Hierba e Intimidación).
 // Puestos: p0 y p1 son los tuyos; r0 y r1, los del rival.
-export const EQUIPO = {
+export let EQUIPO = {
   Rillaboom: { nombre: 'Rillaboom', alto: 2.1, tipos: ['Planta'], ps: 207 },
   Sneasler: { nombre: 'Sneasler', alto: 1.3, tipos: ['Lucha', 'Veneno'], ps: 155 },
   Incineroar: { nombre: 'Incineroar', alto: 1.8, tipos: ['Fuego', 'Siniestro'], ps: 202 },
   'Basculegion-F': { nombre: 'Basculegion', alto: 3, signo: '♀', tipos: ['Agua', 'Fantasma'], ps: 195, gif: 'basculegion-f' },
   Garchomp: { nombre: 'Garchomp', alto: 1.9, tipos: ['Dragón', 'Tierra'], ps: 183 },
 }
-export const SALEN = { p0: 'Rillaboom', p1: 'Sneasler', r0: 'Incineroar', r1: 'Basculegion-F' }
-export const RESERVA = ['Garchomp']
+export let SALEN = { p0: 'Rillaboom', p1: 'Sneasler', r0: 'Incineroar', r1: 'Basculegion-F' }
+export let RESERVA = ['Garchomp']
 
-export const TURNOS = [
+// Cambia el combate de ejemplo por otro guion con la misma forma (partida.js).
+export function usa(g) { EQUIPO = g.EQUIPO; SALEN = g.SALEN; RESERVA = g.RESERVA; TURNOS = g.TURNOS }
+
+export let TURNOS = [
   { titulo: 'Inicio', pasos: [
     { k: 'entra', pos: 'r0', mon: 'Incineroar' }, { k: 'entra', pos: 'r1', mon: 'Basculegion-F' }, { k: 'dice', t: 'El rival saca a Incineroar y a Basculegion.' },
     { k: 'entra', pos: 'p0', mon: 'Rillaboom' }, { k: 'entra', pos: 'p1', mon: 'Sneasler' }, { k: 'dice', t: '¡Adelante, Rillaboom y Sneasler!' },

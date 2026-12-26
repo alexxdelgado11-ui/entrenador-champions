@@ -13,7 +13,8 @@
 | escena3d.js | Lo común del 3D: Pokémon, gestos compartidos y efectos por tipo. |
 | movil.js, movil.css | Solo móvil: campo de hierba. |
 | pc.js, pc.css | Solo ordenador: los dos coliseos, las cámaras y los marcos. |
-| pc-entrenadores.js | Solo ordenador: las dos figuras de entrenador, provisionales. |
+| pc-entrenadores.js | Solo ordenador: los dos entrenadores, con el aspecto del avatar del perfil (lista ASPECTO). Quien no está sale como silueta con su nombre. |
+| partida.js | Convierte una partida de «Tus partidas» en guion para el visor (`?partida=1`). |
 | pc-luz.js | Solo ordenador: piel con volumen, reflejo del suelo, resplandor, golpes y público. |
 | plano.js | Versión 2D. |
 | guardado.js | Modelos guardados en el navegador y límite de espacio (40 MB en móvil, 80 MB en PC). |
