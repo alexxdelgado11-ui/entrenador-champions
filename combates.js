@@ -15,6 +15,7 @@ const Combates = (() => {
   }
   function abrir(app) {
     if (apagar) return
+    UI.vistaInicial()
     const s = { app, pagina: 'acceso', seleccion: [], equipos: [] }
     const pendientes = new Map(),
       fin = new AbortController()
