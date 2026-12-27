@@ -13,11 +13,14 @@
   sets:['set actualizado','sets actualizados','pokedex'],uso:['Uso de Pokémon actualizado','','usados']
  }
  const poner=()=>{
-  const antes=inicio.querySelector(':scope > .mos')
-  if(antes&&tarjeta.childElementCount&&!inicio.contains(tarjeta))antes.before(tarjeta)
+  const ayuda=inicio.querySelector(':scope > .mos > .ayu[data-ir="chat"]')
+  tarjeta.style.gridColumn='1 / -1'
+  tarjeta.style.display=tarjeta.childElementCount?'grid':'none'
+  if(ayuda)ayuda.replaceWith(tarjeta)
  }
  // Inicio se vuelve a crear al cambiar de pestaña.
  new MutationObserver(poner).observe(inicio,{childList:true})
+ poner()
  function nodo(tipo,texto){
   const n=document.createElement(tipo)
   n.textContent=texto
