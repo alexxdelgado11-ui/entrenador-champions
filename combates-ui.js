@@ -1941,11 +1941,11 @@ const VistaArena = (() => {
   // Todos a la misma altura, centrados y siempre dentro de su marco: se mide el dibujo sin el aire que trae alrededor.
   // Los muy alargados (Metagross, Avalugg…) se quedan en lo que da el ancho, sin salirse ni tapar nada.
   // Se repite cuando cambia el hueco: al girar el móvil, Safari da el tamaño bueno un poco más tarde.
-  const mideMinis = new ResizeObserver(() => igualarAlturas())
+  let mideMinis = null
   function igualarAlturas() {
     const L = $$('.ar-vs .ar-mini').map((z) => ({ img: $('img', z), w: z.clientWidth, h: z.clientHeight }))
     const alto = Math.min(...L.map((x) => Math.min(x.h, x.w / 1.35)))
-    for (const z of $$('.ar-vs .ar-mini')) mideMinis.observe(z)
+    for (const z of $$('.ar-vs .ar-mini')) (mideMinis ||= new ResizeObserver(() => igualarAlturas())).observe(z)
     if (!(alto > 0)) return
     for (const { img, w, h } of L) {
       if (!img?.complete || !img.naturalWidth) continue
