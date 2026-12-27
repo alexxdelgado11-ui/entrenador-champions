@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Estado de los combates</title>
+<link rel="icon" href="icono.svg">
+<style>
+:root { color-scheme: dark; --fondo: #170a2e; --caja: #22153f; --linea: #ffffff1f; --tinta: #f5f1ff; --suave: #b9acd8; --bien: #bdf94f; --justo: #ffd166; --mal: #ff7d8d }
+* { box-sizing: border-box }
+body { margin: 0; min-height: 100vh; background: var(--fondo); color: var(--tinta); font: 16px/1.45 system-ui, sans-serif }
+main { max-width: 720px; margin: 0 auto; padding: 24px 16px 40px; display: grid; gap: 14px }
+h1 { margin: 0; font-size: 24px }
+section { background: var(--caja); border: 1px solid var(--linea); border-radius: 18px; padding: 18px }
+.estado { display: grid; gap: 4px; border-left: 6px solid var(--c, var(--suave)) }
+.estado b { font-size: 22px; color: var(--c, var(--tinta)) }
+p { margin: 0; color: var(--suave) }
+.cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px }
+.cifras div { background: #ffffff0d; border-radius: 14px; padding: 12px 14px }
+.cifras b { display: block; font-size: 30px; line-height: 1.1 }
+.cifras span { color: var(--suave); font-size: 14px }
+h2 { margin: 0 0 8px; font-size: 17px }
+</style>
+</head>
+<body>
+<main>
+<h1>Estado de los combates</h1>
+<section class="estado" id="estado" role="status"><b>Preguntando al servidor…</b><p>Si estaba dormido, tarda unos 15 segundos.</p></section>
+<section class="cifras" id="cifras" hidden></section>
+<section id="fallo" hidden><h2>Último fallo</h2><p></p></section>
+<section id="resto" hidden><h2>Desde que se encendió</h2><p></p></section>
+<p>Se actualiza sola cada 15 segundos. No sale ningún nombre ni código. Mientras esté abierta, el servidor no se duerme: ciérrala al terminar.</p>
+</main>
+<script src="combates-config.js?v=5"></script>
+<script>
+const $ = (s) => document.querySelector(s)
+const hace = (ms) => { const m = Math.round(ms / 60000); return m < 1 ? 'menos de un minuto' : m < 60 ? m + (m === 1 ? ' minuto' : ' minutos') : m < 2880 ? Math.round(m / 60) + (Math.round(m / 60) === 1 ? ' hora' : ' horas') : Math.round(m / 1440) + ' días' }
+const pon = (color, titulo, texto) => { const z = $('#estado'); z.style.setProperty('--c', `var(--${color})`); z.querySelector('b').textContent = titulo; z.querySelector('p').textContent = texto }
+let vista = 0
+async function mira() {
+  if (document.hidden) return
+  try {
+    const r = await fetch(SERVIDOR_COMBATES + '/estado', { cache: 'no-store', signal: AbortSignal.timeout(60000) })
+    if (r.status === 404) return pon('justo', 'El servidor es el de antes', 'Está encendido, pero todavía no tiene las salas con código.')
+    const d = await r.json(), s = d.salas, usadas = s.esperando + s.conAmigo + s.maquina, reciente = d.ultimoFallo && d.ahora - d.ultimoFallo.cuando < 600000
+    vista = Date.now()
+    if (usadas >= s.tope * 0.9 || d.lento > 400) pon('mal', 'Está saturado', 'Hay más gente de la que aguanta bien. Si pasa a menudo, toca el siguiente plan del servidor.')
+    else if (usadas >= s.tope * 0.6 || d.lento > 150) pon('justo', 'Va justo', 'Todavía funciona, pero se acerca a su tope.')
+    else if (reciente) pon('justo', 'Funciona, con un fallo reciente', 'Mira abajo qué ha pasado.')
+    else pon('bien', 'Todo va bien', 'El servidor contesta y va sobrado.')
+    const c = [[s.conAmigo, 'combates con un amigo'], [s.maquina, 'contra la máquina'], [s.esperando, 'salas esperando a alguien'], [s.conectados, 'personas conectadas']]
+    $('#cifras').replaceChildren(...c.map(([n, t]) => { const x = document.createElement('div'), b = document.createElement('b'), p = document.createElement('span'); b.textContent = n; p.textContent = t; x.append(b, p); return x }))
+    $('#fallo p').textContent = d.ultimoFallo ? `${d.ultimoFallo.texto} Fue hace ${hace(d.ahora - d.ultimoFallo.cuando)}. En total, ${d.fallos} desde que se encendió.` : 'Ninguno desde que se encendió.'
+    $('#resto p').textContent = `Lleva encendido ${hace(d.ahora - d.encendido)}. Combates empezados: ${s.empezados}. Terminados: ${s.terminados}, de ellos ${s.abandonos} porque alguien se fue. Cortados: ${s.cortados}. Recuperados tras un reinicio: ${s.recuperados}. Lo más lleno que ha estado: ${s.pico} de ${s.tope} salas. ${d.cuentas ? 'La base de datos de las cuentas contesta.' : 'La base de datos de las cuentas no contesta, pero las salas con código no la necesitan.'}`
+    for (const x of ['#cifras', '#fallo', '#resto']) $(x).hidden = false
+  } catch {
+    pon('mal', 'El servidor no contesta', vista ? `La última vez que contestó fue hace ${hace(Date.now() - vista)}. Se sigue probando.` : 'Puede estar arrancando. Se vuelve a probar solo. Si sigue así 3 minutos, mira el panel de Render.')
+  }
+}
+mira()
+setInterval(mira, 15000)
+document.addEventListener('visibilitychange', mira)
+</script>
+</body>
+</html>

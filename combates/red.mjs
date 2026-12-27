@@ -120,6 +120,20 @@ export async function abrir({ transaccion, config, identificar = verificar, tiem
   const enviar = (w, d) => {
     if (w.readyState === 1) w.send(JSON.stringify({ ...d, ahora: tiempo() }))
   }
+  // Render cobra (o corta) por lo que sale del servidor: a cada conexión no se le repite ni la copia cifrada ni un estado que ya tiene.
+  function aligera(w, datos) {
+    if (!datos || !('combate' in datos)) return datos
+    const red = (datos.combate || datos.sala)?.red
+    if (red?.sello) {
+      if (red.sello === w.sello) red.sello = '='
+      else w.sello = red.sello
+    }
+    const igual = JSON.stringify(datos)
+    if (igual === w.estado) return '='
+    // Lo que recuerda va siempre sin la copia, para que el siguiente se compare bien.
+    w.estado = red?.sello ? JSON.stringify(datos, (k, v) => (k === 'sello' && v ? '=' : v)) : igual
+    return datos
+  }
   // Quién tiene Combates abierto y quién se ha puesto en línea. Vive en memoria: hay una sola instancia y al reconectar se vuelve a decir.
   const desde = tiempo()
   const presentes = () => {
@@ -176,8 +190,10 @@ export async function abrir({ transaccion, config, identificar = verificar, tiem
       for (const id of ids) {
         const l = pestanas.get(id)
         if (!l?.size) continue
-        const datos = salas.estado(salas.jugadores.get(id))
-        for (const w of l) enviar(w, { evento: 'estado', datos })
+        for (const w of l) {
+          const datos = aligera(w, salas.estado(salas.jugadores.get(id)))
+          if (datos !== '=') enviar(w, { evento: 'estado', datos })
+        }
       }
     },
   })
@@ -270,9 +286,11 @@ export async function abrir({ transaccion, config, identificar = verificar, tiem
             if (!pestanas.has(j.id)) pestanas.set(j.id, new Set())
             pestanas.get(j.id).add(w)
             salas.entra(j)
-            return enviar(w, { n, datos: { ...salas.estado(j), corte, avatares } })
+            w.estado = null // la primera respuesta va siempre entera
+            const datos = aligera(w, salas.estado(j))
+            return enviar(w, { n, datos: { ...datos, corte, avatares } })
           }
-          if (w.invitado) return enviar(w, { n, datos: salas.ejecutar(op, w.invitado, d) })
+          if (w.invitado) return enviar(w, { n, datos: aligera(w, salas.ejecutar(op, w.invitado, d)) })
           await conBase()
           if (op === 'sesion') {
             const { cuenta, vence } = await identificar(d?.token, config)

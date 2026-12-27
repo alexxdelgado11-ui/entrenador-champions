@@ -20,7 +20,14 @@ export const TIEMPOS = {
   acabado: 15 * MIN, // cuánto se guarda un combate terminado (resumen, repetición y revancha)
   carga: 15000, // margen de más para quien tarda en ver el turno o en cargar el campo
 }
-export const TOPES = { salas: 400, creadas: 8, creadasRed: 60, fallos: 12, fallosRed: 60 }
+// Medido con carga.mjs: en el plan gratis de Render (0,1 de CPU) 50 combates van bien y 100 ya van lentos. La máquina en nivel Campeón cuesta como 20 jugadores.
+// Más vale decir «vuelve en un rato» a uno que ir a tirones para todos.
+export function ajustaTopes(nucleos, ramMB) {
+  TOPES.salas = Math.max(80, Math.min(2000, Math.round(Math.min(nucleos * 800, (ramMB - 200) / 1.4))))
+  TOPES.maquina = Math.round(TOPES.salas / 2)
+  TOPES.campeon = Math.max(2, Math.round(nucleos * 20))
+}
+export const TOPES = { salas: 80, maquina: 40, campeon: 2, creadas: 8, creadasRed: 60, fallos: 12, fallosRed: 60 }
 // Sin 0, O, 1, I ni L: se dicta por teléfono sin líos.
 const LETRAS = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'
 const NOMBRE = /^[a-zA-Z0-9_]{3,20}$/
@@ -40,7 +47,8 @@ export function crearSalas({ tiempo = Date.now, avisar = () => {}, anotar = () =
   function sellar(s) {
     const { codigo, clave, modo, liga, reglas, creada, id, g, total } = s
     const lados = s.lados.map((x) => x && { id: x.id, nombre: x.nombre, avatar: x.avatar, ...(g ? {} : { equipo: x.equipo }) })
-    s.copia = JSON.stringify({ codigo, clave, modo, liga, reglas, creada, id, g, total, lados })
+    // Lo que solo sirve para animar el último turno no va: así pesa la mitad.
+    s.copia = JSON.stringify({ codigo, clave, modo, liga, reglas, creada, id, g: g && { ...g, pasos: [], log: [], antes: null }, total, lados })
     const iv = randomBytes(12),
       c = createCipheriv('aes-256-gcm', llave, iv)
     s.sello = Buffer.concat([iv, c.update(gzipSync(s.copia, { level: 1 })), c.final(), c.getAuthTag()]).toString('base64')
@@ -379,6 +387,11 @@ export function crearSalas({ tiempo = Date.now, avisar = () => {}, anotar = () =
     if (salas.size >= TOPES.salas) {
       anotar('lleno')
       exigir(false, 'Ahora mismo hay muchísima gente jugando. Prueba otra vez en unos minutos.')
+    }
+    if (modo === 'ia') {
+      const conMaquina = [...salas.values()].filter((s) => s.modo === 'ia' && enJuego(s))
+      exigir(conMaquina.length < TOPES.maquina, 'Ahora mismo hay muchísima gente jugando contra la máquina. Prueba otra vez en unos minutos.')
+      exigir(reglas.dificultad !== 'campeon' || conMaquina.filter((s) => s.reglas.dificultad === 'campeon').length < TOPES.campeon, 'Ahora mismo hay demasiada gente contra el nivel Campeón. Prueba con Difícil o vuelve en un rato.')
     }
     const muchas = 'Has creado muchas salas seguidas. Espera unos minutos.'
     frena('s' + j.id, modo === 'ia' ? 20 : TOPES.creadas, 10 * MIN, muchas)

@@ -4,7 +4,7 @@
 //   VISTA=zafiro,revolution   qué vista usa cada uno (2d de serie)      FOTOS=carpeta   guarda capturas
 import { chromium } from 'playwright-core'
 import { fileURLToPath } from 'node:url'
-import { mkdirSync } from 'node:fs'
+import { mkdirSync, readFileSync } from 'node:fs'
 import { randomBytes } from 'node:crypto'
 import assert from 'node:assert/strict'
 import { abrir } from './red.mjs'
@@ -25,9 +25,18 @@ const arranca = async () => {
 }
 await arranca()
 const nav = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: [...(process.env.GPU || VISTA.every((v) => v === '2d') ? [] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']), '--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests'] })
+const TOPE = +process.env.TOPE || 80 // segundos por caso; en 3D un combate entero necesita más
 const errores = []
 let nFoto = 0
-async function aparato(nombre, { pc = false, vista = '2d', viejo = false, ancho } = {}) {
+// combates-config.js de verdad (cerrado al público) con una clave conocida y el servidor de la prueba.
+const CLAVE = 'clave-de-prueba'
+const cerrada = () => {
+  const s = readFileSync(new URL('../combates-config.js', import.meta.url), 'utf8').replaceAll('\r', ''),
+    huella = Function('return ' + /const huella = (\(t\) => \{[\s\S]*?\n  \})/.exec(s)[1])()
+  assert(/COMBATES_CERRADOS = true/.test(s), 'la página publicada tiene que seguir cerrada')
+  return s.replace(/HUELLA_PRUEBA = '\w*'/, "HUELLA_PRUEBA = '" + huella(CLAVE) + "'").replace(/SERVIDOR_COMBATES = '[^']*'/, "SERVIDOR_COMBATES = 'http://127.0.0.1:" + puerto + "'")
+}
+async function aparato(nombre, { pc = false, vista = '2d', viejo = false, cierre = false, ancho } = {}) {
   const ctx = await nav.newContext({ viewport: ancho || (pc ? { width: 1200, height: 760 } : { width: 390, height: 760 }), isMobile: !pc, hasTouch: !pc, locale: 'es-ES' })
   await ctx.addInitScript((v) => {
     if (!location.protocol.startsWith('http')) return
@@ -39,6 +48,7 @@ async function aparato(nombre, { pc = false, vista = '2d', viejo = false, ancho 
     const u = new URL(r.request().url())
     if (u.origin === 'http://127.0.0.1:' + puerto) return r.continue()
     if (u.origin !== origen) return r.abort()
+    if (cierre && u.pathname === '/combates-config.js') return r.fulfill({ contentType: 'text/javascript', body: cerrada() })
     if (u.pathname === '/combates-config.js') return r.fulfill({ contentType: 'text/javascript', body: 'window.COMBATES_PUBLICO=false;window.COMBATES_CERRADOS=false;window.SERVIDOR_COMBATES=' + JSON.stringify('http://127.0.0.1:' + puerto) })
     if (viejo && u.pathname === '/combates.js') {
       const f = await (await import('node:fs/promises')).readFile(new URL('../combates.js', import.meta.url), 'utf8')
@@ -332,6 +342,57 @@ const casos = {
     await a.getByText('Hay una versión nueva de la página').waitFor()
     await foto(a, 'version-nueva')
   },
+  // Mientras esté cerrado al público: sin la clave, «Próximamente»; con el enlace de prueba se abre, y el enlace de la sala ya la lleva.
+  async prueba() {
+    const N = await aparato('Nadie', { cierre: true }),
+      n = await N.pagina('#combates?sala=ABCDEF')
+    await n.getByText('Próximamente').waitFor()
+    const M = await aparato('Mala', { cierre: true }),
+      m = await M.pagina('?prueba=otra#combates')
+    await m.getByText('Próximamente').waitFor()
+    const A = await aparato('Movil', { cierre: true }),
+      a = await A.pagina('?prueba=' + CLAVE + '#combates')
+    await nombra(a, 'Movil')
+    assert(!a.url().includes('prueba='))
+    const codigo = await crea(a),
+      enlace = decodeURIComponent(await a.locator('.ar-wa').getAttribute('href')).match(/http:\S+/)[0]
+    assert.equal(enlace, origen + '/?prueba=' + CLAVE + '#combates?sala=' + codigo)
+    const B = await aparato('Ordenador', { pc: true, cierre: true }),
+      b = await B.pagina(enlace.slice(origen.length + 1))
+    await nombra(b, 'Ordenador')
+    await b.locator('.ar-inv').waitFor()
+    await b.locator('[data-accion=entrar]').click()
+    await a.locator('.ar-vs').waitFor()
+  },
+  async estado() {
+    await pareja()
+    const C = await aparato('Movil'),
+      p = await C.pagina('estado-combates.html')
+    await p.getByText('Todo va bien').waitFor()
+    await foto(p, 'estado-movil')
+    assert.equal(await p.locator('.cifras b').first().innerText(), '1')
+  },
+  async tumbado() {
+    const A = await aparato('Movil', { ancho: { width: 844, height: 390 }, vista: VISTA[0] }),
+      a = await A.pagina()
+    await nombra(a, 'Movil')
+    const codigo = await crea(a)
+    await foto(a, 'sala-tumbado')
+    assert(await a.locator('.ar-codigo').evaluate((x) => { const r = x.closest('.ar-buscando').getBoundingClientRect(); return r.top > -20 && r.top < innerHeight }), 'la sala empieza por arriba')
+    const B = await aparato('Otro', { vista: VISTA[1] }),
+      b = await B.pagina('#combates?sala=' + codigo)
+    await nombra(b, 'Otro')
+    await b.locator('[data-accion=entrar]').click()
+    await Promise.all([elige(a), elige(b)])
+    await Promise.all([quieto(a), quieto(b)])
+    await iguales(a, b)
+    await B.ctx.setOffline(true)
+    await a.locator('.ar-ido').waitFor()
+    await a.waitForTimeout(700)
+    await foto(a, 'rival-ido-tumbado')
+    await B.ctx.setOffline(false)
+    await a.locator('.ar-ido').waitFor({ state: 'detached' })
+  },
   // Bloquear el móvil: la página se congela unos segundos y luego vuelve.
   async bloqueo() {
     const { a, b } = await enTurno()
@@ -435,7 +496,7 @@ const pide = process.argv.slice(2),
 for (const k of (pide.length ? pide : Object.keys(casos)).flatMap((x) => Array(+x.split('*')[1] || 1).fill(x.split('*')[0]))) {
   const t = Date.now()
   try {
-    await Promise.race([casos[k](), new Promise((_, no) => setTimeout(() => no(Error('más de 80 s')), 80000))])
+    await Promise.race([casos[k](), new Promise((_, no) => setTimeout(() => no(Error('más de ' + TOPE + ' s')), TOPE * 1000))])
     console.log('BIEN ', k, ((Date.now() - t) / 1000).toFixed(1) + ' s')
   } catch (e) {
     process.exitCode = 1

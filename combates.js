@@ -50,12 +50,15 @@ const Combates = (() => {
     }
     let yo = INVITADO ? lee('ec-invitado') : null,
       sello = INVITADO ? lee('ec-sello') : null, // copia cifrada de la sala: si el servidor se reinicia, se la devolvemos
+      ultimoEstado = null,
+      ultimoSello = null,
       nuevo = null, // lo último que ha mandado el servidor mientras se hacía otra cosa
       cortada = 0, // desde cuándo no hay conexión
       intentos = 0,
       intento = 0, // número del intento de conexión en curso: si empieza otro, el anterior se calla
       visto = '', // último turno del que se ha dicho «ya lo he visto»
-      lenta = 0
+      lenta = 0,
+      pantalla = ''
     if (INVITADO && !yo?.clave) pon('ec-invitado', (yo = { clave: Array.from(crypto.getRandomValues(new Uint8Array(24)), (b) => b.toString(16).padStart(2, '0')).join('') }))
     const CIERRES = {
       caducada: 'La sala ha caducado: nadie ha entrado en 30 minutos. Crea otra y pásale el enlace a tu amigo.',
@@ -139,7 +142,11 @@ const Combates = (() => {
     }
     const pulso = setInterval(reloj, 500)
     function pintar(p = s.pagina) {
-      const misma = s.pagina === p
+      const misma = s.pagina === p,
+        // La sala y la invitación ocupan la pantalla de jugar, pero para quien mira son otra: también empiezan por arriba.
+        cual = p + (p === 'jugar' && INVITADO ? (s.estado?.sala ? '+sala' : s.invitacion ? '+inv' : '') : ''),
+        otra = cual !== pantalla
+      pantalla = cual
       s.pagina = p
       if (!activo()) return
       // En pleno combate solo se cambia lo que ha cambiado; el campo y sus imágenes siguen siendo los mismos.
@@ -148,7 +155,7 @@ const Combates = (() => {
         if (['acceso', 'olvido', 'claveNueva'].includes(p)) UI.rotaPortada(raiz)
       }
       // Al pasar a otra pantalla se empieza por arriba. En la misma, la página no se mueve nunca.
-      if (!misma && !$('.ar-juego') && raiz.getBoundingClientRect().top < 0) raiz.scrollIntoView({ block: 'start', behavior: 'instant' })
+      if (otra && !$('.ar-juego') && raiz.getBoundingClientRect().top < 0) raiz.scrollIntoView({ block: 'start', behavior: 'instant' })
       $('.ar-corte:not(.ar-ido)')?.remove()
       reloj()
     }
@@ -241,6 +248,16 @@ const Combates = (() => {
           if (ws !== socket) return
           const msg = JSON.parse(ev.data)
           desfase = msg.ahora - Date.now()
+          // «=» es «lo mismo que te mandé antes»: ahorra datos en el móvil y en el servidor.
+          const entera = (x) => {
+            if (x === '=') return ultimoEstado
+            if (!x || !('combate' in x)) return x
+            const red = (x.combate || x.sala)?.red
+            if (red?.sello === '=') red.sello = ultimoSello
+            ultimoSello = red?.sello
+            return (ultimoEstado = x)
+          }
+          msg.datos = entera(msg.datos)
           if (msg.evento === 'estado') {
             if (ocupado || conectando) nuevo = msg.datos
             else recibir(msg.datos)

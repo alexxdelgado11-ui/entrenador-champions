@@ -1,6 +1,8 @@
 import pg from 'pg'
 import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import { abrir } from './red.mjs'
+import { ajustaTopes } from './salas.mjs'
 
 const {
   DATABASE_URL,
@@ -15,6 +17,13 @@ if (!DATABASE_URL || !SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY || !FRONTEND_ORI
 if (!SUPABASE_PUBLISHABLE_KEY.startsWith('sb_publishable_') || !SUPABASE_URL.startsWith('https://'))
   throw Error('Usa la clave publicable y la URL HTTPS de Supabase')
 if (new URL(DATABASE_URL).search) throw Error('Usa la conexión sin parámetros al final de la URL')
+// Cuánta CPU y memoria tiene este servidor de verdad: los topes de salas salen de ahí. Al cambiar de plan en Render se ajustan solos.
+try {
+  const lee = (f) => readFileSync('/sys/fs/cgroup/' + f, 'utf8').trim().split(' '),
+    [cuota, periodo] = lee('cpu.max'),
+    [ram] = lee('memory.max')
+  ajustaTopes(cuota === 'max' ? 1 : cuota / periodo, ram === 'max' ? 2048 : ram / 1048576)
+} catch {}
 const pool = new pg.Pool({
   connectionString: DATABASE_URL,
   max: 4,

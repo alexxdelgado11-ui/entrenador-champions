@@ -2,6 +2,19 @@
 
 La página sigue en GitHub Pages. Render ejecuta un solo servidor de Node.js con WebSockets. Supabase guarda las partidas en PostgreSQL y gestiona las cuentas. El servidor no usa disco persistente. El código local viene sin URL de Render, por lo que nadie puede registrarse hasta conectarlo.
 
+## Salas con código, sin cuenta (lo que se abre primero)
+
+Mientras `COMBATES_PUBLICO` sea `false`, nadie necesita cuenta: se juega contra la máquina o con un amigo con un código o un enlace. Todo eso vive en la memoria del servidor ([salas.mjs](../combates/salas.mjs)) y no usa la base de datos, así que funciona aunque Supabase esté parado. Las cuentas, los puntos y la búsqueda de rival siguen en [servicio.mjs](../combates/servicio.mjs) para cuando se abran.
+
+- **Reinicios:** cada página guarda una copia cifrada de su sala. Si Render reinicia, al volver a conectarse el combate sigue por el mismo turno. La llave sale de `DATABASE_URL`: si se cambia la contraseña de la base, los combates que estuvieran a medias se cortan y se avisa.
+- **Reglas de tiempo:** 45 s por turno (después se elige solo), 10 minutos por jugador y 2 minutos de espera a quien se desconecta. El reloj de cada turno no empieza hasta que los dos lo han visto. Están en `TIEMPOS`.
+- **Topes:** salen solos de la CPU y la memoria del servidor (`ajustaTopes`). Al cambiar de plan en Render no hay que tocar nada.
+- **Versiones:** si cambia lo que se dicen la página y el servidor, sube `PROTOCOLO` en `salas.mjs` y en `combates.js` a la vez. A quien tenga la página vieja se le pide recargar.
+- **Estado:** [estado-combates.html](https://entrenadorchampions.com/estado-combates.html) dice en palabras normales cómo va y cuál fue el último fallo.
+- **Varias direcciones:** `FRONTEND_ORIGIN` admite varias separadas por comas. Si la web cambia de dominio, pon la vieja y la nueva **antes** de cambiarlo.
+- **Prueba privada:** con `COMBATES_CERRADOS = true`, solo entra quien abre la página con `?prueba=CLAVE`. En [combates-config.js](../combates-config.js) está la huella, nunca la clave.
+- **Pruebas:** `node --test combates/salas.test.mjs combates/vivo.test.mjs` y, con navegador, `node combates/navegador-salas.mjs` (cortes, recargas, dos pestañas, reinicios…). Cuánta gente aguanta: `node combates/carga.mjs cpu=0.06 parejas=50`.
+
 ## Antes de activar nada
 
 - [Render Free](https://render.com/docs/free) ofrece 750 horas mensuales por espacio de trabajo, compartidas entre servicios gratuitos. Tras 15 minutos sin tráfico entrante puede suspenderse. El arranque suele tardar alrededor de un minuto. Cada visita a Combates hace GET /salud. Si tarda, la pantalla muestra el tiempo de espera, reintenta automáticamente y tras unos 100 segundos ofrece reintento manual. Las demás secciones no despiertan Render. Los reinicios pueden interrumpir partidas y el reloj sigue corriendo.

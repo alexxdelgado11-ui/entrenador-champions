@@ -6,7 +6,7 @@ window.SERVIDOR_COMBATES = 'https://entrenador-combates.onrender.com'
 window.COMBATES_CERRADOS = true
 // Prueba privada mientras está cerrado: quien abre la página con ?prueba=CLAVE lo ve abierto en ese navegador, y nadie más.
 // Aquí solo está la huella de la clave, no la clave. Vacía, no hay prueba. Al abrir Combates a todos, esto deja de usarse.
-window.HUELLA_PRUEBA = ''
+window.HUELLA_PRUEBA = '1m0c4qlhl4h'
 ;(() => {
   if (!window.COMBATES_CERRADOS || !window.HUELLA_PRUEBA) return
   const huella = (t) => {

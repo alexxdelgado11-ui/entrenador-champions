@@ -281,6 +281,11 @@
   width: 26px;
   height: 26px;
 }
+/* Sin el botón de compartir, los dos que quedan van en la misma fila. */
+#arena .ar-fin-acc:has([data-accion='repeticion']):not(:has([data-accion='compartir'])) > :last-child {
+  grid-column: auto;
+  flex: 1 1 0;
+}
 #arena .ar-rev-t {
   flex-basis: 100%;
   grid-column: 1 / -1;

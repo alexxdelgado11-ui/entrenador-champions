@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { randomBytes } from 'node:crypto'
 import { once } from 'node:events'
 import { WebSocket } from 'ws'
-import { PROTOCOLO, TIEMPOS, TOPES, crearSalas } from './salas.mjs'
+import { PROTOCOLO, TIEMPOS, TOPES, ajustaTopes, crearSalas } from './salas.mjs'
 import { abrir } from './red.mjs'
 import { ia, vista } from './motor.mjs'
 import { generar } from './catalogo.mjs'
@@ -413,6 +413,19 @@ test('límites: salas seguidas, códigos al azar y servidor lleno', () => {
   for (let i = 0; i < TOPES.salas; i++) n.persona('P' + i + 'xx').pide('entrar', amistoso)
   assert.throws(() => n.persona('Ultimo').pide('entrar', amistoso), publico(/muchísima gente/))
   assert.equal(n.errores[0][0], 'lleno')
+  // La máquina en nivel Campeón pesa mucho: se limita aparte y no quita sitio a los amigos.
+  const k = mundo(),
+    maquina = { modo: 'ia', liga: 'aleatorio', hoja: 'OTS', bo: 1, dificultad: 'campeon' }
+  for (let i = 0; i < TOPES.campeon; i++) k.persona('C' + i + 'xx').pide('entrar', maquina)
+  const z = k.persona('Zoe')
+  assert.throws(() => z.pide('entrar', maquina), publico(/nivel Campeón/))
+  assert.equal(z.pide('entrar', { ...maquina, dificultad: 'facil' }).combate.modo, 'ia')
+})
+test('los topes salen del tamaño del servidor', () => {
+  const antes = { ...TOPES }
+  const con = (n, ram) => (ajustaTopes(n, ram), [TOPES.salas, TOPES.campeon])
+  assert.deepEqual([con(0.1, 512), con(0.5, 512), con(1, 2048)], [[80, 2], [223, 10], [800, 20]])
+  Object.assign(TOPES, antes)
 })
 test('un fallo del motor en una sala no afecta a las demás: se vuelve al turno y, si insiste, se corta y se dice', () => {
   const m = mundo(),
@@ -517,7 +530,14 @@ async function cliente(url, clave, nombre, mas = {}) {
   const c = { ws, ultimo: null, avisos: 0 }
   ws.on('message', (r) => {
     const m = JSON.parse(r)
-    if (m.evento) return (c.ultimo = m.datos), c.avisos++
+    if (m.datos === '=') m.datos = c.ultimo
+    else if (m.datos && 'combate' in m.datos) {
+      const red = (m.datos.combate || m.datos.sala)?.red
+      if (red?.sello === '=') red.sello = c.sello
+      else if (red?.sello) c.sello = red.sello
+      c.ultimo = m.datos
+    }
+    if (m.evento) return c.avisos++
     const p = espera.get(m.n)
     espera.delete(m.n)
     if (m.error) p.no(Object.assign(Error(m.error), { codigo: m.codigo }))
@@ -538,6 +558,7 @@ test('por la red: sin base de datos el servidor abre igual, se juega, y al reini
   await b.pide('entrar', { codigo: sala.codigo })
   await a.pide('pulso')
   assert.equal(a.ultimo.combate.fase, 'seleccion')
+  assert((await a.pide('estado')).combate, 'repetir la pregunta da lo mismo aunque no se mande otra vez')
   const { id, version } = a.ultimo.combate
   await Promise.all([a, b].map((x) => x.pide('orden', { id, version, orden: [0, 1, 2, 3] })))
   await a.pide('pulso')

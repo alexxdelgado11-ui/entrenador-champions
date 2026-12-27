@@ -736,7 +736,8 @@ const VistaArena = (() => {
     let z = $('.ar-ido')
     if (!vuelve) return z?.remove()
     if (!z) raiz.insertAdjacentHTML('beforeend', '<p class="ar-corte ar-ido" role="status"></p>'), (z = $('.ar-ido'))
-    z.innerHTML = `${e(T`${nomJ(c, 1 - c.yo)} se ha desconectado. Si no vuelve, ganas en`)} <span data-fin="${vuelve}"></span>`
+    const seg = Math.min(120, Math.round((vuelve - Date.now()) / 1000)) // hasta el primer tic del reloj
+    z.innerHTML = `${e(T`${nomJ(c, 1 - c.yo)} se ha desconectado. Si no vuelve, ganas en`)} <span data-fin="${vuelve}">${seg > 0 ? Math.floor(seg / 60) + ':' + String(seg % 60).padStart(2, '0') : ''}</span>`
   }
   function buscando(s, sala) {
     if (INVITADO) return salaAbierta(s, sala)
