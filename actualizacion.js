@@ -1,0 +1,72 @@
+;(()=>{
+ const inicio=document.getElementById('in')
+ const tarjeta=document.createElement('section')
+ tarjeta.id='diaria'
+ tarjeta.setAttribute('aria-label','Actualización diaria')
+ const temas={
+  equipos:['equipo','equipos','copiar'],ids:['ID nuevo','ID nuevos','copiar'],
+  hojas:['ficha actualizada','fichas actualizadas','copiar'],
+  videos:['vídeo','vídeos','videos'],canales:['canal','canales','videos'],
+  torneos:['torneo','torneos','calendario'],agenda:['cambio de agenda','cambios de agenda','calendario'],
+  resultados:['resultado','resultados','paises'],jugados:['torneo jugado','torneos jugados','jugados'],
+  noticias:['noticia','noticias','noticias'],ediciones:['noticia actualizada','noticias actualizadas','noticias'],
+  sets:['set actualizado','sets actualizados','pokedex'],uso:['Uso de Pokémon actualizado','','usados']
+ }
+ const poner=()=>{
+  const antes=inicio.querySelector(':scope > .mos')
+  if(antes&&tarjeta.childElementCount&&!inicio.contains(tarjeta))antes.before(tarjeta)
+ }
+ // Inicio se vuelve a crear al cambiar de pestaña.
+ new MutationObserver(poner).observe(inicio,{childList:true})
+ function nodo(tipo,texto){
+  const n=document.createElement(tipo)
+  n.textContent=texto
+  return n
+ }
+ let version=''
+ function mostrar(datos){
+  if(!datos?.publicaciones?.length||!/^\d{4}-\d\d-\d\d$/.test(datos.fecha))return
+  const clave=JSON.stringify(datos)
+  if(clave===version)return
+  const fecha=new Date(datos.fecha+'T12:00Z')
+  const cab=document.createElement('section')
+  const marca=nodo('time',fecha.toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric',timeZone:'Europe/Madrid'}))
+  marca.dateTime=datos.fecha
+  cab.append(nodo('h3','Actualización diaria'),marca)
+  const filas=[]
+  for(const {hora,autor,cambios} of datos.publicaciones){
+   const fila=document.createElement('div')
+   const momento=nodo('strong',[autor,hora].filter(Boolean).join(' · '))
+   momento.title='Hora de Madrid'
+   fila.append(momento)
+   for(const [k,total] of Object.entries(cambios)){
+    if(!Object.hasOwn(temas,k)||!(total>0))continue
+    const [uno,varios,seccion]=temas[k]
+    const a=nodo('a',k==='uso'?uno:total+' '+(total===1?uno:varios))
+    a.href='#'+seccion
+    fila.append(a)
+   }
+   if(fila.childElementCount>1)filas.push(fila)
+  }
+  if(!filas.length)return
+  tarjeta.replaceChildren(cab,...filas)
+  version=clave
+  poner()
+ }
+ const remoto='https://raw.githubusercontent.com/alexxdelgado11-ui/entrenador-champions/estado-diario/actualizacion.json'
+ async function leer(url){
+  const r=await fetch(url,{cache:'no-cache',signal:AbortSignal.timeout(7000)})
+  if(!r.ok)throw Error(r.status)
+  return r.json()
+ }
+ let ultima=0
+ async function revisar(){
+  if(document.hidden||Date.now()-ultima<60000)return
+  ultima=Date.now()
+  try{mostrar(await leer(remoto))}
+  catch{if(!version)try{mostrar(await leer('actualizacion.json'))}catch{}}
+ }
+ revisar()
+ document.addEventListener('visibilitychange',revisar)
+ setInterval(revisar,300000)
+})()

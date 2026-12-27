@@ -2,6 +2,10 @@
 
 La página **no se actualiza sola**. Cambias los datos, los subes a GitHub y en uno o dos minutos se ve el cambio.
 
+## Tarjeta de Inicio
+
+Al publicar, empieza el título del commit o de la PR con «Muse» o «Dot» según quién haga la actualización. Conserva el nombre al fusionar. La tarjeta compara los datos publicados en main, agrupa las publicaciones del último día con cambios y muestra la hora de Madrid. La actualización de Dot de las 19:00 se suma a la de Muse. Si falta el nombre, se ve solo la hora. Una búsqueda sin cambios no genera una entrada.
+
 ## Búsqueda diaria de Muse
 
 **Ranked** se actualiza cada hora y al terminar el flujo de fuentes de Muse. Cada día revisa el apartado `ranked` del informe y contrasta en [Ranked](https://entrenadorchampions.com/#ranked) los primeros puestos, las nuevas incorporaciones y los Pokémon publicados de Showdown y Champions dobles. Comprueba la temporada y la regulación. Si faltan puestos o hay errores, revisa [Actualizar Ranked](https://github.com/alexxdelgado11-ui/entrenador-champions/actions/workflows/ranked.yml) y vuelve a ejecutarlo si hace falta. Informa de los fallos pendientes. No inventes equipos privados ni sobrescribas ranked.json en main.

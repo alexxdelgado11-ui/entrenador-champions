@@ -1,0 +1,48 @@
+name: Resumen de Inicio
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'datos/**'
+      - '*.js'
+      - 'index.html'
+      - 'torneos-jugados/indice.json'
+      - 'scripts/actualizacion.mjs'
+      - '.github/workflows/actualizacion.yml'
+  # Los commits de la tarea de torneos no generan eventos push.
+  workflow_run:
+    workflows: ['Torneos jugados', 'Fuentes diarias de Muse']
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: resumen-inicio
+jobs:
+  publicar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 100
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/actualizacion.mjs
+      - name: Publicar solo el resumen, sin cambiar main
+        run: |
+          parent=()
+          if git ls-remote --exit-code origin refs/heads/estado-diario; then
+            git fetch --depth=1 origin refs/heads/estado-diario
+            if git show FETCH_HEAD:actualizacion.json | cmp -s - actualizacion.json; then exit 0; fi
+            parent=(-p FETCH_HEAD)
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/indice"
+          git add -- actualizacion.json
+          commit=$(git commit-tree "$(git write-tree)" "${parent[@]}" -m "Resumen de Inicio")
+          git push origin "$commit:refs/heads/estado-diario"
