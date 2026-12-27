@@ -2149,17 +2149,20 @@ const VistaArena = (() => {
     ajustarNombres()
     marcarCampo()
   }
-  // En el campo: aro bajo quien recibe la orden y, al elegir objetivo, los que se pueden tocar.
+  // En el campo: una flecha sobre quien recibe la orden y, al elegir objetivo, una etiqueta sobre cada uno que se puede tocar.
   function marcarCampo() {
     const esc = $('.ar-escena')
     if (!esc) return
     for (const el of $$('.ar-ordena,.ar-diana-si', esc)) el.classList.remove('ar-ordena', 'ar-diana-si')
     for (const el of $$('.ar-diana', esc)) el.remove()
+    if (en3(esc)) D3.senala()
     const c = combateVivo()
     if (!c || ultimo.pagina !== 'combate' || c.yo < 0 || c.fase !== 'turno' || c.confirmado || repro || man.clave !== c.id + '.' + c.version || man.vista === 'resumen') return
     for (const el of $$(`[data-lado="${c.yo}"][data-puesto="${man.actor}"]`, esc)) el.classList.add('ar-ordena')
     if (man.vista !== 'objetivo') return
-    const a = datoMov(quien(c, man.actor), man.mov)
+    const a = datoMov(quien(c, man.actor), man.mov),
+      efs = eficacias(a, c, man.mega === man.actor),
+      luce = []
     for (const z of listaObjetivos(c, man.actor, a).l) {
       // En un ataque normal solo se marcan los rivales: así no se toca al compañero sin querer.
       if (z.l === c.yo && a.objetivo === 'rival' && a.clase !== 'estado') continue
@@ -2169,8 +2172,12 @@ const VistaArena = (() => {
       const { w, h, flota } = el._caja,
         an = Math.max(56, w),
         al = Math.max(56, h + flota)
-      el.insertAdjacentHTML('beforeend', `<button type="button" class="ar-diana" data-ar="obj" data-l="${z.l}" data-k="${z.k}" style="width:${an}px;height:${al}px;left:${-an / 2}px;top:${-al}px" aria-label="Atacar a ${e(z.y.nombre)}"></button>`)
+      const f = z.l !== c.yo && efs.find((q) => q.k === z.k),
+        q = f?.x && quitaria(c, man.actor, a, z.y, man.mega === man.actor)
+      el.insertAdjacentHTML('beforeend', `<button type="button" class="ar-diana" data-ar="obj" data-l="${z.l}" data-k="${z.k}" style="width:${an}px;height:${al}px;left:${-an / 2}px;top:${-al}px;--ty:${Math.max(-8, al - el._caja.y + 62)}px" aria-label="${e(T`Elegir a ${nomP(z.y.nombre)}`)}"><span class="ar-diana-t"><b data-nt>${e(nombreEsp(z.y))}</b>${f ? `<small class="${claseEf(f.x)}">${T([palabraEf(f.x)])}${q ? ' · ' + (q.ko ? 'K.O.' : q.t) : ''}</small>` : ''}</span></button>`)
+      luce.push(el.dataset.pos)
     }
+    if (en3(esc)) D3.senala(luce)
   }
   function darOrden(o) {
     const c = combateVivo()

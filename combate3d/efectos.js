@@ -156,7 +156,7 @@ export class Efectos {
   }
   // Aro que viaja (sonido y pulsos) o que se cierra sobre alguien (mente).
   aro(tipo, de, a, { r0 = 0.3, r1 = 1.2, ms = 420, grueso = 1 } = {}) {
-    const { T } = this.m, o = new T.Mesh(this.m.geo.aro2 ||= new T.RingGeometry(0.8, 1, 40), new T.MeshBasicMaterial({ color: this.color(tipo), transparent: true, depthWrite: false, side: T.DoubleSide, fog: false })); this.luz(o.material, 1.2); if (a !== de) o.lookAt(a.clone().sub(de)); else o.quaternion.copy(this.m.camara.quaternion); o.renderOrder = 3
+    const { T } = this.m, o = new T.Mesh(this.m.geo.aro, new T.MeshBasicMaterial({ color: this.color(tipo), map: this.m.pulso(), transparent: true, depthWrite: false, side: T.DoubleSide, fog: false })); this.luz(o.material, 1.2); if (a !== de) o.lookAt(a.clone().sub(de)); else o.quaternion.copy(this.m.camara.quaternion); o.renderOrder = 3
     this.pon(o, ms, (k) => { o.position.lerpVectors(de, a, k); const r = r0 + (r1 - r0) * k; o.scale.set(r, r, grueso); o.material.opacity = 0.85 * Math.min(1, k * 5) * (1 - Math.max(0, (k - 0.6) / 0.4)) }, true)
   }
   // Cúpula de los movimientos de protección.

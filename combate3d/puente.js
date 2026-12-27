@@ -101,7 +101,7 @@ export async function crear(op) {
     const y = a.alto, P = (h) => { pr.set(a.grupo.position.x, a.grupo.position.y + h, a.grupo.position.z).project(m.camara); return [((pr.x + 1) / 2) * m.w, ((1 - pr.y) / 2) * m.h, pr.z < 1] }
     const [x, y0, delante] = P(0), [, y1] = P(y + a.flota); if (!delante) return
     const h = lim(Math.abs(y0 - y1), 24, m.h * 1.2), w = h * (a.f.largo ? 1.3 : 0.8)
-    el._caja = { w, h, flota: 0, x, y: y0, cx: x, cy: y0 - h / 2 }; el.style.left = x + 'px'; el.style.top = y0 + 'px'
+    el._caja = { w, h, flota: 0, x, y: y0, cx: x, cy: y0 - h / 2 }; el.style.left = x + 'px'; el.style.top = y0 + 'px'; el.style.setProperty('--alto', Math.round(h) + 'px')
   }
 
   // Pone la escena como dice la página. Con «vivo», quien entra o cambia de forma lo hace con su animación.
@@ -163,6 +163,8 @@ export async function crear(op) {
     // Con qué juego se está viendo y cuáles están ya descargados.
     estilo: () => estilo, lista: (e) => !!campos[e],
     viva: (e) => !!m && e === esc,
+    // A quién se puede apuntar: se encienden suavemente ellos mismos. Sin nadie, se apagan todos.
+    senala(l = []) { for (const p of PUESTOS) if (m?.actores[p]) m.actores[p].luce = l.includes(p) },
     monta, estado, apaga, coloca,
     // Quién se ve de verdad en cada puesto: lo usan las pruebas para comparar las dos pantallas.
     visto: () => Object.fromEntries(PUESTOS.map((p) => [p, m?.actores[p]?.mon || ''])),

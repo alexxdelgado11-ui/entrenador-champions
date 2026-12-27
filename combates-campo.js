@@ -210,6 +210,7 @@ const CampoArena = (() => {
     Object.assign(caja.style, { width: cw + 'px', height: ch + 'px', left: -cw / 2 + 'px', top: -ch - flota + 'px' })
     if (img) Object.assign(img.style, { width: W * k + 'px', height: H * k + 'px', left: -l * k + 'px', top: -t * k + 'px' })
     el._caja = { w: cw, h: ch, flota, x, y: p.y, cx: x, cy: p.y - flota - ch / 2 }
+    el.style.setProperty('--alto', Math.round(ch + flota) + 'px')
     // Sombras: contacto bajo los pies y silueta tumbada en el suelo según la luz.
     const pie = Math.min(cw * (flota ? 0.62 : 0.86), p.talla * 1.25)
     const c = el.querySelector('.ar-contacto')

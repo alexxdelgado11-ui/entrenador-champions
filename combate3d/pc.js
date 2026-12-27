@@ -72,7 +72,7 @@ export function crear(op) {
       for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU, b = a + TAU / 16; for (const [r1, r0, x] of [[418, 346, 0], [346, 268, 1], [268, 196, 2]]) for (let k = 0; k < 2; k++) { const t = (b - a) / 2; gajo(r1, r0, a + t * k, a + t * (k + 1), (i % 2 ? ['#3a1f66', '#33195c', '#2d1552'] : ['#241a4c', '#201644', '#1b123b'])[x]); junta() } }
       gajo(196, 120, 0, TAU, '#46246f'); for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU; gajo(190, 126, a + 0.03, a + 0.26, '#57308a') }
       g.fillStyle = '#5a2c78'; g.beginPath(); g.arc(c, c, 112, Math.PI, TAU); g.fill(); g.fillStyle = '#2c2358'; g.beginPath(); g.arc(c, c, 112, 0, Math.PI); g.fill(); g.fillStyle = '#0f0822'; g.fillRect(c - 112, c - 8, 224, 16); g.beginPath(); g.arc(c, c, 34, 0, 7); g.fill(); g.fillStyle = '#6d4bb0'; g.beginPath(); g.arc(c, c, 22, 0, 7); g.fill()
-      for (const [x, y, mio] of PIES) { g.fillStyle = '#120a2a'; g.beginPath(); g.arc(x, y, 58, 0, 7); g.fill(); g.fillStyle = mio ? '#39502a' : '#5a2348'; g.beginPath(); g.arc(x, y, 50, 0, 7); g.fill(); g.fillStyle = mio ? '#5e8436' : '#8e3563'; estrella(g, x, y, 40); g.fill() }
+      for (const [x, y, mio] of PIES) { g.fillStyle = '#120a2a'; g.beginPath(); g.arc(x, y, 58, 0, 7); g.fill(); g.fillStyle = '#2f1c58'; g.beginPath(); g.arc(x, y, 52, 0, 7); g.fill(); g.fillStyle = mio ? '#5a4696' : '#6d3f86'; estrella(g, x, y, 42); g.fill() }
     } else {
       // Sillares gastados en corona, un rombo de ocho puntas ocre, cenefa azul y los óvalos azules de cada Pokémon
       g.fillStyle = '#4e4038'; g.fillRect(0, 0, 1024, 1024); let n0 = 0
@@ -91,13 +91,12 @@ export function crear(op) {
   })
   const brilla = planeta ? m.lienzo(1024, 1024, (g) => {
     g.fillStyle = '#000'; g.fillRect(0, 0, 1024, 1024); g.shadowColor = '#6fd8ff'; g.shadowBlur = 14; aroD(g, 503, 6, '#9fe6ff'); aroD(g, 426, 4, '#6fc4ef')
-    for (const [x, y, mio] of PIES) { g.shadowColor = mio ? '#bdf04f' : '#ff5a9a'; g.strokeStyle = mio ? '#a9dc44' : '#ea5a92'; g.lineWidth = 4; g.beginPath(); g.arc(x, y, 60, 0, 7); g.stroke(); g.shadowColor = '#ffc84a'; g.fillStyle = '#5a3c08'; estrella(g, x, y, 45); g.fill() }
+    for (const [x, y, mio] of PIES) { g.shadowColor = '#ffc84a'; g.fillStyle = '#2c1d04'; estrella(g, x, y, 45); g.fill() }
   }) : neon ? m.lienzo(1024, 1024, (g) => {
     const c = 512; g.fillStyle = '#000'; g.fillRect(0, 0, 1024, 1024); g.shadowColor = '#a03bff'; g.shadowBlur = 18
     aroD(g, 500, 7, '#c88bff'); aroD(g, 422, 5, '#b06bff'); aroD(g, 196, 4, '#b06bff'); aroD(g, 116, 3, '#d9a8ff'); aroD(g, 34, 3, '#d9a8ff')
-    for (const [x, y, mio] of PIES) { g.shadowColor = mio ? '#bdf04f' : '#ff5a9a'; g.strokeStyle = mio ? '#9ccc3c' : '#e0508a'; g.lineWidth = 4; g.beginPath(); g.arc(x, y, 54, 0, 7); g.stroke(); g.lineWidth = 2; estrella(g, x, y, 40); g.stroke() }
     g.shadowColor = '#5ab4ff'; for (let i = 0; i < 24; i++) { const a = (i / 24) * TAU + 0.13; g.fillStyle = '#5fb0ea'; g.beginPath(); g.arc(c + Math.cos(a) * 463, c + Math.sin(a) * 463, i % 3 ? 4 : 9, 0, 7); g.fill() }
-  }) : m.lienzo(1024, 1024, (g) => { g.fillStyle = '#000'; g.fillRect(0, 0, 1024, 1024); for (const [x, y, mio] of PIES) { g.shadowColor = mio ? '#bdf04f' : '#ff5a7a'; g.shadowBlur = 12; g.strokeStyle = mio ? '#8fbf34' : '#d8506a'; g.lineWidth = 4; g.beginPath(); g.arc(x, y, 62, 0, 7); g.stroke() } })
+  }) : null
   base.anisotropy = 8; if (brilla) brilla.anisotropy = 8
   const suelo = pon(new T.CircleGeometry(11.5, 90), S('#fff', { map: base, side: 0, roughness: neon ? 0.82 : 0.9, ...(brilla ? { emissive: '#fff', emissiveMap: brilla, emissiveIntensity: bueno ? 0.85 : 0.9 } : {}) })); suelo.rotation.x = -Math.PI / 2; suelo.receiveShadow = true
   const oculta = [] // lo que no se refleja: con toda la grada dentro, el suelo se comía a los Pokémon

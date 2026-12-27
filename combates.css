@@ -2986,40 +2986,87 @@ html.ar-inmersivo main {
 #arena .ar-est-sueno .ar-cuerpo > img {
   filter: brightness(0.78);
 }
-/* Quién recibe la orden y a quién se puede apuntar */
+/* Quién recibe la orden: una flecha pequeña flotando sobre él. Nada de aros ni recuadros encima de los Pokémon. */
 #arena .ar-anillo-s {
-  width: 0;
-  height: 0;
+  display: none;
 }
-#arena .ar-ordena .ar-anillo-s,
-#arena .ar-actua .ar-anillo-s,
-#arena .ar-diana-si .ar-anillo-s {
-  --an: 92px;
-  width: var(--an);
-  height: calc(var(--an) * 0.3);
-  left: calc(var(--an) / -2);
-  top: calc(var(--an) * -0.15);
-  border-radius: 50%;
-  border: 3px solid var(--lima);
-  background: radial-gradient(closest-side, #bdf04f59, transparent);
+#arena .ar-ordena .ar-anillo-s {
+  display: block;
+  width: 18px;
+  height: 11px;
+  left: -9px;
+  top: calc(-1 * var(--alto, 90px) - 20px);
+  background: #fff;
+  clip-path: polygon(0 0, 50% 45%, 100% 0, 100% 34%, 50% 100%, 0 34%);
+  opacity: 0.95;
+  animation: ar-senala 1.5s ease-in-out infinite;
 }
-#arena .ar-actua .ar-anillo-s {
-  border-color: #ffffffb0;
-  background: none;
+@keyframes ar-senala {
+  50% {
+    transform: translateY(5px);
+  }
 }
-#arena .ar-diana-si .ar-anillo-s {
-  border-color: #ff6b6b;
-  background: radial-gradient(closest-side, #ff6b6b66, transparent);
-}
+/* A quién se puede apuntar: se toca al propio Pokémon y una etiqueta encima dice quién es y cómo le sienta. */
 #arena .ar-diana {
   max-width: none;
   min-height: 0;
   padding: 0;
-  border-radius: 16px;
-  background: none;
   border: 0;
-  box-shadow: 0 0 0 2.5px #ff6b6b, inset 0 0 24px #ff6b6b40;
-  animation: ar-late 1.4s ease-in-out infinite;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+}
+#arena .ar-diana-t {
+  position: absolute;
+  left: 50%;
+  top: var(--ty, -8px);
+  transform: translate(-50%, -100%);
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  padding: 6px 14px 7px;
+  border-radius: 13px;
+  background: #0c1220e0;
+  box-shadow: inset 0 0 0 1.5px #ffffff38, 0 8px 22px #0007;
+  color: #fff;
+  white-space: nowrap;
+  line-height: 1.2;
+  transition: background 0.16s, box-shadow 0.16s;
+}
+#arena .ar-diana-t::after {
+  content: '';
+  position: absolute;
+  left: calc(50% - 6px);
+  bottom: -5px;
+  width: 12px;
+  height: 6px;
+  background: #0c1220e0;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+#arena .ar-diana-t b {
+  font-size: 14px;
+  font-weight: 700;
+}
+#arena .ar-diana-t small {
+  font-size: 12px;
+  font-weight: 600;
+  color: #b9c4d8;
+}
+#arena .ar-diana-t .sube {
+  color: #7ff0ac;
+}
+#arena .ar-diana-t .baja {
+  color: #ffcf8a;
+}
+#arena .ar-diana-t .nada {
+  color: #a7adba;
+}
+#arena .ar-diana:is(:hover, :focus-visible) .ar-diana-t {
+  background: #26345a;
+  box-shadow: inset 0 0 0 1.5px #fff, 0 8px 22px #0007;
+}
+#arena .ar-diana:focus-visible {
+  outline: none;
 }
 #arena .ar-vacio-p {
   position: absolute;
@@ -3473,8 +3520,11 @@ html.ar-inmersivo main {
     font-size: 17px;
     line-height: 24px;
   }
-  #arena :is(.ar-ordena, .ar-actua, .ar-diana-si) .ar-anillo-s {
-    --an: 170px;
+  #arena .ar-diana-t b {
+    font-size: 16px;
+  }
+  #arena .ar-diana-t small {
+    font-size: 13px;
   }
 }
 /* Campo ancho: tu rival arriba a la izquierda y tú abajo a la derecha, lejos de los Pokémon. */

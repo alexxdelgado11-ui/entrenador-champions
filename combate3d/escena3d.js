@@ -3,7 +3,7 @@ import { CONTACTO, GESTOS, POSES, estilo } from './ataques.js'
 import { Chispas, Efectos, TIPOS } from './efectos.js'
 import { Firmas, VARIOS } from './firmas.js'
 import { Ball, rayo } from './ball.js'
-import { POSTURAS, POSTURAS_3DS } from './posturas.js'
+import { POSTURAS, POSTURAS_3DS, SERENOS, SERENOS_3DS, EN_EL_AIRE } from './posturas.js'
 import { Objetos } from './objetos.js'
 export const al = (a, b) => a + Math.random() * (b - a)
 export const lim = (v, a, b) => Math.max(a, Math.min(b, v))
@@ -32,14 +32,28 @@ export const enCampo = (h, [M, c, p] = [3.2, 1.549, 0.664]) => (M * h ** p) / (c
 // Lo que cuenta como su tamaño: de pie, el alto; a cuatro patas o alargado, también el largo; con las alas abiertas, parte del ancho.
 export const bulto = ([x, y, z]) => Math.max(y, 0.62 * z, 0.5 * x)
 // Los puntos que pueden tocar el suelo: de cada hueso, lo más bajo, lo más alto y lo más alejado que mueve. Con ellos se sabe en cada momento hasta dónde llega el cuerpo sin mirar toda la malla.
-function puntas(mallas, T) {
+const visto = (h) => { for (; h?.isBone || h?.name?.startsWith('ec_'); h = h.parent) if (h.scale.x < 0.01) return false; return true }
+const deCola = (h, patas) => { for (; h?.name?.startsWith('ec_'); h = h.parent) if (patas ? patas.test(h.name) : /^ec_(cola|cabeza)/.test(h.name)) return patas ? 0 : 1; else if (patas && /^ec_brazo/.test(h.name)) return 3; return patas ? 1 : 0 } // 1: no es pata (cola, melena, brazos)
+function puntas(mallas, T, patas) {
   const v = new T.Vector3(), c = new T.Vector3(), L = []
   for (const o of mallas) {
     const P = o.geometry.attributes.position, S = o.geometry.attributes.skinIndex, W = o.geometry.attributes.skinWeight, H = new Map(); if (!S) continue
     const fuera = o.geometry.userData.sueltos /* bigotes y mechones: que rocen el suelo no levanta el cuerpo */; for (let i = 0; i < P.count; i++) { if (fuera?.has(i)) continue; let h = 0, w = -1; for (let k = 0; k < 4; k++) if (W.getComponent(i, k) > w) { w = W.getComponent(i, k); h = S.getComponent(i, k) } v.fromBufferAttribute(P, i); const e = H.get(h) || H.set(h, { n: 0, c: [0, 0, 0], y0: [9e9, 0], y1: [-9e9, 0], z0: [9e9, 0], z1: [-9e9, 0], x0: [9e9, 0], x1: [-9e9, 0], a0: [9e9, 0], a1: [-9e9, 0], b0: [9e9, 0], b1: [-9e9, 0] }).get(h); e.n++; for (const [k, x] of [['y', v.y], ['z', v.z], ['x', v.x], ['a', v.y + v.z], ['b', v.y - v.z]]) { if (x < e[k + 0][0]) e[k + 0] = [x, i]; if (x > e[k + 1][0]) e[k + 1] = [x, i] } }
-    for (const e of H.values()) for (const k of new Set([e.y0[1], e.y1[1], e.z0[1], e.z1[1], e.x0[1], e.x1[1], e.a0[1], e.a1[1], e.b0[1], e.b1[1]])) L.push([o, k])
+    for (const [h, e] of H) if (visto(o.skeleton.bones[h]) /* lo que se ha escondido no cuenta */) for (const k of new Set([e.y0[1], e.y1[1], e.z0[1], e.z1[1], e.x0[1], e.x1[1], e.a0[1], e.a1[1], e.b0[1], e.b1[1]])) L.push([o, k, deCola(o.skeleton.bones[h], patas)])
   }
   return L
+}
+// Hay modelos cuya única animación es correr, saltar o pegar. Para esperar se toma su postura (la media de todo el gesto, o la de un momento) y de lo demás queda solo un balanceo, más lento. s: [cuánto se mueve, rapidez, momento de 0 a 1]
+function serena(e, s) {
+  if (!s) return; const [k, v = 1, en] = s
+  for (const p of e.pistas) {
+    const a = p.giro ? 4 : 3, n = p.t.length, V = Float32Array.from(p.v), M = new Float32Array(a)
+    if (en != null) { const i = Math.round(en * (n - 1)) * a; for (let j = 0; j < a; j++) M[j] = V[i + j] } else for (let i = 0; i < n - 1 || !i; i++) { let q = 0; if (p.giro) for (let j = 0; j < 4; j++) q += V[j] * V[i * a + j]; for (let j = 0; j < a; j++) M[j] += (q < 0 ? -1 : 1) * V[i * a + j] }
+    const l = p.giro ? Math.hypot(...M) : en != null ? 1 : Math.max(1, n - 1); for (let j = 0; j < a; j++) M[j] /= l || 1
+    for (let i = 0; i < n; i++) { let q = 0; if (p.giro) for (let j = 0; j < 4; j++) q += M[j] * V[i * a + j]; for (let j = 0; j < a; j++) V[i * a + j] = M[j] + ((q < 0 ? -1 : 1) * V[i * a + j] - M[j]) * k; if (p.giro) { const h = Math.hypot(V[i * a], V[i * a + 1], V[i * a + 2], V[i * a + 3]) || 1; for (let j = 0; j < 4; j++) V[i * a + j] /= h } }
+    p.v = V
+  }
+  e.dura /= v
 }
 // Esferas de cambio: colores de las ondas, dibujo de la esfera, chispas y tinte del cuerpo.
 const MODOS = {
@@ -66,7 +80,7 @@ export class Pokemon {
     const { T } = this.m, r = gltf.scene, f = this.f
     this.quitaDibujo()
     // La espera del propio juego: giros de cada hueso, que se suman a los gestos de aquí.
-    const c = gltf.animations?.find((a) => a.name === 'espera'); this.espera = c && { dura: c.duration, pistas: c.tracks.map((x) => { const [h, que] = x.name.split('.'); return { h: h.replace(/^ec_/, ''), giro: que === 'quaternion', t: x.times, v: x.values } }), q: {} }; this.pelvisViva = this.espera?.pistas.some((x) => x.h === 'pelvis' && !x.giro) // la espera ya recoloca la cadera en cada cuadro
+    const c = gltf.animations?.find((a) => a.name === 'espera'); this.espera = c && { dura: c.duration, pistas: c.tracks.map((x) => { const [h, que] = x.name.split('.'); return { h: h.replace(/^ec_/, ''), giro: que === 'quaternion', t: x.times, v: x.values } }), q: {} }; const calma = (f.sitio === 'modelos3ds/' && SERENOS_3DS[this.mon]) || SERENOS[this.mon]; if (this.espera) serena(this.espera, calma); this.apoya = !this.flota && !EN_EL_AIRE.has(this.mon) && !f.persona && !f.figura; // los de tierra pisan: si su animaci?n los levanta, bajan this.pelvisViva = this.espera?.pistas.some((x) => x.h === 'pelvis' && !x.giro) // la espera ya recoloca la cadera en cada cuadro
     if (this.post?.caja) f.caja = this.post.caja
     if (!f.caja) { const b = new T.Box3().setFromObject(r, true), v = b.getSize(new T.Vector3()); f.caja = [v.x, v.y, v.z] }
 // La altura de la Pokédex es la que se ve. A los alargados (cuatro patas, peces) el modelo viene medido de largo: se pasa a su altura.
@@ -74,8 +88,11 @@ export class Pokemon {
     else { this.talla = (this.talla0 * (f.enrosca ? 0.9 : 1)) / (this.post?.mide === 'largo' ? Math.max(...f.caja) : bulto(f.caja)); const tope = (this.pos[0] === 'p' && this.m.topeCerca) || this.m.topeAncho || 4.4, an = this.talla * f.caja[0]; if (an > tope) this.talla *= (tope / an) ** 0.7 /* los muy anchos ceden un poco, sin perder su sitio entre los demás */ }
     this.ancho = this.talla * f.caja[0]; this.alto = this.talla * f.caja[1]; this.fondo = this.talla * f.caja[2]; this.contacto.scale.setScalar(this.talla * lim(Math.max(f.caja[0], f.caja[2]) * 0.8, 0.7, 1.3)); r.scale.setScalar(this.talla)
     r.traverse((o) => { if (o.isBone || o.name.startsWith('ec_')) this.huesos[o.name.slice(3)] = o })
+    for (const h in this.post?.nombra || {}) { const n = this.post.nombra[h], o = this.huesos[h]; if (!o) continue; delete this.huesos[h]; this.huesos[n] = o; for (const p of this.espera?.pistas || []) if (p.h === h) p.h = n } // huesos que el modelo trae sin nombre
+    this.entero = !this.huesos.torso && !this.huesos.pecho ? (this.huesos.brazoI ? 0.55 : 0.85) : 0 // sin tronco que doblar (un Rotom, una piña de Falinks): el gesto lo hace el cuerpo entero
     // A cuatro patas los «brazos» son las patas de delante: los gestos se suavizan.
     const alt = (h) => { let y = 0, z = 0; for (; h && h.name.startsWith('ec_'); h = h.parent) { y += h.position.y; z += h.position.z } return [y, z] }, H = this.huesos, A = H.pelvis, B = H.pecho || H.torso; this.cuatro = f.cuatro || false; if (A && B && H.brazoI) { const p = alt(A), q = alt(H.cabeza || B); this.cuatro ||= q[1] - p[1] > Math.abs(q[0] - p[0]) * 1.15 }
+    if (this.post?.bipedo) this.cuatro = false
     this.sueltos = Object.keys(H).filter((n) => /^m\d|^cola[23]$/.test(n)); this.aletea = !!(H.alaI || f.alas)
     const mallas = []; r.traverse((o) => { if (o.isSkinnedMesh) mallas.push(o) }); this.retoca(mallas)
     for (const o of mallas) {
@@ -95,7 +112,7 @@ export class Pokemon {
       if (!fuego) this.mats.push(n)
       if (!fuego && this.m.q.borde && !this.m.piel && !f.figura && !f.vistas && !f.sinBorde && !this.post?.sinLinea) { const b = new T.SkinnedMesh(o.geometry, this.m.matBorde); b.bind(o.skeleton, o.bindMatrix); b.frustumCulled = false; b.position.copy(o.position); b.quaternion.copy(o.quaternion); b.scale.copy(o.scale); o.parent.add(b) }
     }
-    this.pisa = f.persona || f.figura ? null : puntas(mallas.filter((o) => !/^(claro|fuego)$/.test(o.material.name)), T); this.alza = 0
+    this.pisa = f.persona || f.figura ? null : puntas(mallas.filter((o) => !/^(claro|fuego)$/.test(o.material.name)), T, this.huesos.musloI && (this.cuatro ? /^ec_(muslo|brazo)/ : /^ec_muslo/)); this.alza = 0
     this.dibujo = r; r.rotation.order = 'YXZ'; if (f.figura) this.caras = [r.getObjectByName('cuerpo'), r.getObjectByName('espalda')]; this.cuerpo.add(r); if (this.gira) r.add(this.gira); this.en3d = true
   }
   // Arreglos de posturas.js que no son un giro: piezas que sobran, bigotes que venían rectos y lo que al modelo le falta.
@@ -111,6 +128,7 @@ export class Pokemon {
       const V = new Float32Array(Q.count * 3), [hueso, de, baja, atras, junta] = p.dobla; let X = 0; for (let i = 0; i < Q.count; i++) { V.set([Q.getX(i), Q.getY(i), Q.getZ(i)], i * 3); let h = 0, w = -1; for (let q = 0; q < 4; q++) if (W.getComponent(i, q) > w) { w = W.getComponent(i, q); h = I.getComponent(i, q) } if (o.skeleton.bones[h].name === 'ec_' + hueso) { L.push(i); X = Math.max(X, Math.abs(V[i * 3])) } }
       for (const i of L) { const x = V[i * 3], k = (Math.abs(x) / X - de) / (1 - de); if (k > 0) { (o.geometry.userData.sueltos ||= new Set()).add(i); V[i * 3] = x * (1 - junta * k); V[i * 3 + 1] -= baja * X * k * k; V[i * 3 + 2] -= atras * X * k } } o.geometry.setAttribute('position', new T.BufferAttribute(V, 3))
     }
+    if (p.quita) { const [i, fuera] = p.quita, g = mallas[i]?.geometry, Q = g?.attributes.position; if (Q && !g.userData.quitada) { g.userData.quitada = true; const n = (g.userData.sueltos ||= new Set()), I = g.index.array, s = []; for (let v = 0; v < Q.count; v++) if (fuera(Q.getX(v), Q.getY(v), Q.getZ(v))) n.add(v); for (let k = 0; k < I.length; k += 3) if (!n.has(I[k])) s.push(I[k], I[k + 1], I[k + 2]); g.setIndex(s) } } // un trozo suelto que no es del Pokémon
     if (p.recoge) { // recoge: [malla, x, y]: lo que sobresale a los lados por encima de esa altura se mete dentro
       const [i, mx, my] = p.recoge, g = mallas[i]?.geometry, Q = g?.attributes.position; if (Q && !g.userData.recogida) { g.userData.recogida = true; const V = new Float32Array(Q.count * 3); for (let v = 0; v < Q.count; v++) V.set(Math.abs(Q.getX(v)) > mx && Q.getY(v) > my ? [0, my, 0] : [Q.getX(v), Q.getY(v), Q.getZ(v)], v * 3); g.setAttribute('position', new T.BufferAttribute(V, 3)) }
     }
@@ -224,18 +242,19 @@ float mA=(1.-uMez)*smoothstep(.3,.6,pA.a)+.0001,mB=uMez*smoothstep(.3,.6,pB.a);f
       if (D) this.huesos[b].rotation['xyz'[D[0]]] += D[1] * Math.sin(vive * 1.7 + D[2]) * vivo
       if (propia?.q[b] && !this.post?.sin?.includes(b)) this.huesos[b].quaternion.premultiply(propia.q[b])
     }
+    const E = this.entero && (this.actual.entero_ ||= [0, 0, 0, 0, 0, 0]); if (E) { const o = g.torso || CERO, z = g.cabeza || CERO; for (let e = 0; e < 3; e++) for (let j = 0; j < n; j++) { E[e + 3] += (w * w * ((o[e] + z[e] * 0.25) * this.entero - E[e]) - 1.1 * w * E[e + 3]) * h; E[e] += E[e + 3] * h } }
     if (this.post?.baja && this.huesos.pelvis) { const h = this.huesos.pelvis; if (!propia || !this.pelvisViva) h.position.y = (this.pelvisY ??= h.position.y) - this.post.baja; else h.position.y -= this.post.baja }
     if (this.dibujo) {
       const F = this.fis, e = 1 + F.s + (propia ? 0 : 0.012 * r * vivo); this.dibujo.position.y = (this.cartel ? this.talla * 0.575 : 0) + this.flota * (1 + 0.18 * Math.sin(s * 1.7)) + (vuela ? -bat * 0.12 : 0) + cs; this.giroCap = cg
-      if (!this.cartel) { const x = this.talla * (1 - F.s * 0.5 - 0.005 * r * vivo); this.dibujo.scale.set(x * (this.caras ? this.gira2d() : 1), this.talla * e, x); this.dibujo.rotation.x = F.x; if (!this.caras) this.dibujo.rotation.y = this.giroCap; this.dibujo.rotation.z = (this.tumba || 0) + F.z + (propia ? 0 : this.flota ? 0.04 * l : 0.012 * l) * vivo }
+      if (!this.cartel) { const x = this.talla * (1 - F.s * 0.5 - 0.005 * r * vivo); this.dibujo.scale.set(x * (this.caras ? this.gira2d() : 1), this.talla * e, x); this.dibujo.rotation.x = F.x + (E ? E[0] : 0); if (!this.caras) this.dibujo.rotation.y = this.giroCap + (E ? E[1] : 0); this.dibujo.rotation.z = (this.tumba || 0) + F.z + (E ? E[2] : 0) + (propia ? 0 : this.flota ? 0.04 * l : 0.012 * l) * vivo }
       else this.dibujo.scale.set(this.talla * 1.15 * (1 - F.s * 0.5), this.talla * 1.15 * e, 1)
     }
     // Nadie atraviesa el suelo: si alguna punta quedó por debajo, sube lo justo. Al caer debilitado se nota más el peso, así que se le deja hundirse un poco.
     if (this.pisa && this.dibujo && !this.oculto) {
       // En reposo basta con mirarlo una vez de cada tres.
-      const v = (this.m.vPisa ||= new this.m.T.Vector3()); let y = 9; if (this.gesto !== 'quieto' || (this.turnoPisa = ((this.turnoPisa || 0) + 1) % 3) === 1) { this.dibujo.position.x = this.dibujo.position.z = 0; this.grupo.updateMatrixWorld(true) /* con la postura de ahora, no la del cuadro anterior: si no, en los gestos rápidos llegaba tarde */; for (const [o, i] of this.pisa) { const h = o.getVertexPosition(i, v).applyMatrix4(o.matrixWorld).y; if (h < y) y = h } }
+      const v = (this.m.vPisa ||= new this.m.T.Vector3()); let y = 9; if (this.gesto !== 'quieto' || (this.turnoPisa = ((this.turnoPisa || 0) + 1) % 3) === 1) { this.dibujo.position.x = this.dibujo.position.z = 0; this.grupo.updateMatrixWorld(true) /* con la postura de ahora, no la del cuadro anterior: si no, en los gestos rápidos llegaba tarde */; const roza = this.apoya && this.gesto !== 'quieto' ? this.talla * (this.huesos.musloI ? 0.32 : 0.14) : 0 /* al moverse, la cola o la melena pueden rozar el suelo: no levantan los pies */; for (const [o, i, cola] of this.pisa) { const h = o.getVertexPosition(i, v).applyMatrix4(o.matrixWorld).y + cola * roza; if (h < y) y = h } }
       if (y < 9 && Math.abs(y) < 9) { const falta = -y + (this.gesto === 'vencido' ? -0.03 : 0.01); if (this.alzaQ != null && !/^(quieto|vencido|caido)$/.test(this.gesto) && falta > this.alzaQ + this.talla * 0.2) this.modera = (this.m.moderan ||= {})[this.mon] = Math.max(0.3, this.modera - dt / 400) // el gesto lo clava en el suelo: lo hace más corto, y se acuerda
-        const va = Math.max(0, Math.min(this.talla, falta, this.gesto === 'vencido' || this.alzaQ == null ? 9 : this.alzaQ + this.talla * 0.3 /* una punta que baja (un bigote, un ala) no lanza el cuerpo entero hacia arriba */)); if (this.gesto === 'quieto') this.alzaQ = va; this.alza += (va - this.alza) * Math.min(1, dt / (va > this.alza ? 12 : 260)) }
+        const va = Math.max(!this.apoya ? 0 : this.gesto === 'quieto' && this.grupo.position.y < 0.02 && this.cuerpo.position.y < 0.02 ? -this.talla * 0.6 : Math.min(0, this.alzaQ || 0) /* en pleno salto no se tira de ?l hacia abajo */, Math.min(this.talla, falta, this.gesto === 'vencido' || this.alzaQ == null ? 9 : this.alzaQ + this.talla * 0.3 /* una punta que baja (un bigote, un ala) no lanza el cuerpo entero hacia arriba */)); if (this.gesto === 'quieto') this.alzaQ = va; if (this.apoya && !this.pisado) { this.pisado = true; this.alza = va } this.alza += (va - this.alza) * Math.min(1, dt / (va > this.alza ? 12 : this.apoya && this.gesto === 'quieto' ? 80 : 260)) }
       // Siempre hacia el cielo, también con el cuerpo tumbado.
       v.set(0, this.alza / Math.max(0.2, this.cuerpo.scale.y), 0).applyQuaternion((this.m.qPisa ||= new this.m.T.Quaternion()).copy(this.cuerpo.quaternion).invert()); this.dibujo.position.x = v.x; this.dibujo.position.z = v.z; this.dibujo.position.y += v.y
     }
@@ -245,7 +264,8 @@ float mA=(1.-uMez)*smoothstep(.3,.6,pA.a)+.0001,mB=uMez*smoothstep(.3,.6,pB.a);f
     if (this.cartel) this.cartel.rotation.y = this.m.camara.rotation.y - this.grupo.rotation.y
     this.contacto.material.opacity = (this.m.q.sombra ? 0.57 : 0.67) * lim(1 - this.grupo.position.y / 2.5, 0, 1) * this.cuerpo.scale.y
     this.contacto.position.y = 0.015 - this.grupo.position.y
-    for (const x of this.mats) { x.emissive.copy(this.tinte); x.emissiveIntensity = this.brillo * (this.m.destelloPiel || 1) }
+    const luce = (this.luceK = (this.luceK || 0) + ((this.luce ? 1 : 0) - (this.luceK || 0)) * Math.min(1, dt / 160)), late = luce > 0.01 && this.brillo < 0.02 ? luce * (0.11 + 0.07 * Math.sin(t * 0.0052)) : 0 // se le puede elegir
+    for (const x of this.mats) { if (late) x.emissive.set('#ffffff'); else x.emissive.copy(this.tinte); x.emissiveIntensity = (late || this.brillo) * (this.m.destelloPiel || 1) }
     if (this.cartel) this.cartel.material.color.setScalar(1 + this.brillo * 3)
     // Quemado, envenenado, paralizado…: de vez en cuando le salta una chispa de su color.
     if (this.sufre && !this.m.quieto && (this.reloj3 = (this.reloj3 || 0) + dt) > (this.sufre === 'Zeta' ? 900 : 420)) { this.reloj3 = 0; const { T } = this.m, z = this.sufre === 'Zeta'; this.m.chispas.una(this.sufre, this.centro(z ? 0.95 : al(0.3, 0.8)).add(new T.Vector3(al(-0.4, 0.4), 0, al(-0.4, 0.4))), new T.Vector3(z ? 0.3 : 0, 0.7, 0), z ? { ms: 1300, tam: 0.34, crece: 0.7 } : { ms: 700, tam: 0.2 }) }
@@ -263,7 +283,7 @@ export class Mundo {
     this.escena = new T.Scene(); this.camara = new T.PerspectiveCamera(40, 1, 0.1, 260)
     const tonos = new T.DataTexture(new Uint8Array([123, 194, 248, 255]), 4, 1, T.RedFormat); tonos.minFilter = tonos.magFilter = T.LinearFilter; tonos.needsUpdate = true
     this.tex = { tonos, sombra: this.lienzo(64, 64, (g) => { const r = g.createRadialGradient(32, 32, 2, 32, 32, 31); r.addColorStop(0, '#000'); r.addColorStop(0.31, '#090925cf'); r.addColorStop(0.66, '#120f2844'); r.addColorStop(1, '#0000'); g.fillStyle = r; g.fillRect(0, 0, 64, 64) }) }
-    this.geo = { plano: new T.PlaneGeometry(1, 1), aro: new T.RingGeometry(0.93, 1, 48), bola: new T.SphereGeometry(0.16, 14, 10) }
+    this.geo = { plano: new T.PlaneGeometry(1, 1), aro: new T.PlaneGeometry(2.2, 2.2) /* con pulso(): luz suave que se abre, nunca un aro de borde fino */, bola: new T.SphereGeometry(0.16, 14, 10) }
     this.matBorde = new T.MeshBasicMaterial({ color: oscuro ? '#120a24' : '#1d1530', side: T.BackSide })
     this.matBorde.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = position + normalize(normal) * .011;') }
     this.tiempo = { value: 0 }; this.emocion = { value: 0 }
@@ -290,7 +310,7 @@ export class Mundo {
     this.emocion.value *= Math.exp(-dt / 900)
     for (const p in this.actores) this.actores[p]?.cuadro(dt, this.reloj.ahora)
     this.chispas.cuadro(dt); this.efectos.cuadro(dt)
-    for (let i = this.ondas.length - 1; i >= 0; i--) { const o = this.ondas[i]; o.t += dt; const k = o.t / o.ms; if (k >= 1) { this.escena.remove(o.m); o.m.material.dispose(); this.ondas.splice(i, 1); continue } o.m.scale.setScalar(o.r * (0.15 + 0.85 * sale2(k))); o.m.material.opacity = (1 - k) * 0.9 }
+    for (let i = this.ondas.length - 1; i >= 0; i--) { const o = this.ondas[i]; o.t += dt; const k = o.t / o.ms; if (k >= 1) { this.escena.remove(o.m); o.m.material.dispose(); this.ondas.splice(i, 1); continue } o.m.scale.setScalar(o.r * (0.15 + 0.85 * sale2(k))); o.m.material.opacity = (1 - k) ** 1.4 }
     this.adornos.forEach((f) => f(dt, this.reloj.ahora / 1000))
     this.mueveCamara(dt, this.reloj.ahora / 1000)
     this.camara.position.copy(this.ojo)
@@ -307,9 +327,11 @@ export class Mundo {
   }
   corta(ojo, blanco) { this.ojo.copy(ojo); this.blanco.copy(blanco); this.velCam?.forEach((v) => v.set(0, 0, 0)) }
 
+  // Dibujo de los pulsos: luz que se abre, sin línea.
+  pulso() { return (this.tex.onda ||= this.lienzo(128, 128, (g) => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 63); for (const [k, a] of [[0, '00'], [0.42, '0c'], [0.7, '48'], [0.84, '8c'], [0.93, '3a'], [1, '00']]) r.addColorStop(k, '#ffffff' + a); g.fillStyle = r; g.fillRect(0, 0, 128, 128) })) }
   onda(p, color, r = 1.6, ms = 420, tumbada = false) {
     if (this.ondaSuave && !tumbada) return
-    const { T } = this, m = new T.Mesh(this.geo.aro, new T.MeshBasicMaterial({ color, transparent: true, depthWrite: false, side: T.DoubleSide }))
+    const { T } = this, m = new T.Mesh(this.geo.aro, new T.MeshBasicMaterial({ color, map: this.pulso(), transparent: true, depthWrite: false, side: T.DoubleSide, fog: false }))
     m.position.copy(p); if (tumbada) { m.rotation.x = -Math.PI / 2; m.position.y = 0.05 } else m.quaternion.copy(this.camara.quaternion)
     this.escena.add(m); this.ondas.push({ m, r, ms, t: 0 })
   }
@@ -329,13 +351,18 @@ export class Mundo {
     this.suena?.('lanza')
     await reloj.anima(620, (k) => { ball.g.position.lerpVectors(de, fin, k); ball.g.position.y += Math.sin(k * Math.PI) * 1.3; ball.g.rotation.set(k * 18.85, gira, 0); if (k - ult > 0.07 && !reloj.salta) { ult = k; this.chispas.una('Luz', ball.g.position, new T.Vector3(0, -0.2, 0), { ms: 380, tam: 0.2, crece: -0.6, alfa: 0.7 }) } })
     this.suena?.('abre'); await reloj.anima(170, (k) => { ball.g.rotation.set(0, gira, 0); ball.abre(suave(k)) })
-    if (!reloj.salta) { this.chispas.rocia('Luz', fin, { n: 24, fuerza: 1.5, tam: 0.34 }); this.onda(fin, '#ffffff', 1.9); this.onda(a.casa, '#bdf04f', 2.4, 700, true); this.columna(a, '#dff2ff', 760) }
+    if (!reloj.salta) { this.chispas.rocia('Luz', fin, { n: 24, fuerza: 1.5, tam: 0.34 }); this.columna(a, '#dff2ff', 760) }
     const haz = rayo(this, '#9fd8ff'), pie = a.centro(0.35); a.tinte.set('#cfe8ff'); this.suena?.('sale', a.mon)
-    await reloj.anima(620, (k) => { const s = k < 0.75 ? sale2(k / 0.75) * 1.1 : 1.1 - 0.1 * suave((k - 0.75) / 0.25); a.cuerpo.scale.setScalar(Math.max(0.001, s)); a.brillo = 1.7 * (1 - k); haz.pon(fin, pie, Math.min(1, k * 4), 1 - k) })
+    // Se forma en el aire, cae con su peso y planta los pies: los grandes hacen temblar el suelo. Quien vuela baja planeando.
+    const cae0 = a.flota ? 0.55 : Math.min(1.1, 0.35 + a.alto * 0.3); a.haz(a.flota ? 'alza' : 'salto1', 12); let pisado = false
+    await reloj.anima(720, (k) => {
+      const s = k < 0.55 ? sale2(k / 0.55) : 1, c = Math.max(0, (k - 0.3) / 0.4); a.cuerpo.scale.setScalar(Math.max(0.001, s)); a.brillo = 1.7 * Math.max(0, 1 - k * 1.3); haz.pon(fin, pie, Math.min(1, k * 4), 1 - k)
+      a.cuerpo.position.y = a.flota ? cae0 * (1 - suave(k)) : cae0 * Math.max(0, 1 - c * c)
+      if (!a.flota && c >= 1 && !pisado) { pisado = true; a.haz('agacha', 20); a.bota(1.5); if (!reloj.salta) { this.chispas.rocia(this.polvo, a.casa, { n: 9, tam: 0.55 }); if (a.masa > 1.3) { this.temblor = Math.max(this.temblor, 0.07 * a.masa); this.onda(a.casa, '#fff4dc', 1.5 * a.masa, 420, true) } } }
+    }); a.cuerpo.position.y = 0; a.cuerpo.scale.setScalar(1)
     haz.quita(); const vuelve = ball.g.position.clone(); reloj.anima(420, (k) => { ball.abre(1 - suave(Math.min(1, k * 2.5))); ball.g.position.lerpVectors(vuelve, de, entra2(k)); ball.g.position.y += Math.sin(k * Math.PI) * 0.5 }).then(() => ball.quita())
     reloj.anima(760).then(() => { if (this.actores[pos] === a && a.gesto === 'alza') a.haz('quieto', 6) }); a.haz('alza', 10)
-    a.brillo = 0; a.bota(a.masa); if (!reloj.salta) this.chispas.rocia(this.polvo, a.casa, { n: 7, tam: 0.5 })
-    await reloj.espera(160)
+    a.brillo = 0; await reloj.espera(160)
   }
   async retira(pos) {
     const a = this.actores[pos]; if (!a) return
@@ -355,9 +382,11 @@ export class Mundo {
   }
   // Haz de luz que baja del cielo sobre alguien.
   columna(a, color, ms = 800, ancho = 1) {
-    const { T } = this, r = Math.max(0.55, (a.ancho || a.talla) * 0.55) * ancho, g = new T.CylinderGeometry(r, r * 1.15, 9, 28, 1, true); g.translate(0, 4.5, 0)
-    const mat = new T.MeshBasicMaterial({ color, map: (this.tex.columna ||= this.lienzo(64, 128, (q) => { const l = q.createLinearGradient(0, 0, 0, 128); l.addColorStop(0, '#fff0'); l.addColorStop(0.55, '#ffffff66'); l.addColorStop(1, '#fff'); q.fillStyle = l; q.fillRect(0, 0, 64, 128); for (let i = 0; i < 12; i++) { q.fillStyle = '#ffffff30'; q.fillRect(al(0, 60), 0, al(1, 4), 128) } })), transparent: true, depthWrite: false, side: T.BackSide, blending: this.oscuro ? T.AdditiveBlending : 1, fog: false }), o = new T.Mesh(g, mat)
-    o.position.set(a.grupo.position.x, 0, a.grupo.position.z); o.renderOrder = 3; return this.efectos.pon(o, ms, (k) => { const s = k < 0.2 ? sale2(k / 0.2) : 1 - suave((k - 0.2) / 0.8) * 0.85; o.scale.set(s, 1, s); o.rotation.y = k * 3; mat.opacity = (this.oscuro ? 0.26 : 0.42) * (1 - k * k) })
+    const { T } = this, r = Math.max(0.55, (a.ancho || a.talla) * 0.55) * ancho * 1.5, g = new T.PlaneGeometry(r * 2, 9); g.translate(0, 4.5, 0)
+    const mat = new T.MeshBasicMaterial({ color, map: (this.tex.columna ||= this.lienzo(128, 256, (q) => { // se apaga por los lados, por arriba y al llegar al suelo: ningún borde
+      const l = q.createLinearGradient(0, 0, 128, 0); for (const [k, x] of [[0, '00'], [0.22, '1c'], [0.4, '8c'], [0.5, 'd8'], [0.6, '8c'], [0.78, '1c'], [1, '00']]) l.addColorStop(k, '#ffffff' + x); q.fillStyle = l; q.fillRect(0, 0, 128, 256); for (const [x, w] of [[38, 3], [52, 2], [71, 4], [86, 2]]) { q.fillStyle = '#ffffff40'; q.fillRect(x, 0, w, 256) }
+      q.globalCompositeOperation = 'destination-in'; const v = q.createLinearGradient(0, 0, 0, 256); v.addColorStop(0, '#fff0'); v.addColorStop(0.6, '#ffff'); v.addColorStop(0.93, '#ffff'); v.addColorStop(1, '#fff0'); q.fillStyle = v; q.fillRect(0, 0, 128, 256) })), transparent: true, depthWrite: false, side: T.DoubleSide, blending: this.oscuro ? T.AdditiveBlending : 1, fog: false }), o = new T.Mesh(g, mat)
+    o.position.set(a.grupo.position.x, 0, a.grupo.position.z); o.renderOrder = 3; return this.efectos.pon(o, ms, (k) => { const s = k < 0.2 ? sale2(k / 0.2) : 1 - suave((k - 0.2) / 0.8) * 0.85; o.scale.set(s, 1, 1); o.rotation.y = Math.atan2(this.camara.position.x - o.position.x, this.camara.position.z - o.position.z); mat.opacity = (this.oscuro ? 0.5 : 0.7) * (1 - k * k) })
   }
   async ataca(pos, objetivos, { tipo, contacto, falla = [], seco, id, clase }, golpe) {
     const { T, reloj, efectos: E, chispas: C } = this, a = this.actores[pos], todos = [...objetivos, ...falla].map((p) => this.actores[p]).filter(Boolean), o = this.actores[objetivos[0]] || todos[0]
@@ -461,7 +490,7 @@ export class Mundo {
   async recibe(x, tipo, contacto, fuerza = 1, critico = false) {
     const { reloj } = this, col = (TIPOS[tipo] || TIPOS.Normal)[0], p = x.centro(0.55), g = this.golpeado && reloj.ahora - this.golpeado.t < 900 ? this.golpeado : null, lejos = (0.6 * fuerza) / Math.sqrt(x.masa)
     if (!reloj.salta) {
-      this.chispas.rocia(tipo, p, { n: 14 * fuerza, fuerza: 1.25, tam: 0.34, ms: 700 }); this.chispas.rocia('Luz', p, { n: 5, tam: 0.4, ms: 260 }); this.onda(p, '#ffffff', 1.3, 260); this.onda(p, col, 2, 460); this.onda(x.grupo.position, col, 2.3, 520, true); this.impacto?.(p, col, x, contacto)
+      this.chispas.rocia(tipo, p, { n: 14 * fuerza, fuerza: 1.25, tam: 0.34, ms: 700 }); this.chispas.rocia('Luz', p, { n: 5, tam: 0.4, ms: 260 }); this.onda(x.grupo.position, col, 2.3, 420, true); this.impacto?.(p, col, x, contacto)
       if (g?.marca) this.efectos.marca(g.marca, p, col, lim(x.talla / 2, 0.75, 1.2) * (0.75 + 0.35 * fuerza)); this.efectos.huella(tipo, x, fuerza)
     }
     x.haz('dolor', 22); x.tinte.set('#ffffff'); this.temblor = Math.max(this.temblor, (contacto ? 0.13 : 0.09) * fuerza); this.emocion.value = 1; let polvo = 0

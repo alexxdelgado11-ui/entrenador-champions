@@ -4,7 +4,7 @@
 export const POSTURAS = {
   // Sentada en la arena, con la cola tumbada hacia atrás y apoyada en las manos, como en su dibujo.
   Primarina: { huesos: { torso: [0.12, 0, 0], cola1: [1.02, 0.12, 0], cola2: [0.62, 0.2, 0], cola3: [0.1, 0.2, 0], m3: [-0.55, 0, 0], brazoI: [-0.62, 0, -0.05], antebrazoI: [-0.15, 0, -0.2], brazoD: [-0.62, 0, 0.05], antebrazoD: [-0.15, 0, 0.2] }, baja: 0.41, caja: [0.42, 0.66, 0.62] },
-  Palafin: { flota: 0.16, mide: 'largo' /* su altura oficial es lo que mide de punta a punta */, sin: ['pelvis'], huesos: { pecho: [-0.22, 0, 0], cola2: [-0.15, 0, 0] } },
+  Palafin: { flota: 0.16, mide: 'largo' /* su altura oficial es lo que mide de punta a punta */, sin: ['pelvis'], huesos: { torso: [-0.6, 0, 0], pecho: [-0.22, 0, 0], cola2: [-0.15, 0, 0] } },
   'Palafin-Hero': { huesos: { cabeza: [0.82, 0, 0], brazoI: [0.1, 0, 0.18], brazoD: [-0.35, 0, 0], antebrazoD: [-0.7, 0, 0.25] } },
   Stunfisk: { huesos: { pelvis: [-0.36, 0, 0] }, baja: 0.27 },
   // Las dos mitades de la cabeza son sus brazos: van a los lados de la bola, no encima y debajo.
@@ -24,7 +24,13 @@ export const POSTURAS = {
   Gyarados: { caja: [0.5, 1.2, 1.1], baja: 0.12, sin: ['torso', 'pecho', 'x2', 'x4', 'x1', 'cola1', 'cola2', 'cola3', 'm1', 'x3', 'm2', 'x7', 'cabeza'], huesos: {torso: [-0.29, -1.29, 0], pecho: [-0.7, 0.61, 0.77], x2: [0.21, 0.7, -0.09], x4: [-0.23, 0.35, -0.07], x1: [3.05, -1.31, -3.08], cola1: [-0.16, -0.57, -0.25], cola2: [-0.15, -0.55, -0.19], cola3: [0, -0.23, 0.06], m1: [-0.03, 0.06, 0.09], x3: [0.21, -0.07, -0.04], m2: [0.06, -0.46, -0.05], x7: [0.11, -1, -0.01], cabeza: [0.99, 0.01, 0.5]}, ondea: { cola1: [1, 0.050, 0.00], cola2: [1, 0.059, -0.75], cola3: [1, 0.068, -1.50], m1: [1, 0.077, -2.25], x3: [1, 0.086, -3.00], m2: [1, 0.095, -3.75], x7: [1, 0.104, -4.50] } },
   'Gyarados-Mega': { huesos: { pecho: [0.12, 0, 0], cabeza: [0.05, 0, 0], cola1: [-0.3, 0.12, 0], cola2: [-0.32, 0.2, 0], cola3: [-0.05, 0.1, 0], m1: [0.45, -0.25, 0], m2: [0.5, -0.4, 0] }, ondea: { cola1: [1, 0.05, 0], cola2: [1, 0.07, -0.8], cola3: [1, 0.09, -1.6], m1: [1, 0.12, -2.4], m2: [1, 0.16, -3.2], m5: [0, 0.1, 0.6], m6: [0, 0.1, 1.5] } },
   Cofagrigus: { sin: Array.from({ length: 44 }, (_, i) => 'x' + (i + 9)), huesos: { x23: [0, 0, 1.6], x24: [0, 0, -1.6] }, ondea: { x13: [2, 0.12, 0], x14: [2, 0.12, 1.4], x15: [2, 0.1, 2.6], x16: [2, 0.1, 3.9], x25: [2, 0.12, 0.8], x26: [2, 0.12, 2.2], x27: [1, 0.12, 3.1], x28: [1, 0.12, 4.4] } },
-  Regieleki: { sinLinea: true },
+  Regieleki: { sinLinea: true }, Kleavor: { bipedo: true },
+  Cinderace: { quita: [0, (x, y, z) => y < -0.8 && z > 0.3] }, // la piedra que chuta, tirada delante de sus pies
+  Kangaskhan: { nombra: { x1: 'torso', x8: 'brazoI', x9: 'brazoD', x19: 'antebrazoI', x20: 'antebrazoD' } }, Regice: { nombra: { x1: 'brazoI', x2: 'brazoD' } },
+  'Emboar-Mega': { cuelga: { antebrazoD: ['m1'] }, mueve: { m1: [-0.06, -0.12, 0.05] } }, // el bast?n iba suelto a su espalda: en la mano
+  'Chesnaught-Mega': { encoge: ['m2'], caja: [0.5, 0.45, 0.45], mueve: { pelvis: [0, 0.24, 0] }, huesos: { musloI: [0, 0, -0.22], musloD: [0, 0, 0.22] } }, // una p?a suelta por el suelo lo hac?a salir peque?o
+  Flamigo: { huesos: { brazoI: [0, 0, -1.4], brazoD: [0, 0, 1.4] } }, // alas recogidas
+  Pikachu: { huesos: { brazoI: [-0.5, 0, -0.1], brazoD: [-0.5, 0, 0.1], torso: [0.12, 0, 0] } },
   'Toxtricity-Low-Key': { huesos: { brazoI: [0.05, 0, -0.42], brazoD: [0.05, 0, 0.42], antebrazoI: [-0.35, 0, 0], antebrazoD: [-0.35, 0, 0] } },
   Pangoro: { huesos: { brazoI: [-0.75, 0, -0.7], antebrazoI: [-1.45, 0, 0], brazoD: [-0.4, 0, 0.75], antebrazoD: [-1.25, 0, 0] } },
   // Cintas, mechones, bigotes y brazos de llavero que el modelo trae estirados a los lados: caen y ondean.
@@ -53,3 +59,32 @@ export const POSTURAS_3DS = {
   'Gardevoir-Mega': { huesos: { brazoI: [0, 0, 0.9], brazoD: [0, 0, -0.9] } },
 }
 for (const n of ['Gourgeist', 'Gourgeist-Small', 'Gourgeist-Large', 'Gourgeist-Super']) POSTURAS[n] = { huesos: { brazoI: [-0.25, 0, 1.15], antebrazoI: [0, 0, 0.45], brazoD: [-0.2, 0, 0.25], antebrazoD: [-0.7, 0, 0.35] } }
+// Quien trae de «espera» una carrera, un salto o un golpe: [cuánto se mueve, rapidez, momento]. Lo aplica serena() en escena3d.js.
+const pon = (s, n) => Object.fromEntries(n.split(',').map((x) => [x.trim(), s]))
+export const SERENOS = {
+  // Corrían o saltaban: casi quietos, respirando.
+  ...pon([0.14, 0.5], 'Feraligatr,Pikachu,Aggron,Aggron-Mega,Blastoise,Blastoise-Mega,Clefable,Glaceon,Leafeon,Umbreon,Vaporeon,Raichu,Pawmot,Rhyperior,Slowbro,Slowbro-Galar,Swampert,Eelektross,Flamigo,Kommo-o'),
+  // Bailaban, pisoteaban o daban golpes al aire: se les nota el carácter, sin exagerar.
+  ...pon([0.24, 0.6], 'Slowking,Slowking-Galar,Wigglytuff,Grumpig,Gholdengo,Empoleon,Mamoswine,Manectric,Persian,Persian-Alola,Politoed,Rampardos,Scovillain,Terrakion,Typhlosion,Morpeko,Morpeko-Hangry,Maushold,Abomasnow-Mega,Emboar,Emboar-Mega'),
+  ...pon([0.3, 0.6], 'Ninetales,Ninetales-Alola,Dedenne,Inteleon,Heliolisk,Jolteon,Espeon,Passimian'),
+  ...pon([0.4, 0.7], 'Alakazam,Abomasnow,Avalugg,Farfetch’d,Weavile,Medicham,Medicham-Mega,Gallade,Gallade-Mega,Lucario,Lucario-Mega,Lucario-Mega-Z,Mr. Mime,Incineroar,Infernape,Quaquaval,Liepard,Clawitzer,Dondozo,Goodra,Zangoose,Zoroark,Sableye,Scrafty,Scrafty-Mega,Scizor,Scizor-Mega,Appletun,Crabominable,Crabominable-Mega,Tinkaton,Stunfisk,Stunfisk-Galar'),
+}
+export const SERENOS_3DS = {}
+// Vuelan o flotan con su propia animación, aunque su ficha no lo diga: a estos no se les baja al suelo.
+export const EN_EL_AIRE = new Set('Aegislash,Aegislash-Blade,Qwilfish,Overqwil,Charizard,Charizard-Mega-X,Charizard-Mega-Y,Salamence,Salamence-Mega,Squawkabilly,Squawkabilly-Yellow,Squawkabilly-Blue,Squawkabilly-White,Alakazam-Mega,Gengar,Gengar-Mega,Meowstic-F-Mega,Meowstic-M-Mega,Victreebel,Raichu-Mega-X,Raichu-Mega-Y,Malamar,Malamar-Mega,Sharpedo,Sharpedo-Mega,Banette,Banette-Mega,Gardevoir,Gardevoir-Mega,Corviknight,Slowbro-Mega,Heatran-Mega,Gyarados-Mega,Palafin,Whimsicott,Forretress,Milotic,Cofagrigus,Runerigus,Mimikyu,Sinistcha,Polteageist,Delphox-Mega,Clefable-Mega,Greninja-Mega,Staraptor,Staraptor-Mega,Pidgeot,Pidgeot-Mega,Talonflame,Skarmory,Skarmory-Mega,Hydreigon,Noivern,Flygon,Pelipper,Altaria,Altaria-Mega,Aerodactyl,Aerodactyl-Mega'.split(','))
+// Patas que, con esa postura, quedaban en el aire o de zancada: cuánto se inclina cada tramo para pisar (se suma a su postura). Salen de una búsqueda sobre el modelo.
+export const PATAS = {
+  Ninetales: {musloI:[0.92],x11:[1.28],x17:[-0.96],x28:[-0.64],musloD:[0.44],x12:[1.28],x18:[0.08],x29:[-0.68],brazoI:[-0.4],antebrazoI:[0.72],brazoD:[-1.04],antebrazoD:[0.88],x21:[0.08]},
+  Krookodile: {musloI:[-0.28],x6:[0.32],x8:[0.32],x12:[0.32],musloD:[-0.2],x7:[-0.24],x9:[0.36],x13:[0.16]},
+  'Garchomp-Mega': {musloI:[-0.32],x4:[0.64],x6:[0.32],x9:[-0.2],musloD:[-0.04],x5:[-0.24],x10:[-0.2]},
+  Garchomp: {musloI:[-0.32],x5:[0.6],x7:[0.12],x10:[0.12],musloD:[-0.2],x6:[-0.12],x11:[-0.24]},
+  Feraligatr: {musloI:[0.08],x5:[-0.52],x7:[-0.16],x9:[-0.44],musloD:[0.16],x6:[-0.6],x8:[-0.28],x10:[-0.16]},
+  Vaporeon: {x6:[-0.04],x8:[-0.28],x18:[-0.6],musloD:[-0.08],x2:[0.16],x7:[-0.32],x9:[-0.56],brazoI:[-0.04],antebrazoI:[0.64],x29:[0.16],brazoD:[0.24],antebrazoD:[0.4],x28:[0.04]},
+  Slowbro: {musloI:[0.16],x4:[-0.24],x7:[-0.28],musloD:[-0.04],x5:[-0.16],x8:[-0.16]},
+  'Slowbro-Galar': {musloI:[0.04],x4:[-0.24],x6:[-0.08],musloD:[-0.08],x7:[-0.16]},
+  Incineroar: {musloI:[-0.32],x5:[-0.16],x7:[0.32],musloD:[0.2],x6:[0.52],x8:[-0.36]},
+  Infernape: {musloI:[0.68],x6:[-0.28],x13:[-0.4],musloD:[0.04],x7:[-0.4],x10:[0.8],x14:[0.16],brazoI:[0.52],antebrazoI:[0.84],x18:[-0.52],brazoD:[0.08],antebrazoD:[-0.48],x19:[1.12]},
+  Zoroark: {musloI:[-0.36],x2:[-0.08],x4:[0.16],x7:[0.28],musloD:[0.52],x3:[0.04],x5:[-0.2],x8:[-0.24]},
+  Umbreon: {musloI:[-0.32],x5:[-0.24],x9:[0.08],x11:[-0.32],musloD:[-0.32],x2:[0.08],x7:[-0.12],x10:[-0.04],brazoI:[0.12],antebrazoI:[-0.04],x13:[-0.72],brazoD:[0.32],antebrazoD:[0.08],x12:[-0.16]},
+}
+for (const n in PATAS) { const h = {}; for (const b in PATAS[n]) h[b] = [PATAS[n][b][0], 0, 0]; const suya = POSTURAS[n]; POSTURAS[n] = { ...suya, huesos: { ...h, ...suya?.huesos } } }
