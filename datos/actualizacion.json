@@ -2,6 +2,17 @@
   "fecha": "2026-12-27",
   "publicaciones": [
     {
+      "hora": "13:53",
+      "autor": "Muse",
+      "resumen": "Los más usados de hoy: Rillaboom 54,5 % y Sneasler 53,0 %. 20 equipos nuevos y 11 completados, 5 torneos de España en enero y la final ESM de Madrid con LenVGC campeón.",
+      "cambios": {
+        "equipos": 20,
+        "hojas": 11,
+        "torneos": 5,
+        "uso": 1
+      }
+    },
+    {
       "hora": "09:51",
       "autor": "",
       "resumen": "Ya puedes copiar los equipos de SBBerni y consultar los resultados de Limitless.",
