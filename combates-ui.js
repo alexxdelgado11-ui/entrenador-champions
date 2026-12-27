@@ -82,6 +82,7 @@ const VistaArena = (() => {
 
   // ---------- Preferencias guardadas en este navegador ----------
   const AJ = 'ec-combates-ajustes'
+  const VISTA_INICIAL = 'revolution'
   const menosMovimiento = matchMedia('(prefers-reduced-motion: reduce)')
   // Ritmo del turno: [nombre, velocidad de los movimientos, cuánto se alargan las pausas para leer].
   const RITMOS = { lenta: ['Tranquilo', 0.72, 2], normal: ['Normal', 0.95, 1.35], rapida: ['Rápido', 1.8, 1], no: ['Sin animación', 1, 1.5] }
@@ -102,10 +103,12 @@ const VistaArena = (() => {
       escenario: p.escenario || 'auto',
       sitios: { zafiro: 'auto', revolution: 'auto', ...p.sitios },
       velRep: [0.5, 1, 2, 4].includes(p.velRep) ? p.velRep : 1,
-      // Cómo se ve el combate. Quien ya tenía puesto el 3D sigue con el que veía en su aparato.
-      vista: VISTAS.some((x) => x[0] === p.vista) ? p.vista : p.tres ? (matchMedia('(max-width:759px),(pointer:coarse) and (hover:none) and (max-height:560px)').matches ? 'zafiro' : 'revolution') : '2d',
+      // Conserva una vista ya elegida para recuperar una partida interrumpida.
+      // Al entrar de nuevo en el menú Jugar, se selecciona Gran Coliseo.
+      vista: VISTAS.some(([v]) => v === p.vista) ? p.vista : VISTA_INICIAL,
     }
   })()
+  let pendienteVistaInicial = true
   const guardarPref = () => {
     try {
       localStorage.setItem(AJ, JSON.stringify(pref))
@@ -875,6 +878,11 @@ const VistaArena = (() => {
     const noticia = s.noticia ? `<div class="box ar-noticia" role="alert">${ico('aviso')}<p>${e(s.noticia)}</p></div>` : ''
     if (sala) return gente(s) + buscando(s, sala)
     if (s.invitacion) return invitacion(s)
+    if (pendienteVistaInicial) {
+      pref.vista = VISTA_INICIAL
+      pendienteVistaInicial = false
+      guardarPref()
+    }
     const modo = s.desafio ? 'privado' : modoDe(s.modo)
     // Sin equipos propios se empieza por Aleatorio, que no los necesita.
     s.liga ||= s.app.equipos().length || s.equipos.length ? 'personalizado' : 'aleatorio'
@@ -902,7 +910,7 @@ const VistaArena = (() => {
    <aside class="ar-lateral">
     <section class="ar-jugar" aria-label="Jugar"><p class="ar-resumen" aria-live="polite"></p>
      ${botonH('entrar', `${ico('espadas')}<span class="ar-entrar-t">Jugar</span>`, '', 'class="go ar-buscar"')}</section>
-    ${pliegue('Cómo se ve el combate', 'vista', `<div class="ar-visual-p"><div class="ar-visual" role="group" aria-label="Cómo ver el combate">${vistas()}</div>${sitios()}<small>Se puede cambiar en mitad del combate. El 3D descarga cerca de 5 MB la primera vez.</small></div>`)}
+    ${pliegue('Cómo se ve el combate', 'vista', `<div class="ar-visual-p"><div class="ar-visual" role="group" aria-label="Cómo ver el combate">${vistas()}</div>${sitios()}<small>La vista y el escenario se mantienen durante la partida. El 3D descarga cerca de 5 MB la primera vez.</small></div>`)}
     ${pliegue('Opciones', 'opciones', `<input type="hidden" name="bo" value="${boDe(s)}">
      <div class="ar-bo" role="group" aria-label="Cuántas partidas">${[[1, 'Una partida', 'BO1'], [3, 'Al mejor de 3', 'BO3']].map(([v, t, c]) => local('bo', `<b>${t}</b><small data-nt>${c}</small>`, `data-v="${v}" aria-pressed="${v === boDe(s)}"`)).join('')}</div>
      ${select('hoja', 'Equipo del rival', [['OTS', 'A la vista: ves sus datos'], ['CTS', 'Oculto: los descubres']], s.hoja || 'OTS')}
@@ -1585,7 +1593,7 @@ const VistaArena = (() => {
     }
     CampoArena.iluminar(esc, nuevo, c.clima?.nombre)
   }
-  const boton3 = () => `<span class="ar-vistas-c">${local('vistas', VISTAS.find((x) => x[0] === pref.vista)[2], `class="ar-b-3d" data-v="${pref.vista}" aria-expanded="false" aria-label="Cómo ver el combate" title="Cómo ver el combate"`)}<span class="ar-vistas" role="group" aria-label="Cómo ver el combate" hidden>${vistas()}${sitios()}</span></span>` + botonSon() + local('llena', '⛶', 'class="ar-b-3d ar-b-llena" aria-label="Pantalla completa" title="Pantalla completa"')
+  const boton3 = () => botonSon() + local('llena', '⛶', 'class="ar-b-3d ar-b-llena" aria-label="Pantalla completa" title="Pantalla completa"')
   // El desplegable del botón. Se cierra al elegir, al pulsar fuera o con Escape.
   function cerrarVistas() {
     for (const x of $$('.ar-vistas')) (x.hidden = true), x.previousElementSibling.setAttribute('aria-expanded', false)
@@ -1599,7 +1607,7 @@ const VistaArena = (() => {
     if (abre) x.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true })
   }
   function ajustesCombate() {
-    return `<div class="ar-ajustes"><div role="group" aria-label="Cómo ver el combate"><h4>Cómo ver el combate</h4><div class="ar-visual">${vistas()}</div>${sitios()}<small>El 3D descarga cerca de 5 MB la primera vez.</small></div><div role="group" aria-label="Ritmo del combate"><h4>Ritmo del combate</h4><div class="ar-seg">${Object.entries(RITMOS)
+    return `<div class="ar-ajustes"><div><h4>Cómo se ve el combate</h4><small>${VISTAS.find(([v]) => v === pref.vista)[1]} · Escenario fijo durante la partida.</small></div><div role="group" aria-label="Ritmo del combate"><h4>Ritmo del combate</h4><div class="ar-seg">${Object.entries(RITMOS)
       .map(([v, [n]]) => local('anim', n, `data-v="${v}" aria-pressed="${pref.anim === v}"`))
       .join('')}</div>${enCalma() ? '<small>Tu aparato tiene las animaciones apagadas: el combate se mueve, pero la cámara va suave. Elige un ritmo para verla completa.</small>' : ''}</div>
      <div role="group" aria-label="Sonido"><h4>Sonido</h4><div class="ar-sons ar-sons-m">${opcionesSon()}</div></div>
@@ -2590,6 +2598,8 @@ const VistaArena = (() => {
       const b = ev.target.closest('[data-ar]')
       if (!b || b.disabled) return
       const { ar, v, l, i } = b.dataset
+      // Solo se cambia la vista o el escenario desde la configuración previa.
+      if (['vistas', 'sitio', 'juego3'].includes(ar) && (ultimo?.pagina !== 'jugar' || ultimo.estado?.sala || ultimo.invitacion)) return
       if (ar === 'clave') {
         const z = $('[name="clave"]'),
           ver = z.type === 'password'
@@ -3751,5 +3761,5 @@ const VistaArena = (() => {
     }
   }
 
-  return { viendo, alDia, rivalComunidad, idioma, pintar, ponerLinea, ponerEquipos, codigoSala, modoDe, repasa, suenan: () => SON?.then((s) => s.suenan()), refrescar, avisar, noVale, copiar, medirPasos, elegir, orden, datosEntrar, disponibles, resumir, carga, rotaPortada, PORTADA, boton, e, aCombate, escenaInicial, aplicar }
+  return { vistaInicial: () => { pendienteVistaInicial = true }, viendo, alDia, rivalComunidad, idioma, pintar, ponerLinea, ponerEquipos, codigoSala, modoDe, repasa, suenan: () => SON?.then((s) => s.suenan()), refrescar, avisar, noVale, copiar, medirPasos, elegir, orden, datosEntrar, disponibles, resumir, carga, rotaPortada, PORTADA, boton, e, aCombate, escenaInicial, aplicar }
 })()
