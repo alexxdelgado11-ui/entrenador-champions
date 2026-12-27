@@ -21,41 +21,41 @@
 window.NOVEDADES = {
 
  /* 1. FECHA Y REGULACIÓN. Cambia la fecha cada vez que actualices. */
- actualizado: "2026-12-26",
+ actualizado: "2026-12-27",
  regulacion: "M-D",
 
  /* 2. LOS MÁS USADOS. De más a menos: ["Pokémon", % de equipos que lo llevan, % de victorias] */
  masUsados: {
-  fecha: "2026-12-26",
+  fecha: "2026-12-27",
   muestra: null, /* Agent Rotom no publica el total contado en esta pagina */
   fuente: "Agent Rotom",
   enlace: "https://agentrotom.com/pokemon",
   lista: [
-   ["Rillaboom", 55.5, null],
-   ["Sneasler", 52.8, null],
-   ["Basculegion", 40.2, null],
-   ["Incineroar", 32.4, null],
-   ["Salamence", 29.4, null],
-   ["Floette-Eternal", 27.3, null],
-   ["Kingambit", 22.4, null],
-   ["Heatran", 20.5, null],
-   ["Raichu", 19.2, null],
+   ["Rillaboom", 54.5, null],
+   ["Sneasler", 53.0, null],
+   ["Basculegion", 40.6, null],
+   ["Incineroar", 31.8, null],
+   ["Salamence", 29.9, null],
+   ["Floette-Eternal", 26.9, null],
+   ["Kingambit", 23.9, null],
+   ["Heatran", 19.7, null],
+   ["Raichu", 19.5, null],
    ["Garchomp", 16.8, null],
-   ["Whimsicott", 16.4, null],
-   ["Primarina", 14.9, null],
-   ["Staraptor", 14.7, null],
-   ["Charizard", 14.7, null],
-   ["Farigiraf", 13.9, null],
-   ["Regidrago", 13.5, null],
-   ["Froslass", 13.0, null],
-   ["Gholdengo", 12.4, null],
-   ["Regieleki", 9.9, null],
-   ["Indeedee-F", 9.6, null],
-   ["Archaludon", 8.8, null],
-   ["Pelipper", 7.2, null],
-   ["Sylveon", 6.5, null],
-   ["Tyranitar", 6.3, null],
-   ["Excadrill", 5.8, null]
+   ["Whimsicott", 15.6, null],
+   ["Staraptor", 15.4, null],
+   ["Charizard", 14.4, null],
+   ["Primarina", 14.1, null],
+   ["Farigiraf", 13.8, null],
+   ["Regidrago", 12.9, null],
+   ["Froslass", 12.7, null],
+   ["Gholdengo", 12.6, null],
+   ["Indeedee-F", 9.7, null],
+   ["Regieleki", 9.4, null],
+   ["Archaludon", 9.2, null],
+   ["Pelipper", 7.3, null],
+   ["Tyranitar", 6.7, null],
+   ["Sylveon", 6.3, null],
+   ["Excadrill", 6.2, null]
   ]
  },
 
@@ -81,8 +81,9 @@ window.NOVEDADES = {
        Con el resumen vacío, el país sale como «pendiente». */
  paises: [
   { pais: "Japón", resumen: "En Japón mandan Rillaboom, Sneasler, Heatran y Whimsicott según el informe de meta del 25 de diciembre, con Incineroar subiendo al octavo puesto. El 29 se juega el torneo SAVOGE y un equipo japonés llegó al rango 4 de Master Ball con Mega Metagross y Mega Charizard.", resumen_en: "In Japan Rillaboom, Sneasler, Heatran and Whimsicott lead in the 25 December meta report, with Incineroar up to eighth. The SAVOGE event runs on the 29th and a Japanese team reached Master Ball rank 4 with Mega Metagross and Mega Charizard.", pokemon: ["Rillaboom", "Sneasler", "Heatran", "Whimsicott", "Incineroar"], fecha: "2026-12-25", fuente: "note.com", enlace: "https://note.com/doublemetaobs/n/n0374af237b43" },
-  { pais: "Estados Unidos", resumen: "Estados Unidos ganó los dos torneos grandes del 22 de diciembre: Venumm el Beaniest Battle 9, de 86 jugadores, con Mega Charizard y Mega Metagross, y AlexIannoneVGC el Neme Weekly 79 con Tyranitar y Mega Latias.", resumen_en: "The United States won both big 22 December events: Venumm took the 86-player Beaniest Battle 9 with Mega Charizard and Mega Metagross, and AlexIannoneVGC won Neme Weekly 79 with Tyranitar and Mega Latias.", pokemon: ["Charizard", "Metagross", "Regidrago", "Tyranitar", "Latias"], fecha: "2026-12-22", fuente: "Limitless", enlace: "https://play.limitlesstcg.com/tournament/6b22d8e2d3a8bbad6366b340/standings" },
+  { pais: "Estados Unidos", resumen: "Ubo, de Estados Unidos, ganó invicto el Holiday Regulation Tourney del 26 de diciembre con Mega Floette, Mega Scizor y Heatran. En los más usados de hoy Rillaboom sigue primero y Sneasler segundo, cada vez más cerca.", resumen_en: "Ubo from the United States won the 26 December Holiday Regulation Tourney undefeated with Mega Floette, Mega Scizor and Heatran. In today's most used, Rillaboom stays first with Sneasler second and closing in.", pokemon: ["Floette-Eternal", "Scizor", "Heatran", "Rillaboom", "Sneasler"], fecha: "2026-12-26", fuente: "Limitless", enlace: "https://play.limitlesstcg.com/tournament/6b051320ada8eea1c94d1967/standings" },
   { pais: "Brasil", resumen: "Brasil ganó el RookideeVGC Qualifier del 21 de diciembre: Kaique Amorim quedó primero entre 67 jugadores con Regirock que se sube la Defensa y pega con Plancha Corporal tras el campo de hierba de Rillaboom, y LpZ fue cuarto.", resumen_en: "Brazil won the 21 December RookideeVGC Qualifier: Kaique Amorim finished first of 67 players with Regirock boosting its Defense and hitting with Body Press behind Rillaboom's Grassy Terrain, and LpZ came fourth.", pokemon: ["Regirock", "Rillaboom", "Raichu", "Floette-Eternal", "Basculegion"], fecha: "2026-12-21", fuente: "crob.at", enlace: "https://crob.at/tournaments/rookideevgc-qualifier-prize-shiny-incineroar-b351590c" },
+  { pais: "España", resumen: "España juega hoy presenciales en Valencia, Vitoria y Sevilla y el Desafío Global III termina mañana 28 a las 02:59, con Sneasler de regalo por 3 combates. En enero hay 5 citas más ya apuntadas en Torneos: Málaga el 23 y 24, Valencia el 24 y Castellón el 30. La final ESM sigue sin equipo ni top 8 publicados.", resumen_en: "Spain plays in-person events today in Valencia, Vitoria and Seville, and Global Challenge III ends tomorrow the 28th at 02:59, with a free Sneasler for 3 battles. Five more January dates are now in Tournaments: Malaga on the 23rd and 24th, Valencia on the 24th and Castellon on the 30th. The ESM final team and top 8 are still unpublished.", pokemon: ["Sneasler", "Rillaboom", "Basculegion"], fecha: "2026-12-27", fuente: "TCG Loot", enlace: "https://tcgloot.es/torneos?juegos=fab%2Cpokemon-vgc" },
     { pais: "Italia", resumen: "Italia metió a Lait segundo en el Alpensee Tour 89 del 23 de diciembre, entre 118 jugadores, con Mega Charizard Y y Dragapult, un día después de que AndreVGC ganara el UmbreNews 45 con arena.", resumen_en: "Italy placed Lait second at Alpensee Tour 89 on 23 December, among 118 players, with Mega Charizard Y and Dragapult, a day after AndreVGC won UmbreNews 45 with sand.", pokemon: ["Charizard", "Dragapult", "Sneasler", "Basculegion", "Kingambit"], fecha: "2026-12-23", fuente: "crob.at", enlace: "https://crob.at/es/tournaments/alpensee-tour-reg-m-d-89-c94ce8cc" },
   { pais: "Francia", resumen: "Francia ganó el GLORY OF CHAMPIONS 4 del 23 de diciembre con Redsilver, y el 24 apareció un equipo raro francés con ID para copiar: Mega Hawlucha pasa Sin Guardia a Cryogonal para que Frío Polar no falle. Su Champions Collective vuelve el 28.", resumen_en: "France won GLORY OF CHAMPIONS 4 on 23 December with Redsilver, and on the 24th a quirky French team with a copy ID appeared: Mega Hawlucha passes No Guard to Cryogonal so Sheer Cold never misses. Its Champions Collective returns on the 28th.", pokemon: ["Gengar", "Hawlucha", "Cryogonal", "Heatran", "Whimsicott"], fecha: "2026-12-24", fuente: "Coup Critique", enlace: "https://www.coupcritique.fr/entity/teams/8935" },
   { pais: "Alemania", resumen: "Alemania ganó el HeroicTitan del 23 de diciembre con KST KAMPFI y su Mega Floette, y Amethyst_sys fue tercero en el UmbreNews 45 con Mega Camerupt y Zoroark. El Alpensee Tour 89 se juega hoy, 23 de diciembre.", resumen_en: "Germany won the 23 December HeroicTitan event with KST KAMPFI and Mega Floette, and Amethyst_sys was third at UmbreNews 45 with Mega Camerupt and Zoroark. Alpensee Tour 89 runs today, 23 December.", pokemon: ["Floette-Eternal", "Camerupt", "Sneasler", "Sinistcha", "Kingambit"], fecha: "2026-12-23", fuente: "Limitless", enlace: "https://play.limitlesstcg.com/tournament/6b2887b2d5f70d6bd1a1d86d/standings" },
@@ -276,7 +277,7 @@ window.NOVEDADES = {
        tipo: "online", "presencial" u "oficial".   fecha: en hora UTC, acabada en Z.
        inscripcion: "abierta", "pronto", "agotado" o "clasif" (solo clasificados).
        abre: cuándo se abre la inscripción, si aún no está abierta. */
- torneosRevisado: "2026-12-26",
+ torneosRevisado: "2026-12-27",
  torneosFuentes: [["ESM Pokémon (Madrid)", "https://esm.victoryroad.pro/"], ["Limitless", "https://play.limitlesstcg.com/tournaments/upcoming?game=VGC"], ["Victory Road", "https://victoryroad.pro/2027-season-calendar/"], ["RK9", "https://www.rk9.gg/tournaments"], ["TCG Loot (torneos en España)", "https://tcgloot.es/torneos?juegos=fab%2Cpokemon-vgc"], ["PlayLocal TCG", "https://playlocaltcg.com/es/torneos/pokemon-champions-torneo-semanal-7350c792-635e-44c5-ba4e-0e38d9274bd8"]],
  torneos: [
 {"nombre": "Torneo Especial VGC Navidad Tini Games", "organiza": "Tini Games", "fecha": "2026-12-26T10:00:00Z", "tipo": "presencial", "pais": "España", "lugar": "Dos Hermanas, Sevilla", "inscripcion": "abierta", "regulacion": "M-D", "enlace": "https://tcgloot.es/torneos?juegos=fab%2Cpokemon-vgc", "premio": "Entrada 5 €"},
@@ -326,15 +327,17 @@ window.NOVEDADES = {
 {"nombre": "VGC League Challenge", "organiza": "Kingdom Wargames Valencia", "fecha": "2027-01-22T16:00:00Z", "tipo": "presencial", "pais": "España", "lugar": "Valencia", "inscripcion": "abierta", "regulacion": "M-D", "enlace": "https://tcgloot.es/torneos?juegos=fab%2Cpokemon-vgc"},
 {"nombre": "Pokémon Champions Torneo Semanal", "organiza": "HoloPlaza", "fecha": "2027-01-24T16:00:00Z", "tipo": "presencial", "pais": "España", "lugar": "Sevilla", "inscripcion": "abierta", "regulacion": "M-D", "enlace": "https://playlocaltcg.com/es/torneos/pokemon-champions-torneo-semanal-7350c792-635e-44c5-ba4e-0e38d9274bd8", "premio": "Entrada 3 €"},
 {"nombre": "Pokémon Champions Torneo Semanal", "organiza": "HoloPlaza", "fecha": "2027-01-31T16:00:00Z", "tipo": "presencial", "pais": "España", "lugar": "Sevilla", "inscripcion": "abierta", "regulacion": "M-D", "enlace": "https://playlocaltcg.com/es/torneos/pokemon-champions-torneo-semanal-1e48819a-fc0f-45ce-8db2-cf1e1b5943e1", "premio": "Entrada 3 €"},
+{"nombre": "(VGC) League Challenge Enero", "organiza": "Mulligan", "fecha": "2027-01-23T15:00:00Z", "tipo": "presencial", "pais": "España", "lugar": "Málaga", "inscripcion": "abierta", "regulacion": "M-D", "enlace": "https://tcgloot.es/torneos?juegos=fab%2Cpokemon-vgc"},
+{"nombre": "VG League Cup S2", "organiza": "Shark Games Center", "fecha": "2027-01-24T09:00:00Z", "tipo": "presencial", "pais": "España", "lugar": "Málaga", "inscripcion": "abierta", "regulacion": "M-D", "enlace": "https://tcgloot.es/torneos?juegos=fab%2Cpokemon-vgc", "premio": "Entrada 8 €"},
+{"nombre": "VGC League Cup Season 2 en Garhis", "organiza": "Garhis", "fecha": "2027-01-24T09:00:00Z", "tipo": "presencial", "pais": "España", "lugar": "Valencia", "inscripcion": "abierta", "regulacion": "M-D", "enlace": "https://tcgloot.es/torneos?juegos=fab%2Cpokemon-vgc", "premio": "Entrada 10 €"},
+{"nombre": "VGC League Challenge January en Garhis", "organiza": "Garhis", "fecha": "2027-01-24T15:00:00Z", "tipo": "presencial", "pais": "España", "lugar": "Valencia", "inscripcion": "abierta", "regulacion": "M-D", "enlace": "https://tcgloot.es/torneos?juegos=fab%2Cpokemon-vgc", "premio": "Entrada 7 €"},
+{"nombre": "Challenge VGC 30/01", "organiza": "Dracs i Daus", "fecha": "2027-01-30T16:00:00Z", "tipo": "presencial", "pais": "España", "lugar": "Castellón", "inscripcion": "abierta", "regulacion": "M-D", "enlace": "https://tcgloot.es/torneos?juegos=fab%2Cpokemon-vgc", "premio": "Entrada 8 €"},
 {"nombre": "Alpensee Tour (Reg M-D) #90", "organiza": "Alpensee eSports e.V.", "fecha": "2026-12-30T18:00:00.000Z", "tipo": "online", "pais": "Internacional", "inscripcion": "abierta", "enlace": "https://play.limitlesstcg.com/tournament/6afff41de0b5cca158bb96d2/details"},
 {"nombre": "SAVOGE Pokémon Champions: torneo del 29 de diciembre", "organiza": "SAVOGE", "fecha": "2026-12-29T09:00:00.000Z", "tipo": "online", "pais": "Japón", "inscripcion": "pronto", "enlace": "https://home.kingsoft.jp/news/ent/nijimen/691415.html"},
-{"nombre":"Friday Fight Night 87! $50 Prize & Team Report M-D","organiza":"Team Rainbow Gaming","fecha":"2026-12-25T17:00:00.000Z","tipo":"online","pais":"Internacional","inscripcion":"abierta","apuntados":57,"regulacion":"M-D","enlace":"https://play.limitlesstcg.com/tournament/6b2622ded5f70d6bd1a1c064/details"},
 {"nombre":"Champions Collective #23","organiza":"Champions Collective FR","fecha":"2026-12-28T17:30:00.000Z","tipo":"online","pais":"Internacional","inscripcion":"abierta","apuntados":5,"regulacion":"M-D","enlace":"https://play.limitlesstcg.com/tournament/6b180e8910f9412be58b89a1/details"},
 {"nombre":"Amyverse VGC Champions Arena #25","organiza":"The Amyverse","fecha":"2026-12-28T19:00:00.000Z","tipo":"online","pais":"Internacional","inscripcion":"abierta","apuntados":3,"regulacion":"M-D","enlace":"https://play.limitlesstcg.com/tournament/6b29f478ef9304f9b97ab41c/details"},
 {"nombre":"VGC UmbreNews 29.12.2026 #46 - Champion","organiza":"UmbreNews","fecha":"2026-12-29T16:30:00.000Z","tipo":"online","pais":"Internacional","inscripcion":"abierta","apuntados":0,"regulacion":"M-D","enlace":"https://play.limitlesstcg.com/tournament/6b2af0d1ef9304f9b97abd31/details"},
 {"nombre":"Beaniest Battle #10 VGC M-D 4xShiny Prizes","organiza":"Bean Battles","fecha":"2026-12-29T18:00:00.000Z","tipo":"online","pais":"Internacional","inscripcion":"abierta","apuntados":0,"regulacion":"M-D","enlace":"https://play.limitlesstcg.com/tournament/6b2b0043ef9304f9b97abdcc/details"},
-{"nombre":"Veteran's Cup - S2","organiza":"BoTS PTCG Pocket","fecha":"2026-12-25T13:30:00.000Z","tipo":"online","pais":"Internacional","inscripcion":"abierta","apuntados":34,"regulacion":"M-D","enlace":"https://play.limitlesstcg.com/tournament/6b23f3530b0fde77631dfee2/details"},
-{"nombre":"Ao Làng LewLewVGC #3","organiza":"Bulba&Rowl","fecha":"2026-12-26T12:00:00.000Z","tipo":"online","pais":"Internacional","inscripcion":"abierta","apuntados":10,"regulacion":"M-D","enlace":"https://play.limitlesstcg.com/tournament/6b286bf8d5f70d6bd1a1d5ff/details"},
 {"nombre":"Cusca Champions Weekly ⚡ M-D #24 (PCVGC)","organiza":"Cusca eSports","fecha":"2026-12-27T01:00:00.000Z","tipo":"online","pais":"Internacional","inscripcion":"abierta","apuntados":0,"regulacion":"M-D","enlace":"https://play.limitlesstcg.com/tournament/6b045d5dada8eea1c94d0d80/details"},
 {"nombre":"Chateau Knockout III","organiza":"Battle Chateau ","fecha":"2026-12-27T12:00:00.000Z","tipo":"online","pais":"Internacional","inscripcion":"abierta","apuntados":8,"regulacion":"M-D","enlace":"https://play.limitlesstcg.com/tournament/6b27fd82d5f70d6bd1a1d0f6/details"},
 {"nombre":"Sunday Showdown #11 (Weekly Series - S2)","organiza":"BoTS PTCG Pocket","fecha":"2026-12-27T13:30:00.000Z","tipo":"online","pais":"Internacional","inscripcion":"abierta","apuntados":0,"regulacion":"M-D","enlace":"https://play.limitlesstcg.com/tournament/6b28e1c1688eccc4e903ef0a/details"},
@@ -398,6 +401,7 @@ window.NOVEDADES = {
 
  /* 8. NOTICIAS, la más nueva arriba. Resume con tus palabras y enlaza la fuente. */
  noticias: [
+{"fecha": "2026-12-27", "pais": "Internacional", "titulo": "Resultados del 26: papaya gana el Alroy Circuit 4 y Ubo el Holiday Regulation", "titulo_en": "26 December results: papaya wins Alroy Circuit 4 and Ubo the Holiday Regulation", "texto": "Papaya ganó el Alroy Circuit 4 de Indonesia, de 56 jugadores, y Ubo el Holiday Regulation Tourney sin perder, con Mega Floette y Mega Scizor. Los equipos nuevos del top ya están en Copiar, con 2 ID de réplica nuevos. El Desafío Global III termina mañana 28 a las 02:59 hora de España: 3 combates y Sneasler de regalo.", "texto_en": "Papaya won Indonesia's 56-player Alroy Circuit 4 and Ubo took the Holiday Regulation Tourney undefeated with Mega Floette and Mega Scizor. The new top teams are already in Copy, with 2 new replica IDs. Global Challenge III ends tomorrow the 28th at 02:59 Spanish time: 3 battles for a free Sneasler.", "fuente": "Limitless", "enlace": "https://play.limitlesstcg.com/tournament/6b18d3fb13afd1a6745472c7/standings"},
 {"fecha": "2026-12-26", "pais": "Internacional", "titulo": "Resultados del 25: Altkyle gana el Friday Fight Night 87 y Abnaa el Indigo League 12", "titulo_en": "25 December results: Altkyle wins Friday Fight Night 87 and Abnaa the Indigo League 12", "texto": "Ni en Navidad paró el meta: Altkyle ganó el Friday Fight Night 87 de 176 jugadores y Abnaa el VGC Indigo League 12 con doble mega Salamence y Froslass. Sus equipos y los del top ya están en Copiar. El Desafío Global III sigue hasta el 28 a las 02:59 hora de España.", "texto_en": "The meta did not stop for Christmas: Altkyle won the 176-player Friday Fight Night 87 and Abnaa the VGC Indigo League 12 with double Mega Salamence and Froslass. Their teams and the top cuts are already in Copy. Global Challenge III runs until the 28th at 02:59 Spanish time.", "fuente": "Limitless", "enlace": "https://play.limitlesstcg.com/tournament/6b2622ded5f70d6bd1a1c064/standings"},
 {"fecha": "2026-12-25", "pais": "Internacional", "titulo": "Ya está en marcha el Desafío Global III: Sneasler por 3 combates", "titulo_en": "Global Challenge III is live: free Sneasler for 3 battles", "texto": "Empezó hoy 25 de diciembre a las 03:00 hora de España y termina el 28 a las 02:59. Dobles en Regulación M-D: termina al menos 3 combates y te llevas un Sneasler de regalo. Sin torneos nuevos el 24 por Navidad; los próximos semanales vuelven el 26-28.", "texto_en": "It started today 25 December at 03:00 Spanish time and ends on the 28th at 02:59. Regulation M-D doubles: finish at least 3 battles to get a free Sneasler. No new tournaments on the 24th for Christmas; weeklies return on 26-28.", "fuente": "Pokémon España", "enlace": "https://www.pokemon.com/es/noticias/compite-en-el-torneo-en-linea-desafio-global-iii-de-2027"},
 {"fecha": "2026-12-24", "pais": "Internacional", "titulo": "Mañana empieza el Desafío Global III: Sneasler de regalo por 3 combates", "titulo_en": "Global Challenge III starts tomorrow: free Sneasler for 3 battles", "texto": "Los combates del Desafío Global III van del 25 de diciembre a las 03:00 al 28 a las 02:59, hora de España, en dobles Regulación M-D. Termina al menos 3 combates, ganes o pierdas, y te llevas un Sneasler. Todavía puedes apuntarte con el torneo empezado.", "texto_en": "Global Challenge III battles run from 25 December 02:00 UTC to 28 December 01:59 UTC, in Regulation M-D doubles. Finish at least 3 battles, win or lose, to get a Sneasler. You can still sign up after it starts.", "fuente": "Pokémon", "enlace": "https://www.pokemon.com/es/noticias/compite-en-el-torneo-en-linea-desafio-global-iii-de-2027"},
