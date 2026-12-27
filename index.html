@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="estilos.css?v=movil1"><link rel="stylesheet" href="pagina.css?v=flechas2"><link rel="stylesheet" href="iconos.css?v=2"><link rel="stylesheet" href="coach.css?v=6"><link rel="stylesheet" href="equipo.css?v=4"><link rel="stylesheet" href="lo-nuevo.css?v=movil1"><link rel="stylesheet" href="caja.css?v=3"><link rel="stylesheet" href="movil.css?v=4" media="(max-width:759px)">
 <script>if(location.hash.startsWith('#directos?')&&new URLSearchParams(location.hash.split('?')[1]).has('obs'))document.documentElement.classList.add('solo-obs')</script><script>if(/^#panel\?.*\bobs\b/.test(location.hash))document.documentElement.classList.add('solo-panel')</script>
 
-<link rel="stylesheet" href="privacidad.css?v=1">
+<link rel="stylesheet" href="privacidad.css?v=2">
 <script defer src="privacidad.js?v=2"></script>
 <link rel="stylesheet" href="actualizacion.css?v=1">
 <script defer src="actualizacion.js?v=1"></script>
@@ -30,16 +30,16 @@
 <p id="avd" hidden></p>
 <section id="s-inicio" class="on"><div id="in"><noscript><div class="hero"><div class="he"><h2>Crea tu equipo</h2><p>La página fácil para jugar a Pokémon Champions: crea tu equipo, copia equipos con ID y mira cuánto daño haces. Sin palabras raras.</p></div></div>
 <h3>Qué puedes hacer aquí</h3><ul><li>Crear un equipo de seis Pokémon con objetos, movimientos y puntos.</li><li>Copiar equipos de Pokémon Champions con su ID.</li><li>Calcular el daño de cada ataque, explicado en una frase.</li><li>Ver los Pokémon más usados, los próximos torneos, noticias y vídeos de varios países.</li></ul><p>Para usar la página, activa JavaScript en tu navegador.</p></noscript></div>
-<aside class="ec-anuncio" data-hueco="inicio">Anuncio</aside>
+<aside class="ec-anuncio" data-hueco="inicio"></aside>
 <div id="instala" class="aviso-app"><div><strong id="instala-t">Guárdala como una app, en 10 segundos</strong><p id="instala-p"><b>iPhone:</b> en Safari toca <b>⋯ → Compartir → Ver más → Añadir a pantalla de inicio</b>.<br><b>Android:</b> en Chrome toca <b>⋮ → Añadir a pantalla de inicio</b> o <b>Instalar app</b>.</p></div><button id="instala-x" aria-label="Cerrar">✕</button></div><script>try{if(localStorage.getItem("ec-instala")==="no")document.getElementById("instala").remove();else document.getElementById("instala-x").onclick=()=>{localStorage.setItem("ec-instala","no");document.getElementById("instala").remove()}}catch{}</script>
 </section>
 <section id="s-combate"><button class="lk pt-at" id="cb-v" hidden>‹ Volver</button><div id="cb"></div></section>
 <section id="s-equipo"><div id="eq"></div></section>
 <section id="s-copiar"><div id="co" style="display:grid;gap:16px"></div>
-<aside class="ec-anuncio" data-hueco="copiar">Anuncio</aside>
+<aside class="ec-anuncio" data-hueco="copiar"></aside>
 </section>
 <section id="s-torneos"><div id="to" style="display:grid;gap:18px"></div>
-<aside class="ec-anuncio" data-hueco="torneos">Anuncio</aside>
+<aside class="ec-anuncio" data-hueco="torneos"></aside>
 </section>
 <section id="s-dano"><div id="da" style="display:grid;gap:16px"></div></section>
 <section id="s-tablas"><div id="ta" style="display:grid;gap:18px"></div></section>
@@ -51,12 +51,12 @@
 <section id="s-combates"><div id="arena"></div></section>
 <section id="s-practica"><div id="practica"></div></section>
 <section id="s-ranked"><div id="ranked"></div>
-<aside class="ec-anuncio" data-hueco="ranked">Anuncio</aside>
+<aside class="ec-anuncio" data-hueco="ranked"></aside>
 </section>
 <section id="s-ruta"><div id="ruta"></div></section>
 <section id="s-mas"><div id="ma" style="display:grid;gap:16px"></div></section>
 </main>
-<footer><div class="row"><a class="bt" href="https://discord.gg/UdRU8jKDtQ" target="_blank" rel="noopener noreferrer">Únete a Discord</a><a href="quien-soy.html">Quién soy</a><a href="contacto.html">Contacto</a><a href="privacidad.html">Privacidad</a><button type="button" class="ec-preferencias" hidden>Cambiar cookies</button><a href="contacto.html#fallos">Enviar un fallo o una idea</a></div><p id="pie"></p><p>Entrenador Champions es una página de aficionado. No está afiliada ni respaldada por Nintendo, Game Freak ni The Pokémon Company. Pokémon y los nombres de los Pokémon son marcas de sus dueños. Los datos del juego salen de Pokémon Showdown.</p></footer>
+<footer><div class="row"><a class="bt" href="https://discord.gg/UdRU8jKDtQ" target="_blank" rel="noopener noreferrer">Únete a Discord</a><a href="quien-soy.html">Quién soy</a><a href="quien-soy.html#contacto">Contacto</a><a href="privacidad.html">Privacidad</a><a href="privacidad.html#cookies">Cookies</a><button type="button" class="ec-preferencias" hidden>Cambiar cookies</button><a href="contacto.html#fallos">Enviar un fallo o una idea</a></div><p id="pie"></p><p>Entrenador Champions es una página de aficionado. No está afiliada ni respaldada por Nintendo, Game Freak ni The Pokémon Company. Pokémon y los nombres de los Pokémon son marcas de sus dueños. Los datos del juego salen de Pokémon Showdown.</p></footer>
 
 <dialog id="dlg" aria-label="Ventana"><div id="dl"></div></dialog><dialog id="pick" aria-labelledby="pt"><div><div class="hd"><div class="row"><h3 class="x" id="pt"></h3><button id="pc">Cerrar</button></div><input id="pq" type="search" placeholder="Buscar" autocomplete="off" aria-label="Buscar"></div><div id="pl" style="display:grid;gap:6px"></div></div></dialog>
 <dialog id="menuM" aria-labelledby="menuM-t"><div><div class="row"><h3 class="x" id="menuM-t">Menú</h3><button id="menuM-x">Cerrar</button></div><div id="menuM-a"></div><div id="menuM-l"></div></div></dialog>
@@ -119,4 +119,4 @@
 <script src="lo-nuevo.js?v=1"></script>
 <script src="jugados.js?v=2"></script>
 <script src="jugados-vista.js?v=1"></script>
-<script src="app.js?v=cartas1"></script><script src="iconos.js?v=3"></script><script src="version.js?v=2"></script><script src="visitas.js?v=2"></script></body></html>
+<script src="app.js?v=cartas2"></script><script src="iconos.js?v=3"></script><script src="version.js?v=2"></script><script src="visitas.js?v=2"></script></body></html>

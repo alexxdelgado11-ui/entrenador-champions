@@ -1,16 +1,16 @@
 /* Espacios de anuncio discretos. El código de AdSense lo carga privacidad.js solo con consentimiento. */
 .ec-anuncio {
-  display:grid;
-  place-items:center;
-  min-height:64px;
-  margin:24px auto;
   width:100%;
-  box-sizing:border-box;
   max-width:728px;
-  border:1px dashed var(--line);
-  border-radius:12px;
-  color:var(--mut);
-  font-size:13px;
+  margin:0 auto;
+  height:0;
+  overflow:hidden;
+}
+.ec-anuncio:empty { display:none; }
+/* Conserva el ancho para que una unidad adaptable pueda medirse antes de llenarse. */
+.ec-anuncio:has(.adsbygoogle[data-ad-status="filled"]) {
+  height:auto;
+  margin:24px auto;
 }
 .ec-preferencias {
   background:none;
