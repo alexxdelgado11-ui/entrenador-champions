@@ -1144,5 +1144,7 @@
  "Ese combate ya no está en marcha.": "That battle is no longer running.",
  "Tu rival ya se ha ido. Crea otra sala y pásale el enlace.": "Your opponent has already left. Create another room and send them the link.",
  "El servidor se está actualizando. Prueba otra vez en un minuto.": "The server is updating. Try again in a minute.",
- "Esa repetición ya no está guardada.": "That replay is no longer saved."
+ "Esa repetición ya no está guardada.": "That replay is no longer saved.",
+ "Tienes el código de otra sala ({}). Cierra esta para entrar en la de tu amigo.": "You have the code for another room ({}). Close this one to join your friend's.",
+ "Demasiados intentos seguidos. Espera unos segundos.": "Too many attempts in a row. Wait a few seconds."
 }

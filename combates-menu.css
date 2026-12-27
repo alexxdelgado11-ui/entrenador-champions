@@ -294,6 +294,15 @@
 /* Si a los dos les falla la red a la vez, manda el aviso propio. */
 #arena .ar-ido {
   z-index: 95;
+  pointer-events: none;
+}
+#arena .ar-buscando .ar-noticia {
+  max-width: 46ch;
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--lima);
+  border-radius: 14px;
+  text-align: left;
 }
 @media (max-width: 480px) {
   #arena .ar-inv {

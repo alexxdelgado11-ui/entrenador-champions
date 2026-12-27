@@ -1144,5 +1144,7 @@
  "Ese combate ya no está en marcha.": "Essa batalha não está mais em andamento.",
  "Tu rival ya se ha ido. Crea otra sala y pásale el enlace.": "Seu rival já foi embora. Crie outra sala e envie o link.",
  "El servidor se está actualizando. Prueba otra vez en un minuto.": "O servidor está sendo atualizado. Tente de novo em um minuto.",
- "Esa repetición ya no está guardada.": "Essa repetição não está mais salva."
+ "Esa repetición ya no está guardada.": "Essa repetição não está mais salva.",
+ "Tienes el código de otra sala ({}). Cierra esta para entrar en la de tu amigo.": "Você tem o código de outra sala ({}). Feche esta para entrar na do seu amigo.",
+ "Demasiados intentos seguidos. Espera unos segundos.": "Tentativas demais seguidas. Espere alguns segundos."
 }

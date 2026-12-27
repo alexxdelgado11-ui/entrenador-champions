@@ -1144,5 +1144,7 @@
  "Ese combate ya no está en marcha.": "Quella lotta non è più in corso.",
  "Tu rival ya se ha ido. Crea otra sala y pásale el enlace.": "Il tuo avversario se n'è già andato. Crea un'altra stanza e mandagli il link.",
  "El servidor se está actualizando. Prueba otra vez en un minuto.": "Il server si sta aggiornando. Riprova tra un minuto.",
- "Esa repetición ya no está guardada.": "Quel replay non è più salvato."
+ "Esa repetición ya no está guardada.": "Quel replay non è più salvato.",
+ "Tienes el código de otra sala ({}). Cierra esta para entrar en la de tu amigo.": "Hai il codice di un'altra stanza ({}). Chiudi questa per entrare in quella del tuo amico.",
+ "Demasiados intentos seguidos. Espera unos segundos.": "Troppi tentativi di fila. Aspetta qualche secondo."
 }

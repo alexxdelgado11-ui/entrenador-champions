@@ -291,6 +291,12 @@ const Combates = (() => {
           return pintar('alta')
         }
         recibir(datos, primera)
+        // Lo que haya llegado mientras se terminaba de entrar (el amigo que entra justo entonces) va detrás.
+        if (nuevo) {
+          const x = nuevo
+          nuevo = null
+          recibir(x)
+        }
         await mirarSala()
       } catch (e) {
         if (!activo() || este !== intento) return
@@ -309,7 +315,9 @@ const Combates = (() => {
     // Quien llega con un código ve de quién es la sala y cómo se juega antes de entrar.
     async function mirarSala() {
       if (!s.codigoSala) return
-      if (s.estado?.sala || enJuego()) return olvidaSala()
+      if (enJuego() || s.estado?.sala?.codigo === s.codigoSala) return olvidaSala()
+      // Con una sala propia abierta no se entra en otra sin querer: se dice, y al cerrarla se pasa a la del amigo (UI.salaAbierta).
+      if (s.estado?.sala) return pintar('jugar')
       try {
         s.invitacion = await firme('sala', { codigo: s.codigoSala })
         s.liga = s.invitacion.liga
@@ -392,7 +400,8 @@ const Combates = (() => {
         if (copia !== sello) pon('ec-sello', (sello = copia))
         if (!forzar && !estado.combate) {
           // El resultado se queda en pantalla aunque el servidor ya haya recogido la sala.
-          if (antes?.fase === 'fin' && s.pagina === 'combate') estado.combate = { ...antes, red: { ...antes.red, solo: true } }
+          // Va en una copia: «estado» es también lo último que mandó el servidor, y ahí el combate ya no está.
+          if (antes?.fase === 'fin' && s.pagina === 'combate') estado = { ...estado, combate: { ...antes, red: { ...antes.red, solo: true } } }
           else if (antes ? antes.fase !== 'fin' : previo?.sala && !estado.sala) s.noticia = CIERRES[estado.cierre] || CIERRES.cortado
         }
         if (document.hidden && estado.combate && estado.combate.id !== antes?.id) document.title = '⚔ ' + T`¡Empieza el combate!`
@@ -796,6 +805,9 @@ const Combates = (() => {
               throw e
             }
           }
+          case 'cancelarSala':
+            recibir(await firme(a), true)
+            return mirarSala()
           case 'revancha':
             if (c?.modo === 'privado') return recibir(await firme('revancha', { id: c.id }))
         }

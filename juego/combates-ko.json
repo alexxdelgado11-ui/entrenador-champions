@@ -1144,5 +1144,7 @@
  "Ese combate ya no está en marcha.": "그 배틀은 더 이상 진행 중이 아니에요.",
  "Tu rival ya se ha ido. Crea otra sala y pásale el enlace.": "상대가 이미 나갔어요. 새 방을 만들고 링크를 보내세요.",
  "El servidor se está actualizando. Prueba otra vez en un minuto.": "서버를 업데이트하는 중이에요. 1분 뒤에 다시 시도하세요.",
- "Esa repetición ya no está guardada.": "그 리플레이는 더 이상 저장되어 있지 않아요."
+ "Esa repetición ya no está guardada.": "그 리플레이는 더 이상 저장되어 있지 않아요.",
+ "Tienes el código de otra sala ({}). Cierra esta para entrar en la de tu amigo.": "다른 방의 코드({})가 있어요. 친구 방에 들어가려면 이 방을 닫으세요.",
+ "Demasiados intentos seguidos. Espera unos segundos.": "연달아 너무 많이 시도했어요. 몇 초 기다리세요."
 }

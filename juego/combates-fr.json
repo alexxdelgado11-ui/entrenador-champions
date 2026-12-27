@@ -1144,5 +1144,7 @@
  "Ese combate ya no está en marcha.": "Ce combat n'est plus en cours.",
  "Tu rival ya se ha ido. Crea otra sala y pásale el enlace.": "Ton adversaire est déjà parti. Crée une autre salle et envoie-lui le lien.",
  "El servidor se está actualizando. Prueba otra vez en un minuto.": "Le serveur se met à jour. Réessaie dans une minute.",
- "Esa repetición ya no está guardada.": "Ce replay n'est plus enregistré."
+ "Esa repetición ya no está guardada.": "Ce replay n'est plus enregistré.",
+ "Tienes el código de otra sala ({}). Cierra esta para entrar en la de tu amigo.": "Tu as le code d'une autre salle ({}). Ferme celle-ci pour entrer dans celle de ton ami.",
+ "Demasiados intentos seguidos. Espera unos segundos.": "Trop de tentatives d'affilée. Attends quelques secondes."
 }

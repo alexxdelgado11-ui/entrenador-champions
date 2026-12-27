@@ -1144,5 +1144,7 @@
  "Ese combate ya no está en marcha.": "那場對戰已不在進行中。",
  "Tu rival ya se ha ido. Crea otra sala y pásale el enlace.": "對手已經離開了。請再建立一個房間並把連結傳給他。",
  "El servidor se está actualizando. Prueba otra vez en un minuto.": "伺服器正在更新。請過一分鐘再試。",
- "Esa repetición ya no está guardada.": "那段重播已不再保存。"
+ "Esa repetición ya no está guardada.": "那段重播已不再保存。",
+ "Tienes el código de otra sala ({}). Cierra esta para entrar en la de tu amigo.": "你有另一個房間的代碼（{}）。請先關閉這個房間，再進入朋友的房間。",
+ "Demasiados intentos seguidos. Espera unos segundos.": "連續嘗試太多次了。請等幾秒鐘。"
 }

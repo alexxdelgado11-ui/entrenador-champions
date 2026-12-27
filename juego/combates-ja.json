@@ -1144,5 +1144,7 @@
  "Ese combate ya no está en marcha.": "そのバトルはもう進行していません。",
  "Tu rival ya se ha ido. Crea otra sala y pásale el enlace.": "相手はもういません。新しい部屋を作ってリンクを送ってください。",
  "El servidor se está actualizando. Prueba otra vez en un minuto.": "サーバーを更新中です。1分後にもう一度お試しください。",
- "Esa repetición ya no está guardada.": "そのリプレイはもう保存されていません。"
+ "Esa repetición ya no está guardada.": "そのリプレイはもう保存されていません。",
+ "Tienes el código de otra sala ({}). Cierra esta para entrar en la de tu amigo.": "別の部屋のコード（{}）があります。友だちの部屋に入るにはこの部屋を閉じてください。",
+ "Demasiados intentos seguidos. Espera unos segundos.": "続けて試しすぎです。数秒お待ちください。"
 }

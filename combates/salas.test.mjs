@@ -435,6 +435,52 @@ test('una copia manipulada, ajena, de otro servidor o ya acabada no abre nada y 
   assert.equal(m.persona('Ana', { clave: a.clave, sello }).corte, true)
   assert.equal(a.c, null)
 })
+test('un combate a medias de hace horas no revive, y abrir el enlace de uno terminado lo dice', () => {
+  const m = mundo(),
+    [a, b, codigo] = empezada(m),
+    { sello } = a.c.red
+  const n = mundo()
+  n.pasa(TIEMPOS.sello + 60000, 60000)
+  const a2 = n.persona('Ana', { clave: a.clave, sello })
+  assert.deepEqual([a2.corte, a2.c], [true, null])
+  assert(a2.pide('entrar', amistoso).sala.codigo)
+  a.pide('rendir', { id: a.c.id })
+  b.pide('dejar')
+  for (const p of [a, b]) assert.throws(() => p.pide('sala', { codigo }), publico(/ya se ha cerrado/))
+})
+test('quien entra y se marcha antes de empezar no bloquea la sala', () => {
+  const m = mundo(),
+    [a, b, c] = ['Ana', 'Beto', 'Caro'].map((x) => m.persona(x)),
+    { codigo } = a.pide('entrar', amistoso).sala
+  a.se_va()
+  b.pide('entrar', { codigo })
+  b.se_va()
+  m.pasa(5000)
+  assert.throws(() => c.pide('entrar', { codigo }), publico(/está llena/), 'a quien recarga se le guarda el sitio')
+  m.pasa(12000)
+  c.pide('entrar', { codigo })
+  a.vuelve()
+  m.pasa(1000)
+  assert.deepEqual(a.c.jugadores.map((x) => x.nombre), ['Ana', 'Caro'])
+  b.vuelve()
+  assert.deepEqual([b.c, b.e.sala], [null, null])
+})
+test('contra la máquina, repetir la petición por un corte no da error; y órdenes imposibles sin parar se frenan', () => {
+  const m = mundo(),
+    a = m.persona('Ana'),
+    d = { modo: 'ia', liga: 'aleatorio', dificultad: 'facil', hoja: 'OTS', bo: 1 }
+  const { id } = a.pide('entrar', d).combate
+  assert.equal(a.pide('entrar', d).combate.id, id)
+  m.pasa(60000)
+  assert.throws(() => a.pide('entrar', d), publico(/Ya estás en un combate/))
+  const [x, y] = empezada(m)
+  for (let i = 0; i < 10; i++) assert.throws(() => x.juega([{ mov: 9 }, { mov: 9 }]), publico(/no válido/))
+  assert.throws(() => x.juega(), publico(/Demasiados intentos/))
+  y.juega()
+  m.pasa(11000)
+  x.juega()
+  mismaVerdad(x, y)
+})
 test('página vieja en caché: se pide recargar antes de empezar', () => {
   const m = mundo()
   const viejo = (protocolo) => () => m.S.sesion({ invitado: 'x'.repeat(30), protocolo }, 'r')

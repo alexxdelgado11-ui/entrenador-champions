@@ -715,6 +715,7 @@ const VistaArena = (() => {
     return `<section class="box ar-buscando" aria-labelledby="ar-busca-t">
    <div class="ar-radar" aria-hidden="true"><i></i><i></i><i></i>${avatar(sala.mia ? s.estado.yo : sala.amigo, 'ar-avatar-xl')}</div>
    ${cuerpo}
+   ${s.codigoSala && s.codigoSala !== sala.codigo ? `<div class="ar-noticia" role="alert">${ico('aviso')}<p>${e(T`Tienes el código de otra sala (${s.codigoSala}). Cierra esta para entrar en la de tu amigo.`)}</p></div>` : ''}
    ${reglasTiempo(sala.reglas)}
    <p>Caduca en <span data-fin="${sala.caduca}"></span></p>${botonH('cancelarSala', `${ico('cerrar')}${sala.mia ? 'Cerrar la sala' : 'Salir de la sala'}`, '', 'class="ar-sec"')}</section>`
   }
@@ -736,6 +737,9 @@ const VistaArena = (() => {
     let z = $('.ar-ido')
     if (!vuelve) return z?.remove()
     if (!z) raiz.insertAdjacentHTML('beforeend', '<p class="ar-corte ar-ido" role="status"></p>'), (z = $('.ar-ido'))
+    // En vertical va debajo de los botones y de las placas del rival, para no tapar nada que se toque o se lea.
+    const alto = innerWidth <= 600 ? Math.max(0, ...$$('.ar-barra, .ar-huds-r, .ar-huds-r *').map((x) => x.getBoundingClientRect()).filter((r) => r.width && r.bottom < innerHeight * 0.4).map((r) => r.bottom)) : 0
+    z.style.top = alto ? alto + 8 + 'px' : ''
     const seg = Math.min(120, Math.round((vuelve - Date.now()) / 1000)) // hasta el primer tic del reloj
     z.innerHTML = `${e(T`${nomJ(c, 1 - c.yo)} se ha desconectado. Si no vuelve, ganas en`)} <span data-fin="${vuelve}">${seg > 0 ? Math.floor(seg / 60) + ':' + String(seg % 60).padStart(2, '0') : ''}</span>`
   }

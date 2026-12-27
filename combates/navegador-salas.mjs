@@ -372,6 +372,18 @@ const casos = {
     await foto(p, 'estado-movil')
     assert.equal(await p.locator('.cifras b').first().innerText(), '1')
   },
+  async tapa() {
+    const { B, a } = await enTurno()
+    await B.ctx.setOffline(true)
+    await a.locator('.ar-ido').waitFor()
+    await a.waitForTimeout(700)
+    await foto(a, 'rival-ido-movil')
+    const malos = await a.evaluate(() => {
+      const z = document.querySelector('.ar-ido').getBoundingClientRect()
+      return [...document.querySelectorAll('.ar-barra button, .ar-huds-r .ar-hud')].filter((x) => { const r = x.getBoundingClientRect(); return r.width && r.left < z.right && r.right > z.left && r.top < z.bottom && r.bottom > z.top }).map((x) => x.className)
+    })
+    assert.deepEqual(malos, [])
+  },
   async tumbado() {
     const A = await aparato('Movil', { ancho: { width: 844, height: 390 }, vista: VISTA[0] }),
       a = await A.pagina()
@@ -408,6 +420,61 @@ const casos = {
     await iguales(a, b)
     assert.equal(await turno(a, b) || true, true)
     await iguales(a, b)
+  },
+  // El servidor se reinicia mientras se mira el resultado: la pantalla se queda y «Volver al menú» funciona.
+  async resultado() {
+    const { A, a, b } = await enTurno()
+    await b.evaluate(() => { window.confirm = () => true })
+    await b.locator('.ar-b-menu').click()
+    await b.locator('[data-accion=rendir]').click()
+    await Promise.all([a.locator('.ar-fin').waitFor(), b.locator('.ar-fin').waitFor()])
+    await app.cerrar()
+    await a.locator('.ar-corte').waitFor()
+    await arranca()
+    await a.locator('.ar-corte').waitFor({ state: 'detached' })
+    await a.waitForTimeout(500)
+    await a.locator('.ar-fin [data-accion=volver]').click()
+    await a.locator('.ar-portada').waitFor({ timeout: 4000 })
+    // Y si se sale desde otra pestaña, igual.
+    void A
+    await b.locator('.ar-corte').waitFor({ state: 'detached' })
+    await b.locator('.ar-fin [data-accion=volver]').click()
+    await b.locator('.ar-portada').waitFor({ timeout: 4000 })
+  },
+  // El amigo entra justo mientras el anfitrión recarga con la conexión lenta.
+  async justo() {
+    const A = await aparato('Movil'),
+      a = await A.pagina()
+    await nombra(a, 'Movil')
+    const codigo = await crea(a)
+    await A.ctx.route('**/combates/juego.json*', async (r) => (await new Promise((ok) => setTimeout(ok, 6000)), r.fallback()))
+    await a.reload()
+    for (let i = 0; i < 50 && ![...app.salas.jugadores.values()].some((j) => j.nombre === 'Movil' && j.abiertas); i++) await a.waitForTimeout(100)
+    const B = await aparato('Ordenador', { pc: true }),
+      b = await B.pagina('#combates?sala=' + codigo)
+    await nombra(b, 'Ordenador')
+    await b.locator('.ar-inv').waitFor()
+    await b.locator('[data-accion=entrar]').click()
+    await b.locator('.ar-vs').waitFor()
+    await a.locator('.ar-vs').waitFor({ timeout: 9000 })
+  },
+  // Los dos crean sala: con el enlace del otro se avisa, y al cerrar la propia se pasa a la suya.
+  async cruzadas() {
+    const A = await aparato('Movil'),
+      B = await aparato('Ordenador', { pc: true }),
+      a = await A.pagina(),
+      b = await B.pagina()
+    await nombra(a, 'Movil')
+    await nombra(b, 'Ordenador')
+    await crea(a)
+    const suya = await crea(b)
+    await a.evaluate((c) => (location.hash = '#combates?sala=' + c), suya)
+    await a.getByText('Tienes el código de otra sala').waitFor()
+    await foto(a, 'dos-salas')
+    await a.locator('[data-accion=cancelarSala]').click()
+    await a.locator('.ar-inv').waitFor()
+    await a.locator('[data-accion=entrar]').click()
+    await a.locator('.ar-vs').waitFor()
   },
   // Un intento de conexión se queda colgado justo antes de volver internet: no se espera a que caduque.
   async colgada() {

@@ -17,6 +17,8 @@ export const TIEMPOS = {
   ausencias: 5 * MIN, // y cuánto en total, sumando todas las veces
   nadie: 10 * MIN, // combate sin nadie conectado
   maquina: 30 * MIN, // lo mismo contra la máquina
+  sello: 30 * MIN, // cuánto vale la copia de un combate: más tarde, lo normal es que ya nadie se acuerde de él
+  hueco: 15000, // cuánto se guarda el sitio a quien entró en una sala y se fue antes de empezar
   acabado: 15 * MIN, // cuánto se guarda un combate terminado (resumen, repetición y revancha)
   carga: 15000, // margen de más para quien tarda en ver el turno o en cargar el campo
 }
@@ -48,7 +50,7 @@ export function crearSalas({ tiempo = Date.now, avisar = () => {}, anotar = () =
     const { codigo, clave, modo, liga, reglas, creada, id, g, total } = s
     const lados = s.lados.map((x) => x && { id: x.id, nombre: x.nombre, avatar: x.avatar, ...(g ? {} : { equipo: x.equipo }) })
     // Lo que solo sirve para animar el último turno no va: así pesa la mitad.
-    s.copia = JSON.stringify({ codigo, clave, modo, liga, reglas, creada, id, g: g && { ...g, pasos: [], log: [], antes: null }, total, lados })
+    s.copia = JSON.stringify({ hora: tiempo(), codigo, clave, modo, liga, reglas, creada, id, g: g && { ...g, pasos: [], log: [], antes: null }, total, lados })
     const iv = randomBytes(12),
       c = createCipheriv('aes-256-gcm', llave, iv)
     s.sello = Buffer.concat([iv, c.update(gzipSync(s.copia, { level: 1 })), c.final(), c.getAuthTag()]).toString('base64')
@@ -72,7 +74,7 @@ export function crearSalas({ tiempo = Date.now, avisar = () => {}, anotar = () =
       hay = salas.get(x.clave)
     // La misma sala ya ha vuelto con la copia del otro: vale la que vaya más adelantada.
     if (hay && !(hay.recuperada && hay.id === x.id && x.g && x.g.version > hay.g.version)) return false
-    if (!x.g && t > x.creada + TIEMPOS.sala) return false
+    if (x.g ? t > x.hora + TIEMPOS.sello : t > x.creada + TIEMPOS.sala) return false
     if (!hay && x.lados.some((l) => l?.id && enSala.has(l.id))) return false
     if (x.g)
       try {
@@ -133,7 +135,7 @@ export function crearSalas({ tiempo = Date.now, avisar = () => {}, anotar = () =
   function empezar(s) {
     const t = tiempo()
     if (s.id) pasadas.set(s.id, 'terminado')
-    Object.assign(s, { id: randomUUID(), cerrado: 0, fuera: [0, 0], total: [0, 0], nadie: 0, revancha: [false, false], vistas: [], fallos: 0, recuperada: false, espera: false })
+    Object.assign(s, { id: randomUUID(), empezado: t, cerrado: 0, fuera: [0, 0], total: [0, 0], nadie: 0, revancha: [false, false], vistas: [], fallos: 0, recuperada: false, espera: false })
     for (const l of s.lados) l.ido = false
     s.g = crear(s.lados.map((l) => l.equipo), s.reglas, t)
     cuenta.empezados++
@@ -171,8 +173,9 @@ export function crearSalas({ tiempo = Date.now, avisar = () => {}, anotar = () =
     } catch (e) {
       if (e.publico) throw e
       anotar('combate', e)
-      if (++s.fallos < 3 && s.copia) {
-        s.g = JSON.parse(s.copia).g
+      const g = s.copia && JSON.parse(s.copia).g
+      if (++s.fallos < 3 && g) {
+        s.g = g
         moverInicio(s.g, tiempo())
         avisa(s)
         exigir(false, 'Ha fallado algo al jugar ese turno. No se ha perdido nada: elige otra vez.')
@@ -318,14 +321,17 @@ export function crearSalas({ tiempo = Date.now, avisar = () => {}, anotar = () =
     const c = limpia(codigo),
       s = salas.get(c)
     if (s?.codigo) {
+      exigir(s.g?.fase !== 'fin', 'Esa sala ya se ha cerrado. Pide a tu amigo que cree otra.')
       exigir(s.lados[0].id !== j.id, 'Es tu propia sala. Pásale el código a tu amigo.')
       if (s.lados[1]?.id === j.id) return s
-      exigir(!s.g && !s.lados[1], 'Esa sala está llena: ya hay dos personas dentro.')
+      exigir(!s.g && (!s.lados[1] || seFue(s.lados[1])), 'Esa sala está llena: ya hay dos personas dentro.')
       return s
     }
     const paso = pasadas.get(c)
     falla(j, paso === 'caducada' ? 'Esa sala ha caducado. Pide a tu amigo que cree otra.' : paso ? 'Esa sala ya se ha cerrado. Pide a tu amigo que cree otra.' : 'No hay ninguna sala con ese código. Revísalo o pide otro a tu amigo.')
   }
+  // Entró, se marchó antes de empezar y no ha vuelto: su sitio queda libre para otro.
+  const seFue = (l) => !conectado(l) && tiempo() - (jugadores.get(l.id)?.visto || 0) > TIEMPOS.hueco
   // Suelta la sala anterior si se puede: la que esperaba se cierra y la terminada se deja.
   function libera(j) {
     const s = enSala.get(j.id)
@@ -355,6 +361,7 @@ export function crearSalas({ tiempo = Date.now, avisar = () => {}, anotar = () =
       const yo = ficha(j, equipo)
       // Dos con el mismo nombre no se distinguirían en las frases del combate.
       if (yo.nombre.toLowerCase() === s.lados[0].nombre.toLowerCase()) yo.nombre = yo.nombre.slice(0, 18) + '_2'
+      if (s.lados[1]) enSala.delete(s.lados[1].id)
       s.lados[1] = yo
       enSala.set(j.id, s)
       if (conectado(s.lados[0])) return conCuidado(s, () => empezar(s))
@@ -367,6 +374,8 @@ export function crearSalas({ tiempo = Date.now, avisar = () => {}, anotar = () =
     const previa = enSala.get(j.id)
     // Dos toques seguidos, o dos pestañas: sigue valiendo la sala que ya hay.
     if (previa && !previa.g && previa.modo === 'privado' && modo === 'privado' && previa.lados[0].id === j.id) return
+    // Contra la máquina, la misma petición repetida por un corte: el combate ya ha empezado y es ese.
+    if (modo === 'ia' && enJuego(previa) && previa.modo === 'ia' && tiempo() - previa.empezado < 45000) return
     const guiado = modo === 'ia' && d.guiado === true
     const reglas = guiado ? { hoja: 'OTS', bo: 1, seleccion: 300, turno: 300, duracion: 3600, propio: 3600, libre: true, guiado: true } : opciones(d, false)
     let rival = null
@@ -444,12 +453,21 @@ export function crearSalas({ tiempo = Date.now, avisar = () => {}, anotar = () =
         exigir(g && d.id === s.id, 'Ese combate ya no está en marcha.')
         // Una orden repetida por un corte (o el mismo botón tocado dos veces) no cuenta dos veces: se contesta cómo va el combate.
         if (d.version !== g.version || g.fase === 'fin' || (d.orden !== null && g.pendientes[l]) || (d.orden === null && !g.pendientes[l])) break
+        const malas = 'o' + j.id,
+          recientes = (ritmo.get(malas) || []).filter((x) => tiempo() - x < 10000)
+        exigir(recientes.length < 10, 'Demasiados intentos seguidos. Espera unos segundos.')
         conCuidado(s, () => {
           const t = tiempo(),
             antes = g.version
           // Quien contesta antes de que acabe la espera ya lo ha visto.
           if (t < g.abre) s.listo[l] = g.version
-          if (!reloj(g, t)) decidir(g, l, d.version, d.orden, t)
+          if (!reloj(g, t))
+            try {
+              decidir(g, l, d.version, d.orden, t)
+            } catch (e) {
+              ritmo.set(malas, [...recientes, t])
+              throw e
+            }
           if (g.version !== antes) tras(s, antes)
           // El rival no se entera de que ya has decidido: solo se avisa a tus otras pestañas.
           else avisar([j.id])
