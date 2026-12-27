@@ -365,5 +365,11 @@ const EquipoCartas=(()=>{
   poster(c,t,a.oculto).then(f=>{B.forEach(b=>b.disabled=false);CartasVivos.mueve(c,f,24)}).catch(e=>console.error(e));if(!d.open)d.showModal()
  }
 
- return {abre:(z,t,K_)=>{K=K_;CartasVivos.pide(ajustes().mover);pag=null;z.classList.add('cartasV');abierto?binder(z,t):cartas(z,t)}}
+ return {muestra:async(c,x,k,anterior)=>{
+  K=k;
+  const fondos=Object.keys(F.FONDOS).filter(f=>f!==anterior&&!CartasVivos.esVivo(f));
+  const f=fondos[Math.floor(Math.random()*fondos.length)];
+  await carta(c,x,F.sana({f}),false,.6);
+  return f
+ },abre:(z,t,K_)=>{K=K_;CartasVivos.pide(ajustes().mover);pag=null;z.classList.add('cartasV');abierto?binder(z,t):cartas(z,t)}}
 })();
