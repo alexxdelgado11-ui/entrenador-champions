@@ -103,3 +103,22 @@ dialog.focoG::backdrop{background:#0b0618}
 dialog.focoG .mandosFG button{min-width:calc(48px*var(--r,1));min-height:calc(48px*var(--r,1));padding:0 16px;border:0;border-radius:99px;background:#0b0618b8;color:#fff;font-weight:700}
 .focoG.limpia .mandosFG{opacity:0}.focoG.limpia{cursor:none}
 @media(orientation:landscape) and (max-height:560px){.centroFG{gap:0}.focoG .escenaG{width:calc((100dvh - 28px)*.714)}.pieFG{position:absolute;left:4vw;bottom:5vh;justify-items:start;text-align:left}.pieFG b{max-width:24vw}}
+
+/* Fondos: filas completas, con desplazamiento vertical. */
+#dlg .ladoG:has(canvas[data-f]){min-width:0}
+#dlg .tiraT:has(canvas[data-f]){
+ display:grid;grid-auto-flow:row;grid-template-rows:none;grid-auto-rows:1fr;
+ grid-template-columns:repeat(auto-fit,minmax(min(84px,100%),1fr));
+ min-width:0;gap:8px;padding:4px;max-height:clamp(196px,46dvh,480px);
+ overflow:hidden auto;overscroll-behavior:contain;scrollbar-gutter:stable
+}
+#dlg .opT:has(canvas[data-f]){
+ width:100%;min-width:0;grid-template-columns:minmax(0,1fr);
+ padding:6px 2px;gap:5px;text-align:center
+}
+#dlg .opT:has(canvas[data-f]) small{max-width:100%;overflow-wrap:anywhere;line-height:1.2}
+#dlg .opT canvas[data-f]{width:min(100%,60px);height:auto;aspect-ratio:1}
+@media(max-width:899px){
+ #dlg .tiraT:has(canvas[data-f]){max-height:210px;gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(80px,100%),1fr))}
+ #dlg .opT canvas[data-f]{width:min(100%,50px)}
+}
