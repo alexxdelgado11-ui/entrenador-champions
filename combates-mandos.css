@@ -756,3 +756,16 @@ html.ar-revo #arena .ar-pantalla {
     transition: none;
   }
 }
+/* Móvil de pie: el clima y el campo, en su propia línea bajo los iconos del equipo; al lado se pisaban. */
+@container campo (max-width: 639px) {
+  html:not(.ar-grande) #arena .ar-pantalla .ar-tramo:has(.ar-cond) {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    row-gap: 4px;
+  }
+  html:not(.ar-grande) #arena .ar-pantalla .ar-tramo .ar-condiciones:has(.ar-cond) {
+    order: 2;
+    flex: 0 0 100%;
+    justify-content: flex-end;
+  }
+}

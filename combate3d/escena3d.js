@@ -385,7 +385,7 @@ export class Mundo {
   // La fuerza le sale de dentro: el cuerpo se enciende y sus chispas suben pegadas a él, con dos estelas que lo recorren de abajo arriba. Sin nada que lo rodee.
   async brota(a, tipo) {
     const { T, reloj, chispas: C, efectos: E } = this, col = E.color(tipo), R = Math.max(0.45, (a.ancho || a.talla) * 0.42), h = a.alto + a.flota, N = Math.round(20 * Math.max(0.5, this.q.partes)); let u = -1
-    this.columna(a, col, 900, 0.62); a.tinte.set(col); for (const f of [0.6, 3.74]) E.cinta(tipo, a.grupo.position.clone(), a.centro(1.25), { ms: 820, ancho: 0.13, camino: 'ronda', vueltas: 0.75, amplio: R * 1.15, fase: f, alfa: 0.9 })
+    this.columna(a, col, 900, 0.62); a.tinte.set(col); for (let i = 0; i < 7; i++) this.reloj.espera(1 + i * 65).then(() => { if (this.reloj.salta || this.actores[a.pos] !== a) return; const an = i * 2.4 + 0.5, p = a.grupo.position, r = R * al(0.95, 1.25), h = a.alto + a.flota; E.cinta(tipo, new T.Vector3(p.x + Math.cos(an) * r, p.y + 0.04, p.z + Math.sin(an) * r), new T.Vector3(p.x + Math.cos(an) * r * 0.72, p.y + h * al(0.85, 1.2), p.z + Math.sin(an) * r * 0.72), { ms: 560, ancho: 0.075 * Math.min(1.5, Math.max(1, a.talla / 1.6)), sale: 0.6, alfa: 0.75, veta: true }) }) /* vetas de luz que suben pegadas al cuerpo: nada que lo rodee */
     await reloj.anima(900, (k) => { const j = Math.floor(k * 1.25 * N); while (u < j && u < N) { u++; const an = u * 2.4, r = R * al(0.55, 1.1), p = a.grupo.position; C.una(tipo, new T.Vector3(p.x + Math.cos(an) * r, p.y + al(0, 0.35) * h, p.z + Math.sin(an) * r), new T.Vector3(0, (h + 0.4) * al(1, 1.5), 0), { ms: 640, tam: al(0.2, 0.36) * lim(a.talla / 2, 0.8, 1.4), crece: -0.5, giro: 2 }) } a.brillo = 0.24 * Math.sin(Math.min(1, k * 1.15) * Math.PI) }); a.brillo = 0
   }
   // Haz de luz que baja del cielo sobre alguien.
@@ -540,11 +540,14 @@ export class Mundo {
       this.efectos.pon(o, al(800, 1300), (k, ms = 0) => { const s = ms / 1000; o.position.copy(de).addScaledVector(d, v * s * (1 - 0.35 * k)); o.position.y = Math.max(0.05, o.position.y - 3.4 * s * s); o.rotation.set(gx * s, gy * s, an); mat.opacity = k > 0.6 ? 1 - (k - 0.6) / 0.4 : 0.95 })
     }
   }
+  // Baja un dibujo lo justo para que se vea entero, sin meterse bajo las placas de vida de arriba.
+  // Si para caber tendría que taparle el cuerpo, se pone a su lado.
+  dentro(p, alto, lado = 0) { const v = (this.vDentro ||= new this.T.Vector3()), tope = this.sube ? 0.62 : 0.86; for (let i = 0; i < 24 && (v.copy(p), v.y += alto * 0.5, v.project(this.camara).y > tope); i++) { if (i === 3 && lado) p.addScaledVector(v.set(1, 0, 0).applyQuaternion(this.camara.quaternion), lado); p.y -= 0.1 } }
   // El símbolo de la megaevolución: la hélice con los colores del arcoíris.
-  simbolo(p, r) {
+  simbolo(p, r, lado = 0) {
     const { T } = this, t = (this.tex.simbolo ||= this.lienzo(256, 256, (g) => { const l = g.createLinearGradient(40, 20, 216, 236); ['#ff4f7a', '#ffb13d', '#fff06a', '#5fe08a', '#4fc3ff', '#a46bff'].forEach((c, i) => l.addColorStop(i / 5, c)); g.lineCap = 'round'; for (const [an, c] of [[30, '#ffffffcc'], [18, l]]) { g.strokeStyle = c; g.lineWidth = an; for (const s of [1, -1]) { g.beginPath(); for (let i = 0; i <= 60; i++) { const y = 24 + (i / 60) * 208, x = 128 + s * 62 * Math.sin((i / 60) * Math.PI * 1.5 + 0.35); i ? g.lineTo(x, y) : g.moveTo(x, y) } g.stroke() } g.lineWidth = an * 0.6; for (const y of [70, 128, 186]) { g.beginPath(); g.moveTo(92, y); g.lineTo(164, y); g.stroke() } } }))
     const s = new T.Sprite(new T.SpriteMaterial({ map: t, transparent: true, depthWrite: false, depthTest: false, fog: false })); s.position.copy(p); s.renderOrder = 6
-    this.efectos.pon(s, 1500, (k) => { s.scale.setScalar(r * (k < 0.16 ? 1.25 * sale2(k / 0.16) : 1.25 - 0.25 * suave(Math.min(1, (k - 0.16) / 0.15)))); s.material.opacity = k > 0.65 ? 1 - (k - 0.65) / 0.35 : 1; s.position.y = p.y + 0.2 * k; const v = new T.Vector3(); for (let i = 0; i < 14 && v.copy(s.position).project(this.camara).y > 0.62; i++) s.position.y -= 0.14 /* siempre entero dentro del plano */ })
+    this.efectos.pon(s, 1500, (k) => { s.scale.setScalar(r * (k < 0.16 ? 1.25 * sale2(k / 0.16) : 1.25 - 0.25 * suave(Math.min(1, (k - 0.16) / 0.15)))); s.material.opacity = k > 0.65 ? 1 - (k - 0.65) / 0.35 : 1; s.position.y = p.y + 0.2 * k; s.position.x = p.x; s.position.z = p.z; this.dentro(s.position, r, lado) })
   }
   // …que revienta en esquirlas y deja ver la forma nueva, de frente. También sirve para los cambios de forma, sin esfera.
   async transforma(pos, mon) {
@@ -560,7 +563,7 @@ export class Mundo {
       this.chispas.rocia('Luz', p, { n: 16, fuerza: 1.6, tam: 0.4 })
       if (e) {
         for (const q of TIPOS3) this.chispas.rocia(q, p, { n: 14, fuerza: 2, tam: 0.42, ms: 950 }); this.columna(a, mega ? '#ffe9b8' : COL[1], 820, 0.95); this.temblor = 0.2; this.emocion.value = 2
-        ;COL.slice(0, 3).forEach((c, i) => reloj.espera(1 + i * 130).then(() => reloj.salta || this.onda(a.casa, c, 4.2, 760, true))); if (mega) reloj.espera(420).then(() => reloj.salta || this.actores[pos] !== a || this.simbolo(a.centro(1).add(new T.Vector3(0, 0.42, 0)), lim(0.5 * a.talla, 0.75, 1.15)))
+        ;COL.slice(0, 3).forEach((c, i) => reloj.espera(1 + i * 130).then(() => reloj.salta || this.onda(a.casa, c, 4.2, 760, true))); if (mega) reloj.espera(420).then(() => reloj.salta || this.actores[pos] !== a || this.simbolo(a.centro(1).add(new T.Vector3(0, 0.42, 0)), lim(0.5 * a.talla, 0.75, 1.15), (a.ancho || a.talla) * 0.5 + 0.35))
       }
       this.onda(a.casa, COL[0], 3.4, 700, true)
     }

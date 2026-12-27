@@ -7,8 +7,8 @@ import { Mundo, al, lim } from './escena3d.js'
 export const LUGARES = { playa: 'Costa de coral', cueva: 'Gruta de cristal', agua: 'Lago subterráneo', bosque: 'Claro del bosque', pradera: 'Pradera', canon: 'Cañón', otono: 'Bosque de otoño', nieve: 'Monte nevado', liga: 'Sala de la Liga' }
 
 // Sitio de cada uno: en pantallas altas, de frente; en las anchas, en diagonal, los tuyos a la izquierda y los rivales a la derecha.
-const ALTO = { puestos: { p0: [-1.42, 2.1, Math.PI - 0.2], p1: [1.55, 2.55, Math.PI + 0.18], r0: [-1.75, -4.3, 0.14], r1: [1.75, -4.95, -0.2] } /* cada rival asoma por el hueco entre los tuyos */, bases: [[0.05, 2.3, 3.25, 1.85], [0.5, -4.55, 3.95, 2.05]], entrena: { p: [0.05, 4.5], r: [0.6, -8.3] } }
-const ANCHO = { puestos: { p0: [-3.6, 1.75, Math.PI - 0.5], p1: [-1.05, 3, Math.PI - 0.42], r0: [1.2, -4.3, -0.38], r1: [4.55, -3.3, -0.5] } /* en diagonal y con aire: ninguno tapa al que tiene detrás */, bases: [[-2.45, 2.4, 3.55, 2.1], [2.85, -3.8, 3.75, 2.15]], entrena: { p: [-3.1, -0.3], r: [3.4, -6.3] } /* por el hueco entre sus dos Pokémon */ }
+const ALTO = { puestos: { p0: [-1.42, 2.1, Math.PI - 0.2], p1: [1.42, 2.55, Math.PI + 0.18], r0: [-1.75, -4.3, 0.14], r1: [1.75, -4.95, -0.2] } /* cada rival asoma por el hueco entre los tuyos */, bases: [[0.05, 2.3, 3.25, 1.85], [0.5, -4.55, 3.95, 2.05]], entrena: { p: [0.05, 4.5], r: [0.6, -8.3] } }
+const ANCHO = { puestos: { p0: [-3.4, 1.7, Math.PI - 0.5], p1: [-1.05, 3, Math.PI - 0.42], r0: [1.2, -4.3, -0.38], r1: [4.55, -3.3, -0.5] } /* en diagonal y con aire: ninguno tapa al que tiene detrás */, bases: [[-2.45, 2.4, 3.55, 2.1], [2.85, -3.8, 3.75, 2.15]], entrena: { p: [-3.1, -0.3], r: [3.4, -6.3] } /* por el hueco entre sus dos Pokémon */ }
 
 // hojas y tronco: de lo más oscuro a lo más claro. cielo: de arriba abajo. suelo: base, sombra, luz y brizna. aro: el de la hierba alta de las bases.
 const VERDE = ['#093355', '#075450', '#05845d', '#36ac56', '#96da4d', '#daff81'], MADERA = ['#3b2416', '#5a3820', '#7c5230', '#a07646']

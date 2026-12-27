@@ -2168,7 +2168,7 @@ const VistaArena = (() => {
       luce = [],
       marco = esc.getBoundingClientRect(),
       // Hasta dónde bajan las placas en esa columna: la etiqueta nunca se mete debajo.
-      techo = (x) => Math.max(8, ...$$('.ar-huds', esc).map((h) => h.getBoundingClientRect()).filter((h) => h.top - marco.top < marco.height * 0.4 && x > h.left - marco.left - 70 && x < h.right - marco.left + 70).map((h) => h.bottom - marco.top + 6))
+      techo = (x) => Math.max(8, ...$$('.ar-huds, .ar-cond', esc).map((h) => h.getBoundingClientRect()).filter((h) => h.top - marco.top < marco.height * 0.4 && x > h.left - marco.left - 70 && x < h.right - marco.left + 70).map((h) => h.bottom - marco.top + 6))
     for (const z of listaObjetivos(c, man.actor, a).l) {
       // En un ataque normal solo se marcan los rivales: así no se toca al compañero sin querer.
       if (z.l === c.yo && a.objetivo === 'rival' && a.clase !== 'estado') continue
@@ -2195,6 +2195,9 @@ const VistaArena = (() => {
       p.x = tope({ ...p, x: p.x - falta / 2 }); q.x = tope({ ...q, x: p.x + p.a + 6 })
       if (q.x < p.x + p.a + 4) { p.x = tope({ ...p, x: q.x - p.a - 6 }); if (q.x < p.x + p.a + 4) q.sube = p.h + 8 - (q.y - p.y) }
     }
+    // Ni suben por encima de las placas de vida o del clima cuando la cámara se mueve.
+    const placas = $$('.ar-huds-r, .ar-cond', esc).map((h) => h.getBoundingClientRect()).filter((h) => h.width && h.top - marco.top < marco.height * 0.4)
+    for (const t of et) for (const h of placas) if (t.x < h.right - marco.left && t.x + t.a > h.left - marco.left) t.sube = Math.max(t.sube || 0, h.bottom - marco.top + 4 - t.y)
     for (const t of et) { t.d._tx = Math.round(t.x - t.x0); t.d._sube = Math.round(t.sube || 0); t.d.style.setProperty('--tx', t.d._tx + 'px'); t.d.style.marginTop = t.d._sube + 'px' }
     if (en3(esc)) marcarCampo.t = setTimeout(aparta, 90)
     }

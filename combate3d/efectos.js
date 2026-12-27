@@ -81,7 +81,7 @@ export class Efectos {
   dibuja(n, w, h, fn) { return (this.tex[n] ||= this.m.lienzo(w, h, fn)) }
 
   // Cinta de luz entre dos puntos, siempre de cara a la cámara. camino: recta, zigzag, espiral, arco o ronda (sube en espiral alrededor de un punto).
-  cinta(tipo, de, a, { ms = 500, ancho = 0.3, camino = 'recta', sale = 0.3, vueltas = 2, fase = 0, amplio = 0.35, alfa = 1 } = {}) {
+  cinta(tipo, de, a, { ms = 500, ancho = 0.3, camino = 'recta', sale = 0.3, vueltas = 2, fase = 0, amplio = 0.35, alfa = 1, veta = false /* un trazo suelto que recorre el camino, afilado por las dos puntas */ } = {}) {
     if (camino === 'ronda') { vueltas = Math.min(vueltas, 1); ancho *= 0.8 } // una estela que sube, no un aro que lo rodea
     const { T } = this.m, N = camino === 'ronda' || camino === 'espiral' ? 48 : 20, [c1, c2] = TIPOS[tipo] || TIPOS.Normal, g = new T.BufferGeometry(), P = new Float32Array(N * 6), U = new Float32Array(N * 4), I = []
     for (let i = 0; i < N; i++) { U.set([i / (N - 1), 0, i / (N - 1), 1], i * 4); if (i) { const q = i * 2; I.push(q - 2, q - 1, q, q, q - 1, q + 1) } }
@@ -92,16 +92,16 @@ export class Efectos {
     const o = new T.Mesh(g, mat); o.frustumCulled = false; o.renderOrder = 3
     return this.pon(o, ms, (k, t = 0) => {
       if (camino === 'zigzag' && t - ultimo > 45) { ultimo = t; ruido.forEach((r, i) => { const q = Math.sin((i / (N - 1)) * Math.PI) ** 0.5; r[0] = al(-amplio, amplio) * q; r[1] = al(-amplio, amplio) * q }) }
-      const largo = Math.min(1, k / sale)
+      const largo = Math.min(1, k / sale), cola = veta ? Math.max(0, (k - 0.22) / 0.78) ** 1.3 * 0.96 : 0
       pts.forEach((q, i) => {
-        const x = (i / (N - 1)) * largo; q.copy(de).addScaledVector(eje, x)
+        const x = cola + (i / (N - 1)) * (largo - cola); q.copy(de).addScaledVector(eje, x)
         if (camino === 'zigzag') q.addScaledVector(u, ruido[i][0]).addScaledVector(v, ruido[i][1])
         else if (camino === 'espiral') { const an = x * vueltas * 6.283 - t * 0.02 + fase, r = amplio * Math.sin(x * Math.PI); q.addScaledVector(u, Math.cos(an) * r).addScaledVector(v, Math.sin(an) * r) }
         else if (camino === 'arco') q.y += Math.sin(x * Math.PI) * amplio * 2.4 + Math.sin(x * 9 + t * 0.03) * 0.1
         else if (camino === 'ronda') { const an = x * vueltas * 6.283 + t * 0.008 + fase; q.x += Math.cos(an) * amplio; q.z += Math.sin(an) * amplio }
       })
       for (let i = 0; i < N; i++) {
-        tan.subVectors(pts[Math.min(i + 1, N - 1)], pts[Math.max(i - 1, 0)]); p.copy(this.m.camara.position).sub(pts[i]); const x = i / (N - 1), w = ancho * (camino === 'recta' ? 0.55 + 0.45 * Math.min(1, x * 3) + 0.08 * Math.sin(t * 0.06 + i) : Math.min(1, x * 6, (1 - x) * 6 + 0.15))
+        tan.subVectors(pts[Math.min(i + 1, N - 1)], pts[Math.max(i - 1, 0)]); p.copy(this.m.camara.position).sub(pts[i]); const x = i / (N - 1), w = ancho * (veta ? Math.sin(x * Math.PI) ** 0.8 : camino === 'recta' ? 0.55 + 0.45 * Math.min(1, x * 3) + 0.08 * Math.sin(t * 0.06 + i) : Math.min(1, x * 6, (1 - x) * 6 + 0.15))
         s.crossVectors(tan, p); const l = s.length(); s.multiplyScalar(l ? w / l : 0); P.set([pts[i].x + s.x, pts[i].y + s.y, pts[i].z + s.z, pts[i].x - s.x, pts[i].y - s.y, pts[i].z - s.z], i * 6)
       }
       g.attributes.position.needsUpdate = true; mat.opacity = alfa * (k > 0.7 ? 1 - (k - 0.7) / 0.3 : 1)
