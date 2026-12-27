@@ -246,7 +246,11 @@ const EquipoCartas=(()=>{
    K.$$('[data-fx]',T).forEach(b=>FX.muestra(b,b.dataset.fx));
    K.$$('[data-op]',T).forEach(b=>b.onclick=()=>pon({[parte]:JSON.parse(b.dataset.op),...(parte==='f'&&b.getAttribute('aria-pressed')==='true'?{v:e.v+1}:{})}));
    let reloj;K.$$('[data-propio]',T).forEach(b=>b.oninput=()=>{clearTimeout(reloj);reloj=setTimeout(()=>{if(!T.isConnected)return;const v=K.$$('[data-propio]',T).map(b=>b.value);pon({[parte]:parte==='m'?v[0]:v})},60)});
-   marca();T.scrollLeft=0;const s=K.$('[aria-pressed=true]',T);if(s)T.scrollLeft=Math.max(0,s.offsetLeft-T.offsetLeft-T.clientWidth/2+40)
+   marca();T.scrollLeft=T.scrollTop=0;const s=K.$('[aria-pressed=true]',T);
+   if(s&&parte==='f'){
+    const y=s.getBoundingClientRect().top-T.getBoundingClientRect().top;
+    if(y+s.offsetHeight>T.clientHeight)T.scrollTop=y-(T.clientHeight-s.offsetHeight)/2
+   }else if(s)T.scrollLeft=Math.max(0,s.offsetLeft-T.offsetLeft-T.clientWidth/2+40)
   }
   const re=()=>{
    const y=set(),n=forma().e;e=cual()?F.sana(cual().e):estilo(t,x);
