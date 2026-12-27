@@ -3,7 +3,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
-import { crear, decidir, ia, vista } from './motor.mjs'
+import { batalla, crear, decidir, ia, vista } from './motor.mjs'
 import { GUIADO, avatares, avatarDe, validar, estadisticas, movimientos, criaturas, eficacia } from './catalogo.mjs'
 const { Battle } = createRequire(import.meta.url)('./showdown-md')
 
@@ -345,11 +345,38 @@ test('Ilusión: entra con el aspecto del último de los cuatro y se descubre al 
   assert.equal(vista(g, 1).pasos.find((p) => p.k === 'revela').x.especieId, 'Zoroark-Hisui')
   assert.equal(vista(g, 0).lados[0].puestos[0]?.dis, undefined)
 })
-test('Impostor: Ditto se transforma en el rival que tiene delante', () => {
+test('Ditto copia al rival de su columna desde ambos lados y puestos', () => {
+  for (const lado of [0, 1]) for (const puesto of [0, 1]) for (const habilidad of ['Impostor', 'Flexibilidad']) {
+    const equipo = [set('Umbreon', [PRO])]
+    equipo.splice(puesto, 0, set('Ditto', ['Transformación'], { habilidad }))
+    const rivales = [set('Garchomp', ['Garra Dragón', PRO]), set('Snorlax', [PRO])]
+    const g = lado ? partida(rivales, equipo) : partida(equipo, rivales)
+    for (const yo of [0, 1]) {
+      const { lados } = vista(g, yo)
+      const copia = lados[lado].puestos[puesto]
+      assert(copia.transformado)
+      assert.equal(copia.especieId, lados[1 - lado].puestos[puesto].especieId)
+      assert.deepEqual(copia.tipos, lados[1 - lado].puestos[puesto].tipos)
+    }
+    assert.deepEqual(vista(g, lado).lados[lado].equipo[puesto].movs, rivales[puesto].movs)
+    assert.equal(g.equipos[lado][puesto].habilidad, habilidad)
+    const paso = vista(g, lado).pasos.find((p) => p.transforma)
+    assert.equal(paso.x.especieId, rivales[puesto].nombre)
+    const reconstruida = batalla(JSON.parse(JSON.stringify(g)))
+    assert.equal(reconstruida.sides[lado].active[puesto].species.name, rivales[puesto].nombre)
+  }
+})
+test('Las partidas previas de Impostor conservan la colocación original', () => {
   const g = partida([set('Ditto', ['Transformación'], { habilidad: 'Impostor' }), set('Umbreon', [PRO])], [set('Garchomp', [PRO]), set('Snorlax', [PRO])])
-  const x = vista(g, 0).lados[0].puestos[0]
+  delete g.sd.dittoFrente
+  assert.equal(batalla(g).sides[0].active[0].species.name, 'Snorlax')
+})
+test('Ditto copia la posición de entrada al salir del banquillo', () => {
+  const g = partida([set('Audino', [PRO]), set('Umbreon', [PRO]), set('Ditto', ['Transformación'])], [set('Garchomp', [PRO]), set('Snorlax', [PRO])])
+  juega(g, [PRO, { cambio: 2 }], [PRO, PRO])
+  const x = vista(g, 0).lados[0].puestos[1]
   assert(x.transformado)
-  assert.equal(x.especieId, vista(g, 0).lados[1].puestos[1].especieId)
+  assert.equal(x.especieId, 'Snorlax')
 })
 test('un movimiento de un solo objetivo también puede dirigirse al compañero', () => {
   const cura = Object.keys(movimientos).find((m) => movimientos[m].id === 'healpulse')
