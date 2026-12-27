@@ -225,6 +225,51 @@ test('megaevolución: una vez por combate y los dos ven lo mismo', () => {
   }
   assert(vistas > 0)
 })
+test('clima, campo, estado, mega, cambio y shiny: los dos ven lo mismo, también tras un reinicio', () => {
+  const set = (nombre, objeto, habilidad, movs, mas) => ({ nombre, objeto, habilidad, naturaleza: 'Modesta', puntos: [32, 0, 0, 32, 0, 0], movs, ...mas })
+  const equipo = [
+    set('Charizard', 'Charizardite Y', 'Mar Llamas', ['Onda Ígnea', 'Protección', 'Día Soleado', 'Fuego Fatuo'], { brillo: true }),
+    set('Venusaur', 'Restos', 'Clorofila', ['Campo de Hierba', 'Protección', 'Bomba Lodo', 'Energibola']),
+    set('Milotic', 'Baya Zidra', 'Tenacidad', ['Surf', 'Protección', 'Rayo Hielo', 'Escaldar']),
+    set('Garchomp', 'Vidasfera', 'Piel Tosca', ['Protección', 'Terremoto', 'Garra Dragón', 'Avalancha']),
+    set('Incineroar', '', 'Intimidación', ['Protección', 'Sorpresa']),
+    set('Scizor', 'Casco Dentado', 'Experto', ['Protección', 'Puño Bala']),
+  ]
+  const m = mundo(),
+    a = m.persona('Ana'),
+    b = m.persona('Beto'),
+    d = { ...amistoso, liga: 'personalizado' }
+  const { codigo } = a.pide('entrar', { ...d, equipo }).sala
+  b.pide('entrar', { codigo, equipo: equipo.map(({ brillo, ...x }) => x) })
+  a.juega([0, 1, 2, 3])
+  b.juega([2, 3, 0, 1])
+  // Fuego Fatuo contra Garchomp y Campo de Hierba; el rival solo se protege con uno.
+  a.juega([{ mov: 3, obj: 1, mega: true }, { mov: 0 }])
+  b.juega([{ mov: 1 }, { mov: 1 }])
+  for (let i = 0; i < 6 && !b.c.lados[1].puestos.some((p) => p?.estado === 'quemadura'); i++) {
+    a.juega([{ mov: 3, obj: 1 }, { mov: 1 }])
+    b.juega([{ mov: 1 }, { mov: 2, obj: 1 }])
+    mismaVerdad(a, b)
+  }
+  const ve = (p) => {
+    const { clima, terreno, lados } = p.c
+    return [clima?.nombre, terreno?.nombre, lados[0].puestos[0].mega, lados[0].puestos[0].especieId, !!lados[0].puestos[0].brillo, lados[1].puestos[1].estado]
+  }
+  assert.deepEqual(ve(a), ['sol', 'hierba', true, 'Charizard-Mega-Y', true, 'quemadura'])
+  assert.deepEqual(ve(b), ve(a))
+  // Cambio: los dos ven quién entra.
+  a.juega([{ mov: 1 }, { cambio: 2 }])
+  b.juega([{ mov: 1 }, { mov: 0 }])
+  for (const p of [a, b]) assert.equal(p.c.lados[0].equipo[p.c.lados[0].puestos[1].i].nombre, 'Milotic')
+  mismaVerdad(a, b)
+  const antes = [ve(a), ve(b)],
+    n = mundo()
+  const a2 = n.persona('Ana', { clave: a.clave, sello: a.c.red.sello }),
+    b2 = n.persona('Beto', { clave: b.clave, sello: b.c.red.sello })
+  n.pasa(1000)
+  assert.deepEqual([ve(a2), ve(b2)], antes)
+  mismaVerdad(a2, b2)
+})
 test('corte de internet corto: vuelve a la misma sala, con el reloj parado y sin perder nada', () => {
   const m = mundo(),
     [a, b] = empezada(m),

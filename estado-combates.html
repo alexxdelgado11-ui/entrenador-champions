@@ -40,6 +40,8 @@ const pon = (color, titulo, texto) => { const z = $('#estado'); z.style.setPrope
 let vista = 0
 async function mira() {
   if (document.hidden) return
+  // Abierta como archivo suelto (una vista previa) no puede preguntar al servidor: que no parezca que está caído.
+  if (location.protocol === 'file:' || !window.SERVIDOR_COMBATES) return pon('justo', 'Esto es solo una vista previa', 'Desde aquí no se puede preguntar al servidor. Funcionará en entrenadorchampions.com/estado-combates.html cuando se publique.')
   try {
     const r = await fetch(SERVIDOR_COMBATES + '/estado', { cache: 'no-store', signal: AbortSignal.timeout(60000) })
     if (r.status === 404) return pon('justo', 'El servidor es el de antes', 'Está encendido, pero todavía no tiene las salas con código.')

@@ -2,7 +2,7 @@ services:
   - type: web
     name: entrenador-combates
     runtime: node
-    plan: free
+    # Sin «plan» a propósito: manda el que se elija en el panel de Render. Si aquí pusiera «free», al subir cambios volvería al gratis.
     rootDir: combates
     buildCommand: npm ci --omit=dev
     startCommand: npm start
