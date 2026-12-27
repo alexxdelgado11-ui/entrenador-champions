@@ -36,6 +36,430 @@
    ============================================================ */
 window.EQUIPOS = [
  {
+  id: "esm26-final-alex-soto",
+  nombre: "ESM Madrid final #1: Mega Floette de Alex Soto",
+  nombre_en: "ESM Madrid final #1: Alex Soto team with Mega Floette",
+  codigo: "",
+  autor: "Alex Soto",
+  fuente: "Puesto 1 en la gran final presencial de Esports Series Madrid Pokémon 2026 (8 jugadores, regulación M-D)",
+  enlace: "https://esm.victoryroad.pro/torneo/esm26-final",
+  pais: "España",
+  fecha: "2026-12-19",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Equipo campeón de la final ESM de Madrid: Mega Floette se sube con Paz Mental, Basculegion y Dragapult pegan con objeto de elección y Rillaboom e Incineroar frenan con Sorpresa. Faltan: ID del juego y puntos, que la hoja pública no enseña.",
+  frase_en: "Champion team from the Madrid ESM final: Mega Floette boosts with Calm Mind, Basculegion and Dragapult hit with Choice items, and Rillaboom and Incineroar stop foes with Fake Out. Missing: in-game team ID and stat points, which the public sheet does not show.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Esports Series Madrid Pokémon 2026 · Gran final presencial",
+  puesto: 1,
+  resultado: "Puesto 1 de 8",
+  paste: "https://www.vrpastes.com/2pSi6pec",
+  equipo: `Floette-Eternal @ Floettite
+Ability: Flower Veil
+Modest Nature
+- Dazzling Gleam
+- Draining Kiss
+- Calm Mind
+- Protect
+
+Basculegion @ Choice Scarf
+Ability: Adaptability
+Jolly Nature
+- Wave Crash
+- Last Respects
+- Flip Turn
+- Aqua Jet
+
+Incineroar @ Sitrus Berry
+Ability: Intimidate
+Careful Nature
+- Fake Out
+- Flare Blitz
+- Parting Shot
+- Protect
+
+Sneasler @ White Herb
+Ability: Unburden
+Adamant Nature
+- Close Combat
+- Gunk Shot
+- Rock Slide
+- Protect
+
+Dragapult @ Choice Specs
+Ability: Clear Body
+Modest Nature
+- Draco Meteor
+- Shadow Ball
+- U-turn
+- Will-O-Wisp
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Fake Out
+- Wood Hammer
+- Grassy Glide
+- High Horsepower`
+ },
+ {
+  id: "esm26-final-angel-otero",
+  nombre: "ESM Madrid final #2: arena de Ángel Otero",
+  nombre_en: "ESM Madrid final #2: Ángel Otero sand team",
+  codigo: "",
+  autor: "Ángel Otero",
+  fuente: "Puesto 2 en la gran final presencial de Esports Series Madrid Pokémon 2026 (8 jugadores, regulación M-D)",
+  enlace: "https://esm.victoryroad.pro/torneo/esm26-final",
+  pais: "España",
+  fecha: "2026-12-19",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Subcampeón de la final ESM con arena: Mega Tyranitar se sube la velocidad con Danza Dragón y Excadrill corre en la arena; también lleva Mega Staraptor con Viento Afín. Faltan: ID del juego y puntos, que la hoja pública no enseña.",
+  frase_en: "Runner-up at the ESM final with sand: Mega Tyranitar boosts with Dragon Dance and Excadrill runs fast in sand; it also has Mega Staraptor with Tailwind. Missing: in-game team ID and stat points, which the public sheet does not show.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Esports Series Madrid Pokémon 2026 · Gran final presencial",
+  puesto: 2,
+  resultado: "Puesto 2 de 8",
+  paste: "https://www.vrpastes.com/loUwMxHB",
+  equipo: `Tyranitar @ Tyranitarite
+Ability: Sand Stream
+Jolly Nature
+- Rock Slide
+- Knock Off
+- Dragon Dance
+- Protect
+
+Staraptor @ Staraptite
+Ability: Intimidate
+Jolly Nature
+- Close Combat
+- Brave Bird
+- Tailwind
+- Protect
+
+Gholdengo @ Life Orb
+Ability: Good as Gold
+Modest Nature
+- Shadow Ball
+- Make It Rain
+- Nasty Plot
+- Protect
+
+Milotic @ Sitrus Berry
+Ability: Competitive
+Calm Nature
+- Scald
+- Ice Beam
+- Icy Wind
+- Protect
+
+Sinistcha @ Rocky Helmet
+Ability: Hospitality
+Bold Nature
+- Matcha Gotcha
+- Strength Sap
+- Rage Powder
+- Protect
+
+Excadrill @ Focus Sash
+Ability: Sand Rush
+Jolly Nature
+- High Horsepower
+- Iron Head
+- Rock Slide
+- Protect`
+ },
+ {
+  id: "esm26-final-ivan-de-la-pena",
+  nombre: "ESM Madrid final #3: Mega Delphox de Iván de la Peña",
+  nombre_en: "ESM Madrid final #3: Iván de la Peña team with Mega Delphox",
+  codigo: "",
+  autor: "Iván de la Peña",
+  fuente: "Puesto 3 en la gran final presencial de Esports Series Madrid Pokémon 2026 (8 jugadores, regulación M-D)",
+  enlace: "https://esm.victoryroad.pro/torneo/esm26-final",
+  pais: "España",
+  fecha: "2026-12-19",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Semifinalista de la final ESM: Mega Delphox y Mega Tatsugiri pegan por el lado especial y Dondozo se sube todo con Oído Cocina junto a Tatsugiri. Faltan: ID del juego y puntos, que la hoja pública no enseña.",
+  frase_en: "ESM final semifinalist: Mega Delphox and Mega Tatsugiri hit on the special side and Dondozo boosts everything with Order Up next to Tatsugiri. Missing: in-game team ID and stat points, which the public sheet does not show.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Esports Series Madrid Pokémon 2026 · Gran final presencial",
+  puesto: 3,
+  resultado: "Puesto 3 de 8",
+  paste: "https://www.vrpastes.com/IJ69Na7z",
+  equipo: `Delphox @ Delphoxite
+Ability: Blaze
+Timid Nature
+- Heat Wave
+- Psychic
+- Nasty Plot
+- Protect
+
+Kingambit @ Life Orb
+Ability: Defiant
+Adamant Nature
+- Kowtow Cleave
+- Sucker Punch
+- Swords Dance
+- Protect
+
+Sneasler @ Focus Sash
+Ability: Poison Touch
+Jolly Nature
+- Close Combat
+- Poison Jab
+- Quick Guard
+- Fake Out
+
+Sinistcha @ Sitrus Berry
+Ability: Hospitality
+Bold Nature
+- Matcha Gotcha
+- Rage Powder
+- Life Dew
+- Protect
+
+Dondozo @ Leftovers
+Ability: Unaware
+Adamant Nature
+- Wave Crash
+- Earthquake
+- Order Up
+- Protect
+
+Tatsugiri @ Tatsugirinite
+Ability: Commander
+Modest Nature
+- Draco Meteor
+- Dragon Pulse
+- Muddy Water
+- Protect`
+ },
+ {
+  id: "esm26-final-alejandro-montero",
+  nombre: "ESM Madrid final #3: Mega Raichu Y de Alejandro Montero",
+  nombre_en: "ESM Madrid final #3: Alejandro Montero team with Mega Raichu Y",
+  codigo: "",
+  autor: "Alejandro Montero",
+  fuente: "Puesto 3 en la gran final presencial de Esports Series Madrid Pokémon 2026 (8 jugadores, regulación M-D)",
+  enlace: "https://esm.victoryroad.pro/torneo/esm26-final",
+  pais: "España",
+  fecha: "2026-12-19",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Semifinalista de la final ESM con Mega Raichu Y y Mega Salamence, dos megas para elegir según el rival. Victory Road enseña estos seis y objetos, pero la hoja enlazada no coincide con ellos, así que faltan habilidades, movimientos, naturaleza, puntos e ID del juego, sin inventar nada.",
+  frase_en: "ESM final semifinalist with Mega Raichu Y and Mega Salamence, two Megas to choose from depending on the opponent. Victory Road shows these six and items, but the linked sheet does not match them, so abilities, moves, nature, stat points and in-game ID are missing, with nothing invented.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Esports Series Madrid Pokémon 2026 · Gran final presencial",
+  puesto: 3,
+  resultado: "Puesto 3 de 8",
+  paste: "https://www.vrpastes.com/1jztYEnH",
+  equipo: `Raichu @ Raichunite Y
+
+Salamence @ Salamencite
+
+Basculegion
+
+Sneasler @ Grassy Seed
+
+Rillaboom
+
+Heatran`
+ },
+ {
+  id: "esm26-final-alberto-tejada",
+  nombre: "ESM Madrid final #5: Mega Charizard Y de Alberto Tejada",
+  nombre_en: "ESM Madrid final #5: Alberto Tejada team with Mega Charizard Y",
+  codigo: "",
+  autor: "Alberto Tejada",
+  fuente: "Puesto 5 en la gran final presencial de Esports Series Madrid Pokémon 2026 (8 jugadores, regulación M-D)",
+  enlace: "https://esm.victoryroad.pro/torneo/esm26-final",
+  pais: "España",
+  fecha: "2026-12-19",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Equipo del top 8 de la final ESM con Mega Charizard Y y Mega Metagross, dos megas para elegir según el rival. Victory Road enseña estos seis y objetos, pero la hoja enlazada no coincide con ellos, así que faltan habilidades, movimientos, naturaleza, puntos e ID del juego, sin inventar nada.",
+  frase_en: "Top 8 team from the ESM final with Mega Charizard Y and Mega Metagross, two Megas to choose from depending on the opponent. Victory Road shows these six and items, but the linked sheet does not match them, so abilities, moves, nature, stat points and in-game ID are missing, with nothing invented.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Esports Series Madrid Pokémon 2026 · Gran final presencial",
+  puesto: 5,
+  resultado: "Puesto 5 de 8",
+  paste: "https://www.vrpastes.com/h9RcbqHl",
+  equipo: `Charizard @ Charizardite Y
+
+Metagross @ Metagrossite
+
+Sneasler @ Psychic Seed
+
+Whimsicott
+
+Indeedee-F
+
+Regidrago`
+ },
+ {
+  id: "esm26-final-francisco-javier-carvajal",
+  nombre: "ESM Madrid final #5: Mega Charizard de Francisco Javier Carvajal",
+  nombre_en: "ESM Madrid final #5: Francisco Javier Carvajal team with Mega Charizard",
+  codigo: "",
+  autor: "Francisco Javier Carvajal",
+  fuente: "Puesto 5 en la gran final presencial de Esports Series Madrid Pokémon 2026 (8 jugadores, regulación M-D)",
+  enlace: "https://esm.victoryroad.pro/torneo/esm26-final",
+  pais: "España",
+  fecha: "2026-12-19",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Equipo del top 8 de la final ESM con Mega Charizard, Basculegion y Kingambit con Baya Chople para aguantar el lucha. Victory Road enseña estos seis y objetos, pero la hoja enlazada no coincide con ellos, así que faltan habilidades, movimientos, naturaleza, puntos e ID del juego, sin inventar nada.",
+  frase_en: "Top 8 team from the ESM final with Mega Charizard, Basculegion and Kingambit holding a Chople Berry to take Fighting hits. Victory Road shows these six and items, but the linked sheet does not match them, so abilities, moves, nature, stat points and in-game ID are missing, with nothing invented.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Esports Series Madrid Pokémon 2026 · Gran final presencial",
+  puesto: 5,
+  resultado: "Puesto 5 de 8",
+  paste: "https://www.vrpastes.com/gbvXy25T",
+  equipo: `Charizard
+
+Basculegion
+
+Kingambit @ Chople Berry
+
+Sneasler
+
+Whimsicott
+
+Garchomp`
+ },
+ {
+  id: "esm26-final-jaime-garcia",
+  nombre: "ESM Madrid final #5: Mega Floette de Jaime García",
+  nombre_en: "ESM Madrid final #5: Jaime García team with Mega Floette",
+  codigo: "",
+  autor: "Jaime García",
+  fuente: "Puesto 5 en la gran final presencial de Esports Series Madrid Pokémon 2026 (8 jugadores, regulación M-D)",
+  enlace: "https://esm.victoryroad.pro/torneo/esm26-final",
+  pais: "España",
+  fecha: "2026-12-19",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Equipo del top 8 de la final ESM con Mega Floette y Mega Garchomp Z, dos megas para elegir según el rival. Victory Road enseña estos seis y objetos, pero la hoja enlazada no coincide con ellos, así que faltan habilidades, movimientos, naturaleza, puntos e ID del juego, sin inventar nada.",
+  frase_en: "Top 8 team from the ESM final with Mega Floette and Mega Garchomp Z, two Megas to choose from depending on the opponent. Victory Road shows these six and items, but the linked sheet does not match them, so abilities, moves, nature, stat points and in-game ID are missing, with nothing invented.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Esports Series Madrid Pokémon 2026 · Gran final presencial",
+  puesto: 5,
+  resultado: "Puesto 5 de 8",
+  paste: "https://www.vrpastes.com/8oPCpMgG",
+  equipo: `Floette-Eternal
+
+Garchomp @ Garchompite Z
+
+Basculegion
+
+Incineroar
+
+Sneasler
+
+Rillaboom`
+ },
+ {
+  id: "esm26-final-martin-pena",
+  nombre: "ESM Madrid final #5: arena de Martín Pena",
+  nombre_en: "ESM Madrid final #5: Martín Pena sand team",
+  codigo: "",
+  autor: "Martín Pena",
+  fuente: "Puesto 5 en la gran final presencial de Esports Series Madrid Pokémon 2026 (8 jugadores, regulación M-D)",
+  enlace: "https://esm.victoryroad.pro/torneo/esm26-final",
+  pais: "España",
+  fecha: "2026-12-19",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Equipo del top 8 de la final ESM con arena: Mega Tyranitar pone la arena, Excadrill corre en ella y Mega Staraptor da Viento Afín. Faltan: ID del juego y puntos, que la hoja pública no enseña.",
+  frase_en: "Top 8 team from the ESM final with sand: Mega Tyranitar sets sand, Excadrill runs fast in it and Mega Staraptor gives Tailwind. Missing: in-game team ID and stat points, which the public sheet does not show.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Esports Series Madrid Pokémon 2026 · Gran final presencial",
+  puesto: 5,
+  resultado: "Puesto 5 de 8",
+  paste: "https://www.vrpastes.com/auSkvTFX",
+  equipo: `Tyranitar @ Tyranitarite
+Ability: Sand Stream
+Jolly Nature
+- Rock Slide
+- Knock Off
+- Low Kick
+- Protect
+
+Staraptor @ Staraptite
+Ability: Intimidate
+Jolly Nature
+- Close Combat
+- Brave Bird
+- Tailwind
+- Protect
+
+Gholdengo @ Life Orb
+Ability: Good as Gold
+Modest Nature
+- Shadow Ball
+- Make It Rain
+- Nasty Plot
+- Protect
+
+Milotic @ Sitrus Berry
+Ability: Competitive
+Calm Nature
+- Scald
+- Ice Beam
+- Icy Wind
+- Protect
+
+Sinistcha @ Rocky Helmet
+Ability: Hospitality
+Bold Nature
+- Matcha Gotcha
+- Strength Sap
+- Rage Powder
+- Protect
+
+Excadrill @ Focus Sash
+Ability: Sand Rush
+Adamant Nature
+- High Horsepower
+- Iron Head
+- Rock Slide
+- Protect`
+ },
+ {
   id: "esm26-c1-victor-medina",
   nombre: "ESM Madrid C1 #3: Gengar de Víctor Medina",
   nombre_en: "ESM Madrid Q1 #3: Víctor Medina team with Gengar",
