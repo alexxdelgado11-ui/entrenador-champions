@@ -14858,6 +14858,6 @@ window.EQUIPOS.unshift(
  "salida": [],
  "detras": [],
  "origen": "comunidad",
- "equipo": "Emolga @ Yache Berry\nEVs: 32 HP / 2 Def / 32 Spe\nJolly Nature\n\nToxtricity-Amped @ Air Balloon\nEVs: 12 HP / 32 SpA / 22 Spe\nModest Nature\n\nBaxcalibur @ Expert Belt\nEVs: 2 HP / 32 Atk / 32 Spe\nJolly Nature\n\nAbomasnow @ Focus Sash\nEVs: 24 HP / 32 SpA / 10 Spe\nModest Nature\n\nMimikyu @ Babiri Berry\nEVs: 29 HP / 9 Atk / 28 Def\nAdamant Nature\n\nPrimarina @ Wacan Berry\nEVs: 9 HP / 15 Def / 32 SpA / 10 Spe\nModest Nature"
+ "equipo": "Emolga @ Yache Berry\nEVs: 32 HP / 2 Def / 32 Spe\nJolly Nature\n\nToxtricity @ Air Balloon\nEVs: 12 HP / 32 SpA / 22 Spe\nModest Nature\n\nBaxcalibur @ Expert Belt\nEVs: 2 HP / 32 Atk / 32 Spe\nJolly Nature\n\nAbomasnow @ Focus Sash\nEVs: 24 HP / 32 SpA / 10 Spe\nModest Nature\n\nMimikyu @ Babiri Berry\nEVs: 29 HP / 9 Atk / 28 Def\nAdamant Nature\n\nPrimarina @ Wacan Berry\nEVs: 9 HP / 15 Def / 32 SpA / 10 Spe\nModest Nature"
 }
 );
