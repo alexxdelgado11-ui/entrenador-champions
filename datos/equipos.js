@@ -36,6 +36,430 @@
    ============================================================ */
 window.EQUIPOS = [
  {
+  id: "esm26-final-alex-soto",
+  nombre: "ESM Madrid final #1: Mega Floette de Alex Soto",
+  nombre_en: "ESM Madrid final #1: Alex Soto team with Mega Floette",
+  codigo: "",
+  autor: "Alex Soto",
+  fuente: "Puesto 1 en la gran final presencial de Esports Series Madrid Pokémon 2026 (8 jugadores, regulación M-D)",
+  enlace: "https://esm.victoryroad.pro/torneo/esm26-final",
+  pais: "España",
+  fecha: "2026-12-19",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Equipo campeón de la final ESM de Madrid: Mega Floette se sube con Paz Mental, Basculegion y Dragapult pegan con objeto de elección y Rillaboom e Incineroar frenan con Sorpresa. Faltan: ID del juego y puntos, que la hoja pública no enseña.",
+  frase_en: "Champion team from the Madrid ESM final: Mega Floette boosts with Calm Mind, Basculegion and Dragapult hit with Choice items, and Rillaboom and Incineroar stop foes with Fake Out. Missing: in-game team ID and stat points, which the public sheet does not show.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Esports Series Madrid Pokémon 2026 · Gran final presencial",
+  puesto: 1,
+  resultado: "Puesto 1 de 8",
+  paste: "https://www.vrpastes.com/2pSi6pec",
+  equipo: `Floette-Eternal @ Floettite
+Ability: Flower Veil
+Modest Nature
+- Dazzling Gleam
+- Draining Kiss
+- Calm Mind
+- Protect
+
+Basculegion @ Choice Scarf
+Ability: Adaptability
+Jolly Nature
+- Wave Crash
+- Last Respects
+- Flip Turn
+- Aqua Jet
+
+Incineroar @ Sitrus Berry
+Ability: Intimidate
+Careful Nature
+- Fake Out
+- Flare Blitz
+- Parting Shot
+- Protect
+
+Sneasler @ White Herb
+Ability: Unburden
+Adamant Nature
+- Close Combat
+- Gunk Shot
+- Rock Slide
+- Protect
+
+Dragapult @ Choice Specs
+Ability: Clear Body
+Modest Nature
+- Draco Meteor
+- Shadow Ball
+- U-turn
+- Will-O-Wisp
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Fake Out
+- Wood Hammer
+- Grassy Glide
+- High Horsepower`
+ },
+ {
+  id: "esm26-final-angel-otero",
+  nombre: "ESM Madrid final #2: arena de Ángel Otero",
+  nombre_en: "ESM Madrid final #2: Ángel Otero sand team",
+  codigo: "",
+  autor: "Ángel Otero",
+  fuente: "Puesto 2 en la gran final presencial de Esports Series Madrid Pokémon 2026 (8 jugadores, regulación M-D)",
+  enlace: "https://esm.victoryroad.pro/torneo/esm26-final",
+  pais: "España",
+  fecha: "2026-12-19",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Subcampeón de la final ESM con arena: Mega Tyranitar se sube la velocidad con Danza Dragón y Excadrill corre en la arena; también lleva Mega Staraptor con Viento Afín. Faltan: ID del juego y puntos, que la hoja pública no enseña.",
+  frase_en: "Runner-up at the ESM final with sand: Mega Tyranitar boosts with Dragon Dance and Excadrill runs fast in sand; it also has Mega Staraptor with Tailwind. Missing: in-game team ID and stat points, which the public sheet does not show.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Esports Series Madrid Pokémon 2026 · Gran final presencial",
+  puesto: 2,
+  resultado: "Puesto 2 de 8",
+  paste: "https://www.vrpastes.com/loUwMxHB",
+  equipo: `Tyranitar @ Tyranitarite
+Ability: Sand Stream
+Jolly Nature
+- Rock Slide
+- Knock Off
+- Dragon Dance
+- Protect
+
+Staraptor @ Staraptite
+Ability: Intimidate
+Jolly Nature
+- Close Combat
+- Brave Bird
+- Tailwind
+- Protect
+
+Gholdengo @ Life Orb
+Ability: Good as Gold
+Modest Nature
+- Shadow Ball
+- Make It Rain
+- Nasty Plot
+- Protect
+
+Milotic @ Sitrus Berry
+Ability: Competitive
+Calm Nature
+- Scald
+- Ice Beam
+- Icy Wind
+- Protect
+
+Sinistcha @ Rocky Helmet
+Ability: Hospitality
+Bold Nature
+- Matcha Gotcha
+- Strength Sap
+- Rage Powder
+- Protect
+
+Excadrill @ Focus Sash
+Ability: Sand Rush
+Jolly Nature
+- High Horsepower
+- Iron Head
+- Rock Slide
+- Protect`
+ },
+ {
+  id: "esm26-final-ivan-de-la-pena",
+  nombre: "ESM Madrid final #3: Mega Delphox de Iván de la Peña",
+  nombre_en: "ESM Madrid final #3: Iván de la Peña team with Mega Delphox",
+  codigo: "",
+  autor: "Iván de la Peña",
+  fuente: "Puesto 3 en la gran final presencial de Esports Series Madrid Pokémon 2026 (8 jugadores, regulación M-D)",
+  enlace: "https://esm.victoryroad.pro/torneo/esm26-final",
+  pais: "España",
+  fecha: "2026-12-19",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Semifinalista de la final ESM: Mega Delphox y Mega Tatsugiri pegan por el lado especial y Dondozo se sube todo con Oído Cocina junto a Tatsugiri. Faltan: ID del juego y puntos, que la hoja pública no enseña.",
+  frase_en: "ESM final semifinalist: Mega Delphox and Mega Tatsugiri hit on the special side and Dondozo boosts everything with Order Up next to Tatsugiri. Missing: in-game team ID and stat points, which the public sheet does not show.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Esports Series Madrid Pokémon 2026 · Gran final presencial",
+  puesto: 3,
+  resultado: "Puesto 3 de 8",
+  paste: "https://www.vrpastes.com/IJ69Na7z",
+  equipo: `Delphox @ Delphoxite
+Ability: Blaze
+Timid Nature
+- Heat Wave
+- Psychic
+- Nasty Plot
+- Protect
+
+Kingambit @ Life Orb
+Ability: Defiant
+Adamant Nature
+- Kowtow Cleave
+- Sucker Punch
+- Swords Dance
+- Protect
+
+Sneasler @ Focus Sash
+Ability: Poison Touch
+Jolly Nature
+- Close Combat
+- Poison Jab
+- Quick Guard
+- Fake Out
+
+Sinistcha @ Sitrus Berry
+Ability: Hospitality
+Bold Nature
+- Matcha Gotcha
+- Rage Powder
+- Life Dew
+- Protect
+
+Dondozo @ Leftovers
+Ability: Unaware
+Adamant Nature
+- Wave Crash
+- Earthquake
+- Order Up
+- Protect
+
+Tatsugiri @ Tatsugirinite
+Ability: Commander
+Modest Nature
+- Draco Meteor
+- Dragon Pulse
+- Muddy Water
+- Protect`
+ },
+ {
+  id: "esm26-final-alejandro-montero",
+  nombre: "ESM Madrid final #3: Mega Raichu Y de Alejandro Montero",
+  nombre_en: "ESM Madrid final #3: Alejandro Montero team with Mega Raichu Y",
+  codigo: "",
+  autor: "Alejandro Montero",
+  fuente: "Puesto 3 en la gran final presencial de Esports Series Madrid Pokémon 2026 (8 jugadores, regulación M-D)",
+  enlace: "https://esm.victoryroad.pro/torneo/esm26-final",
+  pais: "España",
+  fecha: "2026-12-19",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Semifinalista de la final ESM con Mega Raichu Y y Mega Salamence, dos megas para elegir según el rival. Victory Road enseña estos seis y objetos, pero la hoja enlazada no coincide con ellos, así que faltan habilidades, movimientos, naturaleza, puntos e ID del juego, sin inventar nada.",
+  frase_en: "ESM final semifinalist with Mega Raichu Y and Mega Salamence, two Megas to choose from depending on the opponent. Victory Road shows these six and items, but the linked sheet does not match them, so abilities, moves, nature, stat points and in-game ID are missing, with nothing invented.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Esports Series Madrid Pokémon 2026 · Gran final presencial",
+  puesto: 3,
+  resultado: "Puesto 3 de 8",
+  paste: "https://www.vrpastes.com/1jztYEnH",
+  equipo: `Raichu @ Raichunite Y
+
+Salamence @ Salamencite
+
+Basculegion
+
+Sneasler @ Grassy Seed
+
+Rillaboom
+
+Heatran`
+ },
+ {
+  id: "esm26-final-alberto-tejada",
+  nombre: "ESM Madrid final #5: Mega Charizard Y de Alberto Tejada",
+  nombre_en: "ESM Madrid final #5: Alberto Tejada team with Mega Charizard Y",
+  codigo: "",
+  autor: "Alberto Tejada",
+  fuente: "Puesto 5 en la gran final presencial de Esports Series Madrid Pokémon 2026 (8 jugadores, regulación M-D)",
+  enlace: "https://esm.victoryroad.pro/torneo/esm26-final",
+  pais: "España",
+  fecha: "2026-12-19",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Equipo del top 8 de la final ESM con Mega Charizard Y y Mega Metagross, dos megas para elegir según el rival. Victory Road enseña estos seis y objetos, pero la hoja enlazada no coincide con ellos, así que faltan habilidades, movimientos, naturaleza, puntos e ID del juego, sin inventar nada.",
+  frase_en: "Top 8 team from the ESM final with Mega Charizard Y and Mega Metagross, two Megas to choose from depending on the opponent. Victory Road shows these six and items, but the linked sheet does not match them, so abilities, moves, nature, stat points and in-game ID are missing, with nothing invented.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Esports Series Madrid Pokémon 2026 · Gran final presencial",
+  puesto: 5,
+  resultado: "Puesto 5 de 8",
+  paste: "https://www.vrpastes.com/h9RcbqHl",
+  equipo: `Charizard @ Charizardite Y
+
+Metagross @ Metagrossite
+
+Sneasler @ Psychic Seed
+
+Whimsicott
+
+Indeedee-F
+
+Regidrago`
+ },
+ {
+  id: "esm26-final-francisco-javier-carvajal",
+  nombre: "ESM Madrid final #5: Mega Charizard de Francisco Javier Carvajal",
+  nombre_en: "ESM Madrid final #5: Francisco Javier Carvajal team with Mega Charizard",
+  codigo: "",
+  autor: "Francisco Javier Carvajal",
+  fuente: "Puesto 5 en la gran final presencial de Esports Series Madrid Pokémon 2026 (8 jugadores, regulación M-D)",
+  enlace: "https://esm.victoryroad.pro/torneo/esm26-final",
+  pais: "España",
+  fecha: "2026-12-19",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Equipo del top 8 de la final ESM con Mega Charizard, Basculegion y Kingambit con Baya Chople para aguantar el lucha. Victory Road enseña estos seis y objetos, pero la hoja enlazada no coincide con ellos, así que faltan habilidades, movimientos, naturaleza, puntos e ID del juego, sin inventar nada.",
+  frase_en: "Top 8 team from the ESM final with Mega Charizard, Basculegion and Kingambit holding a Chople Berry to take Fighting hits. Victory Road shows these six and items, but the linked sheet does not match them, so abilities, moves, nature, stat points and in-game ID are missing, with nothing invented.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Esports Series Madrid Pokémon 2026 · Gran final presencial",
+  puesto: 5,
+  resultado: "Puesto 5 de 8",
+  paste: "https://www.vrpastes.com/gbvXy25T",
+  equipo: `Charizard
+
+Basculegion
+
+Kingambit @ Chople Berry
+
+Sneasler
+
+Whimsicott
+
+Garchomp`
+ },
+ {
+  id: "esm26-final-jaime-garcia",
+  nombre: "ESM Madrid final #5: Mega Floette de Jaime García",
+  nombre_en: "ESM Madrid final #5: Jaime García team with Mega Floette",
+  codigo: "",
+  autor: "Jaime García",
+  fuente: "Puesto 5 en la gran final presencial de Esports Series Madrid Pokémon 2026 (8 jugadores, regulación M-D)",
+  enlace: "https://esm.victoryroad.pro/torneo/esm26-final",
+  pais: "España",
+  fecha: "2026-12-19",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Equipo del top 8 de la final ESM con Mega Floette y Mega Garchomp Z, dos megas para elegir según el rival. Victory Road enseña estos seis y objetos, pero la hoja enlazada no coincide con ellos, así que faltan habilidades, movimientos, naturaleza, puntos e ID del juego, sin inventar nada.",
+  frase_en: "Top 8 team from the ESM final with Mega Floette and Mega Garchomp Z, two Megas to choose from depending on the opponent. Victory Road shows these six and items, but the linked sheet does not match them, so abilities, moves, nature, stat points and in-game ID are missing, with nothing invented.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Esports Series Madrid Pokémon 2026 · Gran final presencial",
+  puesto: 5,
+  resultado: "Puesto 5 de 8",
+  paste: "https://www.vrpastes.com/8oPCpMgG",
+  equipo: `Floette-Eternal
+
+Garchomp @ Garchompite Z
+
+Basculegion
+
+Incineroar
+
+Sneasler
+
+Rillaboom`
+ },
+ {
+  id: "esm26-final-martin-pena",
+  nombre: "ESM Madrid final #5: arena de Martín Pena",
+  nombre_en: "ESM Madrid final #5: Martín Pena sand team",
+  codigo: "",
+  autor: "Martín Pena",
+  fuente: "Puesto 5 en la gran final presencial de Esports Series Madrid Pokémon 2026 (8 jugadores, regulación M-D)",
+  enlace: "https://esm.victoryroad.pro/torneo/esm26-final",
+  pais: "España",
+  fecha: "2026-12-19",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Equipo del top 8 de la final ESM con arena: Mega Tyranitar pone la arena, Excadrill corre en ella y Mega Staraptor da Viento Afín. Faltan: ID del juego y puntos, que la hoja pública no enseña.",
+  frase_en: "Top 8 team from the ESM final with sand: Mega Tyranitar sets sand, Excadrill runs fast in it and Mega Staraptor gives Tailwind. Missing: in-game team ID and stat points, which the public sheet does not show.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Esports Series Madrid Pokémon 2026 · Gran final presencial",
+  puesto: 5,
+  resultado: "Puesto 5 de 8",
+  paste: "https://www.vrpastes.com/auSkvTFX",
+  equipo: `Tyranitar @ Tyranitarite
+Ability: Sand Stream
+Jolly Nature
+- Rock Slide
+- Knock Off
+- Low Kick
+- Protect
+
+Staraptor @ Staraptite
+Ability: Intimidate
+Jolly Nature
+- Close Combat
+- Brave Bird
+- Tailwind
+- Protect
+
+Gholdengo @ Life Orb
+Ability: Good as Gold
+Modest Nature
+- Shadow Ball
+- Make It Rain
+- Nasty Plot
+- Protect
+
+Milotic @ Sitrus Berry
+Ability: Competitive
+Calm Nature
+- Scald
+- Ice Beam
+- Icy Wind
+- Protect
+
+Sinistcha @ Rocky Helmet
+Ability: Hospitality
+Bold Nature
+- Matcha Gotcha
+- Strength Sap
+- Rage Powder
+- Protect
+
+Excadrill @ Focus Sash
+Ability: Sand Rush
+Adamant Nature
+- High Horsepower
+- Iron Head
+- Rock Slide
+- Protect`
+ },
+ {
   id: "esm26-c1-victor-medina",
   nombre: "ESM Madrid C1 #3: Gengar de Víctor Medina",
   nombre_en: "ESM Madrid Q1 #3: Víctor Medina team with Gengar",
@@ -13785,7 +14209,7 @@ window.EQUIPOS.unshift(
  "salida": [],
  "detras": [],
  "origen": "comunidad",
- "equipo": "Heatran @ Life Orb\nAbility: Flash Fire\nEVs: 32 HP / 19 SpA / 15 Spe\nModest Nature\n- Heat Wave\n- Earth Power\n- Flash Cannon\n\nHawlucha @ Hawluchanite\nAbility: No Guard\nEVs: 32 HP / 1 Def / 1 SpD / 32 Spe\nJolly Nature\n- Entrainment\n- Feint\n- Cross Chop\n\nDelphox @ Delphoxite\nAbility: Levitate\nEVs: 5 HP / 4 Def / 25 SpA / 32 Spe\nTimid Nature\n- Skill Swap\n- Heat Wave\n- Psychic\n\nCryogonal @ Choice Scarf\nAbility: Levitate\nEVs: 3 HP / 31 Def / 19 SpD / 13 Spe\nRelaxed Nature\n- Sheer Cold\n- Freeze-Dry\n- Blizzard\n- Icy Wind\n\nWhimsicott @ Focus Sash\nAbility: Prankster\nEVs: 2 HP / 32 SpA / 32 Spe\nTimid Nature\n- Tailwind\n- Encore\n- Moonblast\n\nIndeedee-F\nAbility: Psychic Surge\nEVs: 32 HP / 25 Def / 9 SpD\nRelaxed Nature\n- Follow Me\n- Helping Hand\n- Trick Room\n- Psychic"
+ "equipo": "Heatran @ Life Orb\nAbility: Flash Fire\nEVs: 32 HP / 19 SpA / 15 Spe\nModest Nature\n- Heat Wave\n- Earth Power\n- Flash Cannon\n\nHawlucha @ Hawluchanite\nAbility: No Guard\nEVs: 32 HP / 1 Def / 1 SpD / 32 Spe\nJolly Nature\n- Entrainment\n- Feint\n- Cross Chop\n\nDelphox @ Delphoxite\nAbility: Levitate\nEVs: 5 HP / 4 Def / 25 SpA / 32 Spe\nTimid Nature\n- Skill Swap\n- Heat Wave\n- Psychic\n\nCryogonal @ Choice Scarf\nAbility: Levitate\nEVs: 3 HP / 31 Def / 19 SpD / 13 Spe\nRelaxed Nature\n- Sheer Cold\n- Freeze-Dry\n- Blizzard\n- Icy Wind\n\nWhimsicott @ Focus Sash\nAbility: Prankster\nEVs: 2 HP / 32 SpA / 32 Spe\nTimid Nature\n- Tailwind\n- Encore\n- Moonblast\n\nIndeedee-F @ Rocky Helmet\nAbility: Psychic Surge\nEVs: 32 HP / 25 Def / 9 SpD\nRelaxed Nature\n- Follow Me\n- Helping Hand\n- Trick Room\n- Psychic"
 },
 {
  "id": "aztekghost-opgg-20261225",
@@ -13853,7 +14277,7 @@ window.EQUIPOS.unshift(
  "evento": "Friday Fight Night 87",
  "puesto": 2,
  "resultado": "Puesto 2 de 176 (8-3)",
- "equipo": "Dragonite\n\nSneasler\n\nBasculegion\n\nKingambit\n\nGengar\n\nRillaboom"
+ "equipo": "Dragonite @ Dragoninite\nAbility: Inner Focus\nModest Nature\n\nSneasler @ Assault Vest\nAbility: Poison Touch\nJolly Nature\n- Close Combat\n- Dire Claw\n- Rock Tomb\n- Fake Out\n\nBasculegion @ Focus Sash\nAbility: Adaptability\nAdamant Nature\n\nKingambit @ Occa Berry\nAbility: Defiant\nAdamant Nature\n\nGengar @ Gengarite\nAbility: Cursed Body\nTimid Nature\n\nRillaboom @ Life Orb\nAbility: Grassy Surge\nAdamant Nature\n- Grassy Glide\n- Wood Hammer\n- High Horsepower\n- Fake Out"
 },
 {
  "id": "gengur-friday-fight-night-87-20261225",
@@ -13877,7 +14301,7 @@ window.EQUIPOS.unshift(
  "evento": "Friday Fight Night 87",
  "puesto": 3,
  "resultado": "Puesto 3 de 176 (8-2)",
- "equipo": "Froslass\n\nKingambit\n\nSneasler\n\nRillaboom\n\nDragapult\n\nPrimarina"
+ "equipo": "Froslass @ Froslassite\nAbility: Cursed Body\nTimid Nature\n\nKingambit @ Life Orb\nAbility: Defiant\nAdamant Nature\n\nSneasler @ White Herb\nAbility: Unburden\nAdamant Nature\n\nRillaboom @ Assault Vest\nAbility: Grassy Surge\nAdamant Nature\n- Fake Out\n- Wood Hammer\n- High Horsepower\n- Grassy Glide\n\nDragapult @ Choice Specs\nAbility: Clear Body\nModest Nature\n- Draco Meteor\n- Shadow Ball\n- Hydro Pump\n- Fire Blast\n\nPrimarina @ Grassy Seed\nAbility: Liquid Voice\nModest Nature"
 },
 {
  "id": "tomatosaiyan-friday-fight-night-87-20261225",
@@ -13901,7 +14325,7 @@ window.EQUIPOS.unshift(
  "evento": "Friday Fight Night 87",
  "puesto": 6,
  "resultado": "Puesto 6 de 176 (7-2)",
- "equipo": "Torkoal\n\nKangaskhan\n\nStaraptor\n\nVileplume\n\nFarigiraf\n\nMawile"
+ "equipo": "Torkoal @ Charcoal\n\nKangaskhan @ Life Orb\nAbility: Scrappy\nBrave Nature\n\nStaraptor @ Choice Scarf\nAbility: Intimidate\nJolly Nature\n\nVileplume @ Focus Sash\nAbility: Chlorophyll\nTimid Nature\n- Sludge Bomb\n- After You\n- Sleep Powder\n- Leaf Storm\n\nFarigiraf @ Sitrus Berry\nAbility: Armor Tail\nCalm Nature\n\nMawile @ Mawilite\nAbility: Intimidate\nBrave Nature"
 },
 {
  "id": "disciplinedgamer78-friday-fight-night-87-20261225",
@@ -14013,15 +14437,15 @@ window.EQUIPOS.unshift(
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de daviduv, puesto 3 en VGC Indigo League #12 con Floette-Eternal y Salamence delante en la lista. Faltan ID del juego, habilidades, naturaleza, movimientos y puntos.",
- "frase_en": "daviduv's team, 3 at VGC Indigo League #12 led by Floette-Eternal and Salamence. Team ID, abilities, nature, moves and points are missing.",
+ "frase": "Equipo de daviduv, puesto 3 en VGC Indigo League #12 con Floette-Eternal y Salamence delante en la lista. Hoja completada el 27 dic con objetos, habilidades y movimientos verificados; faltan ID, puntos y alguna naturaleza.",
+ "frase_en": "daviduv's team, 3 at VGC Indigo League #12 led by Floette-Eternal and Salamence. Sheet completed on 27 Dec with verified items, abilities and moves; team ID, points and some natures are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "VGC Indigo League #12",
  "puesto": 3,
  "resultado": "Puesto 3 de 27 (6-1)",
- "equipo": "Floette-Eternal @ Floettite\n\nSalamence @ Salamencite\n\nHeatran @ Shuca Berry\n\nBasculegion @ Focus Sash\n\nRillaboom @ Assault Vest\n\nSneasler @ White Herb"
+ "equipo": "Floette-Eternal @ Floettite\nAbility: Flower Veil\n- Protect\n- Moonblast\n- Dazzling Gleam\n- Calm Mind\n\nSalamence @ Salamencite\nAbility: Intimidate\n- Protect\n- Draco Meteor\n- Hyper Voice\n- Tailwind\n\nHeatran @ Shuca Berry\nAbility: Flash Fire\n- Protect\n- Heat Wave\n- Flash Cannon\n- Earth Power\n\nBasculegion @ Focus Sash\nAbility: Adaptability\n- Protect\n- Liquidation\n- Last Respects\n- Aqua Jet\n\nRillaboom @ Assault Vest\nAbility: Grassy Surge\n- Fake Out\n- Grassy Glide\n- Wood Hammer\n- High Horsepower\n\nSneasler @ White Herb\nAbility: Unburden\n- Protect\n- Close Combat\n- Gunk Shot\n- Fake Out"
 },
 {
  "id": "rhan-tbr15-vgc-indigo-league-12-20261225",
@@ -14037,15 +14461,15 @@ window.EQUIPOS.unshift(
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de Rhan_TBR15, puesto 4 en VGC Indigo League #12 con Raichu y Rillaboom delante en la lista. Faltan ID del juego, habilidades, naturaleza, movimientos y puntos.",
- "frase_en": "Rhan_TBR15's team, 4 at VGC Indigo League #12 led by Raichu and Rillaboom. Team ID, abilities, nature, moves and points are missing.",
+ "frase": "Equipo de Rhan_TBR15, puesto 4 en VGC Indigo League #12 con Raichu y Rillaboom delante en la lista. Hoja completada el 27 dic con objetos, habilidades y movimientos verificados; faltan ID, puntos y alguna naturaleza.",
+ "frase_en": "Rhan_TBR15's team, 4 at VGC Indigo League #12 led by Raichu and Rillaboom. Sheet completed on 27 Dec with verified items, abilities and moves; team ID, points and some natures are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "VGC Indigo League #12",
  "puesto": 4,
  "resultado": "Puesto 4 de 27 (5-2)",
- "equipo": "Raichu @ Raichunite Y\n\nRillaboom @ Assault Vest\n\nSneasler @ White Herb\n\nSalamence @ Salamencite\n\nGolurk @ Focus Sash\n\nPrimarina @ Life Orb"
+ "equipo": "Raichu @ Raichunite Y\nAbility: Lightning Rod\n- Protect\n- Zap Cannon\n- Focus Blast\n- Fake Out\n\nRillaboom @ Assault Vest\nAbility: Grassy Surge\n- Fake Out\n- Wood Hammer\n- Grassy Glide\n- High Horsepower\n\nSneasler @ White Herb\nAbility: Unburden\n- Protect\n- Rock Tomb\n- Close Combat\n- Gunk Shot\n\nSalamence @ Salamencite\nAbility: Intimidate\n- Protect\n- Hyper Voice\n- Draco Meteor\n- Tailwind\n\nGolurk @ Focus Sash\nAbility: Iron Fist\n- Poltergeist\n- Fire Punch\n- Headlong Rush\n- Protect\n\nPrimarina @ Life Orb\nAbility: Liquid Voice\n- Protect\n- Moonblast\n- Hyper Voice\n- Haze"
 },
 {
  "id": "vailurie-vgc-indigo-league-12-20261225",
@@ -14061,15 +14485,15 @@ window.EQUIPOS.unshift(
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de Vailurie, puesto 5 en VGC Indigo League #12 con Whimsicott y Regidrago delante en la lista. La fuente repite Life Orb en Regidrago y Basculegion, así que el objeto de Basculegion queda pendiente de confirmar. Faltan ID del juego, habilidades, naturaleza, movimientos y puntos.",
- "frase_en": "Vailurie's team, 5 at VGC Indigo League #12 led by Whimsicott and Regidrago. The source repeats Life Orb on Regidrago and Basculegion, so Basculegion's item is pending confirmation. Team ID, abilities, nature, moves and points are missing.",
+ "frase": "Equipo de Vailurie, puesto 5 en VGC Indigo League #12 con Whimsicott y Regidrago delante en la lista. Hoja completada el 27 dic; el objeto de Basculegion sigue pendiente porque la fuente repite Life Orb. Faltan ID y puntos.",
+ "frase_en": "Vailurie's team, 5 at VGC Indigo League #12 led by Whimsicott and Regidrago. Sheet completed on 27 Dec; Basculegion's item is still pending because the source repeats Life Orb. Team ID and points are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "VGC Indigo League #12",
  "puesto": 5,
  "resultado": "Puesto 5 de 27 (3-2-1)",
- "equipo": "Whimsicott @ Focus Sash\n\nRegidrago @ Life Orb\n\nStaraptor @ Staraptite\n\nRaichu @ Raichunite Y\n\nKingambit @ Black Glasses\n\nBasculegion"
+ "equipo": "Whimsicott @ Focus Sash\nAbility: Prankster\nTimid Nature\n- Moonblast\n- Tailwind\n- Encore\n- Protect\n\nRegidrago @ Life Orb\nAbility: Dragon's Maw\nTimid Nature\n- Dragon Energy\n- Draco Meteor\n- Earth Power\n- Protect\n\nStaraptor @ Staraptite\nAbility: Intimidate\nJolly Nature\n- Close Combat\n- Brave Bird\n- Roost\n- Protect\n\nRaichu @ Raichunite Y\nAbility: Lightning Rod\nTimid Nature\n- Zap Cannon\n- Focus Blast\n- Fake Out\n- Protect\n\nKingambit @ Black Glasses\nAbility: Defiant\nAdamant Nature\n- Kowtow Cleave\n- Sucker Punch\n- Iron Head\n- Protect\n\nBasculegion\nAbility: Adaptability\nJolly Nature\n- Wave Crash\n- Aqua Jet\n- Last Respects\n- Protect"
 },
 {
  "id": "truitetop-vgc-indigo-league-12-20261225",
@@ -14085,15 +14509,15 @@ window.EQUIPOS.unshift(
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de TruiteTop, puesto 7 en VGC Indigo League #12 con Dragonite y Basculegion delante en la lista. Faltan ID del juego, habilidades, naturaleza, movimientos y puntos.",
- "frase_en": "TruiteTop's team, 7 at VGC Indigo League #12 led by Dragonite and Basculegion. Team ID, abilities, nature, moves and points are missing.",
+ "frase": "Equipo de TruiteTop, puesto 7 en VGC Indigo League #12 con Dragonite y Basculegion delante en la lista. Hoja completada el 27 dic con objetos, habilidades y movimientos verificados; faltan ID, puntos y alguna naturaleza.",
+ "frase_en": "TruiteTop's team, 7 at VGC Indigo League #12 led by Dragonite and Basculegion. Sheet completed on 27 Dec with verified items, abilities and moves; team ID, points and some natures are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "VGC Indigo League #12",
  "puesto": 7,
  "resultado": "Puesto 7 de 27 (3-2)",
- "equipo": "Dragonite @ Dragoninite\n\nBasculegion @ Choice Scarf\n\nSneasler @ White Herb\n\nGarchomp @ Life Orb\n\nKingambit @ Assault Vest\n\nFloette-Eternal @ Floettite"
+ "equipo": "Dragonite @ Dragoninite\nAbility: Multiscale\n- Protect\n- Tailwind\n- Flamethrower\n- Dragon Pulse\n\nBasculegion @ Choice Scarf\nAbility: Adaptability\n- Wave Crash\n- Last Respects\n- Flip Turn\n- Aqua Jet\n\nSneasler @ White Herb\nAbility: Unburden\n- Protect\n- Dire Claw\n- Fake Out\n- Close Combat\n\nGarchomp @ Life Orb\nAbility: Rough Skin\n- Protect\n- Rock Slide\n- Stomping Tantrum\n- Dragon Claw\n\nKingambit @ Assault Vest\nAbility: Defiant\n- Kowtow Cleave\n- Iron Head\n- Sucker Punch\n- Low Kick\n\nFloette-Eternal @ Floettite\nAbility: Flower Veil\n- Protect\n- Draining Kiss\n- Calm Mind\n- Dazzling Gleam"
 },
 {
  "id": "vedantff12345-shaymin-s-fight-club-20261224",
@@ -14109,15 +14533,15 @@ window.EQUIPOS.unshift(
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de vedantff12345, puesto 1 en Shaymin's Fight Club con Salamence y Tsareena delante en la lista. Faltan ID del juego, habilidades, naturaleza, movimientos y puntos.",
- "frase_en": "vedantff12345's team, 1 at Shaymin's Fight Club led by Salamence and Tsareena. Team ID, abilities, nature, moves and points are missing.",
+ "frase": "Equipo de vedantff12345, puesto 1 en Shaymin's Fight Club con Salamence y Tsareena delante en la lista. Hoja completada el 27 dic con objetos, habilidades y movimientos verificados; faltan ID, puntos y alguna naturaleza.",
+ "frase_en": "vedantff12345's team, 1 at Shaymin's Fight Club led by Salamence and Tsareena. Sheet completed on 27 Dec with verified items, abilities and moves; team ID, points and some natures are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "Shaymin's Fight Club",
  "puesto": 1,
  "resultado": "Puesto 1 de 43 (6-1)",
- "equipo": "Salamence @ Salamencite\n\nTsareena @ Life Orb\n\nHeatran @ Shuca Berry\n\nSneasler @ White Herb\n\nBasculegion @ Focus Sash\n\nKingambit @ Assault Vest"
+ "equipo": "Salamence @ Salamencite\nAbility: Intimidate\n- Hyper Voice\n- Draco Meteor\n- Tailwind\n- Protect\n\nTsareena @ Life Orb\nAbility: Queenly Majesty\nAdamant Nature\n- Power Whip\n- Low Kick\n- Triple Axel\n- Protect\n\nHeatran @ Shuca Berry\nAbility: Flash Fire\nModest Nature\n- Heat Wave\n- Magma Storm\n- Earth Power\n- Protect\n\nSneasler @ White Herb\nAbility: Unburden\nAdamant Nature\n- Fake Out\n- Close Combat\n- Gunk Shot\n- Protect\n\nBasculegion @ Focus Sash\nAbility: Adaptability\nAdamant Nature\n- Wave Crash\n- Aqua Jet\n- Last Respects\n- Protect\n\nKingambit @ Assault Vest\nAbility: Defiant\nAdamant Nature\n- Kowtow Cleave\n- Sucker Punch\n- Iron Head\n- Low Kick"
 },
 {
  "id": "xen007-shaymin-s-fight-club-20261224",
@@ -14133,15 +14557,15 @@ window.EQUIPOS.unshift(
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de xen007, puesto 2 en Shaymin's Fight Club con Charizard y Gengar delante en la lista. Faltan ID del juego, habilidades, naturaleza, movimientos y puntos.",
- "frase_en": "xen007's team, 2 at Shaymin's Fight Club led by Charizard and Gengar. Team ID, abilities, nature, moves and points are missing.",
+ "frase": "Equipo de xen007, puesto 2 en Shaymin's Fight Club con Charizard y Gengar delante en la lista. Hoja completada el 27 dic con objetos, habilidades y movimientos verificados; faltan ID, puntos y alguna naturaleza.",
+ "frase_en": "xen007's team, 2 at Shaymin's Fight Club led by Charizard and Gengar. Sheet completed on 27 Dec with verified items, abilities and moves; team ID, points and some natures are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "Shaymin's Fight Club",
  "puesto": 2,
  "resultado": "Puesto 2 de 43 (5-2)",
- "equipo": "Charizard @ Charizardite Y\n\nGengar @ Gengarite\n\nRegidrago @ Dragon Fang\n\nRillaboom @ Assault Vest\n\nWhimsicott @ Focus Sash\n\nTerrakion @ Life Orb"
+ "equipo": "Charizard @ Charizardite Y\nAbility: Blaze\nModest Nature\n- Heat Wave\n- Weather Ball\n- Helping Hand\n- Protect\n\nGengar @ Gengarite\nAbility: Cursed Body\nModest Nature\n- Sludge Bomb\n- Shadow Ball\n- Disable\n- Protect\n\nRegidrago @ Dragon Fang\nAbility: Dragon's Maw\nTimid Nature\n- Dragon Energy\n- Draco Meteor\n- Earth Power\n- Protect\n\nRillaboom @ Assault Vest\nAbility: Grassy Surge\nAdamant Nature\n- Grassy Glide\n- Wood Hammer\n- Fake Out\n- High Horsepower\n\nWhimsicott @ Focus Sash\nAbility: Prankster\n- Moonblast\n- Tailwind\n- Protect\n- Encore\n\nTerrakion @ Life Orb\nAbility: Justified\nJolly Nature\n- Rock Slide\n- Close Combat\n- Stomping Tantrum\n- Protect"
 },
 {
  "id": "hades17-shaymin-s-fight-club-20261224",
@@ -14157,15 +14581,15 @@ window.EQUIPOS.unshift(
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de Hades17, puesto 4 en Shaymin's Fight Club con Latias y Whimsicott delante en la lista. Faltan ID del juego, habilidades, naturaleza, movimientos y puntos.",
- "frase_en": "Hades17's team, 4 at Shaymin's Fight Club led by Latias and Whimsicott. Team ID, abilities, nature, moves and points are missing.",
+ "frase": "Equipo de Hades17, puesto 4 en Shaymin's Fight Club con Latias y Whimsicott delante en la lista. Hoja completada el 27 dic con objetos, habilidades y movimientos verificados; faltan ID, puntos y alguna naturaleza.",
+ "frase_en": "Hades17's team, 4 at Shaymin's Fight Club led by Latias and Whimsicott. Sheet completed on 27 Dec with verified items, abilities and moves; team ID, points and some natures are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "Shaymin's Fight Club",
  "puesto": 4,
  "resultado": "Puesto 4 de 43 (4-2)",
- "equipo": "Latias @ Latiasite\n\nWhimsicott @ Focus Sash\n\nRillaboom @ Miracle Seed\n\nSneasler @ White Herb\n\nScizor @ Life Orb\n\nStaraptor @ Staraptite"
+ "equipo": "Latias @ Latiasite\nAbility: Levitate\nBold Nature\n- Calm Mind\n- Mist Ball\n- Draco Meteor\n- Mystical Fire\n\nWhimsicott @ Focus Sash\nAbility: Prankster\n- Encore\n- Moonblast\n- Charm\n- Tailwind\n\nRillaboom @ Miracle Seed\nAbility: Grassy Surge\nAdamant Nature\n- Wood Hammer\n- Grassy Glide\n- Fake Out\n- High Horsepower\n\nSneasler @ White Herb\nAbility: Unburden\nJolly Nature\n- Rock Slide\n- Fake Out\n- Dire Claw\n- Close Combat\n\nScizor @ Life Orb\nAbility: Technician\nCareful Nature\n- Bullet Punch\n- Bug Bite\n- Swords Dance\n- Protect\n\nStaraptor @ Staraptite\nAbility: Intimidate\n- Close Combat\n- Brave Bird\n- Roost\n- Protect"
 },
 {
  "id": "sunrakuvgc-shaymin-s-fight-club-20261224",
@@ -14181,15 +14605,15 @@ window.EQUIPOS.unshift(
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de SunrakuVGC, puesto 5 en Shaymin's Fight Club con Farigiraf y Camerupt delante en la lista. Faltan ID del juego, habilidades, naturaleza, movimientos y puntos.",
- "frase_en": "SunrakuVGC's team, 5 at Shaymin's Fight Club led by Farigiraf and Camerupt. Team ID, abilities, nature, moves and points are missing.",
+ "frase": "Equipo de SunrakuVGC, puesto 5 en Shaymin's Fight Club con Farigiraf y Camerupt delante en la lista. Hoja completada el 27 dic con objetos, habilidades y movimientos verificados; faltan ID, puntos y alguna naturaleza.",
+ "frase_en": "SunrakuVGC's team, 5 at Shaymin's Fight Club led by Farigiraf and Camerupt. Sheet completed on 27 Dec with verified items, abilities and moves; team ID, points and some natures are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "Shaymin's Fight Club",
  "puesto": 5,
  "resultado": "Puesto 5 de 43 (4-1)",
- "equipo": "Farigiraf @ Sitrus Berry\n\nCamerupt @ Cameruptite\n\nRampardos @ Choice Band\n\nTorkoal @ Life Orb\n\nMaushold @ Wide Lens\n\nZangoose @ Toxic Orb"
+ "equipo": "Farigiraf @ Sitrus Berry\nAbility: Armor Tail\n- Trick Room\n- Imprison\n- Protect\n- Psychic\n\nCamerupt @ Cameruptite\nAbility: Solid Rock\n- Eruption\n- Fire Blast\n- Earth Power\n- Protect\n\nRampardos @ Choice Band\nAbility: Sheer Force\n- Rock Slide\n- Hammer Arm\n- Crunch\n- Thunder Punch\n\nTorkoal @ Life Orb\nAbility: Drought\n- Eruption\n- Overheat\n- Clear Smog\n- Solar Beam\n\nMaushold @ Wide Lens\nAbility: Technician\n- Population Bomb\n- Taunt\n- Protect\n- Follow Me\n\nZangoose @ Toxic Orb\nAbility: Toxic Boost\n- Fake Out\n- Facade\n- Knock Off\n- Close Combat"
 },
 {
  "id": "sohamtoogood26-shaymin-s-fight-club-20261224",
@@ -14205,15 +14629,15 @@ window.EQUIPOS.unshift(
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de Sohamtoogood26, puesto 6 en Shaymin's Fight Club con Salamence y Rillaboom delante en la lista. Faltan ID del juego, habilidades, naturaleza, movimientos y puntos.",
- "frase_en": "Sohamtoogood26's team, 6 at Shaymin's Fight Club led by Salamence and Rillaboom. Team ID, abilities, nature, moves and points are missing.",
+ "frase": "Equipo de Sohamtoogood26, puesto 6 en Shaymin's Fight Club con Salamence y Rillaboom delante en la lista. Hoja completada el 27 dic con objetos, habilidades y movimientos verificados; faltan ID, puntos y alguna naturaleza.",
+ "frase_en": "Sohamtoogood26's team, 6 at Shaymin's Fight Club led by Salamence and Rillaboom. Sheet completed on 27 Dec with verified items, abilities and moves; team ID, points and some natures are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "Shaymin's Fight Club",
  "puesto": 6,
  "resultado": "Puesto 6 de 43 (4-1)",
- "equipo": "Salamence @ Salamencite\n\nRillaboom @ Assault Vest\n\nHeatran @ Shuca Berry\n\nFloette-Eternal @ Floettite\n\nIncineroar @ Sitrus Berry\n\nBasculegion @ Choice Scarf"
+ "equipo": "Salamence @ Salamencite\nAbility: Intimidate\n- Hyper Voice\n- Draco Meteor\n- Tailwind\n- Protect\n\nRillaboom @ Assault Vest\nAbility: Grassy Surge\nAdamant Nature\n- Fake Out\n- Grassy Glide\n- Wood Hammer\n- High Horsepower\n\nHeatran @ Shuca Berry\nAbility: Flash Fire\nModest Nature\n- Heat Wave\n- Magma Storm\n- Earth Power\n- Protect\n\nFloette-Eternal @ Floettite\nAbility: Flower Veil\nTimid Nature\n- Dazzling Gleam\n- Draining Kiss\n- Calm Mind\n- Protect\n\nIncineroar @ Sitrus Berry\nAbility: Intimidate\nCareful Nature\n- Fake Out\n- Parting Shot\n- Throat Chop\n- Flare Blitz\n\nBasculegion @ Choice Scarf\nAbility: Adaptability\nJolly Nature\n- Wave Crash\n- Last Respects\n- Flip Turn\n- Aqua Jet"
 },
 {
  "id": "juanpabla-shaymin-s-fight-club-20261224",
@@ -14229,15 +14653,15 @@ window.EQUIPOS.unshift(
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de JuanPabla, puesto 7 en Shaymin's Fight Club con Incineroar y Rillaboom delante en la lista. Faltan ID del juego, habilidades, naturaleza, movimientos y puntos.",
- "frase_en": "JuanPabla's team, 7 at Shaymin's Fight Club led by Incineroar and Rillaboom. Team ID, abilities, nature, moves and points are missing.",
+ "frase": "Equipo de JuanPabla, puesto 7 en Shaymin's Fight Club con Incineroar y Rillaboom delante en la lista. Hoja completada el 27 dic con objetos, habilidades y movimientos verificados; faltan ID, puntos y alguna naturaleza.",
+ "frase_en": "JuanPabla's team, 7 at Shaymin's Fight Club led by Incineroar and Rillaboom. Sheet completed on 27 Dec with verified items, abilities and moves; team ID, points and some natures are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "Shaymin's Fight Club",
  "puesto": 7,
  "resultado": "Puesto 7 de 43 (4-1)",
- "equipo": "Incineroar @ Sitrus Berry\n\nRillaboom @ Assault Vest\n\nBasculegion @ Choice Scarf\n\nSneasler @ White Herb\n\nFloette-Eternal @ Floettite\n\nGarchomp @ Garchompite Z"
+ "equipo": "Incineroar @ Sitrus Berry\nAbility: Intimidate\nCareful Nature\n- Fake Out\n- Parting Shot\n- Throat Chop\n- Flare Blitz\n\nRillaboom @ Assault Vest\nAbility: Grassy Surge\nAdamant Nature\n- Fake Out\n- Grassy Glide\n- Wood Hammer\n- High Horsepower\n\nBasculegion @ Choice Scarf\nAbility: Adaptability\nJolly Nature\n- Flip Turn\n- Wave Crash\n- Aqua Jet\n- Last Respects\n\nSneasler @ White Herb\nAbility: Unburden\nAdamant Nature\n- Fake Out\n- Protect\n- Close Combat\n- Gunk Shot\n\nFloette-Eternal @ Floettite\nAbility: Flower Veil\nModest Nature\n- Calm Mind\n- Protect\n- Draining Kiss\n- Dazzling Gleam\n\nGarchomp @ Garchompite Z\nAbility: Rough Skin\nModest Nature\n- Protect\n- Earth Power\n- Power Gem\n- Dragon Pulse"
 },
 {
  "id": "agodiluggo-shaymin-s-fight-club-20261224",
@@ -14253,15 +14677,15 @@ window.EQUIPOS.unshift(
  "tipo": "raro",
  "estilos": [],
  "dificultad": 0,
- "frase": "Equipo de Agodiluggo, puesto 8 en Shaymin's Fight Club con Grimmsnarl y Archaludon delante en la lista. Faltan ID del juego, habilidades, naturaleza, movimientos y puntos.",
- "frase_en": "Agodiluggo's team, 8 at Shaymin's Fight Club led by Grimmsnarl and Archaludon. Team ID, abilities, nature, moves and points are missing.",
+ "frase": "Equipo de Agodiluggo, puesto 8 en Shaymin's Fight Club con Grimmsnarl y Archaludon delante en la lista. Hoja completada el 27 dic con objetos, habilidades y movimientos verificados; faltan ID, puntos y alguna naturaleza.",
+ "frase_en": "Agodiluggo's team, 8 at Shaymin's Fight Club led by Grimmsnarl and Archaludon. Sheet completed on 27 Dec with verified items, abilities and moves; team ID, points and some natures are missing.",
  "salida": [],
  "detras": [],
  "origen": "torneo",
  "evento": "Shaymin's Fight Club",
  "puesto": 8,
  "resultado": "Puesto 8 de 43 (3-2)",
- "equipo": "Grimmsnarl @ Light Clay\n\nArchaludon @ Leftovers\n\nPolitoed @ Sitrus Berry\n\nCharizard @ Charizardite Y\n\nGolisopod @ Golisopite\n\nGarchomp @ Assault Vest"
+ "equipo": "Grimmsnarl @ Light Clay\nAbility: Prankster\nCareful Nature\n- Spirit Break\n- Light Screen\n- Reflect\n- Parting Shot\n\nArchaludon @ Leftovers\nAbility: Stamina\n- Electro Shot\n- Dragon Pulse\n- Snarl\n- Protect\n\nPolitoed @ Sitrus Berry\nAbility: Drizzle\nCalm Nature\n- Weather Ball\n- Ice Beam\n- Haze\n- Protect\n\nCharizard @ Charizardite Y\nAbility: Blaze\nModest Nature\n- Heat Wave\n- Weather Ball\n- Hurricane\n- Protect\n\nGolisopod @ Golisopite\nAbility: Emergency Exit\nAdamant Nature\n- Iron Head\n- Leech Life\n- Sucker Punch\n- Protect\n\nGarchomp @ Assault Vest\nAbility: Rough Skin\nAdamant Nature\n- Stomping Tantrum\n- Dragon Claw\n- Rock Slide\n- Poison Jab"
 },
 {
  "id": "mega-abomasnow-cold-front-20261225",
@@ -14388,5 +14812,476 @@ window.EQUIPOS.unshift(
  "detras": [],
  "origen": "comunidad",
  "equipo": "Metagross\nAbility: Clear Body\n- Iron Head\n- Psychic Fangs\n- Thunder Punch\n- Protect\n\nGarchomp\nAbility: Rough Skin\n- Dragon Claw\n- Earthquake\n- Rock Slide\n- Poison Jab\n\nKingambit\nAbility: Defiant\n- Sucker Punch\n- Kowtow Cleave\n- Iron Head\n- Guillotine\n\nCharizard\nAbility: Blaze\n- Heat Wave\n- Solar Beam\n- Dragon Pulse\n- Protect\n\nSneasler\nAbility: Unburden\n- Fake Out\n- Dire Claw\n- Close Combat\n- Protect\n\nWhimsicott\nAbility: Prankster\n- Moonblast\n- Tailwind\n- Encore\n- Protect"
+}
+);
+/* Equipos del 26-27 dic 2026 (Alroy Circuit 4, Holiday Regulation y replicas): ver frase de cada uno para lo que falta. */
+window.EQUIPOS.unshift(
+{
+ "id": "maumachan-alroy-circuit-4-20261226",
+ "nombre": "Alroy Circuit 4 #2: equipo de maumachan",
+ "nombre_en": "Alroy Circuit 4 #2: maumachan team",
+ "codigo": "",
+ "autor": "maumachan",
+ "fuente": "Puesto 2 de 56 en Alroy Circuit 4",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b18d3fb13afd1a6745472c7/player/maumachan/teamlist",
+ "pais": "",
+ "fecha": "2026-12-26",
+ "regulacion": "M-D",
+ "tipo": "raro",
+ "estilos": [],
+ "dificultad": 0,
+ "frase": "Equipo de maumachan, puesto 2 en Alroy Circuit 4 con Tatsugiri y Incineroar delante en la lista. Faltan ID del juego, objetos, habilidades, naturaleza, movimientos y puntos.",
+ "frase_en": "maumachan's team, 2 at Alroy Circuit 4 led by Tatsugiri and Incineroar. Team ID, items, abilities, nature, moves and points are missing.",
+ "salida": [],
+ "detras": [],
+ "origen": "torneo",
+ "evento": "Alroy Circuit 4",
+ "puesto": 2,
+ "resultado": "Puesto 2 de 56 (8-3)",
+ "equipo": "Tatsugiri\n\nIncineroar\n\nWhimsicott\n\nFarigiraf\n\nMawile\n\nTorkoal"
+},
+{
+ "id": "zannax-alroy-circuit-4-20261226",
+ "nombre": "Alroy Circuit 4 #3: equipo de Zannax",
+ "nombre_en": "Alroy Circuit 4 #3: Zannax team",
+ "codigo": "",
+ "autor": "Zannax",
+ "fuente": "Puesto 3 de 56 en Alroy Circuit 4",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b18d3fb13afd1a6745472c7/player/zannax/teamlist",
+ "pais": "",
+ "fecha": "2026-12-26",
+ "regulacion": "M-D",
+ "tipo": "raro",
+ "estilos": [],
+ "dificultad": 0,
+ "frase": "Equipo de Zannax, puesto 3 en Alroy Circuit 4 con Gengar y Golisopod delante en la lista. Faltan ID del juego, objetos, habilidades, naturaleza, movimientos y puntos.",
+ "frase_en": "Zannax's team, 3 at Alroy Circuit 4 led by Gengar and Golisopod. Team ID, items, abilities, nature, moves and points are missing.",
+ "salida": [],
+ "detras": [],
+ "origen": "torneo",
+ "evento": "Alroy Circuit 4",
+ "puesto": 3,
+ "resultado": "Puesto 3 de 56 (9-1)",
+ "equipo": "Gengar\n\nGolisopod\n\nPolitoed\n\nIndeedee-F\n\nArchaludon\n\nBasculegion"
+},
+{
+ "id": "specter-alroy-circuit-4-20261226",
+ "nombre": "Alroy Circuit 4 #4: equipo de Specter",
+ "nombre_en": "Alroy Circuit 4 #4: Specter team",
+ "codigo": "",
+ "autor": "Specter",
+ "fuente": "Puesto 4 de 56 en Alroy Circuit 4",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b18d3fb13afd1a6745472c7/player/playtytar/teamlist",
+ "pais": "",
+ "fecha": "2026-12-26",
+ "regulacion": "M-D",
+ "tipo": "raro",
+ "estilos": [],
+ "dificultad": 0,
+ "frase": "Equipo de Specter, puesto 4 en Alroy Circuit 4 con Charizard y Venusaur delante en la lista. Faltan ID del juego, objetos, habilidades, naturaleza, movimientos y puntos.",
+ "frase_en": "Specter's team, 4 at Alroy Circuit 4 led by Charizard and Venusaur. Team ID, items, abilities, nature, moves and points are missing.",
+ "salida": [],
+ "detras": [],
+ "origen": "torneo",
+ "evento": "Alroy Circuit 4",
+ "puesto": 4,
+ "resultado": "Puesto 4 de 56 (7-3)",
+ "equipo": "Charizard\n\nVenusaur\n\nPelipper\n\nIndeedee-F\n\nGrimmsnarl\n\nSwampert"
+},
+{
+ "id": "josiah10-alroy-circuit-4-20261226",
+ "nombre": "Alroy Circuit 4 #5: equipo de Josiah10",
+ "nombre_en": "Alroy Circuit 4 #5: Josiah10 team",
+ "codigo": "",
+ "autor": "Josiah10",
+ "fuente": "Puesto 5 de 56 en Alroy Circuit 4",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b18d3fb13afd1a6745472c7/player/josiah10/teamlist",
+ "pais": "",
+ "fecha": "2026-12-26",
+ "regulacion": "M-D",
+ "tipo": "raro",
+ "estilos": [],
+ "dificultad": 0,
+ "frase": "Equipo de Josiah10, puesto 5 en Alroy Circuit 4 con Talonflame y Froslass delante en la lista. Faltan ID del juego, objetos, habilidades, naturaleza, movimientos y puntos.",
+ "frase_en": "Josiah10's team, 5 at Alroy Circuit 4 led by Talonflame and Froslass. Team ID, items, abilities, nature, moves and points are missing.",
+ "salida": [],
+ "detras": [],
+ "origen": "torneo",
+ "evento": "Alroy Circuit 4",
+ "puesto": 5,
+ "resultado": "Puesto 5 de 56 (6-3)",
+ "equipo": "Talonflame\n\nFroslass\n\nRillaboom\n\nSneasler\n\nGreninja\n\nGarchomp"
+},
+{
+ "id": "munch-alroy-circuit-4-20261226",
+ "nombre": "Alroy Circuit 4 #6: equipo de MuncH",
+ "nombre_en": "Alroy Circuit 4 #6: MuncH team",
+ "codigo": "",
+ "autor": "MuncH",
+ "fuente": "Puesto 6 de 56 en Alroy Circuit 4",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b18d3fb13afd1a6745472c7/player/munch/teamlist",
+ "pais": "",
+ "fecha": "2026-12-26",
+ "regulacion": "M-D",
+ "tipo": "raro",
+ "estilos": [],
+ "dificultad": 0,
+ "frase": "Equipo de MuncH, puesto 6 en Alroy Circuit 4 con Floette-Eternal y Espathra delante en la lista. Faltan ID del juego, objetos, habilidades, naturaleza, movimientos y puntos.",
+ "frase_en": "MuncH's team, 6 at Alroy Circuit 4 led by Floette-Eternal and Espathra. Team ID, items, abilities, nature, moves and points are missing.",
+ "salida": [],
+ "detras": [],
+ "origen": "torneo",
+ "evento": "Alroy Circuit 4",
+ "puesto": 6,
+ "resultado": "Puesto 6 de 56 (6-3)",
+ "equipo": "Floette-Eternal\n\nEspathra\n\nIncineroar\n\nRillaboom\n\nSneasler\n\nGarchomp"
+},
+{
+ "id": "aldrich-alroy-circuit-4-20261226",
+ "nombre": "Alroy Circuit 4 #12: equipo de Aldrich",
+ "nombre_en": "Alroy Circuit 4 #12: Aldrich team",
+ "codigo": "",
+ "autor": "Aldrich",
+ "fuente": "Puesto 12 de 56 en Alroy Circuit 4",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b18d3fb13afd1a6745472c7/player/aldrich/teamlist",
+ "pais": "Indonesia",
+ "fecha": "2026-12-26",
+ "regulacion": "M-D",
+ "tipo": "raro",
+ "estilos": [],
+ "dificultad": 0,
+ "frase": "Equipo de Aldrich, puesto 12 en Alroy Circuit 4 con Aerodactyl y Regidrago delante en la lista. Faltan ID del juego, objetos, habilidades, naturaleza, movimientos y puntos.",
+ "frase_en": "Aldrich's team, 12 at Alroy Circuit 4 led by Aerodactyl and Regidrago. Team ID, items, abilities, nature, moves and points are missing.",
+ "salida": [],
+ "detras": [],
+ "origen": "torneo",
+ "evento": "Alroy Circuit 4",
+ "puesto": 12,
+ "resultado": "Puesto 12 de 56 (6-2)",
+ "equipo": "Aerodactyl\n\nRegidrago\n\nRaichu\n\nSylveon\n\nKingambit\n\nFarigiraf"
+},
+{
+ "id": "alt24-alroy-circuit-4-20261226",
+ "nombre": "Alroy Circuit 4 #14: equipo de alt24",
+ "nombre_en": "Alroy Circuit 4 #14: alt24 team",
+ "codigo": "",
+ "autor": "alt24",
+ "fuente": "Puesto 14 de 56 en Alroy Circuit 4",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b18d3fb13afd1a6745472c7/player/alt24/teamlist",
+ "pais": "Indonesia",
+ "fecha": "2026-12-26",
+ "regulacion": "M-D",
+ "tipo": "raro",
+ "estilos": [],
+ "dificultad": 0,
+ "frase": "Equipo de alt24, puesto 14 en Alroy Circuit 4 con Raichu y Rillaboom delante en la lista. Faltan ID del juego, objetos, habilidades, naturaleza, movimientos y puntos.",
+ "frase_en": "alt24's team, 14 at Alroy Circuit 4 led by Raichu and Rillaboom. Team ID, items, abilities, nature, moves and points are missing.",
+ "salida": [],
+ "detras": [],
+ "origen": "torneo",
+ "evento": "Alroy Circuit 4",
+ "puesto": 14,
+ "resultado": "Puesto 14 de 56 (5-3)",
+ "equipo": "Raichu\n\nRillaboom\n\nIncineroar\n\nAnnihilape\n\nBasculegion\n\nFloette-Eternal"
+},
+{
+ "id": "avemarie-alroy-circuit-4-20261226",
+ "nombre": "Alroy Circuit 4 #16: equipo de avemarie",
+ "nombre_en": "Alroy Circuit 4 #16: avemarie team",
+ "codigo": "",
+ "autor": "avemarie",
+ "fuente": "Puesto 16 de 56 en Alroy Circuit 4",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b18d3fb13afd1a6745472c7/player/avemarie/teamlist",
+ "pais": "Indonesia",
+ "fecha": "2026-12-26",
+ "regulacion": "M-D",
+ "tipo": "raro",
+ "estilos": [],
+ "dificultad": 0,
+ "frase": "Equipo de avemarie, puesto 16 en Alroy Circuit 4 con Charizard y Garchomp delante en la lista. Faltan ID del juego, objetos, habilidades, naturaleza, movimientos y puntos.",
+ "frase_en": "avemarie's team, 16 at Alroy Circuit 4 led by Charizard and Garchomp. Team ID, items, abilities, nature, moves and points are missing.",
+ "salida": [],
+ "detras": [],
+ "origen": "torneo",
+ "evento": "Alroy Circuit 4",
+ "puesto": 16,
+ "resultado": "Puesto 16 de 56 (5-3)",
+ "equipo": "Charizard\n\nGarchomp\n\nRillaboom\n\nBasculegion\n\nGholdengo\n\nWhimsicott"
+},
+{
+ "id": "scivorite-alroy-circuit-4-20261226",
+ "nombre": "Alroy Circuit 4 #17: equipo de Scivorite",
+ "nombre_en": "Alroy Circuit 4 #17: Scivorite team",
+ "codigo": "",
+ "autor": "Scivorite",
+ "fuente": "Puesto 17 de 56 en Alroy Circuit 4",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b18d3fb13afd1a6745472c7/player/scivorite/teamlist",
+ "pais": "Indonesia",
+ "fecha": "2026-12-26",
+ "regulacion": "M-D",
+ "tipo": "raro",
+ "estilos": [],
+ "dificultad": 0,
+ "frase": "Equipo de Scivorite, puesto 17 en Alroy Circuit 4 con Latios y Whimsicott delante en la lista. Faltan ID del juego, objetos, habilidades, naturaleza, movimientos y puntos.",
+ "frase_en": "Scivorite's team, 17 at Alroy Circuit 4 led by Latios and Whimsicott. Team ID, items, abilities, nature, moves and points are missing.",
+ "salida": [],
+ "detras": [],
+ "origen": "torneo",
+ "evento": "Alroy Circuit 4",
+ "puesto": 17,
+ "resultado": "Puesto 17 de 56 (4-3)",
+ "equipo": "Latios\n\nWhimsicott\n\nSneasler\n\nFlamigo\n\nOverqwil\n\nSinistcha"
+},
+{
+ "id": "idtoru-alroy-circuit-4-20261226",
+ "nombre": "Alroy Circuit 4 #18: equipo de idtoru",
+ "nombre_en": "Alroy Circuit 4 #18: idtoru team",
+ "codigo": "",
+ "autor": "idtoru",
+ "fuente": "Puesto 18 de 56 en Alroy Circuit 4",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b18d3fb13afd1a6745472c7/player/idtoru/teamlist",
+ "pais": "Indonesia",
+ "fecha": "2026-12-26",
+ "regulacion": "M-D",
+ "tipo": "raro",
+ "estilos": [],
+ "dificultad": 0,
+ "frase": "Equipo de idtoru, puesto 18 en Alroy Circuit 4 con Golisopod y Basculegion delante en la lista. Faltan ID del juego, objetos, habilidades, naturaleza, movimientos y puntos.",
+ "frase_en": "idtoru's team, 18 at Alroy Circuit 4 led by Golisopod and Basculegion. Team ID, items, abilities, nature, moves and points are missing.",
+ "salida": [],
+ "detras": [],
+ "origen": "torneo",
+ "evento": "Alroy Circuit 4",
+ "puesto": 18,
+ "resultado": "Puesto 18 de 56 (4-3)",
+ "equipo": "Golisopod\n\nBasculegion\n\nPelipper\n\nArchaludon\n\nFarigiraf\n\nRegieleki"
+},
+{
+ "id": "ubo-holiday-regulation-tourney-20261226",
+ "nombre": "Holiday Regulation Tourney #1: equipo de Ubo",
+ "nombre_en": "Holiday Regulation Tourney #1: Ubo team",
+ "codigo": "",
+ "autor": "Ubo",
+ "fuente": "Puesto 1 de 21 en Holiday Regulation Tourney",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b051320ada8eea1c94d1967/player/ubo/teamlist",
+ "pais": "Estados Unidos",
+ "fecha": "2026-12-26",
+ "regulacion": "M-D",
+ "tipo": "raro",
+ "estilos": [],
+ "dificultad": 0,
+ "frase": "Equipo de Ubo, puesto 1 en Holiday Regulation Tourney con Floette-Eternal y Scizor delante en la lista. Faltan ID del juego, objetos, habilidades, naturaleza, movimientos y puntos.",
+ "frase_en": "Ubo's team, 1 at Holiday Regulation Tourney led by Floette-Eternal and Scizor. Team ID, items, abilities, nature, moves and points are missing.",
+ "salida": [],
+ "detras": [],
+ "origen": "torneo",
+ "evento": "Holiday Regulation Tourney",
+ "puesto": 1,
+ "resultado": "Puesto 1 de 21 (6-0)",
+ "equipo": "Floette-Eternal\n\nScizor\n\nHeatran\n\nTalonflame\n\nRillaboom\n\nBasculegion"
+},
+{
+ "id": "jaydendt-holiday-regulation-tourney-20261226",
+ "nombre": "Holiday Regulation Tourney #2: equipo de Jaydendt",
+ "nombre_en": "Holiday Regulation Tourney #2: Jaydendt team",
+ "codigo": "",
+ "autor": "Jaydendt",
+ "fuente": "Puesto 2 de 21 en Holiday Regulation Tourney",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b051320ada8eea1c94d1967/player/jaydendt/teamlist",
+ "pais": "El Salvador",
+ "fecha": "2026-12-26",
+ "regulacion": "M-D",
+ "tipo": "raro",
+ "estilos": [],
+ "dificultad": 0,
+ "frase": "Equipo de Jaydendt, puesto 2 en Holiday Regulation Tourney con Garchomp y Rillaboom delante en la lista. Faltan ID del juego, objetos, habilidades, naturaleza, movimientos y puntos.",
+ "frase_en": "Jaydendt's team, 2 at Holiday Regulation Tourney led by Garchomp and Rillaboom. Team ID, items, abilities, nature, moves and points are missing.",
+ "salida": [],
+ "detras": [],
+ "origen": "torneo",
+ "evento": "Holiday Regulation Tourney",
+ "puesto": 2,
+ "resultado": "Puesto 2 de 21 (3-3)",
+ "equipo": "Garchomp\n\nRillaboom\n\nKingambit\n\nIncineroar\n\nSinistcha\n\nHeatran"
+},
+{
+ "id": "dsquared-holiday-regulation-tourney-20261226",
+ "nombre": "Holiday Regulation Tourney #3: equipo de DSquared",
+ "nombre_en": "Holiday Regulation Tourney #3: DSquared team",
+ "codigo": "",
+ "autor": "DSquared",
+ "fuente": "Puesto 3 de 21 en Holiday Regulation Tourney",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b051320ada8eea1c94d1967/player/dsquared/teamlist",
+ "pais": "Reino Unido",
+ "fecha": "2026-12-26",
+ "regulacion": "M-D",
+ "tipo": "raro",
+ "estilos": [],
+ "dificultad": 0,
+ "frase": "Equipo de DSquared, puesto 3 en Holiday Regulation Tourney con Floette-Eternal y Delphox delante en la lista. Faltan ID del juego, objetos, habilidades, naturaleza, movimientos y puntos.",
+ "frase_en": "DSquared's team, 3 at Holiday Regulation Tourney led by Floette-Eternal and Delphox. Team ID, items, abilities, nature, moves and points are missing.",
+ "salida": [],
+ "detras": [],
+ "origen": "torneo",
+ "evento": "Holiday Regulation Tourney",
+ "puesto": 3,
+ "resultado": "Puesto 3 de 21 (3-2)",
+ "equipo": "Floette-Eternal\n\nDelphox\n\nKingambit\n\nIncineroar\n\nMaushold\n\nSinistcha"
+},
+{
+ "id": "liadtz-holiday-regulation-tourney-20261226",
+ "nombre": "Holiday Regulation Tourney #4: equipo de liadtz",
+ "nombre_en": "Holiday Regulation Tourney #4: liadtz team",
+ "codigo": "",
+ "autor": "liadtz",
+ "fuente": "Puesto 4 de 21 en Holiday Regulation Tourney",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b051320ada8eea1c94d1967/player/liadtz/teamlist",
+ "pais": "Israel",
+ "fecha": "2026-12-26",
+ "regulacion": "M-D",
+ "tipo": "raro",
+ "estilos": [],
+ "dificultad": 0,
+ "frase": "Equipo de liadtz, puesto 4 en Holiday Regulation Tourney con Rillaboom y Maushold delante en la lista. Faltan ID del juego, objetos, habilidades, naturaleza, movimientos y puntos.",
+ "frase_en": "liadtz's team, 4 at Holiday Regulation Tourney led by Rillaboom and Maushold. Team ID, items, abilities, nature, moves and points are missing.",
+ "salida": [],
+ "detras": [],
+ "origen": "torneo",
+ "evento": "Holiday Regulation Tourney",
+ "puesto": 4,
+ "resultado": "Puesto 4 de 21 (2-3)",
+ "equipo": "Rillaboom\n\nMaushold\n\nBasculegion-F\n\nScizor\n\nIncineroar\n\nPrimarina"
+},
+{
+ "id": "cessnapilot3429j-holiday-regulation-tourney-20261226",
+ "nombre": "Holiday Regulation Tourney #5: equipo de Cessnapilot3429J",
+ "nombre_en": "Holiday Regulation Tourney #5: Cessnapilot3429J team",
+ "codigo": "",
+ "autor": "Cessnapilot3429J",
+ "fuente": "Puesto 5 de 21 en Holiday Regulation Tourney",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b051320ada8eea1c94d1967/player/cessnapilot3429j/teamlist",
+ "pais": "",
+ "fecha": "2026-12-26",
+ "regulacion": "M-D",
+ "tipo": "raro",
+ "estilos": [],
+ "dificultad": 0,
+ "frase": "Equipo de Cessnapilot3429J, puesto 5 en Holiday Regulation Tourney con Floette-Eternal y Pelipper delante en la lista. Faltan ID del juego, objetos, habilidades, naturaleza, movimientos y puntos.",
+ "frase_en": "Cessnapilot3429J's team, 5 at Holiday Regulation Tourney led by Floette-Eternal and Pelipper. Team ID, items, abilities, nature, moves and points are missing.",
+ "salida": [],
+ "detras": [],
+ "origen": "torneo",
+ "evento": "Holiday Regulation Tourney",
+ "puesto": 5,
+ "resultado": "Puesto 5 de 21 (2-2)",
+ "equipo": "Floette-Eternal\n\nPelipper\n\nSinistcha\n\nBasculegion\n\nGrimmsnarl\n\nMilotic"
+},
+{
+ "id": "slim3zz-holiday-regulation-tourney-20261226",
+ "nombre": "Holiday Regulation Tourney #6: equipo de slim3zz",
+ "nombre_en": "Holiday Regulation Tourney #6: slim3zz team",
+ "codigo": "",
+ "autor": "slim3zz",
+ "fuente": "Puesto 6 de 21 en Holiday Regulation Tourney",
+ "enlace": "https://play.limitlesstcg.com/tournament/6b051320ada8eea1c94d1967/player/slim3zz/teamlist",
+ "pais": "Grecia",
+ "fecha": "2026-12-26",
+ "regulacion": "M-D",
+ "tipo": "raro",
+ "estilos": [],
+ "dificultad": 0,
+ "frase": "Equipo de slim3zz, puesto 6 en Holiday Regulation Tourney con Froslass y Meowscarada delante en la lista. Faltan ID del juego, objetos, habilidades, naturaleza, movimientos y puntos.",
+ "frase_en": "slim3zz's team, 6 at Holiday Regulation Tourney led by Froslass and Meowscarada. Team ID, items, abilities, nature, moves and points are missing.",
+ "salida": [],
+ "detras": [],
+ "origen": "torneo",
+ "evento": "Holiday Regulation Tourney",
+ "puesto": 6,
+ "resultado": "Puesto 6 de 21 (2-2)",
+ "equipo": "Froslass\n\nMeowscarada\n\nTalonflame\n\nMilotic\n\nKingambit\n\nPorygon-Z"
+},
+{
+ "id": "chompy-espacio-raro-20261226",
+ "nombre": "Espacio Raro con Mega Floette y Mega Starmie: equipo de Chompy",
+ "nombre_en": "Trick Room with Mega Floette and Mega Starmie: Chompy team",
+ "codigo": "AGURSPGKP5",
+ "autor": "Chompy",
+ "fuente": "ReplicaDex, equipo réplica dobles M-D",
+ "enlace": "https://www.replicadex.com.br/team/AGURSPGKP5",
+ "pais": "",
+ "fecha": "2026-12-26",
+ "regulacion": "M-D",
+ "tipo": "raro",
+ "estilos": [],
+ "dificultad": 0,
+ "frase": "Farigiraf pone Espacio Raro y Mega Floette y Mega Starmie se suben con Paz Mental y Corpulencia. Constan ID, objetos, habilidades y movimientos; faltan naturaleza y puntos.",
+ "frase_en": "Farigiraf sets Trick Room while Mega Floette and Mega Starmie boost with Calm Mind and Bulk Up. ID, items, abilities and moves are published; nature and points are missing.",
+ "salida": [],
+ "detras": [],
+ "origen": "comunidad",
+ "equipo": "Farigiraf @ Sitrus Berry\nAbility: Armor Tail\n- Protect\n- Psychic\n- Helping Hand\n- Trick Room\n\nKingambit @ Life Orb\nAbility: Defiant\n- Protect\n- Kowtow Cleave\n- Swords Dance\n- Sucker Punch\n\nRillaboom @ Assault Vest\nAbility: Grassy Surge\n- Fake Out\n- Grassy Glide\n- High Horsepower\n- Wood Hammer\n\nSneasler @ Focus Sash\nAbility: Poison Touch\n- Fake Out\n- Close Combat\n- Coaching\n- Poison Jab\n\nFloette-Eternal @ Floettite\nAbility: Fairy Aura\n- Protect\n- Calm Mind\n- Dazzling Gleam\n- Draining Kiss\n\nStarmie @ Starminite\nAbility: Huge Power\n- Protect\n- Liquidation\n- Bulk Up\n- Ice Spinner"
+},
+{
+ "id": "dezkoz-mega-tatsugiri-20261226",
+ "nombre": "Mega Tatsugiri capitán: equipo de Dezkoz",
+ "nombre_en": "Captain Mega Tatsugiri: Dezkoz team",
+ "codigo": "9SUAMF7G30",
+ "autor": "Dezkoz",
+ "fuente": "ReplicaDex, equipo réplica dobles M-D",
+ "enlace": "https://www.replicadex.com.br/team/9SUAMF7G30",
+ "pais": "",
+ "fecha": "2026-12-26",
+ "regulacion": "M-D",
+ "tipo": "raro",
+ "estilos": [],
+ "dificultad": 0,
+ "frase": "Mega Tatsugiri con Mega Raichu Y, Mimikyu y el núcleo Rillaboom, Incineroar y Sneasler. Consta el ID para copiar; faltan objetos, habilidades, naturaleza, movimientos y puntos.",
+ "frase_en": "Mega Tatsugiri with Mega Raichu Y, Mimikyu and the Rillaboom, Incineroar and Sneasler core. The copy ID is published; items, abilities, nature, moves and points are missing.",
+ "salida": [],
+ "detras": [],
+ "origen": "comunidad",
+ "equipo": "Tatsugiri\n\nIncineroar\n\nRillaboom\n\nRaichu\n\nSneasler\n\nMimikyu"
+},
+{
+ "id": "teppen11-nieve-20261226",
+ "nombre": "Nieve con Regice y Mega Froslass, 1801 en ladder: equipo de teppen11",
+ "nombre_en": "Snow with Regice and Mega Froslass, 1801 on ladder: teppen11 team",
+ "codigo": "",
+ "autor": "teppen11",
+ "fuente": "poch.ms, ladder dobles M-D 1801",
+ "enlace": "https://poch.ms/en/team/2136819854611263976",
+ "pais": "",
+ "fecha": "2026-12-26",
+ "regulacion": "M-D",
+ "tipo": "raro",
+ "estilos": [],
+ "dificultad": 0,
+ "frase": "Nieve con Mega Froslass, Regice y Armarouge pegando en campo psíquico de Indeedee. Constan habilidades y movimientos; faltan ID, objetos, naturaleza y puntos.",
+ "frase_en": "Snow with Mega Froslass, Regice and Armarouge hitting in Indeedee's Psychic Terrain. Abilities and moves are published; team ID, items, nature and points are missing.",
+ "salida": [],
+ "detras": [],
+ "origen": "comunidad",
+ "equipo": "Froslass\nAbility: Cursed Body\n- Blizzard\n- Shadow Ball\n- Aurora Veil\n- Protect\n\nArmarouge\nAbility: Weak Armor\n- Expanding Force\n- Armor Cannon\n- Wide Guard\n- Protect\n\nSneasler\nAbility: Unburden\n- Fake Out\n- Close Combat\n- Dire Claw\n- Protect\n\nBasculegion\nAbility: Adaptability\n- Last Respects\n- Wave Crash\n- Aqua Jet\n- Flip Turn\n\nRegice\nAbility: Ice Body\n- Blizzard\n- Thunderbolt\n- Focus Blast\n- Protect\n\nIndeedee\nAbility: Psychic Surge\n- Expanding Force\n- Mystical Fire\n- Dazzling Gleam\n- Trick"
+},
+{
+ "id": "rafitox22-tipos-20261227",
+ "nombre": "Emolga y Mega Abomasnow de torneo de tipos: equipo de Rafitox22",
+ "nombre_en": "Emolga and Mega Abomasnow type-tournament team: Rafitox22 team",
+ "codigo": "",
+ "autor": "Rafitox22",
+ "fuente": "OP.GG, equipo réplica dobles M-D",
+ "enlace": "https://op.gg/pokemon-champions/replica-teams/4832",
+ "pais": "",
+ "fecha": "2026-12-27",
+ "regulacion": "M-D",
+ "tipo": "raro",
+ "estilos": [],
+ "dificultad": 0,
+ "frase": "Equipo raro para torneo de tipos Hada, Acero y Eléctrico: Emolga, Toxtricity y Mega Abomasnow. Constan objetos, naturalezas y puntos; faltan ID, habilidades y movimientos.",
+ "frase_en": "Quirky team for a Fairy, Steel and Electric type tournament: Emolga, Toxtricity and Mega Abomasnow. Items, natures and points are published; team ID, abilities and moves are missing.",
+ "salida": [],
+ "detras": [],
+ "origen": "comunidad",
+ "equipo": "Emolga @ Yache Berry\nEVs: 32 HP / 2 Def / 32 Spe\nJolly Nature\n\nToxtricity @ Air Balloon\nEVs: 12 HP / 32 SpA / 22 Spe\nModest Nature\n\nBaxcalibur @ Expert Belt\nEVs: 2 HP / 32 Atk / 32 Spe\nJolly Nature\n\nAbomasnow @ Focus Sash\nEVs: 24 HP / 32 SpA / 10 Spe\nModest Nature\n\nMimikyu @ Babiri Berry\nEVs: 29 HP / 9 Atk / 28 Def\nAdamant Nature\n\nPrimarina @ Wacan Berry\nEVs: 9 HP / 15 Def / 32 SpA / 10 Spe\nModest Nature"
 }
 );

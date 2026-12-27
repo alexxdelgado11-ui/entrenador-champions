@@ -1,0 +1,44 @@
+{
+  "fecha": "2026-12-27",
+  "publicaciones": [
+    {
+      "hora": "19:08",
+      "autor": "",
+      "resumen": "Nuevas copas de dobles, los podios de Outlanders y Ao Làng y el equipo de tres Regis con código de réplica. Actualizada la exhibición SAVOGE y el cierre del Desafío Global III.",
+      "cambios": {
+        "torneos": 9,
+        "agenda": 5,
+        "resultados": 3,
+        "videos": 17,
+        "canales": 16,
+        "noticias": 1,
+        "equipos": 7,
+        "ids": 1
+      }
+    },
+    {
+      "hora": "13:53",
+      "autor": "",
+      "resumen": "Los más usados de hoy: Rillaboom 54,5 % y Sneasler 53,0 %. 20 equipos nuevos y 11 completados, 5 torneos de España en enero y la final ESM de Madrid con LenVGC campeón.",
+      "cambios": {
+        "equipos": 20,
+        "hojas": 11,
+        "torneos": 5,
+        "uso": 1
+      }
+    },
+    {
+      "hora": "09:51",
+      "autor": "",
+      "resumen": "Ya puedes copiar los equipos de SBBerni y consultar los resultados de Limitless.",
+      "cambios": {
+        "equipos": 132,
+        "ids": 15,
+        "videos": 41,
+        "canales": 19,
+        "torneos": 22,
+        "resultados": 21
+      }
+    }
+  ]
+}
