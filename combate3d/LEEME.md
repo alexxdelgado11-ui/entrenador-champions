@@ -45,8 +45,12 @@ Reglas:
 - Mientras carga el campo elegido se ve su portada (`ponerCarga3`) y el combate espera a que acabe el vuelo de entrada (`lista3`). Prueba: `DIRECTO=1 VISTA=revolution node combates/navegador-3d.mjs pc`.
 - Con el móvil en horizontal los dos juegos van a pantalla completa (clases `ar-grande` y `ar-tumbado`) con los mandos mínimos de `tumbado.css`: una fila abajo, placas pequeñas y lo que pasa en un subtítulo. Probar con `TUMBADO=740x320` (alto real con la barra del navegador).
 - **Cámara de Gran Coliseo a distancia** (`lanza` en pc.js): se alternan un plano por encima del hombro de quien ataca y otro de frente desde el lado del rival (`reves`). Con dos objetivos, en los de estado y en los que caen del cielo, siempre desde el hombro.
+- **Cambios de plano** (pc.js): si el plano nuevo está cerca y mira parecido, la cámara va con un muelle sin rebote (`lleva` en escena3d.js); si no, corta y se asienta. El general espera un instante tras el golpe (`pausa`) para no colarse entre dos ataques. `m.corta` pone la cámara de golpe.
+- **Bordes**: `antialias` siempre, `alphaToCoverage` en todo lo recortado y, en Gran Coliseo, una pasada final que alisa (`alisa` en pc-luz.js). Subir las muestras a 4 en calidad media tira la fluidez del PC.
+- **Vallas y pantalla gigante**: anuncian `WEB` (pc.js).
 - **Movimientos de estado**: cada familia tiene su dibujo en `apoyo()` de firmas.js (corazones, notas, Z, ojos, telaraña, luces que se cruzan…). Confuso, enamorado, dormido y con Drenadoras se ve mientras dura (`MAREA` y `CHISPA` en puente.js).
 - **Daño estimado** en los botones: `quitaria` en combates-ui.js, con la calculadora de la página (`editorCombates.dano` en app.js). Del rival usa lo que se ve y su reparto más común, por eso lleva «≈».
+- Mega-Gyarados: malla de Z-A con los huesos recolocados y bigotes propios; no sale de `modelos.mjs`, así que no rehacerlo con él. Gyarados lleva la espina entera puesta a mano en posturas.js.
 - Morpeko: el modelo de la fuente era el voraz (`Morpeko-Hangry`); el normal se repintó y se le puso cara nueva.
 - Al pegar no sale ningún número encima del Pokémon (lo pidió Alex): se ve en la barra y se lee en el texto. Al debilitarse no llega al suelo: el rayo de la Ball se lo lleva a media caída.
 

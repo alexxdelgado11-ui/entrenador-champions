@@ -11,9 +11,9 @@ export const suave = (k) => k * k * (3 - 2 * k)
 const entra2 = (k) => k * k, sale2 = (k) => 1 - (1 - k) * (1 - k)
 
 export const CALIDADES = {
-  alta: { px: 2, sombra: 1024, borde: true, partes: 1, adorno: 1 },
-  media: { px: 1.5, sombra: 512, borde: true, partes: 0.7, adorno: 0.6 },
-  baja: { px: 1, sombra: 0, borde: false, partes: 0.4, adorno: 0.3 },
+  alta: { px: 2, sombra: 2048, borde: true, partes: 1, adorno: 1 },
+  media: { px: 2, sombra: 1024, borde: true, partes: 0.7, adorno: 0.6 },
+  baja: { px: 1.5, sombra: 0, borde: false, partes: 0.4, adorno: 0.3 },
 }
 
 // ---- Pokémon ----
@@ -36,7 +36,7 @@ function puntas(mallas, T) {
   const v = new T.Vector3(), c = new T.Vector3(), L = []
   for (const o of mallas) {
     const P = o.geometry.attributes.position, S = o.geometry.attributes.skinIndex, W = o.geometry.attributes.skinWeight, H = new Map(); if (!S) continue
-    for (let i = 0; i < P.count; i++) { let h = 0, w = -1; for (let k = 0; k < 4; k++) if (W.getComponent(i, k) > w) { w = W.getComponent(i, k); h = S.getComponent(i, k) } v.fromBufferAttribute(P, i); const e = H.get(h) || H.set(h, { n: 0, c: [0, 0, 0], y0: [9e9, 0], y1: [-9e9, 0], z0: [9e9, 0], z1: [-9e9, 0], x0: [9e9, 0], x1: [-9e9, 0], a0: [9e9, 0], a1: [-9e9, 0], b0: [9e9, 0], b1: [-9e9, 0] }).get(h); e.n++; for (const [k, x] of [['y', v.y], ['z', v.z], ['x', v.x], ['a', v.y + v.z], ['b', v.y - v.z]]) { if (x < e[k + 0][0]) e[k + 0] = [x, i]; if (x > e[k + 1][0]) e[k + 1] = [x, i] } }
+    const fuera = o.geometry.userData.sueltos /* bigotes y mechones: que rocen el suelo no levanta el cuerpo */; for (let i = 0; i < P.count; i++) { if (fuera?.has(i)) continue; let h = 0, w = -1; for (let k = 0; k < 4; k++) if (W.getComponent(i, k) > w) { w = W.getComponent(i, k); h = S.getComponent(i, k) } v.fromBufferAttribute(P, i); const e = H.get(h) || H.set(h, { n: 0, c: [0, 0, 0], y0: [9e9, 0], y1: [-9e9, 0], z0: [9e9, 0], z1: [-9e9, 0], x0: [9e9, 0], x1: [-9e9, 0], a0: [9e9, 0], a1: [-9e9, 0], b0: [9e9, 0], b1: [-9e9, 0] }).get(h); e.n++; for (const [k, x] of [['y', v.y], ['z', v.z], ['x', v.x], ['a', v.y + v.z], ['b', v.y - v.z]]) { if (x < e[k + 0][0]) e[k + 0] = [x, i]; if (x > e[k + 1][0]) e[k + 1] = [x, i] } }
     for (const e of H.values()) for (const k of new Set([e.y0[1], e.y1[1], e.z0[1], e.z1[1], e.x0[1], e.x1[1], e.a0[1], e.a1[1], e.b0[1], e.b1[1]])) L.push([o, k])
   }
   return L
@@ -55,7 +55,7 @@ export class Pokemon {
     this.talla = this.talla0 = enCampo(this.f.alto || 1.5, m.medida)
     this.flota = this.post?.flota ?? this.f.flota ?? 0; this.alto = this.talla * (this.f.largo ? 0.6 : 1)
     this.masa = lim((this.f.alto || 1.5) / 1.5, 0.6, 2.2) // los grandes se mueven y rebotan más despacio
-    this.gesto = 'quieto'; this.rapidez = 9; this.corre = 0; this.fis = { x: 0, vx: 0, z: 0, vz: 0, s: 0, vs: 0 }; this.muelles = {}; this.vel = new T.Vector3(); this.donde = null; this.fase = al(0, 9); this.brillo = 0; this.tinte = new T.Color(1, 1, 1); this.mats = []; this.huesos = {}; this.actual = {}
+    this.modera = m.moderan?.[this.mon] ?? 1; this.gesto = 'quieto'; this.rapidez = 9; this.corre = 0; this.fis = { x: 0, vx: 0, z: 0, vz: 0, s: 0, vs: 0 }; this.muelles = {}; this.vel = new T.Vector3(); this.donde = null; this.fase = al(0, 9); this.brillo = 0; this.tinte = new T.Color(1, 1, 1); this.mats = []; this.huesos = {}; this.actual = {}
     const p = m.puestos[pos]; this.casa = new T.Vector3(p[0], 0, p[1]); this.mira = p[2]
     this.grupo.position.copy(this.casa); this.grupo.rotation.y = this.mira
     // Sombra sencilla de contacto: la única que hay en calidad baja.
@@ -81,7 +81,7 @@ export class Pokemon {
     for (const o of mallas) {
       const v = o.material, fuego = v.name === 'fuego', claro = v.name === 'claro'
       // Mismo material para todos, venga de donde venga el modelo: así parecen del mismo juego.
-      const n = fuego ? this.m.matFuego() : claro ? new T.MeshLambertMaterial({ map: v.map, color: v.color, transparent: true, opacity: 0.34, depthWrite: false, side: 0 }) : this.m.piel ? this.m.piel(v, f.figura || !!f.vistas) : new T.MeshToonMaterial({ map: v.map, color: v.color, gradientMap: this.m.tex.tonos, side: v.side, alphaTest: v.alphaTest })
+      const n = fuego ? this.m.matFuego() : claro ? new T.MeshLambertMaterial({ map: v.map, color: v.color, transparent: true, opacity: 0.34, depthWrite: false, side: 0 }) : this.m.piel ? this.m.piel(v, f.figura || !!f.vistas) : new T.MeshToonMaterial({ map: v.map, color: v.color, gradientMap: this.m.tex.tonos, side: v.side, alphaTest: v.alphaTest, alphaToCoverage: v.alphaTest > 0 })
       if (v.map) { v.map.anisotropy = 4 }
       if (claro && this.post?.claro) n.opacity = this.post.claro
       const suyo = this.raro && this.post?.brillante?.[mallas.indexOf(o)]; if (Array.isArray(suyo)) { n.color.r *= suyo[0]; n.color.g *= suyo[1]; n.color.b *= suyo[2] } else if (suyo) { n.color.set(suyo); n.map = null } // piezas de color liso: su variocolor no va en la textura
@@ -109,7 +109,7 @@ export class Pokemon {
     if (p.dobla) for (const o of mallas) {
       const Q = o.geometry.attributes.position, I = o.geometry.attributes.skinIndex, W = o.geometry.attributes.skinWeight, L = []; if (o.geometry.userData.doblada || !I) continue; o.geometry.userData.doblada = true
       const V = new Float32Array(Q.count * 3), [hueso, de, baja, atras, junta] = p.dobla; let X = 0; for (let i = 0; i < Q.count; i++) { V.set([Q.getX(i), Q.getY(i), Q.getZ(i)], i * 3); let h = 0, w = -1; for (let q = 0; q < 4; q++) if (W.getComponent(i, q) > w) { w = W.getComponent(i, q); h = I.getComponent(i, q) } if (o.skeleton.bones[h].name === 'ec_' + hueso) { L.push(i); X = Math.max(X, Math.abs(V[i * 3])) } }
-      for (const i of L) { const x = V[i * 3], k = (Math.abs(x) / X - de) / (1 - de); if (k > 0) { V[i * 3] = x * (1 - junta * k); V[i * 3 + 1] -= baja * X * k * k; V[i * 3 + 2] -= atras * X * k } } o.geometry.setAttribute('position', new T.BufferAttribute(V, 3))
+      for (const i of L) { const x = V[i * 3], k = (Math.abs(x) / X - de) / (1 - de); if (k > 0) { (o.geometry.userData.sueltos ||= new Set()).add(i); V[i * 3] = x * (1 - junta * k); V[i * 3 + 1] -= baja * X * k * k; V[i * 3 + 2] -= atras * X * k } } o.geometry.setAttribute('position', new T.BufferAttribute(V, 3))
     }
     if (p.recoge) { // recoge: [malla, x, y]: lo que sobresale a los lados por encima de esa altura se mete dentro
       const [i, mx, my] = p.recoge, g = mallas[i]?.geometry, Q = g?.attributes.position; if (Q && !g.userData.recogida) { g.userData.recogida = true; const V = new Float32Array(Q.count * 3); for (let v = 0; v < Q.count; v++) V.set(Math.abs(Q.getX(v)) > mx && Q.getY(v) > my ? [0, my, 0] : [Q.getX(v), Q.getY(v), Q.getZ(v)], v * 3); g.setAttribute('position', new T.BufferAttribute(V, 3)) }
@@ -217,6 +217,7 @@ float mA=(1.-uMez)*smoothstep(.3,.6,pA.a)+.0001,mB=uMez*smoothstep(.3,.6,pB.a);f
     for (const b in this.huesos) {
       const a = (this.actual[b] ||= [0, 0, 0, 0, 0, 0]), o = g[b] || CERO, i = idle[b] || CERO, brazo = this.brazos?.includes(b), x = this.extra?.[b] || CERO, m = brazo ? this.muelles[b]?.map((v) => v * 0.3) : this.muelles[b], pata = q4 && /^(ante)?brazo|^muslo/.test(b), ala = alas && /brazo/.test(b), kx = pata ? 0.55 : ala ? 0.15 : q4 && b === 'torso' ? 0.6 : 1, kz = pata ? 0.2 : 1
       const O = [o[0] * kx, ala ? 0 : o[1], o[2] * kz], P = this.post?.huesos?.[b] || CERO, D = this.post?.ondea?.[b] /* cintas y bigotes: [eje, cuánto, desfase] */
+      const fz = this.modera; if (fz < 1) { O[0] *= fz; O[1] *= fz; O[2] *= fz }
       for (let e = 0; e < 3; e++) { for (let j = 0; j < n; j++) { a[e + 3] += (w * w * (O[e] - a[e]) - 1.3 * w * a[e + 3]) * h; a[e] += a[e + 3] * h } }
       const tela = f2 && !brazo && b[0] === 'm' && b[1] < 'a', y = !propia && b[0] === 'm' && b[1] < 'a' ? 0.05 * Math.sin(vive * 1.9 + b.charCodeAt(1) * 1.7) * vivo * (brazo ? 0.6 : 1) : 0
       this.huesos[b].rotation.set(P[0] + x[0] + a[0] + i[0] * vivo + (m ? m[0] : 0) + y - (b === 'cabeza' && this.pos[0] === 'r' && this.f.num !== 303 ? (this.m.alzaCara || 0) * vivo : 0), P[1] + x[1] + a[1] + i[1] * vivo + (m ? m[1] : 0) + (tela ? y * 3 : 0), P[2] + x[2] + a[2] + i[2] * vivo + (m ? m[2] : 0) + y)
@@ -232,8 +233,9 @@ float mA=(1.-uMez)*smoothstep(.3,.6,pA.a)+.0001,mB=uMez*smoothstep(.3,.6,pB.a);f
     // Nadie atraviesa el suelo: si alguna punta quedó por debajo, sube lo justo. Al caer debilitado se nota más el peso, así que se le deja hundirse un poco.
     if (this.pisa && this.dibujo && !this.oculto) {
       // En reposo basta con mirarlo una vez de cada tres.
-      const v = (this.m.vPisa ||= new this.m.T.Vector3()); let y = 9; if (this.gesto !== 'quieto' || (this.turnoPisa = ((this.turnoPisa || 0) + 1) % 3) === 1) for (const [o, i] of this.pisa) { const h = o.getVertexPosition(i, v).applyMatrix4(o.matrixWorld).y; if (h < y) y = h }
-      if (y < 9 && Math.abs(y) < 9) { const falta = this.alza - y + (this.gesto === 'vencido' ? -0.03 : 0.01), va = Math.max(0, Math.min(this.talla, falta)); this.alza += (va - this.alza) * Math.min(1, dt / (va > this.alza ? 18 : 260)) }
+      const v = (this.m.vPisa ||= new this.m.T.Vector3()); let y = 9; if (this.gesto !== 'quieto' || (this.turnoPisa = ((this.turnoPisa || 0) + 1) % 3) === 1) { this.dibujo.position.x = this.dibujo.position.z = 0; this.grupo.updateMatrixWorld(true) /* con la postura de ahora, no la del cuadro anterior: si no, en los gestos rápidos llegaba tarde */; for (const [o, i] of this.pisa) { const h = o.getVertexPosition(i, v).applyMatrix4(o.matrixWorld).y; if (h < y) y = h } }
+      if (y < 9 && Math.abs(y) < 9) { const falta = -y + (this.gesto === 'vencido' ? -0.03 : 0.01); if (this.alzaQ != null && !/^(quieto|vencido|caido)$/.test(this.gesto) && falta > this.alzaQ + this.talla * 0.2) this.modera = (this.m.moderan ||= {})[this.mon] = Math.max(0.3, this.modera - dt / 400) // el gesto lo clava en el suelo: lo hace más corto, y se acuerda
+        const va = Math.max(0, Math.min(this.talla, falta, this.gesto === 'vencido' || this.alzaQ == null ? 9 : this.alzaQ + this.talla * 0.3 /* una punta que baja (un bigote, un ala) no lanza el cuerpo entero hacia arriba */)); if (this.gesto === 'quieto') this.alzaQ = va; this.alza += (va - this.alza) * Math.min(1, dt / (va > this.alza ? 12 : 260)) }
       // Siempre hacia el cielo, también con el cuerpo tumbado.
       v.set(0, this.alza / Math.max(0.2, this.cuerpo.scale.y), 0).applyQuaternion((this.m.qPisa ||= new this.m.T.Quaternion()).copy(this.cuerpo.quaternion).invert()); this.dibujo.position.x = v.x; this.dibujo.position.z = v.z; this.dibujo.position.y += v.y
     }
@@ -256,7 +258,7 @@ float mA=(1.-uMez)*smoothstep(.3,.6,pA.a)+.0001,mB=uMez*smoothstep(.3,.6,pB.a);f
 export class Mundo {
   constructor({ T, lienzo, reloj, calidad, fichas, modelo, persona, imagen, puestos, oscuro, quieto }) {
     Object.assign(this, { T, reloj, fichas, modelo, persona, pideImagen: imagen, puestos, oscuro, quieto, actores: {}, q: CALIDADES[calidad], calidad, adornos: [], ondas: [] })
-    this.pinta = new T.WebGLRenderer({ canvas: lienzo, antialias: calidad !== 'baja', powerPreference: 'high-performance' }); this.pinta.debug.checkShaderErrors = !!globalThis.PRUEBA3D // preguntarlo obliga a esperar a la gráfica
+    this.pinta = new T.WebGLRenderer({ canvas: lienzo, antialias: true /* sin esto los bordes salen en sierra; a la gráfica casi no le cuesta */, powerPreference: 'high-performance' }); this.pinta.debug.checkShaderErrors = !!globalThis.PRUEBA3D // preguntarlo obliga a esperar a la gráfica
     this.pinta.shadowMap.enabled = !!this.q.sombra; this.pinta.shadowMap.type = T.PCFShadowMap
     this.escena = new T.Scene(); this.camara = new T.PerspectiveCamera(40, 1, 0.1, 260)
     const tonos = new T.DataTexture(new Uint8Array([123, 194, 248, 255]), 4, 1, T.RedFormat); tonos.minFilter = tonos.magFilter = T.LinearFilter; tonos.needsUpdate = true
@@ -292,13 +294,18 @@ export class Mundo {
     this.adornos.forEach((f) => f(dt, this.reloj.ahora / 1000))
     this.mueveCamara(dt, this.reloj.ahora / 1000)
     this.camara.position.copy(this.ojo)
-    if (this.temblor > 0.002 && !this.quieto && !this.calma) { const e = this.temblor; this.camara.position.x += al(-e, e); this.camara.position.y += al(-e, e); this.temblor *= Math.exp(-dt / 110) }
+    if (this.temblor > 0.002 && !this.quieto && !this.calma) { const e = this.temblor; const s = this.reloj.ahora / 1000; this.camara.position.x += e * (0.7 * Math.sin(s * 71) + 0.4 * Math.sin(s * 113 + 1.3)); this.camara.position.y += e * (0.7 * Math.sin(s * 83 + 0.7) + 0.4 * Math.sin(s * 127)) /* sacudida con peso, no ruido */; this.temblor *= Math.exp(-dt / 110) }
     this.camara.lookAt(this.blanco)
     this.antesDePintar?.()
     if (this.dibuja) this.dibuja(); else this.pinta.render(this.escena, this.camara)
   }
   // Lleva la cámara hacia un sitio sin saltos. rapidez alta = más pegada.
-  lleva(dt, ojo, blanco, rapidez) { const k = 1 - Math.exp((-dt / 1000) * rapidez); this.ojo.lerp(ojo, k); this.blanco.lerp(blanco, k) }
+  // Como una cámara de verdad: arranca y frena con peso (muelle sin rebote) en vez de salir disparada.
+  lleva(dt, ojo, blanco, rapidez) {
+    const w = rapidez * 2.1, h = Math.min(dt, 60) / 1000, x = w * h, e = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x), V = (this.velCam ||= [new this.T.Vector3(), new this.T.Vector3()])
+    for (const [p, d, v] of [[this.ojo, ojo, V[0]], [this.blanco, blanco, V[1]]]) for (const k of ['x', 'y', 'z']) { const c = p[k] - d[k], q = (v[k] + w * c) * h; v[k] = (v[k] - w * q) * e; p[k] = d[k] + (c + q) * e }
+  }
+  corta(ojo, blanco) { this.ojo.copy(ojo); this.blanco.copy(blanco); this.velCam?.forEach((v) => v.set(0, 0, 0)) }
 
   onda(p, color, r = 1.6, ms = 420, tumbada = false) {
     if (this.ondaSuave && !tumbada) return

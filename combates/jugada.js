@@ -144,7 +144,7 @@ const Jugada=(()=>{
   // Que no cambie de idea por un 1 % de vida leído distinto
   // El mejor cambio por cada uno de la reserva, para cuando se abre la lista de Pokémon
   const cambios=C.reserva.flatMap(r=>{const o=todas.find(o=>o.j.some(([,x])=>x.q==='c'&&x.r===r));return o?[{r,u:o.j.find(([,x])=>x.r===r&&x.q==='c')[0],v:o.v}]:[]}).sort((a,b)=>b.v-a.v);
-  let b=fin[0];if(previa){const p=fin.find(o=>clave(o.j)===previa);if(p&&b.v-p.v<.04)b=p}
+  let b=fin[0];if(!b)return null/* ninguna pareja de órdenes posible */;if(previa){const p=fin.find(o=>clave(o.j)===previa);if(p&&b.v-p.v<.04)b=p}
   const otra=fin.find(o=>o!==b&&o.j.some(([,x],i)=>{const y=b.j[i][1];return x.q!==y.q||x.k!==y.k||x.r!==y.r||x.ts?.join()!==y.ts?.join()}));
   // Quién me puede debilitar si no hago nada raro: el golpe rival más probable que lo consigue
   const peligro=C.lados[0].map(a=>{let m=null;for(const l of suyas)for(const [r,x,p] of l){if(x.q!=='a'||!x.ts.includes(a))continue;const g=T(r,a,x.k);if(!g)continue;const pk=g.r.filter(d=>d>=C.u[a].ps).length/g.r.length*precision(C,x.k);if(pk>.3&&(!m||pk*p>m.n))m={a,r,k:x.k,pk,n:pk*p}}return m}).filter(Boolean);

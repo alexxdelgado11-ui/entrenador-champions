@@ -158,6 +158,7 @@ export async function crear(op) {
   const sinCine = () => esc?.classList.remove('ar-cine', 'ar-pega')
 
   return {
+    camara: () => m && { ojo: m.ojo, blanco: m.blanco, abre: m.camara.fov }, // para las pruebas
     PC, modelos, prepara,
     // Con qué juego se está viendo y cuáles están ya descargados.
     estilo: () => estilo, lista: (e) => !!campos[e],

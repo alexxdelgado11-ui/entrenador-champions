@@ -19,6 +19,11 @@ export const POSTURAS = {
   Ninetales: { huesos: Object.fromEntries(['m4', 'm5', 'm6', 'm7', 'm8', 'm9', 'x1', 'x2'].map((h) => [h, [0.5, 0, 0]])), baja: 0.14 }, // las colas bajaban más que las patas
   'Stunfisk-Galar': { huesos: { pelvis: [0.32, 0, 0] } },
   'Froslass-Mega': { flota: 0 }, 'Tatsugiri-Curly-Mega': { flota: 0 }, 'Tatsugiri-Droopy-Mega': { flota: 0 }, 'Tatsugiri-Stretchy-Mega': { flota: 0 }, // su base va apoyada
+  // Su animación le arrugaba las manos: se quedan abiertas, como en su dibujo, y se mecen solas.
+  // Gyarados y su Mega venían enroscados, con la cola por delante. El cuerpo sube recto y la cola va hacia atrás, en S y ondeando.
+  Gyarados: { caja: [0.5, 1.2, 1.1], baja: 0.12, sin: ['torso', 'pecho', 'x2', 'x4', 'x1', 'cola1', 'cola2', 'cola3', 'm1', 'x3', 'm2', 'x7', 'cabeza'], huesos: {torso: [-0.29, -1.29, 0], pecho: [-0.7, 0.61, 0.77], x2: [0.21, 0.7, -0.09], x4: [-0.23, 0.35, -0.07], x1: [3.05, -1.31, -3.08], cola1: [-0.16, -0.57, -0.25], cola2: [-0.15, -0.55, -0.19], cola3: [0, -0.23, 0.06], m1: [-0.03, 0.06, 0.09], x3: [0.21, -0.07, -0.04], m2: [0.06, -0.46, -0.05], x7: [0.11, -1, -0.01], cabeza: [0.99, 0.01, 0.5]}, ondea: { cola1: [1, 0.050, 0.00], cola2: [1, 0.059, -0.75], cola3: [1, 0.068, -1.50], m1: [1, 0.077, -2.25], x3: [1, 0.086, -3.00], m2: [1, 0.095, -3.75], x7: [1, 0.104, -4.50] } },
+  'Gyarados-Mega': { huesos: { pecho: [0.12, 0, 0], cabeza: [0.05, 0, 0], cola1: [-0.3, 0.12, 0], cola2: [-0.32, 0.2, 0], cola3: [-0.05, 0.1, 0], m1: [0.45, -0.25, 0], m2: [0.5, -0.4, 0] }, ondea: { cola1: [1, 0.05, 0], cola2: [1, 0.07, -0.8], cola3: [1, 0.09, -1.6], m1: [1, 0.12, -2.4], m2: [1, 0.16, -3.2], m5: [0, 0.1, 0.6], m6: [0, 0.1, 1.5] } },
+  Cofagrigus: { sin: Array.from({ length: 44 }, (_, i) => 'x' + (i + 9)), huesos: { x23: [0, 0, 1.6], x24: [0, 0, -1.6] }, ondea: { x13: [2, 0.12, 0], x14: [2, 0.12, 1.4], x15: [2, 0.1, 2.6], x16: [2, 0.1, 3.9], x25: [2, 0.12, 0.8], x26: [2, 0.12, 2.2], x27: [1, 0.12, 3.1], x28: [1, 0.12, 4.4] } },
   Regieleki: { sinLinea: true },
   'Toxtricity-Low-Key': { huesos: { brazoI: [0.05, 0, -0.42], brazoD: [0.05, 0, 0.42], antebrazoI: [-0.35, 0, 0], antebrazoD: [-0.35, 0, 0] } },
   Pangoro: { huesos: { brazoI: [-0.75, 0, -0.7], antebrazoI: [-1.45, 0, 0], brazoD: [-0.4, 0, 0.75], antebrazoD: [-1.25, 0, 0] } },
@@ -27,7 +32,6 @@ export const POSTURAS = {
   Mawile: { huesos: { m6: [0, 0, -0.55], m5: [0, 0, 0.55] }, ondea: { m6: [2, 0.05, 0], m5: [2, 0.05, 1] } },
   'Mawile-Mega': { huesos: { m7: [0, 0, -0.6], m8: [0, 0, 0.6] }, ondea: { m7: [2, 0.06, 0], m8: [2, 0.06, 1] } },
   Klefki: { encoge: ['m5', 'm6'] }, // dos barras sueltas que en su dibujo no se ven
-  'Gyarados-Mega': { dobla: ['cabeza', 0.34, 0.22, 0.75, 0.5] },
   'Typhlosion-Hisui': { encoge: ['m5'] }, 'Slowking-Galar': { encoge: ['m2', 'm3'] }, // un trozo suelto bajo los pies
   Pawmot: { cuelga: { cabeza: ['mandibula', 'x10', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6'] }, sinLinea: true }, // la boca, el pelo y las orejas iban sueltos de la cabeza, y el contorno se le metía en la boca
   'Lycanroc-Dusk': { nitida: true }, // su textura es una paleta: un punto por cara

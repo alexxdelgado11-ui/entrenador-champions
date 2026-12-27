@@ -19,7 +19,7 @@ if(cerca>0.){float hh=(r3(gp)+.5*r3(gp*2.1))*.0006*cerca;vec3 sx=dFdx(-vViewPosi
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 float bo=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.1);totalEmissiveRadiance+=uRim*bo*(.34+.84*clamp(normal.y+.4,0.,1.))*(diffuseColor.rgb*.75+.12);`)
   }
-  return (v, dibujo) => { const n = new T.MeshStandardMaterial({ map: v.map, color: v.color, roughness: dibujo ? 0.95 : 0.71, metalness: 0, side: v.side, alphaTest: v.alphaTest }); n.onBeforeCompile = dibujo ? deDibujo : arregla; n.customProgramCacheKey = () => (dibujo ? 'dibujo' : 'piel'); return n }
+  return (v, dibujo) => { const n = new T.MeshStandardMaterial({ map: v.map, color: v.color, roughness: dibujo ? 0.95 : 0.71, metalness: 0, side: v.side, alphaTest: v.alphaTest, alphaToCoverage: v.alphaTest > 0 }); n.onBeforeCompile = dibujo ? deDibujo : arregla; n.customProgramCacheKey = () => (dibujo ? 'dibujo' : 'piel'); return n }
 }
 
 // ---- Reflejo: se dibuja la escena desde el otro lado del suelo y se mezcla con él ----
@@ -49,18 +49,25 @@ float co=clamp(normalize(cameraPosition-vW).y,0.,1.);outgoingLight+=re*(uB+uF*po
 
 // ---- Acabado: resplandor de lo que brilla, contraste de cámara y esquinas oscuras ----
 export function acabado(T, m, { brillo, exposicion, tinte }) {
-  const HF = { type: T.HalfFloatType }, escena = new T.WebGLRenderTarget(4, 4, { ...HF, samples: m.calidad === 'alta' ? 4 : 2 }), B = [0, 1, 2, 3].map(() => [new T.WebGLRenderTarget(4, 4, HF), new T.WebGLRenderTarget(4, 4, HF)])
+  const HF = { type: T.HalfFloatType }, escena = new T.WebGLRenderTarget(4, 4, { ...HF, samples: m.calidad === 'alta' ? 4 : 2 }), lisa = new T.WebGLRenderTarget(4, 4, { depthBuffer: false }), B = [0, 1, 2, 3].map(() => [new T.WebGLRenderTarget(4, 4, HF), new T.WebGLRenderTarget(4, 4, HF)])
   const mat = (u, f) => new T.ShaderMaterial({ uniforms: u, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy*2.,0.,1.);}', fragmentShader: 'varying vec2 v;' + f })
   const corta = mat({ t: { value: null }, p: { value: new T.Vector2() } }, 'uniform sampler2D t;uniform vec2 p;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec2 o=vec2(i%2==0?-1.:1.,i<2?-1.:1.);c+=min(texture2D(t,v+o*p).rgb,vec3(6.));}c/=4.;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(.85,1.7,l),1.);}')
   const borra = mat({ t: { value: null }, p: { value: new T.Vector2() } }, 'uniform sampler2D t;uniform vec2 p;void main(){vec3 c=texture2D(t,v).rgb*.227;c+=(texture2D(t,v+p*1.385).rgb+texture2D(t,v-p*1.385).rgb)*.316;c+=(texture2D(t,v+p*3.231).rgb+texture2D(t,v-p*3.231).rgb)*.0703;gl_FragColor=vec4(c,1.);}')
   const fin = mat({ t: { value: escena.texture }, b0: { value: B[0][0].texture }, b1: { value: B[1][0].texture }, b2: { value: B[2][0].texture }, b3: { value: B[3][0].texture }, k: { value: brillo }, e: { value: exposicion }, w: { value: new T.Color(tinte) }, f: { value: 0 } }, `uniform sampler2D t,b0,b1,b2,b3;uniform float k,e,f;uniform vec3 w;
 vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
 void main(){vec3 c=texture2D(t,v).rgb;c+=k*(texture2D(b0,v).rgb*.5+texture2D(b1,v).rgb*.7+texture2D(b2,v).rgb*.9+texture2D(b3,v).rgb);c*=e*w*(1.+f);float l=dot(c,vec3(.2126,.7152,.0722));c=max(mix(vec3(l),c,1.06),0.);c=aces(c);vec2 q=v-.5;c*=1.-dot(q,q)*.6;c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));gl_FragColor=vec4(c,1.);}`)
+  // Última pasada: alisa los bordes de sierra que deja el brillo (los escalones se notan ya con el color final).
+  const alisa = mat({ t: { value: lisa.texture }, p: { value: new T.Vector2() } }, `uniform sampler2D t;uniform vec2 p;
+float L(vec3 c){return dot(c,vec3(.299,.587,.114));}
+void main(){vec3 M=texture2D(t,v).rgb;float m=L(M),a=L(texture2D(t,v+vec2(-1.,1.)*p).rgb),b=L(texture2D(t,v+vec2(1.,1.)*p).rgb),c=L(texture2D(t,v+vec2(-1.,-1.)*p).rgb),d=L(texture2D(t,v+vec2(1.,-1.)*p).rgb);
+float mn=min(m,min(min(a,b),min(c,d))),mx=max(m,max(max(a,b),max(c,d)));if(mx-mn<max(.035,mx*.1)){gl_FragColor=vec4(M,1.);return;}
+vec2 g=vec2(-((a+b)-(c+d)),((a+c)-(b+d)));g=clamp(g/(min(abs(g.x),abs(g.y))+max((a+b+c+d)*.03,.0078)),-8.,8.)*p;
+vec3 A=.5*(texture2D(t,v-g*.1667).rgb+texture2D(t,v+g*.1667).rgb),B=A*.5+.25*(texture2D(t,v-g*.5).rgb+texture2D(t,v+g*.5).rgb);float l=L(B);gl_FragColor=vec4(l<mn||l>mx?A:B,1.);}`)
   const hoja = new T.Mesh(new T.PlaneGeometry(1, 1), fin), casa = new T.Scene(), cam = new T.PerspectiveCamera(); hoja.frustumCulled = false; casa.add(hoja)
   const pasa = (material, rt) => { hoja.material = material; m.pinta.setRenderTarget(rt); m.pinta.render(casa, cam) }
   return {
     fin,
-    mide(w, h) { const r = m.pinta.getPixelRatio(); w = Math.round(w * r); h = Math.round(h * r); escena.setSize(w, h); B.forEach((p, i) => p.forEach((x) => x.setSize(Math.max(2, w >> (i + 2)), Math.max(2, h >> (i + 2))))) },
+    mide(w, h) { const r = m.pinta.getPixelRatio(); w = Math.round(w * r); h = Math.round(h * r); escena.setSize(w, h); lisa.setSize(w, h); alisa.uniforms.p.value.set(1 / w, 1 / h); B.forEach((p, i) => p.forEach((x) => x.setSize(Math.max(2, w >> (i + 2)), Math.max(2, h >> (i + 2))))) },
     pinta() {
       m.pinta.setRenderTarget(escena); m.pinta.clear(); m.pinta.render(m.escena, m.camara)
       let de = escena
@@ -69,9 +76,9 @@ void main(){vec3 c=texture2D(t,v).rgb;c+=k*(texture2D(b0,v).rgb*.5+texture2D(b1,
         borra.uniforms.t.value = a.texture; borra.uniforms.p.value.set(1 / a.width, 0); pasa(borra, b)
         borra.uniforms.t.value = b.texture; borra.uniforms.p.value.set(0, 1 / a.height); pasa(borra, a); de = a
       })
-      pasa(fin, null)
+      pasa(fin, lisa); pasa(alisa, null)
     },
-    cierra() { escena.dispose(); B.flat().forEach((x) => x.dispose()); [corta, borra, fin].forEach((x) => x.dispose()) },
+    cierra() { escena.dispose(); lisa.dispose(); alisa.dispose(); B.flat().forEach((x) => x.dispose()); [corta, borra, fin].forEach((x) => x.dispose()) },
   }
 }
 
@@ -139,7 +146,7 @@ export function publico(T, m, sitios, { ropa, luz, borde }) {
     }
   }); atlas.anisotropy = 4; atlas.generateMipmaps = true
   const geo = new T.PlaneGeometry(0.62, 1.24); geo.translate(0, 0.62, 0); geo.setAttribute('aC', new T.InstancedBufferAttribute(new Float32Array(sitios.length).map(() => (Math.random() * COL) | 0), 1))
-  const mat = new T.MeshBasicMaterial({ map: atlas, alphaTest: 0.5, side: T.DoubleSide }), uE = m.emocion, uT = m.tiempo
+  const mat = new T.MeshBasicMaterial({ map: atlas, alphaTest: 0.5, alphaToCoverage: true, side: T.DoubleSide }), uE = m.emocion, uT = m.tiempo
   mat.onBeforeCompile = (s) => { Object.assign(s.uniforms, { uT, uE }); s.vertexShader = 'attribute float aC;uniform float uT,uE;\n' + s.vertexShader.replace('#include <uv_vertex>', `#include <uv_vertex>
 float fa=fract(sin(dot(instanceMatrix[3].xz,vec2(12.9,78.2)))*43758.5);float al=step(.72-.65*min(uE,1.),fract(fa*7.+uT*(.12+.1*fa)));vMapUv=vec2((uv.x+aC)/${COL}.,(uv.y+1.-al)/2.);`).replace('#include <begin_vertex>', 'vec3 transformed=position;transformed.x+=.048*sin(1.7*uT+fa*28.)*uv.y;transformed.y+=(.02+.16*uE)*abs(sin(uT*(2.5+4.*uE)+fa*20.));') }
   const x = new T.InstancedMesh(geo, mat, sitios.length), o = new T.Object3D(), c = new T.Color()

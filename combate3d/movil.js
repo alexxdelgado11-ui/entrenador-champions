@@ -42,7 +42,7 @@ export function crear(op) {
   m.sol.color.set(D.sol[0]); m.sol.intensity = D.sol[1]; m.sol.position.set(-6, 11, 5); m.cielo.color.set(D.techo[0]); m.cielo.groundColor.set(D.techo[1]); m.cielo.intensity = D.techo[2]
   if (sala || D.gruta) { const l = new T.DirectionalLight(D.gruta ? '#54dfff' : '#8a6bff', 1.1); l.position.set(7, 4, -8); escena.add(l) }
   // En vertical el campo es pequeño: se dibuja a más resolución que en grande por el mismo coste.
-  if (q.px === 1.5 && !op.ancho) m.q = { ...q, px: 2 }
+  if (!fino && op.ancho) m.q = { ...q, px: 1 } // en grande y en baja, sin pasarse
   const fijo = (sem) => () => ((sem = (sem * 16807) % 2147483647) - 1) / 2147483646, az = fijo(77 + nombre.length * 131), en = (a, b) => a + az() * (b - a), de = (l) => l[Math.floor(az() * l.length) % l.length] // el paisaje es siempre el mismo
 
   // ---- Pinceles ----
@@ -311,7 +311,7 @@ outgoingLight += vec3(.32,.68,1.) * (humedad*.28 + ${D.agua ? '.21' : '.035'}) *
     pon(D.arboles, D.pinos ? [0, 1, 2, 0, 1, 3] : [0, 1, 2, 3], 4.6, 6.6, -22, -12, op.ancho ? 6.5 : 5, 20); if (nombre !== 'pradera') pon(Math.round(D.arboles * 0.25), D.pinos ? [0, 1, 2] : [0, 1, 2, 3], 5.6, 7.6, -11, -5, 9, 13.5)
     pon(D.arbustos, [4, 5], 1.6, 2.7, -12.5, -9.5, 1.5, 13, 0.1); if (D.rocas) pon(D.rocas, [6], 1, 3.4, -14, -6, 4.6, 13, 0.04); if (D.flores) pon(Math.round(46 * q.adorno), [7], 0.42, 0.7, -11, 3, 4, 10, 0.02)
     L2.sort((a, b) => a[2] - b[2]); const geo = new T.PlaneGeometry(1, 1); geo.translate(0, 0.5, 0); geo.setAttribute('normal', new T.BufferAttribute(new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0]), 3)); const uv = new Float32Array(L2.length * 2); L2.forEach(([c], i) => { uv[i * 2] = (c % 4) / 4; uv[i * 2 + 1] = c > 3 ? 0 : 0.5 }); geo.setAttribute('aU', new T.InstancedBufferAttribute(uv, 2))
-    const mat = L('#fff', { map: mapa, side: T.DoubleSide, alphaTest: 0.45, alphaToCoverage: fino }), viento = sopla('.012', '1.3'); mat.onBeforeCompile = (s) => { viento(s); s.vertexShader = 'attribute vec2 aU;\n' + s.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\nvMapUv=uv*vec2(.25,.5)+aU;') }
+    const mat = L('#fff', { map: mapa, side: T.DoubleSide, alphaTest: 0.45, alphaToCoverage: true }), viento = sopla('.012', '1.3'); mat.onBeforeCompile = (s) => { viento(s); s.vertexShader = 'attribute vec2 aU;\n' + s.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\nvMapUv=uv*vec2(.25,.5)+aU;') }
     copias(geo, mat, L2.length, (o, i) => { const [c, x, z, e, pie] = L2[i]; o.position.set(x, -e * pie, z); o.rotation.y = -x * 0.012; o.scale.set(e * (i % 3 ? 1 : -1), e, 1); return c > 5 ? '#fff' : ['#ffffff', '#eef6e6', '#e2eedc'][i % 3] })
     const som = m.lienzo(64, 64, (g) => mancha(g, 32, 32, 32, { canon: '#5a2c12', nieve: '#5a7aa0', otono: '#5c4c08' }[nombre] || '#083c18', 'd0')), oscuros = L2.filter((x) => x[0] !== 7); copias(m.geo.plano, new T.MeshBasicMaterial({ map: som, transparent: true, depthWrite: false, opacity: 0.55 }), oscuros.length, (o, i) => { const [c, x, z, e] = oscuros[i]; o.position.set(x + e * 0.1, 0.02, z + 0.1); o.rotation.x = -Math.PI / 2; o.scale.set(e * (c < 4 ? 0.74 : 0.95), e * (c < 4 ? 0.3 : 0.34), 1) })
   }
@@ -365,7 +365,7 @@ void main(){v=uv;vec3 B=vec3(18.,6.5,16.),V=vec3(${forma === 'mota' ? '.12,.1,.0
     if (vuelo) { const k = Math.max(0, Math.min(1, (t - vuelo.t) / 2.6)), s = 1 - (1 - k) ** 3; ojo.x += 3.4 * (1 - s); ojo.y += 1.6 * (1 - s); blanco.y += 5.2 * (1 - s); blanco.x -= 2.5 * (1 - s); m.ojo.copy(ojo); m.blanco.copy(blanco); primero = false; if (k === 1) m.aterriza(); return }
     if (!m.quieto) { ojo.x += Math.sin(t * 0.25) * (op.ancho ? 0.28 : 0.14); ojo.y += Math.sin(t * 0.17) * 0.06; if (lado) { ojo.x += lado * (op.ancho ? 1.6 : 2.6); ojo.y += op.ancho ? 0.4 : 0.9 } if (foco && t - desde < dura) { const c = foco.centro(0.5); if (destino) c.lerp(destino.centro(0.5), lim((t - desde) * 2.3, 0, 1)); if (cerca < 0) { ojo.z -= cerca * 9; ojo.y -= cerca * 5 } else { blanco.lerp(c, hacia); ojo.lerp(c, cerca) } } else if (foco) rap = 3.2 }
     if (!m.quieto && !foco) { ojo.y += m.vistaCampo * 0.55; ojo.z += m.vistaCampo * 0.4 }
-    if (primero || m.quieto) { m.ojo.copy(ojo); m.blanco.copy(blanco); primero = false }
+    if (primero || m.quieto) { m.corta(ojo, blanco); primero = false }
     m.lleva(dt, ojo, blanco, rap)
   }
   return m

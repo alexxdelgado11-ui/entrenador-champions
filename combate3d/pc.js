@@ -5,6 +5,7 @@ import { Mundo, al } from './escena3d.js'
 import { entrenadores } from './entrenadores.js'
 import { acabado, flashes, golpes, particula, piel, publico, reflejo } from './pc-luz.js'
 export const ESCENARIOS = { neon: 'Coliseo nocturno', planeta: 'Coliseo planetario', piedra: 'Ruinas al atardecer' }
+const WEB = 'entrenadorchampions.com' // lo que anuncian las vallas y la pantalla gigante
 const PUESTOS = { p0: [-1.7, 4.3, Math.PI - 0.1], p1: [1.7, 3.7, Math.PI + 0.1], r0: [-1.7, -3.9, 0.1], r1: [1.7, -4.4, -0.1] }
 
 export function crear(op) {
@@ -23,7 +24,7 @@ export function crear(op) {
   else { m.sol.color.set('#ffb578'); m.sol.intensity = 3.05; m.sol.position.set(-8, 8.5, -7); m.cielo.color.set('#b9b2e6'); m.cielo.groundColor.set('#6a5560'); m.cielo.intensity = 0.95; contra('#ff9a62', 1, -9, 3, -8); contra('#a4b0ff', 1, 9, 5, 4); escena.fog = new T.Fog('#8a6276', 55, 300) }
   // Luz de relleno que acompaña a la cámara: las caras no se quedan a oscuras.
   const relleno = new T.DirectionalLight(neon ? '#fff8f2' : '#fff0e4', neon ? 0.83 : 1.28); escena.add(relleno, relleno.target)
-  m.pinta.shadowMap.type = T.PCFSoftShadowMap; if (m.sol.shadow) { const s = m.sol.shadow.camera; s.left = s.bottom = -8.5; s.right = s.top = 8.5; if (m.calidad === 'alta') m.sol.shadow.mapSize.set(2048, 2048); m.sol.shadow.radius = 4 }
+  m.pinta.shadowMap.type = T.PCFSoftShadowMap; if (m.sol.shadow) { const s = m.sol.shadow.camera; s.left = s.bottom = -8.5; s.right = s.top = 8.5; m.sol.shadow.mapSize.setScalar(m.calidad === 'alta' ? 2048 : 512); m.sol.shadow.radius = 4 }
 
   // Cielo
   const estrella = (g, x, y, r, gira = 0) => { g.beginPath(); for (let i = 0; i < 10; i++) { const a = (i / 10) * TAU - Math.PI / 2 + gira, k = i % 2 ? r * 0.46 : r; g.lineTo(x + Math.cos(a) * k, y + Math.sin(a) * k) } g.closePath() }
@@ -119,8 +120,8 @@ export function crear(op) {
   }); gradas.wrapS = gradas.wrapT = T.RepeatWrapping; gradas.repeat.set(PASILLOS, FILAS + 2.5); gradas.anisotropy = 8
   pon(new T.LatheGeometry(perfil.map((p) => new T.Vector2(...p)), 90), S('#fff', { map: gradas, flatShading: true, roughness: 0.9, ...(neon ? { emissive: '#fff', emissiveMap: gradas, emissiveIntensity: planeta ? 0.14 : 0.22 } : {}) }))
   const rotulo = m.lienzo(2048, 128, (g) => {
-    g.fillStyle = planeta ? '#2c1024' : neon ? '#12072e' : '#3e2c22'; g.fillRect(0, 0, 2048, 128); g.font = '800 62px Unbounded,Lexend,sans-serif'; g.textBaseline = 'middle'
-    for (let i = 0; i < 2; i++) { g.fillStyle = planeta ? '#fff0c8' : neon ? '#e6c8ff' : '#ffd890'; g.fillText('ENTRENADOR CHAMPIONS', 40 + i * 1024, 68, 900); g.fillStyle = planeta ? '#7fe4ff' : neon ? '#bdf04f' : '#8fa0d8'; for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(958 + i * 1024 + k * 20, 40); g.lineTo(974 + i * 1024 + k * 20, 66); g.lineTo(958 + i * 1024 + k * 20, 92); g.lineTo(966 + i * 1024 + k * 20, 92); g.lineTo(984 + i * 1024 + k * 20, 66); g.lineTo(966 + i * 1024 + k * 20, 40); g.fill() } }
+    g.fillStyle = planeta ? '#2c1024' : neon ? '#12072e' : '#3e2c22'; g.fillRect(0, 0, 2048, 128); g.font = '800 58px Unbounded,Lexend,sans-serif'; g.textBaseline = 'middle'
+    for (let i = 0; i < 2; i++) { g.fillStyle = planeta ? '#fff0c8' : neon ? '#e6c8ff' : '#ffd890'; g.fillText(WEB, 40 + i * 1024, 66, 890); g.fillStyle = planeta ? '#7fe4ff' : neon ? '#bdf04f' : '#8fa0d8'; for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(958 + i * 1024 + k * 20, 40); g.lineTo(974 + i * 1024 + k * 20, 66); g.lineTo(958 + i * 1024 + k * 20, 92); g.lineTo(966 + i * 1024 + k * 20, 92); g.lineTo(984 + i * 1024 + k * 20, 66); g.lineTo(966 + i * 1024 + k * 20, 40); g.fill() } }
     if (neon) { g.fillStyle = '#0005'; for (let y = 0; y < 128; y += 4) g.fillRect(0, y, 2048, 1) }
   }); rotulo.wrapS = T.RepeatWrapping; rotulo.repeat.set(-5, 1); rotulo.anisotropy = 8
   pon(new T.CylinderGeometry(14.96, 14.96, 0.62, 90, 1, true), B('#fff', neon ? 0.5 : 0.5, { map: rotulo, side: T.BackSide }), 0, 1.2); m.adornos.push((dt) => { rotulo.offset.x = (rotulo.offset.x + dt * 0.000018) % 1 })
@@ -143,9 +144,9 @@ export function crear(op) {
     const ventana = m.lienzo(512, 32, (g) => { g.fillStyle = '#15131c'; g.fillRect(0, 0, 512, 32); for (let i = 0; i < 16; i++) { g.fillStyle = i % 5 ? '#fff2c0' : '#ffe08a'; g.beginPath(); g.roundRect(i * 32 + 3, 4, 26, 24, 4); g.fill() } }); ventana.wrapS = T.RepeatWrapping; ventana.repeat.set(2, 1)
     for (const [r, y, h] of [[6.46, 6.9, 0.7], [5.26, 11.5, 0.6], [6.24, 2.3, 0.5]]) copias(new T.CylinderGeometry(r, r, h, 28, 1, true), B('#fff', 1.45, { map: ventana, fog: false }), NT, (o, i) => { enT(o, i, RT, y) })
     const buey = m.lienzo(64, 64, (g) => { const r = g.createRadialGradient(32, 32, 2, 32, 32, 31); r.addColorStop(0, '#fffef2'); r.addColorStop(0.62, '#fff3cc'); r.addColorStop(0.7, '#3a3a44'); r.addColorStop(1, '#22222a'); g.fillStyle = r; g.beginPath(); g.arc(32, 32, 31, 0, 7); g.fill() })
-    copias(new T.CircleGeometry(0.72, 20), B('#fff', 1.35, { map: buey, alphaTest: 0.5, fog: false }), NT * 5, (o, i) => { const k = (i % 5) - 2, a = giraT((i / 5) | 0), g = a + Math.PI + k * 0.42, x = Math.sin(a) * RT, z = Math.cos(a) * RT; o.position.set(x + Math.sin(g) * 5.62, 4.85, z + Math.cos(g) * 5.62); o.rotation.y = g })
+    copias(new T.CircleGeometry(0.72, 20), B('#fff', 1.35, { map: buey, alphaTest: 0.5, alphaToCoverage: true, fog: false }), NT * 5, (o, i) => { const k = (i % 5) - 2, a = giraT((i / 5) | 0), g = a + Math.PI + k * 0.42, x = Math.sin(a) * RT, z = Math.cos(a) * RT; o.position.set(x + Math.sin(g) * 5.62, 4.85, z + Math.cos(g) * 5.62); o.rotation.y = g })
     const escudo = m.lienzo(256, 256, (g) => { const r = g.createRadialGradient(128, 128, 10, 128, 128, 126); r.addColorStop(0, '#5fd2ff'); r.addColorStop(0.8, '#1f86c8'); r.addColorStop(1, '#0c3f70'); g.fillStyle = r; g.beginPath(); g.arc(128, 128, 126, 0, 7); g.fill(); g.strokeStyle = '#e6fbff'; g.lineWidth = 13; g.beginPath(); g.arc(128, 128, 92, 0, 7); g.moveTo(36, 128); g.lineTo(98, 128); g.moveTo(158, 128); g.lineTo(220, 128); g.stroke(); g.beginPath(); g.arc(128, 128, 30, 0, 7); g.stroke(); g.fillStyle = '#e6fbff'; estrella(g, 128, 129, 19); g.fill() })
-    copias(new T.CircleGeometry(1.75, 32), B('#fff', 1.5, { map: escudo, alphaTest: 0.5, fog: false }), NT, (o, i) => { enT(o, i, RT - 5.75, 9.4) })
+    copias(new T.CircleGeometry(1.75, 32), B('#fff', 1.5, { map: escudo, alphaTest: 0.5, alphaToCoverage: true, fog: false }), NT, (o, i) => { enT(o, i, RT - 5.75, 9.4) })
     const aros = copias(new T.TorusGeometry(1, 0.012, 6, 60, 4.7), B('#d04bff', 1.9, { fog: false }), NT * 5, () => {}), oa = new T.Object3D(); oculta.push(aros)
     m.adornos.push((dt, t2) => { for (let i = 0; i < NT * 5; i++) { const n = (i / 5) | 0, k = i % 5, a = giraT(n); oa.position.set(Math.sin(a) * RT, 8.4 + k * 0.36 + 0.18 * Math.sin(t2 * 0.7 + n), Math.cos(a) * RT); oa.rotation.set(Math.PI / 2, 0, t2 * (n % 2 ? 0.1 : -0.1) + n * 1.7, 'YXZ'); oa.scale.set(7.4 + k * 0.06, 7.4 + k * 0.06, 8); oa.updateMatrix(); aros.setMatrixAt(i, oa.matrix) } aros.instanceMatrix.needsUpdate = true })
     // Focos hacia el cielo desde las torres impares
@@ -194,7 +195,7 @@ vec3 c=mix(vec3(.028,.04,.09),cielo,.1+.85*f);float s=max(dot(R,uS),0.);c+=vec3(
     // El mismo sillar para el zócalo, los pilares y los basamentos
     const piedraMapa = (x, y) => { const p = m.lienzo(512, 256, (g) => { g.fillStyle = '#4c3a30'; g.fillRect(0, 0, 512, 256); for (let y2 = 0; y2 < 256; y2 += 32) for (let x2 = -32; x2 < 512; x2 += 64) { g.fillStyle = sillar[(Math.random() * 6) | 0]; g.beginPath(); g.roundRect(x2 + ((y2 / 32) % 2) * 32, y2 + 2, 60, 28, 5); g.fill() } for (let i = 0; i < 40; i++) { g.fillStyle = i % 2 ? '#0000001a' : '#5e6a3a2c'; g.beginPath(); g.ellipse(al(0, 512), al(0, 256), al(8, 40), al(5, 22), 0, 0, 7); g.fill() } }); p.wrapS = p.wrapT = T.RepeatWrapping; p.repeat.set(x, y); return p }
     pon(new T.CylinderGeometry(RM + GR + 0.02, RM + GR + 1.4, 5.4, 60, 1, true), S('#fff', { map: piedraMapa(22, 1.6), roughness: 1 }), 0, BASE - 2.7)
-    const muroMat = S('#fff', { map: fachada, alphaTest: 0.5, roughness: 1 }), vp = [], vu = [], vi = []
+    const muroMat = S('#fff', { map: fachada, alphaTest: 0.5, alphaToCoverage: true, roughness: 1 }), vp = [], vu = [], vi = []
     for (let i = 0; i < NB; i++) if (!TEMPLO.has(i)) for (const [r, esp] of [[RM, 0], [RM + GR, 1]]) for (let k = 0; k < 5; k++) { const v = forma(i), n = vp.length / 3; for (const q of [k, k + 1]) for (const y of [0, 1]) { const a = ((i + q / 5) / NB) * TAU; vp.push(Math.sin(a) * r, BASE + y * AM, Math.cos(a) * r); vu.push((v + 0.004 + (q / 5) * 0.992) / 4, y) } vi.push(...(esp ? [n, n + 2, n + 1, n + 1, n + 2, n + 3] : [n, n + 1, n + 2, n + 1, n + 3, n + 2])) }
     const mg = new T.BufferGeometry(); mg.setAttribute('position', new T.BufferAttribute(new Float32Array(vp), 3)); mg.setAttribute('uv', new T.BufferAttribute(new Float32Array(vu), 2)); mg.setIndex(vi); mg.computeVertexNormals(); pon(mg, muroMat)
     const conArco = [...Array(NB).keys()].filter((i) => !TEMPLO.has(i) && forma(i) < 3), intra = new T.CylinderGeometry(1.76, 1.76, GR + 0.1, 16, 1, true, 0, Math.PI); intra.rotateZ(Math.PI / 2); intra.rotateY(Math.PI / 2); const enM = (o, i, r, y, dx = 0) => { const a = centro(i); o.position.set(Math.sin(a) * r + Math.cos(a) * dx, y, Math.cos(a) * r - Math.sin(a) * dx); o.rotation.y = a }
@@ -232,7 +233,7 @@ vec3 c=mix(vec3(.028,.04,.09),cielo,.1+.85*f);float s=max(dot(R,uS),0.);c+=vec3(
   if (neon) for (const [w, h, x, y] of [[11.7, 0.07, 0, 3.35], [11.7, 0.07, 0, -3.35], [0.07, 6.7, 5.85, 0], [0.07, 6.7, -5.85, 0]]) mk(new T.BoxGeometry(w, h, 0.05), B('#e07bff', 2.4), 0.02).position.set(x, y, 0.02)
   const cristal = mk(new T.PlaneGeometry(11.2, 6.3), B(viva ? '#fff' : neon ? '#7a3fd0' : '#d08a4a', 1, { map: tele?.texture || null, fog: false }), 0)
   // Rótulo de retransmisión: el nombre de quien sale, con una franja del color de su lado, y la trama de la pantalla.
-  const rotula = (g, nombre = 'CHAMPIONS', mio = true) => {
+  const rotula = (g, nombre = WEB, mio = true) => {
     g.clearRect(0, 0, 1024, 576); g.fillStyle = '#0000001a'; for (let y = 0; y < 576; y += 6) g.fillRect(0, y, 1024, 2)
     const r = g.createLinearGradient(0, 420, 0, 576); r.addColorStop(0, '#0000'); r.addColorStop(1, neon ? '#160638f0' : '#3a160cf0'); g.fillStyle = r; g.fillRect(0, 420, 1024, 156)
     g.fillStyle = mio ? '#bdf04f' : '#ff5a8a'; g.beginPath(); g.moveTo(40, 480); g.lineTo(60, 480); g.lineTo(48, 540); g.lineTo(28, 540); g.fill(); g.font = '800 46px Unbounded,Lexend,sans-serif'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(nombre, 78, 512, 860)
@@ -289,7 +290,7 @@ vec3 c=mix(vec3(.028,.04,.09),cielo,.1+.85*f);float s=max(dot(R,uS),0.);c+=vec3(
     [[-4.6, 3.5, 9.2], [-3.4, 3.1, 9.7], [0.1, 1, -1], 44],
     [[5.6, 4.6, 8.4], [4.6, 3.9, 9], [-0.1, 0.8, -0.9], 44],
   ]
-  const DEFRENTE = new Set(['rayo', 'chorro', 'proyectil', 'rafaga', 'viento', 'tajo', 'sonido']); let turnoCam = false, reves = false /* a distancia se alternan dos planos: tras quien ataca y, de frente, desde el lado del rival */, salta = false, critico = false, salida = -1, abre = 40, golpeCam = 0, tomas = TOMAS
+  const DEFRENTE = new Set(['rayo', 'chorro', 'proyectil', 'rafaga', 'viento', 'tajo', 'sonido']); let turnoCam = false, reves = false /* a distancia se alternan dos planos: tras quien ataca y, de frente, desde el lado del rival */, salta = false, critico = false, salida = -1, abre = 40, golpeCam = 0, vAbre = 0, tomas = TOMAS, pausa = 0, listo = false, cambia = false
   // Vuelo de entrada: baja desde lo alto de la grada hasta el campo, como al empezar en Gran Coliseo.
   const RUTA = [...(ruinas ? [V(-12, 13.5, 12), V(-3, 9, 16), V(8, 4.5, 13)] /* por dentro del muro */ : [V(-19, 15.5, 17), V(-4, 10, 20), V(9, 4.5, 14)]), V(7.4, 2, 7.2)], VUELO = 4.2; let vuelo = null
   m.vuela = (fin) => { vuelo = { t: m.tiempo.value, fin }; return ESCENARIOS[planeta ? 'planeta' : ruinas ? 'piedra' : 'neon'] }
@@ -299,13 +300,15 @@ vec3 c=mix(vec3(.028,.04,.09),cielo,.1+.85*f);float s=max(dot(R,uS),0.);c+=vec3(
   m.mirada = (pos) => { const x = m.actores[pos]; if (x) { m.plano('mirada', x); tr.ordena(pos[0]) } }
   const pieGolpe = V(0, 0, 0) // dónde estaba quien ataca al dar el golpe
   m.plano = (q2, x, y, e, crit = false) => {
+    // El plano general no corta un ataque a medias: espera un instante y, si llega otro plano, ni sale.
+    if (q2 === 'general' && !m.quieto && ['impacto', 'apoyo', 'lanza', 'cae'].includes(que) && !listo) { pausa = m.tiempo.value + ({ cae: 0.2, apoyo: 0.7 }[que] || 0.5); return } pausa = 0
     if (q2 === 'impacto' && y) pieGolpe.copy(y.grupo.position)
     // Como en la tele: al arrancar la carrera y al volver del golpe se corta de plano, en vez de cruzar todo el campo.
     if (q2 === 'viaje' || (q2 === 'general' && que === 'impacto' && CONTACTO.has(est))) salta = true
     critico = crit && !m.quieto
     if (q2 === 'prepara') salida = -1
     if (q2 === 'lanza') salida = m.tiempo.value
-    const antes = que; if (q2 === 'prepara' && antes === 'mirada' && a === x && CONTACTO.has(e)) { o = y; est = e; return } /* ya lo está enfocando */ if (q2 === 'prepara' && y && e && !CONTACTO.has(e)) q2 = 'lanza'; if (q2 === 'apoyo' && y && y.pos[0] !== x.pos[0]) q2 = 'lanza'; if (q2 === 'lanza' && antes === 'lanza') { est = e || ''; return } if (q2 === 'lanza') { salta = true; turnoCam = !turnoCam; reves = turnoCam && !m.varios && DEFRENTE.has(e) } que = q2; a = x; o = y; est = e || ''; desde = m.tiempo.value; if (x) enTele = x; if (q2 === 'impacto') golpeCam = critico ? 1.25 : 0.55; if (q2 === 'general' && antes !== 'general') toma = (toma + 1) % tomas.length }
+    cambia = true; const antes = que; if (q2 === 'prepara' && antes === 'mirada' && a === x && CONTACTO.has(e)) { o = y; est = e; return } /* ya lo está enfocando */ if (q2 === 'prepara' && y && e && !CONTACTO.has(e)) q2 = 'lanza'; if (q2 === 'apoyo' && y && y.pos[0] !== x.pos[0]) q2 = 'lanza'; if (q2 === 'lanza' && antes === 'lanza') { est = e || ''; return } if (q2 === 'lanza') { salta = true; turnoCam = !turnoCam; reves = turnoCam && !m.varios && DEFRENTE.has(e) } que = q2; a = x; o = y; est = e || ''; desde = m.tiempo.value; if (x) enTele = x; if (q2 === 'impacto') golpeCam = critico ? 1.25 : 0.55; if (q2 === 'general' && antes !== 'general') toma = (toma + 1) % tomas.length }
   const alto = (x) => x.alto + x.flota, ancho = (x) => Math.max(x.ancho || x.talla * 0.8, (x.fondo || 0) * 0.8)
   // A qué distancia cabe entero, con aire alrededor. Sirve igual para uno de 30 cm que para uno de 9 m.
   const lejos = (x, f, aire = 1.35) => { const t = Math.tan((f * (m.fov || 1) * Math.PI) / 360); return Math.max((alto(x) * aire) / (2 * t), (ancho(x) * aire) / (2 * t * m.camara.aspect)) + (x.fondo || 0.6) * 0.35 }
@@ -319,6 +322,7 @@ vec3 c=mix(vec3(.028,.04,.09),cielo,.1+.85*f);float s=max(dot(R,uS),0.);c+=vec3(
   }
   m.mueveCamara = (dt, t) => {
     if (vuelo && m.quieto) m.aterriza()
+    if (pausa && m.tiempo.value >= pausa) { listo = true; m.plano('general'); listo = false }
     if (vuelo) {
       const k = Math.max(0, Math.min(1, (t - vuelo.t) / VUELO)), s = k * k * (3 - 2 * k); m.ojo.set(0, 0, 0); RUTA.forEach((p, i) => m.ojo.addScaledVector(p, [1, 3, 3, 1][i] * s ** i * (1 - s) ** (3 - i))); m.blanco.set(-0.4, 2.4 - 1.2 * s, -4 + 3.4 * s); abre = 54 - 14 * s; m.camara.fov = abre * (m.fov || 1); m.camara.updateProjectionMatrix()
       relleno.position.copy(m.ojo); relleno.target.position.copy(m.blanco); relleno.target.updateMatrixWorld(); primero = false; desde = t; rap = 1.2; if (k === 1) m.aterriza(); return
@@ -361,7 +365,12 @@ vec3 c=mix(vec3(.028,.04,.09),cielo,.1+.85*f);float s=max(dot(R,uS),0.);c+=vec3(
     }
     // Arranca y frena con suavidad: la rapidez también se desliza.
     rap += (r - rap) * Math.min(1, dt * 0.012)
-    if (primero || salta || m.quieto) { m.ojo.copy(ojo); m.blanco.copy(blanco); abre = f; primero = salta = false } else { m.lleva(dt, ojo, blanco, rap); abre += (f - abre) * Math.min(1, dt * 0.005) }
+    // De un plano a otro: si está cerca y mira parecido, la cámara va; si no, se corta, como en la tele. Un barrido que cruza medio estadio marea.
+    if (cambia) { cambia = false; const va = V().subVectors(m.blanco, m.ojo).normalize(), viene = V().subVectors(blanco, ojo).normalize(); if (m.ojo.distanceTo(ojo) > 6.5 || va.dot(viene) < 0.35) salta = true }
+    if (primero || salta || m.quieto) {
+      m.corta(ojo, blanco); if (salta && !m.quieto) m.ojo.addScaledVector(V().subVectors(ojo, blanco), 0.055) // tras el corte entra un poco más abierta y se asienta
+      abre = f; vAbre = 0; primero = salta = false
+    } else { m.lleva(dt, ojo, blanco, rap); const w = 5, h = Math.min(dt, 60) / 1000, x = w * h, e = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x), d = abre - f, q3 = (vAbre + w * d) * h; vAbre = (vAbre - w * q3) * e; abre = f + (d + q3) * e }
     m.ojo.y = Math.max(0.35, m.ojo.y)
     // Si al pasar roza a alguien que no es el protagonista, se aparta por fuera en vez de atravesarlo.
     if (!m.quieto) for (const p in m.actores) { const x = m.actores[p]; if (!x) continue; const dx = m.ojo.x - x.grupo.position.x, dz = m.ojo.z - x.grupo.position.z, d = Math.hypot(dx, dz) || 0.01, hueco = Math.max(0.9, ancho(x) * 0.55 + 0.35); if (d < hueco && m.ojo.y < alto(x) + 0.5) { const e = ((hueco - d) / d) * Math.min(1, dt * 0.012); m.ojo.x += dx * e; m.ojo.z += dz * e } }

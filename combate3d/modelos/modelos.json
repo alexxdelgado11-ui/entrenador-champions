@@ -157,7 +157,7 @@
 "Grimmsnarl":{"archivo":"grimmsnarl.glb","v":"9f13a697","peso":158060,"num":861,"alto":1.5,"fuente":"switch/0861","espera":true,"color":true},
 "Grumpig":{"archivo":"grumpig.glb","v":"77638c89","peso":130812,"num":326,"alto":0.9,"fuente":"propio/Grumpig","espera":true,"raro":{"archivo":"grumpig.webp","v":"c3946a4d","peso":25628,"t":{"v0":[0,512,512],"v1":[512,32,32],"v2":[544,32,32],"v3":[576,128,128]}},"color":true},
 "Gyarados":{"archivo":"gyarados.glb","v":"d359484e","peso":161404,"num":130,"alto":6.5,"enrosca":true,"fuente":"propio/Gyarados","espera":true,"raro":{"archivo":"gyarados.webp","v":"6a46ef3a","peso":58628,"t":{"v0":[0,128,128],"v1":[128,512,512],"v2":[640,512,512]}},"color":true},
-"Gyarados-Mega":{"archivo":"gyarados-mega.glb","v":"7f154b48","peso":36208,"num":10041,"alto":6.5,"largo":true,"enrosca":true,"alas":true,"fuente":"mega/130","espera":true,"color":true},
+"Gyarados-Mega":{"archivo":"gyarados-mega.glb","v":"2adf4f8c","peso":97396,"num":10041,"alto":6.5,"largo":true,"enrosca":true,"fuente":"propio/Gyarados-Mega","raro":{"archivo":"gyarados-mega.webp","v":"83f40aa5","peso":18916,"t":{"v0":[0,256,256],"v1":[256,512,256],"v2":[512,512,256]}},"color":true},
 "Hatterene":{"archivo":"hatterene.glb","v":"c03934ec","peso":309316,"num":858,"alto":2.1,"fuente":"regular/858","espera":true},
 "Hawlucha":{"archivo":"hawlucha.glb","v":"eec405fb","peso":94964,"num":701,"alto":0.8,"fuente":"regular/701","espera":"prestada","color":true},
 "Hawlucha-Mega":{"archivo":"hawlucha-mega.glb","v":"bd47a9a7","peso":207472,"num":10300,"alto":1,"fuente":"propio/Hawlucha-Mega","espera":"prestada","raro":{"archivo":"hawlucha-mega.webp","v":"eaf4f763","peso":96560,"t":{"v0":[0,512,512],"v1":[512,512,512]}},"color":true},

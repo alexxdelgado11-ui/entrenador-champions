@@ -15,15 +15,17 @@ await Promise.all([1, 2, 3, 4].map(async () => {
       sitio = s; fichas[n] = { ...I[s][n], sitio: s + '/' }; m.vacia(); const a = m.coloca('p0', n); await a.listo; if (!a.en3d) return null; a.fase = 0; a.capricho = () => [0, 0, 0, 0, 0]; const v = new T.Vector3(), M = []; a.dibujo.traverse((o) => { if (o.isSkinnedMesh && o.material !== m.matBorde && !o.material.transparent) M.push(o) })
       const bajo = () => { let y = 9; for (const o of M) { const q = o.geometry.attributes.position; for (let i = 0; i < q.count; i += 3) { o.getVertexPosition(i, v).applyMatrix4(o.matrixWorld); if (v.y < y) y = v.y } } return y }
       let t = 0; const anda = (ms) => { for (const f = t + ms; t < f; t += 40) { a.cuadro(40, t); a.grupo.updateMatrixWorld(true) } }; anda(700); let min = 9, max = -9; const D = (a.espera?.dura || 2.4) * 1000; for (let i = 0; i < 7; i++) { anda(D / 7); const y = bajo(); min = Math.min(min, y); max = Math.max(max, y) }
-      let gesto = 9; for (const g of ['agacha', 'boca1', 'manos1', 'garra1', 'embiste']) { a.haz(g, 12); anda(420); gesto = Math.min(gesto, bajo()) }
-      return { s, n, m: fichas[n].alto, largo: !!fichas[n].largo, alas: !!fichas[n].alas, sale: min / a.talla, sube: max / a.talla, flota: a.flota / a.talla, gesto: gesto / a.talla, alto: a.alto, ancho: a.ancho, fondo: a.fondo }
+      let gesto = 9; const { GESTOS } = await import('/combate3d/ataques.js'); let peor = '', alza = 0, sube2 = ''; for (const g of Object.keys(GESTOS)) { if (/^(caido|vencido|reposo\d|saca|sigue|apunta|guarda|ordena|celebra|lamenta|sobresalta|lanza\d|senala)$/.test(g)) continue; // los últimos son de los entrenadores
+        a.haz(g, 12); for (let i = 0; i < 3; i++) { anda(140); const y = bajo(); if (y < gesto) { gesto = y; peor = g } if (a.alza > alza) { alza = a.alza; sube2 = g } } }
+      return { s, n, m: fichas[n].alto, largo: !!fichas[n].largo, alas: !!fichas[n].alas, sale: min / a.talla, sube: max / a.talla, flota: a.flota / a.talla, gesto: gesto / a.talla, peor, alza: alza / a.talla, sube2, alto: a.alto, ancho: a.ancho, fondo: a.fondo }
     }
   }, vista)
   while (cola.length) { const [s, n] = cola.shift(), r = await p.evaluate(([s, n]) => mide(s, n), [s, n]).catch((e) => (console.log(s, n, e.message.slice(0, 120)), null)); if (r) F.push(r) }
 })); await nav.close()
-const n2 = (x) => x.toFixed(2), hondo = F.filter((x) => x.sale < -0.035 || x.gesto < -0.06); console.log(vista, F.length, 'repasados. Atraviesan el suelo:', hondo.length, hondo.map((x) => `${x.n} ${n2(x.sale)}/${n2(x.gesto)}`).join(', '))
+const n2 = (x) => x.toFixed(2), hondo = F.filter((x) => x.sale < -0.035 || x.gesto < -0.06); console.log(vista, F.length, 'repasados. Atraviesan el suelo:', hondo.length, hondo.map((x) => `${x.n} ${n2(x.sale)}/${n2(x.gesto)} ${x.gesto < -0.06 ? x.peor : ''}`).join(', '))
 const aire = F.filter((x) => x.sale - x.flota > 0.04); console.log('En el aire más de lo que toca:', aire.length, aire.sort((a, b) => b.sale - b.flota - a.sale + a.flota).map((x) => `${x.n}${x.s === 'modelos' ? '' : '*'} ${n2(x.sale)}${x.flota ? ' (flota ' + n2(x.flota) + ')' : ''}`).join(', '))
 if (process.env.FLOTAN) console.log('Flotan:', F.filter((x) => x.flota && x.s === 'modelos').map((x) => x.n + ' ' + n2(x.sale)).join(', '))
+const alzan = F.filter((x) => x.alza > 0.22).sort((a, b) => b.alza - a.alza); console.log('El suelo los levanta mucho con algún gesto:', alzan.length, alzan.map((x) => `${x.n}${x.s === 'modelos' ? '' : '*'} ${n2(x.alza)} ${x.sube2}`).join(', '))
 // Tamaño: lo que mide de verdad en el campo (de pie, su alto; los alargados, su largo) contra su altura oficial.
 for (const x of F) x.mide = Math.max(x.alto, 0.62 * x.fondo, 0.5 * x.ancho); F.sort((a, b) => a.m - b.m)
 if (process.env.TABLA) for (const x of F) console.log([x.n, x.s === 'modelos' ? '' : '3ds', x.m + ' m', 'alto ' + n2(x.alto), 'ancho ' + n2(x.ancho), 'fondo ' + n2(x.fondo), x.largo ? 'largo' : '', x.alas ? 'alas' : ''].join(' '))
