@@ -8,6 +8,7 @@ import { Objetos } from './objetos.js'
 import { emblema } from './emblemas.js'
 import { crisalida } from './crisalida.js'
 import { Energia } from './energia.js'
+import { guarda, suelta } from './calor.js'
 export const al = (a, b) => a + Math.random() * (b - a)
 export const lim = (v, a, b) => Math.max(a, Math.min(b, v))
 export const suave = (k) => k * k * (3 - 2 * k)
@@ -60,7 +61,7 @@ function serena(e, s) {
 }
 // Cambios de forma: colores de las ondas, chispas, tinte del cuerpo y colores de las esquirlas (solo la ilusión se rompe en trozos).
 const MODOS = {
-  mega: [['#ff5ac8', '#5ad0ff', '#ffe08a'], ['Hada', 'Luz', 'Dragón', 'Eléctrico'], '#ffffff', null],
+  mega: [['#ff5ac8', '#5ad0ff', '#ffe08a'], ['Hada', 'Luz', 'Eléctrico'], '#ffffff', null] /* los trozos morados de Dragón parecían piedras sueltas */,
   ilusion: [['#ff2a55', '#8a2aff', '#ff7a90'], ['Siniestro', 'Fantasma', 'Rojo'], '#a01850', ['#ff2a55', '#8a2aff', '#1a0826', '#ff8aa0']],
   copia: [['#d79aff', '#ffb8ec', '#a98bff'], ['Psíquico', 'Hada', 'Luz'], '#d8a8ff', null],
 }
@@ -100,7 +101,7 @@ export class Pokemon {
     this.sueltos = Object.keys(H).filter((n) => /^m\d|^cola[23]$/.test(n)); this.aletea = !!(H.alaI || f.alas)
     const mallas = []; r.traverse((o) => { if (o.isSkinnedMesh) mallas.push(o) }); this.retoca(mallas)
     for (const o of mallas) {
-      const v = o.material, fuego = v.name === 'fuego', claro = v.name === 'claro'
+      const v = o.material, fuego = v.name === 'fuego', claro = v.name === 'claro'; if (this.post?.entero === true || this.post?.entero?.includes(mallas.indexOf(o))) v.alphaTest = 0 // su textura dice transparente donde no lo es: se le recortaban trozos (las patas negras de Thievul)
       // Mismo material para todos, venga de donde venga el modelo: así parecen del mismo juego.
       const n = fuego ? this.m.matFuego() : claro ? new T.MeshLambertMaterial({ map: v.map, color: v.color, transparent: true, opacity: 0.34, depthWrite: false, side: 0 }) : this.m.piel ? this.m.piel(v, f.figura || !!f.vistas) : new T.MeshToonMaterial({ map: v.map, color: v.color, gradientMap: this.m.tex.tonos, side: v.side, alphaTest: v.alphaTest, alphaToCoverage: v.alphaTest > 0 })
       if (v.map) { v.map.anisotropy = 4 }
@@ -111,10 +112,11 @@ export class Pokemon {
       // Figuras en móvil: el contorno de los demás. Su transparencia dice a qué distancia está el borde: lo de fuera, hasta donde llega el recorte, va del color de la línea.
       if (f.vistas) { this.proyecta(n, f, o.geometry); o.onBeforeRender = (_, __, cam) => this.angulo(cam) }
       if (f.figura && !f.persona && !this.m.piel && this.m.q.borde) { n.alphaTest = 0.3; n.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\nfloat orilla = diffuseColor.a;').replace('#include <opaque_fragment>', 'outgoingLight = mix( vec3( 0.012, 0.007, 0.03 ), outgoingLight, smoothstep( 0.46, 0.56, orilla ) );\n#include <opaque_fragment>') } }
+      if (v.userData.dentro) { const c = new T.Color(v.userData.dentro), antes = n.onBeforeCompile; n.side = T.DoubleSide; n.onBeforeCompile = (s, r) => { antes?.call(n, s, r); s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>\nif(!gl_FrontFacing)diffuseColor.rgb=vec3(${[c.r, c.g, c.b].map((x) => x.toFixed(3))});`) }; n.customProgramCacheKey = () => 'dentro' + v.userData.dentro + (this.m.piel ? 'p' : '') }
       if (v.userData.encima) { n.transparent = true; n.polygonOffset = true; n.polygonOffsetFactor = 0; n.polygonOffsetUnits = -9000 }
       o.material = n; o.frustumCulled = false; o.castShadow = !fuego && !claro; o.receiveShadow = !!this.m.piel && !fuego && !claro && !f.figura; if (f.figura && this.m.piel) n.color.multiplyScalar(0.72); if (claro) { o.renderOrder = v.userData.encima ? 2 : 1; if (v.userData.encima) n.opacity = 0.95; continue }
       if (!fuego) this.mats.push(n)
-      if (!fuego && this.m.q.borde && !this.m.piel && !f.figura && !f.vistas && !f.sinBorde && !this.post?.sinLinea) { const b = new T.SkinnedMesh(o.geometry, this.m.matBorde); b.bind(o.skeleton, o.bindMatrix); b.frustumCulled = false; b.position.copy(o.position); b.quaternion.copy(o.quaternion); b.scale.copy(o.scale); o.parent.add(b) }
+      if (!fuego && this.m.q.borde && !this.m.piel && !f.figura && !f.vistas && !f.sinBorde && !this.post?.sinLinea) { const b = new T.SkinnedMesh(o.geometry, this.m.linea(n)); b.bind(o.skeleton, o.bindMatrix); b.frustumCulled = false; b.position.copy(o.position); b.quaternion.copy(o.quaternion); b.scale.copy(o.scale); o.parent.add(b) }
     }
     this.pisa = f.persona || f.figura ? null : puntas(mallas.filter((o) => !/^(claro|fuego)$/.test(o.material.name)), T, this.huesos.musloI && (this.cuatro ? /^ec_(muslo|brazo)/ : /^ec_muslo/)); this.alza = 0
     this.dibujo = r; r.rotation.order = 'YXZ'; if (f.figura) this.caras = [r.getObjectByName('cuerpo'), r.getObjectByName('espalda')]; this.cuerpo.add(r); if (this.gira) r.add(this.gira); this.en3d = true
@@ -122,6 +124,11 @@ export class Pokemon {
   // Arreglos de posturas.js que no son un giro: piezas que sobran, bigotes que venían rectos y lo que al modelo le falta.
   retoca(mallas) {
     const p = this.post, { T } = this.m; if (!p) return
+    // une: { hueso: otro } engancha al otro hueso lo que colgaba del primero (brazos atados a la raíz, que se quedaban en el aire al moverse el cuerpo).
+    for (const de in p.une || {}) for (const o of mallas) {
+      const B = o.skeleton.bones, a = B.findIndex((b) => b.name === 'ec_' + de), b = B.findIndex((x) => x.name === 'ec_' + p.une[de]), S = o.geometry.attributes.skinIndex; if (a < 0 || b < 0 || o.geometry.userData['une' + de]) continue; o.geometry.userData['une' + de] = true
+      const V = new Uint16Array(S.count * 4); for (let i = 0; i < V.length; i++) { const x = S.getComponent(i >> 2, i & 3); V[i] = x === a ? b : x } o.geometry.setAttribute('skinIndex', new T.BufferAttribute(V, 4))
+    }
     for (const h in p.cuelga || {}) { this.huesos[h]?.updateWorldMatrix(true, false); for (const n of p.cuelga[h]) if (this.huesos[n]) this.huesos[h].attach(this.huesos[n]) }
     for (const h in p.mueve || {}) this.huesos[h]?.position.set(...p.mueve[h]) // piezas que en su dibujo van en otro sitio
     if (p.nitida) for (const o of mallas) { const t = o.material.map; if (t) { t.magFilter = t.minFilter = T.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true } }
@@ -141,6 +148,24 @@ export class Pokemon {
       const Q = o.geometry.attributes.position, I = o.geometry.attributes.skinIndex, W = o.geometry.attributes.skinWeight, L = []; if (o.geometry.userData.doblada || !I) continue; o.geometry.userData.doblada = true
       const V = new Float32Array(Q.count * 3), [hueso, de, baja, atras, junta] = p.dobla; let X = 0; for (let i = 0; i < Q.count; i++) { V.set([Q.getX(i), Q.getY(i), Q.getZ(i)], i * 3); let h = 0, w = -1; for (let q = 0; q < 4; q++) if (W.getComponent(i, q) > w) { w = W.getComponent(i, q); h = I.getComponent(i, q) } if (o.skeleton.bones[h].name === 'ec_' + hueso) { L.push(i); X = Math.max(X, Math.abs(V[i * 3])) } }
       for (const i of L) { const x = V[i * 3], k = (Math.abs(x) / X - de) / (1 - de); if (k > 0) { (o.geometry.userData.sueltos ||= new Set()).add(i); V[i * 3] = x * (1 - junta * k); V[i * 3 + 1] -= baja * X * k * k; V[i * 3 + 2] -= atras * X * k } } o.geometry.setAttribute('position', new T.BufferAttribute(V, 3))
+    }
+    // copia: { huesos: de } pinta los puntos de unos huesos con el color de otro (una pieza que venía en negro).
+    for (const de in p.copia || {}) for (const o of mallas) {
+      const g = o.geometry, I = g.attributes.skinIndex, W = g.attributes.skinWeight, U = g.attributes.uv; if (!I || !U || g.userData['copia' + de]) continue; g.userData['copia' + de] = true
+      const B = o.skeleton.bones, dom = (i) => { let h = 0, w = -1; for (let k = 0; k < 4; k++) if (W.getComponent(i, k) > w) { w = W.getComponent(i, k); h = I.getComponent(i, k) } return B[h].name.slice(3) }, suyos = de.split(','), L = [], V = new Float32Array(U.count * 2); let modelo = null
+      for (let i = 0; i < U.count; i++) { V[i * 2] = U.getX(i); V[i * 2 + 1] = U.getY(i); const d = dom(i); if (suyos.includes(d)) L.push(i); else if (d === p.copia[de] && !modelo) modelo = [U.getX(i), U.getY(i)] }
+      if (modelo && L.length) { for (const i of L) V.set(modelo, i * 2); g.setAttribute('uv', new T.BufferAttribute(V, 2)) }
+    }
+    // abre: [[desde, hasta, cuánto, abanico], …] levanta gajos enteros de un cuerpo redondo por su bisagra [radio, altura] (las patas de Toxapex, que venían cerradas y le tapaban la cara). Ángulos desde el frente. dentro: el color de la cara de dentro.
+    if (p.abre) for (const o of mallas) {
+      if (o.geometry.userData.abierta) continue; const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(), pieza = gajos(o.geometry), I = o.geometry.index?.array; g.userData = { ...o.geometry.userData, abierta: true }
+      const Q = g.attributes.position, N = g.attributes.normal, V = new Float32Array(Q.count * 3), U = new Float32Array(Q.count * 3), v = new T.Vector3(), n = new T.Vector3(), e = new T.Vector3(), b = new T.Vector3(), q = new T.Quaternion(), q2 = new T.Quaternion(), z = new T.Vector3(0, 0, 1), [r0, y0] = p.bisagra
+      for (let k = 0; k < Q.count; k += 3) {
+        let x = 0, w = 0; for (let c = 0; c < 3; c++) { x += Q.getX(k + c); w += Q.getZ(k + c) } const [a0, cuantos, radio] = pieza[I ? I[k] : k], a = cuantos < 60 ? a0 : Math.atan2(x, w), s = (cuantos < 60 ? radio : Math.hypot(x, w) / 3) > r0 && p.abre.find(([d, h]) => a > d && a < h)
+        if (s) { const m = (s[0] + s[1]) / 2; e.set(Math.cos(m), 0, -Math.sin(m)); b.set(Math.sin(m) * r0, y0, Math.cos(m) * r0); q.setFromAxisAngle(e, -s[2]).premultiply(q2.setFromAxisAngle(z, -(s[3] || 0))) }
+        for (let c = k; c < k + 3; c++) { v.fromBufferAttribute(Q, c); n.fromBufferAttribute(N, c); if (s) { v.sub(b).applyQuaternion(q).add(b); n.applyQuaternion(q) } v.toArray(V, c * 3); n.toArray(U, c * 3) }
+      }
+      g.setAttribute('position', new T.BufferAttribute(V, 3)); g.setAttribute('normal', new T.BufferAttribute(U, 3)); o.geometry = g; o.material.side = T.DoubleSide; o.material.userData.dentro = p.dentro
     }
     if (p.quita) { const [i, fuera] = p.quita, g = mallas[i]?.geometry, Q = g?.attributes.position; if (Q && !g.userData.quitada) { g.userData.quitada = true; const n = (g.userData.sueltos ||= new Set()), I = g.index.array, s = []; for (let v = 0; v < Q.count; v++) if (fuera(Q.getX(v), Q.getY(v), Q.getZ(v))) n.add(v); for (let k = 0; k < I.length; k += 3) if (!n.has(I[k])) s.push(I[k], I[k + 1], I[k + 2]); g.setIndex(s) } } // un trozo suelto que no es del Pokémon
     if (p.recoge) { // recoge: [malla, x, y]: lo que sobresale a los lados por encima de esa altura se mete dentro
@@ -288,6 +313,15 @@ float mA=(1.-uMez)*smoothstep(.3,.6,pA.a)+.0001,mB=uMez*smoothstep(.3,.6,pB.a);f
   }
 }
 
+// De cada punto de una malla: en qué ángulo está el centro de su pieza suelta, cuántos puntos tiene y a qué distancia del eje queda.
+function gajos(g) {
+  const Q = g.attributes.position, I = g.index.array, de = Array.from({ length: Q.count }, (_, i) => i), raiz = (i) => { while (de[i] !== i) i = de[i] = de[de[i]]; return i }, ya = new Map()
+  for (let i = 0; i < Q.count; i++) { const k = [Q.getX(i), Q.getY(i), Q.getZ(i)].map((x) => Math.round(x * 2000)).join(); if (ya.has(k)) de[raiz(i)] = raiz(ya.get(k)); else ya.set(k, i) }
+  for (let k = 0; k < I.length; k += 3) { de[raiz(I[k])] = raiz(I[k + 1]); de[raiz(I[k + 1])] = raiz(I[k + 2]) }
+  const c = new Map(); for (let i = 0; i < Q.count; i++) { const r = raiz(i), s = c.get(r) || c.set(r, [0, 0, 0]).get(r); s[0] += Q.getX(i); s[1] += Q.getZ(i); s[2]++ }
+  return Array.from({ length: Q.count }, (_, i) => { const s = c.get(raiz(i)); return [Math.atan2(s[0] / s[2], s[1] / s[2]), s[2], Math.hypot(s[0], s[1]) / s[2]] })
+}
+
 // ---- El mundo: lo que usa el director ----
 export class Mundo {
   constructor({ T, lienzo, reloj, calidad, fichas, modelo, persona, imagen, puestos, oscuro, quieto }) {
@@ -299,7 +333,7 @@ export class Mundo {
     this.tex = { tonos, sombra: this.lienzo(64, 64, (g) => { const r = g.createRadialGradient(32, 32, 2, 32, 32, 31); r.addColorStop(0, '#000'); r.addColorStop(0.31, '#090925cf'); r.addColorStop(0.66, '#120f2844'); r.addColorStop(1, '#0000'); g.fillStyle = r; g.fillRect(0, 0, 64, 64) }) }
     this.geo = { plano: new T.PlaneGeometry(1, 1), aro: new T.PlaneGeometry(2.2, 2.2) /* con pulso(): luz suave que se abre, nunca un aro de borde fino */, bola: new T.SphereGeometry(0.16, 14, 10) }
     this.matBorde = new T.MeshBasicMaterial({ color: oscuro ? '#120a24' : '#1d1530', side: T.BackSide })
-    this.matBorde.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = position + normalize(normal) * .011;') }
+    this.uLinea = { value: 0.002 }; this.trazo(this.matBorde)
     this.tiempo = { value: 0 }; this.emocion = { value: 0 }
     this.chispas = new Chispas(this); this.efectos = new Efectos(this); this.firmas = new Firmas(this); this.energia = new Energia(this); this.objetos = new Objetos(this); this.eje = new T.Vector3(0, 1, 0); this.temblor = 0; this.polvo = 'Polvo' /* lo que levantan los pies: la vista lo cambia si el suelo es otro, por ejemplo 'Agua' */; this.ojo = new T.Vector3(0, 3, 9); this.blanco = new T.Vector3()
     this.sol = new T.DirectionalLight('#fff', 2.5); this.cielo = new T.HemisphereLight('#fff', '#889', 1.7); this.escena.add(this.sol, this.sol.target, this.cielo)
@@ -315,6 +349,16 @@ export class Mundo {
     }
     return m
   }
+  // Contorno fino y del color de cada pieza, oscurecido: siempre igual de ancho en la pantalla, esté cerca o lejos y sea grande o pequeño.
+  trazo(mat) {
+    mat.onBeforeCompile = (s) => {
+      s.uniforms.uLinea = this.uLinea
+      s.vertexShader = 'uniform float uLinea;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nmvPosition.xyz-=normalize(transformedNormal)*uLinea*length(mvPosition.xyz);gl_Position=projectionMatrix*mvPosition;')
+      s.fragmentShader = s.fragmentShader.replace('#include <alphatest_fragment>', '#include <alphatest_fragment>\n#ifdef USE_MAP\ndiffuseColor.rgb=pow(diffuseColor.rgb,vec3(1.35))*vec3(.25,.235,.3)+vec3(.003,.002,.006);\n#endif')
+    }
+    mat.customProgramCacheKey = () => 'linea'; return mat
+  }
+  linea(v) { const { T } = this; return v.map ? this.trazo(new T.MeshBasicMaterial({ map: v.map, color: v.color, side: T.BackSide, alphaTest: v.alphaTest, alphaToCoverage: v.alphaTest > 0 })) : this.trazo(new T.MeshBasicMaterial({ color: v.color.clone().multiplyScalar(0.2), side: T.BackSide })) }
   mide(w, h) { this.w = w; this.h = h; this.pinta.setPixelRatio(Math.min(devicePixelRatio || 1, this.q.px, Math.max(1, Math.sqrt((this.topePx || 1e9) / (w * h))))); this.pinta.setSize(w, h, false); this.camara.aspect = w / h; this.encuadra?.(w, h); if (this.sube) this.camara.setViewOffset(w, h, 0, h * this.sube, w, h); this.camara.updateProjectionMatrix(); this.alMedir?.(w, h) }
   actor(pos) { return this.actores[pos] }
 
@@ -329,9 +373,10 @@ export class Mundo {
     this.mueveCamara(dt, this.reloj.ahora / 1000)
     this.camara.position.copy(this.ojo)
     if (this.temblor > 0.002 && !this.quieto && !this.calma) { const e = this.temblor; const s = this.reloj.ahora / 1000; this.camara.position.x += e * (0.7 * Math.sin(s * 71) + 0.4 * Math.sin(s * 113 + 1.3)); this.camara.position.y += e * (0.7 * Math.sin(s * 83 + 0.7) + 0.4 * Math.sin(s * 127)) /* sacudida con peso, no ruido */; this.temblor *= Math.exp(-dt / 110) }
-    this.camara.lookAt(this.blanco)
+    this.camara.lookAt(this.blanco); this.uLinea.value = Math.tan((this.camara.fov * Math.PI) / 360) * 0.0042
     this.antesDePintar?.()
     if (this.dibuja) this.dibuja(); else this.pinta.render(this.escena, this.camara)
+    guarda(this)
   }
   // Lleva la cámara hacia un sitio sin saltos. rapidez alta = más pegada.
   // Como una cámara de verdad: arranca y frena con peso (muelle sin rebote) en vez de salir disparada.
@@ -339,13 +384,55 @@ export class Mundo {
     const w = rapidez * 2.1, h = Math.min(dt, 60) / 1000, x = w * h, e = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x), V = (this.velCam ||= [new this.T.Vector3(), new this.T.Vector3()])
     for (const [p, d, v] of [[this.ojo, ojo, V[0]], [this.blanco, blanco, V[1]]]) for (const k of ['x', 'y', 'z']) { const c = p[k] - d[k], q = (v[k] + w * c) * h; v[k] = (v[k] - w * q) * e; p[k] = d[k] + (c + q) * e }
   }
+  // ---- Encuadre del plano general ----
+  // Lo que ocupa cada uno en su sitio: ocho esquinas. Un hueco vacío cuenta como un Pokémon pequeño, para que la cámara no baile al caer uno.
+  bultos() {
+    const L = []
+    for (const p in this.puestos) {
+      if (p[0] === '@') continue
+      const a = this.actores[p], [x, z, mira] = this.puestos[p], an = (a?.ancho || a?.talla || 1.1) * 0.46, fo = (a?.fondo || a?.talla || 1.1) * 0.46, y0 = a?.flota || 0, y1 = y0 + (a?.alto || a?.talla || 1.2), c = Math.cos(mira), s = Math.sin(mira), q = []
+      for (const i of [-an, an]) for (const j of [-fo, fo]) for (const y of [y0, y1]) q.push([x + i * c + j * s, y, z - i * s + j * c])
+      L.push({ p, q, hay: !!a, peso: a ? 1 : 0.15 })
+    }
+    // Tu entrenador, detrás de los tuyos: la cámara le deja sitio de cintura para arriba.
+    if (this.sitioEntrena) { const [x, z, h] = this.sitioEntrena, q = []; for (const i of [-0.3, 0.3]) for (const y of [h * 0.45, h]) for (const j of [-0.1, 0.1]) q.push([x + i, y, z + j]); L.push({ p: '@p', q, hay: false, peso: 0.6 }) }
+    return L
+  }
+  // Dónde cae cada bulto en la pantalla, de 0 a 1: [x0, y0, x1, y1, lejos].
+  enPantalla(L, ojo, blanco, fov) {
+    const { T } = this, f = new T.Vector3().subVectors(blanco, ojo).normalize(), r = new T.Vector3(-f.z, 0, f.x).normalize(), u = new T.Vector3().crossVectors(r, f), t = Math.tan((fov * Math.PI) / 360), tx = t * this.camara.aspect, d = new T.Vector3(), sube = this.sube || 0
+    return L.map(({ p, q, hay, peso = hay ? 1 : 0.15 }) => { const c = [9, 9, -9, -9, 0]; for (const v of q) { d.set(...v).sub(ojo); const z = Math.max(0.3, d.dot(f)), X = (d.dot(r) / (z * tx) + 1) / 2, Y = (1 - d.dot(u) / (z * t)) / 2 - sube; c[0] = Math.min(c[0], X); c[1] = Math.min(c[1], Y); c[2] = Math.max(c[2], X); c[3] = Math.max(c[3], Y); c[4] += z / 8 } c.p = p; c.hay = hay; c.peso = peso; return c })
+  }
+  // Busca la cámara que deja a los cuatro enteros, centrados y sin taparse ni meterse bajo los paneles, lo más parecida posible a la que se le da.
+  // zona: por dónde pueden estar. tapan: las placas y los mandos, en fracción de pantalla.
+  encuadre(ojo, blanco, fov, { giros = [0], alzas = [0], lejos = [0.8, 1.5], zona = [0.02, 0.1, 0.98, 0.9], tapan = [], radio = 0 /* hasta dónde puede irse la cámara desde el centro: el muro del coliseo */ } = {}) {
+    const { T } = this, L = this.bultos(), cx = (zona[0] + zona[2]) / 2, W = zona[2] - zona[0], H = zona[3] - zona[1], area = (c) => Math.max(1e-5, (c[2] - c[0]) * (c[3] - c[1])), cruza = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1])), t = Math.tan((fov * Math.PI) / 360); let mejor = null
+    const de0 = new T.Vector3().subVectors(ojo, blanco), largo = de0.length(), der = new T.Vector3()
+    for (const g of giros) for (const al of alzas) for (const ancla of [0.5, 1, 0.75]) {
+      const de = de0.clone().applyAxisAngle(this.eje, g); de.y += al; de.normalize(); const b = blanco.clone(), o = new T.Vector3(); let D = largo, C
+      for (let i = 0; i < 6; i++) {
+        o.copy(b).addScaledVector(de, D); C = this.enPantalla(L, o, b, fov)
+        const M = C.filter((c) => c.p[0] !== '@'), E = C.find((c) => c.p[0] === '@'), x0 = Math.min(...M.map((c) => c[0]), ...(E && E[0] < 0.3 ? [E[0]] : [])), x1 = Math.max(...M.map((c) => c[2])), y0 = Math.min(...M.map((c) => c[1])), y1 = Math.max(...M.map((c) => c[3]), E ? Math.min(E[3], 0.97) - 0.06 : 0) /* centra a los Pokémon; el entrenador solo pide su sitio: abajo o, si está a un lado, en el borde */, s = Math.max((x1 - x0) / W, (y1 - y0) / H), D2 = lim(D * (1 + (s - 1) * 0.85), largo * lejos[0], largo * lejos[1]), k = D2 / D
+        der.set(de.z, 0, -de.x).normalize(); b.addScaledVector(der, ((x0 + x1) / 2 - cx) * 2 * t * this.camara.aspect * D)
+        const alto = (y1 - y0) / k, quiere = zona[1] + alto / 2 + Math.max(0, H - alto) * ancla; b.y -= ((y0 + y1) / 2 - quiere) * 2 * t * D; D = D2
+      }
+      o.copy(b).addScaledVector(de, D); if (o.y < 0.5) o.y = 0.5; let choca = 0; if (radio) { const q = Math.hypot(o.x, o.z); if (q > radio) { choca = q - radio; o.x *= radio / q; o.z *= radio / q } } C = this.enPantalla(L, o, b, fov)
+      let coste = choca * 0.5 + Math.abs(g) * 0.22 + Math.abs(al) * 0.035 + (D / largo - 1) * 0.15 + (ancla === 0.5 ? 0 : 0.01) + 1.3 * (1 - Math.min(1, Math.max((Math.max(...C.map((c) => c[2])) - Math.min(...C.map((c) => c[0]))) / W, (Math.max(...C.map((c) => c[3])) - Math.min(...C.map((c) => c[1]))) / H)))
+      for (const c of C) { const q = c.peso; coste += q * (6 * (Math.max(0, zona[0] - c[0]) + Math.max(0, c[2] - zona[2])) + 4 * (Math.max(0, -c[1]) + Math.max(0, c[3] - zona[3]))); for (const z of tapan) coste += (q * 2.7 * cruza(c, z)) / area(c) }
+      for (let i = 0; i < C.length; i++) for (let j = i + 1; j < C.length; j++) coste += (Math.max(0.2, 2.3 * C[i].peso * C[j].peso) * cruza(C[i], C[j])) / area(C[i][4] > C[j][4] ? C[i] : C[j]) // cuánto se tapa del que está detrás
+      if (!mejor || coste < mejor.coste) mejor = { ojo: o.clone(), blanco: b.clone(), coste, giro: g, alza: al }
+    }
+    return mejor
+  }
+  // Solo se vuelve a calcular si cambia quién está en el campo, su tamaño o la pantalla.
+  sello() { let s = (this.w | 0) + 'x' + (this.h | 0) + 's' + (this.sube || 0) + (this.sitioEntrena || []).map((x) => x.toFixed(1)); for (const p in this.actores) { const a = this.actores[p]; if (a) s += p + a.mon + ((a.ancho || 0) * 20 | 0) } return s }
   corta(ojo, blanco) { this.ojo.copy(ojo); this.blanco.copy(blanco); this.velCam?.forEach((v) => v.set(0, 0, 0)) }
 
   // Dibujo de los pulsos: luz que se abre, sin línea.
   pulso() { return (this.tex.onda ||= this.lienzo(128, 128, (g) => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 63); for (const [k, a] of [[0, '00'], [0.42, '0c'], [0.7, '48'], [0.84, '8c'], [0.93, '3a'], [1, '00']]) r.addColorStop(k, '#ffffff' + a); g.fillStyle = r; g.fillRect(0, 0, 128, 128) })) }
   onda(p, color, r = 1.6, ms = 420, tumbada = false) {
     if (this.ondaSuave && !tumbada) return
-    const { T } = this, m = new T.Mesh(this.geo.aro, new T.MeshBasicMaterial({ color, map: this.pulso(), transparent: true, depthWrite: false, side: T.DoubleSide, fog: false }))
+    const { T } = this, m = new T.Mesh(this.geo.aro, new T.MeshBasicMaterial({ color, map: this.pulso(), transparent: true, depthWrite: false, side: T.DoubleSide, forceSinglePass: true /* es plano: con una pasada basta y no se rehace en cada imagen */, fog: false }))
     m.position.copy(p); if (tumbada) { m.rotation.x = -Math.PI / 2; m.position.y = 0.05 } else m.quaternion.copy(this.camara.quaternion)
     this.escena.add(m); this.ondas.push({ m, r, ms, t: 0 })
   }
@@ -411,7 +498,7 @@ export class Mundo {
     const { T } = this, r = Math.max(0.55, (a.ancho || a.talla) * 0.55) * ancho * 1.5, g = new T.PlaneGeometry(r * 2, 9); g.translate(0, 4.5, 0)
     const mat = new T.MeshBasicMaterial({ color, map: (this.tex.columna ||= this.lienzo(128, 256, (q) => { // se apaga por los lados, por arriba y al llegar al suelo: ningún borde
       const l = q.createLinearGradient(0, 0, 128, 0); for (const [k, x] of [[0, '00'], [0.25, '10'], [0.4, '50'], [0.5, '9c'], [0.6, '50'], [0.75, '10'], [1, '00']]) l.addColorStop(k, '#ffffff' + x); q.fillStyle = l; q.fillRect(0, 0, 128, 256)
-      q.globalCompositeOperation = 'destination-in'; const v = q.createLinearGradient(0, 0, 0, 256); v.addColorStop(0, '#fff0'); v.addColorStop(0.6, '#ffff'); v.addColorStop(0.93, '#ffff'); v.addColorStop(1, '#fff0'); q.fillStyle = v; q.fillRect(0, 0, 128, 256) })), transparent: true, depthWrite: false, side: T.DoubleSide, blending: this.oscuro ? T.AdditiveBlending : 1, fog: false }), o = new T.Mesh(g, mat)
+      q.globalCompositeOperation = 'destination-in'; const v = q.createLinearGradient(0, 0, 0, 256); v.addColorStop(0, '#fff0'); v.addColorStop(0.6, '#ffff'); v.addColorStop(0.93, '#ffff'); v.addColorStop(1, '#fff0'); q.fillStyle = v; q.fillRect(0, 0, 128, 256) })), transparent: true, depthWrite: false, side: T.DoubleSide, forceSinglePass: true, blending: this.oscuro ? T.AdditiveBlending : 1, fog: false }), o = new T.Mesh(g, mat)
     o.position.set(a.grupo.position.x, 0, a.grupo.position.z); o.renderOrder = 3; return this.efectos.pon(o, ms, (k) => { const s = k < 0.2 ? sale2(k / 0.2) : 1 - suave((k - 0.2) / 0.8) * 0.85; o.scale.set(s, 1, 1); o.rotation.y = Math.atan2(this.camara.position.x - o.position.x, this.camara.position.z - o.position.z); mat.opacity = (this.oscuro ? 0.5 : 0.7) * (1 - k * k) })
   }
   async ataca(pos, objetivos, { tipo, contacto, falla = [], seco, id, clase }, golpe) {
@@ -434,7 +521,7 @@ export class Mundo {
     if (cerca) {
       const [alto, ms, inclina] = VIAJE[e], paso0 = a.masa > 1.35 && alto < 0.5 && !vuela, de = a.grupo.position.clone(), n = d.clone().normalize(), hueco = Math.min(0.42 * a.talla, 1.1) + Math.min(0.42 * o.talla, 1.1) + (a.f.largo || a.cuatro ? 0.25 * Math.min(a.fondo || 0, 2.6) : 0), hasta = o.grupo.position.clone().addScaledVector(n.clone().applyAxisAngle(this.eje, (this.flanco || 0) * (o.casa.x < 0 ? 1 : -1) * Math.sign(n.z || 1) * (e === 'salto' ? 0 : -1)) /* de costado, donde la vista lo pida: así no tapa a quien golpea */, -hueco * (e === 'salto' ? 0.7 : 1)); let l = 0, fuera = false
       const encara = Math.atan2(o.grupo.position.x - hasta.x, o.grupo.position.z - hasta.z), tuerce = this.flanco && e !== 'salto' ? Math.atan2(Math.sin(encara - giro), Math.cos(encara - giro)) : 0
-      this.plano('viaje', a, o, e); if (ve()) { C.rocia(this.polvo, de, { n: 7, tam: 0.55 }); if (e === 'embestida' && tipo !== 'Normal') this.firmas.estela(tipo, a, de.clone().setY(a.centro(0.5).y), ms) }
+      this.plano('viaje', a, o, e); if (ve()) { C.rocia(this.polvo, de, { n: 7, tam: 0.55 }); if (e === 'embestida' && tipo !== 'Normal') this.firmas.estela(tipo, a, de.clone().setY(a.centro(0.5).y), ms); let corre = true; reloj.espera(ms + 60).then(() => { corre = false }); this.energia.sigue(() => (corre ? a.centro(e === 'patada' ? 0.3 : 0.5) : null), tipo, ms + 340, { ancho: (e === 'giro' ? 0.5 : 0.34) * ta, cola: 14, alfa: tipo === 'Normal' ? 0.5 : 0.85 }) }
       a.corre = alto < 0.5 && e !== 'giro' ? 0.85 : 0
       await reloj.anima(ms, (k) => {
         const x = e === 'salto' ? suave(k) : entra2(k); a.grupo.position.lerpVectors(de, hasta, x); a.grupo.position.y = Math.sin((e === 'salto' ? k ** 0.8 : x) * Math.PI) * alto; if (vuela) a.cuerpo.position.y = 0.35 * ta * (1 - suave(k)); a.cuerpo.position.z = -0.24 * (1 - k); a.cuerpo.rotation.x = -0.12 * (1 - k) * (1 - k) + inclina * suave(k); a.grupo.rotation.y = giro + tuerce * suave(Math.max(0, (k - 0.45) / 0.55))
@@ -448,7 +535,7 @@ export class Mundo {
       if (VARIOS.has(id) && ve()) for (let i = 1; i < 6; i++) this.firmas.luego(i * 75, () => { a.haz(i % 2 ? g0 : g1, 34); E.marca('puno', o.centro(al(0.3, 0.75)).add(new T.Vector3(al(-0.6, 0.6), 0, al(-0.3, 0.3))), E.color(tipo), 0.7); this.temblor = Math.max(this.temblor, 0.08) })
       await reloj.anima(VARIOS.has(id) ? 520 : 330, (k) => { a.cuerpo.position.z = 0.26 * Math.sin(Math.min(1, k * 1.5) * Math.PI * 0.62); a.cuerpo.rotation.x = inclina + 0.14 * Math.sin(k * Math.PI); if (e === 'cola') a.cuerpo.rotation.y = 3 + 3.28 * suave(k) }) // el golpe se queda un instante pegado
       a.haz('quieto', 8); if (e === 'cola' || e === 'giro') a.cuerpo.rotation.y = 0
-      await reloj.anima(600, (k) => { const x = suave(k); a.grupo.position.lerpVectors(hasta, de, x); a.grupo.position.y = vuela ? Math.sin(k * Math.PI) * 0.75 : Math.abs(Math.sin(k * Math.PI * 2)) * (k < 0.5 ? 0.42 : 0.24) /* vuelve en dos saltos */; a.cuerpo.rotation.x = inclina * (1 - k) * (1 - k) - 0.1 * Math.sin(k * Math.PI); a.grupo.rotation.y = gira0 + (vuelta + tuerce) * (1 - x) })
+      let planta = false; await reloj.anima(640, (k) => { const x = suave(k); if (k > 0.86 && !planta && ve() && !vuela) { planta = true; C.rocia(this.polvo, de, { n: 4, tam: 0.42 }) } a.grupo.position.lerpVectors(hasta, de, x); a.grupo.position.y = vuela ? Math.sin(k * Math.PI) * 0.75 : Math.sin(Math.min(1, k * 1.15) * Math.PI) * 0.22 /* un paso atrás largo y bajo */; a.cuerpo.rotation.x = inclina * (1 - k) * (1 - k) - 0.1 * Math.sin(k * Math.PI); a.grupo.rotation.y = gira0 + (vuelta + tuerce) * (1 - x) })
       a.grupo.position.copy(de); a.bota(0.5)
       await dano
     } else {
@@ -523,6 +610,7 @@ export class Mundo {
       this.chispas.rocia(tipo, p, { n: 14 * fuerza, fuerza: 1.35, tam: 0.3, ms: 700 }); if (!g?.marca) this.energia.golpe(p, tipo, lim(x.talla / 2, 0.75, 1.3) * (0.7 + 0.35 * fuerza) * (this.particula ? 0.85 : 1)); if (!x.flota) this.pisa(x, 0.7); this.impacto?.(p, col, x, contacto)
       if (g?.marca) this.efectos.marca(g.marca, p, col, lim(x.talla / 2, 0.75, 1.2) * (0.75 + 0.35 * fuerza)); this.efectos.huella(tipo, x, fuerza)
     }
+    if (fuerza > 0.78 && !reloj.salta && !this.quieto && (this.lento || 1) === 1) { this.lento = 0.22; reloj.espera(critico ? 24 : 15).then(() => { if (this.lento === 0.22) this.lento = 1 }) }
     x.haz('dolor', 22); x.tinte.set('#ffffff'); this.temblor = Math.max(this.temblor, (contacto ? 0.13 : 0.09) * fuerza); this.emocion.value = 1; let polvo = 0
     const suelto = critico && !g?.a // sin un ataque en marcha (golpes repetidos), nadie devolvería la cámara a su sitio: lo hace este al acabar
     if (critico && !reloj.salta) { this.temblor = Math.max(this.temblor, 0.2); this.plano('impacto', x, g?.a || undefined, g?.e || '', true) }
@@ -613,15 +701,15 @@ export class Mundo {
     const { T, reloj, chispas: C, efectos: E } = this; if (reloj.salta || !a) return
     if (que === 'cura') { C.rocia('Cura', a.centro(0.25), { n: 14, radio: 1.7, tam: 0.24, ms: 950 }); a.tinte.set('#9dffc0'); await reloj.anima(620, (k) => { a.brillo = 0.3 * Math.sin(k * Math.PI) }); a.brillo = 0; return }
     if (que === 'aura') { a.tinte.set(color || '#ffffff'); C.rocia('Luz', a.centro(0.5), { n: 8, radio: 1.5, tam: 0.22, ms: 700, fuerza: 0.6 }); await reloj.anima(560, (k) => { a.brillo = 0.34 * Math.sin(k * Math.PI) }); a.brillo = 0; return }
-    if (que === 'golpe') { a.tinte.set(color || '#ffffff'); if (a.gesto === 'quieto') a.haz('dolor', 14); await reloj.anima(380, (k) => { a.brillo = 0.4 * (1 - k); a.cuerpo.position.x = Math.sin(k * 34) * 0.04 * (1 - k) }); a.brillo = 0; a.cuerpo.position.x = 0; if (a.gesto === 'dolor') a.haz('quieto', 6); return }
+    if (que === 'golpe') { const mal = color && Object.keys(TIPOS).find((t) => t === v); if (mal) this.efectos.huella(mal, a, 0.8); a.tinte.set(color || '#ffffff'); if (a.gesto === 'quieto') a.haz('dolor', 14); await reloj.anima(380, (k) => { a.brillo = 0.4 * (1 - k); a.cuerpo.position.x = Math.sin(k * 34) * 0.04 * (1 - k) }); a.brillo = 0; a.cuerpo.position.x = 0; if (a.gesto === 'dolor') a.haz('quieto', 6); return }
     if (que !== 'sube' && que !== 'baja') return
     // Más fuerte: se yergue y la luz le sube por el cuerpo. Más débil: se encoge y le cae.
     const sube = que === 'sube', n = Math.min(3, Math.abs(v)), f = 0.7 + 0.3 * n, R = Math.max(0.55, (a.ancho || a.talla) * 0.5), h = a.alto + a.flota, pie = a.grupo.position, libre = a.gesto === 'quieto'
     a.tinte.set(sube ? '#5cffb0' : '#ff8250'); if (libre) a.haz(sube ? 'alza' : 'caido', 8)
-    if (sube) this.columna(a, '#7dffc0', 820, 0.72)
-    let u = -1; const N = Math.round((7 + 4 * n) * Math.max(0.6, this.q.partes))
+    this.columna(a, sube ? '#5cffb0' : '#ff7a50', 860, 0.9)
+    let u = -1; const N = Math.round((11 + 5 * n) * Math.max(0.6, this.q.partes))
     await reloj.anima(760 + 90 * n, (k) => {
-      const j = Math.floor(k * 0.72 * N); while (u < j && u < N * 0.7) { u++; const an = u * 2.4, r = R * al(0.75, 1.15); C.una(sube ? 'Sube' : 'Baja', new T.Vector3(pie.x + Math.cos(an) * r, pie.y + (sube ? al(0, 0.25) * h : h * al(0.8, 1.1)), pie.z + Math.sin(an) * r), new T.Vector3(0, (sube ? 1 : -1) * (h * 0.95 + 0.5) * al(0.9, 1.2), 0), { ms: 720, tam: al(0.2, 0.3) * lim(a.talla / 2, 0.8, 1.35), alfa: 0.95 }) }
+      const j = Math.floor(k * 0.8 * N); while (u < j && u < N * 0.8) { u++; const an = u * 2.4, r = R * al(0.75, 1.15); C.una(sube ? 'Sube' : 'Baja', new T.Vector3(pie.x + Math.cos(an) * r, pie.y + (sube ? al(0, 0.25) * h : h * al(0.8, 1.1)), pie.z + Math.sin(an) * r), new T.Vector3(0, (sube ? 1 : -1) * (h * 0.95 + 0.5) * al(0.9, 1.2), 0), { ms: 760, tam: al(0.34, 0.5) * lim(a.talla / 2, 0.8, 1.35), alfa: 1 }) }
       const s = Math.sin(k * Math.PI); a.brillo = 0.34 * f * s; a.cuerpo.scale.set(1 + (sube ? -0.03 : 0.045) * s * f, 1 + (sube ? 0.085 : -0.085) * s * f, 1 + (sube ? -0.03 : 0.045) * s * f)
       if (libre && k > 0.62 && (a.gesto === 'alza' || a.gesto === 'caido')) a.haz('quieto', 6)
     })
@@ -667,5 +755,5 @@ export class Mundo {
   // Pone a uno en su sitio sin animación: al cambiar de calidad o de escenario a mitad de combate.
   coloca(pos, mon) { this.quita(pos); const a = new Pokemon(this, pos, mon); this.actores[pos] = a; this.escena.add(a.grupo); a.listo = this.modelo(mon).then((g) => { if (this.actores[pos] === a) a.viste(g) }).catch(() => this.pideImagen(mon).then((t) => a.imagen(t)).catch(() => {})); return a }
   vacia() { this.entrenadores?.empieza(); for (const p in this.actores) this.quita(p); this.actores = {}; for (const l in this.lados) this.lado(l, {}); this.chispas.limpia(); this.efectos.limpia(); this.despeja?.() }
-  cierra() { this.vacia(); this.alCerrar?.(); this.escena.traverse((o) => { o.geometry?.dispose(); [].concat(o.material || []).forEach((m) => { m.map?.dispose(); m.dispose() }) }); this.pinta.dispose() }
+  cierra() { this.vacia(); this.alCerrar?.(); this.escena.traverse((o) => { o.geometry?.dispose(); [].concat(o.material || []).forEach((m) => { m.map?.dispose(); m.dispose() }) }); suelta(this); this.pinta.dispose() }
 }

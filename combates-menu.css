@@ -241,19 +241,19 @@
 }
 #arena .ar-port[data-v='personalizado'] {
   --fondo: #37209c;
-  --foto: url(combates-portadas/normal.svg);
+  --foto: url(combates-portadas/normal.webp?v=2);
 }
 #arena .ar-port[data-v='aleatorio'] {
   --fondo: #6a1fb4;
-  --foto: url(combates-portadas/aleatorio.svg);
+  --foto: url(combates-portadas/aleatorio.webp?v=2);
 }
 #arena .ar-port[data-v='tipo'] {
   --fondo: #0b5f7c;
-  --foto: url(combates-portadas/tipo.svg);
+  --foto: url(combates-portadas/tipo.webp?v=2);
 }
 #arena .ar-port[data-v='megas'] {
   --fondo: #971a78;
-  --foto: url(combates-portadas/megas.svg);
+  --foto: url(combates-portadas/megas.webp?v=2);
 }
 #arena .ar-port-f {
   display: grid;
@@ -643,4 +643,16 @@
     padding-inline: 10px;
     font-size: 14px;
   }
+}
+/* Cuántos Pokémon juegan: cuatro, como en los torneos, o los seis. */
+#arena .ar-cuantos {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+#arena .ar-cuantos h4 {
+  font-size: 15px;
+}
+#arena .ar-cuadro3 > [hidden] {
+  display: none;
 }

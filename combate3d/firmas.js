@@ -19,7 +19,7 @@ export class Firmas {
   }
   // Tira de cara a la cámara. map: una textura o un material de energia.js. sitio(k, t, x, p) coloca el punto x (0 a 1) en p y devuelve [medio ancho, u de la textura].
   tira(map, { N = 24, ms = 700, alfa = 1, luz = 0.9, color = '#fff', apaga = 0.7 }, sitio) {
-    const { T, camara } = this.m, mat = map.isMaterial ? map : new T.MeshBasicMaterial({ map, color, transparent: true, depthWrite: false, side: T.DoubleSide, fog: false }); if (luz && !map.isMaterial) this.E.luz(mat, luz)
+    const { T, camara } = this.m, mat = map.isMaterial ? map : new T.MeshBasicMaterial({ map, color, transparent: true, depthWrite: false, side: T.DoubleSide, forceSinglePass: true, fog: false }); if (luz && !map.isMaterial) this.E.luz(mat, luz)
     const o = this.malla(mat, N), g = o.geometry, P = g.attributes.position.array, U = g.attributes.uv.array, pts = [...Array(N)].map(() => new T.Vector3()), an = new Array(N), tan = new T.Vector3(), p = new T.Vector3(), s = new T.Vector3()
     return this.E.pon(o, ms, (k, t = 0) => {
       for (let i = 0; i < N; i++) an[i] = sitio(k, t, i / (N - 1), pts[i])

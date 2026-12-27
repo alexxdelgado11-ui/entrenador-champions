@@ -318,7 +318,7 @@ export function contexto(g, b, lado) {
       antes,
       raro,
       reserva: Object.keys(P).map(Number).filter((w) => w < 10 && !lados[0].includes(w)),
-      quedan: S.map((s, n) => (n ? 4 - s.pokemon.filter((p) => p.fainted).length : s.pokemon.filter((p) => !p.fainted && p.hp).length)),
+      quedan: S.map((s, n) => (n ? (g.reglas.seis ? 6 : 4) - s.pokemon.filter((p) => p.fainted).length : s.pokemon.filter((p) => !p.fainted && p.hp).length)),
       campo: { w: CLIMA[f.weather], t: f.terrain ? f.terrain.replace('terrain', '').replace(/^./, (c) => c.toUpperCase()) : undefined },
       queda: raro ? Math.max(0, (f.pseudoWeather.trickroom.duration || 1) - 1) : 0,
       viento: S.map((s) => !!s.sideConditions.tailwind),

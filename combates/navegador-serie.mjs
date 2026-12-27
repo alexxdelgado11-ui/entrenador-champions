@@ -71,11 +71,21 @@ async function pasa(ms) {
   salto += ms
   await env.app.ejecutar('reloj')
 }
+// Los que no eligen siguen jugando solos: para acabar la partida, a «quien» se le gasta su tiempo propio.
+const seco = async (quien) => {
+  const { id, estado, a } = (await enBase("SELECT c.id,c.estado,u.nombre a FROM arena.combates c JOIN arena.usuarios u ON u.id=c.a WHERE cerrado IS NULL"))[0], g = JSON.parse(estado), l = a === quien ? 0 : 1
+  if (g.fase !== 'turno') throw Error('No se está jugando: ' + g.fase)
+  Object.assign(g, { tiempo: g.tiempo.map((n, i) => (i === l ? 1 : n)), limite: g.abre + 1 })
+  await env.db.query('UPDATE arena.combates SET estado=$1 WHERE id=$2', [JSON.stringify(g), id])
+  await pasa(Math.max(1, g.abre + 50 - Date.now() - salto))
+}
 const elige = async (p) => {
   await p.locator('[data-accion=elegir]').first().waitFor()
   for (const i of [0, 1, 2, 3]) await p.locator('#arena [data-accion=elegir]').nth(i).click()
   await pulsa(p, '.ar-vs-pie [data-accion=confirmar]')
   await p.locator('.ar-espera-rival').waitFor()
+  assert.deepEqual(await p.locator('.ar-vs-propio .ar-vs-f[data-n]').evaluateAll((l) => l.map((y) => y.dataset.n)), ['1', '2', '3', '4'], 'al confirmar se sigue viendo a quién has elegido')
+  await foto(p, 'espera')
 }
 try {
   const a = await abrir('Luz', 390),
@@ -116,9 +126,10 @@ try {
   for (const p of [a, b]) await p.locator('[data-accion=elegir]').first().waitFor()
   const seis = (p) => p.locator('.ar-e4 b').allInnerTexts()
   const mios = await seis(a)
-  // Partida 1: gana Luz porque Rio no elige.
+  // Partida 1: Rio no elige, se le ponen sus cuatro primeros y pierde al quedarse sin tiempo.
   await elige(a)
   await pasa(91000)
+  await seco('Rio')
   for (const p of [a, b]) await p.locator('.ar-final-entre.ver, .ar-final-entre:not(.ar-tras)').waitFor()
   assert.match(await texto(a, '.ar-final'), /La has ganado tú[\s\S]*Vais 1 – 0/)
   assert.match(await texto(b, '.ar-final'), /La ha ganado Luz[\s\S]*Vais 0 – 1/)
@@ -129,7 +140,6 @@ try {
   await a.locator('[data-accion=elegir]').first().waitFor()
   assert.deepEqual(await seis(a), mios)
   assert.equal(await texto(a, '.ar-score'), '1–0')
-  assert.equal(await a.locator('.ar-vs .ar-serie-p.gana').count(), 1)
   await foto(a, 'eleccion2')
   // Partida 2: se juega de verdad un turno y la gana Rio al no contestar Luz.
   await b.locator('[data-accion=elegir]').first().waitFor()
@@ -141,7 +151,7 @@ try {
   while (await b.locator('.ar-mando[data-vista=atacar], .ar-mando[data-vista=objetivo]').count()) await pulsa(b, '.ar-mando :is(.ar-mov, .ar-obj):not([aria-disabled=true])')
   await pulsa(b, '.ar-mando [data-accion=confirmar]')
   await b.locator('.ar-en-espera').waitFor()
-  await pasa(61000)
+  await seco('Luz')
   await b.locator('.ar-final-entre').waitFor()
   assert.match(await texto(b, '.ar-final'), /Vais 1 – 1/)
   // Luz recarga en pleno descanso y vuelve a la serie.
@@ -150,6 +160,7 @@ try {
   await pasa(10100)
   await elige(a)
   await pasa(91000)
+  await seco('Rio')
   for (const p of [a, b]) await p.locator('.ar-fin .ar-elo.yo').waitFor()
   assert.match(await texto(a, '.ar-final'), /¡Victoria![\s\S]*2–1/)
   assert.match(await texto(a, '.ar-elo.yo'), /BO3[\s\S]*1000 → 1016/)

@@ -1,12 +1,22 @@
-// FF=ruta-de-ffmpeg node sonido.mjs carpeta   Prepara la música y junta todos los sonidos en un solo archivo (combate3d/sonido). Todo es CC0: ver combate3d/sonido/LICENCIAS.md.
-// carpeta: la música suelta en zip/ y cada paquete de OpenGameArt abierto en su carpeta.
+// FF=ruta-de-ffmpeg node sonido.mjs carpeta [musica|efectos]   Prepara la música y junta todos los sonidos en un solo archivo (combate3d/sonido). Todo es CC0: ver combate3d/sonido/LICENCIAS.md.
+// carpeta: para la música, los .ogg sueltos; para los efectos, zip/ y cada paquete de OpenGameArt abierto en su carpeta. Sin decir cuál, hace las dos cosas.
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, statSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-const D = process.argv[2].replace(/[\\/]?$/, '/'), FF = process.env.FF || 'ffmpeg', S = fileURLToPath(new URL('../../combate3d/sonido/', import.meta.url)), HZ = 32000; mkdirSync(S, { recursive: true })
+const D = process.argv[2].replace(/[\\/]?$/, '/'), QUE = process.argv[3], FF = process.env.FF || 'ffmpeg', S = fileURLToPath(new URL('../../combate3d/sonido/', import.meta.url)), HZ = 32000; mkdirSync(S, { recursive: true })
 const ff = (a, o = {}) => { const r = spawnSync(FF, ['-v', 'error', '-y', ...a], { maxBuffer: 1e9, ...o }); if (r.status) throw new Error(String(r.stderr)); return r.stdout }
-// Música, toda al mismo volumen.
-for (const [sale, entra, x = []] of [['zafiro', 'zip/battleThemeA.mp3'], ['revolution', 'zip/epic.wav'], ['clasico', 'zip/battleThemeB.mp3'], ['victoria', 'zip/victoria.mp3', ['-t', '19', '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11,afade=t=out:st=15:d=4']], ['elige', 'zip/elige.ogg'], ['final', 'zip/final.ogg'], ['derrota', 'zip/derrota.ogg', ['-af', 'loudnorm=I=-19:TP=-1.5:LRA=11,afade=t=out:st=24:d=6']]]) { ff(['-i', D + entra, '-vn', '-map_metadata', '-1', '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11', ...x, '-ar', '44100', '-ac', '2', '-c:a', 'aac', '-b:a', '112k', '-movflags', '+faststart', S + sale + '.m4a']); console.log(sale, (statSync(S + sale + '.m4a').size / 1024).toFixed(0), 'KB') }
+// Música, toda al mismo volumen (con una ganancia fija: así el final y el principio suenan igual). [sale, entra, pulsos por minuto, compases que se usan]
+// Al final se añade el principio del tema (COLA, la misma de musica.js): al dar la vuelta se funden dos trozos iguales y no se nota.
+const COLA = 0.35, HZM = 44100
+const guarda = (sale, x, I, kb, filtros = '') => { const e = ['-f', 'f32le', '-ar', HZM, '-ac', 2, '-i', '-'].map(String), v = spawnSync(FF, ['-hide_banner', ...e, '-filter_complex', 'ebur128', '-f', 'null', '-'], { input: x, maxBuffer: 1e9 }).stderr.toString().split('Summary').at(-1), db = I - +/I:\s+(-?[\d.]+) LUFS/.exec(v)[1]; ff([...e, '-af', `volume=${db.toFixed(2)}dB,alimiter=limit=0.89:level=false${filtros}`, '-map_metadata', '-1', '-c:a', 'aac', '-b:a', kb + 'k', '-movflags', '+faststart', S + sale + '.m4a'], { input: x }); console.log(sale, (x.length / 8 / HZM).toFixed(2) + ' s', db.toFixed(1) + ' dB', (statSync(S + sale + '.m4a').size / 1024).toFixed(0), 'KB') }
+const lee = (f) => ff(['-i', D + f, '-ar', String(HZM), '-ac', '2', '-f', 'f32le', '-']), corta = (b, s) => b.subarray(0, Math.round(s * HZM) * 8)
+if (QUE !== 'efectos') {
+  for (const [sale, entra, bpm, compases] of [['elige', 'trance_battle_bpm140_0.ogg', 140, 48], ['zafiro', 'heat_battle_bpm180_0.ogg', 180, 68], ['revolution', 'fever_stadium_bpm165_0.ogg', 165, 59], ['clasico', 'hard_battle_2_bpm140_0.ogg', 140, 52], ['final', 'hard_boss_battle_1_bpm200_0.ogg', 200, 66.75]]) { const b = lee(entra); guarda(sale, Buffer.concat([corta(b, (compases * 240) / bpm), corta(b, COLA)]), -16, 112) }
+  // Ganar y perder: el toque corto, 8 compases de lo que sigue y se apaga.
+  const J = 'jingles/ogg_Sci-fi Puzzle Jingle & Result/Sci-fi Puzzle '
+  for (const [sale, n, bpm, I, apaga] of [['victoria', 'Clear', 122, -16, 5], ['derrota', 'Failure', 95, -18, 7]]) { const x = Buffer.concat([lee(J + n + ` (Jingle).ogg`), corta(lee(J + n + ` (Loop)_BPM${bpm}.ogg`), 1920 / bpm)]); guarda(sale, x, I, 112, `,afade=t=out:st=${(x.length / 8 / HZM - apaga).toFixed(2)}:d=${apaga}`) }
+}
+if (QUE !== 'musica') {
 // Sonidos: nombre → archivo, y si hace falta [desde, cuánto] y si va al revés.
 const g = (n) => 'rotos/bfh1_' + n + '.ogg', r = (n) => 'rpg80/' + n + '.ogg', c = (n) => 'cc100/' + n + '.ogg', a = (n) => 'agua/' + n + '.ogg', z = (n) => 'zip/' + n
 const L = {
@@ -24,17 +34,22 @@ for (const [n, [f, de = 0, dura, reves]] of Object.entries(L)) {
   donde[n] = [+(t / HZ).toFixed(3), +(y.length / HZ).toFixed(3)]; const hueco = new Float32Array(Math.round(0.18 * HZ)); T.push(y, hueco); t += y.length + hueco.length
 }
 const todo = new Float32Array(t); let q = 0; for (const x of T) { todo.set(x, q); q += x.length } ff(['-f', 'f32le', '-ar', String(HZ), '-ac', '1', '-i', '-', '-c:a', 'aac', '-b:a', '88k', '-movflags', '+faststart', S + 'efectos.m4a'], { input: Buffer.from(todo.buffer) }); writeFileSync(S + 'efectos.json', JSON.stringify(donde)); console.log('efectos', Object.keys(donde).length, (t / HZ).toFixed(1) + ' s', (statSync(S + 'efectos.m4a').size / 1024).toFixed(0), 'KB')
+}
 writeFileSync(S + 'LICENCIAS.md', `# Música y sonidos de los combates
 
 Todo es CC0 (dominio público), de OpenGameArt. No hace falta citar, pero gracias a sus autores:
 
-- zafiro: «Battle Theme A», cynicmusic — https://opengameart.org/content/battle-theme-a
-- clasico: «Battle Theme B for RPG», cynicmusic — https://opengameart.org/content/battle-theme-b-for-rpg
-- revolution: «Epic Boss Battle», Juhani Junkala — https://opengameart.org/content/boss-battle-music
-- victoria: «Victory Theme for RPG», cynicmusic — https://opengameart.org/content/victory-theme-for-rpg
-- elige: «Stage Select» (Chiptune Adventures), Juhani Junkala / SubspaceAudio — https://opengameart.org/content/4-chiptunes-adventure
-- final (a alguien le queda un solo Pokémon): «Boss Fight» (Chiptune Adventures), Juhani Junkala / SubspaceAudio — https://opengameart.org/content/4-chiptunes-adventure
-- derrota: «Game Over» (15 Melodic RPG Chiptunes), Aureolus_Omicron — https://opengameart.org/content/15-melodic-rpg-chiptunes
+La música es de MintoDog:
+
+- elige (la pantalla de elegir): «Trance Battle» — https://opengameart.org/content/trance-battle
+- zafiro (Campo Libre): «Heat Battle» — https://opengameart.org/content/heat-battle
+- revolution (Gran Coliseo): «Fever Stadium» — https://opengameart.org/content/fever-stadium
+- clasico (2D): «Hard Battle 2» — https://opengameart.org/content/hard-battle-2
+- final (a alguien le queda un solo Pokémon): «Hard Boss Battle 1» — https://opengameart.org/content/hard-boss-battle-1
+- victoria y derrota: «Sci-fi Puzzle Jingle & Result» — https://opengameart.org/content/sci-fi-puzzle-jingle-result
+
+Los efectos, de varios autores:
+
 - efectos: https://opengameart.org/content/80-cc0-rpg-sfx · https://opengameart.org/content/100-cc0-sfx · https://opengameart.org/content/40-cc0-water-splash-slime-sfx · https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx · https://opengameart.org/content/ice-spells · https://opengameart.org/content/magic-spell-sfx · https://opengameart.org/content/spell-sounds
 
 Los gritos de los Pokémon no están aquí: los sirve Pokémon Showdown. Se prepara con scripts/combate3d/sonido.mjs.

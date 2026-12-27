@@ -5,6 +5,7 @@ import { pide, recorta } from './guardado.js'
 import { Reloj } from './reloj.js'
 import { brilla, lim } from './escena3d.js'
 import { CONTACTO, estilo as gestoDe } from './ataques.js'
+import { calienta, templa } from './calor.js'
 
 const BASE = new URL('.', import.meta.url).href, PUESTOS = ['p0', 'p1', 'r0', 'r1'], CLAVE = 'ec-3d-calidad-'
 const PC = !matchMedia('(max-width:759px),(pointer:coarse) and (hover:none) and (max-height:560px)').matches, LIMITE = (PC ? 80 : 40) * 1048576
@@ -41,27 +42,28 @@ export async function crear(op) {
 
   // clave: qué combate es. La primera vez que se abre cada uno, la cámara entra volando.
   const volados = new Set()
-  function monta(e, cual = estilo, clave) {
+  const retrato = () => { try { const c = document.createElement('canvas'); c.width = lienzo.width; c.height = lienzo.height; c.getContext('2d').drawImage(lienzo, 0, 0); c.className = 'c3 c3-ya c3-antes'; c.setAttribute('aria-hidden', 'true'); return c } catch {} }
+  function monta(e, cual = estilo, clave, foto) {
     desmonta(); estilo = cual; calidad = op.calidad || guarda.leer(estilo) || (PC ? 'alta' : 'media'); esc = e; reloj = new Reloj()
-    lienzo = document.createElement('canvas'); lienzo.className = 'c3'; lienzo.setAttribute('aria-hidden', 'true'); e.querySelector('.ar-estadio').after(lienzo)
-    const E = ESTILOS[estilo]; m = campos[estilo].crear({ T, lienzo, reloj, calidad, fichas, modelo, persona, imagen, escenario: op.sitio?.(estilo) || e.dataset.sitio3 || lugar(E, campos[estilo], e.dataset.escenario), quieto: quieto(), ancho: comoPC() }); anchoDe = comoPC(); m.calma = enCalma(); m.suena = op.suena; m.sube = hueco() // las barras de vida tapan la parte de abajo
+    lienzo = document.createElement('canvas'); lienzo.className = 'c3'; lienzo.setAttribute('aria-hidden', 'true'); e.querySelector('.ar-estadio').after(lienzo); if (foto) lienzo.after(foto)
+    const E = ESTILOS[estilo]; m = campos[estilo].crear({ T, lienzo, reloj, calidad, fichas, modelo, persona, imagen, escenario: op.sitio?.(estilo) || e.dataset.sitio3 || lugar(E, campos[estilo], e.dataset.escenario), quieto: quieto(), ancho: comoPC() }); anchoDe = comoPC(); m.calma = enCalma(); m.suena = op.suena; m.sube = hueco(); m.zona = zona() // las barras de vida tapan la parte de abajo
     lienzo.addEventListener('webglcontextlost', (ev) => { ev.preventDefault(); if (ev.target === lienzo) apaga('El 3D se ha parado: sigues en 2D.') })
     cine = document.createElement('div'); cine.className = 'c3-titular'; cine.setAttribute('aria-hidden', 'true'); cine.dataset.nt = ''; cine.innerHTML = '<span></span><b></b>'; e.append(cine)
     e.classList.add('ar-3d', comoPC() ? 'ar-3d-pc' : 'ar-3d-movil', 'ar-3d-' + estilo); claves = {}; medidas = []; calma = 30; m.plano('general')
     const entra = clave && !volados.has(clave) && !quieto() && !op.sinVuelo; if (clave) volados.add(clave); let listos = 0 // el campo aparece cuando ya se ha pintado unas veces: antes, la gráfica aún está preparándolo
-    const yo = ++bucle; let antes = performance.now(), n = 0
+    const yo = ++bucle, campo = m; let antes = performance.now(), n = 0, frio = true; templa(m).then(() => { frio = false }) // no se pinta hasta que la gráfica lo tiene preparado: así no se para la página
     const paso = (t) => {
       if (yo !== bucle) return
       requestAnimationFrame(paso)
       const dt = Math.max(0, t - antes); antes = t
       grande(esc.isConnected && !!esc.closest('.ar-juego'))
-      if (estilo === 'zafiro' && anchoDe !== comoPC()) { const e = esc, u = ultimo; monta(e); if (u) estado(e, u[0], u[1], u[2], false, u[3]); return } // al girar, su campo tiene otra colocación
+      if (estilo === 'zafiro' && anchoDe !== comoPC()) { const e = esc, u = ultimo; monta(e, estilo, undefined, retrato()); if (u) estado(e, u[0], u[1], u[2], false, u[3]); return } // al girar, su campo tiene otra colocación
       if (document.hidden || !esc.isConnected) return
-      const w = esc.clientWidth, h = esc.clientHeight; if (!w || !h) return
+      const w = esc.clientWidth, h = esc.clientHeight; if (!w || !h || frio) return
       if (w !== m.w || h !== m.h) m.mide(w, h)
       reloj.vel = vel(); m.quieto = quieto(); m.calma = enCalma()
       try { m.cuadro(dt); if (++n % 3 === 0) PUESTOS.forEach((p) => coloca(sitio(p))) } catch (err) { console.error(err); return apaga('El 3D ha fallado: sigues en 2D.') }
-      if (listos >= 0 && (++listos > 40 || (listos > 4 && dt < 90))) { listos = -1; lienzo.classList.add('c3-ya'); if (entra) vuela(); op.alListo?.(esc) }
+      if (listos >= 0 && (++listos > 40 || (listos > 4 && dt < 90))) { listos = -1; lienzo.classList.add('c3-ya'); if (foto) { foto.classList.remove('c3-ya'); setTimeout(() => foto.remove(), 500) } if (entra) vuela(); op.alListo?.(esc); calienta(campo, () => m === campo).catch((e) => console.warn('calor', e)) }
       vigila(dt)
     }
     requestAnimationFrame(paso)
@@ -78,8 +80,11 @@ export async function crear(op) {
   }
   // En el ordenador el combate ocupa toda la ventana mientras se ve en 3D. La otra clase pone las tarjetas y los ataques del juego elegido.
   const comoPC = () => PC || TUMBADO.matches, hueco = () => (PC ? (estilo === 'zafiro' ? 0.17 : 0.1) : TUMBADO.matches ? (estilo === 'zafiro' ? 0.06 : 0.045) : 0.075); let anchoDe = PC
-  const grande = (si) => { const c = document.documentElement.classList, g = comoPC(); c.toggle('ar-grande', si && g); c.toggle('ar-tumbado', si && g && !PC); if (si && m && esc.classList.contains('ar-3d-pc') !== g) { esc.classList.toggle('ar-3d-pc', g); esc.classList.toggle('ar-3d-movil', !g); m.sube = hueco(); m.w = 0 /* se vuelve a medir */ } c.toggle('ar-zafiro', si && estilo === 'zafiro'); c.toggle('ar-revo', si && estilo === 'revolution') }
-  function desmonta() { m?.aterriza(); grande(false); bucle++; reloj?.rompe(); if (m) try { m.cierra() } catch {} m = null; lienzo?.remove(); cine?.remove(); esc?.classList.remove('ar-3d', 'ar-3d-pc', 'ar-3d-movil', 'ar-3d-zafiro', 'ar-3d-revolution', 'ar-cine', 'ar-pega'); esc = null; pend.clear() }
+  // Por dónde pueden moverse los Pokémon sin quedar bajo las placas de vida, los botones o el texto del turno (fracción del campo).
+  const ZONAS = { pie: { zona: [0.02, 0.13, 0.98, 0.865], tapan: [[0, 0, 1, 0.115], [0.3, 0.115, 1, 0.18], [0, 0.865, 1, 1]] }, tumbado: { zona: [0.03, 0.12, 0.97, 0.85], tapan: [[0, 0, 0.23, 0.35], [0.77, 0, 1, 0.35], [0, 0.85, 1, 1]] }, pc: { zona: [0.03, 0.1, 0.97, 0.8], tapan: [[0, 0, 0.27, 0.3], [0.73, 0, 1, 0.3], [0.06, 0.78, 0.94, 1]] } }
+  const zona = () => ZONAS[PC ? 'pc' : TUMBADO.matches ? 'tumbado' : 'pie']
+  const grande = (si) => { const c = document.documentElement.classList, g = comoPC(); c.toggle('ar-grande', si && g); c.toggle('ar-tumbado', si && g && !PC); if (si && m && esc.classList.contains('ar-3d-pc') !== g) { esc.classList.toggle('ar-3d-pc', g); esc.classList.toggle('ar-3d-movil', !g); m.sube = hueco(); m.zona = zona(); m.w = 0 /* se vuelve a medir */ } c.toggle('ar-zafiro', si && estilo === 'zafiro'); c.toggle('ar-revo', si && estilo === 'revolution') }
+  function desmonta() { esc?.querySelectorAll('.c3-antes').forEach((x) => x.remove()); m?.aterriza(); grande(false); bucle++; reloj?.rompe(); if (m) try { m.cierra() } catch {} m = null; lienzo?.remove(); cine?.remove(); esc?.classList.remove('ar-3d', 'ar-3d-pc', 'ar-3d-movil', 'ar-3d-zafiro', 'ar-3d-revolution', 'ar-cine', 'ar-pega'); esc = null; pend.clear() }
   function apaga(texto) { const e = esc; desmonta(); if (texto) op.avisa(texto); op.alApagar(e) }
   // Si no llega a unos 35 fotogramas por segundo baja un escalón; si ni en baja llega a 16, vuelve al 2D.
   function vigila(dt) {
@@ -89,7 +94,7 @@ export async function crear(op) {
     if (calidad === 'baja' ? x > 62 : x > 27) {
       if (calidad === 'baja' && estilo === 'revolution' && op.aligera) return op.aligera() // no puede con el estadio: se pasa al campo, que pide mucho menos
       if (calidad === 'baja') return apaga('Tu aparato va justo con el 3D: sigues en 2D.')
-      calidad = calidad === 'alta' ? 'media' : 'baja'; guarda.poner(estilo, calidad); const e = esc, u = ultimo; monta(e); if (u) estado(e, u[0], u[1], u[2], false, u[3])
+      calidad = calidad === 'alta' ? 'media' : 'baja'; guarda.poner(estilo, calidad); const e = esc, u = ultimo; monta(e, estilo, undefined, retrato()); if (u) estado(e, u[0], u[1], u[2], false, u[3])
     }
   }
 
@@ -101,7 +106,9 @@ export async function crear(op) {
     const y = a.alto, P = (h) => { pr.set(a.grupo.position.x, a.grupo.position.y + h, a.grupo.position.z).project(m.camara); return [((pr.x + 1) / 2) * m.w, ((1 - pr.y) / 2) * m.h, pr.z < 1] }
     const [x, y0, delante] = P(0), [, y1] = P(y + a.flota); if (!delante) return
     const h = lim(Math.abs(y0 - y1), 24, m.h * 1.2), w = h * (a.f.largo ? 1.3 : 0.8)
-    el._caja = { w, h, flota: 0, x, y: y0, cx: x, cy: y0 - h / 2 }; el.style.left = x + 'px'; el.style.top = y0 + 'px'; el.style.setProperty('--alto', Math.round(h * 1.12 + 6) + 'px')
+    el._caja = { w, h, flota: 0, x, y: y0, cx: x, cy: y0 - h / 2 }
+    const l = Math.round(x) + 'px', t = Math.round(y0) + 'px', al = Math.round((h * 1.12 + 6) / 4) * 4 + 'px', s = el.style // solo si de verdad se ha movido: cada cambio obliga a recolocar la página
+    if (s.left !== l) s.left = l; if (s.top !== t) s.top = t; if (s.getPropertyValue('--alto') !== al) s.setProperty('--alto', al)
   }
 
   // Pone la escena como dice la página. Con «vivo», quien entra o cambia de forma lo hace con su animación.
@@ -160,6 +167,7 @@ export async function crear(op) {
   const sinCine = () => esc?.classList.remove('ar-cine', 'ar-pega')
 
   return {
+    cajas: () => m && Object.fromEntries(m.enPantalla(m.bultos().filter((b) => b.hay), m.ojo, m.blanco, m.camara.fov).map((c) => [c.p, [...c]])), // para las pruebas
     camara: () => m && { ojo: m.ojo, blanco: m.blanco, abre: m.camara.fov }, // para las pruebas
     PC, modelos, prepara,
     // Con qué juego se está viendo y cuáles están ya descargados.
@@ -184,7 +192,7 @@ export async function crear(op) {
     },
     // Saltar el turno: todo termina de golpe y cada uno en su sitio.
     salta() { if (reloj) reloj.salta = true },
-    asienta() { if (!m) return; sinCine(); const r = reloj; r.salta = true; vuelta = Promise.resolve(); setTimeout(() => { if (r === reloj && m) { r.salta = false; m.lento = 1; m.asienta() } }, 60) },
+    asienta() { if (!m) return; sinCine(); const r = reloj; r.salta = true; vuelta = Promise.resolve(); const luego = () => { if (r === reloj && m) { r.salta = false; m.lento = 1; m.asienta() } }; setTimeout(() => Promise.race([Promise.all([...pend]), new Promise((ok) => setTimeout(ok, 450))]).then(luego), 60) },
     fin(gana) { if (m) { m.emocion.value = 3; m.entrenadores?.fin(gana); for (const p of PUESTOS) if (m.actores[p]) m.actores[p].haz(p[0] === gana ? 'alza' : 'caido', 4) } },
     // Descarga en segundo plano: primero los del campo, luego el resto de los doce. Nunca bloquea nada.
     async precarga(campo, resto, cual) {

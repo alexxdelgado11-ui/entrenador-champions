@@ -31,6 +31,11 @@ float a=smoothstep(0.,.3,e),k=smoothstep(.42,.8,f-uK*.95);vec3 c=mix(uC1,uC2,smo
   // Tajo: una media luna que barre de lado a lado y deja un rastro que se rompe.
   tajo: `void main(){vec2 p=(vU-.5)*2.;float q=1.-p.x*p.x,d=(.42-.62*p.x*p.x)-p.y,g=max(.001,.3*q*(.45+.55*vU.x)),n=fb(vec2(p.x*3.2-uT*2.,d*9.+uQ)),v=smoothstep(0.,.16,(-1.05+uK*4.6)-p.x)*smoothstep(-.1,.5,p.x-(-1.3+max(0.,uK-.38)*3.9));
 float a=smoothstep(0.,.02,d)*(1.-smoothstep(g*(.35+.9*n),g*(.75+.9*n),d))*v*smoothstep(0.,.12,q),k=1.-smoothstep(0.,g*.42,d);vec3 c=mix(mix(uC1,uC2,.35+.5*n),uN,k);sale(c*(1.+.6*k),a);}`,
+  // Cúpula: brilla en el borde y deja ver a quien está dentro. uK: cuánto se ha levantado; uE: cuánto se ha deshecho; uV: cuánto hace del golpe (-1, ninguno); uD: por dónde ha dado.
+  cupula: `uniform vec3 uD;varying vec3 vN,vP,vO;float hx(vec2 p,out vec2 id){vec2 s=vec2(1.,1.732),a=mod(p,s)-s*.5,b=mod(p-s*.5,s)-s*.5,g=dot(a,a)<dot(b,b)?a:b;id=p-g;g=abs(g);return .5-max(dot(g,s*.5),g.x);}
+void main(){vec3 n=normalize(vN);float fr=pow(1.-abs(dot(normalize(vP),n)),1.7);vec2 id;float e=hx(vec2(vU.x*22.,vU.y*11.),id),bo=smoothstep(.075,.0,e),ce=h1(id),su=smoothstep(uK*1.35-.32,uK*1.35-.02,vU.y),fi=(1.-su)*smoothstep(.0,.18,1.-uE*1.5+ce*.5),fr2=smoothstep(.14,.0,abs(vU.y-uK*1.35+.16))*step(uK,.985);
+float on=uV<0.?0.:exp(-pow(abs(acos(clamp(dot(uD,vO),-1.,1.))-uV*3.4)*3.2,2.))*(1.-uV);float a=(fr*.95+bo*(.34+.5*fr)+.07+fr2*.8+on*.9+step(.86,ce)*.12*(.5+.5*sin(uT*5.+ce*40.)))*fi;
+vec3 c=mix(uC1,uC2,clamp(fr+bo*.5,0.,1.));c=mix(c,uN,clamp(fr2+on*.8+bo*fr*.7,0.,1.));sale(c*(1.+.4*on),a);}`,
   // Luz suave, para acompañar.
   halo: `void main(){float r=length((vU-.5)*2.);sale(mix(uC1,uC2,smoothstep(.7,0.,r)),pow(max(0.,1.-r),2.4));}`,
 }
@@ -42,8 +47,8 @@ export class Energia {
   }
   mat(forma, tipo, { alfa = 1, rompe = 1, largo = 1, corre = 0, color, cuerpo, brillo = 1 } = {}) {
     const { T } = this.m, [a, b] = TONO[tipo] || TIPOS[tipo] || TIPOS.Normal, osc = OSCUROS.has(tipo), noche = !!this.m.particula, C = (c) => ({ value: new T.Color(c) })
-    const u = { uT: this.m.tiempo, uA: { value: alfa }, uX: { value: (noche && !osc ? 0.82 : 1) * brillo }, uS: { value: cuerpo ?? (noche ? (osc ? 0.92 : 0.5) : 0.88) }, uK: { value: rompe }, uE: { value: largo }, uV: { value: corre }, uQ: { value: Math.random() * 40 }, uC1: C(color || a), uC2: color ? { value: new T.Color(color).lerp(new T.Color('#ffffff'), 0.4) } : C(b), uN: C(osc ? '#1a0a2e' : NUCLEO[tipo] || '#ffffff') }
-    const mat = new T.ShaderMaterial({ uniforms: u, transparent: true, premultipliedAlpha: true, depthWrite: false, side: T.DoubleSide, vertexShader: VERTICE, fragmentShader: SALE + RUIDO + FORMAS[forma] })
+    const u = { uT: this.m.tiempo, uA: { value: alfa }, uX: { value: (noche && !osc ? 0.82 : 1) * brillo }, uS: { value: cuerpo ?? (noche ? (osc ? 0.92 : 0.5) : 0.88) }, uK: { value: rompe }, uE: { value: largo }, uV: { value: corre }, uQ: { value: Math.random() * 40 }, uD: { value: new T.Vector3(0, 0, 1) }, uC1: C(color || a), uC2: color ? { value: new T.Color(color).lerp(new T.Color('#ffffff'), 0.4) } : C(b), uN: C(osc ? '#1a0a2e' : NUCLEO[tipo] || '#ffffff') }
+    const mat = new T.ShaderMaterial({ uniforms: u, transparent: true, premultipliedAlpha: true, depthWrite: false, side: T.DoubleSide, vertexShader: forma === 'cupula' ? 'varying vec2 vU;varying vec3 vN,vP,vO;void main(){vU=uv;vO=position;vec4 p=modelViewMatrix*vec4(position,1.);vN=normalMatrix*normal;vP=p.xyz;gl_Position=projectionMatrix*p;}' : VERTICE, fragmentShader: SALE + RUIDO + FORMAS[forma] })
     // Así lo apagan igual que a cualquier otro material.
     Object.defineProperty(mat, 'opacity', { get: () => u.uA.value, set: (x) => { u.uA.value = x } })
     return mat
@@ -94,7 +99,7 @@ export function grano(m, tipo, [a, b, forma], DIBUJOS) {
     const pinta = (fn) => { const im = g.createImageData(N, N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const X = (x + 0.5) / N * 2 - 1, Y = (y + 0.5) / N * 2 - 1, [f, al0] = fn(X, Y), al = al0 * (1 - paso(0.62, 0.98, Math.hypot(X, Y))) /* nunca llega al borde: no se corta en cuadrado */, i = (y * N + x) * 4, k = Math.max(0, Math.min(1, f)), w = Math.max(0, Math.min(1, (f - 1) * 1.6)); for (let c = 0; c < 3; c++) { const v = A[c] + (B[c] - A[c]) * k; im.data[i + c] = v + (255 - v) * w } im.data[i + 3] = 255 * Math.max(0, Math.min(1, al)) } g.putImageData(im, 0, 0) }
     // Lengua de fuego o de sombra: ancha abajo, rota por arriba.
     if (forma === 'llama' || forma === 'garra') return pinta((x, y) => { const n = nube(x * 2.2 + 5, y * 2.2 + 9), w = 0.62 * (1 - paso(-0.1, 1.05, -y * 0.9 + 0.1)) + 0.12, q = 1 - Math.hypot(x / (w + 0.16 + (n - 0.5) * 0.35), Math.max(0, y - 0.15) * 1.25), e = q + (n - 0.5) * 0.9 - paso(0.1, 1, -y) * 0.35; return [0.05 + e * 1.25, paso(0.02, 0.42, e)] })
-    if (forma === 'humo') return pinta((x, y) => { const n = nube(x * 2.4 + 3, y * 2.4 + 1), r = Math.hypot(x, y), e = 1 - r + (n - 0.5) * 0.85; return [0.1 + n * 0.9 - y * 0.25, paso(0.12, 0.8, e) * (1 - paso(0.25, 0.95, y)) * (noche ? 0.42 : 0.7)] }) // por abajo se apaga antes de tocar el suelo
+    if (forma === 'humo') return pinta((x, y) => { const n = nube(x * 2.4 + 3, y * 2.4 + 1), r = Math.hypot(x, y), e = 1 - r + (n - 0.5) * 0.85; return [0.1 + n * 0.9 - y * 0.25, paso(0.08, 1, e) * (1 - paso(0.1, 0.72, y)) * (noche ? 0.2 : 0.62)] }) // por abajo se apaga antes de tocar el suelo
     if (forma === 'burbuja') return pinta((x, y) => { const r = Math.hypot(x, y), al = (1 - paso(0.72, 0.8, r)) * (0.2 + 0.75 * paso(0.35, 0.78, r)), l = 1 - paso(0.02, 0.26, Math.hypot(x + 0.3, y + 0.34)); return [0.2 + 1.6 * l + paso(0.6, 0.78, r) * 0.5, Math.max(al, l)] })
     // Chispas: un núcleo vivo y luz que cae deprisa. Al moverse se estiran (Chispas.cuadro).
     if (['mota', 'gota', 'rayo', 'esquirla', 'estrella'].includes(forma)) {

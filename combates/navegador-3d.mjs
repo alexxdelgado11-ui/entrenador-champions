@@ -36,16 +36,16 @@ try {
   await p.goto(origen + '/#combates'); await env.cuenta('ana')
   await p.locator('[name=email]').fill('ana@example.invalid'); await p.locator('[name=clave]').fill('SoloPrueba888'); await p.locator('[data-accion=registro]').click()
   await p.locator('#arena [name=nombre]').fill('Ana'); await p.locator('[data-accion=alta]').click(); await p.locator('[data-accion=entrar]').waitFor()
-  assert(!pedidos.some((x) => /combate3d\/(?!vistas)/.test(x)), 'El 3D se descarga sin pedirlo')
+  assert(!pedidos.some((x) => /combate3d\/(?!vistas|musica\.js|sonido)/.test(x)), 'El 3D se descarga sin pedirlo')
   await p.evaluate(() => { document.querySelector('[data-ar="liga"][data-v="aleatorio"]')?.click(); document.querySelector('[data-ar="modo"][data-v="ia"]')?.click() })
   if (process.env.CAPTURAS) await p.locator('.ar-visual-p').scrollIntoViewIfNeeded()
   await foto('jugar')
   await p.locator('[data-accion=entrar]').first().click()
-  await p.locator('[data-accion=elegir]').first().waitFor(); assert(process.env.DIRECTO || !pedidos.some((x) => /combate3d\/(?!vistas)/.test(x)), 'El 3D se descarga sin pedirlo')
+  await p.locator('[data-accion=elegir]').first().waitFor(); assert(process.env.DIRECTO || !pedidos.some((x) => /combate3d\/(?!vistas|musica\.js|sonido)/.test(x)), 'El 3D se descarga sin pedirlo')
   await foto('elige0'); for (const i of [0, 1, 2, 3]) { await p.locator('[data-accion=elegir]').nth(i).click(); if (i === 1) await foto('elige2') } await foto('elige4')
   await p.locator('[data-accion=confirmar]').click()
   if (process.env.DIRECTO) { const v = []; for (let i = 0; i < 22; i++) { v.push(await p.evaluate(() => { const e = document.querySelector('.ar-escena'); return !e ? 'elige' : document.querySelector('.ar-carga3:not(.fuera)') ? 'portada' : e.classList.contains('ar-vuela') ? 'vuelo' : e.classList.contains('ar-3d') ? 'campo' : '2D' })); if (i % 3 === 0) await foto('entrada' + i); await p.waitForTimeout(250) } console.log('ENTRADA', v.join(' ')); assert(!v.includes('2D'), 'se ve otro campo mientras carga'); assert(v.includes('vuelo'), 'no sale el vuelo de entrada') }
-  if (process.env.CAPTURAS) { await p.waitForTimeout(2500); await foto('2d'); await p.locator('.ar-b-3d[data-ar=vistas]').click(); await foto('selector'); await p.keyboard.press('Escape'); assert(await p.locator('.ar-vistas').isHidden(), 'El selector no se cierra con Escape') }
+  if (process.env.CAPTURAS) { await p.waitForTimeout(2500); await foto('2d'); await p.locator('.ar-b-3d[data-ar=vistas]').click(); await foto('selector'); await p.keyboard.press('Escape'); assert(await p.locator('#arena .ar-barra .ar-vistas:not(.ar-sons)').isHidden(), 'El selector no se cierra con Escape') }
   await ve(p, VISTA); await p.locator('.ar-3d canvas.c3').waitFor(); await p.waitForTimeout(3500); await foto('entra')
   if (process.env.LENTO) { await p.locator('.ar-3d-zafiro canvas.c3').waitFor({ timeout: 60000 }); assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('ec-combates-ajustes')).vista), 'zafiro'); console.log(vista, 'aparato lento: pasa a Zafiro'); throw new Error('FIN-LENTO') }
   let fotos = 0

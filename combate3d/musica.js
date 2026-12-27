@@ -1,7 +1,7 @@
 // Música y sonidos de los combates, en 2D y en 3D. Los archivos están en sonido/ (CC0, ver LICENCIAS.md) y solo se descargan con un combate en pantalla y el sonido encendido.
 // Cada efecto mezcla varias capas (golpe + tipo + sala) con un tono algo distinto cada vez, para que no suene siempre igual. Los gritos salen de Pokémon Showdown; si no llegan, no pasa nada.
 // Los navegadores no dejan sonar nada hasta el primer toque: despierta() se llama en cada uno.
-const BASE = new URL('./sonido/', import.meta.url).href, V = '?v=1', al = (a, b) => a + Math.random() * (b - a), uno = (...L) => L[Math.floor(Math.random() * L.length)]
+const BASE = new URL('./sonido/', import.meta.url).href, V = '?v=2', al = (a, b) => a + Math.random() * (b - a), uno = (...L) => L[Math.floor(Math.random() * L.length)]
 export function crear(op) {
   let c = null, sale, mus, fx, eco, tono, piezas = null, sitios = null, pidiendo = null, tema = null, deseo = null, bajito = null
   const vivas = new Set(), voces = new Set() // todo lo que está sonando: las pistas (también las que se están yendo) y los gritos
@@ -21,13 +21,20 @@ export function crear(op) {
   function volumen() { if (!c || mudo) return; const v = on(); mus.gain.setTargetAtTime(v.musica ? 0.42 : 0, c.currentTime, 0.12); fx.gain.setTargetAtTime(v.efectos ? 0.7 : 0, c.currentTime, 0.05) }
 
   // ---- Música: dos reproductores que se turnan, con un fundido corto al dar la vuelta ----
-  const FUNDE = 0.35, TURNO = 0.2, UNA_VEZ = new Set(['victoria', 'derrota'])
-  function pista(cual, volar = true) {
-    const a = new Audio(BASE + cual + '.m4a' + V); a.crossOrigin = 'anonymous'; a.preload = 'auto'; const g = c.createGain(); g.gain.value = 0; c.createMediaElementSource(a).connect(g).connect(mus)
-    const t = { a, g, cual, muerta: false }; vivas.add(t); const entra = (s) => { if (t.muerta) return; const y = c.currentTime + (volar ? TURNO : 0); g.gain.cancelScheduledValues(c.currentTime); g.gain.setValueAtTime(0.0001, c.currentTime); g.gain.setValueAtTime(0.0001, y); g.gain.linearRampToValueAtTime(1, y + s) }
-    a.play().then(() => entra(volar ? 0.9 : FUNDE)).catch(() => {}); a.addEventListener('timeupdate', () => { if (!t.muerta && !t.otra && a.duration && a.duration - a.currentTime < FUNDE + 0.3 && !UNA_VEZ.has(cual)) { t.otra = true; const s = Math.max(0, a.duration - a.currentTime - FUNDE); setTimeout(() => { if (t.muerta) return; tema = pista(cual, false); g.gain.setTargetAtTime(0, c.currentTime, FUNDE / 3); setTimeout(() => para(t, 0), 900) }, s * 1000) } }); return t
+  // Cada archivo acaba con COLA segundos de su propio principio (sonido.mjs): la vuelta cruza dos trozos iguales, y solo cuando el nuevo ya suena.
+  const COLA = 0.35, FUNDE = 0.12, TURNO = 0.2, UNA_VEZ = new Set(['victoria', 'derrota'])
+  // El iPhone solo deja sonar un reproductor que se haya puesto en marcha con un toque, y el final del combate o la vuelta de un tema llegan solos.
+  // Por eso son siempre los mismos cuatro: prepara() los estrena, en silencio, en cuanto se toca la pantalla.
+  const cajas = [], CALLADO = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQQAAACAgICA'
+  const otraCaja = () => { const a = new Audio(); a.preload = 'auto'; const k = { a, n: c.createMediaElementSource(a), libre: true, lista: false }; cajas.push(k); return k }
+  function prepara() { while (cajas.length < 4) otraCaja(); for (const k of cajas) if (k.libre && !k.lista) { k.a.src = CALLADO; k.a.play().then(() => { k.lista = true }).catch(() => {}) } }
+  const suelta = (t) => { t.a.ontimeupdate = null; t.a.pause(); t.a.removeAttribute('src'); t.a.load(); t.k.n.disconnect(); t.g.disconnect(); t.k.libre = true }
+  function pista(cual, volar = true, yaSuena) {
+    const k = cajas.find((x) => x.libre && x.lista) || cajas.find((x) => x.libre) || otraCaja(), a = k.a; k.libre = false; a.src = BASE + cual + '.m4a' + V; const g = c.createGain(); g.gain.value = 0; k.n.connect(g).connect(mus)
+    const t = { a, g, k, cual, muerta: false }; vivas.add(t); const entra = (s) => { if (t.muerta) return; const y = c.currentTime + (volar ? TURNO : 0); g.gain.cancelScheduledValues(c.currentTime); g.gain.setValueAtTime(0.0001, c.currentTime); g.gain.setValueAtTime(0.0001, y); g.gain.linearRampToValueAtTime(1, y + s) }
+    t.arranca = () => a.play().then(() => { if (!t.muerta) k.lista = true, entra(volar ? 0.9 : FUNDE), yaSuena?.() }).catch(() => {}); t.arranca(); a.ontimeupdate = () => { if (!t.muerta && !t.otra && a.duration && a.duration - a.currentTime < COLA + 0.3 && !UNA_VEZ.has(cual)) { t.otra = true; const s = Math.max(0, a.duration - a.currentTime - COLA); setTimeout(() => { if (t.muerta) return; tema = pista(cual, false, () => { if (t.muerta) return; g.gain.cancelScheduledValues(c.currentTime); g.gain.setValueAtTime(1, c.currentTime); g.gain.linearRampToValueAtTime(0, c.currentTime + FUNDE) }); setTimeout(() => para(t, 0), 900) }, s * 1000) } }; return t
   }
-  function para(t, s = 0.7) { if (!t || t.muerta) return; t.muerta = true; t.g.gain.cancelScheduledValues(c.currentTime); t.g.gain.setTargetAtTime(0, c.currentTime, Math.max(0.01, s / 3)); setTimeout(() => { vivas.delete(t); t.a.pause(); t.a.src = '' ; t.g.disconnect() }, s * 1000 + 200) }
+  function para(t, s = 0.7) { if (!t || t.muerta) return; t.muerta = true; t.g.gain.cancelScheduledValues(c.currentTime); t.g.gain.setTargetAtTime(0, c.currentTime, Math.max(0.01, s / 3)); setTimeout(() => { if (vivas.delete(t)) suelta(t) }, s * 1000 + 200) }
   // Nunca suenan dos a la vez: la de antes se calla del todo antes de que entre la nueva (TURNO).
   const suena = (cual) => { if (tema?.cual === cual) return; for (const t of vivas) para(t, TURNO); tema = pista(cual) }
   const calla = (s) => { for (const t of vivas) para(t, s); tema = null }
@@ -36,7 +43,7 @@ export function crear(op) {
     deseo = null
     for (const a of voces) a.pause(); voces.clear(); if (!c) return
     clearTimeout(bajito); const x = c.currentTime; mus.gain.cancelScheduledValues(x); mus.gain.setValueAtTime(0, x); fx.gain.cancelScheduledValues(x); fx.gain.setValueAtTime(0, x)
-    for (const t of vivas) { t.muerta = true; t.a.pause(); t.a.src = ''; t.g.disconnect() } vivas.clear(); tema = null; mudo = true
+    for (const t of vivas) { t.muerta = true; suelta(t) } vivas.clear(); tema = null; mudo = true
   }
   let mudo = false
   const vuelve = () => { if (mudo) mudo = false, tono.frequency.cancelScheduledValues(c.currentTime), tono.frequency.setValueAtTime(20000, c.currentTime), volumen() }
@@ -103,8 +110,8 @@ export function crear(op) {
   }
   document.addEventListener('visibilitychange', () => { if (!c) return; if (document.hidden) { tema?.a.pause(); c.suspend() } else c.resume().then(() => tema && !tema.a.ended && tema.a.play().catch(() => {})) })
   return {
-    despierta() { if (!on().musica && !on().efectos) return; if (!abre()) return; trae(); if (c.state === 'suspended' && !document.hidden) c.resume(); if (deseo && on().musica && (!tema || tema.a.paused)) { if (tema) tema.a.play().then(() => tema.g.gain.setTargetAtTime(1, c.currentTime, 0.3)).catch(() => {}); else suena(deseo) } },
-    ajusta() { if (c) volumen(); if (!on().musica) c && calla(0.3); else if (deseo && c) suena(deseo); if (c) trae() },
+    despierta() { if (!on().musica && !on().efectos) return; if (!abre()) return; trae(); prepara(); if (c.state === 'suspended' && !document.hidden) c.resume(); if (deseo && on().musica && (!tema || tema.a.paused)) { if (tema) tema.arranca(); else suena(deseo) } else if (on().musica && tema && !tema.muerta && tema.a.paused && !tema.a.ended) tema.arranca() },
+    ajusta() { if (!on().efectos) { for (const a of voces) a.pause(); voces.clear() } if (c) volumen(); if (!on().musica) c && calla(0.3); else if (deseo && c) suena(deseo); if (c) trae() },
     // Qué tema toca: elige (la selección), zafiro, revolution, clasico o final (a alguien le queda uno). null lo para.
     pon(cual) { if (!cual) return corta(); deseo = cual; if (c) vuelve(); if (c && on().musica) suena(cual) },
     corta,

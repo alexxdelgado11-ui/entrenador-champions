@@ -129,8 +129,11 @@ test('prioridad, protección, clima, campo, inmunidad, megaevolución y tiempos'
   decidir(g, 0, g.version, [{ mov: 1 }, { mov: 1 }], 4)
   // El tiempo para decidir se cuenta desde que se ha podido ver el turno.
   assert(g.limite > 4 + 30000 && !reloj(g, 4 + 30000))
+  // Al acabarse el turno se elige por quien no ha decidido y la partida sigue.
+  const turno = g.turno
   assert(reloj(g, g.limite))
-  assert.equal(g.ganador, 0)
+  assert(g.fase !== 'fin' && g.log.includes('Se acaba el tiempo y se elige solo · lado 2') && !g.log.includes('Se acaba el tiempo y se elige solo · lado 1'))
+  assert(g.fase === 'relevo' || g.turno === turno + 1)
 })
 test('estados, efectos extra, cambios de estadísticas, Ditto y relevo', () => {
   const g = partida(
@@ -558,6 +561,8 @@ test(
       equipo: copia.id,
       invitado: 'Rio',
       seleccion: 10,
+      turno: 300,
+      propio: 60,
     })
     const codigo = invitacion.sala.codigo
     await assert.rejects(z('entrar', { codigo }))
@@ -572,6 +577,14 @@ test(
       await a('orden', { id: priv.id, version: m.version, orden: elegir })
       ahora += 11000
       await e.app.ejecutar('reloj')
+      // A quien no eligió se le ponen sus cuatro primeros. Pierde la partida al gastar todo su tiempo propio.
+      const juega = (await a('estado')).combate
+      assert.deepEqual([juega.fase, juega.turno, juega.tiempo], ['turno', 1, [60000, 60000]])
+      ahora = juega.abre + 1000
+      await a('orden', { id: priv.id, version: juega.version, orden: acciones(juega) })
+      ahora = juega.abre + 60000
+      await e.app.ejecutar('reloj')
+      assert.deepEqual((await a('estado', { anterior: priv.id })).combate.partidas.at(-1).motivo, 'Tiempo agotado')
       ahora += 10100
       await e.app.ejecutar('reloj')
     }

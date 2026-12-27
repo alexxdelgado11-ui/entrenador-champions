@@ -3,7 +3,7 @@ import { CONTACTO } from './ataques.js'
 import { ambiente } from './ambiente.js'
 import { Mundo, al } from './escena3d.js'
 import { entrenadores } from './entrenadores.js'
-import { acabado, flashes, golpes, particula, piel, publico, reflejo } from './pc-luz.js'
+import { acabado, flashes, golpes, particula, piel, publico, reflejo, banderas, charcos, cinta } from './pc-luz.js'
 export const ESCENARIOS = { neon: 'Coliseo nocturno', planeta: 'Coliseo planetario', piedra: 'Ruinas al atardecer' }
 const WEB = 'entrenadorchampions.com' // lo que anuncian las vallas y la pantalla gigante
 const PUESTOS = { p0: [-1.7, 4.3, Math.PI - 0.1], p1: [1.7, 3.7, Math.PI + 0.1], r0: [-1.7, -3.9, 0.1], r1: [1.7, -4.4, -0.1] }
@@ -97,7 +97,7 @@ export function crear(op) {
     g.shadowColor = '#5ab4ff'; for (let i = 0; i < 24; i++) { const a = (i / 24) * TAU + 0.13; g.fillStyle = '#5fb0ea'; g.beginPath(); g.arc(c + Math.cos(a) * 463, c + Math.sin(a) * 463, i % 3 ? 4 : 9, 0, 7); g.fill() }
   }) : null
   base.anisotropy = 8; if (brilla) brilla.anisotropy = 8
-  const suelo = pon(new T.CircleGeometry(11.5, 90), S('#fff', { map: base, side: 0, roughness: neon ? 0.82 : 0.9, ...(brilla ? { emissive: '#fff', emissiveMap: brilla, emissiveIntensity: bueno ? 0.85 : 0.9 } : {}) })); suelo.rotation.x = -Math.PI / 2; suelo.receiveShadow = true
+  const suelo = pon(new T.CircleGeometry(11.5, 90), S('#fff', { map: base, side: 0, roughness: neon ? 0.82 : 0.9, ...(brilla ? { emissive: '#fff', emissiveMap: brilla, emissiveIntensity: bueno ? 0.85 : 0.9 } : {}) })); suelo.rotation.x = -Math.PI / 2; suelo.receiveShadow = true; suelo.material.color.multiplyScalar(planeta ? 1.35 : neon ? 1.6 : 1.12)
   const oculta = [] // lo que no se refleja: con toda la grada dentro, el suelo se comía a los Pokémon
   const espejo = bueno ? reflejo(T, m, suelo, { fuerza: planeta ? 0.3 : neon ? 0.34 : 0.14, base: planeta ? 0.03 : neon ? 0.07 : 0, oculta, res: m.calidad === 'alta' ? 0.44 : 0.28 }) : null
   pon(new T.LatheGeometry([[11.5, 0], [11.55, 0.16], [12.1, 0.16], [12.2, -0.6], [15, -0.6]].map((p) => new T.Vector2(...p)), 90), S(planeta ? '#4c4a52' : neon ? '#1a1036' : '#8a7462', { roughness: neon ? 0.5 : 0.95 }))
@@ -112,21 +112,26 @@ export function crear(op) {
   const PASILLOS = 24, gradas = m.lienzo(1024, 128, (g) => {
     const [suelo, silla, luz, canto, paso] = planeta ? ['#22141a', '#5a2f30', '#74443c', '#c49a66', '#f0cf94'] : neon ? ['#150c30', '#211c49', '#44387e', '#865dce', '#e0c4ff'] : ['#57453a', '#7d6856', '#94806c', '#b89f82', '#cdb594']
     g.fillStyle = suelo; g.fillRect(0, 0, 1024, 128); g.fillStyle = canto; g.fillRect(0, 60, 1024, 4)
-    if (ruinas) for (let i = 0; i < 3; i++) for (const [y, h] of [[4, 54], [66, 58]]) { g.fillStyle = ['#7d6856', '#8a7462', '#74604f', '#94806c'][(Math.random() * 4) | 0]; g.beginPath(); g.roundRect(i * 342 + 3, y, 335, h, 10); g.fill(); g.fillStyle = '#ffffff14'; g.fillRect(i * 342 + 12, y + 3, 316, 6) }
+    if (ruinas) { for (const [y, h, k] of [[2, 27, 0], [30, 28, 1], [66, 28, 0], [95, 31, 1]]) for (let x = 40 - k * 62; x < 986;) { const w = al(92, 150), x0 = Math.max(39, x), x1 = Math.min(985, x + w); g.fillStyle = ['#7d6856', '#86705e', '#77634f', '#8c7664', '#806a5c'][(Math.random() * 5) | 0]; g.beginPath(); g.roundRect(x0 + 1, y, x1 - x0 - 2, h, 4); g.fill(); g.fillStyle = '#ffe2bc1c'; g.fillRect(x0 + 5, y + 1, x1 - x0 - 10, 3); g.fillStyle = '#2a181426'; g.fillRect(x0 + 4, y + h - 4, x1 - x0 - 8, 3); if (Math.random() < 0.3) { g.strokeStyle = '#3a2820'; g.lineWidth = 1; g.beginPath(); g.moveTo(x0 + w * 0.4, y); g.lineTo(x0 + w * 0.46, y + h * 0.5); g.lineTo(x0 + w * 0.38, y + h); g.stroke() } x += w } for (const y of [0, 64]) { const s = g.createLinearGradient(0, y, 0, y + 60); s.addColorStop(0, '#1e100c00'); s.addColorStop(1, '#1e100c66'); g.fillStyle = s; g.fillRect(0, y, 1024, 60) } }
     else for (let i = 0; i < 8; i++) { const x = 84 + i * 116; g.fillStyle = silla; g.beginPath(); g.roundRect(x, 68, 104, 50, 14); g.fill(); g.fillStyle = luz; g.beginPath(); g.roundRect(x + 5, 70, 94, 9, 5); g.fill(); g.fillStyle = silla; g.beginPath(); g.roundRect(x, 24, 104, 30, 8); g.fill() }
     g.fillStyle = planeta ? '#4a2e30' : neon ? '#22164a' : '#6e5a4a'; g.fillRect(0, 0, 38, 128); g.fillRect(986, 0, 38, 128); g.fillStyle = paso; g.fillRect(0, 56, 32, 8); g.fillRect(992, 56, 32, 8)
   }); gradas.wrapS = gradas.wrapT = T.RepeatWrapping; gradas.repeat.set(PASILLOS, FILAS + 2.5); gradas.anisotropy = 8
   pon(new T.LatheGeometry(perfil.map((p) => new T.Vector2(...p)), 90), S('#fff', { map: gradas, flatShading: true, roughness: 0.9, ...(neon ? { emissive: '#fff', emissiveMap: gradas, emissiveIntensity: planeta ? 0.14 : 0.22 } : {}) }))
   const rotulo = m.lienzo(2048, 128, (g) => {
-    g.fillStyle = planeta ? '#2c1024' : neon ? '#12072e' : '#3e2c22'; g.fillRect(0, 0, 2048, 128); g.font = '800 58px Unbounded,Lexend,sans-serif'; g.textBaseline = 'middle'
+    g.fillStyle = planeta ? '#2c1024' : neon ? '#12072e' : '#3e2c22'; g.fillRect(0, 0, 2048, 128); g.font = '700 54px Unbounded,Lexend,sans-serif'; g.textBaseline = 'middle'
     for (let i = 0; i < 2; i++) { g.fillStyle = planeta ? '#fff0c8' : neon ? '#e6c8ff' : '#ffd890'; g.fillText(WEB, 40 + i * 1024, 66, 890); g.fillStyle = planeta ? '#7fe4ff' : neon ? '#bdf04f' : '#8fa0d8'; for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(958 + i * 1024 + k * 20, 40); g.lineTo(974 + i * 1024 + k * 20, 66); g.lineTo(958 + i * 1024 + k * 20, 92); g.lineTo(966 + i * 1024 + k * 20, 92); g.lineTo(984 + i * 1024 + k * 20, 66); g.lineTo(966 + i * 1024 + k * 20, 40); g.fill() } }
     if (neon) { g.fillStyle = '#0005'; for (let y = 0; y < 128; y += 4) g.fillRect(0, y, 2048, 1) }
-  }); rotulo.wrapS = T.RepeatWrapping; rotulo.repeat.set(-5, 1); rotulo.anisotropy = 8
-  pon(new T.CylinderGeometry(14.96, 14.96, 0.62, 90, 1, true), B('#fff', neon ? 0.5 : 0.5, { map: rotulo, side: T.BackSide }), 0, 1.2); m.adornos.push((dt) => { rotulo.offset.x = (rotulo.offset.x + dt * 0.000018) % 1 })
-  const sitios = []; for (let f = 0; f < FILAS; f++) { const r = 15.72 + f * 0.98, n = Math.floor((TAU * r) / 0.56); for (let i = 0; i < n; i++) { const a = ((i + al(-0.16, 0.16)) / n) * TAU, h = (a / TAU) * PASILLOS; if (Math.abs(h - Math.round(h)) > 0.42 / r * PASILLOS / TAU + 0.02 && Math.random() < (bueno ? 0.95 - f * 0.007 : 0.45)) sitios.push([a, r + al(-0.12, 0.12), 1.24 + f * 0.68, al(0.8, 1.14)]) } }
+  }); rotulo.wrapS = T.RepeatWrapping; rotulo.repeat.set(-9, 1); rotulo.anisotropy = 8
+  pon(new T.CylinderGeometry(14.96, 14.96, 0.62, 90, 1, true), B('#fff', neon ? 0.5 : 0.5, { map: rotulo, side: T.BackSide }), 0, 1.2); m.adornos.push((dt) => { rotulo.offset.x = (rotulo.offset.x + dt * 0.000032) % 1 })
+  const sitios = []; for (let f = 0; f < FILAS; f++) { const r = 15.72 + f * 0.98, n = Math.floor((TAU * r) / 0.56); for (let i = 0; i < n; i++) { const a = ((i + al(-0.16, 0.16)) / n) * TAU, h = (a / TAU) * PASILLOS; if (Math.abs(h - Math.round(h)) > 0.42 / r * PASILLOS / TAU + 0.02 && Math.random() < (ruinas ? 0.88 : bueno ? 0.95 - f * 0.007 : 0.72)) sitios.push([a, r + al(-0.12, 0.12), 1.24 + f * 0.68, al(0.8, 1.14)]) } }
   oculta.push(publico(T, m, sitios, planeta ? { ropa: ['#f0d23a', '#e0559a', '#8a4fc0', '#f2efe6', '#d8443a', '#4a90d0', '#f09a3a', '#56308a'], luz: ['#ffeed0', '#ffdfe8', '#f0e4ff'], borde: '#ffe6b0' } : neon ? { ropa: ['#e8e4f4', '#c8445a', '#3f7fd0', '#f0b83a', '#7a4fc0', '#3fa68a', '#e07ab0', '#4a4470'], luz: ['#cdbcff', '#b9c6ff', '#e2bcf2', '#bcd2ff'], borde: '#f2deff' } : { ropa: ['#c4553c', '#d99a3c', '#efe2c8', '#4f74b0', '#8a4a7a', '#5f9468', '#d8708a', '#6a4a3a'], luz: ['#ffdcbc', '#f4cfc4', '#ffe6c8'], borde: '#ffcf94' }))
   oculta.push(flashes(T, m, sitios, Math.round((planeta ? 220 : neon ? 420 : 110) * q.adorno), neon ? '#d8c4ff' : '#fff0d0'))
 
+  // Vida: banderas entre la gente, una cinta de luces y focos de color que se pasean por el suelo (en las ruinas, el resplandor de las antorchas).
+  oculta.push(...banderas(T, m, sitios, Math.round((ruinas ? 16 : planeta ? 24 : 40) * Math.max(0.6, q.adorno)), planeta ? ['#ffd23a', '#ff5aa0', '#4ab0ff', '#9a5af0'] : neon ? ['#ff4a6a', '#2fb4ff', '#ffc42e', '#b45aff', '#3ae09a'] : ['#e8482e', '#f2a92a', '#2f7fd0', '#3aa86a']))
+  if (neon) oculta.push(cinta(T, m, 14.93, 1.61, 0.13, planeta ? ['#ffd070', '#6fd8ff'] : ['#ff5ad8', '#5ac8ff']))
+  if (neon) oculta.push(charcos(T, m, (planeta ? ['#ffb84a', '#5ac8ff', '#ff6ac0', '#8a7bff'] : ['#ff4fc8', '#4fb4ff', '#9a5bff', '#38e0c0', '#ff8a5a', '#6a6bff']).slice(0, bueno ? 6 : 4).map((c) => ({ c, k: planeta ? 0.34 : 0.42 })), (o, l, t, i) => { const a = t * (0.22 + 0.05 * i) * (i % 2 ? -1 : 1) + i * 2.1, r = 5.6 + 3 * Math.sin(t * 0.31 + i * 1.7); o.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); const e = 1.9 + 0.35 * Math.sin(t * 0.6 + i); o.scale.set(e, 1, e) }))
+  else oculta.push(charcos(T, m, [...Array(8)].map(() => ({ c: '#ff9a4a', k: 0.42 })), (o, l, t, i) => { const a = ((i + 0.5) / 8) * TAU, e = 2.5 + 0.18 * Math.sin(t * 9 + i * 2) + 0.12 * Math.sin(t * 21 + i); o.position.set(Math.sin(a) * 10.7, 0, Math.cos(a) * 10.7); o.scale.set(e, 1, e) }))
   if (planeta) {
     aro(15, 1.72, 0.05, '#ffe3a0', 1.7); aro(11.85, 0.18, 0.045, '#8fe4ff', 1.9); aro(borde + 0.45, techo + 1.05, 0.07, '#fff0c0', 1.7)
     // Colinas de roca con caminos de luz
@@ -166,7 +171,7 @@ export function crear(op) {
     const ventanas = m.lienzo(64, 128, (g) => { g.fillStyle = '#0c0622'; g.fillRect(0, 0, 64, 128); for (let y = 4; y < 128; y += 6) for (let x = 4; x < 64; x += 6) if (Math.random() < 0.5) { g.fillStyle = ['#8a6bff', '#ff8ad8', '#6ac8ff', '#ffe08a'][(Math.random() * 4) | 0]; g.fillRect(x, y, 3, 3) } })
     copias(new T.BoxGeometry(1, 1, 1), B('#fff', 1.5, { map: ventanas, fog: false }), 60, (o, i) => { const a = (i / 60) * TAU, r = al(62, 95), h = al(22, 60); o.position.set(Math.sin(a) * r, h / 2 - 3, Math.cos(a) * r); o.scale.set(al(5, 10), h, al(5, 10)); o.rotation.y = a; return ['#8a7ac0', '#6a5aa8', '#a88ad0'][i % 3] })
     const luz = m.lienzo(64, 128, (g) => { const r = g.createLinearGradient(0, 0, 0, 128); r.addColorStop(0, '#fff'); r.addColorStop(1, '#000'); g.fillStyle = r; g.fillRect(0, 0, 64, 128) })
-    const focos = !bueno ? [] : [0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const a = (i / 8) * TAU + 0.4, f = pon(new T.ConeGeometry(1.5, 15, 20, 1, true), B(['#8a5bff', '#ff5ad0', '#5aa8ff'][i % 3], 1, { map: luz, transparent: true, opacity: 0.09, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, fog: false }), Math.sin(a) * 20.5, 14, Math.cos(a) * 20.5); f.geometry.translate(0, -7.5, 0); return f })
+    const focos = !bueno ? [] : [0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const a = (i / 8) * TAU + 0.4, f = pon(new T.ConeGeometry(1.5, 15, 20, 1, true), B(['#8a5bff', '#ff5ad0', '#5aa8ff'][i % 3], 1, { map: luz, transparent: true, opacity: 0.17, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, fog: false }), Math.sin(a) * 20.5, 14, Math.cos(a) * 20.5); f.geometry.translate(0, -7.5, 0); return f })
     m.adornos.push((dt, t) => focos.forEach((f, i) => { const a = (i / 8) * TAU + 0.4, s = 0.75 + 0.3 * Math.sin(t * 0.5 + i * 1.3); f.rotation.set(Math.cos(a) * s, 0, -Math.sin(a) * s) }))
   } else {
     // El mar: ondas que reflejan el cielo y un camino de luz hacia el sol
@@ -234,8 +239,8 @@ vec3 c=mix(vec3(.028,.04,.09),cielo,.1+.85*f);float s=max(dot(R,uS),0.);c+=vec3(
   const rotula = (g, nombre = WEB, mio = true) => {
     g.clearRect(0, 0, 1024, 576); g.fillStyle = '#0000001a'; for (let y = 0; y < 576; y += 6) g.fillRect(0, y, 1024, 2)
     const r = g.createLinearGradient(0, 420, 0, 576); r.addColorStop(0, '#0000'); r.addColorStop(1, neon ? '#160638f0' : '#3a160cf0'); g.fillStyle = r; g.fillRect(0, 420, 1024, 156)
-    g.fillStyle = mio ? '#bdf04f' : '#ff5a8a'; g.beginPath(); g.moveTo(40, 480); g.lineTo(60, 480); g.lineTo(48, 540); g.lineTo(28, 540); g.fill(); g.font = '800 46px Unbounded,Lexend,sans-serif'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(nombre, 78, 512, 860)
-    g.fillStyle = '#e8334a'; g.beginPath(); g.roundRect(850, 34, 136, 50, 12); g.fill(); g.fillStyle = '#fff'; g.font = '800 26px Lexend,sans-serif'; g.fillText(/^es/.test(document.documentElement.lang || 'es') ? 'EN VIVO' : 'LIVE', 866, 60, 104); g.strokeStyle = neon ? '#e9c8ff88' : '#ffe0b088'; g.lineWidth = 6; g.strokeRect(14, 14, 996, 548)
+    g.fillStyle = mio ? '#bdf04f' : '#ff5a8a'; g.beginPath(); g.moveTo(40, 480); g.lineTo(60, 480); g.lineTo(48, 540); g.lineTo(28, 540); g.fill(); g.font = '700 56px "Cabin Condensed",Lexend,sans-serif'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(nombre, 78, 512, 860)
+    g.fillStyle = '#e8334a'; g.beginPath(); g.roundRect(850, 34, 136, 50, 12); g.fill(); g.fillStyle = '#fff'; g.font = '700 29px "Cabin Condensed",Lexend,sans-serif'; g.fillText(/^es/.test(document.documentElement.lang || 'es') ? 'EN VIVO' : 'LIVE', 866, 60, 104); g.strokeStyle = neon ? '#e9c8ff88' : '#ffe0b088'; g.lineWidth = 6; g.strokeRect(14, 14, 996, 548)
   }
   const letrero = m.lienzo(1024, 576, (g) => rotula(g)); mk(new T.PlaneGeometry(11.2, 6.3), new T.MeshBasicMaterial({ transparent: true, depthWrite: false, fog: false, map: letrero }), 0.03)
   const otra = marco.clone(); otra.position.set(-marco.position.x, altoTele, -marco.position.z); otra.rotation.y = 1.3 + Math.PI; escena.add(otra); const cristales = [cristal, otra.children[marco.children.indexOf(cristal)]]
@@ -243,13 +248,13 @@ vec3 c=mix(vec3(.028,.04,.09),cielo,.1+.85*f);float s=max(dot(R,uS),0.);c+=vec3(
   m.sitioSol = ruinas ? [-24, 9, -23] : [-20, 17, -16]
   // Piel, golpes y acabado
   m.topePx = op.ancho ? 3e6 : bueno ? 1.25e6 : 6e5 // más allá no se nota y a una gráfica normal le cuesta el doble
-  m.piel = piel(T, m, planeta ? '#b9a0ff' : neon ? '#a48cf0' : '#ffa870'); m.destelloPiel = 0.4; m.medida = [4.4, 2.4, 0.713] /* el estadio es grande: más diferencia entre pequeños y gigantes */; const tr = (m.entrenadores = entrenadores(m, { p: [0, 10.3], r: [0, -10.4], tarima: planeta ? '#4a4654' : neon ? '#241548' : '#8f6e56', neon })); m.ondaSuave = true; m.particula = particula(T, m); golpes(T, m, planeta ? '#6a6460' : neon ? '#2c1d55' : '#a87448'); ambiente(m)
+  m.piel = piel(T, m, planeta ? '#b9a0ff' : neon ? '#a48cf0' : '#ffa870'); m.destelloPiel = 0.4; m.medida = [4.4, 2.4, 0.713] /* el estadio es grande: más diferencia entre pequeños y gigantes */; const tr = (m.entrenadores = entrenadores(m, { p: [0, 10.3], r: [0, -10.4], tarima: planeta ? '#4a4654' : neon ? '#241548' : '#8f6e56', neon })); m.ondaSuave = true; m.particula = particula(T, m); golpes(T, m, planeta ? '#8a8078' : neon ? '#6a4fb0' : '#a87448'); ambiente(m)
   // Los materiales reciben la luz del propio coliseo.
   if (bueno) { const pm = new T.PMREMGenerator(m.pinta); escena.environment = pm.fromScene(escena, 0.03, 0.1, 220, { size: 128, position: new T.Vector3(0, 2, 0) }).texture; escena.environmentIntensity = neon ? 0.42 : 0.5; pm.dispose() }
-  const post = bueno ? acabado(T, m, neon ? { brillo: 0.19, exposicion: 0.95, tinte: '#ffffff' } : { brillo: 0.19, exposicion: 0.94, tinte: '#fffaf6' }) : null
-  m.alMedir = (w, h) => { post?.mide(w, h); espejo?.mide(w, h) }; m.alCerrar = () => { post?.cierra(); espejo?.cierra(); tele?.dispose() }
+  const post = bueno ? acabado(T, m, neon ? { brillo: 0.21, exposicion: 1.03, tinte: '#ffffff' } : { brillo: 0.2, exposicion: 1, tinte: '#fffaf6' }) : null
+  m.destino = () => post?.escena /* dónde se pinta la escena: lo pide calor.js */; m.alMedir = (w, h) => { post?.mide(w, h); espejo?.mide(w, h) }; m.alCerrar = () => { post?.cierra(); espejo?.cierra(); tele?.dispose() }
 
-  let enTele = null, cuadro = 0, dicho = '', corte = 0
+  let selloG = '', tomaG = null, enTele = null, cuadro = 0, dicho = '', corte = 0
   const llama = (n) => { const [b, ...f] = n.split('-'); return f[0] === 'Mega' ? `Mega ${b}${f[1] ? ' ' + f[1] : ''}` : f.length ? `${b} ${f.join(' ')}` : b }
   // Quién sale en la pantalla: el del plano o, en los generales, uno distinto cada tres segundos y medio.
   const sale = () => { const vivos = Object.values(m.actores).filter((x) => x?.grupo.parent && x.grupo.visible); if (que !== 'general' && enTele?.grupo.parent) return enTele; return vivos[Math.floor(m.tiempo.value / 3.5) % (vivos.length || 1)] }
@@ -288,6 +293,7 @@ vec3 c=mix(vec3(.028,.04,.09),cielo,.1+.85*f);float s=max(dot(R,uS),0.);c+=vec3(
     [[-4.6, 3.5, 9.2], [-3.4, 3.1, 9.7], [0.1, 1, -1], 44],
     [[5.6, 4.6, 8.4], [4.6, 3.9, 9], [-0.1, 0.8, -0.9], 44],
   ]
+  const ZOOM = [0.74, 1.32]
   const DEFRENTE = new Set(['rayo', 'chorro', 'proyectil', 'rafaga', 'viento', 'tajo', 'sonido']); let turnoCam = false, reves = false /* a distancia se alternan dos planos: tras quien ataca y, de frente, desde el lado del rival */, salta = false, critico = false, salida = -1, abre = 40, golpeCam = 0, vAbre = 0, tomas = TOMAS, pausa = 0, listo = false, cambia = false
   // Vuelo de entrada: baja desde lo alto de la grada hasta el campo, como al empezar en Gran Coliseo.
   const RUTA = [...(ruinas ? [V(-12, 13.5, 12), V(-3, 9, 16), V(8, 4.5, 13)] /* por dentro del muro */ : [V(-19, 15.5, 17), V(-4, 10, 20), V(9, 4.5, 14)]), V(7.4, 2, 7.2)], VUELO = 4.2; let vuelo = null
@@ -299,6 +305,7 @@ vec3 c=mix(vec3(.028,.04,.09),cielo,.1+.85*f);float s=max(dot(R,uS),0.);c+=vec3(
   const pieGolpe = V(0, 0, 0) // dónde estaba quien ataca al dar el golpe
   m.plano = (q2, x, y, e, crit = false) => {
     // El plano general no corta un ataque a medias: espera un instante y, si llega otro plano, ni sale.
+    if (q2 === 'general' && !m.quieto && !listo) { const x2 = tr.reacciona(); if (x2) { salta = true; que = 'reaccion'; a = x2; o = null; est = ''; desde = m.tiempo.value; pausa = desde + 1.7; return } }
     if (q2 === 'general' && !m.quieto && ['impacto', 'apoyo', 'lanza', 'cae'].includes(que) && !listo) { pausa = m.tiempo.value + ({ cae: 0.2, apoyo: 0.7 }[que] || 0.5); return } pausa = 0
     if (q2 === 'impacto' && y) pieGolpe.copy(y.grupo.position)
     // Como en la tele: al arrancar la carrera y al volver del golpe se corta de plano, en vez de cruzar todo el campo.
@@ -326,7 +333,10 @@ vec3 c=mix(vec3(.028,.04,.09),cielo,.1+.85*f);float s=max(dot(R,uS),0.);c+=vec3(
       relleno.position.copy(m.ojo); relleno.target.position.copy(m.blanco); relleno.target.updateMatrixWorld(); primero = false; desde = t; rap = 1.2; if (k === 1) m.aterriza(); return
     }
     const s = que === 'general' ? t - desde : Math.min(t - desde, 1.8); let f = 40, r = 3.2
-    if (que === 'general' || m.quieto || !a) { const [d, h, b, ap] = tomas[m.quieto ? 0 : toma], k = m.quieto ? 0 : 0.5 - 0.5 * Math.cos(Math.min(s, 40) * 0.32); ojo.set(...d).lerp(V(...h), k); blanco.set(...b); f = ap; r = s < 1.6 ? 3.6 : 2.1 /* llega pronto a que se vean los cuatro */; const c = m.actores.p1, g = c ? Math.max(alto(c), ancho(c)) : 0, e = 1 + Math.min(0.42, Math.max(0, g - 1.9) * 0.2); ojo.x *= e; ojo.z *= e /* el tuyo que queda en primer término, si es grande, no se come el plano */; if (m.sube) blanco.y += 0.4 /* las tarjetas de vida ocupan las esquinas de arriba */; if (!m.quieto) { ojo.y += 1.35 * m.vistaCampo; f += 3 * m.vistaCampo; encaja(f) } if (m.quieto) r = 99 }
+    if (que === 'general' || m.quieto || !a) { const [d, h, b, ap0] = tomas[m.quieto ? 0 : toma], ap = ap0, k = m.quieto ? 0 : 0.5 - 0.5 * Math.cos(Math.min(s, 40) * 0.32); ojo.set(...d).lerp(V(...h), k); blanco.set(...b); f = ap * ZOOM[0]; r = s < 1.6 ? 3.6 : 2.1 /* llega pronto a que se vean los cuatro */
+      // La toma se corrige para que los cuatro quepan centrados, nadie tape a nadie y ninguno quede bajo los paneles. El paseo de la cámara va encima.
+      const n = m.quieto ? 0 : toma, ya = n + '·' + m.sello(); if (ya !== selloG || !tomaG) { selloG = ya; const medio = V(...d).lerp(V(...h), 0.5), lejano = medio.clone().sub(blanco).multiplyScalar(ZOOM[1]).add(blanco) /* más lejos y con más zoom: los rivales no salen diminutos */; tomaG = m.encuadre(lejano, V(...b), ap * ZOOM[0] * (m.fov || 1), { radio: 14.2, giros: [0, -0.12, 0.12, -0.24, 0.24, -0.38, 0.38, -0.55, 0.55, -0.75, 0.75], alzas: [0, -0.6, 0.7, 1.5, 2.4], lejos: [0.7, 1.4], ...m.zona }); tomaG.medio = medio }
+      ojo.sub(tomaG.medio).multiplyScalar(0.55).add(tomaG.ojo); blanco.copy(tomaG.blanco); if (!m.quieto) { ojo.y += 0.7 * m.vistaCampo; f += 2 * m.vistaCampo } if (m.quieto) r = 99 }
     else {
       const hacia = a.casa.z > 0 ? -1 : 1 // hacia el centro del campo
       if (que === 'mirada' || que === 'prepara') { f = 44; r = 5; retrato(a, V(0.5 - a.casa.x * 0.12, 0, hacia), f, 1.45, s); if (o && est && o !== a) blanco.x += 0.12 }
@@ -354,6 +364,7 @@ vec3 c=mix(vec3(.028,.04,.09),cielo,.1+.85*f);float s=max(dot(R,uS),0.);c+=vec3(
       else if (que === 'apoyo') { f = 44; r = 4; retrato(a, V(0.95 - a.casa.x * 0.1, 0, hacia), f, 1.75, s) }
       else if (que === 'cae') { f = 42; r = 4; retrato(a, V(0.8, 0, hacia), f, 1.7, 0); ojo.y = 0.75 + alto(a) * 0.22; blanco.y = alto(a) * 0.32 }
       else if (que === 'tira') { f = 42; r = 5; retrato(a, V(0.62, 0, hacia), f, 1.9, 0); ojo.y = 1.15; blanco.y = 1.35; blanco.z += hacia * 0.7 } // el entrenador lanza la Ball hacia el campo
+      else if (que === 'reaccion') { f = 36; r = 3; retrato(a, V(a.casa.z > 0 ? -0.5 : 0.5, 0, hacia), f, 1.3, s * 1.4); ojo.y = 1.05; blanco.y = 1.35 } // cómo se lo toma su entrenador
       else if (que === 'gana') { f = 44; r = 2.4; retrato(a, V(0.04, 0, hacia) /* por el pasillo entre los dos Pokémon */, f, 1.75, s); ojo.y = 1.3; blanco.y = 1.3 }
       else { f = 42; r = que === 'mega' ? 4 : 3.4; retrato(a, V(0.45, 0, hacia), f, que === 'mega' ? 1.6 : 1.7, s) } // entra, retira, mega
     }

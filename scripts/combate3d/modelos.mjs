@@ -8,6 +8,7 @@ import draco from 'draco3dgltf'
 import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer'
 import sharp from 'sharp'
 import { injerta, presta, traspasa } from './postura.mjs'
+import { redondea } from './suaviza.mjs'
 import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -28,6 +29,11 @@ const BRAZOS_T = { brazoI: [0.1, 0, -1.05], brazoD: [0.1, 0, 1.05], antebrazoI: 
 const S = (a, b, x) => { const k = Math.max(0, Math.min(1, (x - a) / (b - a || 1e-9))); return k * k * (3 - 2 * k) }
 const OREJAS = { LEar1: [0, 0, -1.15], REar1: [0, 0, 1.15] }
 const RETOQUES = {
+  // De Switch: el modelo de antes venía recortado (pelo en pedazos, facetas, espadas mal puestas).
+  // renombra: da material propio a esas piezas. macizo: color sólido para lo que en el juego brilla por código (llamas, hojas de luz).
+  Hatterene: { quita: /_lod\d|hairopen|hipopen/, tri: 9000 }, Beartic: {}, Conkeldurr: {}, Hydreigon: {},
+  Ceruledge: { quita: /_lod\d|[lr]_blade_mesh/, renombra: [/longblade/, 'hoja'], macizo: [[/^fire/, '#6f7bff'], [/^hoja/, '#b48cff']] },
+  Forretress: {}, Infernape: { fuego: /^fire/ },
   Meowstic: { quita: /head_b|eye_[cd]|_lod\d/ },
   Armarouge: { quita: /shoulderarmor_b/ }, Bellibolt: { quita: /effect_mesh/ },
   Grimmsnarl: { quita: /right_arm_b|_lod\d/ },
@@ -46,10 +52,10 @@ const RETOQUES = {
   'Decidueye-Hisui': { quita: /Arrow/ }, Inteleon: { quita: /MantleOpen/ }, Delphox: { quita: /Stick/, quitaMaterial: /#8[01]/, sinClip: true }, Azumarill: { quita: /TailGlow/ }, Gogoat: { quita: /Vines/ }, Thievul: { quita: /ClawSkin|TongueSkin/ },
   'Rotom-Heat': { claro: /FireMask/ }, 'Rotom-Frost': { claro: /FireMask|BodyHinoarashi00/ }, 'Rotom-Fan': { claro: /FireMask/ }, 'Rotom-Mow': { claro: /FireMask/ }, Spiritomb: { claro: /body_b_00|body_b_03/ }, Reuniclus: { claro: /Material\.001/ }, Araquanid: { claro: /body_b_02|body_a_01/ },
   Rotom: { cara: true, sinBorde: true }, 'Chesnaught-Mega': { quita: /^Object_(27|28|36)$/ }, Steelix: { zonas: [[(x, y, z) => S(-0.5, 0.7, z), [0, 0.45, 0], [-0.55, 0, 0]]] }, 'Steelix-Mega': { quitaMaterial: /sp_mat/, zonas: [[(x, y, z) => S(-0.5, 0.7, z), [0, 0.45, 0], [-0.95, 0, 0]], [(x, y, z) => S(0.75, 1.15, z), [0, 1.45, 0.95], [1.15, 0, 0]]] },
-  Cofagrigus: { cara: true, sinBorde: true, zonas: [[(x, y) => S(0.72, 0.86, Math.abs(x)) * (y > 0.45), [0.8, 0.61, 0], [0, 0, 1.45]], [(x, y) => S(0.26, 0.34, Math.abs(x)) * (y > 0.45), [0.28, 0.61, 0], [0, -0.35, -0.12]], [(x, y) => S(0.72, 0.86, Math.abs(x)) * (y < 0.4), [0.8, 0.29, 0], [0, -1.5, 0]], [(x, y, z) => Math.max(S(0.2, 0.28, Math.abs(x)), S(0.2, 0.4, z)) * (y < 0.4 && y > 0.22), [0.22, 0.29, 0], [0, -0.4, 0.15]]] },
+  Cofagrigus: { cara: true, sinBorde: true, zonas: [[(x, y) => S(0.72, 0.86, Math.abs(x)) * (y > 0.45), [0.8, 0.61, 0], [0, 0, 1.45]], [(x, y) => S(0.26, 0.34, Math.abs(x)) * (y > 0.45), [0.28, 0.61, 0], [0, -0.35, -0.12]], [(x, y) => S(0.72, 0.86, Math.abs(x)) * (y <= 0.45), [0.8, 0.29, 0], [0, 0, -0.9]], [(x, y) => S(0.26, 0.34, Math.abs(x)) * (y <= 0.45), [0.28, 0.29, 0], [0, -0.35, 0.25]]] },
   Salazzle: { zonas: [[(x, y) => S(0.07, 0.13, Math.abs(x)) * (y < 0.72 && y > 0.5), [0.08, 0.62, 0], [-0.25, 0, -1]], [(x, y) => S(0.07, 0.13, Math.abs(x)) * (y >= 0.72 && y < 0.9), [0.08, 0.8, 0], [-0.4, 0, -1]], [(x, y) => (1 - S(0.42, 0.58, y)) * (1 - S(0.05, 0.08, Math.abs(x))), [0, 0.56, 0], [1.3, 0, 0]]] },
   'Slowking-Galar': { corta: (x, y) => y < 0.2 && Math.abs(x) < 0.07 },
-  Quaquaval: { quita: /_lod[12]|feeler|gel_mesh/, deja: true, gira: [Math.PI / 2, 0, 0], pose: { brazoI: [0, -1, 0], brazoD: [0, 1, 0] } }, Skeledirge: { quita: /bird/ }, Gholdengo: { quita: /coin|board/ }, Florges: { quita: /Vines/ }, Corviknight: { quita: /CloseWing|CloseLWing|CloseRWing/, opaco: true }, 'Excadrill-Mega': { quita: /body_b_mesh/ }, 'Greninja-Mega': { quitaMaterial: /body_c_01/ }, Serperior: { quita: /Vine/, serpiente: 1 },
+  Quaquaval: { quita: /_lod[12]|gel_mesh/ /* «feeler» son su cresta y su antifaz */, deja: true, gira: [Math.PI / 2, 0, 0], pose: { brazoI: [0, -1, 0], brazoD: [0, 1, 0] } }, Skeledirge: { quita: /bird/ }, Gholdengo: { quita: /coin|board/ }, Florges: { quita: /Vines/ }, Corviknight: { quita: /CloseWing|CloseLWing|CloseRWing/, opaco: true }, 'Excadrill-Mega': { quita: /body_b_mesh/ }, 'Greninja-Mega': { quitaMaterial: /body_c_01/ }, Serperior: { quita: /Vine/, serpiente: 1 },
   Arbok: { serpiente: 1 }, Seviper: { serpiente: 1 }, Milotic: { serpiente: 1 }, 'Aegislash-Blade': { quita: /ShieldGuard/, coloca: [[/#12$/, [0.6, -0.1, 0.06]]], pose: { LFeeler1: [0, 0, 0.9], RFeeler1: [0, 0, 0.35], LFeeler9: [0, -0.8, 0] } },
   Talonflame: { quita: /WingsClosed/ }, Meowscarada: { quita: /^Object_(9|11|13)$/ }, Ariados: { quitaMaterial: /Refl/ }, Falinks: { quitaMaterial: /Material_0\.001/, patas: 0.27, fila: [5, 0.78, 0.46], tri: 1500, sinEspera: true },
   // Tal como vienen están bien puestos: al copiarles la postura de otro modelo se torcían.
@@ -98,6 +104,7 @@ const hilo = (...P) => (s, i) => { let k = 0; while (k < P.length - 2 && i > P[k
 const PERSONA_RETOQUES = existsSync(new URL('personas.json', import.meta.url)) ? JSON.parse(readFileSync(new URL('personas.json', import.meta.url), 'utf8')).retoques : {}
 const TATSUGIRI = (centro, izq, der) => ({ liso: [/body_f/, '#f2652e'], pega: [['root_waist_' + centro, 'origin', [0, 0.1, -0.04]], ['root_waist_' + izq, 'origin', [-0.17, -0.02, 0.08], [0, -0.2, 0]], ['root_waist_' + der, 'origin', [0.17, -0.02, 0.04], [0, 0.35, 0]]], pose: { ['tail_' + centro + '_01']: [0.55, 0, 0], ['tail_' + centro + '_03']: [0.5, 0, 0], ['spine_' + centro + '_02']: [-0.25, 0, 0] } })
 const RETOQUES_PROPIOS = {
+  Decidueye: { quita: /WingOpen|Arrow/ }, Inteleon: { quita: /mantleopen/ }, Tsareena: { quita: /mabuta/, deja: true },
   Salazzle: { quita: 'fire_[ab]' }, // su fuego solo sale al atacar
   
   // Sus patas no son brazos en T: se abren un poco hacia fuera y nada más. Los cuatro brazos del Mega van hacia delante, con las garras a la vista.
@@ -157,6 +164,7 @@ const FUENTES = {
   'Castform-Sunny': 'video/castform-sunny', 'Castform-Rainy': 'video/castform-rainy', 'Castform-Snowy': 'video/castform-snowy', 'Rotom-Wash': 'video/rotom-wash', 'Stunfisk-Galar': 'video/stunfisk-galar', 'Floette-Eternal': 'video/floette-eternal', 'Perrserker': 'video/perrserker', 'Mr. Rime': 'video/mr.-rime',
   'Palafin-Hero': 'video/palafin-hero', Sinistcha: 'video/sinistcha', 'Absol-Mega-Z': 'video/absol-mega-z', 'Barbaracle-Mega': 'video/barbaracle-mega', Hydrapple: 'switch/1019', Palafin: 'switch/0963', Appletun: 'switch/0842', 'Kommo-o': 'switch/0784', Meowstic: 'switch/0678', Grafaiai: 'switch/0945', Tinkaton: 'switch/0959',
   Basculegion: 'regular/902', 'Tatsugiri-Droopy': 'regular/978', 'Tatsugiri-Stretchy': 'regular/978', 'Toxtricity-Low-Key': 'regular/849',
+  Hatterene: 'switch/0858', Beartic: 'switch/0614', Conkeldurr: 'switch/0534', Ceruledge: 'switch/0937', Forretress: 'switch/0205', Hydreigon: 'switch/0635', Infernape: 'switch/0392',
   Tauros: 'switch/0128', Torterra: 'switch/0389', Bastiodon: 'switch/0411', Luxray: 'switch/0405', Mamoswine: 'switch/0473', Rhyperior: 'switch/0464', Volcarona: 'switch/0637', Whimsicott: 'switch/0547', Registeel: 'switch/0379', Regice: 'switch/0378', Torkoal: 'switch/0324', Arboliva: 'switch/0930', Cinderace: 'switch/0815', Indeedee: 'switch/0876', Ditto: 'switch/0132',
   Armarouge: 'switch/0936', Bellibolt: 'switch/0939', Dondozo: 'switch/0977', Espathra: 'switch/0956', Glimmora: 'switch/0970', Grapploct: 'switch/0853', Grimmsnarl: 'switch/0861', Houndstone: 'switch/0972', 'Indeedee-F': 'switch/0876', Orthworm: 'switch/0968', Scovillain: 'switch/0952',
   Squawkabilly: 'switch/0931', 'Squawkabilly-Blue': 'switch/0931', 'Squawkabilly-White': 'switch/0931', 'Squawkabilly-Yellow': 'switch/0931',
@@ -268,6 +276,9 @@ const OJOS = {
   Rhyperior: vivo('#ffffff', '#c8372c', 50, 50, 16, 25), Volcarona: vivo('#58c8ea', '#2a7fb8', 50, 50, 24, 34), Whimsicott: vivo('#f6922c', '#d9641a', 50, 50, 34, 42), Torkoal: ['#1b1418', brillo(38, 34, 9)], Arboliva: vivo('#ffffff', '#6f8f2a', 50, 50, 20, 32), Cinderace: vivo('#ffffff', '#d8402c', 50, 50, 20, 34), Indeedee: vivo('#ffffff', '#6d4034', 50, 54, 28, 38),
   Palafin: vivo('#ffffff', '#2f6fb0', 50, 50, 26, 36), Hydrapple: ['#f7e27c', ''], Crabominable: ['#ffffff', elipse(50, 50, 16, 22, '#17202a')], Ditto: ['#17131a', ''], Regice: ['#f2c21e', ''], Registeel: ['#e0383c', ''],
   'Indeedee-F': ['#ffffff', elipse(50, 52, 33, 46, '#8a5a48') + elipse(50, 56, 27, 36, '#6d4034') + elipse(50, 52, 14, 24, '#1a0f10') + brillo(38, 32, 8)],
+  Hatterene: ['#1a1320', brillo(36, 34, 11) + elipse(62, 66, 8, 9, '#6a5f86')], Beartic: vivo('#ffffff', '#4a4f5c', 50, 50, 17, 24), Conkeldurr: vivo('#ffffff', '#2c2018', 50, 50, 14, 20),
+  Ceruledge: ['#f6efff', elipse(50, 50, 20, 30, '#c46ae0') + elipse(50, 50, 9, 15, '#2a1440')], Forretress: ['#17131a', elipse(50, 50, 33, 33, '#ffffff') + elipse(50, 50, 23, 23, '#17131a') + elipse(50, 50, 10, 10, '#ffffff')],
+  Hydreigon: vivo('#1c1418', '#e0406a', 50, 50, 30, 38), Infernape: vivo('#ffffff', '#3f86d8', 50, 50, 18, 27),
   Grimmsnarl: ['#f4efe2', elipse(50, 50, 19, 24, '#c22638') + elipse(50, 50, 8, 13, '#1a0a12')],
   Scovillain: ['#241a16', elipse(50, 52, 27, 34, '#5b3a22') + elipse(50, 52, 15, 20, '#120b08') + brillo(39, 36, 6)],
   Dondozo: ['#eef3f8', elipse(50, 50, 25, 30, '#2a3550') + elipse(50, 50, 15, 19, '#e8eef6') + elipse(50, 50, 9, 12, '#141a2c')],
@@ -322,6 +333,7 @@ async function uno(nombre) {
   const origen = archivoFuente; if (f.color) Object.assign(f, LORO(f.color))
   if (archivoFuente.startsWith('switch/')) (f.gira ||= [Math.PI / 2, 0, 0], (f.ojos ??= !f.injertado), (f.quita ||= /_lod\d/))
   let doc = await io.readBinary(bruto), injerto = 0
+  if (f.renombra) for (const n of doc.getRoot().listNodes()) if (n.getMesh() && f.renombra[0].test(n.getName())) for (const p of n.getMesh().listPrimitives()) p.setMaterial(p.getMaterial().clone().setName(f.renombra[1]))
   await doc.transform(normals({ overwrite: false }), weld())
   const autor = doc.getRoot().getAsset().extras?.author || '', especie = f.donante || (P[nombre][1] < 10000 ? P[nombre][1] : P[nombre.replace(/-(Mega|Alola|Hisui|Galar|Paldea|Dusk|Midnight|Small|Large|Super|Blade|F|M).*$/, '')]?.[1])
   // Sin huesos: se le injertan los de su especie.
@@ -555,7 +567,7 @@ async function uno(nombre) {
   for (const [mat, g] of piezas) {
     antes += g.ind.length / 3
     for (let i = 0; i < g.pos.length; i += 3) norma(g.pos.slice(i, i + 3)).forEach((x, e) => (g.pos[i + e] = x))
-    const nuevo = out.createMaterial(f.fuego?.test(mat.getName()) ? 'fuego' : f.claro?.test(mat.getName()) ? 'claro' : 'piel').setDoubleSided(!f.cara).setMetallicFactor(0).setBaseColorFactor([...(f.tono && !mat.getBaseColorTexture() ? hex(f.tono).map((x) => (x / 255) ** 2.2) : mat.getBaseColorFactor().slice(0, 3)), 1])
+    const nuevo = out.createMaterial(f.fuego?.test(mat.getName()) ? 'fuego' : f.claro?.test(mat.getName()) ? 'claro' : 'piel').setDoubleSided(!f.cara).setMetallicFactor(0).setBaseColorFactor([...(f.tono && !mat.getBaseColorTexture() ? hex(f.tono).map((x) => (x / 255) ** 2.2) : f.macizo?.some(([a]) => a.test(mat.getName())) ? [1, 1, 1] : mat.getBaseColorFactor().slice(0, 3)), 1])
     const tex = mat.getBaseColorTexture()
     // Patas con la textura rota: se pintan enteras con su propio color más repetido.
     if (tex && f.patas) {
@@ -570,7 +582,7 @@ async function uno(nombre) {
       const mn = [1e9, 1e9], mx = [-1e9, -1e9]; g.uv.forEach((x, i) => { mn[i % 2] = Math.min(mn[i % 2], x); mx[i % 2] = Math.max(mx[i % 2], x) })
       for (const e of [0, 1]) { const f0 = Math.floor(mn[e] + 0.001); if (f0 && mx[e] - f0 < 1.01) { mn[e] -= f0; mx[e] -= f0; for (let i = e; i < g.uv.length; i += 2) g.uv[i] -= f0 } } // fuera de 0-1 y sin repetir: saldría del color del borde
       const g0 = { ...g, uv: g.uv.slice() }, es = [0, 1].map((e) => mx[e] - mn[e] || 1); g.uv = g.uv.map((x, i) => (x - mn[i % 2]) / es[i % 2])
-      const im = f.floral?.test(mat.getName()) ? await floral(tex.getImage()) : pintaOjo ? new Uint8Array(await ojo(nombre)) : f.matiz ? await matiza(tex.getImage(), f.matiz) : f.pinta ? await pinta(tex.getImage(), g0, (v) => v, f.pinta) : f.tinte?.[0].test(mat.getName()) ? new Uint8Array(await sharp(tex.getImage()).tint(f.tinte[1]).webp({ quality: 90 }).toBuffer()) : tex.getImage()
+      const im = f.floral?.test(mat.getName()) ? await floral(tex.getImage()) : pintaOjo ? new Uint8Array(await ojo(nombre)) : f.matiz ? await matiza(tex.getImage(), f.matiz) : f.pinta ? await pinta(tex.getImage(), g0, (v) => v, f.pinta) : f.macizo?.some(([a]) => a.test(mat.getName())) ? new Uint8Array(await sharp({ create: { width: 8, height: 8, channels: 3, background: f.macizo.find(([a]) => a.test(mat.getName()))[1] } }).png().toBuffer()) : f.tinte?.[0].test(mat.getName()) ? new Uint8Array(await sharp(tex.getImage()).tint(f.tinte[1]).webp({ quality: 90 }).toBuffer()) : tex.getImage()
       nuevo.setBaseColorTexture(out.createTexture().setImage(im).setMimeType(pintaOjo || f.matiz || f.floral?.test(mat.getName()) ? 'image/png' : tex.getMimeType()))
       const vario = mat.getEmissiveTexture()?.getImage()
       if (vario) { const x = raros.get(vario) || { n: 'v' + raros.size, normal: im, vario }; raros.set(vario, x); nuevo.getBaseColorTexture().setName(x.n) }
@@ -585,11 +597,11 @@ async function uno(nombre) {
   esc.addChild(huesos[0]); esc.addChild(out.createNode('cuerpo').setMesh(malla).setSkin(piel))
   const caras = () => malla.listPrimitives().reduce((a, p) => a + p.getIndices().getCount() / 3, 0)
   await out.transform(weld())
-  const TRIS = f.tri || TRIANGULOS; if (antes > TRIS) await out.transform(simplify({ simplifier: MeshoptSimplifier, ratio: TRIS / antes, error: 0.006 }))
+  const TRIS = +process.env.TRI || f.tri || TRIANGULOS; if (antes > TRIS) await out.transform(simplify({ simplifier: MeshoptSimplifier, ratio: TRIS / antes, error: 0.006 }))
   // Los facetados no se dejan reducir: se sueldan por posición y se les calcula la luz de nuevo.
   if (caras() > TRIS * 1.6) {
     malla.listPrimitives().forEach((p) => { p.setAttribute('NORMAL', null); if (!p.getMaterial().getBaseColorTexture()) p.setAttribute('TEXCOORD_0', null) })
-    await out.transform(weld(), simplify({ simplifier: MeshoptSimplifier, ratio: Math.min(1, TRIS / caras()), error: 0.02 }), normals({ overwrite: true }), weld())
+    await out.transform(weld(), simplify({ simplifier: MeshoptSimplifier, ratio: Math.min(1, TRIS / caras()), error: 0.02 }), normals({ overwrite: true }), (d) => redondea(d, f.arista), weld())
   }
   // La fila se copia ya aligerada: cada una detrás de la anterior, algo más pequeña y un poco a un lado.
   if (f.fila) for (const p of malla.listPrimitives()) {

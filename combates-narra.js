@@ -15,6 +15,7 @@ const NarraArena = (() => {
     const zona = (n) => (c.yo < 0 ? 'el lado de ' + nombres[n] : n === c.yo ? 'tu lado' : 'el lado rival')
     if ((m = t.match(/^(.+) se activa en el lado (\d)$/))) return m[1] + ' se activa en ' + zona(+m[2] - 1) + '.'
     if ((m = t.match(/^Se acaba (.+) del lado (\d)$/))) return 'Se acaba ' + m[1] + ' en ' + zona(+m[2] - 1) + '.'
+    if ((m = t.match(/^Se acaba el tiempo y se elige solo · lado (\d)$/))) return 'Se acaba el tiempo: el juego elige por ' + lado(+m[1] - 1) + '.'
     if ((m = t.match(/^(.+) usa (.+)$/))) return m[1] + ' usa ' + m[2] + '.'
     if ((m = t.match(/^(.+) cae$/))) return m[1] + ' se debilita.'
     if ((m = t.match(/^(.+) es inmune$/))) return 'A ' + m[1] + ' no le afecta.'
@@ -43,6 +44,7 @@ const NarraArena = (() => {
     'Salen al campo {P} e {P} ({G}).',
     'Sale al campo {P} ({G}).',
     '{P} es arrastrado al campo ({G}).',
+    'Se acaba el tiempo: el juego elige por {G}.',
     '{P} se descubre.',
     '{P} cambia de sitio con su compañero.',
     '{P} recibe un golpe muy eficaz y es crítico.',

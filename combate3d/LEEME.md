@@ -22,6 +22,7 @@
 | musica.js, sonido/ | Un tema por momento (elegir, combate según la vista, último Pokémon en pie, ganar y perder) y sonidos grabados, todos CC0 (`sonido/LICENCIAS.md`), y gritos de Pokémon Showdown. También en 2D. Se preparan con `scripts/combate3d/sonido.mjs`. |
 | efectos.js | Partículas, rayos, marcas de golpe, picos y lo que deja cada tipo. Todo dibujado por código. |
 | energia.js | La materia y la luz de los efectos, calculadas en la gráfica: chorros y rayos (`corre`), esferas (`esfera`), golpes (`estalla`), tajos (`tajo`), la estela y el rayo de la Ball (`sigue`, `haz`) y el dibujo de cada partícula (`grano`). |
+| calor.js | Prepara en la gráfica los materiales de ataques, Ball, mega y Pokémon durante la entrada, y no deja que se tiren tras cada ataque. Sin él, cada efecto se fabricaba en mitad del turno y daba un tirón. **Un material nuevo que use otra mezcla (textura, dos caras, recorte, niebla…) se añade a su lista.** |
 | movil.js | Campo «Campo Libre», para móvil y ordenador: seis lugares (`LUGARES`) pintados por código. movil.css es solo de la página de prueba. |
 | ../combates-menu.css, ../combates-portadas/ | La pantalla de entrada de Combates: contra quién, modo, equipo y Jugar. Las portadas son dibujos propios, sin texto. |
 | ../combates-mandos.css | El aspecto de los mandos y avisos de Combates (vida, ataques, cambio, texto del turno y avisos), el mismo en 2D y en los dos campos 3D. puente.css solo los coloca y tumbado.css los encoge con el móvil en horizontal. |
@@ -45,6 +46,10 @@ Reglas:
 - **Cómo espera cada uno**: si la animación del modelo es de correr, saltar o nadar, `SERENOS` y `SERENOS_3DS` (posturas.js) la calman: [cuánto se mueve, a qué velocidad, en qué momento]. `EN_EL_AIRE` dice quién no pisa el suelo; a los demás se les baja hasta tocarlo. `PATAS` recoloca las patas.
 - **Retoques de forma** (en la postura de cada uno): `corre` mueve una pieza mal colocada (el tórax de Mega Beedrill), `curva` riza llamas y colas rectas, `escala` acorta, `hunde` baja a quien se apoyaba en el pelo. `BOCA` limita bocas pintadas que se estiraban y `MODERA`, los gestos de los cuerpos macizos.
 - **Indeedee hembra** se saca del macho con `scripts/combate3d/indeedee-f.mjs`; si se rehace él, volver a pasarlo. **Tauros de Paldea**: el archivo 128-1 es la variedad de agua y el 128-3 la de combate. Camerupt, Dedenne y Mega Swampert usan el mismo modelo en los dos campos.
+- **En 3D no se descarga nada del 2D**: el Pokémon de espaldas, el fondo y los dibujos de los ataques salen dormidos (`duerme`) y `despierta2` los pide al pasar a 2D (combates-ui.js).
+- **Que un turno no pare la página**: los cajones (equipos y guía) se llenan al abrirlos (`alAbrir`); los nombres se ajustan todos a la vez (`cabe`: primero escribir, luego medir); y mientras hay combate se apartan unas pocas reglas `:has()` con atributos de otras pestañas (`apartarReglas`), que obligaban a revisar la página entera con cada texto. Vuelven al salir. En Combates, mejor una clase que un `:has([atributo])`.
+- **Láminas planas de dos caras**: con `forceSinglePass: true`; si no, three.js rehace el material dos veces en cada imagen.
+- **Los modelos ya están al límite** (glTF-Transform y meshopt): volver a empaquetarlos ahorra un 0 %, y el formato nuevo de meshopt, un 1 %.
 - **Online público dormido**: buscar rival, puntos, Top 100 y jugadores en línea siguen en el código, pero no se ven ni se pueden pedir mientras `COMBATES_PUBLICO` sea `false` (combates-config.js). Se juega contra la máquina o con un amigo, por código o por enlace (`#combates?sala=CÓDIGO`).
 - **Editor de equipos**: Combates no tiene editor propio. `abreEd` y `cierraEd` (app.js) mudan el apartado Equipos (`#eq`) a esta pestaña mientras se edita.
 - **Música al salir**: fuera del combate se llama a `silencio()` (combates-ui.js), que corta todo sin fundido. Entre dos temas, el de antes se calla del todo antes de que entre el nuevo.
@@ -91,3 +96,14 @@ Reglas:
 - **El color va siempre después de `modelos.mjs`**, porque rehacer un modelo le devuelve el color de su fuente. Primero se mide contra el dibujo oficial (`node combates/colores-3d.mjs medida.json oficial=carpeta nombre…`) y luego se corrige (`node scripts/combate3d/colores.mjs medida.json nombre…`). Los que el emparejado no acierta van a mano en `PARES`.
 - Los modelos son de Nintendo, Creatures y GAME FREAK. La licencia que ponga quien los subió no cambia eso.
 - En los golpes con contacto, Gran Coliseo pone la cámara tras el hombro de quien ataca y corta de plano; en Campo Libre quien ataca llega de costado (`m.flanco`). Los fondos 2D de playa, cueva y agua (`combates-fondos`) salen de los decorados 3D de Zafiro.
+
+## Retocar un modelo ya hecho (sin rehacerlo)
+- `suaviza.mjs Nombre[:ángulo]`: quita las facetas y junta puntos repetidos.
+- `retinta.mjs Nombre` con su receta en `recetas.mjs`: pinta por sitio del cuerpo o por hueso, quita párpados o piezas, separa una pieza con otro color, acerca o encoge partes y enrosca colas. `TRES=1` para `modelos3ds`. Parte siempre de una copia sin pintar que guarda fuera del repositorio (`v11/sintinta`): si no existe, coge la que haya, así que no repetir una receta en una copia limpia del repositorio.
+- Posturas nuevas en `plantas.js` / `posturas.js`: `une: { hueso: otro }` engancha a otro hueso lo que colgaba del primero.
+- `MODERA` y `BOCA` (`posturas.js`): para quien se deforma al atacar o al abrir la boca.
+
+## Público y entrenadores
+- **Público del coliseo:** `gente()` (`pc-luz.js`) dibuja dieciséis personas en una sola textura, sentadas y animando. Cada espectador son dos triángulos: llenar la grada no pesa y no se descarga nada.
+- **Entrenadores:** no corren ni se acercan. Su sitio sale de `entrena` en `movil.js` y `encuadre()` solo los tiene en cuenta para no cortarlos: el centro lo marcan los Pokémon.
+- **Contorno de Campo Libre:** `m.linea(v)` y `uLinea` (`escena3d.js`), un trazo fino del color de cada Pokémon. Toda variante nueva hay que calentarla en `calor.js`.

@@ -7,8 +7,8 @@ import { Mundo, al, lim } from './escena3d.js'
 export const LUGARES = { playa: 'Costa de coral', cueva: 'Gruta de cristal', agua: 'Lago subterráneo', bosque: 'Claro del bosque', pradera: 'Pradera', canon: 'Cañón', otono: 'Bosque de otoño', nieve: 'Monte nevado', liga: 'Sala de la Liga' }
 
 // Sitio de cada uno: en pantallas altas, de frente; en las anchas, en diagonal, los tuyos a la izquierda y los rivales a la derecha.
-const ALTO = { puestos: { p0: [-1.42, 2.1, Math.PI - 0.2], p1: [1.42, 2.55, Math.PI + 0.18], r0: [-1.75, -4.3, 0.14], r1: [1.75, -4.95, -0.2] } /* cada rival asoma por el hueco entre los tuyos */, bases: [[0.05, 2.3, 3.25, 1.85], [0.5, -4.55, 3.95, 2.05]], entrena: { p: [0.05, 4.5], r: [0.6, -8.3] } }
-const ANCHO = { puestos: { p0: [-3.4, 1.7, Math.PI - 0.5], p1: [-1.05, 3, Math.PI - 0.42], r0: [1.2, -4.3, -0.38], r1: [4.55, -3.3, -0.5] } /* en diagonal y con aire: ninguno tapa al que tiene detrás */, bases: [[-2.45, 2.4, 3.55, 2.1], [2.85, -3.8, 3.75, 2.15]], entrena: { p: [-3.1, -0.3], r: [3.4, -6.3] } /* por el hueco entre sus dos Pokémon */ }
+const ALTO = { puestos: { p0: [-1.42, 2.1, Math.PI - 0.2], p1: [1.42, 2.55, Math.PI + 0.18], r0: [-1.75, -4.3, 0.14], r1: [1.75, -4.95, -0.2] } /* cada rival asoma por el hueco entre los tuyos */, bases: [[0.05, 2.3, 3.25, 1.85], [0.5, -4.55, 3.95, 2.05]], entrena: { p: [0, 5.5], r: [0, -9.2], huecos: { p: [-0.7, 0.7, [5.2, 5.6]], r: [-1.4, 1.4, [-9, -9.4]] } } }
+const ANCHO = { puestos: { p0: [-3.4, 1.7, Math.PI - 0.5], p1: [-1.05, 3, Math.PI - 0.42], r0: [1.1, -4.1, -0.38], r1: [4.2, -3.1, -0.5] } /* en diagonal y con aire: ninguno tapa al que tiene detrás */, bases: [[-2.45, 2.4, 3.55, 2.1], [2.65, -3.6, 3.75, 2.15]], entrena: { p: [-5, 4.6], r: [3.4, -8.2], huecos: { p: [-6.6, -3.6, [4.2, 4.8]], r: [1, 6.4, [-7.9, -8.6]] } } }
 
 // hojas y tronco: de lo más oscuro a lo más claro. cielo: de arriba abajo. suelo: base, sombra, luz y brizna. aro: el de la hierba alta de las bases.
 const VERDE = ['#093355', '#075450', '#05845d', '#36ac56', '#96da4d', '#daff81'], MADERA = ['#3b2416', '#5a3820', '#7c5230', '#a07646']
@@ -327,12 +327,14 @@ void main(){v=uv;vec3 B=vec3(18.,6.5,16.),V=vec3(${forma === 'mota' ? '.12,.1,.0
   if (!sala && !D.gruta) m.adornos.push((dt, t) => { banda.offset.x = t * 0.0004 })
   m.radioSuelo = 18; m.sitioSol = [-7, 13, -40]; m.brumaMin = [13, 46]; if (!sala) m.radioFondo = RT - 0.6; ambiente(m)
 
-  // Los entrenadores solo salen al empezar, para lanzar la Poké Ball, y al acabar. Pequeños y sin tapar a nadie.
-  m.aRatos = true; m.entrenadores = entrenadores(m, { ...P.entrena, talla: 1.45, aRatos: true })
+  // Los entrenadores están siempre, detrás de sus Pokémon y sin tapar a nadie: el sitio exacto lo busca situa() según quién haya en el campo.
+  m.aRatos = true; m.entrenadores = entrenadores(m, { ...P.entrena, talla: op.ancho ? 1.42 : 1.28, aRatos: true }); m.sitioEntrena = [...P.entrena.p, op.ancho ? 1.42 : 1.28]
 
   // ---- Cámara: casi fija. Acompaña un poco al que actúa, se acerca al golpe y vuelve. Nunca gira ni corta ----
   const casa = new T.Vector3(), mira = new T.Vector3(), ojo = new T.Vector3(), blanco = new T.Vector3(); let foco = null, cerca = 0, hacia = 0, rap = 4, desde = 0, dura = 9, lado = 0 /* se aparta hacia fuera para que quien lanza no tape lo que lanza */
   m.encuadra = (w, h) => { const r = w / h, alto = lim((1.05 - r) / 0.5, 0, 1); if (op.ancho) { const e = lim((1.78 - r) / 0.8, 0, 1); m.camara.fov = 36 + 10 * e; casa.set(0.3, 2.35, 10.95 + 0.8 * e); mira.set(0.25, 1.5, -1.4); if (r > 1.95) { casa.set(0.35, 2.25, 9.5); mira.set(0.3, 1.32, -1.4) } /* móvil tumbado: sobra ancho, así que más cerca */ } else { m.camara.fov = 40 + 8 * alto; casa.set(0.1, 2.7 + 0.5 * alto, 8.6 + 1.7 * alto); mira.set(0, 1.42, -1.4); if (r > 1.3) { casa.set(0.6, 2.7, 7.8); m.camara.fov = 36 } } }
+  // Menos perspectiva: desde más lejos y con el plano más cerrado, los rivales se ven casi tan grandes como los tuyos.
+  { const e = m.encuadra, L = op.ancho ? 0.76 : 0.8; m.encuadra = (w, h) => { e(w, h); const f = m.camara.fov, g = f * L, k = Math.tan((f * Math.PI) / 360) / Math.tan((g * Math.PI) / 360); m.camara.fov = g; casa.sub(mira).multiplyScalar(k * 0.94).add(mira) } }
   // [cuánto se acerca, cuánto mira hacia él, rapidez, cuánto dura]
   const PLANOS = { entra: [0.09, 0.21, 4, 0.85], gana: [0.1, 0.3, 3, 2], area: [-0.06, 0, 4, 1], critico: [0.22, 0.4, 10, 0.34], prepara: [0.04, 0.12, 3.5, 9], viaje: [0.05, 0.14, 4, 9], lanza: [0.04, 0.12, 4, 9], impacto: [0.24, 0.4, 9, 0.5], cae: [0.13, 0.26, 3.5, 1.4], mega: [0.24, 0.42, 4, 9], apoyo: [0.07, 0.16, 4, 0.8], retira: [0.05, 0.12, 4, 9] }, F = op.ancho ? 1.5 : 1
   m.flanco = 0.72; m.bolaTam = 0.82
@@ -354,14 +356,13 @@ void main(){v=uv;vec3 B=vec3(18.,6.5,16.),V=vec3(${forma === 'mota' ? '.12,.1,.0
   // Entrada: la cámara baja del cielo al campo.
   m.vuela = (fin) => { vuelo = { t: m.tiempo.value, fin }; return '' }
   m.aterriza = () => { const f = vuelo?.fin; vuelo = null; f?.() }
+  // La cámara de reposo se ajusta sola a quien haya en el campo: enteros, centrados y sin taparse.
+  let sello = '', reposo = null
+  const G = op.ancho ? [0, -0.07, 0.07, -0.14, 0.14, 0.2] : [0, -0.06, 0.06, 0.12, -0.12], A = op.ancho ? [0, -0.9, 0.9, 1.8] : [0, 0.9, 1.9, 2.9]
   m.mueveCamara = (dt, t) => {
-    ojo.copy(casa); blanco.copy(mira)
+    const ya = m.sello(); if (ya !== sello || !reposo) { sello = ya; reposo = m.reposo = m.encuadre(casa, mira, m.camara.fov, { giros: G, alzas: A, lejos: [op.ancho ? 0.82 : 0.96, 1.42], ...m.zona }) }
+    ojo.copy(reposo.ojo); blanco.copy(reposo.blanco)
     if (vuelo && m.quieto) m.aterriza()
-    if (!op.ancho && m.camara.aspect > 0.62) {
-      // En la interfaz partida las dos filas se solapan con los más altos.
-      const alto = Math.max(m.actores.p0?.alto || 0, m.actores.p1?.alto || 0)
-      ojo.y += lim((alto - 1.25) * 1.6, 0, 1.45)
-    }
     if (vuelo) { const k = Math.max(0, Math.min(1, (t - vuelo.t) / 2.6)), s = 1 - (1 - k) ** 3; ojo.x += 3.4 * (1 - s); ojo.y += 1.6 * (1 - s); blanco.y += 5.2 * (1 - s); blanco.x -= 2.5 * (1 - s); m.ojo.copy(ojo); m.blanco.copy(blanco); primero = false; if (k === 1) m.aterriza(); return }
     if (!m.quieto) { ojo.x += Math.sin(t * 0.25) * (op.ancho ? 0.28 : 0.14); ojo.y += Math.sin(t * 0.17) * 0.06; if (lado) { ojo.x += lado * (op.ancho ? 1.6 : 2.6); ojo.y += op.ancho ? 0.4 : 0.9 } if (foco && t - desde < dura) { const c = foco.centro(0.5); if (destino) c.lerp(destino.centro(0.5), lim((t - desde) * 2.3, 0, 1)); if (cerca < 0) { ojo.z -= cerca * 9; ojo.y -= cerca * 5 } else { blanco.lerp(c, hacia); ojo.lerp(c, cerca); if (op.ancho && foco.pos[0] === 'r') { ojo.x += cerca * 3.4; ojo.y += cerca * 2.6 } /* rodea a los tuyos: ninguno se cruza por delante */ } } else if (foco) rap = 3.2 }
     if (!m.quieto && !foco) { ojo.y += m.vistaCampo * 0.55; ojo.z += m.vistaCampo * 0.4 }

@@ -10,6 +10,9 @@ import { criaturas, movimientos, habilidades, objetos, naturalezas, eficacia, ex
 const requerir = createRequire(import.meta.url)
 const id = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9]/g, '')
 const FORMATO = 'gen9championsvgc2026regmd'
+// Con «reglas.seis» juega el equipo entero, siempre dos contra dos: mismas reglas, sin dejar a nadie fuera.
+const TODOS = '@@@!!Picked Team Size = 6'
+const saca = (g) => (g.reglas.seis ? 6 : 4)
 export const REGULACION = 'M-D'
 // Showdown con M-D (ver showdown-md/LEEME.md): la versión de npm todavía termina en M-B.
 const MD = requerir('./showdown-md')
@@ -104,7 +107,7 @@ function conjunto(x, i) {
 export function batalla(g) {
   const { Battle } = simulador(g)
   const b = new Battle({
-    formatid: g.sd.formato || 'gen9championsvgc2026regmb',
+    formatid: (g.sd.formato || 'gen9championsvgc2026regmb') + (g.reglas.seis ? TODOS : ''),
     seed: g.sd.semilla,
     p1: { name: 'Lado 1', team: g.equipos[0].map(conjunto) },
     p2: { name: 'Lado 2', team: g.equipos[1].map(conjunto) },
@@ -708,7 +711,7 @@ function retrato(g, b) {
     const lado = g.lados[l]
     const de = (i) => s.pokemon.find((p) => p.ec === i)
     lado.campo = s.active.map((p) => (p && !p.fainted && p.hp ? p.ec : null))
-    if (b.requestState !== 'teampreview' && s.pokemon.length <= 4) lado.elegidos = s.pokemon.map((p) => p.ec)
+    if (b.requestState !== 'teampreview' && s.pokemon.length <= saca(g)) lado.elegidos = s.pokemon.map((p) => p.ec)
     lado.cond = condiciones(s)
     const act = s.activeRequest?.active
     lado.ayudas = s.active.map((p, k) => {
@@ -793,7 +796,7 @@ export function crear(equipos, reglas, ahora) {
 function comenzar(g, ahora) {
   g.partida++
   g.turno = 0
-  g.log = ['Partida ' + g.partida + ' · Elige dos titulares y dos reservas']
+  g.log = ['Partida ' + g.partida + (g.reglas.seis ? ' · Elige a los dos que salen y el orden de los demás' : ' · Elige dos titulares y dos reservas')]
   g.pasos = []
   g.antes = null
   g.sd = { formato: FORMATO, semilla: PRNG.generateSeed(), entradas: [] }
@@ -802,7 +805,11 @@ function comenzar(g, ahora) {
   const b = batalla(g)
   retrato(g, b)
   g.lados.forEach((s) => (s.elegidos = null))
-  g.fin = ahora + g.reglas.duracion * 1000
+  // La partida empieza a contar al salir al campo: elegir equipo lleva su propio tiempo.
+  g.fin = ahora + (g.reglas.duracion + deElegir(g)) * 1000
+  // Lo que le queda a cada uno para pensar en toda la partida. Solo baja mientras decide.
+  g.tiempo = g.reglas.propio ? [0, 1].map(() => g.reglas.propio * 1000) : null
+  g.solos = [0, 0]
   abrir(g, 'seleccion', ahora)
 }
 // Lo que se tarda en ver el turno que se acaba de resolver, a ritmo tranquilo: se suma al reloj para que nadie pierda tiempo de decidir por mirar.
@@ -813,27 +820,46 @@ export function paraVer(pasos = []) {
   if (pasos.filter((p) => p.k === 'entra').length > 3 && !pasos.some((p) => p.k === 'turno')) ms += 9000
   return Math.min(75000, ms)
 }
+// Relojes, como en un torneo oficial: la partida entera (g.fin), el turno (reglas.turno) y el tiempo propio de cada uno (g.tiempo).
+// Si se acaba el turno, se elige solo y se sigue jugando. Si alguien gasta todo su tiempo propio, pierde la partida.
+// Con «reglas.libre» (contra la máquina) el turno no tiene límite: solo cuenta el tiempo propio.
+const deElegir = (g) => (g.reglas.libre ? 600 : g.reglas.seleccion)
+function limiteDe(g, l) {
+  if (g.abre === undefined) return g.limite // partida guardada antes de que hubiera tiempo propio
+  const propio = g.fase === 'seleccion' || !g.tiempo ? Infinity : g.tiempo[l]
+  const turno = g.fase === 'seleccion' ? deElegir(g) * 1000 : g.reglas.libre && g.tiempo ? Infinity : g.reglas.turno * 1000
+  return Math.min(g.fin, g.abre + Math.min(turno, propio))
+}
+// El reloj de la fase es el de quien todavía no ha decidido.
+const ponerLimite = (g) => {
+  const faltan = [0, 1].filter((l) => !g.pendientes[l])
+  if (faltan.length) g.limite = Math.min(...faltan.map((l) => limiteDe(g, l)))
+}
+// Lo que lleva gastado de su tiempo en esta decisión.
+const gasta = (g, l, ahora) => (g.pendientes[l] === 'espera' || g.abre === undefined ? 0 : Math.max(0, Math.min(g.decide?.[l] ?? ahora, limiteDe(g, l)) - g.abre))
 function abrir(g, fase, ahora) {
   const ver = fase === 'seleccion' ? 0 : paraVer(g.pasos)
   g.fin += ver
   ahora += ver
   g.version++
   g.fase = fase
-  g.limite = Math.min(g.fin, ahora + 1000 * (fase === 'seleccion' ? g.reglas.seleccion : g.reglas.turno))
+  g.abre = ahora
+  g.decide = [null, null]
   // Un lado que no tiene que decidir (espera mientras el otro hace un relevo) queda confirmado solo.
   g.pendientes = [0, 1].map((l) => {
     if (fase === 'seleccion') return null
     const r = g.peticiones[l]
     return !r || r.wait || (fase === 'relevo' && !faltan(g, l).length) ? 'espera' : null
   })
+  ponerLimite(g)
 }
 
 // Pasa una orden de la interfaz al texto de Showdown.
 function aTexto(g, lado, orden) {
   if (g.fase === 'seleccion') {
     exigir(
-      Array.isArray(orden) && orden.length === 4 && new Set(orden).size === 4 && orden.every((i) => Number.isInteger(i) && i >= 0 && i < 6),
-      'Elige cuatro Pokémon distintos',
+      Array.isArray(orden) && orden.length === saca(g) && new Set(orden).size === orden.length && orden.every((i) => Number.isInteger(i) && i >= 0 && i < 6),
+      g.reglas.seis ? 'Ordena a los seis Pokémon' : 'Elige cuatro Pokémon distintos',
     )
     return 'team ' + orden.map((i) => i + 1).join(', ')
   }
@@ -920,9 +946,10 @@ export function rendir(g, lado, ahora) {
   sinJugar(g)
   resultado(g, 1 - lado, 'Rendición', ahora, true)
 }
-const vivos = (s) => (s.elegidos || [0, 1, 2, 3]).filter((i) => s.equipo[i].ps > 0 || !s.equipo[i].max)
-// ausentes = [a, b]: quién no está conectado. Si a alguien se le acaba el tiempo y no está, pierde la serie entera,
-// para que el otro no espere una partida tras otra. Si está, pierde solo esa partida.
+const vivos = (g, s) => (s.elegidos || [0, 1, 2, 3, 4, 5].slice(0, saca(g))).filter((i) => s.equipo[i].ps > 0 || !s.equipo[i].max)
+const SOLOS = 3 // turnos seguidos que se eligen solos a quien no está, antes de darlo por ido
+// ausentes = [a, b]: quién no está conectado. Al acabarse el turno se elige por quien no ha decidido y se sigue jugando.
+// Quien no está ni al elegir equipo, o deja pasar tres turnos seguidos sin volver, pierde la serie entera: el otro no tiene que esperarle.
 export function reloj(g, ahora, ausentes = [false, false]) {
   if (g.fase === 'fin' || ahora < g.limite) return false
   if (g.fase === 'entre') {
@@ -931,23 +958,43 @@ export function reloj(g, ahora, ausentes = [false, false]) {
   }
   let ganador = null,
     abandona = false
-  if (g.fin <= g.limite) {
-    const puntos = g.lados.map((s) => vivos(s).reduce((t, i) => t + 10 + (s.equipo[i].max ? s.equipo[i].ps / s.equipo[i].max : 1), 0))
+  const tarde = [0, 1].map((l) => !g.pendientes[l] && ahora >= limiteDe(g, l)),
+    idos = [0, 1].map((l) => tarde[l] && ausentes[l] && (g.fase === 'seleccion' || (g.solos?.[l] || 0) + 1 >= SOLOS)),
+    secos = [0, 1].map((l) => tarde[l] && g.fase !== 'seleccion' && !!g.tiempo && g.tiempo[l] - gasta(g, l, ahora) <= 0)
+  if (ahora >= g.fin && !idos.some(Boolean)) {
+    const puntos = g.lados.map((s) => vivos(g, s).reduce((t, i) => t + 10 + (s.equipo[i].max ? s.equipo[i].ps / s.equipo[i].max : 1), 0))
     if (puntos[0] !== puntos[1]) ganador = puntos[0] > puntos[1] ? 0 : 1
-  } else if (g.pendientes.some(Boolean) && !g.pendientes.every(Boolean)) ganador = g.pendientes[0] ? 0 : 1
-  if (g.reglas.bo > 1) abandona = [0, 1].every((l) => ausentes[l] || l === ganador) && ausentes.some(Boolean)
+  } else if (idos.some(Boolean)) {
+    abandona = true
+    if (!idos.every(Boolean)) ganador = idos[0] ? 1 : 0
+  } else if (secos.some(Boolean)) {
+    if (!secos.every(Boolean)) ganador = secos[0] ? 1 : 0
+  } else {
+    // Se elige por él: los primeros del equipo o, en un turno, lo primero que se pueda hacer.
+    for (const l of [0, 1])
+      if (tarde[l]) {
+        g.pendientes[l] = g.fase === 'seleccion' ? 'team ' + [1, 2, 3, 4, 5, 6].slice(0, saca(g)).join(', ') : 'default'
+        g.solos = (g.solos || [0, 0]).map((n, i) => (i === l && g.fase !== 'seleccion' ? n + 1 : n))
+        g.decide = (g.decide || [null, null]).map((n, i) => (i === l ? ahora : n))
+      }
+    if (g.pendientes.every(Boolean)) resolver(g, ahora, g.fase === 'seleccion' ? [] : [0, 1].filter((l) => tarde[l]))
+    else ponerLimite(g)
+    return true
+  }
   sinJugar(g)
   resultado(g, ganador, abandona ? 'Abandono' : 'Tiempo agotado', ahora, abandona)
   return true
 }
 export function decidir(g, lado, version, orden, ahora) {
   exigir(
-    [0, 1].includes(lado) && version === g.version && ahora < g.limite && ['seleccion', 'turno', 'relevo'].includes(g.fase),
+    [0, 1].includes(lado) && version === g.version && ['seleccion', 'turno', 'relevo'].includes(g.fase) && ahora < limiteDe(g, lado),
     'La fase ya se cerró',
   )
   if (orden === null) {
     exigir(g.pendientes[lado] && g.pendientes[lado] !== 'espera', 'No hay decisión que cancelar')
     g.pendientes[lado] = null
+    if (g.decide) g.decide[lado] = null
+    ponerLimite(g)
     return
   }
   exigir(!g.pendientes[lado], 'Ya confirmaste')
@@ -957,10 +1004,18 @@ export function decidir(g, lado, version, orden, ahora) {
   } catch (err) {
     // La máquina nunca se queda atascada: si su orden no vale, Showdown elige por ella.
     if (!orden?.ia) throw err
-    texto = g.fase === 'seleccion' ? 'team 1, 2, 3, 4' : 'default'
+    texto = g.fase === 'seleccion' ? 'team ' + [1, 2, 3, 4, 5, 6].slice(0, saca(g)).join(', ') : 'default'
   }
   g.pendientes[lado] = texto
-  if (!g.pendientes.every(Boolean)) return
+  if (g.solos) g.solos[lado] = 0
+  if (g.decide) g.decide[lado] = ahora
+  if (!g.pendientes.every(Boolean)) return ponerLimite(g)
+  resolver(g, ahora)
+}
+// Las dos decisiones están: se juega. «solos» son los lados a los que se les acabó el turno y se ha elegido por ellos.
+function resolver(g, ahora, solos = []) {
+  if (g.fase === 'seleccion') g.fin = ahora + g.reglas.duracion * 1000
+  else if (g.tiempo) g.tiempo = g.tiempo.map((n, l) => Math.max(0, n - gasta(g, l, ahora)))
   const b = batalla(g)
   const antes = b.log.length
   const fase = g.fase,
@@ -974,7 +1029,7 @@ export function decidir(g, lado, version, orden, ahora) {
     b.choose('p' + (l + 1), c)
   }
   g.antes = previo
-  g.pasos = [...(fase === 'turno' ? [{ k: 'turno', t: 'Turno ' + turno }] : []), ...traducir(g, b.log.slice(antes), soltar())]
+  g.pasos = [...(fase === 'turno' ? [{ k: 'turno', t: 'Turno ' + turno }] : []), ...solos.map((l) => ({ k: 'texto', t: 'Se acaba el tiempo y se elige solo · lado ' + (l + 1) })), ...traducir(g, b.log.slice(antes), soltar())]
   g.log = aLog(g, g.pasos)
   retrato(g, b)
   if (b.ended) {
@@ -988,6 +1043,12 @@ export function decidir(g, lado, version, orden, ahora) {
 // Medio: además mira el turno entero. Difícil: cuenta con tus respuestas y hace cambios. Campeón: daño exacto del motor contra todo lo que puedes hacer (campeon.mjs).
 const ESTRATEGIA = { medio: 'dificil', dificil: 'campeon', campeon: 'campeon' }
 export function ia(g, lado, nivel = g.reglas.dificultad) {
+  const orden = piensa(g, lado, nivel)
+  // Con los seis, detrás de los cuatro que elegiría van los otros dos.
+  if (g.fase === 'seleccion' && g.reglas.seis) for (let i = 0; i < 6; i++) if (!orden.includes(i)) orden.push(i)
+  return orden
+}
+function piensa(g, lado, nivel) {
   if (reviven(g, lado).length) {
     // Con Plegaria Vital vuelve el debilitado con mejores estadísticas.
     const suma = (i) => g.lados[lado].equipo[i].stats.reduce((a, b) => a + b, 0)
@@ -1103,10 +1164,13 @@ function antesPara(g, yo) {
 // Lista explícita de campos públicos. Ni los IDs del banco ni las órdenes viajan al rival.
 export function vista(g, yo = -1) {
   const { reglas, fase, limite, turno, partida, partidas = [], version, marcador, clima, terreno, espacio, log, ganador, motivo, fin } = g
+  // El reloj de cada uno es el suyo. Que el rival ya haya decidido no se nota en ninguno.
+  const decide = yo >= 0 && !g.pendientes[yo] && ['seleccion', 'turno', 'relevo'].includes(fase)
   return {
     reglas,
     fase,
-    limite,
+    limite: decide ? limiteDe(g, yo) : limite,
+    ...(g.tiempo && g.abre !== undefined ? { abre: g.abre, tiempo: g.tiempo.map((n, l) => (l === yo && g.pendientes[l] && fase !== 'fin' && fase !== 'entre' && fase !== 'seleccion' ? Math.max(0, n - gasta(g, l, g.abre)) : n)) } : {}),
     turno,
     partida,
     partidas,

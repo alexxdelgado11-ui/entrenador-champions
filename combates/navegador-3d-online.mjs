@@ -26,15 +26,15 @@ async function abre(nombre, pc) {
   await p.goto(origen + '/#combates'); await env.cuenta(nombre)
   await p.locator('[name=email]').fill(nombre + '@example.invalid'); await p.locator('[name=clave]').fill('SoloPrueba888'); await p.locator('[data-accion=registro]').click()
   await p.locator('#arena [name=nombre]').fill(nombre); await p.locator('[data-accion=alta]').click(); await p.locator('[data-accion=entrar]').waitFor()
-  await p.evaluate(() => { document.querySelector('[data-ar="liga"][data-v="aleatorio"]')?.click(); document.querySelector('[data-ar="modo"][data-v="clasificatorio"]')?.click() })
+  await p.evaluate((seis) => { document.querySelector('[data-ar="liga"][data-v="aleatorio"]')?.click(); document.querySelector(`[data-ar="modo"][data-v="${seis ? 'amistoso' : 'clasificatorio'}"]`)?.click(); if (seis) document.querySelector('[data-ar="seis"][data-v="1"]').click() }, !!process.env.SEIS) // SEIS=1: con los seis Pokémon, sin puntos
   await p.locator('[data-accion=entrar]').first().click()
   return p
 }
 const toca = async (p) => { for (let k = 0; k < 9; k++) { const q = await p.evaluate(() => { const q = (s) => [...document.querySelectorAll('#arena ' + s)].find((b) => b.offsetParent && b.getAttribute('aria-disabled') !== 'true' && !b.disabled); const b = q('.ar-mando [data-accion=confirmar]') || q('.ar-obj:not(.ar-obj-a)') || q('.ar-mega[aria-pressed=false]') || q('.ar-mov') || q('.ar-banco'); if (!b) return ''; b.click(); return b.dataset.accion || b.dataset.ar }); if (!q) return; await p.waitForTimeout(80); if (q === 'confirmar') return } }
 const espera = (p) => p.waitForFunction(() => (document.querySelector('.ar-fin') ? 'fin' : !document.querySelector('.ar-viendo') && document.querySelector('.ar-mando .ar-mov, .ar-mando .ar-banco, .ar-mando .ar-obj, .ar-en-espera') ? 'orden' : false), null, { timeout: 45000 }).then((h) => h.jsonValue())
-const mira = (p) => p.evaluate(() => { const v = PRUEBA3D.puente?.visto() || {}, o = {}; for (const f of ['p', 'r']) for (const k of [0, 1]) { const s = document.querySelector(`.ar-huds-${f} .ar-hud:nth-of-type(${k + 2}) .ar-vida, .ar-huds-${f} .ar-hud`), h = document.querySelectorAll(`.ar-huds-${f} .ar-hud`)[k]?.querySelector('.ar-vida'); o[f + k] = [v[f + k], h ? +h.getAttribute('aria-valuenow') : 0] } return { o, tres: !!document.querySelector('.ar-3d') } })
-// Un disfraz solo cambia quién se ve: la vida es la misma en las dos pantallas.
-const iguales = (suyo, ajeno, disfraz) => (disfraz ? suyo[1] === ajeno[1] && /^Zoroark/.test(suyo[0]) && ajeno[0] === disfraz.especie : JSON.stringify(suyo) === JSON.stringify(ajeno))
+const mira = (p) => p.evaluate(() => { const v = PRUEBA3D.puente?.visto() || {}, o = {}; for (const f of ['p', 'r']) for (const k of [0, 1]) { const s = document.querySelector(`.ar-huds-${f} .ar-hud:nth-of-type(${k + 2}) .ar-vida, .ar-huds-${f} .ar-hud`), h = document.querySelectorAll(`.ar-huds-${f} .ar-hud`)[k]?.querySelector('.ar-vida'); o[f + k] = [v[f + k], h ? +h.getAttribute('aria-valuenow') : 0, document.querySelectorAll(`.ar-huds-${f} .ar-hud`)[k]?.querySelector('.ar-placa-cab b')?.textContent] } return { o, tres: !!document.querySelector('.ar-3d') } })
+// Con un disfraz, las dos pantallas dibujan al imitado y la vida es la misma. Quién es de verdad solo lo dice la placa de su dueño.
+const iguales = (suyo, ajeno, disfraz) => suyo[0] === ajeno[0] && suyo[1] === ajeno[1] && (disfraz ? ajeno[0] === disfraz.especieId && /Zoroark/.test(suyo[2]) && !/Zoroark/.test(ajeno[2]) : suyo[2] === ajeno[2])
 const disfraces = async () => { const { rows: [c] } = await env.db.query("SELECT estado,(SELECT nombre FROM arena.usuarios WHERE id=a) a FROM arena.combates ORDER BY creado DESC LIMIT 1"), g = JSON.parse(c.estado), de = (l) => g.lados[l].campo.map((n) => (n === null ? null : g.lados[l].disfraz?.[n])); return c.a === 'Movil' ? [de(0), de(1)] : [de(1), de(0)] }
 let disfrazados = 0, descubiertos = 0
 try {

@@ -205,10 +205,11 @@ try {
     })
     const tarjeta = (i) => p.locator('#arena [data-accion=elegir]').nth(i)
     for (const i of [0, 1, 2, 3]) await tarjeta(i).click()
-    await p.locator('[data-ar=hueco]').nth(0).click()
-    await p.locator('[data-ar=hueco]').nth(3).click()
-    assert.deepEqual(await p.locator('.ar-hueco').evaluateAll((l) => l.map((x) => x.dataset.i)), ['3', '1', '2', '0'])
-    await tarjeta(3).click()
+    // Para cambiar el orden se quita uno y se vuelve a tocar: pasa al último puesto.
+    await tarjeta(0).click()
+    await tarjeta(0).click()
+    assert.deepEqual(await p.locator('.ar-e4-n').allInnerTexts(), ['4', '1', '2', '3', '', ''])
+    await tarjeta(0).click()
     await p.locator('[data-ar=deshacer]').click()
     assert.equal(await p.locator('.ar-contador').innerText(), '2/4')
     await p.locator('[data-ar=vaciar]').click()
@@ -216,7 +217,7 @@ try {
     const { iguales, movida, dentro } = await p.evaluate(() => ({
       iguales: [...document.querySelectorAll('.ar-e4 img')].every((x, i) => x === window.__img[i]),
       movida: window.__y.length,
-      dentro: [...document.querySelectorAll('.ar-e4,.ar-hueco,.ar-vs-pie .go')].every((x) => {
+      dentro: [...document.querySelectorAll('.ar-e4,.ar-vs-pie .go')].every((x) => {
         const r = x.getBoundingClientRect()
         return r.top >= 0 && r.bottom <= innerHeight + 1
       }),

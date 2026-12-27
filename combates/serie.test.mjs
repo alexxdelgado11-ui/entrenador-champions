@@ -7,7 +7,7 @@ import { WebSocket } from 'ws'
 import { PGlite } from '@electric-sql/pglite'
 import { entorno } from './entorno-prueba.mjs'
 import { generar, MODOS } from './catalogo.mjs'
-import { crear, decidir, reloj, rendir, vista } from './motor.mjs'
+import { crear, decidir, reloj, rendir, vista, ia } from './motor.mjs'
 
 const leer = (f) => readFileSync(new URL(f, import.meta.url), 'utf8')
 const cfg = { origen: 'http://127.0.0.1:8080', supabase: 'https://demo.invalid', publica: 'sb_publishable_demo' }
@@ -46,30 +46,34 @@ test('la migración 003 conserva el Elo, se puede repetir y el servidor anterior
 })
 
 test('motor: mismos seis en toda la serie, marcador, descanso, rendirse en él y abandono', () => {
-  const reglas = { hoja: 'OTS', bo: 3, seleccion: 90, turno: 60, duracion: 1200 }
+  const reglas = { hoja: 'OTS', bo: 3, seleccion: 90, turno: 60, duracion: 1200, propio: 600 }
   const g = crear([generar(), generar()], reglas, 0)
   const equipos = JSON.stringify(g.equipos)
   const pierde = (l, t, fuera) => {
-    decidir(g, 1 - l, g.version, [0, 1, 2, 3], t)
-    assert(reloj(g, t + 90000, fuera))
+    for (const k of [0, 1]) decidir(g, k, g.version, [0, 1, 2, 3], t)
+    // Sin tiempo propio, pierde esa partida.
+    g.tiempo[l] = 1
+    g.limite = g.abre + 1
+    assert(reloj(g, g.abre + 1, fuera))
+    return g.abre + 1
   }
-  pierde(1, 0)
+  let fin = pierde(1, 0)
   assert.deepEqual([g.fase, g.marcador, g.partidas.map((x) => x.ganador)], ['entre', [1, 0], [0]])
-  assert.equal(g.limite, 100000)
-  assert(!reloj(g, 99000))
-  reloj(g, 100000)
+  assert.equal(g.limite, fin + 10000)
+  assert(!reloj(g, fin + 9000))
+  reloj(g, fin + 10000)
   assert.deepEqual([g.fase, g.partida, g.lados[0].elegidos], ['seleccion', 2, null])
   assert.equal(JSON.stringify(g.equipos), equipos)
-  pierde(0, 100000)
+  fin = pierde(0, fin + 10000)
   assert.deepEqual(vista(g, -1).partidas.map((x) => x.ganador), [0, 1])
   // En el descanso, rendirse cierra la serie sin inventar otra partida.
   const r = structuredClone(g)
-  rendir(r, 0, 191000)
+  rendir(r, 0, fin + 1000)
   assert.deepEqual([r.fase, r.ganador, r.marcador, r.partidas.length], ['fin', 1, [1, 1], 2])
-  reloj(g, 200000)
-  pierde(1, 200000)
+  reloj(g, fin + 10000)
+  pierde(1, fin + 10000)
   assert.deepEqual([g.fase, g.ganador, g.marcador], ['fin', 0, [2, 1]])
-  // Quien no está cuando se le acaba el tiempo pierde la serie entera. Si no está ninguno, empate y se cierra.
+  // Quien no está ni al elegir equipo pierde la serie entera. Si no está ninguno, empate y se cierra.
   const h = crear([generar(), generar()], reglas, 0)
   decidir(h, 0, 1, [0, 1, 2, 3], 1)
   reloj(h, 90000, [false, true])
@@ -77,11 +81,18 @@ test('motor: mismos seis en toda la serie, marcador, descanso, rendirse en él y
   const n = crear([generar(), generar()], reglas, 0)
   reloj(n, 90000, [true, true])
   assert.deepEqual([n.fase, n.ganador], ['fin', null])
-  // El que está pero no ha confirmado pierde solo esa partida; y quien falta no gana por ello.
+  // Al que está pero no ha confirmado se le eligen sus cuatro primeros y se juega.
   const k = crear([generar(), generar()], reglas, 0)
   decidir(k, 0, 1, [0, 1, 2, 3], 1)
   reloj(k, 90000, [true, false])
-  assert.deepEqual([k.fase, k.marcador], ['entre', [1, 0]])
+  assert.deepEqual([k.fase, k.marcador, k.lados[1].elegidos], ['turno', [0, 0], [0, 1, 2, 3]])
+  // En pleno combate, quien se va tiene tres turnos para volver antes de perder la serie.
+  let turnos = 0
+  while (k.fase !== 'entre' && k.fase !== 'fin' && turnos < 9) {
+    if (!k.pendientes[0]) decidir(k, 0, k.version, ia(k, 0, 'facil'), k.abre)
+    if (!k.pendientes[1]) reloj(k, k.limite, [false, true]), turnos++
+  }
+  assert(k.motivo === 'Abandono' ? turnos === 3 : k.partidas.length === 1)
 })
 
 async function cliente(url, token) {
@@ -138,12 +149,20 @@ test('BO3 por puntos en los cuatro modos: colas, 2–0, 2–1, tablas aparte, re
       await J[n]('cancelarSala')
     }
   }
-  // «gana» juega una partida entera: el otro no elige a tiempo (está conectado, así que pierde solo esa).
+  // «gana» juega una partida entera: el otro se queda sin tiempo propio (está conectado, así que pierde solo esa).
   const gana = async (n) => {
     const c = (await J[n]('estado')).combate
     assert.equal(c.fase, 'seleccion')
     await J[n]('orden', { id: c.id, version: c.version, orden: [0, 1, 2, 3] })
     await tick(91000)
+    const lee = async () => JSON.parse((await e.db.query('SELECT estado FROM arena.combates WHERE id=$1', [c.id])).rows[0].estado)
+    const g = await lee()
+    if (g.fase === 'turno') {
+      g.tiempo[1 - c.yo] = 1
+      g.limite = g.abre + 1
+      await e.db.query('UPDATE arena.combates SET estado=$1 WHERE id=$2', [JSON.stringify(g), c.id])
+      await tick(g.limite - ahora)
+    }
     return c
   }
   const seis = (c) => c.lados.map((l) => l.equipo.map((x) => x.nombre))
@@ -208,7 +227,7 @@ test('BO3 por puntos en los cuatro modos: colas, 2–0, 2–1, tablas aparte, re
   const s3 = (await J.Sol('estado', { anterior: s2.id })).combate
   assert.deepEqual([s3.fase, s3.ganador, s3.motivo], ['fin', 0, 'Abandono'])
   assert.equal((await J.Sol('estado')).combate, null, 'queda libre para jugar otra vez')
-  // Si se cae el servidor y a alguien se le acaba el tiempo mientras tanto, pierde esa partida, no la serie.
+  // Si se cae el servidor y a alguien se le acaba el tiempo mientras tanto, se elige por él y la partida sigue.
   J.Mar = Object.assign(await cliente(e.url, 'Mar'), { eq: J.Mar.eq })
   await entra('Sol', 'aleatorio', 3)
   const s4 = (await entra('Mar', 'aleatorio', 3)).combate
@@ -216,7 +235,7 @@ test('BO3 por puntos en los cuatro modos: colas, 2–0, 2–1, tablas aparte, re
   ahora += 91000
   await e.reiniciar()
   const [{ estado }] = (await e.db.query('SELECT estado FROM arena.combates WHERE id=$1', [s4.id])).rows
-  assert.deepEqual([JSON.parse(estado).fase, JSON.parse(estado).marcador], ['entre', [1, 0]])
+  assert.deepEqual([JSON.parse(estado).fase, JSON.parse(estado).marcador], ['turno', [0, 0]])
   J.Luz = await cliente(e.url, 'Luz')
   // Perfil: las dos clasificaciones y el resultado de cada serie.
   const p = await J.Luz('perfil')

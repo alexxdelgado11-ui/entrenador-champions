@@ -276,5 +276,5 @@ const CampoArena = (() => {
     esc.style.setProperty('--sombra-y', e.sombra[1])
     esc.style.setProperty('--sombra-o', e.sombra[2] * (nublado ? 0.55 : 1))
   }
-  return { ESCENAS, camara, puestos, colocar, despejar, encuadrar, recolocar, fondo, iluminar, factor, medir, FLOTAN }
+  return { ESCENAS, medidas, camara, puestos, colocar, despejar, encuadrar, recolocar, fondo, iluminar, factor, medir, FLOTAN }
 })()

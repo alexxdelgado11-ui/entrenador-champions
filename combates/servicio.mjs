@@ -9,20 +9,25 @@ const ligas = Object.keys(MODOS)
 const temporada = (t) => new Date(t).toISOString().slice(0, 7)
 // En la tabla de clasificaciones, el BO3 de cada modo va aparte (ver 003.sql).
 const tabla = (liga, bo) => (bo === 3 ? liga + '_bo3' : liga)
-const normal = { seleccion: 90, turno: 60, duracion: 1200 }
+// Tiempos de torneo: 90 s para elegir equipo, 45 s por turno, 30 minutos de partida y 10 minutos propios para pensar. Con los seis, 15 propios.
+const normal = { seleccion: 90, turno: 45, duracion: 1800, propio: 600 }
 function opciones(d, competitivo) {
   const { bo } = d
   // Por puntos al mejor de 3 la hoja es siempre abierta: una sola cola por modo.
   const hoja = competitivo && bo === 3 ? 'OTS' : d.hoja
   exigir(['OTS', 'CTS'].includes(hoja) && [1, 3].includes(bo), 'Formato no válido')
-  const reglas = { hoja, bo, ...normal }
+  const seis = d.seis === true
+  // Por puntos se saca siempre a cuatro, como en los torneos.
+  exigir(!(seis && competitivo), 'Por puntos se juega con cuatro Pokémon')
+  const reglas = { hoja, bo, ...normal, ...(seis ? { seis, propio: 900 } : {}) }
   if (!competitivo) {
     for (const [k, min, max] of [
       ['seleccion', 10, 300],
       ['turno', 10, 300],
       ['duracion', 60, 3600],
+      ['propio', 60, 3600],
     ]) {
-      const n = d[k] ?? normal[k]
+      const n = d[k] ?? reglas[k]
       exigir(Number.isInteger(n) && n >= min && n <= max, 'Tiempo no válido · ' + k)
       reglas[k] = n
     }
@@ -269,8 +274,9 @@ export function servicio(transaccion, avisar = () => {}, tiempo = Date.now, pres
           "SELECT * FROM combates WHERE cerrado IS NULL AND (estado::jsonb->>'limite')::bigint<=$1",
           t,
         )) {
-          const g = leer(c.estado)
-          if (reloj(g, t, await ausentes(c))) await persistir(c, g)
+          const g = leer(c.estado),
+            antes = g.version
+          if (reloj(g, t, await ausentes(c))) await persistir(c, g, antes)
         }
         return
       }
@@ -443,7 +449,7 @@ export function servicio(transaccion, avisar = () => {}, tiempo = Date.now, pres
         // Combate guiado: equipos fijos, sin prisa y con las explicaciones en pantalla.
         if (ia && d.guiado === true)
           return iniciar(
-            { usuario: id, equipo: json(GUIADO[0]), modo, liga: 'aleatorio', reglas: json({ hoja: 'OTS', bo: 1, seleccion: 300, turno: 300, duracion: 3600, guiado: true }) },
+            { usuario: id, equipo: json(GUIADO[0]), modo, liga: 'aleatorio', reglas: json({ hoja: 'OTS', bo: 1, seleccion: 300, turno: 300, duracion: 3600, propio: 3600, libre: true, guiado: true }) },
             null,
             () => GUIADO[1],
           )
@@ -454,6 +460,7 @@ export function servicio(transaccion, avisar = () => {}, tiempo = Date.now, pres
         let comunidad
         if (ia) {
           config.dificultad = d.dificultad ?? 'medio'
+          config.libre = true // la máquina no tiene prisa: sin límite por turno
           exigir(['facil','medio','dificil','campeon'].includes(config.dificultad), 'Dificultad desconocida')
           if (d.comunidad) {
             comunidad = validar(d.comunidad)

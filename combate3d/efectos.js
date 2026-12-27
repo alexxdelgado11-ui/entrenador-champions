@@ -30,6 +30,8 @@ export class Chispas {
     const { T } = this.m; if (this.vivas.length > 150 * this.m.q.partes) return
     const forma = (TIPOS[tipo] || TIPOS.Normal)[2]; veta ??= VETAS.has(forma) ? 2.6 : 0; if (veta && !VETAS.has(forma) && !['mota', 'llama'].includes(forma)) veta = 0
     if (this.m.particula) brilla = !['roca', 'hoja', 'humo', 'pluma', 'garra'].includes(forma)
+    // Lo que pasa pegado a la cámara no llena la pantalla.
+    const cerca = p.distanceTo(this.m.camara.position); if (cerca < 4.5) tam *= Math.max(0.25, cerca / 4.5)
     const s = this.libres.pop() || new T.Sprite(new T.SpriteMaterial({ transparent: true, depthWrite: false }))
     s.material.map = this.textura(tipo); s.material.blending = brilla ? T.AdditiveBlending : 1; s.material.rotation = veta ? 0 : al(0, giro ? 6.3 : 0); s.material.opacity = alfa; s.material.color.set('#fff'); if (this.m.particula && brilla) s.material.color.multiplyScalar(1.15); s.material.needsUpdate = true
     s.position.copy(p); s.scale.setScalar(tam); this.m.escena.add(s)
@@ -141,17 +143,16 @@ export class Efectos {
   }
   // Aro que viaja (sonido y pulsos) o que se cierra sobre alguien (mente).
   aro(tipo, de, a, { r0 = 0.3, r1 = 1.2, ms = 420, grueso = 1, alfa = 0.6 } = {}) {
-    const { T } = this.m, o = new T.Mesh(this.m.geo.aro, new T.MeshBasicMaterial({ color: this.color(tipo), map: this.m.pulso(), transparent: true, depthWrite: false, side: T.DoubleSide, fog: false })); this.luz(o.material, 1.2); if (a !== de) o.lookAt(a.clone().sub(de)); else o.quaternion.copy(this.m.camara.quaternion); o.renderOrder = 3
+    const { T } = this.m, o = new T.Mesh(this.m.geo.aro, new T.MeshBasicMaterial({ color: this.color(tipo), map: this.m.pulso(), transparent: true, depthWrite: false, side: T.DoubleSide, forceSinglePass: true, fog: false })); this.luz(o.material, 1.2); if (a !== de) o.lookAt(a.clone().sub(de)); else o.quaternion.copy(this.m.camara.quaternion); o.renderOrder = 3
     this.pon(o, ms, (k) => { o.position.lerpVectors(de, a, k); const r = r0 + (r1 - r0) * k; o.scale.set(r, r, grueso); o.material.opacity = alfa * Math.min(1, k * 5) * (1 - Math.max(0, (k - 0.6) / 0.4)) }, true)
   }
   // Cúpula de los movimientos de protección.
   // golpe: ya estaba protegido y le han dado. La cúpula aparece de golpe, se hunde un poco y suelta ondas.
   escudo(a, tipo, ms = 1350, golpe = false) {
-    const { T } = this.m, map = this.dibuja('panal', 256, 128, (g) => { g.strokeStyle = '#fff'; g.lineWidth = 3; g.fillStyle = '#fff3'; g.fillRect(0, 0, 256, 128); for (let y = -1; y < 6; y++) for (let x = -1; x < 10; x++) { const X = x * 28 + (y % 2) * 14, Y = y * 24; g.beginPath(); for (let i = 0; i < 6; i++) g.lineTo(X + Math.sin(i * 1.047) * 16, Y + Math.cos(i * 1.047) * 16); g.closePath(); g.stroke() } })
-    const o = new T.Mesh(new T.SphereGeometry(1, 28, 18), new T.MeshBasicMaterial({ map, color: tipo === 'Normal' || !tipo ? '#7de8b0' : this.color(tipo), transparent: true, depthWrite: false, side: T.DoubleSide, fog: false })), r = Math.max(a.talla, a.ancho || 0) * 0.66; this.luz(o.material, 1.2); o.position.copy(a.centro(0.48))
-    // Entra creciendo, se queda y se deshace despacio: sin parpadeos ni cortes al acabar.
-    this.pon(o, ms, (k, t = 0) => { const s = 1 - (1 - Math.min(1, t / (golpe ? 90 : 260))) ** 3, z = golpe ? 0.09 * Math.exp(-t / 150) * Math.cos(t * 0.03) : 0, f = k > 0.6 ? (k - 0.6) / 0.4 : 0; o.position.copy(a.centro(0.48)); o.scale.setScalar(r * (0.72 + 0.28 * s - z + 0.05 * f)); o.rotation.y = t * 0.0009; o.material.opacity = 0.5 * s * (1 - f * f * (3 - 2 * f)) })
-    if (golpe) { const c = a.centro(0.5); this.m.onda(c, '#c8ffe4', 1.6, 420); this.m.chispas.rocia('Cura', c.add(a.delante().multiplyScalar(r * 0.9)), { n: 10, fuerza: 1.5, tam: 0.24, ms: 480 }) }
+    const { T } = this.m, r = Math.max(a.alto * 0.62, (a.ancho || a.talla) * 0.6, (a.fondo || 0) * 0.55, 0.62), mat = this.m.energia.mat('cupula', tipo || 'Luz', { alfa: 1, ...(tipo ? {} : { color: '#2fd6ff' }) }), o = new T.Mesh((this.bolaU ||= new T.SphereGeometry(1, 40, 26)), mat), u = mat.uniforms, c = () => a.centro(0.48); o.renderOrder = 4; mat.side = T.FrontSide; u.uD.value.copy(a.delante()); u.uV.value = -1; u.uK.value = 0; u.uE.value = 0; u.uS.value = this.m.particula ? 0.45 : 0.8
+    // Se levanta desde el suelo, aguanta y se deshace por celdas. Si le dan, aparece ya entera, se hunde y la onda corre desde el golpe.
+    this.pon(o, ms, (k, t = 0) => { const s = Math.min(1, t / (golpe ? 60 : 340)), z = golpe ? 0.1 * Math.exp(-t / 150) * Math.cos(t * 0.03) : 0; o.position.copy(c()); o.scale.setScalar(r * (golpe ? 1 - z : 0.94 + 0.06 * s)); u.uK.value = 1 - (1 - s) ** 2; u.uV.value = golpe && t < 620 ? t / 620 : -1; u.uE.value = k > 0.68 ? (k - 0.68) / 0.32 : 0 }, true)
+    if (golpe) { const p = c().add(a.delante().multiplyScalar(r * 0.95)); this.m.energia.golpe(p, 'Luz', 0.85, { ms: 340, color: '#2fd6ff', chispas: 12 }) } else this.m.chispas.rocia('Luz', a.centro(0.15), { n: 7, radio: r * 1.1, fuerza: 0.7, tam: 0.2, ms: 620 })
   }
 
   // Lo que cada tipo deja en quien recibe el golpe. Es lo que los distingue de un vistazo.

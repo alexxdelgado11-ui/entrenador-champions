@@ -85,7 +85,8 @@ const Combates = (() => {
       for (const z of raiz.querySelectorAll('[data-minuto]')) z.hidden = Date.now() + desfase - z.dataset.minuto < 60000
       if ($('#ar-espera')) $('#ar-espera').textContent = Math.floor((Date.now() - espera) / 1000) + ' s'
       for (const z of raiz.querySelectorAll('[data-fin]')) {
-        const seg = Math.max(0, Math.ceil((Number(z.dataset.fin) - Date.now() - desfase) / 1000))
+        // Mientras se ve el turno anterior el tiempo no corre: no pasa del tope.
+        const seg = Math.min(z.dataset.tope ?? Infinity, Math.max(0, Math.ceil((Number(z.dataset.fin) - Date.now() - desfase) / 1000)))
         z.textContent = Math.floor(seg / 60) + ':' + String(seg % 60).padStart(2, '0')
       }
     }
@@ -259,7 +260,7 @@ const Combates = (() => {
         localStorage.setItem(MEMORIA, JSON.stringify(recordado))
       } catch {}
     }
-    Object.assign(s, { recordar, copias: recordado.copias || {}, liga: recordado.liga || recordado.partida?.liga, ultimoEquipo: recordado.equipo, ultimoNombre: recordado.nombre, guiadoVisto: !!recordado.guiado, partida: recordado.partida && { ...recordado.partida, modo: UI.modoDe(recordado.partida.modo) }, modo: UI.modoDe(recordado.partida?.modo), hoja: recordado.partida?.hoja, bo: recordado.bo ?? recordado.partida?.bo })
+    Object.assign(s, { recordar, copias: recordado.copias || {}, liga: recordado.liga || recordado.partida?.liga, ultimoEquipo: recordado.equipo, ultimoNombre: recordado.nombre, guiadoVisto: !!recordado.guiado, partida: recordado.partida && { ...recordado.partida, modo: UI.modoDe(recordado.partida.modo) }, modo: UI.modoDe(recordado.partida?.modo), hoja: recordado.partida?.hoja, bo: recordado.bo ?? recordado.partida?.bo, seis: !!recordado.seis })
     if (!lleganSala())
       try {
         if ((s.codigoSala = sessionStorage.getItem('ec-sala') || '')) s.modo = 'privado'
