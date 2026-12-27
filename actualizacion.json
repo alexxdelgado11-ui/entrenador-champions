@@ -1,0 +1,53 @@
+{
+  "fecha": "2026-12-27",
+  "publicaciones": [
+    {
+      "hora": "12:07",
+      "autor": "",
+      "cambios": {
+        "jugados": 8
+      }
+    },
+    {
+      "hora": "10:41",
+      "autor": "",
+      "cambios": {
+        "equipos": 2,
+        "noticias": 1,
+        "ediciones": 1,
+        "sets": 28
+      }
+    },
+    {
+      "hora": "10:23",
+      "autor": "",
+      "cambios": {
+        "hojas": 1
+      }
+    },
+    {
+      "hora": "10:14",
+      "autor": "",
+      "cambios": {
+        "equipos": 20,
+        "hojas": 15,
+        "ids": 2,
+        "torneos": 5,
+        "noticias": 1,
+        "uso": 1
+      }
+    },
+    {
+      "hora": "09:51",
+      "autor": "",
+      "cambios": {
+        "equipos": 132,
+        "ids": 15,
+        "videos": 41,
+        "canales": 19,
+        "torneos": 22,
+        "resultados": 21
+      }
+    }
+  ]
+}
