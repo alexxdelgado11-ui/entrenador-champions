@@ -1,0 +1,18 @@
+{
+  "fecha": "2026-12-27",
+  "publicaciones": [
+    {
+      "hora": "09:51",
+      "autor": "",
+      "resumen": "Ya puedes copiar los equipos de SBBerni y consultar los resultados de Limitless.",
+      "cambios": {
+        "equipos": 132,
+        "ids": 15,
+        "videos": 41,
+        "canales": 19,
+        "torneos": 22,
+        "resultados": 21
+      }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+#diaria{border:1px solid var(--btnB);border-radius:18px;padding:13px 16px;background:var(--soft);color:var(--ink);display:grid;gap:8px}
+#diaria >section,#diaria>div{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}
+#diaria >section{justify-content:space-between}
+#diaria h3{display:flex;gap:9px;align-items:center;font-size:1rem;margin:0}
+#diaria h3:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 15%,transparent)}
+#diaria time,#diaria strong{color:var(--mut);font-size:.8rem;font-variant-numeric:tabular-nums}
+#diaria>div+div{border-top:1px solid var(--line);padding-top:8px}
+#diaria a{display:inline-flex;align-items:center;min-height:32px;font-size:.85rem;font-weight:600;color:var(--ink);background:var(--bg);border-radius:10px;padding:5px 10px;text-decoration:none}
+#diaria a:is(:hover,:focus-visible){outline:2px solid var(--pri);text-decoration:underline}
+@media(max-width:600px){
+ #diaria{padding:12px;gap:6px}
+ #diaria >section,#diaria>div{gap:5px}
+ #diaria h3{font-size:.88rem}
+ #diaria>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #diaria strong,#diaria a:last-child:nth-of-type(odd){grid-column:1/-1}
+ #diaria a{text-align:center}
+ #diaria time,#diaria strong{font-size:.74rem}
+ #diaria a{flex:auto;justify-content:center;padding:5px 8px;font-size:.78rem;min-height:35px}
+}
+#diaria p{flex-basis:100%;grid-column:1/-1;margin:0;font-size:.86rem;line-height:1.4}

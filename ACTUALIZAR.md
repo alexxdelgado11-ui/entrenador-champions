@@ -2,6 +2,31 @@
 
 La página **no se actualiza sola**. Cambias los datos, los subes a GitHub y en uno o dos minutos se ve el cambio.
 
+## Tarjeta de Inicio · Actualización diaria
+
+**Muse y Dot editan solo [datos/actualizacion.json](datos/actualizacion.json) para rellenar la tarjeta.** El contenido se lee directamente de ese archivo. No cambies el HTML, los estilos, app.js ni el generador para publicar novedades.
+
+1. Lee la versión más reciente de main justo antes de publicar. Usa la fecha de Madrid en formato AAAA-MM-DD. Si cambia el día, empieza una lista nueva.
+2. Añade tu entrada al principio de publicaciones con tu nombre y la hora real en formato HH:MM. Dot, en la actualización de las 19:00, conserva las entradas de Muse de ese día. Si corriges tu entrada, edítala sin duplicarla.
+3. En resumen escribe una frase breve para los jugadores con un ejemplo concreto. En cambios incluye solo las cantidades positivas de tu publicación. Los ID cuentan códigos distintos. No sumes el contenido de publicaciones anteriores ni anuncies cambios que siguen pendientes.
+4. Guarda el JSON junto con los datos que publicas. Si no hay novedades, deja el archivo como estaba. Comprueba en Inicio la fecha, los enlaces y que se mantienen las entradas anteriores del día.
+
+Ejemplo ficticio de dos publicaciones:
+
+~~~json
+{
+  "fecha": "2026-12-28",
+  "publicaciones": [
+    {"hora": "19:00", "autor": "Dot", "resumen": "Abierta la inscripción para la copa del domingo.", "cambios": {"torneos": 1}},
+    {"hora": "10:00", "autor": "Muse", "resumen": "Nuevos equipos de lluvia para dobles.", "cambios": {"equipos": 6, "ids": 2, "videos": 3}}
+  ]
+}
+~~~
+
+Claves opcionales de cambios: equipos, ids, hojas (fichas actualizadas), videos, canales, torneos, agenda (cambios de fecha o inscripción), resultados, jugados, noticias, ediciones (noticias revisadas), sets y uso (1 si se actualizó el uso de Pokémon).
+
+Si en un día posterior se publican datos sin rellenar la tarjeta, el flujo «Resumen de Inicio» genera un respaldo en estado-diario. Reconoce Muse y Dot en el autor o título de la publicación y muestra solo la hora si no constan. El JSON editorial tiene prioridad a igualdad de fecha.
+
 ## Búsqueda diaria de Muse
 
 **Ranked** se actualiza cada hora y al terminar el flujo de fuentes de Muse. Cada día revisa el apartado `ranked` del informe y contrasta en [Ranked](https://entrenadorchampions.com/#ranked) los primeros puestos, las nuevas incorporaciones y los Pokémon publicados de Showdown y Champions dobles. Comprueba la temporada y la regulación. Si faltan puestos o hay errores, revisa [Actualizar Ranked](https://github.com/alexxdelgado11-ui/entrenador-champions/actions/workflows/ranked.yml) y vuelve a ejecutarlo si hace falta. Informa de los fallos pendientes. No inventes equipos privados ni sobrescribas ranked.json en main.
