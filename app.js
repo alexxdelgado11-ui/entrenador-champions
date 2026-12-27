@@ -1001,7 +1001,27 @@ const paisH=({p,u,n,sig})=>`<button class="pais8" data-pais="${esc(p)}"><span cl
 <span class="p8-g"><span>Ganador</span> <b data-nt>${esc(u.ganador)}</b></span>
 <span class="p8-e" role="img" aria-label="${esc(u.equipo.map(x=>nom(busca(x))).join(', '))}">${u.equipo.map(x=>ficha(P[busca(x)],34)).join('')}</span>
 ${sig?`<span class="p8-s"><small>${tpYa(sig)?'Se está jugando':'Próximo torneo'}</small> <span data-nt>${tpFecha(sig)} · ${esc(sig.nombre)}</span></span>`:''}</button>`;
-function inicio(){desmonta7();const c=$('#in'),bo=seisOk(U.bo??ls.g('borr',null)),hay=bo.filter(Boolean).length,six=bo.map(x=>{if(!x)return {m:null};const m=forma(deMon(x));return {m,ms:!!m.of}}),T=vivos(),ofi=T.find(e=>e.of&&e.ins&&new Date(e.ins)-Date.now()<4*864e5)||T.find(e=>e.of&&new Date(e.t)-Date.now()<8*864e5)||T.find(e=>estado(e)==='abierta')||T[0],n=NOT[0],id=resumenComunidad().codigos,top=M.uso.slice(0,5),pc=paisesInicio();
+let relojCartas;
+function muestraInicio(){
+ clearInterval(relojCartas);
+ const z=$('#ejemplo-carta'),b=$('#pausa-cartas'),lista=M.uso.slice(0,60).map(u=>u[0]).filter(s=>P[s]);
+ let pausa=matchMedia('(prefers-reduced-motion: reduce)').matches,ocupado=false,fondo,ultimo;
+ const etiqueta=()=>b.textContent=pausa?'Reanudar':'Pausar';
+ etiqueta();b.onclick=()=>{pausa=!pausa;etiqueta();if(!pausa)pinta()};
+ async function pinta(){
+  if(!z.isConnected){clearInterval(relojCartas);return}
+  if(ocupado||document.hidden||!z.offsetWidth||!lista.length)return;
+  ocupado=true;
+  try{
+   await cargaCartas();
+   const opciones=lista.filter(s=>s!==ultimo),s=opciones[Math.floor(Math.random()*opciones.length)]||lista[0],c=document.createElement('canvas');
+   fondo=await EquipoCartas.muestra(c,deMon(s),kCartas(),fondo);
+   ultimo=s;z.replaceChildren(c);z.setAttribute('aria-label','Ver cartas · '+P[s].e)
+  }catch(err){console.warn('Vista previa de cartas',err)}finally{ocupado=false}
+ }
+ pinta();relojCartas=setInterval(()=>{if(!pausa||!z.firstChild)pinta()},5000)
+}
+function inicio(){desmonta7();const c=$('#in'),bo=seisOk(U.bo??ls.g('borr',null)),hay=bo.filter(Boolean).length,six=bo.map(x=>{if(!x)return {m:null};const m=forma(deMon(x));return {m,ms:!!m.of}}),T=vivos(),ofi=T.find(e=>e.of&&e.ins&&new Date(e.ins)-Date.now()<4*864e5)||T.find(e=>e.of&&new Date(e.t)-Date.now()<8*864e5)||T.find(e=>estado(e)==='abierta')||T[0],n=NOT[0],id=resumenComunidad().codigos,top=M.uso.slice(0,5);
  c.innerHTML=`<div class="hero"><div class="he"><h2>${hay===6?'Equipo completo':hay?`Van ${hay} de 6`:'Crea tu equipo'}</h2><p>La página fácil para jugar a Pokémon Champions: crea tu equipo, copia equipos con ID y mira cuánto daño haces. Sin palabras raras.</p><div class="row"><button class="go" id="i-a">${hay?'Seguir eligiendo':'Crear mi equipo'}</button><button class="gh" id="i-e">${hay?'Vaciar':'Copiar uno ya hecho'}</button></div></div><canvas id="i-c" aria-hidden="true"></canvas><div class="sr">${six.map((o,i)=>`<button data-mi="${i}">${o.m?esc(o.m.e):'Elegir Pokémon'}</button>`).join('')}</div></div>
  <div class="row pc7">${CERRADOS?'':'<a class="bt entra-live" href="#combates">Combates</a>'}<a class="bt entra-live" href="#partidas"><span>Analizar combate</span><span class="corto">Analizar</span></a><a class="bt rankedInicio" href="#ranked">Ranked</a><a class="bt danoInicio" href="#dano">Daño</a><a class="bt" href="#velocidades">Velocidades</a><a class="bt" href="#pokedex">Pokédex</a></div>
  <div class="mos">
@@ -1011,7 +1031,7 @@ function inicio(){desmonta7();const c=$('#in'),bo=seisOk(U.bo??ls.g('borr',null)
  ${ofi&&(U.torIni=T.indexOf(ofi),1)?`<article class="po to1" id="i-torneo">${torT(ofi)}</article>`:`<article class="po to1"><h3>Torneos</h3><p>Ahora no hay torneos en la lista.</p></article>`}
  <article class="po cue"><h3>¿Lo tumbo o no?</h3>${diaH()||'<p>Elige quién ataca, quién recibe y con qué. Te lo digo en una frase.</p>'}<button class="pbt" data-ir="dano">Calcular daño</button></article>
  ${n?`<a class="po not" href="${esc(n.enlace)}" target="_blank" rel="noopener"><span class="row">${paisT(n.pais)}<small data-nt>${n.fecha?fd(n.fecha):''} · ${esc(n.fuente)}</small></span><h3 data-nt>${esc(txe(n,'titulo'))}</h3><p data-nt>${esc(txe(n,'texto'))}</p></a>`:''}
- <article class="po lil"><h3>Lo que se juega en cada país</h3>${pc.length?`<div class="paises8">${pc.map(paisH).join('')}</div>`:'<p>Japón, Estados Unidos, Brasil, España y más, explicado fácil.</p>'}<button class="pbt" id="i-paises">Ver países</button></article>
+ <article class="po lil" id="i-cartas"><div><h3>Cartas</h3><p>Personaliza las cartas de tu equipo.</p><button class="pbt" data-ir="cartas">Ver cartas</button><button id="pausa-cartas">Pausar</button></div><button data-ir="cartas" id="ejemplo-carta" aria-label="Abrir Cartas"></button></article>
  <article class="po vio"><h3>Los más usados</h3><ol class="top">${top.map(u=>{const m=P[u[0]];return `<li>${ficha(m,34,!!m.of)}<span data-nt>${esc(m.e)}</span><b data-nt>${Math.round(u[1])}%</b></li>`}).join('')}</ol>${fuenteH(M.fu1,M.fu2,M.fechaUso)}<button data-ir="usados">Ver más</button></article>
  <div class="po pap an"><article id="i-d"></article><button id="i-pausa">Pausar rotación</button></div>
  <button class="po ayu" data-ir="chat"><h3>¿Dudas con tu equipo?</h3><p>Respuestas a lo que más se pregunta y ayuda con IA si conectas una.</p><span class="pbt">Pedir ayuda</span></button>
@@ -1019,7 +1039,7 @@ function inicio(){desmonta7();const c=$('#in'),bo=seisOk(U.bo??ls.g('borr',null)
  <div class="rotar"><h3>Vídeos y canales VGC</h3><button id="i-otros">Otros vídeos</button><button data-ir="videos">Ver todos</button></div>
  <div id="i-videos" class="grid"></div><div id="i-canales"></div>
  <article class="box"><h3>Quién está en directo ahora</h3><div id="i-perfiles">${Emisiones.perfiles()}</div><div id="i-online" aria-live="polite"></div></article>`;
- $$('[data-ir]',c).forEach(b=>b.onclick=ev=>{if(!ev.target.closest('[data-favorito]'))ir(b.dataset.ir)});$('#i-paises').onclick=()=>{U.pa='';ir('paises')};$$('[data-pais]',c).forEach(b=>b.onclick=()=>{U.pa=b.dataset.pais;ir('paises')});if($('#i-dia'))$('#i-dia').onclick=()=>{const {a,d,r}=calculoDia();Object.assign(U,{a:limpio(a),d:limpio(d),mv:a.m.indexOf(r.k),f2:null,consulta:false,pregunta:'',det:'',modoD:'uno'});ir('dano')};tDest();rotaciones();
+ $$('[data-ir]',c).forEach(b=>b.onclick=ev=>{if(!ev.target.closest('[data-favorito]'))ir(b.dataset.ir)});muestraInicio();if($('#i-dia'))$('#i-dia').onclick=()=>{const {a,d,r}=calculoDia();Object.assign(U,{a:limpio(a),d:limpio(d),mv:a.m.indexOf(r.k),f2:null,consulta:false,pregunta:'',det:'',modoD:'uno'});ir('dano')};tDest();rotaciones();
  const pon6=()=>{if(bo.every(Boolean)){const L=montaSets(bo);ls.s('borr',U.bo=Array(6).fill(null));nuevoEq(nombreLibre(),L);toast('Equipo listo y guardado en este navegador')}else{ls.s('borr',U.bo=bo);inicio()}},meter=i=>seis(bo,pon6,i);$$('[data-mi]',c).forEach(b=>b.onclick=()=>meter(+b.dataset.mi));
  $('#i-a').onclick=()=>meter();$('#i-e').onclick=()=>{if(hay){bo.fill(null);pon6()}else ir('copiar')};arena($('#i-c'),six,meter);if(movil7())monta7()}
 // ---------- mi equipo ----------
@@ -1218,7 +1238,7 @@ async function abreRival(z,t){
 // Las cartas, el álbum y la imagen del equipo se descargan solo al abrirlos
 const kCartas=()=>({...kEquipo(),EM,IMG,mez,fotos,letra,imagen,uidn,reg:M.reg,stat,
  fotosObj:objCh,fotosTipo:t=>[PA1,PA2].map(b=>`${b}types/generation-ix/champions/small/${TN[t]}.png`)});
-let cartasPedidas=null;const cargaCartas=()=>cartasPedidas??=cargaArchivos(['cartas-efectos.js','cartas-vivos.js','cartas-mega.js','equipo-cartas.css'],'?v=12').then(()=>cargaArchivos(['cartas-fondos.js'],'?v=9')).then(()=>cargaArchivos(['equipo-cartas.js'],'?v=11')).catch(e=>{cartasPedidas=null;throw e});
+let cartasPedidas=null;const cargaCartas=()=>cartasPedidas??=cargaArchivos(['cartas-efectos.js','cartas-vivos.js','cartas-mega.js','equipo-cartas.css'],'?v=12').then(()=>cargaArchivos(['cartas-fondos.js'],'?v=9')).then(()=>cargaArchivos(['equipo-cartas.js'],'?v=13')).catch(e=>{cartasPedidas=null;throw e});
 async function abreCartas(z,t){
  if(typeof EquipoCartas==='undefined'){z.innerHTML='<p class="mut" role="status">Cargando…</p>';try{await cargaCartas()}catch{if(!z.isConnected)return;z.innerHTML='<div class="box vacio"><p>No se ha podido cargar. Revisa tu conexión.</p><button id="ca-re">Reintentar</button></div>';$('#ca-re').onclick=()=>abreCartas(z,t);return}}
  if(z.isConnected)EquipoCartas.abre(z,t,kCartas())
