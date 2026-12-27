@@ -94,7 +94,7 @@ const EquipoCartas=(()=>{
    nat,naturaleza:oculto?'':nat?nat[0]:K.tr('Naturaleza pendiente'),puntos:!oculto&&x.p.some(Boolean),st:x.p.map((_,k)=>K.stat(m,x,k)),movs:x.m.filter(k=>K.D.moves[k])}};
  function numeros(g,x,d,X,Y,w,t){
   const p=w/6;for(let k=0;k<6;k++){
-   const cx=X+p*(k+.5),c=d.nat?.[1]===k?'#c1fa58':d.nat?.[2]===k&&d.nat[1]?'#ff9db4':'#fff';
+   const cx=X+p*(k+.5),c=d.nat?.[1]===k?'#ff6464':d.nat?.[2]===k&&d.nat[1]?'#66b3ff':'#fff';
    pon(g,K.tr(CORTO[k]),cx,Y,t*.58,p-4,{al:'center',c:'#b9a7e6',peso:600});pon(g,String(d.st[k]),cx,Y+t*1.05,t,p-4,{al:'center',peso:800,c});
    caja(g,X+p*k+5,Y+t*1.3,p-10,t*.24,t*.12);g.fillStyle='rgba(255,255,255,.14)';g.fill();
    if(x.p[k]){caja(g,X+p*k+5,Y+t*1.3,Math.max(t*.24,(p-10)*x.p[k]/32),t*.24,t*.12);g.fillStyle='#c1fa58';g.fill();pon(g,'+'+x.p[k],cx,Y+t*2.1,t*.56,p-4,{al:'center',c:'#c1fa58'})}
