@@ -5848,5 +5848,9 @@
  "Al leer el equipo rival desde una captura, la imagen tampoco sale de tu navegador. Los dibujos con los que se compara se descargan desde jsDelivr o GitHub.": "從截圖讀取對手隊伍時，圖片同樣不會離開你的瀏覽器。用來比對的圖示會從 jsDelivr 或 GitHub 下載。",
  "Ver esta partida en 3D": "以 3D 觀看這場對戰",
  "De esta partida no se leyó ningún ataque": "這場對戰沒有讀取到任何招式",
- "No se ha podido abrir. Revisa tu conexión.": "無法開啟。請檢查你的連線。"
+ "No se ha podido abrir. Revisa tu conexión.": "無法開啟。請檢查你的連線。",
+ "Equipo nuevo": "新隊伍",
+ "Editar equipo": "編輯隊伍",
+ "y {} más": "還有 {} 項",
+ "Listo para jugar": "可以上場"
 }

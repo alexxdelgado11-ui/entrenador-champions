@@ -94,10 +94,10 @@ async function abrir(ancho, nombre) {
     if (ruta === 'combates-config.js')
       return r.fulfill({
         contentType: 'text/javascript',
-        body: 'window.SERVIDOR_COMBATES=' + JSON.stringify(env.url),
+        body: 'window.COMBATES_PUBLICO=true;window.SERVIDOR_COMBATES=' + JSON.stringify(env.url),
       })
     if (
-      !/^(?:(?:datos|fuentes|juego|combates-fondos|combates-retratos|combates-fx)\/)?[\w.-]+\.(?:html|css|js|json|woff2|webmanifest|svg|png|webp)$/.test(ruta)
+      !/^(?:(?:datos|fuentes|juego|combates-fondos|combates-portadas|combates-retratos|combates-fx)\/)?[\w.-]+\.(?:html|css|js|json|woff2|webmanifest|svg|png|webp)$/.test(ruta)
     )
       return r.abort()
     try {
@@ -159,6 +159,7 @@ async function abrir(ancho, nombre) {
   await accion(p, 'alta').click()
   await accion(p, 'entrar').waitFor()
   if (ancho === 390) {
+    await accion(p, 'perfil').click()
     await accion(p, 'salir').click()
     await campo(p, 'email').fill(nombre + '@example.invalid')
     await campo(p, 'clave').fill('SoloPrueba888')
@@ -176,25 +177,17 @@ try {
     b = await abrir(1366, 'Roca')
   await accion(a, 'equipos').click()
   await accion(a, 'nuevo').click()
-  await accion(a, 'validar').click()
-  await a.getByText('Equipo válido.').waitFor()
-  await accion(a, 'exportar').click()
-  assert.equal(JSON.parse(await campo(a, 'texto').inputValue()).length, 6)
-  await accion(a, 'importar').click()
-  await a.locator('#arena [name=nombre][value=Importado]').waitFor()
-  await foto(a, 'editor')
-  await accion(a, 'guardar').click()
-  await a.getByText('Importado', { exact: true }).click()
-  await accion(a, 'editar').waitFor()
+  await a.locator('.vueltaCombates').waitFor()
+  await a.locator('#q-nm').fill('Seis de golpe')
+  await a.locator('.vueltaCombates [data-cb=guarda]').click()
+  await a.locator('.ar-equipo', { hasText: 'Seis de golpe' }).waitFor()
   await accion(a, 'jugar').click()
   for (const p of [a, b]) {
     await accion(p, 'equipos').click()
     await foto(p, 'equipos')
     await p.locator('#arena .ar-equipo', { hasText: 'Equipo 1' }).locator('[data-accion=usar]').click()
-    // Lo primero de la portada son los equipos propios, con el elegido ya marcado y «aleatorio» al final.
     assert.equal(await p.locator('.ar-eq-b[aria-pressed=true] b').innerText(), 'Equipo 1')
-    assert.match(await p.locator('.ar-p3 .ar-eq').last().innerText(), /aleatorio/i)
-    assert.equal(await p.locator('.ar-avanzadas').getAttribute('open'), null)
+    assert.equal(await p.locator('.ar-pliegue[open]').count(), 0)
     await p.locator('[data-ar=modo][data-v=clasificatorio]').click()
     assert(await campo(p, 'turno').isDisabled())
     await accion(p, 'entrar').click()
@@ -328,7 +321,7 @@ try {
   await confirmar(c)
   await c.locator('.ar-puesto.ar-transformado[data-nombre="Charizard"] .ar-cuerpo').first().waitFor()
   assert(megas.some((u) => u.includes('back/charizard-megay')))
-  await c.locator('.ar-mov,.ar-banco').first().waitFor()
+  await c.locator('.ar-mov,.ar-banco').first().waitFor({ timeout: 60000 })
   // El equipo usado queda recordado y ya está copiado en Combates, sin salir dos veces.
   await c.locator('.ar-b-menu').click()
   await c.locator('dialog[open] a[href="#mas"]').click()

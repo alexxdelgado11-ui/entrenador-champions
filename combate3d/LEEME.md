@@ -16,12 +16,13 @@
 | objetos.js, efectos3d.glb | Los objetos originales de los ataques (espadas, meteoros, rocas, púas, troncos, conchas, el muñeco de Sustituto…), de Pokémon X/Y en The Models Resource. Qué ataque usa cuál: `TIROS`, `GOLPES` y `apoyo()`. Si no cargan, queda el efecto dibujado. Se generan con `scripts/combate3d/propios/efectos.mjs`. |
 | ball.js | La Poké Ball que se abre en dos y su rayo para recoger. |
 | emblemas.js | El dibujo que sale encima al usar un movimiento de apoyo, uno por movimiento o familia (`LISTA`). |
-| crisalida.js | El cristal de la megaevolución, el vidrio oscuro de la ilusión y la gelatina de Ditto. |
+| crisalida.js | La esfera de energía de la megaevolución (sin cristales, lo pidió Alex: parecía la teracristalización), el vidrio oscuro de la ilusión y la gelatina de Ditto. |
 | posturas.js | Correcciones sin rehacer el modelo: posturas (`huesos`), piezas que sobran (`encoge`, `recoge`), piezas que van en otro sitio (`mueve`: las mitades de Regidrago), brazos sin huesos que hay que doblar (`traza`: Aegislash), cintas que ondean (`ondea`), bigotes rectos (`dobla`), color (`tono`, y `brillante` para las piezas lisas de los shinys), huesos mal enganchados (`cuelga`), fuego (`llama`) y el shuriken de Greninja-Mega. |
 | plantas.js | Patas, cuerpos y colas bien puestos, uno por modelo (`PLANTAS`) y aparte los de 3DS (`PLANTAS_3DS`, que tienen otro esqueleto). Las patas se quedan quietas y respira el cuerpo. Lo junta posturas.js. |
 | musica.js, sonido/ | Un tema por momento (elegir, combate según la vista, último Pokémon en pie, ganar y perder) y sonidos grabados, todos CC0 (`sonido/LICENCIAS.md`), y gritos de Pokémon Showdown. También en 2D. Se preparan con `scripts/combate3d/sonido.mjs`. |
 | efectos.js | Partículas, rayos, marcas de golpe, picos y lo que deja cada tipo. Todo dibujado por código. |
 | movil.js | Campo «Campo Libre», para móvil y ordenador: seis lugares (`LUGARES`) pintados por código. movil.css es solo de la página de prueba. |
+| ../combates-menu.css, ../combates-portadas/ | La pantalla de entrada de Combates: contra quién, modo, equipo y Jugar. Las portadas son dibujos propios, sin texto. |
 | ../combates-mandos.css | El aspecto de los mandos y avisos de Combates (vida, ataques, cambio, texto del turno y avisos), el mismo en 2D y en los dos campos 3D. puente.css solo los coloca y tumbado.css los encoge con el móvil en horizontal. |
 | vistas/ | Miniaturas del selector (2D, Campo Libre, Gran Coliseo). |
 | ambiente.js | Clima, campos y Espacio Raro en la escena. |
@@ -43,6 +44,9 @@ Reglas:
 - **Cómo espera cada uno**: si la animación del modelo es de correr, saltar o nadar, `SERENOS` y `SERENOS_3DS` (posturas.js) la calman: [cuánto se mueve, a qué velocidad, en qué momento]. `EN_EL_AIRE` dice quién no pisa el suelo; a los demás se les baja hasta tocarlo. `PATAS` recoloca las patas.
 - **Retoques de forma** (en la postura de cada uno): `corre` mueve una pieza mal colocada (el tórax de Mega Beedrill), `curva` riza llamas y colas rectas, `escala` acorta, `hunde` baja a quien se apoyaba en el pelo. `BOCA` limita bocas pintadas que se estiraban y `MODERA`, los gestos de los cuerpos macizos.
 - **Indeedee hembra** se saca del macho con `scripts/combate3d/indeedee-f.mjs`; si se rehace él, volver a pasarlo. **Tauros de Paldea**: el archivo 128-1 es la variedad de agua y el 128-3 la de combate. Camerupt, Dedenne y Mega Swampert usan el mismo modelo en los dos campos.
+- **Online público dormido**: buscar rival, puntos, Top 100 y jugadores en línea siguen en el código, pero no se ven ni se pueden pedir mientras `COMBATES_PUBLICO` sea `false` (combates-config.js). Se juega contra la máquina o con un amigo, por código o por enlace (`#combates?sala=CÓDIGO`).
+- **Editor de equipos**: Combates no tiene editor propio. `abreEd` y `cierraEd` (app.js) mudan el apartado Equipos (`#eq`) a esta pestaña mientras se edita.
+- **Música al salir**: fuera del combate se llama a `silencio()` (combates-ui.js), que corta todo sin fundido. Entre dos temas, el de antes se calla del todo antes de que entre el nuevo.
 - **Sin aros**: nada de círculos blancos, amarillos o rojos alrededor de un Pokémon, ni al elegirlo ni en los efectos (lo pidió Alex). Para señalar: `senala` en puente.js (se ilumina, con flecha y etiqueta). Para subir, bajar o curar: `senal` en escena3d.js.
 - **Cuerpo en los ataques a distancia**: `CUERPO` en ataques.js, un impulso y una descarga por estilo.
 - Palafin Heroico es la forma de Pokémon HOME, pintada con `video/pinta.mjs` (The Models Resource no tiene a Palafin).
@@ -57,7 +61,7 @@ Reglas:
 - **Bordes**: `antialias` siempre, `alphaToCoverage` en todo lo recortado y, en Gran Coliseo, una pasada final que alisa (`alisa` en pc-luz.js). Subir las muestras a 4 en calidad media tira la fluidez del PC.
 - **Vallas y pantalla gigante**: anuncian `WEB` (pc.js).
 - **Movimientos de estado**: cada familia tiene su dibujo en `apoyo()` de firmas.js (corazones, notas, Z, ojos, telaraña, luces que se cruzan…). Confuso, enamorado, dormido y con Drenadoras se ve mientras dura (`MAREA` y `CHISPA` en puente.js).
-- **Daño estimado** en los botones: `quitaria` en combates-ui.js, con la calculadora de la página (`editorCombates.dano` en app.js). Del rival usa lo que se ve y su reparto más común, por eso lleva «≈».
+- **Sin daño estimado**: en Combates no se enseña cuánto quitaría un ataque (lo quitó Alex: eso es solo del panel de OBS). Los botones dicen si es muy eficaz, poco eficaz o no le afecta.
 - Mega-Gyarados: malla de Z-A con los huesos recolocados y bigotes propios; no sale de `modelos.mjs`, así que no rehacerlo con él. Gyarados lleva la espina entera puesta a mano en posturas.js.
 - Morpeko: el modelo de la fuente era el voraz (`Morpeko-Hangry`); el normal se repintó y se le puso cara nueva.
 - Al pegar no sale ningún número encima del Pokémon (lo pidió Alex): se ve en la barra y se lee en el texto. Al debilitarse no llega al suelo: el rayo de la Ball se lo lleva a media caída.

@@ -2,7 +2,7 @@
 // Cada Pokémon llega como {nombre, tipos, mega}. Los tipos son los de antes de megaevolucionar.
 const ModosArena = (() => {
   const MODOS = [
-    ['personalizado', 'Clasificatorio', 'Con uno de tus equipos', 'trofeo'],
+    ['personalizado', 'Normal', 'Con uno de tus equipos', 'espadas'],
     ['aleatorio', 'Aleatorio', 'Un equipo al azar para cada uno', 'cambio'],
     ['tipo', 'Un solo tipo', 'Los seis comparten un tipo', 'estado'],
     ['megas', 'Solo Megas', 'Los seis pueden megaevolucionar', 'forma'],
@@ -32,5 +32,7 @@ const ModosArena = (() => {
     if (liga !== 'tipo' || !otros.length) return true
     return comunes(otros).some((t) => m.tipos.includes(t))
   }
-  return { MODOS, nombre, comunes, fallos, cabe }
+  // Mientras sea false, nada del online público se enseña ni se puede pedir (combates-config.js).
+  const PUBLICO = globalThis.COMBATES_PUBLICO === true
+  return { PUBLICO, MODOS, nombre, comunes, fallos, cabe }
 })()

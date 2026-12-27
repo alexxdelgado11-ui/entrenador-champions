@@ -18,7 +18,7 @@ async function abre(nombre, pc) {
     if (u.origin === env.url) return r.continue()
     if (u.origin === supabase) return r.fulfill({ json: { access_token: nombre, refresh_token: 'x', expires_in: 3600 } })
     if (u.origin !== origen) return r.abort()
-    if (u.pathname === '/combates-config.js') return r.fulfill({ contentType: 'text/javascript', body: 'window.SERVIDOR_COMBATES=' + JSON.stringify(env.url) })
+    if (u.pathname === '/combates-config.js') return r.fulfill({ contentType: 'text/javascript', body: 'window.COMBATES_PUBLICO=true;window.SERVIDOR_COMBATES=' + JSON.stringify(env.url) })
     return r.fulfill({ path: fileURLToPath(new URL('..' + (u.pathname === '/' ? '/index.html' : u.pathname), import.meta.url)) }).catch(() => r.abort())
   })
   const p = await ctx.newPage(); p.setDefaultTimeout(30000); p.quien = nombre

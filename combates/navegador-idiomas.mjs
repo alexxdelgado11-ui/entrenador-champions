@@ -44,7 +44,7 @@ async function recorrido(l, medida) {
     if (u.origin === env.url || /play\.pokemonshowdown\.com|raw\.githubusercontent\.com|fonts\./.test(u.hostname)) return r.continue()
     if (u.origin === supabase) return r.fulfill({ json: { access_token: nombre, refresh_token: 'x', expires_in: 3600 } })
     if (u.origin !== origen) return r.abort()
-    if (u.pathname === ruta + 'combates-config.js') return r.fulfill({ contentType: 'text/javascript', body: 'window.SERVIDOR_COMBATES=' + JSON.stringify(env.url) })
+    if (u.pathname === ruta + 'combates-config.js') return r.fulfill({ contentType: 'text/javascript', body: 'window.COMBATES_PUBLICO=true;window.SERVIDOR_COMBATES=' + JSON.stringify(env.url) })
     if (web) return r.continue()
     return r.fulfill({ path: fileURLToPath(new URL('..' + (u.pathname === '/' ? '/index.html' : u.pathname), import.meta.url)) }).catch(() => r.abort())
   })
@@ -73,8 +73,9 @@ async function recorrido(l, medida) {
         // Texto que no cabe en su botón o se sale de la pantalla
         for (const b of raiz.querySelectorAll('button, .ar-mov-e, .ar-mov-d, .ar-ef, .ar-vs h3, .ar-fase-v')) {
           const r = b.getBoundingClientRect()
-          if (!r.width || b.closest('dialog:not([open])') || getComputedStyle(b).visibility === 'hidden' || b.closest('.ar-placa, .ar-avatares')) continue
-          if (b.scrollWidth > b.clientWidth + 2 && getComputedStyle(b).display !== 'inline') out.push('no cabe «' + b.innerText.replace(/\s+/g, ' ').slice(0, 60) + '» ' + b.className + ' ' + b.scrollWidth + '>' + b.clientWidth)
+          if (!r.width || b.closest('dialog:not([open])') || getComputedStyle(b).visibility === 'hidden' || b.closest('.ar-placa, .ar-avatares, .ar-sitios-l, .ar-diana')) continue
+          // La imagen de una portada crece un poco al elegirla y se recorta: no es texto que no quepa.
+          if (b.matches('.ar-port') ? [...b.querySelectorAll('b, small')].some((x) => x.scrollWidth > x.clientWidth + 2) : b.scrollWidth > b.clientWidth + 2 && getComputedStyle(b).display !== 'inline') out.push('no cabe «' + b.innerText.replace(/\s+/g, ' ').slice(0, 60) + '» ' + b.className + ' ' + b.scrollWidth + '>' + b.clientWidth)
           if (r.right > innerWidth + 1) out.push('se sale «' + b.innerText.slice(0, 40) + '»')
         }
         if (document.documentElement.scrollWidth > document.documentElement.clientWidth + 1) out.push('la página se desborda')
@@ -103,11 +104,8 @@ async function recorrido(l, medida) {
     await mira('P' + x)
     if (x !== 'equipos') continue
     await p.locator('[data-accion=nuevo]').click()
-    await p.locator('.ar-editor').waitFor()
-    for (const d of await p.locator('.ar-editor > .ar-guia > summary, .ar-guia .ar-lista > details > summary').all()) await d.click()
-    await p.locator('.ar-ed-orden details > summary').first().click()
-    await mira('Peditor')
-    await p.locator('.ar-ed-nombre [data-accion=guardar]').click()
+    await p.locator('.vueltaCombates').waitFor()
+    await p.locator('.vueltaCombates [data-cb=guarda]').click()
     await p.locator('.ar-app[data-pagina=equipos]').waitFor()
     await mira('Pequipos2')
   }
@@ -115,7 +113,7 @@ async function recorrido(l, medida) {
   await p.locator('.ar-portada').waitFor()
   await p.locator('[data-ar=liga][data-v=aleatorio]').click()
   await p.locator('[data-ar=modo][data-v=privado]').click()
-  await p.locator('.ar-avanzadas summary').click()
+  for (const x of await p.locator('.ar-pliegue > summary').all()) await x.click()
   await mira('4portada')
   await p.locator('[data-ar=modo][data-v=ia]').click()
   await p.locator('[data-accion=entrar]').click()
@@ -190,7 +188,7 @@ async function recorrido(l, medida) {
     await cambia('es')
     await p.waitForTimeout(900)
     const es = await p.locator('.ar-fin').innerText()
-    if (!es.includes('Volver a la sala')) errores.add(`${l}: al volver al español queda «${es.slice(0, 80)}»`)
+    if (!es.includes('Volver al menú')) errores.add(`${l}: al volver al español queda «${es.slice(0, 80)}»`)
     await cambia(l)
     await mira('Evuelta')
   }

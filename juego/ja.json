@@ -5848,5 +5848,9 @@
  "Al leer el equipo rival desde una captura, la imagen tampoco sale de tu navegador. Los dibujos con los que se compara se descargan desde jsDelivr o GitHub.": "相手のチームを画像から読み取るときも、画像はブラウザの外に送られません。比較用のアイコンはjsDelivrまたはGitHubからダウンロードされます。",
  "Ver esta partida en 3D": "この対戦を3Dで見る",
  "De esta partida no se leyó ningún ataque": "この対戦では技が読み取れませんでした",
- "No se ha podido abrir. Revisa tu conexión.": "開けませんでした。接続を確認してください。"
+ "No se ha podido abrir. Revisa tu conexión.": "開けませんでした。接続を確認してください。",
+ "Equipo nuevo": "新しいチーム",
+ "Editar equipo": "チームを編集",
+ "y {} más": "ほか{}件",
+ "Listo para jugar": "準備OK"
 }

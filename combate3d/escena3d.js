@@ -57,9 +57,9 @@ function serena(e, s) {
   }
   e.dura /= v
 }
-// Cambios de forma: colores de las ondas, chispas, tinte del cuerpo y colores de las esquirlas.
+// Cambios de forma: colores de las ondas, chispas, tinte del cuerpo y colores de las esquirlas (solo la ilusión se rompe en trozos).
 const MODOS = {
-  mega: [['#ff5ac8', '#5ad0ff', '#ffe08a'], ['Hada', 'Luz', 'Dragón', 'Eléctrico'], '#ffffff', ['#ff8ad2', '#8ad6ff', '#ffe08a', '#b79aff', '#ffffff']],
+  mega: [['#ff5ac8', '#5ad0ff', '#ffe08a'], ['Hada', 'Luz', 'Dragón', 'Eléctrico'], '#ffffff', null],
   ilusion: [['#ff2a55', '#8a2aff', '#ff7a90'], ['Siniestro', 'Fantasma', 'Rojo'], '#a01850', ['#ff2a55', '#8a2aff', '#1a0826', '#ff8aa0']],
   copia: [['#d79aff', '#ffb8ec', '#a98bff'], ['Psíquico', 'Hada', 'Luz'], '#d8a8ff', null],
 }
@@ -523,7 +523,7 @@ export class Mundo {
     x.brillo = 0; x.cuerpo.position.set(0, 0, 0); x.cuerpo.rotation.x = 0; if (x.gesto === 'dolor') x.haz('quieto', 6)
     if (suelto && !reloj.salta && (!this.golpeado || !this.golpeado.a)) this.plano('general')
   }
-  // Megaevolución: la energía brota del suelo y corre hacia él, un cristal lo encierra facetado, se agrieta y…
+  // Megaevolución: la energía brota del suelo y corre hacia él, una esfera de energía lo envuelve, brilla cada vez más y…
   // La misma idea sirve para la ilusión de Zoroark (vidrio oscuro) y para Ditto (gelatina que tiembla).
   async carga(pos, ms = 1600, modo = 'mega') {
     const { T, reloj } = this, a = this.actores[pos]; if (!a) return
@@ -532,7 +532,7 @@ export class Mundo {
     const tam = Math.min(2.1, Math.max(a.talla * 0.95, (a.ancho || 1) * 0.6, a.alto) * 0.74), e = crisalida(this, modo); this.esfera?.quita(); this.esfera = e; e.position.copy(a.centro(0.5)); this.escena.add(e); let u = 0, v = -1
     if (!reloj.salta) this.columna(a, COL[0], ms * 0.8, 0.9)
     await reloj.anima(ms, (k) => {
-      // El cristal crece de golpe, aprieta poco a poco y late cada vez más deprisa.
+      // La esfera crece de golpe, aprieta poco a poco y late cada vez más deprisa.
       const ap = lim((k - 0.22) / 0.78, 0, 1), sale = sale2(lim(ap * 3.2, 0, 1)), late = 1 + 0.05 * ap * Math.max(0, Math.sin(k * k * 46)), r = tam * (1.18 - 0.26 * suave(ap)) * sale * late
       e.scale.set(r, r * 1.1, r); if (modo !== 'copia') e.rotation.set(0.25, k * 2.6, 0.12); e.pon(lim(ap * 5, 0, 1), suave(lim((ap - 0.1) / 0.5, 0, 1)), lim((k - 0.6) / 0.38, 0, 1), 0.05 + 0.07 * ap)
       a.brillo = 0.9 * suave(lim(k * 1.8, 0, 1)); a.cuerpo.visible = !(ap > 0.62)
@@ -543,7 +543,7 @@ export class Mundo {
       if (k - u > 0.03) { u = k; const t = al(0, 6.3), c = a.centro(0.5), p = c.clone().add(new T.Vector3(Math.cos(t), al(-0.5, 0.9), Math.sin(t)).multiplyScalar(tam * al(1.6, 2.4))); this.chispas.una(TIPOS3[Math.floor(al(0, TIPOS3.length))], p, c.sub(p).multiplyScalar(2.1), { ms: 460, tam: al(0.18, 0.34), giro: 3 }) }
     })
   }
-  // El cristal salta en pedazos, como un espejo.
+  // El vidrio de la ilusión salta en pedazos, como un espejo.
   esquirlas(p, r, colores) {
     const { T } = this; for (let i = 0; i < Math.round(34 * this.q.partes); i++) {
       const g = new T.BufferGeometry(), t = al(0.12, 0.34) * Math.min(1.6, r); g.setAttribute('position', new T.BufferAttribute(new Float32Array([0, t, 0, -t * al(0.4, 0.9), -t * 0.6, 0, t * al(0.3, 0.8), -t * 0.4, 0]), 3))
@@ -560,7 +560,7 @@ export class Mundo {
     const s = new T.Sprite(new T.SpriteMaterial({ map: t, transparent: true, depthWrite: false, depthTest: false, fog: false })); s.position.copy(p); s.renderOrder = 6
     this.efectos.pon(s, 1500, (k) => { s.scale.setScalar(r * (k < 0.16 ? 1.25 * sale2(k / 0.16) : 1.25 - 0.25 * suave(Math.min(1, (k - 0.16) / 0.15)))); s.material.opacity = k > 0.65 ? 1 - (k - 0.65) / 0.35 : 1; s.position.y = p.y + 0.2 * k; s.position.x = p.x; s.position.z = p.z; this.dentro(s.position, r, lado) })
   }
-  // …que revienta en esquirlas y deja ver la forma nueva, de frente. También sirve para los cambios de forma, sin esfera.
+  // …que se abre en luz (la de la ilusión, en trozos) y deja ver la forma nueva, de frente. También sirve para los cambios de forma, sin esfera.
   async transforma(pos, mon) {
     const { T, reloj } = this, v = this.actores[pos], e = this.esfera, modo = e ? this.modo : '', [COL, TIPOS3, tinte, trozos] = MODOS[modo] || MODOS.mega, mega = modo === 'mega'; this.esfera = null
     if (!e && v) { v.tinte.set('#ffffff'); await reloj.anima(240, (k) => { v.brillo = 2 * k }) }
@@ -568,7 +568,7 @@ export class Mundo {
     await Promise.race([a.listo, new Promise((ok) => setTimeout(ok, 1500))])
     if (e) {
       this.plano('mega', a); this.suena?.(modo, a.mon); if (trozos && !reloj.salta) this.esquirlas(e.position, e.scale.x, trozos)
-      const g0 = e.scale.x; reloj.anima(trozos ? 230 : 380, (k) => { e.scale.setScalar(g0 * (1 + (trozos ? 0.45 : 0.25) * sale2(k))); if (!trozos) e.scale.y = g0 * (1 - 0.85 * suave(k)); /* la gelatina se escurre */ e.pon((1 - k) * 0.9, 0.4 * (1 - k), 1 - k, 0.1) }).then(() => e.quita())
+      const g0 = e.scale.x, gel = modo === 'copia'; reloj.anima(trozos ? 230 : gel ? 380 : 520, (k) => { e.scale.setScalar(g0 * (1 + (trozos ? 0.45 : gel ? 0.25 : 0.7) * sale2(k))); if (gel) e.scale.y = g0 * (1 - 0.85 * suave(k)); /* la gelatina se escurre */ e.pon((1 - k) * 0.9, 0.4 * (1 - k), 1 - k, 0.1) }).then(() => e.quita())
     }
     const p = a.centro(0.55); if (!reloj.salta) {
       this.chispas.rocia('Luz', p, { n: 16, fuerza: 1.6, tam: 0.4 })

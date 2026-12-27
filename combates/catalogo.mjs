@@ -53,7 +53,7 @@ export function eficacia(tipo, defensa) {
 const especie = (nombre) => criaturas[nombre].id.split('-')[0]
 
 // ---------- Modos de combate ----------
-export const MODOS = { personalizado: 'Clasificatorio', aleatorio: 'Aleatorio', tipo: 'Un solo tipo', megas: 'Solo Megas' }
+export const MODOS = { personalizado: 'Normal', aleatorio: 'Aleatorio', tipo: 'Un solo tipo', megas: 'Solo Megas' }
 // Qué Pokémon no valen para el modo y por qué. Cuenta el tipo de antes de megaevolucionar.
 // La página hace la misma comprobación en combates-modos.js y una prueba compara las dos.
 export function fallosModo(liga, equipo) {

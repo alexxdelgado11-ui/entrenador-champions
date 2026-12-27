@@ -31,6 +31,22 @@ const Combates = (() => {
       cambio = false
     const activo = () => !fin.signal.aborted
     // Enlace de una repetición: #combates?rep=ID. Se ve sin cuenta.
+    // Invitación a una sala: #combates?sala=CÓDIGO. Se guarda aparte para no perderla si hay que iniciar sesión.
+    const { PUBLICO } = ModosArena
+    const DORMIDAS = new Set(['clasificacion', 'tabla', 'tablaBo', 'linea', 'retar', 'ver', 'otroBo', 'conIA'])
+    function lleganSala() {
+      const cod = /^#combates\?sala=([\da-z]{4,20})$/i.exec(location.hash)?.[1].toUpperCase()
+      if (!cod) return false
+      try { sessionStorage.setItem('ec-sala', cod) } catch {}
+      s.codigoSala = cod
+      s.modo = 'privado'
+      history.replaceState(history.state, '', location.pathname + location.search + '#combates')
+      return true
+    }
+    const olvidaSala = () => {
+      s.codigoSala = ''
+      try { sessionStorage.removeItem('ec-sala') } catch {}
+    }
     const enlazada = () => /^#combates\?rep=([\da-f-]{36})$/i.exec(location.hash)?.[1].toLowerCase()
     const $ = (sel) => raiz.querySelector(sel)
     const input = (k) => $('[name="' + k + '"]')
@@ -82,7 +98,6 @@ const Combates = (() => {
       if (!misma || !UI.refrescar(s)) {
         contenedor(UI.pintar(s))
         if (['acceso', 'olvido', 'claveNueva'].includes(p)) UI.rotaPortada(raiz)
-        if (p === 'editor') ordenarEditor()
       }
       // Al pasar a otra pantalla se empieza por arriba. En la misma, la página no se mueve nunca.
       if (!misma && !$('.ar-juego') && raiz.getBoundingClientRect().top < 0) raiz.scrollIntoView({ block: 'start', behavior: 'instant' })
@@ -173,6 +188,8 @@ const Combates = (() => {
         antes = previo?.combate,
         c = estado.combate
       s.estado = estado
+      // Empieza un combate (un amigo ha entrado en la sala): el editor se cierra y se queda lo que hubiera.
+      if (c && c.fase !== 'fin' && c.id !== antes?.id && app.editando()) app.cierra()
       // Un reto recién llegado se avisa en cualquier pantalla, menos en pleno combate.
       const reto = estado.invitaciones.find((x) => !previo?.invitaciones.some((y) => y.codigo === x.codigo))
       if (!c || c.fase === 'fin') {
@@ -242,7 +259,26 @@ const Combates = (() => {
         localStorage.setItem(MEMORIA, JSON.stringify(recordado))
       } catch {}
     }
-    Object.assign(s, { recordar, copias: recordado.copias || {}, liga: recordado.liga || recordado.partida?.liga, ultimoEquipo: recordado.equipo, ultimoNombre: recordado.nombre, guiadoVisto: !!recordado.guiado, partida: recordado.partida, modo: recordado.partida?.modo, hoja: recordado.partida?.hoja, bo: recordado.bo ?? recordado.partida?.bo })
+    Object.assign(s, { recordar, copias: recordado.copias || {}, liga: recordado.liga || recordado.partida?.liga, ultimoEquipo: recordado.equipo, ultimoNombre: recordado.nombre, guiadoVisto: !!recordado.guiado, partida: recordado.partida && { ...recordado.partida, modo: UI.modoDe(recordado.partida.modo) }, modo: UI.modoDe(recordado.partida?.modo), hoja: recordado.partida?.hoja, bo: recordado.bo ?? recordado.partida?.bo })
+    if (!lleganSala())
+      try {
+        if ((s.codigoSala = sessionStorage.getItem('ec-sala') || '')) s.modo = 'privado'
+      } catch {}
+    // Al volver del editor: se queda marcado el equipo guardado. Si se canceló (null), todo sigue como estaba.
+    const alVolver = (antes) => (t) => {
+      if (!activo()) return
+      if (t) {
+        antes?.(t)
+        s.elegido = s.tocado = 'a:' + t.id
+        recordar('equipo', s.elegido)
+        recordar('nombre', t.name)
+      }
+      if (s.pagina === 'jugar') UI.ponerEquipos(s)
+      else if (s.pagina === 'equipos') pintar()
+      const x = t && s.cat && UI.disponibles(s).find((y) => y.clave === 'a:' + t.id)
+      if (x?.faltas.length) aviso(x.faltas[0].t)
+    }
+    const ligaEditor = () => (s.liga === 'aleatorio' || !s.liga ? 'personalizado' : s.liga)
     // Deja listo en el servidor el equipo marcado. Los de la pestaña Equipos se copian la primera vez.
     async function equipoMarcado() {
       if (s.elegido === 'azar') return null
@@ -366,8 +402,10 @@ const Combates = (() => {
     async function iniciar() {
       s.equipos = await pedir('equipos')
       // Quien se puso en línea la última vez vuelve a estarlo al entrar o al reconectar.
-      if (recordado.linea) await pedir('linea', { activo: true }).catch(() => {})
+      if (PUBLICO && recordado.linea) await pedir('linea', { activo: true }).catch(() => {})
       recibir(await pedir('estado', { anterior: s.estado?.combate?.id }), true)
+      // Una búsqueda pública que quedara abierta de antes se cierra sola: ya no se ofrece.
+      if (!PUBLICO && s.estado.sala && !s.estado.sala.codigo) recibir(await pedir('cancelarSala'), true)
       clearInterval(intervalo)
       intervalo = setInterval(actualizar, 15000)
     }
@@ -477,32 +515,8 @@ const Combates = (() => {
     }
     // Empieza en la salida al campo: en la selección aún no hay nada que ver.
     const primerPaso = () => Math.max(0, s.rep.pasos.findIndex((x) => x.fase !== 'seleccion'))
-    // Cambia el orden del equipo que se está editando arrastrando sus tarjetas. Se guarda con «Guardar».
-    function ordenarEditor() {
-      const lista = () => raiz.querySelector('.ar-ed-orden')
-      Ordenar.activar(lista(), {
-        celda: '.ar-ed-orden > article',
-        no: 'details',
-        busca: lista,
-        nombre: (_, i) => s.edicion.datos[i].nombre,
-        mover: (o) => {
-          leerEditor()
-          const texto = input('texto').value
-          s.edicion.datos = Ordenar.aplicar(s.edicion.datos, o)
-          pintar()
-          input('texto').value = texto
-        },
-      })
-    }
-    function leerEditor() {
-      s.edicion.nombre = valor('nombre')
-    }
-    async function guardarEquipo() {
-      const { id, equipos } = await pedir('guardar', s.edicion)
-      s.equipos = equipos
-      s.elegido = 's:' + id
-    }
     async function actuar(a, v) {
+      if (!PUBLICO && DORMIDAS.has(a)) return
       const c = s.estado?.combate
       // Al salir de una repetición abierta con su enlace se entra en Combates como siempre.
       if (s.publica && ['volver', 'salir', 'reintentar'].includes(a)) {
@@ -599,9 +613,11 @@ const Combates = (() => {
           recibir(await pedir('estado'), true)
           break
         case 'entrar': {
+          if (valor('modo') === 'privado' && UI.codigoSala()) return actuar('unirse', '')
           const mal = UI.noVale(s)
           if (mal) return aviso(T`${mal.t}. Cambia los Pokémon de la lista o elige otro equipo.`)
           const d = UI.datosEntrar()
+          d.modo = UI.modoDe(d.modo)
           d.equipo = await equipoMarcado()
           d.liga = s.liga
           const nombre = s.estado.yo.nombre
@@ -628,7 +644,7 @@ const Combates = (() => {
           recibir(await pedir('rechazar', { codigo: v }), true)
           break
         case 'unirse': {
-          const codigo = v || valor('codigo').trim()
+          const codigo = v || UI.codigoSala()
           if (!codigo) {
             input('codigo').focus()
             return aviso('Escribe el código de la sala.')
@@ -645,6 +661,7 @@ const Combates = (() => {
           }
           const equipo = s.elegido && s.elegido !== 'azar' ? await equipoMarcado() : null
           recibir(await pedir('entrar', { codigo, equipo }), true)
+          olvidaSala()
           s.partida = null
           break
         }
@@ -717,96 +734,33 @@ const Combates = (() => {
           s.equipos = await pedir(a)
           pintar(a)
           break
+        // Seis ya hechos al azar, para no empezar de cero.
         case 'nuevo':
-        case 'editar':
-          s.edicion =
-            a === 'nuevo'
-              ? { nombre: T`Mi equipo`, datos: await pedir('generar') }
-              : structuredClone(s.equipos.find((x) => x.id === Number(v)))
-          // Equipos guardados antes del cambio a Pokémon reales: se proponen seis nuevos y se avisa.
-          const antiguo = s.edicion.datos.some((x) => !s.cat.criaturas[x.nombre] || !Array.isArray(x.puntos))
-          if (antiguo) s.edicion.datos = await pedir('generar')
-          pintar('editor')
-          if (antiguo) aviso('Este equipo usaba criaturas inventadas. Te proponemos seis Pokémon reales: cámbialos y guarda.')
+          app.adopta(s.cat, { nombre: '', datos: await pedir('generar') }, { liga: ligaEditor(), fin: alVolver() })
           break
         case 'crearApp':
-          // El creador de equipos es el mismo de la pestaña Equipo: se crea allí y se vuelve a este modo.
-          app.crear({ liga: s.liga === 'aleatorio' ? 'personalizado' : s.liga, modo: s.modo })
+          app.crear({ liga: ligaEditor(), fin: alVolver() })
           break
+        // Siempre el editor de la pestaña Equipos, sin salir de aquí.
         case 'editarEquipo': {
           const x = UI.disponibles(s).find((y) => y.clave === v)
           if (!x) return
-          if (x.pagina) app.abrir(app.equipos()[x.i], { liga: s.liga === 'aleatorio' ? 'personalizado' : s.liga, modo: s.modo })
-          else {
-            s.edicion = { id: x.id, nombre: x.nombre, datos: structuredClone(x.datos), volver: 'jugar' }
-            pintar('editor')
-          }
+          const o = { liga: ligaEditor(), i: (x.faltas[0] || x.modo[0])?.i }
+          if (x.pagina) app.abrir(app.equipos()[x.i], { ...o, fin: alVolver() })
+          else app.adopta(s.cat, x, { ...o, fin: alVolver((t) => recordar('copias', { ...s.copias, ['a:' + t.id]: x.id })) })
           break
         }
         case 'usar':
           s.elegido = s.tocado = v
           if (s.liga === 'aleatorio') recordar('liga', (s.liga = 'personalizado'))
           pintar('jugar')
-          aviso('Equipo elegido. Ahora el modo y a jugar.')
+          aviso('Equipo elegido.')
           break
-        case 'arreglar': {
-          const x = UI.disponibles(s).find((y) => y.clave === v)
-          if (!x) return
-          const f = x.faltas[0]
-          // Los de la pestaña Equipo se corrigen allí. Los que solo están en Combates, aquí.
-          if (x.pagina) return actuar('editarEquipo', v)
-          s.edicion = { id: x.id, nombre: x.nombre, datos: structuredClone(x.datos) }
-          pintar('editor')
-          aviso(f.t)
-          if (s.cat.criaturas[x.datos[f.i]?.nombre]) await actuar('editarPokemon', f.i)
-          break
-        }
         case 'duplicar':
         case 'eliminar':
           if (a === 'eliminar' && !confirm(T`¿Eliminar este equipo?`)) return
           await pedir(a, { id: Number(v) })
           return actuar('equipos')
-        case 'importar': {
-          let datos
-          try {
-            datos = JSON.parse(valor('texto'))
-          } catch {
-            throw Error('El texto debe ser un equipo JSON válido.')
-          }
-          s.edicion = { nombre: T`Importado`, datos: await pedir('validar', { datos }) }
-          pintar()
-          break
-        }
-        case 'editarPokemon': {
-          leerEditor()
-          const i = Number(v)
-          const equipo = s.edicion
-          app.editar(s.cat, equipo.datos[i], { liga: s.liga, otros: equipo.datos.filter((_, j) => j !== i).map((x) => s.cat.criaturas[x.nombre]?.id) }, mon => {
-            if (!activo() || s.edicion !== equipo || s.pagina !== 'editor') return
-            equipo.datos[i] = UI.aCombate(s.cat, { mons: [mon] }, app).datos[0]
-            pintar()
-            raiz.querySelectorAll('[data-accion="editarPokemon"]')[i]?.focus()
-          })
-          break
-        }
-        case 'validar':
-        case 'guardar':
-        case 'exportar':
-          leerEditor()
-          if (a === 'guardar') {
-            const { volver } = s.edicion
-            await guardarEquipo()
-            pintar(volver || 'equipos')
-            break
-          }
-          if (a === 'exportar') {
-            input('texto').value = JSON.stringify(s.edicion.datos, null, 2)
-            input('texto').select()
-            break
-          }
-          await pedir('validar', s.edicion)
-          aviso('Equipo válido.')
-          break
         case 'perfil':
         case 'buscar':
           s.perfil = await pedir('perfil', { nombre: a === 'buscar' ? valor('rival') : v })
@@ -858,6 +812,17 @@ const Combates = (() => {
           await UI.copiar(url, 'Enlace copiado. Cualquiera puede ver la repetición sin cuenta.')
           break
         }
+        case 'enlaceSala': {
+          const url = location.origin + location.pathname + '#combates?sala=' + v
+          if (navigator.share && matchMedia('(pointer: coarse)').matches)
+            try {
+              return await navigator.share({ title: T`Juega conmigo en Entrenador Champions`, url })
+            } catch (e) {
+              if (e.name === 'AbortError') return
+            }
+          await UI.copiar(url, 'Enlace copiado. Pásaselo a tu amigo.')
+          break
+        }
         case 'irpaso': {
           const n = v === 'fin' ? s.rep.pasos.length - 1 : v === '0' ? primerPaso() : +v
           s.rep.salto = v === 'fin' || v === '0' ? 'quieto' : 'ver'
@@ -881,7 +846,7 @@ const Combates = (() => {
         await actuar(a, v)
       } catch (e) {
         if (a === 'confirmar' || a === 'anular') cambio = true
-        aviso(e instanceof TypeError ? 'No se pudo conectar. Inténtalo otra vez.' : e.message)
+        aviso(!PUBLICO && /^Solo puedes retar/.test(e.message) ? 'Solo puedes invitar por su nombre a tus amigos. Crea la sala y pásale el enlace.' : e instanceof TypeError ? 'No se pudo conectar. Inténtalo otra vez.' : e.message)
       } finally {
         ocupado = false
         if (cambio) {
@@ -918,6 +883,7 @@ const Combates = (() => {
     // Un enlace de repetición pegado con Combates ya abierto.
     addEventListener('hashchange', () => {
       const c = s.estado?.combate
+      if (lleganSala()) return s.pagina === 'jugar' && !s.estado?.sala && pintar()
       if (!enlazada() || (s.pagina === 'repeticion' && enlazada() === s.rep.id) || (c && c.fase !== 'fin')) return
       s.pagina = 'acceso'
       despertar()

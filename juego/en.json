@@ -5848,5 +5848,9 @@
  "Al leer el equipo rival desde una captura, la imagen tampoco sale de tu navegador. Los dibujos con los que se compara se descargan desde jsDelivr o GitHub.": "When reading the opposing team from a screenshot, the image doesn’t leave your browser either. The icons it is compared with are downloaded from jsDelivr or GitHub.",
  "Ver esta partida en 3D": "Watch this battle in 3D",
  "De esta partida no se leyó ningún ataque": "No attacks were read in this battle",
- "No se ha podido abrir. Revisa tu conexión.": "It couldn't be opened. Check your connection."
+ "No se ha podido abrir. Revisa tu conexión.": "It couldn't be opened. Check your connection.",
+ "Equipo nuevo": "New team",
+ "Editar equipo": "Edit team",
+ "y {} más": "and {} more",
+ "Listo para jugar": "Ready to play"
 }

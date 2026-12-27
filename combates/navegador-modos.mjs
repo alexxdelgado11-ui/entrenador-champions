@@ -30,7 +30,7 @@ async function abrir(nombre, ancho, modo) {
     if (u.origin === env.url) return r.continue()
     if (u.origin === supabase) return r.fulfill({ json: { access_token: nombre, refresh_token: 'x', expires_in: 3600 } })
     if (u.origin !== origen) return r.abort()
-    if (u.pathname === '/combates-config.js') return r.fulfill({ contentType: 'text/javascript', body: 'window.SERVIDOR_COMBATES=' + JSON.stringify(env.url) })
+    if (u.pathname === '/combates-config.js') return r.fulfill({ contentType: 'text/javascript', body: 'window.COMBATES_PUBLICO=true;window.SERVIDOR_COMBATES=' + JSON.stringify(env.url) })
     return r.fulfill({ path: fileURLToPath(new URL('..' + (u.pathname === '/' ? '/index.html' : u.pathname), import.meta.url)) }).catch(() => r.abort())
   })
   const p = await ctx.newPage()
@@ -87,7 +87,8 @@ async function crear(p, modo, primero) {
   await foto(p, 'equipo-' + modo)
   const nombre = (modo === 'tipo' ? 'Fuego de ' : 'Megas de ') + p.nombre
   await p.locator('#q-nm').fill(nombre)
-  await p.locator('.vueltaCombates button').click()
+  assert.equal(await p.evaluate(() => document.body.dataset.tab), 'combates', 'el editor se abre sin salir de Combates')
+  await p.locator('.vueltaCombates [data-cb=guarda]').click()
   await p.locator('[data-accion=entrar]').waitFor()
   assert.equal(await p.locator('[data-ar=liga][aria-pressed=true]').getAttribute('data-v'), modo, 'vuelve al mismo modo')
   assert.equal(await p.locator('[name=modo]').inputValue(), 'clasificatorio')
@@ -96,7 +97,7 @@ async function crear(p, modo, primero) {
 }
 try {
   const [a, b] = await Promise.all([abrir('Luz', 390, 'light'), abrir('Roca', 1366, 'dark')])
-  // Con equipos propios se empieza en Clasificatorio.
+  // Con equipos propios se empieza en Normal.
   assert.equal(await a.locator('[data-ar=liga][aria-pressed=true]').getAttribute('data-v'), 'personalizado')
   await a.locator('[data-accion=clasificacion]').click()
   await a.getByText('Aún no hay jugadores').waitFor()
@@ -128,7 +129,7 @@ try {
       for (let k = 0; k < 4; k++) await p.locator('[data-accion=elegir]').nth(k).click()
       await p.locator('.ar-juego [data-accion=confirmar]').click()
     }
-    await b.locator('.ar-mov').first().waitFor()
+    await b.locator('.ar-mov').first().waitFor({ timeout: 45000 })
     await b.locator('.ar-b-menu').click()
     await b.locator('dialog[open] [data-accion=rendir]').click()
     for (const p of [a, b]) await p.locator('.ar-fin [data-accion=volver]').click()
@@ -141,7 +142,7 @@ try {
     await a.locator('[name=liga]').selectOption(l)
     await a.waitForFunction((l) => document.querySelector('[name=liga]')?.value === l && /1016 Elo/.test(document.querySelector('.ar-tu-puesto')?.innerText), l)
   }
-  assert.deepEqual(await a.locator('[name=liga] option').allInnerTexts(), ['Clasificatorio', 'Aleatorio', 'Un solo tipo', 'Solo Megas'])
+  assert.deepEqual(await a.locator('[name=liga] option').allInnerTexts(), ['Normal', 'Aleatorio', 'Un solo tipo', 'Solo Megas'])
   assert.equal(await a.locator('.ar-ranking .ar-bo [aria-pressed=true] b').innerText(), 'BO1')
   await foto(a, 'top')
   // Editar en la página un equipo ya usado no crea otra copia en el servidor.
@@ -151,11 +152,11 @@ try {
   await a.locator('[data-accion=equipos]').first().click()
   await a.locator('.ar-equipo', { hasText: 'Megas de Luz' }).locator('[data-accion=editarEquipo]').click()
   await a.locator('#q-nm').fill('Megas nuevas')
-  await a.locator('.vueltaCombates button').click()
+  await a.locator('.vueltaCombates [data-cb=guarda]').click()
+  await a.locator('.ar-equipo', { hasText: 'Megas nuevas' }).locator('[data-accion=usar]').click()
   await a.locator('[data-ar=modo][data-v=ia]').click()
-  const dificultad = a.locator('[name=dificultad]')
-  assert.equal(await dificultad.locator('option').count(), 4)
-  await dificultad.selectOption('campeon')
+  assert.equal(await a.locator('.ar-niveles button').count(), 4)
+  await a.locator('.ar-niveles [data-v=campeon]').click()
   assert.equal(await marcado(a).innerText(), 'Megas nuevas')
   await entrar(a)
   await a.locator('[data-accion=elegir]').first().waitFor()

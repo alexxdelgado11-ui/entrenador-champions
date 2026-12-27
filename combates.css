@@ -4146,13 +4146,6 @@ html[data-modo='dark'] #arena .ar-ord[aria-pressed='true'] {
   font-size: 10.5px;
   letter-spacing: -0.02em;
 }
-/* Daño estimado: el color sigue diciendo si es eficaz */
-#arena .ar-mov-e .ar-ef-q {
-  font-variant-numeric: tabular-nums;
-}
-#arena .ar-ef-q u {
-  text-decoration: none;
-}
 #arena .ar-mov-no {
   display: flex;
   align-items: center;

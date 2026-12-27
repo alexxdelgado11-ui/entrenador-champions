@@ -30,7 +30,7 @@ async function abrir(nombre, ancho, { tema = 'dark', anim = 'no', hash = '#comba
     if (u.origin === supabase) return r.fulfill({ json: { access_token: nombre, refresh_token: 'x', expires_in: 3600 } })
     if (process.env.IMAGENES && r.request().resourceType() === 'image' && u.origin !== origen) return r.continue()
     if (u.origin !== origen) return r.abort()
-    if (u.pathname === '/combates-config.js') return r.fulfill({ contentType: 'text/javascript', body: 'window.SERVIDOR_COMBATES=' + JSON.stringify(env.url) })
+    if (u.pathname === '/combates-config.js') return r.fulfill({ contentType: 'text/javascript', body: 'window.COMBATES_PUBLICO=true;window.SERVIDOR_COMBATES=' + JSON.stringify(env.url) })
     return r.fulfill({ path: fileURLToPath(new URL('..' + (u.pathname === '/' ? '/index.html' : u.pathname), import.meta.url)) }).catch(() => r.abort())
   })
   const p = await ctx.newPage()
@@ -60,6 +60,11 @@ async function foto(p, k) {
   }
 }
 const pulsa = (p, q) => p.locator('#arena ' + q).first().click()
+// Una partida o al mejor de 3 está plegado en Opciones.
+const pulsaBo = async (p, n) => {
+  await p.locator('.ar-pliegue', { has: p.locator('.ar-bo') }).evaluate((x) => (x.open = true))
+  await pulsa(p, `[data-ar=bo][data-v="${n}"]`)
+}
 const enBase = async (sql) => (await env.db.query(sql)).rows
 const texto = (p, q) => p.locator('#arena ' + q).first().innerText()
 async function pasa(ms) {
@@ -77,9 +82,9 @@ try {
     b = await abrir('Rio', 1366, { tema: 'light' }),
     c = await abrir('Sol', 320, { tema: 'light' })
   for (const p of [a, b, c]) await pulsa(p, '[data-ar=liga][data-v=aleatorio]')
-  // El selector está a la vista, no en Opciones avanzadas, y vale para los cuatro «contra quién».
+  // El selector está en Opciones y vale para los cuatro «contra quién».
   for (const p of [a, b, c]) {
-    await pulsa(p, '[data-ar=bo][data-v="3"]')
+    await pulsaBo(p, 3)
     for (const m of ['ia', 'clasificatorio', 'amistoso', 'privado']) {
       await pulsa(p, `[data-ar=modo][data-v=${m}]`)
       assert.match(await texto(p, '.ar-resumen'), /Al mejor de 3/)
@@ -90,7 +95,7 @@ try {
     await foto(p, 'portada')
   }
   // Uno a BO3 y otro a BO1: no se cruzan. Al minuto salen las tres opciones.
-  await pulsa(b, '[data-ar=bo][data-v="1"]')
+  await pulsaBo(b, 1)
   await pulsa(a, '[data-accion=entrar]')
   await pulsa(b, '[data-accion=entrar]')
   for (const p of [a, b]) await p.locator('.ar-buscando').waitFor()
@@ -189,7 +194,7 @@ try {
   // Si el servidor rechaza el cambio, se sigue en la cola de antes.
   await pulsa(a, '[data-accion=cancelarSala]')
   await env.db.query('DELETE FROM arena.versiones WHERE id=3')
-  await pulsa(a, '[data-ar=bo][data-v="1"]')
+  await pulsaBo(a, 1)
   await pulsa(a, '[data-accion=entrar]')
   await a.locator('.ar-buscando').waitFor()
   salto += 61000

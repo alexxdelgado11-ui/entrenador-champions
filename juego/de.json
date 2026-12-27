@@ -5848,5 +5848,9 @@
  "Al leer el equipo rival desde una captura, la imagen tampoco sale de tu navegador. Los dibujos con los que se compara se descargan desde jsDelivr o GitHub.": "Auch beim Lesen des gegnerischen Teams aus einem Screenshot verlässt das Bild deinen Browser nicht. Die Vergleichssymbole werden von jsDelivr oder GitHub geladen.",
  "Ver esta partida en 3D": "Diesen Kampf in 3D ansehen",
  "De esta partida no se leyó ningún ataque": "In diesem Kampf wurde keine Attacke erkannt",
- "No se ha podido abrir. Revisa tu conexión.": "Konnte nicht geöffnet werden. Prüfe deine Verbindung."
+ "No se ha podido abrir. Revisa tu conexión.": "Konnte nicht geöffnet werden. Prüfe deine Verbindung.",
+ "Equipo nuevo": "Neues Team",
+ "Editar equipo": "Team bearbeiten",
+ "y {} más": "und {} weitere",
+ "Listo para jugar": "Spielbereit"
 }

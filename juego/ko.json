@@ -5848,5 +5848,9 @@
  "Al leer el equipo rival desde una captura, la imagen tampoco sale de tu navegador. Los dibujos con los que se compara se descargan desde jsDelivr o GitHub.": "스크린샷에서 상대 팀을 읽을 때도 이미지는 브라우저 밖으로 나가지 않습니다. 비교용 아이콘은 jsDelivr 또는 GitHub에서 내려받습니다.",
  "Ver esta partida en 3D": "이 배틀을 3D로 보기",
  "De esta partida no se leyó ningún ataque": "이 배틀에서 읽은 기술이 없습니다",
- "No se ha podido abrir. Revisa tu conexión.": "열 수 없습니다. 연결을 확인하세요."
+ "No se ha podido abrir. Revisa tu conexión.": "열 수 없습니다. 연결을 확인하세요.",
+ "Equipo nuevo": "새 팀",
+ "Editar equipo": "팀 편집",
+ "y {} más": "외 {}개",
+ "Listo para jugar": "플레이 준비 완료"
 }
