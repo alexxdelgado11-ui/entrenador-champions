@@ -7,7 +7,19 @@ export const POSTURAS = {
   Palafin: { flota: 0.16, mide: 'largo' /* su altura oficial es lo que mide de punta a punta */, sin: ['pelvis'], huesos: { pecho: [-0.22, 0, 0], cola2: [-0.15, 0, 0] } },
   'Palafin-Hero': { huesos: { cabeza: [0.82, 0, 0], brazoI: [0.1, 0, 0.18], brazoD: [-0.35, 0, 0], antebrazoD: [-0.7, 0, 0.25] } },
   Stunfisk: { huesos: { pelvis: [-0.36, 0, 0] }, baja: 0.27 },
-  Regidrago: { huesos: { pelvis: [0, 0.35, 0.62], m1: [0, 0, -0.4], m2: [0, 0, 0.75] } },
+  // Las dos mitades de la cabeza son sus brazos: van a los lados de la bola, no encima y debajo.
+  Regidrago: { flota: 0.25, caja: [1.15, 0.95, 0.7], mueve: { m1: [-0.24, 0.1, 0.04], m2: [0.22, 0.1, 0] }, huesos: { m1: [1.42,0.12,0.67], m2: [1.42,0.82,1] } },
+  // Aegislash no trae huesos en los brazos: se doblan como en su dibujo, con las manos detrás del escudo o sujetándolo.
+  Aegislash: { traza: [1, -1].map((l) => [0, l, [[0.2,0.47],[0.36,0.2],[0.5,-0.08],[0.86,-0.83]], [[0.2,0.47],[0.45,0.28],[0.16,0.04],[0.88,-0.38]], -0.2]) },
+  'Aegislash-Blade': { traza: [[0, 1, [[0.1, 0.22], [0.34, 0.3], [0.51, 0.35], [0.87, 0.57]], [[0.1, 0.22], [0.38, 0.2], [0.55, 0.05], [0.74, -0.24]], -0.5], [0, -1, [[0.2, 0.19], [0.35, 0.05], [0.5, -0.1], [0.9, -0.55]], [[0.2, 0.19], [0.44, 0.2], [0.58, 0.04], [0.64, -0.55]], null]] },
+  'Raichu-Alola': { sin: ["cola1","cola2","cola3","m1","x16","m2","x17","x18","x19"], flota: 0.2, huesos: {"cola1":[0.4,-0.3,0.62],"cola2":[-0.02,0.23,-0.26],"cola3":[-0.22,-0.2,-0.47],"m1":[-0.17,-0.47,-0.7],"x16":[-0.12,-0.41,-0.93],"m2":[0.11,-0.33,-1.01],"x17":[0.15,-0.02,-1.11],"x18":[0.23,0.39,-0.85],"x19":[-0.2,0.48,-0.43]} }, // va subido a su cola
+  'Raichu-Mega-X': { sin: ['m4', 'm5', 'x16', 'x13', 'x17'], huesos: { m4: [-0.83, 0.3, -1.21], m5: [-0.77, -0.29, 1.22] } }, // los dos rayos de la cola, hacia abajo
+  Drampa: { dobla: ['m1', 0.35, 0.6, 0.1, 0.4], huesos: { m7: [0, 0, -1], m6: [0, 0, 1], m9: [0, 0, -0.7], m8: [0, 0, 0.7] } },
+  'Gardevoir-Mega': { huesos: { x5: [0, 0, 0.95], x6: [0, 0, -0.95] } }, // los brazos iban metidos en el vestido
+  Ninetales: { huesos: Object.fromEntries(['m4', 'm5', 'm6', 'm7', 'm8', 'm9', 'x1', 'x2'].map((h) => [h, [0.5, 0, 0]])), baja: 0.14 }, // las colas bajaban más que las patas
+  'Stunfisk-Galar': { huesos: { pelvis: [0.32, 0, 0] } },
+  'Froslass-Mega': { flota: 0 }, 'Tatsugiri-Curly-Mega': { flota: 0 }, 'Tatsugiri-Droopy-Mega': { flota: 0 }, 'Tatsugiri-Stretchy-Mega': { flota: 0 }, // su base va apoyada
+  Regieleki: { sinLinea: true },
   'Toxtricity-Low-Key': { huesos: { brazoI: [0.05, 0, -0.42], brazoD: [0.05, 0, 0.42], antebrazoI: [-0.35, 0, 0], antebrazoD: [-0.35, 0, 0] } },
   Pangoro: { huesos: { brazoI: [-0.75, 0, -0.7], antebrazoI: [-1.45, 0, 0], brazoD: [-0.4, 0, 0.75], antebrazoD: [-1.25, 0, 0] } },
   // Cintas, mechones, bigotes y brazos de llavero que el modelo trae estirados a los lados: caen y ondean.
@@ -24,7 +36,16 @@ export const POSTURAS = {
   // Piezas lisas (número: posición en el modelo) con el color de su variocolor.
   Espeon: { brillante: { 0: '#63cc56' } }, 'Dragalge-Mega': { brillante: { 6: '#a6e08c' } }, Dragalge: { brillante: { 3: [0.75, 0.42, 1.9] } },
   'Rotom-Fan': { brillante: { 1: '#eec2a4' } }, 'Rotom-Frost': { brillante: { 4: '#eec2a4' } }, 'Rotom-Heat': { brillante: { 1: '#eec2a4' } }, 'Rotom-Mow': { brillante: { 3: '#eec2a4' } }, 'Rotom-Wash': { brillante: { 6: '#eec2a4' } },
-  Slowbro: { tono: [0.99, 1.16, 1.42] }, Forretress: { tono: [0.8, 0.94, 1.16] }, Aerodactyl: { tono: [0.98, 1.12, 1.5] }, 'Aerodactyl-Mega': { tono: [0.98, 1.1, 1.4] }, Spiritomb: { claro: 0.74, encima: [0, 3] },
+  Slowbro: { tono: [0.99, 1.16, 1.42] }, Forretress: { tono: [0.8, 0.94, 1.16] }, Aerodactyl: { tono: [0.98, 1.12, 1.5] }, 'Aerodactyl-Mega': { tono: [0.98, 1.1, 1.4] }, Spiritomb: { flota: 0, claro: 0.74, encima: [0, 3] },
   Salazzle: { huesos: { brazoI: [-0.25, 0, -0.35], brazoD: [-0.25, 0, 0.35] } },
+}
+// Los modelos de 3DS (Campo Libre) tienen otros huesos: si aquí hay algo para ellos, se usa esto y no lo de arriba. Los demás comparten postura.
+export const POSTURAS_3DS = {
+  Klefki: { recoge: [0, 0.1, 0.3] }, // dos barras sueltas que en su dibujo no se ven
+  Mawile: { huesos: { m5: [0, 0, -0.9], m6: [0, 0, 0.9] }, ondea: { m6: [2, 0.05, 0], m5: [2, 0.05, 1] } },
+  'Mawile-Mega': { huesos: { m5: [0, 0, -0.7], m6: [0, 0, 0.7] }, ondea: { m5: [2, 0.06, 0], m6: [2, 0.06, 1] } },
+  'Audino-Mega': { encoge: ['m8'] }, // la punta del lazo le colgaba como un bastón
+  'Latias-Mega': { huesos: { antebrazoI: [0, 0, 1.2] } }, // un ala le caía
+  'Gardevoir-Mega': { huesos: { brazoI: [0, 0, 0.9], brazoD: [0, 0, -0.9] } },
 }
 for (const n of ['Gourgeist', 'Gourgeist-Small', 'Gourgeist-Large', 'Gourgeist-Super']) POSTURAS[n] = { huesos: { brazoI: [-0.25, 0, 1.15], antebrazoI: [0, 0, 0.45], brazoD: [-0.2, 0, 0.25], antebrazoD: [-0.7, 0, 0.35] } }

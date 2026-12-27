@@ -3,7 +3,7 @@ import { CONTACTO, GESTOS, POSES, estilo } from './ataques.js'
 import { Chispas, Efectos, TIPOS } from './efectos.js'
 import { Firmas, VARIOS } from './firmas.js'
 import { Ball, rayo } from './ball.js'
-import { POSTURAS } from './posturas.js'
+import { POSTURAS, POSTURAS_3DS } from './posturas.js'
 import { Objetos } from './objetos.js'
 export const al = (a, b) => a + Math.random() * (b - a)
 export const lim = (v, a, b) => Math.max(a, Math.min(b, v))
@@ -50,10 +50,10 @@ const MODOS = {
 export class Pokemon {
   constructor(m, pos, mon) {
     const { T } = m
-    this.m = m; this.pos = pos; this.mon = mon.replace('*', ''); this.raro = mon.endsWith('*'); this.f = m.fichas[mon] || {}; this.post = POSTURAS[this.mon] // «Charizard*» es el variocolor
+    this.m = m; this.pos = pos; this.mon = mon.replace('*', ''); this.raro = mon.endsWith('*'); this.f = m.fichas[mon] || {}; this.post = (this.f.sitio === 'modelos3ds/' && POSTURAS_3DS[this.mon]) || POSTURAS[this.mon] // «Charizard*» es el variocolor
     this.grupo = new T.Group(); this.cuerpo = new T.Group(); this.grupo.add(this.cuerpo)
     this.talla = this.talla0 = enCampo(this.f.alto || 1.5, m.medida)
-    this.flota = this.f.flota || this.post?.flota || 0; this.alto = this.talla * (this.f.largo ? 0.6 : 1)
+    this.flota = this.post?.flota ?? this.f.flota ?? 0; this.alto = this.talla * (this.f.largo ? 0.6 : 1)
     this.masa = lim((this.f.alto || 1.5) / 1.5, 0.6, 2.2) // los grandes se mueven y rebotan más despacio
     this.gesto = 'quieto'; this.rapidez = 9; this.corre = 0; this.fis = { x: 0, vx: 0, z: 0, vz: 0, s: 0, vs: 0 }; this.muelles = {}; this.vel = new T.Vector3(); this.donde = null; this.fase = al(0, 9); this.brillo = 0; this.tinte = new T.Color(1, 1, 1); this.mats = []; this.huesos = {}; this.actual = {}
     const p = m.puestos[pos]; this.casa = new T.Vector3(p[0], 0, p[1]); this.mira = p[2]
@@ -102,6 +102,7 @@ export class Pokemon {
   retoca(mallas) {
     const p = this.post, { T } = this.m; if (!p) return
     for (const h in p.cuelga || {}) { this.huesos[h]?.updateWorldMatrix(true, false); for (const n of p.cuelga[h]) if (this.huesos[n]) this.huesos[h].attach(this.huesos[n]) }
+    for (const h in p.mueve || {}) this.huesos[h]?.position.set(...p.mueve[h]) // piezas que en su dibujo van en otro sitio
     if (p.nitida) for (const o of mallas) { const t = o.material.map; if (t) { t.magFilter = t.minFilter = T.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true } }
     for (const i of p.encima || []) if (mallas[i]) { const o = mallas[i]; o.material.userData.encima = true; o.renderOrder = 2 } // la cara de Spiritomb va por delante de su niebla
     for (const h of p.encoge || []) this.huesos[h]?.scale.setScalar(0.0001)
@@ -109,6 +110,24 @@ export class Pokemon {
       const Q = o.geometry.attributes.position, I = o.geometry.attributes.skinIndex, W = o.geometry.attributes.skinWeight, L = []; if (o.geometry.userData.doblada || !I) continue; o.geometry.userData.doblada = true
       const V = new Float32Array(Q.count * 3), [hueso, de, baja, atras, junta] = p.dobla; let X = 0; for (let i = 0; i < Q.count; i++) { V.set([Q.getX(i), Q.getY(i), Q.getZ(i)], i * 3); let h = 0, w = -1; for (let q = 0; q < 4; q++) if (W.getComponent(i, q) > w) { w = W.getComponent(i, q); h = I.getComponent(i, q) } if (o.skeleton.bones[h].name === 'ec_' + hueso) { L.push(i); X = Math.max(X, Math.abs(V[i * 3])) } }
       for (const i of L) { const x = V[i * 3], k = (Math.abs(x) / X - de) / (1 - de); if (k > 0) { V[i * 3] = x * (1 - junta * k); V[i * 3 + 1] -= baja * X * k * k; V[i * 3 + 2] -= atras * X * k } } o.geometry.setAttribute('position', new T.BufferAttribute(V, 3))
+    }
+    if (p.recoge) { // recoge: [malla, x, y]: lo que sobresale a los lados por encima de esa altura se mete dentro
+      const [i, mx, my] = p.recoge, g = mallas[i]?.geometry, Q = g?.attributes.position; if (Q && !g.userData.recogida) { g.userData.recogida = true; const V = new Float32Array(Q.count * 3); for (let v = 0; v < Q.count; v++) V.set(Math.abs(Q.getX(v)) > mx && Q.getY(v) > my ? [0, my, 0] : [Q.getX(v), Q.getY(v), Q.getZ(v)], v * 3); g.setAttribute('position', new T.BufferAttribute(V, 3)) }
+    }
+    // Brazos sin huesos: sus puntos pasan de una línea (de) a otra (a). traza: [malla, lado, de, a, fondo]
+    for (const [i, lado, de, a, z] of p.traza || []) {
+      const g = mallas[i]?.geometry, Q = g?.attributes.position; if (!Q || g.userData['traza' + lado]) continue; g.userData['traza' + lado] = true
+      const n = Q.count, V = new Float32Array(n * 3), N = g.attributes.normal, U = new Float32Array(n * 3), norma = (L) => L.map((_, k) => { let x = 0, y = 0; for (const [u, w] of [[k - 1, k], [k, k + 1]]) if (L[u] && L[w]) { const l = Math.hypot(L[w][0] - L[u][0], L[w][1] - L[u][1]); x -= (L[w][1] - L[u][1]) / l; y += (L[w][0] - L[u][0]) / l } const l = Math.hypot(x, y); return [x / l, y / l] }), nd = norma(de), na = norma(a)
+      for (let v = 0; v < n; v++) {
+        const x = Q.getX(v) * lado, y = Q.getY(v); let X = x, Y = y, Z = Q.getZ(v), nx = N.getX(v) * lado, ny = N.getY(v), m = 9, k = 0, t = 0
+        if (x > de[0][0]) for (let s = 0; s < de.length - 1; s++) { const [ax, ay] = de[s], bx = de[s + 1][0] - ax, by = de[s + 1][1] - ay, u = ((x - ax) * bx + (y - ay) * by) / (bx * bx + by * by), w = lim(u, s ? 0 : -9, s < de.length - 2 ? 1 : 9), e = Math.hypot(x - ax - bx * w, y - ay - by * w); if (e < m) { m = e; k = s; t = w } }
+        if (m < 9 && (k || t > 0)) {
+          const en = (L) => [0, 1].map((e) => L[k][e] + (L[k + 1][e] - L[k][e]) * t), tt = lim(t, 0, 1), eje = (L) => { const r = [0, 1].map((e) => L[k][e] + (L[k + 1][e] - L[k][e]) * tt), l = Math.hypot(...r); return r.map((o) => o / l) }, p0 = en(de), p1 = en(a), e0 = eje(nd), e1 = eje(na), d = (x - p0[0]) * e0[0] + (y - p0[1]) * e0[1], c = e0[0] * e1[0] + e0[1] * e1[1], s = e0[0] * e1[1] - e0[1] * e1[0]
+          X = p1[0] + e1[0] * d; Y = p1[1] + e1[1] * d; [nx, ny] = [nx * c - ny * s, nx * s + ny * c]; if (z != null) Z += (z - Z) * lim(k + t, 0, 1) * 0.92
+        }
+        V.set([X * lado, Y, Z], v * 3); U.set([nx * lado, ny, N.getZ(v)], v * 3)
+      }
+      g.setAttribute('position', new T.BufferAttribute(V, 3)); g.setAttribute('normal', new T.BufferAttribute(U, 3))
     }
     if (p.shuriken) { // cuatro cuchillas de agua que giran sobre él
       const V = [], n = 4, P = (i) => { const a = (i / n) * Math.PI + (i % 2 ? 0.32 : 0), q = i % 2 ? 0.2 : 1; return [Math.cos(a) * q, 0, Math.sin(a) * q] }; for (const y of [0.09, -0.09]) for (let i = 0; i < n * 2; i++) V.push(0, y, 0, ...(y > 0 ? [...P(i + 1), ...P(i)] : [...P(i), ...P(i + 1)])); const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(V), 3)); g.computeVertexNormals()

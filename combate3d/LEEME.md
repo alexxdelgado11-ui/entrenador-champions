@@ -15,7 +15,7 @@
 | firmas.js | Los efectos grandes (chorros con cuerpo, ráfagas, rocas, meteoros, grietas, la ola) y el sello propio de algunos movimientos, por identificador: `lanza()` para los ataques y `apoyo()` para los de estado. Sirve para las dos vistas. |
 | objetos.js, efectos3d.glb | Los objetos originales de los ataques (espadas, meteoros, rocas, púas, troncos, conchas, el muñeco de Sustituto…), de Pokémon X/Y en The Models Resource. Qué ataque usa cuál: `TIROS`, `GOLPES` y `apoyo()`. Si no cargan, queda el efecto dibujado. Se generan con `scripts/combate3d/propios/efectos.mjs`. |
 | ball.js | La Poké Ball que se abre en dos y su rayo para recoger. |
-| posturas.js | Correcciones sin rehacer el modelo: posturas (`huesos`), piezas que sobran (`encoge`), cintas que ondean (`ondea`), bigotes rectos (`dobla`), color (`tono`, y `brillante` para las piezas lisas de los shinys), huesos mal enganchados (`cuelga`), fuego (`llama`) y el shuriken de Greninja-Mega. |
+| posturas.js | Correcciones sin rehacer el modelo: posturas (`huesos`), piezas que sobran (`encoge`, `recoge`), piezas que van en otro sitio (`mueve`: las mitades de Regidrago), brazos sin huesos que hay que doblar (`traza`: Aegislash), cintas que ondean (`ondea`), bigotes rectos (`dobla`), color (`tono`, y `brillante` para las piezas lisas de los shinys), huesos mal enganchados (`cuelga`), fuego (`llama`) y el shuriken de Greninja-Mega. |
 | musica.js, sonido/ | Un tema por momento (elegir, combate según la vista, último Pokémon en pie, ganar y perder) y sonidos grabados, todos CC0 (`sonido/LICENCIAS.md`), y gritos de Pokémon Showdown. También en 2D. Se preparan con `scripts/combate3d/sonido.mjs`. |
 | efectos.js | Partículas, rayos, marcas de golpe, picos y lo que deja cada tipo. Todo dibujado por código. |
 | movil.js | Campo «Campo Libre», para móvil y ordenador: seis lugares (`LUGARES`) pintados por código. movil.css es solo de la página de prueba. |
@@ -36,7 +36,7 @@
 
 Reglas:
 
-- **Tamaños**: salen siempre de la altura oficial (`enCampo` y `bulto` en escena3d.js; en el estadio, `m.medida`). **Suelo**: cada Pokémon mira su punto más bajo y sube si se hunde (`puntas`). Tras cambiar un modelo, una postura o los tamaños: `node scripts/combate3d/suelo.mjs vista=movil` y `vista=pc`, que dicen quién atraviesa el suelo y quién sale más grande de lo que toca.
+- **Tamaños**: salen siempre de la altura oficial (`enCampo` y `bulto` en escena3d.js; en el estadio, `m.medida`). **Suelo**: cada Pokémon mira su punto más bajo y sube si se hunde (`puntas`). Tras cambiar un modelo, una postura o los tamaños: `node scripts/combate3d/suelo.mjs vista=movil` y `vista=pc`, que dicen quién atraviesa el suelo, quién se queda en el aire y quién sale más grande de lo que toca. **Los modelos de 3DS tienen otros huesos**: sus posturas van en `POSTURAS_3DS`; mirar siempre los dos juegos de modelos al tocar una.
 - Palafin Heroico es la forma de Pokémon HOME, pintada con `video/pinta.mjs` (The Models Resource no tiene a Palafin).
 - **El combate se mueve aunque el aparato tenga las animaciones apagadas** (Windows: Accesibilidad › Efectos visuales). Lo decide «Ritmo del combate» (`RITMOS` en combates-ui.js); con ese ajuste solo se calman el temblor y el vuelo de cámara, hasta que se elija un ritmo a mano. Probar siempre también con `QUIETO=1 node combates/navegador-3d.mjs pc`.
 - El tiempo que se tarda en ver un turno se suma al reloj (`paraVer` en combates/motor.mjs). Si se cambia el ritmo, revisar esa cuenta.
