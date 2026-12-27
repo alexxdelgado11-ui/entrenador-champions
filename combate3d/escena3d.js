@@ -7,6 +7,7 @@ import { POSTURAS, POSTURAS_3DS, SERENOS, SERENOS_3DS, EN_EL_AIRE, BOCA, MODERA 
 import { Objetos } from './objetos.js'
 import { emblema } from './emblemas.js'
 import { crisalida } from './crisalida.js'
+import { Energia } from './energia.js'
 export const al = (a, b) => a + Math.random() * (b - a)
 export const lim = (v, a, b) => Math.max(a, Math.min(b, v))
 export const suave = (k) => k * k * (3 - 2 * k)
@@ -71,7 +72,7 @@ export class Pokemon {
     this.talla = this.talla0 = enCampo(this.f.alto || 1.5, m.medida)
     this.flota = this.post?.flota ?? this.f.flota ?? 0; this.alto = this.talla * (this.f.largo ? 0.6 : 1)
     this.masa = lim((this.f.alto || 1.5) / 1.5, 0.6, 2.2) // los grandes se mueven y rebotan más despacio
-    this.modera = m.moderan?.[this.mon] ?? MODERA[this.mon] ?? 1; this.boca = BOCA[this.mon] ?? 1; this.gesto = 'quieto'; this.rapidez = 9; this.corre = 0; this.fis = { x: 0, vx: 0, z: 0, vz: 0, s: 0, vs: 0 }; this.muelles = {}; this.vel = new T.Vector3(); this.donde = null; this.fase = al(0, 9); this.brillo = 0; this.tinte = new T.Color(1, 1, 1); this.mats = []; this.huesos = {}; this.actual = {}
+    this.modera = m.moderan?.[this.mon] ?? MODERA[this.mon] ?? 1; this.abreBoca = BOCA[this.mon] ?? 1; this.gesto = 'quieto'; this.rapidez = 9; this.corre = 0; this.fis = { x: 0, vx: 0, z: 0, vz: 0, s: 0, vs: 0 }; this.muelles = {}; this.vel = new T.Vector3(); this.donde = null; this.fase = al(0, 9); this.brillo = 0; this.tinte = new T.Color(1, 1, 1); this.mats = []; this.huesos = {}; this.actual = {}
     const p = m.puestos[pos]; this.casa = new T.Vector3(p[0], 0, p[1]); this.mira = p[2]
     this.grupo.position.copy(this.casa); this.grupo.rotation.y = this.mira
     // Sombra sencilla de contacto: la única que hay en calidad baja.
@@ -248,7 +249,7 @@ float mA=(1.-uMez)*smoothstep(.3,.6,pA.a)+.0001,mB=uMez*smoothstep(.3,.6,pB.a);f
     for (const b in this.huesos) {
       const a = (this.actual[b] ||= [0, 0, 0, 0, 0, 0]), o = g[b] || CERO, i = idle[b] || CERO, brazo = this.brazos?.includes(b), x = this.extra?.[b] || CERO, m = brazo ? this.muelles[b]?.map((v) => v * 0.3) : this.muelles[b], pata = q4 && /^(ante)?brazo|^muslo/.test(b), ala = alas && /brazo/.test(b), kx = pata ? 0.55 : ala ? 0.15 : q4 && b === 'torso' ? 0.6 : 1, kz = pata ? 0.2 : 1
       const O = [o[0] * kx, ala ? 0 : o[1], o[2] * kz], P = this.post?.huesos?.[b] || CERO, D = this.post?.ondea?.[b] /* cintas y bigotes: [eje, cuánto, desfase] */
-      const fz = b === 'mandibula' ? Math.min(this.modera, this.boca) : this.modera; if (fz < 1) { O[0] *= fz; O[1] *= fz; O[2] *= fz }
+      const fz = b === 'mandibula' ? Math.min(this.modera, this.abreBoca) : this.modera; if (fz < 1) { O[0] *= fz; O[1] *= fz; O[2] *= fz }
       for (let e = 0; e < 3; e++) { for (let j = 0; j < n; j++) { a[e + 3] += (w * w * (O[e] - a[e]) - 1.3 * w * a[e + 3]) * h; a[e] += a[e + 3] * h } }
       const tela = f2 && !brazo && b[0] === 'm' && b[1] < 'a', y = !propia && b[0] === 'm' && b[1] < 'a' ? 0.05 * Math.sin(vive * 1.9 + b.charCodeAt(1) * 1.7) * vivo * (brazo ? 0.6 : 1) : 0
       this.huesos[b].rotation.set(P[0] + x[0] + a[0] + i[0] * vivo + (m ? m[0] : 0) + y - (b === 'cabeza' && this.pos[0] === 'r' && this.f.num !== 303 ? (this.m.alzaCara || 0) * vivo : 0), P[1] + x[1] + a[1] + i[1] * vivo + (m ? m[1] : 0) + (tela ? y * 3 : 0), P[2] + x[2] + a[2] + i[2] * vivo + (m ? m[2] : 0) + y)
@@ -300,7 +301,7 @@ export class Mundo {
     this.matBorde = new T.MeshBasicMaterial({ color: oscuro ? '#120a24' : '#1d1530', side: T.BackSide })
     this.matBorde.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = position + normalize(normal) * .011;') }
     this.tiempo = { value: 0 }; this.emocion = { value: 0 }
-    this.chispas = new Chispas(this); this.efectos = new Efectos(this); this.firmas = new Firmas(this); this.objetos = new Objetos(this); this.eje = new T.Vector3(0, 1, 0); this.temblor = 0; this.polvo = 'Polvo' /* lo que levantan los pies: la vista lo cambia si el suelo es otro, por ejemplo 'Agua' */; this.ojo = new T.Vector3(0, 3, 9); this.blanco = new T.Vector3()
+    this.chispas = new Chispas(this); this.efectos = new Efectos(this); this.firmas = new Firmas(this); this.energia = new Energia(this); this.objetos = new Objetos(this); this.eje = new T.Vector3(0, 1, 0); this.temblor = 0; this.polvo = 'Polvo' /* lo que levantan los pies: la vista lo cambia si el suelo es otro, por ejemplo 'Agua' */; this.ojo = new T.Vector3(0, 3, 9); this.blanco = new T.Vector3()
     this.sol = new T.DirectionalLight('#fff', 2.5); this.cielo = new T.HemisphereLight('#fff', '#889', 1.7); this.escena.add(this.sol, this.sol.target, this.cielo)
     if (this.q.sombra) { const s = this.sol; s.castShadow = true; s.shadow.mapSize.set(this.q.sombra, this.q.sombra); Object.assign(s.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 40 }); s.shadow.radius = 1.6; s.shadow.bias = -0.0015; s.shadow.normalBias = 0.03 }
   }
@@ -361,17 +362,18 @@ export class Mundo {
     const L = pos[0], falta = this.entrenadores?.manda(L) || 0; if (falta) { const quien = this.entrenadores?.actor(L); this.plano(quien && !this.aRatos ? 'tira' : 'mirada', quien && !this.aRatos ? quien : a); await reloj.espera(falta) }
     this.plano('entra', a)
     const ball = new Ball(this), de = this.entrenadores?.mano(L) || a.casa.clone().multiplyScalar(1.9).add(new T.Vector3(0, 1.2, 0)), alto = Math.min(2.5, Math.max(1.15, a.alto * 0.7)), fin = a.casa.clone().add(new T.Vector3(0, alto, 0)), gira = Math.atan2(-a.casa.x * 0.2, L === 'p' ? -1 : 1); let ult = 0
-    this.suena?.('lanza')
-    await reloj.anima(620, (k) => { ball.g.position.lerpVectors(de, fin, k); ball.g.position.y += Math.sin(k * Math.PI) * 1.3; ball.g.rotation.set(k * 18.85, gira, 0); if (k - ult > 0.07 && !reloj.salta) { ult = k; this.chispas.una('Luz', ball.g.position, new T.Vector3(0, -0.2, 0), { ms: 380, tam: 0.2, crece: -0.6, alfa: 0.7 }) } })
+    this.suena?.('lanza'); if (!reloj.salta) this.energia.sigue(() => (ball.g.parent ? ball.g.position : null), 'Luz', 900, { ancho: 0.1, cola: 18, color: '#7fc8ff' })
+    await reloj.anima(620, (k) => { ball.g.position.lerpVectors(de, fin, k); ball.g.position.y += Math.sin(k * Math.PI) * 1.3; ball.g.rotation.set(k * 18.85, gira, 0); if (k - ult > 0.1 && !reloj.salta) { ult = k; this.chispas.una('Luz', ball.g.position, new T.Vector3(al(-0.5, 0.5), al(-0.6, 0.2), al(-0.5, 0.5)), { ms: 420, tam: 0.1, veta: 3 }) } })
     this.suena?.('abre'); await reloj.anima(170, (k) => { ball.g.rotation.set(0, gira, 0); ball.abre(suave(k)) })
-    if (!reloj.salta) { this.chispas.rocia('Luz', fin, { n: 24, fuerza: 1.5, tam: 0.34 }); this.columna(a, '#dff2ff', 760) }
+    // Se abre con un estallido de luz y la energía corre hacia el sitio donde se va a formar.
+    if (!reloj.salta) { this.energia.golpe(fin, 'Luz', 0.85, { color: '#8fd2ff', ms: 520, chispas: 16 }); this.columna(a, '#bfe4ff', 760); const c = a.centro(0.5), R = Math.max(0.9, a.talla * 0.75); for (let i = 0; i < 18 * this.q.partes; i++) reloj.espera(1 + i * 16).then(() => { if (reloj.salta) return; const t = i * 2.4, p = c.clone().add(new T.Vector3(Math.cos(t) * R * al(0.9, 1.5), al(-0.5, 0.9) * R, Math.sin(t) * R * al(0.9, 1.5))); this.chispas.una('Luz', p, c.clone().sub(p).multiplyScalar(2.8), { ms: 340, tam: 0.17, veta: 4 }) }) }
     const haz = rayo(this, '#9fd8ff'), pie = a.centro(0.35); a.tinte.set('#cfe8ff'); this.suena?.('sale', a.mon)
     // Se forma en el aire, cae con su peso y planta los pies: los grandes hacen temblar el suelo. Quien vuela baja planeando.
     const cae0 = a.flota ? 0.55 : Math.min(1.1, 0.35 + a.alto * 0.3); a.haz(a.flota ? 'alza' : 'salto1', 12); let pisado = false
     await reloj.anima(720, (k) => {
       const s = k < 0.55 ? sale2(k / 0.55) : 1, c = Math.max(0, (k - 0.3) / 0.4); a.cuerpo.scale.setScalar(Math.max(0.001, s)); a.brillo = 1.7 * Math.max(0, 1 - k * 1.3); haz.pon(fin, pie, Math.min(1, k * 4), 1 - k)
       a.cuerpo.position.y = a.flota ? cae0 * (1 - suave(k)) : cae0 * Math.max(0, 1 - c * c)
-      if (!a.flota && c >= 1 && !pisado) { pisado = true; a.haz('agacha', 20); a.bota(1.5); if (!reloj.salta) { this.chispas.rocia(this.polvo, a.casa, { n: 9, tam: 0.55 }); if (a.masa > 1.3) { this.temblor = Math.max(this.temblor, 0.07 * a.masa); this.onda(a.casa, '#fff4dc', 1.5 * a.masa, 420, true) } } }
+      if (!a.flota && c >= 1 && !pisado) { pisado = true; a.haz('agacha', 20); a.bota(1.5); if (!reloj.salta) { this.pisa(a, 1); if (a.masa > 1.3) this.temblor = Math.max(this.temblor, 0.07 * a.masa) } }
     }); a.cuerpo.position.y = 0; a.cuerpo.scale.setScalar(1)
     haz.quita(); const vuelve = ball.g.position.clone(); reloj.anima(420, (k) => { ball.abre(1 - suave(Math.min(1, k * 2.5))); ball.g.position.lerpVectors(vuelve, de, entra2(k)); ball.g.position.y += Math.sin(k * Math.PI) * 0.5 }).then(() => ball.quita())
     reloj.anima(760).then(() => { if (this.actores[pos] === a && a.gesto === 'alza') a.haz('quieto', 6) }); a.haz('alza', 10)
@@ -387,11 +389,11 @@ export class Mundo {
     const mano = () => this.entrenadores?.mano(L) || a.casa.clone().multiplyScalar(1.8).add(new T.Vector3(0, 1.3, 0)), c = a.centro(apagado ? 0.42 : 0.5), haz = rayo(this, '#ff2a35'), x0 = a.grupo.position.clone(); let u = 0
     this.suena?.('recoge'); a.tinte.set('#ff3038')
     await reloj.anima(apagado ? 170 : 240, (k) => { haz.pon(mano(), c, k) })
-    if (!reloj.salta) { this.onda(c, '#ff5a60', 1.8, 420); this.chispas.rocia('Rojo', c, { n: 12, tam: 0.3 }) }
+    if (!reloj.salta) this.energia.golpe(c, 'Rojo', 0.75, { ms: 380, chispas: 10 })
     await reloj.anima(420, (k) => { haz.pon(mano(), c, 1); a.brillo = Math.min(2.2, k * 3.2) })
     // Ya es solo luz: se encoge mientras corre por el rayo hacia la Ball.
-    await reloj.anima(520, (k) => { const h = mano(), q = entra2(k), p = c.clone().lerp(h, q); haz.pon(h, p, 1); a.cuerpo.scale.setScalar(Math.max(0.001, 1 - sale2(k) * 0.97)); a.grupo.position.set(x0.x + (h.x - x0.x) * q, x0.y + (h.y - 0.1 - x0.y) * q, x0.z + (h.z - x0.z) * q); if (k - u > 0.08 && !reloj.salta) { u = k; this.chispas.una('Rojo', p, new T.Vector3(al(-0.4, 0.4), al(0, 0.5), al(-0.4, 0.4)), { ms: 380, tam: 0.26 }) } })
-    haz.quita(); a.grupo.visible = false; a.oculto = true; if (!reloj.salta) { this.onda(mano(), '#ffffff', 0.7, 300); this.chispas.rocia('Luz', mano(), { n: 8, tam: 0.2, fuerza: 0.7 }) } this.suena?.('cierra'); await reloj.espera(apagado ? 520 : 300)
+    await reloj.anima(520, (k) => { const h = mano(), q = entra2(k), p = c.clone().lerp(h, q); haz.pon(h, p, 1); a.cuerpo.scale.setScalar(Math.max(0.001, 1 - sale2(k) * 0.97)); a.grupo.position.set(x0.x + (h.x - x0.x) * q, x0.y + (h.y - 0.1 - x0.y) * q, x0.z + (h.z - x0.z) * q); if (k - u > 0.08 && !reloj.salta) { u = k; for (let i = 0; i < 2; i++) this.chispas.una('Rojo', p.clone().add(new T.Vector3(al(-0.3, 0.3), al(-0.3, 0.3), al(-0.3, 0.3))), h.clone().sub(p).multiplyScalar(0.9), { ms: 380, tam: 0.17, veta: 4 }) } })
+    haz.quita(); a.grupo.visible = false; a.oculto = true; if (!reloj.salta) this.energia.golpe(mano(), 'Rojo', 0.4, { ms: 300, chispas: 7 }); this.suena?.('cierra'); await reloj.espera(apagado ? 520 : 300)
   }
   // La fuerza le sale de dentro: el cuerpo se enciende y sus chispas suben pegadas a él, con dos estelas que lo recorren de abajo arriba. Sin nada que lo rodee.
   async brota(a, tipo) {
@@ -399,11 +401,16 @@ export class Mundo {
     this.columna(a, col, 900, 0.62); a.tinte.set(col); for (let i = 0; i < 7; i++) this.reloj.espera(1 + i * 65).then(() => { if (this.reloj.salta || this.actores[a.pos] !== a) return; const an = i * 2.4 + 0.5, p = a.grupo.position, r = R * al(0.95, 1.25), h = a.alto + a.flota; E.cinta(tipo, new T.Vector3(p.x + Math.cos(an) * r, p.y + 0.04, p.z + Math.sin(an) * r), new T.Vector3(p.x + Math.cos(an) * r * 0.72, p.y + h * al(0.85, 1.2), p.z + Math.sin(an) * r * 0.72), { ms: 560, ancho: 0.075 * Math.min(1.5, Math.max(1, a.talla / 1.6)), sale: 0.6, alfa: 0.75, veta: true }) }) /* vetas de luz que suben pegadas al cuerpo: nada que lo rodee */
     await reloj.anima(900, (k) => { const j = Math.floor(k * 1.25 * N); while (u < j && u < N) { u++; const an = u * 2.4, r = R * al(0.55, 1.1), p = a.grupo.position; C.una(tipo, new T.Vector3(p.x + Math.cos(an) * r, p.y + al(0, 0.35) * h, p.z + Math.sin(an) * r), new T.Vector3(0, (h + 0.4) * al(1, 1.5), 0), { ms: 640, tam: al(0.2, 0.36) * lim(a.talla / 2, 0.8, 1.4), crece: -0.5, giro: 2 }) } a.brillo = 0.24 * Math.sin(Math.min(1, k * 1.15) * Math.PI) }); a.brillo = 0
   }
+  // El polvo sale a ras de suelo hacia fuera, como lo levanta algo que cae con peso.
+  pisa(a, f = 1) {
+    const { T } = this, n = Math.max(5, Math.round(12 * this.q.partes * f)), r = Math.max(0.4, (a.ancho || a.talla) * 0.35)
+    for (let i = 0; i < n; i++) { const t = (i / n) * 6.283 + al(0, 0.4), d = new T.Vector3(Math.cos(t), 0, Math.sin(t)); this.chispas.una(this.polvo, a.casa.clone().addScaledVector(d, r).setY(0.26), d.multiplyScalar(al(1.4, 2.4) * f).setY(al(0.2, 0.55)), { ms: al(520, 820), tam: al(0.4, 0.66), crece: 1.2, alfa: 0.5 }) }
+  }
   // Haz de luz que baja del cielo sobre alguien.
   columna(a, color, ms = 800, ancho = 1) {
     const { T } = this, r = Math.max(0.55, (a.ancho || a.talla) * 0.55) * ancho * 1.5, g = new T.PlaneGeometry(r * 2, 9); g.translate(0, 4.5, 0)
     const mat = new T.MeshBasicMaterial({ color, map: (this.tex.columna ||= this.lienzo(128, 256, (q) => { // se apaga por los lados, por arriba y al llegar al suelo: ningún borde
-      const l = q.createLinearGradient(0, 0, 128, 0); for (const [k, x] of [[0, '00'], [0.22, '1c'], [0.4, '8c'], [0.5, 'd8'], [0.6, '8c'], [0.78, '1c'], [1, '00']]) l.addColorStop(k, '#ffffff' + x); q.fillStyle = l; q.fillRect(0, 0, 128, 256); for (const [x, w] of [[38, 3], [52, 2], [71, 4], [86, 2]]) { q.fillStyle = '#ffffff40'; q.fillRect(x, 0, w, 256) }
+      const l = q.createLinearGradient(0, 0, 128, 0); for (const [k, x] of [[0, '00'], [0.25, '10'], [0.4, '50'], [0.5, '9c'], [0.6, '50'], [0.75, '10'], [1, '00']]) l.addColorStop(k, '#ffffff' + x); q.fillStyle = l; q.fillRect(0, 0, 128, 256)
       q.globalCompositeOperation = 'destination-in'; const v = q.createLinearGradient(0, 0, 0, 256); v.addColorStop(0, '#fff0'); v.addColorStop(0.6, '#ffff'); v.addColorStop(0.93, '#ffff'); v.addColorStop(1, '#fff0'); q.fillStyle = v; q.fillRect(0, 0, 128, 256) })), transparent: true, depthWrite: false, side: T.DoubleSide, blending: this.oscuro ? T.AdditiveBlending : 1, fog: false }), o = new T.Mesh(g, mat)
     o.position.set(a.grupo.position.x, 0, a.grupo.position.z); o.renderOrder = 3; return this.efectos.pon(o, ms, (k) => { const s = k < 0.2 ? sale2(k / 0.2) : 1 - suave((k - 0.2) / 0.8) * 0.85; o.scale.set(s, 1, 1); o.rotation.y = Math.atan2(this.camara.position.x - o.position.x, this.camara.position.z - o.position.z); mat.opacity = (this.oscuro ? 0.5 : 0.7) * (1 - k * k) })
   }
@@ -513,7 +520,7 @@ export class Mundo {
   async recibe(x, tipo, contacto, fuerza = 1, critico = false) {
     const { reloj } = this, col = (TIPOS[tipo] || TIPOS.Normal)[0], p = x.centro(0.55), g = this.golpeado && reloj.ahora - this.golpeado.t < 900 ? this.golpeado : null, lejos = (0.6 * fuerza) / Math.sqrt(x.masa)
     if (!reloj.salta) {
-      this.chispas.rocia(tipo, p, { n: 14 * fuerza, fuerza: 1.25, tam: 0.34, ms: 700 }); this.chispas.rocia('Luz', p, { n: 5, tam: 0.4, ms: 260 }); this.onda(x.grupo.position, col, 2.3, 420, true); this.impacto?.(p, col, x, contacto)
+      this.chispas.rocia(tipo, p, { n: 14 * fuerza, fuerza: 1.35, tam: 0.3, ms: 700 }); if (!g?.marca) this.energia.golpe(p, tipo, lim(x.talla / 2, 0.75, 1.3) * (0.7 + 0.35 * fuerza) * (this.particula ? 0.85 : 1)); if (!x.flota) this.pisa(x, 0.7); this.impacto?.(p, col, x, contacto)
       if (g?.marca) this.efectos.marca(g.marca, p, col, lim(x.talla / 2, 0.75, 1.2) * (0.75 + 0.35 * fuerza)); this.efectos.huella(tipo, x, fuerza)
     }
     x.haz('dolor', 22); x.tinte.set('#ffffff'); this.temblor = Math.max(this.temblor, (contacto ? 0.13 : 0.09) * fuerza); this.emocion.value = 1; let polvo = 0

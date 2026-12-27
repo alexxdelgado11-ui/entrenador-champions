@@ -15,12 +15,8 @@ export class Ball {
   abre(k) { this.tapa.rotation.x = -1.75 * k; this.luz.material.opacity = k }
   quita() { this.m.escena.remove(this.g); this.g.traverse((o) => { o.geometry?.dispose(); o.material?.dispose() }) }
 }
-// Rayo de recogida (rojo) o de salida (blanco): un núcleo claro y un halo, de la Ball al Pokémon. pon(k) = lo que se ha extendido.
+// Rayo de recogida (rojo) o de salida (azul): energía que corre de la Ball al Pokémon. pon(k) = lo que se ha extendido.
 export function rayo(m, color) {
-  const { T } = m, fino = m.oscuro ? 1 : 0.6, g = new T.Group(), capas = [[0.035, '#ffffff', 0.95], [0.1, color, 0.55], [0.22, color, 0.2]].map(([r, c, a]) => { const geo = new T.CylinderGeometry(r * 2.4, r, 1, 12, 1, true); geo.translate(0, 0.5, 0); geo.rotateX(Math.PI / 2); const o = new T.Mesh(geo, new T.MeshBasicMaterial({ color: c, transparent: true, opacity: a, depthWrite: false, blending: m.oscuro ? T.AdditiveBlending : 1 /* de día, sumar luz lo dejaría blanco */, side: T.DoubleSide, fog: false })); o.userData.a = a; g.add(o); return o })
-  g.renderOrder = 4; m.escena.add(g)
-  return {
-    pon(de, a, k, alfa = 1) { g.position.copy(de); g.lookAt(a); const l = de.distanceTo(a) * Math.max(0.001, k), t = m.tiempo.value; for (const [i, o] of capas.entries()) { const w = 1 + 0.18 * Math.sin(t * 38 + i * 2); o.scale.set(w * fino, w * fino, l); o.material.opacity = o.userData.a * alfa } },
-    quita() { m.escena.remove(g); capas.forEach((o) => (o.geometry.dispose(), o.material.dispose())) },
-  }
+  const h = m.energia.haz('Luz', { color, ancho: 0.17 })
+  return h
 }

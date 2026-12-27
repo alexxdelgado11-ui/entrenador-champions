@@ -12,12 +12,15 @@ export class Firmas {
   v(x, y, z) { return new this.m.T.Vector3(x, y, z) }
   luego(ms, fn) { const r = this.m.reloj; r.espera(Math.max(1, ms)).then(() => r.salta || fn()) }
 
-  // Tira de cara a la cámara. sitio(k, t, x, p) coloca el punto x (0 a 1) en p y devuelve [medio ancho, u de la textura].
+  // Malla vacía para una tira de N puntos.
+  malla(mat, N) {
+    const { T } = this.m, g = new T.BufferGeometry(), P = new Float32Array(N * 6), U = new Float32Array(N * 4), I = []; for (let i = 0; i < N; i++) { U.set([i / (N - 1), 0, i / (N - 1), 1], i * 4); if (i) { const q = i * 2; I.push(q - 2, q - 1, q, q, q - 1, q + 1) } }
+    g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('uv', new T.BufferAttribute(U, 2)); g.setIndex(I); const o = new T.Mesh(g, mat); o.frustumCulled = false; o.renderOrder = 3; return o
+  }
+  // Tira de cara a la cámara. map: una textura o un material de energia.js. sitio(k, t, x, p) coloca el punto x (0 a 1) en p y devuelve [medio ancho, u de la textura].
   tira(map, { N = 24, ms = 700, alfa = 1, luz = 0.9, color = '#fff', apaga = 0.7 }, sitio) {
-    const { T, camara } = this.m, g = new T.BufferGeometry(), P = new Float32Array(N * 6), U = new Float32Array(N * 4), I = []; for (let i = 1; i < N; i++) { const q = i * 2; I.push(q - 2, q - 1, q, q, q - 1, q + 1) }
-    g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('uv', new T.BufferAttribute(U, 2)); g.setIndex(I)
-    const mat = new T.MeshBasicMaterial({ map, color, transparent: true, depthWrite: false, side: T.DoubleSide, fog: false }); if (luz) this.E.luz(mat, luz)
-    const o = new T.Mesh(g, mat), pts = [...Array(N)].map(() => new T.Vector3()), an = new Array(N), tan = new T.Vector3(), p = new T.Vector3(), s = new T.Vector3(); o.frustumCulled = false; o.renderOrder = 3
+    const { T, camara } = this.m, mat = map.isMaterial ? map : new T.MeshBasicMaterial({ map, color, transparent: true, depthWrite: false, side: T.DoubleSide, fog: false }); if (luz && !map.isMaterial) this.E.luz(mat, luz)
+    const o = this.malla(mat, N), g = o.geometry, P = g.attributes.position.array, U = g.attributes.uv.array, pts = [...Array(N)].map(() => new T.Vector3()), an = new Array(N), tan = new T.Vector3(), p = new T.Vector3(), s = new T.Vector3()
     return this.E.pon(o, ms, (k, t = 0) => {
       for (let i = 0; i < N; i++) an[i] = sitio(k, t, i / (N - 1), pts[i])
       for (let i = 0; i < N; i++) {
@@ -27,23 +30,15 @@ export class Firmas {
       g.attributes.position.needsUpdate = g.attributes.uv.needsUpdate = true; mat.opacity = alfa * (k > apaga ? 1 - (k - apaga) / (1 - apaga) : 1)
     })
   }
-  // Materia que corre: el borde ondula y se repite sin costura.
-  flujo(tipo) {
-    const [c1, c2] = this.col(tipo), osc = tipo === 'Fantasma' || tipo === 'Siniestro', t = this.E.dibuja('flujo' + tipo, 256, 64, (g) => {
-      for (let x = 0; x < 256; x += 2) {
-        const u = (x / 256) * TAU, r = 21 + 5 * Math.sin(u * 2) + 3.500 * Math.sin(u * 5 + 1) + 2 * Math.sin(u * 11 + 2), y = 32 + 3 * Math.sin(u * 3 + 0.6), q = g.createLinearGradient(0, y - r, 0, y + r), n = 0.42 + 0.05 * Math.sin(u * 7)
-        for (const [k, c] of [[0, c1 + '00'], [0.16, c1 + 'cc'], [0.3, c1], [n, c2], [0.5, osc ? '#1c0c30' : '#ffffff'], [1 - n, c2], [0.7, c1], [0.84, c1 + 'cc'], [1, c1 + '00']]) q.addColorStop(k, c)
-        g.fillStyle = q; g.fillRect(x, 0, 2, 64)
-      }
-    }); t.wrapS = this.m.T.RepeatWrapping; return t
-  }
+  // Materia que corre: la mueve la propia tira (u), así que aquí no hace falta velocidad.
+  flujo(tipo, op) { return this.m.energia.mat('corre', tipo, { rompe: 1.1, largo: 1.5, ...op }) }
   // Trazo de viento: varias líneas finas que se afilan por las puntas.
   brisa() { return this.E.dibuja('brisa', 256, 64, (g) => { for (const [y, h, a] of [[32, 9, 'cc'], [18, 4, '88'], [47, 5, '99'], [8, 2, '66'], [57, 2, '66']]) { const q = g.createLinearGradient(0, 0, 256, 0); for (const [k, c] of [[0, '#fff0'], [0.35, '#ffffff' + a], [0.75, '#ffffff' + a], [1, '#fff0']]) q.addColorStop(k, c); g.fillStyle = q; g.beginPath(); g.ellipse(128, y, 126, h / 2 + 1, 0, 0, 7); g.fill() } }) }
 
   // Llamas, agua, veneno, barro…: sale fino de la boca y se abre hasta cubrir al otro.
   chorro(tipo, de, a, { ms = 900, ancho = 0.75, sale = 0.32, n = 24 } = {}) {
     const eje = a.clone().sub(de), arr = tipo === 'Fuego' ? 0.35 : tipo === 'Agua' ? -0.1 : 0
-    for (const [f, e, al1, fase] of [[1, 1, 0.9, 0], [0.43, 1.5, 0.82, 1.7]]) this.tira(this.flujo(tipo), { ms, alfa: al1, luz: fase ? 0.48 : 0, apaga: 0.8 }, (k, t, x, p) => {
+    for (const [f, e, al1, fase] of [[1.15, 1, 0.88, 0], [0.55, 1.5, 0.9, 1.7]]) this.tira(this.flujo(tipo, { rompe: fase ? 0.8 : 1.35, brillo: fase ? 1.1 : 0.85 }), { ms, alfa: al1, luz: fase ? 0.48 : 0, apaga: 0.8 }, (k, t, x, p) => {
       const fin = Math.min(1, k / sale), ini = k > 0.7 ? ((k - 0.7) / 0.3) * 0.75 : 0, y = ini + (fin - ini) * x; p.copy(de).addScaledVector(eje, y); p.y += Math.sin(y * 8 - t * 0.018 + fase) * 0.12 * y + arr * y * y * 0.6; p.x += Math.cos(y * 7 - t * 0.015 + fase) * 0.06 * y
       return [ancho * f * (0.18 + 0.82 * y + 0.07 * Math.sin(y * 19 - t * 0.024)) * Math.min(1, (1 - x) * 5 + 0.35), y * 1.8 - t * 0.0042 * e]
     })

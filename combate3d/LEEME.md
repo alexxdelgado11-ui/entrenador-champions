@@ -21,6 +21,7 @@
 | plantas.js | Patas, cuerpos y colas bien puestos, uno por modelo (`PLANTAS`) y aparte los de 3DS (`PLANTAS_3DS`, que tienen otro esqueleto). Las patas se quedan quietas y respira el cuerpo. Lo junta posturas.js. |
 | musica.js, sonido/ | Un tema por momento (elegir, combate según la vista, último Pokémon en pie, ganar y perder) y sonidos grabados, todos CC0 (`sonido/LICENCIAS.md`), y gritos de Pokémon Showdown. También en 2D. Se preparan con `scripts/combate3d/sonido.mjs`. |
 | efectos.js | Partículas, rayos, marcas de golpe, picos y lo que deja cada tipo. Todo dibujado por código. |
+| energia.js | La materia y la luz de los efectos, calculadas en la gráfica: chorros y rayos (`corre`), esferas (`esfera`), golpes (`estalla`), tajos (`tajo`), la estela y el rayo de la Ball (`sigue`, `haz`) y el dibujo de cada partícula (`grano`). |
 | movil.js | Campo «Campo Libre», para móvil y ordenador: seis lugares (`LUGARES`) pintados por código. movil.css es solo de la página de prueba. |
 | ../combates-menu.css, ../combates-portadas/ | La pantalla de entrada de Combates: contra quién, modo, equipo y Jugar. Las portadas son dibujos propios, sin texto. |
 | ../combates-mandos.css | El aspecto de los mandos y avisos de Combates (vida, ataques, cambio, texto del turno y avisos), el mismo en 2D y en los dos campos 3D. puente.css solo los coloca y tumbado.css los encoge con el móvil en horizontal. |
@@ -47,6 +48,8 @@ Reglas:
 - **Online público dormido**: buscar rival, puntos, Top 100 y jugadores en línea siguen en el código, pero no se ven ni se pueden pedir mientras `COMBATES_PUBLICO` sea `false` (combates-config.js). Se juega contra la máquina o con un amigo, por código o por enlace (`#combates?sala=CÓDIGO`).
 - **Editor de equipos**: Combates no tiene editor propio. `abreEd` y `cierraEd` (app.js) mudan el apartado Equipos (`#eq`) a esta pestaña mientras se edita.
 - **Música al salir**: fuera del combate se llama a `silencio()` (combates-ui.js), que corta todo sin fundido. Entre dos temas, el de antes se calla del todo antes de que entre el nuevo.
+- **Efectos sin contorno**: nada de gotas, llamas o estrellas con borde, que parecen pegatinas. Las chispas (`VETAS`) se estiran hacia donde van. En el coliseo la energía brilla menos por sí sola, porque el resplandor ya la agranda: si sale blanca, bajar `uX` en energia.js, no el color.
+- **Al añadir un dato a un Pokémon** (clase `Pokemon` de escena3d.js), que no se llame como una de sus funciones: `this.boca` tapó a `boca()` y todos los ataques de boca, rayo y sonido fallaban. Después, pasar los 520 movimientos.
 - **Sin aros**: nada de círculos blancos, amarillos o rojos alrededor de un Pokémon, ni al elegirlo ni en los efectos (lo pidió Alex). Para señalar: `senala` en puente.js (se ilumina, con flecha y etiqueta). Para subir, bajar o curar: `senal` en escena3d.js.
 - **Cuerpo en los ataques a distancia**: `CUERPO` en ataques.js, un impulso y una descarga por estilo.
 - Palafin Heroico es la forma de Pokémon HOME, pintada con `video/pinta.mjs` (The Models Resource no tiene a Palafin).

@@ -1,5 +1,6 @@
 // Efectos de los ataques: partículas por tipo, cintas (rayos, relámpagos, látigos), marcas de golpe, picos que salen del suelo y lo que cada tipo deja al dar.
-// Todo se dibuja aquí con código: no descarga ninguna imagen.
+// Todo se dibuja aquí con código: no descarga ninguna imagen. La materia y la luz (chorros, esferas, estallidos, tajos) están en energia.js.
+import { grano, VETAS } from './energia.js'
 const al = (a, b) => a + Math.random() * (b - a)
 
 // ---- Efectos por tipo: [borde, cuerpo, núcleo], dibujo y movimiento ----
@@ -22,24 +23,22 @@ export class Chispas {
   constructor(m) { this.m = m; this.vivas = []; this.libres = []; this.tex = {} }
   textura(tipo) {
     if (this.tex[tipo]) return this.tex[tipo]
-    if (this.m.particula) return (this.tex[tipo] = this.m.particula(tipo, TIPOS[tipo] || TIPOS.Normal, FORMAS))
-    const [a, b, forma] = TIPOS[tipo] || TIPOS.Normal, c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }); c.width = c.height = 64
-    if (FORMAS[forma]) {
-      const p = new Path2D(FORMAS[forma]); g.scale(2.5, 2.5); g.translate(0.8, 0.8); g.fillStyle = a; g.strokeStyle = a; g.lineWidth = 1.6; g.lineJoin = 'round'; g.stroke(p); g.fill(p)
-      if (forma === 'roca') { g.fillStyle = b; g.fill(new Path2D('M6.5 6.500 13 3.800l5.400 4-4 4.700-6 .500z')) } else { g.translate(12, forma === 'llama' || forma === 'gota' ? 14 : 12); g.scale(0.58, 0.58); g.translate(-12, -12); g.fillStyle = b; g.fill(p) }
-    } else if (forma === 'burbuja') { g.fillStyle = b + '88'; g.strokeStyle = a; g.lineWidth = 6; g.beginPath(); g.arc(32, 32, 25, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.arc(23, 22, 6, 0, 7); g.fill() }
-    else { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, forma === 'mota' ? '#fff' : b); r.addColorStop(0.35, forma === 'mota' ? b : a + 'aa'); r.addColorStop(1, a + '00'); g.fillStyle = r; g.fillRect(0, 0, 64, 64) }
-    const t = new this.m.T.CanvasTexture(c); t.colorSpace = this.m.T.SRGBColorSpace
-    return (this.tex[tipo] = t)
+    return (this.tex[tipo] = grano(this.m, tipo, TIPOS[tipo] || TIPOS.Normal, FORMAS))
   }
   // Una pieza con velocidad (unidades por segundo), peso y vida en ms.
-  una(tipo, p, v, { ms = 600, tam = 0.25, peso = 0, giro = 0, crece = 0, brilla = false, alfa = 1 } = {}) {
+  una(tipo, p, v, { ms = 600, tam = 0.25, peso = 0, giro = 0, crece = 0, brilla = false, alfa = 1, veta /* cuánto se estira al ir deprisa */ } = {}) {
     const { T } = this.m; if (this.vivas.length > 150 * this.m.q.partes) return
-    if (this.m.particula) brilla = !['roca', 'hoja', 'humo', 'pluma'].includes((TIPOS[tipo] || TIPOS.Normal)[2])
+    const forma = (TIPOS[tipo] || TIPOS.Normal)[2]; veta ??= VETAS.has(forma) ? 2.6 : 0; if (veta && !VETAS.has(forma) && !['mota', 'llama'].includes(forma)) veta = 0
+    if (this.m.particula) brilla = !['roca', 'hoja', 'humo', 'pluma', 'garra'].includes(forma)
     const s = this.libres.pop() || new T.Sprite(new T.SpriteMaterial({ transparent: true, depthWrite: false }))
-    s.material.map = this.textura(tipo); s.material.blending = brilla ? T.AdditiveBlending : 1; s.material.rotation = al(0, giro ? 6.3 : 0); s.material.opacity = alfa; s.material.color.set('#fff'); if (this.m.particula && brilla) s.material.color.multiplyScalar(1.8); s.material.needsUpdate = true
+    s.material.map = this.textura(tipo); s.material.blending = brilla ? T.AdditiveBlending : 1; s.material.rotation = veta ? 0 : al(0, giro ? 6.3 : 0); s.material.opacity = alfa; s.material.color.set('#fff'); if (this.m.particula && brilla) s.material.color.multiplyScalar(1.15); s.material.needsUpdate = true
     s.position.copy(p); s.scale.setScalar(tam); this.m.escena.add(s)
-    this.vivas.push({ s, v: v.clone(), t: 0, ms, tam, peso, giro, crece, alfa })
+    const x = { s, v: v.clone(), t: 0, ms, tam, peso, giro: veta ? 0 : giro, crece, alfa, veta }; if (veta) this.estira(x, tam); this.vivas.push(x)
+  }
+  // Las chispas dejan trazo: se tumban hacia donde van y se alargan con la velocidad.
+  estira(x, e) {
+    const { camara } = this.m, A = (this.pA ||= new this.m.T.Vector3()), B = (this.pB ||= new this.m.T.Vector3()); A.copy(x.s.position).project(camara); B.copy(x.s.position).addScaledVector(x.v, 0.03).project(camara)
+    const dx = (B.x - A.x) * camara.aspect, dy = B.y - A.y, l = Math.hypot(dx, dy); if (l > 1e-5) x.s.material.rotation = Math.atan2(dy, dx); const f = Math.min(x.veta, 1 + x.v.length() * 0.3 * Math.min(1, l * 40)); x.s.scale.set(e * f, e / Math.sqrt(f), 1)
   }
   // Reparto alrededor de un punto según el tipo.
   rocia(tipo, c, { n = 14, radio = 1, fuerza = 1, tam = 0.26, ms = 620 } = {}) {
@@ -61,7 +60,7 @@ export class Chispas {
       const x = this.vivas[i]; x.t += dt; const k = x.t / x.ms
       if (k >= 1) { this.m.escena.remove(x.s); this.libres.push(x.s); this.vivas.splice(i, 1); continue }
       x.v.y -= x.peso * d; x.s.position.addScaledVector(x.v, d); if (x.peso && x.s.position.y < 0.06) { x.s.position.y = 0.06; x.v.set(x.v.x * 0.5, -x.v.y * 0.3, x.v.z * 0.5) }
-      x.s.material.rotation += x.giro * d; x.s.scale.setScalar(x.tam * (1 + x.crece * k)); x.s.material.opacity = x.alfa * (k < 0.6 ? 1 : 1 - (k - 0.6) / 0.4)
+      if (x.veta) { x.v.multiplyScalar(Math.exp(-d * 1.4)); this.estira(x, x.tam * (1 + x.crece * k) * (1 - 0.55 * k * k)) } else { x.s.material.rotation += x.giro * d; x.s.scale.setScalar(x.tam * (1 + x.crece * k)) } x.s.material.opacity = x.alfa * (k < 0.6 ? 1 : 1 - (k - 0.6) / 0.4)
     }
   }
   limpia() { this.vivas.forEach((x) => { this.m.escena.remove(x.s); this.libres.push(x.s) }); this.vivas = [] }
@@ -86,12 +85,18 @@ export class Efectos {
     const { T } = this.m, N = camino === 'ronda' || camino === 'espiral' ? 48 : 20, [c1, c2] = TIPOS[tipo] || TIPOS.Normal, g = new T.BufferGeometry(), P = new Float32Array(N * 6), U = new Float32Array(N * 4), I = []
     for (let i = 0; i < N; i++) { U.set([i / (N - 1), 0, i / (N - 1), 1], i * 4); if (i) { const q = i * 2; I.push(q - 2, q - 1, q, q, q - 1, q + 1) } }
     g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('uv', new T.BufferAttribute(U, 2)); g.setIndex(I)
-    const mapa = this.dibuja('cinta' + tipo, 4, 64, (q) => { const r = q.createLinearGradient(0, 0, 0, 64); for (const [k, c] of [[0, c1 + '00'], [0.22, c1 + 'aa'], [0.4, c2], [0.5, OSCUROS.has(tipo) ? '#1c0c30' : '#fff'], [0.6, c2], [0.78, c1 + 'aa'], [1, c1 + '00']]) r.addColorStop(k, c); q.fillStyle = r; q.fillRect(0, 0, 4, 64) })
-    const mat = new T.MeshBasicMaterial({ map: mapa, transparent: true, depthWrite: false, side: T.DoubleSide, fog: false }); if (!OSCUROS.has(tipo)) this.luz(mat, 0.85)
+    const zig = camino === 'zigzag', mat = this.m.energia.mat('corre', tipo, zig ? { rompe: 0.3, largo: 3, corre: 6 } : { rompe: veta ? 0.35 : 0.95, largo: Math.max(1.2, de.distanceTo(a) * 0.55), corre: camino === 'recta' ? 3.4 : 1.8 })
+    // Un rayo gordo lleva alrededor su luz, y un relámpago, sus ramas.
+    if (this.m.q.partes > 0.5 && !this.rama) {
+      this.rama = true
+      if (camino === 'recta' && ancho > 0.3) { const l = this.cinta(tipo, de, a, { ms, ancho: ancho * 2.1, sale, alfa: (this.m.particula ? 0.16 : 0.34) * alfa }); l.renderOrder = 2 }
+      if (zig && ancho > 0.12) for (let i = 0; i < 3; i++) { const x = al(0.2, 0.75), o = de.clone().lerp(a, x), l = de.distanceTo(a) * al(0.14, 0.26); this.cinta(tipo, o, o.clone().lerp(a, 0.25).add(new T.Vector3(al(-l, l), al(-l, l), al(-l, l) * 0.5)), { ms: ms * al(0.35, 0.7), ancho: ancho * 0.45, camino, sale: 0.12, amplio: amplio * 0.45, alfa: 0.85 * alfa }) }
+      this.rama = false
+    }
     const eje = a.clone().sub(de), u = new T.Vector3(-eje.z, 0, eje.x).normalize(), v = new T.Vector3().crossVectors(eje, u).normalize(), p = new T.Vector3(), s = new T.Vector3(), tan = new T.Vector3(), pts = [...Array(N)].map(() => new T.Vector3()), ruido = pts.map(() => [0, 0]); let ultimo = -99
     const o = new T.Mesh(g, mat); o.frustumCulled = false; o.renderOrder = 3
     return this.pon(o, ms, (k, t = 0) => {
-      if (camino === 'zigzag' && t - ultimo > 45) { ultimo = t; ruido.forEach((r, i) => { const q = Math.sin((i / (N - 1)) * Math.PI) ** 0.5; r[0] = al(-amplio, amplio) * q; r[1] = al(-amplio, amplio) * q }) }
+      if (zig && t - ultimo > 55) { ultimo = t; const G = [0, 1].map(() => Array.from({ length: 6 }, () => al(-1, 1))); ruido.forEach((r, i) => { const y = i / (N - 1), q = Math.sin(y * Math.PI) ** 0.5, j = Math.min(4, Math.floor(y * 5)), z = y * 5 - j; for (const c of [0, 1]) r[c] = amplio * q * (0.72 * (G[c][j] * (1 - z) + G[c][j + 1] * z) + al(-0.42, 0.42)) }) } /* quiebros grandes y pequeños, no un temblor parejo */
       const largo = Math.min(1, k / sale), cola = veta ? Math.max(0, (k - 0.22) / 0.78) ** 1.3 * 0.96 : 0
       pts.forEach((q, i) => {
         const x = cola + (i / (N - 1)) * (largo - cola); q.copy(de).addScaledVector(eje, x)
@@ -111,34 +116,17 @@ export class Efectos {
   marca(que, p, color, tam = 1) {
     const { T, camara } = this.m, c = p.clone().add(camara.position.clone().sub(p).normalize().multiplyScalar(0.6)), une = (n, fn) => this.dibuja(n, 256, 256, (g) => { g.fillStyle = g.strokeStyle = '#fff'; fn(g) })
     const pinta = (map, e, ms, fn, col = color, x = 1.15) => { const s = new T.Sprite(new T.SpriteMaterial({ map, color: col, transparent: true, depthWrite: false, depthTest: false, fog: false })); this.luz(s.material, x); s.position.copy(c); s.renderOrder = 5; this.pon(s, ms, (k) => { s.scale.setScalar(e * tam); s.material.opacity = 1 - Math.max(0, (k - 0.45) / 0.55); fn?.(s, k) }, true); return s }
-    // Destellos radiales finos. Comparten textura entre impactos y se apagan antes de la marca.
-    if (this.m.q.partes > 0.4 && !this.m.quieto) {
-      const rayos = une('radiales', (g) => {
-        g.translate(128, 128)
-        const d = g.createRadialGradient(0, 0, 24, 0, 0, 126)
-        d.addColorStop(0, '#fff0'); d.addColorStop(0.4, '#ffff'); d.addColorStop(1, '#fff0')
-        g.fillStyle = d
-        for (let i = 0; i < 13; i++) {
-          g.rotate(2.4); g.beginPath(); g.moveTo(20, 0); g.lineTo(72, 2 + i % 3); g.lineTo(126 - i % 4 * 10, 0); g.fill()
-        }
-      })
-      pinta(rayos, 3.4, 225, (s, k) => { s.scale.multiplyScalar(0.55 + k); s.material.rotation = k * 0.12 }, color, 0.6)
-    }
-    const zarpa = (g, x, w) => { g.beginPath(); g.moveTo(x + 70, 12); g.quadraticCurveTo(x + 40 + w, 130, x - 40, 246); g.quadraticCurveTo(x + 18, 130, x + 70, 12); g.fill() }
-    const pop = (s, k) => s.scale.multiplyScalar(0.55 + 0.45 * Math.min(1, k * 5))
-    if (que === 'garra') { const t = une('garra', (g) => [48, 112, 176].forEach((x) => zarpa(g, x, 26))); pinta(t, 2.5, 380, pop); pinta(t, 1.7, 200, pop, '#ffffff', 0.5) }
-    else if (que === 'tajo') { const t = une('arco', (g) => { g.beginPath(); g.moveTo(6, 176); g.quadraticCurveTo(120, 24, 250, 90); g.quadraticCurveTo(128, 74, 6, 176); g.fill() }); pinta(t, 3.2, 380, pop); pinta(t, 2.3, 200, pop, '#ffffff', 0.5) }
+    const En = this.m.energia, tajo = (tipo2, e, giro, ms, dx = 0, dy = 0, espera = 0) => { const q = c.clone().add(new T.Vector3(dx, dy, 0).applyQuaternion(camara.quaternion)); this.m.firmas.luego(espera, () => En.lamina('tajo', tipo2, ms, (k, t, u) => { u.uK.value = k; return [q, e * tam, giro] }, { encima: true, orden: 6, color })) }
+    if (que === 'garra') { for (const i of [-1, 0, 1]) tajo('Normal', 2.7 - Math.abs(i) * 0.35, -0.95, 400, i * 0.34 * tam, i * 0.26 * tam, 1 + (i + 1) * 35) }
+    else if (que === 'tajo') { tajo('Normal', 3.3, -0.45, 420); tajo('Normal', 2.5, 0.75, 340, 0, 0, 70) }
     else if (que === 'diente') { const t = une('diente', (g) => { // dos colmillos curvos y los pequeños entre medias, sobre una encía en arco
       g.beginPath(); g.moveTo(14, 92); g.quadraticCurveTo(128, 8, 242, 92); g.quadraticCurveTo(128, 46, 14, 92); g.fill(); for (const [x, w, h] of [[38, 30, 70], [80, 40, 150], [128, 26, 74], [176, 40, 150], [218, 30, 70]]) { const y = 84 - 34 * (1 - ((x - 128) / 114) ** 2); g.beginPath(); g.moveTo(x - w / 2, y); g.quadraticCurveTo(x - w * 0.3, y + h * 0.6, x + (x < 128 ? 1 : x > 128 ? -1 : 0) * w * 0.2, y + h); g.quadraticCurveTo(x + w * 0.4, y + h * 0.5, x + w / 2, y); g.fill() } }); for (const y of [1, -1]) pinta(t, 1.7, 420, (s, k) => { const j = 1 - Math.min(1, k * 4) ** 2; s.position.copy(c); s.position.y += y * (0.32 + j * 0.75) * tam; s.scale.y *= y }) }
-    else { // puño o choque: estallido de puntas
-      const n = que === 'puno' ? 9 : 14, t = une('choque' + n, (g) => { g.translate(128, 128); g.beginPath(); for (let i = 0; i < n * 2; i++) { const a = (i / n) * Math.PI, r = i % 2 ? (n === 9 ? 52 : 74) : 122 - (i % 4) * 14; g.lineTo(Math.cos(a) * r, Math.sin(a) * r) } g.fill(); g.globalCompositeOperation = 'destination-in'; const d = g.createRadialGradient(0, 0, 0, 0, 0, 126); d.addColorStop(0, '#ffff'); d.addColorStop(0.45, '#fffc'); d.addColorStop(1, '#fff3'); g.fillStyle = d; g.fillRect(-128, -128, 256, 256) }) /* estallido lleno que se apaga hacia fuera: sin hueco no parece un aro */
-      const giro = al(0, 6), x = this.m.particula ? 0.62 : 1 /* en los planos cercanos taparía a los dos */; pinta(t, 2 * x, 340, (s, k) => { pop(s, k); s.material.rotation = giro }); pinta(t, 1.2 * x, 190, (s, k) => { pop(s, k); s.material.rotation = giro + 0.3 }, '#ffffff', 0.7)
-    }
+    else En.golpe(p, 'Normal', (que === 'puno' ? 0.95 : 1.2) * tam * (this.m.particula ? 0.8 : 1) /* en los planos cercanos taparía a los dos */, { color, chispas: que === 'puno' ? 8 : 12 })
   }
   // Un tajo que sale volando hacia el rival.
   filo(tipo, de, a, ms) {
-    const map = this.dibuja('arco', 256, 256, (g) => { g.fillStyle = '#fff'; g.beginPath(); g.moveTo(6, 176); g.quadraticCurveTo(120, 24, 250, 90); g.quadraticCurveTo(128, 74, 6, 176); g.fill() }), s = new this.m.T.Sprite(new this.m.T.SpriteMaterial({ map, color: (TIPOS[tipo] || TIPOS.Normal)[1], transparent: true, depthWrite: false, fog: false, rotation: al(-0.6, 0.6) })); this.luz(s.material)
-    this.pon(s, ms, (k) => { s.position.lerpVectors(de, a, k); s.scale.setScalar(1.1 + k * 0.7); if (Math.random() < 0.4) this.m.chispas.una(tipo, s.position, new this.m.T.Vector3(0, 0.3, 0), { ms: 300, tam: 0.2 }) }, true)
+    const g = al(-0.7, 0.7), E = this.m.energia
+    E.lamina('tajo', tipo, ms + 60, (k, t, u) => { u.uK.value = 0.3 + 0.12 * k; if (Math.random() < 0.5 * this.m.q.partes) this.m.chispas.una(tipo, de.clone().lerp(a, k), new this.m.T.Vector3(al(-0.6, 0.6), 0.4, al(-0.6, 0.6)), { ms: 300, tam: 0.18 }); return [de.clone().lerp(a, k), 1.5 + k * 0.9, g] })
   }
   // Picos que salen del suelo: piedra, hielo, raíces…
   brotan(tipo, p, { n = 6, r = 0.6, alto = 1, ms = 900 } = {}) {
@@ -148,13 +136,8 @@ export class Efectos {
   }
   // Bola de energía que se carga y luego viaja. sitio() devuelve dónde está en cada momento.
   orbe(tipo, ms, tam, sitio) {
-    const { T } = this.m, [c1, c2] = TIPOS[tipo] || TIPOS.Normal, osc = OSCUROS.has(tipo), map = this.dibuja('orbe' + tipo, 128, 128, (g) => { const r = g.createRadialGradient(64, 64, 2, 64, 64, 62); for (const [k, c] of osc ? [[0, '#0d0518'], [0.42, '#241040'], [0.58, c1], [0.72, c2 + 'cc'], [1, c1 + '00']] : [[0, '#fff'], [0.3, c2], [0.55, c1], [0.72, c1 + '88'], [1, c1 + '00']]) r.addColorStop(k, c); g.fillStyle = r; g.fillRect(0, 0, 128, 128)
-      g.strokeStyle = c2 + 'ba'; g.lineWidth = 2
-      for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(64, 64, 37 + i * 5, i * 2, i * 2 + 1.3); g.stroke() }
-      g.fillStyle = '#ffffffbe'; g.beginPath(); g.ellipse(49, 44, 9, 4, -0.56, 0, 7); g.fill()
-    })
-    const gorda = tam > 2.4, s = new T.Sprite(new T.SpriteMaterial({ map, transparent: true, depthWrite: false, depthTest: !gorda /* si no, el suelo la corta en línea recta */, fog: false })); if (!osc) this.luz(s.material, 0.9); s.renderOrder = 4
-    this.pon(s, ms, (k, t = 0) => { const [p, e = 1] = sitio(k); s.position.copy(p); s.scale.setScalar(tam * e * (1 + 0.08 * Math.sin(t * 0.05))); if (gorda) s.material.opacity = 0.9 * (1 - k ** 3); if (Math.random() < 0.5 * this.m.q.partes + 0.15) this.m.chispas.una(tipo, p.clone(), new T.Vector3(al(-0.5, 0.5), al(-0.3, 0.6), al(-0.5, 0.5)), { ms: 380, tam: tam * 0.3, giro: 3 }) }, true)
+    const { T } = this.m, gorda = tam > 2.4
+    this.m.energia.lamina('esfera', tipo, ms, (k, t) => { const [p, e = 1] = sitio(k); if (Math.random() < 0.5 * this.m.q.partes + 0.15) this.m.chispas.una(tipo, p.clone(), new T.Vector3(al(-0.7, 0.7), al(-0.4, 0.7), al(-0.7, 0.7)), { ms: 380, tam: Math.min(0.5, tam * 0.24), giro: 3 }); return [p, tam * e * 1.35 * (1 + 0.05 * Math.sin(t * 0.05)), 0, gorda ? 0.92 * (1 - k ** 3) : Math.min(1, (1 - k) * 9)] }, { encima: gorda /* si no, el suelo la corta en línea recta */ })
   }
   // Aro que viaja (sonido y pulsos) o que se cierra sobre alguien (mente).
   aro(tipo, de, a, { r0 = 0.3, r1 = 1.2, ms = 420, grueso = 1, alfa = 0.6 } = {}) {
@@ -177,23 +160,23 @@ export class Efectos {
     const llueve = (n, cada, fn) => { for (let i = 0; i < Math.max(2, n * m.q.partes); i++) reloj.espera(1 + i * cada).then(() => reloj.salta || fn(i)) }
     switch (tipo) {
       case 'Fuego': llueve(12, 45, () => C.una('Fuego', cerca(0.7), arriba(al(1.2, 2.2)), { ms: 520, tam: 0.62 * t, crece: -0.7 })); llueve(4, 110, () => C.una('Polvo', x.centro(0.9), arriba(1), { ms: 900, tam: 0.6, crece: 1.2, alfa: 0.35 })); break
-      case 'Agua': for (let i = 0, n = 18 * m.q.partes; i < n; i++) { const a = (i / n) * 6.283; C.una('Agua', pie.clone().add(new T.Vector3(Math.cos(a) * 0.4, 0.15, Math.sin(a) * 0.4)), new T.Vector3(Math.cos(a) * 2, al(3.4, 5), Math.sin(a) * 2), { ms: 900, tam: 0.3, peso: 10 }) } m.onda(pie, '#d3f1ff', 2.6, 620, true); break
+      case 'Agua': for (let i = 0, n = 18 * m.q.partes; i < n; i++) { const a = (i / n) * 6.283; C.una('Agua', pie.clone().add(new T.Vector3(Math.cos(a) * 0.4, 0.15, Math.sin(a) * 0.4)), new T.Vector3(Math.cos(a) * 2, al(3.4, 5), Math.sin(a) * 2), { ms: 900, tam: 0.24, peso: 10 }) } break
       case 'Eléctrico': llueve(6, 80, () => this.cinta('Eléctrico', cerca(0.9), cerca(0.9), { ms: 150, ancho: 0.09, camino: 'zigzag', sale: 0.01, amplio: 0.3 })); break
       case 'Planta': C.rocia('Planta', c, { n: 14 * f, fuerza: 0.6, tam: 0.3, ms: 1200, radio: 1.4 }); break
       case 'Hielo': this.brotan('Hielo', pie, { n: 7, r: 0.55 * t, alto: 0.75 * t, ms: 800 }); llueve(6, 40, () => C.una('Hielo', cerca(), arriba(-0.4), { ms: 900, tam: 0.18, giro: 2 })); break
-      case 'Lucha': this.aro('Lucha', c, c, { r0: 0.3, r1: 2.2 * t, ms: 300 }); C.rocia('Lucha', c, { n: 8, fuerza: 1.8, tam: 0.3, ms: 380 }); break
+      case 'Lucha': this.m.energia.golpe(c, 'Lucha', 1.1 * t, { ms: 340, chispas: 14 }); break
       case 'Veneno': llueve(9, 60, () => C.una('Veneno', cerca(0.8), arriba(al(0.4, 1)), { ms: 1100, tam: al(0.18, 0.42), crece: 0.4 })); break
       case 'Tierra': for (let i = 0; i < 9 * m.q.partes; i++) C.una('Tierra', pie.clone().setY(0.15), new T.Vector3(al(-2, 2), al(2, 4.5), al(-2, 2)), { ms: 900, tam: al(0.16, 0.34), peso: 11, giro: 6 }); C.rocia('Polvo', pie, { n: 8, tam: 0.8, ms: 800 }); break
       case 'Volador': m.firmas.embudo('Volador', pie, x.alto * 1.1, 0.8 * t, { ms: 520, n: 2, ancho: 0.14 }); llueve(5, 60, () => C.una('Volador', cerca(), new T.Vector3(al(-0.8, 0.8), 0.5, al(-0.8, 0.8)), { ms: 1200, tam: 0.26, giro: 2, peso: 0.7 })); break
-      case 'Psíquico': llueve(3, 110, () => this.aro('Psíquico', c, c, { r0: 2 * t, r1: 0.15, ms: 380 })); break
+      case 'Psíquico': this.orbe('Psíquico', 460, 1.9 * t, (k) => [c, 1.1 - 0.95 * k * k]); llueve(12, 26, (i) => { const a = i * 2.4, p = c.clone().add(new T.Vector3(Math.cos(a) * 1.5 * t, al(-0.8, 0.9) * t, Math.sin(a) * 1.2 * t)); C.una('Psíquico', p, c.clone().sub(p).multiplyScalar(2.6), { ms: 360, tam: 0.24, veta: 3 }) }); break
       case 'Bicho': llueve(12, 30, (i) => C.una('Bicho', cerca(0.9), new T.Vector3(Math.cos(i * 2.4) * 2, al(-1, 1.6), Math.sin(i * 2.4) * 2), { ms: 420, tam: 0.18, giro: 8 })); break
       case 'Roca': for (let i = 0; i < 9 * m.q.partes; i++) C.una('Roca', cerca(0.6), new T.Vector3(al(-2.4, 2.4), al(1.5, 4), al(-2.4, 2.4)), { ms: 1100, tam: al(0.2, 0.46), peso: 13, giro: 7 }); break
-      case 'Fantasma': llueve(8, 70, () => C.una('Fantasma', cerca(0.6), arriba(al(0.5, 1.1)), { ms: 1000, tam: 0.75, crece: 0.7, alfa: 0.75 })); this.aro('Fantasma', c, c, { r0: 1.8 * t, r1: 0.2, ms: 460 }); break
-      case 'Dragón': m.firmas.embudo('Dragón', pie, x.alto * 1.2, 0.7 * t, { ms: 640, n: 2, vueltas: 1.2, ancho: 0.24 }); llueve(7, 50, () => C.una('Dragón', cerca(0.7), arriba(al(1, 2)), { ms: 560, tam: 0.5 * t, crece: -0.6 })); break
+      case 'Fantasma': llueve(8, 70, () => C.una('Fantasma', cerca(0.6), arriba(al(0.5, 1.1)), { ms: 1000, tam: 0.85, crece: 0.7, alfa: 0.7 })); break
+      case 'Dragón': for (let i = 0; i < 4; i++) { const a = i * 1.7 + 0.4, q = pie.clone().add(new T.Vector3(Math.cos(a) * 0.55 * t, 0.1, Math.sin(a) * 0.55 * t)); m.firmas.luego(1 + i * 55, () => this.cinta('Dragón', q, q.clone().add(new T.Vector3(al(-0.3, 0.3), x.alto * al(0.9, 1.4), 0)), { ms: 520, ancho: 0.16, sale: 0.5, veta: true })) } llueve(7, 50, () => C.una('Dragón', cerca(0.7), arriba(al(1, 2)), { ms: 560, tam: 0.5 * t, crece: -0.6 })); break
       case 'Siniestro': this.marca('tajo', c, '#8a4aa0', 1.1); llueve(6, 60, () => C.una('Fantasma', cerca(0.6), arriba(0.5), { ms: 700, tam: 0.6, crece: 0.6, alfa: 0.55 })); break
       case 'Acero': for (let i = 0; i < 14 * m.q.partes; i++) C.una('Acero', c.clone(), new T.Vector3(al(-3.4, 3.4), al(0.5, 4), al(-3.4, 3.4)), { ms: 620, tam: 0.24, peso: 9, giro: 9 }); break
       case 'Hada': llueve(12, 55, () => C.una('Hada', cerca(0.9), arriba(al(0.3, 0.8)), { ms: 1000, tam: al(0.14, 0.4), giro: 2, crece: -0.6 })); break
-      default: C.rocia('Normal', c, { n: 6, fuerza: 1.5, tam: 0.3, ms: 420 })
+      default: C.rocia('Normal', c, { n: 8, fuerza: 1.7, tam: 0.24, ms: 420 })
     }
   }
 }

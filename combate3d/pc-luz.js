@@ -104,9 +104,8 @@ export function golpes(T, m, colorSuelo) {
   const luces = [], pon = (map, p, col, e, ms, giro = 0, x = 1) => { const s = new T.Sprite(new T.SpriteMaterial({ map, blending: T.AdditiveBlending, transparent: true, depthWrite: false, depthTest: false, rotation: giro })); s.material.color.set(col).multiplyScalar(x); s.position.copy(p); m.escena.add(s); luces.push({ s, e, ms, t: 0, c: s.material.color.clone() }) }
   m.impacto = (p, col, x, contacto) => {
     const n = m.camara.position.clone().sub(p).normalize().multiplyScalar(0.5), c = p.clone().add(n)
-    pon(suave, c, col, 3.1, 360, 0, 0.42); pon(suave, c, '#ffffff', 0.8, 120, 0, 0.8) // un destello corto: el golpe y los dos cuerpos se tienen que ver
-    for (let i = 0; i < 16; i++) vivos.push({ i: turno++ % N, p: new T.Vector3(x.grupo.position.x + al(-0.4, 0.4), 0.1, x.grupo.position.z + al(-0.4, 0.4)), v: new T.Vector3(al(-2.6, 2.6), al(2, 5.5), al(-2.6, 2.6)), g: al(0, 6), e: al(0.3, 0.95), t: 0 })
-    m.chispas.rocia('Polvo', x.grupo.position.clone(), { n: 4, tam: 0.6 })
+    pon(suave, c, col, 3.1, 360, 0, 0.32) // un destello corto: el golpe y los dos cuerpos se tienen que ver
+    for (let i = 0; i < (contacto ? 9 : 5); i++) vivos.push({ i: turno++ % N, p: new T.Vector3(x.grupo.position.x + al(-0.4, 0.4), 0.1, x.grupo.position.z + al(-0.4, 0.4)), v: new T.Vector3(al(-2.6, 2.6), al(2, 5.5), al(-2.6, 2.6)), g: al(0, 6), e: al(0.25, 0.7), t: 0 })
   }
   m.adornos.push((dt) => {
     const d = dt / 1000
