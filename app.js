@@ -3294,7 +3294,35 @@ function comprobarCiclo(){
  return true
 }
 async function ini(prev){try{const r=await fetch('juego/datos.json',{cache:'no-cache'});if(!r.ok)throw 0;D=await r.json()}catch{document.body.dataset.tab='x';$('#s-inicio').classList.add('on');$('#in').innerHTML='<div class="box vacio"><h2>No se ha podido cargar la página</h2><p>Puede ser tu conexión. Prueba otra vez.</p><button class="go" id="z-r">Reintentar</button></div>';$('#z-r').onclick=()=>location.reload();return}
- Caja.inicia({ls,P,limpio,prohibido,reg:()=>M.reg});Object.values(D.items).forEach(i=>{if(i.s&&i.e===i.n)i.e=i.n==='Staraptite'?'Staraptorita':i.n.replace(/ite\b/,'ita')});D.mons.forEach(m=>P[m.n]=m);datosWeb();const guardados=ls.g('teams',[]);
+ Caja.inicia({ls,P,limpio,prohibido,reg:()=>M.reg});Object.values(D.items).forEach(i=>{if(i.s&&i.e===i.n)i.e=i.n==='Staraptite'?'Staraptorita':i.n.replace(/ite\b/,'ita')});D.mons.forEach(m=>P[m.n]=m);datosWeb();
+ if(!window.claude?.use && !EN_LECTOR) {
+   try {
+     const {iniciar}=await import('./cuenta/inicio.mjs');
+     // Convierte las cajas antiguas con el lector original antes de aislar la cuenta.
+     const antigua=!ls.crudo('miCaja')&&Object.keys(localStorage).some(k=>/^ec-creador-.+-(caja|setsCaja)$/.test(k));
+     if(antigua)Caja.datos();
+     const conectada=await iniciar({
+       ls, anteriores:()=>equiposAnteriores, prueba:false,
+       proveedor:async()=>(await import('./cuenta/supabase.mjs')).acceso(),
+       ocupado:()=>!arrancada||!!document.querySelector('dialog[open]')||
+         document.activeElement?.matches('input,textarea,select,[contenteditable=true]')||!!U.pens,
+       actualizar(){
+         const todos=ls.g('teams',[]);
+         equiposAnteriores=todos.filter(t=>(t.reg||'M-D')!==M.reg||!t.mons.every(x=>permitido(x)));
+         teams=todos.filter(t=>!equiposAnteriores.includes(t)).map(valida);
+         if(!teams.some(t=>t.id===U.team))U.team=teams[0]?.id||null;
+         Object.assign(Caja.datos(),ls.g('miCaja',{v:1,reg:M.reg,h:[],c:{}}));
+         if(U.tab==='equipo')equipo();
+         if(U.tab==='copiar')ir('copiar',1);
+       }
+     })
+     if(conectada){
+       U.team=ls.g('team',null);
+       if(antigua)Object.assign(Caja.datos(),ls.g('miCaja',{v:1,reg:M.reg,h:[],c:{}}));
+     }
+   }catch{aviso='La cuenta no está disponible. Se guarda solo en este dispositivo.'}
+ }
+ const guardados=ls.g('teams',[]);
  equiposAnteriores=guardados.filter(t=>(t.reg||'M-D')!==M.reg||!t.mons.every(x=>permitido(x)));
  teams=guardados.filter(t=>!equiposAnteriores.includes(t)).map(valida);Partidas.inicia({D,P,limpio,ls});ls.s('vis',(+ls.g('vis',0)||0)+1);
  if(!comprobarCiclo())return;
