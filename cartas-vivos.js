@@ -51,30 +51,27 @@ o=vec4(c,1.);}`;
  }
 
  // ---------- el movimiento: un solo reloj para todas las cartas que haya a la vista ----------
- const L=new Map;let raf=0,mirada=null;
- // En la cuadrícula solo se mueve una carta: la que se toca o, si no, la más cercana al centro de la pantalla
- const mira=c=>{mirada=c};
+ const L=new Map;let raf=0;
  // Con las animaciones del sistema desactivadas todo se queda quieto, salvo que se pida moverlo desde las cartas
  let pedido=false;const sistemaQuieto=()=>matchMedia('(prefers-reduced-motion:reduce)').matches,quieto=()=>!pedido&&sistemaQuieto();
  function vuelta(ms){
-  raf=0;let visto=false,uno=null,cerca=1e9;const abiertas=document.querySelectorAll('dialog[open]'),encima=abiertas[abiertas.length-1],vistas=[];
+  raf=0;let visto=false;const abiertas=document.querySelectorAll('dialog[open]'),encima=abiertas[abiertas.length-1],vistas=[];
   for(const [c,o] of L){
    if(!c.isConnected){L.delete(c);continue}
    // Debajo de una ventana, fuera de la pantalla o en otra pestaña no se gasta
    if(document.hidden||encima&&!encima.contains(c))continue;const r=c.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight||!r.width)continue;visto=true;vistas.push([c,o]);
-   if(o.uno){const d=c===mirada?-1:Math.hypot((r.left+r.right)/2-innerWidth/2,(r.top+r.bottom)/2-innerHeight/2);if(d<cerca){cerca=d;uno=c}}
   }
   for(const [c,o] of vistas){
-   if(o.uno&&c!==uno||ms-o.antes<o.cada)continue;
+   if(ms-o.antes<o.cada)continue;
    // El tiempo de cada una solo corre mientras se mueve: al volver a ella sigue donde estaba
    o.t+=Math.min(.1,(ms-o.antes)/1000);o.antes=ms;const ya=performance.now();try{o.fn(o.t)}catch(e){console.error(e);L.delete(c)}
-   // Si dibujar cuesta en este aparato, se dibuja menos a menudo: nunca más de un tercio del tiempo
-   o.coste=o.coste*.8+(performance.now()-ya)*.2;o.cada=Math.min(160,Math.max(o.base,o.coste*3))
+   // Si dibujar cuesta en este aparato, se dibuja menos a menudo: entre todas las que se ven, nunca más de un tercio del tiempo
+   o.coste=o.coste*.8+(performance.now()-ya)*.2;o.cada=Math.min(160,Math.max(o.base,o.coste*3*vistas.length))
   }
   if(!L.size)return;
   // Si no se ve ninguna, se mira de vez en cuando en lugar de 60 veces por segundo
   if(visto)raf=requestAnimationFrame(vuelta);else{raf=-1;setTimeout(()=>{raf=requestAnimationFrame(vuelta)},400)}
  }
- function mueve(c,fn,fps=30,uno=false){if(!fn||quieto()){L.delete(c);return}L.set(c,{fn,uno,t:L.get(c)?.t||0,cada:1000/fps-4,base:1000/fps-4,coste:0,antes:performance.now()});raf||=requestAnimationFrame(vuelta)}
- return {MODOS,pinta,mueve,mira,quieto,sistemaQuieto,pide:v=>{pedido=!!v},instante:c=>L.get(c)?.t||0,hay:()=>!!monta(),esVivo:f=>Object.hasOwn(MODOS,f)}
+ function mueve(c,fn,fps=30){if(!fn||quieto()){L.delete(c);return}L.set(c,{fn,t:L.get(c)?.t||0,cada:1000/fps-4,base:1000/fps-4,coste:0,antes:performance.now()});raf||=requestAnimationFrame(vuelta)}
+ return {MODOS,pinta,mueve,quieto,sistemaQuieto,pide:v=>{pedido=!!v},instante:c=>L.get(c)?.t||0,hay:()=>!!monta(),esVivo:f=>Object.hasOwn(MODOS,f)}
 })();

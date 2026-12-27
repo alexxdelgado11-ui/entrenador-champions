@@ -62,7 +62,7 @@ const CartasFondos=(()=>{
  const FONDOS={
   ...Object.fromEntries(Object.entries(CartasVivos.MODOS).map(([k,[n]])=>[k,[n,(g,C,H,r,p)=>{const s=r()*40;if(!CartasVivos.pinta(g,k,C,H,puntos(g),s,segundo))FONDOS.suave[1](g,C,H,r,p)}]])),
   rayos:['Rayos',(g,C,H,r,p)=>{
-   grado(g,C,H);const cx=312,cy=H*.55,R=Math.hypot(W,H),o=r()*.3+segundo*.045;g.fillStyle=p==='noche'?C[1]:C[3];g.globalAlpha=p==='noche'?.34:.22;
+   grado(g,C,H);const cx=312,cy=H*.55,R=Math.hypot(W,H),o=r()*.3+segundo*.13;g.fillStyle=p==='noche'?C[1]:C[3];g.globalAlpha=p==='noche'?.34:.22;
    for(let i=0;i<18;i++){const t=i*Math.PI/9+o,d=i%2?.055:.09;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(t-d)*R,cy+Math.sin(t-d)*R);g.lineTo(cx+Math.cos(t+d)*R,cy+Math.sin(t+d)*R);g.fill()}g.globalAlpha=1}],
   facetas:['Brillante',(g,C,H,r)=>{
    grado(g,C,H);const K=['#ff9ad5','#ffe08a','#a6ffcb','#8ad7ff','#c9a3ff','#ffffff'],l=120;g.globalCompositeOperation='overlay';

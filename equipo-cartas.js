@@ -16,6 +16,8 @@ const EquipoCartas=(()=>{
  const equipada=x=>!(x.sc||'').includes('i')&&K.mega(x.s,x.i);
  // Sin la piedra puesta nunca sale la mega, tampoco si el set venía publicado así
  const visible=(x,activa)=>{const e=equipada(x),f=K.forma(x);return e&&!activa||!e&&f.st?K.P[x.s]:f};
+ // Las megas puestas se recuerdan aparte: la página se repinta a menudo y no deben volver solas a su forma normal
+ const megas=new Set,deMega=(t,x)=>t.id+'|'+x.s+'|'+x.i,sigueMega=(t,x)=>!!equipada(x)&&megas.has(deMega(t,x)),apuntaMega=(t,x,on)=>megas[on?'add':'delete'](deMega(t,x));
  // «gira» es la parte de la carta que da la vuelta
  function enlazaMega(z,x,activa,gira,cambia){
   const mega=equipada(x);
@@ -142,6 +144,9 @@ const EquipoCartas=(()=>{
  // El equipo entero en una sola imagen, dos por fila
  async function poster(c,t,oculto){
   const FI=Math.ceil(t.mons.length/2),AT=oculto?372:480,CW=1500,CH=212+FI*(AT+26)+66,L=await Promise.all([letras(),...t.mons.map(async x=>({x,d:datos(x,oculto),ti:await tipos(K.forma(x),x.m.filter(k=>K.D.moves[k])),im:await foto(casa(K.forma(x),x.shiny)),ob:x.i&&!(x.sc||'').includes('i')?await foto(K.fotosObj(x.i)):null}))]);L.shift();
+  // «capa»: todo menos los fondos que se mueven, que quedan transparentes
+  const sitio=i=>[40+i%2*723,190+(i>>1)*(AT+26)],A=oculto?AT:352,marcoF=(g,X,Y)=>{caja(g,X,Y,697,AT,30);g.clip();g.beginPath();g.moveTo(X,Y);g.lineTo(X+322,Y);g.lineTo(X+266,Y+A);g.lineTo(X,Y+A);g.clip()};
+  const dibuja=(c,capa)=>{
   const g=lienzo(c,CW,CH,1),l=g.createLinearGradient(0,0,CW,CH);l.addColorStop(0,'#6133de');l.addColorStop(.4,'#2c1466');l.addColorStop(1,'#100a23');g.fillStyle=l;g.fillRect(0,0,CW,CH);
   g.fillStyle='rgba(255,255,255,.045)';for(let i=0;i<16;i++){const q=i*Math.PI/8;g.beginPath();g.moveTo(1180,90);g.lineTo(1180+Math.cos(q-.08)*2400,90+Math.sin(q-.08)*2400);g.lineTo(1180+Math.cos(q+.08)*2400,90+Math.sin(q+.08)*2400);g.fill()}
   pon(g,'ENTRENADOR CHAMPIONS',40,66,26,800,{f:TIT,peso:800,c:'#c1fa58'});pon(g,t.name,40,148,68,oculto||!t.codigo?1230:980,{f:TIT,peso:800,min:.4});
@@ -149,8 +154,8 @@ const EquipoCartas=(()=>{
   // El ID enseña los puntos dentro del juego: si se ocultan, tampoco sale
   if(t.codigo&&!oculto)pon(g,'ID '+t.codigo,CW-40,146,38,400,{al:'right',peso:800});
   L.forEach(({x,d,im,ob},i)=>{
-   const est=estilo(t,x),X=40+i%2*723,Y=190+(i>>1)*(AT+26),w=697,A=oculto?AT:352,m=d.m;g.save();caja(g,X,Y,w,AT,30);g.fillStyle='#150c2e';g.fill();g.clip();
-   g.save();g.beginPath();g.moveTo(X,Y);g.lineTo(X+322,Y);g.lineTo(X+266,Y+A);g.lineTo(X,Y+A);g.clip();fondo(g,m,est,im,X,Y,322,A);
+   const est=estilo(t,x),[X,Y]=sitio(i),w=697,m=d.m;g.save();caja(g,X,Y,w,AT,30);g.fillStyle='#150c2e';g.fill();g.clip();
+   g.save();g.beginPath();g.moveTo(X,Y);g.lineTo(X+322,Y);g.lineTo(X+266,Y+A);g.lineTo(X,Y+A);g.clip();if(capa&&F.seMueve(est.f)){g.globalCompositeOperation='destination-out';g.fillRect(X,Y,322,A);g.globalCompositeOperation='source-over'}else fondo(g,m,est,im,X,Y,322,A);
    const s=g.createLinearGradient(0,Y+A-130,0,Y+A);s.addColorStop(0,'rgba(16,6,40,0)');s.addColorStop(1,'rgba(16,6,40,.85)');mono(g,im,m,X+22,Y+66,238,A-134);g.fillStyle=s;g.fillRect(X,Y+A-130,322,130);g.restore();
    m.t.forEach((t,j)=>icono(g,t,X+16+j*50,Y+16,42));pon(g,d.nombre,X+18,Y+A-20,32,238,{f:TIT,peso:800,min:.45});
    if(ob)objeto(g,ob,X+336,Y+16,42);pon(g,d.objeto,X+(ob?390:338),Y+48,27,w-(ob?406:354),{peso:700,c:'#c1fa58'});
@@ -159,18 +164,47 @@ const EquipoCartas=(()=>{
    g.restore();caja(g,X,Y,w,AT,30);g.strokeStyle=F.marco(g,est.m,suyos(m,est),X,Y,w,AT);g.lineWidth=6;g.stroke()
   });
   pon(g,'entrenadorchampions.com',CW/2,CH-28,24,1200,{al:'center',c:'#cdbdf2',peso:600})
+  };
+  dibuja(c);const vivas=L.map((o,i)=>({...o,i,est:estilo(t,o.x)})).filter(o=>F.seMueve(o.est.f));if(!vivas.length)return null;
+  const capa=document.createElement('canvas');dibuja(capa,true);const g=c.getContext('2d');
+  return T=>{for(const {d,im,i,est} of vivas){const [X,Y]=sitio(i);g.save();marcoF(g,X,Y);fondo(g,d.m,est,im,X,Y,322,A,T);g.restore()}g.drawImage(capa,0,0)}
  }
  const blob=c=>new Promise((ok,mal)=>c.toBlob(b=>b?ok(b):mal(Error('PNG')),'image/png'));
  const archivo=async(c,n)=>new File([await blob(c)],n,{type:'image/png'});
  const puedeCompartir=()=>{try{return !!navigator.canShare?.({files:[new File([''],'a.png',{type:'image/png'})]})}catch{return false}};
  const limpiaN=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'champions';
  const botones=()=>`${puedeCompartir()?'<button data-saca="comparte">Compartir</button>':''}<button data-saca="baja" class="v">Descargar</button>`;
- function enlazaSaca(z,c,nombre){
-  const baja=f=>{const a=document.createElement('a'),u=URL.createObjectURL(f);a.href=u;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),6e4)};
-  K.$$('[data-saca]',z).forEach(b=>b.onclick=async()=>{try{const f=await archivo(await c(),limpiaN(nombre())+'.png');if(b.dataset.saca==='baja')return baja(f);
-   try{await navigator.share({files:[f]})}catch(e){if(e.name!=='AbortError')baja(f)}}catch{K.toast('No se ha podido crear la imagen.')}})
+ const baja=f=>{const a=document.createElement('a'),u=URL.createObjectURL(f);a.href=u;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),6e4)};
+ let videoPedido=null;const cargaVideo=()=>videoPedido??=new Promise((ok,mal)=>{const s=document.createElement('script');s.src='cartas-video.js?v=1';s.onload=ok;s.onerror=()=>{s.remove();videoPedido=null;mal(Error('red'))};document.head.append(s)});
+ // Guardar o compartir una carta o la imagen del equipo, con los fondos en movimiento o quieta. Se ve antes de guardarla
+ // «quieta» da el lienzo de la imagen y «viva», otro con la función que mueve sus fondos
+ function guarda(nombre,quieta,viva){
+  const d=document.createElement('dialog'),q=s=>d.querySelector(s);let fuera=false,url='';
+  d.className='sacaG';d.setAttribute('aria-labelledby','saca-t');document.body.append(d);
+  const abre=h=>{d.innerHTML='<div class="row"><h3 class="x" id="saca-t">Descargar</h3><button data-fin>Cerrar</button></div>'+h;q('[data-fin]').onclick=()=>d.close()};
+  d.addEventListener('close',()=>{fuera=true;if(url)URL.revokeObjectURL(url);d.remove()},{once:true});
+  const elige=(aviso='')=>{
+   abre(`${aviso?`<p role="alert">${aviso}</p>`:''}<div class="opS"><button data-tipo="gif" class="v"><b>GIF</b><small>Se mueve solo al abrirlo</small></button><button data-tipo="video"><b>Vídeo</b><small>Para TikTok, Reels y X</small></button><button data-tipo="png"><b>Imagen</b><small>Quieta</small></button></div>`);
+   K.$$('[data-tipo]',d).forEach(b=>b.onclick=()=>hace(b.dataset.tipo))
+  };
+  async function hace(k){
+   abre('<p role="status">Preparando…</p><progress max="1" value="0"></progress>');
+   try{
+    let f;const n=limpiaN(nombre);
+    if(k==='png')f=await archivo(await quieta(),n+'.png');
+    else{
+     await cargaVideo();if(k==='video'&&!CartasVideo.tipo())return elige('Este navegador no puede crear vídeos. Prueba con el GIF.');
+     const {c,anima}=await viva();if(!anima)return elige('Estos fondos no se mueven. Elige uno con ▶ en «Fondo».');
+     const b=await CartasVideo[k]({w:c.width,h:c.height,dibuja:(g,w,h,t)=>{anima(t);g.imageSmoothingQuality='high';g.drawImage(c,0,0,w,h)}},v=>{const p=q('progress');if(p)p.value=v},()=>fuera);
+     if(!b)return;f=new File([b],n+(k==='gif'?'.gif':b.type.includes('mp4')?'.mp4':'.webm'),{type:b.type})
+    }
+    if(fuera)return;url=URL.createObjectURL(f);let puede=false;try{puede=!!navigator.canShare?.({files:[f]})}catch{}
+    abre(`<div class="verS">${k==='video'?`<video src="${url}" autoplay loop muted playsinline></video>`:`<img src="${url}" alt="${K.esc(nombre)}">`}</div><div class="accG"><button data-baja class="v">Descargar</button>${puede?'<button data-comparte>Compartir</button>':''}</div>`);
+    q('[data-baja]').onclick=()=>baja(f);if(puede)q('[data-comparte]').onclick=()=>navigator.share({files:[f]}).catch(e=>{if(e.name!=='AbortError')baja(f)})
+   }catch(e){console.error(e);if(!fuera)elige('No se ha podido crear. Prueba otra vez.')}
+  }
+  elige();d.showModal()
  }
-
  // ---------- álbum: una lista de {id, x: set, e: estilo, o: puntos ocultos, r: regulación, t: cuándo} ----------
  const album=()=>{const l=K.ls.g('album',[]);return Array.isArray(l)?l.filter(c=>c?.x&&typeof c.x.s==='string'):[]};
  const pinta=c=>K.P[c.x.s]&&Array.isArray(c.x.m)&&Array.isArray(c.x.p);
@@ -223,12 +257,13 @@ const EquipoCartas=(()=>{
    <div class="extraG"><button data-foco>Pantalla completa</button><button data-azar>Al azar</button>${grupo?'':'<button data-todas>Usar en todo el equipo</button>'}<button data-oc aria-pressed="${oc()}">Ocultar puntos</button></div>
    <div class="accG">${cual()?'<button data-quita>Quitar del álbum</button>':'<button data-guarda>Guardar en el álbum</button>'}${botones()}</div></div></div>`;
    dibuja(true);tira();MG.inclina(q('.escenaG'),q('.giraG'));q('.giraG').onclick=()=>FX.entrando(q('.escenaG'))?FX.salta(q('.escenaG')):vuela();
-   q('[data-foco]').onclick=()=>foco(set(),e,oc(),activa);
+   q('[data-foco]').onclick=()=>foco(set(),e,oc(),activa,on=>{if(on===activa||!d.open)return;activa=on;if(!grupo){apuntaMega(t,x,on);tocada=true}re()});
    enlazaMega(q('.escenaG'),y,activa,q('.vueloG'),(on,m)=>{
-    activa=on;q('h3').textContent=m.e;q('.giraG canvas').setAttribute('aria-label',descr(y,m.e));
+    activa=on;if(!grupo){apuntaMega(t,x,on);tocada=true}q('h3').textContent=m.e;q('.giraG canvas').setAttribute('aria-label',descr(y,m.e));
     return dibuja()
    });
-   enlazaSaca(z,async()=>{const c=document.createElement('canvas'),t=CartasVivos.instante(q('.giraG canvas')),o=await carta(c,set(),e,oc(),NIT,activa);o.anima?.(t);return c},()=>forma().e);q('#z-c').onclick=()=>d.close();
+   const quieta=async()=>{const c=document.createElement('canvas'),t=CartasVivos.instante(q('.giraG canvas')),o=await carta(c,set(),e,oc(),NIT,activa);o.anima?.(t);return c};
+   K.$$('[data-saca]',z).forEach(b=>b.onclick=()=>guarda(forma().e,quieta,async()=>{const c=document.createElement('canvas'),o=await carta(c,set(),e,oc(),1.44,activa);return {c,anima:o.anima}}));q('#z-c').onclick=()=>d.close();
    K.$$('[data-ta]',z).forEach(b=>b.onclick=()=>{parte=b.dataset.ta;K.$$('[data-ta]',z).forEach(q=>q.setAttribute('aria-pressed',String(q===b)));tira()});
    q('[data-azar]').onclick=()=>{const L=Object.keys(FX.EFECTOS).filter(k=>k!=='nada');pon({...F.sorpresa(),a:L[Math.floor(Math.random()*L.length)]});tira()};
    q('[data-oc]').onclick=()=>{tocada=true;const v=!oc();cual()?enAlbum({o:v}):ajusta({oculto:v});q('[data-oc]').setAttribute('aria-pressed',String(v));dibuja()};
@@ -241,7 +276,7 @@ const EquipoCartas=(()=>{
  }
  const descr=(x,n)=>[n||K.nomx(x),x.i&&K.obj(x.i),...x.m.filter(Boolean).map(K.mov)].filter(Boolean).join(', ');
  // ---------- a pantalla completa: la carta sola, con su fondo detrás, para grabarla o hacer una captura ----------
- async function foco(x,e,oc,activa){
+ async function foco(x,e,oc,activa,alCerrar){
   const d=document.createElement('dialog'),q=s=>d.querySelector(s),nombre=()=>visible(x,activa).e,C=()=>suyos(visible(x,activa),e);
   d.className='focoG';d.setAttribute('aria-label',K.tr('Pantalla completa'));
   d.innerHTML=`<canvas class="fondoFG" aria-hidden="true"></canvas><div class="centroFG"><div class="escenaG"><div class="haloG"></div><div class="giraG"><div class="vueloG"><i class="dorsoG"></i><i class="cantoG"></i><i class="cantoG c2"></i><div class="caraG"><canvas width="${W}" height="${H}" role="img" data-nt></canvas><i class="brilloG"></i></div></div></div><div class="chispasG" aria-hidden="true"></div></div>
@@ -253,7 +288,7 @@ const EquipoCartas=(()=>{
   d.showModal();
   const cierra=()=>d.open&&d.close(),alSalir=()=>{if(puesta&&!document.fullscreenElement)cierra()},medida=()=>{clearTimeout(rm);rm=setTimeout(()=>{if(d.open){pintaFondo();dibuja()}},160)};let rm=0,rc=0;
   document.addEventListener('fullscreenchange',alSalir);addEventListener('resize',medida);
-  d.addEventListener('close',()=>{document.removeEventListener('fullscreenchange',alSalir);removeEventListener('resize',medida);clearTimeout(rc);if(puesta&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});d.remove()},{once:true});
+  d.addEventListener('close',()=>{document.removeEventListener('fullscreenchange',alSalir);removeEventListener('resize',medida);clearTimeout(rc);if(puesta&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});d.remove();alCerrar(activa)},{once:true});
   const z=q('.escenaG'),c=q('.caraG canvas'),f=q('.fondoFG');
   function pintaFondo(){
    const a=f.clientWidth,b=f.clientHeight,k=Math.min(1,1500/Math.max(a,b)*1)*Math.min(1.5,devicePixelRatio||1);f.width=Math.round(a*k);f.height=Math.round(b*k);const g=f.getContext('2d');
@@ -282,8 +317,6 @@ const EquipoCartas=(()=>{
  const avisoMov=()=>!CartasVivos.hay()?'<p class="movS" role="status">Este navegador no puede mover los fondos. Activa la aceleración por hardware en sus ajustes y reinícialo.</p>'
   :!CartasVivos.sistemaQuieto()?'':`<div class="movS">${ajustes().mover?'':'<span>Tu dispositivo tiene las animaciones desactivadas, por eso las cartas están quietas.</span>'}<button id="ca-mov"${ajustes().mover?'':' class="go"'}>${ajustes().mover?'Parar las animaciones':'Animar las cartas'}</button></div>`;
  const enlazaMov=re=>{const b=K.$('#ca-mov');if(b)b.onclick=()=>{const v=!ajustes().mover;ajusta({mover:v});CartasVivos.pide(v);re();K.$('#ca-mov')?.focus({preventScroll:true})}};
- // Al llegar los equipos de la comunidad la página se repinta una vez: la mega recién puesta no se pierde
- const recien=new Map,deMega=(t,x)=>t.id+'|'+x.s+'|'+x.i,sigueMega=(t,x)=>!!equipada(x)&&Date.now()-(recien.get(deMega(t,x))||0)<4000;
  function cartas(z,t){
   if(!t.mons.length){z.innerHTML='<div class="box vacio"><p>Añade algún Pokémon para crear sus cartas.</p></div>';return}
   const a=ajustes();z.innerHTML=`${avisoMov()}<div class="cartasS">${t.mons.map((x,i)=>`<button class="cartaS" data-ca="${i}" aria-label="Ver la carta de ${K.V_(K.esc(visible(x,sigueMega(t,x)).e))}"><span class="giraS"><canvas width="${W}" height="${H}"></canvas></span></button>`).join('')}</div>
@@ -291,12 +324,12 @@ const EquipoCartas=(()=>{
   const re=()=>{if(z.isConnected)cartas(z,t)};enlazaMov(re);K.$('#ca-img').onclick=()=>imagen(t,re);K.$('#ca-alb').onclick=()=>{pag=null;binder(z,t)};
   K.$$('[data-ca]',z).forEach(b=>{
    const x=t.mons[b.dataset.ca],c=K.$('canvas',b);let activa=sigueMega(t,x);
-   const pinta=()=>carta(c,x,estilo(t,x),a.oculto,min(),activa).then(o=>{if(!o)return;CartasVivos.mueve(c,o.anima,24,true)}).catch(e=>console.error(e));
-   pinta();b.onclick=()=>grande(x,t,null,re,activa);b.onpointerenter=b.onfocus=()=>CartasVivos.mira(c);
+   const pinta=()=>carta(c,x,estilo(t,x),a.oculto,min(),activa).then(o=>{if(!o)return;CartasVivos.mueve(c,o.anima,24)}).catch(e=>console.error(e));
+   pinta();b.onclick=()=>grande(x,t,null,re,activa);
    if(equipada(x)){
     const marco=document.createElement('div');marco.className='soporteMegaG';b.replaceWith(marco);marco.append(b);
-    MG.inclina(marco,c.parentElement,{giro:14,pon:marco});enlazaMega(marco,x,activa,c.parentElement,(on,m)=>{CartasVivos.mira(c);activa=on;b.setAttribute('aria-label','Ver la carta de '+m.e);return pinta()});
-    K.$('.piedraG',marco).addEventListener('click',()=>activa?recien.delete(deMega(t,x)):recien.set(deMega(t,x),Date.now()))
+    MG.inclina(marco,c.parentElement,{giro:14,pon:marco});enlazaMega(marco,x,activa,c.parentElement,(on,m)=>{activa=on;b.setAttribute('aria-label','Ver la carta de '+m.e);return pinta()});
+    K.$('.piedraG',marco).addEventListener('click',()=>apuntaMega(t,x,!activa))
    }else MG.inclina(b,c.parentElement,{giro:14})
   })
  }
@@ -316,16 +349,16 @@ const EquipoCartas=(()=>{
   K.$('#al-v').onclick=()=>{abierto=false;cartas(z,t)};K.$('#al-mas').onclick=()=>{mete(t.mons,x=>estilo(t,x));pag=null;re();K.$('#al-mas').focus({preventScroll:true})};
   K.$('#al-solo').onclick=()=>{solo=!solo;pag=solo?0:null;re();K.$('#al-solo').focus({preventScroll:true})};
   K.$$('[data-pg7]',z).forEach(b=>b.onclick=()=>{pag+=+b.dataset.pg7;re();const q=K.$(`[data-pg7="${b.dataset.pg7}"]`,z);(q.disabled?K.$('[data-pg7]:not(:disabled)',z):q)?.focus({preventScroll:true})});
-  K.$$('[data-al]',z).forEach(b=>{const G=de.get(b.dataset.al),c=K.$('canvas',b),e=F.sana(G[0].e);b.onpointerenter=b.onfocus=()=>CartasVivos.mira(c);MG.inclina(b,c.parentElement,{giro:14});carta(c,G[0].x,e,G[0].o,min()).then(o=>{if(!o)return;CartasVivos.mueve(c,o.anima,24,true)}).catch(e=>console.error(e));b.onclick=()=>grande(null,t,G,re)})
+  K.$$('[data-al]',z).forEach(b=>{const G=de.get(b.dataset.al),c=K.$('canvas',b),e=F.sana(G[0].e);MG.inclina(b,c.parentElement,{giro:14});carta(c,G[0].x,e,G[0].o,min()).then(o=>{if(!o)return;CartasVivos.mueve(c,o.anima,24)}).catch(e=>console.error(e));b.onclick=()=>grande(null,t,G,re)})
  }
  // La imagen del equipo, en su ventana
  function imagen(t,alCambiar){
   const d=K.$('#dlg'),z=K.$('#dl'),a=ajustes();
   z.innerHTML=`<div class="hd"><div class="row"><h3 class="x">Imagen del equipo</h3><button id="z-c">Cerrar</button></div></div><canvas class="posterS" role="img" aria-label="Imagen del equipo"></canvas>
   <button class="tg" data-oc aria-pressed="${a.oculto}">Ocultar puntos y naturaleza</button><div class="accG">${botones()}</div>`;
-  const c=K.$('canvas',z),B=K.$$('[data-saca]',z);B.forEach(b=>b.disabled=true);K.$('#z-c').onclick=()=>d.close();enlazaSaca(z,()=>c,()=>t.name);
+  const c=K.$('canvas',z),B=K.$$('[data-saca]',z);B.forEach(b=>b.disabled=true);K.$('#z-c').onclick=()=>d.close();K.$$('[data-saca]',z).forEach(b=>b.onclick=()=>guarda(t.name,async()=>c,async()=>{const c=document.createElement('canvas');return {c,anima:await poster(c,t,a.oculto)}}));
   K.$('[data-oc]',z).onclick=()=>{ajusta({oculto:!a.oculto});imagen(t,alCambiar);K.$('[data-oc]',z).focus({preventScroll:true});alCambiar()};
-  poster(c,t,a.oculto).then(()=>B.forEach(b=>b.disabled=false)).catch(e=>console.error(e));if(!d.open)d.showModal()
+  poster(c,t,a.oculto).then(f=>{B.forEach(b=>b.disabled=false);CartasVivos.mueve(c,f,24)}).catch(e=>console.error(e));if(!d.open)d.showModal()
  }
 
  return {abre:(z,t,K_)=>{K=K_;CartasVivos.pide(ajustes().mover);pag=null;z.classList.add('cartasV');abierto?binder(z,t):cartas(z,t)}}

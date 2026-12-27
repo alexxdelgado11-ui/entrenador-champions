@@ -79,6 +79,14 @@ button.piedraG[aria-pressed=true]::before{display:none}
 #dlg .opT>i.cajaT{display:grid;place-items:center}
 .escenaG:not(.quietaG) .piedraG{visibility:hidden}
 @media(prefers-reduced-motion:reduce){button.piedraG::before{animation:none}}
+/* Guardar la carta: GIF, vídeo o imagen */
+dialog.sacaG{width:min(430px,calc(100vw - 24px));padding:16px;border-radius:24px}
+.sacaG .row{margin-bottom:12px}.opS{display:grid;gap:8px}
+dialog.sacaG .opS button{display:grid;gap:2px;justify-items:start;text-align:left;min-height:calc(58px*var(--r,1));padding:8px 16px}
+.opS b{font-size:max(17px,var(--t13))}.opS small{color:inherit;font-size:max(14px,var(--t13))}
+dialog.sacaG .v{background:var(--lima);color:#1b0a3d}
+.sacaG progress{width:100%;height:14px;accent-color:var(--lima)}
+.verS{display:grid;justify-items:center;margin-bottom:12px}.verS :is(img,video){display:block;width:auto;max-width:100%;height:auto;max-height:58dvh;border-radius:14px}
 /* A pantalla completa: la carta sola delante de su fondo */
 dialog.focoG{position:fixed;inset:0;width:auto;height:auto;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;background:#0b0618;color:#fff;animation:none}
 dialog.focoG::backdrop{background:#0b0618}
