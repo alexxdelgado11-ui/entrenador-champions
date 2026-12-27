@@ -103,15 +103,35 @@ function conjunto(x, i) {
     ...(x.brillo ? { shiny: true } : {}),
   }
 }
+// En nuestras tres vistas p0 queda frente a r0 y p1 frente a r1.
+// Showdown numera al rival en espejo. Solo adaptamos Impostor de Ditto en esta batalla.
+function impostorFrente(b) {
+  const original = b.getCallback
+  b.getCallback = function (p, efecto, evento) {
+    if (evento === 'onSwitchIn' && efecto.id === 'imposter' && efecto.effectType === 'Ability' && p.baseSpecies?.id === 'ditto') {
+      return (ditto) => {
+        const rival = ditto.side.foe.active[ditto.position]
+        if (rival?.hp) ditto.transformInto(rival, efecto)
+      }
+    }
+    return original.call(this, p, efecto, evento)
+  }
+}
 // Rehace la batalla de la partida actual con la misma semilla y las mismas órdenes.
 export function batalla(g) {
   const { Battle } = simulador(g)
+  const preparar = (x, i) => {
+    const set = conjunto(x, i)
+    if (g.sd.dittoFrente && x.nombre === 'Ditto') set.ability = 'imposter'
+    return set
+  }
   const b = new Battle({
     formatid: (g.sd.formato || 'gen9championsvgc2026regmb') + (g.reglas.seis ? TODOS : ''),
     seed: g.sd.semilla,
-    p1: { name: 'Lado 1', team: g.equipos[0].map(conjunto) },
-    p2: { name: 'Lado 2', team: g.equipos[1].map(conjunto) },
+    p1: { name: 'Lado 1', team: g.equipos[0].map(preparar) },
+    p2: { name: 'Lado 2', team: g.equipos[1].map(preparar) },
   })
+  if (g.sd.dittoFrente) impostorFrente(b)
   b.sides.forEach((s) => s.pokemon.forEach((p, i) => (p.ec = i)))
   for (const [l, c] of g.sd.entradas) b.choose('p' + (l + 1), c)
   return b
@@ -836,6 +856,8 @@ function comenzar(g, ahora) {
   g.pasos = []
   g.antes = null
   g.sd = { formato: FORMATO, semilla: PRNG.generateSeed(), entradas: [] }
+  // Las partidas anteriores se reconstruyen con las reglas con las que empezaron.
+  if (g.equipos.some((equipo) => equipo.some((x) => x.nombre === 'Ditto'))) g.sd.dittoFrente = true
   g.visto = [0, 1].map(() => g.equipos[0].map(() => ({ movs: [] })))
   g.lados = [0, 1].map(() => ({ campo: [null, null], elegidos: null, usada: false, cond: {}, equipo: [] }))
   const b = viva(g)
