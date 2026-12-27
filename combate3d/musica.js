@@ -20,11 +20,11 @@ export function crear(op) {
   function volumen() { if (!c) return; const v = on(); mus.gain.setTargetAtTime(v.musica ? 0.42 : 0, c.currentTime, 0.12); fx.gain.setTargetAtTime(v.efectos ? 0.7 : 0, c.currentTime, 0.05) }
 
   // ---- Música: dos reproductores que se turnan, con un fundido corto al dar la vuelta ----
-  const FUNDE = 0.35
+  const FUNDE = 0.35, UNA_VEZ = new Set(['victoria', 'derrota'])
   function pista(cual, volar = true) {
     const a = new Audio(BASE + cual + '.m4a' + V); a.crossOrigin = 'anonymous'; a.preload = 'auto'; const g = c.createGain(); g.gain.value = 0; c.createMediaElementSource(a).connect(g).connect(mus)
     const t = { a, g, cual, muerta: false }; const entra = (s) => { g.gain.cancelScheduledValues(c.currentTime); g.gain.setValueAtTime(0.0001, c.currentTime); g.gain.linearRampToValueAtTime(1, c.currentTime + s) }
-    a.play().then(() => entra(volar ? 0.9 : FUNDE)).catch(() => {}); a.addEventListener('timeupdate', () => { if (!t.muerta && !t.otra && a.duration && a.duration - a.currentTime < FUNDE + 0.3 && cual !== 'victoria') { t.otra = true; const s = Math.max(0, a.duration - a.currentTime - FUNDE); setTimeout(() => { if (t.muerta) return; tema = pista(cual, false); g.gain.setTargetAtTime(0, c.currentTime, FUNDE / 3); setTimeout(() => para(t, 0), 900) }, s * 1000) } }); return t
+    a.play().then(() => entra(volar ? 0.9 : FUNDE)).catch(() => {}); a.addEventListener('timeupdate', () => { if (!t.muerta && !t.otra && a.duration && a.duration - a.currentTime < FUNDE + 0.3 && !UNA_VEZ.has(cual)) { t.otra = true; const s = Math.max(0, a.duration - a.currentTime - FUNDE); setTimeout(() => { if (t.muerta) return; tema = pista(cual, false); g.gain.setTargetAtTime(0, c.currentTime, FUNDE / 3); setTimeout(() => para(t, 0), 900) }, s * 1000) } }); return t
   }
   function para(t, s = 0.7) { if (!t || t.muerta) return; t.muerta = true; t.g.gain.cancelScheduledValues(c.currentTime); t.g.gain.setTargetAtTime(0, c.currentTime, Math.max(0.01, s / 3)); setTimeout(() => { t.a.pause(); t.a.src = '' ; t.g.disconnect() }, s * 1000 + 200) }
   const suena = (cual) => { if (tema?.cual === cual) return; para(tema); tema = pista(cual) }
@@ -94,11 +94,10 @@ export function crear(op) {
   return {
     despierta() { if (!on().musica && !on().efectos) return; if (!abre()) return; trae(); if (c.state === 'suspended' && !document.hidden) c.resume(); if (deseo && on().musica && (!tema || tema.a.paused)) { if (tema) tema.a.play().then(() => tema.g.gain.setTargetAtTime(1, c.currentTime, 0.3)).catch(() => {}); else suena(deseo) } },
     ajusta() { if (c) volumen(); if (!on().musica) c && calla(0.3); else if (deseo && c) suena(deseo); if (c) trae() },
-    // Qué tema toca (zafiro, revolution o clasico). null lo para.
+    // Qué tema toca: elige (la selección), zafiro, revolution, clasico o final (a alguien le queda uno). null lo para.
     pon(cual) { deseo = cual; if (!cual) return c && calla(); if (c && on().musica) suena(cual) },
-    tension() {},
     fx(cual, x, cada = 45) { if (!c || c.state !== 'running' || !on().efectos || !S[cual]) return; const t = c.currentTime; if (t - (ultimos.get(cual) ?? -9) < cada / 1000) return; ultimos.set(cual, t); try { S[cual](x) } catch {} },
     grito,
-    fin(gana) { deseo = null; if (!c) return; calla(0.5); if (!on().musica) return; if (gana) tema = pista('victoria', false); else { p('gong2', { t: 0.2, vol: 0.6, tono: 0.7, sala: 0.6 }); p('oscuro', { t: 0.5, vol: 0.5, tono: 0.55, sala: 0.6 }) } },
+    fin(gana) { deseo = null; if (!c) return; calla(0.5); if (!on().musica) return; tema = pista(gana ? 'victoria' : 'derrota', false) },
   }
 }

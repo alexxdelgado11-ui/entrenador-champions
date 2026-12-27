@@ -9,11 +9,14 @@ export const TIPOS = {
   Tierra: ['#a8703a', '#f0d29a', 'roca', 'salpica'], Volador: ['#b9d3ff', '#ffffff', 'pluma', 'gira'], Psíquico: ['#f04f96', '#ffd6ea', 'mota', 'gira'], Bicho: ['#9ab81f', '#f2ff9f', 'hoja', 'estalla'],
   Roca: ['#8a7850', '#dfd0a4', 'roca', 'salpica'], Fantasma: ['#6a48c0', '#d9c4ff', 'humo', 'sube'], Dragón: ['#5a50f0', '#cfc8ff', 'llama', 'gira'], Siniestro: ['#5a3468', '#e0a8f0', 'garra', 'estalla'],
   Acero: ['#90a8bc', '#ffffff', 'esquirla', 'estalla'], Hada: ['#ff8acb', '#fff0f8', 'estrella', 'sube'], Luz: ['#a8dcff', '#ffffff', 'mota', 'estalla'], Polvo: ['#c8c2b4', '#f4f1ea', 'humo', 'suelo'], Cura: ['#5fd86a', '#eaffd8', 'mota', 'sube'], Baja: ['#5a7cf0', '#cfdcff', 'baja', 'cae'], Rojo: ['#ff4a4a', '#ffe0e0', 'mota', 'sube'],
+  // Señales de los movimientos de estado
+  Zeta: ['#4a63e0', '#ffffff', 'zeta', 'sube'], Amor: ['#ff4f93', '#ffd6e8', 'corazon', 'sube'], Nota: ['#8a4be0', '#fff2a8', 'nota', 'sube'], Aviso: ['#d8203a', '#ffe14a', 'exclama', 'sube'], Mareo: ['#e09a00', '#fff7b0', 'estrella', 'gira'], Fatuo: ['#3f6bff', '#d9c8ff', 'llama', 'sube'], Lagrima: ['#3f9bff', '#e8f8ff', 'gota', 'cae'],
 }
 const FORMAS = {
   llama: 'M12 1c1 5 7 7 7 13.5a7 7 0 0 1-14 0C5 11 7 10 8 7.5c1 1 1.500 2 2 3.200C11 8 11 5 12 1z', gota: 'M12 1.500c3.500 5.500 7 8.700 7 13.200a7 7 0 0 1-14 0C5 10.200 8.500 7 12 1.500z', rayo: 'M14.500.5 4.500 13.200h6L8 23.500 19.500 9.500h-6.700z',
   hoja: 'M2 22C1 10 8 2 22 2c0 13-7 20-17 18z', cristal: 'M12 .5 18 9l-6 14.500L6 9z', roca: 'M5 5l8-3.500 7 5 2 9-6 6.500H7l-5-7z', pluma: 'M3 21C4 9 11 2 22 2c-1 9-6 16-15 16z', estrella: 'M12 0c1 7.500 4.500 11 12 12-7.500 1-11 4.500-12 12-1-7.500-4.500-11-12-12C7.500 11 11 7.500 12 0z',
   garra: 'M4 1c9 5 15 12 16 22C13 18 6 11 4 1z', esquirla: 'M12 0l2.500 12L12 24 9.500 12z', baja: 'M8 2h8v10h5l-9 10-9-10h5z',
+  zeta: 'M4 3h16v4.5L11 16.500h9V21H4v-4.500L13 7.500H4z', corazon: 'M12 21.500C3.500 14.500.5 10 3 5.800c2.200-3.600 7-3.300 9 .7 2-4 6.800-4.300 9-.7 2.500 4.200-.5 8.700-9 15.700z', nota: 'M9 3.500 21 1v14.500a3.800 3.300 0 1 1-2.600-3.100V6L11.600 7.500V19a3.800 3.300 0 1 1-2.600-3.100z', exclama: 'M8.500 1.500h7L14 15.500h-4zM9.500 18h5v4.500h-5z',
 }
 export class Chispas {
   constructor(m) { this.m = m; this.vivas = []; this.libres = []; this.tex = {} }
@@ -148,8 +151,8 @@ export class Efectos {
       for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(64, 64, 37 + i * 5, i * 2, i * 2 + 1.3); g.stroke() }
       g.fillStyle = '#ffffffbe'; g.beginPath(); g.ellipse(49, 44, 9, 4, -0.56, 0, 7); g.fill()
     })
-    const s = new T.Sprite(new T.SpriteMaterial({ map, transparent: true, depthWrite: false, fog: false })); if (!osc) this.luz(s.material, 0.9); s.renderOrder = 4
-    this.pon(s, ms, (k, t = 0) => { const [p, e = 1] = sitio(k); s.position.copy(p); s.scale.setScalar(tam * e * (1 + 0.08 * Math.sin(t * 0.05))); if (Math.random() < 0.5 * this.m.q.partes + 0.15) this.m.chispas.una(tipo, p.clone(), new T.Vector3(al(-0.5, 0.5), al(-0.3, 0.6), al(-0.5, 0.5)), { ms: 380, tam: tam * 0.3, giro: 3 }) }, true)
+    const gorda = tam > 2.4, s = new T.Sprite(new T.SpriteMaterial({ map, transparent: true, depthWrite: false, depthTest: !gorda /* si no, el suelo la corta en línea recta */, fog: false })); if (!osc) this.luz(s.material, 0.9); s.renderOrder = 4
+    this.pon(s, ms, (k, t = 0) => { const [p, e = 1] = sitio(k); s.position.copy(p); s.scale.setScalar(tam * e * (1 + 0.08 * Math.sin(t * 0.05))); if (gorda) s.material.opacity = 0.9 * (1 - k ** 3); if (Math.random() < 0.5 * this.m.q.partes + 0.15) this.m.chispas.una(tipo, p.clone(), new T.Vector3(al(-0.5, 0.5), al(-0.3, 0.6), al(-0.5, 0.5)), { ms: 380, tam: tam * 0.3, giro: 3 }) }, true)
   }
   // Aro que viaja (sonido y pulsos) o que se cierra sobre alguien (mente).
   aro(tipo, de, a, { r0 = 0.3, r1 = 1.2, ms = 420, grueso = 1 } = {}) {

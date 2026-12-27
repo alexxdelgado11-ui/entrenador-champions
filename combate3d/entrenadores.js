@@ -49,7 +49,7 @@ export function entrenadores(m, { p, r, talla = 1.95, tarima, neon, aRatos }) {
         y += k > 0.36 && k < 0.7 ? 0.09 * Math.sin(((k - 0.36) / 0.34) * Math.PI) : 0; if (k > 0.7 && !x.boto) { x.boto = 1; a.bota(1.1) } }
       if (x.gana > 0) { x.alza = Math.min(1, (x.alza || 0) + dt / 380); for (const [i, q] of x.brazos.slice(0, 2).entries()) pose[q.n] = [0, 0, q.lado * suave(x.alza) * (q.sube * 0.85 + 0.16 * Math.sin(t * 9 + i * 1.3))]; const b = (t * 1.9) % 1, bot = Math.abs(Math.sin(b * Math.PI)); y += bot * 0.24; inclina = 0.1 * Math.sin(t * 6); if (b < (x.b || 0)) { a.bota(0.9); if (a.pos !== x.nada) m.chispas.rocia('Luz', a.centro(0.9), { n: 7, fuerza: 1.4, tam: 0.22, ms: 800 }) } x.b = b } else if (x.gana < 0) { x.baja = Math.min(1, (x.baja || 0) + dt / 700); for (const q of x.brazos.slice(0, 2)) pose[q.n] = [0.12 * x.baja, 0, -q.lado * 0.45 * suave(x.baja) * (q.y > 0.55 ? 1 : 0.2)]; pose.torso = [-0.2 * x.baja, 0, 0]; pose.cabeza = [-0.22 * x.baja, 0, 0]; inclina = 0.07 * x.baja; a.cuerpo.scale.y *= 1 - 0.06 * x.baja }
       // Modelo de verdad: carga el brazo atrás, lanza y vuelve; al acabar, brazos arriba o cabeza baja.
-      if (a.real) { let g = x.gana > 0 ? 'celebra' : x.gana < 0 ? 'lamenta' : x.reposo, r = x.gana ? 5 : 6; const A = ACTOS[x.acto]
+      if (a.real) { let g = x.gana > 0 ? (x.de.startsWith('valerie|') ? 'lanza1' /* con el brazo en alto, sus mangas le tapan la cara */ : 'celebra') : x.gana < 0 ? 'lamenta' : x.reposo, r = x.gana ? 5 : 6; const A = ACTOS[x.acto]
         if (A) { x.ta += dt; const p = A.t.find((q) => x.ta < q[0]); if (p) [, g, r] = p; else x.acto = null }
         if (a.gesto !== g) a.haz(g, r)
         // Nunca del todo quieto: respira, cambia el peso y sigue el combate con la cabeza.

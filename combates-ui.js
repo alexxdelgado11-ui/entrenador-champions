@@ -418,17 +418,32 @@ const VistaArena = (() => {
   // Todo está en combate3d/musica.js y no se descarga hasta que hay un combate en pantalla. Sirve igual para el 2D y para el 3D.
   let SON = null
   const conSonido = () =>
-    (SON ||= import('./combate3d/musica.js?v=3')
+    (SON ||= import('./combate3d/musica.js?v=4')
       .then((m) => m.crear(() => ({ musica: pref.musica, efectos: pref.efectos })))
-      .catch(() => ({ despierta() {}, ajusta() {}, pon() {}, tension() {}, fx() {}, grito() {}, fin() {} })))
+      .catch(() => ({ despierta() {}, ajusta() {}, pon() {}, fx() {}, grito() {}, fin() {} })))
   const sonar = (tipo, x) => void (SON && pref.efectos && SON.then((s) => s.fx(tipo, x)))
   const gritar = (n, o) => void (SON && SON.then((s) => s.grito(n, o)))
   // El navegador no deja sonar nada hasta que se toca la página.
   addEventListener('pointerdown', () => SON?.then((s) => s.despierta()), { passive: true })
   addEventListener('keydown', () => SON?.then((s) => s.despierta()))
-  let temaPuesto = null
-  function ponerMusica(esc) {
-    const cual = esc && !$('.ar-final.ver', esc) ? ({ revolution: 'revolution', zafiro: 'zafiro' }[pref.vista] || 'clasico') : null
+  // Un tema por momento: elegir a los cuatro, el combate (según cómo se vea), cuando a alguien solo le queda uno, y ganar o perder.
+  let temaPuesto = null,
+    apurado = '', // qué partida está ya en su recta final: no vuelve atrás
+    finPuesto = null // de qué combate ha sonado ya el final
+  const tocaFin = (c, gana) => {
+    if (finPuesto === c.id) return
+    finPuesto = c.id
+    temaPuesto = null
+    SON?.then((s) => s.fin(gana))
+  }
+  const ultimoEnPie = (V) => !!V?.lados && [0, 1].some((l) => V.lados[l].vidas && enPie(V, l) < 2)
+  function ponerMusica(esc, V) {
+    const fin = esc && esc !== 'elige' && !repro && !enRepeticion && ultimaVista?.fase === 'fin' && ultimaVista
+    // Se ha saltado el último turno: suena el final, no el combate.
+    if (fin) return void (temaPuesto && tocaFin(fin, fin.yo < 0 || fin.ganador == null || fin.ganador === fin.yo))
+    const clave = !enRepeticion && ultimaVista ? ultimaVista.id + '.' + ultimaVista.partida : ''
+    if (esc !== 'elige' && ultimoEnPie(V || repro?.V || (ultimaVista?.lados && estadoFinal(ultimaVista)))) apurado = clave || apurado
+    const cual = esc === 'elige' ? 'elige' : esc && !$('.ar-final.ver', esc) ? (clave && apurado === clave ? 'final' : { revolution: 'revolution', zafiro: 'zafiro' }[pref.vista] || 'clasico') : null
     if (cual === temaPuesto) return
     temaPuesto = cual
     if (cual || SON) conSonido().then((s) => (s.pon(cual), cual && s.despierta()))
@@ -766,7 +781,7 @@ const VistaArena = (() => {
    <section class="box ar-p3 ar-p3-fin" aria-labelledby="ar-p3"><h3 id="ar-p3"><i>3</i>Contra quién</h3>
     <input type="hidden" name="modo" value="${modo}">
     <div class="ar-modos" role="group" aria-label="Contra quién juegas">${MODOS.map(([v, t, d, ic]) => local('modo', `${ico(ic)}<span><b>${t}</b><small>${d}</small></span>`, `data-v="${v}" aria-pressed="${v === modo}" class="ar-modo-t"`)).join('')}</div>
-    <div class="ar-visual-p"><h4>Cómo ver el combate</h4><div class="ar-visual" role="group" aria-label="Cómo ver el combate">${vistas()}</div>${sitios()}<small>Se puede cambiar en mitad del combate. El 3D descarga cerca de 1 MB la primera vez.</small></div>
+    <div class="ar-visual-p"><h4>Cómo ver el combate</h4><div class="ar-visual" role="group" aria-label="Cómo ver el combate">${vistas()}</div>${sitios()}<small>Se puede cambiar en mitad del combate. El 3D descarga cerca de 5 MB la primera vez.</small></div>
      <div class="ar-dificultad" ${modo === 'ia' ? '' : 'hidden'}>
       ${select('dificultad', 'Dificultad de la IA', [['facil','Fácil · para empezar'], ['medio','Medio · piensa el turno entero'], ['dificil','Difícil · cuenta con lo que harás'], ['campeon','CAMPEÓN VGC · calcula el daño exacto']], s.dificultad || s.partida?.dificultad || 'medio')}
       <small>La IA usa equipos de la comunidad si los hay compatibles con el modo.</small>
@@ -1164,10 +1179,12 @@ const VistaArena = (() => {
     <i class="ar-anillo-s"></i><canvas class="ar-silueta" aria-hidden="true"></canvas><i class="ar-contacto"></i><div class="ar-sprite"><div class="ar-cuerpo">${img}${MUNECO}</div></div></div>`
   }
   // Cuatro puntos por entrenador: los que siguen en pie.
-  function vivosDe(V, l) {
+  function enPie(V, l) {
     const lado = V.lados[l]
-    const caidos = lado.vidas.filter((v, i) => v === 0 && (!lado.elegidos || lado.elegidos.includes(i))).length
-    const n = Math.max(0, 4 - caidos)
+    return Math.max(0, 4 - lado.vidas.filter((v, i) => v === 0 && (!lado.elegidos || lado.elegidos.includes(i))).length)
+  }
+  function vivosDe(V, l) {
+    const n = enPie(V, l)
     return `<span class="ar-vivos" data-vivos="${l}" role="img" aria-label="${n} de 4 en pie">${[0, 1, 2, 3].map((i) => `<i class="${i < n ? '' : 'fuera'}"></i>`).join('')}</span>`
   }
   // Los seis de cada lado en pequeño. Sale de la escena que se está viendo, no del resultado: así no se adelanta nada.
@@ -1493,7 +1510,7 @@ const VistaArena = (() => {
     if (abre) x.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true })
   }
   function ajustesCombate() {
-    return `<div class="ar-ajustes"><div role="group" aria-label="Cómo ver el combate"><h4>Cómo ver el combate</h4><div class="ar-visual">${vistas()}</div>${sitios()}<small>El 3D descarga cerca de 1 MB la primera vez.</small></div><div role="group" aria-label="Ritmo del combate"><h4>Ritmo del combate</h4><div class="ar-seg">${Object.entries(RITMOS)
+    return `<div class="ar-ajustes"><div role="group" aria-label="Cómo ver el combate"><h4>Cómo ver el combate</h4><div class="ar-visual">${vistas()}</div>${sitios()}<small>El 3D descarga cerca de 5 MB la primera vez.</small></div><div role="group" aria-label="Ritmo del combate"><h4>Ritmo del combate</h4><div class="ar-seg">${Object.entries(RITMOS)
       .map(([v, [n]]) => local('anim', n, `data-v="${v}" aria-pressed="${pref.anim === v}"`))
       .join('')}</div>${enCalma() ? '<small>Tu aparato tiene las animaciones apagadas: el combate se mueve, pero la cámara va suave. Elige un ritmo para verla completa.</small>' : ''}</div>
      <div role="group" aria-label="Sonido"><h4>Sonido</h4><div class="ar-seg">${[['musica', 'Música'], ['efectos', 'Efectos y gritos']].map(([k, n]) => local('sonido', n, `data-v="${k}" aria-pressed="${pref[k]}"`)).join('')}</div></div>
@@ -1947,6 +1964,25 @@ const VistaArena = (() => {
       return z ? [{ k, y, ...z }] : []
     })
   }
+  // Cuánto quitaría a ese rival, más o menos: {de, a} en % de su vida total. Null si no se puede saber.
+  const BO = (m) => [0, 1, 2, 3, 4, 5].map((k) => (k && m?.[k]) || 0)
+  const W_ = { sol: 'Sun', lluvia: 'Rain', arena: 'Sand', nieve: 'Snow' }, T_ = { hierba: 'Grassy', eléctrico: 'Electric', psíquico: 'Psychic', niebla: 'Misty' }, ST_ = { quemadura: 'brn', parálisis: 'par', veneno: 'psn', tóxico: 'tox', sueño: 'slp', congelación: 'frz' }
+  const calculados = new Map()
+  function quitaria(c, i, a, y, mega) {
+    const cat = ultimo.cat, x = quien(c, i), k = cat.movimientos[a.nombre]?.id, X = cat.criaturas[x.nombre], Y = cat.criaturas[y.nombre], calc = ultimo.app?.dano
+    if (!calc || !k || !X || !Y || x.transformado || y.transformado) return null
+    const mio = c.lados[c.yo], suyo = c.lados[1 - c.yo], mg = mega || x.mega, ym = y.mega && Y.megas?.find((m) => m.id === y.especieId)
+    // Con otro tipo encima (Empapar, Halloween…) la calculadora no lo sabe: se deja solo lo eficaz que es.
+    const base = ym ? null : cat.criaturas[y.nombre].tipos; if (base && y.especieId === Y.id && String(base) !== String(y.tipos)) return null
+    const de = { s: X.id, i: cat.objetos[x.objeto]?.id || '', a: cat.habilidades[x.habilidad]?.id || '', n: x.naturaleza, p: x.puntos }
+    if (mega) de.a = cat.habilidades[X.megas?.find((m) => m.piedra === x.objeto)?.habilidad]?.id || de.a
+    const args = [de, { s: Y.id, i: cat.objetos[ym?.piedra || y.objeto]?.id || '', a: cat.habilidades[y.habilidad]?.id || '', mg: !!ym }, k, { w: W_[c.clima?.nombre], t: T_[c.terreno?.nombre], dos: suyo.campo.filter((n) => n !== null).length > 1, uno: suyo.campo.filter((n) => n !== null).length < 2, A: { hp: x.vida || 100, habya: 1, bo: BO(x.mod), st: ST_[x.estado], mg: mg ? 1 : 0, ca: mio.elegidos?.filter((n) => !mio.equipo[n].ps).length || undefined }, B: { hp: y.vida || 100, bo: BO(y.mod), st: ST_[y.estado], mg: ym ? 1 : 0, rf: suyo.cond?.reflejo && 1, lz: suyo.cond?.pantalla && 1, av: suyo.cond?.velo && 1 } }]
+    const clave = JSON.stringify(args)
+    if (!calculados.has(clave)) { if (calculados.size > 300) calculados.clear(); let r = null; try { r = calc(...args) } catch {} calculados.set(clave, r) }
+    const r = calculados.get(clave); if (!r || !r[1]) return null
+    const u = (n) => (n < 1 ? '<1' : String(Math.min(999, Math.floor(n)))), t = u(r[0]) === u(r[1]) ? u(r[0]) : u(r[0]) + '–' + u(r[1])
+    return { t: '≈' + t + ' %', h: `<span><u>≈</u>${t}<u> </u>%</span>`, ko: r[0] >= (y.vida || 100) }
+  }
   const palabraEf = (f) => (f === 0 ? 'No le afecta' : f > 2 ? 'Superficaz' : f > 1 ? 'Muy eficaz' : f < 1 ? 'Poco eficaz' : 'Normal')
   const contraDice = (z) => (z.por ? T`${T([palabraEf(z.x)])} contra ${nomP(z.y.nombre)} por ${nom('A', z.por)}` : T`${T([palabraEf(z.x)])} contra ${nomP(z.y.nombre)}`)
   const claseEf = (f) => (f === 0 ? 'nada' : f > 1 ? 'sube' : f < 1 ? 'baja' : 'igual')
@@ -2005,7 +2041,7 @@ const VistaArena = (() => {
       no = traba(c, i, j)
     const mega = man.mega === i && a.ay?.mega
     const tipo = mega ? mega.tipo : a.ay?.tipo || a.tipo
-    const efs = eficacias(a, c, man.mega === i)
+    const efs = eficacias(a, c, man.mega === i).map((z) => ({ ...z, q: z.x && !no ? quitaria(c, i, a, z.y, man.mega === i) : null }))
     const o = man.ordenes[i],
       pid = `ar-pop-${i}-${j}`
     const iguales = efs.length > 1 && efs.every((z) => claseEf(z.x) === claseEf(efs[0].x) && palabraEf(z.x) === palabraEf(efs[0].x))
@@ -2013,15 +2049,17 @@ const VistaArena = (() => {
       ? `<span class="ar-mov-no">${ico('candado')}${e(no)}</span>`
       : !efs.length
         ? `<span class="ar-ef igual">${e(OBJETIVOS[a.objetivo] || 'Apoyo')}</span>`
+        : efs.some((z) => z.q)
+          ? efs.map((z) => `<span class="ar-ef ar-ef-q ${claseEf(z.x)}" title="${e(contraDice(z))}"><span class="ar-mini">${criatura(z.y)}</span>${z.q ? (z.q.ko ? 'K.O.' : z.q.h.replace('<1', '&lt;1')) : z.x ? palabraEf(z.x) : '0 %'}</span>`).join('')
         : iguales
           ? `<span class="ar-ef ${claseEf(efs[0].x)}">${palabraEf(efs[0].x)}</span>`
           : efs.map((z) => `<span class="ar-ef ${claseEf(z.x)}" title="${e(contraDice(z))}"><span class="ar-mini">${criatura(z.y)}</span>${palabraEf(z.x)}</span>`).join('')
-    const dice = efs.map(contraDice).join(', ')
+    const dice = efs.map((z) => contraDice(z) + (z.q ? ', ' + T`quita ${z.q.t} de su vida` : '')).join(', ')
     return `<div class="ar-celda"><button type="button" class="ar-mov" data-ar="mov" data-i="${i}" data-j="${j}" aria-pressed="${o?.mov === j}" ${no ? `aria-disabled="true" data-no="${e(no)}"` : ''} aria-describedby="${pid}" style="--t:${tipoDe(tipo).c}">
      <span class="ar-mov-i">${icoTipo(tipo)}</span><b>${e(nom('M', a.nombre))}</b>
      <span class="ar-mov-d">${oculto(nom('T', tipo) + '. ')}${icoClase(a.clase)}${a.clase === 'estado' ? 'Estado' : `${mayus(a.clase)}${a.potencia ? ` <b>${a.potencia}</b>` : ''}`}${a.ay?.max ? `<i>PP ${a.ay.pp}/${a.ay.max}</i>` : ''}</span>
      <span class="ar-mov-e" aria-hidden="${no ? 'false' : 'true'}">${ef}</span>${dice ? oculto('. ' + dice) : ''}</button>
-     <div class="ar-pop" role="tooltip" id="${pid}">${detalleMov(a, c, i)}${efs.some((z) => z.por) ? `<span class="ar-pop-e">${efs.filter((z) => z.por).map((z) => e(T`${nomP(z.y.nombre)} es inmune por ${nom('A', z.por)}`)).join('. ')}</span>` : ''}</div></div>`
+     <div class="ar-pop" role="tooltip" id="${pid}">${detalleMov(a, c, i)}${efs.some((z) => z.por) ? `<span class="ar-pop-e">${efs.filter((z) => z.por).map((z) => e(T`${nomP(z.y.nombre)} es inmune por ${nom('A', z.por)}`)).join('. ')}</span>` : ''}${efs.some((z) => z.q) ? `<span class="ar-pop-e">${efs.filter((z) => z.q).map((z) => e(T`A ${nomP(z.y.nombre)} le quita ${z.q.t} de su vida`)).join('. ')}. ${e(T`Es una estimación: usa el reparto más común del rival.`)}</span>` : ''}</div></div>`
   }
   function listaCambios(c, i) {
     const p = c.lados[c.yo]
@@ -2055,7 +2093,7 @@ const VistaArena = (() => {
       return `<div class="ar-objs"><h4>¿A quién? <span>${e(nom('M', a.nombre))}</span></h4><div class="ar-objs-l">${o.l
         .map((z) => {
           const f = z.l !== c.yo && efs.find((q) => q.k === z.k)
-          return `<button type="button" class="ar-obj ${z.l === c.yo ? 'ar-obj-a' : ''}" data-ar="obj" data-l="${z.l}" data-k="${z.k}" style="--t:${tipoDe(z.y.tipos).c}"><span class="ar-mini">${criatura(z.y)}</span><span><b>${e(nombreEsp(z.y))}</b><small>${z.de} · ${z.y.vida} %</small></span>${f ? `<span class="ar-ef ${claseEf(f.x)}">${palabraEf(f.x)}</span>` : ''}</button>`
+          return `<button type="button" class="ar-obj ${z.l === c.yo ? 'ar-obj-a' : ''}" data-ar="obj" data-l="${z.l}" data-k="${z.k}" style="--t:${tipoDe(z.y.tipos).c}"><span class="ar-mini">${criatura(z.y)}</span><span><b>${e(nombreEsp(z.y))}</b><small>${z.de} · ${z.y.vida} %</small></span>${f ? `<span class="ar-ef ${claseEf(f.x)}">${palabraEf(f.x)}${f.x && (f.q = quitaria(c, i, a, z.y, man.mega === i)) ? ' · ' + (f.q.ko ? 'K.O.' : f.q.t) : ''}</span>` : ''}</button>`
         })
         .join('')}</div><p class="ar-m-pista">También puedes tocarlo en el campo.</p>${local('atras', `${ico('atras')}Volver`, 'class="ar-sec"')}</div>`
     }
@@ -2718,7 +2756,7 @@ const VistaArena = (() => {
   function prepararEscena() {
     const nueva = $('.ar-escena')
     if (!nueva) {
-      ponerMusica(null)
+      ponerMusica($('.ar-bandeja') ? 'elige' : null)
       quitarCarga3(true)
       escViva = null
       return detener()
@@ -3170,7 +3208,6 @@ const VistaArena = (() => {
             const alto = z?._caja ? Math.max(8, Math.min(z._caja.cy - z._caja.h / 2 - 92, esc.clientHeight * 0.24)) : esc.clientHeight * 0.24
             if (!r.saltar) nodo('ar-letrero-mega', `--t:${tipoDe(p.x?.tipos).c};top:${alto}px`, 2300, `<small>Megaevolución</small><b>${e(p.x?.especie || 'Mega')}</b>`)
             if (!en3(esc)) sonar('mega'), gritar(p.x?.especieId)
-            SON?.then((s) => s.tension(true))
             await Promise.all([espera(lee(1100)), hecho()])
             break
           }
@@ -3246,6 +3283,7 @@ const VistaArena = (() => {
           mueve(hud(p.l, p.p), [{ opacity: 1 }, { opacity: 1, offset: 0.5 }, { opacity: 0 }], 620, { fill: 'forwards' })
           await Promise.all([leer(620), hecho()])
           paso(p)
+          ponerMusica(esc, V)
           await espera(PAUSA)
           break
         case 'mod': {
@@ -3331,8 +3369,7 @@ const VistaArena = (() => {
           if (en3(esc) && p.l != null) D3.fin(p.l === abajoDe(c) ? 'p' : 'r')
           // Entre dos partidas, un momento más para ver quién ha ganado y cómo va la serie.
           if (c.fase === 'entre') await espera(1500)
-          temaPuesto = null
-          SON?.then((s) => s.fin(c.yo < 0 || p.l == null || p.l === c.yo))
+          tocaFin(enRepeticion || c.fase === 'entre' ? { id: Math.random() } : c, c.yo < 0 || p.l == null || p.l === c.yo)
           await espera(1100)
           break
         default:

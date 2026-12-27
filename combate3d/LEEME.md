@@ -15,8 +15,8 @@
 | firmas.js | Los efectos grandes (chorros con cuerpo, ráfagas, rocas, meteoros, grietas, la ola) y el sello propio de algunos movimientos, por identificador: `lanza()` para los ataques y `apoyo()` para los de estado. Sirve para las dos vistas. |
 | objetos.js, efectos3d.glb | Los objetos originales de los ataques (espadas, meteoros, rocas, púas, troncos, conchas, el muñeco de Sustituto…), de Pokémon X/Y en The Models Resource. Qué ataque usa cuál: `TIROS`, `GOLPES` y `apoyo()`. Si no cargan, queda el efecto dibujado. Se generan con `scripts/combate3d/propios/efectos.mjs`. |
 | ball.js | La Poké Ball que se abre en dos y su rayo para recoger. |
-| posturas.js | Correcciones de postura sin rehacer el modelo (Primarina sentada, Palafin en horizontal, Stunfisk plano…). |
-| musica.js, sonido/ | Música y sonidos grabados, todos CC0 (`sonido/LICENCIAS.md`), y gritos de Pokémon Showdown. También en 2D. Se preparan con `scripts/combate3d/sonido.mjs`. |
+| posturas.js | Correcciones sin rehacer el modelo: posturas (`huesos`), piezas que sobran (`encoge`), cintas que ondean (`ondea`), bigotes rectos (`dobla`), color (`tono`, y `brillante` para las piezas lisas de los shinys), huesos mal enganchados (`cuelga`), fuego (`llama`) y el shuriken de Greninja-Mega. |
+| musica.js, sonido/ | Un tema por momento (elegir, combate según la vista, último Pokémon en pie, ganar y perder) y sonidos grabados, todos CC0 (`sonido/LICENCIAS.md`), y gritos de Pokémon Showdown. También en 2D. Se preparan con `scripts/combate3d/sonido.mjs`. |
 | efectos.js | Partículas, rayos, marcas de golpe, picos y lo que deja cada tipo. Todo dibujado por código. |
 | movil.js | Campo «Campo Libre», para móvil y ordenador: seis lugares (`LUGARES`) pintados por código. movil.css es solo de la página de prueba. |
 | pc-tarjetas.css, revo-movil.css, movil-tarjetas.css, zafiro-pc.css | Tarjetas de vida, ataques y avisos dentro de Combates: Gran Coliseo en ordenador y en móvil, y Campo Libre en móvil y, encima, lo que cambia en ordenador. |
@@ -44,6 +44,10 @@ Reglas:
 - **Nombres de cara a la gente**: «Campo Libre» y «Gran Coliseo» (por dentro siguen siendo `zafiro` y `revolution`). Escenarios de cada uno: `SITIOS` en combates-ui.js, con su foto en `vistas/`; al añadir un lugar en movil.js o pc.js hay que ponerlo ahí y sacar su foto.
 - Mientras carga el campo elegido se ve su portada (`ponerCarga3`) y el combate espera a que acabe el vuelo de entrada (`lista3`). Prueba: `DIRECTO=1 VISTA=revolution node combates/navegador-3d.mjs pc`.
 - Con el móvil en horizontal los dos juegos van a pantalla completa (clases `ar-grande` y `ar-tumbado`) con los mandos mínimos de `tumbado.css`: una fila abajo, placas pequeñas y lo que pasa en un subtítulo. Probar con `TUMBADO=740x320` (alto real con la barra del navegador).
+- **Cámara de Gran Coliseo a distancia** (`lanza` en pc.js): se alternan un plano por encima del hombro de quien ataca y otro de frente desde el lado del rival (`reves`). Con dos objetivos, en los de estado y en los que caen del cielo, siempre desde el hombro.
+- **Movimientos de estado**: cada familia tiene su dibujo en `apoyo()` de firmas.js (corazones, notas, Z, ojos, telaraña, luces que se cruzan…). Confuso, enamorado, dormido y con Drenadoras se ve mientras dura (`MAREA` y `CHISPA` en puente.js).
+- **Daño estimado** en los botones: `quitaria` en combates-ui.js, con la calculadora de la página (`editorCombates.dano` en app.js). Del rival usa lo que se ve y su reparto más común, por eso lleva «≈».
+- Morpeko: el modelo de la fuente era el voraz (`Morpeko-Hangry`); el normal se repintó y se le puso cara nueva.
 - Al pegar no sale ningún número encima del Pokémon (lo pidió Alex): se ve en la barra y se lee en el texto. Al debilitarse no llega al suelo: el rayo de la Ball se lo lleva a media caída.
 
 - Quien juega elige cómo verlo (2D, Campo Libre o Gran Coliseo) en cualquier aparato, antes o en mitad del combate: `VISTAS` en combates-ui.js. Solo se descarga el juego elegido, y cada uno guarda su calidad.

@@ -363,3 +363,17 @@ test('un movimiento de un solo objetivo también puede dirigirse al compañero',
   assert(g.pasos.some((p) => p.k === 'usa' && p.mov === cura && p.obj[0][0] === 0 && p.obj[0][1] === 1))
   assert(ps(g, 0, 1) >= antes)
 })
+
+test('el tipo que añaden Halloween y Condena Silvana lo ven los dos, y cada movimiento cuenta lo que ha hecho', () => {
+  const con = (idm) => Object.keys(movimientos).find((k) => movimientos[k].id === idm)
+  const quien = (m) => Object.keys(criaturas).find((n) => criaturas[n].movimientos.includes(m))
+  for (const [idm, tipo] of [['trickortreat', 'Fantasma'], ['forestscurse', 'Planta']]) {
+    const m = con(idm), g = partida([set(quien(m), [m]), saco('Audino')], [saco('Snorlax'), saco('Milotic')])
+    juega(g, [[m, 0], quieto(set('Audino', saco('Audino').movs))], [quieto(saco('Snorlax')), quieto(saco('Milotic'))])
+    for (const yo of [0, 1]) assert.deepEqual(vista(g, yo).lados[1].puestos[0].tipos, ['Normal', tipo], m)
+  }
+  const m = con('trick'), g = partida([set(quien(m), [m], { objeto: 'Restos' }), saco('Audino')], [saco('Snorlax'), saco('Milotic')])
+  juega(g, [[m, 0], quieto(saco('Audino'))], [quieto(saco('Snorlax')), quieto(saco('Milotic'))])
+  assert(g.log.some((x) => / intercambia su objeto$/.test(x)), g.log.join(' | '))
+  assert(!g.log.some((x) => /stockpile|activa Truco/.test(x)))
+})

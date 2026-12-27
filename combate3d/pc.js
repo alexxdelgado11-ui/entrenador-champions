@@ -289,7 +289,7 @@ vec3 c=mix(vec3(.028,.04,.09),cielo,.1+.85*f);float s=max(dot(R,uS),0.);c+=vec3(
     [[-4.6, 3.5, 9.2], [-3.4, 3.1, 9.7], [0.1, 1, -1], 44],
     [[5.6, 4.6, 8.4], [4.6, 3.9, 9], [-0.1, 0.8, -0.9], 44],
   ]
-  let salta = false, critico = false, salida = -1, abre = 40, golpeCam = 0, tomas = TOMAS
+  const DEFRENTE = new Set(['rayo', 'chorro', 'proyectil', 'rafaga', 'viento', 'tajo', 'sonido']); let turnoCam = false, reves = false /* a distancia se alternan dos planos: tras quien ataca y, de frente, desde el lado del rival */, salta = false, critico = false, salida = -1, abre = 40, golpeCam = 0, tomas = TOMAS
   // Vuelo de entrada: baja desde lo alto de la grada hasta el campo, como al empezar en Gran Coliseo.
   const RUTA = [...(ruinas ? [V(-12, 13.5, 12), V(-3, 9, 16), V(8, 4.5, 13)] /* por dentro del muro */ : [V(-19, 15.5, 17), V(-4, 10, 20), V(9, 4.5, 14)]), V(7.4, 2, 7.2)], VUELO = 4.2; let vuelo = null
   m.vuela = (fin) => { vuelo = { t: m.tiempo.value, fin }; return ESCENARIOS[planeta ? 'planeta' : ruinas ? 'piedra' : 'neon'] }
@@ -305,7 +305,7 @@ vec3 c=mix(vec3(.028,.04,.09),cielo,.1+.85*f);float s=max(dot(R,uS),0.);c+=vec3(
     critico = crit && !m.quieto
     if (q2 === 'prepara') salida = -1
     if (q2 === 'lanza') salida = m.tiempo.value
-    const antes = que; if (q2 === 'prepara' && antes === 'mirada' && a === x && CONTACTO.has(e)) { o = y; est = e; return } /* ya lo está enfocando */ if (q2 === 'prepara' && y && e && !CONTACTO.has(e)) q2 = 'lanza'; if (q2 === 'apoyo' && y && y.pos[0] !== x.pos[0]) q2 = 'lanza'; if (q2 === 'lanza' && antes === 'lanza') { est = e || ''; return } que = q2; a = x; o = y; est = e || ''; desde = m.tiempo.value; if (x) enTele = x; if (q2 === 'impacto') golpeCam = critico ? 1.25 : 0.55; if (q2 === 'general' && antes !== 'general') toma = (toma + 1) % tomas.length }
+    const antes = que; if (q2 === 'prepara' && antes === 'mirada' && a === x && CONTACTO.has(e)) { o = y; est = e; return } /* ya lo está enfocando */ if (q2 === 'prepara' && y && e && !CONTACTO.has(e)) q2 = 'lanza'; if (q2 === 'apoyo' && y && y.pos[0] !== x.pos[0]) q2 = 'lanza'; if (q2 === 'lanza' && antes === 'lanza') { est = e || ''; return } if (q2 === 'lanza') { salta = true; turnoCam = !turnoCam; reves = turnoCam && !m.varios && DEFRENTE.has(e) } que = q2; a = x; o = y; est = e || ''; desde = m.tiempo.value; if (x) enTele = x; if (q2 === 'impacto') golpeCam = critico ? 1.25 : 0.55; if (q2 === 'general' && antes !== 'general') toma = (toma + 1) % tomas.length }
   const alto = (x) => x.alto + x.flota, ancho = (x) => Math.max(x.ancho || x.talla * 0.8, (x.fondo || 0) * 0.8)
   // A qué distancia cabe entero, con aire alrededor. Sirve igual para uno de 30 cm que para uno de 9 m.
   const lejos = (x, f, aire = 1.35) => { const t = Math.tan((f * (m.fov || 1) * Math.PI) / 360); return Math.max((alto(x) * aire) / (2 * t), (ancho(x) * aire) / (2 * t * m.camara.aspect)) + (x.fondo || 0.6) * 0.35 }
@@ -324,21 +324,20 @@ vec3 c=mix(vec3(.028,.04,.09),cielo,.1+.85*f);float s=max(dot(R,uS),0.);c+=vec3(
       relleno.position.copy(m.ojo); relleno.target.position.copy(m.blanco); relleno.target.updateMatrixWorld(); primero = false; desde = t; rap = 1.2; if (k === 1) m.aterriza(); return
     }
     const s = que === 'general' ? t - desde : Math.min(t - desde, 1.8); let f = 40, r = 3.2
-    if (que === 'general' || m.quieto || !a) { const [d, h, b, ap] = tomas[m.quieto ? 0 : toma], k = m.quieto ? 0 : 0.5 - 0.5 * Math.cos(Math.min(s, 40) * 0.32); ojo.set(...d).lerp(V(...h), k); blanco.set(...b); f = ap; r = 2.1; const c = m.actores.p1, g = c ? Math.max(alto(c), ancho(c)) : 0, e = 1 + Math.min(0.42, Math.max(0, g - 1.9) * 0.2); ojo.x *= e; ojo.z *= e /* el tuyo que queda en primer término, si es grande, no se come el plano */; if (m.sube) blanco.y += 0.4 /* las tarjetas de vida ocupan las esquinas de arriba */; if (!m.quieto) { ojo.y += 1.35 * m.vistaCampo; f += 3 * m.vistaCampo; encaja(f) } if (m.quieto) r = 99 }
+    if (que === 'general' || m.quieto || !a) { const [d, h, b, ap] = tomas[m.quieto ? 0 : toma], k = m.quieto ? 0 : 0.5 - 0.5 * Math.cos(Math.min(s, 40) * 0.32); ojo.set(...d).lerp(V(...h), k); blanco.set(...b); f = ap; r = s < 1.6 ? 3.6 : 2.1 /* llega pronto a que se vean los cuatro */; const c = m.actores.p1, g = c ? Math.max(alto(c), ancho(c)) : 0, e = 1 + Math.min(0.42, Math.max(0, g - 1.9) * 0.2); ojo.x *= e; ojo.z *= e /* el tuyo que queda en primer término, si es grande, no se come el plano */; if (m.sube) blanco.y += 0.4 /* las tarjetas de vida ocupan las esquinas de arriba */; if (!m.quieto) { ojo.y += 1.35 * m.vistaCampo; f += 3 * m.vistaCampo; encaja(f) } if (m.quieto) r = 99 }
     else {
       const hacia = a.casa.z > 0 ? -1 : 1 // hacia el centro del campo
       if (que === 'mirada' || que === 'prepara') { f = 44; r = 5; retrato(a, V(0.5 - a.casa.x * 0.12, 0, hacia), f, 1.45, s); if (o && est && o !== a) blanco.x += 0.12 }
       else if (que === 'lanza' && ['suelo', 'estallido'].includes(est)) {
         ojo.set(5, 5.4, 8.6); blanco.set(0, 0.8, 0); f = 49; r = 4; encaja(f)
       }
-      else if (que === 'lanza' && o) { // de lado y abierto: caben quien lanza, el ataque y a quién va
-        const g = Math.max(alto(a), alto(o)), t = Math.tan((48 * (m.fov || 1) * Math.PI) / 360) * m.camara.aspect, z = (a.casa.z + o.casa.z) / 2, d = (Math.abs(a.casa.z - o.casa.z) / 2 + Math.max(ancho(a), ancho(o)) * 0.4 + 0.3) / t; f = 48; r = m.tiempo.value - desde < 0.55 ? 2.8 : 5
-        ojo.set(Math.max(a.casa.x, o.casa.x) + d, est === 'cielo' ? 0.7 : 1 + g * 0.2, z + hacia * -1.2); blanco.set((a.casa.x + o.casa.x) / 2, Math.max(1, g * (est === 'cielo' ? 0.72 : 0.5)), z)
-        if (salida >= 0 && ['rayo', 'chorro', 'proyectil'].includes(est)) {
-          const k = Math.min(1, (m.tiempo.value - salida) / 0.42)
-          blanco.z += (o.casa.z - a.casa.z) * (k - 0.5) * 0.16
-          ojo.z += hacia * k * 0.46
-        }
+      else if (que === 'lanza' && o) { // en diagonal: uno en primer término y el otro al fondo, con el ataque cruzando el plano
+        const at = reves ? o : a, ob = reves ? a : o, u = V(ob.casa.x - at.casa.x, 0, ob.casa.z - at.casa.z).normalize(), l = V(-u.z, 0, u.x), amigo = m.actores[at.pos[0] + (1 - at.pos[1])]
+        if (amigo ? l.dot(V(amigo.casa.x - at.casa.x, 0, amigo.casa.z - at.casa.z)) > 0 : l.x < 0) l.negate()
+        const g = alto(at), g2 = alto(ob), w = ancho(at), e2 = Math.min(1.5, Math.max(1, 1.3 / m.camara.aspect)) * (m.varios ? 1.15 : 1), t2 = m.tiempo.value - desde, k = salida >= 0 ? Math.min(1, (m.tiempo.value - salida) / 0.5) : 0
+        f = (reves ? 38 : est === 'cielo' ? 50 : 45) - 3 * k; r = 6
+        ojo.copy(at.casa).addScaledVector(u, -(1.5 + 0.55 * g + 0.45 * w) * e2 + 0.3 * k + 0.12 * Math.min(2, t2)).addScaledVector(l, (1.7 + 0.35 * g + 0.6 * w) * e2); ojo.y = 0.75 + Math.max(g * 0.42, g2 * 0.24)
+        blanco.copy(at.casa).lerp(ob.casa, (reves ? 0.38 : 0.42) + 0.1 * k); blanco.y = Math.max(0.8, g * 0.3 + g2 * 0.2) + (est === 'cielo' ? 0.8 : 0)
       }
       else if ((que === 'viaje' || que === 'impacto') && o && CONTACTO.has(est)) { // detrás del hombro de quien ataca: los dos en el plano desde la carrera hasta el golpe
         const va = que === 'viaje', at = va ? a : o, ob = va ? o : a, pie = va ? at.grupo.position : pieGolpe, u = V(ob.casa.x - at.casa.x, 0, ob.casa.z - at.casa.z).normalize(), l = V(-u.z, 0, u.x), amigo = m.actores[at.pos[0] + (1 - at.pos[1])]
@@ -367,7 +366,7 @@ vec3 c=mix(vec3(.028,.04,.09),cielo,.1+.85*f);float s=max(dot(R,uS),0.);c+=vec3(
     // Si al pasar roza a alguien que no es el protagonista, se aparta por fuera en vez de atravesarlo.
     if (!m.quieto) for (const p in m.actores) { const x = m.actores[p]; if (!x) continue; const dx = m.ojo.x - x.grupo.position.x, dz = m.ojo.z - x.grupo.position.z, d = Math.hypot(dx, dz) || 0.01, hueco = Math.max(0.9, ancho(x) * 0.55 + 0.35); if (d < hueco && m.ojo.y < alto(x) + 0.5) { const e = ((hueco - d) / d) * Math.min(1, dt * 0.012); m.ojo.x += dx * e; m.ojo.z += dz * e } }
     // En un plano cerrado, quien no actúa y se queda justo delante del protagonista no se dibuja mientras dure.
-    for (const p in m.actores) { const x = m.actores[p]; if (!x) continue; let tapa = false; if (a && x !== a && !m.quieto && ['mirada', 'prepara', 'apoyo', 'mega', 'viaje', 'impacto'].includes(que) && (x !== o || que === 'mirada')) { const vx = a.grupo.position.x - m.ojo.x, vz = a.grupo.position.z - m.ojo.z, L = Math.hypot(vx, vz) || 1, qx = x.grupo.position.x - m.ojo.x, qz = x.grupo.position.z - m.ojo.z, h = (qx * vx + qz * vz) / L; tapa = h > -0.6 && h < L * 0.85 && Math.abs(qx * vz - qz * vx) / L < ancho(x) * 0.45 + ancho(a) * 0.3 } x.grupo.visible = !tapa && !x.oculto }
+    for (const p in m.actores) { const x = m.actores[p]; if (!x) continue; let tapa = false; if (a && x !== a && !m.quieto && ['mirada', 'prepara', 'apoyo', 'mega', 'viaje', 'impacto', 'lanza'].includes(que) && (x !== o || que === 'mirada')) { const vx = a.grupo.position.x - m.ojo.x, vz = a.grupo.position.z - m.ojo.z, L = Math.hypot(vx, vz) || 1, qx = x.grupo.position.x - m.ojo.x, qz = x.grupo.position.z - m.ojo.z, h = (qx * vx + qz * vz) / L; tapa = h > -0.6 && h < L * 0.85 && Math.abs(qx * vz - qz * vx) / L < ancho(x) * 0.45 + ancho(a) * 0.3 } x.grupo.visible = !tapa && !x.oculto }
     golpeCam *= Math.exp(-dt / 130)
     relleno.position.copy(m.ojo); relleno.position.y += 2.5; relleno.target.position.copy(m.blanco); relleno.target.updateMatrixWorld()
     const v = abre * (m.fov || 1) * (1 - (m.quieto || m.calma ? 0 : golpeCam * 0.07)); if (Math.abs(v - m.camara.fov) > 0.01) { m.camara.fov = v; m.camara.updateProjectionMatrix() }

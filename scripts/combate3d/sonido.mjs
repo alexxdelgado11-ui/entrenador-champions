@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 const D = process.argv[2].replace(/[\\/]?$/, '/'), FF = process.env.FF || 'ffmpeg', S = fileURLToPath(new URL('../../combate3d/sonido/', import.meta.url)), HZ = 32000; mkdirSync(S, { recursive: true })
 const ff = (a, o = {}) => { const r = spawnSync(FF, ['-v', 'error', '-y', ...a], { maxBuffer: 1e9, ...o }); if (r.status) throw new Error(String(r.stderr)); return r.stdout }
 // Música, toda al mismo volumen.
-for (const [sale, entra, x = []] of [['zafiro', 'zip/battleThemeA.mp3'], ['revolution', 'zip/epic.wav'], ['clasico', 'zip/battleThemeB.mp3'], ['victoria', 'zip/victoria.mp3', ['-t', '19', '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11,afade=t=out:st=15:d=4']]]) { ff(['-i', D + entra, '-vn', '-map_metadata', '-1', '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11', ...x, '-ar', '44100', '-ac', '2', '-c:a', 'aac', '-b:a', '112k', '-movflags', '+faststart', S + sale + '.m4a']); console.log(sale, (statSync(S + sale + '.m4a').size / 1024).toFixed(0), 'KB') }
+for (const [sale, entra, x = []] of [['zafiro', 'zip/battleThemeA.mp3'], ['revolution', 'zip/epic.wav'], ['clasico', 'zip/battleThemeB.mp3'], ['victoria', 'zip/victoria.mp3', ['-t', '19', '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11,afade=t=out:st=15:d=4']], ['elige', 'zip/elige.ogg'], ['final', 'zip/final.ogg'], ['derrota', 'zip/derrota.ogg', ['-af', 'loudnorm=I=-19:TP=-1.5:LRA=11,afade=t=out:st=24:d=6']]]) { ff(['-i', D + entra, '-vn', '-map_metadata', '-1', '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11', ...x, '-ar', '44100', '-ac', '2', '-c:a', 'aac', '-b:a', '112k', '-movflags', '+faststart', S + sale + '.m4a']); console.log(sale, (statSync(S + sale + '.m4a').size / 1024).toFixed(0), 'KB') }
 // Sonidos: nombre → archivo, y si hace falta [desde, cuánto] y si va al revés.
 const g = (n) => 'rotos/bfh1_' + n + '.ogg', r = (n) => 'rpg80/' + n + '.ogg', c = (n) => 'cc100/' + n + '.ogg', a = (n) => 'agua/' + n + '.ogg', z = (n) => 'zip/' + n
 const L = {
@@ -32,6 +32,9 @@ Todo es CC0 (dominio público), de OpenGameArt. No hace falta citar, pero gracia
 - clasico: «Battle Theme B for RPG», cynicmusic — https://opengameart.org/content/battle-theme-b-for-rpg
 - revolution: «Epic Boss Battle», Juhani Junkala — https://opengameart.org/content/boss-battle-music
 - victoria: «Victory Theme for RPG», cynicmusic — https://opengameart.org/content/victory-theme-for-rpg
+- elige: «Stage Select» (Chiptune Adventures), Juhani Junkala / SubspaceAudio — https://opengameart.org/content/4-chiptunes-adventure
+- final (a alguien le queda un solo Pokémon): «Boss Fight» (Chiptune Adventures), Juhani Junkala / SubspaceAudio — https://opengameart.org/content/4-chiptunes-adventure
+- derrota: «Game Over» (15 Melodic RPG Chiptunes), Aureolus_Omicron — https://opengameart.org/content/15-melodic-rpg-chiptunes
 - efectos: https://opengameart.org/content/80-cc0-rpg-sfx · https://opengameart.org/content/100-cc0-sfx · https://opengameart.org/content/40-cc0-water-splash-slime-sfx · https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx · https://opengameart.org/content/ice-spells · https://opengameart.org/content/magic-spell-sfx · https://opengameart.org/content/spell-sounds
 
 Los gritos de los Pokémon no están aquí: los sirve Pokémon Showdown. Se prepara con scripts/combate3d/sonido.mjs.

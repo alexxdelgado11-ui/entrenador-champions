@@ -46,7 +46,7 @@ new MutationObserver(L=>{if(LG==='es')return;for(const m of L){if(m.type==='char
 let cambioIdioma=0;
 async function idioma(l,ini){const turno=++cambioIdioma;const x=extraL[l];if(l!=='es'&&!x&&!IDI.some(i=>i[0]===l))l='es';
  ORI??={e:D.mons.map(m=>m.e),M:Object.fromEntries(Object.entries(D.moves).map(([k,v])=>[k,[v.e,v.d]])),I:Object.fromEntries(Object.entries(D.items).map(([k,v])=>[k,[v.e,v.d]])),A:Object.fromEntries(Object.entries(D.abil).map(([k,v])=>[k,[v.e,v.d]])),T:Object.fromEntries(Object.entries(TY).map(([k,v])=>[k,v[0]])),N:Object.fromEntries(Object.entries(NT).map(([k,v])=>[k,v[0]])),K:[...KE]};
- let d={},n=null,dc={};if(l!=='es')try{const nf=x?'en':l;[dc,d,n]=await Promise.all([x?{}:fetch('juego/combates-'+l+'.json?v=11').then(r=>r.ok?r.json():{}).catch(()=>({})),x?x.d:fetch('juego/'+l+'.json?v=3d1').then(r=>r.json()),fetch('juego/nombres-'+nf+'.json').then(r=>r.json())])}catch{l='es';d={};n=null}
+ let d={},n=null,dc={};if(l!=='es')try{const nf=x?'en':l;[dc,d,n]=await Promise.all([x?{}:fetch('juego/combates-'+l+'.json?v=12').then(r=>r.ok?r.json():{}).catch(()=>({})),x?x.d:fetch('juego/'+l+'.json?v=3d1').then(r=>r.json()),fetch('juego/nombres-'+nf+'.json').then(r=>r.json())])}catch{l='es';d={};n=null}
  if(turno!==cambioIdioma)return;
  D.mons.forEach((m,i)=>{m.e=n?.P[m.n]||ORI.e[i];m.es=ORI.e[i]});for(const [O,q] of [[D.moves,'M'],[D.items,'I'],[D.abil,'A']])for(const k in O){const v=n?.[q][k]||ORI[q][k];O[k].e=v[0];O[k].d=v[1]||(n?'':ORI[q][k][1]);O[k].es=ORI[q][k][0]}
  const ut=l==='pt-BR'||x;for(const k in TY)TY[k][0]=ut?d[ORI.T[k]]||n.T[k]||k:n?.T[k]||ORI.T[k];for(const k in NT)NT[k][0]=n?.N[k]||ORI.N[k];KE.forEach((_,i)=>KE[i]=ut?d[ORI.K[i]]||n.S[K[i]]||ORI.K[i]:n?.S[K[i]]||ORI.K[i]);
@@ -1245,7 +1245,7 @@ const duplicaEq=t=>{const {id,reg,name,ts,rev,mons,codigo,soloCaja,borrador,...r
 const usaEq=t=>{if(U.usoEq===t.id)return;U.usoEq=t.id;ls.s('usoEq',{...ls.g('usoEq',{}),[t.id]:Date.now()})};
 // Combates pesa y no lo usa todo el mundo: sus programas y su diseño se bajan la primera vez que se entra, no en el resto de la página.
 // Si cambias uno de estos archivos, sube su número aquí y el de app.js en index.html.
-const PARTES_CB=['combates.css?v=3d6','combates-medidas.js?v=2','combates-campo.js?v=5','combates-anim.js?v=2','combates-efectos.js?v=2','combates-bola.js?v=1','combates-narra.js?v=3','combates-ui.js?v=3e3','combates.js?v=3d1'];
+const PARTES_CB=['combates.css?v=3d7','combates-medidas.js?v=2','combates-campo.js?v=5','combates-anim.js?v=2','combates-efectos.js?v=2','combates-bola.js?v=1','combates-narra.js?v=4','combates-ui.js?v=3e5','combates.js?v=3d1'];
 const hechasCb=new Set();let cargaCb=null;const hayCb=()=>typeof Combates!=='undefined';
 const cargaCombates=()=>cargaCb||=Promise.all(PARTES_CB.filter(f=>!hechasCb.has(f)).map(f=>new Promise((ok,mal)=>{
  const css=f.startsWith('combates.css'),x=document.createElement(css?'link':'script');
@@ -3034,6 +3034,13 @@ const editorCombates={
  equipos:()=>teams,
  preparar:x=>P[x.s]?limpio(x):x,
  naturaleza:n=>NT[n]?.[0],
+ // Daño estimado de un ataque en % de la vida del rival, con la calculadora de la página. Lo tuyo es exacto; del rival, lo que se ve y, lo demás, su reparto más usado.
+ dano(a,d,k,f){
+  if(!P[a.s]||!P[d.s]||!D.moves[k])return null;
+  const t=tipico(d.s,d.mg?d.i:undefined)||{},n=Object.keys(NT).find(x=>NT[x][0]===a.n)||'Hardy';
+  const g=golpe({...a,n,m:[]},{s:d.s,i:d.i,a:d.a||t.a||P[d.s].a[0],n:t.n||'Hardy',m:[],p:t.p||[0,0,0,0,0,0]},k,{rango:1,...f});
+  return !g||g.na||!g.ps?null:[g.l/g.ps*100,g.h/g.ps*100]
+ },
  abrir(t,vuelta){U.team=t.id;ls.s('team',t.id);U.vuelta=vuelta||null;ir('equipo')},
  // Se elige con el buscador de siempre y se termina en Mi equipo, que guarda solo y tiene el botón de volver.
  crear(vuelta){

@@ -132,8 +132,14 @@ const EMPIEZA = {
   disable: ' no puede usar un movimiento', leechseed: ' queda plantado', yawn: ' tiene sueño', attract: ' se enamora', torment: ' sufre Tormento',
   healblock: ' no puede curarse', focusenergy: ' se concentra', dragoncheer: ' se anima', saltcure: ' queda en salazón', futuresight: ' prevé un ataque', doomdesire: ' prevé un ataque',
   curse: ' queda maldito', ingrain: ' echa raíces', aquaring: ' se rodea de agua', magnetrise: ' levita', charge: ' se carga de energía', imprison: ' sella movimientos',
-  flashfire: ' absorbe el fuego', slowstart: ' no rinde al máximo', smackdown: ' cae al suelo', uproar: ' arma un alboroto', octolock: ' queda inmovilizado', noretreat: ' ya no puede retirarse',
+  flashfire: ' absorbe el fuego', slowstart: ' no rinde al máximo', smackdown: ' cae al suelo', uproar: ' arma un alboroto', powertrick: ' intercambia su Ataque y su Defensa', octolock: ' queda inmovilizado', noretreat: ' ya no puede retirarse',
   autotomize: ' se aligera', syrupbomb: ' queda cubierto de caramelo', tarshot: ' queda cubierto de alquitrán', throatchop: ' no puede usar movimientos de sonido',
+}
+// Movimientos que avisan de que han hecho efecto: qué ha pasado, y no que «usa su» movimiento.
+const HACE = {
+  trick: ' intercambia su objeto', switcheroo: ' intercambia su objeto', skillswap: ' intercambia su habilidad', guardsplit: ' reparte sus defensas', powersplit: ' reparte su fuerza', speedswap: ' intercambia su Velocidad',
+  lockon: ' fija el blanco: su próximo ataque no fallará', electrify: ' queda electrificado', instruct: ' repite su movimiento', afteryou: ' actuará a continuación', quash: ' actuará en último lugar', spite: ' pierde PP', eeriespell: ' pierde PP',
+  healbell: ' hace sonar un cascabel', courtchange: '', tidyup: ' deja el campo limpio', poltergeist: ' es atacado por su propio objeto', ficklebeam: ' ataca con toda su fuerza',
 }
 const TERMINA = {
   confusion: ' ya no está confuso', substitute: ': su sustituto se rompe', taunt: ' se libra de la Mofa', encore: ' ya puede cambiar de movimiento', disable: ' recupera su movimiento',
@@ -175,7 +181,8 @@ function aspecto(p, disfraz = true) {
     especie: ES.esp[e.name] || e.name,
     especieId: e.name,
     // Respiro quita el tipo Volador solo mientras dura el turno y sin avisar: no se enseña.
-    tipos: (disfraz && p.illusion && !tipoCambiado(p) ? p.illusion.baseSpecies.types : p.volatiles.roost ? p.types : p.getTypes(true)).filter((y) => y !== '???').map((y) => TIPO[y] || y),
+    // El tipo que añaden Halloween o Condena Silvana lo ven todos.
+    tipos: (disfraz && p.illusion && !tipoCambiado(p) ? p.illusion.baseSpecies.types : p.volatiles.roost ? p.types : p.getTypes(true)).concat(p.addedType || []).filter((y) => y !== '???').map((y) => TIPO[y] || y),
     altura: e.heightm,
     sexo: ((disfraz && p.illusion) || p).gender,
     vida: porcentaje(p.hp, p.maxhp),
@@ -447,7 +454,7 @@ function traducir(g, lineas, fotos) {
         const v = Number(c),
           sube = tipo === '-boost'
         const st = NOMBRE_STAT[b] || b
-        de(a, 'mod', mudo ? '' : v ? nombre(a) + (sube ? ' sube ' : ' baja ') + st + (v > 1 ? ' mucho' : '') : st + ' de ' + nombre(a) + ' no puede ' + (sube ? 'subir' : 'bajar') + ' más', { que: st, v: sube ? v : -v, mod: f.visto.mod })
+        de(a, 'mod', mudo ? '' : v ? nombre(a) + (sube ? ' sube ' : ' baja ') + st + (v > 2 ? ' muchísimo' : v > 1 ? ' mucho' : '') : st + ' de ' + nombre(a) + ' no puede ' + (sube ? 'subir' : 'bajar') + ' más', { que: st, v: sube ? v : -v, mod: f.visto.mod })
         break
       }
       case '-setboost':
@@ -508,7 +515,7 @@ function traducir(g, lineas, fotos) {
         break
       case '-ability':
         ver(a, 'habilidad')
-        de(a, 'activa', mudo ? '' : nombre(a) + (causa === 'trace' ? ' copia ' : ' activa ') + (ES.hab[id(b)] || b), { que: ES.hab[id(b)] || b })
+        de(a, 'activa', mudo ? '' : nombre(a) + (causa === 'trace' ? ' copia ' : /^move:/.test(origen) ? ' ahora tiene ' : ' activa ') + (ES.hab[id(b)] || b), { que: ES.hab[id(b)] || b })
         break
       case '-endability':
         de(a, 'texto', mudo ? '' : nombre(a) + ' pierde su habilidad')
@@ -588,6 +595,7 @@ function traducir(g, lineas, fotos) {
         else if (k === 'destinybond') de(a, 'texto', activa ? q + ' se lleva consigo a su rival' : q + ' quiere llevarse a su rival')
         else if (k === 'roost') break
         else if (SD.moves.get(k).volatileStatus === 'partiallytrapped') de(a, 'efecto', q + ' queda atrapado por ' + nombreEfecto(b), { que: 'atrapado', empieza: true })
+        else if (k in HACE) HACE[k] && de(a, 'texto', q + HACE[k])
         else if (/terrain$/.test(k)) de(a, 'resiste', nombreEfecto(b) + ' protege a ' + q)
         else if (k) de(a, 'activa', q + ' activa ' + nombreEfecto(b), { que: nombreEfecto(b) })
         break
