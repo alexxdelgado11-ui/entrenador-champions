@@ -105,3 +105,6 @@
 #in #ejemplo-carta{width:100%;max-width:184px;aspect-ratio:5/7;justify-self:center;padding:0;border:0;background:transparent;filter:drop-shadow(0 6px 9px #12073280)}
 #ejemplo-carta canvas{width:100%;display:block}
 @media(min-width:760px){#in #i-cartas{grid-template-columns:1fr 1fr;padding:20px 10%}#in #i-cartas>div{justify-self:center}}
+
+#in .mos #i-cartas #ejemplo-carta{position:static!important;inset:auto;margin:0;height:auto;min-height:0;width:100%;max-width:184px;padding:0}
+#in .mos #i-cartas h3{padding:0;min-height:0}
