@@ -504,18 +504,20 @@ test('límites: salas seguidas, códigos al azar y servidor lleno', () => {
   for (let i = 0; i < TOPES.salas; i++) n.persona('P' + i + 'xx').pide('entrar', amistoso)
   assert.throws(() => n.persona('Ultimo').pide('entrar', amistoso), publico(/muchísima gente/))
   assert.equal(n.errores[0][0], 'lleno')
-  // La máquina en nivel Campeón pesa mucho: se limita aparte y no quita sitio a los amigos.
+  // La máquina pesa más: se limita aparte y no quita sitio a los amigos.
   const k = mundo(),
-    maquina = { modo: 'ia', liga: 'aleatorio', hoja: 'OTS', bo: 1, dificultad: 'campeon' }
-  for (let i = 0; i < TOPES.campeon; i++) k.persona('C' + i + 'xx').pide('entrar', maquina)
+    maquina = { modo: 'ia', liga: 'aleatorio', hoja: 'OTS', bo: 1, dificultad: 'facil' }
+  for (let i = 0; i < TOPES.maquina; i++) k.persona('C' + i + 'xx').pide('entrar', maquina)
   const z = k.persona('Zoe')
-  assert.throws(() => z.pide('entrar', maquina), publico(/nivel Campeón/))
-  assert.equal(z.pide('entrar', { ...maquina, dificultad: 'facil' }).combate.modo, 'ia')
+  assert.throws(() => z.pide('entrar', maquina), publico(/contra la máquina/))
+  assert(z.pide('entrar', amistoso).sala.codigo)
+  // Campeón está guardado: quien lo pida juega en Difícil.
+  assert.equal(mundo().persona('Leo').pide('entrar', { ...maquina, dificultad: 'campeon' }).combate.reglas.dificultad, 'dificil')
 })
 test('los topes salen del tamaño del servidor', () => {
   const antes = { ...TOPES }
-  const con = (n, ram) => (ajustaTopes(n, ram), [TOPES.salas, TOPES.campeon])
-  assert.deepEqual([con(0.1, 512), con(0.5, 512), con(1, 2048)], [[80, 2], [223, 10], [800, 20]])
+  const con = (n, ram) => (ajustaTopes(n, ram), [TOPES.salas, TOPES.maquina])
+  assert.deepEqual([con(0.1, 512), con(0.5, 512), con(1, 2048)], [[80, 40], [223, 112], [800, 400]])
   Object.assign(TOPES, antes)
 })
 test('un fallo del motor en una sala no afecta a las demás: se vuelve al turno y, si insiste, se corta y se dice', () => {

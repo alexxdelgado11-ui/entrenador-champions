@@ -647,8 +647,7 @@ const VistaArena = (() => {
   const NIVELES = [
     ['facil', 'Fácil', 'Para empezar.'],
     ['medio', 'Medio', 'Piensa el turno entero.'],
-    ['dificil', 'Difícil', 'Cuenta con lo que harás tú.'],
-    ['campeon', 'Campeón', 'Calcula el daño exacto.'],
+    ['dificil', 'Difícil', 'Calcula el daño exacto.'],
   ]
   // Retos recibidos y quién está en línea. Va lo primero, para saber si hay con quién jugar.
   function gente(s) {
@@ -913,7 +912,8 @@ const VistaArena = (() => {
     ${guia(s.cat)}</div>
    </aside></div>`
   }
-  const nivelDe = (s) => [s.dificultad, s.partida?.dificultad].find((x) => NIVELES.some((n) => n[0] === x)) || 'medio'
+  // Quien jugaba en Campeón, que ya no se ofrece, sigue en el más duro que hay.
+  const nivelDe = (s) => [s.dificultad, s.partida?.dificultad].map((x) => (x === 'campeon' ? 'dificil' : x)).find((x) => NIVELES.some((n) => n[0] === x)) || 'medio'
   const OBJETIVOS = {
     rival: 'Un rival',
     ambos: 'Los dos rivales',

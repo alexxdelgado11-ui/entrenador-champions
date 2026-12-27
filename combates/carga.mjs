@@ -3,7 +3,7 @@
 //     cpu       parte de UN núcleo de este PC que se le deja al servidor (0 = sin recortar)
 //     parejas   combates a la vez · cada = segundos de media entre dos órdenes de una misma persona
 //     golpe=100 además, ese número de personas crea sala en el mismo instante
-//     ia=campeon  además, ese número de parejas=… juega contra la máquina en vez de entre ellos
+//     ia=dificil  además, ese número de parejas=… juega contra la máquina en vez de entre ellos
 import { spawn, spawnSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { cpus } from 'node:os'
@@ -15,7 +15,7 @@ const yo = fileURLToPath(import.meta.url),
 if (process.argv[2] === 'servidor') {
   const { abrir } = await import('./red.mjs')
   const { TOPES } = await import('./salas.mjs')
-  TOPES.salas = TOPES.maquina = TOPES.campeon = 5000
+  TOPES.salas = TOPES.maquina = 5000
   const app = await abrir({ transaccion: async () => {}, config: { origen: ORIGEN, supabase: 'https://demo.invalid', publica: 'x' } })
   app.http.listen(0, '127.0.0.1', () => process.send({ puerto: app.http.address().port }))
   process.on('message', () => process.send({ cpu: process.cpuUsage(), ram: process.memoryUsage().rss, salas: app.salas.resumen() }))

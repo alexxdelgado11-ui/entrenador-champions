@@ -1089,7 +1089,8 @@ function resolver(g, ahora, solos = []) {
 }
 
 // Fácil (y el combate guiado): el ataque que más daño hace contando tipos, megaevoluciona si puede y protege de vez en cuando.
-// Medio: además mira el turno entero. Difícil: cuenta con tus respuestas y hace cambios. Campeón: daño exacto del motor contra todo lo que puedes hacer (campeon.mjs).
+// Medio: además mira el turno entero. Difícil: en cada turno, daño exacto del motor contra todo lo que puedes hacer (campeon.mjs); elegir equipo y relevos, con la estrategia, que cuesta la décima parte y gana lo mismo.
+// Campeón: todo con el daño exacto. Medido el 27-12-2026: Difícil gana el 59 % al Difícil anterior, igual que Campeón, con la mitad de trabajo. Campeón no se ofrece en las salas (salas.mjs).
 const ESTRATEGIA = { medio: 'dificil', dificil: 'campeon', campeon: 'campeon' }
 export function ia(g, lado, nivel = g.reglas.dificultad) {
   const orden = piensa(g, lado, nivel)
@@ -1108,9 +1109,9 @@ function piensa(g, lado, nivel) {
   }
   if (ESTRATEGIA[nivel]) {
     let orden
-    if (nivel === 'campeon')
+    if (nivel === 'campeon' || (nivel === 'dificil' && g.fase === 'turno'))
       try {
-        orden = campeon(g, lado, batalla(g))
+        orden = campeon(g, lado, batalla(g), nivel === 'campeon' ? 1500 : 300)
       } catch (err) {
         // Si algo raro del combate no se puede calcular, juega como Difícil en vez de dejar la partida parada.
         console.error('Campeón', err)

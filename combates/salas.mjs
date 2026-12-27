@@ -22,14 +22,13 @@ export const TIEMPOS = {
   acabado: 15 * MIN, // cuánto se guarda un combate terminado (resumen, repetición y revancha)
   carga: 15000, // margen de más para quien tarda en ver el turno o en cargar el campo
 }
-// Medido con carga.mjs: en el plan gratis de Render (0,1 de CPU) 50 combates van bien y 100 ya van lentos. La máquina en nivel Campeón cuesta como 20 jugadores.
+// Medido con carga.mjs: en el plan gratis de Render (0,1 de CPU) 50 combates van bien y 100 ya van lentos. Un turno de la máquina en Difícil cuesta unos 30 ms de CPU, como cinco órdenes de una persona.
 // Más vale decir «vuelve en un rato» a uno que ir a tirones para todos.
 export function ajustaTopes(nucleos, ramMB) {
   TOPES.salas = Math.max(80, Math.min(2000, Math.round(Math.min(nucleos * 800, (ramMB - 200) / 1.4))))
   TOPES.maquina = Math.round(TOPES.salas / 2)
-  TOPES.campeon = Math.max(2, Math.round(nucleos * 20))
 }
-export const TOPES = { salas: 80, maquina: 40, campeon: 2, creadas: 8, creadasRed: 60, fallos: 12, fallosRed: 60 }
+export const TOPES = { salas: 80, maquina: 40, creadas: 8, creadasRed: 60, fallos: 12, fallosRed: 60 }
 // Sin 0, O, 1, I ni L: se dicta por teléfono sin líos.
 const LETRAS = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'
 const NOMBRE = /^[a-zA-Z0-9_]{3,20}$/
@@ -380,9 +379,10 @@ export function crearSalas({ tiempo = Date.now, avisar = () => {}, anotar = () =
     const reglas = guiado ? { hoja: 'OTS', bo: 1, seleccion: 300, turno: 300, duracion: 3600, propio: 3600, libre: true, guiado: true } : opciones(d, false)
     let rival = null
     if (modo === 'ia' && !guiado) {
-      reglas.dificultad = d.dificultad ?? 'medio'
+      // Campeón está guardado: una página que aún lo pida juega en Difícil, que ya es igual de fuerte.
+      reglas.dificultad = d.dificultad === 'campeon' ? 'dificil' : (d.dificultad ?? 'medio')
       reglas.libre = true
-      exigir(['facil', 'medio', 'dificil', 'campeon'].includes(reglas.dificultad), 'Dificultad desconocida')
+      exigir(['facil', 'medio', 'dificil'].includes(reglas.dificultad), 'Dificultad desconocida')
       if (d.comunidad) {
         rival = validar(d.comunidad)
         exigir(!fallosModo(liga, rival).length, 'Rival incompatible con el modo')
@@ -398,9 +398,7 @@ export function crearSalas({ tiempo = Date.now, avisar = () => {}, anotar = () =
       exigir(false, 'Ahora mismo hay muchísima gente jugando. Prueba otra vez en unos minutos.')
     }
     if (modo === 'ia') {
-      const conMaquina = [...salas.values()].filter((s) => s.modo === 'ia' && enJuego(s))
-      exigir(conMaquina.length < TOPES.maquina, 'Ahora mismo hay muchísima gente jugando contra la máquina. Prueba otra vez en unos minutos.')
-      exigir(reglas.dificultad !== 'campeon' || conMaquina.filter((s) => s.reglas.dificultad === 'campeon').length < TOPES.campeon, 'Ahora mismo hay demasiada gente contra el nivel Campeón. Prueba con Difícil o vuelve en un rato.')
+      exigir([...salas.values()].filter((s) => s.modo === 'ia' && enJuego(s)).length < TOPES.maquina, 'Ahora mismo hay muchísima gente jugando contra la máquina. Prueba otra vez en unos minutos.')
     }
     const muchas = 'Has creado muchas salas seguidas. Espera unos minutos.'
     frena('s' + j.id, modo === 'ia' ? 20 : TOPES.creadas, 10 * MIN, muchas)
