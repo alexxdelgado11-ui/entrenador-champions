@@ -22,7 +22,9 @@ const CartasEfectos=(()=>{
   oro:['Dorada',1850,[[0,{y:28,ry:-155,rz:-9,s:.65},SUAVE],[.29,{y:8,ry:-145,s:.85},SAL],[.65,{y:-3,ry:14,rz:3,s:1.04},SUAVE],[1,{}]],.48,22],
   estrellas:['Estelar',1920,[[0,{s:.68,rz:16,rx:38,o:0},SAL],[.4,{s:1.03,rz:-4,ry:12},SUAVE],[.72,{ry:-9,rx:-4},SUAVE],[1,{}]],.32,26],
   eclipse:['Eclipse',2150,[[0,{ry:180,s:.78},SUAVE],[.37,{ry:180,s:.91},SUAVE],[.55,{ry:92,s:.96},SAL],[.78,{ry:-9,s:1.04},SUAVE],[1,{}]],.58,20],
-  flota:['Flotante',3300,[[0,{y:6,ry:-12,s:.94},SUAVE],[.32,{y:-2,ry:10,rx:5},SUAVE],[.7,{y:1,ry:-9,rx:-4},SUAVE],[1,{}]],.26,0]
+  flota:['Flotante',3300,[[0,{y:6,ry:-12,s:.94},SUAVE],[.32,{y:-2,ry:10,rx:5},SUAVE],[.7,{y:1,ry:-9,rx:-4},SUAVE],[1,{}]],.26,0],
+  revelado:['Revelado',2900,[[0,{y:125,ry:180,s:.9},SAL],[.2,{ry:180},SUAVE],[.34,{ry:180,s:1.035},SUAVE],[.44,{ry:180,s:1},SUAVE],[.54,{ry:180,s:1.06},'linear'],[.575,{ry:180,rz:-2.5,s:1.06},'linear'],[.61,{ry:180,rz:3,s:1.07},'linear'],[.645,{ry:180,rz:-3.5,s:1.08},'linear'],[.68,{ry:180,s:1.09},'cubic-bezier(.3,0,.2,1)'],[.84,{ry:-16,s:1.09},SUAVE],[.93,{ry:6,s:1.02},SUAVE],[1,{}]],.72,18],
+  nada:['Sin entrada',0,[[0,{}],[1,{}]],0,0]
  };
  const quieto=()=>CartasVivos.quieto();
  // La opacidad aplana el 3D y no dejaría ver el dorso: solo la llevan los efectos que la usan
@@ -43,7 +45,11 @@ const CartasEfectos=(()=>{
   const a='center,0% 50%',b='center,100% 50%';
   capa.animate([{backgroundPosition:inverso?b:a,opacity:0},{opacity:fuerte?.58:k==='flota'?.16:.34,offset:.46},{backgroundPosition:inverso?a:b,opacity:0}],
    {delay:Math.max(0,t-260),duration:Math.max(820,ms-t+350),easing:'ease-in-out'});
-  if(k==='eclipse'||k==='sobre'||k==='prisma'||k==='oro'){
+  if(k==='revelado'){
+   // El dorso late cada vez más fuerte antes de girarse
+   const s=q=>({boxShadow:`0 0 ${q}px ${q/4}px #c1fa58`});
+   z.querySelector('.dorsoG').animate([s(0),{...s(26),offset:.34},{...s(6),offset:.5},{...s(44),offset:.72},s(0)],{duration:t})
+  }else if(k==='eclipse'||k==='sobre'||k==='prisma'||k==='oro'){
    z.querySelector('.dorsoG').animate([{boxShadow:'0 0 0 transparent'},{boxShadow:'0 0 36px 7px '+(k==='oro'?'#ffcd68':'#bcadff')},{boxShadow:'0 0 0 transparent'}],{duration:t});
   }
  }
@@ -68,7 +74,7 @@ const CartasEfectos=(()=>{
  // z es .escenaG: dentro lleva .haloG, .vueloG (la carta, con dorso y canto), .brilloG y .chispasG. C son los colores de la carta
  function lanza(z,k,C){
   para(z);z.querySelector('.reflejoG')?.remove();z.querySelector('.chispasG').replaceChildren();const q=s=>z.querySelector(s),v=q('.vueloG');v.style.opacity='';if(quieto()||!v.animate)return z.classList.add('quietaG');z.classList.remove('quietaG');
-  if(k==='azar'){const L=Object.keys(EFECTOS);k=L[Math.floor(Math.random()*L.length)]}
+  if(k==='nada')return z.classList.add('quietaG');if(k==='azar'){const L=Object.keys(EFECTOS).filter(k=>k!=='nada');k=L[Math.floor(Math.random()*L.length)]}
   const [,ms,P,luz,n]=EFECTOS[k]||EFECTOS.giro,t=ms*luz;
   reflejo(z,k,ms,t);destellos(z,k,C,n,t);
   v.animate(pasos(P),{duration:ms,fill:'backwards'}).onfinish=()=>z.classList.add('quietaG');   // ya no se ve el dorso: recta y sin 3D anidado, las letras salen lisas
@@ -76,7 +82,10 @@ const CartasEfectos=(()=>{
   q('.haloG').animate([{opacity:0,transform:'scale(.6)'},{opacity:k==='flota'?.52:1,transform:'scale(1.12)',offset:.35},{opacity:.55,transform:'scale(1)'}],{duration:1500,delay:t,fill:'both',easing:'ease-out'});
   q('.brilloG').animate([{transform:'translate(70%,70%)',opacity:0},{opacity:k==='flota'?.25:.78},{transform:'translate(-70%,-70%)',opacity:0}],{duration:750,delay:t+120,fill:'backwards',easing:'ease-in-out'});
  }
+ // Tocar la carta mientras entra: se salta hasta el final
+ const entrando=z=>!!z.querySelector('.vueloG')?.getAnimations?.().some(a=>a.playState==='running');
+ const salta=z=>{z.getAnimations({subtree:true}).forEach(a=>{try{a.finish()}catch{}})};
  // La muestra de cada efecto en la tira: una carta pequeña que lo repite
- const muestra=(e,k)=>{if(quieto()||!e.animate||!EFECTOS[k])return;const [,ms,P]=EFECTOS[k];e.animate([...pasos(P,.6),{offset:1,transform:T({})}],{duration:ms/.6,iterations:Infinity})};
- return {EFECTOS,lanza,muestra,quieto}
+ const muestra=(e,k)=>{if(quieto()||!e.animate||!EFECTOS[k]?.[1])return;const [,ms,P]=EFECTOS[k];e.animate([...pasos(P,.6),{offset:1,transform:T({})}],{duration:ms/.6,iterations:Infinity})};
+ return {EFECTOS,lanza,entrando,salta,muestra,quieto}
 })();

@@ -2,7 +2,7 @@
 // Se carga solo al abrirla. Las cartas se dibujan una sola vez: lo que se ve es lo que se descarga.
 const EquipoCartas=(()=>{
  let K;   // lo que presta app.js en cada llamada
- const F=CartasFondos,FX=CartasEfectos;
+ const F=CartasFondos,FX=CartasEfectos,MG=CartasMega;
  const CORTO=['PS','Atq','Def','AtE','DefE','Vel'],W=750,H=1050,HUECOS=9;
  const ajustes=()=>{const a=K.ls.g('cartas',{})||{};return {estilo:a.estilo,oculto:!!a.oculto,mover:!!a.mover}};
  const ajusta=o=>K.ls.s('cartas',{...ajustes(),...o});
@@ -14,33 +14,30 @@ const EquipoCartas=(()=>{
 
  // Solo la piedra del set actual. El cambio es una vista temporal de esta carta.
  const equipada=x=>!(x.sc||'').includes('i')&&K.mega(x.s,x.i);
- const visible=(x,activa)=>!activa&&equipada(x)?K.P[x.s]:K.forma(x);
- function enlazaMega(z,x,activa,cambia){
+ // Sin la piedra puesta nunca sale la mega, tampoco si el set venía publicado así
+ const visible=(x,activa)=>{const e=equipada(x),f=K.forma(x);return e&&!activa||!e&&f.st?K.P[x.s]:f};
+ // «gira» es la parte de la carta que da la vuelta
+ function enlazaMega(z,x,activa,gira,cambia){
   const mega=equipada(x);
   if(!mega)return;
   const b=document.createElement('button'),nombre=K.obj(x.i);
-  b.className='piedraG';b.type='button';z.append(b);
+  b.className='piedraG';b.type='button';(z.querySelector('.giraG')||z).append(b);
   const marca=()=>{
    b.setAttribute('aria-pressed',String(activa));
    b.title=nombre+' · '+(activa?'Volver a '+K.P[x.s].e:mega.e);
    b.setAttribute('aria-label',b.title)
   };
   marca();
-  b.onclick=async()=>{
+  b.onclick=async v=>{
+   v.stopPropagation();
    b.disabled=true;
    try{
     const m=visible(x,!activa);
     await foto(casa(m,x.shiny));
     if(!z.isConnected)return;
-    const cambiaYa=()=>{activa=!activa;marca();return cambia(activa,m)};
-    if(FX.quieto()||!z.animate)return await cambiaYa();
-    const luz=document.createElement('i');luz.className='luzMegaG';z.append(luz);
-    const pasos=[{transform:'scale(.06) rotate(0deg)',opacity:0},{transform:'scale(1.42) rotate(160deg)',opacity:1},{transform:'scale(1.9) rotate(230deg)',opacity:0}];
-    if(activa)pasos.reverse();
-    const tramo=a=>luz.animate(a,{duration:360,easing:'ease-in-out',fill:'forwards'}).finished.catch(()=>{});
-    try{await tramo(pasos.slice(0,2));if(!z.isConnected)return;await cambiaYa();await tramo(pasos.slice(1))}
-    finally{luz.remove()}
-   }finally{b.disabled=false}
+    const alta=!activa,C=mega.t.map(color);z.classList.add('megaEnMarcha');
+    await MG.mega(z,{alta,gira,C:[C[0],C[1]||F.claro(C[0],.35),F.claro(C[0],.6)],cambia:()=>{activa=alta;marca();return cambia(activa,m)}})
+   }finally{z.classList.remove('megaEnMarcha');b.disabled=false}
   }
  }
  // ---------- dibujo ----------
@@ -138,7 +135,7 @@ const EquipoCartas=(()=>{
   pon(g,'ENTRENADOR CHAMPIONS',178,1014,20,400,{f:TIT,peso:800,c:'#b9a7e6'});caja(g,W-122,988,86,36,18);g.fillStyle='#c1fa58';g.fill();pon(g,K.reg,W-79,1014,22,70,{al:'center',peso:800,c:'#1b0a3d'});
   g.restore()
   };
-  dibuja(c);if(!CartasVivos.esVivo(est.f)||!CartasVivos.hay())return {};
+  dibuja(c);if(!F.seMueve(est.f))return {};
   const capa=document.createElement('canvas');dibuja(capa,true);const g=c.getContext('2d');
   return {anima:t=>{g.save();dentro(g);g.save();hueco(g);g.clip();fondo(g,m,est,im,150,0,W-150,590,t);g.restore();g.drawImage(capa,150*e,0,(W-150)*e,600*e,150,0,W-150,600);g.restore()}}
  }
@@ -194,23 +191,24 @@ const EquipoCartas=(()=>{
  const TALLER=[['f','Fondo'],['p','Colores'],['n','Nombre'],['m','Marco'],['a','Efecto']];
  // grupo: cartas del álbum del mismo Pokémon. Sin grupo es una del equipo «t»
  function grande(x,t,grupo,alCambiar,activa=false){
-  const d=K.$('#dlg'),z=K.$('#dl'),q=(s)=>K.$(s,z);let i=0,parte='f',vez=0,tocada=false,e;
-  const cual=()=>grupo?.[i],set=()=>cual()?.x||x,forma=()=>visible(set(),!!grupo||activa),oc=()=>cual()?!!cual().o:ajustes().oculto;
+  activa=activa||!!grupo;const d=K.$('#dlg'),z=K.$('#dl'),q=(s)=>K.$(s,z);let i=0,parte='f',vez=0,tocada=false,e;
+  const cual=()=>grupo?.[i],set=()=>cual()?.x||x,forma=()=>visible(set(),activa),oc=()=>cual()?!!cual().o:ajustes().oculto;
   d.classList.add('cartaD');d.addEventListener('close',()=>{d.classList.remove('cartaD');if(tocada)alCambiar?.()},{once:true});
   const enAlbum=o=>{const c=cual();Object.assign(c,o);const a=album(),k=a.find(k=>k.id===c.id);if(k){Object.assign(k,o);if(!K.ls.s('album',a))K.toast('No se ha podido guardar.')}};
-  const vuela=()=>FX.lanza(q('.escenaG'),e.a,C()),dibuja=ini=>{const mia=++vez,B=K.$$('[data-saca]',z);B.forEach(b=>b.disabled=true);return carta(q('.giraG canvas'),set(),e,oc(),nitida(q('.escenaG')),!!grupo||activa).then(ok=>{if(!ok||mia!==vez)return;B.forEach(b=>b.disabled=false);CartasVivos.mueve(q('.giraG canvas'),ok.anima)}).catch(e=>console.error(e)).finally(()=>{if(ini&&d.open&&q('.vueloG'))vuela()})};
+  const vuela=()=>FX.lanza(q('.escenaG'),e.a,C()),dibuja=ini=>{const mia=++vez,B=K.$$('[data-saca]',z);B.forEach(b=>b.disabled=true);return carta(q('.giraG canvas'),set(),e,oc(),nitida(q('.escenaG')),activa).then(ok=>{if(!ok||mia!==vez)return;B.forEach(b=>b.disabled=false);CartasVivos.mueve(q('.giraG canvas'),ok.anima)}).catch(e=>console.error(e)).finally(()=>{if(ini&&d.open&&q('.vueloG'))vuela()})};
   const pon=o=>{e={...e,...o};tocada=true;cual()?enAlbum({e}):ponEstilo(t,[x],e);marca();if('a' in o&&!('f' in o))vuela();else dibuja('a' in o)};
   const C=()=>suyos(forma(),e),igualN=(a,b)=>(a||[]).join().toLowerCase()===(b||[]).join().toLowerCase();
   const marca=()=>K.$$('[data-op]',z).forEach(b=>{const v=JSON.parse(b.dataset.op);b.setAttribute('aria-pressed',String(parte==='n'?igualN(v,e.n):v===e[parte]))});
   const op=(v,n,dentro)=>`<button class="opT" data-op="${K.esc(JSON.stringify(v))}">${dentro}<small>${n}</small></button>`,mues=c=>`<i style="background:${c}"></i>`,rueda=(v,k,n)=>`<input type="color" data-propio="${k}" value="${v}" aria-label="${n}">`;
   function tira(){
    const T=q('.tiraT'),L=C(),m=forma();
-   T.innerHTML=parte==='f'?Object.entries(F.FONDOS).filter(([k])=>!CartasVivos.esVivo(k)||k===e.f||CartasVivos.hay()).map(([k,[n]])=>op(k,n,`<canvas width="180" height="180" data-f="${k}"></canvas>${CartasVivos.esVivo(k)&&!CartasVivos.quieto()?'<i class="vivoT" aria-hidden="true">▶</i>':''}`)).join('')
+   T.innerHTML=parte==='f'?Object.entries(F.FONDOS)
+     .filter(([k])=>!CartasVivos.esVivo(k)||k===e.f||CartasVivos.hay()).sort((a,b)=>F.seMueve(b[0])-F.seMueve(a[0])).map(([k,[n]])=>op(k,n,`<canvas width="180" height="180" data-f="${k}"></canvas>${F.seMueve(k)&&!CartasVivos.quieto()?'<i class="vivoT" aria-hidden="true">▶</i>':''}`)).join('')
     :parte==='p'?`<div class="propioT"><span>${(Array.isArray(e.p)?e.p:L.slice(0,3)).map((c,j)=>rueda(c,j,'Color '+(j+1))).join('')}</span><small>Los tuyos</small></div>`+Object.entries(F.PALETAS).map(([k,[n]])=>{const c=suyos(m,{p:k});return op(k,n,mues(`linear-gradient(90deg,${c.map((h,j)=>`${h} ${j*20}% ${j*20+20}%`).join()})`))}).join('')
     :parte==='n'?`<div class="propioT"><span>${(e.n||F.NOMBRES[0]).map((c,j)=>rueda(c,j,'Color '+(j+1))).join('')}</span><small>Los tuyos</small></div>`+op(null,'Automático','<i class="letraT">Aa</i>')+F.NOMBRES.map(c=>`<button class="opT" data-op="${K.esc(JSON.stringify(c))}" aria-label="Degradado ${K.V_(c.join(' '))}"><i class="letraT" data-nt style="--g:linear-gradient(90deg,${c.join()})">Aa</i></button>`).join('')
     :parte==='a'?Object.entries(FX.EFECTOS).map(([k,[n]])=>op(k,n,`<i class="cajaT"><i data-fx="${k}"></i></i>`)).join('')+op('azar','Cada vez uno','<i class="cajaT"><b data-nt>?</b></i>')
     :`<div class="propioT"><span>${rueda(/^#/.test(e.m)?e.m:'#ff5ea8',0,'Color del marco')}</span><small>El tuyo</small></div>`+Object.entries(F.MARCOS).map(([k,[n,...c]])=>op(k,n,mues(F.css(k==='paleta'?[L[0],L[3],L[1],L[2]]:c)))).join('');
-   T.classList.toggle('dosT',parte!=='m');const M=K.$$('[data-f]',T),ee=e,sigue=()=>{if(!M[0]?.isConnected)return;for(const c of M.splice(0,5))F.pinta(c.getContext('2d'),{...ee,f:c.dataset.f},L,0,0,180,180);setTimeout(sigue,0)};sigue();
+   T.classList.toggle('dosT',parte!=='m');const M=K.$$('[data-f]',T),ee=e,sigue=()=>{if(!M[0]?.isConnected)return;for(const c of M.splice(0,3))F.pinta(c.getContext('2d'),{...ee,f:c.dataset.f},L,0,0,180,180);setTimeout(sigue,0)};sigue();
    K.$$('[data-fx]',T).forEach(b=>FX.muestra(b,b.dataset.fx));
    K.$$('[data-op]',T).forEach(b=>b.onclick=()=>pon({[parte]:JSON.parse(b.dataset.op),...(parte==='f'&&b.getAttribute('aria-pressed')==='true'?{v:e.v+1}:{})}));
    let reloj;K.$$('[data-propio]',T).forEach(b=>b.oninput=()=>{clearTimeout(reloj);reloj=setTimeout(()=>{if(!T.isConnected)return;const v=K.$$('[data-propio]',T).map(b=>b.value);pon({[parte]:parte==='m'?v[0]:v})},60)});
@@ -222,16 +220,17 @@ const EquipoCartas=(()=>{
    <div class="cartaG"><div class="escenaG"><div class="haloG"></div><div class="giraG" title="Repetir el efecto"><div class="vueloG" style="opacity:0"><i class="dorsoG"></i><i class="cantoG"></i><i class="cantoG c2"></i><div class="caraG"><canvas width="${W}" height="${H}" role="img" aria-label="${K.esc(descr(y,n))}" data-nt></canvas><i class="brilloG"></i></div></div></div><div class="chispasG" aria-hidden="true"></div></div>
    ${grupo?.length>1?`<div class="row pasaG"><button data-pasa="-1">Anterior</button><b class="x" data-nt>${i+1} / ${grupo.length}</b><button data-pasa="1">Siguiente</button></div>`:''}</div>
    <div class="ladoG"><div class="seg" role="group" aria-label="Personalizar la carta">${TALLER.map(([k,t])=>`<button data-ta="${k}" aria-pressed="${k===parte}">${t}</button>`).join('')}</div><div class="tiraT"></div>
-   <div class="extraG"><button data-azar>Al azar</button>${grupo?'':'<button data-todas>Usar en todo el equipo</button>'}<button data-oc aria-pressed="${oc()}">Ocultar puntos</button></div>
+   <div class="extraG"><button data-foco>Pantalla completa</button><button data-azar>Al azar</button>${grupo?'':'<button data-todas>Usar en todo el equipo</button>'}<button data-oc aria-pressed="${oc()}">Ocultar puntos</button></div>
    <div class="accG">${cual()?'<button data-quita>Quitar del álbum</button>':'<button data-guarda>Guardar en el álbum</button>'}${botones()}</div></div></div>`;
-   dibuja(true);tira();gira(q('.giraG'));q('.giraG').onclick=vuela;
-   if(!grupo)enlazaMega(q('.escenaG'),y,activa,(on,m)=>{
+   dibuja(true);tira();MG.inclina(q('.escenaG'),q('.giraG'));q('.giraG').onclick=()=>FX.entrando(q('.escenaG'))?FX.salta(q('.escenaG')):vuela();
+   q('[data-foco]').onclick=()=>foco(set(),e,oc(),activa);
+   enlazaMega(q('.escenaG'),y,activa,q('.vueloG'),(on,m)=>{
     activa=on;q('h3').textContent=m.e;q('.giraG canvas').setAttribute('aria-label',descr(y,m.e));
     return dibuja()
    });
-   enlazaSaca(z,async()=>{const c=document.createElement('canvas'),t=CartasVivos.instante(q('.giraG canvas')),o=await carta(c,set(),e,oc(),NIT,!!grupo||activa);o.anima?.(t);return c},()=>forma().e);q('#z-c').onclick=()=>d.close();
+   enlazaSaca(z,async()=>{const c=document.createElement('canvas'),t=CartasVivos.instante(q('.giraG canvas')),o=await carta(c,set(),e,oc(),NIT,activa);o.anima?.(t);return c},()=>forma().e);q('#z-c').onclick=()=>d.close();
    K.$$('[data-ta]',z).forEach(b=>b.onclick=()=>{parte=b.dataset.ta;K.$$('[data-ta]',z).forEach(q=>q.setAttribute('aria-pressed',String(q===b)));tira()});
-   q('[data-azar]').onclick=()=>{pon({...F.sorpresa(),a:Object.keys(FX.EFECTOS)[Math.floor(Math.random()*Object.keys(FX.EFECTOS).length)]});tira()};
+   q('[data-azar]').onclick=()=>{const L=Object.keys(FX.EFECTOS).filter(k=>k!=='nada');pon({...F.sorpresa(),a:L[Math.floor(Math.random()*L.length)]});tira()};
    q('[data-oc]').onclick=()=>{tocada=true;const v=!oc();cual()?enAlbum({o:v}):ajusta({oculto:v});q('[data-oc]').setAttribute('aria-pressed',String(v));dibuja()};
    if(q('[data-todas]'))q('[data-todas]').onclick=()=>{ponEstilo(t,t.mons,e);tocada=true;K.toast('Estilo puesto en todo el equipo')};
    K.$$('[data-pasa]',z).forEach(b=>b.onclick=()=>{i=(i+ +b.dataset.pasa+grupo.length)%grupo.length;re();q(`[data-pasa="${b.dataset.pasa}"]`).focus({preventScroll:true})});
@@ -241,11 +240,40 @@ const EquipoCartas=(()=>{
   re();if(!d.open)d.showModal();tira();d.scrollTop=0
  }
  const descr=(x,n)=>[n||K.nomx(x),x.i&&K.obj(x.i),...x.m.filter(Boolean).map(K.mov)].filter(Boolean).join(', ');
- // Se inclina siguiendo el ratón o el dedo, con un reflejo encima
- function gira(e){
-  if(FX.quieto())return;
-  e.onpointerdown=e.onpointermove=v=>{const r=e.parentElement.getBoundingClientRect(),x=(v.clientX-r.left)/r.width,y=(v.clientY-r.top)/r.height;e.style.setProperty('--ry',(x-.5)*22+'deg');e.style.setProperty('--rx',(.5-y)*16+'deg');e.style.setProperty('--lx',x*100+'%');e.style.setProperty('--ly',y*100+'%');e.classList.add('viva')};
-  e.onpointerup=e.onpointerleave=e.onpointercancel=()=>{e.classList.remove('viva');e.style.removeProperty('--rx');e.style.removeProperty('--ry')}
+ // ---------- a pantalla completa: la carta sola, con su fondo detrás, para grabarla o hacer una captura ----------
+ async function foco(x,e,oc,activa){
+  const d=document.createElement('dialog'),q=s=>d.querySelector(s),nombre=()=>visible(x,activa).e,C=()=>suyos(visible(x,activa),e);
+  d.className='focoG';d.setAttribute('aria-label',K.tr('Pantalla completa'));
+  d.innerHTML=`<canvas class="fondoFG" aria-hidden="true"></canvas><div class="centroFG"><div class="escenaG"><div class="haloG"></div><div class="giraG"><div class="vueloG"><i class="dorsoG"></i><i class="cantoG"></i><i class="cantoG c2"></i><div class="caraG"><canvas width="${W}" height="${H}" role="img" data-nt></canvas><i class="brilloG"></i></div></div></div><div class="chispasG" aria-hidden="true"></div></div>
+   <p class="pieFG" data-nt><b></b><span>entrenadorchampions.com</span></p></div><div class="mandosFG"><button data-otra>Repetir</button><button data-fuera aria-label="Salir de pantalla completa">✕</button></div>`;
+  document.body.append(d);
+  // Primero la pantalla y luego la ventana: así queda por encima. En iPhone no existe y basta con la ventana
+  const raiz=document.documentElement;let puesta=false;
+  if(!document.fullscreenElement&&raiz.requestFullscreen)puesta=await Promise.race([raiz.requestFullscreen({navigationUI:'hide'}).then(()=>true,()=>false),new Promise(ok=>setTimeout(()=>ok(false),700))]);
+  d.showModal();
+  const cierra=()=>d.open&&d.close(),alSalir=()=>{if(puesta&&!document.fullscreenElement)cierra()},medida=()=>{clearTimeout(rm);rm=setTimeout(()=>{if(d.open){pintaFondo();dibuja()}},160)};let rm=0,rc=0;
+  document.addEventListener('fullscreenchange',alSalir);addEventListener('resize',medida);
+  d.addEventListener('close',()=>{document.removeEventListener('fullscreenchange',alSalir);removeEventListener('resize',medida);clearTimeout(rc);if(puesta&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});d.remove()},{once:true});
+  const z=q('.escenaG'),c=q('.caraG canvas'),f=q('.fondoFG');
+  function pintaFondo(){
+   const a=f.clientWidth,b=f.clientHeight,k=Math.min(1,1500/Math.max(a,b)*1)*Math.min(1.5,devicePixelRatio||1);f.width=Math.round(a*k);f.height=Math.round(b*k);const g=f.getContext('2d');
+   const pinta=t=>F.pinta(g,e,C(),0,0,f.width,f.height,t);pinta(0);
+   f.classList.toggle('pasea',!F.seMueve(e.f)&&!FX.quieto());CartasVivos.mueve(f,F.seMueve(e.f)?pinta:null,30)
+  }
+  const dibuja=async()=>{
+   const ok=await carta(c,x,e,oc,nitida(z),activa);if(!ok)return;const m=visible(x,activa);
+   CartasVivos.mueve(c,ok.anima,30);c.setAttribute('aria-label',descr(x,m.e));
+   const L=e.n||['#c1fa58',F.claro(m.t[1]?color(m.t[1]):color(m.t[0]),.5)],n=q('.pieFG b');n.textContent=m.e;n.style.backgroundImage=`linear-gradient(90deg,${L.join()})`
+  };
+  // Los botones se esconden solos para que no salgan en la grabación. Un toque los devuelve
+  const mandos=()=>{d.classList.remove('limpia');clearTimeout(rc);rc=setTimeout(()=>d.classList.add('limpia'),2600)};
+  const vuela=()=>FX.lanza(z,e.a,C());
+  d.addEventListener('pointermove',mandos);d.addEventListener('pointerdown',mandos);d.addEventListener('focusin',mandos);
+  q('[data-fuera]').onclick=cierra;q('[data-otra]').onclick=vuela;
+  d.onclick=v=>{if(!v.target.closest('.escenaG,.mandosFG'))cierra();else if(v.target.closest('.giraG')&&FX.entrando(z))FX.salta(z)};
+  mandos();pintaFondo();z.style.visibility='hidden';await dibuja();if(!d.open)return;z.style.visibility='';
+  MG.inclina(z,q('.giraG'),{solo:true,giro:24});
+  enlazaMega(z,x,activa,q('.vueloG'),(on)=>{activa=on;pintaFondo();return dibuja()});vuela()
  }
 
  // ---------- la vista ----------
@@ -254,19 +282,22 @@ const EquipoCartas=(()=>{
  const avisoMov=()=>!CartasVivos.hay()?'<p class="movS" role="status">Este navegador no puede mover los fondos. Activa la aceleración por hardware en sus ajustes y reinícialo.</p>'
   :!CartasVivos.sistemaQuieto()?'':`<div class="movS">${ajustes().mover?'':'<span>Tu dispositivo tiene las animaciones desactivadas, por eso las cartas están quietas.</span>'}<button id="ca-mov"${ajustes().mover?'':' class="go"'}>${ajustes().mover?'Parar las animaciones':'Animar las cartas'}</button></div>`;
  const enlazaMov=re=>{const b=K.$('#ca-mov');if(b)b.onclick=()=>{const v=!ajustes().mover;ajusta({mover:v});CartasVivos.pide(v);re();K.$('#ca-mov')?.focus({preventScroll:true})}};
+ // Al llegar los equipos de la comunidad la página se repinta una vez: la mega recién puesta no se pierde
+ const recien=new Map,deMega=(t,x)=>t.id+'|'+x.s+'|'+x.i,sigueMega=(t,x)=>!!equipada(x)&&Date.now()-(recien.get(deMega(t,x))||0)<4000;
  function cartas(z,t){
   if(!t.mons.length){z.innerHTML='<div class="box vacio"><p>Añade algún Pokémon para crear sus cartas.</p></div>';return}
-  const a=ajustes();z.innerHTML=`${avisoMov()}<div class="cartasS">${t.mons.map((x,i)=>`<button class="cartaS" data-ca="${i}" aria-label="Ver la carta de ${K.V_(K.esc(visible(x,false).e))}"><canvas width="${W}" height="${H}"></canvas></button>`).join('')}</div>
+  const a=ajustes();z.innerHTML=`${avisoMov()}<div class="cartasS">${t.mons.map((x,i)=>`<button class="cartaS" data-ca="${i}" aria-label="Ver la carta de ${K.V_(K.esc(visible(x,sigueMega(t,x)).e))}"><span class="giraS"><canvas width="${W}" height="${H}"></canvas></span></button>`).join('')}</div>
   <div class="dosS"><button id="ca-img">Imagen del equipo</button><button id="ca-alb">Mi álbum</button></div>`;
   const re=()=>{if(z.isConnected)cartas(z,t)};enlazaMov(re);K.$('#ca-img').onclick=()=>imagen(t,re);K.$('#ca-alb').onclick=()=>{pag=null;binder(z,t)};
   K.$$('[data-ca]',z).forEach(b=>{
-   const x=t.mons[b.dataset.ca],c=K.$('canvas',b);let activa=false;
-   const pinta=()=>carta(c,x,estilo(t,x),a.oculto,min(),activa).then(o=>o&&CartasVivos.mueve(c,o.anima,20)).catch(e=>console.error(e));
-   pinta();b.onclick=()=>grande(x,t,null,re,activa);
+   const x=t.mons[b.dataset.ca],c=K.$('canvas',b);let activa=sigueMega(t,x);
+   const pinta=()=>carta(c,x,estilo(t,x),a.oculto,min(),activa).then(o=>{if(!o)return;CartasVivos.mueve(c,o.anima,24,true)}).catch(e=>console.error(e));
+   pinta();b.onclick=()=>grande(x,t,null,re,activa);b.onpointerenter=b.onfocus=()=>CartasVivos.mira(c);
    if(equipada(x)){
     const marco=document.createElement('div');marco.className='soporteMegaG';b.replaceWith(marco);marco.append(b);
-    enlazaMega(marco,x,false,(on,m)=>{activa=on;b.setAttribute('aria-label','Ver la carta de '+m.e);return pinta()})
-   }
+    MG.inclina(marco,c.parentElement,{giro:14,pon:marco});enlazaMega(marco,x,activa,c.parentElement,(on,m)=>{CartasVivos.mira(c);activa=on;b.setAttribute('aria-label','Ver la carta de '+m.e);return pinta()});
+    K.$('.piedraG',marco).addEventListener('click',()=>activa?recien.delete(deMega(t,x)):recien.set(deMega(t,x),Date.now()))
+   }else MG.inclina(b,c.parentElement,{giro:14})
   })
  }
  let pag=null,solo=true,abierto=false;   // «abierto»: si la página se repinta, el álbum no se cierra
@@ -278,14 +309,14 @@ const EquipoCartas=(()=>{
   const V=L.slice(pag*HUECOS,(pag+1)*HUECOS);
   z.innerHTML=`<div class="cabA"><button id="al-v">‹ Volver</button><button id="al-mas"${t.mons.length?'':' disabled'}>Añadir este equipo</button></div>${avisoMov()}
   <div class="binder"><div class="cabB"><h3>Mi álbum</h3><span class="cuentaB">${todos.filter(m=>de.has(m.n)).length} de ${todos.length}</span><button class="tg" id="al-solo" aria-pressed="${solo}">Solo las mías</button></div>
-  ${V.length?`<div class="hojaB">${V.map(m=>{const G=de.get(m.n);return G?`<button class="cartaS" data-al="${K.esc(m.n)}" aria-label="Ver la carta de ${K.V_(K.esc(m.e))}"><canvas width="${W}" height="${H}"></canvas>${G.length>1?`<b class="masB" data-nt>×${G.length}</b>`:''}</button>`:`<div class="huecoB">${K.imagen('silB',[...casa(m),K.letra(m.e)],' loading="lazy"')}<small data-nt>${K.esc(m.e)}</small></div>`}).join('')}</div>`:'<p class="nadaB">Todavía no tienes cartas. Pulsa «Añadir este equipo».</p>'}
+  ${V.length?`<div class="hojaB">${V.map(m=>{const G=de.get(m.n);return G?`<button class="cartaS" data-al="${K.esc(m.n)}" aria-label="Ver la carta de ${K.V_(K.esc(m.e))}"><span class="giraS"><canvas width="${W}" height="${H}"></canvas></span>${G.length>1?`<b class="masB" data-nt>×${G.length}</b>`:''}</button>`:`<div class="huecoB">${K.imagen('silB',[...casa(m),K.letra(m.e)],' loading="lazy"')}<small data-nt>${K.esc(m.e)}</small></div>`}).join('')}</div>`:'<p class="nadaB">Todavía no tienes cartas. Pulsa «Añadir este equipo».</p>'}
   <div class="pieB"><button data-pg7="-1"${pag?'':' disabled'}>Anterior</button><b data-nt>${pag+1} / ${N}</b><button data-pg7="1"${pag<N-1?'':' disabled'}>Siguiente</button></div></div>
   <small>El álbum se guarda en este navegador. Para no perderlo, haz una copia. <a href="#almacen">Copia de seguridad</a></small>`;
   const re=()=>{if(z.isConnected)binder(z,t)};enlazaMov(re);
   K.$('#al-v').onclick=()=>{abierto=false;cartas(z,t)};K.$('#al-mas').onclick=()=>{mete(t.mons,x=>estilo(t,x));pag=null;re();K.$('#al-mas').focus({preventScroll:true})};
   K.$('#al-solo').onclick=()=>{solo=!solo;pag=solo?0:null;re();K.$('#al-solo').focus({preventScroll:true})};
   K.$$('[data-pg7]',z).forEach(b=>b.onclick=()=>{pag+=+b.dataset.pg7;re();const q=K.$(`[data-pg7="${b.dataset.pg7}"]`,z);(q.disabled?K.$('[data-pg7]:not(:disabled)',z):q)?.focus({preventScroll:true})});
-  K.$$('[data-al]',z).forEach(b=>{const G=de.get(b.dataset.al);carta(K.$('canvas',b),G[0].x,F.sana(G[0].e),G[0].o,min()).then(o=>o&&CartasVivos.mueve(K.$('canvas',b),o.anima,20)).catch(e=>console.error(e));b.onclick=()=>grande(null,t,G,re)})
+  K.$$('[data-al]',z).forEach(b=>{const G=de.get(b.dataset.al),c=K.$('canvas',b),e=F.sana(G[0].e);b.onpointerenter=b.onfocus=()=>CartasVivos.mira(c);MG.inclina(b,c.parentElement,{giro:14});carta(c,G[0].x,e,G[0].o,min()).then(o=>{if(!o)return;CartasVivos.mueve(c,o.anima,24,true)}).catch(e=>console.error(e));b.onclick=()=>grande(null,t,G,re)})
  }
  // La imagen del equipo, en su ventana
  function imagen(t,alCambiar){

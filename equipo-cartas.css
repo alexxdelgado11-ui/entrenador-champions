@@ -6,14 +6,14 @@
 .cartasS{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding:18px;border-radius:22px;background:radial-gradient(circle at 50% 0,#7a4cf0,#2c1466 55%,#150c2e)}
 #eq2 .cartaS{position:relative;display:block;width:100%;min-height:0;padding:0;background:none;border-radius:6.1%/4.4%;transition:transform .2s,filter .2s;filter:drop-shadow(0 8px 14px #0a031f8c)}
 .cartaS canvas{display:block;width:100%;height:auto;aspect-ratio:750/1050}
-@media(hover:hover){#eq2 .cartaS:hover{transform:translateY(-6px) rotate(-1deg);filter:drop-shadow(0 16px 22px #0a031fb0)}}
+@media(hover:hover){#eq2 .cartaS:hover{transform:translateY(-6px);filter:drop-shadow(0 16px 22px #0a031fb0)}}
 #eq2 .cartaS:focus-visible{outline:4px solid #c1fa58;outline-offset:3px}
 @media(max-width:759px){.cartasS{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:10px;border-radius:18px}}
 /* Carta en grande. cartaG recorta para que la carta entre desde fuera, como en un escenario */
 .cartaG{display:grid;justify-items:center;padding:14px 0 18px;overflow:hidden;overflow:clip}
 .escenaG{position:relative;width:min(100%,400px,calc(42dvh*.714));aspect-ratio:750/1050;perspective:1100px}
-.giraG{position:absolute;inset:0;transform:rotateX(var(--rx,0)) rotateY(var(--ry,0));transform-style:preserve-3d;transition:transform .25s;touch-action:pan-y;cursor:pointer}
-.giraG.viva{transition:transform .06s}
+.giraG{position:absolute;inset:0;transform:rotateX(var(--rx,0)) rotateY(var(--ry,0));transform-style:preserve-3d;touch-action:pan-y;cursor:pointer}
+.giraG.viva,.giraS.viva{transition:none!important}
 .vueloG{position:absolute;inset:0;transform-style:preserve-3d}
 .caraG,.dorsoG,.cantoG{position:absolute;inset:0;outline:1px solid transparent;border-radius:6.1%/4.4%;overflow:hidden}
 .caraG{backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:translateZ(3px)}.caraG canvas{display:block;width:100%;height:100%}
@@ -25,8 +25,12 @@
 .haloG{position:absolute;inset:-16% -20%;opacity:0;filter:blur(20px);-webkit-mask:radial-gradient(closest-side,#000 45%,transparent);mask:radial-gradient(closest-side,#000 45%,transparent);pointer-events:none}
 .brilloG{position:absolute;inset:-30%;transform:translate(70%,70%);background:linear-gradient(135deg,transparent 40%,#fff6 45%,#fffffff0 50%,#fff6 55%,transparent 60%);pointer-events:none}
 .chispasG{position:absolute;left:50%;top:50%;pointer-events:none}.chispasG i{position:absolute;margin:-5px;opacity:0}
-.caraG::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;mix-blend-mode:soft-light;background:radial-gradient(circle at var(--lx,50%) var(--ly,50%),#fff,transparent 45%),linear-gradient(115deg,#ff8ad5,#ffe98a,#9affc9,#8ad0ff,#cfa0ff)}
-.giraG.viva .caraG::after{opacity:.75}
+.giraS{position:relative;display:block;overflow:hidden;border-radius:6.1%/4.4%;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+.cartaS .giraS:not(.viva){transform:none}
+/* La luz de la megaevolución : un lienzo mayor que la carta */
+.luzCarta{position:absolute;z-index:3;left:-40%;top:-28.571%;width:180%;height:157.143%;max-width:none;pointer-events:none;-webkit-mask:radial-gradient(closest-side,#000 74%,transparent);mask:radial-gradient(closest-side,#000 74%,transparent)}
+.cartaG:has(.luzCarta){overflow:visible;position:relative;z-index:3}.tallerG{overflow-x:clip}
+.megaEnMarcha{z-index:4}.cartasV{overflow-x:clip}
 .accG{display:flex;flex-wrap:wrap;gap:8px}.accG button{flex:1 1 140px;min-height:48px;font-weight:650}
 #eq2 .accG .v,#dlg .accG .v{background:var(--lima);color:#1b0a3d}.pasaG{text-align:center}
 /* Álbum */
@@ -56,14 +60,38 @@
 @media(min-width:900px){#dlg.cartaD{width:min(940px,calc(100vw - 32px));max-width:none}.tallerG{grid-template-columns:minmax(0,370px) minmax(0,1fr);gap:22px}.escenaG{width:min(calc(100% - 56px),calc(74dvh*.714))}.tiraT{flex-wrap:wrap;max-height:min(56vh,520px);overflow:auto}}
 .movS{display:flex;align-items:center;gap:10px;margin:0;padding:8px 12px;border:1px solid var(--line);border-radius:16px;background:var(--soft);font-size:max(14px,var(--t13));line-height:1.35}.movS span{flex:1;min-width:0}#eq2 .movS button{flex:none;width:auto!important;min-height:44px;margin:0 0 0 auto;padding:8px 16px}@media(max-width:599px){#eq2 .movS:has(span){display:grid}#eq2 .movS:has(span) button{width:100%!important}}
 /* La piedra se coloca sobre el objeto de la carta, sin alterar la cuadrícula. */
-.soporteMegaG{position:relative;min-width:0}
+.soporteMegaG{position:relative;min-width:0;border-radius:6.1%/4.4%}
 /* El objeto lo sigue dibujando el lienzo. Solo se añade su zona táctil. */
-:is(#eq2,#dlg) button.piedraG{position:absolute;top:0;right:0;width:max(18%,44px);height:max(14%,44px);padding:0;opacity:0;z-index:2;cursor:pointer;touch-action:manipulation}
-:is(#eq2,#dlg) button.piedraG:focus-visible{opacity:1;background:transparent;border:0;outline:2px solid #c1fa58;border-radius:50%}
-.luzMegaG{position:absolute;pointer-events:none;left:15%;top:7%;width:80%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,white 36%,#cefaff 52%,#a7f6ff99 65%,transparent 80%,#ffc9fa 82%,transparent 85%,#88fffc 88%,transparent 91%);z-index:1}
-.reflejoG{opacity:0;transition:opacity .32s}
-.giraG.viva .reflejoG{opacity:.33}
-.giraG.viva .caraG::after{background:radial-gradient(circle at var(--lx,50%) var(--ly,50%),#fff,transparent 42%);mix-blend-mode:screen;opacity:.5}
+:is(#eq2,#dlg,.focoG) button.piedraG{position:absolute;top:0;right:0;width:max(20%,calc(48px*var(--r,1)));height:max(15%,calc(48px*var(--r,1)));padding:0;background:none;border:0;box-shadow:none;z-index:2;cursor:pointer;touch-action:manipulation}
+/* Un halo que late alrededor de la piedra: se ve que se puede tocar */
+.giraG button.piedraG{transform:translateZ(5px)}
+/* En la cuadrícula la piedra se inclina con la carta, con el mismo centro de giro */
+.soporteMegaG>button.piedraG{transform-origin:calc(100% - 50cqw) 70cqw;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+button.piedraG::before{content:"";position:absolute;pointer-events:none}
+.soporteMegaG,.escenaG{container-type:inline-size}
+button.piedraG::before{width:12.6cqw;height:12.6cqw;right:3.55cqw;top:4.1cqw;border-radius:50%;box-shadow:0 0 0 .5cqw #ffffffd9,0 0 2.4cqw .9cqw #ff8fe0,0 0 4.6cqw 1.4cqw #6fe3ff;animation:late-piedra 2.2s ease-in-out infinite}
+/* Ya es mega: la carta queda limpia, sin halo */
+button.piedraG[aria-pressed=true]::before{display:none}
+@keyframes late-piedra{50%{opacity:.35;scale:.94}}
+.megaEnMarcha .piedraG{visibility:hidden}
+:is(#eq2,#dlg,.focoG) button.piedraG:focus-visible{background:transparent;border:0;outline:2px solid #c1fa58;border-radius:50%}
+.reflejoG{opacity:0}
 #dlg .opT>i.cajaT{display:grid;place-items:center}
-@media(prefers-reduced-motion:no-preference){.giraG:not(.viva){transition:transform .46s cubic-bezier(.18,.75,.22,1)}}
 .escenaG:not(.quietaG) .piedraG{visibility:hidden}
+@media(prefers-reduced-motion:reduce){button.piedraG::before{animation:none}}
+/* A pantalla completa: la carta sola delante de su fondo */
+dialog.focoG{position:fixed;inset:0;width:auto;height:auto;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;background:#0b0618;color:#fff;animation:none}
+dialog.focoG::backdrop{background:#0b0618}
+.fondoFG{position:absolute;inset:0;width:100%;height:100%;display:block}
+.fondoFG.pasea{animation:pasea-fondo 16s ease-in-out infinite alternate}@keyframes pasea-fondo{from{scale:1.04}to{scale:1.22;translate:2% -2%}}
+.focoG::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,#0b06184d,#0b061899 78%,#0b0618d9)}
+.centroFG{position:absolute;z-index:1;inset:0;display:grid;place-content:center;justify-items:center;gap:clamp(14px,3.4%,34px)}
+.focoG .escenaG{width:min(calc(100vw*.8),calc((100dvh - 150px)*.68))}.focoG .giraG{touch-action:none;cursor:grab}
+.focoG .caraG{box-shadow:0 26px 60px #000a}
+.pieFG{display:grid;justify-items:center;gap:6px;margin:0;text-align:center;pointer-events:none}
+.pieFG b{max-width:88vw;font:800 clamp(22px,6.4vmin,46px)/1.1 var(--tit);color:transparent;background-clip:text;-webkit-background-clip:text;filter:drop-shadow(0 2px 6px #000c)}
+.pieFG span{font:700 clamp(12px,2.6vmin,17px)/1 var(--tit);color:#fff;letter-spacing:.02em;text-shadow:0 1px 6px #000}
+.mandosFG{position:absolute;z-index:5;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));display:flex;gap:8px;transition:opacity .4s}
+dialog.focoG .mandosFG button{min-width:calc(48px*var(--r,1));min-height:calc(48px*var(--r,1));padding:0 16px;border:0;border-radius:99px;background:#0b0618b8;color:#fff;font-weight:700}
+.focoG.limpia .mandosFG{opacity:0}.focoG.limpia{cursor:none}
+@media(orientation:landscape) and (max-height:560px){.centroFG{gap:0}.focoG .escenaG{width:calc((100dvh - 28px)*.714)}.pieFG{position:absolute;left:4vw;bottom:5vh;justify-items:start;text-align:left}.pieFG b{max-width:24vw}}
