@@ -3,7 +3,7 @@ import { CONTACTO, CUERPO, GESTOS, POSES, estilo } from './ataques.js'
 import { Chispas, Efectos, TIPOS } from './efectos.js'
 import { Firmas, VARIOS } from './firmas.js'
 import { Ball, rayo } from './ball.js'
-import { POSTURAS, POSTURAS_3DS, SERENOS, SERENOS_3DS, EN_EL_AIRE } from './posturas.js'
+import { POSTURAS, POSTURAS_3DS, SERENOS, SERENOS_3DS, EN_EL_AIRE, BOCA, MODERA } from './posturas.js'
 import { Objetos } from './objetos.js'
 import { emblema } from './emblemas.js'
 import { crisalida } from './crisalida.js'
@@ -71,7 +71,7 @@ export class Pokemon {
     this.talla = this.talla0 = enCampo(this.f.alto || 1.5, m.medida)
     this.flota = this.post?.flota ?? this.f.flota ?? 0; this.alto = this.talla * (this.f.largo ? 0.6 : 1)
     this.masa = lim((this.f.alto || 1.5) / 1.5, 0.6, 2.2) // los grandes se mueven y rebotan más despacio
-    this.modera = m.moderan?.[this.mon] ?? 1; this.gesto = 'quieto'; this.rapidez = 9; this.corre = 0; this.fis = { x: 0, vx: 0, z: 0, vz: 0, s: 0, vs: 0 }; this.muelles = {}; this.vel = new T.Vector3(); this.donde = null; this.fase = al(0, 9); this.brillo = 0; this.tinte = new T.Color(1, 1, 1); this.mats = []; this.huesos = {}; this.actual = {}
+    this.modera = m.moderan?.[this.mon] ?? MODERA[this.mon] ?? 1; this.boca = BOCA[this.mon] ?? 1; this.gesto = 'quieto'; this.rapidez = 9; this.corre = 0; this.fis = { x: 0, vx: 0, z: 0, vz: 0, s: 0, vs: 0 }; this.muelles = {}; this.vel = new T.Vector3(); this.donde = null; this.fase = al(0, 9); this.brillo = 0; this.tinte = new T.Color(1, 1, 1); this.mats = []; this.huesos = {}; this.actual = {}
     const p = m.puestos[pos]; this.casa = new T.Vector3(p[0], 0, p[1]); this.mira = p[2]
     this.grupo.position.copy(this.casa); this.grupo.rotation.y = this.mira
     // Sombra sencilla de contacto: la única que hay en calidad baja.
@@ -82,7 +82,8 @@ export class Pokemon {
     const { T } = this.m, r = gltf.scene, f = this.f
     this.quitaDibujo()
     // La espera del propio juego: giros de cada hueso, que se suman a los gestos de aquí.
-    const c = gltf.animations?.find((a) => a.name === 'espera'); this.espera = c && { dura: c.duration, pistas: c.tracks.map((x) => { const [h, que] = x.name.split('.'); return { h: h.replace(/^ec_/, ''), giro: que === 'quaternion', t: x.times, v: x.values } }), q: {} }; const calma = (f.sitio === 'modelos3ds/' && SERENOS_3DS[this.mon]) || SERENOS[this.mon]; if (this.espera) serena(this.espera, calma); this.apoya = !this.flota && !EN_EL_AIRE.has(this.mon) && !f.persona && !f.figura; // los de tierra pisan: si su animaci?n los levanta, bajan this.pelvisViva = this.espera?.pistas.some((x) => x.h === 'pelvis' && !x.giro) // la espera ya recoloca la cadera en cada cuadro
+    const c = gltf.animations?.find((a) => a.name === 'espera'); this.espera = c && { dura: c.duration, pistas: c.tracks.map((x) => { const [h, que] = x.name.split('.'); return { h: h.replace(/^ec_/, ''), giro: que === 'quaternion', t: x.times, v: x.values } }), q: {} }; const calma = (f.sitio === 'modelos3ds/' && SERENOS_3DS[this.mon]) || SERENOS[this.mon]; if (this.espera) serena(this.espera, calma); this.apoya = !this.flota && !EN_EL_AIRE.has(this.mon) && !f.persona && !f.figura; // los de tierra pisan: si su animación los levanta, bajan
+    this.pelvisViva = this.espera?.pistas.some((x) => x.h === 'pelvis' && !x.giro) // la espera ya recoloca la cadera en cada cuadro
     if (this.post?.caja) f.caja = this.post.caja
     if (!f.caja) { const b = new T.Box3().setFromObject(r, true), v = b.getSize(new T.Vector3()); f.caja = [v.x, v.y, v.z] }
 // La altura de la Pokédex es la que se ve. A los alargados (cuatro patas, peces) el modelo viene medido de largo: se pasa a su altura.
@@ -125,6 +126,16 @@ export class Pokemon {
     if (p.nitida) for (const o of mallas) { const t = o.material.map; if (t) { t.magFilter = t.minFilter = T.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true } }
     for (const i of p.encima || []) if (mallas[i]) { const o = mallas[i]; o.material.userData.encima = true; o.renderOrder = 2 } // la cara de Spiritomb va por delante de su niebla
     for (const h of p.encoge || []) this.huesos[h]?.scale.setScalar(0.0001)
+    for (const h in p.escala || {}) this.huesos[h]?.scale.setScalar(p.escala[h]) // una cola demasiado larga
+    // corre: { hueso: [x, y, z] } mueve los puntos de ese hueso sin mover los que cuelgan de él. curva: [[huesos], cuánto, ondas, eje] riza lo que venía recto (llamas, colas).
+    if (p.corre || p.curva) for (const o of mallas) {
+      const g = o.geometry, Q = g.attributes.position, I = g.attributes.skinIndex, W = g.attributes.skinWeight; if (!I || g.userData.corrida) continue; g.userData.corrida = true
+      const B = o.skeleton.bones, V = new Float32Array(Q.count * 3), M = new T.Matrix4(), raiz = new T.Vector3(), q = new T.Vector3(), de = (h, L) => { for (; h?.name?.startsWith('ec_'); h = h.parent) if (L.includes(h.name.slice(3))) return h; return null }, dom = (i) => { let h = 0, w = -1; for (let k = 0; k < 4; k++) if (W.getComponent(i, k) > w) { w = W.getComponent(i, k); h = I.getComponent(i, k) } return h }
+      const inv = o.bindMatrix.clone().invert(), donde = (h, v) => v.setFromMatrixPosition(M.copy(o.skeleton.boneInverses[B.indexOf(h)]).invert()).applyMatrix4(inv)
+      for (let i = 0; i < Q.count; i++) { q.fromBufferAttribute(Q, i); const m = p.corre?.[B[dom(i)].name.slice(3)]; if (m) q.add(raiz.set(...m)); q.toArray(V, i * 3) }
+      for (const [L, cuanto, ondas, eje = 1] of p.curva || []) { const por = new Map(); for (let i = 0; i < Q.count; i++) { const h = de(B[dom(i)], L); if (h) (por.get(h) || por.set(h, []).get(h)).push(i) } for (const [h, l] of por) { if (!B.includes(h)) continue; donde(h, raiz); let X = 0; const d = l.map((i) => { const x = q.fromArray(V, i * 3).distanceTo(raiz); X = Math.max(X, x); return x }); l.forEach((i, k) => { const u = d[k] / X; V[i * 3 + eje] += cuanto * X * u * Math.sin(u * ondas * 6.283) }) } }
+      g.setAttribute('position', new T.BufferAttribute(V, 3))
+    }
     if (p.dobla) for (const o of mallas) {
       const Q = o.geometry.attributes.position, I = o.geometry.attributes.skinIndex, W = o.geometry.attributes.skinWeight, L = []; if (o.geometry.userData.doblada || !I) continue; o.geometry.userData.doblada = true
       const V = new Float32Array(Q.count * 3), [hueso, de, baja, atras, junta] = p.dobla; let X = 0; for (let i = 0; i < Q.count; i++) { V.set([Q.getX(i), Q.getY(i), Q.getZ(i)], i * 3); let h = 0, w = -1; for (let q = 0; q < 4; q++) if (W.getComponent(i, q) > w) { w = W.getComponent(i, q); h = I.getComponent(i, q) } if (o.skeleton.bones[h].name === 'ec_' + hueso) { L.push(i); X = Math.max(X, Math.abs(V[i * 3])) } }
@@ -237,7 +248,7 @@ float mA=(1.-uMez)*smoothstep(.3,.6,pA.a)+.0001,mB=uMez*smoothstep(.3,.6,pB.a);f
     for (const b in this.huesos) {
       const a = (this.actual[b] ||= [0, 0, 0, 0, 0, 0]), o = g[b] || CERO, i = idle[b] || CERO, brazo = this.brazos?.includes(b), x = this.extra?.[b] || CERO, m = brazo ? this.muelles[b]?.map((v) => v * 0.3) : this.muelles[b], pata = q4 && /^(ante)?brazo|^muslo/.test(b), ala = alas && /brazo/.test(b), kx = pata ? 0.55 : ala ? 0.15 : q4 && b === 'torso' ? 0.6 : 1, kz = pata ? 0.2 : 1
       const O = [o[0] * kx, ala ? 0 : o[1], o[2] * kz], P = this.post?.huesos?.[b] || CERO, D = this.post?.ondea?.[b] /* cintas y bigotes: [eje, cuánto, desfase] */
-      const fz = this.modera; if (fz < 1) { O[0] *= fz; O[1] *= fz; O[2] *= fz }
+      const fz = b === 'mandibula' ? Math.min(this.modera, this.boca) : this.modera; if (fz < 1) { O[0] *= fz; O[1] *= fz; O[2] *= fz }
       for (let e = 0; e < 3; e++) { for (let j = 0; j < n; j++) { a[e + 3] += (w * w * (O[e] - a[e]) - 1.3 * w * a[e + 3]) * h; a[e] += a[e + 3] * h } }
       const tela = f2 && !brazo && b[0] === 'm' && b[1] < 'a', y = !propia && b[0] === 'm' && b[1] < 'a' ? 0.05 * Math.sin(vive * 1.9 + b.charCodeAt(1) * 1.7) * vivo * (brazo ? 0.6 : 1) : 0
       this.huesos[b].rotation.set(P[0] + x[0] + a[0] + i[0] * vivo + (m ? m[0] : 0) + y - (b === 'cabeza' && this.pos[0] === 'r' && this.f.num !== 303 ? (this.m.alzaCara || 0) * vivo : 0), P[1] + x[1] + a[1] + i[1] * vivo + (m ? m[1] : 0) + (tela ? y * 3 : 0), P[2] + x[2] + a[2] + i[2] * vivo + (m ? m[2] : 0) + y)
@@ -256,7 +267,7 @@ float mA=(1.-uMez)*smoothstep(.3,.6,pA.a)+.0001,mB=uMez*smoothstep(.3,.6,pB.a);f
       // En reposo basta con mirarlo una vez de cada tres.
       const v = (this.m.vPisa ||= new this.m.T.Vector3()); let y = 9; if (this.gesto !== 'quieto' || (this.turnoPisa = ((this.turnoPisa || 0) + 1) % 3) === 1) { this.dibujo.position.x = this.dibujo.position.z = 0; this.grupo.updateMatrixWorld(true) /* con la postura de ahora, no la del cuadro anterior: si no, en los gestos rápidos llegaba tarde */; const roza = this.apoya && this.gesto !== 'quieto' ? this.talla * (this.huesos.musloI ? 0.32 : 0.14) : 0 /* al moverse, la cola o la melena pueden rozar el suelo: no levantan los pies */; for (const [o, i, cola] of this.pisa) { const h = o.getVertexPosition(i, v).applyMatrix4(o.matrixWorld).y + cola * roza; if (h < y) y = h } }
       if (y < 9 && Math.abs(y) < 9) { const falta = -y + (this.gesto === 'vencido' ? -0.03 : 0.01); if (this.alzaQ != null && !/^(quieto|vencido|caido)$/.test(this.gesto) && falta > this.alzaQ + this.talla * 0.2) this.modera = (this.m.moderan ||= {})[this.mon] = Math.max(0.3, this.modera - dt / 400) // el gesto lo clava en el suelo: lo hace más corto, y se acuerda
-        const va = Math.max(!this.apoya ? 0 : this.gesto === 'quieto' && this.grupo.position.y < 0.02 && this.cuerpo.position.y < 0.02 ? -this.talla * 0.6 : Math.min(0, this.alzaQ || 0) /* en pleno salto no se tira de ?l hacia abajo */, Math.min(this.talla, falta, this.gesto === 'vencido' || this.alzaQ == null ? 9 : this.alzaQ + this.talla * 0.3 /* una punta que baja (un bigote, un ala) no lanza el cuerpo entero hacia arriba */)); if (this.gesto === 'quieto') this.alzaQ = va; if (this.apoya && !this.pisado) { this.pisado = true; this.alza = va } this.alza += (va - this.alza) * Math.min(1, dt / (va > this.alza ? 12 : this.apoya && this.gesto === 'quieto' ? 80 : 260)) }
+        const va = (this.post?.hunde ? -this.post.hunde * this.alto : 0) + Math.max(!this.apoya ? 0 : this.gesto === 'quieto' && this.grupo.position.y < 0.02 && this.cuerpo.position.y < 0.02 ? -this.talla * 0.6 : Math.min(0, this.alzaQ || 0) /* en pleno salto no se tira de ?l hacia abajo */, Math.min(this.talla, falta, this.gesto === 'vencido' || this.alzaQ == null ? 9 : this.alzaQ + this.talla * 0.3 /* una punta que baja (un bigote, un ala) no lanza el cuerpo entero hacia arriba */)); if (this.gesto === 'quieto') this.alzaQ = va; if (this.apoya && !this.pisado) { this.pisado = true; this.alza = va } this.alza += (va - this.alza) * Math.min(1, dt / (va > this.alza ? 12 : this.apoya && this.gesto === 'quieto' ? 80 : 260)) }
       // Siempre hacia el cielo, también con el cuerpo tumbado.
       v.set(0, this.alza / Math.max(0.2, this.cuerpo.scale.y), 0).applyQuaternion((this.m.qPisa ||= new this.m.T.Quaternion()).copy(this.cuerpo.quaternion).invert()); this.dibujo.position.x = v.x; this.dibujo.position.z = v.z; this.dibujo.position.y += v.y
     }

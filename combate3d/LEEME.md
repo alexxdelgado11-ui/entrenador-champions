@@ -18,6 +18,7 @@
 | emblemas.js | El dibujo que sale encima al usar un movimiento de apoyo, uno por movimiento o familia (`LISTA`). |
 | crisalida.js | El cristal de la megaevolución, el vidrio oscuro de la ilusión y la gelatina de Ditto. |
 | posturas.js | Correcciones sin rehacer el modelo: posturas (`huesos`), piezas que sobran (`encoge`, `recoge`), piezas que van en otro sitio (`mueve`: las mitades de Regidrago), brazos sin huesos que hay que doblar (`traza`: Aegislash), cintas que ondean (`ondea`), bigotes rectos (`dobla`), color (`tono`, y `brillante` para las piezas lisas de los shinys), huesos mal enganchados (`cuelga`), fuego (`llama`) y el shuriken de Greninja-Mega. |
+| plantas.js | Patas, cuerpos y colas bien puestos, uno por modelo (`PLANTAS`) y aparte los de 3DS (`PLANTAS_3DS`, que tienen otro esqueleto). Las patas se quedan quietas y respira el cuerpo. Lo junta posturas.js. |
 | musica.js, sonido/ | Un tema por momento (elegir, combate según la vista, último Pokémon en pie, ganar y perder) y sonidos grabados, todos CC0 (`sonido/LICENCIAS.md`), y gritos de Pokémon Showdown. También en 2D. Se preparan con `scripts/combate3d/sonido.mjs`. |
 | efectos.js | Partículas, rayos, marcas de golpe, picos y lo que deja cada tipo. Todo dibujado por código. |
 | movil.js | Campo «Campo Libre», para móvil y ordenador: seis lugares (`LUGARES`) pintados por código. movil.css es solo de la página de prueba. |
@@ -40,6 +41,8 @@ Reglas:
 
 - **Tamaños**: salen siempre de la altura oficial (`enCampo` y `bulto` en escena3d.js; en el estadio, `m.medida`). **Suelo**: cada Pokémon mira su punto más bajo y sube si se hunde (`puntas`). Tras cambiar un modelo, una postura o los tamaños: `node scripts/combate3d/suelo.mjs vista=movil` y `vista=pc`, que dicen quién atraviesa el suelo, quién se queda en el aire y quién sale más grande de lo que toca. **Los modelos de 3DS tienen otros huesos**: sus posturas van en `POSTURAS_3DS`; mirar siempre los dos juegos de modelos al tocar una.
 - **Cómo espera cada uno**: si la animación del modelo es de correr, saltar o nadar, `SERENOS` y `SERENOS_3DS` (posturas.js) la calman: [cuánto se mueve, a qué velocidad, en qué momento]. `EN_EL_AIRE` dice quién no pisa el suelo; a los demás se les baja hasta tocarlo. `PATAS` recoloca las patas.
+- **Retoques de forma** (en la postura de cada uno): `corre` mueve una pieza mal colocada (el tórax de Mega Beedrill), `curva` riza llamas y colas rectas, `escala` acorta, `hunde` baja a quien se apoyaba en el pelo. `BOCA` limita bocas pintadas que se estiraban y `MODERA`, los gestos de los cuerpos macizos.
+- **Indeedee hembra** se saca del macho con `scripts/combate3d/indeedee-f.mjs`; si se rehace él, volver a pasarlo. **Tauros de Paldea**: el archivo 128-1 es la variedad de agua y el 128-3 la de combate. Camerupt, Dedenne y Mega Swampert usan el mismo modelo en los dos campos.
 - **Sin aros**: nada de círculos blancos, amarillos o rojos alrededor de un Pokémon, ni al elegirlo ni en los efectos (lo pidió Alex). Para señalar: `senala` en puente.js (se ilumina, con flecha y etiqueta). Para subir, bajar o curar: `senal` en escena3d.js.
 - **Cuerpo en los ataques a distancia**: `CUERPO` en ataques.js, un impulso y una descarga por estilo.
 - Palafin Heroico es la forma de Pokémon HOME, pintada con `video/pinta.mjs` (The Models Resource no tiene a Palafin).

@@ -98,6 +98,7 @@ const hilo = (...P) => (s, i) => { let k = 0; while (k < P.length - 2 && i > P[k
 const PERSONA_RETOQUES = existsSync(new URL('personas.json', import.meta.url)) ? JSON.parse(readFileSync(new URL('personas.json', import.meta.url), 'utf8')).retoques : {}
 const TATSUGIRI = (centro, izq, der) => ({ liso: [/body_f/, '#f2652e'], pega: [['root_waist_' + centro, 'origin', [0, 0.1, -0.04]], ['root_waist_' + izq, 'origin', [-0.17, -0.02, 0.08], [0, -0.2, 0]], ['root_waist_' + der, 'origin', [0.17, -0.02, 0.04], [0, 0.35, 0]]], pose: { ['tail_' + centro + '_01']: [0.55, 0, 0], ['tail_' + centro + '_03']: [0.5, 0, 0], ['spine_' + centro + '_02']: [-0.25, 0, 0] } })
 const RETOQUES_PROPIOS = {
+  Salazzle: { quita: 'fire_[ab]' }, // su fuego solo sale al atacar
   
   // Sus patas no son brazos en T: se abren un poco hacia fuera y nada más. Los cuatro brazos del Mega van hacia delante, con las garras a la vista.
   Metagross: { deja: true, pose: { left_arm_01: [0, -0.3, 0], right_arm_01: [0, 0.3, 0], left_leg_01: [0, 0.35, 0], right_leg_01: [0, -0.35, 0] } },

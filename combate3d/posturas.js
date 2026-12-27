@@ -1,6 +1,7 @@
 // Pokémon que con la postura de su modelo quedan mal en el campo (una sirena de pie, un pez plano en vertical, brazos en cruz). Se corrige aquí, sin rehacer el modelo.
 // huesos: giros fijos [x, y, z] que se suman a los de la espera y los gestos. baja: cuánto baja la cadera (con el Pokémon de 1 de alto). sin: huesos que no siguen la espera del modelo. caja: [ancho, alto, fondo] ya colocado.
 // Ejes: x positivo inclina hacia delante (o lleva hacia atrás lo que cuelga); en los brazos, z acerca al cuerpo (izquierdo negativo, derecho positivo).
+import { PLANTAS, PLANTAS_3DS } from './plantas.js'
 export const POSTURAS = {
   // Sentada en la arena, con la cola tumbada hacia atrás y apoyada en las manos, como en su dibujo.
   Primarina: { huesos: { torso: [0.12, 0, 0], cola1: [1.02, 0.12, 0], cola2: [0.62, 0.2, 0], cola3: [0.1, 0.2, 0], m3: [-0.55, 0, 0], brazoI: [-0.62, 0, -0.05], antebrazoI: [-0.15, 0, -0.2], brazoD: [-0.62, 0, 0.05], antebrazoD: [-0.15, 0, 0.2] }, baja: 0.41, caja: [0.42, 0.66, 0.62] },
@@ -27,8 +28,8 @@ export const POSTURAS = {
   Regieleki: { sinLinea: true }, Kleavor: { bipedo: true },
   Cinderace: { quita: [0, (x, y, z) => y < -0.8 && z > 0.3] }, // la piedra que chuta, tirada delante de sus pies
   Kangaskhan: { nombra: { x1: 'torso', x8: 'brazoI', x9: 'brazoD', x19: 'antebrazoI', x20: 'antebrazoD' } }, Regice: { nombra: { x1: 'brazoI', x2: 'brazoD' } },
-  'Emboar-Mega': { cuelga: { antebrazoD: ['m1'] }, mueve: { m1: [-0.06, -0.12, 0.05] } }, // el bast?n iba suelto a su espalda: en la mano
-  'Chesnaught-Mega': { encoge: ['m2'], caja: [0.5, 0.45, 0.45], mueve: { pelvis: [0, 0.24, 0] }, huesos: { musloI: [0, 0, -0.22], musloD: [0, 0, 0.22] } }, // una p?a suelta por el suelo lo hac?a salir peque?o
+  'Emboar-Mega': { cuelga: { antebrazoD: ['m1'] }, mueve: { m1: [-0.06, -0.12, 0.05] } }, // el bastón iba suelto a su espalda: en la mano
+  'Chesnaught-Mega': { encoge: ['m2'], caja: [0.5, 0.45, 0.45], mueve: { pelvis: [0, 0.24, 0] }, huesos: { musloI: [0, 0, -0.22], musloD: [0, 0, 0.22] } }, // una púa suelta por el suelo lo hacía salir pequeño
   Flamigo: { huesos: { brazoI: [0, 0, -1.4], brazoD: [0, 0, 1.4] } }, // alas recogidas
   Pikachu: { huesos: { brazoI: [-0.5, 0, -0.1], brazoD: [-0.5, 0, 0.1], torso: [0.12, 0, 0] } },
   'Toxtricity-Low-Key': { huesos: { brazoI: [0.05, 0, -0.42], brazoD: [0.05, 0, 0.42], antebrazoI: [-0.35, 0, 0], antebrazoD: [-0.35, 0, 0] } },
@@ -42,12 +43,10 @@ export const POSTURAS = {
   Pawmot: { cuelga: { cabeza: ['mandibula', 'x10', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6'] }, sinLinea: true }, // la boca, el pelo y las orejas iban sueltos de la cabeza, y el contorno se le metía en la boca
   'Lycanroc-Dusk': { nitida: true }, // su textura es una paleta: un punto por cara
   'Greninja-Mega': { shuriken: [1.02, 0.62] },
-  Infernape: { llama: ['cabeza', 0.2, 0.34] },
   // Piezas lisas (número: posición en el modelo) con el color de su variocolor.
   Espeon: { brillante: { 0: '#63cc56' } }, 'Dragalge-Mega': { brillante: { 6: '#a6e08c' } }, Dragalge: { brillante: { 3: [0.75, 0.42, 1.9] } },
   'Rotom-Fan': { brillante: { 1: '#eec2a4' } }, 'Rotom-Frost': { brillante: { 4: '#eec2a4' } }, 'Rotom-Heat': { brillante: { 1: '#eec2a4' } }, 'Rotom-Mow': { brillante: { 3: '#eec2a4' } }, 'Rotom-Wash': { brillante: { 6: '#eec2a4' } },
   Slowbro: { tono: [0.99, 1.16, 1.42] }, Forretress: { tono: [0.8, 0.94, 1.16] }, Aerodactyl: { tono: [0.98, 1.12, 1.5] }, 'Aerodactyl-Mega': { tono: [0.98, 1.1, 1.4] }, Spiritomb: { flota: 0, claro: 0.74, encima: [0, 3] },
-  Salazzle: { huesos: { brazoI: [-0.25, 0, -0.35], brazoD: [-0.25, 0, 0.35] } },
 }
 // Los modelos de 3DS (Campo Libre) tienen otros huesos: si aquí hay algo para ellos, se usa esto y no lo de arriba. Los demás comparten postura.
 export const POSTURAS_3DS = {
@@ -76,15 +75,12 @@ export const EN_EL_AIRE = new Set('Aegislash,Aegislash-Blade,Qwilfish,Overqwil,C
 export const PATAS = {
   Ninetales: {musloI:[0.92],x11:[1.28],x17:[-0.96],x28:[-0.64],musloD:[0.44],x12:[1.28],x18:[0.08],x29:[-0.68],brazoI:[-0.4],antebrazoI:[0.72],brazoD:[-1.04],antebrazoD:[0.88],x21:[0.08]},
   Krookodile: {musloI:[-0.28],x6:[0.32],x8:[0.32],x12:[0.32],musloD:[-0.2],x7:[-0.24],x9:[0.36],x13:[0.16]},
-  'Garchomp-Mega': {musloI:[-0.32],x4:[0.64],x6:[0.32],x9:[-0.2],musloD:[-0.04],x5:[-0.24],x10:[-0.2]},
-  Garchomp: {musloI:[-0.32],x5:[0.6],x7:[0.12],x10:[0.12],musloD:[-0.2],x6:[-0.12],x11:[-0.24]},
-  Feraligatr: {musloI:[0.08],x5:[-0.52],x7:[-0.16],x9:[-0.44],musloD:[0.16],x6:[-0.6],x8:[-0.28],x10:[-0.16]},
-  Vaporeon: {x6:[-0.04],x8:[-0.28],x18:[-0.6],musloD:[-0.08],x2:[0.16],x7:[-0.32],x9:[-0.56],brazoI:[-0.04],antebrazoI:[0.64],x29:[0.16],brazoD:[0.24],antebrazoD:[0.4],x28:[0.04]},
-  Slowbro: {musloI:[0.16],x4:[-0.24],x7:[-0.28],musloD:[-0.04],x5:[-0.16],x8:[-0.16]},
-  'Slowbro-Galar': {musloI:[0.04],x4:[-0.24],x6:[-0.08],musloD:[-0.08],x7:[-0.16]},
-  Incineroar: {musloI:[-0.32],x5:[-0.16],x7:[0.32],musloD:[0.2],x6:[0.52],x8:[-0.36]},
-  Infernape: {musloI:[0.68],x6:[-0.28],x13:[-0.4],musloD:[0.04],x7:[-0.4],x10:[0.8],x14:[0.16],brazoI:[0.52],antebrazoI:[0.84],x18:[-0.52],brazoD:[0.08],antebrazoD:[-0.48],x19:[1.12]},
-  Zoroark: {musloI:[-0.36],x2:[-0.08],x4:[0.16],x7:[0.28],musloD:[0.52],x3:[0.04],x5:[-0.2],x8:[-0.24]},
-  Umbreon: {musloI:[-0.32],x5:[-0.24],x9:[0.08],x11:[-0.32],musloD:[-0.32],x2:[0.08],x7:[-0.12],x10:[-0.04],brazoI:[0.12],antebrazoI:[-0.04],x13:[-0.72],brazoD:[0.32],antebrazoD:[0.08],x12:[-0.16]},
 }
 for (const n in PATAS) { const h = {}; for (const b in PATAS[n]) h[b] = [PATAS[n][b][0], 0, 0]; const suya = POSTURAS[n]; POSTURAS[n] = { ...suya, huesos: { ...h, ...suya?.huesos } } }
+POSTURAS_3DS.Zoroark = { huesos: {musloI:[-0.36,0,0],x2:[-0.08,0,0],x4:[0.16,0,0],x7:[0.28,0,0],musloD:[0.52,0,0],x3:[0.04,0,0],x5:[-0.2,0,0],x8:[-0.24,0,0]} }
+for (const [P, Q] of [[POSTURAS, PLANTAS], [POSTURAS_3DS, PLANTAS_3DS]]) for (const n in Q) P[n] = { ...P[n], ...Q[n], huesos: { ...P[n]?.huesos, ...Q[n].huesos }, sin: [...new Set([...(P[n]?.sin || []), ...(Q[n].sin || [])])] }
+SERENOS.Infernape = [0.06, 0.5, 0.083]
+// Bocas pequeñas o pintadas: al abrirlas del todo se estiraban. Cuánto se abren (1: como los demás).
+export const BOCA = { ...pon(0.2, 'Clefable,Clefable-Mega,Wigglytuff,Heracross-Mega,Pawmot,Rotom-Frost,Rotom-Heat,Furfrou,Scizor,Scizor-Mega,Meowstic,Chimecho,Roserade,Indeedee,Indeedee-F'), ...pon(0.5, 'Ampharos,Ampharos-Mega,Persian-Alola,Zangoose,Vaporeon,Milotic,Pikachu,Raichu,Gallade-Mega,Metagross-Mega,Lopunny,Gardevoir-Mega,Empoleon') }
+// Cuerpos macizos: con los gestos enteros se les abría el hombro.
+export const MODERA = pon(0.5, 'Mamoswine,Mabosstiff')
