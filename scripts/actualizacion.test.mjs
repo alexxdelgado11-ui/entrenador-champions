@@ -19,3 +19,20 @@ test('Diferencia altas, fichas completadas e ID incorporados y omite bajas',()=>
  assert.deepEqual(comparar(antes,despues),{equipos:1,hojas:1,ids:1})
  assert.deepEqual(comparar(despues,despues),{})
 })
+
+test('El archivo editorial de Inicio contiene publicaciones válidas',async()=>{
+ const {readFile}=await import('node:fs/promises')
+ const {fecha,publicaciones}=JSON.parse(await readFile(new URL('../datos/actualizacion.json',import.meta.url),'utf8'))
+ assert.match(fecha,/^\d{4}-\d\d-\d\d$/)
+ assert.equal(new Date(fecha).toISOString().slice(0,10),fecha)
+ assert.ok(Array.isArray(publicaciones)&&publicaciones.length)
+ const campos=new Set('equipos ids hojas videos canales torneos agenda resultados jugados noticias ediciones sets uso'.split(' '))
+ for(const {hora,resumen,cambios={}} of publicaciones){
+  assert.match(hora,/^([01]\d|2[0-3]):[0-5]\d$/)
+  assert.ok(resumen?.trim()||Object.keys(cambios).length)
+  for(const [k,v] of Object.entries(cambios)){
+   assert.ok(campos.has(k),k)
+   assert.ok(Number.isInteger(v)&&v>0,k)
+  }
+ }
+})

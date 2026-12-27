@@ -12,8 +12,9 @@
  #diaria >section,#diaria>div{gap:5px}
  #diaria h3{font-size:.88rem}
  #diaria>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
- #diaria strong,#diaria a:last-child:nth-child(even){grid-column:1/-1}
+ #diaria strong,#diaria a:last-child:nth-of-type(odd){grid-column:1/-1}
  #diaria a{text-align:center}
  #diaria time,#diaria strong{font-size:.74rem}
  #diaria a{flex:auto;justify-content:center;padding:5px 8px;font-size:.78rem;min-height:35px}
 }
+#diaria p{flex-basis:100%;grid-column:1/-1;margin:0;font-size:.86rem;line-height:1.4}

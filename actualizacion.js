@@ -23,22 +23,23 @@
   n.textContent=texto
   return n
  }
- let version=''
+ let version='',fechaVisible=''
  function mostrar(datos){
   if(!datos?.publicaciones?.length||!/^\d{4}-\d\d-\d\d$/.test(datos.fecha))return
   const clave=JSON.stringify(datos)
-  if(clave===version)return
+  if(clave===version||datos.fecha<fechaVisible)return
   const fecha=new Date(datos.fecha+'T12:00Z')
   const cab=document.createElement('section')
   const marca=nodo('time',fecha.toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric',timeZone:'Europe/Madrid'}))
   marca.dateTime=datos.fecha
   cab.append(nodo('h3','Actualización diaria'),marca)
   const filas=[]
-  for(const {hora,autor,cambios} of datos.publicaciones){
+  for(const {hora,autor,resumen,cambios={}} of datos.publicaciones){
    const fila=document.createElement('div')
    const momento=nodo('strong',[autor,hora].filter(Boolean).join(' · '))
    momento.title='Hora de Madrid'
    fila.append(momento)
+   if(resumen)fila.append(nodo('p',resumen))
    for(const [k,total] of Object.entries(cambios)){
     if(!Object.hasOwn(temas,k)||!(total>0))continue
     const [uno,varios,seccion]=temas[k]
@@ -51,6 +52,7 @@
   if(!filas.length)return
   tarjeta.replaceChildren(cab,...filas)
   version=clave
+  fechaVisible=datos.fecha
   poner()
  }
  const remoto='https://raw.githubusercontent.com/alexxdelgado11-ui/entrenador-champions/estado-diario/actualizacion.json'
@@ -63,8 +65,18 @@
  async function revisar(){
   if(document.hidden||Date.now()-ultima<60000)return
   ultima=Date.now()
-  try{mostrar(await leer(remoto))}
-  catch{if(!version)try{mostrar(await leer('actualizacion.json'))}catch{}}
+  // El resumen escrito por Muse y Dot manda durante todo el día de su fecha.
+  // El automático cubre días en que solo se publicaron datos sin resumen.
+  try{
+   const editorial=await leer('datos/actualizacion.json')
+   mostrar(editorial)
+   const hoy=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Madrid'})
+   if(editorial.fecha>=hoy&&editorial.publicaciones?.length)return
+  }catch{}
+  try{
+   const datos=await leer(remoto)
+   if(datos.fecha>fechaVisible)mostrar(datos)
+  }catch{}
  }
  revisar()
  document.addEventListener('visibilitychange',revisar)
