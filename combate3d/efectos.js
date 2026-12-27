@@ -8,14 +8,14 @@ export const TIPOS = {
   Planta: ['#3fa53a', '#c6f59a', 'hoja', 'gira'], Hielo: ['#7fdcff', '#ffffff', 'cristal', 'estalla'], Lucha: ['#ff6a3a', '#ffe9c9', 'estrella', 'estalla'], Veneno: ['#a03fd0', '#f0c6ff', 'burbuja', 'sube'],
   Tierra: ['#a8703a', '#f0d29a', 'roca', 'salpica'], Volador: ['#b9d3ff', '#ffffff', 'pluma', 'gira'], Psíquico: ['#f04f96', '#ffd6ea', 'mota', 'gira'], Bicho: ['#9ab81f', '#f2ff9f', 'hoja', 'estalla'],
   Roca: ['#8a7850', '#dfd0a4', 'roca', 'salpica'], Fantasma: ['#6a48c0', '#d9c4ff', 'humo', 'sube'], Dragón: ['#5a50f0', '#cfc8ff', 'llama', 'gira'], Siniestro: ['#5a3468', '#e0a8f0', 'garra', 'estalla'],
-  Acero: ['#90a8bc', '#ffffff', 'esquirla', 'estalla'], Hada: ['#ff8acb', '#fff0f8', 'estrella', 'sube'], Luz: ['#a8dcff', '#ffffff', 'mota', 'estalla'], Polvo: ['#c8c2b4', '#f4f1ea', 'humo', 'suelo'], Cura: ['#5fd86a', '#eaffd8', 'mota', 'sube'], Baja: ['#5a7cf0', '#cfdcff', 'baja', 'cae'], Rojo: ['#ff4a4a', '#ffe0e0', 'mota', 'sube'],
+  Acero: ['#90a8bc', '#ffffff', 'esquirla', 'estalla'], Hada: ['#ff8acb', '#fff0f8', 'estrella', 'sube'], Luz: ['#a8dcff', '#ffffff', 'mota', 'estalla'], Polvo: ['#c8c2b4', '#f4f1ea', 'humo', 'suelo'], Cura: ['#5fd86a', '#eaffd8', 'mota', 'sube'], Baja: ['#ff7a45', '#ffe2d2', 'baja', 'cae'], Sube: ['#2fcf86', '#dcffec', 'subida', 'sube'], Rojo: ['#ff4a4a', '#ffe0e0', 'mota', 'sube'],
   // Señales de los movimientos de estado
   Zeta: ['#4a63e0', '#ffffff', 'zeta', 'sube'], Amor: ['#ff4f93', '#ffd6e8', 'corazon', 'sube'], Nota: ['#8a4be0', '#fff2a8', 'nota', 'sube'], Aviso: ['#d8203a', '#ffe14a', 'exclama', 'sube'], Mareo: ['#e09a00', '#fff7b0', 'estrella', 'gira'], Fatuo: ['#3f6bff', '#d9c8ff', 'llama', 'sube'], Lagrima: ['#3f9bff', '#e8f8ff', 'gota', 'cae'],
 }
 const FORMAS = {
   llama: 'M12 1c1 5 7 7 7 13.5a7 7 0 0 1-14 0C5 11 7 10 8 7.5c1 1 1.500 2 2 3.200C11 8 11 5 12 1z', gota: 'M12 1.500c3.500 5.500 7 8.700 7 13.200a7 7 0 0 1-14 0C5 10.200 8.500 7 12 1.500z', rayo: 'M14.500.5 4.500 13.200h6L8 23.500 19.500 9.500h-6.700z',
   hoja: 'M2 22C1 10 8 2 22 2c0 13-7 20-17 18z', cristal: 'M12 .5 18 9l-6 14.500L6 9z', roca: 'M5 5l8-3.500 7 5 2 9-6 6.500H7l-5-7z', pluma: 'M3 21C4 9 11 2 22 2c-1 9-6 16-15 16z', estrella: 'M12 0c1 7.500 4.500 11 12 12-7.500 1-11 4.500-12 12-1-7.500-4.500-11-12-12C7.500 11 11 7.500 12 0z',
-  garra: 'M4 1c9 5 15 12 16 22C13 18 6 11 4 1z', esquirla: 'M12 0l2.500 12L12 24 9.500 12z', baja: 'M8 2h8v10h5l-9 10-9-10h5z',
+  garra: 'M4 1c9 5 15 12 16 22C13 18 6 11 4 1z', esquirla: 'M12 0l2.500 12L12 24 9.500 12z', baja: 'M12 22 2 11l4-3.500 6 6.500 6-6.500 4 3.500zM12 13 5 5.500 8 3l4 4.500L16 3l3 2.500z', subida: 'M12 2l10 11-4 3.500-6-6.500-6 6.500L2 13zM12 11l7 7.500L16 21l-4-4.500L8 21l-3-2.500z',
   zeta: 'M4 3h16v4.5L11 16.500h9V21H4v-4.500L13 7.500H4z', corazon: 'M12 21.500C3.500 14.500.5 10 3 5.800c2.200-3.600 7-3.300 9 .7 2-4 6.800-4.300 9-.7 2.500 4.200-.5 8.700-9 15.700z', nota: 'M9 3.500 21 1v14.500a3.800 3.300 0 1 1-2.600-3.100V6L11.600 7.500V19a3.800 3.300 0 1 1-2.600-3.100z', exclama: 'M8.500 1.500h7L14 15.500h-4zM9.500 18h5v4.500h-5z',
 }
 export class Chispas {
@@ -82,6 +82,7 @@ export class Efectos {
 
   // Cinta de luz entre dos puntos, siempre de cara a la cámara. camino: recta, zigzag, espiral, arco o ronda (sube en espiral alrededor de un punto).
   cinta(tipo, de, a, { ms = 500, ancho = 0.3, camino = 'recta', sale = 0.3, vueltas = 2, fase = 0, amplio = 0.35, alfa = 1 } = {}) {
+    if (camino === 'ronda') { vueltas = Math.min(vueltas, 1); ancho *= 0.8 } // una estela que sube, no un aro que lo rodea
     const { T } = this.m, N = camino === 'ronda' || camino === 'espiral' ? 48 : 20, [c1, c2] = TIPOS[tipo] || TIPOS.Normal, g = new T.BufferGeometry(), P = new Float32Array(N * 6), U = new Float32Array(N * 4), I = []
     for (let i = 0; i < N; i++) { U.set([i / (N - 1), 0, i / (N - 1), 1], i * 4); if (i) { const q = i * 2; I.push(q - 2, q - 1, q, q, q - 1, q + 1) } }
     g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('uv', new T.BufferAttribute(U, 2)); g.setIndex(I)
@@ -127,9 +128,10 @@ export class Efectos {
     const pop = (s, k) => s.scale.multiplyScalar(0.55 + 0.45 * Math.min(1, k * 5))
     if (que === 'garra') { const t = une('garra', (g) => [48, 112, 176].forEach((x) => zarpa(g, x, 26))); pinta(t, 2.5, 380, pop); pinta(t, 1.7, 200, pop, '#ffffff', 0.5) }
     else if (que === 'tajo') { const t = une('arco', (g) => { g.beginPath(); g.moveTo(6, 176); g.quadraticCurveTo(120, 24, 250, 90); g.quadraticCurveTo(128, 74, 6, 176); g.fill() }); pinta(t, 3.2, 380, pop); pinta(t, 2.3, 200, pop, '#ffffff', 0.5) }
-    else if (que === 'diente') { const t = une('diente', (g) => { for (let i = 0; i < 5; i++) { const h = [120, 170, 150, 170, 120][i]; g.beginPath(); g.moveTo(18 + i * 44, 60); g.lineTo(62 + i * 44, 60); g.lineTo(40 + i * 44, 60 + h); g.fill() } g.fillRect(18, 44, 220, 18) }); for (const y of [1, -1]) pinta(t, 1.7, 420, (s, k) => { const j = 1 - Math.min(1, k * 4) ** 2; s.position.copy(c); s.position.y += y * (0.32 + j * 0.75) * tam; s.scale.y *= y }) }
+    else if (que === 'diente') { const t = une('diente', (g) => { // dos colmillos curvos y los pequeños entre medias, sobre una encía en arco
+      g.beginPath(); g.moveTo(14, 92); g.quadraticCurveTo(128, 8, 242, 92); g.quadraticCurveTo(128, 46, 14, 92); g.fill(); for (const [x, w, h] of [[38, 30, 70], [80, 40, 150], [128, 26, 74], [176, 40, 150], [218, 30, 70]]) { const y = 84 - 34 * (1 - ((x - 128) / 114) ** 2); g.beginPath(); g.moveTo(x - w / 2, y); g.quadraticCurveTo(x - w * 0.3, y + h * 0.6, x + (x < 128 ? 1 : x > 128 ? -1 : 0) * w * 0.2, y + h); g.quadraticCurveTo(x + w * 0.4, y + h * 0.5, x + w / 2, y); g.fill() } }); for (const y of [1, -1]) pinta(t, 1.7, 420, (s, k) => { const j = 1 - Math.min(1, k * 4) ** 2; s.position.copy(c); s.position.y += y * (0.32 + j * 0.75) * tam; s.scale.y *= y }) }
     else { // puño o choque: estallido de puntas
-      const n = que === 'puno' ? 9 : 14, t = une('choque' + n, (g) => { g.translate(128, 128); g.beginPath(); for (let i = 0; i < n * 2; i++) { const a = (i / n) * Math.PI, r = i % 2 ? (n === 9 ? 52 : 74) : 122 - (i % 4) * 14; g.lineTo(Math.cos(a) * r, Math.sin(a) * r) } g.fill(); g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(0, 0, n === 9 ? 0 : 58, 0, 7); g.fill() })
+      const n = que === 'puno' ? 9 : 14, t = une('choque' + n, (g) => { g.translate(128, 128); g.beginPath(); for (let i = 0; i < n * 2; i++) { const a = (i / n) * Math.PI, r = i % 2 ? (n === 9 ? 52 : 74) : 122 - (i % 4) * 14; g.lineTo(Math.cos(a) * r, Math.sin(a) * r) } g.fill(); g.globalCompositeOperation = 'destination-in'; const d = g.createRadialGradient(0, 0, 0, 0, 0, 126); d.addColorStop(0, '#ffff'); d.addColorStop(0.45, '#fffc'); d.addColorStop(1, '#fff3'); g.fillStyle = d; g.fillRect(-128, -128, 256, 256) }) /* estallido lleno que se apaga hacia fuera: sin hueco no parece un aro */
       const giro = al(0, 6), x = this.m.particula ? 0.62 : 1 /* en los planos cercanos taparía a los dos */; pinta(t, 2 * x, 340, (s, k) => { pop(s, k); s.material.rotation = giro }); pinta(t, 1.2 * x, 190, (s, k) => { pop(s, k); s.material.rotation = giro + 0.3 }, '#ffffff', 0.7)
     }
   }
@@ -155,9 +157,9 @@ export class Efectos {
     this.pon(s, ms, (k, t = 0) => { const [p, e = 1] = sitio(k); s.position.copy(p); s.scale.setScalar(tam * e * (1 + 0.08 * Math.sin(t * 0.05))); if (gorda) s.material.opacity = 0.9 * (1 - k ** 3); if (Math.random() < 0.5 * this.m.q.partes + 0.15) this.m.chispas.una(tipo, p.clone(), new T.Vector3(al(-0.5, 0.5), al(-0.3, 0.6), al(-0.5, 0.5)), { ms: 380, tam: tam * 0.3, giro: 3 }) }, true)
   }
   // Aro que viaja (sonido y pulsos) o que se cierra sobre alguien (mente).
-  aro(tipo, de, a, { r0 = 0.3, r1 = 1.2, ms = 420, grueso = 1 } = {}) {
+  aro(tipo, de, a, { r0 = 0.3, r1 = 1.2, ms = 420, grueso = 1, alfa = 0.6 } = {}) {
     const { T } = this.m, o = new T.Mesh(this.m.geo.aro, new T.MeshBasicMaterial({ color: this.color(tipo), map: this.m.pulso(), transparent: true, depthWrite: false, side: T.DoubleSide, fog: false })); this.luz(o.material, 1.2); if (a !== de) o.lookAt(a.clone().sub(de)); else o.quaternion.copy(this.m.camara.quaternion); o.renderOrder = 3
-    this.pon(o, ms, (k) => { o.position.lerpVectors(de, a, k); const r = r0 + (r1 - r0) * k; o.scale.set(r, r, grueso); o.material.opacity = 0.85 * Math.min(1, k * 5) * (1 - Math.max(0, (k - 0.6) / 0.4)) }, true)
+    this.pon(o, ms, (k) => { o.position.lerpVectors(de, a, k); const r = r0 + (r1 - r0) * k; o.scale.set(r, r, grueso); o.material.opacity = alfa * Math.min(1, k * 5) * (1 - Math.max(0, (k - 0.6) / 0.4)) }, true)
   }
   // Cúpula de los movimientos de protección.
   // golpe: ya estaba protegido y le han dado. La cúpula aparece de golpe, se hunde un poco y suelta ondas.

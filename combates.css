@@ -3020,7 +3020,8 @@ html.ar-inmersivo main {
   position: absolute;
   left: 50%;
   top: var(--ty, -8px);
-  transform: translate(-50%, -100%);
+  transform: translate(calc(-50% + var(--tx, 0px)), -100%);
+  width: max-content;
   display: grid;
   justify-items: center;
   gap: 1px;
@@ -3036,7 +3037,7 @@ html.ar-inmersivo main {
 #arena .ar-diana-t::after {
   content: '';
   position: absolute;
-  left: calc(50% - 6px);
+  left: clamp(12px, calc(50% - 6px - var(--tx, 0px)), calc(100% - 24px));
   bottom: -5px;
   width: 12px;
   height: 6px;
@@ -3589,7 +3590,7 @@ html.ar-inmersivo main {
 }
 #arena .ar-fxp-onda {
   border-radius: 50%;
-  background: radial-gradient(closest-side, transparent 66%, currentColor 82%, #fff 90%, transparent);
+  background: radial-gradient(closest-side, transparent 40%, color-mix(in srgb, currentColor 60%, transparent) 82%, transparent);
 }
 #arena .ar-fxp-muro {
   background: linear-gradient(135deg, #ffffffb0, #9aa3b870 45%, #ffffff90);
@@ -3608,7 +3609,7 @@ html.ar-inmersivo main {
 }
 #arena .ar-capa-ps > .turnstatus-protect {
   border-radius: 50%;
-  background: radial-gradient(circle, #a9ecff30 45%, #7fd8ffb8 70%, #ffffffd0 73%, transparent 76%);
+  background: radial-gradient(circle, #a9ecff4d, #7fd8ff8c 62%, transparent 74%);
 }
 #arena .ar-capa-ps > [class^='sidecondition'] {
   border-radius: 8px;
@@ -3671,11 +3672,11 @@ html.ar-inmersivo main {
   top: calc(var(--tam) / -2);
   width: var(--tam);
   height: var(--tam);
-  background: radial-gradient(circle, transparent 52%, color-mix(in srgb, var(--c) 75%, transparent) 64%, transparent 72%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--c) 45%, transparent), transparent 68%);
   animation: ar-fx-aro 0.8s ease-out calc(var(--i) * 0.13s) both;
 }
 #arena .ar-fx-escudo i {
-  background: radial-gradient(circle, #a9ecff2e 40%, #7fd8ff9c 62%, #ffffffd9 66%, transparent 69%);
+  background: radial-gradient(circle, #a9ecff4d, #7fd8ff7a 58%, transparent 70%);
   animation: ar-fx-tope 0.8s ease-out both;
 }
 @keyframes ar-fx-aro {

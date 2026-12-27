@@ -16,9 +16,11 @@ export function entrenadores(m, { p, r, talla = 1.95, tarima, neon, aRatos }) {
   function base(lado, nombre) {
     const g = new T.Group(), color = lado === 'p' ? '#bdf04f' : '#ff5a7a'; g.position.set(sitio[lado][0], 0, sitio[lado][1]); g.rotation.y = lado === 'p' ? Math.PI : 0
     const pon = (geo, mat, y, z = 0) => { const o = new T.Mesh(geo, mat); o.position.set(0, y, z); g.add(o); return o }, S = (c, x) => new T.MeshStandardMaterial({ color: c, roughness: 0.42, metalness: 0.35, ...x })
-    pon(new T.LatheGeometry([[0, 0.34], [1.12, 0.34], [1.18, 0.3], [1.2, 0.2], [1.32, 0.16], [1.42, 0.04], [1.42, 0]].map((q) => new T.Vector2(...q)), 56), S(tarima, { emissive: color, emissiveIntensity: neon ? 0.12 : 0.03 })).receiveShadow = true
-    for (const [rad, y, x] of [[1.12, 0.345, 1.9], [1.35, 0.1, 1.1]]) { const a = pon(new T.TorusGeometry(rad, 0.022, 6, 64), new T.MeshBasicMaterial({ color }), y); a.rotation.x = Math.PI / 2; a.material.color.multiplyScalar(neon ? x : 0.9) }
-    if (nombre) { const t = m.lienzo(512, 96, (q) => { q.font = '800 56px Lexend,sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.lineWidth = 11; q.lineJoin = 'round'; q.strokeStyle = '#0b0620'; q.strokeText(nombre, 256, 50, 490); q.fillStyle = '#fff'; q.fillText(nombre, 256, 50, 490) }); pon(new T.PlaneGeometry(1.5, 0.28), new T.MeshBasicMaterial({ map: t, transparent: true }), 0.2, 1.44).rotation.x = -0.12 }
+    // Podio de ocho lados con dos escalones, el canto biselado y una luz tenue de su equipo solo en el frente: sin aros.
+    const ocho = (r1, r2, h) => { const o = new T.CylinderGeometry(r1, r2, h, 8, 1); o.rotateY(Math.PI / 8); return o.toNonIndexed() }
+    for (const [r1, r2, h, y, c] of [[1.3, 1.36, 0.17, 0.085, 0.72], [1.1, 1.16, 0.15, 0.245, 1], [1.02, 1.1, 0.02, 0.33, 1.25]]) { const q = ocho(r1, r2, h); q.computeVertexNormals(); const o = pon(q, S(new T.Color(tarima).multiplyScalar(c), { flatShading: true }), y); o.receiveShadow = true; o.castShadow = h > 0.1 }
+    const luz = pon(new T.PlaneGeometry(0.92, 0.035), new T.MeshBasicMaterial({ color }), 0.035, 1.262); luz.material.color.multiplyScalar(neon ? 1.15 : 0.9)
+    if (nombre) { const t = m.lienzo(512, 96, (q) => { q.font = '800 56px Lexend,sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.lineWidth = 11; q.lineJoin = 'round'; q.strokeStyle = '#0b0620'; q.strokeText(nombre, 256, 50, 490); q.fillStyle = '#fff'; q.fillText(nombre, 256, 50, 490) }); pon(new T.PlaneGeometry(1.5, 0.28), new T.MeshBasicMaterial({ map: t, transparent: true }), 0.2, 1.3).rotation.x = -0.12 }
     escena.add(g); return g
   }
   // Brazos de la figura: puntas con una mano, o muy abiertas a la altura del pecho si lleva guantes. «tira» es el que lanza.
@@ -39,22 +41,27 @@ export function entrenadores(m, { p, r, talla = 1.95, tarima, neon, aRatos }) {
     for (const lado in e) {
       const x = e[lado], a = x.a; if (!x.listo) continue
       if (aRatos) x.quiere = x.gana || t < x.hasta ? 1 : 0
-      const antes = x.k; x.k = lim(x.k + (x.quiere ? dt / 420 : -dt / 320), 0, 1); a.grupo.visible = x.k > 0.01; if (!a.grupo.visible) continue
-      if (antes < 1 && x.k === 1) a.bota(1)
+      const antes = x.k, corre = aRatos && a.real; x.k = lim(x.k + (x.quiere ? dt / (corre ? 620 : 420) : -dt / (corre ? 700 : 320)), 0, 1); a.grupo.visible = x.k > 0.01; if (!a.grupo.visible) continue
+      if (antes < 1 && x.k === 1 && !corre) a.bota(1)
       // Entra de un salto. Al lanzar se echa atrás y suelta el cuerpo hacia delante. Si gana, bota; si pierde, agacha la cabeza.
-      const s = suave(x.k), pose = {}; let y = a.piso + (x.quiere ? Math.sin(x.k * Math.PI) * 0.5 : 0), inclina = 0; a.cuerpo.scale.setScalar(Math.max(0.001, x.k < 1 ? s : 1))
+      const s = suave(x.k), pose = {}; let y = a.piso + (x.quiere && !corre ? Math.sin(x.k * Math.PI) * 0.5 : 0), inclina = 0; a.cuerpo.scale.setScalar(Math.max(0.001, x.k < 1 && !corre ? s : 1))
+      // En Campo Libre llega corriendo desde fuera del plano, frena y se planta; al acabar se marcha igual.
+      let paso = 0; if (corre) { const f = x.quiere ? 1 - (1 - x.k) ** 2 : suave(x.k), [px, pz] = sitio[lado], de = px < 0 || (px < 1 && lado === 'p') ? -1 : 1; paso = x.k < 1 && !m.quieto ? Math.min(1, (1 - f) * 3) : 0; a.grupo.position.x = px + de * (1 - f) * 5.2; a.grupo.position.z = pz; const mira = lado === 'p' ? Math.PI : 0, rumbo = (x.quiere ? -de : de) * Math.PI / 2; a.grupo.rotation.y = mira + Math.atan2(Math.sin(rumbo - mira), Math.cos(rumbo - mira)) * paso * 0.9; y += Math.abs(Math.sin(t * 15)) * 0.07 * paso }
       if (x.tira > 0 && !a.real) { x.tira = Math.max(0, x.tira - dt / 760); const k = 1 - x.tira; inclina = k < 0.42 ? -0.14 * suave(k / 0.42) : 0.18 * Math.sin(lim((k - 0.42) / 0.58, 0, 1) * Math.PI);
         // El brazo sube hacia atrás, cae rápido hacia delante, se pasa y vuelve a su sitio.
         const b = x.brazos[0]; if (b) { const carga = k < 0.4 ? suave(k / 0.4) : k < 0.56 ? 1 - suave((k - 0.4) / 0.16) * 1.35 : -0.35 * (1 - suave((k - 0.56) / 0.44)); pose[b.n] = [0, -b.lado * 0.5 * Math.max(0, -carga) * 2.4, b.lado * b.sube * (carga > 0 ? carga : carga * 0.9)]; pose.torso = [0, b.lado * 0.3 * carga, 0]; pose.cabeza = [0, -b.lado * 0.2 * carga, 0] }
         y += k > 0.36 && k < 0.7 ? 0.09 * Math.sin(((k - 0.36) / 0.34) * Math.PI) : 0; if (k > 0.7 && !x.boto) { x.boto = 1; a.bota(1.1) } }
-      if (x.gana > 0) { x.alza = Math.min(1, (x.alza || 0) + dt / 380); for (const [i, q] of x.brazos.slice(0, 2).entries()) pose[q.n] = [0, 0, q.lado * suave(x.alza) * (q.sube * 0.85 + 0.16 * Math.sin(t * 9 + i * 1.3))]; const b = (t * 1.9) % 1, bot = Math.abs(Math.sin(b * Math.PI)); y += bot * 0.24; inclina = 0.1 * Math.sin(t * 6); if (b < (x.b || 0)) { a.bota(0.9); if (a.pos !== x.nada) m.chispas.rocia('Luz', a.centro(0.9), { n: 7, fuerza: 1.4, tam: 0.22, ms: 800 }) } x.b = b } else if (x.gana < 0) { x.baja = Math.min(1, (x.baja || 0) + dt / 700); for (const q of x.brazos.slice(0, 2)) pose[q.n] = [0.12 * x.baja, 0, -q.lado * 0.45 * suave(x.baja) * (q.y > 0.55 ? 1 : 0.2)]; pose.torso = [-0.2 * x.baja, 0, 0]; pose.cabeza = [-0.22 * x.baja, 0, 0]; inclina = 0.07 * x.baja; a.cuerpo.scale.y *= 1 - 0.06 * x.baja }
+      if (x.gana > 0) { x.alza = Math.min(1, (x.alza || 0) + dt / 380); for (const [i, q] of x.brazos.slice(0, 2).entries()) pose[q.n] = [0, 0, q.lado * suave(x.alza) * (q.sube * 0.85 + 0.16 * Math.sin(t * 9 + i * 1.3))]; const salta = !a.real || (x.tg || 0) % 3600 < 1500, b = salta ? (((a.real ? (x.tg || 0) % 3600 : t * 1000) / 750) % 1) : 0, bot = salta ? Math.sin(b * Math.PI) : 0; y += bot * 0.22; inclina = a.real ? 0 : 0.1 * Math.sin(t * 6); if (b < (x.b || 0)) { a.bota(a.real ? 0.45 : 0.9); if (a.pos !== x.nada) m.chispas.rocia('Luz', a.centro(0.9), { n: 7, fuerza: 1.4, tam: 0.22, ms: 800 }) } x.b = b } else if (x.gana < 0) { x.baja = Math.min(1, (x.baja || 0) + dt / 700); for (const q of x.brazos.slice(0, 2)) pose[q.n] = [0.12 * x.baja, 0, -q.lado * 0.45 * suave(x.baja) * (q.y > 0.55 ? 1 : 0.2)]; pose.torso = [-0.2 * x.baja, 0, 0]; pose.cabeza = [-0.22 * x.baja, 0, 0]; if (!a.real) { inclina = 0.07 * x.baja; a.cuerpo.scale.y *= 1 - 0.06 * x.baja } }
       // Modelo de verdad: carga el brazo atrás, lanza y vuelve; al acabar, brazos arriba o cabeza baja.
-      if (a.real) { let g = x.gana > 0 ? (x.de.startsWith('valerie|') ? 'lanza1' /* con el brazo en alto, sus mangas le tapan la cara */ : 'celebra') : x.gana < 0 ? 'lamenta' : x.reposo, r = x.gana ? 5 : 6; const A = ACTOS[x.acto]
+      if (a.real) { const fase = x.gana > 0 ? (x.tg = (x.tg || 0) + dt) % 3600 : (x.tg = 0) /* dos saltos con el brazo en alto y luego el puño apretado */; let g = x.gana > 0 ? (x.de.startsWith('valerie|') ? 'lanza1' /* con el brazo en alto, sus mangas le tapan la cara */ : fase < 1500 ? 'celebra' : 'puno') : x.gana < 0 ? 'lamenta' : x.reposo, r = x.gana ? 5 : 6; const A = ACTOS[x.acto]
         if (A) { x.ta += dt; const p = A.t.find((q) => x.ta < q[0]); if (p) [, g, r] = p; else x.acto = null }
         if (a.gesto !== g) a.haz(g, r)
         // Nunca del todo quieto: respira, cambia el peso y sigue el combate con la cabeza.
         const s = t + a.fase, l = Math.sin(s * 0.55), b = Math.sin(s * 1.9), libre = x.acto ? 0.3 : 1; pose.pecho = [0.025 * b, 0.05 * l * libre, 0.03 * l]; pose.cabeza = [0.03 * b, 0.22 * Math.sin(s * 0.37) * libre, 0.03 * l]; pose.brazoI = [0.035 * b, 0, 0.02 * b]; pose.brazoD = [0.035 * Math.sin(s * 1.9 + 0.6), 0, -0.02 * b]; pose.antebrazoI = [-0.05 * b, 0, 0]
-        if (x.gana > 0) { pose.brazoD[0] += 0.25 * Math.sin(t * 9); pose.brazoD[2] += 0.12 * Math.sin(t * 9 + 1) }
+        if (x.gana > 0) { if (fase < 1500) { pose.brazoD[0] += 0.22 * Math.sin(t * 9); pose.brazoD[2] += 0.1 * Math.sin(t * 9 + 1) } else { const z = Math.max(0, Math.sin((fase - 1500) / 1000 * 7.5)) * Math.max(0, 1 - (fase - 1500) / 1700); pose.antebrazoD = [-0.4 * z, 0, 0]; pose.brazoD[0] -= 0.3 * z; pose.torso = [0.07 * z, 0, 0]; pose.cabeza[0] += 0.08 * z } }
+        // Al perder suspira y niega despacio con la cabeza.
+        if (x.gana < 0) { pose.cabeza = [0.05 * Math.sin(s * 1.3), 0.2 * Math.sin(s * 1.6) * Math.max(0, Math.sin(s * 0.4)), 0]; pose.pecho = [0.05 * Math.sin(s * 1.3), 0, 0] }
+        if (paso > 0.02) { const c = Math.sin(t * 15) * paso; pose.musloI = [0.75 * c, 0, 0]; pose.musloD = [-0.75 * c, 0, 0]; pose.brazoI = [-0.7 * c, 0, 0]; pose.antebrazoI = [-0.7 * paso, 0, 0]; pose.pecho[0] += 0.16 * paso; if (!x.acto) { pose.brazoD = [0.7 * c, 0, 0]; pose.antebrazoD = [-0.7 * paso, 0, 0] } }
         const tiene = A?.ball && x.ta > A.ball[0] && x.ta < A.ball[1]; if (tiene) { x.ball ||= new Ball(m, 0.07); x.ball.g.position.copy(enMano(lado)); x.ball.g.rotation.y = a.grupo.rotation.y } else if (x.ball) { x.ball.quita(); x.ball = null } }
       const dcha = a.dcha ? -1 : 1; a.extra = pose; a.tumba = inclina * dcha; a.grupo.position.y = y; a.cuadro(dt, m.reloj.ahora)
     }
@@ -73,6 +80,7 @@ export function entrenadores(m, { p, r, talla = 1.95, tarima, neon, aRatos }) {
   const actua = (lado, acto, seg) => { const x = e[lado]; if (!x) return 0; x.acto = acto; x.ta = 0; x.hasta = Math.max(x.hasta, m.tiempo.value + seg); return x.listo && x.a.real }
   return {
     viste,
+    actor: (lado) => (e[lado]?.listo ? e[lado].a : null),
     // Lanzar: devuelve cuánto falta para que la Ball salga de la mano (0 si no hay nadie que la lance).
     manda(lado) { const x = e[lado]; if (!x) return 0; const r = actua(lado, 'tira', 2.1); x.tira = 1; x.boto = 0; return r ? SUELTA : x.listo ? 300 : 0 },
     recoge(lado) { return actua(lado, 'recoge', 2.9) ? APUNTA : 0 },

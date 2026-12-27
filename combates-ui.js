@@ -2066,7 +2066,10 @@ const VistaArena = (() => {
     if (c.fase === 'turno' && quien(c, i).atrapado) return `<p class="ar-m-nota">${ico('candado')}${e(T`${nomP(quien(c, i).nombre)} está atrapado y no puede cambiarse.`)}</p>`
     const lista = revive(c, i) ? p.caidos : p.banco
     if (!lista.length) return `<p class="ar-m-nota">No te quedan Pokémon para cambiar.</p>`
-    return `<div class="ar-bancos">${lista
+    // Quién sale y quién va a entrar, a la vista mientras se elige.
+    const sale = c.fase === 'turno' && quien(c, i),
+      va = man.ordenes[i]?.cambio !== undefined && p.equipo[man.ordenes[i].cambio]
+    return `<div class="ar-bancos">${sale ? `<div class="ar-relevo"><span class="ar-mini">${criatura(sale)}</span><span>${T`Sale ${'⟦'}`.replace('⟦', `<b data-nt>${e(nomP(sale.nombre))}</b>`)}</span>${ico('cambio')}<span>${va ? `<b data-nt>${e(nomP(va.nombre))}</b>` : 'Elige quién entra'}</span></div>` : ''}${lista
       .map((n) => {
         const x = p.equipo[n],
           otro = Object.entries(man.ordenes).find(([k, o]) => +k !== i && o.cambio === n)
@@ -2162,7 +2165,10 @@ const VistaArena = (() => {
     if (man.vista !== 'objetivo') return
     const a = datoMov(quien(c, man.actor), man.mov),
       efs = eficacias(a, c, man.mega === man.actor),
-      luce = []
+      luce = [],
+      marco = esc.getBoundingClientRect(),
+      // Hasta dónde bajan las placas en esa columna: la etiqueta nunca se mete debajo.
+      techo = (x) => Math.max(8, ...$$('.ar-huds', esc).map((h) => h.getBoundingClientRect()).filter((h) => h.top - marco.top < marco.height * 0.4 && x > h.left - marco.left - 70 && x < h.right - marco.left + 70).map((h) => h.bottom - marco.top + 6))
     for (const z of listaObjetivos(c, man.actor, a).l) {
       // En un ataque normal solo se marcan los rivales: así no se toca al compañero sin querer.
       if (z.l === c.yo && a.objetivo === 'rival' && a.clase !== 'estado') continue
@@ -2174,9 +2180,26 @@ const VistaArena = (() => {
         al = Math.max(56, h + flota)
       const f = z.l !== c.yo && efs.find((q) => q.k === z.k),
         q = f?.x && quitaria(c, man.actor, a, z.y, man.mega === man.actor)
-      el.insertAdjacentHTML('beforeend', `<button type="button" class="ar-diana" data-ar="obj" data-l="${z.l}" data-k="${z.k}" style="width:${an}px;height:${al}px;left:${-an / 2}px;top:${-al}px;--ty:${Math.max(-8, al - el._caja.y + 62)}px" aria-label="${e(T`Elegir a ${nomP(z.y.nombre)}`)}"><span class="ar-diana-t"><b data-nt>${e(nombreEsp(z.y))}</b>${f ? `<small class="${claseEf(f.x)}">${T([palabraEf(f.x)])}${q ? ' · ' + (q.ko ? 'K.O.' : q.t) : ''}</small>` : ''}</span></button>`)
+      el.insertAdjacentHTML('beforeend', `<button type="button" class="ar-diana" data-ar="obj" data-l="${z.l}" data-k="${z.k}" style="width:${an}px;height:${al}px;left:${-an / 2}px;top:${-al}px;--ty:${Math.max(-8, al - el._caja.y + techo(el._caja.x) + 48)}px" aria-label="${e(T`Elegir a ${nomP(z.y.nombre)}`)}"><span class="ar-diana-t"><b data-nt>${e(nombreEsp(z.y))}</b>${f ? `<small class="${claseEf(f.x)}">${T([palabraEf(f.x)])}${q ? ' · ' + (q.ko ? 'K.O.' : q.t) : ''}</small>` : ''}</span></button>`)
       luce.push(el.dataset.pos)
     }
+    // Las etiquetas no se pisan ni se salen: se apartan a los lados y, si no caben, una sube.
+    // En Gran Coliseo la cámara pasea, así que se repasa mientras están puestas.
+    const aparta = () => {
+    if (!esc.isConnected || !$('.ar-diana-t', esc)) return
+    const marco = esc.getBoundingClientRect(), et = $$('.ar-diana-t', esc).map((d) => { const r = d.getBoundingClientRect(), x = r.left - marco.left - (d._tx || 0); return { d, a: r.width, h: r.height, x, y: r.top - marco.top - (d._sube || 0), x0: x } }).sort((p, q) => p.x - q.x), tope = (t) => Math.max(6, Math.min(marco.width - t.a - 6, t.x))
+    for (const t of et) t.x = tope(t)
+    for (let i = 1; i < et.length; i++) {
+      const p = et[i - 1], q = et[i], falta = p.x + p.a + 6 - q.x
+      if (falta <= 0 || Math.abs(p.y - q.y) > Math.max(p.h, q.h) + 6) continue
+      p.x = tope({ ...p, x: p.x - falta / 2 }); q.x = tope({ ...q, x: p.x + p.a + 6 })
+      if (q.x < p.x + p.a + 4) { p.x = tope({ ...p, x: q.x - p.a - 6 }); if (q.x < p.x + p.a + 4) q.sube = p.h + 8 - (q.y - p.y) }
+    }
+    for (const t of et) { t.d._tx = Math.round(t.x - t.x0); t.d._sube = Math.round(t.sube || 0); t.d.style.setProperty('--tx', t.d._tx + 'px'); t.d.style.marginTop = t.d._sube + 'px' }
+    if (en3(esc)) marcarCampo.t = setTimeout(aparta, 90)
+    }
+    clearTimeout(marcarCampo.t)
+    aparta()
     if (en3(esc)) D3.senala(luce)
   }
   function darOrden(o) {
@@ -2910,8 +2933,9 @@ const VistaArena = (() => {
       if (ms) setTimeout(() => d.remove(), ms / vel())
       return d
     }
-    const efecto = (fx, el, { n = 10, color, tam = 1, ms = 850 } = {}) => {
+    const efecto = (fx, el, { n = 10, color, tam = 1, ms = 850, v } = {}) => {
       if (!el || quieto()) return
+      if (en3(esc)) return D3.efectos(vel).senal(el, fx, color, v) // en 3D, dentro de la escena: nada dibujado por encima
       const { x, y, w } = centro(el)
       nodo('ar-fx ar-fx-' + fx, `left:${x}px;top:${y}px;--tam:${Math.max(56, w * tam)}px;--c:${color || '#fff'}`, ms, Array.from({ length: n }, (_, i) => `<i style="--i:${i};--n:${n}"></i>`).join(''))
     }
@@ -2935,6 +2959,14 @@ const VistaArena = (() => {
       const d = nodo('ar-flota-t ' + clase, '', 1150)
       d.textContent = txt
       situar(d, x, y - (el._caja?.h || w) * 0.42)
+    }
+    // Subida o bajada de una estadística: flechas (una por nivel, hasta tres), su nombre y cuánto.
+    const nivel = (p, el) => {
+      if (!el || r.saltar) return
+      const { x, y, w } = centro(el),
+        n = Math.min(3, Math.abs(p.v)),
+        d = nodo('ar-flota-t ar-nivel ' + (p.v > 0 ? 'sube' : 'baja'), '', 1700, `<span class="ar-nivel-f">${Array.from({ length: n }, (_, i) => `<i style="--i:${p.v > 0 ? n - 1 - i : i}"></i>`).join('')}</span><b>${e(T([mayus(p.que)]))}</b><em>${p.v > 0 ? '+' : '−'}${Math.abs(p.v)}</em>`)
+      situar(d, x, y - (el._caja?.h || w) * 0.62)
     }
     // El número de lo que se acaba de recuperar, sobre el cuerpo.
     const cifra = (p, el) => {
@@ -3296,9 +3328,9 @@ const VistaArena = (() => {
         case 'mod': {
           paso(p)
           if (p.v) {
-            efecto(p.v > 0 ? 'sube' : 'baja', el, { n: 8, ms: 800 })
+            efecto(p.v > 0 ? 'sube' : 'baja', el, { n: 8, ms: 800, v: p.v })
             sonar(p.v > 0 ? 'sube' : 'baja')
-            letrero((p.v > 0 ? '▲ ' : '▼ ') + T([mayus(p.que)]) + (Math.abs(p.v) > 1 ? ' ×' + Math.abs(p.v) : ''), el, p.v > 0 ? 'sube' : 'baja')
+            nivel(p, el)
           }
           await (p.t ? leer(600) : 0)
           break

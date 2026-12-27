@@ -15,15 +15,17 @@
 | firmas.js | Los efectos grandes (chorros con cuerpo, ráfagas, rocas, meteoros, grietas, la ola) y el sello propio de algunos movimientos, por identificador: `lanza()` para los ataques y `apoyo()` para los de estado. Sirve para las dos vistas. |
 | objetos.js, efectos3d.glb | Los objetos originales de los ataques (espadas, meteoros, rocas, púas, troncos, conchas, el muñeco de Sustituto…), de Pokémon X/Y en The Models Resource. Qué ataque usa cuál: `TIROS`, `GOLPES` y `apoyo()`. Si no cargan, queda el efecto dibujado. Se generan con `scripts/combate3d/propios/efectos.mjs`. |
 | ball.js | La Poké Ball que se abre en dos y su rayo para recoger. |
+| emblemas.js | El dibujo que sale encima al usar un movimiento de apoyo, uno por movimiento o familia (`LISTA`). |
+| crisalida.js | El cristal de la megaevolución, el vidrio oscuro de la ilusión y la gelatina de Ditto. |
 | posturas.js | Correcciones sin rehacer el modelo: posturas (`huesos`), piezas que sobran (`encoge`, `recoge`), piezas que van en otro sitio (`mueve`: las mitades de Regidrago), brazos sin huesos que hay que doblar (`traza`: Aegislash), cintas que ondean (`ondea`), bigotes rectos (`dobla`), color (`tono`, y `brillante` para las piezas lisas de los shinys), huesos mal enganchados (`cuelga`), fuego (`llama`) y el shuriken de Greninja-Mega. |
 | musica.js, sonido/ | Un tema por momento (elegir, combate según la vista, último Pokémon en pie, ganar y perder) y sonidos grabados, todos CC0 (`sonido/LICENCIAS.md`), y gritos de Pokémon Showdown. También en 2D. Se preparan con `scripts/combate3d/sonido.mjs`. |
 | efectos.js | Partículas, rayos, marcas de golpe, picos y lo que deja cada tipo. Todo dibujado por código. |
 | movil.js | Campo «Campo Libre», para móvil y ordenador: seis lugares (`LUGARES`) pintados por código. movil.css es solo de la página de prueba. |
-| pc-tarjetas.css, revo-movil.css, movil-tarjetas.css, zafiro-pc.css | Tarjetas de vida, ataques y avisos dentro de Combates: Gran Coliseo en ordenador y en móvil, y Campo Libre en móvil y, encima, lo que cambia en ordenador. |
+| ../combates-mandos.css | El aspecto de los mandos y avisos de Combates (vida, ataques, cambio, texto del turno y avisos), el mismo en 2D y en los dos campos 3D. puente.css solo los coloca y tumbado.css los encoge con el móvil en horizontal. |
 | vistas/ | Miniaturas del selector (2D, Campo Libre, Gran Coliseo). |
 | ambiente.js | Clima, campos y Espacio Raro en la escena. |
 | pc.js | Gran Coliseo, para móvil y ordenador: los tres coliseos (nocturno, planetario y ruinas), la pantalla gigante, las cámaras y el vuelo de entrada. Qué sitio sale en cada combate: `ESTILOS` en puente.js. pc.css es solo de la página de prueba. |
-| entrenadores.js | Común: los dos entrenadores, hechos con el mismo dibujo del perfil. En el ordenador están siempre; en el móvil solo al lanzar y al acabar. |
+| entrenadores.js | Común: los dos entrenadores. En Gran Coliseo están siempre en su podio; en Campo Libre llegan corriendo para lanzar y al acabar. |
 | modelos3ds/ | Pokémon con modelo de 3DS, solo para Campo Libre. Quien no esté en su `modelos.json` usa el de modelos/. Gran Coliseo no los pide. Se preparan con `propios/de-zip.mjs` (pone de pie los de 3ds Max, colorea el fuego y empareja los brillantes), `modelos.mjs --todos` y `colores.mjs`. |
 | personas/ | Entrenadores en 3D, sacados de sus juegos (3DS y Switch). `personas.json` dice cuáles hay; el resto usa la figura de entrenadores/. Se preparan con `propios/de-zip.mjs` y `modelos.mjs --personas`; retoques y descartados en `scripts/combate3d/personas.json`. Los que solo tienen dibujo están en `AV_FUERA` (combates-ui.js) hasta tener modelo. |
 | entrenadores/ | Una figura ligera por avatar. Se generan con `scripts/combate3d/entrenadores.mjs`. Los que no quedan bien van en `AV_FUERA` (combates-ui.js) y no se ofrecen en el perfil. |
@@ -37,6 +39,9 @@
 Reglas:
 
 - **Tamaños**: salen siempre de la altura oficial (`enCampo` y `bulto` en escena3d.js; en el estadio, `m.medida`). **Suelo**: cada Pokémon mira su punto más bajo y sube si se hunde (`puntas`). Tras cambiar un modelo, una postura o los tamaños: `node scripts/combate3d/suelo.mjs vista=movil` y `vista=pc`, que dicen quién atraviesa el suelo, quién se queda en el aire y quién sale más grande de lo que toca. **Los modelos de 3DS tienen otros huesos**: sus posturas van en `POSTURAS_3DS`; mirar siempre los dos juegos de modelos al tocar una.
+- **Cómo espera cada uno**: si la animación del modelo es de correr, saltar o nadar, `SERENOS` y `SERENOS_3DS` (posturas.js) la calman: [cuánto se mueve, a qué velocidad, en qué momento]. `EN_EL_AIRE` dice quién no pisa el suelo; a los demás se les baja hasta tocarlo. `PATAS` recoloca las patas.
+- **Sin aros**: nada de círculos blancos, amarillos o rojos alrededor de un Pokémon, ni al elegirlo ni en los efectos (lo pidió Alex). Para señalar: `senala` en puente.js (se ilumina, con flecha y etiqueta). Para subir, bajar o curar: `senal` en escena3d.js.
+- **Cuerpo en los ataques a distancia**: `CUERPO` en ataques.js, un impulso y una descarga por estilo.
 - Palafin Heroico es la forma de Pokémon HOME, pintada con `video/pinta.mjs` (The Models Resource no tiene a Palafin).
 - **El combate se mueve aunque el aparato tenga las animaciones apagadas** (Windows: Accesibilidad › Efectos visuales). Lo decide «Ritmo del combate» (`RITMOS` en combates-ui.js); con ese ajuste solo se calman el temblor y el vuelo de cámara, hasta que se elija un ritmo a mano. Probar siempre también con `QUIETO=1 node combates/navegador-3d.mjs pc`.
 - El tiempo que se tarda en ver un turno se suma al reloj (`paraVer` en combates/motor.mjs). Si se cambia el ritmo, revisar esa cuenta.

@@ -1,0 +1,758 @@
+/* ===== Combates · mandos del combate =====
+   Una sola línea visual para las tres vistas (2D, Campo Libre y Gran Coliseo) y para móvil de pie, móvil tumbado y ordenador:
+   cristal oscuro, sin biseles ni contornos en las letras, blanco para lo elegido y el color del tipo solo donde dice algo.
+   Aquí van colores, letras y la forma de cada pieza. Dónde se coloca cada cosa: combates.css (partida), combate3d/puente.css (a pantalla completa) y combate3d/tumbado.css (móvil tumbado). */
+#arena .ar-pantalla {
+  --ui-n: 14 20 34; /* el azul casi negro de todos los paneles */
+  --ui-a: #8fd8ff; /* acento de la vista */
+  --cristal: rgb(var(--ui-n) / 0.76);
+  --cristal2: rgb(var(--ui-n) / 0.92);
+  --filo: #ffffff24;
+  --mio: #6cc4ff;
+  --suyo: #ff8d9e;
+  --bg: rgb(var(--ui-n));
+  --soft: #ffffff12;
+  --ink: #f5f8ff;
+  --mut: #aeb9cf;
+  --line: #ffffff24;
+  --radio: 14px;
+  color-scheme: dark; /* el combate es oscuro también con la página en claro */
+  color: var(--ink);
+}
+html:not(.ar-zafiro, .ar-revo) #arena .ar-pantalla {
+  --cristal: rgb(var(--ui-n) / 0.9); /* en 2D los focos del fondo se colaban por las placas */
+}
+html.ar-zafiro #arena .ar-pantalla {
+  --ui-n: 11 26 38;
+  --ui-a: #7be3d0;
+}
+html.ar-revo #arena .ar-pantalla {
+  --ui-n: 20 16 38;
+  --ui-a: #b9a4ff;
+}
+
+/* ---------- Barra de arriba ---------- */
+#arena .ar-pantalla .ar-barra {
+  background: rgb(var(--ui-n));
+}
+#arena .ar-pantalla .ar-barra > button,
+#arena .ar-pantalla .ar-barra .ar-b-3d {
+  border: 0;
+  border-radius: 11px;
+  color: var(--ink);
+  background: #ffffff17;
+}
+#arena .ar-pantalla .ar-barra .ar-b-3d[aria-pressed='true'] {
+  background: #ffffff17;
+  color: var(--ui-a);
+}
+#arena .ar-pantalla .ar-barra .ar-b-3d[data-ar='vistas'] {
+  font-weight: 600;
+}
+#arena .ar-pantalla .ar-fase-v {
+  font-weight: 600;
+  color: var(--mut);
+}
+
+/* ---------- Placas de vida ---------- */
+#arena .ar-pantalla :is(.ar-placa-forma, .ar-placa-foto) {
+  display: none;
+}
+#arena .ar-pantalla .ar-placa {
+  --lado: var(--mio);
+  position: relative;
+  display: block;
+  padding: 0 0 6px;
+  border-radius: var(--radio);
+  overflow: hidden;
+  background: linear-gradient(90deg, var(--lado) 0 3px, #0000 3px) no-repeat, var(--cristal);
+  box-shadow: inset 0 0 0 1px var(--filo), 0 6px 18px #0004;
+  transition: background-color 0.2s, box-shadow 0.2s;
+}
+#arena .ar-pantalla .ar-huds-r .ar-placa {
+  --lado: var(--suyo);
+}
+#arena .ar-pantalla .ar-placa-caja {
+  height: 38px;
+}
+#arena .ar-pantalla .ar-placa-cab {
+  left: 13px;
+  right: 74px;
+  top: 5px;
+  height: 20px;
+  gap: 5px;
+}
+#arena .ar-pantalla .ar-placa-cab b {
+  flex: 0 1 auto;
+  font-size: 14px;
+  font-weight: 700;
+  font-style: normal;
+  text-overflow: ellipsis;
+  text-shadow: none;
+}
+#arena .ar-pantalla .ar-sexo {
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: none;
+  font-size: 13px;
+  color: #8fcaff;
+}
+#arena .ar-pantalla .ar-sexo-F {
+  color: #ffa3bd;
+}
+#arena .ar-pantalla .ar-ps {
+  right: 11px;
+  top: 7px;
+  bottom: auto;
+  font-size: 14px;
+  font-weight: 700;
+  font-style: normal;
+  line-height: 17px;
+  letter-spacing: 0;
+  -webkit-text-stroke: 0;
+}
+#arena .ar-pantalla .ar-ps i {
+  font-size: 11px;
+  font-weight: 500;
+  font-style: normal;
+  color: var(--mut);
+}
+#arena .ar-pantalla .ar-vida {
+  left: 13px;
+  right: 11px;
+  top: 28px;
+  height: 7px;
+  border-radius: 7px;
+  transform: none;
+  background: #ffffff24;
+  box-shadow: none;
+}
+#arena .ar-pantalla .ar-vida > * {
+  border-radius: 7px;
+}
+#arena .ar-pantalla .ar-vida > i {
+  background: #4fe08a;
+}
+#arena .ar-pantalla .ar-vida > u {
+  background: #ffffffc8;
+}
+#arena .ar-pantalla .ar-vida[data-nivel='media'] > i {
+  background: #ffc94d;
+}
+#arena .ar-pantalla .ar-vida[data-nivel='baja'] > i {
+  background: #ff6d62;
+}
+#arena .ar-pantalla .ar-vida-anda {
+  box-shadow: 0 0 0 1px #ffffff40;
+}
+#arena .ar-pantalla .ar-placa-pie {
+  order: 0;
+  gap: 4px;
+  min-height: 17px;
+  padding: 3px 11px 0 13px;
+  font-size: 11px;
+}
+#arena .ar-pantalla .ar-placa-t :is(.ar-tipo, .ar-ti) {
+  width: 16px;
+  height: 16px;
+  box-shadow: none;
+}
+#arena .ar-pantalla :is(.ar-alt, .ar-mod, .ar-vol, .ar-mas-n) {
+  padding: 0 6px;
+  border-radius: 6px;
+  font-weight: 600;
+  line-height: 16px;
+  background: #ffffff1f;
+}
+#arena .ar-pantalla .ar-alt {
+  background: #7c5fd6;
+}
+#arena .ar-pantalla .ar-alt-quemadura {
+  background: #d9602b;
+}
+#arena .ar-pantalla .ar-alt-paralisis {
+  background: #a97f10;
+}
+#arena .ar-pantalla :is(.ar-alt-veneno, .ar-alt-toxico) {
+  background: #9c49b4;
+}
+#arena .ar-pantalla .ar-alt-congelacion {
+  background: #2f8fb0;
+}
+/* Subidas y bajadas: el color y la flecha lo dicen antes que el número */
+#arena .ar-pantalla .ar-mod {
+  font-variant-numeric: tabular-nums;
+}
+#arena .ar-pantalla .ar-mod.sube {
+  color: #a9f3c5;
+  background: #1c7a4a73;
+}
+#arena .ar-pantalla .ar-mod.baja {
+  color: #ffc7b0;
+  background: #a3431f80;
+}
+#arena .ar-pantalla .ar-mod::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 6px;
+  margin-right: 4px;
+  vertical-align: 1px;
+  background: currentColor;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+#arena .ar-pantalla .ar-mod.baja::before {
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+/* A quién le toca y quién está actuando: filo blanco y panel más claro. Sin resplandores. */
+#arena .ar-pantalla .ar-placa.ar-ordena,
+#arena .ar-pantalla .ar-hud.ar-actua .ar-placa {
+  filter: none;
+  background-color: color-mix(in srgb, rgb(var(--ui-n)) 78%, #fff);
+  box-shadow: inset 0 0 0 1.5px #fffffff0, 0 6px 18px #0005;
+}
+#arena .ar-pantalla .ar-hud.ar-actua .ar-placa {
+  box-shadow: inset 0 0 0 1px #ffffffa0, 0 6px 18px #0005;
+}
+
+/* ---------- Quiénes quedan, reloj, clima y campo ---------- */
+#arena .ar-pantalla :is(.ar-fuerzas, .ar-b-log) {
+  border: 0;
+  background: var(--cristal);
+  box-shadow: inset 0 0 0 1px var(--filo);
+}
+#arena .ar-pantalla .ar-fuerzas .ar-vivos {
+  gap: 4px;
+}
+#arena .ar-pantalla .ar-fuerzas .ar-vivos i {
+  width: 8px;
+  height: 8px;
+  border: 0;
+  background: #fff;
+}
+#arena .ar-pantalla .ar-fuerzas .ar-vivos .fuera {
+  opacity: 1;
+  background: none;
+  box-shadow: inset 0 0 0 1.5px #ffffff70;
+}
+#arena .ar-pantalla .ar-seis-b.campo {
+  background: #ffffff24;
+  box-shadow: inset 0 -2px 0 #fff;
+}
+#arena .ar-pantalla .ar-seis-b.cae::after {
+  background: linear-gradient(to top right, #0000 46%, #ffffffc0 46% 54%, #0000 54%);
+}
+#arena .ar-pantalla .ar-fuerzas .ar-reloj.urge {
+  color: #ffb3a8;
+  background: none;
+}
+#arena .ar-pantalla .ar-cond {
+  min-height: 26px;
+  padding: 2px 11px 2px 5px;
+  border: 0;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-shadow: none;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--t) 46%, #0000), color-mix(in srgb, var(--t) 14%, #0000)), var(--cristal);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--t) 60%, #ffffff30);
+  animation: ar-cond-llega 0.45s ease-out;
+}
+#arena .ar-pantalla .ar-cond > .ar-ti {
+  width: 18px;
+  height: 18px;
+  vertical-align: -5px;
+  border-radius: 50%;
+}
+#arena .ar-pantalla .ar-cond:is(.mio, .suyo)::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin: 0 5px 0 4px;
+  vertical-align: 1px;
+  border-radius: 50%;
+  background: var(--mio);
+}
+#arena .ar-pantalla .ar-cond.suyo::before {
+  background: var(--suyo);
+}
+@keyframes ar-cond-llega {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+/* ---------- Mando ---------- */
+#arena .ar-pantalla .ar-bajo {
+  color: var(--ink);
+  background: linear-gradient(color-mix(in srgb, rgb(var(--ui-n)) 88%, var(--ui-a)), rgb(var(--ui-n)) 130px);
+}
+#arena .ar-pantalla .ar-mando {
+  background: none;
+}
+/* Todas las piezas que se tocan comparten forma */
+#arena .ar-pantalla :is(.ar-ord, .ar-banco, .ar-obj, .ar-rev-f, .ar-mega, .ar-mov),
+#arena .ar-pantalla .ar-mando .ar-sec,
+#arena .ar-pantalla .ar-viendo > button {
+  color: var(--ink);
+  border: 0;
+  border-radius: var(--radio);
+  text-shadow: none;
+  background: var(--soft);
+  box-shadow: inset 0 0 0 1px var(--filo);
+  transition: background-color 0.15s, box-shadow 0.15s, transform 0.1s;
+}
+#arena .ar-pantalla .ar-mando .ar-sec,
+#arena .ar-pantalla .ar-viendo > button {
+  font-weight: 600;
+}
+#arena .ar-pantalla :is(.ar-ord, .ar-banco, .ar-obj, .ar-mega, .ar-mov):active:not([aria-disabled='true']) {
+  transform: scale(0.98);
+}
+#arena .ar-pantalla :is(.ar-ord, .ar-banco, .ar-obj, .ar-mega, .ar-mov, .ar-sec):focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+/* A quién se le da la orden */
+#arena .ar-pantalla .ar-ord b {
+  font-size: 14px;
+  font-weight: 700;
+}
+#arena .ar-pantalla .ar-ord small {
+  color: var(--mut);
+}
+#arena .ar-pantalla .ar-ord[aria-pressed='true'] {
+  background: #ffffff2b;
+  box-shadow: inset 0 0 0 1.5px #fff;
+}
+#arena .ar-pantalla .ar-ord.hecho small {
+  color: #8ff0b8;
+  font-weight: 600;
+}
+#arena .ar-pantalla .ar-ord .ar-mini > i {
+  border: 1.5px dashed #ffffff70;
+}
+/* Atacar o cambiar: un selector de dos partes */
+#arena .ar-pantalla .ar-tabs {
+  gap: 3px;
+  padding: 3px;
+  border-radius: var(--radio);
+  background: #0000003d;
+  box-shadow: inset 0 0 0 1px #ffffff12;
+}
+#arena .ar-pantalla .ar-tabs button {
+  min-height: 40px;
+  border: 0;
+  border-radius: 11px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--mut);
+  text-shadow: none;
+  background: none;
+  box-shadow: none;
+}
+#arena .ar-pantalla .ar-tabs button[aria-pressed='true'] {
+  color: rgb(var(--ui-n));
+  background: #fff;
+}
+/* Ataques: el color del tipo tiñe el botón; el nombre manda */
+#arena .ar-pantalla .ar-mov {
+  position: relative;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 3px 9px;
+  padding: 9px 11px;
+  overflow: hidden;
+  background: linear-gradient(112deg, color-mix(in srgb, var(--t) 62%, rgb(var(--ui-n))), color-mix(in srgb, var(--t) 24%, rgb(var(--ui-n))) 78%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--t) 55%, #ffffff40);
+}
+#arena .ar-pantalla .ar-mov-i {
+  width: 28px;
+  height: 28px;
+}
+#arena .ar-pantalla .ar-mov-i .ar-ti {
+  border-radius: 9px;
+}
+#arena .ar-pantalla .ar-mov > b {
+  font-size: 15.5px;
+  font-weight: 700;
+}
+#arena .ar-pantalla .ar-mov-d {
+  gap: 6px;
+  color: #ffffffd0;
+  letter-spacing: 0;
+}
+#arena .ar-pantalla .ar-mov-d > img,
+#arena .ar-pantalla .ar-mov-d > svg {
+  border-radius: 5px;
+}
+#arena .ar-pantalla .ar-mov-d i {
+  font-weight: 600;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+#arena .ar-pantalla .ar-ef {
+  padding: 0 7px;
+  border-radius: 7px;
+  font-weight: 600;
+  line-height: 19px;
+  color: #fff;
+  background: #00000059;
+}
+#arena .ar-pantalla .ar-ef.sube {
+  color: #0a2a17;
+  background: #7ff0ac;
+}
+#arena .ar-pantalla .ar-ef.baja {
+  color: #ffd9a8;
+  background: #00000059;
+}
+#arena .ar-pantalla .ar-ef.nada {
+  color: #c3c8d4;
+  background: #00000059;
+}
+#arena .ar-pantalla .ar-mov-e:has(.ar-ef + .ar-ef) .ar-ef {
+  padding-inline: 5px;
+}
+@media (hover: hover) {
+  #arena .ar-pantalla .ar-mov:hover:not([aria-disabled='true']) {
+    filter: none;
+    box-shadow: inset 0 0 0 1.5px #ffffffd0;
+  }
+  #arena .ar-pantalla :is(.ar-ord, .ar-banco, .ar-obj):hover:not([aria-disabled='true'], [aria-pressed='true']) {
+    background-color: #ffffff24;
+  }
+}
+#arena .ar-pantalla .ar-mov[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px #fff;
+}
+#arena .ar-pantalla .ar-mov[aria-disabled='true'] {
+  color: var(--mut);
+  background: #ffffff0d;
+  box-shadow: inset 0 0 0 1px #ffffff14;
+}
+#arena .ar-pantalla .ar-mov[aria-disabled='true'] .ar-mov-i {
+  background: none;
+  opacity: 0.45;
+}
+/* Megaevolución: un filo de colores; al pedirla, se llena */
+#arena .ar-pantalla .ar-mega {
+  background: linear-gradient(rgb(var(--ui-n)), rgb(var(--ui-n))) padding-box, linear-gradient(100deg, #ff7ac0, #a97bff 45%, #59b7ff) border-box;
+  border: 2px solid #0000;
+  box-shadow: none;
+}
+#arena .ar-pantalla .ar-mega b {
+  font-size: 14.5px;
+  font-weight: 700;
+}
+#arena .ar-pantalla .ar-mega[aria-pressed='true'] {
+  background: linear-gradient(100deg, #e0508f, #8357ee 45%, #2f86ea) border-box;
+  box-shadow: inset 0 0 0 1.5px #fff;
+}
+/* Cambiar: quién sale, y las reservas con su vida bien a la vista */
+#arena .ar-pantalla .ar-relevo {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  grid-column: 1 / -1;
+  padding: 0 4px;
+  font-size: 13px;
+  color: var(--mut);
+}
+#arena .ar-pantalla .ar-relevo .ar-mini {
+  flex: none;
+  width: 30px;
+  height: 30px;
+}
+#arena .ar-pantalla .ar-relevo b {
+  color: var(--ink);
+  font-weight: 700;
+}
+#arena .ar-pantalla .ar-relevo .ar-ico {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-inline: 2px;
+}
+#arena .ar-pantalla .ar-relevo span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#arena .ar-pantalla :is(.ar-banco, .ar-obj) {
+  background: linear-gradient(112deg, color-mix(in srgb, var(--t) 30%, #0000), #0000 62%), var(--soft);
+}
+#arena .ar-pantalla :is(.ar-banco, .ar-obj) b {
+  font-weight: 700;
+}
+#arena .ar-pantalla .ar-vida-m {
+  height: 7px;
+  background: #ffffff24;
+}
+#arena .ar-pantalla .ar-vida-m i {
+  background: #4fe08a;
+}
+#arena .ar-pantalla .ar-vida-m[data-nivel='media'] i {
+  background: #ffc94d;
+}
+#arena .ar-pantalla .ar-vida-m[data-nivel='baja'] i {
+  background: #ff6d62;
+}
+#arena .ar-pantalla .ar-banco small {
+  font-variant-numeric: tabular-nums;
+}
+#arena .ar-pantalla .ar-banco[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px #fff;
+}
+#arena .ar-pantalla .ar-banco[aria-disabled='true'] {
+  opacity: 0.5;
+}
+#arena .ar-pantalla .ar-obj-a {
+  background: #0000;
+}
+#arena .ar-pantalla :is(.ar-objs, .ar-rev) h4 {
+  font-weight: 700;
+  font-size: 16px;
+}
+#arena .ar-pantalla .ar-objs h4 span {
+  color: var(--ui-a);
+  font-weight: 600;
+}
+#arena .ar-pantalla .ar-rev-f small {
+  color: #dfe6f5;
+}
+#arena .ar-pantalla :is(.ar-rev, .ar-mando) .go {
+  border-radius: var(--radio);
+  box-shadow: none;
+}
+#arena .ar-pantalla .ar-puntos i {
+  background: var(--ui-a);
+}
+/* La ficha del ataque */
+#arena .ar-pantalla .ar-pop {
+  background: var(--cristal2) !important;
+  box-shadow: inset 0 0 0 1px var(--filo), 0 12px 32px #0007 !important;
+  border: 0 !important;
+}
+#arena .ar-pantalla .ar-pop-e {
+  color: #ffd98a;
+}
+/* ---------- Lo que va pasando ---------- */
+#arena .ar-pantalla .ar-viendo .ar-cronica {
+  scrollbar-width: none;
+}
+#arena .ar-pantalla .ar-cronica h4 {
+  padding: 4px 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--mut);
+  background: color-mix(in srgb, rgb(var(--ui-n)) 90%, #fff);
+}
+#arena .ar-pantalla .ar-cronica p {
+  color: #dbe3f2;
+}
+#arena .ar-pantalla .ar-cronica :is(.ar-l-golpe, .ar-l-mal) {
+  color: var(--mut);
+}
+#arena .ar-pantalla .ar-cronica .ar-l-cae {
+  color: #ffb0a6;
+}
+#arena .ar-pantalla .ar-viendo .ar-cronica section:last-child p:last-child {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #fff;
+}
+#arena .ar-pantalla :is(.ar-fin, .ar-rep-m) {
+  background: none;
+}
+
+/* ---------- Avisos sobre el campo ----------
+   Placas pequeñas y limpias: nada de letras con contorno. El color y el dibujo lo dicen antes que el texto. */
+#arena .ar-pantalla .ar-flota-t {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px 5px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  font-style: normal;
+  line-height: 1.25;
+  color: #fff;
+  -webkit-text-stroke: 0;
+  background: var(--cristal2);
+  box-shadow: inset 0 0 0 1px var(--filo), 0 6px 16px #0005;
+  animation-name: ar-aviso-llega;
+  width: max-content;
+  min-height: 0;
+}
+#arena .ar-pantalla .ar-flota-t.eficaz {
+  color: #0a2a17;
+  background: #7ff0ac;
+}
+#arena .ar-pantalla .ar-flota-t.crit {
+  color: #3a1503;
+  background: #ffc36b;
+}
+#arena .ar-pantalla .ar-flota-t:is(.poco, .inmune, .falla) {
+  color: #d5dceb;
+}
+#arena .ar-pantalla .ar-flota-t:is(.cura, .mas) {
+  color: #a9f7c4;
+}
+#arena .ar-pantalla .ar-cifra {
+  display: flex;
+  color: #a9f7c4;
+}
+#arena .ar-pantalla .ar-cifra b {
+  font-size: 17px;
+  font-weight: 700;
+}
+#arena .ar-pantalla .ar-cifra small {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #d8e2f2;
+}
+@keyframes ar-aviso-llega {
+  0% {
+    transform: translateY(8px) scale(0.94);
+    opacity: 0;
+  }
+  14%,
+  82% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-6px);
+    opacity: 0;
+  }
+}
+/* Subidas y bajadas: verde con flechas que suben o naranja con flechas que caen. Una flecha por nivel. */
+#arena .ar-pantalla .ar-nivel {
+  --n: #7ff0ac;
+  gap: 8px;
+  padding: 5px 12px 5px 8px;
+  animation-duration: 1.7s;
+}
+#arena .ar-pantalla .ar-nivel.baja {
+  --n: #ff9d73;
+}
+#arena .ar-nivel-f {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1px;
+  width: 24px;
+  height: 26px;
+  border-radius: 7px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--n) 22%, #0000);
+}
+#arena .ar-nivel-f i {
+  width: 13px;
+  height: 7px;
+  background: var(--n);
+  clip-path: polygon(50% 0, 100% 62%, 100% 100%, 50% 40%, 0 100%, 0 62%);
+  animation: ar-nivel-sube 0.62s cubic-bezier(0.2, 0.8, 0.3, 1) calc(var(--i) * 0.09s) both;
+}
+#arena .ar-nivel.baja .ar-nivel-f i {
+  rotate: 180deg;
+}
+@keyframes ar-nivel-sube {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+}
+#arena .ar-nivel b {
+  font-size: 14px;
+  font-weight: 700;
+}
+#arena .ar-nivel em {
+  font-size: 15px;
+  font-weight: 700;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  color: var(--n);
+}
+#arena .ar-pantalla .ar-nivel.tope {
+  --n: #c3ccdd;
+}
+/* Megaevolución y demás rótulos grandes */
+#arena .ar-pantalla .ar-letrero-mega {
+  left: 0;
+  right: 0;
+  width: max-content;
+  max-width: 88%;
+  margin-inline: auto;
+  gap: 1px;
+  padding: 9px 26px 11px;
+  border: 0;
+  border-radius: 16px;
+  text-align: center;
+  text-shadow: none;
+  background: linear-gradient(90deg, #ff7ac0, #a97bff 50%, #59b7ff) 50% 100% / calc(100% - 52px) 2px no-repeat, var(--cristal2);
+  box-shadow: inset 0 0 0 1px var(--filo), 0 10px 30px #0006;
+  animation-name: ar-aviso-llega;
+}
+#arena .ar-pantalla .ar-letrero-mega small {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--mut);
+}
+#arena .ar-pantalla .ar-letrero-mega b {
+  font-size: clamp(19px, 5.4cqw, 30px);
+  font-weight: 700;
+}
+#arena .ar-pantalla .ar-final strong {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+@container campo (min-width: 640px) {
+  #arena .ar-pantalla .ar-flota-t {
+    font-size: 16px;
+  }
+  #arena .ar-pantalla :is(.ar-nivel b, .ar-nivel em) {
+    font-size: 16px;
+  }
+  #arena .ar-pantalla .ar-placa-caja {
+    height: 44px;
+  }
+  #arena .ar-pantalla .ar-placa-cab {
+    top: 7px;
+    right: 86px;
+    height: 22px;
+  }
+  #arena .ar-pantalla .ar-placa-cab b {
+    font-size: 16.5px;
+  }
+  #arena .ar-pantalla .ar-ps {
+    top: 9px;
+    font-size: 16px;
+  }
+  #arena .ar-pantalla .ar-ps i {
+    font-size: 12.5px;
+  }
+  #arena .ar-pantalla .ar-vida {
+    top: 33px;
+    height: 8px;
+  }
+  #arena .ar-pantalla .ar-placa-pie {
+    font-size: 12px;
+    min-height: 19px;
+  }
+  #arena .ar-pantalla .ar-placa-t :is(.ar-tipo, .ar-ti) {
+    width: 18px;
+    height: 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #arena .ar-pantalla :is(.ar-placa, .ar-mov, .ar-ord, .ar-banco, .ar-obj, .ar-mega) {
+    transition: none;
+  }
+}

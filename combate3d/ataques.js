@@ -89,6 +89,7 @@ export const GESTOS = {
   guarda: { torso: [0.08, 0, 0], pecho: [0.05, 0, 0], cabeza: [0.35, 0.05, 0], brazoD: [-0.75, 0, 0.42], antebrazoD: [-1.35, 0, 0], brazoI: [0.05, 0, -0.48], antebrazoI: [-0.3, 0, 0] },
   ordena: { torso: [0.14, -0.38, 0], pecho: [0.06, -0.18, 0], cabeza: [-0.05, 0.45, 0], brazoD: [-1.55, 0, 0.05], antebrazoD: [-0.05, 0, 0], brazoI: [0.3, 0, -0.35], antebrazoI: [-0.9, 0, 0], musloI: [-0.32, 0, 0.05], musloD: [0.26, 0, -0.05] },
   celebra: { torso: [-0.12, 0, 0], pecho: [-0.1, 0, 0], cabeza: [-0.22, 0, 0], brazoD: [-2.75, 0, -0.2], antebrazoD: [-0.35, 0, 0], brazoI: [-0.5, 0, -0.4], antebrazoI: [-1.4, 0, 0], musloI: [-0.12, 0, 0.08], musloD: [0.12, 0, -0.08] },
+  puno: { torso: [0.1, -0.12, 0], pecho: [0.06, -0.08, 0], cabeza: [-0.02, 0.16, 0], brazoD: [-0.55, 0, 0.62], antebrazoD: [-2.1, 0, 0], brazoI: [0.12, 0, -0.45], antebrazoI: [-0.7, 0, 0], musloI: [-0.2, 0, 0.09], musloD: [0.16, 0, -0.09] },
   lamenta: { torso: [0.3, 0, 0], pecho: [0.22, 0, 0], cabeza: [0.55, 0, 0], brazoD: [-0.15, 0, 0.5], brazoI: [-0.15, 0, -0.5], antebrazoD: [-0.2, 0, 0], antebrazoI: [-0.2, 0, 0] },
   sobresalta: { torso: [-0.18, 0.1, 0], pecho: [-0.1, 0, 0], cabeza: [-0.18, 0, 0.06], brazoD: [-0.9, 0, 0.1], antebrazoD: [-1.5, 0, 0], brazoI: [-0.7, 0, -0.1], antebrazoI: [-1.3, 0, 0], musloD: [0.25, 0, 0] },
   // Coger impulso y lanzar la Poké Ball
@@ -96,6 +97,29 @@ export const GESTOS = {
   lanza1: { torso: [0.22, -0.5, 0], pecho: [0.1, -0.2, 0], cabeza: [-0.1, 0.55, 0], brazoD: [-1.35, 0, 0.25], antebrazoD: [-0.05, 0, 0], brazoI: [0.5, 0, 0.35], musloI: [-0.4, 0, 0], musloD: [0.35, 0, 0] },
   senala: { torso: [0.15, -0.35, 0], cabeza: [0, 0.25, 0], brazoD: [-1.5, 0, 0.1], brazoI: [0.2, 0, 0.35], alaD: [0, -0.6, 0], cola1: [0, 0.4, 0] },
 }
+// Qué hace el cuerpo entero en los ataques a distancia: cómo coge impulso (pre) y cómo lo suelta (sol), de 0 a 1. c: el cuerpo; e: tamaño; t: ms desde que empieza.
+const S = Math.sin, PI = Math.PI, su = (k) => k * k * (3 - 2 * k), pon = (c, x, y, z, rx = 0, ry = 0, rz = 0) => { c.position.set(x, y, z); c.rotation.set(rx, ry, rz) }
+export const CUERPO = {
+  // Coge aire echándose atrás y, al soltarlo, el retroceso lo empuja y tiembla mientras dura.
+  rayo: { pre: (k, c, e) => pon(c, 0, 0.03 * S(k * 9) * k, -0.32 * e * su(k), -0.16 * su(k)), sol: (k, c, e, t) => pon(c, 0.02 * S(t * 0.07), 0, e * (0.22 * S(Math.min(1, k * 3) * PI * 0.5) - 0.34 * su(k)), 0.12 * (1 - k)) },
+  // Tensa el cuerpo como un arco, da un paso y lanza.
+  proyectil: { pre: (k, c, e) => pon(c, 0, 0.1 * e * S(k * PI), -0.3 * e * su(k), -0.1 * su(k), 0.45 * su(k)), sol: (k, c, e) => pon(c, 0, 0.12 * e * S(k * PI), -0.3 * e + 0.72 * e * su(Math.min(1, k * 1.7)), 0.16 * S(k * PI), 0.45 - 0.8 * su(Math.min(1, k * 1.7))) },
+  // Una mano detrás de otra.
+  rafaga: { pre: (k, c, e) => pon(c, 0, 0, -0.2 * e * su(k), 0, 0.3 * su(k)), sol: (k, c, e) => pon(c, 0.06 * S(k * 25), 0.05 * Math.abs(S(k * 25)), 0.16 * e, 0.08, 0.32 * S(k * 25 + 1.2)) },
+  // Gira sobre sí mismo y suelta el tajo al dar la vuelta.
+  tajo: { pre: (k, c, e) => pon(c, 0, 0, -0.18 * e * su(k), 0, 0.75 * su(k)), sol: (k, c, e) => pon(c, 0, 0.16 * e * S(k * PI), 0.3 * e * su(k), 0.1 * S(k * PI), 0.75 - 7.033 * su(Math.min(1, k * 1.25))) },
+  latigo: { pre: (k, c, e) => pon(c, 0, 0, -0.22 * e * su(k), -0.08 * su(k), 0.5 * su(k)), sol: (k, c, e) => pon(c, 0, 0, 0.24 * e * su(Math.min(1, k * 2)), 0.14 * S(k * PI), 0.5 - 1.05 * su(Math.min(1, k * 2))) },
+  // Se encoge, salta y cae con todo su peso justo cuando el suelo revienta.
+  suelo: { pre: (k, c, e) => { const s = Math.max(0, (k - 0.3) / 0.7); pon(c, 0, 0.78 * e * S(Math.min(1, s * 1.04) ** 0.72 * PI), 0, s ? -0.22 * S(s * PI) : 0.1 * (k / 0.3)) }, sol: (k, c, e) => pon(c, 0, 0, 0.05 * e * S(k * 40) * (1 - k), 0.18 * (1 - su(k))) },
+  // Levanta el cuerpo hacia el cielo y lo deja caer con el ataque.
+  cielo: { pre: (k, c, e) => pon(c, 0, 0.2 * e * su(k), -0.06 * e * k, -0.2 * su(k)), sol: (k, c, e) => pon(c, 0, 0.2 * e * (1 - su(Math.min(1, k * 2.4))), 0.14 * e * su(k), -0.2 + 0.42 * su(Math.min(1, k * 2.4))) },
+  viento: { pre: (k, c, e) => pon(c, 0, 0.16 * e * Math.abs(S(k * PI * 2)), -0.16 * e * su(k), -0.12 * S(k * PI * 2)), sol: (k, c, e) => pon(c, 0, 0.18 * e * S(k * PI), 0.24 * e * su(k), 0.16 * S(k * PI * 2)) },
+  // Se recoge entero, temblando cada vez más, y se abre de golpe.
+  estallido: { pre: (k, c, e) => { pon(c, 0.045 * S(k * 70) * k, 0.12 * e * su(k), 0, 0.14 * su(k)); c.scale.setScalar(1 - 0.09 * su(k)) }, sol: (k, c, e) => { pon(c, 0, 0.32 * e * S(Math.min(1, k * 1.3) * PI), 0, -0.18 * S(k * PI)); c.scale.setScalar(0.91 + 0.09 * Math.min(1, k * 4) + 0.1 * S(Math.min(1, k * 2) * PI)) } },
+  sonido: { pre: (k, c, e) => { pon(c, 0, 0, -0.2 * e * su(k), -0.2 * su(k)); c.scale.setScalar(1 + 0.06 * su(k)) }, sol: (k, c, e, t) => { pon(c, 0, 0, 0.2 * e * su(Math.min(1, k * 3)), 0.16 + 0.03 * S(t * 0.09)); c.scale.setScalar(1.06 - 0.06 * k + 0.02 * S(t * 0.09)) } },
+  mente: { pre: (k, c, e) => pon(c, 0.05 * S(k * 6), 0.3 * e * su(k), 0, -0.06 * su(k)), sol: (k, c, e, t) => pon(c, 0.05 * S(t * 0.01), 0.3 * e + 0.03 * S(t * 0.02), 0.08 * e * su(k), 0.1 * su(k)) },
+}
+CUERPO.chorro = CUERPO.rayo
 // Gesto al prepararse y gesto al soltar el golpe.
 export const POSES = {
   embestida: ['agacha', 'embiste'], garra: ['garra0', 'garra1'], puno: ['puno0', 'puno1'], patada: ['patada0', 'patada1'], mordisco: ['mordisco0', 'mordisco1'], cola: ['cola0', 'cola1'], salto: ['agacha', 'salto1'], giro: ['agacha', 'giro1'],

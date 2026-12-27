@@ -63,7 +63,7 @@ export function crear(op) {
       // Un planeta con su anillo entre estrellas
       for (const [x, y, r] of [[-62, -44, 9], [58, -58, 7], [66, 40, 10], [-48, 60, 7], [8, -80, 6]]) { g.fillStyle = '#d8d2a8'; estrella(g, c + x, c + y, r); g.fill() }
       g.save(); g.translate(c, c); g.rotate(-0.45); const aro2 = (de, a) => { g.strokeStyle = '#c9a24a'; g.lineWidth = 11; g.beginPath(); g.ellipse(0, 0, 78, 22, 0, de, a); g.stroke() }; aro2(Math.PI, TAU); g.fillStyle = '#8a86c4'; g.beginPath(); g.arc(0, 0, 44, 0, 7); g.fill(); g.fillStyle = '#a7a3dc'; g.beginPath(); g.ellipse(-4, -14, 36, 10, 0, 0, 7); g.fill(); g.fillStyle = '#6c68a8'; g.beginPath(); g.ellipse(4, 18, 36, 8, 0, 0, 7); g.fill(); aro2(0, Math.PI); g.restore()
-      for (const [x, y, mio] of PIES) { g.fillStyle = '#3c3f46'; g.beginPath(); g.arc(x, y, 62, 0, 7); g.fill(); g.fillStyle = '#7f9db8'; g.beginPath(); g.arc(x, y, 57, 0, 7); g.fill(); g.fillStyle = '#4e5660'; g.beginPath(); g.arc(x, y, 49, 0, 7); g.fill(); g.fillStyle = '#c08c26'; estrella(g, x, y, 45); g.fill(); g.fillStyle = '#e4b850'; estrella(g, x, y, 26); g.fill() }
+      for (const [x, y, mio] of PIES) { g.fillStyle = '#47464e'; g.beginPath(); g.arc(x, y, 58, 0, 7); g.fill(); g.fillStyle = '#6b5a34'; estrella(g, x, y, 46); g.fill(); g.fillStyle = '#7d6a3e'; estrella(g, x, y, 27); g.fill() }
     } else if (neon) {
       const junta = (w = 2.5) => { g.strokeStyle = '#0a0518'; g.lineWidth = w; g.stroke() }
       g.fillStyle = '#1a1036'; g.fillRect(0, 0, 1024, 1024)
@@ -80,7 +80,7 @@ export function crear(op) {
       for (let i = 0; i < 48; i++) { const a = (i / 48) * TAU, col = ['#5f6f9c', '#b9964e', '#4d5c88'][i % 3]; gajo(500, 462, a + 0.012, a + TAU / 48 - 0.012, col) } aroD(g, 504, 5, '#d8bd84'); aroD(g, 458, 5, '#d8bd84')
       for (const [k, col, col2] of [[0, '#b8985a', '#c9ab6c'], [Math.PI / 8, '#6878a4', '#7a8ab4']]) for (let i = 0; i < 8; i++) { const a = k + (i / 8) * TAU, P = (r, x) => [c + Math.cos(x) * r, c + Math.sin(x) * r], R1 = k ? 330 : 440, m2 = Math.PI / 8; for (const [s, q] of [[-1, col], [1, col2]]) { g.fillStyle = q; g.beginPath(); g.moveTo(...P(150, a)); g.lineTo(...P(R1 * 0.62, a + s * m2 * 0.5)); g.lineTo(...P(R1, a)); g.fill(); g.strokeStyle = '#6a553e'; g.lineWidth = 2.5; g.stroke() } }
       gajo(150, 128, 0, TAU, '#5f6f9c'); for (let i = 0; i < 24; i++) { const a = (i / 24) * TAU; gajo(148, 130, a, a + TAU / 48, '#d8bd84') } gajo(126, 0, 0, TAU, '#a8906c'); for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU; gajo(122, 60, a + 0.02, a + TAU / 12 - 0.02, i % 2 ? '#b89a62' : '#97806c') } gajo(58, 0, 0, TAU, '#5f6f9c'); g.fillStyle = '#e0c68e'; estrella(g, c, c, 50); g.fill()
-      for (const [x, y] of PIES) { g.fillStyle = '#5a4838'; g.beginPath(); g.arc(x, y, 63, 0, 7); g.fill(); g.fillStyle = '#d2b478'; g.beginPath(); g.arc(x, y, 60, 0, 7); g.fill(); g.fillStyle = '#5a6a98'; g.beginPath(); g.arc(x, y, 51, 0, 7); g.fill(); g.fillStyle = '#7484b2'; g.beginPath(); g.arc(x, y, 38, 0, 7); g.fill() }
+      for (const [x, y] of PIES) { g.fillStyle = '#5a4838'; g.beginPath(); g.arc(x, y, 63, 0, 7); g.fill(); g.fillStyle = '#8f7c66'; g.beginPath(); g.arc(x, y, 60, 0, 7); g.fill(); g.fillStyle = '#5f6a88'; g.beginPath(); g.arc(x, y, 50, 0, 7); g.fill(); g.fillStyle = '#6d7896'; estrella(g, x, y, 44); g.fill() }
       // Grietas y musgo
       for (let i = 0; i < 46; i++) { let x = al(0, 1024), y = al(0, 1024), a = al(0, 6.3); g.strokeStyle = '#3a2c2466'; g.lineWidth = al(1, 2.6); g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 7; k++) { a += al(-0.8, 0.8); x += Math.cos(a) * al(6, 20); y += Math.sin(a) * al(6, 20); g.lineTo(x, y) } g.stroke() }
       for (let i = 0; i < 110; i++) { const a = al(0, TAU), r = al(250, 510), k = al(5, 20), x = c + Math.cos(a) * r, y = c + Math.sin(a) * r, d = g.createRadialGradient(x, y, 0, x, y, k); d.addColorStop(0, '#5e6a3a4d'); d.addColorStop(1, '#5e6a3a00'); g.fillStyle = d; g.fillRect(x - k, y - k, k * 2, k * 2) }
@@ -91,10 +91,9 @@ export function crear(op) {
   })
   const brilla = planeta ? m.lienzo(1024, 1024, (g) => {
     g.fillStyle = '#000'; g.fillRect(0, 0, 1024, 1024); g.shadowColor = '#6fd8ff'; g.shadowBlur = 14; aroD(g, 503, 6, '#9fe6ff'); aroD(g, 426, 4, '#6fc4ef')
-    for (const [x, y, mio] of PIES) { g.shadowColor = '#ffc84a'; g.fillStyle = '#2c1d04'; estrella(g, x, y, 45); g.fill() }
   }) : neon ? m.lienzo(1024, 1024, (g) => {
     const c = 512; g.fillStyle = '#000'; g.fillRect(0, 0, 1024, 1024); g.shadowColor = '#a03bff'; g.shadowBlur = 18
-    aroD(g, 500, 7, '#c88bff'); aroD(g, 422, 5, '#b06bff'); aroD(g, 196, 4, '#b06bff'); aroD(g, 116, 3, '#d9a8ff'); aroD(g, 34, 3, '#d9a8ff')
+    aroD(g, 500, 7, '#a566e0'); aroD(g, 422, 4, '#6b3aa8'); aroD(g, 196, 3, '#5a2f94')
     g.shadowColor = '#5ab4ff'; for (let i = 0; i < 24; i++) { const a = (i / 24) * TAU + 0.13; g.fillStyle = '#5fb0ea'; g.beginPath(); g.arc(c + Math.cos(a) * 463, c + Math.sin(a) * 463, i % 3 ? 4 : 9, 0, 7); g.fill() }
   }) : null
   base.anisotropy = 8; if (brilla) brilla.anisotropy = 8
@@ -317,7 +316,7 @@ vec3 c=mix(vec3(.028,.04,.09),cielo,.1+.85*f);float s=max(dot(R,uS),0.);c+=vec3(
     const de = blanco.clone().sub(ojo), largo = de.length(), der = V(-de.z, 0, de.x).normalize(), tope = Math.tan((f * (m.fov || 1) * Math.PI) / 360) * m.camara.aspect * 0.9; de.normalize(); let lo = 9, hi = -9
     for (const p in m.actores) { const x = m.actores[p]; if (!x) continue; const r = x.casa.clone().sub(ojo), z = Math.max(1, r.dot(de)), u = r.dot(der), w = ancho(x) * 0.5; lo = Math.min(lo, (u - w) / z); hi = Math.max(hi, (u + w) / z) }
     if (hi < lo) return
-    const c = (lo + hi) / 2, e = Math.min(1.5, Math.max(1, (hi - lo) / 2 / tope)); blanco.addScaledVector(der, c * largo); ojo.addScaledVector(de, -(e - 1) * largo)
+    const c = (lo + hi) / 2, e = Math.min(m.camara.aspect < 1.2 ? 1.85 : 1.5, Math.max(1, (hi - lo) / 2 / tope)); blanco.addScaledVector(der, c * largo); ojo.addScaledVector(de, -(e - 1) * largo)
   }
   m.mueveCamara = (dt, t) => {
     if (vuelo && m.quieto) m.aterriza()
@@ -354,6 +353,7 @@ vec3 c=mix(vec3(.028,.04,.09),cielo,.1+.85*f);float s=max(dot(R,uS),0.);c+=vec3(
       else if (que === 'impacto') { f = critico ? 38 : 42; r = critico ? 9 : 6.5; const g = Math.max(alto(a), o && est !== 'x' ? alto(o) * 0.8 : 0), d = Math.max(3.1, lejos(a, f, 1.5)); ojo.copy(a.casa).addScaledVector(V(1.05, 0, hacia * 0.95).normalize(), d + 0.4); ojo.y = (critico ? 0.24 : 0.55) + g * 0.18; blanco.copy(a.casa); blanco.z += hacia * 0.55; blanco.y = alto(a) * 0.48 + 0.05 }
       else if (que === 'apoyo') { f = 44; r = 4; retrato(a, V(0.95 - a.casa.x * 0.1, 0, hacia), f, 1.75, s) }
       else if (que === 'cae') { f = 42; r = 4; retrato(a, V(0.8, 0, hacia), f, 1.7, 0); ojo.y = 0.75 + alto(a) * 0.22; blanco.y = alto(a) * 0.32 }
+      else if (que === 'tira') { f = 42; r = 5; retrato(a, V(0.62, 0, hacia), f, 1.9, 0); ojo.y = 1.15; blanco.y = 1.35; blanco.z += hacia * 0.7 } // el entrenador lanza la Ball hacia el campo
       else if (que === 'gana') { f = 44; r = 2.4; retrato(a, V(0.04, 0, hacia) /* por el pasillo entre los dos Pokémon */, f, 1.75, s); ojo.y = 1.3; blanco.y = 1.3 }
       else { f = 42; r = que === 'mega' ? 4 : 3.4; retrato(a, V(0.45, 0, hacia), f, que === 'mega' ? 1.6 : 1.7, s) } // entra, retira, mega
     }

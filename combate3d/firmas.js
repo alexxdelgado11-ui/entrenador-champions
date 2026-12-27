@@ -145,13 +145,13 @@ export class Firmas {
   cruza(tipo, a, x) {
     const p = a.centro(0.6), f = x.centro(0.6), l = this.v(f.z - p.z, 0, p.x - f.x).normalize()
     for (const [de, fin, s, q] of [[p, f, 1, tipo], [f, p, -1, 'Luz']]) this.E.orbe(q, 820, 0.85, (k) => { const u = k * k * (3 - 2 * k), r = de.clone().lerp(fin, u).addScaledVector(l, Math.sin(k * Math.PI) * 0.9 * s); r.y += Math.sin(k * Math.PI) * 0.8; return [r, 1] })
-    this.luego(800, () => { for (const y of [a, x]) { this.m.onda(y.centro(0.6), this.col(tipo)[0], 1.7, 380); this.C.rocia(tipo, y.centro(0.6), { n: 7, tam: 0.26 }) } })
+    this.luego(800, () => { for (const y of [a, x]) { this.m.senal(y, 'aura', this.col(tipo)[0]); this.C.rocia(tipo, y.centro(0.6), { n: 7, tam: 0.26 }) } })
   }
   // Una mirada que asusta: dos ojos enormes que se abren sobre quien mira.
   mirada(a, x, color = '#ff3048') {
     const map = this.E.dibuja('ojos' + color, 256, 256, (g) => { for (const s of [-1, 1]) { g.save(); g.translate(128 + s * 62, 128); g.scale(s, 1); const r = g.createRadialGradient(0, 0, 4, 0, 0, 60); r.addColorStop(0, color + 'aa'); r.addColorStop(1, color + '00'); g.fillStyle = r; g.fillRect(-62, -60, 124, 120); g.fillStyle = '#fff'; g.strokeStyle = '#1a0818'; g.lineWidth = 6; g.beginPath(); g.moveTo(-46, 12); g.quadraticCurveTo(4, -46, 46, -26); g.quadraticCurveTo(38, 34, -46, 12); g.fill(); g.stroke(); g.fillStyle = color; g.beginPath(); g.arc(12, -8, 15, 0, 7); g.fill(); g.fillStyle = '#1a0818'; g.beginPath(); g.ellipse(12, -8, 5, 13, 0, 0, 7); g.fill(); g.restore() } })
     const s = Math.max(1.6, (x || a).talla * 0.8); this.dibujo(map, 1000, (k) => { const e = k < 0.2 ? 1 - (1 - k / 0.2) ** 3 : 1; return [(x || a).centro(1.05).add(this.v(0, 0.25, 0)), s * (0.7 + 0.3 * e), 0, Math.min(1, k * 6) * (k > 0.7 ? 1 - (k - 0.7) / 0.3 : 1)] }, 0)
-    if (x) this.luego(330, () => { for (let i = 0; i < 3; i++) this.luego(i * 110, () => this.E.aro('Siniestro', x.centro(0.6), x.centro(0.6), { r0: 2, r1: 0.2, ms: 360 })); this.C.rocia('Baja', x.centro(0.9), { n: 6, radio: 1.6, tam: 0.3, ms: 700 }) })
+    if (x) this.luego(330, () => { this.m.senal(x, 'golpe', color); this.C.rocia('Baja', x.centro(0.9), { n: 6, radio: 1.6, tam: 0.3, ms: 700 }) })
   }
   // Telaraña que vuela abierta y se queda pegada al suelo del otro lado.
   telarana(a) {
@@ -187,9 +187,9 @@ export class Firmas {
     if (id === 'rest' || id === 'sleeptalk') { this.ronda('Zeta', a, { n: 5, alto: 1, tam: 0.5, cada: 170, ms: 1100 }); if (id === 'rest') C.rocia('Cura', a.centro(0.3), { n: 12, radio: 1.6, tam: 0.26, ms: 950 }); return true }
     if (id === 'perishsong') { for (const y of todosEn) this.ronda('Nota', y, { n: 6, cada: 120 }); m.onda(a.grupo.position, '#5a3468', 9, 1000, true); C.rocia('Siniestro', a.centro(0.7), { n: 12, tam: 0.4 }); return true }
     if (ve('howl healbell clangoroussoul')) { this.ronda('Nota', a, { n: 7, alto: 0.9 }); for (let i = 0; i < 4; i++) this.luego(1 + i * 120, () => m.onda(a.grupo.position, id === 'healbell' ? '#ffe27a' : '#efe3c6', 4 + i, 620, true)); for (const p of [0, 1]) { const y = m.actores[a.pos[0] + p]; if (y) this.luego(350, () => C.rocia(id === 'healbell' ? 'Cura' : 'Normal', y.centro(0.4), { n: 9, radio: 1.6, tam: 0.28, ms: 900 })) } return true }
-    if (id === 'followme' || id === 'ragepowder') { this.ronda('Aviso', a, { n: 3, alto: 1.05, tam: 0.6, cada: 160 }); for (let i = 0; i < 3; i++) this.luego(1 + i * 150, () => E.aro(tipo, a.centro(0.6), a.centro(0.6), { r0: 3, r1: 0.4, ms: 480 })); if (id === 'ragepowder') C.rocia('Rojo', a.centro(0.6), { n: 18, radio: 2, tam: 0.3, ms: 900 }); return true }
+    if (id === 'followme' || id === 'ragepowder') { this.ronda('Aviso', a, { n: 3, alto: 1.05, tam: 0.6, cada: 160 }); m.brota(a, tipo); if (id === 'ragepowder') C.rocia('Rojo', a.centro(0.6), { n: 18, radio: 2, tam: 0.3, ms: 900 }); return true }
     if (id === 'stickyweb') { this.telarana(a); return true }
-    if (id === 'bellydrum') { for (let i = 0; i < 5; i++) this.luego(1 + i * 150, () => { m.onda(a.grupo.position, i % 2 ? '#ffffff' : '#ffb040', 2.6 + i * 0.5, 420, true); m.onda(a.centro(0.45), '#ffd890', 1.2, 260); m.temblor = Math.max(m.temblor, 0.07); a.bota(0.7) }); return true }
+    if (id === 'bellydrum') { for (let i = 0; i < 5; i++) this.luego(1 + i * 150, () => { m.onda(a.grupo.position, i % 2 ? '#ffffff' : '#ffb040', 2.6 + i * 0.5, 420, true); C.rocia('Mareo', a.centro(0.45), { n: 6, tam: 0.3, ms: 420, fuerza: 1.4 }); a.haz(i % 2 ? 'garra1' : 'manos0', 24); this.luego(700, () => a.haz('alza', 10)); m.temblor = Math.max(m.temblor, 0.07); a.bota(0.7) }); return true }
     if (ve('wish healingwish')) { const c = a.centro(1); E.orbe('Mareo', 950, 0.8, (k) => [c.clone().add(this.v(0, k * k * 6, 0)), 1 - k * 0.4]); this.luego(120, () => m.columna(a, '#fff2b0', 900)); C.rocia('Mareo', c, { n: 10, tam: 0.3, ms: 900 }); return true }
     if (ve('synthesis morningsun moonlight')) { const luna = id === 'moonlight'; m.columna(a, luna ? '#c8d4ff' : '#ffe58a', 1100, 1.3); C.rocia('Cura', a.centro(0.3), { n: 14, radio: 1.8, tam: 0.26, ms: 950 }); C.rocia(luna ? 'Hada' : 'Mareo', a.centro(0.9), { n: 8, tam: 0.26, ms: 900 }); return true }
     if (id === 'gravity') { for (const y of todosEn) for (let i = 0; i < 3; i++) this.luego(1 + i * 140, () => { const c = y.casa; E.aro('Psíquico', this.v(c.x, 4, c.z), this.v(c.x, 0.1, c.z), { r0: 1.5, r1: 1.2, ms: 420 }) }); this.luego(480, () => { m.temblor = Math.max(m.temblor, 0.2); for (const y of todosEn) { y.bota(1.2); m.onda(y.casa, '#c070ff', 2.4, 460, true) } }); return true }
@@ -198,7 +198,7 @@ export class Firmas {
     if (id === 'substitute' || id === 'shedtail') { C.rocia('Polvo', a.centro(0.3), { n: 18, fuerza: 1.4, tam: 0.9, ms: 900 }); C.rocia('Normal', a.centro(0.6), { n: 10, tam: 0.34 }); return true }
     if (id === 'charge') { for (let i = 0; i < 5; i++) this.luego(1 + i * 120, () => { const p = () => a.centro(al(0.1, 1)).add(this.v(al(-0.9, 0.9), 0, al(-0.6, 0.6))); E.cinta('Eléctrico', p(), p(), { ms: 260, ancho: 0.11, camino: 'zigzag', sale: 0.05, amplio: 0.35 }) }); E.orbe('Eléctrico', 780, 1.8, (k) => [a.centro(0.5), 1.2 - k * 0.8]); return true }
     if (ve('aquaring lifedew')) { for (let i = 0; i < 4; i++) this.luego(1 + i * 140, () => m.onda(a.grupo.position, '#7fd0ff', 2.4, 620, true)); for (const p of id === 'lifedew' ? [0, 1] : [+a.pos[1]]) { const y = m.actores[a.pos[0] + p]; if (y) { E.cinta('Agua', y.grupo.position.clone(), y.centro(1.1), { ms: 900, ancho: 0.16, camino: 'ronda', vueltas: 2.5, amplio: Math.max(0.7, y.talla * 0.4) }); C.rocia('Cura', y.centro(0.3), { n: 9, radio: 1.6, tam: 0.26, ms: 950 }) } } return true }
-    if (id === 'destinybond' || id === 'curse') { C.rocia('Fantasma', a.centro(0.4), { n: 16, tam: 0.8, radio: 1.6, ms: 1000 }); for (let i = 0; i < 3; i++) this.luego(1 + i * 130, () => E.aro('Fantasma', a.centro(0.5), a.centro(0.5), { r0: 0.3, r1: 2.4, ms: 520 })); return true }
+    if (id === 'destinybond' || id === 'curse') { C.rocia('Fantasma', a.centro(0.4), { n: 16, tam: 0.8, radio: 1.6, ms: 1000 }); m.brota(a, 'Fantasma'); return true }
     return this.sello(id, tipo, a)
   }
   sello(id, tipo, a) {

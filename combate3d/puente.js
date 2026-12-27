@@ -13,8 +13,8 @@ const TUMBADO = matchMedia('(orientation:landscape) and (max-height:560px)')
 // Los dos juegos que se pueden elegir. Cada uno trae su campo, su cámara y sus tarjetas, y vale igual en móvil y en ordenador. Solo se descarga el elegido.
 // sitios: qué lugar toca con cada estadio de la pantalla de Combates. suple: con cuál se queda mientras la vista no tenga ese decorado (LUGARES).
 const ESTILOS = {
-  zafiro: { js: './movil.js', css: ['movil-tarjetas.css', 'zafiro-pc.css', ...(PC ? [] : ['tumbado.css'])], sitios: { arena: 'pradera', final: 'liga', carmesi: 'canon', atardecer: 'otono', pradera: 'bosque', glaciar: 'nieve', playa: 'playa', cueva: 'cueva', agua: 'agua' }, suple: { playa: 'pradera', cueva: 'canon', agua: 'pradera' }, otro: 'bosque' },
-  revolution: { js: './pc.js', css: PC ? ['pc-tarjetas.css'] : ['revo-movil.css', 'pc-tarjetas.css', 'tumbado.css'], sitios: { glaciar: 'planeta', carmesi: 'planeta', atardecer: 'piedra', pradera: 'piedra' }, otro: 'neon' },
+  zafiro: { js: './movil.js', css: PC ? [] : ['tumbado.css'], sitios: { arena: 'pradera', final: 'liga', carmesi: 'canon', atardecer: 'otono', pradera: 'bosque', glaciar: 'nieve', playa: 'playa', cueva: 'cueva', agua: 'agua' }, suple: { playa: 'pradera', cueva: 'canon', agua: 'pradera' }, otro: 'bosque' },
+  revolution: { js: './pc.js', css: PC ? [] : ['tumbado.css'], sitios: { glaciar: 'planeta', carmesi: 'planeta', atardecer: 'piedra', pradera: 'piedra' }, otro: 'neon' },
 }
 const lugar = (E, campo, estadio) => { const l = E.sitios[estadio] || E.otro; return campo.LUGARES && !campo.LUGARES[l] ? E.suple?.[l] || E.otro : l }
 const CHISPA = { quemadura: 'Fuego', veneno: 'Veneno', tóxico: 'Veneno', parálisis: 'Eléctrico', congelación: 'Hielo', sueño: 'Zeta' }, MAREA = { confuso: 'Mareo', enamorado: 'Amor', drenadoras: 'Planta' }
@@ -101,7 +101,7 @@ export async function crear(op) {
     const y = a.alto, P = (h) => { pr.set(a.grupo.position.x, a.grupo.position.y + h, a.grupo.position.z).project(m.camara); return [((pr.x + 1) / 2) * m.w, ((1 - pr.y) / 2) * m.h, pr.z < 1] }
     const [x, y0, delante] = P(0), [, y1] = P(y + a.flota); if (!delante) return
     const h = lim(Math.abs(y0 - y1), 24, m.h * 1.2), w = h * (a.f.largo ? 1.3 : 0.8)
-    el._caja = { w, h, flota: 0, x, y: y0, cx: x, cy: y0 - h / 2 }; el.style.left = x + 'px'; el.style.top = y0 + 'px'; el.style.setProperty('--alto', Math.round(h) + 'px')
+    el._caja = { w, h, flota: 0, x, y: y0, cx: x, cy: y0 - h / 2 }; el.style.left = x + 'px'; el.style.top = y0 + 'px'; el.style.setProperty('--alto', Math.round(h * 1.12 + 6) + 'px')
   }
 
   // Pone la escena como dice la página. Con «vivo», quien entra o cambia de forma lo hace con su animación.
@@ -151,6 +151,8 @@ export async function crear(op) {
     cae(el) { if (actor(el)) sigue(m.cae(el.dataset.pos)) },
     megaCarga(el, tipo, ms) { if (actor(el)) sigue(m.carga(el.dataset.pos, ms)) },
     escudo(el, golpe) { const a = actor(el); if (!a) return; pega(); m.efectos.escudo(a, '', golpe ? 1150 : 1350, !!golpe); if (golpe) { a.haz('cruza', 16); sigue(reloj.espera(700).then(() => a.gesto === 'cruza' && a.haz('quieto', 7))) } },
+    // Señales de estado, estadísticas y curas: siempre dentro de la escena.
+    senal(el, que, color, v) { const a = actor(el); if (a) sigue(m.senal(a, que, color, v)) },
     cambia(el, modo, ms) { if (actor(el)) { modos[el.dataset.pos] = modo; sigue(m.carga(el.dataset.pos, ms, modo)) } },
     hecho: () => Promise.all([...pend]),
   }

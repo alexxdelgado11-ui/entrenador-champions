@@ -7,8 +7,8 @@ import { Mundo, al, lim } from './escena3d.js'
 export const LUGARES = { playa: 'Costa de coral', cueva: 'Gruta de cristal', agua: 'Lago subterráneo', bosque: 'Claro del bosque', pradera: 'Pradera', canon: 'Cañón', otono: 'Bosque de otoño', nieve: 'Monte nevado', liga: 'Sala de la Liga' }
 
 // Sitio de cada uno: en pantallas altas, de frente; en las anchas, en diagonal, los tuyos a la izquierda y los rivales a la derecha.
-const ALTO = { puestos: { p0: [-1.38, 2.1, Math.PI - 0.2], p1: [1.36, 2.5, Math.PI + 0.18], r0: [-1.45, -4.3, 0.14], r1: [2.55, -4.8, -0.24] }, bases: [[0.05, 2.3, 3.25, 1.85], [0.5, -4.55, 3.95, 2.05]], entrena: { p: [0.05, 4.5], r: [0.6, -8.3] } }
-const ANCHO = { puestos: { p0: [-3.1, 1.9, Math.PI - 0.5], p1: [-0.3, 3.05, Math.PI - 0.4], r0: [0.35, -4.1, -0.38], r1: [4.05, -3.2, -0.5] }, bases: [[-2, 2.5, 3.5, 2.1], [2.2, -3.65, 3.7, 2.15]], entrena: { p: [-5.7, -0.4], r: [6.3, -6.6] } }
+const ALTO = { puestos: { p0: [-1.42, 2.1, Math.PI - 0.2], p1: [1.55, 2.55, Math.PI + 0.18], r0: [-1.75, -4.3, 0.14], r1: [1.75, -4.95, -0.2] } /* cada rival asoma por el hueco entre los tuyos */, bases: [[0.05, 2.3, 3.25, 1.85], [0.5, -4.55, 3.95, 2.05]], entrena: { p: [0.05, 4.5], r: [0.6, -8.3] } }
+const ANCHO = { puestos: { p0: [-3.6, 1.75, Math.PI - 0.5], p1: [-1.05, 3, Math.PI - 0.42], r0: [1.2, -4.3, -0.38], r1: [4.55, -3.3, -0.5] } /* en diagonal y con aire: ninguno tapa al que tiene detrás */, bases: [[-2.45, 2.4, 3.55, 2.1], [2.85, -3.8, 3.75, 2.15]], entrena: { p: [-3.1, -0.3], r: [3.4, -6.3] } /* por el hueco entre sus dos Pokémon */ }
 
 // hojas y tronco: de lo más oscuro a lo más claro. cielo: de arriba abajo. suelo: base, sombra, luz y brizna. aro: el de la hierba alta de las bases.
 const VERDE = ['#093355', '#075450', '#05845d', '#36ac56', '#96da4d', '#daff81'], MADERA = ['#3b2416', '#5a3820', '#7c5230', '#a07646']
@@ -273,14 +273,14 @@ outgoingLight += vec3(.32,.68,1.) * (humedad*.28 + ${D.agua ? '.21' : '.035'}) *
     const c = 512, borde = (r, t, n = 110) => { g.beginPath(); for (let i = 0; i <= n; i++) { const a = (i / n) * TAU, k = r + (i % n ? en(-t, t) : 0); g.lineTo(c + Math.cos(a) * k, c + Math.sin(a) * k) } g.closePath() }
     if (sala) { // plataforma de piedra con un disco azul encendido
       const aro = (r, col, w) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.arc(c, c, r, 0, 7); g.stroke() }; g.fillStyle = '#2b2348'; g.beginPath(); g.arc(c, c, 506, 0, 7); g.fill(); for (let i = 0; i < 20; i++) { const a = (i / 20) * TAU; g.fillStyle = i % 2 ? '#8a84a8' : '#77709a'; g.beginPath(); g.arc(c, c, 494, a + 0.012, a + TAU / 20 - 0.012); g.arc(c, c, 396, a + TAU / 20 - 0.014, a + 0.014, true); g.fill() }
-      const d = g.createRadialGradient(c, c, 20, c, c, 384); d.addColorStop(0, '#5a7dff'); d.addColorStop(0.6, '#2f3fae'); d.addColorStop(1, '#1b1f66'); g.fillStyle = d; g.beginPath(); g.arc(c, c, 384, 0, 7); g.fill(); aro(384, '#8fb6ff', 9); aro(300, '#6f8fff66', 5); aro(120, '#a9c6ff88', 6); g.strokeStyle = '#a9c6ff88'; g.lineWidth = 6; g.beginPath(); g.moveTo(130, c); g.lineTo(392, c); g.moveTo(632, c); g.lineTo(894, c); g.stroke(); return }
+      const d = g.createRadialGradient(c, c, 20, c, c, 384); d.addColorStop(0, '#5a7dff'); d.addColorStop(0.6, '#2f3fae'); d.addColorStop(1, '#1b1f66'); g.fillStyle = d; g.beginPath(); g.arc(c, c, 384, 0, 7); g.fill(); aro(384, '#141a52', 9); g.globalAlpha = 0.3; for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU, q = i % 2 ? 210 : 330, w = 0.13; g.fillStyle = i % 2 ? '#8fb0ff' : '#5f7dff'; g.beginPath(); g.moveTo(c, c); g.lineTo(c + Math.cos(a - w) * q * 0.45, c + Math.sin(a - w) * q * 0.45); g.lineTo(c + Math.cos(a) * q, c + Math.sin(a) * q); g.lineTo(c + Math.cos(a + w) * q * 0.45, c + Math.sin(a + w) * q * 0.45); g.fill() } g.globalAlpha = 1; return } // rosa de los vientos tallada, sin aros de luz
     if (nuevo) {
       const col = D.agua ? ['#67d5ff22', '#4cc8ff55', '#85ffff66'] : D.base
       const d = g.createRadialGradient(c, c, 30, c, c, 490)
       d.addColorStop(0, col[2]); d.addColorStop(0.87, col[1]); d.addColorStop(1, col[0])
       g.fillStyle = d; borde(485, 5); g.fill()
-      g.strokeStyle = D.gruta ? '#a7ffffce' : '#fff3bbad'; g.lineWidth = 9
-      for (const r of [424, 486]) { borde(r, D.gruta ? 2 : 9); g.stroke() }
+      // Trazos sueltos (ondas en el agua, vetas en la piedra) en vez de un aro entero.
+      g.strokeStyle = D.gruta ? '#a7ffff' : '#fff3bb'; g.lineCap = 'round'; for (let i = 0; i < 46; i++) { const a = en(0, TAU), r = 484 * Math.sqrt(en(0.12, 0.98)); g.globalAlpha = en(0.1, 0.34); g.lineWidth = en(2, 5); g.beginPath(); g.arc(c, c, r, a, a + en(0.05, 0.22)); g.stroke() } g.globalAlpha = 1
       return
     }
     if (D.hielo) { // hielo pulido con el borde de nieve
@@ -328,7 +328,7 @@ void main(){v=uv;vec3 B=vec3(18.,6.5,16.),V=vec3(${forma === 'mota' ? '.12,.1,.0
   m.radioSuelo = 18; m.sitioSol = [-7, 13, -40]; m.brumaMin = [13, 46]; if (!sala) m.radioFondo = RT - 0.6; ambiente(m)
 
   // Los entrenadores solo salen al empezar, para lanzar la Poké Ball, y al acabar. Pequeños y sin tapar a nadie.
-  m.entrenadores = entrenadores(m, { ...P.entrena, talla: 1.45, aRatos: true })
+  m.aRatos = true; m.entrenadores = entrenadores(m, { ...P.entrena, talla: 1.45, aRatos: true })
 
   // ---- Cámara: casi fija. Acompaña un poco al que actúa, se acerca al golpe y vuelve. Nunca gira ni corta ----
   const casa = new T.Vector3(), mira = new T.Vector3(), ojo = new T.Vector3(), blanco = new T.Vector3(); let foco = null, cerca = 0, hacia = 0, rap = 4, desde = 0, dura = 9, lado = 0 /* se aparta hacia fuera para que quien lanza no tape lo que lanza */
@@ -363,7 +363,7 @@ void main(){v=uv;vec3 B=vec3(18.,6.5,16.),V=vec3(${forma === 'mota' ? '.12,.1,.0
       ojo.y += lim((alto - 1.25) * 1.6, 0, 1.45)
     }
     if (vuelo) { const k = Math.max(0, Math.min(1, (t - vuelo.t) / 2.6)), s = 1 - (1 - k) ** 3; ojo.x += 3.4 * (1 - s); ojo.y += 1.6 * (1 - s); blanco.y += 5.2 * (1 - s); blanco.x -= 2.5 * (1 - s); m.ojo.copy(ojo); m.blanco.copy(blanco); primero = false; if (k === 1) m.aterriza(); return }
-    if (!m.quieto) { ojo.x += Math.sin(t * 0.25) * (op.ancho ? 0.28 : 0.14); ojo.y += Math.sin(t * 0.17) * 0.06; if (lado) { ojo.x += lado * (op.ancho ? 1.6 : 2.6); ojo.y += op.ancho ? 0.4 : 0.9 } if (foco && t - desde < dura) { const c = foco.centro(0.5); if (destino) c.lerp(destino.centro(0.5), lim((t - desde) * 2.3, 0, 1)); if (cerca < 0) { ojo.z -= cerca * 9; ojo.y -= cerca * 5 } else { blanco.lerp(c, hacia); ojo.lerp(c, cerca) } } else if (foco) rap = 3.2 }
+    if (!m.quieto) { ojo.x += Math.sin(t * 0.25) * (op.ancho ? 0.28 : 0.14); ojo.y += Math.sin(t * 0.17) * 0.06; if (lado) { ojo.x += lado * (op.ancho ? 1.6 : 2.6); ojo.y += op.ancho ? 0.4 : 0.9 } if (foco && t - desde < dura) { const c = foco.centro(0.5); if (destino) c.lerp(destino.centro(0.5), lim((t - desde) * 2.3, 0, 1)); if (cerca < 0) { ojo.z -= cerca * 9; ojo.y -= cerca * 5 } else { blanco.lerp(c, hacia); ojo.lerp(c, cerca); if (op.ancho && foco.pos[0] === 'r') { ojo.x += cerca * 3.4; ojo.y += cerca * 2.6 } /* rodea a los tuyos: ninguno se cruza por delante */ } } else if (foco) rap = 3.2 }
     if (!m.quieto && !foco) { ojo.y += m.vistaCampo * 0.55; ojo.z += m.vistaCampo * 0.4 }
     if (primero || m.quieto) { m.corta(ojo, blanco); primero = false }
     m.lleva(dt, ojo, blanco, rap)

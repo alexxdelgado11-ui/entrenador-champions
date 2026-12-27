@@ -1,59 +1,90 @@
-/* 3D dentro de la pantalla de Combates. Lo de siempre sigue debajo y vuelve si el 3D se quita. */
+/* 3D dentro de la pantalla de Combates. Lo de siempre sigue debajo y vuelve si el 3D se quita.
+   Aquí solo está dónde va cada pieza cuando el combate ocupa toda la ventana; su aspecto está en combates-mandos.css, igual para las tres vistas. */
 #arena .ar-3d>canvas.c3{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .45s}
 #arena .ar-3d>canvas.c3-ya{opacity:1}
-#arena .ar-3d{background:#0b0620}
+#arena .ar-3d{background:#0b0a16}
 #arena .ar-3d :is(.ar-estadio,.ar-sprite,.ar-silueta,.ar-contacto){visibility:hidden}
 #arena .ar-3d>:is(.ar-terreno,.ar-lado-fx,.ar-espacio,[data-capa=terreno],[data-capa=espacio],[data-capa=clima]){display:none}
-#arena .c3-titular{isolation:isolate;position:absolute;left:0;right:0;top:12%;bottom:auto;height:auto;display:grid;align-content:start;padding-left:9%;font-weight:800;line-height:1.08;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 3px 10px #000c;opacity:0;transform:translateX(-40px);transition:opacity .16s,transform .3s cubic-bezier(.1,.8,.2,1);pointer-events:none}
-#arena .c3-titular::before{content:"";position:absolute;inset:-12px 0;z-index:-1;background:repeating-linear-gradient(#ffe7a0b0 0 1.5px,#c98a2a55 1.5px 3px,#0000 3px 7px);-webkit-mask:linear-gradient(90deg,#0000,#000 12% 58%,#0000 96%);mask:linear-gradient(90deg,#0000,#000 12% 58%,#0000 96%);opacity:.75}
-#arena .c3-titular span{font-size:clamp(17px,2vw,30px)}#arena .c3-titular b{font-size:clamp(24px,3.2vw,50px);padding-left:3%;font-style:italic}
+/* Anuncio del ataque: quién y qué, con una franja del color de su tipo */
+#arena .c3-titular{position:absolute;z-index:4;inset:13% auto auto 0;display:grid;align-content:start;gap:1px;width:max-content;max-width:min(78%,760px);padding:12px 54px 14px max(28px,6vw);color:#fff;line-height:1.14;opacity:0;transform:translateX(-28px);transition:opacity .16s,transform .34s cubic-bezier(.1,.8,.2,1);pointer-events:none;background:linear-gradient(90deg,var(--tipo,#fff) 0 5px,#0000 5px),linear-gradient(90deg,#0b0f1cd9,#0b0f1c99 60%,#0b0f1c00)}
+#arena .c3-titular span{font-size:clamp(14px,1.3vw,20px);font-weight:600;color:#d3dbea}
+#arena .c3-titular b{font-size:clamp(23px,2.7vw,42px);font-weight:700;letter-spacing:-.01em}
 #arena .ar-cine:not(.ar-pega) .c3-titular{opacity:1;transform:none}
 #arena .ar-3d-pc .ar-hud{transition:opacity .2s}#arena .ar-cine:not(.ar-pega) :is(.ar-hud,.ar-texto){opacity:0}
-/* ---- Ordenador: el combate 3D ocupa toda la ventana y los mandos van encima del campo ---- */
+#arena .ar-3d-revolution.ar-cine:not(.ar-pega) :is(.ar-hud,.ar-tramo,.ar-condiciones){opacity:0}
+#arena .ar-3d-movil .c3-titular{top:7%;max-width:92%;padding:9px 34px 10px 18px}#arena .ar-3d-movil .c3-titular b{font-size:23px}#arena .ar-3d-movil .c3-titular span{font-size:13px}
+/* Vuelo de entrada: el nombre del coliseo */
+#arena .c3-vuelo{position:absolute;z-index:3;left:0;right:0;top:25%;bottom:auto;display:grid;align-content:start;align-items:start;justify-items:center;gap:8px;text-align:center;color:#fff;pointer-events:none;animation:c3-vuelo 4.2s both}
+#arena .c3-vuelo b{padding:0 14px;font-size:clamp(28px,5vw,68px);font-weight:700;line-height:1.05;letter-spacing:-.02em;text-shadow:0 2px 24px #000a}
+#arena .c3-vuelo span{padding:4px 16px 5px;border-radius:99px;font-size:clamp(13px,1.3vw,18px);font-weight:600;background:#0b0f1ca6;box-shadow:inset 0 0 0 1px #ffffff2b}
+#arena .ar-vuela :is(.ar-hud,.ar-tramo,.ar-suelo-fx){opacity:0!important}
+@keyframes c3-vuelo{0%{opacity:0;transform:translateY(14px)}14%{opacity:1;transform:none}80%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-10px)}}
+
+/* ---- Pantalla completa: el campo ocupa la ventana y los mandos van encima ---- */
 html.ar-grande,html.ar-grande body{overflow:hidden}html.ar-grande main{z-index:80}
-html.ar-grande #arena .ar-pantalla{position:fixed;z-index:80;inset:0;height:auto;border:0;border-radius:0;display:block;background:#0b0620}
+html.ar-grande #arena .ar-pantalla{position:fixed;z-index:80;inset:0;height:auto;border:0;border-radius:0;display:block;background:#0b0a16}
 html.ar-grande #arena .ar-tablero{position:absolute;inset:0;display:block}
 html.ar-grande #arena .ar-campo-b{position:absolute;inset:0}
-html.ar-grande #arena .ar-barra{position:absolute;z-index:4;inset:0 0 auto;height:60px;padding:0 22px;border:0;color:#fff;background:linear-gradient(#0b0620e0,#0b062000)}
-html.ar-grande #arena .ar-huds{width:min(27vw,390px);grid-template-columns:minmax(0,1fr);gap:9px;top:68px;bottom:auto;align-items:start}
+html.ar-grande #arena .ar-barra{position:absolute;z-index:4;inset:0 0 auto;height:60px;padding:0 22px;border:0;background:linear-gradient(rgb(var(--ui-n)/.8),rgb(var(--ui-n)/0))}
+html.ar-grande #arena .ar-huds{width:min(23vw,330px);grid-template-columns:minmax(0,1fr);gap:8px;top:66px;bottom:auto;align-items:start}
 html.ar-grande #arena .ar-huds-p{left:22px;right:auto;justify-content:stretch}html.ar-grande #arena .ar-huds-r{right:22px;left:auto;justify-content:stretch}
-html.ar-grande #arena .ar-tramo{order:9;grid-column:1}
-html.ar-grande #arena .ar-bajo{position:absolute;z-index:3;left:50%;bottom:20px;transform:translateX(-50%);width:min(1180px,calc(100vw - 48px));display:block;background:none;border:0;pointer-events:none;color:#f3effb;--bg:#140a30;--ink:#f3effb;--line:#5a3f9a}
+html.ar-grande #arena .ar-huds-p .ar-placa-pie{order:0}
+/* Quiénes quedan, bajo sus placas; el clima y el campo, arriba en el centro */
+html.ar-grande #arena .ar-tramo{order:9;grid-column:1;justify-content:flex-start;justify-self:start;align-items:center;margin:0;transition:opacity .2s}
+html.ar-grande #arena .ar-huds-r .ar-tramo{order:9;justify-self:end}
+html.ar-grande #arena .ar-cine:not(.ar-pega) .ar-tramo{opacity:0}
+html.ar-grande #arena .ar-condiciones{position:fixed;z-index:5;top:62px;left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:7px;width:max-content;max-width:44vw}
+html.ar-grande #arena .ar-cond{min-height:31px;padding:3px 14px 3px 6px;font-size:14px}
+html.ar-grande #arena .ar-cond>.ar-ti{width:21px;height:21px;vertical-align:-6px}
+/* Mando: a quién se le da la orden, los cuatro ataques y qué hacer */
+html.ar-grande #arena .ar-bajo{position:absolute;z-index:3;left:50%;bottom:18px;transform:translateX(-50%);width:min(1200px,calc(100vw - 44px));display:block;background:none;border:0;pointer-events:none}
 html.ar-grande #arena .ar-bajo>*{pointer-events:auto}
-html.ar-grande #arena .ar-mando{height:auto;padding:12px;gap:10px;border-radius:18px;background:#0f0726d9;border:1.5px solid #6a4bb0;box-shadow:0 0 26px #7a3bff55}
+html.ar-grande #arena .ar-mando{height:auto;padding:0;background:none}
+html.ar-grande #arena .ar-mando:not(.ar-viendo,.ar-en-espera){position:relative;display:grid;grid-template:"o c a" auto/196px minmax(0,760px) 168px;justify-content:center;align-items:end;gap:10px;height:auto}
+html.ar-grande #arena .ar-mando:not(.ar-viendo,.ar-en-espera)>.ar-m-cab{display:contents}
+html.ar-grande #arena .ar-mando:not(.ar-viendo):not(.ar-en-espera)>:not(.ar-m-cab,.ar-m-cuerpo){display:none}
 html.ar-grande #arena .ar-mando:not(.ar-viendo) .ar-cronica{display:none}
-html.ar-grande #arena .ar-m-cab{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;align-items:stretch}
-html.ar-grande #arena .ar-mando .ar-m-cuerpo{height:auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto;gap:10px}
-html.ar-grande #arena .ar-m-cuerpo:has(.ar-mega){grid-template-columns:minmax(0,1fr) 190px;grid-template-rows:auto}
-html.ar-grande #arena .ar-movs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto;gap:10px;height:auto}
-html.ar-grande #arena .ar-movs .ar-mov{height:auto;min-height:112px}
-/* Mientras se ve el turno: lo que pasa, a la izquierda, y saltar, a la derecha */
-html.ar-grande #arena .ar-viendo{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;background:none;border:0;box-shadow:none;padding:0}
-html.ar-grande #arena .ar-viendo .ar-cronica{flex:0 1 620px;height:150px;font-size:16px;background:#0f0726d0;border:1.5px solid #6a4bb0;border-radius:14px;padding:10px 16px;box-sizing:border-box}
-html.ar-grande #arena .ar-viendo .ar-cronica section:last-child p:last-child{font-size:20px;line-height:1.35}
-html.ar-grande #arena .ar-viendo>button{flex:none;width:auto;padding-inline:26px;background:#0f0726d9;border:1.5px solid #6a4bb0}
-html.ar-grande #arena :is(.ar-fin,.ar-rep-m){max-width:760px;margin-inline:auto;border-radius:18px;background:#0f0726e6;border:1.5px solid #6a4bb0;padding:14px}
-html.ar-grande #arena .ar-rep-m .ar-cronica{height:96px}
+html.ar-grande #arena .ar-ords{grid-area:o;grid-auto-flow:row;gap:8px}
+html.ar-grande #arena .ar-ord{height:60px;background:var(--cristal)}html.ar-grande #arena .ar-ord[aria-pressed=true]{background:color-mix(in srgb,rgb(var(--ui-n)) 80%,#fff)}
+html.ar-grande #arena .ar-tabs{grid-area:a;grid-auto-flow:row;gap:4px;padding:4px;background:var(--cristal)}
+html.ar-grande #arena .ar-tabs button{min-height:56px;font-size:16px}
+html.ar-grande #arena .ar-mando:has(.ar-mega) .ar-tabs{margin-bottom:68px}
+html.ar-grande #arena .ar-mando:has(.ar-mega) .ar-tabs button{min-height:44px}
+html.ar-grande #arena .ar-mando .ar-m-cuerpo{grid-area:c;display:block;height:auto;min-height:0;max-height:42vh;overflow:visible}
+html.ar-grande #arena .ar-mando:not(:has(.ar-movs)) .ar-m-cuerpo{overflow:auto;padding:12px;border-radius:18px;background:var(--cristal2);box-shadow:inset 0 0 0 1px var(--filo),0 14px 34px #0006;box-sizing:border-box}
+html.ar-grande #arena .ar-mando:not(:has(.ar-tabs)) .ar-m-cuerpo{grid-column:c/a}
+html.ar-grande #arena .ar-mando .ar-mega{position:absolute;right:0;bottom:0;width:168px;height:58px;min-height:0;justify-content:flex-start;gap:8px;padding:4px 10px}
+html.ar-grande #arena .ar-mega small{font-size:11.5px}
+html.ar-grande #arena .ar-movs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:64px;gap:8px;height:auto}
+/* Dentro del botón: arriba, el nombre y la potencia; debajo, lo eficaz que es y los PP */
+html.ar-grande #arena .ar-movs .ar-mov{height:64px;min-height:0;grid-template:21px 20px/34px minmax(0,1fr) auto auto;grid-auto-rows:0;align-content:center;gap:2px 9px;padding:6px 14px 6px 11px;opacity:.97}
+html.ar-grande #arena .ar-mov-i{grid-row:1/3;width:34px;height:34px}
+html.ar-grande #arena .ar-movs .ar-mov>b{grid-column:2;grid-row:1;font-size:17px;white-space:nowrap;text-overflow:ellipsis}
+html.ar-grande #arena .ar-movs .ar-mov .ar-mov-d{display:contents;font-size:0;line-height:0}
+html.ar-grande #arena .ar-movs .ar-mov-d>*{grid-column:3;grid-row:1;align-self:center;line-height:20px}
+html.ar-grande #arena .ar-movs .ar-mov-d>b{grid-column:4;font-size:15px;font-weight:600}
+html.ar-grande #arena .ar-movs .ar-mov-d>i{grid-column:3/5;grid-row:2;justify-self:end;font-size:13px}
+html.ar-grande #arena .ar-movs .ar-mov .ar-mov-e{grid-column:2;grid-row:2;flex-wrap:nowrap;overflow:hidden;font-size:12.5px}
+html.ar-grande #arena .ar-movs .ar-ef{flex:none;font-size:12px}
+html.ar-grande #arena .ar-mando:not(.ar-viendo) .ar-celda:is(:hover,.ver,:has(.ar-mov:focus-visible)) .ar-pop{position:absolute;z-index:6;inset:auto 0 calc(100% + 10px);display:grid;max-width:none}
+html.ar-grande #arena .ar-bancos{grid-template-columns:repeat(2,minmax(0,1fr))}
+html.ar-grande #arena .ar-en-espera{width:max-content;max-width:100%;min-height:0;margin:0 auto;padding:16px 26px;border-radius:18px;background:var(--cristal2);box-shadow:inset 0 0 0 1px var(--filo)}
+/* Mientras se ve el turno: una placa baja con lo que pasa y, a la derecha, saltar */
+html.ar-grande #arena .ar-viendo{display:flex;align-items:flex-end;justify-content:center;gap:12px;height:auto;min-height:0;padding:0}
+html.ar-grande #arena .ar-viendo .ar-cronica{flex:0 1 660px;height:auto;max-height:112px;padding:12px 20px 14px;border-radius:18px;background:var(--cristal2);box-shadow:inset 0 0 0 1px var(--filo),0 10px 30px #0005;box-sizing:border-box}
+html.ar-grande #arena .ar-viendo .ar-cronica :is(h4,section:not(:nth-last-child(-n+2))){display:none}
+html.ar-grande #arena .ar-viendo .ar-cronica section p:not(:nth-last-child(-n+2)){display:none}
+html.ar-grande #arena .ar-viendo .ar-cronica p{font-size:14.5px;padding-inline:0}
+html.ar-grande #arena .ar-viendo .ar-cronica section:last-child p:last-child{font-size:20px}
+html.ar-grande #arena .ar-viendo>button{flex:none;width:auto;min-height:46px;padding-inline:22px;background:var(--cristal2)}
+html.ar-grande #arena :is(.ar-fin,.ar-rep-m){max-width:760px;margin-inline:auto;border-radius:20px;background:var(--cristal2);box-shadow:inset 0 0 0 1px var(--filo);padding:14px}
 html.ar-grande #arena .ar-cartel .ar-final{padding-bottom:26vh}
 #arena .ar-b-llena{display:none}html.ar-grande #arena .ar-b-llena{display:grid;place-items:center}
-@media(max-height:760px){html.ar-grande #arena .ar-movs .ar-mov{min-height:92px}html.ar-grande #arena .ar-viendo .ar-cronica{height:112px}}
-html.ar-grande #arena .ar-mando:not(.ar-viendo):not(.ar-en-espera)>:not(.ar-m-cab,.ar-m-cuerpo){display:none}
-html.ar-grande #arena .ar-tramo{justify-content:flex-start;justify-self:start;margin:0}html.ar-grande #arena .ar-huds-r .ar-tramo{justify-self:end}
-html.ar-grande #arena .ar-tramo{transition:opacity .2s}html.ar-grande #arena .ar-cine:not(.ar-pega) .ar-tramo{opacity:0}
 /* Repetición en grande: mandos en una franja baja para no tapar a nadie */
 html.ar-grande #arena .ar-rep-m{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;max-width:1120px;padding:10px 12px}
 html.ar-grande #arena .ar-rep-m .ar-cronica{display:none}
 html.ar-grande #arena .ar-rep-m>*{flex:0 1 auto;margin:0}html.ar-grande #arena .ar-rep-m .ar-rep-n{flex:1 1 130px;max-width:190px}html.ar-grande #arena .ar-rep-m>button{width:auto}
-html.ar-grande #arena .ar-huds-r .ar-tramo{flex-direction:column;align-items:flex-end}
-html.ar-grande #arena .ar-condiciones{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;max-width:none}html.ar-grande #arena .ar-cond{white-space:nowrap}
-/* Vuelo de entrada: el nombre del coliseo en letras de metal */
-#arena .c3-vuelo{position:absolute;z-index:3;left:0;right:0;top:24%;bottom:auto;height:auto;display:grid;align-content:start;justify-items:center;gap:6px;text-align:center;pointer-events:none;animation:c3-vuelo 4.2s both}
-#arena .c3-vuelo b{font:800 clamp(30px,6vw,86px)/1.05 Unbounded,Lexend,sans-serif;letter-spacing:.01em;padding:0 12px;color:#e9ddff;background:linear-gradient(#fff 8%,#c9b2ff 44%,#6f4fd8 52%,#e6d6ff 88%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:#0000;filter:drop-shadow(0 3px 0 #0a0420) drop-shadow(0 0 2px #0a0420) drop-shadow(0 6px 16px #000b)}
-#arena .c3-vuelo span{font:700 clamp(15px,1.9vw,26px)/1.7 Lexend,sans-serif;color:#fff;width:min(70%,760px);background:linear-gradient(90deg,#0000,#000b 22% 78%,#0000)}
-#arena [data-escenario=atardecer] .c3-vuelo b,#arena [data-escenario=pradera] .c3-vuelo b{background-image:linear-gradient(#fff6d0 8%,#ffc861 44%,#d8501e 52%,#ffe2a0 88%)}
-#arena .ar-vuela :is(.ar-hud,.ar-tramo,.ar-suelo-fx){opacity:0!important}
-@keyframes c3-vuelo{0%{opacity:0;transform:scale(.72)}16%{opacity:1;transform:none}78%{opacity:1;transform:scale(1.05)}100%{opacity:0;transform:scale(1.25)}}
-#arena .ar-3d-revolution.ar-cine:not(.ar-pega) :is(.ar-hud,.ar-tramo,.ar-condiciones){opacity:0}
-#arena .ar-3d-movil .c3-titular{top:7%;padding-left:5%}#arena .ar-3d-movil .c3-titular b{font-size:27px}
-/* El rótulo de la megaevolución se funde por los lados y no tapa las placas de vida */
-html.ar-grande #arena .ar-letrero-mega{left:25%;right:25%;width:auto;background:linear-gradient(90deg,#0000,color-mix(in srgb,var(--t) 62%,#05080f) 28% 72%,#0000);box-shadow:none;border:0;text-shadow:0 2px 6px #000}
+/* El rótulo de la megaevolución, arriba y sin tapar las placas de vida */
+html.ar-grande #arena .ar-letrero-mega{max-width:46%}
+@media(max-width:1150px){html.ar-grande #arena .ar-mando:not(.ar-viendo,.ar-en-espera){grid-template-columns:150px minmax(0,1fr) 128px;gap:8px}html.ar-grande #arena .ar-mando .ar-mega{width:128px}html.ar-grande #arena .ar-mega small{display:none}html.ar-grande #arena .ar-movs .ar-mov>b{font-size:15px}html.ar-grande #arena .ar-huds{width:270px}html.ar-grande #arena .ar-movs .ar-mov{grid-template-columns:28px minmax(0,1fr) auto auto;padding-inline:9px;column-gap:7px}html.ar-grande #arena .ar-mov-i{width:28px;height:28px}html.ar-grande #arena .ar-condiciones{max-width:36vw}}
+@media(max-height:760px){html.ar-grande #arena .ar-movs{grid-auto-rows:58px}html.ar-grande #arena .ar-movs .ar-mov{height:58px}html.ar-grande #arena .ar-ord{height:54px}html.ar-grande #arena .ar-viendo .ar-cronica{max-height:88px}}
