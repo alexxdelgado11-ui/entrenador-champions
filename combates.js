@@ -407,6 +407,7 @@ const Combates = (() => {
         if (document.hidden && estado.combate && estado.combate.id !== antes?.id) document.title = '⚔ ' + T`¡Empieza el combate!`
       }
       const c = estado.combate
+      if (INVITADO && c && c.fase !== 'fin' && c.id !== antes?.id) olvidaSala() // ya se juega: el código de otra sala no vale
       s.estado = estado
       // Empieza un combate (un amigo ha entrado en la sala): el editor se cierra y se queda lo que hubiera.
       if (c && c.fase !== 'fin' && c.id !== antes?.id && app.editando()) app.cierra()
