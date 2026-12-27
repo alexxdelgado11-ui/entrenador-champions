@@ -11,7 +11,7 @@ const temporada = (t) => new Date(t).toISOString().slice(0, 7)
 const tabla = (liga, bo) => (bo === 3 ? liga + '_bo3' : liga)
 // Tiempos de torneo: 90 s para elegir equipo, 45 s por turno, 30 minutos de partida y 10 minutos propios para pensar. Con los seis, 15 propios.
 const normal = { seleccion: 90, turno: 45, duracion: 1800, propio: 600 }
-function opciones(d, competitivo) {
+export function opciones(d, competitivo) {
   const { bo } = d
   // Por puntos al mejor de 3 la hoja es siempre abierta: una sola cola por modo.
   const hoja = competitivo && bo === 3 ? 'OTS' : d.hoja

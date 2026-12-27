@@ -1,6 +1,6 @@
 import { PGlite } from '@electric-sql/pglite'
 import { readFile } from 'node:fs/promises'
-import { randomUUID } from 'node:crypto'
+import { randomBytes, randomUUID } from 'node:crypto'
 import { abrir } from './red.mjs'
 
 export async function entorno(config, tiempo) {
@@ -13,7 +13,8 @@ export async function entorno(config, tiempo) {
     await db.exec(sql)
     await db.exec(sql)
   }
-  const cuentas = new Map()
+  const cuentas = new Map(),
+    secreto = randomBytes(32) // el mismo en cada arranque, como en Render
   async function cuenta(token) {
     const id = randomUUID()
     await db.query('INSERT INTO auth.users VALUES($1)', [id])
@@ -28,7 +29,8 @@ export async function entorno(config, tiempo) {
     db,
     cuenta,
     async arrancar() {
-      env.app = await abrir({ transaccion: (fn) => db.transaction(fn), config, tiempo, identificar })
+      env.app = await abrir({ transaccion: (fn) => db.transaction(fn), config, tiempo, identificar, secreto })
+      await env.app.base
       await new Promise((resolve) => env.app.http.listen(0, '127.0.0.1', resolve))
       env.url = 'http://127.0.0.1:' + env.app.http.address().port
     },

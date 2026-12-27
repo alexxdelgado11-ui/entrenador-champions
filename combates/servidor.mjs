@@ -1,4 +1,5 @@
 import pg from 'pg'
+import { createHash } from 'node:crypto'
 import { abrir } from './red.mjs'
 
 const {
@@ -36,11 +37,14 @@ async function transaccion(fn) {
   }
 }
 const config = {
-  origen: new URL(FRONTEND_ORIGIN).origin,
+  // Se pueden poner varias direcciones separadas por comas: si la página cambia de dominio, la vieja y la nueva valen a la vez.
+  origen: FRONTEND_ORIGIN.split(',').map((x) => new URL(x.trim()).origin),
   supabase: new URL(SUPABASE_URL).origin,
   publica: SUPABASE_PUBLISHABLE_KEY,
 }
-const servidor = await abrir({ transaccion, config })
+// La copia cifrada de cada sala tiene que poder leerse tras un reinicio: la llave sale de un dato privado que ya tiene el servidor.
+const secreto = createHash('sha256').update('salas:' + DATABASE_URL).digest()
+const servidor = await abrir({ transaccion, config, secreto })
 servidor.http.listen(Number(PORT), '0.0.0.0')
 process.once('SIGTERM', async () => {
   await servidor.cerrar()

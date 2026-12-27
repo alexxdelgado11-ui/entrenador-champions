@@ -116,6 +116,39 @@ export function batalla(g) {
   for (const [l, c] of g.sd.entradas) b.choose('p' + (l + 1), c)
   return b
 }
+// La batalla de una partida que sigue en memoria (salas por código) no se rehace en cada orden: se guarda viva junto a su estado.
+// Si no está, o no cuadra con las órdenes guardadas, se rehace. «tiempos.test.mjs» comprueba que las dos dan lo mismo.
+// Quien vaya a tocarla para hacer cálculos (campeon.mjs) tiene que pedir una nueva con batalla(g).
+const vivas = new WeakMap()
+function viva(g) {
+  const x = vivas.get(g)
+  if (x && x.sd === g.sd && x.n === g.sd.entradas.length) return x.b
+  const b = batalla(g)
+  vivas.set(g, { b, sd: g.sd, n: g.sd.entradas.length })
+  return b
+}
+// Comprueba una orden sin jugarla: deja la batalla como estaba.
+function prueba(g, lado, texto) {
+  const b = viva(g),
+    s = b.sides[lado],
+    antes = JSON.stringify(g.peticiones[lado]),
+    marcas = s.active.map((p) => p?.switchFlag), // Plegaria Vital la quita ya al elegir
+    { prng } = b
+  b.prng = prng.clone()
+  const vale = s.choose(texto) && s.isChoiceDone()
+  b.prng = prng
+  s.active.forEach((p, i) => p && (p.switchFlag = marcas[i]))
+  if (vale) {
+    s.choice.cantUndo = false
+    s.clearChoice()
+    return null
+  }
+  // Un rechazo puede cambiar lo que Showdown le pide al jugador: se tira y se rehace.
+  const { error } = s.choice
+  vivas.delete(g)
+  g.peticiones[lado] = JSON.parse(antes)
+  return error || 'Incomplete choice'
+}
 // ---- Registro: pasa el protocolo de Showdown a pasos que la interfaz reproduce en orden ----
 // Cada paso lleva lo que cambia (lado, puesto, Pokémon, vida, estado…) y su frase en español.
 // En las frases, un Pokémon va como ⟦lado.ficha.real⟧: «real» solo difiere con Ilusión y no sale hacia el rival.
@@ -713,7 +746,9 @@ function retrato(g, b) {
     lado.campo = s.active.map((p) => (p && !p.fainted && p.hp ? p.ec : null))
     if (b.requestState !== 'teampreview' && s.pokemon.length <= saca(g)) lado.elegidos = s.pokemon.map((p) => p.ec)
     lado.cond = condiciones(s)
-    const act = s.activeRequest?.active
+    const act = s.activeRequest?.active,
+      { prng } = b
+    b.prng = prng.clone() // las ayudas son solo información: no pueden gastar el azar de la partida
     lado.ayudas = s.active.map((p, k) => {
       if (!act?.[k] || !p || p.fainted) return null
       try {
@@ -724,6 +759,7 @@ function retrato(g, b) {
         return null
       }
     })
+    b.prng = prng
     // Con Ilusión, el rival ve otro Pokémon del equipo hasta que se descubre.
     // El disfraz es el aspecto que tenía al entrar: no megaevoluciona porque lo haga el Pokémon imitado.
     const previo = lado.disfraz || {}
@@ -802,7 +838,7 @@ function comenzar(g, ahora) {
   g.sd = { formato: FORMATO, semilla: PRNG.generateSeed(), entradas: [] }
   g.visto = [0, 1].map(() => g.equipos[0].map(() => ({ movs: [] })))
   g.lados = [0, 1].map(() => ({ campo: [null, null], elegidos: null, usada: false, cond: {}, equipo: [] }))
-  const b = batalla(g)
+  const b = viva(g)
   retrato(g, b)
   g.lados.forEach((s) => (s.elegidos = null))
   // La partida empieza a contar al salir al campo: elegir equipo lleva su propio tiempo.
@@ -905,9 +941,8 @@ function aTexto(g, lado, orden) {
 }
 export function validarOrden(g, lado, orden) {
   const texto = aTexto(g, lado, orden)
-  const b = batalla(g)
-  const ok = b.choose('p' + (lado + 1), texto)
-  exigir(ok, 'Acción no válida: ' + (b.sides[lado].choice.error || '').replace(/^\[[^\]]*\] */, ''))
+  const error = prueba(g, lado, texto)
+  exigir(!error, 'Acción no válida: ' + (error || '').replace(/^\[[^\]]*\] */, ''))
   return texto
 }
 // Descanso entre dos partidas de una serie: da tiempo a ver cómo ha acabado la anterior y el marcador.
@@ -945,6 +980,19 @@ export function rendir(g, lado, ahora) {
   exigir(g.fase !== 'fin')
   sinJugar(g)
   resultado(g, 1 - lado, 'Rendición', ahora, true)
+}
+// Quien se va y no vuelve pierde la serie entera (salas.mjs lleva la cuenta de cuánto falta).
+export function abandonar(g, lado, ahora) {
+  exigir(g.fase !== 'fin')
+  sinJugar(g)
+  resultado(g, 1 - lado, 'Abandono', ahora, true)
+}
+// Adelanta o retrasa el momento en que empieza a contar el tiempo de esta decisión. El de la partida se mueve igual.
+export function moverInicio(g, abre) {
+  if (g.fase === 'entre' || g.fase === 'fin') return
+  g.fin += abre - g.abre
+  g.abre = abre
+  ponerLimite(g)
 }
 const vivos = (g, s) => (s.elegidos || [0, 1, 2, 3, 4, 5].slice(0, saca(g))).filter((i) => s.equipo[i].ps > 0 || !s.equipo[i].max)
 const SOLOS = 3 // turnos seguidos que se eligen solos a quien no está, antes de darlo por ido
@@ -1016,7 +1064,7 @@ export function decidir(g, lado, version, orden, ahora) {
 function resolver(g, ahora, solos = []) {
   if (g.fase === 'seleccion') g.fin = ahora + g.reglas.duracion * 1000
   else if (g.tiempo) g.tiempo = g.tiempo.map((n, l) => Math.max(0, n - gasta(g, l, ahora)))
-  const b = batalla(g)
+  const b = viva(g)
   const antes = b.log.length
   const fase = g.fase,
     turno = b.turn
@@ -1028,6 +1076,7 @@ function resolver(g, ahora, solos = []) {
     g.sd.entradas.push([l, c])
     b.choose('p' + (l + 1), c)
   }
+  vivas.get(g).n = g.sd.entradas.length
   g.antes = previo
   g.pasos = [...(fase === 'turno' ? [{ k: 'turno', t: 'Turno ' + turno }] : []), ...solos.map((l) => ({ k: 'texto', t: 'Se acaba el tiempo y se elige solo · lado ' + (l + 1) })), ...traducir(g, b.log.slice(antes), soltar())]
   g.log = aLog(g, g.pasos)

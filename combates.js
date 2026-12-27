@@ -30,6 +30,42 @@ const Combates = (() => {
       ocupado = false,
       cambio = false
     const activo = () => !fin.signal.aborted
+    // ---------- Sin cuenta ----------
+    // Mientras el online público esté guardado no hay cuentas: se juega con un nombre y una clave que inventa este navegador.
+    // Con esa clave el servidor reconoce al jugador al recargar o al abrir otra pestaña (combates/salas.mjs).
+    const INVITADO = !ModosArena.PUBLICO,
+      PROTOCOLO = 1 // el mismo que en salas.mjs
+    const lee = (k) => {
+      try {
+        return JSON.parse(localStorage.getItem(k))
+      } catch {
+        return null
+      }
+    }
+    const pon = (k, v) => {
+      try {
+        if (v == null) localStorage.removeItem(k)
+        else localStorage.setItem(k, JSON.stringify(v))
+      } catch {}
+    }
+    let yo = INVITADO ? lee('ec-invitado') : null,
+      sello = INVITADO ? lee('ec-sello') : null, // copia cifrada de la sala: si el servidor se reinicia, se la devolvemos
+      nuevo = null, // lo último que ha mandado el servidor mientras se hacía otra cosa
+      cortada = 0, // desde cuándo no hay conexión
+      intentos = 0,
+      intento = 0, // número del intento de conexión en curso: si empieza otro, el anterior se calla
+      visto = '', // último turno del que se ha dicho «ya lo he visto»
+      lenta = 0
+    if (INVITADO && !yo?.clave) pon('ec-invitado', (yo = { clave: Array.from(crypto.getRandomValues(new Uint8Array(24)), (b) => b.toString(16).padStart(2, '0')).join('') }))
+    const CIERRES = {
+      caducada: 'La sala ha caducado: nadie ha entrado en 30 minutos. Crea otra y pásale el enlace a tu amigo.',
+      cerrada: 'Tu amigo ha cerrado la sala.',
+      terminado: 'Ese combate ya ha terminado.',
+      cortado: 'Tu combate se ha cortado porque el servidor se ha reiniciado o ha pasado demasiado tiempo. No cuenta como derrota.',
+    }
+    // El enlace de prueba (combates-config.js) va dentro del enlace de la sala, para que el amigo también pueda entrar mientras esté cerrado.
+    s.enlaceSala = (cod) => location.origin + location.pathname + (window.CLAVE_PRUEBA ? '?prueba=' + window.CLAVE_PRUEBA : '') + '#combates?sala=' + cod
+    s.yo = yo
     // Enlace de una repetición: #combates?rep=ID. Se ve sin cuenta.
     // Invitación a una sala: #combates?sala=CÓDIGO. Se guarda aparte para no perderla si hay que iniciar sesión.
     const { PUBLICO } = ModosArena
@@ -56,10 +92,11 @@ const Combates = (() => {
     const contenedor = (h) => {
       if (activo()) raiz.innerHTML = '<h2>Combates</h2><p id="ar-aviso" role="status" aria-live="polite"></p>' + h
     }
+    const enJuego = () => !!s.estado?.combate && s.estado.combate.fase !== 'fin'
     // En pleno combate el campo se queda en pantalla y solo se avisa del corte.
     const esperando = (titulo, detalle) => {
       if (!activo()) return
-      if (s.pagina !== 'combate' || !$('.ar-escena')) {
+      if (INVITADO ? !$('.ar-app') : s.pagina !== 'combate' || !$('.ar-escena')) {
         // Si ya se ve la carga, solo cambia el texto: la bola no da un salto.
         if ($('.ar-carga')) {
           $('.ar-carga h3').textContent = titulo
@@ -69,8 +106,10 @@ const Combates = (() => {
         contenedor(UI.carga(titulo, detalle))
         return BolaCarga.anima(raiz)
       }
-      if (!$('.ar-corte')) raiz.insertAdjacentHTML('beforeend', '<p class="ar-corte" role="status"></p>')
-      $('.ar-corte').textContent = 'Reconectando… El reloj de la partida sigue en marcha.'
+      const mio = '.ar-corte:not(.ar-ido)'
+      if (!$(mio)) raiz.insertAdjacentHTML('beforeend', '<p class="ar-corte" role="status"></p>')
+      $(mio).textContent = !INVITADO ? 'Reconectando… El reloj de la partida sigue en marcha.' : navigator.onLine === false ? 'No tienes internet. En cuanto vuelva, sigues donde estabas.' : enJuego() ? 'Reconectando… Tu combate te espera 2 minutos.' : 'Reconectando…'
+      IdiomaCombates.pinta($(mio))
     }
     const guardar = () => {
       try {
@@ -82,6 +121,7 @@ const Combates = (() => {
       sesion = JSON.parse(sessionStorage.getItem('ec-combates'))
     } catch {}
     function reloj() {
+      yaVisto()
       for (const z of raiz.querySelectorAll('[data-minuto]')) z.hidden = Date.now() + desfase - z.dataset.minuto < 60000
       if ($('#ar-espera')) $('#ar-espera').textContent = Math.floor((Date.now() - espera) / 1000) + ' s'
       for (const z of raiz.querySelectorAll('[data-fin]')) {
@@ -89,6 +129,13 @@ const Combates = (() => {
         const seg = Math.min(z.dataset.tope ?? Infinity, Math.max(0, Math.ceil((Number(z.dataset.fin) - Date.now() - desfase) / 1000)))
         z.textContent = Math.floor(seg / 60) + ':' + String(seg % 60).padStart(2, '0')
       }
+    }
+    // El tiempo de decidir no empieza hasta que los dos han visto el turno: aquí se dice cuándo se ha acabado de ver.
+    function yaVisto() {
+      const c = s.estado?.combate
+      if (!INVITADO || !c || s.pagina !== 'combate' || ws?.readyState !== 1 || conectando || !['turno', 'relevo'].includes(c.fase) || c.abre <= Date.now() + desfase || visto === c.id + c.version || UI.viendo()) return
+      visto = c.id + c.version
+      pedir('listo', { id: c.id, version: c.version }).catch(() => (visto = ''))
     }
     const pulso = setInterval(reloj, 500)
     function pintar(p = s.pagina) {
@@ -102,7 +149,7 @@ const Combates = (() => {
       }
       // Al pasar a otra pantalla se empieza por arriba. En la misma, la página no se mueve nunca.
       if (!misma && !$('.ar-juego') && raiz.getBoundingClientRect().top < 0) raiz.scrollIntoView({ block: 'start', behavior: 'instant' })
-      $('.ar-corte')?.remove()
+      $('.ar-corte:not(.ar-ido)')?.remove()
       reloj()
     }
     function desconectar() {
@@ -111,22 +158,25 @@ const Combates = (() => {
       const previo = ws
       ws = null
       previo?.close()
-      for (const p of pendientes.values()) p.no(Error('Conexión interrumpida'))
+      for (const p of pendientes.values()) p.no(Object.assign(Error('Conexión interrumpida'), { corte: true }))
       pendientes.clear()
     }
     apagar = () => {
       fin.abort()
       desconectar()
       clearInterval(pulso)
+      clearInterval(latido)
     }
-    function pedir(op, d = {}) {
+    function pedir(op, d = {}, ms = INVITADO ? 10000 : 20000) {
       return new Promise((ok, no) => {
-        if (ws?.readyState !== 1) return no(Error('Servidor desconectado'))
+        if (ws?.readyState !== 1) return no(Object.assign(Error(INVITADO ? 'Sin conexión. En cuanto vuelva, sigues donde estabas.' : 'Servidor desconectado'), { corte: true }))
         const id = ++n
         const limite = setTimeout(() => {
           pendientes.delete(id)
-          no(Error('El servidor tarda en responder. Reintenta.'))
-        }, 20000)
+          no(Object.assign(Error('El servidor tarda en responder. Reintenta.'), { corte: true }))
+          // La conexión parece abierta pero no contesta: se empieza otra.
+          if (INVITADO && !conectando) caida()
+        }, ms)
         pendientes.set(id, {
           ok: (r) => {
             clearTimeout(limite)
@@ -140,6 +190,137 @@ const Combates = (() => {
         ws.send(JSON.stringify({ n: id, op, d }))
       })
     }
+    // Una petición que se corta a medias se vuelve a mandar al reconectar. El servidor no la cuenta dos veces.
+    async function firme(op, d) {
+      for (let i = 0; ; i++)
+        try {
+          return await pedir(op, d)
+        } catch (e) {
+          if (!INVITADO || !e.corte || i > 5 || !(await vuelve())) throw e
+        }
+    }
+    const vuelve = () =>
+      new Promise((ok) => {
+        const desde = Date.now(),
+          id = setInterval(() => {
+            const si = ws?.readyState === 1 && !conectando && !cortada
+            if (!si && activo() && Date.now() - desde < 90000) return
+            clearInterval(id)
+            ok(si)
+          }, 150)
+      })
+    // Se ha ido la conexión: se vuelve a probar enseguida y cada vez más espaciado, sin quitar lo que hay en pantalla.
+    function caida() {
+      if (!activo()) return
+      desconectar()
+      cortada ||= Date.now()
+      if (!s.estado) {
+        if (++intentos > 8) return (intentos = 0), fallo('No se pudo conectar con el servidor. Comprueba tu conexión y reintenta.')
+        reintento = setTimeout(despertar, 1500)
+        return
+      }
+      esperando('Reconectando…', '')
+      // Si tarda, puede que el servidor se esté reiniciando: así se despierta.
+      if (Date.now() - cortada > 8000) fetch(base + '/salud', { mode: 'no-cors', cache: 'no-store', signal: fin.signal }).catch(() => {})
+      reintento = setTimeout(conectarInvitado, Math.min(5000, 250 * 2 ** intentos++))
+    }
+    async function conectarInvitado() {
+      if (conectando || !activo()) return
+      conectando = true
+      const este = ++intento
+      clearTimeout(reintento)
+      desconectar()
+      const socket = (ws = new WebSocket(base.replace(/^http/, 'ws') + '/jugar'))
+      try {
+        await new Promise((ok, no) => {
+          const id = setTimeout(() => no(Object.assign(Error('Conexión lenta'), { corte: true })), 8000)
+          socket.onopen = () => (clearTimeout(id), ok())
+          socket.onerror = socket.onclose = () => (clearTimeout(id), no(Object.assign(Error('No se pudo conectar'), { corte: true })))
+        })
+        socket.onmessage = (ev) => {
+          if (ws !== socket) return
+          const msg = JSON.parse(ev.data)
+          desfase = msg.ahora - Date.now()
+          if (msg.evento === 'estado') {
+            if (ocupado || conectando) nuevo = msg.datos
+            else recibir(msg.datos)
+            return
+          }
+          const p = pendientes.get(msg.n)
+          if (!p) return
+          pendientes.delete(msg.n)
+          if (msg.error) return p.no(Object.assign(Error(msg.error), { codigo: msg.codigo }))
+          if (msg.datos && 'combate' in msg.datos) nuevo = null // la respuesta va por delante de los avisos anteriores
+          p.ok(msg.datos)
+        }
+        socket.onclose = () => ws === socket && !conectando && caida()
+        const [datos, cat] = await Promise.all([
+          pedir('sesion', { invitado: yo.clave, nombre: yo.nombre, avatar: yo.avatar, protocolo: PROTOCOLO, sello: sello || undefined }),
+          s.cat || fetch('combates/juego.json?v=' + (config?.version || 1), { signal: AbortSignal.any([fin.signal, AbortSignal.timeout(20000)]) }).then((x) => (x.ok ? x.json() : Promise.reject(Object.assign(Error('catálogo'), { corte: true })))),
+        ])
+        if (!activo() || este !== intento) return
+        s.cat = { ...cat, avatares: datos.avatares }
+        const primera = !s.estado,
+          antes = s.estado?.combate,
+          c = datos.combate
+        // Lo que ha pasado durante el corte no se vuelve a animar: se enseña cómo está el combate ahora.
+        if (c && antes?.id === c.id && (c.version > antes.version + 1 || (c.version > antes.version && Date.now() - cortada > 5000))) UI.alDia()
+        cortada = intentos = 0
+        conectando = false
+        $('.ar-corte:not(.ar-ido)')?.remove()
+        if (primera && datos.corte) s.noticia = CIERRES.cortado
+        if (!datos.yo) {
+          s.estado = datos
+          return pintar('alta')
+        }
+        recibir(datos, primera)
+        await mirarSala()
+      } catch (e) {
+        if (!activo() || este !== intento) return
+        conectando = false
+        if (e.codigo === 426) return paginaVieja()
+        // Un aviso del propio servidor (no un corte) se enseña tal cual.
+        if (!e.corte && e.codigo !== 503 && e.name === 'Error') return desconectar(), fallo(e.message)
+        caida()
+      }
+    }
+    function paginaVieja() {
+      desconectar()
+      contenedor(`<div class="box" role="alert"><h3>Hay una versión nueva de la página</h3><p>Recárgala para jugar con la misma que tu amigo.</p>${UI.boton('recargar', 'Recargar', '', 'class="go"')}</div>`)
+      IdiomaCombates.pinta(raiz)
+    }
+    // Quien llega con un código ve de quién es la sala y cómo se juega antes de entrar.
+    async function mirarSala() {
+      if (!s.codigoSala) return
+      if (s.estado?.sala || enJuego()) return olvidaSala()
+      try {
+        s.invitacion = await firme('sala', { codigo: s.codigoSala })
+        s.liga = s.invitacion.liga
+        s.modo = 'privado'
+        s.noticia = ''
+      } catch (e) {
+        if (e.corte) return
+        dejaInvitacion()
+        s.noticia = e.message
+      }
+      pintar('jugar')
+    }
+    function dejaInvitacion() {
+      olvidaSala()
+      s.invitacion = null
+      s.liga = recordado.liga || recordado.partida?.liga
+    }
+    // Un toque cada 10 segundos: así se nota enseguida un corte, y el servidor no se duerme mientras haya alguien.
+    async function tantea(ms) {
+      if (ws?.readyState !== 1 || conectando) return
+      const t = Date.now()
+      try {
+        await pedir('pulso', {}, ms)
+        if (Date.now() - t > 2500 && Date.now() - lenta > 60000 && enJuego()) (lenta = Date.now()), aviso('Tu conexión va lenta. El combate sigue cuando los dos estéis listos.')
+      } catch {}
+    }
+    const latido = INVITADO && setInterval(() => tantea(8000), 10000)
+    const titulo = document.title
     async function auth(ruta, body, acceso = false, method = 'POST') {
       const headers = { apikey: config.publica, 'Content-Type': 'application/json' }
       if (acceso) headers.Authorization = 'Bearer ' + sesion.token
@@ -181,13 +362,25 @@ const Combates = (() => {
     }
     // Lo que se ve en la portada. Que un amigo se conecte no es motivo para repintarla.
     const portadaDe = (x) => JSON.stringify([x?.sala, x?.invitaciones, x?.solicitudes, x?.yo?.avatar])
+    // Si cambia algo de esto hay que repintar aunque el turno sea el mismo: el reloj, quién está conectado y la revancha.
+    const redDe = (c) => (c?.red ? JSON.stringify([c.limite, c.jugadores.map((x) => x.conectado), c.red.vuelve, c.red.revancha, c.red.solo]) : '')
     function recibir(estado, forzar = false) {
       // Una consulta de estado anterior a la confirmación no debe reabrir el turno.
       if (estado.combate && estado.combate.id === s.estado?.combate?.id &&
           estado.combate.version < s.estado.combate.version) return
       const previo = s.estado,
-        antes = previo?.combate,
-        c = estado.combate
+        antes = previo?.combate
+      if (INVITADO) {
+        const copia = (estado.combate || estado.sala)?.red?.sello || null
+        if (copia !== sello) pon('ec-sello', (sello = copia))
+        if (!forzar && !estado.combate) {
+          // El resultado se queda en pantalla aunque el servidor ya haya recogido la sala.
+          if (antes?.fase === 'fin' && s.pagina === 'combate') estado.combate = { ...antes, red: { ...antes.red, solo: true } }
+          else if (antes ? antes.fase !== 'fin' : previo?.sala && !estado.sala) s.noticia = CIERRES[estado.cierre] || CIERRES.cortado
+        }
+        if (document.hidden && estado.combate && estado.combate.id !== antes?.id) document.title = '⚔ ' + T`¡Empieza el combate!`
+      }
+      const c = estado.combate
       s.estado = estado
       // Empieza un combate (un amigo ha entrado en la sala): el editor se cierra y se queda lo que hubiera.
       if (c && c.fase !== 'fin' && c.id !== antes?.id && app.editando()) app.cierra()
@@ -210,7 +403,8 @@ const Combates = (() => {
             s.pagina !== 'combate' ||
             c.id !== antes?.id ||
             c.version !== antes?.version ||
-            c.confirmado !== antes?.confirmado
+            c.confirmado !== antes?.confirmado ||
+            redDe(c) !== redDe(antes)
           )
             pintar('combate')
           if (c.fase === 'fin') cerrarResumen(c)
@@ -285,6 +479,11 @@ const Combates = (() => {
       if (s.elegido === 'azar') return null
       const x = UI.disponibles(s).find((y) => y.clave === s.elegido)
       if (!x) throw Error('Elige un equipo.')
+      if (INVITADO) {
+        recordar('equipo', x.clave)
+        recordar('nombre', x.nombre)
+        return x.datos
+      }
       let id = Number(x.clave.slice(2))
       if (x.pagina) {
         // Su copia en el servidor se pone al día en vez de crear otra cada vez que se edita.
@@ -303,6 +502,7 @@ const Combates = (() => {
       return id
     }
     async function actualizar() {
+      if (INVITADO) return
       if (ocupado || conectando) {
         cambio = true
         return
@@ -416,7 +616,7 @@ const Combates = (() => {
           UI.e(mensaje) +
           '</p>' +
           UI.boton('reintentar', 'Reintentar') +
-          UI.boton('salir', 'Volver al acceso') +
+          (INVITADO ? '' : UI.boton('salir', 'Volver al acceso')) +
           '<a href="#mas">Volver a Más</a></div>',
       )
     }
@@ -456,12 +656,13 @@ const Combates = (() => {
         1300,
       )
       // Un servidor dormido no contesta o da un 5xx mientras arranca. Si rechaza la petición o no hay internet, esperar no lo arregla
-      let motivo = ''
-      while (activo() && !motivo && Date.now() - espera < 100000) {
+      let motivo = '',
+        ajena = 0
+      while (activo() && !motivo && Date.now() - espera < 150000) {
         try {
           const r = await fetch(base + '/salud', {
             cache: 'no-store',
-            signal: AbortSignal.any([fin.signal, AbortSignal.timeout(12000)]),
+            signal: AbortSignal.any([fin.signal, AbortSignal.timeout(30000)]),
           })
           if (r.ok) {
             const c = await r.json()
@@ -472,18 +673,22 @@ const Combates = (() => {
           } else if (r.status >= 400 && r.status < 500 && r.status !== 429) motivo = T`El servidor ha rechazado la conexión (${r.status}).`
         } catch {
           if (navigator.onLine === false) motivo = 'No hay conexión a internet. Compruébala y reintenta.'
+          // Contesta, pero no a esta página: pasa si la web cambia de dirección y el servidor aún no la conoce. Mientras arranca también ocurre, así que se le da un rato.
+          else if (Date.now() - espera > 75000 && (await fetch(base + '/salud', { mode: 'no-cors', cache: 'no-store', signal: AbortSignal.any([fin.signal, AbortSignal.timeout(5000)]) }).then(() => true, () => false)) && ++ajena > 3)
+            motivo = 'El servidor está encendido, pero no reconoce la dirección de esta página. No es tu conexión: avisa a Alex.'
         }
         if (activo() && !motivo) await new Promise((ok) => setTimeout(ok, 2500))
       }
       clearTimeout(lento)
       if (!activo()) return
-      if (!config) return fallo(motivo || 'El servidor no ha respondido en 100 segundos. Puedes reintentar o volver a Más.')
+      if (!config) return fallo(motivo || 'El servidor no ha respondido. Puedes reintentar o volver a Más.')
       if (enlazada()) return verEnlazada()
       if (recupera?.caducado) return enlaceCaducado()
       if (recupera) {
         s.correo = correoDe(recupera.token)
         return pintar('claveNueva')
       }
+      if (INVITADO) return conectarInvitado()
       if (sesion) await conectar()
       else pintar('acceso')
     }
@@ -528,6 +733,55 @@ const Combates = (() => {
           return despertar()
         }
       }
+      if (INVITADO)
+        switch (a) {
+          case 'alta': {
+            const nombre = valor('nombre').trim(),
+              avatar = valor('avatar'),
+              r = await firme('alta', { nombre, avatar })
+            pon('ec-invitado', Object.assign(yo, { nombre, avatar }))
+            recibir(r, true)
+            return mirarSala()
+          }
+          case 'perfil':
+            return pintar('alta')
+          case 'equipos':
+            return pintar('equipos')
+          case 'jugar':
+          case 'volver':
+            s.noticia = ''
+            return recibir(await firme(c?.fase === 'fin' ? 'dejar' : 'estado'), true)
+          case 'dejaInvitacion':
+            dejaInvitacion()
+            return pintar('jugar')
+          case 'recargar':
+            return location.replace(location.pathname + '?v=' + Date.now() + (s.codigoSala ? '#combates?sala=' + s.codigoSala : '#combates'))
+          case 'unirse': {
+            const codigo = v || UI.codigoSala()
+            if (!codigo) {
+              input('codigo')?.focus()
+              return aviso('Escribe el código de la sala.')
+            }
+            if (s.invitacion?.codigo !== codigo) {
+              s.codigoSala = codigo
+              return mirarSala()
+            }
+            const mal = UI.noVale(s)
+            if (mal) return aviso(T`${mal.t}. Cambia los Pokémon de la lista o elige otro equipo.`)
+            try {
+              const r = await firme('entrar', { codigo, equipo: await equipoMarcado() })
+              dejaInvitacion()
+              s.partida = null
+              return recibir(r, true)
+            } catch (e) {
+              // La sala se ha llenado o cerrado mientras se elegía equipo: no se queda una pantalla que ya no sirve.
+              if (!e.corte && /sala/i.test(e.message)) return dejaInvitacion(), (s.noticia = e.message), pintar('jugar')
+              throw e
+            }
+          }
+          case 'revancha':
+            if (c?.modo === 'privado') return recibir(await firme('revancha', { id: c.id }))
+        }
       switch (a) {
         case 'reintentar':
           return despertar()
@@ -578,9 +832,10 @@ const Combates = (() => {
             }
           }
           recupera = null
+          if (INVITADO) sesion = null
           guardar()
           input('clave').value = ''
-          await conectar()
+          await (INVITADO ? conectarInvitado() : conectar())
           aviso('Contraseña guardada.')
           break
         }
@@ -622,7 +877,8 @@ const Combates = (() => {
           d.equipo = await equipoMarcado()
           d.liga = s.liga
           const nombre = s.estado.yo.nombre
-          recibir(await pedir('entrar', contraIA(d)), true)
+          s.noticia = ''
+          recibir(await firme('entrar', contraIA(d)), true)
           recordar('partida', { ...d, nombre })
           break
         }
@@ -724,7 +980,7 @@ const Combates = (() => {
         case 'confirmar':
         case 'anular':
           recibir(
-            await pedir('orden', { id: c.id, version: c.version, orden: a === 'anular' ? null : UI.orden(c) }),
+            await firme('orden', { id: c.id, version: c.version, orden: a === 'anular' ? null : UI.orden(c) }),
             true,
           )
           break
@@ -814,7 +1070,7 @@ const Combates = (() => {
           break
         }
         case 'enlaceSala': {
-          const url = location.origin + location.pathname + '#combates?sala=' + v
+          const url = s.enlaceSala(v)
           if (navigator.share && matchMedia('(pointer: coarse)').matches)
             try {
               return await navigator.share({ title: T`Juega conmigo en Entrenador Champions`, url })
@@ -854,6 +1110,11 @@ const Combates = (() => {
           cambio = false
           actualizar()
         }
+        if (nuevo && !conectando) {
+          const x = nuevo
+          nuevo = null
+          recibir(x)
+        }
       }
     }
     const opciones = { signal: fin.signal }
@@ -884,11 +1145,30 @@ const Combates = (() => {
     // Un enlace de repetición pegado con Combates ya abierto.
     addEventListener('hashchange', () => {
       const c = s.estado?.combate
-      if (lleganSala()) return s.pagina === 'jugar' && !s.estado?.sala && pintar()
+      if (lleganSala()) return INVITADO ? s.estado?.yo && mirarSala() : s.pagina === 'jugar' && !s.estado?.sala && pintar()
       if (!enlazada() || (s.pagina === 'repeticion' && enlazada() === s.rep.id) || (c && c.fase !== 'fin')) return
       s.pagina = 'acceso'
       despertar()
     }, opciones)
+    if (INVITADO) {
+      // Al volver a la página (desbloquear el móvil, cambiar de aplicación) se comprueba la conexión al momento, sin esperar al siguiente latido.
+      const mira = () => {
+        if (document.hidden) return
+        document.title = titulo
+        if (ws?.readyState === 1) tantea(3500)
+        else if (cortada && s.estado) {
+          // Un intento de cuando no había red puede quedarse colgado: se deja y se empieza otro.
+          intentos = 0
+          conectando = false
+          conectarInvitado()
+        }
+      }
+      document.addEventListener('visibilitychange', mira, opciones)
+      for (const x of ['online', 'pageshow', 'focus']) addEventListener(x, mira, opciones)
+      addEventListener('offline', () => s.estado && caida(), opciones)
+      // La otra pestaña cambia el nombre o la copia de la sala: las dos usan lo mismo.
+      addEventListener('storage', (ev) => ev.key === 'ec-invitado' && Object.assign(yo, lee('ec-invitado')), opciones)
+    }
     despertar()
   }
   // La pestaña Equipo deja dicho qué equipo se acaba de guardar y a qué modo se vuelve.
