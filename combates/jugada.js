@@ -3,7 +3,7 @@
 // Prueba cada pareja de acciones mías contra las respuestas probables del rival, resuelve el turno (prioridad, velocidad, protecciones, debilitados)
 // y se queda con la que deja mejor el combate. Mira un turno: no adivina lo que el rival no ha enseñado; reparte lo que puede hacer según lo que suele hacer.
 // Cada Pokémon (u): {id, n: 0 yo · 1 rival, ps, st, tipos, h: habilidad, i: objeto, movs: [{k, p: lo seguro que es que lo tenga, s: lo seguro que es que pueda usarlo (Mofa, Anulación…)}], nuevo: acaba de entrar, pro: protecciones seguidas, fijo: movimiento al que está atado, ult: el que usó el turno anterior}
-// C: {M: movimientos, lados: [[ids], [ids]], reserva: [ids míos que pueden entrar], quedan: [míos, suyos], u: {id: u}, golpe(a, t, k, refuerzo), antes(a, t, vientoMio, vientoSuyo), campo, raro, queda: turnos de Espacio Raro después de este, viento: [,], pan: [,]}
+// C: {M: movimientos, lados: [[ids], [ids]], reserva: [ids míos que pueden entrar], reservaR: [ids del rival que se sabe que tiene detrás; si falta, no se cuentan sus cambios], quedan: [míos, suyos], u: {id: u}, golpe(a, t, k, refuerzo), antes(a, t, vientoMio, vientoSuyo), campo, raro, queda: turnos de Espacio Raro después de este, viento: [,], pan: [,]}
 const Jugada=(()=>{
  const l=t=>new Set(t.split(' ')),PRO=l('protect detect spikyshield kingsshield banefulbunker silktrap burningbulwark obstruct'),SENUELO=l('followme ragepowder'),
   // Un turno preparando y otro golpeando: aquí solo cuenta la promesa del golpe
@@ -11,6 +11,8 @@ const Jugada=(()=>{
   ADIOS=l('explosion selfdestruct mistyexplosion memento healingwish lunardance finalgambit'),ENTORNO=l('earthquake surf discharge lavaplume explosion selfdestruct bulldoze boomburst sludgewave petalblizzard brutalswing paraboliccharge sparklingaria mistyexplosion'),
   PRIMERO=l('fakeout firstimpression'),SEGUIDO=l('gigatonhammer bloodmoon'),SALE=l('uturn voltswitch flipturn partingshot teleport chillyreception shedtail batonpass'),FRENO=l('armortail queenlymajesty dazzling'),
   VALIENTE=l('innerfocus owntempo oblivious scrappy guarddog hypercutter clearbody whitesmoke mirrorarmor contrary defiant competitive fullmetalbody'),
+  // Le bajan algo al que reciben. Con Competitivo o Tenacidad es un regalo: por cada bajada suben 2 niveles
+  BAJAN=l('icywind electroweb snarl strugglebug breakingswipe spiritbreak mysticalfire lunge chillingwater rocktomb lowsweep mudshot drumbeating pounce skittersmack acidspray luminacrash partingshot charm featherdance tickle screech faketears scaryface stringshot cottonspore eerieimpulse nobleroar tearfullook'),
   POLVO=l('spore sleeppowder stunspore poisonpowder ragepowder'),
   // Lo que se quita de encima quien lo usa: vale menos aunque pegue lo mismo
   COSTE={dracometeor:.1,overheat:.1,leafstorm:.1,makeitrain:.05,fleurcannon:.1,psychoboost:.1,closecombat:.05,headlongrush:.05,armorcannon:.05,superpower:.08,hammerarm:.03,icehammer:.03,clangingscales:.03},
@@ -22,7 +24,13 @@ const Jugada=(()=>{
   ESTADO={spore:'slp',sleeppowder:'slp',hypnosis:'slp',lovelykiss:'slp',sing:'slp',darkvoid:'slp',yawn:'yawn',willowisp:'brn',thunderwave:'par',stunspore:'par',glare:'par',toxic:'tox',poisonpowder:'psn',toxicthread:'psn'},
   MOLESTA={taunt:.1,encore:.12,disable:.08,partingshot:.14,charm:.1,featherdance:.1,tickle:.07,screech:.08,faketears:.08,scaryface:.08,stringshot:.08,cottonspore:.12,eerieimpulse:.1,leechseed:.1,confuseray:.06,swagger:.04,torment:.04,memento:.2,trick:.06,switcheroo:.06,healblock:.03,skillswap:.02,gastroacid:.05,nobleroar:.08,tearfullook:.08};
  // Cuánto vale cada cosa al acabar el turno, frente a un Pokémon entero (1). Se ajustan con scripts/jugada-showdown.mjs
- const PESO={vida:.5,rapidez:.07,amenaza:.2,fin:2.5,riesgo:.12,cambio:.08,azar:.2};
+ // astuto: cuánto se cuenta con que el rival también piensa y responde a lo mío. listo: cuánto se equivoca al elegir. clave: cuánto más vale el único que puede con uno del rival
+ const PESO={vida:.5,rapidez:.07,amenaza:.2,fin:2.5,riesgo:.12,cambio:.08,azar:.2,astuto:.5,listo:.3,clave:.4};
+ // Lo que deja de verdad un movimiento que baja estadísticas, según a quién se lo hagas
+ function deja(b,k,x){
+  if(!BAJAN.has(k))return x;if(b.h==='defiant')return b.fis?-.2:-.06;if(b.h==='competitive')return b.fis?-.06:-.2;if(b.h==='contrary'||b.h==='mirrorarmor')return -x;
+  return b.h==='clearbody'||b.h==='whitesmoke'||b.h==='fullmetalbody'||b.i==='clearamulet'?0:x
+ }
 
  // ¿Le puede entrar ese problema de estado?
  function entra(C,a,t,k){
@@ -54,7 +62,7 @@ const Jugada=(()=>{
    if(ESTADO[k]||MOLESTA[k]&&!C.amplio(k)){for(const t of otros)if(MOLESTA[k]||entra(C,u,C.u[t],k))L.push({...base,q:'e',ts:[t]});continue}
    if(k==='tailwind'&&C.viento[u.n]||k==='reflect'&&C.pan[u.n].r||k==='lightscreen'&&C.pan[u.n].l||k==='trickroom'&&C.raro&&C.queda===0||k==='auroraveil'&&(C.pan[u.n].v||C.campo.w!=='Snow')||SENUELO.has(k)&&!cp)continue;
    L.push({...base,q:'e',ts:[]})}
-  if(u.n===0&&!u.atrapado)for(const r of C.reserva)L.push({q:'c',r,p:1,pr:9,k:''});
+  if(!u.atrapado)for(const r of u.n?C.reservaR||[]:C.reserva)L.push({q:'c',r,p:1,pr:9,k:''});
   return L.length?L:[{q:'n',p:1,pr:0,k:''}]
  }
  // Lo que probablemente haga el rival: pesa lo que quita, lo que debilita y si ya lo ha enseñado
@@ -62,6 +70,8 @@ const Jugada=(()=>{
   const miedo=Math.max(0,...C.lados[1-u.n].flatMap(a=>C.u[a].movs.map(({k})=>{const g=C.M[k].c!=='-'&&T(a,u.id,k);return g?Math.min(1,g.m/Math.max(1,u.ps)):0}))),val=L.map(x=>{
    if(x.q==='a'){let s=0;for(const t of x.ts){const g=T(u.id,t,x.k),z=C.u[t];if(g)s+=Math.min(g.m,z.ps)/100+(g.r[g.r.length>>1]>=z.ps?.55:0)}return s*precision(C,x.k)*(LENTO.has(x.k)?.4:1)+(PRIMERO.has(x.k)?.35:0)-(ADIOS.has(x.k)?.4:0)}
    if(x.q==='p')return (.22+.4*(miedo>=.9?1:miedo*.5))*3**-u.pro;
+   // Se cambia cuando el que tiene delante está en apuros y el que entra aguanta mejor
+   if(x.q==='c'){const m=t=>Math.min(1,Math.max(0,...C.lados[1-u.n].map(a=>(C.amenaza[a+'|'+t]||0)*100/Math.max(1,C.u[t].ps))));return .05+.55*Math.max(0,m(u.id)-m(x.r))}
    if(x.k==='tailwind')return .55;if(x.k==='trickroom')return C.raro?.05:.6;if(SENUELO.has(x.k))return .4;
    return ESTADO[x.k]==='slp'?.6:SUBE[x.k]||MOLESTA[x.k]?.35:.25});
   const m=Math.max(...val);let z=val.map((v,i)=>Math.exp((v-m)/PESO.azar)*L[i].p),s=z.reduce((a,b)=>a+b,0);let R=L.map((x,i)=>[x,z[i]/s]).sort((a,b)=>b[1]-a[1]).filter((x,i)=>i<5&&(x[1]>.04||!i));s=R.reduce((a,b)=>a+b[1],0);return R.map(([x,p])=>[x,p/s])
@@ -79,7 +89,7 @@ const Jugada=(()=>{
     let pk=1-n*c;if(ag&&h>99.4&&pk>0){const q=ag===1?1:.55;out.push([1,w*p*pk*q]);pk*=1-q}if(pk>0){out.push([0,w*p*pk])}if(n)out.push([s/n,w*p*n*c])}
    // Dos estados bastan para el siguiente golpe: los muertos y, de los vivos, los distintos
    const d=out.filter(x=>x[0]<=0).reduce((s,x)=>s+x[1],0),b=out.filter(x=>x[0]>0&&x[1]>.004);z.v=d>0?[[0,d],...b]:b;
-   const x=EXTRA[k];if(x&&!uno)ex+=signo(u)*x*p*(a.h==='sheerforce'?0:1)*vivo(t);if(k==='fakeout'&&C.u[t].h!=='innerfocus')z.fl=1-(1-z.fl)*(1-p);
+   const x=EXTRA[k];if(x&&!uno)ex+=signo(u)*deja(C.u[t],k,x)*p*(a.h==='sheerforce'?0:1)*vivo(t);if(k==='fakeout'&&C.u[t].h!=='innerfocus')z.fl=1-(1-z.fl)*(1-p);
    if(g.rc||g.cu){const q=dado/100;e[u].v=e[u].v.map(([h,w])=>h<=0?[h,w]:[Math.min(100,Math.max(g.rc?0:1,h-(g.fijo||0)*p-g.rc*p+g.cu*p)),w])}
   };
   for(const [u,x] of cola){
@@ -110,12 +120,12 @@ const Jugada=(()=>{
    else if(CURA.has(x.k)){z.v=z.v.map(([h,w])=>[h>0?Math.min(100,h+50):h,w])}
    else if(x.k==='wideguard')ancha[a.n]=p;
    else if(ESTADO[x.k]&&t!=null){const s=ESTADO[x.k],b=C.u[t];if(entra(C,a,b,x.k)){if(s==='slp'){e[t].inc=1-(1-e[t].inc)*(1-q);ex+=sg*.3*q}else if(s==='yawn')ex+=sg*.18*q;else if(s==='brn'){if(b.fis&&b.h!=='guts')e[t].f*=1-.5*q;ex+=sg*(b.h==='guts'?-.1:b.fis?.2:.08)*q}else if(s==='par'){e[t].inc=1-(1-e[t].inc)*(1-.125*q);ex+=sg*.14*q}else ex+=sg*(s==='tox'?.13:.07)*q}}
-   else if(MOLESTA[x.k]&&(t==null||!(a.h==='prankster'&&C.u[t].tipos.includes('Dark'))&&C.u[t].h!=='goodasgold'))ex+=sg*MOLESTA[x.k]*q;
+   else if(MOLESTA[x.k]&&(t==null||!(a.h==='prankster'&&C.u[t].tipos.includes('Dark'))&&C.u[t].h!=='goodasgold'))ex+=sg*(t==null?MOLESTA[x.k]:deja(C.u[t],x.k,MOLESTA[x.k]))*q;
    else if(SUBE[x.k])z.x+=SUBE[x.k]*p*Math.max(.2,1-Math.max(0,...(a.bo||[]))*.25);
    if(ADIOS.has(x.k))z.v=[[0,1]]
   }
   // ---------- Cómo queda
-  const val=[0,0],am=[0,0],viv={};for(const x in e){const u=C.u[x];let s=0;for(const [h,w] of e[x].v)if(h>0)s+=w*(1-PESO.vida+PESO.vida*h/100);viv[x]=vivo(x);val[u.n]+=s;ex+=signo(x)*e[x].x*viv[x]}
+  const val=[0,0],am=[0,0],viv={};for(const x in e){const u=C.u[x];let s=0;for(const [h,w] of e[x].v)if(h>0)s+=w*(1-PESO.vida+PESO.vida*h/100);viv[x]=vivo(x);val[u.n]+=s*(C.vale?.[x]||1);ex+=signo(x)*e[x].x*viv[x]}
   for(const n of [0,1])for(const a of campo[n])am[n]+=viv[a]*Math.max(0,...campo[1-n].map(t=>viv[t]*(C.amenaza[a+'|'+t]||0)));
   // Espacio Raro solo cuenta por los turnos que le quedan: en el último se acaba solo y quitarlo no gana nada
   const sigue=raro?C.raro?(C.queda??4)/4:1:0;let ra=0;for(const a of campo[0])for(const t of campo[1]){const q=C.antes(a,t,viento[0],viento[1]),normal=C.raro?1-q:q,pr=sigue*(1-normal)+(1-sigue)*normal;ra+=(pr*2-1)*viv[a]*viv[t]}
@@ -132,15 +142,24 @@ const Jugada=(()=>{
   const T0=Date.now();
   if(!C.lados[0].length||!C.lados[1].length)return null;const T=tabla(C);C.amenaza={};
   for(const a in C.u)for(const t in C.u)if(C.u[a].n!==C.u[t].n)C.amenaza[a+'|'+t]=Math.min(1,Math.max(0,...C.u[a].movs.map(({k,p})=>{const g=C.M[k].c!=='-'&&!PRIMERO.has(k)&&T(a,t,k);return g?g.m/100*precision(C,k)*(p<1?.85:1):0})));
+  // El único que puede con uno del rival vale más: perderlo ahora se paga al final
+  C.vale={};{const l=[0,1].map(n=>Object.keys(C.u).filter(x=>C.u[x].n===n)),s=(a,t)=>C.amenaza[a+'|'+t]-C.amenaza[t+'|'+a];
+   for(const n of [0,1])if(l[n].length>1)for(const a of l[n])C.vale[a]=1+PESO.clave*l[1-n].reduce((z,t)=>z+Math.max(0,s(a,t)-Math.max(...l[n].filter(b=>b!==a).map(b=>s(b,t)))),0)/l[1-n].length}
   const mias=C.lados[0].map(a=>acciones(C,T,C.u[a]).map(x=>[a,x])),suyas=C.lados[1].map(a=>reparto(C,T,C.u[a],acciones(C,T,C.u[a])).map(([x,p])=>[a,x,p]));
   const J=mias.length>1?mias[0].flatMap(x=>mias[1].filter(y=>juntas(x[1],y[1])).map(y=>[x,y])):mias[0].map(x=>[x]);
   let R=(suyas.length>1?suyas[0].flatMap(x=>suyas[1].filter(y=>juntas(x[1],y[1])).map(y=>[[x,y],x[2]*y[2]])):suyas[0].map(x=>[[x],x[2]])).sort((a,b)=>b[1]-a[1]).slice(0,14);const sR=R.reduce((s,x)=>s+x[1],0);R=R.map(([x,p])=>[x.map(([a,b])=>[a,b]),p/sR]);
   // La pareja de velocidades más dudosa se prueba también al revés, con su probabilidad
   let duda=null,pd=.88;for(const a of C.lados[0])for(const t of C.lados[1]){const p=C.antes(a,t,C.viento[0],C.viento[1]),q=Math.max(p,1-p);if(q<pd){pd=q;duda=[a,t]}}
-  const nota=(j,Rs)=>{let s=0,s2=0;const viv={};for(const [r,p] of Rs)for(const [d,q] of duda?[[null,pd],[duda,1-pd]]:[[null,1]]){const o=turno(C,T,[...j,...r],d),w=p*q;s+=w*o.v;s2+=w*o.v*o.v;for(const x in o.viv)viv[x]=(viv[x]||0)+w*o.viv[x]}
-   for(const [,x] of j)if(x.q==='c')s-=PESO.cambio;return {j,v:s-PESO.riesgo*Math.sqrt(Math.max(0,s2-s*s)),viv}};
+  // vs: lo que sale contra cada respuesta, [media, media del cuadrado, quién queda en pie]
+  const suma=l=>l.reduce((a,b)=>a+b,0),mira=(j,Rs)=>({j,vs:Rs.map(([r])=>{let s=0,s2=0;const viv={};for(const [d,q] of duda?[[null,pd],[duda,1-pd]]:[[null,1]]){const o=turno(C,T,[...j,...r],d);s+=q*o.v;s2+=q*o.v*o.v;for(const x in o.viv)viv[x]=(viv[x]||0)+q*o.viv[x]}return [s,s2,viv]})});
+  const pesa=(o,q,riesgo=PESO.riesgo)=>{let s=0,s2=0;o.vs.forEach((v,i)=>{s+=q[i]*v[0];s2+=q[i]*v[1]});const d=Math.sqrt(Math.max(0,s2-s*s));for(const [,x] of o.j)if(x.q==='c')s-=PESO.cambio;return s-riesgo*d};
+  const nota=(j,Rs)=>{const o=mira(j,Rs);o.v=pesa(o,Rs.map(r=>r[1]));return o};
   // Primero todas contra lo más probable; las doce mejores, contra todo
-  const R0=R.slice(0,4),s0=R0.reduce((s,x)=>s+x[1],0),todas=J.map(j=>nota(j,R0.map(([r,p])=>[r,p/s0]))).sort((a,b)=>b.v-a.v),fin=todas.slice(0,12).map((o,i)=>i>3&&Date.now()-T0>tope?null:nota(o.j,R)).filter(Boolean).sort((a,b)=>b.v-a.v);
+  const R0=R.slice(0,4),s0=R0.reduce((s,x)=>s+x[1],0),todas=J.map(j=>nota(j,R0.map(([r,p])=>[r,p/s0]))).sort((a,b)=>b.v-a.v),fin=todas.slice(0,12).map((o,i)=>i>3&&Date.now()-T0>tope?null:nota(o.j,R)).filter(Boolean);
+  // El rival también piensa: sabe con qué suelo contestar y se inclina por lo que más me duele. Se mezcla lo que suele hacer la gente con lo que le conviene
+  const suele=R.map(r=>r[1]);let q=suele;
+  if(fin.length)for(let v=0;v<3;v++){const w=fin.map(o=>pesa(o,q)),m=Math.max(...w),e=w.map(x=>Math.exp((x-m)/.12)),S=suma(e),duele=suele.map((_,i)=>suma(fin.map((o,j)=>e[j]/S*o.vs[i][0]))),lo=Math.min(...duele),z=suele.map((p,i)=>p*Math.exp((lo-duele[i])/PESO.listo)),Z=suma(z);q=suele.map((p,i)=>(1-PESO.astuto)*p+PESO.astuto*z[i]/Z)}
+  for(const o of fin){o.v=pesa(o,q);o.viv={};o.vs.forEach((v,i)=>{for(const x in v[2])o.viv[x]=(o.viv[x]||0)+q[i]*v[2][x]})}fin.sort((a,b)=>b.v-a.v);
   // Que no cambie de idea por un 1 % de vida leído distinto
   // El mejor cambio por cada uno de la reserva, para cuando se abre la lista de Pokémon
   const cambios=C.reserva.flatMap(r=>{const o=todas.find(o=>o.j.some(([,x])=>x.q==='c'&&x.r===r));return o?[{r,u:o.j.find(([,x])=>x.r===r&&x.q==='c')[0],v:o.v}]:[]}).sort((a,b)=>b.v-a.v);

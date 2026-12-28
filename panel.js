@@ -164,14 +164,18 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
  function empieza(x){E={...vacio(),...x};memo={};espera=ayuda=ultimo=parcial=evM=ultEv=ultPone=veta=ultR=null;deja=[null,null];aplicado.clear();dichos.clear();anterior=''}
  // Set del rival: el más usado que encaje con lo que ya ha enseñado y, en cuanto hay golpes, el que los explica
  const puntua=r=>frecuentes4(r.s).map(o=>[r.vistos.filter(k=>o.m?.includes(k)).length*2+(r.i&&o.i===r.i?3:0)+(r.a&&o.a===r.a?1:0)-(r.sin?.includes(o.i)?9:0),o]).sort((a,b)=>b[0]-a[0]);
+ // La habilidad que llevan casi todos en los torneos manda sobre la del set guardado: en algunos sets viene puesta la primera de la lista
+ const habDe=(s,a)=>{const u=USO?.p?.[s]?.a?.[0];return u?.[1]>=70&&P[s].a.includes(u[0])?u[0]:a};
+ // De un Pokémon sin sets publicados: lo que más lleva en los torneos
+ const deUso=s=>{const u=USO?.p?.[s],x=elegido4(s);return u?{...x,i:u.i[0]?.[0]||x.i,a:P[s].a.includes(u.a?.[0]?.[0])?u.a[0][0]:x.a,m:u.m.slice(0,4).map(k=>k[0])}:x};
  function setRival(r){
-  const o=puntua(r)[0]?.[1];let x=limpio(o?aSet(r.s,o):elegido4(r.s));
+  const o=puntua(r)[0]?.[1];let x=limpio(o?aSet(r.s,o):deUso(r.s));
   if(r.obs?.length){
    const k=JSON.stringify([r.s,r.vistos,r.i,r.a,r.mega,r.obs.map(o=>o.id),equipos.length,r.sin]);
    if(r.ajk!==k){r.ajk=k;r.aj=ajusta(r)}
    if(r.aj)x=limpio({s:r.s,...r.aj})
   }
-  if(r.sin?.includes(x.i))x.i='';if(r.i!==undefined)x.i=r.i;if(r.gasta)x.i='';if(r.a)x.a=r.a;
+  if(r.sin?.includes(x.i))x.i='';if(r.i!==undefined)x.i=r.i;if(r.gasta)x.i='';if(r.a)x.a=r.a;else x.a=habDe(r.s,x.a);
   x.m=[...r.vistos,...x.m.filter(k=>k&&!r.vistos.includes(k))].slice(0,4);return x
  }
  // Busca, entre los sets usados y sus cambios de objeto, naturaleza y puntos, el que mejor explica el daño visto.
@@ -277,7 +281,8 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
  const formas=s=>TODAS.filter(x=>base(x)===base(s));
  // Qué Pokémon es el de una placa: por el mote o el nombre y, si no, por el dibujo
  // Une lo que se lee (nombre o mote), el dibujo de la placa y el equipo que ya se conoce. Un Pokémon ya visto no se cambia por una sola lectura dudosa
- function quien(n,k,foto,L){
+ function quien(n,k,foto,L){const i=quien1(n,k,foto,L);return n&&E.ilu&&i===E.ilu.i&&E.act[1][k]===E.ilu.z?E.ilu.z:i}
+ function quien1(n,k,foto,L){
   const lista=n?E.riv:E.yo,ya=lista.map((r,i)=>[r,i]).filter(([r])=>r?.s),q=PL[n][k];
   const l=L.find(l=>vale(l,q.n-8,q.n+60,YN[n]-6,YN[n]+8)),t=l&&norma(l.t),z=t?posibles(t):{ids:[],err:99};
   const firme=r=>r.fijo||r.campo||r.votos>2||r.vistos?.length,dos=e=>{const d=(E.dud??={})[n+'.'+k];if(d?.e===e&&cuadro-d.c<8)return true;E.dud[n+'.'+k]={e,c:cuadro};return false};
@@ -381,7 +386,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
  }
  const deshaceVeto=()=>{if(veta?.t===(E.turno||0))for(const j of veta.js)quitaVeto(veta.n,j,veta.c);veta=null};
  // Quién sale en una frase cualquiera, solo entre los que están en el campo
- const nombrado=(t,n)=>{const z=norma(t),l=[0,1].flatMap(m=>vivos(m).filter(i=>[...nombres(de(m)[i].s),de(m)[i].mote].some(x=>x?.length>2&&z.includes(x))).map(i=>[m,i])),q=l.filter(([m])=>m===n);return q.length===1?q[0]:l.length===1?l[0]:null};
+ const nombrado=(t,n)=>{const z=norma(t),l=[0,1].flatMap(m=>vivos(m).filter(i=>[...nombres(de(m)[i].s),de(m)[i].mote,...(m&&E.ilu?.z===i?nombres(E.riv[E.ilu.i].s):[])].some(x=>x?.length>2&&z.includes(x))).map(i=>[m,i])),q=l.filter(([m])=>m===n);return q.length===1?q[0]:l.length===1?l[0]:null};
  const DICE_VETO=[['taunt',/\bmofa|provoca/i],['encore',/\botra\s+vez\b/i],['disable',/\banula(?:d|ci)/i],['torment',/\btormento\b/i]];
  function mensajeVeto(t,n){
   // «Farigiraf no puede usar Refuerzo por la mofa»: queda confirmado, y ese turno ya lo ha gastado
@@ -464,9 +469,9 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
   if(riv.obs.length>8)riv.obs.shift()
  }
  function asienta(nd,j,firme){
-  const r=de(nd)[j],c=r.cand,d=r.base-c.ps;anota(nd,j,r.base,c.ps,c.tras);r.cand=null;r.base=c.ps;r.tras=r.tras.filter(a=>!c.tras.some(b=>b.id===a.id));
+  const r=de(nd)[j],c=r.cand,d=r.base-c.ps;anota(nd,j,r.base,c.ps,c.tras);r.cand=null;r.base=c.ps;r.dado=evento;r.tras=r.tras.filter(a=>!c.tras.some(b=>b.id===a.id));if(c.tras.length===1&&d>=1)alGolpe(nd,j,c.tras[0],c.ps+d,c.ps);
   if(c.tras.some(a=>ROMPE.test(a.k))&&E.pan?.[nd]){E.pan[nd]={};if(espera?.rompe)espera=null}   // Demolición: las pantallas caen en cuanto baja la vida
-  if(c.tras.length===1&&!delata(nd,j,c.tras[0],d))apunta(nd,j,c.tras[0],d,firme)
+  if(c.tras.length===1&&!delata(nd,j,c.tras[0],d)){apunta(nd,j,c.tras[0],d,firme);if(firme)pistaDano(nd,j,c.tras[0],d,c.ps)}
  }
  const desgaste=r=>E.campo.w?.v==='Sand'||E.campo.t?.v==='Grassy'||/brn|psn|tox/.test(r.st||'')||/leftovers|blacksludge/.test(r.i||'');
  // Cada vida leída. «menu»: se está eligiendo ataque, así que ya no se mueve ninguna barra
@@ -482,8 +487,10 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
   if(menu&&desgaste(r)){if(r.cand)asienta(n,j,false);else anota(n,j,r.base,ps,r.tras);olvida(r);r.base=ps;return}
   r.cand={ps,ms:ahora(),tras:[...r.tras]};if(menu)asienta(n,j,true)
  }
+ // Mientras Zoroark sigue disfrazado, el juego lo llama con el nombre del otro
+ const disfrazado=()=>E.ilu&&E.act[1].includes(E.ilu.z)&&!E.act[1].includes(E.ilu.i);
  const buscaEn=(n,txt)=>{
-  const lista=n?E.riv:E.yo,ops=lista.flatMap((r,i)=>r?.s?[[i,...nombres(r.s),...(r.mote?[r.mote]:[])]]:[]);
+  const lista=n?E.riv:E.yo,ops=lista.flatMap((r,i)=>r?.s?[[n&&i===E.ilu?.i&&disfrazado()?E.ilu.z:i,...nombres(r.s),...(r.mote?[r.mote]:[])]]:[]);
   return unico(txt,ops.filter(([i])=>E.act[n].includes(i)),.5)??unico(txt,ops,.6)
  };
  // El lector parte a veces una frase en trozos: se juntan por renglones y de izquierda a derecha. El reloj no es parte de la frase
@@ -521,7 +528,8 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
   for(const i of E.alto?.[1]||[]){const r=E.riv[i],w=WQ(1,i);if(!r?.s||r.ko||r.ps<=0||!E.act[1].includes(i)||E.hizo?.includes(w)||/slp|frz|par/.test(r.st||'')||r.s.startsWith('Tatsugiri')||E.reg?.ev.some(e=>e.t===t&&e.w===w&&/[re]/.test(e.q)))continue;r.ppD=1}
  }
  function usa(n,i,k){
-  if(repe([n,i,k].join()))return;const r=de(n)[i],w=WQ(n,i),llamado=E.llama?.w===w&&E.llama.t===(E.turno||0);   // el que sale de Copión o Sonámbulo no es uno de los suyos
+  if(repe([n,i,k].join()))return;let r=de(n)[i],w=WQ(n,i);const llamado=E.llama?.w===w&&E.llama.t===(E.turno||0);
+  if(n&&!llamado&&k!=='struggle'&&!sabe(r.s,k)){const z=pistaAtaque(i,k);if(z!==null){i=z;r=E.riv[z];w=WQ(1,z);repe([1,z,k].join())}}   // el que sale de Copión o Sonámbulo no es uno de los suyos
   if(!llamado)aprende(r,k);
   // Usa algo que se daba por prohibido: no lo estaba
   if(!llamado&&r.fx?.veto&&vetado(n,i,k)){const v=r.fx.veto;if(D.moves[k].c==='-')delete v.mofa;if(v.otra&&v.otra.k!==k)delete v.otra;if(v.anula?.k===k)delete v.anula;if(SONIDO.has(k))delete v.sonido;delete v.tormento}
@@ -568,12 +576,124 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
  // ---------- Subidas y bajadas de estadísticas: [–, Ataque, Defensa, At. Esp., Def. Esp., Velocidad]
  // Un movimiento nuevo separa dos mensajes iguales. Sin él, el mismo mensaje en varias fotos cuenta una vez
  let evento=0,cuadroBo=-9,espera=null;const aplicado=new Map();
- function sube(n,i,q,x){
+ // ---------- Habilidades que responden solas. ALZA: si un rival le baja algo, sube 2 niveles esa característica (Competitivo, el Ataque; Tenacidad, el At. Esp.).
+ // SALTA: lo que cambia cuando se activa, [característica, niveles]. Su mensaje se escapa a veces y el panel se quedaba con lo contrario de lo que pasa en el juego:
+ // se apunta como pendiente, se tacha lo que se lea y, al llegar el siguiente movimiento o el menú, se suma lo que falte
+ const ALZA={defiant:1,competitive:3},SALTA={justified:[[1,1]],rattled:[[5,1]],stamina:[[2,1]],weakarmor:[[2,-1],[5,2]],watercompaction:[[2,2]],thermalexchange:[[1,1]],angerpoint:[[1,12]],berserk:[[3,1]],moxie:[[1,1]],sapsipper:[[1,1]],lightningrod:[[3,1]],stormdrain:[[3,1]],motordrive:[[5,1]],speedboost:[[5,1]],steadfast:[[5,1]],guarddog:[[1,1]],eelevate:0};
+ // Impulso Anguila sube la mejor característica
+ const salta=(n,i,h)=>{if(h!=='eelevate')return SALTA[h];const x=suSet(n,i),f=forma(x,!!de(n)[i].mega);return [[[1,2,3,4,5].sort((a,b)=>stat(f,x,b)-stat(f,x,a))[0],1]]};
+ // Seguro, o casi: 8 de cada 10 llevan esa habilidad
+ const casiSegura=(n,i)=>{const [h,si]=habilidad(n,i);const s=de(n)[i].s;return si||Math.max(...[S[s]?.u?.a,USO?.p?.[s]?.a].map(l=>l?.find(a=>a[0]===h)?.[1]||0))>=80?h:''};
+ function responde(n,i,h,l,si,por){
+  if(!l)return;const R=E.resp??=[];let y=R.find(r=>r.n===n&&r.i===i&&r.h===h);
+  if(!y){y={n,i,h,l:l.map(z=>[...z]),si:!!si,por:[],leidos:[]};R.push(y);for(const [q,x] of y.l){const a=aplicado.get([n,i,q,Math.sign(x)].join());if(a?.evento===evento&&cuadro-a.cuadro<9)tacha(y,q,Math.sign(x))}}
+  if(si)y.si=true;if(por!=null&&!y.por.includes(por)){y.por.push(por);if(ALZA[h])y.l[0][1]=2*y.por.length}   // dos bajadas de una vez suben dos veces
+ }
+ function tacha(y,q,v){const k=q*v;if(!y.leidos.includes(k))y.leidos.push(k);if(ALZA[y.h]&&!y.dicho){y.dicho=1;avisa({k:'alza',n:y.n,i:y.i,h:y.h,q,si:1})}}
+ function cierraResp(){
+  const R=E.resp;E.resp=null;for(const y of R||[]){const r=de(y.n)[y.i];if(!r||!(r.ps>0)||!E.act[y.n].includes(y.i))continue;
+   for(const [q,x] of y.l)if(!y.leidos.includes(q*Math.sign(x))){sube(y.n,y.i,q,x,y.h==='gooey'?'r':'s');if(ALZA[y.h]&&!y.dicho){y.dicho=1;avisa({k:'alza',n:y.n,i:y.i,h:y.h,q,si:y.si})}}}
+ }
+ // ¿Se lo ha bajado él mismo, con su propio movimiento? Entonces Competitivo no salta
+ const propia=(n,i,q)=>espera?.n===n&&espera.i===i&&espera.v?.[q]<0||ultEv?.w===WQ(n,i)&&ultEv.t===(E.turno||0)&&((SUYO[ultEv.k]||TRAS[ultEv.k])?.[q-1]||0)<0;
+ // Una bajada que no se ha leído pero ha tenido que pasar. de1: quién la causa, por si se la devuelve Coraza Reflejo
+ function bajale(n,j,q,x,de1){
+  const [h]=habilidad(n,j);if(h==='contrary')return void sube(n,j,q,x,'s');if(h==='mirrorarmor'){if(de1&&de(de1[0])[de1[1]]?.ps>0)sube(de1[0],de1[1],q,-x,'r');return}
+  sube(n,j,q,-x,'r')
+ }
+ // Lo que le hace Intimidación a cada uno. Lo usan los cálculos de «y si megaevoluciona» y «y si entra este»
+ const porInti=(n,j)=>{const [h]=habilidad(n,j);if(suSet(n,j).i==='clearamulet'||FIRMES.includes(h)&&h!=='contrary')return [];if(h==='guarddog'||h==='contrary'||h==='defiant')return [[1,1]];if(h==='competitive')return [[1,-1],[3,2]];if(h==='rattled')return [[1,-1],[5,1]];return VALIENTES.includes(h)?[]:[[1,-1]]};
+ const conInti=(b,l)=>{const z=[...(b||[0,0,0,0,0,0])];for(const [q,x] of l)z[q]=Math.max(-6,Math.min(6,z[q]+x));return z};
+ // Al recibir un golpe: Firmeza, Justiciero, Armadura Frágil… Solo si se sabe, o casi, qué habilidad lleva
+ const contacto=k=>{try{return !!smogon.gen.moves.get(k)?.flags?.contact}catch{return false}};
+ function alGolpe(nd,j,a,antes,ahora){
+  const r=de(nd)[j];if(!(ahora>0)||!r?.s)return;const h=casiSegura(nd,j),t=tipoMov(a.k);
+  if(h==='stamina'||h==='justified'&&t==='Dark'||h==='rattled'&&/^(Dark|Ghost|Bug)$/.test(t)||h==='weakarmor'&&D.moves[a.k].c==='P'||h==='watercompaction'&&t==='Water'||h==='thermalexchange'&&t==='Fire'||h==='angerpoint'&&a.A?.cr||h==='berserk'&&antes>50&&ahora<=50)responde(nd,j,h,salta(nd,j,h),0);
+  if(h==='gooey'&&contacto(a.k)&&de(a.n)[a.i]?.ps>0)responde(a.n,a.i,'gooey',[[5,-1]],0)
+ }
+ // ---------- Avisos cortos: lo que acaba de pasar y cambia las cuentas. Duran hasta que se vuelve a elegir
+ function avisa(a){const L=E.avis??=[],i=L.findIndex(b=>b.k===a.k&&b.n===a.n&&b.i===a.i);if(i>=0)L.splice(i,1);L.push({t:E.turno||0,...a});if(L.length>4)L.shift()}
+ // por: «r», se lo baja un rival; «p», él mismo; «s», una respuesta automática. Sin nada, es un mensaje del juego
+ // ---------- Ilusión. Un rival con esta habilidad sale disfrazado del último de su equipo. Si algo no cuadra con el que parece y sí con él, es él:
+ // con una pista segura (un ataque que el otro no puede tener, un tipo que le afecta al revés, el disfraz roto) se le trata como quien es; con una dudosa, solo se avisa.
+ // antes: cómo estaba cada rival al salir, para devolvérselo al de verdad. E.ilu: {z, i}, quién es y a quién se parece mientras sigue disfrazado
+ const ILUSOS=D.mons.filter(m=>!m.of&&!m.bo&&m.a.includes('illusion')).map(m=>m.n),COPIA_R=['ps','vistos','i','a','st','obs','pp','ppD','gasta','campo','vel','sin','ko','salio','raros','luz'];
+ const fotoR=r=>({...JSON.parse(JSON.stringify(Object.fromEntries(COPIA_R.map(k=>[k,r[k]])))),ev:E.reg?.ev.length||0,tu:E.reg?.tu.length||0,turno:E.turno||0});
+ const iluso=()=>{const l=E.riv.map((r,i)=>i).filter(i=>ILUSOS.includes(E.riv[i]?.s));return l.length===1?l[0]:null};
+ // Quién puede estar detrás de ese rival. Nadie, si ya se le ha visto en el campo, si ha caído, si han salido otros cuatro o si ha hecho algo que él no puede hacer
+ function trasDe(i){
+  const z=iluso(),r=E.riv[i],q=E.riv[z];if(z===null||z===i||!r?.s||r.s==='Ditto'||r.mega||q.ko||q.campo&&!(q.ps>0)||E.act[1].includes(z))return null;
+  if(!q.campo&&E.riv.filter(x=>x?.s&&x.campo).length>3)return null;const ya=r.antes?.vistos||[];return r.vistos.every(k=>ya.includes(k)||sabe(q.s,k))?z:null
+ }
+ // Lo que dice el panel. seg: seguro. Si el motivo es el mismo, no se repite
+ function sospecha1(i,por,id){
+  const r=E.riv[i],z=trasDe(i);if(z===null)return false;const L=r.sos??=[];if(!L.some(x=>x.id===id))L.push({id,por});
+  if(L.length>1){descubre(i,z,por);return true}avisa({k:'ilu',n:1,i,z,por,si:0});return false
+ }
+ // Desde que salió, todo lo que ha hecho y recibido es de Zoroark. Se le pasa a él, el otro vuelve a como estaba y el registro de la partida queda bien
+ function descubre(i,z,por){
+  const R=E.riv,x=R[i],y=R[z],a=x.antes||fotoR(nuevo(x.s,{campo:false})),k=E.act[1].indexOf(i),W=WQ(1,i),V=WQ(1,z),cam=w=>w===W?V:w,mas=(l,p)=>(l||[]).filter(o=>!(p||[]).some(q=>JSON.stringify(q)===JSON.stringify(o)));
+  const pp={...y.pp};for(const m in x.pp||{}){const v=x.pp[m]-(a.pp?.[m]||0);if(v>0)pp[m]=(pp[m]||0)+v}
+  const Z={...x,s:y.s,mote:undefined,votos:9,fijo:y.fijo,vistos:[...new Set([...y.vistos,...x.vistos.filter(m=>!a.vistos.includes(m))])].slice(0,4),a:'illusion',i:x.i!==a.i?x.i:y.i,gasta:x.gasta&&!a.gasta||y.gasta,obs:[...(y.obs||[]),...mas(x.obs,a.obs)].slice(-8),vel:[...(y.vel||[]),...mas(x.vel,a.vel)].slice(-8),
+   sin:y.sin,pp,mega:false,campo:true,ajk:undefined,aj:undefined,sos:null,antes:{...fotoR(y),ev:a.ev,tu:a.tu}};
+  const {ev,tu,turno,...antes}=a;R[z]=Z;R[i]={s:x.s,mote:x.mote,votos:x.votos,fijo:x.fijo,traido:1,...antes,vistos:[...a.vistos],bo:null,fx:null,en:0,base:null,tras:[],cand:null,ajk:undefined};
+  for(const l of [E.act[1],E.alto?.[1],E.prev?.act[1]])if(l)l.forEach((v,q)=>{if(v===i)l[q]=z});
+  if(E.hizo)E.hizo=E.hizo.map(cam);if(E.prev?.hizo)E.prev.hizo=E.prev.hizo.map(cam);if(E.llama)E.llama.w=cam(E.llama.w);if(E.ord)E.ord.no=1;
+  if(ultimo?.n===1&&ultimo.i===i)ultimo.i=z;else if(ultimo?.n===0)ultimo.js=ultimo.js.map(j=>j===i?z:j);
+  if(espera?.n===1&&espera.i===i){espera.i=z;espera.s=y.s}else if(espera?.n===0)espera.js?.forEach(j=>{if(j[0]===i)j[0]=z});
+  for(const r of E.yo)for(const t of [...(r?.tras||[]),...(r?.cand?.tras||[])])if(t.n===1&&t.i===i)t.i=z;for(const r of E.resp||[])if(r.n===1&&r.i===i)r.i=z;
+  for(const q of [...(E.pan||[]).flatMap(p=>Object.values(p)),...Object.values(E.campo)])if(q?.n===1&&q.i===i&&q.t>=turno){q.i=z;q.s=y.s}
+  for(const [c,v] of [...aplicado])if(c.startsWith('1,'+i+','))aplicado.set(c.replace('1,'+i+',','1,'+z+','),v);
+  for(const e of E.reg?.ev.slice(ev)||[]){if(e.w!=null)e.w=cam(e.w);if(e.p!=null)e.p=cam(e.p);for(const l of [e.d,e.x])if(Array.isArray(l))l.forEach(d=>{d[0]=cam(d[0])});if(Array.isArray(e.c))e.c=e.c.map(cam)}
+  for(const t of E.reg?.tu.slice(tu)||[]){t.a[1]=t.a[1].map(v=>v===i?z:v);t.ps[1][z]=t.ps[1][i];t.ps[1][i]=Math.round(a.ps);for(const o of [t.bo,t.st])if(o&&W in o){o[V]=o[W];delete o[W]}}
+  if(k>=0)E.ilu={z,i};log('a',{w:V,a:'illusion'});E.avis=(E.avis||[]).filter(v=>v.k!=='ilu');avisa({k:'ilu',n:1,i,z,por,si:1});memo={};ultJ=ultR=null
+ }
+ // Un ataque que ese Pokémon no puede aprender. Si en su equipo no hay ninguno con Ilusión, o es una mala lectura o falta por ver a alguien del equipo
+ function pistaAtaque(i,k){
+  const r=E.riv[i],z=trasDe(i);if(r.s==='Ditto'||habilidad(1,i)[0]==='dancer')return null;if(z!==null&&sabe(E.riv[z].s,k)){descubre(i,z,{q:'mov',m:k});return z}
+  if(z===null&&iluso()===null&&E.riv.filter(x=>x?.s).length<6&&ILUSOS.some(s=>sabe(s,k)))avisa({k:'ilu',n:1,i,z:null,por:{q:'mov',m:k},si:0});return null
+ }
+ // Lo que dice el juego del golpe: «supereficaz», «no es muy eficaz» o «no le afecta». Se compara con los tipos del que parece y con los de Zoroark
+ const efi=(t,s)=>{const f=smogon.gen.types.get(t.toLowerCase())?.effectiveness;return P[s].t.reduce((a,q)=>a*(f?.[q]??1),1)};
+ function pistaTipo(i,k,dice){
+  const r=E.riv[i],z=trasDe(i),m=D.moves[k],u=ultEv&&ultEv.w<10?ultEv.w:null;if(z===null||!m||r.fx?.tipo||u===null||E.grav!=null||/^(freezedry|flyingpress|thousandarrows|struggle|terablast)$/.test(k))return;
+  const q=E.riv[z],[ha]=habilidad(0,u),por={q:'tipo',m:k,dice};
+  if(m.c==='-'){if(dice==='nada'&&ha==='prankster'&&!P[r.s].t.includes('Dark')&&P[q.s].t.includes('Dark'))descubre(i,z,por);return}
+  if(/^(scrappy|mindseye|pixilate|aerilate|refrigerate|galvanize|dragonize|normalize|liquidvoice|protean|libero)$/.test(ha))return;
+  const t=tipoMov(k),a=efi(t,r.s),b=efi(t,q.s),va=e=>dice==='nada'?e===0:dice==='super'?e>1:e<1&&e>0;
+  // Que no le afecte también puede ser por una habilidad suya (Levitación, Absorbe Agua…) o por el Globo Helio
+  const PARA={levitate:'Ground',eartheater:'Ground',flashfire:'Fire',stormdrain:'Water',waterabsorb:'Water',dryskin:'Water',voltabsorb:'Electric',lightningrod:'Electric',motordrive:'Electric',sapsipper:'Grass'};
+  if(va(a)||!va(b))return;if(dice==='nada'&&(P[r.s].a.some(h=>PARA[h]===t||h==='soundproof'&&SONIDO.has(k)||h==='bulletproof')||t==='Ground'&&suSet(1,i).i==='airballoon'))return void sospecha1(i,por,'t'+k);
+  descubre(i,z,por)
+ }
+ // El daño: entre qué dos cifras puede quedar ese golpe con cualquier reparto de puntos, naturaleza, habilidad y objeto. Si se sale y a Zoroark le cuadra, es una pista; con dos golpes distintos, es seguro
+ function margen(s,o,y){
+  const q=o.q,e=q?contra(o.k):ataca(o.k),alta={1:'Adamant',2:'Bold',3:'Modest',4:'Calm'}[e],baja={1:'Modest',2:'Lonely',3:'Adamant',4:'Naive'}[e],f={w:o.w,t:o.t,gr:o.gr,fa:o.fa,sg:o.sg,A:o.A,B:o.B};let lo=1e9,hi=0;
+  for(const a of P[s].a)for(const [n,v,is] of [[alta,32,q?['assaultvest','']:['choiceband','choicespecs','lifeorb']],[baja,0,['']]])for(const i of is){const p=[q?v:0,0,0,0,0,0];p[e]=v;const x=limpio({s,i,a,n,m:[],p}),g=q?golpe(y,x,o.k,f):golpe(x,y,o.k,f);if(!g||g.na)return null;lo=Math.min(lo,g.lo);hi=Math.max(hi,g.hi)}
+  if(q&&(efi(tipoMov(o.k),s)>1||tipoMov(o.k)==='Normal'))lo/=2;return [lo*.88-1.5,hi*1.12+1.5]   // una baya puede partirlo por la mitad
+ }
+ // queda: con 1 PS (Banda Aguante) el golpe quitaba más de lo que se ve
+ function pistaDano(nd,j,a,d,queda){
+  const i=nd?j:a.i,z=trasDe(i);if(z===null||a.no||d<4)return;const y=suSet(0,nd?a.i:j),o={...a,q:nd};let A,B;try{A=margen(E.riv[i].s,o,y);B=margen(E.riv[z].s,o,y)}catch(e){console.error(e);return}
+  if(!A||!B||d>=A[0]&&d<=A[1]||d<B[0]&&queda>1.5||d>B[1]||d<A[0]&&queda<=1.5)return;const por={q:'dano',m:a.k,d:Math.round(d)};if(nd&&A[1]<=2)return void descubre(i,z,por);sospecha1(i,por,'d'+a.id)
+ }
+ // Cae uno disfrazado y después vuelve a salir el de verdad: el que cayó era Zoroark
+ function resucita(i,ps){
+  const r=E.riv[i],z=iluso(),q=E.riv[z];if(!r.ko||!(ps>0)||z===null||z===i||q.ko||q.campo&&!(q.ps>0)||!r.previo||E.act[1].includes(z))return;
+  r.antes=r.previo;descubre(i,z,{q:'cae'});Object.assign(E.riv[z],{ps:0,ko:true,en:0});E.ilu=null
+ }
+ function sube(n,i,q,x,por){
   const r=de(n)[i],v=Math.sign(x),c=[n,i,q,v].join(),a=aplicado.get(c),igual=a&&a.evento===evento&&cuadro-a.cuadro<4,ya=igual?a.x:0,d=Math.max(0,Math.abs(x)-ya);
   if(v>0&&r.cmd===1){const t=tatsu(n);if(t)t.a='commander';return}   // son los mensajes de Comandar, que ya está sumado: queda confirmado
   if(v>0&&r.fx?.hb===1&&(q===3||q===1))r.fx.hb=2;
   if(v>0)(r.pre??={})[q]=1;aplicado.set(c,{evento,cuadro,x:ya+d});if(!d)return;   // «ha aumentado» y, en la foto siguiente, «ha aumentado mucho»: solo se suma lo que falta
-  r.bo??=[0,0,0,0,0,0];r.bo[q]=Math.max(-6,Math.min(6,r.bo[q]+v*d));log('b',{w:WQ(n,i),s:q,x:v*d})
+  r.bo??=[0,0,0,0,0,0];r.bo[q]=Math.max(-6,Math.min(6,r.bo[q]+v*d));log('b',{w:WQ(n,i),s:q,x:v*d});
+  if(!por){
+   const y=E.resp?.find(y=>y.n===n&&y.i===i&&y.l.some(([z,w])=>z===q&&Math.sign(w)===v)&&!y.leidos.includes(q*v));if(y){if(ALZA[y.h]&&n)r.a??=y.h;tacha(y,q,v)}
+   // «Ha aumentado mucho» justo después de bajarle algo: aunque no se viera el cartel, eso es Competitivo o Tenacidad
+   else if(v>0&&Math.abs(x)===2&&r.baj===evento){const h=P[r.s].a.find(h=>ALZA[h]===q);if(h){if(n)r.a??=h;avisa({k:'alza',n,i,h,q,si:1})}}
+  }
+  if(v<0&&(por==='r'||!por&&!propia(n,i,q))){r.baj=evento;const [h,si]=habilidad(n,i);if(ALZA[h])responde(n,i,h,[[ALZA[h],2]],si,q)}
  }
  // Comandar: Tatsugiri se mete en la boca de Dondozo y le sube 2 niveles todo, una vez por salida. No hace falta leer los cinco mensajes: basta con verlos juntos.
  // cmd: 1 mientras pueden llegar sus mensajes, 2 después. pre: lo que ya se había leído antes de verlos juntos
@@ -595,15 +715,17 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
  // Intimidación: si al llegar el siguiente movimiento o el menú no se ha leído a quién le bajó el Ataque, se aplica a los que no pueden evitarlo
  const VALIENTES=['innerfocus','owntempo','oblivious','scrappy','guarddog','hypercutter'];
  function intimida(n){
-  cierraInti();const bl=vivos(1-n).filter(j=>aplicado.get([1-n,j,1,-1].join())?.cuadro===cuadro);
+  cierraInti();cierraResp();const bl=vivos(1-n).filter(j=>aplicado.get([1-n,j,1,-1].join())?.cuadro===cuadro);
   E.inti={n,bl,js:E.turno?vivos(1-n):null}
  }
  function cierraInti(){
   const e=E.inti;E.inti=null;if(!e)return;const m=1-e.n;
   for(const j of vivos(m)){const r=de(m)[j];if(e.js&&!e.js.includes(j)||e.bl.includes(j))continue;
    const x=suSet(m,j),as=r.mega?D.mons.filter(g=>g.of===r.s&&g.st&&g.st===(r.i||x.i)).flatMap(g=>g.a):r.a||!m&&!x.du.includes('a')?[r.a||x.a]:P[r.s].a;
+   const h=casiSegura(m,j),y=vivos(e.n).find(k=>habilidad(e.n,k)[0]==='intimidate');
+   if(h==='contrary'||h==='mirrorarmor'){bajale(m,j,1,1,y!=null?[e.n,y]:null);continue}if(h==='guarddog'){responde(m,j,h,SALTA[h],0);continue}if(h==='rattled')responde(m,j,h,SALTA[h],0);
    if(as.some(a=>FIRMES.includes(a)||VALIENTES.includes(a))||x.i==='clearamulet'||r.s.startsWith('Tatsugiri')&&vivos(m).some(i=>de(m)[i].cmd))continue;
-   sube(m,j,1,-1)}
+   sube(m,j,1,-1,'r')}
  }
  // Lo que cambia siempre quien usa el movimiento, por si el mensaje no se llega a leer.
  // SUYO: movimientos de estado. TRAS: solo si el golpe acierta
@@ -759,14 +881,15 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
   espera={n,i,s:r.s,v:[0,...t.map(v=>v*x)],leidos:[],signo:0,seguro:!!SUYO[k],js:vivos(1-n).map(j=>[j,de(1-n)[j].ps])}
  }
  // Al llegar el siguiente movimiento o el menú: lo que no se ha leído y ha tenido que pasar, se aplica
- function cierra(){
+ function cierra(){cierra1();cierraResp()}
+ function cierra1(){
   cierraInti();subeAlEntrar();for(const r of [...E.yo,...E.riv])if(r){delete r.pre;if(r.cmd)r.cmd=2}
   const e=espera;espera=null;if(!e)return;if(e.rompe){if(e.js.some(([j,ps])=>de(1-e.n)[j]?.ps<ps-1))E.pan[1-e.n]={};return}
-  if(e.baja){for(const [j,ps] of e.js){const d=de(1-e.n)[j];if(d?.ps>0&&d.ps<ps-1&&!e.bl.includes(j)&&E.act[1-e.n].includes(j)&&!(d.a?[d.a]:P[d.s].a).some(a=>FIRMES.includes(a)||e.baja[0]===1&&a==='hypercutter'||e.baja[0]===2&&a==='bigpecks')&&!(suSet(1-e.n,j).i==='clearamulet'))sube(1-e.n,j,e.baja[0],-e.baja[1])}return}
+  if(e.baja){for(const [j,ps] of e.js){const d=de(1-e.n)[j];if(d?.ps>0&&d.ps<ps-1&&!e.bl.includes(j)&&E.act[1-e.n].includes(j)&&/^(contrary|mirrorarmor)$/.test(casiSegura(1-e.n,j))){bajale(1-e.n,j,...e.baja,[e.n,e.i]);continue}if(d?.ps>0&&d.ps<ps-1&&!e.bl.includes(j)&&E.act[1-e.n].includes(j)&&!(d.a?[d.a]:P[d.s].a).some(a=>FIRMES.includes(a)||e.baja[0]===1&&a==='hypercutter'||e.baja[0]===2&&a==='bigpecks')&&!(suSet(1-e.n,j).i==='clearamulet'))sube(1-e.n,j,e.baja[0],-e.baja[1],'r')}return}
   if(e.quita){if(E.campo.t===e.quita&&e.js.some(([j,ps])=>de(1-e.n)[j]?.ps<ps-1))delete E.campo.t;return}
   const r=de(e.n)[e.i];if(r?.s!==e.s||!(r.ps>0)||!E.act[e.n].includes(e.i))return;
   if(!e.leidos.length&&!e.seguro&&!e.js.some(([j,ps])=>de(1-e.n)[j]?.ps<ps-1))return;
-  const g=e.signo||((e.n?setRival(r):setMio(r)).a==='contrary'?-1:1);e.v.forEach((x,q)=>{if(x&&!e.leidos.includes(q))sube(e.n,e.i,q,x*g)})
+  const g=e.signo||((e.n?setRival(r):setMio(r)).a==='contrary'?-1:1);e.v.forEach((x,q)=>{if(x&&!e.leidos.includes(q))sube(e.n,e.i,q,x*g,'p')})
  }
  // «El Ataque del Garchomp y el Sylveon rivales ha disminuido». Se compara con las frases posibles, porque el lector se come letras
  const VERBOS=[['disminuido',-1],['bajado',-1],['aumentado',1],['subido',1]].flatMap(([t,v])=>[[t,v],[t+'mucho',v*2],[t+'muchisimo',v*3]]);
@@ -820,7 +943,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
   if(E.raro==null&&L.some(l=>vale(l,290,700,45,95)&&/espacio\s*raro/i.test(l.t)))E.raro=E.fueRaro===E.turno?E.turno-4:E.turno-(E.turno>1&&!E.movido?1:0);   // si se acaba de dar por terminado, es el de antes en su último turno; si no, se puso en el turno anterior
   veCampo(L);if(nuevoT)fotoTurno();vePantallas(L);rotulo(L)
  }
- function sale(n,i,j){const r=de(n)[i];if(!r)return;if(r.st&&r.ps>0&&habilidad(n,i)[0]==='naturalcure')ponSt(n,i,'');if(r.relevo&&j!=null&&de(n)[j])de(n)[j].bo=r.bo;r.relevo=false;r.bo=null;r.fx=null;r.salio=1;r.cmd=0;r.cq=null;delete r.pre;r.pro=null;olvida(r);r.base=r.ps;r.en=0}
+ function sale(n,i,j){const r=de(n)[i];if(!r)return;if(n){if(E.ilu?.z===i)E.ilu=null;r.previo=r.antes;r.antes=null;r.sos=null}if(r.st&&r.ps>0&&habilidad(n,i)[0]==='naturalcure')ponSt(n,i,'');if(r.relevo&&j!=null&&de(n)[j])de(n)[j].bo=r.bo;r.relevo=false;r.bo=null;r.fx=null;r.salio=1;r.cmd=0;r.cq=null;delete r.pre;r.pro=null;olvida(r);r.base=r.ps;r.en=0}
  let deja=[null,null];
  function cambioDe(t){
   let m;const limpia=s=>s.replace(/\s+del\s+comb.*$/i,'').replace(/\W+$/,'').replace(/^\W+/,'');
@@ -830,7 +953,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
   for(const z of limpia(m[1]).split(/\s+y\s+/i)){
    const ops=de(n).flatMap((r,i)=>r?.s&&!E.act[n].includes(i)&&r.ps>0?[[i,...nombres(r.s),...(r.mote?[r.mote]:[])]]:[]),i=mejor(z,ops,.6);if(i===null)continue;
    let k=deja[n];const antes=k!=null?E.act[n][k]:null;if(k==null){k=[0,1].find(k=>E.act[n][k]==null||!(de(n)[E.act[n][k]]?.ps>0));if(k==null)continue}
-   deja[n]=null;if(antes!=null)sale(n,antes,i);const r=de(n)[i];E.act[n][k]=i;r.campo=true;if(r.base==null&&E.ini)r.base=r.ps;
+   deja[n]=null;if(antes!=null)sale(n,antes,i);const r=de(n)[i];if(n&&!r.antes){r.antes=fotoR(r);r.porver=1}E.act[n][k]=i;r.campo=true;if(r.base==null&&E.ini)r.base=r.ps;
    if(antes==null)r.nuevo=evento+'.'+E.turno;if(!(r.en>1)){r.en=2;log('e',{w:WQ(n,i)})}
   }
   return true
@@ -871,6 +994,8 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
    if(i===null&&!n&&(i=buscaEn(1,lim(m[1])))!==null)n=1;
    const ops=de(n),suyos=i!==null?movsDe(ops[i].s):TODOS;let k=mejor(m[2],suyos,i!==null?.72:.8);
    if(i!==null&&!k)k=mejor(m[2],TODOS,.88);
+   // Con un Zoroark en su equipo, un ataque que se lee clavado manda sobre otro que solo se parece y que ese Pokémon sí tiene
+   if(n&&i!==null&&k){const z=trasDe(i),q=z!==null&&mejor(m[2],TODOS,.94);if(q&&q!==k&&!sabe(ops[i].s,q)&&sabe(E.riv[z].s,q)&&parecido(norma(m[2]),norma(D.moves[k].e))<.94)k=q}
    if(i===null&&k){const c=E.act[n].filter(j=>ops[j]?.s&&sabe(ops[j].s,k));if(c.length===1)i=c[0]}
    s=norma(m[2]);const exacto=k&&[norma(D.moves[k].e),norma(D.moves[k].n)].includes(s)&&!suyos.some(([q,e])=>q!==k&&e.startsWith(s));
    if(entero||exacto){parcial=null;if(i!==null&&k)usa(n,i,k)}else if(i!==null)parcial={n,i,txt:m[2]};
@@ -893,15 +1018,18 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
    const e=evDe(ultimo.id),w=i===null?-1:WQ(1-ultimo.n,i);if(e&&!e.c?.includes(w))(e.c??=[]).push(w);
    return true}
   // A quién le ha dado y a quién no
-  if(ultimo&&(m=/(?:e(?:s|fi)\S*)?ca[zs]\S*\s*contra\s+(.+)$/i.exec(t))){const i=buscaEn(1-ultimo.n,lim(m[1].replace(/\W+$/,'')));if(i!==null&&!amplio(ultimo.k))ultimo.js.forEach(j=>{if(j!==i)sinGolpe(de(1-ultimo.n)[j],ultimo.id)});return true}
-  if(ultEv&&ultEv.t===(E.turno||0)&&(m=/^(.*?)\s+(?:ha\s+evitado|se\s+ha\s+proteg)/i.exec(t)||/af.cta\s+al?\s+(.+)$/i.exec(t))){const nd=ultEv.w>9?0:1,i=buscaEn(nd,lim(m[1].replace(/\W+$/,'')));if(i!==null){if(VETO[ultEv.k])deshaceVeto();if(/proteg/i.test(t))seProtege(nd,i,1);if(ultimo)(amplio(ultimo.k)?[i]:[0,1,2,3,4,5]).forEach(j=>de(1-ultimo.n)[j]&&sinGolpe(de(1-ultimo.n)[j],ultimo.id));noDa(i,/af.cta/i.test(t)?'n':/proteg/i.test(t)?'p':'e')}return true}
+  if(ultimo&&(m=/(?:e(?:s|fi)\S*)?ca[zs]\S*\s*contra\s+(.+)$/i.exec(t))){const i=buscaEn(1-ultimo.n,lim(m[1].replace(/\W+$/,'')));if(i!==null&&ultimo.n===0){const s=/s.per/i.test(t)?'super':/\bno\s+es\b|\bpoco\b/i.test(t)?'poco':'';if(s)pistaTipo(i,ultimo.k,s)}if(i!==null&&!amplio(ultimo.k))ultimo.js.forEach(j=>{if(j!==i)sinGolpe(de(1-ultimo.n)[j],ultimo.id)});return true}
+  if(ultEv&&ultEv.t===(E.turno||0)&&(m=/^(.*?)\s+(?:ha\s+evitado|se\s+ha\s+proteg)/i.exec(t)||/af.cta\s+al?\s+(.+)$/i.exec(t))){const nd=ultEv.w>9?0:1,i=buscaEn(nd,lim(m[1].replace(/\W+$/,'')));if(i!==null){if(VETO[ultEv.k])deshaceVeto();if(/proteg/i.test(t))seProtege(nd,i,1);if(ultimo)(amplio(ultimo.k)?[i]:[0,1,2,3,4,5]).forEach(j=>de(1-ultimo.n)[j]&&sinGolpe(de(1-ultimo.n)[j],ultimo.id));noDa(i,/af.cta/i.test(t)?'n':/proteg/i.test(t)?'p':'e');if(nd&&/af.cta/i.test(t))pistaTipo(i,ultEv.k,'nada')}return true}
+  // El disfraz se rompe con un golpe: si solo le pueden haber dado a uno, es ese
+  if(/ilusi[oó]n/i.test(t)){if(!E.ilu){const c=vivos(1).filter(i=>trasDe(i)!==null),d=ultimo?.n===0?c.filter(i=>ultimo.js.includes(i)&&(E.riv[i].cand||E.riv[i].dado===evento)):[],l=c.length>1?d:c;if(l.length===1)descubre(l[0],trasDe(l[0]),{q:'rota'})}return true}
   if(estado(t,n))return true;
   // Vida que se va o vuelve sin golpe: se empieza a medir de nuevo
   if((m=/^(.*?)\s+(?:ha\s+perdido\s+un|ha\s+recuperado|tambi.n\s+se\s+ha\s+hecho|se\s+resiente|est.\s+sufriendo)/i.exec(t))){const i=buscaEn(n,lim(m[1]));if(i!==null)pierde(de(n)[i],n,i);return true}
-  if((m=/^(.*?)\s+(?:se\s+ha\s+amedrent|ha\s+retroced|retroced)/i.exec(t))){const i=buscaEn(n,lim(m[1]));if(i!==null&&!repe('r'+n+i))log('r',{w:WQ(n,i)});return true}
+  if((m=/^(.*?)\s+(?:se\s+ha\s+amedrent|ha\s+retroced|retroced)/i.exec(t))){const i=buscaEn(n,lim(m[1]));if(i!==null&&!repe('r'+n+i)){log('r',{w:WQ(n,i)});if(casiSegura(n,i)==='steadfast')responde(n,i,'steadfast',SALTA.steadfast,0)}return true}
   if((m=/tirado\s+al\s+suelo\s+(?:el|la|los|las)\s+(.+?)\s+del?\s+(.+)$/i.exec(t))){const z=m[2].replace(/\W+$/,''),q=lim(z)||z;let i=buscaEn(n,q);if(i===null&&!n&&(i=buscaEn(1,q))!==null)n=1;const o=mejor(m[1],OBJ,.75);if(i!==null&&o){if(!repe('t'+n+i+o))log('o',{w:WQ(n,i),i:o,f:1});de(n)[i].i=o;de(n)[i].gasta=true}return true}
   if((m=/^(.*?)\s+se\s+ha\s+deb/i.exec(t))){
-   const i=buscaEn(n,lim(m[1]));if(i!==null){const r=de(n)[i],c=r.cand?.viejo?null:r.tras;if(r.ps>0||r.base!=null){if(r.base>1){if(c?.length===1)apunta(n,i,c[0],r.base,false);anota(n,i,r.base,0,r.cand?.viejo?[]:c)}else if(r.ps>1&&ultimo?.n===1-n&&ultimo.js.includes(i))anota(n,i,r.ps,0,[ultimo]);olvida(r)}r.ps=0;if(!r.ko){r.ko=true;log('k',{w:WQ(n,i),...(ultimo?.n===1-n&&ultimo.js.includes(i)?{p:WQ(ultimo.n,ultimo.i)}:{})})}}return true}
+   const i=buscaEn(n,lim(m[1]));if(i!==null){const r=de(n)[i],c=r.cand?.viejo?null:r.tras;if(r.ps>0||r.base!=null){if(r.base>1){if(c?.length===1)apunta(n,i,c[0],r.base,false);anota(n,i,r.base,0,r.cand?.viejo?[]:c)}else if(r.ps>1&&ultimo?.n===1-n&&ultimo.js.includes(i))anota(n,i,r.ps,0,[ultimo]);olvida(r)}r.ps=0;if(!r.ko){r.ko=true;log('k',{w:WQ(n,i),...(ultimo?.n===1-n&&ultimo.js.includes(i)?{p:WQ(ultimo.n,ultimo.i)}:{})});
+    if(ultimo?.n===1-n&&ultimo.js.includes(i)&&de(ultimo.n)[ultimo.i]?.ps>0){const h=casiSegura(ultimo.n,ultimo.i);if(h==='moxie'||h==='eelevate')responde(ultimo.n,ultimo.i,h,salta(ultimo.n,ultimo.i,h),0)}}}return true}
   // Solo es Mega desde que el juego lo anuncia; antes se calcula con la forma normal
   if((m=/^(.*?)\s+ha\s+evolucionado\s+a\s+Me.a\S*(.*)$/i.exec(t))){
    const i=buscaEn(n,lim(m[1]));if(i!==null){const r=(n?E.riv:E.yo)[i],g=D.mons.filter(x=>x.of===r.s&&x.st),c=g.length>1?g.find(x=>(/([xyz])$/.exec(x.n.slice(-2).replace('-','').toLowerCase())?.[1]||'')===(/[\s-]([XYZ])\W*$/i.exec(t)?.[1].toLowerCase()||'')):g[0];if(c&&!g.some(x=>x.st===r.i))r.i=c.st;megaYa(r,n)}return true}
@@ -931,6 +1059,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
    if(SUBE_AL_ENTRAR.includes(h)&&fx(r).hb!==2)r.fx.hb=1;
    if(h==='stormdrain')noComanda(n,i);
    if(h==='intimidate')intimida(n);
+   if(ALZA[h])responde(n,i,h,[[ALZA[h],2]],1);else if(h in SALTA)responde(n,i,h,salta(n,i,h),1);
    if(h==='screencleaner')E.pan=[{},{}];
    if(o==='whiteherb'){if(r.bo)r.bo=r.bo.map(v=>Math.max(0,v));if(espera?.n===n&&espera.i===i)espera=null}
    if(o==='focussash')resiste(n,i);
@@ -959,7 +1088,16 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
    const escrito=k=>!!numDe(k)||L.some(l=>vale(l,PL[n][k].n-8,PL[n][k].n+60,YN[n]-6,YN[n]+8));
    const v=[0,1].map(k=>{const p=barra(g,n,k);return p===0&&!escrito(k)?null:p});if(v.every(x=>x===null))return;
    hay=true;const act=[null,null];
-   v.forEach((ps,k)=>{if(ps===null)return;const i=quien(n,k,foto,L);if(i<0||act.includes(i))return;const r=(n?E.riv:E.yo)[i];if(!r.campo&&E.ini&&r.base==null)r.base=100;r.campo=true;
+   v.forEach((ps,k)=>{if(ps===null)return;const i=quien(n,k,foto,L);if(i<0||act.includes(i))return;
+    if(n){
+     resucita(i,ps);const p=E.act[1][k],x=E.riv[p];
+     // Donde estaba otro, ahora sale Zoroark sin que se haya leído ningún cambio y con la vida que llevaba el otro: se le ha caído el disfraz
+     if(p!=null&&p!==i&&E.ilu?.z!==i&&deja[1]!==k&&x.antes&&trasDe(p)===i&&ps<=x.ps+2&&!(E.riv[i].campo&&Math.abs(ps-E.riv[i].ps)<2&&Math.abs(ps-x.ps)>2))descubre(p,i,{q:'rota'});
+     const q=E.riv[i];if(!E.act[1].includes(i)&&!q.antes||q.porver){q.porver=0;if(!q.antes){q.antes=fotoR(q);q.sos=null}
+      // Sale con la vida que tenía Zoroark al irse, no con la suya
+      const z=trasDe(i),v=numDe(k),y=v?+v.t.match(/\d+/)[0]:ps;if(z!==null&&q.campo&&E.riv[z].campo&&!P[q.s].a.includes('regenerator')&&Math.abs(y-q.ps)>5&&Math.abs(y-E.riv[z].ps)<=2)q.vuelve=1}
+    }
+    const r=(n?E.riv:E.yo)[i];if(!r.campo&&E.ini&&r.base==null)r.base=100;r.campo=true;
     const num=numDe(k);
     if(num){const [a,b]=num.t.match(/\d+/g).map(Number),p=n?a:a/b*100;if(Math.abs(p-ps)<(n?3:12)){if(!n){ps=p;r.maxv=r.max===b?(r.maxv||0)+1:0;r.max=b}else if(a===100)ps=100;else if(!ps)ps=a}}   // con un 1 % la barra casi no se ve: vale el número
     r.ps=ps;act[k]=i;esMega(r,n,k,foto)});
@@ -970,6 +1108,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
    act.forEach((i,k)=>{if(i!==null&&!antes.includes(i)&&antes[k]==null)lista[i].nuevo=evento+'.'+E.turno});   // entra en un hueco
    // El que sale del campo pierde sus cambios de ataque y defensa
    antes.forEach((i,k)=>{if(i!=null&&!E.act[n].includes(i)&&lista[i])sale(n,i,E.act[n][k])});
+   if(n)for(const i of vivos(1))if(E.riv[i].vuelve){E.riv[i].vuelve=0;const z=trasDe(i);if(z!==null)descubre(i,z,{q:'vida'})}
    // Entra en el registro cuando se le ve en dos fotos, para que una lectura suelta mala no cuente
    lista.forEach((r,i)=>{if(!r?.s)return;if(!E.act[n].includes(i))r.en=0;else if(act.includes(i)&&(r.en=(r.en||0)+1)===2)log('e',{w:WQ(n,i)})});
    act.forEach(i=>{if(i!==null)vida(n,i,menuT)})
@@ -1012,6 +1151,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
  // Lo que cambia el daño de ese Pokémon, con el icono de su tipo cuando lo tiene
  function marcas(r,n){
   const f=r.fx||{},i=de(n).indexOf(r),x=suSet(n,i),[h]=habilidad(n,i),co=vivos(n).find(z=>z!==i),l=[],pon=(t,s,ico='')=>l.push(`<span class="pa-fx">${ico?imT(ico):''}${s}</span>`);
+  if(n&&E.ilu?.z===i&&disfrazado())pon('i','Parece '+esc(nom(E.riv[E.ilu.i].s)),'Dark');
   if(f.fuego)pon('f','×1,5','Fire');if(f.carga)pon('c','×2','Electric');if(f.cargado)pon('k','Cargado',D.moves[f.cargado].t);if(f.tipo)pon('t','Ahora',f.tipo);
   if(h==='slowstart'&&!lentoFin(r))pon('l','Inicio Lento '+(5-(E.turno||1)+(f.desde??1)));if(r.s==='Aegislash')pon('a',f.filo?'Forma Filo':'Forma Escudo');if(r.s==='Mimikyu'&&!r.roto)pon('d','Disfraz','Ghost');
   if(x.m.includes('ragefist')&&f.golpes)pon('g',(f.golpesD?'≈ ':'')+f.golpes+(f.golpes>1?' golpes':' golpe'),'Ghost');
@@ -1113,6 +1253,15 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
   const dud=!faltan.length?[]:[`<span class="pa-du">≈ <span>${ajeno?!equipos.length?'Equipo no enviado al panel':!t||t.otro?'No reconozco tu equipo':'<span data-nt>'+esc(nom(ajeno[0].s))+'</span>: no está en tu equipo enviado':faltan.length>1?'A los dos les faltan datos':'<span data-nt>'+esc(nom(faltan[0][0].s))+'</span>: '+(faltan[0][1].length>1?'faltan datos':FALTA[faltan[0][1][0]])}</span></span>`];
   return `<section class="pa-orden${raro?' raro':''}">${l.length<2?'':`<div><b>${raro?'Lentos primero':'Mueve antes'}</b>${l.map((a,k)=>{const c=k&&antesQue(l[k-1],a);return `${k?!c.seguro&&ver('prob')?`<i class="pa-pc">${Math.max(1,Math.min(99,Math.round(c.p*100)))}%</i>`:`<i>${c.v?c.seguro?'›':c.duda?'?':'≈':'='}</i>`:''}<span class="${a.n?'el':'tu'}">${ic(a.r.s)}<small>${a.n?'Rival':'Tú'}</small></span>`}).join('')}</div>`}${efectos([...conMega(l),...dud])}</section>`
  }
+ // Los avisos, en el hueco entre las tarjetas del rival y las mías: qué acaba de cambiar y por qué lo sabe
+ const PORQUE_ILU={mov:p=>`Ha usado <span>${esc(mov(p.m))}</span> y no puede tenerlo`,tipo:p=>`<span>${esc(mov(p.m))}</span> ${p.dice==='super'?'era supereficaz':p.dice==='poco'?'no era muy eficaz':'no le ha afectado'}`,dano:p=>`El daño de <span>${esc(mov(p.m))}</span> no cuadra (${p.d} %)`,rota:()=>'Se le ha caído el disfraz',vida:()=>'Ha salido con la vida de Zoroark',cae:()=>'El que cayó era él, no el de verdad'};
+ function avisos(){
+  const t=E.turno||0,l=(E.avis||[]).filter(a=>a.k==='ilu'?a.si?E.ilu?.z===a.z||t-a.t<2:vivos(1).includes(a.i)&&(a.z===null||trasDe(a.i)!==null):de(a.n)[a.i]?.ps>0&&E.act[a.n].includes(a.i)&&(t===a.t||t-a.t===1&&!E.movido)).sort((a,b)=>(b.k==='ilu')-(a.k==='ilu')||b.t-a.t).slice(0,2);
+  if(!l.length)return '';const N=s=>`<span data-nt>${esc(nom(s))}</span>`;
+  return `<section class="pa-avisos">${l.map(a=>{const r=de(a.n)[a.i];
+   if(a.k==='ilu')return a.si?`<p class="ilu">${ic(E.riv[a.z].s)}<span><b>Ese ${N(r.s)} es ${N(E.riv[a.z].s)}</b><small>${PORQUE_ILU[a.por.q](a.por)}</small></span></p>`:`<p class="ilu duda">${ic(a.z===null?ILUSOS[0]:E.riv[a.z].s)}<span><b>Sospecha: ${N(r.s)} puede ser ${N(a.z===null?ILUSOS[0]:E.riv[a.z].s)}</b><small>${PORQUE_ILU[a.por.q](a.por)}</small></span></p>`;
+   const v=r.bo?.[a.q]||0;return `<p class="${a.n?'el':'tu'}">${ic(r.s)}<span><b>${a.si?'':'≈ '}<span>${esc(D.abil[a.h].e)}</span>: ${a.q===1?'Ataque':'At. Esp.'} +2</b><small>${N(r.s)} no baja, sube. Ahora está en ${v>0?'+':v<0?'−':''}${Math.abs(v)}</small></span></p>`}).join('')}</section>`
+ }
  // Los nombres largos encogen lo justo para no cortarse. an: píxeles que hay para el nombre
  const cabe=(s,an,max)=>{const w=s.length*.56;return w*max>an?` style="font-size:${Math.max(11,Math.floor(an/w*2)/2)}px"`:''};
  // Objeto y habilidad del rival: ✓ si ya se han visto, ≈ si es lo que suele llevar
@@ -1144,7 +1293,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
   const r=de(n)[i],C=E.campo;
   return conMegas([r],()=>{const [h]=habilidad(n,i),v=quePone(h),tocados=[];
    try{if(v)E.campo={...C,[PONE[v][0]]:{v,o:PONE[v][1],n,i,s:r.s,t:E.turno||0,x:0}};
-    if(h==='intimidate')for(const j of vivos(1-n)){const z=de(1-n)[j],[a]=habilidad(1-n,j);if(FIRMES.includes(a)&&a!=='contrary'||VALIENTES.includes(a)||suSet(1-n,j).i==='clearamulet')continue;tocados.push([z,z.bo]);z.bo=[...(z.bo||[0,0,0,0,0,0])];z.bo[1]=Math.max(-6,Math.min(6,z.bo[1]+(a==='defiant'||a==='contrary'?1:-1)));if(a==='competitive')z.bo[3]=Math.min(6,z.bo[3]+2)}
+    if(h==='intimidate')for(const j of vivos(1-n)){const z=de(1-n)[j],l=porInti(1-n,j);if(!l.length)continue;tocados.push([z,z.bo]);z.bo=conInti(z.bo,l)}
     return f()}finally{E.campo=C;for(const [z,b] of tocados)z.bo=b}})
  }
  function megas(){
@@ -1177,7 +1326,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
  const objeto=(i,gas)=>i&&D.items[i]?`<span class="pa-ob${gas?' gas':''}" title="${esc(D.items[i].e)}">${imO(i)}</span>`:'';
  // Los seis del rival durante todo el combate: en el campo, en la reserva con su vida, KO y sin salir. Con cuatro vistos, los otros dos no han venido
  function seis(){
-  const l=E.riv.filter(r=>r?.s);if(!l.length)return '';const dentro=vivos(1).map(i=>E.riv[i]),cuatro=l.filter(r=>r.campo).length>3,quedan=Math.max(0,4-caidos(1)),no=cuatro?l.filter(r=>!r.campo):[];
+  const l=E.riv.filter(r=>r?.s);if(!l.length)return '';const dentro=vivos(1).map(i=>E.riv[i]),vino=r=>r.campo||r.traido,cuatro=l.filter(vino).length>3,quedan=Math.max(0,4-caidos(1)),no=cuatro?l.filter(r=>!vino(r)):[];
   const uno=r=>{const tipos=()=>`<span>${r.vistos.map(k=>imT(D.moves[k].t)).join('')}</span>`;
    return r.ko||r.campo&&r.ps<=0?`<div class="ko">${ic(r.s)}<b>KO</b></div>`:dentro.includes(r)?`<div class="den">${ic(r.s)}</div>`:r.campo?`<div>${ic(r.s)}<b class="${color(r.ps)}">${Math.max(1,Math.round(r.ps))} %</b>${tipos()}${objeto(r.i,r.gasta)}</div>`:`<div class="sin">${ic(r.s)}</div>`};
   return `<section class="pa-banca pa-seis"><div class="n"><b>${quedan===1?'Queda':'Quedan'} ${quedan}/4</b></div>${l.filter(r=>!no.includes(r)).map(uno).join('')}${no.length?`<div class="no">${no.map(r=>ic(r.s)).join('')}<small>No ${no.length>1?'han':'ha'} venido</small></div>`:''}</section>`
@@ -1285,7 +1434,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
  const megable=(r,x)=>!r.mega&&!r.gasta&&D.mons.some(m=>m.of===r.s&&m.st&&m.st===x.i);
  function mira1(previa,mg){
   const t=E.turno||1,dentro=[0,1].map(n=>vivos(n).filter(i=>!(de(n)[i].s.startsWith('Tatsugiri')&&vivos(n).some(k=>de(n)[k].s==='Dondozo'&&de(n)[k].cmd))));if(!dentro[0].length||!dentro[1].length)return null;
-  const vistos=E.yo.map((r,i)=>i).filter(i=>E.yo[i]?.s&&(E.yo[i].campo||E.yo[i].traido)),res=vistos.filter(i=>!E.act[0].includes(i)&&E.yo[i].ps>0),u={},de1=w=>de(w>9?1:0)[w%10],num=w=>w%10,lado=w=>w>9?1:0;
+  const vistos=E.yo.map((r,i)=>i).filter(i=>E.yo[i]?.s&&(E.yo[i].campo||E.yo[i].traido)),res=vistos.filter(i=>!E.act[0].includes(i)&&E.yo[i].ps>0),resR=E.riv.map((r,i)=>i).filter(i=>E.riv[i]?.s&&(E.riv[i].campo||E.riv[i].traido)&&E.riv[i].ps>0&&!E.riv[i].ko&&!E.act[1].includes(i)),u={},de1=w=>de(w>9?1:0)[w%10],num=w=>w%10,lado=w=>w>9?1:0;
   const mete=(n,i,fuera)=>{
    const r=de(n)[i],x=suSet(n,i),f=forma(x,!!r.mega),[h]=habilidad(n,i),w=WQ(n,i),tipos=r.fx?.tipo?[r.fx.tipo]:f.t,desde=r.fx?.desde??t,uso=E.reg?.ev.findLast(e=>e.q==='m'&&e.w===w&&e.t>=desde),visto=k=>!n||r.vistos.includes(k);
    const fis=x.m.filter(k=>k&&D.moves[k].c!=='-').reduce((s,k)=>s+(D.moves[k].c==='P'?1:-1),0);
@@ -1293,7 +1442,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
     // El turno de después de Hiperrayo y parecidos no puede hacer nada
      movs:!fuera&&uso?.t===t-1&&/^(hyperbeam|gigaimpact|blastburn|frenzyplant|hydrocannon|rockwrecker|roaroftime|eternabeam|meteorassault|prismaticlaser)$/.test(uso.k)?[]:x.m.filter(Boolean).map(k=>({k,p:visto(k)?1:.7,s:fuera?1:1-vetado(n,i,k)})).filter(m=>m.s>0),nuevo:!fuera&&!uso&&desde>=t,pro:r.pro===t-1?r.proN||1:0,fijo:!fuera&&r.fx?.cargado&&x.m.includes(r.fx.cargado)?r.fx.cargado:!fuera&&/^choice/.test(x.i)&&uso&&x.m.includes(uso.k)?uso.k:!fuera&&r.fx?.veto?.otra?.s===1&&r.fx.veto.otra.h>=t?r.fx.veto.otra.k:'',
     atrapado:vivos(1-n).some(j=>{const [a]=habilidad(1-n,j);return !tipos.includes('Ghost')&&(a==='shadowtag'||a==='arenatrap'&&!tipos.includes('Flying')&&h!=='levitate'||a==='magnetpull'&&tipos.includes('Steel'))})}};
-  for(const n of [0,1])for(const i of dentro[n])mete(n,i);for(const i of res)mete(0,i,1);
+  for(const n of [0,1])for(const i of dentro[n])mete(n,i);for(const i of res)mete(0,i,1);for(const i of resR)mete(1,i,1);
   const G=new Map(),tiradas=(g)=>{const r=g.rolls?.length?g.rolls.map(v=>v/g.ps*100):Array.from({length:16},(_,k)=>g.lo+(g.hi-g.lo)*k/15);return r.sort((a,b)=>a-b)};
   const golpe1=(a,b,k,hh)=>{
    const n=lado(a),i=num(a),m=lado(b),j=num(b);let g;try{if(n!==m)g=dano(n,i,j,k,hh);else if(habilidad(m,j)[0]!=='telepathy')g=golpe(suSet(n,i),suSet(m,j),k,{w:clima(),t:E.campo.t?.v,gr:E.grav!=null,A:ladoDe(n,i),B:ladoDe(m,j),rango:1,dos:1})}catch(e){console.error(e)}
@@ -1302,7 +1451,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
   // Quién va antes, con y sin Viento Afín de cada lado
   const V=new Map(),vel=(w,tw)=>{const c=w+'|'+tw;if(!V.has(c)){const n=lado(w),v=E.viento;E.viento=[null,null];E.viento[n]=tw?t:null;try{V.set(c,velocidad(de1(w),suSet(n,num(w)),n).l)}finally{E.viento=v}}return V.get(c)},A=new Map();
   const antes=(a,b,t0,t1)=>{const c=a+'|'+b+'|'+(t0?1:0)+(t1?1:0);let p=A.get(c);if(p===undefined){p=0;for(const [x,w] of vel(a,lado(a)?t1:t0))for(const [y,z] of vel(b,lado(b)?t1:t0))p+=x>y?w*z:x===y?w*z/2:0;if(E.raro!=null)p=1-p;A.set(c,p)}return p};
-  const C={M:D.moves,lados:dentro.map((l,n)=>l.map(i=>WQ(n,i))),reserva:res.map(i=>WQ(0,i)),quedan:[0,1].map(n=>4-caidos(n)),u,golpe:golpe1,antes,campo:{w:clima(),t:E.campo.t?.v},raro:E.raro!=null,queda:E.raro!=null?Math.max(0,Math.min(4,4-(t-E.raro))):0,viento:[0,1].map(n=>E.viento?.[n]!=null),pan:[0,1].map(n=>E.pan?.[n]||{}),amplio};
+  const C={M:D.moves,lados:dentro.map((l,n)=>l.map(i=>WQ(n,i))),reserva:res.map(i=>WQ(0,i)),reservaR:resR.map(i=>WQ(1,i)),quedan:[0,1].map(n=>4-caidos(n)),u,golpe:golpe1,antes,campo:{w:clima(),t:E.campo.t?.v},raro:E.raro!=null,queda:E.raro!=null?Math.max(0,Math.min(4,4-(t-E.raro))):0,viento:[0,1].map(n=>E.viento?.[n]!=null),pan:[0,1].map(n=>E.pan?.[n]||{}),amplio};
   const j=Jugada.mejor(C,previa);if(j)j.mega=mg??null;return j
  }
  function piensa(antes){
@@ -1363,7 +1512,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
     E.pan=(A.pan||[{},{}]).map(p=>Object.fromEntries(Object.entries(p).filter(([,q])=>pasados(q)<(luz(q)===1?8:5))));for(const c in E.campo){const q=E.campo[c];if(q&&q.x!==2&&pasados(q)>=(luz(q)===1?8:5))delete E.campo[c]}}
    for(const [,i] of pares){
     const r=E.yo[i],a=suSet(0,i).a,v=quePone(a);r.fx={desde:E.turno};if(v&&E.campo[PONE[v][0]]?.v!==v)E.campo[PONE[v][0]]={v,o:PONE[v][1],n:0,i,s:r.s,t:E.turno,x:0};
-    if(a==='intimidate')for(const j of vivos(1)){const [h]=habilidad(1,j),z=E.riv[j];if(FIRMES.includes(h)&&h!=='contrary'||VALIENTES.includes(h)||suSet(1,j).i==='clearamulet')continue;z.bo=[...(z.bo||[0,0,0,0,0,0])];if(h==='competitive')z.bo[3]+=2;z.bo[1]=Math.max(-6,Math.min(6,z.bo[1]+(h==='defiant'||h==='contrary'?1:-1)))}}
+    if(a==='intimidate')for(const j of vivos(1)){const l=porInti(1,j),z=E.riv[j];if(l.length)z.bo=conInti(z.bo,l)}}
    sets=new Map();return f()
   }finally{sets=s;Object.assign(E,A);for(const k in E)if(!(k in A))delete E[k]}
  }
@@ -1418,7 +1567,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
    const [yo,riv]=a.map((l,n)=>l.map(i=>de(n)[i])),o=aparte(()=>orden(yo,a[0].map(i=>suSet(0,i)),riv,a[1].map(i=>suSet(1,i))));
    const c=rel?'':aparte(consejo);firma=aparte(()=>sitio()+JSON.stringify([0,1].map(n=>vivos(n).map(i=>[de(n)[i].fx,de(n)[i].roto,de(n)[i].max]))))||'c'+cuadro;
    return `${ver('ley')?'<p class="pa-ley"><span class="ko">Debilitas seguro</span><span class="mal">Te debilita</span><span class="casi">Puede</span><span>≈ Estimado</span></p>':''}${ver('seis')?aparte(seis):ver('banca')?aparte(banca):''}${ver('riv')?`<section class="pa-riv">${a[1].map(i=>aparte(()=>tarjeta(1,i))).join('')}</section>`:''}
-   <section class="pa-yo">${ver('yo')?a[0].map(i=>aparte(()=>tarjeta(0,i))).join(''):''}${vertical?'':(ver('orden')?o:'')+c}</section>${vertical?c+(ver('orden')?o:''):''}${ver('reservas')?aparte(misReservas):''}${rel||(ver('resumen')?aparte(resumen):'')+aparte(marcador)}`
+   ${aparte(avisos)}<section class="pa-yo">${ver('yo')?a[0].map(i=>aparte(()=>tarjeta(0,i))).join(''):''}${vertical?'':(ver('orden')?o:'')+c}</section>${vertical?c+(ver('orden')?o:''):''}${ver('reservas')?aparte(misReservas):''}${rel||(ver('resumen')?aparte(resumen):'')+aparte(marcador)}`
   }finally{sets=null}
  }
  // Cambia solo lo que es distinto: los dibujos no se vuelven a cargar (no parpadean) y el número que cambia se resalta un momento
