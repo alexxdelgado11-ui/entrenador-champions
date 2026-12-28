@@ -41,7 +41,17 @@
 :root[data-horizontal] #fav4 span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 :root[data-horizontal] body[data-tab] #cont{padding-top:6px}
 :root[data-horizontal] #busca4 input{padding-left:38px;background-size:17px;background-position:12px center}
-:root[data-horizontal] #panel4{position:absolute;left:0;width:min(640px,calc(100vw - var(--lado) - 340px));max-height:calc(100dvh - 66px);margin-top:6px;box-shadow:0 18px 50px #0009}
+:root[data-horizontal] #panel4{position:absolute;left:0;right:-216px;max-height:calc(100dvh - 66px);margin-top:6px;box-shadow:0 18px 50px #0009}
+
+/* Con muesca o en móviles normales no cabe el nombre: queda el logo, que sigue llevando a Inicio, y el buscador gana ese sitio */
+@media(max-width:1200px){
+ :root[data-horizontal] header h1{position:absolute;inset:0 auto 0 0;width:34px;font-size:0}
+ :root[data-horizontal] header h1 a{position:absolute;inset:0}
+ :root[data-horizontal] body[data-tab] header small{display:none}
+ :root[data-horizontal] header>div>div{height:40px}
+ :root[data-horizontal] body[data-tab] #barra4{left:calc(var(--lado) + 14px + 92px)}
+ :root[data-horizontal] body[data-tab=inicio] #barra4{left:calc(var(--lado) + 14px + 46px)}
+}
 
 /* Al escribir, Android acerca la página si la letra es pequeña */
 :root[data-horizontal] :is(#cont,#barra4,dialog) :is(input:not([type=range],[type=checkbox],[type=radio],[type=number]),textarea){font-size:clamp(16px,13px*var(--r),18px)}
@@ -54,6 +64,8 @@
 
 /* ---------- Ventanas: casi todo el alto y la cabecera en una fila ---------- */
 :root[data-horizontal] :is(#dlg,#pick){max-height:calc(100dvh - 14px)}
+/* Ninguna se mete debajo de la muesca. Mi caja sí llega al borde, pero aparta lo de dentro */
+:root[data-horizontal] :is(#dlg:not(:has(#almacen)),#pick){max-width:calc(100vw - 2*max(8px,var(--izq),var(--der)))!important}
 :root[data-horizontal] :is(#dl,#pick>div){padding:10px;gap:8px}
 :root[data-horizontal] #dl .hd{padding:7px 8px 7px 14px;margin-bottom:2px;border-radius:15px}
 :root[data-horizontal] #dl .chi{font-size:21px}
@@ -88,7 +100,7 @@
 :root[data-horizontal] #dlg .posterS{max-height:calc(100dvh - 96px)}
 /* Mi caja: equipo, caja de diez columnas y ficha, a la vez */
 :root[data-horizontal] #dlg:has(#almacen){width:calc(100vw - 14px);max-height:calc(100dvh - 10px)}
-:root[data-horizontal] #dlg:has(#almacen) #dl{padding:8px 10px}
+:root[data-horizontal] #dlg:has(#almacen) #dl{padding:8px max(10px,var(--der)) max(8px,env(safe-area-inset-bottom)) max(10px,var(--izq))}
 :root[data-horizontal] #almacen{gap:8px;--toca:40px}
 :root[data-horizontal] #vistaCaja{grid-template-columns:184px minmax(0,1fr) 296px;gap:10px}
 :root[data-horizontal] #almacen .equipoCaja{gap:5px;padding:6px}
@@ -103,3 +115,7 @@
 :root[data-horizontal] #almacen .bandejaCaja{gap:7px;padding:8px}
 :root[data-horizontal] #casillasCaja{--alto:clamp(48px,calc((100dvh - 268px)/3),70px);grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}
 :root[data-horizontal] #casillasCaja .f{--s:min(calc(var(--alto) - 8px),44px)!important}
+
+/* Practicar: los nombres largos no se parten por una letra */
+:root[data-horizontal] #practica .plantilla8{gap:8px 5px}
+:root[data-horizontal] #practica .plantilla8 span:not(.f){font-size:max(12px,var(--t11));letter-spacing:-.03em;overflow-wrap:normal}
