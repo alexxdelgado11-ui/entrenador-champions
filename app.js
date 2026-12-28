@@ -46,16 +46,18 @@ const ATR=['placeholder','aria-label','title','alt'];
 function trN(n){if(n.nodeType===3){if(n.nodeValue===n._t||n.parentElement?.closest('script,style,noscript,[data-nt],#idi'))return;const o=n.nodeValue,t=tr(o,n.parentElement?.closest('#arena'));if(t!==o){n._o=o;n._t=t;n.nodeValue=t}}else if(n.nodeType===1){if(n.matches('script,style,noscript,[data-nt]'))return;if(n.tagName!=='TEXTAREA')for(const c of [...n.childNodes])trN(c);for(const a of ATR){const v=n.getAttribute(a);if(v){const t=tr(v,n.closest('#arena'));if(t!==v){(n._oa??={})[a]??=v;n.setAttribute(a,t)}}}}}
 function volver(n){if(n.nodeType===3){if(n._o!=null){if(n.nodeValue===n._t)n.nodeValue=n._o;n._o=null}}else if(n.nodeType===1){for(const a in n._oa||{})n.setAttribute(a,n._oa[a]);n._oa=null;n.childNodes.forEach(volver)}}
 new MutationObserver(L=>{if(LG==='es')return;for(const m of L){if(m.type==='characterData'){if(m.target.nodeValue!==m.target._t)trN(m.target)}else m.addedNodes.forEach(n=>n.isConnected&&trN(n))}}).observe(document.body,{childList:true,subtree:true,characterData:true});
-let cambioIdioma=0;
+const rutaURL=()=>location.pathname+location.search;
+let cambioIdioma=0, urlsIdioma;
 async function idioma(l,ini){const turno=++cambioIdioma;const x=extraL[l];if(l!=='es'&&!x&&!IDI.some(i=>i[0]===l))l='es';
  ORI??={e:D.mons.map(m=>m.e),M:Object.fromEntries(Object.entries(D.moves).map(([k,v])=>[k,[v.e,v.d]])),I:Object.fromEntries(Object.entries(D.items).map(([k,v])=>[k,[v.e,v.d]])),A:Object.fromEntries(Object.entries(D.abil).map(([k,v])=>[k,[v.e,v.d]])),T:Object.fromEntries(Object.entries(TY).map(([k,v])=>[k,v[0]])),N:Object.fromEntries(Object.entries(NT).map(([k,v])=>[k,v[0]])),K:[...KE]};
- let d={},n=null,dc={};if(l!=='es')try{const nf=x?'en':l;[dc,d,n]=await Promise.all([x?{}:fetch('juego/combates-'+l+'.json?v=online3').then(r=>r.ok?r.json():{}).catch(()=>({})),x?x.d:fetch('juego/'+l+'.json?v=vivas6').then(r=>r.json()),fetch('juego/nombres-'+nf+'.json').then(r=>r.json())])}catch{l='es';d={};n=null}
+ let d={},n=null,dc={},urls;if(l!=='es')try{const nf=x?'en':l;[dc,d,n,urls]=await Promise.all([x?{}:fetch('juego/combates-'+l+'.json?v=online3').then(r=>r.ok?r.json():{}).catch(()=>({})),x?x.d:fetch('juego/'+l+'.json?v=vivas6').then(r=>r.json()),fetch('juego/nombres-'+nf+'.json').then(r=>r.json()),import('./idioma-url.mjs?v=1')])}catch{if(turno!==cambioIdioma)return;if(!ini){pintaIdi();toast('No se ha podido cargar. Comprueba tu conexión.');return}location.replace('/'+location.search+location.hash);return}
  if(turno!==cambioIdioma)return;
  if(l!=='es')d.Cookies??=({ja:'クッキー',ko:'쿠키','zh-TW':'Cookie'})[l]||'Cookies';
  D.mons.forEach((m,i)=>{m.e=n?.P[m.n]||ORI.e[i];m.es=ORI.e[i]});for(const [O,q] of [[D.moves,'M'],[D.items,'I'],[D.abil,'A']])for(const k in O){const v=n?.[q][k]||ORI[q][k];O[k].e=v[0];O[k].d=v[1]||(n?'':ORI[q][k][1]);O[k].es=ORI[q][k][0]}
  const ut=l==='pt-BR'||x;for(const k in TY)TY[k][0]=ut?d[ORI.T[k]]||n.T[k]||k:n?.T[k]||ORI.T[k];for(const k in NT)NT[k][0]=n?.N[k]||ORI.N[k];KE.forEach((_,i)=>KE[i]=ut?d[ORI.K[i]]||n.S[K[i]]||ORI.K[i]:n?.S[K[i]]||ORI.K[i]);
- volver(document.body);volver(document.documentElement);IXM.clear();IXP=null;LG=l;DIC=d;DICC=dc;document.documentElement.lang=l;if(!ini){ls.s('lang',l);}
- if(typeof VistaArena!=='undefined')VistaArena.idioma();trN(document.body);pintaIdi();cab();navega();pie();if(!document.querySelector('dialog[open]'))ir(U.tab,1)}
+ volver(document.body);volver(document.documentElement);IXM.clear();IXP=null;LG=l;DIC=d;DICC=dc;document.documentElement.lang=l;ls.s('lang',l);
+ urlsIdioma??=urls;if(urlsIdioma&&!x){WEB=urlsIdioma.actualizar(l,d);BASE=FUERA?location.origin+location.pathname:WEB}
+ if(typeof VistaArena!=='undefined')VistaArena.idioma();trN(document.body);pintaIdi();cab();navega();pie();if(!ini&&!document.querySelector('dialog[open]'))ir(U.tab,1)}
 const pintaIdi=()=>{const s=$('#idi');s.title=nomL();s.innerHTML=[...IDI,...Object.entries(extraL).map(([k,v])=>[k,v.n])].map(i=>`<option value="${esc(i[0])}"${i[0]===LG?' selected':''}>${esc(({'pt-BR':'PT-BR','zh-TW':'繁體中文'})[i[0]]||i[1])}</option>`).join('')};
 // ---------- inicio ----------
 const hoy=Math.floor(Date.now()/864e5),EJE=['Viento Afín, con algún Pokémon de tipo Veneno y dos mega evoluciones','Lluvia con Pelipper y algo que nadie se espere','Nieve y Velo Aurora, que aguante mucho','Quiero ganar con Dondozo y Tatsugiri','Arena con Tyranitar, agresivo y fácil','Un equipo contra Rillaboom y Sneasler','Sol con Mega Charizard Y y un plan B','Espacio Raro sin ninguna mega','Campo Psíquico con Armarouge','Algo fácil para mi primer torneo','Pantallas y un Pokémon que suba estadísticas','Canto Mortal con Mega Gengar'];
@@ -434,8 +436,8 @@ function editor(x,done,quita,dan,enCaja,modo){const d=$('#dlg'),sabe=k=>{y.sc=(y
  $$('[data-st]',d).forEach(b=>b.onclick=()=>{y={...aSet(y.s,S[y.s].s[b.dataset.st]),apodo:y.apodo,sexo:y.sexo,shiny:y.shiny};p();d.scrollTop=0});if(quita)$('#e-x').onclick=()=>{d.close();quita()};if($('#e-caja'))$('#e-caja').onclick=()=>guardaEnCaja(y)};p();if(!d.open)d.showModal();d.scrollTop=0}
 function pregunta(t,si,cb){const d=$('#dlg');$('#dl').innerHTML=`<h3>${esc(t)}</h3><div class="row"><button class="x" id="dlg-n">Cancelar</button><button class="x" id="dlg-s" style="background:var(--mal);color:var(--bg)">${esc(si)}</button></div>`;$('#dlg-n').onclick=()=>d.close();$('#dlg-s').onclick=()=>{d.close();cb()};d.showModal()}
 // ---------- piezas comunes ----------
-const REPO='alexxdelgado11-ui/entrenador-champions',WEB='https://entrenadorchampions.com/';
-const FUERA=/^https?:$/.test(location.protocol)&&!/claude/i.test(location.hostname)&&!window.claude?.use,BASE=FUERA?location.origin+location.pathname.replace(/index\.html$/,''):WEB;
+const REPO='alexxdelgado11-ui/entrenador-champions';let WEB='https://entrenadorchampions.com/';
+const FUERA=/^https?:$/.test(location.protocol)&&!/claude/i.test(location.hostname)&&!window.claude?.use;let BASE=FUERA?location.origin+location.pathname.replace(/index\.html$/,''):WEB;
 const ciclo=temporada(window.NOVEDADES||{}),NV=ciclo.datos,PEND='pendiente';
 // categorías: nombre y, de reserva, icono propio
 const CAT={P:['Físico','#ff9a5c','<path d="M12 1.500l2.600 5.700 6-1.800-1.900 6 4.800 3.900-6 1.600.4 6.100L12 19.600 6.100 23l.4-6.100-6-1.600 4.800-3.900-1.900-6 6 1.800z"/>'],S:['Especial','#8fb4ff','<path fill-rule="evenodd" d="M12 1a11 11 0 1 0 .01 0zM12 3.600a8.400 8.400 0 1 1-.01 0zM12 6.200a5.800 5.800 0 1 0 .01 0zM12 8.800a3.200 3.200 0 1 1-.01 0z"/>'],'-':['Estado','#c9c3d6','<path d="M7 2l6 7H9.500v12h-5V9H1zM17 22l-6-7h3.500V3h5v12H23z"/>']};
@@ -516,7 +518,7 @@ function compartir5(t){
 const codifica=t=>'e='+[encodeURIComponent(t.name).replace(/[~_]/g,'-'),...t.mons.map(x=>[encodeURIComponent(x.s),x.i||(x.sc?.includes('i')?'?':''),x.sc?.includes('a')?'':x.a,t.sinPuntos?'!':x.sc?.includes('n')?'':x.n,x.m.filter(Boolean).join('-'),!t.sinPuntos&&x.p.some(Boolean)?x.p.join('-'):'',...(x.apodo||x.sexo||x.shiny?[encodeURIComponent(x.apodo||'').replace(/_/g,'%5F').replace(/~/g,'%7E'),x.sexo||'',x.shiny?'1':'']:[])].join('~'))].join('_');
 const descodifica=h=>{try{const [n,...L]=h.slice(2).split('_'),vis=new Set;const mons=L.slice(0,6).map(z=>{const [s,i,a,na,m,p,ap,sexo,br]=z.split('~'),q=decodeURIComponent(s);if(!P[q]||P[q].of||vis.has(q))return null;vis.add(q);return limpio({apodo:decodeURIComponent(ap||""),sexo,shiny:br==="1",...sinDato({s:q,a:P[q].a.includes(a)?a:'',n:na,p:p?[1]:null}),i:D.items[i]?i:'',...(i==='?'?{sc:'i'}:{}),m:(m||'').split('-').filter(k=>D.moves[k]&&P[q].m.includes(D.mk.indexOf(k))),p:p?p.split('-').slice(0,6).map(Number):null})}).filter(Boolean);return mons.length?{sinPuntos:L.some(z=>z.split('~')[3]==='!'),name:decodeURIComponent(n).slice(0,40)||'Equipo compartido',mons}:null}catch{return null}};
 const enlaceT=t=>BASE+'#'+codifica(t);
-function recibe(h){const t=descodifica(h),d=$('#dlg');try{history.replaceState(null,'','#equipo')}catch{}if(!t){toast('Ese enlace no trae ningún equipo.');return}$('#dl').innerHTML=`<div class="hd"><div class="row"><h3 class="x">Te han pasado un equipo</h3><button id="z-c">Cerrar</button></div></div><h2 class="chi" data-nt>${esc(t.name)}</h2>${tarj(t.mons,56)}<button class="go" id="z-g">Guardar en mis equipos</button><button id="z-t">Copiar en texto</button>${t.sinPuntos?'<p>El autor ocultó los puntos y la naturaleza. Al guardar, puedes elegir los tuyos.</p>':''}${t.mons.map(x=>setL(x,t.sinPuntos?['naturaleza']:[])).join('')}`;d.classList.add('an');$('#z-c').onclick=()=>d.close();$('#z-g').onclick=()=>{d.close();nuevoEq(t.name,t.mons)};$('#z-t').onclick=()=>alPorta(t.sinPuntos?sdTxt(t).replace(/^.* Nature\n/gm,''):sdTxt(t));d.showModal();d.scrollTop=0}
+function recibe(h){const t=descodifica(h),d=$('#dlg');try{history.replaceState(null,'',rutaURL()+'#equipo')}catch{}if(!t){toast('Ese enlace no trae ningún equipo.');return}$('#dl').innerHTML=`<div class="hd"><div class="row"><h3 class="x">Te han pasado un equipo</h3><button id="z-c">Cerrar</button></div></div><h2 class="chi" data-nt>${esc(t.name)}</h2>${tarj(t.mons,56)}<button class="go" id="z-g">Guardar en mis equipos</button><button id="z-t">Copiar en texto</button>${t.sinPuntos?'<p>El autor ocultó los puntos y la naturaleza. Al guardar, puedes elegir los tuyos.</p>':''}${t.mons.map(x=>setL(x,t.sinPuntos?['naturaleza']:[])).join('')}`;d.classList.add('an');$('#z-c').onclick=()=>d.close();$('#z-g').onclick=()=>{d.close();nuevoEq(t.name,t.mons)};$('#z-t').onclick=()=>alPorta(t.sinPuntos?sdTxt(t).replace(/^.* Nature\n/gm,''):sdTxt(t));d.showModal();d.scrollTop=0}
 // ---------- leer equipos en texto ----------
 const IXM=new Map,ixm=O=>{let m=IXM.get(O);if(!m){m=new Map;for(const k in O){const v=O[k];for(const n of [v.n,v.es,v.e,k])if(n){const z=nk(n).trim();m.has(z)||m.set(z,k);const y=z.replace(/[^a-z0-9]/g,'');m.has(y)||m.set(y,k)}}IXM.set(O,m)}return m};
 const kde=(O,n)=>{const z=nk(n||'').trim(),m=ixm(O);return z&&(m.get(z)||m.get(z.replace(/[^a-z0-9]/g,'')))||''};
@@ -815,7 +817,7 @@ function envioLector8(){
 // «#panel?equipos=…» en 127.0.0.1: los equipos que llegan de la web o del móvil
 async function llegan8(){
  let l=[];try{l=JSON.parse(new URLSearchParams(location.hash.split('?')[1]).get('equipos')).filter(x=>descodifica(x))}catch{}
- try{history.replaceState(history.state,'','#obs')}catch{}
+ try{history.replaceState(history.state,'',rutaURL()+'#obs')}catch{}
  ponEnvio8(l.length?'va':'vacio');U.modo='obs';ir('combate',1);if(!l.length)return;
  ponEnvio8(await mandaLector(l)?'ok':'mal',l.length);if(U.tab==='combate'&&U.modo==='obs')combate()
 }
@@ -823,7 +825,7 @@ async function llegan8(){
 function recoge8(){
  const l=enMovil8?[]:equiposLector(teams,M.reg).map(codifica);
  if(l.length&&!EN_LECTOR)return void location.replace(enlaceLector(l));
- try{history.replaceState(history.state,'','#obs')}catch{}
+ try{history.replaceState(history.state,'',rutaURL()+'#obs')}catch{}
  if(!enMovil8&&!EN_LECTOR)ponEnvio8('vacio');U.modo='obs';ir('combate',1)
 }
 const abre8=id=>{const h=id?'#combate?p='+id:'#partidas';if(location.hash===h)return combate();try{history.replaceState({...history.state,ec5:{...history.state?.ec5,y:scrollY}},'')}catch{}location.hash=h};let visto8,turno8=0;
@@ -875,7 +877,7 @@ const otra8=(m,p)=>{if(p){const t=teams.find(t=>t.name===p.eq)||teams.find(t=>p.
  U.pa=p&&m==='despues'?p.id:'';U.modo=m;U.out=null;combate();scrollTo(0,0)};
 // «#traer» lo abre el lector en el ordenador del OBS: coge sus partidas y vuelve a la web publicada con ellas
 async function traer8(t){const d=+new URLSearchParams(t.split('?')[1]).get('desde')||0;let l=null;try{const r=await fetch('/lector/partidas');if(r.ok)l=await r.json()}catch{}location.replace(WEB+'#'+(l?await Partidas.enlace(l.filter(p=>p.ts>d)):'partidas=viejo'))}
-async function recibe8(t){U.modo='partidas';let l=null;try{if(t!=='partidas=viejo')l=await Partidas.abre(t)}catch{}try{history.replaceState(history.state,'','#partidas')}catch{}
+async function recibe8(t){U.modo='partidas';let l=null;try{if(t!=='partidas=viejo')l=await Partidas.abre(t)}catch{}try{history.replaceState(history.state,'',rutaURL()+'#partidas')}catch{}
  if(l){await mete8(l);const u=Math.max(+ls.g('partidas-pc',0)||0,...l.map(p=>+p.ts||0));if(t.startsWith('partidas='))ls.s('partidas-pc',u)}else toast(t==='partidas=viejo'?'Tu lector es antiguo. Descárgalo otra vez en «Cómo instalar el lector».':'Ese enlace no trae ninguna partida.');
  const una=l?.length===1&&await Partidas.una(l[0].id);U.tab==='combate'?una?abre8(una.id):combate():0}
 // Si se cuenta desde una partida del lector (U.pa), se une a ella en vez de contar como otra
@@ -1246,7 +1248,7 @@ function equipo(){const z=$('#eq');z.style.cssText='display:grid;gap:16px';const
 }
 // A quién sacar contra un rival (rival.js). También se descarga al abrirlo
 const kRival=()=>({...kEquipo(),S,IMG,golpe,koTxt,busca,seis,opMon,mismo,alPorta,clave:clave4,base:BASE});
-let rivalPedido=null;const cargaRival=()=>rivalPedido??=cargaArchivos(['rival.js','rival-captura.js','rival.css'],'?v=1').catch(e=>{rivalPedido=null;throw e});
+let rivalPedido=null;const cargaRival=()=>rivalPedido??=cargaArchivos(['rival.js','rival-captura.js','rival.css'],'?v=2').catch(e=>{rivalPedido=null;throw e});
 async function abreRival(z,t){
  z.innerHTML='<p class="mut">Cargando…</p>';
  try{await cargaRival()}catch{if(z.isConnected){z.innerHTML='<p>Este apartado no se ha podido abrir. Revisa tu conexión.</p><button id="ri-re">Probar otra vez</button>';$('#ri-re').onclick=()=>abreRival(z,t)}return}
@@ -1985,7 +1987,7 @@ function cifrasEquipo(x,base=false){
  const m=forma(x);
  return `<div class="cifras-eq"><small>${base?'Estadísticas base':'Estadísticas al nivel 50'}</small>${KE.map((k,j)=>`<span><small>${k}</small><b>${base?m.b[j]:stat(m,x,j)}${base?'':marcaNaturaleza(x,j)}</b></span>`).join('')}</div>`
 }
-function verEq(id,az){const e=EQ.find(x=>x.id===id),d=$('#dlg');if(!e&&!equiposListos&&!falloEquipos){const h=location.hash,tab=U.tab;toast('Cargando equipos…');conEquipos(()=>{if(location.hash===h&&U.tab===tab)verEq(id,az)});return}if(!e){toast(equiposListos?'Ese equipo ya no está en la lista.':'No se han podido cargar todos los equipos');if(/^#eq-/.test(location.hash))try{history.replaceState(null,'','#copiar')}catch{}return}const n=a=>(a||[]).map(s=>e.m.find(x=>x.s===busca(s))).filter(Boolean).map(x=>`<div class="mini" data-nt>${fx(x,46)}${esc(nomx(x))}</div>`).join(''),L=e.m;
+function verEq(id,az){const e=EQ.find(x=>x.id===id),d=$('#dlg');if(!e&&!equiposListos&&!falloEquipos){const h=location.hash,tab=U.tab;toast('Cargando equipos…');conEquipos(()=>{if(location.hash===h&&U.tab===tab)verEq(id,az)});return}if(!e){toast(equiposListos?'Ese equipo ya no está en la lista.':'No se han podido cargar todos los equipos');if(/^#eq-/.test(location.hash))try{history.replaceState(null,'',rutaURL()+'#copiar')}catch{}return}const n=a=>(a||[]).map(s=>e.m.find(x=>x.s===busca(s))).filter(Boolean).map(x=>`<div class="mini" data-nt>${fx(x,46)}${esc(nomx(x))}</div>`).join(''),L=e.m;
  if(e.arch){
   $('#dl').innerHTML=`<button id="z-c">Cerrar</button><h2>Archivo · Equipo antiguo o sin verificar</h2><h3>${esc(e.nombre)}</h3><p>${esc(e.regulacion||PEND)} · ${esc(e.fecha||PEND)}</p><pre style="white-space:pre-wrap">${esc(e.equipo)}</pre>`;
   $('#z-c').onclick=()=>d.close();if(!d.open)d.showModal();entraFicha(id);return
@@ -3197,27 +3199,27 @@ function ir(t,h){
  if(!h&&FUERA&&location.hash!=='#'+t){
   try{history.replaceState({...history.state,ec5:{...antes,y:scrollY}},'')}catch{}
  }
- buscaM();clearInterval(reloj3);clearInterval(relojInicio);if(salirDirecto){salirDirecto();salirDirecto=null}if(/^directos\?/.test(t))t='directos';const enObs=/^panel\b/.test(t)&&/^#panel\?.*\bobs\b/.test(location.hash);if(/^panel\?.*\bequipos=/.test(t)&&EN_LECTOR&&!enObs)return void llegan8();if(/^mandar-equipos\b/.test(t))return void recoge8();if(/^panel\b/.test(t)){t='panel';U.aVivo=enObs?0:1}if(/^rival\?con=/.test(t)){U.rivalDe=t.slice(10);t='rival'}if(/^combate\?/.test(t)){t='combate';U.modo='partidas'}if(/^traer\b/.test(t)&&location.hostname==='127.0.0.1')return void traer8(t);if(/^(p=\d|partidas=)/.test(t)){U.modo='partidas';ir('combate',1);return void recibe8(t)}if(/^showdown=/.test(t)){let q='';try{q=decodeURIComponent(location.hash.slice(10))}catch{}ir('copypaste',1);try{history.replaceState(null,'','#copypaste')}catch{}const L=Showdown.lee(q,habSD);return void(L.length?varios(L):toast('Ahí no hay ninguna copia de equipos de Showdown.'))}if(/^e=/.test(t)){U.eq='mios';ir('equipo',1);return recibe(t)}if(/^eq-/.test(t)){const i=t.slice(3);ir('copiar',1);return verEq(i)}// Al repintar (cambio de idioma, datos nuevos) se queda en el apartado que ya estaba abierto
+ buscaM();clearInterval(reloj3);clearInterval(relojInicio);if(salirDirecto){salirDirecto();salirDirecto=null}if(/^directos\?/.test(t))t='directos';const enObs=/^panel\b/.test(t)&&/^#panel\?.*\bobs\b/.test(location.hash);if(/^panel\?.*\bequipos=/.test(t)&&EN_LECTOR&&!enObs)return void llegan8();if(/^mandar-equipos\b/.test(t))return void recoge8();if(/^panel\b/.test(t)){t='panel';U.aVivo=enObs?0:1}if(/^rival\?con=/.test(t)){U.rivalDe=t.slice(10);t='rival'}if(/^combate\?/.test(t)){t='combate';U.modo='partidas'}if(/^traer\b/.test(t)&&location.hostname==='127.0.0.1')return void traer8(t);if(/^(p=\d|partidas=)/.test(t)){U.modo='partidas';ir('combate',1);return void recibe8(t)}if(/^showdown=/.test(t)){let q='';try{q=decodeURIComponent(location.hash.slice(10))}catch{}ir('copypaste',1);try{history.replaceState(null,'',rutaURL()+'#copypaste')}catch{}const L=Showdown.lee(q,habSD);return void(L.length?varios(L):toast('Ahí no hay ninguna copia de equipos de Showdown.'))}if(/^e=/.test(t)){U.eq='mios';ir('equipo',1);return recibe(t)}if(/^eq-/.test(t)){const i=t.slice(3);ir('copiar',1);return verEq(i)}// Al repintar (cambio de idioma, datos nuevos) se queda en el apartado que ya estaba abierto
  if(h&&t==='torneos'&&U.tab===t&&(ALI[location.hash.slice(1)]?.[0]===t||torneoDe(location.hash.slice(1))))t=location.hash.slice(1);const tj=torneoDe(t);let a=tj?'jugados':t;if(tj){t='torneos';U.tjId=tj}if(t==='torneos')U.to=tj?'jugado':'portada';if(ALI[t]&&!enObs){const q=ALI[t];if(q[1])U[q[1]]=q[2];t=q[0]}else if(t==='equipo'&&!h)U.eq='mios';U.tab=V[t]?t:'inicio';document.body.dataset.tab=U.tab;
  if(!movil7())desmonta7();
  else if(U.tab!=='inicio'){
   monta7();sincroniza7()
  }
  $('#rutas5').hidden=U.tab==='inicio';$('#duelo5').hidden=U.tab!=='equipo';pintaSub();
- $$('main>section').forEach(s=>s.classList.toggle('on',s.id==='s-'+U.tab));const nv=seccionActiva();$$('#nav button').forEach(b=>b.dataset.n===nv?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));const tt=TIT[a]||TIT[U.tab];document.title=(tt?tr(tt)+' · ':'')+'Entrenador Champions'+(tt?'':': '+tr('equipos, ID y calculadora de daño'));U.lista=!h;pintaTab();if(U.vuelta)equipo();U.lista=0;
+ $$('main>section').forEach(s=>s.classList.toggle('on',s.id==='s-'+U.tab));const nv=seccionActiva();$$('#nav button').forEach(b=>b.dataset.n===nv?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));const tt=TIT[a]||TIT[U.tab];document.title=tt?tr(tt)+' · Entrenador Champions':$('meta[property="og:title"]').content;U.lista=!h;pintaTab();if(U.vuelta)equipo();U.lista=0;
  try{
   const x='#'+(tj?'torneo-'+tj:ALI[a]||V[a]?a:'inicio'),cambia=!h&&location.hash!==x;
   const {ficha,...resto}=history.state||{},ec5={atras:cambia&&FUERA||!!antes?.atras,px:U.px,fx:U.fx,y:h?antes?.y||0:0};
   // Al salir desde una ficha se ocupa su sitio en el historial: atrás vuelve a la lista
-  if(cambia&&FUERA&&!ficha)history.pushState({ec5},'',x);
-  else history.replaceState({...(h?history.state:resto),ec5},'',h?location.href:x)
+  if(cambia&&FUERA&&!ficha)history.pushState({ec5},'',rutaURL()+x);
+  else history.replaceState({...(h?history.state:resto),ec5},'',h?location.href:rutaURL()+x)
  }catch{}
  if(!h)scrollTo({top:0,behavior:'instant'})
 }
 $('#atras5').onclick=()=>{if(history.state?.ec5?.atras&&FUERA)history.back();else ir('inicio')};
 $('#duelo5').onclick=()=>ir('comparar');
 document.addEventListener('click',e=>{
- const a=e.target.closest('a[href^="#"]');
+ const a=e.target.closest('a[href^="#"],a[data-ec-ruta]');
  if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||a.target)return;
  const destino=a.hash.slice(1);
  if(Object.hasOwn(V,destino)||Object.hasOwn(ALI,destino)||torneoDe(destino)){e.preventDefault();ir(destino)}
@@ -3456,11 +3458,11 @@ async function ini(prev){try{const r=await fetch('juego/datos.json',{cache:'no-c
  iniciar4();
  const caduca=()=>{if(Date.now()>=ciclo.fin)location.reload();else setTimeout(caduca,Math.min(86400000,ciclo.fin-Date.now()+100))};
  caduca();addEventListener('pageshow',()=>{if(Date.now()>=ciclo.fin)location.reload()});
- if(prev?.U)Object.assign(U,prev.U);cab();pintaIdi();$('#idi').onchange=e=>idioma(e.target.value);const nv=(navigator.language||'es').toLowerCase().split('-')[0],lg=ls.g('lang',null),l0=IDI.some(i=>i[0]===lg)?lg:['es','ca','gl','eu'].includes(nv)?'es':({pt:'pt-BR',zh:'zh-TW'})[nv]||IDI.find(i=>i[0]===nv)?.[0]||'en';if(l0!=='es')await idioma(l0,1);const yCo=recuperaCo();pie();arrancada=true;ir(U.tab!=='inicio'?U.tab:decodeURI(location.hash.slice(1))||'inicio',1);if(U.tab==='copiar'){if(yCo&&!/^#eq-/.test(location.hash)){yPendiente=yCo;scrollTo(0,yCo)}const id=history.state?.ficha;if(id&&!$('dialog[open]'))buscaEquipo(id,()=>{if(history.state?.ficha===id&&!$('dialog[open]'))verEq(id)})}nube();
+ if(prev?.U)Object.assign(U,prev.U);cab();pintaIdi();$('#idi').onchange=e=>idioma(e.target.value);const l0=RZ.lang;if(l0!=='es')await idioma(l0,1);else ls.s('lang','es');const yCo=recuperaCo();pie();arrancada=true;ir(U.tab!=='inicio'?U.tab:decodeURI(location.hash.slice(1))||'inicio',1);if(U.tab==='copiar'){if(yCo&&!/^#eq-/.test(location.hash)){yPendiente=yCo;scrollTo(0,yCo)}const id=history.state?.ficha;if(id&&!$('dialog[open]'))buscaEquipo(id,()=>{if(history.state?.ficha===id&&!$('dialog[open]'))verEq(id)})}nube();
  // Primero se pinta la pantalla y luego se piden los demás equipos
  requestAnimationFrame(()=>setTimeout(traeEquipos));if(document.hidden)traeEquipos()}
 for(const e of ['pagehide','visibilitychange'])addEventListener(e,()=>{if(arrancada&&(e==='pagehide'||document.hidden))apuntaCo()});
-$('#cmp').onclick=()=>comparte('Entrenador Champions',BASE);$$('dialog').forEach(d=>{d.addEventListener('close',()=>{d.classList.remove('an');if(d.dataset.zona&&!(d.open&&$('#v9'))){d.removeAttribute('data-zona');if(!d.open)$('#v9')?.remove()}const z=$('#toast');if(d.contains(z))document.body.append(z);if(/^#eq-/.test(location.hash))try{history.replaceState(null,'','#copiar')}catch{}
+$('#cmp').onclick=()=>comparte('Entrenador Champions',BASE);$$('dialog').forEach(d=>{d.addEventListener('close',()=>{d.classList.remove('an');if(d.dataset.zona&&!(d.open&&$('#v9'))){d.removeAttribute('data-zona');if(!d.open)$('#v9')?.remove()}const z=$('#toast');if(d.contains(z))document.body.append(z);if(/^#eq-/.test(location.hash))try{history.replaceState(null,'',rutaURL()+'#copiar')}catch{}
  // Cerrada con el botón: se quita su entrada del historial, salvo que ya se haya ido a otro sitio
  if(d.id==='dlg')setTimeout(()=>{if(history.state?.ficha&&!d.open)history.back()})});d.addEventListener('click',e=>{if(e.target===d)d.close()})});
 for(const t of [400,1500,4000,9000])setTimeout(repasa,t);for(const e of ['visibilitychange','pageshow','resize','focus'])addEventListener(e,()=>setTimeout(repasa,60));

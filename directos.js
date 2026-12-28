@@ -6,7 +6,7 @@ function panelDirecto({tr,root,elegido4,completaSet,opMon,elige,nom,legal,listaM
  const obs=params.has('obs'),mando=params.has('mando'),host=!obs&&!mando;
  // La navegación interna actualiza el hash al terminar de pintar la pestaña.
  if(host&&!params.has('manual')){
-  queueMicrotask(()=>{if(location.hash.split('?')[0]==='#directos')location.replace('#panel')});
+  queueMicrotask(()=>{if(location.hash.split('?')[0]==='#directos')location.replace(location.pathname+location.search+'#panel')});
   return
  }
  const key=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
