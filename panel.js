@@ -676,8 +676,8 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
  function pistaTipo(i,k,dice){
   const r=E.riv[i],z=trasDe(i),m=D.moves[k],u=ultEv&&ultEv.w<10?ultEv.w:null;if(z===null||!m||r.fx?.tipo||u===null||E.grav!=null||/^(freezedry|flyingpress|thousandarrows|struggle|terablast)$/.test(k))return;
   const q=E.riv[z],[ha]=habilidad(0,u),por={q:'tipo',m:k,dice};
-  // Si se escapó lo que hizo mi otro Pokémon, el mensaje puede ser de ese ataque y no de este
-  const dudoso=E.ciego||cuadro-cuUso>6&&vivos(0).some(o=>o!==u&&!E.hizo?.includes(o)),di=()=>dudoso?sospecha1(i,por,'t'+k):descubre(i,z,por);
+  // Si se escapó lo que hizo mi otro Pokémon, el mensaje puede ser de ese ataque y no de este: es posible si aún no consta que se moviera y lleva uno que lo explica
+  const seria=e=>dice==='nada'?e===0:dice==='super'?e>1:e<1&&e>0,dudoso=E.ciego||cuadro-cuUso>1&&vivos(0).some(o=>o!==u&&!E.hizo?.includes(o)&&suSet(0,o).m.some(x=>x&&D.moves[x]?.c!=='-'&&seria(efi(tipoMov(x),r.s)))),di=()=>dudoso?sospecha1(i,por,'t'+k):descubre(i,z,por);
   if(m.c==='-'){
    // Bromista no afecta a los Siniestros. Pero puede que a ese tampoco le entrara por su tipo o por su habilidad
    if(dice!=='nada'||ha!=='prankster'||P[r.s].t.includes('Dark')||!P[q.s].t.includes('Dark'))return;const T=P[r.s].t,no=k==='willowisp'?['Fire']:k==='thunderwave'?['Ground','Electric']:/^(stunspore|glare|nuzzle)$/.test(k)?['Electric']:/^(toxic|poisonpowder|poisongas|toxicthread)$/.test(k)?['Steel','Poison']:[];
@@ -1079,7 +1079,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
    if(o&&n)r.i=o;else if(h)r.a=h;
    const c=a.t+b.t;if(repe('k'+norma(c)))continue;if(o)log('o',{w:WQ(n,i),i:o});else if(h)log('a',{w:WQ(n,i),a:h});
    const hc=mejor(a.t,HAB.filter(([k])=>quePone(k)),.75);if(hc&&puede(r,quePone(hc)))ponCampo(quePone(hc),n,i);   // también la de su Mega
-   if(h==='intimidate'&&cuadro-cuadroBo>1)evento++;   // dos Intimidaciones seguidas dan el mismo mensaje
+   if(h==='intimidate'&&(E.inti||cuadro-cuadroBo>1))evento++;   // dos Intimidaciones seguidas dan el mismo mensaje
    if(h==='flashfire')fx(r).fuego=1;
    if(h==='electromorphosis')fx(r).carga=1;
    if(SUBE_AL_ENTRAR.includes(h)&&fx(r).hb!==2)r.fx.hb=1;

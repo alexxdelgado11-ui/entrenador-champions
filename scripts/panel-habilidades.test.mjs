@@ -106,8 +106,9 @@ test('sin mi equipo mandado, el daño no prueba nada',()=>{
 test('el golpe que lo descubre se queda medido y apuntado a su movimiento',()=>{
  const c=con([LAT,SAL]);c.foto('¡Incineroar ha usado A Bocajarro!');c.foto('¡Es supereficaz contra el Latias rival!');c.riv=[['Latias',5],SAL];c.foto();c.foto();c.foto();c.menu();const e=c.E.reg.ev.find(e=>e.q==='m');assert.deepEqual([...e.d[0]],[10+iR(c,'Zoroark'),100,5]);assert(!c.E.reg.ev.some(e=>e.q==='h'))
 });
-test('si se escapó mi segundo ataque, «supereficaz» solo da sospecha',()=>{
- const c=con([LAT,SAL]);c.foto('¡Incineroar ha usado A Bocajarro!');for(let k=0;k<9;k++)c.foto();c.foto('¡Es supereficaz contra el Latias rival!');assert(!c.E.ilu);assert.match(texto(c.p.escena()),/Sospecha: Latias/)
+test('si se escapó mi otro ataque y ese lo explicaría, «supereficaz» solo da sospecha',()=>{
+ const eq=equipo([set('Incineroar','','intimidate','closecombat-flareblitz'),set('Kingambit','','defiant','suckerpunch-ironhead')]),c=con([LAT,SAL],SEIS,eq);c.yo=[INC,['Kingambit',100,207]];c.E.yo.length=0;c.menu();
+ c.foto('¡Incineroar ha usado A Bocajarro!');for(let k=0;k<4;k++)c.foto();c.foto('¡Es supereficaz contra el Latias rival!');assert(!c.E.ilu);assert.match(texto(c.p.escena()),/Sospecha: Latias/)
 });
 test('Plegaria Vital y un cambio que no se leyó no descubren a nadie',()=>{
  let c=con([LAT,['Pawmot',100]],['Latias','Pawmot','Zoroark','Rillaboom','Heatran','Kingambit']);c.riv=[['Latias',0],['Pawmot',100]];c.foto('¡El Latias rival se ha debilitado!');c.riv=[null,['Pawmot',100]];c.menu();c.foto('¡El Pawmot rival ha usado Plegaria Vital!');c.foto();c.riv=[['Latias',50],['Pawmot',100]];c.foto('¡Rival saca a Latias!');c.foto();c.menu();assert(!riv(c,'Zoroark').ko);
