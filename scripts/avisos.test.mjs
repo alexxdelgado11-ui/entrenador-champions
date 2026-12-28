@@ -6,7 +6,7 @@ const leer = f=>readFileSync(new URL('../'+f,import.meta.url),'utf8')
 const pie = leer('index.html').match(/<footer>.*?<p>(Entrenador Champions es .*?)<\/p>/s)[1]
 const privacidad = leer('privacidad.html').split('<body>')[1].split(/<[^>]+>/)
   .map(s=>s.trim()).filter(s=>s.length>1&&!['Entrenador Champions','GoatCounter'].includes(s)&&!s.includes('@'))
-const frases = ['Principal','Torneo anterior','Torneo siguiente','Cookies de publicidad','Cookies aceptadas',
+const frases = ['Instalar la web','Temporadas anteriores ({})','Panel de combate OBS','Principal','Torneo anterior','Torneo siguiente','Cookies de publicidad','Cookies aceptadas',
   'Cookies rechazadas','Aceptar','Rechazar','Cambiar cookies','Únete a Discord','Comprobando directos…',
   'Sin directos confirmados.','No se han podido comprobar los directos.','Twitch de {}','Kick de {}',
   'YouTube de {}','● Ver a {}','Actualización diaria',
