@@ -8,10 +8,11 @@
   aviso.id = 'ec-cookies'
   aviso.setAttribute('role', 'region')
   aviso.setAttribute('aria-label', 'Cookies de publicidad')
-  aviso.innerHTML = `
+  const plantilla = `
     <p><strong>Cookies de publicidad</strong> · Google AdSense podría usarlas para personalizar y medir anuncios. Solo se carga si aceptas. <a href="privacidad.html">Privacidad</a></p>
     <div><button type="button" value="si">Aceptar</button><button type="button" value="no">Rechazar</button></div>`
 
+  aviso.innerHTML = plantilla
   function leer() {
     try {
       const dato = JSON.parse(localStorage.getItem(clave))
@@ -32,6 +33,9 @@
 
   cambiar.hidden = false
   cambiar.onclick = () => {
+    // El aviso pudo estar fuera del documento durante un cambio de idioma.
+    aviso.innerHTML = plantilla
+    aviso.setAttribute('aria-label', 'Cookies de publicidad')
     const actual = leer()
     for (const boton of aviso.querySelectorAll('button')) {
       boton.setAttribute('aria-pressed', String(boton.value === actual))

@@ -15,9 +15,9 @@ Guarda los HTML generados y el mapa del sitio en el mismo cambio. GitHub Pages l
 
 El módulo `idioma-url.mjs` se carga junto a los diccionarios solo cuando se usa otro idioma. Los enlaces a secciones se resuelven desde la dirección del idioma porque la etiqueta base de los recursos apunta a la raíz. En las llamadas nuevas a history hay que incluir la ruta y la consulta antes del fragmento. Los enlaces para compartir parten de la ruta limpia, sin parámetros privados.
 
-## Textos pendientes detectados en las ocho versiones traducidas
+## Avisos y textos dinámicos
 
-Se mantienen los originales en español donde no hay traducción. La revisión cubre la portada, el menú, el editor de equipos, Mi caja, Comunidad, Daño y la pantalla pública de Combates.
+Las ocho versiones traducidas incluyen estos textos. Los párrafos adicionales de Privacidad solo se cargan en esa página. Los resúmenes diarios usan resumen_i18n, con la variante regional o el idioma base. Si falta un resumen traducido, la tarjeta conserva los recuentos en el idioma seleccionado.
 
 - Menú de escritorio y torneos. «Principal», «Torneo anterior» y «Torneo siguiente».
 - Cookies. «Cookies de publicidad», «Google AdSense podría usarlas para personalizar y medir anuncios. Solo se carga si aceptas.», «Aceptar», «Rechazar», «Cambiar cookies», «Cookies aceptadas» y «Cookies rechazadas».

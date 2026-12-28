@@ -22,7 +22,7 @@ const Emisiones=(()=>{
  function perfiles(){
   return destacados.map(id=>{
    const redes=[['Twitch','https://www.twitch.tv/'],['Kick','https://kick.com/'],['YouTube','https://www.youtube.com/@']];
-   return `<div><strong>${id}</strong>${redes.map(([red,base])=>`<a href="${base}${id}" target="_blank" rel="noopener" aria-label="${red} de ${id}">${red}</a>`).join('')}</div>`
+   return `<div><strong>${id}</strong>${redes.map(([red,base])=>`<a href="${base}${id}" target="_blank" rel="noopener" aria-label="${red} de \u2063${id}\u2063">${red}</a>`).join('')}</div>`
   }).join('')
  }
  async function inicio(z,lista){
@@ -51,7 +51,7 @@ const Emisiones=(()=>{
   z.replaceChildren();
   if(!enlaces.length)z.textContent=respuestas?'Sin directos confirmados.':'No se han podido comprobar los directos.';
   for(const [nombre,url] of enlaces){
-   const a=document.createElement('a');a.textContent='● Ver a '+nombre;a.href=url;a.target='_blank';a.rel='noopener';z.append(a)
+   const a=document.createElement('a');a.textContent='● Ver a \u2063'+nombre+'\u2063';a.href=url;a.target='_blank';a.rel='noopener';z.append(a)
   }
   const nota=document.createElement('small');
   nota.textContent='Twitch y YouTube · '+(respuestas<twitch.length+1?'Comprobación parcial. ':'')+'Sin comprobación automática en Kick ni TikTok.';
