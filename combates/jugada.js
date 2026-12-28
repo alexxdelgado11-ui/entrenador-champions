@@ -25,7 +25,7 @@ const Jugada=(()=>{
   MOLESTA={taunt:.1,encore:.12,disable:.08,partingshot:.14,charm:.1,featherdance:.1,tickle:.07,screech:.08,faketears:.08,scaryface:.08,stringshot:.08,cottonspore:.12,eerieimpulse:.1,leechseed:.1,confuseray:.06,swagger:.04,torment:.04,memento:.2,trick:.06,switcheroo:.06,healblock:.03,skillswap:.02,gastroacid:.05,nobleroar:.08,tearfullook:.08};
  // Cuánto vale cada cosa al acabar el turno, frente a un Pokémon entero (1). Se ajustan con scripts/jugada-showdown.mjs
  // astuto: cuánto se cuenta con que el rival también piensa y responde a lo mío. listo: cuánto se equivoca al elegir. clave: cuánto más vale el único que puede con uno del rival
- const PESO={vida:.5,rapidez:.07,amenaza:.2,fin:2.5,riesgo:.12,cambio:.08,azar:.2,astuto:.5,listo:.3,clave:.4};
+ const PESO={vida:.5,rapidez:.07,amenaza:.2,fin:2.5,riesgo:.12,cambio:.08,azar:.2,astuto:.25,listo:.3,clave:.2};
  // Lo que deja de verdad un movimiento que baja estadísticas, según a quién se lo hagas
  function deja(b,k,x){
   if(!BAJAN.has(k))return x;if(b.h==='defiant')return b.fis?-.2:-.06;if(b.h==='competitive')return b.fis?-.06:-.2;if(b.h==='contrary'||b.h==='mirrorarmor')return -x;
@@ -164,29 +164,55 @@ const Jugada=(()=>{
   // El mejor cambio por cada uno de la reserva, para cuando se abre la lista de Pokémon
   const cambios=C.reserva.flatMap(r=>{const o=todas.find(o=>o.j.some(([,x])=>x.q==='c'&&x.r===r));return o?[{r,u:o.j.find(([,x])=>x.r===r&&x.q==='c')[0],v:o.v}]:[]}).sort((a,b)=>b.v-a.v);
   let b=fin[0];if(!b)return null/* ninguna pareja de órdenes posible */;if(previa){const p=fin.find(o=>clave(o.j)===previa);if(p&&b.v-p.v<.04)b=p}
-  const otra=fin.find(o=>o!==b&&o.j.some(([,x],i)=>{const y=b.j[i][1];return x.q!==y.q||x.k!==y.k||x.r!==y.r||x.ts?.join()!==y.ts?.join()}));
+  const otras=fin.filter(o=>o!==b&&o.j.some(([,x],i)=>{const y=b.j[i][1];return x.q!==y.q||x.k!==y.k||x.r!==y.r||x.ts?.join()!==y.ts?.join()})),otra=otras[0];
+  // Lo que puede salir mal: la respuesta que más estropea la jugada, si no es rara, y a quién me cuesta. Con riesgo, la segunda opción es la que mejor aguanta esa respuesta
+  let riesgo=null;R.forEach(([r],i)=>{const d=b.v-b.vs[i][0],cae=C.lados[0].filter(a=>b.vs[i][2][a]<.45&&b.viv[a]-b.vs[i][2][a]>.2);if(q[i]>=.07&&d>.3&&(!riesgo||d*q[i]>riesgo.d*riesgo.p))riesgo={d,p:q[i],i,r,cae}});
+  const firme=riesgo?otras.filter(o=>o.v>b.v-.45&&o.vs[riesgo.i][0]>b.vs[riesgo.i][0]+.15).sort((x,y)=>pesa(y,q,.6)-pesa(x,q,.6))[0]:null;
+  // Lo que hará cada rival, contando con que piensa
+  const espera=C.lados[1].map(t=>{const m=new Map;R.forEach(([r],i)=>{const x=r.find(z=>z[0]===t)?.[1];if(!x)return;const k=x.q+x.k+(x.r??'')+(x.ts||[]).join(),y=m.get(k)||{u:t,...x,p:0};y.p+=q[i];m.set(k,y)});return [...m.values()].sort((a,b)=>b.p-a.p)[0]}).filter(Boolean);
+  // Cambiar o quedarse: el mejor de los dos, medido igual
+  const conC=o=>o.j.some(([,x])=>x.q==='c'),mira1=f=>{const o=fin.find(f)||todas.find(f);if(!o)return null;if(!fin.includes(o)){const z=nota(o.j,R);z.v=pesa(z,q);return z}return o},contra=mira1(conC(b)?o=>!conC(o):conC),cx=contra&&(conC(b)?b:contra).j.find(([,x])=>x.q==='c');
+  const cambio=cx?{si:conC(b),u:cx[0],r:cx[1].r,dif:Math.abs(b.v-contra.v)}:null;
   // Quién me puede debilitar si no hago nada raro: el golpe rival más probable que lo consigue
   const peligro=C.lados[0].map(a=>{let m=null;for(const l of suyas)for(const [r,x,p] of l){if(x.q!=='a'||!x.ts.includes(a))continue;const g=T(r,a,x.k);if(!g)continue;const pk=g.r.filter(d=>d>=C.u[a].ps).length/g.r.length*precision(C,x.k);if(pk>.3&&(!m||pk*p>m.n))m={a,r,k:x.k,pk,n:pk*p}}return m}).filter(Boolean);
-  return {clave:clave(b.j),v:b.v,margen:otra?b.v-otra.v:1,j:b.j.map(([u,x])=>({u,...x})),otra:otra?.j.map(([u,x])=>({u,...x}))||null,ko:C.lados[1].map(t=>({t,p:C.u[t].ps>0?1-b.viv[t]:0})),caen:C.lados[0].map(a=>({a,p:1-b.viv[a]})),peligro,cambios}
+  return {clave:clave(b.j),v:b.v,margen:otra?b.v-otra.v:1,j:b.j.map(([u,x])=>({u,...x})),otra:otra?.j.map(([u,x])=>({u,...x}))||null,ko:C.lados[1].map(t=>({t,p:C.u[t].ps>0?1-b.viv[t]:0})),caen:C.lados[0].map(a=>({a,p:1-b.viv[a]})),peligro,cambios,espera,cambio,riesgo:riesgo&&{p:riesgo.p,r:riesgo.r.map(([u,x])=>({u,...x})),cae:riesgo.cae},segunda:firme?{j:firme.j.map(([u,x])=>({u,...x})),segura:1}:otra&&b.v-otra.v<.3?{j:otra.j.map(([u,x])=>({u,...x}))}:null}
  }
 
  // ---------- Selección: qué cuatro sacar. V[i][j] es lo bien que le va a mi Pokémon i contra el suyo j, de -1 a 1; ap[i], lo que ayuda sin pegar.
  // o.piedra[i]: lleva megapiedra. Solo hay una Mega por combate: el que evoluciona cuenta con Vm y los demás, con su forma normal. Dos piedras en los cuatro desperdician un objeto y casi nunca salen.
- // o.modos: planes que cambian quién va antes, {V, Vm, con: quién lo pone, bono}. El que lo pone sale delante
+ // o.pesos: probabilidad de que el rival saque a cada uno de los suyos, y o.combos: sus selecciones más probables, [{l, p}]. Así no se gasta un hueco en responder a quien no va a venir
+ // o.k: cuántos se sacan (4 en dobles, 3 en individuales) y o.del: cuántos salen. o.modos: planes que cambian quién va antes, {V, Vm, con: quién lo pone, bono}. El que lo pone sale delante
  function cuatro(V,ap=[],o={}){
-  const n=V.length,m=V[0]?.length||0;if(n<4||!m)return null;const piedra=o.piedra||[],modos=o.modos||[{V}];let b=null;
+  const n=V.length,m=V[0]?.length||0,K=o.k||4,DEL=o.del||2;if(n<K||!m)return null;const piedra=o.piedra||[],modos=o.modos||[{V}];let b=null;
+  const W=o.pesos||Array(m).fill(1),sW=W.reduce((s,z)=>s+z,0),peor=x=>{if(!o.combos?.length)return Math.min(...x);let s=0,t=0;for(const c of o.combos){s+=c.p*Math.min(...c.l.map(j=>x[j]));t+=c.p}return s/t},
+   grupos=(k,d=0)=>k?Array.from({length:n-d},(_,i)=>i+d).flatMap(i=>grupos(k-1,i+1).map(l=>[i,...l])):[[]];
   const media=(F,l,j)=>{const s=l.map(i=>F(i)[j]).sort((a,b)=>b-a);return s[0]+.45*(s[1]??0)},suma=l=>l.reduce((s,z)=>s+z,0),ayuda=(l,x=1)=>l.reduce((s,i)=>s+(ap[i]||0)*x,0);
-  for(let a=0;a<n;a++)for(let c=a+1;c<n;c++)for(let d=c+1;d<n;d++)for(let e=d+1;e<n;e++){
-   const l=[a,c,d,e],P=l.filter(i=>piedra[i]);
+  for(const l of grupos(K)){
+   const P=l.filter(i=>piedra[i]);
    for(const M of modos){if(M.con&&!l.some(i=>M.con[i]))continue;
     for(const g of P.length?P:[null]){
      const F=i=>i===g&&M.Vm?.[i]||M.V[i];
      // Un plan que estorba a otro de los cuatro no es un plan: Espacio Raro con uno muy rápido, por ejemplo
      if(M.con&&l.some(i=>!M.con[i]&&(suma(F(i))-suma(i===g&&modos[0].Vm?.[i]||modos[0].V[i]))/m<-.1))continue;
-     const x=Array.from({length:m},(_,j)=>media(F,l,j)),v=x.reduce((s,z)=>s+z,0)/m+.5*Math.min(...x)+ayuda(l)+(M.bono||0)-2*Math.max(0,P.length-1);
+     const x=Array.from({length:m},(_,j)=>media(F,l,j)),v=x.reduce((s,z,j)=>s+z*W[j],0)/sW+.5*peor(x)+ayuda(l)+(M.bono||0)-2*Math.max(0,P.length-1);
      if(!b||v>b.v)b={v,l,g,M,F}}}}
-  let p=null;for(const x of b.l)for(const y of b.l)if(x<y&&(!b.M.con||b.M.con[x]||b.M.con[y])){const v=Array.from({length:m},(_,j)=>b.F(x)[j]+b.F(y)[j]).reduce((s,z)=>s+z,0)/m+ayuda([x,y],1.6);if(!p||v>p.v)p={v,l:[x,y]}}
+  let p=null;for(const l of grupos(DEL))if(l.every(i=>b.l.includes(i))&&(!b.M.con||l.some(i=>b.M.con[i]))){const v=Array.from({length:m},(_,j)=>l.reduce((s,i)=>s+b.F(i)[j],0)*W[j]).reduce((s,z)=>s+z,0)/sW+ayuda(l,1.6);if(!p||v>p.v)p={v,l}}
   return {salen:p.l,detras:b.l.filter(i=>!p.l.includes(i)),v:b.v,mega:b.g,plan:b.M.plan||'',V:b.l.map(i=>[i,b.F(i)])}
  }
- return {mejor,cuatro,PESO}
+ // La misma pregunta con pesos aprendidos: 3.200 partidas simuladas en Showdown con equipos de torneo y cuatro al azar (28-12-2026). Acierta quién gana el 64 % de las veces; «cuatro», el 61 %.
+ // N[i][j]: cruce de mi i contra su j; F[i][j]: lo que le quita, de 0 a 1,1. Nm y Fm, con su Mega. combos: lo que puede sacar él, [{l, p}]. prio, inti y raro: 1 si lleva prioridad, Intimidación o Espacio Raro
+ const SEL={media:1.41,peor:.48,pega:.53,salida:.61,piedras:-.36,prio:.1,inti:.14,raro:.21};
+ function elige({N,Nm=[],F,Fm=[],piedra=[],prio=[],inti=[],raro=[]},{k=4,del=2,combos,delante}={}){
+  const n=N.length,m=N[0]?.length||0;if(n<k||!m)return null;const C=combos?.length?combos:[{l:[...Array(m).keys()],p:1}],sp=C.reduce((s,c)=>s+c.p,0),med=l=>l.reduce((a,b)=>a+b,0)/l.length;
+  const grupos=(k,d=0)=>k?Array.from({length:n-d},(_,i)=>i+d).flatMap(i=>grupos(k-1,i+1).map(l=>[i,...l])):[[]],pares=grupos(del),L=[];
+  for(const l of grupos(k)){
+   const P=l.filter(i=>piedra[i]);let b=null;
+   for(const g of P.length?P:[null]){
+    const f=i=>i===g&&Nm[i]||N[i],h=i=>i===g&&Fm[i]||F[i];let fijo=SEL.piedras*Math.max(0,P.length-1)+SEL.prio*l.filter(i=>prio[i]).length;
+    for(const c of C)fijo+=c.p/sp*(SEL.media*med(l.map(i=>med(c.l.map(j=>f(i)[j]))))+SEL.peor*Math.min(...c.l.map(j=>Math.max(...l.map(i=>f(i)[j]))))+SEL.pega*med(c.l.map(j=>Math.max(...l.map(i=>h(i)[j])))));
+    for(const s of pares){if(!s.every(i=>l.includes(i))||delante&&!s.some(i=>delante.includes(i)))continue;const v=fijo+SEL.inti*s.filter(i=>inti[i]).length+SEL.raro*s.filter(i=>raro[i]).length+SEL.salida*C.reduce((z,c)=>z+c.p/sp*med(s.map(i=>med(c.l.map(j=>f(i)[j])))),0);if(!b||v>b.v)b={v,l,g,s,f}}}
+   if(b)L.push(b)}
+  L.sort((a,b)=>b.v-a.v);const b=L[0];return b?{salen:b.s,detras:b.l.filter(i=>!b.s.includes(i)),v:b.v,mega:b.g,plan:'',V:b.l.map(i=>[i,b.f(i)]),margen:L[1]?b.v-L[1].v:1}:null
+ }
+ return {mejor,cuatro,elige,PESO}
 })();

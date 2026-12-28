@@ -50,7 +50,7 @@ const rutaURL=()=>location.pathname+location.search;
 let cambioIdioma=0, urlsIdioma;
 async function idioma(l,ini){const turno=++cambioIdioma;const x=extraL[l];if(l!=='es'&&!x&&!IDI.some(i=>i[0]===l))l='es';
  ORI??={e:D.mons.map(m=>m.e),M:Object.fromEntries(Object.entries(D.moves).map(([k,v])=>[k,[v.e,v.d]])),I:Object.fromEntries(Object.entries(D.items).map(([k,v])=>[k,[v.e,v.d]])),A:Object.fromEntries(Object.entries(D.abil).map(([k,v])=>[k,[v.e,v.d]])),T:Object.fromEntries(Object.entries(TY).map(([k,v])=>[k,v[0]])),N:Object.fromEntries(Object.entries(NT).map(([k,v])=>[k,v[0]])),K:[...KE]};
- let d={},n=null,dc={},urls;if(l!=='es')try{const nf=x?'en':l;[dc,d,n,urls]=await Promise.all([x?{}:fetch('juego/combates-'+l+'.json?v=nombres1').then(r=>r.ok?r.json():{}).catch(()=>({})),x?x.d:fetch('juego/'+l+'.json?v=vivas8').then(r=>r.json()),fetch('juego/nombres-'+nf+'.json').then(r=>r.json()),import('./idioma-url.mjs?v=1')])}catch{if(turno!==cambioIdioma)return;if(!ini){pintaIdi();toast('No se ha podido cargar. Comprueba tu conexión.');return}location.replace('/'+location.search+location.hash);return}
+ let d={},n=null,dc={},urls;if(l!=='es')try{const nf=x?'en':l;[dc,d,n,urls]=await Promise.all([x?{}:fetch('juego/combates-'+l+'.json?v=nombres1').then(r=>r.ok?r.json():{}).catch(()=>({})),x?x.d:fetch('juego/'+l+'.json?v=vivas9').then(r=>r.json()),fetch('juego/nombres-'+nf+'.json').then(r=>r.json()),import('./idioma-url.mjs?v=1')])}catch{if(turno!==cambioIdioma)return;if(!ini){pintaIdi();toast('No se ha podido cargar. Comprueba tu conexión.');return}location.replace('/'+location.search+location.hash);return}
  if(turno!==cambioIdioma)return;
  if(l!=='es')d.Cookies??=({ja:'クッキー',ko:'쿠키','zh-TW':'Cookie'})[l]||'Cookies';
  D.mons.forEach((m,i)=>{m.e=n?.P[m.n]||ORI.e[i];m.es=ORI.e[i]});for(const [O,q] of [[D.moves,'M'],[D.items,'I'],[D.abil,'A']])for(const k in O){const v=n?.[q][k]||ORI[q][k];O[k].e=v[0];O[k].d=v[1]||(n?'':ORI[q][k][1]);O[k].es=ORI[q][k][0]}
@@ -1248,7 +1248,7 @@ function equipo(){const z=$('#eq');z.style.cssText='display:grid;gap:16px';const
 }
 // A quién sacar contra un rival (rival.js). También se descarga al abrirlo
 const kRival=()=>({...kEquipo(),S,IMG,golpe,koTxt,busca,seis,opMon,mismo,alPorta,clave:clave4,base:BASE});
-let rivalPedido=null;const cargaRival=()=>rivalPedido??=cargaArchivos(['rival.js','rival-captura.js','rival.css'],'?v=2').catch(e=>{rivalPedido=null;throw e});
+let rivalPedido=null;const cargaRival=()=>rivalPedido??=cargaArchivos(['rival.js','rival-captura.js','rival.css'],'?v=3').catch(e=>{rivalPedido=null;throw e});
 async function abreRival(z,t){
  z.innerHTML='<p class="mut">Cargando…</p>';
  try{await cargaRival()}catch{if(z.isConnected){z.innerHTML='<p>Este apartado no se ha podido abrir. Revisa tu conexión.</p><button id="ri-re">Probar otra vez</button>';$('#ri-re').onclick=()=>abreRival(z,t)}return}
@@ -3105,7 +3105,7 @@ let salirDirecto;
 function directos(){
  salirDirecto=panelDirecto({tr,root:$('#directos'),elegido4,completaSet,opMon,elige,nom,legal:(s,k)=>P[s]?.m.includes(D.mk.indexOf(k)),listaMov:Object.keys(D.moves),teams:[...teams.filter(t=>t.mons.length&&(t.reg||'M-D')===M.reg),...M.equipos.map(e=>({ejemplo:true,name:e.nombre,mons:e.m}))],cur:cur(),golpe,mov,nomx,fx,esc,reg:M.reg,descodifica,codifica,estado:k=>D.moves[k]?.c==='-',koTxt,imT,imO,obj,stat,forma,D})
 }
-function panel8(){salirDirecto=panelAuto({V_,root:$('#panelauto'),D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,frecuentes4,aSet,limpio,completaSet,forma,stat,velo,imT,imO,elige,opMon,teams,codifica,descodifica})}
+function panel8(){salirDirecto=panelAuto({V_,root:$('#panelauto'),D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,frecuentes4,aSet,limpio,completaSet,forma,stat,velo,imT,imO,NT,elige,opMon,teams,codifica,descodifica})}
 function ia7(){consultaIA({z:$('#consulta7'),M,D,P,ha,TY,KE,U,teams,cur,esc,nomx,forma,stat,hab,obj,mov,golpe,opg,elige,opMon,elegido4,alPorta,WEB,ciclo})}
 function aprende7(){practicaVGC({z:$('#aprende7'),M,D,TY,esc,nk,ls,eff,nomx,mov,forma,golpe,fx})}
 // Lo que Combates usa de la página: los equipos, los rivales de la comunidad y el editor.

@@ -1571,7 +1571,19 @@ input::placeholder,textarea::placeholder{color:var(--mut);opacity:1}
 #pa .pa-ob.gas{opacity:.7}
 #pa .pa-ob.gas::after{content:'';position:absolute;left:-1px;right:-1px;top:50%;height:2px;background:#fff;transform:rotate(-35deg)}
 /* Mis reservas: junto a la columna, por encima de mis placas. A la derecha de 960 está el botón de la Mega */
-#pa .pa-mias{position:absolute;left:450px;top:790px;display:grid;gap:3px;justify-items:start}
+#pa .pa-mias{position:absolute;left:450px;top:874px;display:flex;gap:4px}
+/* Lo que acaba de cambiar las cuentas: entre las tarjetas del rival y las mías */
+#pa .pa-avisos{position:absolute;left:14px;top:383px;width:430px;display:grid;gap:3px}
+#pa .pa-avisos p{display:flex;align-items:center;gap:7px;margin:0;padding:1px 9px 2px 4px;box-sizing:border-box;border-radius:10px;border:2px solid #ffd84d;background:linear-gradient(105deg,rgb(104 66 8/.88),rgb(54 26 60/.84));white-space:nowrap;overflow:hidden}
+#pa .pa-avisos .ilu{border-color:#d49bff;background:linear-gradient(105deg,rgb(78 24 128/.92),rgb(40 14 74/.88))}
+#pa .pa-avisos .duda{border-style:dashed}
+#pa .pa-avisos p>span{display:grid;min-width:0;line-height:19px}
+#pa .pa-avisos b{font-size:17px;color:#ffe48a;overflow:hidden;text-overflow:ellipsis}
+#pa .pa-avisos .ilu b{color:#eed6ff}
+#pa .pa-avisos small{font-size:max(15px,var(--t13));line-height:17px;overflow:hidden;text-overflow:ellipsis}
+#pa .pa-avisos .pa-ic{width:44px;height:36px}
+#pa .pa-avisos:has(p+p) small{display:none}
+#pa .pa-avisos:has(p+p) .pa-ic{width:34px;height:20px}
 #pa .pa-mias>div{display:flex;gap:6px;align-items:center;height:29px;padding:0 10px 0 3px;box-sizing:border-box;border-radius:10px;background:var(--pa-tu);font-size:17px;white-space:nowrap}
 #pa .pa-mias .pa-ic{width:34px;height:30px;margin:-2px 0}
 #pa .pa-mias .pa-oj{display:flex;align-items:center;gap:3px;font-size:max(15px,var(--t13))}
@@ -1686,6 +1698,7 @@ input::placeholder,textarea::placeholder{color:var(--mut);opacity:1}
 #pa .pa-mg em.ko{background:var(--lima)}
 #pa .pa-mg em.mal.ko{background:var(--rojo)}
 #pa .pa-us b{color:#ffd84d}
+#pa .pa-ded i{font-weight:400}
 #pa .pa-pp{color:var(--ambar)}
 #pa .pa-bo .pa-st{text-shadow:none}
 #pa .pa-bo .pa-st small{font-size:max(15px,var(--t13));font-weight:700;color:inherit}
@@ -1722,7 +1735,7 @@ input::placeholder,textarea::placeholder{color:var(--mut);opacity:1}
 #pa .pa-orden p>.pa-du{color:var(--ambar)}
 
 /* La mejor jugada. Los mensajes del juego empiezan en x=300 por debajo de y=790: mientras se juega el turno, se esconde */
-#pa .pa-jug{display:block;box-sizing:border-box;padding:2px 10px 3px;border-radius:14px;border:2px solid var(--lima);background:linear-gradient(105deg,rgb(38 92 40/.62),rgb(16 58 66/.55))}
+#pa .pa-jug{position:relative;display:block;box-sizing:border-box;padding:2px 10px 3px;border-radius:14px;border:2px solid var(--lima);background:linear-gradient(105deg,rgb(38 92 40/.62),rgb(16 58 66/.55))}
 #pa .pa-jug.pasada{visibility:hidden}
 #pa .pa-jug h4{display:flex;align-items:center;gap:8px;margin:0;font-size:16px;line-height:18px;color:var(--lima)}
 #pa .pa-jug h4 small{padding:0 7px;border-radius:7px;font-size:13px;line-height:16px;font-weight:700;background:rgb(10 4 26/.6);color:#ffd58a}
@@ -1743,6 +1756,16 @@ input::placeholder,textarea::placeholder{color:var(--mut);opacity:1}
 #pa .pa-jug p>span>b{margin-left:auto}
 #pa.vertical .pa-jug p{display:flex;gap:14px}
 #pa .pa-jug p .pa-ic{width:24px;height:22px}
+/* El porqué, a la derecha de la jugada y solo mientras se elige */
+#pa .pa-porque{position:absolute;left:calc(100% + 8px);bottom:-2px;width:390px;display:grid;gap:2px;box-sizing:border-box;padding:5px 11px 6px;border-radius:14px;background:linear-gradient(105deg,rgb(20 58 40/.8),rgb(14 36 58/.76))}
+#pa .pa-porque p{grid-template-columns:66px minmax(0,1fr);line-height:19px;white-space:normal}
+#pa .pa-porque p>b{grid-row:auto;color:var(--lima)}
+#pa .pa-porque .ojo>b{color:var(--ambar)}
+#pa .pa-porque p>span{grid-column:2;display:block;height:auto}
+#pa .pa-porque span b{margin:0;color:#fff}
+#pa .pa-porque em{padding:0 5px;border-radius:6px;font-weight:700;background:rgb(10 4 26/.5)}
+#pa .pa-porque i{display:inline-flex;align-items:center;gap:3px;margin-right:9px;white-space:nowrap;vertical-align:top}
+#pa .pa-porque .ti{width:17px;height:17px}
 
 /* Selección de equipos */
 /* Debajo del aviso del juego y con su mismo ancho: el hueco entre los dos equipos no está en el centro de la pantalla */
@@ -1763,6 +1786,23 @@ input::placeholder,textarea::placeholder{color:var(--mut);opacity:1}
 #pa .pa-sel p>span{display:flex;align-items:center;gap:4px}
 #pa .pa-sel p i{font-size:max(15px,var(--t13));font-weight:700}
 #pa .pa-sel p .pa-ic{width:50px;height:48px}
+/* Lo que puede sacar el rival y si ya se ha jugado contra él */
+#pa :is(.pa-prev,.pa-hist){display:flex;align-items:center;justify-content:center;gap:12px;height:32px;margin:4px 0 0;padding:0 8px;box-sizing:border-box;border-radius:10px;background:rgb(10 4 26/.45);font-size:max(16px,var(--t13));white-space:nowrap}
+#pa :is(.pa-prev,.pa-hist)>span{display:flex;align-items:center;gap:2px}
+#pa :is(.pa-prev,.pa-hist) .pa-ic{width:35px;height:31px;margin-left:-3px}
+/* Con más filas, los seis ocupan menos para no salirse por abajo */
+#pa:not(.vertical) .pa-sel:has(.pa-prev){padding-top:3px}
+#pa .pa-sel:has(.pa-prev)>div>span>.pa-ic{width:56px;height:46px}
+#pa .pa-sel:has(.pa-prev) .pa-con{height:27px}
+#pa .pa-sel:has(.pa-prev) .pa-con .pa-ic{width:34px;height:30px}
+#pa .pa-sel:has(.pa-prev) p{margin-top:4px;height:52px}
+#pa .pa-prev{gap:8px}
+#pa .pa-prev em{margin-left:2px;padding:0;overflow:visible;background:none;color:#ffd84d}
+#pa .pa-hist{background:rgb(104 66 8/.7)}
+#pa .pa-hist.ilu{background:rgb(78 24 128/.8)}
+#pa .pa-hist>b{color:#ffe48a}
+#pa .pa-hist.ilu>b{color:#eed6ff}
+#pa .pa-hist i{margin-right:4px}
 #pa .pa-uno{position:relative;display:block;height:48px}
 #pa .pa-uno u{position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);padding:0 5px;border-radius:5px;font-size:max(12px,var(--t11));line-height:14px;font-weight:700;text-decoration:none;text-shadow:none;background:linear-gradient(90deg,#b04dff,#ff5fa8)}
 #pa .pa-sel p .pa-plan{flex-direction:column;align-items:flex-start;gap:0}
@@ -1802,6 +1842,9 @@ input::placeholder,textarea::placeholder{color:var(--mut);opacity:1}
 #pa.vertical .pa-riv{grid-area:1/1}
 #pa.vertical .pa-yo{grid-area:1/2}
 #pa.vertical .pa-jug{grid-area:2/1/3/3}
+#pa.vertical .pa-avisos{position:static;width:auto;grid-area:4/1}
+#pa.vertical .pa-avisos small,#pa.vertical:has(.pa-avisos) .pa-ley{display:none}
+#pa.vertical .pa-avisos .pa-ic{width:34px;height:24px}
 #pa.vertical .pa-orden{grid-area:3/1/4/3;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
 #pa.vertical .pa-ley{grid-area:4/1;justify-self:start;height:24px;padding:0 10px}
 #pa.vertical .pa-banca{grid-area:4/2;justify-self:end}

@@ -4,6 +4,8 @@
 //   node scripts/jugada-showdown.mjs --parejas 30   menos
 //   node scripts/jugada-showdown.mjs --pesos '{"vida":.6}'   prueba otros pesos de jugada.js; --semilla N cambia las partidas
 //   node scripts/jugada-showdown.mjs --seleccion  mide solo qué cuatro sacar: el panel elige, el otro lado saca cuatro al azar y los dos juegan igual
+//   node scripts/jugada-showdown.mjs --seleccion --prediccion   los dos eligen con el panel: uno con la selección aprendida y lo que espera del otro, y el otro con la fórmula de antes
+//   --reales  juega con equipos de seis publicados en torneos; --panel  en la selección, los dos mueven con el panel en vez de ir al golpe más fuerte
 //   node scripts/jugada-showdown.mjs --relevo     mide solo a quién sacar cuando cae uno o vuelve con su ataque: el panel elige, el otro lado saca al primero que queda y los dos juegan igual
 //   node scripts/jugada-showdown.mjs --contra otra-jugada.js   el rival no es el del golpe más fuerte, sino otra versión del mismo cerebro
 //   node scripts/jugada-showdown.mjs --control      los dos lados juegan al golpe que más quita: tiene que salir cerca del 50 %
@@ -22,6 +24,7 @@ const {Battle}=createRequire(path.join(WEB,'combates','package.json'))('./showdo
 const azar=z=>()=>{z=(z*1664525+1013904223)>>>0;return z/4294967296};
 const LISTA=D.mons.filter(m=>!m.of&&!m.bo&&ctx.frecuentes4(m.n).length).map(m=>m.n);
 function equipoAzar(r,n=4){const l=[];while(l.length<n){const s=LISTA[Math.floor(r()*LISTA.length)];if(l.some(x=>x.s.split('-')[0]===s.split('-')[0]))continue;const f=ctx.frecuentes4(s).slice(0,4),x=ctx.aSet(s,f[Math.floor(r()*f.length)]);if(x.m.filter(Boolean).length<4||!x.p.some(Boolean)||l.some(y=>y.i&&y.i===x.i))continue;l.push(x)}return l}
+let REALES=null;const equipoReal=(r,n)=>{const e=[...REALES[Math.floor(r()*REALES.length)]];for(let i=5;i;i--){const j=Math.floor(r()*(i+1));[e[i],e[j]]=[e[j],e[i]]}return e.slice(0,n)};
 const deSD=x=>({name:x.s,species:x.s,item:x.i||'',ability:x.a,moves:x.m,nature:x.n,evs:{hp:x.p[0],atk:x.p[1],def:x.p[2],spa:x.p[3],spd:x.p[4],spe:x.p[5]},ivs:{hp:31,atk:31,def:31,spa:31,spd:31,spe:31},level:50});
 const W={sunnyday:'Sun',desolateland:'Sun',raindance:'Rain',primordialsea:'Rain',sandstorm:'Sand',snowscape:'Snow',snow:'Snow'};
 
@@ -79,11 +82,12 @@ export function partida(eqs,semilla,quien,cu){
  cu.turnos+=b.turn;return b.winner==='A'?0:b.winner==='B'?1:-1
 }
 // Selección: el panel elige cuatro de seis y quién sale; el otro lado, al azar. Después los dos juegan igual
-function saca(eq,otro){const p=ctx.hazPanel(()=>{});p.equipos([ctx.descodifica(equipo(eq))]);const m=l=>l.map(x=>({s:x.s,ps:100,vistos:[]}));p.pon({fase:'s',yo:m(eq),riv:m(otro)});const e=p.previa().e;return [...e.salen,...e.detras].map(s=>eq.find(x=>x.s===s))}
+function saca(eq,otro,predice=1){ctx.corre('Prediccion').PESO.elige=predice;const p=ctx.hazPanel(()=>{});p.equipos([ctx.descodifica(equipo(eq))]);const m=l=>l.map(x=>({s:x.s,ps:100,vistos:[]}));p.pon({fase:'s',yo:m(eq),riv:m(otro)});const e=p.previa().e;return [...e.salen,...e.detras].map(s=>eq.find(x=>x.s===s))}
 if(process.argv[1]===AQUI){
  const N=+arg('parejas',process.argv.includes('--seleccion')||process.argv.includes('--relevo')?200:120),seis=process.argv.includes('--seleccion'),rel=process.argv.includes('--relevo'),control=seis||process.argv.includes('--control'),parte=arg('parte',''),J=+arg('procesos',Math.min(os.cpus().length,8));
  if(parte){const [k,j]=parte.split('/').map(Number),cu={g:0,p:0,n:0,ms:[],mal:0,nada:0,turnos:0};
-  for(let x=k;x<N;x+=j){const r=azar(7919*(x+1)+(+arg('semilla',0))),e6=[equipoAzar(r,seis?6:4),equipoAzar(r,seis?6:4)];for(const lado of [0,1]){const e=seis?e6.map((l,n)=>n===lado?saca(l,e6[1-n]):l.slice(0,4)):e6;const q=OTRO?['otro','otro']:['fuerza','fuerza'];if(!control)q[lado]=rel?'relevo':'panel';const w=partida(e,104729*(x+1)+lado,q,cu);w<0?cu.n++:w===lado?cu.g++:cu.p++}}
+  if(process.argv.includes('--reales'))REALES=(await import('./equipos-reales.mjs')).equiposReales();
+  for(let x=k;x<N;x+=j){const r=azar(7919*(x+1)+(+arg('semilla',0))),saca6=REALES?equipoReal:equipoAzar,e6=[saca6(r,seis?6:4),saca6(r,seis?6:4)];for(const lado of [0,1]){const e=seis?e6.map((l,n)=>n===lado?saca(l,e6[1-n]):arg('prediccion',0)?saca(l,e6[1-n],0):l.slice(0,4)):e6;const q=OTRO?['otro','otro']:seis&&process.argv.includes('--panel')?['panel','panel']:['fuerza','fuerza'];if(!control)q[lado]=rel?'relevo':'panel';const w=partida(e,104729*(x+1)+lado,q,cu);w<0?cu.n++:w===lado?cu.g++:cu.p++}}
   process.send(cu)}
  else{const L=await Promise.all(Array.from({length:J},(_,k)=>new Promise((ok,mal)=>{const h=fork(AQUI,[...process.argv.slice(2),'--parte',k+'/'+J]);h.on('message',ok);h.on('exit',c=>c&&mal(new Error('un proceso ha fallado')))})));
   const s=k=>L.reduce((a,x)=>a+x[k],0),g=s('g'),p=s('p'),n=g+p,pc=g/n,e=1.96*Math.sqrt(pc*(1-pc)/n),ms=L.flatMap(x=>x.ms).sort((a,b)=>a-b);

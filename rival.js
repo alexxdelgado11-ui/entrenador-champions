@@ -48,12 +48,20 @@ const Rival=(()=>{
   const [k,u]=Object.entries(n).sort((a,b)=>b[1]-a[1])[0]||[];if(!k)return null;
   const r=K.golpe(A[i],A[j],k,{});return r&&r.hi>=10?{i,j,k,u,pc:(r.lo+r.hi)/2}:null
  }
- function elige(A,B,{plan='eq',individual=false}={}){
-  const X=tabla(A,B,individual),n=Math.min(individual?3:4,A.length),del=Math.min(individual?1:2,n),todos=A.map((_,i)=>i),AP=A.map(x=>apoyos(x,X,todos));
+ // Qué va a sacar él (prediccion.js): el mismo cruce visto desde su lado, lo que llevan en torneos y a quién sacaron los rivales en mis partidas
+ let USO=null,HIST=[],pedido=null;
+ const carga=()=>pedido??=Promise.all([fetch('torneos-jugados/uso.json').then(r=>r.ok?r.json():null).catch(()=>null),K.Almacen?.resumenes?.({}).catch(()=>[])??[]]).then(([u,L])=>{USO=u;HIST=(L||[]).filter(r=>r.riv?.length>3).map(r=>({id:r.id,ts:r.ts,res:r.res||'',eq:r.equipo||'',seis:r.riv,vino:r.sr||[],sets:[]}))});
+ function predice(X,B,individual){
+  if(typeof Prediccion==='undefined'||B.length!==6)return null;const s=B.map(y=>y.s),u=j=>USO?.p?.[s[j]];
+  return Prediccion.cuales(B.map((_,j)=>X.map(l=>-.6*l[j].v)),s,{piedra:B.map(y=>!!K.mega(y.s,y.i)),piden:Prediccion.parejas(s,j=>u(j)?.a?.filter(a=>a[1]>=30).map(a=>a[0])||[B[j].a],j=>B[j].m),T:individual?{}:Prediccion.tasas(HIST),k:individual?3:4,previas:individual?[]:Prediccion.antes(HIST,s).filter(p=>p.igual===6&&p.vino.length>2).slice(0,3).map(p=>p.vino)})
+ }
+ // pesos: probabilidad de que saque a cada uno. Los que casi nunca vienen cuentan menos
+ function elige(A,B,{plan='eq',individual=false,pesos=null}={}){
+  const W=pesos||B.map(()=>1),sW=W.reduce((a,b)=>a+b,0),X=tabla(A,B,individual),n=Math.min(individual?3:4,A.length),del=Math.min(individual?1:2,n),todos=A.map((_,i)=>i),AP=A.map(x=>apoyos(x,X,todos));
   const media=L=>L.reduce((a,b)=>a+b,0)/(L.length||1);
   // Lo que vale un grupo contra los rivales: la mejor respuesta a cada uno y, menos, la segunda
-  const grupo=g=>{let v=0,peor=9;for(let j=0;j<B.length;j++){const o=g.map(i=>X[i][j].v).sort((a,b)=>b-a);v+=o[0]+.35*(o[1]??o[0]);peor=Math.min(peor,o[0])}
-   v/=B.length;v+=.25*media(g.flatMap(i=>X[i].map(c=>c.v)));
+  const grupo=g=>{let v=0,peor=9;for(let j=0;j<B.length;j++){const o=g.map(i=>X[i][j].v).sort((a,b)=>b-a);v+=W[j]*(o[0]+.35*(o[1]??o[0]));peor=Math.min(peor,o[0])}
+   v/=sW;v+=.25*media(g.flatMap(i=>X[i].map(c=>c.v)));
    if(plan==='se')v+=.6*peor+.5*media(g.flatMap(i=>X[i].map(c=>Math.min(5,c.recibe)/5)));
    if(plan==='ag')v+=.7*media(g.flatMap(i=>X[i].map(c=>(c.orden>0?.5:0)+(c.da===1?1:c.da===2?.4:0))));
    return v};
@@ -116,10 +124,10 @@ const Rival=(()=>{
    const c=$('#ri-res'),yo=++turno;
    if(!E.riv.length){c.innerHTML='<div class="box vacio"><p>Pon a los Pokémon del rival y te digo a quién sacar, quién va delante y con quién tener cuidado.</p></div>';return}
    if(!c.firstChild||c.querySelector('.vacio'))c.innerHTML='<div class="box"><p class="mut">Calculando…</p></div>';
-   setTimeout(()=>{if(yo===turno&&z.isConnected)pinta(c)},20)
+   setTimeout(async()=>{await carga();if(yo===turno&&z.isConnected)pinta(c)},20)
   }
   function pinta(c){
-   const A=t.mons.map(K.completaSet),B=E.riv.map(r=>K.deMon(r.s,r.i)),R=elige(A,B,{plan:E.plan,individual:E.ind}),{X,orden,del}=R,n=x=>V_(esc(nomx(x))),sup=A.filter(x=>x.du);
+   const A=t.mons.map(K.completaSet),B=E.riv.map(r=>K.deMon(r.s,r.i)),pr=predice(tabla(A,B,E.ind),B,E.ind),R=elige(A,B,{plan:E.plan,individual:E.ind,pesos:pr?.cada}),{X,orden,del}=R,n=x=>V_(esc(nomx(x))),sup=A.filter(x=>x.du);
    const carta=(i,p)=>{const q=[0,0,0],bien=[],mal=[];X[i].forEach((k,j)=>{const w=k.v>=.35?0:k.v>-.35?1:2;q[w]++;(w?w>1?mal:[]:bien).push([k.v,B[j]])});
     const L=(o,s)=>lista(o.sort((a,b)=>s*(b[0]-a[0])).slice(0,3).map(q=>nomx(q[1])));
     return `<div class="riCarta ${p<del?'del':''}"><div class="row">${fx(A[i],52)}<div class="x"><b data-nt>${esc(nomx(A[i]))}</b><small>${p<del?'Delante':'Detrás'}</small></div><span class="riCuenta" aria-label="${q[0]} bien, ${q[1]} igualados y ${q[2]} mal"><i class="b">${q[0]}</i><i>${q[1]}</i><i class="m">${q[2]}</i></span></div>
@@ -128,7 +136,12 @@ const Rival=(()=>{
    if(!duros.length)avisos.unshift(['si','Tienes respuesta para todos los rivales.']);
    const POR={mega:()=>'Ya sacas otra mega y solo una puede megaevolucionar.',pierde:o=>`Le va mal contra ${lista(o.mal.sort((a,b)=>X[o.i][a].v-X[o.i][b].v).slice(0,3).map(j=>nomx(B[j])))}.`,cubierto:()=>'Los que sacas ya cubren a los mismos rivales.'};
    const num=r=>r?Math.round((r.lo+r.hi)/2):0;
-   c.innerHTML=`<div class="box"><h3>A quién sacar</h3><div class="riOp"><div class="seg" role="group" aria-label="Formato">${[[0,'Dobles'],[1,'Individual']].map(([k,q])=>`<button data-rf="${k}" aria-pressed="${E.ind===!!k}">${q}</button>`).join('')}</div>
+   const yaVi=typeof Prediccion==='undefined'?[]:Prediccion.antes(HIST,B.map(y=>y.s)).slice(0,3),dia=ts=>new Date(ts).toLocaleDateString(K.loc?.()||'es',{day:'numeric',month:'short'}),nPart=HIST.filter(p=>p.vino.length>2).length;
+   const previsto=!pr?'':`<div class="box"><h3>Qué puede sacar él</h3><div class="riPrev">${pr.combos.slice(0,3).map((o,k)=>`<p class="${k?'':'mas'}"><span>${o.l.map(j=>fx(B[j],38)).join('')}</span><b data-nt>${Math.round(o.p*100)} %</b></p>`).join('')}</div>
+    <h4>Uno por uno</h4><div class="riCada">${B.map((y,j)=>[pr.cada[j],y]).sort((a,b)=>b[0]-a[0]).map(([p,y])=>`<span>${fx(y,30)}<b data-nt>${Math.round(p*100)} %</b></span>`).join('')}</div>
+    <small>Es una estimación, no un dato seguro. Los torneos publican los seis del equipo, no a quién se saca.</small><small><span>Sets:</span> ${USO?`<a href="https://play.limitlesstcg.com/tournaments/completed?game=VGC" target="_blank" rel="noopener" data-nt>Limitless</a> <span data-nt>${dia(USO.de)} – ${dia(USO.a)}</span>. `:''}<span>Tus partidas con el rival leído:</span> <span data-nt>${nPart}</span></small></div>`;
+   const visto=!yaVi.length?'':`<div class="box riYa"><h3>${yaVi[0].igual===6?'Ya jugaste contra este equipo':'Ya jugaste contra uno casi igual'}</h3>${yaVi.map(p=>`<p><b data-nt>${dia(p.ts)}</b><i class="${p.res==='G'?'g':p.res==='P'?'p':''}">${p.res==='G'?'Victoria':p.res==='P'?'Derrota':'Sin resultado'}</i><span>${p.vino.filter(s=>K.P[s]).map(s=>K.ficha(K.P[s],34)).join('')||'No se vio a quién sacó'}</span>${p.igual===6?'':'<small>casi igual</small>'}</p>`).join('')}</div>`;
+   c.innerHTML=visto+previsto+`<div class="box"><h3>A quién sacar</h3><div class="riOp"><div class="seg" role="group" aria-label="Formato">${[[0,'Dobles'],[1,'Individual']].map(([k,q])=>`<button data-rf="${k}" aria-pressed="${E.ind===!!k}">${q}</button>`).join('')}</div>
     <div class="seg" role="group" aria-label="Plan">${Object.entries(PLANES).map(([k,q])=>`<button data-rp="${k}" aria-pressed="${E.plan===k}">${q}</button>`).join('')}</div></div><small>${QUE[E.plan]}</small>
     <div class="riCartas">${orden.map(carta).join('')}</div>
     <div class="avisosCru">${avisos.map(([k,x])=>`<p class="${k}"><i aria-hidden="true">${k==='si'?'✓':'!'}</i><span>${x}</span></p>`).join('')}</div>
@@ -161,6 +174,6 @@ const Rival=(()=>{
   }
   pintaRiv();calcula()
  }
- return {abre,elige:(A,B,o,K_)=>{K=K_;return elige(A,B,o)},cruce:(x,y,sg,K_)=>{K=K_;return cruce(x,y,sg)},valora,lee:(t,K_)=>{K=K_;return lee(t)},enlace,deEnlace}
+ return {abre,predice:(A,B,ind,K_,h)=>{K=K_;if(h)HIST=h;return predice(tabla(A,B,ind),B,ind)},elige:(A,B,o,K_)=>{K=K_;return elige(A,B,o)},cruce:(x,y,sg,K_)=>{K=K_;return cruce(x,y,sg)},valora,lee:(t,K_)=>{K=K_;return lee(t)},enlace,deEnlace}
 })();
 globalThis.Rival=Rival;

@@ -14,6 +14,11 @@
 .riCarta.del{border:2px solid var(--key)}
 .riCuenta{display:flex;gap:3px;font-weight:800;font-variant-numeric:tabular-nums}
 .riCuenta i{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;font-style:normal;background:#1e0f47;color:#fff}.riCuenta .b{background:#2f7d4d}.riCuenta .m{background:#a13350}
+.riPrev{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.riPrev p{display:grid;justify-items:center;gap:4px;margin:0;padding:8px 6px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}.riPrev .mas{border:2px solid var(--key)}
+.riPrev span{display:flex;flex-wrap:wrap;justify-content:center;gap:2px}.riPrev b,.riCada b{font-variant-numeric:tabular-nums}
+.riCada{display:flex;flex-wrap:wrap;gap:6px 14px}.riCada span{display:flex;align-items:center;gap:4px}
+.riYa p{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0}.riYa p>span{display:flex;flex-wrap:wrap;gap:2px}.riYa i{padding:2px 9px;border-radius:9px;font-style:normal;font-weight:700;background:#1e0f47;color:#fff}.riYa .g{background:#2f7d4d}.riYa .p{background:#a13350}
 .riFuera{display:grid;gap:6px}.riFuera p{display:flex;gap:10px;align-items:center;margin:0;line-height:1.35}
 .cruces.riTabla tr>:first-child{width:48px}
 .cruces.riTabla :is(td,.par button){height:52px}
@@ -31,6 +36,6 @@
  .riHuecos{grid-template-columns:repeat(3,minmax(0,1fr))}.riHuecos button{min-height:78px}
  .riUsados{grid-template-columns:repeat(4,minmax(0,1fr))}
  .riOp .seg{width:100%}
- .riCartas,.riDet{grid-template-columns:1fr}
+ .riCartas,.riDet,.riPrev{grid-template-columns:1fr}.riPrev p{grid-template-columns:minmax(0,1fr) auto;align-items:center;justify-items:start}.riPrev span{justify-content:start}
  .cruces.riTabla tr>:first-child{width:36px}
 }

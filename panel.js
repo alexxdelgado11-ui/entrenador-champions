@@ -24,7 +24,7 @@ function fichasPanel({D,esc,nom,mov,forma,stat,completaSet}){
 }
 // Lo que se puede mostrar u ocultar: [clave en la URL, nombre, si sale de entrada, si cabe en el vertical]. «jugada» ya existía y vale igual: &jugada=0
 const BLOQUES_PANEL=[['ley','Colores',1,1],['banca','Reserva del rival',1,1],['seis','Los seis del rival',1,0],['riv','Daño que te hacen',1,1],['yo','Daño que haces',1,1],['golpes','En cuántos golpes cae',1,1],['mega','Daño con la Mega',1,1],['refuerzo','Refuerzo',1,1],['estados','Estados y subidas',1,1],['orden','Mueve antes, clima y pantallas',1,1],['prob','Probabilidad de mover antes',1,1],
- ['jugada','Mejor jugada, Peligro y a quién sacar',1,1],['sel','Equipo rival en la selección',1,1],['reservas','Mis reservas',1,0],['resumen','Turno anterior',1,0],['uso','Qué más puede llevar el rival',0,0],['pp','PP que le quedan al rival',0,0],['marcador','Marcador de la sesión',0,0]];
+ ['jugada','Mejor jugada, Peligro y a quién sacar',1,1],['porque','Por qué, riesgo, cambio y segunda opción',1,0],['deduce','Set del rival deducido por los golpes',1,0],['prevista','Qué va a sacar el rival y si ya jugaste contra él',1,1],['sel','Equipo rival en la selección',1,1],['reservas','Mis reservas',1,0],['resumen','Turno anterior',1,0],['uso','Qué más puede llevar el rival',0,0],['pp','PP que le quedan al rival',0,0],['marcador','Marcador de la sesión',0,0]];
 // La URL de OBS solo lleva lo que cambia respecto a lo normal: sin tocar nada es la de siempre
 const urlPanel=(o={},vertical=false)=>PC_LECTOR+'#panel?obs=1'+(vertical?'&vertical=1':'')+BLOQUES_PANEL.filter(([k,,d,v])=>(!vertical||v)&&o[k]!=null&&!!o[k]!==!!d).map(([k])=>`&${k}=${o[k]?1:0}`).join('');
 // Marcador: la última sesión, con la misma idea que el análisis (menos de 3 horas entre partidas). Sin resultado no cuentan. «tope»: el lector guarda 60 y la sesión puede ser más larga
@@ -56,7 +56,7 @@ const guiaLector=()=>`<div class="pa-guia">
   <details><summary>Cómo leer el panel</summary><ul>
   <li><b>Arriba, borde rosa</b> · Daño que te hace el rival.</li><li><b>Abajo, borde morado</b> · Daño que haces tú.</li>
   <li>Cada columna es el Pokémon que recibe el golpe. El daño es el % de su vida total.</li>
-  <li><b>Verde</b> · Lo debilitas seguro.</li><li><b>Rojo</b> · Te debilita seguro.</li><li><b>Naranja</b> · Puede debilitar. El número pequeño es la probabilidad.</li><li><b>Filo blanco</b> · Su ataque que más quita.</li><li><b>Mejor jugada</b> · Lo que mejor sale este turno para tus dos Pokémon. Prueba tus ataques, protecciones, cambios y movimientos de estado contra lo que el rival suele hacer. «Clara» gana con diferencia; con «Ajustada» hay otra casi igual de buena. Es una ayuda, no una garantía: el rival puede hacer otra cosa.</li><li><b>Peligro</b> · Los ataques del rival que te pueden debilitar este turno.</li><li><b>Número y barra junto a cada dibujo</b> · La vida que le queda.</li><li><b>≈ junto al dibujo del rival</b> · Sus puntos y su objeto son estimados. Se quita cuando el panel ya ha medido dos golpes.</li><li><b>—</b> · No se puede calcular antes de que pase.</li><li><b>Iconos amarillos</b> · Lo que cambia su daño ahora: Absorbe Fuego, Carga, tipo nuevo, golpes recibidos, compañeros caídos…</li>
+  <li><b>Verde</b> · Lo debilitas seguro.</li><li><b>Rojo</b> · Te debilita seguro.</li><li><b>Naranja</b> · Puede debilitar. El número pequeño es la probabilidad.</li><li><b>Filo blanco</b> · Su ataque que más quita.</li><li><b>Mejor jugada</b> · Lo que mejor sale este turno para tus dos Pokémon. Prueba tus ataques, protecciones, cambios y movimientos de estado contra lo que el rival suele hacer. «Clara» gana con diferencia; con «Ajustada» hay otra casi igual de buena. Es una ayuda, no una garantía: el rival puede hacer otra cosa.</li><li><b>Por qué, Riesgo, Cambio y Plan B</b> · La razón de esa jugada, lo que puede salir mal, si conviene cambiar y otra opción. Solo se ve mientras eliges.</li><li><b>Competitivo, Tenacidad…</b> · Si al bajarle algo a un Pokémon en realidad sube, sale un aviso y el daño ya usa el nivel bueno.</li><li><b>Ese Pokémon es Zoroark</b> · El rival llevaba uno con Ilusión y se ha descubierto. Desde ese momento, todo se calcula con el de verdad. Con <b>Sospecha</b>, todavía no es seguro.</li><li><b>Probable</b> · Naturaleza, objeto y puntos del rival que mejor explican los golpes, con su probabilidad.</li><li><b>Puede sacar</b> · En la selección, las selecciones más probables del rival. Es una estimación con los cruces y con lo que han sacado tus rivales. Si ya jugaste contra ese equipo, lo dice.</li><li><b>Peligro</b> · Los ataques del rival que te pueden debilitar este turno.</li><li><b>Número y barra junto a cada dibujo</b> · La vida que le queda.</li><li><b>≈ junto al dibujo del rival</b> · Sus puntos y su objeto son estimados. Se quita cuando el panel ya ha medido dos golpes.</li><li><b>—</b> · No se puede calcular antes de que pase.</li><li><b>Iconos amarillos</b> · Lo que cambia su daño ahora: Absorbe Fuego, Carga, tipo nuevo, golpes recibidos, compañeros caídos…</li>
   <li><b>1 PS</b> · Aguanta ese golpe con Banda Aguante o Robustez.</li><li><b>≈</b> · Dato estimado. En tus Pokémon solo sale si a tu equipo le falta algo, y dice qué es.</li><li><b>Se protegió: 33 %</b> · Probabilidad de que le salga otra protección seguida.</li><li><b>✓ Movimiento rival en blanco</b> · Confirmado: ya lo ha usado.</li><li><b>Movimiento rival en gris</b> · Solo es del set recomendado.</li>
   <li><b>Quemado, Paralizado, Envenenado…</b> · Problema de estado de ese Pokémon. El daño y la velocidad ya lo cuentan, también con Agallas o Ímpetu Tóxico.</li><li><b>▲ rojo o ▼ azul</b> · Subidas y bajadas de cada Pokémon. El daño ya las cuenta. También cuando Tatsugiri se mete en la boca de Dondozo.</li><li><b>Reflejo, P. de Luz, Velo Aurora</b> · Ese lado tiene la pantalla puesta. El daño que recibe ya sale rebajado. El número son los turnos que quedan; con <b>+</b>, pueden ser más.</li><li><b>✓ o ≈ en el objeto y la habilidad del rival</b> · Con ✓ ya se ha visto en este combate. Con ≈ es lo que suele llevar.</li><li><b>Arriba, los seis del rival</b> · Con borde, en el campo. Con su vida, en la reserva, con los tipos de los ataques que ha enseñado y su objeto si se ha visto. Apagado, sin salir. «No han venido»: ya has visto a los cuatro que trae.</li>
   <li><b>en 2, en 3</b> · Cae seguro con ese número de golpes iguales. Con <b>?</b>, solo si salen tiradas altas. No cuenta curaciones ni el daño del clima.</li><li><b>Mega</b> · El daño si megaevoluciona este turno. Solo sale si cambia el resultado o cambia 10 puntos o más. Con <b>≈</b>, su piedra no se ha visto.</li><li><b>Abajo, tus reservas</b> · Los que tienes detrás, con su vida, su estado y su objeto, tachado si ya lo ha gastado. Se ve al elegir el turno.</li><li><b>Turno anterior</b> · Quién usó qué y la vida de antes y de después. Se quita mientras se juega el turno.</li>
@@ -69,7 +69,7 @@ const guiaLector=()=>`<div class="pa-guia">
   <p>Si el panel desaparece a mitad de combate, el lector se ha cerrado. Ábrelo otra vez y el panel vuelve con lo que ya sabía.</p>
   <p>Para corregir un Pokémon, abre <a href="${PC_LECTOR}#panel" target="_blank" rel="noopener">${PC_LECTOR}#panel</a> y tócalo.</p></details>
   <details><summary>Cómo quitarlo</summary><p>Abre QUITAR y borra la fuente «Panel de combate» de OBS.</p></details></div>`;
-function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,frecuentes4,aSet,limpio,completaSet,forma,stat,velo,imT,imO=()=>'',elige,opMon,teams,codifica,descodifica,video}){
+function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,frecuentes4,aSet,limpio,completaSet,forma,stat,velo,imT,imO=()=>'',NT={},elige,opMon,teams,codifica,descodifica,video}){
  const params=new URLSearchParams(location.hash.split('?')[1]),obs=params.has('obs'),vertical=params.has('vertical');
  const LOCAL=location.hostname==='127.0.0.1',soloMarca=obs&&params.get('solo')==='marcador';
  // Qué bloques se ven. En OBS manda la URL; en #panel, las casillas, que se recuerdan en este navegador
@@ -163,19 +163,26 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
  // Cada combate empieza limpio: tampoco queda nada a medias del anterior (un Refuerzo, un golpe sin medir o un cambio sin leer)
  function empieza(x){E={...vacio(),...x};memo={};espera=ayuda=ultimo=parcial=evM=ultEv=ultPone=veta=ultR=null;deja=[null,null];aplicado.clear();dichos.clear();anterior=''}
  // Set del rival: el más usado que encaje con lo que ya ha enseñado y, en cuanto hay golpes, el que los explica
- const puntua=r=>frecuentes4(r.s).map(o=>[r.vistos.filter(k=>o.m?.includes(k)).length*2+(r.i&&o.i===r.i?3:0)+(r.a&&o.a===r.a?1:0)-(r.sin?.includes(o.i)?9:0),o]).sort((a,b)=>b[0]-a[0]);
+ const puntua=r=>{const no=noLleva(r);return frecuentes4(r.s).map(o=>[r.vistos.filter(k=>o.m?.includes(k)).length*2+(r.i&&o.i===r.i?3:0)+(r.a&&o.a===r.a?1:0)-(no(o.i)?9:0),o]).sort((a,b)=>b[0]-a[0])};
+ // Lo que ya no puede llevar: lo que se ha descartado, lo que lleva un compañero (no se repiten), un objeto Elegido si ha usado dos movimientos sin salir y el Chaleco Asalto si ha usado uno de estado
+ const noLleva=r=>{
+  const j=E.riv.indexOf(r),usos=j<0?[]:(E.reg?.ev||[]).filter(e=>e.q==='m'&&e.w===10+j&&e.t>=(r.fx?.desde??1)&&r.vistos.includes(e.k)),atado=new Set(usos.map(e=>e.k)).size>1,estado=r.vistos.some(k=>D.moves[k]?.c==='-');
+  return i=>!!i&&(r.sin?.includes(i)||E.riv.some(z=>z&&z!==r&&z.i===i)||estado&&i==='assaultvest'||atado&&/^choice/.test(i))
+ };
  // La habilidad que llevan casi todos en los torneos manda sobre la del set guardado: en algunos sets viene puesta la primera de la lista
  const habDe=(s,a)=>{const u=USO?.p?.[s]?.a?.[0];return u?.[1]>=70&&P[s].a.includes(u[0])?u[0]:a};
  // De un Pokémon sin sets publicados: lo que más lleva en los torneos
  const deUso=s=>{const u=USO?.p?.[s],x=elegido4(s);return u?{...x,i:u.i[0]?.[0]||x.i,a:P[s].a.includes(u.a?.[0]?.[0])?u.a[0][0]:x.a,m:u.m.slice(0,4).map(k=>k[0])}:x};
  function setRival(r){
   const o=puntua(r)[0]?.[1];let x=limpio(o?aSet(r.s,o):deUso(r.s));
+  // Si ya se jugó contra este equipo, lo que enseñó entonces manda sobre lo más usado
+  const v=E.riv.length>4&&HIST.length?deAntes(r.s):null;if(v&&r.vistos.every(k=>v.v.includes(k)||v.v.length<4)){x.m=[...new Set([...v.v,...x.m.filter(Boolean)])].slice(0,4);if(v.i!==undefined&&D.items[v.i])x.i=v.i;if(v.a)x.a=v.a}
   if(r.obs?.length){
-   const k=JSON.stringify([r.s,r.vistos,r.i,r.a,r.mega,r.obs.map(o=>o.id),equipos.length,r.sin]);
-   if(r.ajk!==k){r.ajk=k;r.aj=ajusta(r)}
+   const k=JSON.stringify([r.s,r.vistos,r.i,r.a,r.mega,r.obs.map(o=>o.id),equipos.length,r.sin,E.riv.map(z=>z&&z!==r&&z.i||0)]);
+   if(r.ajk!==k){r.ajk=k;r.prob=null;r.aj=ajusta(r)}
    if(r.aj)x=limpio({s:r.s,...r.aj})
   }
-  if(r.sin?.includes(x.i))x.i='';if(r.i!==undefined)x.i=r.i;if(r.gasta)x.i='';if(r.a)x.a=r.a;else x.a=habDe(r.s,x.a);
+  if(noLleva(r)(x.i))x.i=(USO?.p?.[r.s]?.i||[]).map(u=>u[0]).find(i=>!noLleva(r)(i)&&!D.mons.some(m=>m.st===i))||'';if(r.i!==undefined)x.i=r.i;if(r.gasta)x.i='';if(r.a)x.a=r.a;else x.a=habDe(r.s,x.a);
   x.m=[...r.vistos,...x.m.filter(k=>k&&!r.vistos.includes(k))].slice(0,4);return x
  }
  // Busca, entre los sets usados y sus cambios de objeto, naturaleza y puntos, el que mejor explica el daño visto.
@@ -198,11 +205,11 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
   const caro=(p,q)=>Math.abs(p-q)/32*1.6,con=(x,k,v)=>{const p=[0,0,0,0,0,0];p[k]=v;return {...x,p}};
   const deAta={1:[],2:[],3:[]},deDef={2:[],4:[]};for(const o of obs)(o.q?deDef[contra(o.k)]:deAta[ataca(o.k)]).push(o);
   const una=(o,x,k,v)=>{const c=o.fi+'|'+x.i+'|'+x.a+'|'+signo(x.n,k)+k+'|'+v;if(!memo.has(c))memo.set(c,tiradas(o,con(x,k,v)));return memo.get(c)};
-  const M0=P[s],mejorSet={c:1e9};
+  const M0=P[s],mejorSet={c:1e9},no=noLleva(r),todos=new Map;   // todos: el coste más bajo de cada pareja de objeto y naturaleza, para decir con qué probabilidad
   for(const [c0,o] of sets){
-   const objs=piedra||r.i!==undefined?[[r.i,0]]:[[o.i,0],...['lifeorb','choicespecs','choiceband','assaultvest','leftovers',...uso.map(u=>u[0])].filter((i,j,l)=>i!==o.i&&l.indexOf(i)===j&&D.items[i]&&!D.mons.some(m=>m.st===i)).map(i=>[i,1.2+Math.min(2.5,-Math.log((uso.find(u=>u[0]===i)?.[1]||5)/100)*.7)])];
+   const objs=piedra||r.i!==undefined?[[r.i,0]]:[[o.i,0],...['lifeorb','choicespecs','choiceband','assaultvest','leftovers',...uso.map(u=>u[0])].filter((i,j,l)=>i!==o.i&&l.indexOf(i)===j&&D.items[i]&&!no(i)&&!D.mons.some(m=>m.st===i)).map(i=>[i,1.2+Math.min(2.5,-Math.log((uso.find(u=>u[0]===i)?.[1]||5)/100)*.7)])];
    for(const [i,ci] of objs)for(const n of [o.n,...NATS.filter(n=>n!==o.n)]){
-    const x={...o,i,n,a:r.a||o.a};let c=c0+ci+(n===o.n?0:1.2);if(c>=mejorSet.c)continue;const p=[...o.p],toca=new Set;
+    const x={...o,i,n,a:r.a||o.a};let c=c0+ci+(n===o.n?0:1.2);if(c>=mejorSet.c+2)continue;const p=[...o.p],toca=new Set;
     for(const k of [1,3])if(deAta[k].length){let m=1e9;for(const v of [o.p[k],...PASOS]){const z=caro(v,o.p[k])+deAta[k].reduce((a,q)=>a+falla(q,una(q,x,k,v),q.y.pv),0);if(z<m){m=z;p[k]=v}}c+=m;toca.add(k)}
     if(deDef[2].length||deDef[4].length||deAta[2].length){let m=1e9;const mejorDe=(k,ps)=>{let b=[1e9,0];if(!deDef[k].length&&!(k===2&&deAta[2].length))return [0,o.p[k]];
       for(const v of [o.p[k],...PASOS]){let z=caro(v,o.p[k]);for(const q of deDef[k])z+=falla(q,una(q,x,k,v),ps);if(k===2)for(const q of deAta[2])z+=falla(q,una(q,x,2,v),q.y.pv);if(z<b[0])b=[z,v]}return b};
@@ -210,11 +217,17 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
      c+=m;toca.add(0);if(deDef[2].length||deAta[2].length)toca.add(2);if(deDef[4].length)toca.add(4)}
     // Solo hay 66 puntos: si sobran, se quitan de lo que todavía no se ha medido
     let sobra=p.reduce((a,b)=>a+b,0)-66;for(const k of [5,4,2,3,1,0])if(sobra>0&&!toca.has(k)){const q=Math.min(sobra,p[k]);p[k]-=q;sobra-=q}
-    c+=Math.max(0,sobra)*.15;
+    c+=Math.max(0,sobra)*.15;{const q=i+'|'+n,v=todos.get(q);if(!v||c<v.c)todos.set(q,{c,i,n,p,toca:[...toca]})}
     if(c<mejorSet.c)Object.assign(mejorSet,{c,x:{i,a:x.a,n,p,m:o.m}})
    }
   }
-  return mejorSet.x||null
+  r.prob=reparteProb([...todos.values()]);return mejorSet.x||null
+ }
+ // Con qué probabilidad lleva cada objeto y cada naturaleza, y cuántos puntos en lo que se ha podido medir. Cuanto peor explica los golpes, menos pesa
+ function reparteProb(L){
+  if(!L.length)return null;const m=Math.min(...L.map(x=>x.c)),W=L.map(x=>Math.exp(m-x.c)),T=W.reduce((a,b)=>a+b,0),suma=f=>{const o={};L.forEach((x,k)=>{const q=f(x);o[q]=(o[q]||0)+W[k]/T});return Object.entries(o).sort((a,b)=>b[1]-a[1])},pt={};
+  for(const k of new Set(L.flatMap(x=>x.toca))){const l=L.map((x,q)=>[x.p[k],W[q]/T]).sort((a,b)=>a[0]-b[0]);let s=0;const en=v=>{s=0;return l.find(z=>(s+=z[1])>=v)[0]};pt[k]=[en(.15),en(.85)]}
+  return {i:suma(x=>x.i),n:suma(x=>x.n),vel:[1,0,-1].map(v=>L.reduce((s,x,k)=>s+(signo(x.n,5)===v?W[k]/T:0),0)),p:pt}
  }
  // Mi Pokémon: el del equipo guardado que más se parezca al que sale en pantalla; si no hay, el set más usado
  function miEquipo(){
@@ -254,6 +267,8 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
  function seleccion(foto,g,L){
   if(E.fase!=='s'){acabaReg('');empieza({fase:'s',ini:true})}
   E.visto=ahora();vueltas++;
+  // Dobles o individual: lo dice arriba la pantalla, y cuántos se eligen
+  if(L.some(l=>/combate\s+individual|selecciona\s+3\s/i.test(l.t)))E.ind=1;else if(L.some(l=>/combate\s+doble|selecciona\s+4\s/i.test(l.t)))E.ind=0;
   for(let k=0;k<6;k++){
    const y=fila(k),punto=(x,y)=>[...g.getImageData(x,y,1,1).data].slice(0,3);
    const r=E.riv[k]??=nuevo('');
@@ -340,7 +355,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
   E.hecho=ahora();E.reg=null;entrega(p)
  }
  async function entrega(p){
-  if(video)return video.partida(p);
+  if(video)return video.partida(p);partidaHecha(p);
   for(let k=0;k<5;k++){try{const r=await fetch('/lector/partida',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)});E.guardada=r.ok?1:2;pideMarca();return}catch{await new Promise(r=>setTimeout(r,2000))}}
   E.guardada=3   // el lector no contesta: que se vea, para no dar la partida por guardada
  }
@@ -1187,12 +1202,14 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
  const CORRE=['swiftswim','chlorophyll','sandrush','slushrush','surgesurfer','unburden','quickfeet'],memoV=new Map();
  function velocidad(r,x,n,mg=r.mega){
   const f={w:clima(),t:E.campo.t?.v},l={bo:r.bo||[0,0,0,0,0,0],mg:mg?1:0,st:r.st,un:r.gasta,ab:lentoFin(r),tw:E.viento?.[n]!=null};if(x.puntos){const v=velo(x,f,l);return {v,l:[[v,1]]}}
-  const c=JSON.stringify([r.s,x.i,x.a,r.i,r.a,r.gasta,r.mega,r.vistos,r.vel,r.sin,f,l]);if(memoV.has(c))return memoV.get(c);
+  const c=JSON.stringify([r.s,x.i,x.a,r.i,r.a,r.gasta,r.mega,r.vistos,r.vel,r.sin,f,l,r.obs?.length&&r.prob?[r.prob.vel.map(v=>Math.round(v*20)),r.prob.i[0]]:0]);if(memoV.has(c))return memoV.get(c);
   const sab=r.i!==undefined,de0=o=>sab?r.i:r.mega?x.i:r.sin?.includes(o)?'':o||'',C=[];let T=0;
   for(const o of frecuentes4(r.s)){if(!o.p)continue;const w=((o.pc||0)+(o.k||0)*3+1)*(sab&&o.i!==r.i||r.mega&&o.i!==x.i?.25:1)*.4**r.vistos.filter(k=>!o.m?.includes(k)).length;T+=w;C.push([w,o.n,o.p[5],de0(o.i)])}
   // Reparto raro: poco peso, pero sin él nada sería imposible de verdad
   const R=(T||1)*(T?.12:1),uso=S[r.s]?.u?.i||[],pa=!sab&&!r.mega&&!r.sin?.includes('choicescarf')?Math.min(.5,(uso.find(u=>u[0]==='choicescarf')?.[1]||0)/100):0;
   for(const [na,q,p0,p32] of [['Jolly',.4,.05,.7],['Hardy',.45,.45,.3],['Brave',.15,.9,.02]])for(let p=0;p<=32;p++)for(const [i,z] of [[de0(x.i==='choicescarf'?'':x.i),1-pa],['choicescarf',pa]])if(z)C.push([R*q*z*(p===0?p0:p===32?p32:(1-p0-p32)/31),na,p,i]);
+  // Lo que dicen los golpes también cuenta aquí: si pega como Firme, no es Alegre; y si lleva Vidasfera, no lleva el Pañuelo
+  if(r.obs?.length&&r.prob){const V=r.prob.vel,m=Math.max(...V),ob=r.prob.i[0];for(const z of C){z[0]*=.12+.88*V[1-signo(z[1],5)]/m;if(!sab&&z[3]==='choicescarf'&&ob[0]!=='choicescarf')z[0]*=1-.8*ob[1]}}
   const H=r.a||r.mega||!P[r.s].a.some(a=>CORRE.includes(a))?[[r.a||x.a,1]]:P[r.s].a.map(a=>[a,(S[r.s]?.u?.a?.find(u=>u[0]===a)?.[1]||(a===x.a?50:3))/100]);
   const v1=([,na,p,i],a,f,l,g)=>velo({...x,a,n:na,i:g?'':i,p:[...x.p.slice(0,5),p]},f,l);let l1=[];
   for(let k=0,V=r.vel||[];k<=V.length&&!l1.length;k++)for(const z of C)for(const [a,h] of H)if(V.slice(k).every(q=>{const y=v1(z,a,q.f,q.l,q.g);return q.m>0?y>=q.y:y<=q.y}))l1.push([v1(z,a,f,l,r.gasta),z[0]*h]);
@@ -1323,6 +1340,15 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
   const ms=r.vistos.length>3?[]:u.m.filter(([k,v])=>v>4&&!r.vistos.includes(k)).slice(0,4),is=r.i!==undefined||r.gasta?[]:u.i.filter(([k,v])=>v>4&&!fuera(k)).slice(0,2);
   return [...ms.map(([k,v])=>`<span class="pa-us">${imT(D.moves[k].t)}<span class="x">${esc(mov(k))}</span> <b>${v} %</b></span>`),...is.map(([k,v])=>`<span class="pa-us">${imO(k)}<span class="x">${esc(D.items[k].e)}</span> <b>${v} %</b></span>`)]
  }
+ // El set que se deduce de los golpes, con su probabilidad. Nunca se da por seguro
+ const NOMP=['PS','Atq','Def','At. E','Def. E','Vel'],natura=n=>{const u=[1,2,3,4,5].find(k=>signo(n,k)>0),d=[1,2,3,4,5].find(k=>signo(n,k)<0);return NT[n]?.[0]||(u?'+'+NOMP[u]+' −'+NOMP[d]:'Neutra')};
+ function chipsSet(r,n){
+  if(!n||!ver('deduce')||!r.obs?.length||!r.prob)return [];const {n:N,i:I,p:Q}=r.prob,l=[],pc=v=>Math.min(95,Math.round(v*100)),piedra=D.mons.some(m=>m.st===I[0][0]);
+  // Medido con sets inventados (scripts/deduce-mide.mjs), con la naturaleza se pasa un poco de confiado: se le quita un 12 %
+  if(N[0][1]>=.4)l.push(`<span data-nt>${esc(natura(N[0][0]))}</span> <b>${pc(N[0][1]*.88)} %</b>`);if(r.i===undefined&&!r.gasta&&!piedra&&I[0][0]&&I[0][1]>=.45)l.push(`${imO(I[0][0])}<span data-nt class="x">${esc(D.items[I[0][0]]?.e||'')}</span> <b>${pc(I[0][1])} %</b>`);
+  const p=Object.entries(Q).filter(([,[a,b]])=>b-a<13).map(([k,[a,b]])=>`${NOMP[k]} ${a===b?a:a+'–'+b}`).slice(0,3);if(l.length&&p.length)l.push(`<span data-nt>${p.join(' · ')}</span>`);
+  return l.length?[`<span class="pa-us pa-ded">≈ <i>Probable</i> ${l.slice(0,2).join(' ')}</span>`,...(l[2]?[`<span class="pa-us pa-ded">≈ ${l[2]}</span>`]:[])]:[]
+ }
  const objeto=(i,gas)=>i&&D.items[i]?`<span class="pa-ob${gas?' gas':''}" title="${esc(D.items[i].e)}">${imO(i)}</span>`:'';
  // Los seis del rival durante todo el combate: en el campo, en la reserva con su vida, KO y sin salir. Con cuatro vistos, los otros dos no han venido
  function seis(){
@@ -1358,7 +1384,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
  }
  // Marcador de la sesión: se pide al lector al abrir y al acabar cada partida
  let marca=null;
- const pideMarca=()=>!LOCAL||video||!soloMarca&&!ver('marcador')?null:fetch('/lector/partidas',{signal:AbortSignal.timeout(8000)}).then(r=>r.ok?r.json():null).then(l=>{if(!fin&&Array.isArray(l)){marca=sesionPanel(l,Date.now());pinta()}}).catch(()=>{});
+ const pideMarca=()=>!LOCAL||video?null:fetch('/lector/partidas',{signal:AbortSignal.timeout(8000)}).then(r=>r.ok?r.json():null).then(l=>{if(!fin&&Array.isArray(l)){if(!soloMarca)guardaHist(l);marca=sesionPanel(l,Date.now());pinta()}}).catch(()=>{});
  function marcador(){
   const m=marca;if(!m||!soloMarca&&!ver('marcador')||ahora()-m.fin>=Tablero.SALTO)return '';
   return `<section class="pa-marc"><span>${m.tope?'Últimas 60':'Sesión'}</span><b class="g">${m.g} V</b><b class="p">${m.p} D</b><b>${Math.round(m.g/(m.g+m.p)*100)} %</b><span>${m.racha} ${m.gana?m.racha>1?'victorias seguidas':'victoria seguida':m.racha>1?'derrotas seguidas':'derrota seguida'}</span></section>`
@@ -1367,6 +1393,26 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
  function banca(){
   const l=E.riv.filter((r,i)=>r?.s&&r.campo&&!vivos(1).includes(i)).slice(0,3);if(!l.length)return '';
   return `<section class="pa-banca">${l.map(r=>r.ps>0?`<div>${ic(r.s)}<b class="${color(r.ps)}">${Math.round(r.ps)} %</b><span>${r.vistos.map(k=>imT(D.moves[k].t)).join('')}</span></div>`:`<div class="ko">${ic(r.s)}<b>KO</b></div>`).join('')}</section>`
+ }
+ // El porqué en palabras normales, lo que se espera de él, qué puede salir mal, si conviene cambiar y otra opción. Una frase corta por línea
+ function porque(j){
+  if(!ver('porque')||j.pasada)return '';const q=w=>de(w>9?1:0)[w%10],N=w=>`<b data-nt>${esc(nom(q(w).s))}</b>`,Mv=k=>`<span data-nt>${esc(mov(k))}</span>`,P_=v=>Math.max(1,Math.min(99,Math.round(v*100))),pel=a=>j.peligro.find(p=>p.a===a),ko=t=>j.ko.find(x=>x.t===t)?.p||0;
+  const antes=(a,t)=>{const v=D.moves[a.k];if(v.r>0)return true;const x=q(a.u),y=q(t);return antesQue(velocidad(x,suSet(0,a.u),0),velocidad(y,suSet(1,t-10),1)).p>.8},otro=a=>j.j.find(b=>b.u!==a.u),L=[];
+  for(const a of j.j){
+   const p=pel(a.u),o=otro(a);
+   if(a.q==='a'){const t=a.ts.slice().sort((x,y)=>ko(y)-ko(x))[0];
+    if(t!=null&&ko(t)>=.55&&!(o?.q==='a'&&o.ts.includes(t)&&j.j.indexOf(o)>j.j.indexOf(a)))L.push([90+ko(t)*9,`${N(a.u)} debilita a ${N(t)}${antes(a,t)?' antes de que se mueva':''}`]);
+    else if(a.k==='fakeout')L.push([60,`${Mv(a.k)} frena a ${N(t)}${o?.q==='a'?` y ${N(o.u)} pega tranquilo`:''}`]);else if(t!=null){const g=dano(0,a.u,t-10,a.k);if(g?.hi)L.push([20+g.lo/5,`${N(a.u)} deja a ${N(t)} con un ${Math.max(1,Math.round(q(t).ps-(g.lo+g.hi)/2))} %`])}}
+   else if(a.q==='c')L.push([p?95:70,p?`Salvas a ${N(a.u)}: ${N(p.r)} lo debilitaba con ${Mv(p.k)}`:habilidad(0,a.r)[0]==='intimidate'?`${N(a.r)} entra y les baja el Ataque`:`${N(a.r)} aguanta mejor lo que viene`]);
+   else if(a.q==='p')L.push([p?92:40,p?`${N(p.r)} debilitaba a ${N(a.u)} con ${Mv(p.k)}: así no`:`${N(a.u)} aguanta el turno${o?.q==='a'?` mientras ${N(o.u)} pega`:''}`]);
+   else if(a.k==='helpinghand'&&o)L.push([45,`Con ${Mv(a.k)}, ${N(o.u)} pega un 50 % más`]);else if(a.k==='tailwind')L.push([75,'Desde el turno que viene vais antes vosotros']);else if(a.k==='trickroom')L.push([75,E.raro!=null?'Quitas Espacio Raro, que le conviene a él':'Vuestros lentos pasan a mover primero'])
+   else if(a.k==='followme'||a.k==='ragepowder')L.push([70,`${N(a.u)} se lleva los golpes que iban a ${o?N(o.u):'su compañero'}`]);else if(a.q==='e'&&a.ts?.length)L.push([50,`${Mv(a.k)} estropea a ${N(a.ts[0])}`]);else if(a.q==='e')L.push([35,`${Mv(a.k)} prepara el siguiente turno`])}
+  L.sort((a,b)=>b[0]-a[0]);const por=L[0]?.[1],hace=x=>x.q==='c'?`cambia a ${N(x.r)}`:x.q==='p'?'se protege':x.q==='n'?'no hace nada':`usa ${Mv(x.k)}`;
+  const e=j.espera?.slice().sort((a,b)=>b.p-a.p)[0],R=j.riesgo,peor=R?.r.slice().sort((x,y)=>(y.q==='a'&&R.cae.some(c=>y.ts?.includes(c)))-(x.q==='a'&&R.cae.some(c=>x.ts?.includes(c)))||(x.q==='a')-(y.q==='a'))[0],C=j.cambio,li=(c,t,x)=>`<p class="${c}"><b>${t}</b><span>${x}</span></p>`;
+  // Como mucho cuatro líneas: el porqué, lo que puede salir mal (o, si no hay riesgo, lo que se espera de él), si conviene cambiar y otro plan. Que el consejo de no cambiar no choque con el plan B
+  const B=j.segunda,cambiaB=B?.j.some(a=>a.q==='c'),enPeligro=j.peligro.some(p=>p.n>.3)&&!cambiaB,mini=l=>l.map(a=>`<i>${ic(q(a.u).s)}${a.q==='c'?'<b>→</b>'+ic(q(a.r).s):a.q==='n'?'':`${imT(D.moves[a.k].t)}<span data-nt>${esc(mov(a.k))}</span>${a.ts?.length===1?ic(q(a.ts[0]).s):''}`}</i>`).join('');
+  return `<div class="pa-porque">${por?li('','Por qué',por):''}${!(R&&peor)&&e&&e.p>=.3?li('','Espera',`${N(e.u)} ${hace(e)} <em>${P_(e.p)} %</em>`):''}${R&&peor?li('ojo','Riesgo',`Si ${N(peor.u)} ${hace(peor)}${R.cae.length?`, pierdes a ${N(R.cae[0])}`:', pierdes ventaja'}`):''}${
+   C?C.si?C.dif>=.1?li('','Cambio',`Sí, a ${N(C.r)}: quedarte es peor`):'':C.dif<.1&&!cambiaB?li('','Cambio',`También vale meter a ${N(C.r)} por ${N(C.u)}`):enPeligro?li('','Cambio',`No cambies: a ${N(C.r)} le iría peor`):'':''}${B?li('','Plan B',mini(B.j)+(B.segura?' <small>más seguro</small>':'')):''}</div>`
  }
  // La mejor jugada, con lo que se espera de ella, y de dónde viene el peligro
  function consejo(){
@@ -1378,7 +1424,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
    return {helpinghand:'<em>+50 %</em>',tailwind:'<em>Moveréis antes</em>',trickroom:'<em>Cambia el orden</em>',followme:'<em>Atrae los golpes</em>',ragepowder:'<em>Atrae los golpes</em>'}[a.k]||''};
   const fila=(a,i)=>{const r=quien(a.u),v=D.moves[a.k];return `<div>${ic(r.s)}${j.mega===a.u&&a.q!=='c'?'<i>Mega</i>':''}${a.q==='c'?`<b>→</b>${ic(quien(a.r).s)}<b class="x"${cabe(nom(quien(a.r).s),150,20)}>${esc(nom(quien(a.r).s))}</b>`:a.q==='n'?'<b class="x">—</b>':`${imT(v.t)}<b class="x"${cabe(mov(a.k),vertical?150:(a.ts?.length>1?128:158)-(j.mega===a.u?36:0),20)}>${esc(mov(a.k))}</b>${a.ts?.length?'<b>→</b>'+a.ts.map(t=>ic(quien(t).s)).join(''):''}`}${efecto(a,i)}</div>`};
   const pel=j.peligro.sort((a,b)=>b.n-a.n).slice(0,2).map(p=>`<span>${ic(quien(p.r).s)}<span${cabe(mov(p.k),110,15)}>${esc(mov(p.k))}</span> → ${ic(quien(p.a).s)}<b>KO ${P_(p.pk)} %</b></span>`).join('');
-  return `<section class="pa-jug${j.pasada?' pasada':''}"><h4><span>Mejor jugada</span><small class="${j.margen>=.12?'si':''}">${j.margen>=.12?'Clara':'Ajustada'}</small></h4><div class="pa-filas">${j.j.map(fila).join('')}</div>${pel?`<p><b>Peligro</b>${pel}</p>`:''}</section>`
+  return `<section class="pa-jug${j.pasada?' pasada':''}"><h4><span>Mejor jugada</span><small class="${j.margen>=.12?'si':''}">${j.margen>=.12?'Clara':'Ajustada'}</small></h4><div class="pa-filas">${j.j.map(fila).join('')}</div>${pel?`<p><b>Peligro</b>${pel}</p>`:''}${aparte(()=>porque(j))}</section>`
  }
  const conPiedra=x=>!!x.i&&D.mons.some(m=>m.of===x.s&&m.st&&m.st===x.i);
  // Un cruce sin nada más en el campo: lo que quito (da), lo que me quitan (re) y las dos velocidades. mx, my: con su Mega. Cuenta el clima o el campo que pone cada uno al salir
@@ -1389,21 +1435,50 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
  }
  const notaDuelo=(d,antes)=>Math.min(1.1,d.da/100)-Math.min(1.1,d.re/100)+(antes?.15:-.15)*(d.da>45||d.re>45?1:.4);
  // Selección: qué cuatro sacar contra esos seis. Solo cuando se sabe quiénes son los dos equipos
- let ultP=null;
+ let ultP=null,HIST=[],TASAS={};
+ // Lo que saben mis partidas: a quién sacan los rivales y si ya me he cruzado con este equipo
+ const ponHist=l=>{HIST=l;TASAS=typeof Prediccion==='undefined'?{}:Prediccion.tasas(l);ultP=null};
+ // El lector guarda 60 partidas. Aquí se queda un resumen de las últimas 400, en este navegador, para que la predicción siga aprendiendo
+ const HL='panel-historial';
+ function guardaHist(l){if(typeof Prediccion==='undefined')return;let v=[];try{v=JSON.parse(localStorage.getItem(HL))||[]}catch{}const h=Prediccion.junta(v,Prediccion.deRegistro(l));try{localStorage.setItem(HL,JSON.stringify(h))}catch{}ponHist(h)}
+ // Si ya jugué contra este equipo o contra uno con cinco de los seis: a quién sacó, cómo quedó y qué llevaba
+ function yaVisto(){
+  if(!ver('prevista')||typeof Prediccion==='undefined')return '';const seis_=E.riv.filter(r=>r?.s).map(r=>r.s),L=Prediccion.antes(HIST,seis_);if(!L.length)return '';
+  const u=L[0],g=L.filter(p=>p.res==='G').length,d=L.filter(p=>p.res==='P').length,f=new Date(u.ts).toLocaleDateString('es-ES',{day:'numeric',month:'short'});
+  return `<aside class="pa-hist"><b>${u.igual===6?'Ya jugaste contra este equipo':'Ya jugaste contra uno casi igual'}</b><span>${g} V · ${d} D</span><span><i>El ${esc(f)} ${u.res==='G'?'ganaste':u.res==='P'?'perdiste':'jugasteis'}. Sacó</i>${u.vino.map(s=>ic(s,'mini')).join('')}</span></aside>`
+ }
+ // Lo que ya se le vio a ese mismo Pokémon la otra vez: solo cuenta mientras este no enseñe otra cosa
+ const deAntes=s=>{if(typeof Prediccion==='undefined')return null;for(const p of Prediccion.antes(HIST,E.riv.filter(r=>r?.s).map(r=>r.s))){const x=p.sets.find(x=>x.s===s);if(x&&(x.v.length>1||x.i))return x}return null};
  function previa(){
-  const yo=E.yo.filter(r=>r?.s),riv=E.riv.filter(r=>r?.s),c=JSON.stringify([yo.map(r=>[r.s,r.i]),riv.map(r=>r.s),equipos.length]);if(ultP?.c===c)return ultP.v;let v=null;
+  const yo=E.yo.filter(r=>r?.s),riv=E.riv.filter(r=>r?.s),c=JSON.stringify([yo.map(r=>[r.s,r.i]),riv.map(r=>r.s),equipos.length,HIST.length,!!USO,!!E.ind]);if(ultP?.c===c)return ultP.v;let v=null;
   if(typeof Jugada!=='undefined'&&ver('jugada')&&yo.length>3&&riv.length){
    const X=yo.map(setMio),Y=riv.map(setRival),px=X.map(conPiedra),py=Y.map(conPiedra),n=yo.length;
    // Cada cruce, con mi forma normal y con mi Mega. Del rival cuenta la Mega, porque cualquiera de los que llevan piedra puede ser la suya
    const C=X.map((x,i)=>Y.map((y,j)=>duelo(x,0,y,py[j]))),G=X.map((x,i)=>px[i]?Y.map((y,j)=>duelo(x,1,y,py[j])):null);
    const modo=(rapido,x)=>({V:C.map(l=>l.map(d=>notaDuelo(d,rapido(d)))),Vm:G.map(l=>l&&l.map(d=>notaDuelo(d,rapido(d)))),...x}),lleva=k=>X.map(x=>x.m.includes(k));
    const AY={fakeout:.05,tailwind:.07,trickroom:.05,followme:.05,ragepowder:.05,helpinghand:.02,spore:.06,willowisp:.02,snarl:.02,icywind:.03,electroweb:.03},ap=X.map(x=>x.m.reduce((s,k)=>s+(AY[k]||0),0)+(x.a==='intimidate'?.05:0));
+   // Qué cuatro va a sacar él: el mismo cruce, visto desde su lado. Los que casi nunca salen pesan menos en mi elección
+   const lleva1=(y,j)=>USO?.p?.[y.s]?.a?.filter(a=>a[1]>=30).map(a=>a[0])||[y.a],G0=(i,j)=>G[i]&&Y.length?Math.max(notaDuelo(C[i][j],C[i][j].a>C[i][j].b),notaDuelo(G[i][j],G[i][j].a>G[i][j].b)):notaDuelo(C[i][j],C[i][j].a>C[i][j].b);
+   const pred0=typeof Prediccion==='undefined'||riv.length!==6?null:{V:Y.map((y,j)=>X.map((x,i)=>-G0(i,j))),especies:riv.map(r=>r.s),piedra:py,piden:Prediccion.parejas(riv.map(r=>r.s),j=>lleva1(Y[j]),j=>Y[j].m)};
+   const pred=pred0&&Prediccion.cuales(pred0.V,pred0.especies,{...pred0,T:E.ind?{}:TASAS,k:E.ind?3:4,previas:E.ind?[]:Prediccion.antes(HIST,riv.map(r=>r.s)).filter(p=>p.igual===6&&p.vino.length>2).slice(0,3).map(p=>p.vino)});
    // Ponerlo cuesta un turno: solo gana si de verdad cambia quién va antes
-   const e=Jugada.cuatro(C.map((_,i)=>C[i].map(d=>notaDuelo(d,d.a>d.b))),ap,{piedra:px,modos:[modo(d=>d.a>d.b),modo(d=>d.a*2>d.b,{con:lleva('tailwind'),bono:-.08,plan:'tailwind'}),modo(d=>d.a<d.b,{con:lleva('trickroom'),bono:-.1,plan:'trickroom'})]});
+   const viejo=()=>Jugada.cuatro(C.map((_,i)=>C[i].map(d=>notaDuelo(d,d.a>d.b))),ap,{piedra:px,modos:[modo(d=>d.a>d.b),modo(d=>d.a*2>d.b,{con:lleva('tailwind'),bono:-.08,plan:'tailwind'}),modo(d=>d.a<d.b,{con:lleva('trickroom'),bono:-.1,plan:'trickroom'})]});
+   const nd=l=>l.map(d=>notaDuelo(d,d.a>d.b)),pega=l=>l.map(d=>Math.min(1.1,d.da/100)),prio=k=>k&&D.moves[k]?.c!=='-'&&D.moves[k]?.r>0&&k!=='fakeout'&&k!=='firstimpression';
+   const M_={N:C.map(nd),Nm:G.map(l=>l&&nd(l)),F:C.map(pega),Fm:G.map(l=>l&&pega(l)),piedra:px,prio:X.map(x=>x.m.some(prio)?1:0),inti:X.map(x=>x.a==='intimidate'?1:0),raro:lleva('trickroom')},op={combos:pred?.combos.slice(0,10),...(E.ind?{k:3,del:1}:{})};
+   const e=typeof Prediccion!=='undefined'&&Prediccion.PESO.elige===0?viejo():Jugada.elige(M_,op);
+   // El plan: Viento Afín o Espacio Raro, si uno de los cuatro lo lleva y con él los cuatro mejoran de verdad
+   if(e&&!e.plan&&!E.ind){const l=[...e.salen,...e.detras],med=f=>l.reduce((s,i)=>s+(i===e.mega&&G[i]||C[i]).reduce((z,d)=>z+notaDuelo(d,f(d)),0),0)/l.length/Y.length,b=med(d=>d.a>d.b),t=[['tailwind',med(d=>d.a*2>d.b)],['trickroom',med(d=>d.a<d.b)]].filter(([k,v])=>v>b+.08&&l.some(i=>lleva(k)[i])).sort((x,y)=>y[1]-x[1])[0];
+    if(t){const q=Jugada.elige(M_,{...op,delante:l.filter(i=>lleva(t[0])[i])});if(q&&[...q.salen,...q.detras].sort().join()===[...l].sort().join()){e.plan=t[0];e.salen=q.salen;e.detras=q.detras}}}
    if(e){const D_=(i,j)=>i===e.mega?G[i][j]:C[i][j];
-    v={e:{salen:e.salen.map(i=>yo[i].s),detras:e.detras.map(i=>yo[i].s),mega:e.mega==null?'':yo[e.mega].s,plan:e.plan},n,
+    v={pred0,pred,crudo:{C,G,px,py,ap}};
+    v={...v,e:{salen:e.salen.map(i=>yo[i].s),detras:e.detras.map(i=>yo[i].s),mega:e.mega==null?'':yo[e.mega].s,plan:e.plan},n,
      riv:riv.map((r,j)=>({s:r.s,ko:X.filter((_,i)=>(G[i]||C[i])[j].re>=90).length,va:X.filter((_,i)=>(G[i]||C[i])[j].a<=(G[i]||C[i])[j].b).length,con:yo[e.V.map(([i,f])=>[f[j],i]).sort((a,b)=>b[0]-a[0])[0][1]].s}))}}}
   ultP={c,v};return v
+ }
+ // Las selecciones más probables del rival. Es una estimación: arriba lo dice
+ function prevista(p){
+  const q=p?.pred;if(!q||!ver('prevista'))return '';const s=E.riv.filter(r=>r?.s).map(r=>r.s),z=s.find(x=>ILUSOS.includes(x));
+  return `<aside class="pa-prev"><b>Puede sacar</b>${q.combos.slice(0,3).map(c=>`<span>${c.l.map(j=>ic(s[j],'mini')).join('')}<em>${Math.round(c.p*100)} %</em></span>`).join('')}</aside>${z?`<aside class="pa-hist ilu"><b>Lleva a <span data-nt>${esc(nom(z))}</span></b><span>Puede salir disfrazado. Te aviso si se descubre</span></aside>`:''}`
  }
  // Una tarjeta por Pokémon: sus movimientos y el daño a cada contrario. En las del rival, los que ya ha enseñado van con ✓.
  // Si su compañero tiene Refuerzo, al lado sale el mismo daño reforzado; el normal se queda, porque puede no usarlo
@@ -1424,7 +1499,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
   // Los que no hacen daño van juntos en una línea: no tienen números que enseñar. Refuerzo sí, porque dice cuánto suma
   const pega=ms.filter(m=>D.moves[m]?.c!=='-'),quietos=ms.filter(m=>D.moves[m]?.c==='-'),ok=m=>usados?.includes(m),no=m=>vetado(n,i,m)===1,cl=m=>(ok(m)?' usado':usados?' supuesto':'')+(no(m)?' vetado':''),suma=m=>m==='helpinghand'&&!no(m)&&cp&&otros.length?` <small>+50 %</small>${ic(cp.r.s)}`:'';
   return `<div class="${n?'pa-r':'pa-m'}${ref?' con-ref':''}"><div class="pa-cab">${ic(r.s)}<b${cabe(nm+(seguro?'':' ≈'),vertical?ref?84:150:n?152:138,21)}>${esc(nm)}${seguro?'':' <i title="Movimientos estimados">≈</i>'}</b>${otros.map(q=>`<span class="pa-quien">${ic(q.s,'mini')}${n||q.obs?.length>1?'':'<i title="Su set es estimado">≈</i>'}<small class="${color(q.ps)}">${Math.max(1,Math.round(q.ps))}</small><u class="${color(q.ps)}"><s style="width:${Math.max(3,Math.min(100,Math.round(q.ps)))}%"></s></u></span>`).join('')}</div>${n?lleva(r,x,i):''}${pega.map(m=>{const s=(ok(m)?'✓ ':'')+mov(m);
-   return `<div class="pa-mov${cl(m)}">${imT(D.moves[m]?.t||'Normal')}<span${cabe(s,an,20)}>${esc(s)}</span>${otros.map((q,k)=>celda(m,q,k)).join('')}</div>`}).join('')}${quietos.length?`<div class="pa-qui">${quietos.map(m=>`<span class="${cl(m).trim()}">${imT(D.moves[m].t)}<span>${ok(m)?'✓ ':''}${esc(mov(m))}</span>${suma(m)}</span>`).join('')}</div>`:''}${ref?`<div class="pa-ref"><b>${ic(cp.r.s)}${cierto?'':'≈ '}Refuerzo</b>${con}</div>`:''}${niveles(r,n,[...aparteL(()=>chipsPP(r,n)),...aparteL(()=>chipsMega(n,i)),...aparteL(()=>chipsUso(r,n))])}</div>`
+   return `<div class="pa-mov${cl(m)}">${imT(D.moves[m]?.t||'Normal')}<span${cabe(s,an,20)}>${esc(s)}</span>${otros.map((q,k)=>celda(m,q,k)).join('')}</div>`}).join('')}${quietos.length?`<div class="pa-qui">${quietos.map(m=>`<span class="${cl(m).trim()}">${imT(D.moves[m].t)}<span>${ok(m)?'✓ ':''}${esc(mov(m))}</span>${suma(m)}</span>`).join('')}</div>`:''}${ref?`<div class="pa-ref"><b>${ic(cp.r.s)}${cierto?'':'≈ '}Refuerzo</b>${con}</div>`:''}${niveles(r,n,[...aparteL(()=>chipsPP(r,n)),...aparteL(()=>chipsSet(r,n)),...aparteL(()=>chipsMega(n,i)),...aparteL(()=>chipsUso(r,n))])}</div>`
  }
  // ---------- La mejor jugada del turno. Aquí se reúne lo que sabe el panel; quien decide es jugada.js
  // Todo lo que puede cambiar la respuesta. Si no cambia nada, no se vuelve a calcular
@@ -1558,7 +1633,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
    if(!ver('sel'))return '';
    const p=aparte(previa)||null;
    const mini=l=>l.map(s=>`<span class="pa-uno">${ic(s)}${s===p.e.mega?'<u>Mega</u>':''}</span>`).join('');
-   return `<section class="pa-sel"><h4>Equipo rival</h4><div>${E.riv.filter(r=>r?.s).map(r=>{const d=p?.riv.find(z=>z.s===r.s);return `<span>${ic(r.s)}<small${cabe(nom(r.s),106,17)}>${esc(nom(r.s))}</small>${d?`<em class="${d.ko>2?'mal':d.ko?'casi':''}">KO a ${d.ko}</em><em>Adelanta a ${d.va}</em><span class="pa-con"><i>Usa</i>${ic(d.con,'mini')}</span>`:''}</span>`}).join('')}</div>${p?.e?`<p><b>Saca</b><span><i>Delante</i>${mini(p.e.salen)}</span><span><i>Detrás</i>${mini(p.e.detras)}</span>${p.e.plan?`<span class="pa-plan"><i>Plan</i><b>${esc(mov(p.e.plan))}</b></span>`:''}</p>`:''}</section>`}
+   return `<section class="pa-sel"><h4>Equipo rival</h4><div>${E.riv.filter(r=>r?.s).map(r=>{const d=p?.riv.find(z=>z.s===r.s);return `<span>${ic(r.s)}<small${cabe(nom(r.s),106,17)}>${esc(nom(r.s))}</small>${d?`<em class="${d.ko>2?'mal':d.ko?'casi':''}">KO a ${d.ko}</em><em>Adelanta a ${d.va}</em><span class="pa-con"><i>Usa</i>${ic(d.con,'mini')}</span>`:''}</span>`}).join('')}</div>${aparte(yaVisto)}${aparte(()=>prevista(p))}${p?.e?`<p><b>Saca</b><span><i>Delante</i>${mini(p.e.salen)}</span><span><i>Detrás</i>${mini(p.e.detras)}</span>${p.e.plan?`<span class="pa-plan"><i>Plan</i><b>${esc(mov(p.e.plan))}</b></span>`:''}</p>`:''}</section>`}
   const a=[0,1].map(n=>vivos(n).filter(i=>de(n)[i].s));if(E.fase!=='c')return aparte(marcador);
   sets=new Map();
   try{
@@ -1610,17 +1685,18 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
  }
  const post=(r,m)=>fetch('/lector/'+r,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(m)}).catch(()=>{});
  function corrige({n,k,s}){const l=n?E.riv:E.yo,r=l[k];if(!P[s]||!r)return;l[k]=nuevo(s,{ps:r.ps,mote:r.mote,campo:r.campo,st:r.st,fijo:true,ppD:1})}
+ const partidaHecha=p=>{if(!video&&!soloMarca)guardaHist([p])};
  const abreEquipos=l=>{equipos=(l||[]).map(descodifica).filter(Boolean);const z=root.querySelector('#pa-eq');if(z&&!obs)datos();if(z)z.textContent=equipos.length?`Equipos guardados para el panel: ${V_(equipos.map(t=>t.name).join(', '))}.`:'Aún no has mandado tus equipos. Mientras tanto, tus movimientos se leen del menú de ataques del juego.'};
 
  // ---------- Arranque
- if(video)return {listo:async()=>{for(let k=0,n=0;k<300&&!completos&&!fin;k++){if(refs.size>n){n=refs.size;k=0}await new Promise(r=>setTimeout(r,100))}return completos},equipos:l=>{equipos=l},cuadro:(c,g,L,ms)=>{reloj=ms;mira(c,g,L)},barra,norma,parecido,estado:()=>E,dano,escena,jugada,previa,relevo,ver:(k,v)=>{elegidos[k]=v},datos:x=>{if('pp' in x)PPS=x.pp;if('uso' in x)USO=x.uso;if('marca' in x)marca=x.marca},cuantos:(...a)=>{sets??=new Map();return cuantos(...a)},ejemplo,pon:x=>{E={...vacio(),...x};ultJ=null;memo={}},posibles,recuerda,set:suSet,dibujos:{refs,reconoce,TODAS},fin:()=>{acabaReg('');fin=true}};
+ if(video)return {listo:async()=>{for(let k=0,n=0;k<300&&!completos&&!fin;k++){if(refs.size>n){n=refs.size;k=0}await new Promise(r=>setTimeout(r,100))}return completos},equipos:l=>{equipos=l},cuadro:(c,g,L,ms)=>{reloj=ms;mira(c,g,L)},barra,norma,parecido,estado:()=>E,dano,escena,jugada,previa,relevo,ver:(k,v)=>{elegidos[k]=v},datos:x=>{if('hist' in x)ponHist(x.hist);if('pp' in x)PPS=x.pp;if('uso' in x)USO=x.uso;if('marca' in x)marca=x.marca},cuantos:(...a)=>{sets??=new Map();return cuantos(...a)},ejemplo,pon:x=>{E={...vacio(),...x};ultJ=null;memo={}},posibles,recuerda,set:suSet,dibujos:{refs,reconoce,TODAS},fin:()=>{acabaReg('');fin=true}};
  root.innerHTML=obs?`<div id="pa" class="${soloMarca?'solo-marca':vertical?'vertical':''}"></div>`:`<p id="pa-aviso" role="status"></p><p id="pa-eq"></p>
  <div class="pa-vista"><canvas id="pa-foto" width="960" height="540"></canvas><div id="pa"></div></div><p id="pa-ej" hidden>Combate de ejemplo. Con un combate de verdad, aquí sale el tuyo.</p>
  <div id="pa-elige"></div>
  <p>¿Ha leído mal un Pokémon? Tócalo y elige el correcto. Cambia al momento en OBS.</p><div id="pa-mesa"></div><h4>Tus Pokémon, con los datos que usa el panel</h4><p>Lo que lleva <b>≈</b> no viene en tu equipo: es lo más usado. Complétalo en la web, en Mi equipo, y vuelve a mandarlo.</p><div id="pa-datos"></div>`;
- // Los datos de cada bloque se piden solo si está encendido, y una vez
- const pedido={},trae1=(k,f,pon)=>{if(!ver(k)||pedido[k])return;pedido[k]=1;fetch(f).then(r=>r.ok?r.json():Promise.reject(new Error(f+' '+r.status))).then(d=>{if(!fin){pon(d);pinta()}}).catch(e=>{console.error(e);setTimeout(()=>{pedido[k]=0;if(!fin)traeDatos()},60000)})};
- const traeDatos=()=>{if(soloMarca)return;trae1('pp','juego/pp.json',d=>{PPS=d});trae1('uso','torneos-jugados/uso.json',d=>{USO=d})};
+ // Los datos de cada bloque se piden solo si está encendido, y una vez. Lo que se usa en torneos hace falta siempre: habilidades, objetos y sets que faltan
+ const pedido={},trae1=(k,f,pon,siempre)=>{if(!siempre&&!ver(k)||pedido[k])return;pedido[k]=1;fetch(f).then(r=>r.ok?r.json():Promise.reject(new Error(f+' '+r.status))).then(d=>{if(!fin){pon(d);pinta()}}).catch(e=>{console.error(e);setTimeout(()=>{pedido[k]=0;if(!fin)traeDatos()},60000)})};
+ const traeDatos=()=>{if(soloMarca)return;trae1('pp','juego/pp.json',d=>{PPS=d});trae1('uso','torneos-jugados/uso.json',d=>{USO=d;ultP=null},1)};
  // Las casillas: cada cambio se ve en la vista previa y en las URL
  function casillas(){
   const z=root.querySelector('#pa-elige');if(!z)return;
