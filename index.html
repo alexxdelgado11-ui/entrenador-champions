@@ -1,6 +1,14 @@
 <!DOCTYPE html>
-<html lang="es" data-modo="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script>/* Solo en móvil en vertical: la página se aleja un poco para que quepa más. Z es el único sitio que manda en el tamaño: --r lo deshace en movil.css para las letras y los botones, que miden siempre lo mismo en la pantalla */(()=>{const m=document.querySelector('meta[name=viewport]'),Z=.86;const pon=()=>{const t=matchMedia('(orientation: landscape)').matches,w=t?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);const si=w<=600&&!t&&Z<1,h=document.documentElement;m.content=si?'width='+Math.round(w/Z)+',viewport-fit=cover':'width=device-width,initial-scale=1,viewport-fit=cover';h.toggleAttribute('data-movil',si);si?h.style.setProperty('--r',(1/Z).toFixed(4)):h.style.removeProperty('--r')};pon();addEventListener('orientationchange',()=>setTimeout(pon,60))})()</script>
-<style>html:not([data-movil],.solo-obs,.solo-mando,.en-vivo,.solo-panel,.presentacion){zoom:.96}</style>
+<html lang="es" data-modo="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script>/* El tamaño de la página en el móvil se decide solo aquí. De pie se aleja un poco (Z) para que quepa más. Tumbado se ve como un ordenador en pequeño (ZH, horizontal.css). --r deshace ese tamaño para lo que tiene que medir siempre lo mismo en la pantalla: letras y botones.
+   El combate en marcha y las vistas de directo ya tienen su propio diseño tumbado: ahí la pantalla mide lo que mide. */
+(()=>{const m=document.querySelector('meta[name=viewport]'),h=document.documentElement,Z=.86,ZH=.76,iPhone=/iP(hone|od)/.test(navigator.userAgent),propio=/(^|\s)(ar-jugando|solo-obs|solo-mando|en-vivo|solo-panel|presentacion)(\s|$)/;
+const tumbado=()=>{const o=screen.orientation?.type;return o?o.startsWith('landscape'):typeof window.orientation==='number'?Math.abs(window.orientation)===90:matchMedia('(orientation: landscape)').matches};
+const pon=()=>{const a=Math.min(screen.width,screen.height),l=Math.max(screen.width,screen.height),movil=a<=600,t=tumbado(),v=movil&&!t,hz=movil&&t&&!propio.test(h.className),w=v?Math.round(a/Z):hz?Math.max(1040,Math.round(l/ZH)):0,e=v?Z:l/w;
+/* En el iPhone, el tope evita que Safari acerque la página al escribir. Con los dedos se puede ampliar igual */
+const c=(w?'width='+w+(hz&&iPhone?',maximum-scale='+(e+.001).toFixed(3):''):'width=device-width,initial-scale=1')+',viewport-fit=cover';if(m.content!==c)m.content=c;
+h.toggleAttribute('data-movil',v);h.toggleAttribute('data-horizontal',hz);w?h.style.setProperty('--r',(1/e).toFixed(4)):h.style.removeProperty('--r')};
+pon();addEventListener('orientationchange',()=>setTimeout(pon,60));new MutationObserver(pon).observe(h,{attributeFilter:['class']})})()</script>
+<style>html:not([data-movil],[data-horizontal],.solo-obs,.solo-mando,.en-vivo,.solo-panel,.presentacion){zoom:.96}</style>
 <title>Entrenador Champions: equipos, ID y calculadora de daño</title>
 <meta name="description" content="Crea equipos para Pokémon Champions, copia equipos con ID y analiza tus combates. Usa la calculadora de daño y consulta la tabla de tipos.">
 <link rel="canonical" href="https://entrenadorchampions.com/">
@@ -17,6 +25,7 @@
 <script defer src="privacidad.js?v=2"></script>
 <link rel="stylesheet" href="actualizacion.css?v=2">
 <link rel="stylesheet" href="interfaz.css?v=1">
+<link rel="stylesheet" href="horizontal.css?v=1">
 <script defer src="actualizacion.js?v=2"></script>
 </head><body data-tab="inicio">
 <a class="salta" href="#cont">Saltar al contenido</a>
@@ -126,4 +135,4 @@ if (location.search.includes('confirmado=1') && /^#(access_token=|error=|$)/.tes
 <script src="lo-nuevo.js?v=1"></script>
 <script src="jugados.js?v=2"></script>
 <script src="jugados-vista.js?v=1"></script>
-<script src="app.js?v=orden2"></script><script src="iconos.js?v=3"></script><script src="version.js?v=2"></script><script src="visitas.js?v=2"></script></body></html>
+<script src="app.js?v=horizontal1"></script><script src="iconos.js?v=3"></script><script src="version.js?v=2"></script><script src="visitas.js?v=2"></script></body></html>

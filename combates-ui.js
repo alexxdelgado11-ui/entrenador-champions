@@ -2802,6 +2802,8 @@ const VistaArena = (() => {
   let vistaClave = null
   function ajustarPantalla() {
     const juego = $('.ar-juego')
+    // Con un combate en marcha, index.html deja la pantalla del móvil tumbado a su tamaño real
+    document.documentElement.classList.toggle('ar-jugando', !!juego)
     const lleno = !!juego && inmersivo.matches
     document.documentElement.classList.toggle('ar-inmersivo', lleno)
     const h = document.documentElement.classList,
@@ -2870,7 +2872,7 @@ const VistaArena = (() => {
     }
     apartarReglas(!!$('.ar-escena'))
     if (!app) {
-      document.documentElement.classList.remove('ar-inmersivo', 'ar-desliza', 'ar-sin-barra')
+      document.documentElement.classList.remove('ar-inmersivo', 'ar-desliza', 'ar-sin-barra', 'ar-jugando')
       vistaClave = null
       return prepararEscena()
     }

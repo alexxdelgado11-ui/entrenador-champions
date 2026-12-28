@@ -1018,9 +1018,11 @@ let relojCartas;
 function muestraInicio(){
  clearInterval(relojCartas);
  const z=$('#ejemplo-carta'),b=$('#pausa-cartas'),lista=M.uso.slice(0,60).map(u=>u[0]).filter(s=>P[s]);
- let pausa=matchMedia('(prefers-reduced-motion: reduce)').matches,ocupado=false,fondo,ultimo;
- const etiqueta=()=>b.textContent=pausa?'Reanudar':'Pausar';
- etiqueta();b.onclick=()=>{pausa=!pausa;etiqueta();if(!pausa)pinta()};
+ // Con las animaciones del sistema apagadas empieza quieta. Quien pide moverlas aquí o en Cartas las ve moverse siempre
+ const quieto=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let pausa=quieto&&!ls.g('cartas',{})?.mover,ocupado=false,fondo,ultimo,carta;
+ const etiqueta=()=>b.textContent=!pausa?'Pausar':quieto?'Animar las cartas':'Reanudar',mueve=()=>carta&&CartasVivos.mueve(carta.c,pausa?null:carta.anima,24);
+ etiqueta();b.onclick=()=>{pausa=!pausa;etiqueta();if(quieto){ls.s('cartas',{...ls.g('cartas',{}),mover:!pausa});if(carta)CartasVivos.pide(!pausa)}if(carta)mueve();else pinta()};
  async function pinta(){
   if(!z.isConnected){clearInterval(relojCartas);return}
   if(ocupado||document.hidden||!z.offsetWidth||!lista.length)return;
@@ -1028,11 +1030,11 @@ function muestraInicio(){
   try{
    await cargaCartas();
    const opciones=lista.filter(s=>s!==ultimo),s=opciones[Math.floor(Math.random()*opciones.length)]||lista[0],c=document.createElement('canvas');
-   fondo=await EquipoCartas.muestra(c,deMon(s),kCartas(),fondo);
-   ultimo=s;z.replaceChildren(c);z.title='Ver cartas · '+P[s].e
+   const o=await EquipoCartas.muestra(c,deMon(s),kCartas(),fondo);
+   fondo=o.f;carta={c,anima:o.anima};ultimo=s;z.replaceChildren(c);mueve();z.title='Ver cartas · '+P[s].e
   }catch(err){console.warn('Vista previa de cartas',err)}finally{ocupado=false}
  }
- pinta();relojCartas=setInterval(()=>{if(!pausa||!z.firstChild)pinta()},5000)
+ pinta();relojCartas=setInterval(()=>{if(!pausa||!z.firstChild)pinta()},6000)
 }
 function inicio(){desmonta7();const c=$('#in'),bo=seisOk(U.bo??ls.g('borr',null)),hay=bo.filter(Boolean).length,six=bo.map(x=>{if(!x)return {m:null};const m=forma(deMon(x));return {m,ms:!!m.of}}),T=vivos(),ofi=T.find(e=>e.of&&e.ins&&new Date(e.ins)-Date.now()<4*864e5)||T.find(e=>e.of&&new Date(e.t)-Date.now()<8*864e5)||T.find(e=>estado(e)==='abierta')||T[0],n=NOT[0],id=resumenComunidad().codigos,top=M.uso.slice(0,5);
  c.innerHTML=`<div class="hero"><div class="he"><h2>${hay===6?'Equipo completo':hay?`Van ${hay} de 6`:'Crea tu equipo'}</h2><p>Elige seis Pokémon o empieza con el ID de un equipo.</p><div class="row"><button class="go" id="i-a">${hay?'Seguir eligiendo':'Crear mi equipo'}</button><button class="gh" id="i-e">${hay?'Vaciar':'Copiar por ID'}</button></div></div><canvas id="i-c" aria-hidden="true"></canvas><div class="sr">${six.map((o,i)=>`<button data-mi="${i}">${o.m?esc(o.m.e):'Elegir Pokémon'}</button>`).join('')}</div></div>
@@ -1255,7 +1257,7 @@ async function abreRival(z,t){
 // Las cartas, el álbum y la imagen del equipo se descargan solo al abrirlos
 const kCartas=()=>({...kEquipo(),elige,opMon,nk,EM,IMG,mez,fotos,letra,imagen,uidn,reg:M.reg,stat,
  fotosObj:objCh,fotosTipo:t=>[PA1,PA2].map(b=>`${b}types/generation-ix/champions/small/${TN[t]}.png`)});
-let cartasPedidas=null;const cargaCartas=()=>cartasPedidas??=cargaArchivos(['cartas-efectos.js','cartas-vivos.js','cartas-mega.js','equipo-cartas.css'],'?v=14').then(()=>cargaArchivos(['cartas-fondos.js'],'?v=9')).then(()=>cargaArchivos(['equipo-cartas.js'],'?v=14')).catch(e=>{cartasPedidas=null;throw e});
+let cartasPedidas=null;const cargaCartas=()=>cartasPedidas??=cargaArchivos(['cartas-efectos.js','cartas-vivos.js','cartas-mega.js','equipo-cartas.css'],'?v=14').then(()=>cargaArchivos(['cartas-fondos.js'],'?v=9')).then(()=>cargaArchivos(['equipo-cartas.js'],'?v=15')).catch(e=>{cartasPedidas=null;throw e});
 async function abreCartas(z,t){
  z.classList.add('cartasV');
  if(typeof EquipoCartas==='undefined'){z.innerHTML='<p class="mut" role="status">Cargando…</p>';try{await cargaCartas()}catch{if(!z.isConnected)return;z.innerHTML='<div class="box vacio"><p>No se ha podido cargar. Revisa tu conexión.</p><button id="ca-re">Reintentar</button></div>';$('#ca-re').onclick=()=>abreCartas(z,t);return}}
@@ -1288,7 +1290,7 @@ const duplicaEq=t=>{const {id,reg,name,ts,rev,mons,codigo,soloCaja,borrador,...r
 const usaEq=t=>{if(U.usoEq===t.id)return;U.usoEq=t.id;ls.s('usoEq',{...ls.g('usoEq',{}),[t.id]:Date.now()})};
 // Combates pesa y no lo usa todo el mundo: sus programas y su diseño se bajan la primera vez que se entra, no en el resto de la página.
 // Si cambias uno de estos archivos, sube su número aquí y el de app.js en index.html.
-const PARTES_CB=['combates.css?v=avatares6','combates-mandos.css?v=5','combates-menu.css?v=5','combates-elige.css?v=3','combates-medidas.js?v=2','combates-campo.js?v=7','combates-anim.js?v=2','combates-efectos.js?v=2','combates-bola.js?v=1','combates-narra.js?v=5','combates-ui.js?v=coliseo3','combates.js?v=coliseo4'];
+const PARTES_CB=['combates.css?v=avatares6','combates-mandos.css?v=5','combates-menu.css?v=5','combates-elige.css?v=3','combates-medidas.js?v=2','combates-campo.js?v=7','combates-anim.js?v=2','combates-efectos.js?v=2','combates-bola.js?v=1','combates-narra.js?v=5','combates-ui.js?v=horizontal1','combates.js?v=coliseo4'];
 const hechasCb=new Set();let cargaCb=null;const hayCb=()=>typeof Combates!=='undefined';
 const cargaCombates=()=>cargaCb||=Promise.all(PARTES_CB.filter(f=>!hechasCb.has(f)).map(f=>new Promise((ok,mal)=>{
  const css=/\.css\?/.test(f),x=document.createElement(css?'link':'script');

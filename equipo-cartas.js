@@ -435,10 +435,10 @@ const EquipoCartas=(()=>{
  }
 
  return {muestra:async(c,x,k,anterior)=>{
-  K=k;
-  const fondos=Object.keys(F.FONDOS).filter(f=>f!==anterior&&!CartasVivos.esVivo(f));
-  const f=fondos[Math.floor(Math.random()*fondos.length)];
-  await carta(c,x,F.sana({f}),false,.6);
-  return f
+  K=k;CartasVivos.pide(ajustes().mover);
+  // Una sí y una no lleva un fondo de los que fluyen; las demás, uno de los dibujados
+  const vivo=CartasVivos.hay()&&!CartasVivos.esVivo(anterior),fondos=Object.keys(F.FONDOS).filter(f=>f!==anterior&&CartasVivos.esVivo(f)===vivo);
+  const f=fondos[Math.floor(Math.random()*fondos.length)],o=await carta(c,x,F.sana({f,v:1+Math.floor(Math.random()*9999)}),false,.6);
+  return {f,anima:o.anima}
  },abre:(z,t,K_)=>{K=K_;CartasVivos.pide(ajustes().mover);pag=null;z.classList.add('cartasV');abierto?binder(z,t):cartas(z,t)}}
 })();

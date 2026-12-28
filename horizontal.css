@@ -1,0 +1,105 @@
+/* Móvil en horizontal: un ordenador en pequeño. index.html pone data-horizontal y un ancho de ordenador (ZH), así que valen todas las reglas de ordenador;
+   aquí solo está lo que cambia porque la pantalla es muy baja: el menú es una columna y la cabecera, el buscador y «Atrás» van en una sola fila.
+   --r es lo que hay que multiplicar para que algo mida en la pantalla lo que se escribe aquí. --t11 y --t13 son la letra más pequeña (secundaria y normal). */
+:root[data-horizontal]{
+ --t11:min(10px*var(--r),13.4px);--t13:min(11.2px*var(--r),15px);
+ --izq:calc(env(safe-area-inset-left,0px)*var(--r));--der:calc(env(safe-area-inset-right,0px)*var(--r));
+ --lado:calc(150px + var(--izq));scroll-padding-top:10px;-webkit-text-size-adjust:100%;text-size-adjust:100%
+}
+:root[data-horizontal] body{--lim:calc(100% - 28px)}
+:root[data-horizontal]:not(.solo-obs,.solo-mando,.en-vivo,.solo-panel) body[data-tab]{padding-left:var(--lado);padding-right:var(--der);padding-bottom:14px}
+
+/* ---------- Menú: columna fija con todo a la vista ---------- */
+:root[data-horizontal] body[data-tab] #nav{width:var(--lado);padding:6px 7px max(6px,env(safe-area-inset-bottom)) calc(7px + var(--izq));gap:2px}
+:root[data-horizontal] #nav .grupoNav{display:none}
+:root[data-horizontal] #nav button{flex:1 1 0;display:flex;align-items:center;justify-content:flex-start;gap:9px;min-height:34px;max-height:50px;padding:2px 9px;border-radius:11px;font-size:max(14px,var(--t13))}
+:root[data-horizontal] #nav svg{width:19px;height:19px}
+:root[data-horizontal] #nav button span{text-align:left;white-space:nowrap;hyphens:none}
+/* Los nombres largos usan el corto */
+:root[data-horizontal] #nav span:has(+.corto){display:none}
+:root[data-horizontal] #nav button .corto{display:block}
+
+/* ---------- Cabecera: atrás, nombre, buscador y ajustes en una fila ---------- */
+:root[data-horizontal] body[data-tab] header{height:52px;padding:0;gap:8px}
+:root[data-horizontal] header>div{gap:8px}
+:root[data-horizontal] header>div>div{padding-left:42px}
+:root[data-horizontal] header>div>div:before{width:34px;height:34px}
+:root[data-horizontal] header h1{font-size:15px;white-space:nowrap}
+:root[data-horizontal] body[data-tab] header small{white-space:nowrap;margin-top:1px}
+:root[data-horizontal] body[data-tab] header :is(#modo,#cmp,#idi){height:40px;min-height:40px;border-radius:12px}
+:root[data-horizontal] body[data-tab] header :is(#modo,#cmp){width:44px;padding:0;display:grid;place-items:center;flex:none}
+:root[data-horizontal] #modo span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+:root[data-horizontal] header #idi{width:104px;padding-inline:10px 4px}
+:root[data-horizontal] #m-atras:not([hidden]){display:grid!important;place-items:center;flex:none;width:40px;height:40px;min-height:0;padding:0;border:1px solid var(--btnB);border-radius:12px;background:var(--btn);color:var(--ink)}
+:root[data-horizontal] #m-atras svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+:root[data-horizontal] #rutas5{display:none}
+:root[data-horizontal] body[data-tab] #barra4{position:absolute;z-index:4;top:6px;left:calc(var(--lado) + 14px + 322px);right:calc(var(--der) + 14px + 216px);width:auto;margin:0;padding:0}
+:root[data-horizontal] #busca4{gap:6px}
+:root[data-horizontal] #busca4 :is(input,button){min-height:40px;height:40px;padding-block:0;border-radius:12px}
+:root[data-horizontal] #busca4 button{padding-inline:14px}
+:root[data-horizontal] #busca4 #fav4{width:44px;padding:0}
+:root[data-horizontal] #fav4 span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+:root[data-horizontal] body[data-tab] #cont{padding-top:6px}
+:root[data-horizontal] #busca4 input{padding-left:38px;background-size:17px;background-position:12px center}
+:root[data-horizontal] #panel4{position:absolute;left:0;width:min(640px,calc(100vw - var(--lado) - 340px));max-height:calc(100dvh - 66px);margin-top:6px;box-shadow:0 18px 50px #0009}
+
+/* Al escribir, Android acerca la página si la letra es pequeña */
+:root[data-horizontal] :is(#cont,#barra4,dialog) :is(input:not([type=range],[type=checkbox],[type=radio],[type=number]),textarea){font-size:clamp(16px,13px*var(--r),18px)}
+
+/* ---------- Aviso de cookies en una línea ---------- */
+:root[data-horizontal] #ec-cookies{flex-wrap:nowrap;margin:0 auto 10px;padding:6px 8px 6px 14px;font-size:max(13px,var(--t11));line-height:1.3}
+:root[data-horizontal] #ec-cookies p{flex:1 1 0}
+:root[data-horizontal] #ec-cookies div{flex:none}
+:root[data-horizontal] #ec-cookies button{min-height:38px;padding:4px 16px}
+
+/* ---------- Ventanas: casi todo el alto y la cabecera en una fila ---------- */
+:root[data-horizontal] :is(#dlg,#pick){max-height:calc(100dvh - 14px)}
+:root[data-horizontal] :is(#dl,#pick>div){padding:10px;gap:8px}
+:root[data-horizontal] #dl .hd{padding:7px 8px 7px 14px;margin-bottom:2px;border-radius:15px}
+:root[data-horizontal] #dl .chi{font-size:21px}
+/* Elegir de una lista: título, buscador, orden y cerrar seguidos, y la lista en dos columnas */
+:root[data-horizontal] #pick{width:min(820px,calc(100vw - 40px));max-width:none}
+:root[data-horizontal] #pick .hd{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:7px 8px 7px 14px;margin-bottom:2px}
+:root[data-horizontal] #pick .hd .row{display:contents}
+:root[data-horizontal] #pick .hd h3{flex:0 1 auto;max-width:240px}
+:root[data-horizontal] #pick .hd #pq{order:1;flex:1 1 200px;width:auto;min-width:0;min-height:42px;padding-block:4px}
+:root[data-horizontal] #pick .hd .filtroMon{order:2}
+:root[data-horizontal] #pick .hd #pc{order:3;min-height:42px;margin-left:auto}
+:root[data-horizontal] #pick #pl{grid-template-columns:repeat(2,minmax(0,1fr))}
+:root[data-horizontal] #pick #pl>:not(.op){grid-column:1/-1}
+/* Elegir el equipo: los seis puestos en una fila baja, para que se vean los Pokémon */
+:root[data-horizontal] #dlg:has(#s-b){width:min(1000px,calc(100vw - 24px));max-height:calc(100dvh - 14px)}
+:root[data-horizontal] #dl .hd:has(#s-b){grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:6px 8px;padding:7px 8px 7px 12px}
+:root[data-horizontal] #dl .hd:has(#s-b)>*{grid-column:1/-1}
+:root[data-horizontal] #dl .hd:has(#s-b)>.row{display:contents}
+:root[data-horizontal] #dl .hd:has(#s-b) h3{grid-area:1/1}
+:root[data-horizontal] #dl .hd #s-q{grid-area:1/2;min-height:42px;padding-block:4px}
+:root[data-horizontal] #dl .hd:has(#s-b) .filtroMon{grid-area:1/3}
+:root[data-horizontal] #dl .hd #s-ok{grid-area:1/4;min-height:42px!important}
+:root[data-horizontal] #dl .hd #s-b .hue{display:flex!important;align-items:center;justify-content:center;gap:5px;min-height:46px!important;padding:3px 5px!important}
+:root[data-horizontal] #dl #s-b .hue .f{--s:34px!important;flex:none}
+:root[data-horizontal] #dl #s-b .vac{width:26px;height:26px}
+:root[data-horizontal] #dl .hd :is(#s-p,#s-a,#modo6):empty{display:none}
+:root[data-horizontal] #dl .hd:not(:has(#tipos6[open])) #s-a{grid-column:1/3}
+:root[data-horizontal] #dl .hd:not(:has(#tipos6[open])) #tipos6{grid-column:3/5}
+/* La carta entera, con sus opciones al lado */
+:root[data-horizontal] #dlg .tallerG .escenaG{width:min(calc(100% - 56px),calc((100dvh - 124px)*.714))}
+:root[data-horizontal] #dlg .tallerG .tiraT{max-height:calc(100dvh - 262px)}
+:root[data-horizontal] #dlg .posterS{max-height:calc(100dvh - 96px)}
+/* Mi caja: equipo, caja de diez columnas y ficha, a la vez */
+:root[data-horizontal] #dlg:has(#almacen){width:calc(100vw - 14px);max-height:calc(100dvh - 10px)}
+:root[data-horizontal] #dlg:has(#almacen) #dl{padding:8px 10px}
+:root[data-horizontal] #almacen{gap:8px;--toca:40px}
+:root[data-horizontal] #vistaCaja{grid-template-columns:184px minmax(0,1fr) 296px;gap:10px}
+:root[data-horizontal] #almacen .equipoCaja{gap:5px;padding:6px}
+:root[data-horizontal] #almacen .equipoCaja .navCaja{flex-wrap:nowrap;border-radius:999px}
+:root[data-horizontal] #almacen .equipoCaja .navCaja>button:nth-child(2){order:0;flex:1}
+:root[data-horizontal] #almacen .equipoCaja .navCaja>button:is(:first-child,:last-child){flex:none;width:28px;min-height:36px}
+:root[data-horizontal] #almacen .equipoCaja .navCaja strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12.5px}
+:root[data-horizontal] #almacen .equipoCaja .navCaja small{font-size:12px;white-space:nowrap}
+:root[data-horizontal] #slotsCaja{--alto:clamp(40px,calc((100dvh - 172px)/6),54px);gap:5px}
+:root[data-horizontal] #slotsCaja .nomSlot{top:50%;translate:0 -50%;max-width:calc(100% - 84px);line-height:1.05}
+:root[data-horizontal] #slotsCaja button>i{left:auto;right:calc(var(--alto) - 2px);bottom:calc(50% - 12px)}
+:root[data-horizontal] #almacen .bandejaCaja{gap:7px;padding:8px}
+:root[data-horizontal] #casillasCaja{--alto:clamp(48px,calc((100dvh - 268px)/3),70px);grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}
+:root[data-horizontal] #casillasCaja .f{--s:min(calc(var(--alto) - 8px),44px)!important}
