@@ -15308,3 +15308,12 @@ T33("20261227-tanghe","tanghe","Outlanders Encampment #5 (puesto 3)","https://po
 T33("20261227-osaka-vb","osaka_vb","Perfect Rares VG Champions Cup (campe\u00f3n, 27 dic)","https://poch.ms/en/team/2136982423892328688","2026-12-27",["Floette-Eternal", "Garchomp", "Incineroar", "Kingambit", "Rillaboom", "Sneasler"]),
 T33("20261227-muffinman","muffinman_da","Master Ball dobles 27 dic, c\u00f3digo KC6NFSG8GD","https://poch.ms/en/team/2137007073883734161","2026-12-27",["Orthworm", "Farigiraf", "Camerupt", "Sylveon", "Sableye", "Torkoal"])
 );
+
+/* Global Challenge 2027 III (28 dic 2026), fuente GameWith. Sin ID ni hoja en la fuente: codigo vacio, solo los seis, sets pendientes. */
+EQUIPOS.unshift(
+T33("gc3-20261228-slushi2k","Slushi2k","Global Challenge 2027 III (puesto 1)","https://gamewith.jp/pokemon-champions/590370","2026-12-28",["Whimsicott","Charizard","Floette-Eternal","Garchomp","Basculegion","Kingambit"]),
+T33("gc3-20261228-alex-underhill","Alex Underhill","Global Challenge 2027 III (puesto 10)","https://gamewith.jp/pokemon-champions/590370","2026-12-28",["Incineroar","Primarina","Charizard","Farigiraf","Regidrago","Sneasler"]),
+T33("gc3-20261228-hakushuu","ハクシュウ","Global Challenge 2027 III (puesto 22)","https://gamewith.jp/pokemon-champions/590370","2026-12-28",["Sneasler","Grapploct","Gholdengo","Tyranitar","Excadrill","Salamence"]),
+T33("gc3-20261228-baldor","バルドル","Global Challenge 2027 III (puesto 29)","https://gamewith.jp/pokemon-champions/590370","2026-12-28",["Indeedee-F","Sneasler","Armarouge","Meowscarada","Incineroar","Gardevoir"]),
+T33("gc3-20261228-sashisu","さしす","Global Challenge 2027 III (puesto 36)","https://gamewith.jp/pokemon-champions/590370","2026-12-28",["Farigiraf","Kingambit","Charizard","Basculegion","Sneasler","Regidrago"])
+);

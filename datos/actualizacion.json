@@ -2,6 +2,26 @@
   "fecha": "2026-12-28",
   "publicaciones": [
     {
+      "hora": "20:12",
+      "autor": "",
+      "resumen": "Equipos nuevos del Global Challenge para copiar y resultados recientes de torneos.",
+      "resumen_i18n": {
+        "es": "Equipos nuevos del Global Challenge para copiar y resultados recientes de torneos.",
+        "en": "New Global Challenge teams to copy and recent tournament results.",
+        "ja": "Global Challengeの新しいコピー用チームと最近の大会結果を追加しました。",
+        "fr": "Nouvelles équipes du Global Challenge à copier et résultats récents de tournois.",
+        "de": "Neue Teams der Global Challenge zum Kopieren und aktuelle Turnierergebnisse.",
+        "it": "Nuove squadre della Global Challenge da copiare e risultati recenti dei tornei.",
+        "pt": "Equipes novas do Global Challenge para copiar e resultados recentes de torneios.",
+        "ko": "Global Challenge의 복사할 새 팀과 최근 대회 결과를 추가했습니다.",
+        "zh": "新增 Global Challenge 可複製隊伍及近期賽事結果。"
+      },
+      "cambios": {
+        "equipos": 5,
+        "resultados": 1
+      }
+    },
+    {
       "hora": "19:08",
       "autor": "",
       "resumen": "Nuevas convocatorias M-D de Sketch Academy y Cusca; añadidas las fichas del podio de Sketch Academy y vídeos recientes de dobles.",
