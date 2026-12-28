@@ -72,7 +72,7 @@ export function instalar(api){
  const insertar=()=>{
   const t=idioma()
   for(const z of document.querySelectorAll('[data-historial]:empty')){
-   z.innerHTML=[0,2,1].map(i=>`<button data-panel="${i}">${t[i]}</button>`).join('')
+   z.innerHTML=[0,2,1].map(i=>`<button data-historial="${i}">${t[i]}</button>`).join('')
   }
   for(const b of document.querySelectorAll('.fi2 .ju1 [data-perfil]:not([tabindex])')){
    if(!b.closest('button')){b.tabIndex=0;b.setAttribute('role','button')}
@@ -159,10 +159,10 @@ export function instalar(api){
   if(e.target.matches('[data-perfil][tabindex]')&&['Enter',' '].includes(e.key)){e.preventDefault();e.target.click()}
  })
  document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-panel],[data-perfil],[data-campeon]')
+  const b=e.target.closest('[data-historial],[data-perfil],[data-campeon]')
   if(!b)return
   e.preventDefault();e.stopPropagation()
-  if(b.hasAttribute('data-panel'))return mostrar(+b.dataset.panel)
+  if(b.hasAttribute('data-historial'))return mostrar(+b.dataset.historial)
   const j=api.actual(+b.dataset.perfil)
   mostrar(34,j?.usuario,b.dataset.campeon)
  },true)

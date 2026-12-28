@@ -156,7 +156,7 @@ const JugadosVista=(()=>{
   K=k;const L=K.$$('[data-tj1]',c);if(!L.length)return;
   traeIndice().then(I=>{const hay=new Set(I.map(e=>e.id));for(const a of L)a.hidden=!hay.has(a.dataset.tj1)},()=>{})
  }
-  import('./torneos-panel.mjs').then(({instalar})=>instalar({
+  import('./torneos-panel.mjs?v=2').then(({instalar})=>instalar({
   indice:traeIndice, datos:id=>baja(DIR+id+'.json'), web:WEB,
   actual:i=>torneos.get(K.U.tjId)?.jugadores[i],
   abrir:Jugados.abre,normal:Jugados.llano,esc:v=>K.esc(v),

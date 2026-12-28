@@ -35,3 +35,9 @@ test('textos completos',()=>{
   assert.equal(idioma().filter(Boolean).length,40)
  }
 })
+
+test('El panel de torneos no se queda con los clics de Mi caja, que usa data-panel',async()=>{
+ const {readFileSync}=await import('node:fs'), lee=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8')
+ if(!/dataset\.panel/.test(lee('caja-vista.js')))throw Error('Mi caja ya no usa data-panel: revisa esta prueba')
+ if(/data-panel|dataset\.panel/.test(lee('torneos-panel.mjs')))throw Error('torneos-panel.mjs vuelve a usar data-panel')
+})
