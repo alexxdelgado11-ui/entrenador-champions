@@ -87,3 +87,35 @@ test('un daño imposible es sospecha; dos, seguro',()=>{
  // Se cura y vuelve a pasar con otro golpe: ya no hay duda
  c.riv=[['Latias',60],SAL];c.turno('¡Farigiraf ha usado Protección!','');c.turno('¡Incineroar ha usado A Bocajarro!',[()=>c.riv=[['Latias',1],SAL]]);es(c,'Latias')
 });
+
+// ---------- Casos de la revisión del 28-12-2026
+test('Última Palabra contra Competitivo: dos bajadas y dos subidas, con una o dos fotos por mensaje',()=>{
+ for(const v of [1,2]){const c=nuevo([FAR,INC],[KIN,LAT]);c.foto('¡Incineroar ha usado Última Palabra!');for(const m of ['¡El Ataque del Kingambit rival ha disminuido!','¡El Ataque del Kingambit rival ha aumentado mucho!','¡El Ataque Especial del Kingambit rival ha disminuido!','¡El Ataque del Kingambit rival ha aumentado mucho!'])for(let k=0;k<v;k++)c.foto(m);c.menu();assert.deepEqual([bo(riv(c,'Kingambit'))[1],bo(riv(c,'Kingambit'))[3]],[3,-1],v+' fotos')}
+});
+test('dos Intimidaciones a la vez cuentan las dos',()=>{
+ const c=new Combate([['Salamence',100,171],INC],[KIN,LAT]);c.foto();inti(c,'Salamence');inti(c);c.menu();assert.equal(bo(riv(c,'Kingambit'))[1],2);assert.equal(bo(riv(c,'Latias'))[1],-2)
+});
+test('que no le entre un estado por su tipo no lo convierte en Zoroark; si no lo explica nada, sí',()=>{
+ const eq=equipo([set('Sableye','','prankster','willowisp-thunderwave-taunt-foulplay'),set('Incineroar','','intimidate','flareblitz')]),va=(r,m)=>{const c=con([[r,100],SAL],[r,'Salamence','Zoroark','Rillaboom','Milotic','Kingambit'],eq);c.yo=[['Sableye',100,157],INC];c.E.yo.length=0;c.menu();c.foto('¡Sableye ha usado '+m+'!');c.foto('¡No afecta al '+r+' rival!');return c};
+ for(const [r,m] of [['Heatran','Fuego Fatuo'],['Garchomp','Onda Trueno'],['Regieleki','Onda Trueno']]){const c=va(r,m);assert(!c.E.ilu&&!c.E.avis?.length,r+' '+m)}
+ assert(va('Garchomp','Fuego Fatuo').E.ilu,'a Garchomp sí le entraría Fuego Fatuo')
+});
+test('sin mi equipo mandado, el daño no prueba nada',()=>{
+ const c=nuevo([FAR,INC],[LAT,SAL],null);c.E.ini=true;for(const s of SEIS)if(!riv(c,s))c.E.riv.push({s,ps:100,vistos:[]});let v=100;for(const [m,d] of [['A Bocajarro',39],['Envite Ígneo',58]]){v-=d;c.turno('¡Incineroar ha usado '+m+'!',[()=>c.riv=[['Latias',v],SAL]])}assert(!c.E.ilu&&!c.E.avis?.some(a=>a.k==='ilu'))
+});
+test('el golpe que lo descubre se queda medido y apuntado a su movimiento',()=>{
+ const c=con([LAT,SAL]);c.foto('¡Incineroar ha usado A Bocajarro!');c.foto('¡Es supereficaz contra el Latias rival!');c.riv=[['Latias',5],SAL];c.foto();c.foto();c.foto();c.menu();const e=c.E.reg.ev.find(e=>e.q==='m');assert.deepEqual([...e.d[0]],[10+iR(c,'Zoroark'),100,5]);assert(!c.E.reg.ev.some(e=>e.q==='h'))
+});
+test('si se escapó mi segundo ataque, «supereficaz» solo da sospecha',()=>{
+ const c=con([LAT,SAL]);c.foto('¡Incineroar ha usado A Bocajarro!');for(let k=0;k<9;k++)c.foto();c.foto('¡Es supereficaz contra el Latias rival!');assert(!c.E.ilu);assert.match(texto(c.p.escena()),/Sospecha: Latias/)
+});
+test('Plegaria Vital y un cambio que no se leyó no descubren a nadie',()=>{
+ let c=con([LAT,['Pawmot',100]],['Latias','Pawmot','Zoroark','Rillaboom','Heatran','Kingambit']);c.riv=[['Latias',0],['Pawmot',100]];c.foto('¡El Latias rival se ha debilitado!');c.riv=[null,['Pawmot',100]];c.menu();c.foto('¡El Pawmot rival ha usado Plegaria Vital!');c.foto();c.riv=[['Latias',50],['Pawmot',100]];c.foto('¡Rival saca a Latias!');c.foto();c.menu();assert(!riv(c,'Zoroark').ko);
+ c=con([LAT,SAL]);c.riv=[['Zoroark',100],SAL];c.foto();c.foto();c.menu();assert(!c.E.avis?.some(a=>a.k==='ilu'))
+});
+test('dos rivales recargando con uno solo detrás: la jugada sigue saliendo entera',()=>{
+ const c=nuevo([FAR,INC],[['Latias',100],['Salamence',100]]);c.turno('¡El Latias rival ha usado Hiperrayo!','','¡El Salamence rival ha usado Hiperrayo!','');c.E.riv.push({s:'Heatran',ps:80,vistos:[],campo:true});c.menu();const j=c.p.jugada();assert(j.ko.every(k=>Number.isFinite(k.p))&&j.espera.length===2)
+});
+test('el objeto Elegido no se descarta por lo que usó en salidas distintas',()=>{
+ const c=nuevo([FAR,INC],[['Ninetales',100],LAT]);c.E.riv[0].fx=null;c.E.reg={ev:[{t:1,q:'m',w:10,k:'heatwave'},{t:2,q:'m',w:10,k:'solarbeam'}],tu:[]};c.E.riv[0].vistos=['heatwave','solarbeam'];c.E.riv[0].i=undefined;const a=c.p.set(1,0).i;c.E.reg.ev=[];assert.equal(c.p.set(1,0).i,a)
+});

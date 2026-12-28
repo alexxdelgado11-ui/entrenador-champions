@@ -166,7 +166,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
  const puntua=r=>{const no=noLleva(r);return frecuentes4(r.s).map(o=>[r.vistos.filter(k=>o.m?.includes(k)).length*2+(r.i&&o.i===r.i?3:0)+(r.a&&o.a===r.a?1:0)-(no(o.i)?9:0),o]).sort((a,b)=>b[0]-a[0])};
  // Lo que ya no puede llevar: lo que se ha descartado, lo que lleva un compañero (no se repiten), un objeto Elegido si ha usado dos movimientos sin salir y el Chaleco Asalto si ha usado uno de estado
  const noLleva=r=>{
-  const j=E.riv.indexOf(r),usos=j<0?[]:(E.reg?.ev||[]).filter(e=>e.q==='m'&&e.w===10+j&&e.t>=(r.fx?.desde??1)&&r.vistos.includes(e.k)),atado=new Set(usos.map(e=>e.k)).size>1,estado=r.vistos.some(k=>D.moves[k]?.c==='-');
+  const j=E.riv.indexOf(r),usos=j<0?[]:(E.reg?.ev||[]).filter(e=>e.q==='m'&&e.w===10+j&&e.t>=(r.fx?.desde??1)&&r.vistos.includes(e.k)),atado=!!r.fx&&new Set(usos.map(e=>e.k)).size>1,estado=r.vistos.some(k=>D.moves[k]?.c==='-');
   return i=>!!i&&(r.sin?.includes(i)||E.riv.some(z=>z&&z!==r&&z.i===i)||estado&&i==='assaultvest'||atado&&/^choice/.test(i))
  };
  // La habilidad que llevan casi todos en los torneos manda sobre la del set guardado: en algunos sets viene puesta la primera de la lista
@@ -549,7 +549,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
   // Usa algo que se daba por prohibido: no lo estaba
   if(!llamado&&r.fx?.veto&&vetado(n,i,k)){const v=r.fx.veto;if(D.moves[k].c==='-')delete v.mofa;if(v.otra&&v.otra.k!==k)delete v.otra;if(v.anula?.k===k)delete v.anula;if(SONIDO.has(k))delete v.sonido;delete v.tormento}
   noComanda(n,i);cierra();evento++;E.movido=true;(E.hizo??=[]).push(w);if(!llamado){aprendeVel(n,i,k);protege(r,k)}E.llama=LLAMA.test(k)?{w,t:E.turno||0}:null;
-  ultEv=evM=log('m',{w,k});ultPone=null;if(!llamado&&r.fx?.cargado!==k)gastaPP(n,i,k);
+  ultEv=evM=log('m',{w,k});cuUso=cuadro;ultPone=null;if(!llamado&&r.fx?.cargado!==k)gastaPP(n,i,k);
   const f=fx(r),mv=D.moves[k],dos=k==='electroshot'||k==='meteorbeam',suelta=dos&&f.cargado===k,ya=dos&&!suelta&&(k!=='electroshot'||clima()!=='Rain'),h=habilidad(n,i)[0];
   if(!sabe(r.s,k)&&!llamado&&!r.fijo&&(r.raros=(r.raros||0)+1)>1)r.votos=0;
   // Mutatipo y Líbero: el primer movimiento de cada salida le cambia el tipo, antes de atacar
@@ -590,7 +590,8 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
  }
  // ---------- Subidas y bajadas de estadísticas: [–, Ataque, Defensa, At. Esp., Def. Esp., Velocidad]
  // Un movimiento nuevo separa dos mensajes iguales. Sin él, el mismo mensaje en varias fotos cuenta una vez
- let evento=0,cuadroBo=-9,espera=null;const aplicado=new Map();
+ // cuUso: la foto en que se leyó el último movimiento
+ let evento=0,cuadroBo=-9,espera=null,cuUso=-9;const aplicado=new Map();
  // ---------- Habilidades que responden solas. ALZA: si un rival le baja algo, sube 2 niveles esa característica (Competitivo, el Ataque; Tenacidad, el At. Esp.).
  // SALTA: lo que cambia cuando se activa, [característica, niveles]. Su mensaje se escapa a veces y el panel se quedaba con lo contrario de lo que pasa en el juego:
  // se apunta como pendiente, se tacha lo que se lea y, al llegar el siguiente movimiento o el menú, se suma lo que falte
@@ -601,12 +602,14 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
  const casiSegura=(n,i)=>{const [h,si]=habilidad(n,i);const s=de(n)[i].s;return si||Math.max(...[S[s]?.u?.a,USO?.p?.[s]?.a].map(l=>l?.find(a=>a[0]===h)?.[1]||0))>=80?h:''};
  function responde(n,i,h,l,si,por){
   if(!l)return;const R=E.resp??=[];let y=R.find(r=>r.n===n&&r.i===i&&r.h===h);
-  if(!y){y={n,i,h,l:l.map(z=>[...z]),si:!!si,por:[],leidos:[]};R.push(y);for(const [q,x] of y.l){const a=aplicado.get([n,i,q,Math.sign(x)].join());if(a?.evento===evento&&cuadro-a.cuadro<9)tacha(y,q,Math.sign(x))}}
+  if(!y){y={n,i,h,l:l.map(z=>[...z]),si:!!si,por:[],leidos:[],van:0};R.push(y);for(const [q,x] of y.l){const a=aplicado.get([n,i,q,Math.sign(x)].join());if(a?.evento===evento&&!a.por&&cuadro-a.cuadro<9)tacha(y,q,Math.sign(x),a.x)}}
   if(si)y.si=true;if(por!=null&&!y.por.includes(por)){y.por.push(por);if(ALZA[h])y.l[0][1]=2*y.por.length}   // dos bajadas de una vez suben dos veces
  }
- function tacha(y,q,v){const k=q*v;if(!y.leidos.includes(k))y.leidos.push(k);if(ALZA[y.h]&&!y.dicho){y.dicho=1;avisa({k:'alza',n:y.n,i:y.i,h:y.h,q,si:1})}}
+ // van: los niveles que ya se han sumado con mensajes. Con dos bajadas seguidas el juego repite la misma frase y la segunda se toma por la misma: lo que falte hasta el total se suma al cerrar
+ function tacha(y,q,v,x=0){const k=q*v;y.van+=x;if(!y.leidos.includes(k))y.leidos.push(k);if(ALZA[y.h]&&!y.dicho){y.dicho=1;avisa({k:'alza',n:y.n,i:y.i,h:y.h,q,si:1})}}
  function cierraResp(){
   const R=E.resp;E.resp=null;for(const y of R||[]){const r=de(y.n)[y.i];if(!r||!(r.ps>0)||!E.act[y.n].includes(y.i))continue;
+   if(ALZA[y.h]&&y.van&&y.van<y.l[0][1])sube(y.n,y.i,y.l[0][0],y.l[0][1]-y.van,'s');
    for(const [q,x] of y.l)if(!y.leidos.includes(q*Math.sign(x))){sube(y.n,y.i,q,x,y.h==='gooey'?'r':'s');if(ALZA[y.h]&&!y.dicho){y.dicho=1;avisa({k:'alza',n:y.n,i:y.i,h:y.h,q,si:y.si})}}}
  }
  // ¿Se lo ha bajado él mismo, con su propio movimiento? Entonces Competitivo no salta
@@ -673,13 +676,19 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
  function pistaTipo(i,k,dice){
   const r=E.riv[i],z=trasDe(i),m=D.moves[k],u=ultEv&&ultEv.w<10?ultEv.w:null;if(z===null||!m||r.fx?.tipo||u===null||E.grav!=null||/^(freezedry|flyingpress|thousandarrows|struggle|terablast)$/.test(k))return;
   const q=E.riv[z],[ha]=habilidad(0,u),por={q:'tipo',m:k,dice};
-  if(m.c==='-'){if(dice==='nada'&&ha==='prankster'&&!P[r.s].t.includes('Dark')&&P[q.s].t.includes('Dark'))descubre(i,z,por);return}
+  // Si se escapó lo que hizo mi otro Pokémon, el mensaje puede ser de ese ataque y no de este
+  const dudoso=E.ciego||cuadro-cuUso>6&&vivos(0).some(o=>o!==u&&!E.hizo?.includes(o)),di=()=>dudoso?sospecha1(i,por,'t'+k):descubre(i,z,por);
+  if(m.c==='-'){
+   // Bromista no afecta a los Siniestros. Pero puede que a ese tampoco le entrara por su tipo o por su habilidad
+   if(dice!=='nada'||ha!=='prankster'||P[r.s].t.includes('Dark')||!P[q.s].t.includes('Dark'))return;const T=P[r.s].t,no=k==='willowisp'?['Fire']:k==='thunderwave'?['Ground','Electric']:/^(stunspore|glare|nuzzle)$/.test(k)?['Electric']:/^(toxic|poisonpowder|poisongas|toxicthread)$/.test(k)?['Steel','Poison']:[];
+   if(/^(spore|sleeppowder|stunspore|poisonpowder|cottonspore|leechseed|ragepowder)$/.test(k))no.push('Grass');if(T.some(t=>no.includes(t)))return;
+   if(P[r.s].a.some(h=>/^(goodasgold|purifyingsalt|limber|immunity|insomnia|vitalspirit|sweetveil|waterveil|waterbubble|thermalexchange|comatose|oblivious|owntempo|overcoat|magicbounce|aromaveil|soundproof|leafguard|flowerveil)$/.test(h)))sospecha1(i,por,'t'+k);else di();return}
   if(/^(scrappy|mindseye|pixilate|aerilate|refrigerate|galvanize|dragonize|normalize|liquidvoice|protean|libero)$/.test(ha))return;
   const t=tipoMov(k),a=efi(t,r.s),b=efi(t,q.s),va=e=>dice==='nada'?e===0:dice==='super'?e>1:e<1&&e>0;
   // Que no le afecte también puede ser por una habilidad suya (Levitación, Absorbe Agua…) o por el Globo Helio
   const PARA={levitate:'Ground',eartheater:'Ground',flashfire:'Fire',stormdrain:'Water',waterabsorb:'Water',dryskin:'Water',voltabsorb:'Electric',lightningrod:'Electric',motordrive:'Electric',sapsipper:'Grass'};
   if(va(a)||!va(b))return;if(dice==='nada'&&(P[r.s].a.some(h=>PARA[h]===t||h==='soundproof'&&SONIDO.has(k)||h==='bulletproof')||t==='Ground'&&suSet(1,i).i==='airballoon'))return void sospecha1(i,por,'t'+k);
-  descubre(i,z,por)
+  di()
  }
  // El daño: entre qué dos cifras puede quedar ese golpe con cualquier reparto de puntos, naturaleza, habilidad y objeto. Si se sale y a Zoroark le cuadra, es una pista; con dos golpes distintos, es seguro
  function margen(s,o,y){
@@ -687,24 +696,25 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
   for(const a of P[s].a)for(const [n,v,is] of [[alta,32,q?['assaultvest','']:['choiceband','choicespecs','lifeorb']],[baja,0,['']]])for(const i of is){const p=[q?v:0,0,0,0,0,0];p[e]=v;const x=limpio({s,i,a,n,m:[],p}),g=q?golpe(y,x,o.k,f):golpe(x,y,o.k,f);if(!g||g.na)return null;lo=Math.min(lo,g.lo);hi=Math.max(hi,g.hi)}
   if(q&&(efi(tipoMov(o.k),s)>1||tipoMov(o.k)==='Normal'))lo/=2;return [lo*.88-1.5,hi*1.12+1.5]   // una baya puede partirlo por la mitad
  }
- // queda: con 1 PS (Banda Aguante) el golpe quitaba más de lo que se ve
+ // Si no se sabe qué lleva el mío, la cuenta no prueba nada. queda: con 1 PS (Banda Aguante) el golpe quitaba más de lo que se ve
  function pistaDano(nd,j,a,d,queda){
-  const i=nd?j:a.i,z=trasDe(i);if(z===null||a.no||d<4)return;const y=suSet(0,nd?a.i:j),o={...a,q:nd};let A,B;try{A=margen(E.riv[i].s,o,y);B=margen(E.riv[z].s,o,y)}catch(e){console.error(e);return}
+  const i=nd?j:a.i,z=trasDe(i);if(z===null||a.no||d<4)return;const y=suSet(0,nd?a.i:j),o={...a,q:nd};if(/[anpi]/.test(y.du||''))return;let A,B;try{A=margen(E.riv[i].s,o,y);B=margen(E.riv[z].s,o,y)}catch(e){console.error(e);return}
   if(!A||!B||d>=A[0]&&d<=A[1]||d<B[0]&&queda>1.5||d>B[1]||d<A[0]&&queda<=1.5)return;const por={q:'dano',m:a.k,d:Math.round(d)};if(nd&&A[1]<=2)return void descubre(i,z,por);sospecha1(i,por,'d'+a.id)
  }
  // Cae uno disfrazado y después vuelve a salir el de verdad: el que cayó era Zoroark
  function resucita(i,ps){
-  const r=E.riv[i],z=iluso(),q=E.riv[z];if(!r.ko||!(ps>0)||z===null||z===i||q.ko||q.campo&&!(q.ps>0)||!r.previo||E.act[1].includes(z))return;
+  const r=E.riv[i],z=iluso(),q=E.riv[z];if(E.riv.some(x=>x?.vistos?.includes('revivalblessing')))return;   // Plegaria Vital: ha vuelto de verdad
+  if(!r.ko||!(ps>0)||z===null||z===i||q.ko||q.campo&&!(q.ps>0)||!r.previo||E.act[1].includes(z))return;
   r.antes=r.previo;descubre(i,z,{q:'cae'});Object.assign(E.riv[z],{ps:0,ko:true,en:0});E.ilu=null
  }
  function sube(n,i,q,x,por){
-  const r=de(n)[i],v=Math.sign(x),c=[n,i,q,v].join(),a=aplicado.get(c),igual=a&&a.evento===evento&&cuadro-a.cuadro<4,ya=igual?a.x:0,d=Math.max(0,Math.abs(x)-ya);
+  const r=de(n)[i],v=Math.sign(x),c=[n,i,q,v].join(),a=aplicado.get(c),igual=!por&&a&&a.evento===evento&&cuadro-a.cuadro<4,ya=igual?a.x:0,d=Math.max(0,Math.abs(x)-ya);
   if(v>0&&r.cmd===1){const t=tatsu(n);if(t)t.a='commander';return}   // son los mensajes de Comandar, que ya está sumado: queda confirmado
   if(v>0&&r.fx?.hb===1&&(q===3||q===1))r.fx.hb=2;
-  if(v>0)(r.pre??={})[q]=1;aplicado.set(c,{evento,cuadro,x:ya+d});if(!d)return;   // «ha aumentado» y, en la foto siguiente, «ha aumentado mucho»: solo se suma lo que falta
+  if(v>0)(r.pre??={})[q]=1;aplicado.set(c,{evento,cuadro,x:ya+d,por});if(!d)return;   // «ha aumentado» y, en la foto siguiente, «ha aumentado mucho»: solo se suma lo que falta
   r.bo??=[0,0,0,0,0,0];r.bo[q]=Math.max(-6,Math.min(6,r.bo[q]+v*d));log('b',{w:WQ(n,i),s:q,x:v*d});
   if(!por){
-   const y=E.resp?.find(y=>y.n===n&&y.i===i&&y.l.some(([z,w])=>z===q&&Math.sign(w)===v)&&!y.leidos.includes(q*v));if(y){if(ALZA[y.h]&&n)r.a??=y.h;tacha(y,q,v)}
+   const y=E.resp?.find(y=>y.n===n&&y.i===i&&y.l.some(([z,w])=>z===q&&Math.sign(w)===v)&&(ALZA[y.h]||!y.leidos.includes(q*v)));if(y){if(ALZA[y.h]&&n)r.a??=y.h;tacha(y,q,v,d)}
    // «Ha aumentado mucho» justo después de bajarle algo: aunque no se viera el cartel, eso es Competitivo o Tenacidad
    else if(v>0&&Math.abs(x)===2&&r.baj===evento){const h=P[r.s].a.find(h=>ALZA[h]===q);if(h){if(n)r.a??=h;avisa({k:'alza',n,i,h,q,si:1})}}
   }
@@ -730,7 +740,8 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
  // Intimidación: si al llegar el siguiente movimiento o el menú no se ha leído a quién le bajó el Ataque, se aplica a los que no pueden evitarlo
  const VALIENTES=['innerfocus','owntempo','oblivious','scrappy','guarddog','hypercutter'];
  function intimida(n){
-  cierraInti();cierraResp();const bl=vivos(1-n).filter(j=>aplicado.get([1-n,j,1,-1].join())?.cuadro===cuadro);
+  // Lo leído en esta misma foto es de esta. Se mira antes de cerrar la anterior, que apunta las suyas ahora
+  const bl=vivos(1-n).filter(j=>aplicado.get([1-n,j,1,-1].join())?.cuadro===cuadro);cierraInti();cierraResp();
   E.inti={n,bl,js:E.turno?vivos(1-n):null}
  }
  function cierraInti(){
@@ -1033,7 +1044,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
    const e=evDe(ultimo.id),w=i===null?-1:WQ(1-ultimo.n,i);if(e&&!e.c?.includes(w))(e.c??=[]).push(w);
    return true}
   // A quién le ha dado y a quién no
-  if(ultimo&&(m=/(?:e(?:s|fi)\S*)?ca[zs]\S*\s*contra\s+(.+)$/i.exec(t))){const i=buscaEn(1-ultimo.n,lim(m[1].replace(/\W+$/,'')));if(i!==null&&ultimo.n===0){const s=/s.per/i.test(t)?'super':/\bno\s+es\b|\bpoco\b/i.test(t)?'poco':'';if(s)pistaTipo(i,ultimo.k,s)}if(i!==null&&!amplio(ultimo.k))ultimo.js.forEach(j=>{if(j!==i)sinGolpe(de(1-ultimo.n)[j],ultimo.id)});return true}
+  if(ultimo&&(m=/(?:e(?:s|fi)\S*)?ca[zs]\S*\s*contra\s+(.+)$/i.exec(t))){const i=buscaEn(1-ultimo.n,lim(m[1].replace(/\W+$/,'')));const ef=/s.per/i.test(t)?'super':/\bno\s+es\b|\bpoco\b/i.test(t)?'poco':'';if(i!==null&&!amplio(ultimo.k))ultimo.js.forEach(j=>{if(j!==i)sinGolpe(de(1-ultimo.n)[j],ultimo.id)});if(i!==null&&ultimo.n===0&&ef)pistaTipo(i,ultimo.k,ef);return true}
   if(ultEv&&ultEv.t===(E.turno||0)&&(m=/^(.*?)\s+(?:ha\s+evitado|se\s+ha\s+proteg)/i.exec(t)||/af.cta\s+al?\s+(.+)$/i.exec(t))){const nd=ultEv.w>9?0:1,i=buscaEn(nd,lim(m[1].replace(/\W+$/,'')));if(i!==null){if(VETO[ultEv.k])deshaceVeto();if(/proteg/i.test(t))seProtege(nd,i,1);if(ultimo)(amplio(ultimo.k)?[i]:[0,1,2,3,4,5]).forEach(j=>de(1-ultimo.n)[j]&&sinGolpe(de(1-ultimo.n)[j],ultimo.id));noDa(i,/af.cta/i.test(t)?'n':/proteg/i.test(t)?'p':'e');if(nd&&/af.cta/i.test(t))pistaTipo(i,ultEv.k,'nada')}return true}
   // El disfraz se rompe con un golpe: si solo le pueden haber dado a uno, es ese
   if(/ilusi[oó]n/i.test(t)){if(!E.ilu){const c=vivos(1).filter(i=>trasDe(i)!==null),d=ultimo?.n===0?c.filter(i=>ultimo.js.includes(i)&&(E.riv[i].cand||E.riv[i].dado===evento)):[],l=c.length>1?d:c;if(l.length===1)descubre(l[0],trasDe(l[0]),{q:'rota'})}return true}
@@ -1107,7 +1118,7 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
     if(n){
      resucita(i,ps);const p=E.act[1][k],x=E.riv[p];
      // Donde estaba otro, ahora sale Zoroark sin que se haya leído ningún cambio y con la vida que llevaba el otro: se le ha caído el disfraz
-     if(p!=null&&p!==i&&E.ilu?.z!==i&&deja[1]!==k&&x.antes&&trasDe(p)===i&&ps<=x.ps+2&&!(E.riv[i].campo&&Math.abs(ps-E.riv[i].ps)<2&&Math.abs(ps-x.ps)>2))descubre(p,i,{q:'rota'});
+     if(p!=null&&p!==i&&E.ilu?.z!==i&&deja[1]!==k&&x.antes&&trasDe(p)===i&&(ps<x.ps-1||x.tras?.length&&ps<=x.ps+2)&&!(E.riv[i].campo&&Math.abs(ps-E.riv[i].ps)<2&&Math.abs(ps-x.ps)>2))descubre(p,i,{q:'rota'});
      const q=E.riv[i];if(!E.act[1].includes(i)&&!q.antes||q.porver){q.porver=0;if(!q.antes){q.antes=fotoR(q);q.sos=null}
       // Sale con la vida que tenía Zoroark al irse, no con la suya
       const z=trasDe(i),v=numDe(k),y=v?+v.t.match(/\d+/)[0]:ps;if(z!==null&&q.campo&&E.riv[z].campo&&!P[q.s].a.includes('regenerator')&&Math.abs(y-q.ps)>5&&Math.abs(y-E.riv[z].ps)<=2)q.vuelve=1}

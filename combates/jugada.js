@@ -62,7 +62,8 @@ const Jugada=(()=>{
    if(ESTADO[k]||MOLESTA[k]&&!C.amplio(k)){for(const t of otros)if(MOLESTA[k]||entra(C,u,C.u[t],k))L.push({...base,q:'e',ts:[t]});continue}
    if(k==='tailwind'&&C.viento[u.n]||k==='reflect'&&C.pan[u.n].r||k==='lightscreen'&&C.pan[u.n].l||k==='trickroom'&&C.raro&&C.queda===0||k==='auroraveil'&&(C.pan[u.n].v||C.campo.w!=='Snow')||SENUELO.has(k)&&!cp)continue;
    L.push({...base,q:'e',ts:[]})}
-  if(!u.atrapado)for(const r of u.n?C.reservaR||[]:C.reserva)L.push({q:'c',r,p:1,pr:9,k:''});
+  // El rival que está recargando (Hiperrayo) no tiene movimientos, y tampoco puede cambiar
+  if(!u.atrapado&&!(u.n&&!u.movs.length))for(const r of u.n?C.reservaR||[]:C.reserva)L.push({q:'c',r,p:1,pr:9,k:''});
   return L.length?L:[{q:'n',p:1,pr:0,k:''}]
  }
  // Lo que probablemente haga el rival: pesa lo que quita, lo que debilita y si ya lo ha enseñado
@@ -147,7 +148,7 @@ const Jugada=(()=>{
    for(const n of [0,1])if(l[n].length>1)for(const a of l[n])C.vale[a]=1+PESO.clave*l[1-n].reduce((z,t)=>z+Math.max(0,s(a,t)-Math.max(...l[n].filter(b=>b!==a).map(b=>s(b,t)))),0)/l[1-n].length}
   const mias=C.lados[0].map(a=>acciones(C,T,C.u[a]).map(x=>[a,x])),suyas=C.lados[1].map(a=>reparto(C,T,C.u[a],acciones(C,T,C.u[a])).map(([x,p])=>[a,x,p]));
   const J=mias.length>1?mias[0].flatMap(x=>mias[1].filter(y=>juntas(x[1],y[1])).map(y=>[x,y])):mias[0].map(x=>[x]);
-  let R=(suyas.length>1?suyas[0].flatMap(x=>suyas[1].filter(y=>juntas(x[1],y[1])).map(y=>[[x,y],x[2]*y[2]])):suyas[0].map(x=>[[x],x[2]])).sort((a,b)=>b[1]-a[1]).slice(0,14);const sR=R.reduce((s,x)=>s+x[1],0);R=R.map(([x,p])=>[x.map(([a,b])=>[a,b]),p/sR]);
+  let R=(suyas.length>1?suyas[0].flatMap(x=>suyas[1].filter(y=>juntas(x[1],y[1])).map(y=>[[x,y],x[2]*y[2]])):suyas[0].map(x=>[[x],x[2]])).sort((a,b)=>b[1]-a[1]).slice(0,14);if(!R.length)R=[[C.lados[1].map(a=>[a,{q:'n',p:1,pr:0,k:''},1]),1]];const sR=R.reduce((s,x)=>s+x[1],0);R=R.map(([x,p])=>[x.map(([a,b])=>[a,b]),p/sR]);
   // La pareja de velocidades más dudosa se prueba también al revés, con su probabilidad
   let duda=null,pd=.88;for(const a of C.lados[0])for(const t of C.lados[1]){const p=C.antes(a,t,C.viento[0],C.viento[1]),q=Math.max(p,1-p);if(q<pd){pd=q;duda=[a,t]}}
   // vs: lo que sale contra cada respuesta, [media, media del cuadrado, quién queda en pie]
