@@ -2,11 +2,23 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {portadas} from './portadas.mjs'
+import {bloqueDatos} from './actualizacion.mjs'
 
 const leer = ruta => readFileSync(new URL('../'+ruta, import.meta.url),'utf8').replaceAll('\r\n','\n')
 const web = 'https://entrenadorchampions.com/'
 const idiomas = ['es','en','ja','pt-BR','it','fr','de','ko','zh-TW']
 const ruta = l => l==='es'?'':l.toLowerCase()+'/'
+
+test('El resumen diario solo lee los datos, incluso en la revisión sin marcas',()=>{
+  const html=leer('index.html')
+  const datos=bloqueDatos(html)
+  assert.ok(datos.startsWith('<!-- DATOS:') && datos.endsWith('<!-- FUNCIONES'))
+  const sinMarcas=bloqueDatos(html.replace(/<!--.*?-->/gs,''))
+  assert.deepEqual(datos.match(/<script.*?>/g),sinMarcas.match(/<script.*?>/g))
+  assert.ok(datos.includes('datos/novedades.js') && datos.includes('datos/sets.js'))
+  assert.ok(!datos.includes('partidas.js'))
+  assert.throws(()=>bloqueDatos('<script src="app.js"></script>'))
+})
 
 test('Las portadas publicadas coinciden con index.html y los diccionarios',()=>{
   for(const [f,html] of Object.entries(portadas()))
