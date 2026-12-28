@@ -12,6 +12,7 @@ const MAL=[],AVI=[];addEventListener('error',e=>{if(e.filename)MAL.push(`${e.fil
 <script src="diaria-20261222.js"></script>
 <script src="seleccion-20261227.js"></script>
 <script src="tarde-20261227.js"></script>
+<script src="tarde-20261228.js"></script>
 <script src="equipos-partes.js?v=7"></script>
 <script>
 (async()=>{let E=window.EQUIPOS;try{if(E)E=EquiposPartes.junta(E,await EquiposPartes.trae(),window.EQUIPOS_FIJOS)}catch(e){MAL.push(`No se han podido leer los archivos de equipos-partes (${e.message}).`)}
