@@ -600,6 +600,13 @@ test('mejor de 3, con los seis, contra la máquina y combate guiado', () => {
   assert.throws(() => c.pide('entrar', { ...amistoso, modo: 'clasificatorio' }), publico(/no está abierto/))
   assert.deepEqual(m.errores, [])
 })
+test('nombres: valen espacios, tildes, ñ y otros idiomas, y nada raro', () => {
+  const m = mundo(), pon = (n) => m.persona('Leo').pide('alta', { nombre: n, avatar: 'red' }).yo.nombre
+  for (const n of ['José', 'Íñigo Muñoz', 'Juan P', 'ポケモン', '민준', '小明', 'Łukasz', 'a_b-2', 'Entrenador1234']) assert.equal(pon(n), n)
+  assert.equal(pon('  Ana   María '), 'Ana María')
+  assert.equal(pon('máquina'), 'Maquina') // no se puede pasar por la máquina
+  for (const n of ['', 'a', '   ', '--', '<b>hola</b>', 'a|b', 'a"b', 'hola 😀', '\u3164\u3164\u3164', 'a\u200bb', 'x'.repeat(21), 7, null]) assert.throws(() => pon(n), publico(/de 2 a 20/))
+})
 test('mismo nombre: se distinguen', () => {
   const m = mundo(),
     a = m.persona('Ana'),

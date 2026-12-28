@@ -33,8 +33,14 @@ export const TOPES = { salas: 80, creadas: 8, creadasRed: 200 /* muchos móviles
 export const reserva = (amigos) => Math.round(Math.min(TOPES.salas * 0.3, Math.max(TOPES.salas * 0.1, amigos * 0.35)))
 // Sin 0, O, 1, I ni L: se dicta por teléfono sin líos.
 const LETRAS = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'
-const NOMBRE = /^[a-zA-Z0-9_]{3,20}$/
 const MAQUINA = { nombre: 'Máquina', avatar: 'scientist' }
+// Letras de cualquier idioma, números, espacios, _ y -. Fuera emojis, signos y letras invisibles. Nadie puede llamarse como la máquina.
+const nombreDe = (t) => {
+  if (typeof t !== 'string' || t.length > 80) return null
+  const n = t.normalize('NFKC').replace(/\s+/g, ' ').trim()
+  if (!/^[\p{L}\p{N} _-]{2,20}$/u.test(n) || !/[\p{L}\p{N}]/u.test(n) || /[\u115f\u1160]/.test(n)) return null
+  return n.toLowerCase() === MAQUINA.nombre.toLowerCase() ? 'Maquina' : n
+}
 const resumen = (t) => createHash('sha256').update(t).digest('hex').slice(0, 32)
 
 export function crearSalas({ tiempo = Date.now, avisar = () => {}, anotar = () => {}, secreto = randomBytes(32) } = {}) {
@@ -377,7 +383,7 @@ export function crearSalas({ tiempo = Date.now, avisar = () => {}, anotar = () =
       libera(j)
       const yo = ficha(j, equipo)
       // Dos con el mismo nombre no se distinguirían en las frases del combate.
-      if (yo.nombre.toLowerCase() === s.lados[0].nombre.toLowerCase()) yo.nombre = yo.nombre.slice(0, 18) + '_2'
+      if (yo.nombre.toLowerCase() === s.lados[0].nombre.toLowerCase()) yo.nombre = [...yo.nombre].slice(0, 18).join('') + '_2'
       if (s.lados[1]) enSala.delete(s.lados[1].id)
       s.lados[1] = yo
       enSala.set(j.id, s)
@@ -440,9 +446,10 @@ export function crearSalas({ tiempo = Date.now, avisar = () => {}, anotar = () =
     exigir(d && typeof d === 'object' && !Array.isArray(d))
     j.visto = tiempo()
     if (op === 'alta') {
-      exigir(typeof d.nombre === 'string' && NOMBRE.test(d.nombre), 'Usa de 3 a 20 letras sin tildes, números o guion bajo')
+      const nombre = nombreDe(d.nombre)
+      exigir(nombre, 'Usa de 2 a 20 letras, números o espacios')
       exigir(avatarValido(d.avatar), 'Elige un avatar')
-      Object.assign(j, { nombre: d.nombre, avatar: avatarDe(d.avatar) })
+      Object.assign(j, { nombre, avatar: avatarDe(d.avatar) })
       return estado(j)
     }
     if (op === 'generar') return generar()
@@ -534,7 +541,8 @@ export function crearSalas({ tiempo = Date.now, avisar = () => {}, anotar = () =
       j = jugadores.get(id) || { id, abiertas: 0, visto: 0 }
     j.red = red
     j.visto = tiempo()
-    if (typeof d.nombre === 'string' && NOMBRE.test(d.nombre) && avatarValido(d.avatar)) Object.assign(j, { nombre: d.nombre, avatar: avatarDe(d.avatar) })
+    const nombre = nombreDe(d.nombre)
+    if (nombre && avatarValido(d.avatar)) Object.assign(j, { nombre, avatar: avatarDe(d.avatar) })
     jugadores.set(id, j)
     const vuelve = d.sello ? recuperar(j, d.sello) : false
     const s = enSala.get(id)

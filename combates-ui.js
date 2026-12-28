@@ -1294,7 +1294,7 @@ const VistaArena = (() => {
     )
     return l
   }
-  // La máquina no es un jugador con apodo (no admiten tildes): su nombre sí se traduce.
+  // La máquina no es un jugador con apodo (el servidor no deja llamarse así): su nombre sí se traduce.
   const jugador = (n) => (n === 'Máquina' ? T([n]) : n)
   const nomJ = (c, l) => jugador(c.jugadores[l].nombre)
   // Trampas: no se agotan con los turnos, se acumulan por capas.
