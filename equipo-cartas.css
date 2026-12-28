@@ -1,7 +1,7 @@
 /* Mi equipo → Cartas. Se carga solo al abrirlo */
 /* Las seis ya se ven en las cartas: la fila de arriba sobra aquí */
 #eq2:has(.cartasV) :is(.six,.pistaE){display:none}
-.dosS,.cabA{display:grid;grid-template-columns:1fr 1fr;gap:8px}#eq2 .dosS button{min-height:52px;font-weight:700}
+
 /* Cartas */
 .cartasS{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding:18px;border-radius:22px;background:radial-gradient(circle at 50% 0,#7a4cf0,#2c1466 55%,#150c2e)}
 #eq2 .cartaS{position:relative;display:block;width:100%;min-height:0;padding:0;background:none;border-radius:6.1%/4.4%;transition:transform .2s,filter .2s;filter:drop-shadow(0 8px 14px #0a031f8c)}
@@ -121,4 +121,74 @@ dialog.focoG .mandosFG button{min-width:calc(48px*var(--r,1));min-height:calc(48
 @media(max-width:899px){
  #dlg .tiraT:has(canvas[data-f]){max-height:210px;gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(80px,100%),1fr))}
  #dlg .opT canvas[data-f]{width:min(100%,50px)}
+}
+
+/* Atajos de Cartas */
+.accionesS,.cabA{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+#eq2 :is(.accionesS,.cabA) button{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 6px;min-height:50px;min-width:0;line-height:1.2;font-size:max(15px,var(--t13));font-weight:650;border-radius:16px;background:var(--soft);border:1px solid var(--line);color:var(--ink);overflow-wrap:anywhere}
+#eq2 .accionesS svg{flex:none;width:23px;height:23px}
+#eq2 :is(.accionesS,.cabA) :is(#ca-elegir,#al-crea){background:var(--lima);color:#1b0a3d;border-color:transparent}
+#eq2 .accionesS #ca-alb{background:#5430b0;color:white;border-color:#805ae2}
+#eq2 :is(.accionesS,.cabA) button:hover{filter:brightness(1.12)}
+#eq2 .vacioS{justify-items:center;text-align:center;padding:24px 12px}
+#eq2 .vacioS p{max-width:38ch;margin:0}
+.cartasV,.cartasV .binder,.pagB,.ladoG,.tallerG{min-width:0;grid-template-columns:minmax(0,1fr)}
+.pagB{display:grid;gap:12px;scroll-margin-top:125px}
+.pieB[hidden]{display:none}
+#eq2 .binder .cabB{flex-wrap:wrap}
+#eq2 .binder h3{margin:0;color:white}
+#eq2 #al-busca{width:100%;min-width:0;min-height:46px;padding:8px 14px;border:1px solid #ffffff50;background:#11092e;color:white;border-radius:14px}
+#al-busca::placeholder{color:#cdbdf2}
+.cartasV .giraS{background:linear-gradient(145deg,#6a44ba,#281853)}
+#dlg.cartaD .hd{z-index:5}
+#dlg.cartaD .accG{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+#dlg.cartaD .accG button{padding:6px;line-height:1.15;overflow-wrap:anywhere}
+#dlg.cartaD .accG [data-guarda]{background:#5936be;color:white}
+@media(min-width:900px){
+ .tallerG{grid-template-columns:minmax(0,370px) minmax(0,1fr)}
+}
+@media(max-width:899px){
+ #dlg.cartaD{width:min(580px,100%);max-width:100%;max-height:98dvh;border-radius:20px}
+ #dlg.cartaD #dl{padding:6px 10px max(10px,env(safe-area-inset-bottom));gap:4px;grid-template-columns:minmax(0,1fr)}
+ #dlg.cartaD .hd{padding:3px 0}
+ #dlg.cartaD .hd h3{font-size:clamp(16px,4.2vw,21px)}
+ #dlg.cartaD .tallerG,#dlg.cartaD .ladoG{gap:6px}
+ #dlg.cartaD .cartaG{padding:5px 0 8px;gap:5px;background:radial-gradient(ellipse,#462989,#1b0e39 80%);border-radius:16px}
+ #dlg.cartaD .escenaG{width:min(78%,calc(38dvh * .714),310px)}
+ #dlg.cartaD .ladoG .seg{gap:1px;padding:2px;min-width:0}
+ #dlg.cartaD .ladoG .seg button{min-width:0;padding:2px 3px;font-size:max(13px,var(--t13));letter-spacing:-.02em}
+ #dlg.cartaD .extraG{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #dlg.cartaD .extraG button{font-size:max(14px,var(--t13));padding:4px;line-height:1.15}
+ #dlg.cartaD .extraG button:last-child:nth-child(odd){grid-column:span 2}
+ #dlg.cartaD .accG{grid-row:3;gap:6px}
+ #dlg.cartaD .accG button{font-size:max(14px,var(--t13))}
+ #dlg.cartaD .tiraT:has(canvas[data-f]){max-height:clamp(124px,22dvh,210px);grid-template-columns:repeat(auto-fit,minmax(min(76px,100%),1fr))}
+ #dlg.cartaD .opT:has(canvas[data-f]){padding:4px 2px;gap:3px}
+ #dlg.cartaD .tiraT{min-width:0;max-width:100%}
+}
+@media(max-width:600px){
+ #eq2 .cartasV{gap:8px}
+ .accionesS,.cabA{gap:6px}
+ #eq2 .accionesS button{flex-direction:column;gap:4px;padding:7px 3px;font-size:max(14px,var(--t13));border-radius:14px}
+ #eq2 .cabA button,#eq2 .binder button:not(.cartaS){padding:4px 6px;font-size:max(14px,var(--t13))}
+ #eq2 .binder{border-width:1px;padding:9px}
+ #eq2 .binder .cabB{gap:5px}
+ #eq2 .binder h3{font-size:16px}
+ .cuentaB{font-size:max(14px,var(--t13))}
+ .cartasS{gap:9px;padding:9px}
+}
+
+#eq2 .cartasV :is(.accionesS,.cabA) button:hover{transform:none}
+#eq2 .vacioS #ca-equipo{justify-self:center}
+#eq2 .vacioS{background:radial-gradient(ellipse at top,#492695,#1b1035 88%);color:white;gap:14px}
+#eq2 .vacioS :is(h3,p){color:white}
+.rapidasS{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,480px);gap:8px}
+#eq2 .rapidasS button{min-width:0;display:grid;justify-items:center;gap:5px;padding:10px 2px;background:#ffffff13;border:1px solid #ffffff36;color:white;border-radius:16px;font-size:max(14px,var(--t13));overflow-wrap:anywhere}
+#eq2 .rapidasS button:hover{background:#ffffff25;transform:none}
+#dlg.cartaD .hd{padding-inline:10px}
+#dlg.cartaD .hd h3{margin:0}
+@media(min-width:900px){
+ #dlg.cartaD .ladoG .tiraT{max-height:clamp(170px,calc(85dvh - 360px),480px)}
+ #dlg.cartaD .extraG{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #dlg.cartaD .extraG button:last-child:nth-child(odd){grid-column:span 2}
 }

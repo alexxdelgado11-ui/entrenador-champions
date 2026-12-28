@@ -1194,6 +1194,10 @@ const VISTAS=[['mios','equipo','Editar'],['analisis','analisis','Análisis'],['p
 function equipo(){const z=$('#eq');z.style.cssText='display:grid;gap:16px';const q=U.eq||'mios',vista=VISTAS.some(v=>v[0]===q);z.innerHTML=(vista?'':pest('eq',[['mios','Mi equipo'],['cruces','Cruces'],['chat','Ayuda'],['copia','Importar / exportar']],q))+'<div id="eq2"'+(vista?' class="vistaE"':'')+' style="display:grid;gap:16px"></div>';$$('[data-eq]',z).forEach(b=>b.onclick=()=>{ir(({mios:'equipo',cruces:'cruces',chat:'chat',copia:'copypaste'})[b.dataset.eq])});const c=$('#eq2');if(q==='cruces')return tablaCruces(c);if(q==='chat')return chat(c);if(q==='copia')return copypaste(c);
 
  const t=cur();
+ if(!t&&q==='cartas'){
+  c.innerHTML='<div id="vistaE" class="zonaE"></div>';
+  return abreCartas($('#vistaE'),{mons:[]})
+ }
  if(!t)return sinEquipo(c);
  usaEq(t);toma(t);
  const inc=t.mons.some(x=>faltasDe(x).length),dud=t.mons.map(x=>{const f=queFalta(x);if(t.borrador&&!f.includes('movimientos')&&x.m.filter(Boolean).length<Math.min(4,P[x.s].m.length))f.push('movimientos');return [x,f]}).filter(d=>d[1].length),
@@ -1236,10 +1240,11 @@ async function abreRival(z,t){
  Rival.abre(z,t,kRival())
 }
 // Las cartas, el álbum y la imagen del equipo se descargan solo al abrirlos
-const kCartas=()=>({...kEquipo(),EM,IMG,mez,fotos,letra,imagen,uidn,reg:M.reg,stat,
+const kCartas=()=>({...kEquipo(),elige,opMon,nk,EM,IMG,mez,fotos,letra,imagen,uidn,reg:M.reg,stat,
  fotosObj:objCh,fotosTipo:t=>[PA1,PA2].map(b=>`${b}types/generation-ix/champions/small/${TN[t]}.png`)});
-let cartasPedidas=null;const cargaCartas=()=>cartasPedidas??=cargaArchivos(['cartas-efectos.js','cartas-vivos.js','cartas-mega.js','equipo-cartas.css'],'?v=12').then(()=>cargaArchivos(['cartas-fondos.js'],'?v=9')).then(()=>cargaArchivos(['equipo-cartas.js'],'?v=13')).catch(e=>{cartasPedidas=null;throw e});
+let cartasPedidas=null;const cargaCartas=()=>cartasPedidas??=cargaArchivos(['cartas-efectos.js','cartas-vivos.js','cartas-mega.js','equipo-cartas.css'],'?v=14').then(()=>cargaArchivos(['cartas-fondos.js'],'?v=9')).then(()=>cargaArchivos(['equipo-cartas.js'],'?v=14')).catch(e=>{cartasPedidas=null;throw e});
 async function abreCartas(z,t){
+ z.classList.add('cartasV');
  if(typeof EquipoCartas==='undefined'){z.innerHTML='<p class="mut" role="status">Cargando…</p>';try{await cargaCartas()}catch{if(!z.isConnected)return;z.innerHTML='<div class="box vacio"><p>No se ha podido cargar. Revisa tu conexión.</p><button id="ca-re">Reintentar</button></div>';$('#ca-re').onclick=()=>abreCartas(z,t);return}}
  if(z.isConnected)EquipoCartas.abre(z,t,kCartas())
 }
