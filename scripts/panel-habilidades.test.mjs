@@ -120,3 +120,9 @@ test('dos rivales recargando con uno solo detrás: la jugada sigue saliendo ente
 test('el objeto Elegido no se descarta por lo que usó en salidas distintas',()=>{
  const c=nuevo([FAR,INC],[['Ninetales',100],LAT]);c.E.riv[0].fx=null;c.E.reg={ev:[{t:1,q:'m',w:10,k:'heatwave'},{t:2,q:'m',w:10,k:'solarbeam'}],tu:[]};c.E.riv[0].vistos=['heatwave','solarbeam'];c.E.riv[0].i=undefined;const a=c.p.set(1,0).i;c.E.reg.ev=[];assert.equal(c.p.set(1,0).i,a)
 });
+test('dos Intimidaciones seguidas con mensajes perdidos: Kingambit +2 y Latias −2',()=>{
+ const BK='¡El Ataque del Kingambit rival ha disminuido!',SK='¡El Ataque del Kingambit rival ha aumentado mucho!',BL='¡El Ataque del Latias rival ha disminuido!';
+ for(const v of [1,2,3])for(const falta of [[],['baja'],['baja','sube'],['baja','cartel'],['baja','sube','cartel']]){
+  const c=new Combate([['Salamence',100,171],INC],[KIN,LAT]);c.foto();for(const [k,s] of ['Salamence','Incineroar'].entries()){const ve=x=>k||!falta.includes(x),f=(...a)=>{for(let q=0;q<v;q++)c.foto(...a)};f('',{cartel:['Intimidación',s,0]});if(ve('baja'))f(BK);if(ve('cartel'))f('',{cartel:['Competitivo','Kingambit',1]});if(ve('sube'))f(SK);f(BL)}
+  c.menu();assert.deepEqual([bo(riv(c,'Kingambit'))[1],bo(riv(c,'Latias'))[1]],[2,-2],v+' fotos, falta '+falta)}
+});

@@ -739,9 +739,10 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
  }
  // Intimidación: si al llegar el siguiente movimiento o el menú no se ha leído a quién le bajó el Ataque, se aplica a los que no pueden evitarlo
  const VALIENTES=['innerfocus','owntempo','oblivious','scrappy','guarddog','hypercutter'];
- function intimida(n){
+ function intimida(n,sep){
   // Lo leído en esta misma foto es de esta. Se mira antes de cerrar la anterior, que apunta las suyas ahora
-  const bl=vivos(1-n).filter(j=>aplicado.get([1-n,j,1,-1].join())?.cuadro===cuadro);cierraInti();cierraResp();
+  const bl=vivos(1-n).filter(j=>aplicado.get([1-n,j,1,-1].join())?.cuadro===cuadro);cierraInti();cierraResp();if(sep)evento++;   // lo deducido de la anterior se apunta antes de separar
+
   E.inti={n,bl,js:E.turno?vivos(1-n):null}
  }
  function cierraInti(){
@@ -1079,12 +1080,12 @@ function panelAuto({V_=x=>x,root,D,P,S,IMG,M,esc,nom,nomx,mov,golpe,elegido4,fre
    if(o&&n)r.i=o;else if(h)r.a=h;
    const c=a.t+b.t;if(repe('k'+norma(c)))continue;if(o)log('o',{w:WQ(n,i),i:o});else if(h)log('a',{w:WQ(n,i),a:h});
    const hc=mejor(a.t,HAB.filter(([k])=>quePone(k)),.75);if(hc&&puede(r,quePone(hc)))ponCampo(quePone(hc),n,i);   // también la de su Mega
-   if(h==='intimidate'&&(E.inti||cuadro-cuadroBo>1))evento++;   // dos Intimidaciones seguidas dan el mismo mensaje
+   const sep=h==='intimidate'&&(E.inti||cuadro-cuadroBo>1);   // dos Intimidaciones seguidas dan el mismo mensaje
    if(h==='flashfire')fx(r).fuego=1;
    if(h==='electromorphosis')fx(r).carga=1;
    if(SUBE_AL_ENTRAR.includes(h)&&fx(r).hb!==2)r.fx.hb=1;
    if(h==='stormdrain')noComanda(n,i);
-   if(h==='intimidate')intimida(n);
+   if(h==='intimidate')intimida(n,sep);
    if(ALZA[h])responde(n,i,h,[[ALZA[h],2]],1);else if(h in SALTA)responde(n,i,h,salta(n,i,h),1);
    if(h==='screencleaner')E.pan=[{},{}];
    if(o==='whiteherb'){if(r.bo)r.bo=r.bo.map(v=>Math.max(0,v));if(espera?.n===n&&espera.i===i)espera=null}
