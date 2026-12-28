@@ -2,6 +2,32 @@
   "fecha": "2026-12-28",
   "publicaciones": [
     {
+      "hora": "19:08",
+      "autor": "",
+      "resumen": "Nuevas convocatorias M-D de Sketch Academy y Cusca; añadidas las fichas del podio de Sketch Academy y vídeos recientes de dobles.",
+      "resumen_i18n": {
+        "es": "Nuevas convocatorias M-D de Sketch Academy y Cusca; añadidas las fichas del podio de Sketch Academy y vídeos recientes de dobles.",
+        "en": "New M-D events from Sketch Academy and Cusca; added the Sketch Academy podium team sheets and recent doubles videos.",
+        "ja": "Sketch AcademyとCuscaのM-D大会情報を追加し、Sketch Academyの上位3名のチームシートと最新のダブルバトル動画も掲載しました。",
+        "fr": "Nouveaux tournois M-D de Sketch Academy et Cusca ; ajout des fiches des trois premiers de Sketch Academy et de vidéos récentes en combat Duo.",
+        "de": "Neue M-D-Turniere von Sketch Academy und Cusca; dazu Teamlisten der drei Erstplatzierten von Sketch Academy und aktuelle Doppelkampf-Videos.",
+        "it": "Nuovi tornei M-D di Sketch Academy e Cusca; aggiunte le schede dei primi tre di Sketch Academy e video recenti di lotte in doppio.",
+        "pt": "Novos torneios M-D da Sketch Academy e da Cusca; adicionadas as fichas do pódio da Sketch Academy e vídeos recentes de batalhas em dupla.",
+        "ko": "Sketch Academy와 Cusca의 M-D 대회 일정, Sketch Academy 상위 3명의 팀 시트와 최근 더블배틀 영상을 추가했습니다.",
+        "zh": "新增 Sketch Academy 與 Cusca 的 M-D 賽事公告、Sketch Academy 前三名隊伍表及近期雙打影片。"
+      },
+      "cambios": {
+        "torneos": 14,
+        "agenda": 1,
+        "resultados": 1,
+        "equipos": 3,
+        "hojas": 6,
+        "videos": 15,
+        "canales": 3,
+        "noticias": 1
+      }
+    },
+    {
       "hora": "10:43",
       "autor": "",
       "resumen": "Actualizados los Pokémon más usados, equipos nuevos para copiar y resultados recientes de torneos.",
@@ -14,7 +40,7 @@
         "it": "Pokémon più usati aggiornati, nuove squadre da copiare e risultati recenti dei tornei.",
         "pt": "Pokémon mais usados atualizados, equipes novas para copiar e resultados recentes de torneios.",
         "ko": "가장 많이 쓰인 포켓몬을 업데이트하고, 복사할 새 팀과 최근 대회 결과를 추가했습니다.",
-        "zh": "已更新最常用宝可梦，新增可复制队伍和近期赛事结果。"
+        "zh": "已更新最常用的寶可夢，新增可複製的隊伍及近期賽事結果。"
       },
       "cambios": {
         "equipos": 19,

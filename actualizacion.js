@@ -2,16 +2,23 @@
  const inicio=document.getElementById('in')
  const tarjeta=document.createElement('section')
  tarjeta.id='diaria'
- tarjeta.setAttribute('aria-label','Actualización diaria')
- const temas={
-  equipos:['equipo','equipos','copiar'],ids:['ID nuevo','ID nuevos','copiar'],
-  hojas:['ficha actualizada','fichas actualizadas','copiar'],
-  videos:['vídeo','vídeos','videos'],canales:['canal','canales','videos'],
-  torneos:['torneo','torneos','calendario'],agenda:['cambio de agenda','cambios de agenda','calendario'],
-  resultados:['resultado','resultados','paises'],jugados:['torneo jugado','torneos jugados','jugados'],
-  noticias:['noticia','noticias','noticias'],ediciones:['noticia actualizada','noticias actualizadas','noticias'],
-  sets:['set actualizado','sets actualizados','pokedex'],uso:['Uso de Pokémon actualizado','','usados']
+ tarjeta.setAttribute('data-nt','')
+ const temas={"equipos":"copiar","ids":"copiar","hojas":"copiar","videos":"videos","canales":"videos","torneos":"calendario","agenda":"calendario","resultados":"paises","jugados":"jugados","noticias":"noticias","ediciones":"noticias","sets":"pokedex","uso":"usados"}
+ const textos={
+  es:["Actualización diaria","Hora de Madrid","equipo/equipos","ID nuevo/ID nuevos","ficha actualizada/fichas actualizadas","vídeo/vídeos","canal/canales","torneo/torneos","cambio de agenda/cambios de agenda","resultado/resultados","torneo jugado/torneos jugados","noticia/noticias","noticia actualizada/noticias actualizadas","set actualizado/sets actualizados","Uso de Pokémon actualizado"],
+  en:["Daily update","Madrid time","team/teams","new ID/new IDs","updated team sheet/updated team sheets","video/videos","channel/channels","tournament/tournaments","schedule change/schedule changes","result/results","completed tournament/completed tournaments","news item/news items","updated news item/updated news items","updated set/updated sets","Pokémon usage updated"],
+  ja:["毎日の更新","マドリード時間","{n}チーム","新規ID {n}件","更新済みチームシート {n}件","動画 {n}本","チャンネル {n}件","大会 {n}件","日程変更 {n}件","大会結果 {n}件","終了した大会 {n}件","ニュース {n}件","更新済みニュース {n}件","更新済みセット {n}件","ポケモンの使用率を更新"],
+  fr:["Mise à jour du jour","Heure de Madrid","équipe/équipes","nouvel ID/nouveaux ID","fiche mise à jour/fiches mises à jour","vidéo/vidéos","chaîne/chaînes","tournoi/tournois","changement de calendrier/changements de calendrier","résultat/résultats","tournoi terminé/tournois terminés","actualité/actualités","actualité mise à jour/actualités mises à jour","set mis à jour/sets mis à jour","Utilisation des Pokémon mise à jour"],
+  de:["Tägliches Update","Madrider Zeit","Team/Teams","neue ID/neue IDs","aktualisierte Teamliste/aktualisierte Teamlisten","Video/Videos","Kanal/Kanäle","Turnier/Turniere","Terminänderung/Terminänderungen","Ergebnis/Ergebnisse","abgeschlossenes Turnier/abgeschlossene Turniere","Meldung/Meldungen","aktualisierte Meldung/aktualisierte Meldungen","aktualisiertes Set/aktualisierte Sets","Pokémon-Nutzung aktualisiert"],
+  it:["Aggiornamento del giorno","Ora di Madrid","squadra/squadre","nuovo ID/nuovi ID","scheda aggiornata/schede aggiornate","video","canale/canali","torneo/tornei","modifica al calendario/modifiche al calendario","risultato/risultati","torneo concluso/tornei conclusi","notizia/notizie","notizia aggiornata/notizie aggiornate","set aggiornato/set aggiornati","Utilizzo dei Pokémon aggiornato"],
+  pt:["Atualização diária","Horário de Madri","equipe/equipes","novo ID/novos IDs","ficha atualizada/fichas atualizadas","vídeo/vídeos","canal/canais","torneio/torneios","mudança de agenda/mudanças de agenda","resultado/resultados","torneio concluído/torneios concluídos","notícia/notícias","notícia atualizada/notícias atualizadas","set atualizado/sets atualizados","Uso de Pokémon atualizado"],
+  ko:["오늘의 업데이트","마드리드 시간","팀 {n}개","새 ID {n}개","팀 시트 업데이트 {n}개","동영상 {n}개","채널 {n}개","대회 {n}개","일정 변경 {n}건","대회 결과 {n}건","종료된 대회 {n}개","뉴스 {n}건","뉴스 업데이트 {n}건","세트 업데이트 {n}개","포켓몬 사용률 업데이트"],
+  zh:["每日更新","馬德里時間","{n} 支隊伍","{n} 個新 ID","{n} 份更新隊伍表","{n} 部影片","{n} 個頻道","{n} 場賽事","{n} 個賽程變更","{n} 個賽事結果","{n} 場已結束賽事","{n} 則消息","{n} 則更新消息","{n} 個更新配置","寶可夢使用率已更新"]
  }
+ const claves=Object.keys(temas)
+ const locale=()=>document.documentElement.lang||'es'
+ const idioma=()=>locale().split('-')[0]
+ const etiqueta=(t,k,n)=>{const [uno,varios=uno]=t[claves.indexOf(k)+2].split('/');const x=n===1?uno:varios;return k==='uso'?x:x.includes('{n}')?x.replace('{n}',n):n+' '+x}
  const poner=()=>{
   const ayuda=inicio.querySelector(':scope > .mos > .ayu[data-ir="chat"]')
   tarjeta.style.gridColumn='1 / -1'
@@ -23,41 +30,48 @@
  poner()
  function nodo(tipo,texto){
   const n=document.createElement(tipo)
+  n.setAttribute('data-nt','')
   n.textContent=texto
   return n
  }
- let version='',fechaVisible=''
+ let version='',fechaVisible='',ultimos=null
  function mostrar(datos){
   if(!datos?.publicaciones?.length||!/^\d{4}-\d\d-\d\d$/.test(datos.fecha))return
-  const clave=JSON.stringify(datos)
+  const l=idioma(), t=textos[l]||textos.es
+  const clave=locale()+JSON.stringify(datos)
   if(clave===version||datos.fecha<fechaVisible)return
   const fecha=new Date(datos.fecha+'T12:00Z')
   const cab=document.createElement('section')
-  const marca=nodo('time',fecha.toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric',timeZone:'Europe/Madrid'}))
+  cab.setAttribute('data-nt','')
+  tarjeta.setAttribute('aria-label',t[0])
+  const marca=nodo('time',fecha.toLocaleDateString(locale(),{day:'numeric',month:'short',year:'numeric',timeZone:'Europe/Madrid'}))
   marca.dateTime=datos.fecha
-  cab.append(nodo('h3','Actualización diaria'),marca)
+  cab.append(nodo('h3',t[0]),marca)
   const filas=[]
-  for(const {hora,autor,resumen,cambios={}} of datos.publicaciones){
+  for(const {hora,autor,resumen,resumen_i18n,cambios={}} of datos.publicaciones){
    const fila=document.createElement('div')
+   fila.setAttribute('data-nt','')
    const momento=nodo('strong',[autor,hora].filter(Boolean).join(' · '))
-   momento.title='Hora de Madrid'
+   momento.title=t[1]
    fila.append(momento)
-   if(resumen)fila.append(nodo('p',resumen))
+   const texto=resumen_i18n?.[locale()]||resumen_i18n?.[l]||(l==='es'?resumen:'')
+   if(texto)fila.append(nodo('p',texto))
    for(const [k,total] of Object.entries(cambios)){
     if(!Object.hasOwn(temas,k)||!(total>0))continue
-    const [uno,varios,seccion]=temas[k]
-    const a=nodo('a',k==='uso'?uno:total+' '+(total===1?uno:varios))
-    a.href='#'+seccion
+    const a=nodo('a',etiqueta(t,k,total))
+    a.href='#'+temas[k]
     fila.append(a)
    }
    if(fila.childElementCount>1)filas.push(fila)
   }
   if(!filas.length)return
   tarjeta.replaceChildren(cab,...filas)
+  ultimos=datos
   version=clave
   fechaVisible=datos.fecha
   poner()
  }
+ new MutationObserver(()=>{if(ultimos)mostrar(ultimos)}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
  const remoto='https://raw.githubusercontent.com/alexxdelgado11-ui/entrenador-champions/estado-diario/actualizacion.json'
  async function leer(url){
   const r=await fetch(url,{cache:'no-cache',signal:AbortSignal.timeout(7000)})
