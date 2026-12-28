@@ -703,7 +703,7 @@ const VistaArena = (() => {
   // Las reglas de tiempo, escritas antes de empezar.
   const reglasTiempo = (r) =>
     `<ul class="ar-reglas"><li>${T`Cada turno dura ${r.turno} segundos. Si se acaban, el juego elige por ti.`}</li><li>${T`Cada uno tiene ${Math.round(r.propio / 60)} minutos en total para pensar. Si los gasta, pierde la partida.`}</li><li>${T`Si alguien se desconecta, se le espera 2 minutos. Si no vuelve, pierde.`}</li></ul>`
-  const chipsSala = (x) => `<p class="ar-chips"><span>${e(nombreLiga(x.liga))}</span>${x.reglas.seis ? '<span>Con los seis</span>' : ''}<span>${x.reglas.bo === 3 ? 'Al mejor de 3' : 'Una partida'}</span><span>${x.reglas.hoja === 'CTS' ? 'Equipos ocultos' : 'Equipos a la vista'}</span></p>`
+  const chipsSala = (x) => `<p class="ar-chips"><span>${e(nombreLiga(x.liga))}</span>${x.reglas.seis ? '<span>Con los seis</span>' : ''}<span>${x.reglas.bo === 3 ? 'Al mejor de 3' : 'Una partida'}</span><span>${x.reglas.hoja === 'CTS' ? 'Lista cerrada' : 'Lista abierta'}</span></p>`
   // Sala sin cuentas: el código, el enlace y quién falta.
   function salaAbierta(s, sala) {
     const texto = T`Juega conmigo en Entrenador Champions. Entra aquí:` + ' ' + s.enlaceSala(sala.codigo)
@@ -903,17 +903,19 @@ const VistaArena = (() => {
    </section>
    <section class="ar-p3" aria-labelledby="ar-p-modo"><h3 id="ar-p-modo">Modo de juego</h3>
     <div class="ar-portadas" role="group" aria-labelledby="ar-p-modo">${ModosArena.MODOS.map(portadaModo).join('')}</div>
-     <div class="ar-cuantos"><h4 id="ar-p-seis">Pokémon en el combate</h4><input type="hidden" name="seis" value="${s.seis ? 1 : ''}">
-      <div class="ar-bo" role="group" aria-labelledby="ar-p-seis">${[['', 'Eliges cuatro', 'Como en los torneos'], [1, 'Usas los seis', 'Siempre dos contra dos']].map(([v, t, d]) => local('seis', `<b>${t}</b><small>${d}</small>`, `data-v="${v}" aria-pressed="${!!v === !!s.seis}"`)).join('')}</div></div>
    </section>
    ${pasoEquipo(s)}</div>
    <aside class="ar-lateral">
+    <section class="ar-normas" aria-label="Reglas del combate">
+     <div class="ar-cuantos"><h4 id="ar-p-seis">Pokémon en el combate</h4><input type="hidden" name="seis" value="${s.seis ? 1 : ''}">
+      <div class="ar-bo" role="group" aria-labelledby="ar-p-seis">${[['', 'Eliges cuatro', 'Como en los torneos'], [1, 'Usas los seis', 'Siempre dos contra dos']].map(([v, t, d]) => local('seis', `<b>${t}</b><small>${d}</small>`, `data-v="${v}" aria-pressed="${!!v === !!s.seis}"`)).join('')}</div></div>
+     <div class="ar-cuantos ar-hojas"><h4 id="ar-p-hoja">Lista del rival</h4><input type="hidden" name="hoja" value="${s.hoja === 'CTS' ? 'CTS' : 'OTS'}">
+      <div class="ar-bo" role="group" aria-labelledby="ar-p-hoja">${[['OTS', 'Lista abierta', 'Ves sus movimientos, habilidad y objeto'], ['CTS', 'Lista cerrada', 'No los ves hasta que los use']].map(([v, t, d]) => local('hoja', `<b>${t}</b><small>${d}</small>`, `data-v="${v}" aria-pressed="${v === (s.hoja === 'CTS' ? 'CTS' : 'OTS')}"`)).join('')}</div></div></section>
     <section class="ar-jugar" aria-label="Jugar"><p class="ar-resumen" aria-live="polite"></p>
      ${botonH('entrar', `${ico('espadas')}<span class="ar-entrar-t">Jugar</span>`, '', 'class="go ar-buscar"')}</section>
     ${pliegue('Cómo se ve el combate', 'vista', `<div class="ar-visual-p"><div class="ar-visual" role="group" aria-label="Cómo ver el combate">${vistas()}</div>${sitios()}<small>La vista y el escenario se mantienen durante la partida. El 3D descarga cerca de 5 MB la primera vez.</small></div>`)}
     ${pliegue('Opciones', 'opciones', `<input type="hidden" name="bo" value="${boDe(s)}">
      <div class="ar-bo" role="group" aria-label="Cuántas partidas">${[[1, 'Una partida', 'BO1'], [3, 'Al mejor de 3', 'BO3']].map(([v, t, c]) => local('bo', `<b>${t}</b><small data-nt>${c}</small>`, `data-v="${v}" aria-pressed="${v === boDe(s)}"`)).join('')}</div>
-     ${select('hoja', 'Equipo del rival', [['OTS', 'A la vista: ves sus datos'], ['CTS', 'Oculto: los descubres']], s.hoja || 'OTS')}
      <div class="ar-cuadro3">${campo('seleccion', 'Elegir equipo (s)', 90, 'type="number" inputmode="numeric" min="10" max="300"')}${campo('turno', 'Cada turno (s)', 45, 'type="number" inputmode="numeric" min="10" max="300"')}${campo('duracion', 'Partida (min)', 30, 'type="number" inputmode="numeric" min="1" max="60"')}${campo('propio', 'Cada jugador (min)', PROPIO[s.seis ? 6 : 4], 'type="number" inputmode="numeric" min="1" max="60"')}</div>
      <small class="ar-nota-t"></small>`)}
     <div class="ar-ayudas">${botonH('guiado', `${ico('play')}<span>${s.guiadoVisto ? 'Combate guiado' : '¿Primera vez? Combate guiado'}</span>`, '', 'class="ar-guiado-b"')}
@@ -1228,7 +1230,7 @@ const VistaArena = (() => {
   const FORMA_PLACA = '<svg class="ar-placa-forma" viewBox="0 0 570 176" preserveAspectRatio="none" aria-hidden="true"><linearGradient id="ar-pf-luz"><stop stop-color="#fff" stop-opacity=".38"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></linearGradient><path class="ar-pf-fondo" d="M92 5H556Q572 5 567 20L548 76Q543 90 528 90H216Q196 90 187 108L161 158Q153 171 138 171H16Q1 171 6 157L50 34Q62 5 92 5Z"/><path fill="url(#ar-pf-luz)" d="M92 5H556Q572 5 567 20L548 76Q543 90 528 90H216Q196 90 187 108L161 158Q153 171 138 171H16Q1 171 6 157L50 34Q62 5 92 5Z"/><path class="ar-pf-fin" d="M500 9H554Q566 9 562 21L544 73Q540 86 527 86H474Z"/></svg>'
   function placa(x, l, k, propio) {
     const v = x.vida ?? 0
-    return `<button type="button" class="ar-placa ${propio ? 'ar-placa-yo' : ''}" data-ar="ficha" data-l="${l}" data-i="${x.i}" data-lado="${l}" data-puesto="${k}" data-ficha="${x.i}" data-nombre="${e(x.nombre)}">
+    return `<button type="button" class="ar-placa ${propio ? 'ar-placa-yo' : ''}" data-ar="mira" data-l="${l}" data-i="${x.i}" data-lado="${l}" data-puesto="${k}" data-ficha="${x.i}" data-nombre="${e(x.nombre)}">
     <span class="ar-placa-caja">${FORMA_PLACA}
     <span class="ar-placa-foto" data-imagen="${e(x.especieId)}">${fotoDePlaca(x)}</span>
     <span class="ar-placa-cab">${cabDePlaca(x)}</span>
@@ -1543,6 +1545,7 @@ const VistaArena = (() => {
     cartel._fase = c.fase + c.version
     esc.classList.toggle('ar-quieto', pref.anim === 'no')
     ajustarChips(esc)
+    pintaIns(esc, V, c)
     if (en3(esc)) estado3(esc, V, c, enCurso && !!repro?.anda && !repro.saltar && !sinMovimiento())
   }
   // Los efectos que no caben en la placa se cuentan en «+n»; al tocarla se ven todos explicados.
@@ -1624,6 +1627,146 @@ const VistaArena = (() => {
     return `<span class="ar-reloj" data-total="${total}" title="${solo ? 'Tu tiempo' : 'Tiempo para decidir'}">${ico('reloj')}<span class="ar-tiempo" data-fin="${c.limite}" data-tope="${solo ? seg : total}"></span><span class="ar-reloj-barra"><i></i></span>${tuyo}</span>`
   }
 
+  // ---------- Inspección en el campo ----------
+  // Al tocar un Pokémon (o su placa) se abre una ventana pequeña con cómo está él y cómo está el campo. No es un diálogo: el turno, el reloj y la escena siguen.
+  // Va con el puesto, no con el Pokémon: si entra otro, enseña al nuevo. Se repinta en cada paso del turno, siempre con lo que ya se ha visto.
+  let mira = null // { l, k, clave }
+  const suele = new Map() // especie → lo que más se le ve en torneos (null si no hay datos)
+  function loQueSuele(x) {
+    const id = ultimo.cat.criaturas[x.nombre]?.id
+    if (!id || !ultimo.app?.suele) return null
+    if (!suele.has(id)) {
+      suele.set(id, null)
+      ultimo.app.suele(id).then((d) => { suele.set(id, d); if (mira) repintaIns() }, () => suele.delete(id))
+    }
+    return suele.get(id)
+  }
+  // Lo que se sabe seguro va tal cual; lo que no, con «≈» y su porcentaje. Nunca se da por seguro lo que el rival no ha enseñado.
+  function llevaIns(x, clase) {
+    const cat = ultimo.cat,
+      esp = cat.criaturas[x.nombre],
+      A = clase === 'A',
+      meg = x.mega && esp?.megas?.find((y) => y.id === x.especieId)
+    let n = A ? x.habilidad : x.objeto
+    if (n === undefined && meg) n = A ? meg.habilidad : meg.piedra
+    if (n === undefined && A && !x.transformado && !x.mega && esp?.habilidades?.length === 1) n = esp.habilidades[0]
+    if (n) return `<b>${e(nom(clase, n))}</b>${!A && x.objUsado ? `<small>${T`gastado`}</small>` : ''}`
+    if (!A && (n === '' || x.objUsado)) return `<b>${T`Ninguno`}</b>`
+    const tabla = A ? cat.habilidades : cat.objetos,
+      l = x.transformado || x.mega ? [] : (loQueSuele(x)?.[A ? 'a' : 'i'] || []).filter(([, v], i) => v >= 10 && i < 2).map(([k, v]) => [Object.keys(tabla).find((q) => tabla[q].id === k), v]).filter(([q]) => q)
+    return l.length ? l.map(([q, v]) => `<span class="ar-ins-p"><b>≈ ${e(nom(clase, q))}</b><small>${v} %</small></span>`).join('') : `<em>${T`Sin revelar`}</em>`
+  }
+  const quedan = (k, n) => (n === '∞' ? T`Sin límite` : CAPAS.includes(k) ? (k === 'rocas' || k === 'red' ? T`Hasta quitarlas` : T`Capas: ${n}`) : +n === 1 ? T`Último turno` : T`Quedan ${n} turnos`)
+  function campoIns(V, c, nota) {
+    const abajo = abajoDe(c),
+      fila = (k, n) => `<li style="--t:${tipoDe(TIPO_COND[k]).c}">${icoTipo(TIPO_COND[k])}<b>${e(T([NOMBRE_COND[k]]))}</b><small>${e(quedan(k, n))}</small></li>`
+    const G = [
+      ['', [V.clima && [V.clima.nombre, V.clima.restan], V.terreno && [V.terreno.nombre, V.terreno.restan], V.espacio && ['espacio', V.espacio.restan]].filter(Boolean)],
+      ...[abajo, 1 - abajo].map((l) => [c.yo < 0 ? nomJ(c, l) : l === c.yo ? T`Tu lado` : T`Lado rival`, Object.entries(V.lados[l].cond || {})]),
+    ].filter(([, l]) => l.length)
+    return `<section class="ar-ins-c"><h4>${T`El campo`}</h4>${G.map(([t, l]) => `${t ? `<h5 data-nt>${e(t)}</h5>` : ''}<ul>${l.map(([k, n]) => fila(k, n)).join('')}</ul>`).join('') || `<p>${T`Sin efectos ahora mismo.`}</p>`}${nota ? `<p class="ar-ins-n">${T`≈ Lo más usado en torneos: puede llevar otra cosa.`}</p>` : ''}</section>`
+  }
+  const cerrarIns = () => { mira = null; $('.ar-ins')?.remove() }
+  function abrirIns(l, k) {
+    const clave = escViva?.dataset.clave
+    if (!clave || (mira && mira.l === l && mira.k === k)) return cerrarIns()
+    mira = { l, k, clave }
+    repintaIns()
+  }
+  const repintaIns = () => { const c = repro ? repro.c : ultimaVista; if (escViva && c) pintaIns(escViva, repro?.V || estadoFinal(c), c) }
+  function pintaIns(esc, V, c) {
+    if (!mira) return
+    const { l, k, clave } = mira,
+      y = clave === esc.dataset.clave && ocupante(V, l, k),
+      tab = esc.closest('.ar-tablero')
+    if (!y || !tab) return cerrarIns()
+    // Mientras se ve el turno, lo que lleva es lo que se sabía antes de empezarlo: no adelanta lo que está por salir.
+    const sabido = (repro?.c.previa || c).lados[l].equipo[y.i],
+      x = { ...sabido, ...y, nombre: sabido.nombre }
+    const mods = Object.entries(x.mod || {}).filter(([, v]) => v),
+      por = (q, v) => (q === 'puntería' || q === 'evasión' ? (v > 0 ? (3 + v) / 3 : 3 / (3 - v)) : nivelMod(v)).toFixed(2).replace(/\.?0+$/, '').replace('.', ','),
+      vol = (x.vol || []).map((v) => T([mayus(NOMBRE_VOL[v] || v)]))
+    if (x.transformado) vol.push(T`Transformado`)
+    const lleva = ['A', 'I'].map((q) => llevaIns(x, q))
+    const h = `<div class="ar-ins-cab"><span class="ar-mini">${criatura(disfrazado(x))}</span><div><b>${e(nombreEsp(x))}</b><span class="ar-tipos">${insigniaTipo(x.tipos, true)}</span></div>${local('ficha', `${ico('hoja')}<span class="ar-sr">${T`Ficha completa`}</span>`, `data-l="${l}" data-i="${x.i}" class="ar-ins-b" title="${e(T`Ficha completa`)}"`)}${local('mira-no', `${ico('cerrar')}<span class="ar-sr">Cerrar</span>`, 'class="ar-ins-b"')}</div>
+     <div class="ar-ins-z"><section>
+      <div class="ar-ins-v"><span class="ar-vida-m" data-nivel="${barra(x.vida ?? 0)}"><i style="width:${x.vida ?? 0}%"></i></span><b data-nt>${x.stats?.length ? `${x.ps}/${x.stats[0]}` : `${x.vida ?? 0} %`}</b></div>
+      ${x.estado || mods.length || vol.length ? `<div class="ar-ins-m">${x.estado ? chipEstado(x.estado) : ''}${mods.map(([q, v]) => `<span class="ar-ins-s ${v > 0 ? 'sube' : 'baja'}">${e(T([NOMBRE_ST[q] || q]))} ${v > 0 ? '+' : '−'}${Math.abs(v)} <small>×${por(q, v)}</small></span>`).join('')}${vol.map((t) => `<span class="ar-ins-s">${e(t)}</span>`).join('')}</div>` : `<p>${T`Sin estados ni cambios.`}</p>`}
+      <dl><dt>${T`Habilidad`}</dt><dd>${lleva[0]}</dd><dt>${T`Objeto`}</dt><dd>${lleva[1]}</dd></dl></section>${campoIns(V, c, lleva.join('').includes('≈'))}</div>`
+    let z = $('.ar-ins', tab)
+    const nueva = !z
+    if (nueva) {
+      z = document.createElement('aside')
+      z.className = 'ar-ins'
+      tab.append(z)
+    }
+    z.dataset.lado = l === abajoDe(c) ? 'p' : 'r'
+    rotulo(z, nombreEsp(x))
+    if (z._html === h) return
+    const conFoco = z.contains(document.activeElement) && document.activeElement.dataset.ar
+    z._html = h
+    z.innerHTML = h
+    traducir(z)
+    if (nueva) apartaIns(z, esc)
+    cabe($('.ar-ins-cab b', z))
+    if (conFoco) $(`[data-ar="${conFoco}"]`, z)?.focus({ preventScroll: true })
+  }
+  // A pantalla completa la cámara cambia de plano: al abrirse mira dónde están los cuatro y se queda en el lado que menos tape. Luego ya no se mueve.
+  function apartaIns(z, esc) {
+    if (!document.documentElement.classList.contains('ar-grande')) return
+    const m = esc.getBoundingClientRect(),
+      k = m.width / esc.offsetWidth || 1,
+      L = $$('.ar-puesto', esc).filter((p) => p._caja).map(({ _caja: q }) => ({ a: m.left + (q.cx - q.w / 2) * k, b: m.left + (q.cx + q.w / 2) * k, c: m.top + (q.cy - q.h / 2) * k, d: m.top + (q.cy + q.h / 2) * k }))
+    const propio = z.dataset.lado === 'p' ? 'izq' : 'der'
+    let mejor = null
+    for (const s of [propio, propio === 'izq' ? 'der' : 'izq', ...(document.documentElement.classList.contains('ar-tumbado') ? ['cen'] : [])]) {
+      z.dataset.sitio = s
+      // Sin la animación de entrada, que la mueve unos puntos: vale su hueco.
+      const r = z.getBoundingClientRect(),
+        tapa = L.reduce((n, q) => n + (Math.max(0, Math.min(q.b, r.right) - Math.max(q.a, r.left)) * Math.max(0, Math.min(q.d, r.bottom) - Math.max(q.c, r.top))) / ((q.b - q.a) * (q.d - q.c)), 0)
+      if (!mejor || tapa < mejor.tapa - 0.02) mejor = { s, tapa }
+    }
+    z.dataset.sitio = mejor.s
+  }
+  // Qué Pokémon hay donde se ha tocado. Vale igual en 2D y en 3D: los dos dejan en _caja dónde se ve cada uno.
+  function tocado(esc, ev) {
+    const r = esc.getBoundingClientRect(),
+      z = r.width / esc.offsetWidth || 1,
+      X = (ev.clientX - r.left) / z,
+      Y = (ev.clientY - r.top) / z
+    return $$('.ar-puesto', esc)
+      .filter((p) => p._caja && !p.classList.contains('ar-oculto'))
+      .map((p) => ({ p, d: Math.max(Math.abs(X - p._caja.cx) / Math.max(30, p._caja.w / 2), Math.abs(Y - p._caja.cy) / Math.max(30, p._caja.h / 2)) }))
+      .filter((q) => q.d <= 1.05)
+      .sort((a, b) => a.d - b.d)[0]?.p
+  }
+
+  // ---------- Mis sets: consulta rápida mientras se elige ----------
+  // Los guardados en Mi caja y en Equipos. Primero, los de los doce de este combate.
+  let buscaSet = ''
+  const sinTildes = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  function misSets(c) {
+    const L = ultimo.app?.sets?.() || [],
+      ids = c.lados.map((s) => new Set(s.equipo.map((x) => ultimo.cat.criaturas[x.nombre]?.id))),
+      yo = abajoDe(c)
+    if (!L.length) return `<p class="ar-m-nota">${T`Aún no tienes sets guardados. Se guardan en Mi caja y en Equipos.`}</p>`
+    const de = (x) => (ids[yo].has(x.s) ? 0 : ids[1 - yo].has(x.s) ? 1 : 2)
+    const set = (x) => {
+      const p = x.p.map((v, i) => v && `${v} ${T([i ? cortas[i] : 'PS'])}`).filter(Boolean).join(' · '),
+        dos = [x.a, x.n].filter(Boolean).join(' · ')
+      return `<article class="ar-set" data-nt data-k="${e(sinTildes([x.e, x.o, x.de, ...x.m.map((m) => m.n)].join(' ')))}" style="--t:${tipoDe(x.t).c}"><span class="ar-mini">${icono({ nombre: x.s })}</span><div><b>${e(x.e)}</b><small>${e(x.o || T`Sin objeto`)}</small></div>${x.de ? `<i>${e(x.de)}</i>` : ''}${dos ? `<p>${e(dos)}</p>` : ''}${p ? `<p>${e(p)}</p>` : ''}<ul>${x.m.map((m) => `<li style="--t:${tipoDe(m.t).c}">${icoTipo(m.t)}<span>${e(m.n)}</span></li>`).join('')}</ul></article>`
+    }
+    return `${L.length > 6 ? `<input class="ar-set-q" type="search" data-ar-buscar-set value="${e(buscaSet)}" placeholder="${e(T`Buscar en mis sets`)}" aria-label="${e(T`Buscar en mis sets`)}" autocomplete="off">` : ''}${[T`Tu equipo`, T`Equipo rival`, T`Otros sets`].map((t, i) => { const l = L.filter((x) => de(x) === i); return l.length ? `<section class="ar-sets"><h4 data-nt>${e(t)}</h4>${l.map(set).join('')}</section>` : '' }).join('')}<p class="ar-set-nada" hidden>${T`Ningún set con ese nombre.`}</p>`
+  }
+  function filtraSets() {
+    const q = sinTildes(buscaSet.trim())
+    for (const a of $$('.ar-set')) a.hidden = !!q && !a.dataset.k.includes(q)
+    for (const s of $$('.ar-sets')) s.hidden = !$('.ar-set:not([hidden])', s)
+    const nada = $('.ar-set-nada')
+    if (nada) nada.hidden = !!$('.ar-set:not([hidden])')
+  }
+  const setsCajon = (c) => `<dialog class="ar-cajon ar-cajon-sets" id="ar-cajon-sets" aria-labelledby="ar-cajon-sets-t">${cabCajon('ar-cajon-sets', 'Mis sets').replace('</h3>', '</h3>' + reloj(c))}${alAbrir('ar-cajon-sets', () => `<div class="ar-sets-l">${misSets(c)}</div>`)}</dialog>`
+
   // ---------- Hojas: equipo, ficha de un Pokémon, historial y menú ----------
   const cabCajon = (idc, t) => `<div class="ar-cajon-cab"><h3 id="${idc}-t">${e(t)}</h3>${local('cerrar', `${ico('cerrar')}<span class="ar-sr">Cerrar</span>`, 'class="ar-cerrar"')}</div>`
   function fichaHoja(c, l, i, s, larga) {
@@ -1661,7 +1804,7 @@ const VistaArena = (() => {
     const propio = c.yo === l,
       abierta = propio || c.reglas.hoja === 'OTS'
     return `<dialog class="ar-cajon" id="${idc}" aria-labelledby="${idc}-t">${cabCajon(idc, propio ? 'Tu equipo' : T`Equipo de ${nomJ(c, l)}`)}
-     <p class="ar-cajon-nota">${propio ? 'Los datos completos de tus seis Pokémon.' : abierta ? 'Hoja abierta: ves todo lo que lleva.' : 'Hoja cerrada: solo ves lo que ya ha enseñado.'}</p>
+     <p class="ar-cajon-nota">${propio ? 'Los datos completos de tus seis Pokémon.' : abierta ? 'Lista abierta: ves todo lo que lleva.' : 'Lista cerrada: solo ves lo que ya ha enseñado.'}</p>
      ${alAbrir(idc, () => `<div class="ar-hoja">${c.lados[l].equipo.map((_, i) => fichaHoja(c, l, i, s)).join('')}</div>`)}</dialog>`
   }
   function menuCajon(c, s, modo, abajo, arriba) {
@@ -1802,7 +1945,7 @@ const VistaArena = (() => {
      ${jug(arriba, 'b')}${eligiendo ? reloj(ultimaVista) : ''}</div>`
     const cajones = hojaCajon(c, arriba, s, 'ar-cajon-' + arriba) + hojaCajon(c, abajo, s, 'ar-cajon-' + abajo) + logCajon() + menuCajon(c, s, modo, abajo, arriba) + '<dialog class="ar-cajon ar-cajon-que" id="ar-que" aria-labelledby="ar-que-t"></dialog>'
     if (eligiendo)
-      return `<div class="ar-combate ar-juego ar-en-seleccion"><div class="ar-pantalla" data-clave="${e(clave)}"><div class="ar-vs-foto" aria-hidden="true">${fotoCampo(c, clave)}</div>${cab}${tutor(c)}${enfrentamiento(c, s)}</div>${cajones}</div>`
+      return `<div class="ar-combate ar-juego ar-en-seleccion"><div class="ar-pantalla" data-clave="${e(clave)}"><div class="ar-vs-foto" aria-hidden="true">${fotoCampo(c, clave)}</div>${cab}${tutor(c)}${enfrentamiento(c, s)}</div>${cajones}${c.yo >= 0 ? setsCajon(ultimaVista) : ''}</div>`
     // Mientras se ve el turno, el mando deja su sitio a lo que va pasando y al botón de saltar.
     const viendo = `<section class="ar-mando ar-viendo" aria-label="Turno en curso">${cronicaHtml()}${local('saltar', `${ico('flecha')}Saltar`, 'class="ar-sec"')}</section>`
     const bajo = modo === 'repeticion' ? mandosRep(s) : enCurso ? viendo : mando(c, s) + salida(c, s, modo)
@@ -1971,7 +2114,7 @@ const VistaArena = (() => {
      <div class="ar-vs-rival"><div class="ar-vs-n" data-nt>${e(nomJ(c, arriba))}</div><div class="ar-e4s">${rival.equipo.map((x, i) => tarjeta(x, i, arriba)).join('')}</div></div>
      <div class="ar-vs-pie">${
        elige
-         ? `${local('deshacer', `${ico('deshacer')}<span>Deshacer</span>`, 'class="ar-sec"')}${local('vaciar', `${ico('cerrar')}<span>Vaciar</span>`, 'class="ar-sec"')}${botonH('confirmar', `<span class="ar-conf-t"></span><span class="ar-contador">0/${cuantos(c)}</span>`, '', 'class="go"')}`
+         ? `${local('deshacer', `${ico('deshacer')}<span>Deshacer</span>`, 'class="ar-sec"')}${local('vaciar', `${ico('cerrar')}<span>Vaciar</span>`, 'class="ar-sec"')}${local('cajon', `${ico('hoja')}<span>Mis sets</span>`, 'data-v="ar-cajon-sets" class="ar-sec ar-b-sets"')}${botonH('confirmar', `<span class="ar-conf-t"></span><span class="ar-contador">0/${cuantos(c)}</span>`, '', 'class="go"')}`
          : c.yo >= 0
            ? esperando(c, propio)
            : botonH('volver', `${ico('atras')}Dejar de observar`, '', 'class="ar-sec"')
@@ -2491,6 +2634,7 @@ const VistaArena = (() => {
     if (hoja) {
       hoja.disabled = fijo && bo === 3
       hoja.value = hoja.disabled ? 'OTS' : ultimo.hoja || 'OTS'
+      for (const b of $$('[data-ar="hoja"]')) b.setAttribute('aria-pressed', b.dataset.v === hoja.value), (b.disabled = hoja.disabled)
     }
     const nota = $('.ar-nota-t')
     if (nota) nota.textContent = fijo ? (bo === 3 ? 'Por puntos al mejor de 3 se juega siempre con la hoja abierta y los mismos tiempos.' : 'Por puntos se juega siempre con los mismos tiempos.') : v === 'amistoso' ? 'Solo te cruzas con quien haya elegido estas mismas opciones.' : v === 'ia' ? 'Contra la máquina no hay límite por turno: solo cuenta tu tiempo.' : 'Si se acaba el turno, el juego elige por ti. Si gastas todo tu tiempo, pierdes la partida.'
@@ -2508,7 +2652,7 @@ const VistaArena = (() => {
     }
     const res = $('.ar-resumen')
     if (res) {
-      const dato = [T([nombreModo(v)]) + (v === 'ia' ? ` (${T([nivel[1]])})` : ''), T([nombreLiga(s.liga)]), eq || T`Sin equipo`, ...(seis ? [T`Con los seis`] : []), ...(bo === 3 ? [T`Al mejor de 3`] : [])]
+      const dato = [T([nombreModo(v)]) + (v === 'ia' ? ` (${T([nivel[1]])})` : ''), T([nombreLiga(s.liga)]), eq || T`Sin equipo`, $('[name="hoja"]')?.value === 'CTS' ? T`Lista cerrada` : T`Lista abierta`, ...(seis ? [T`Con los seis`] : []), ...(bo === 3 ? [T`Al mejor de 3`] : [])]
       res.innerHTML = dato.map((x, i) => `<${i ? 'span' : 'b'} data-nt>${e(x)}</${i ? 'span' : 'b'}>`).join('<i aria-hidden="true">·</i>')
     }
     $('.ar-buscar')?.setAttribute('aria-disabled', !eq)
@@ -2545,6 +2689,7 @@ const VistaArena = (() => {
     const falta = $$('[data-luego]', d)
     for (const x of falta) x.outerHTML = luego[x.dataset.luego]()
     if (falta.length) traducir(d)
+    if (id === 'ar-cajon-sets') filtraSets()
     abierto = { id, html: id === 'ar-que' ? d.innerHTML : null }
     d.addEventListener('close', () => d.isConnected && abierto?.id === id && (abierto = null), { once: true })
     if (esIphone && !d._quieta) d._quieta = d.addEventListener('close', () => { const y = scrollY; requestAnimationFrame(() => scrollY < y && scrollTo(0, y)) }) || true
@@ -2596,6 +2741,12 @@ const VistaArena = (() => {
       const pop = ev.target.closest('.ar-celda.ver')
       if (!pop) $$('.ar-celda.ver').forEach((x) => x.classList.remove('ver'))
       const b = ev.target.closest('[data-ar]')
+      // Un toque en el campo: sobre un Pokémon abre su ventana; fuera, la cierra. Al elegir objetivo mandan sus botones.
+      const campo = !b && ev.target.closest('.ar-escena')
+      if (campo && !campo.classList.contains('ar-vuela') && !$('.ar-objs')) {
+        const p = tocado(campo, ev)
+        return p ? abrirIns(+p.dataset.lado, +p.dataset.puesto) : cerrarIns()
+      }
       if (!b || b.disabled) return
       const { ar, v, l, i } = b.dataset
       // Solo se cambia la vista o el escenario desde la configuración previa.
@@ -2622,6 +2773,9 @@ const VistaArena = (() => {
         // El tiempo de cada uno crece con el equipo, si no lo has cambiado tú.
         if (x && +x.value === antes) x.value = PROPIO[v ? 6 : 4]
         sincronizarJugar()
+      } else if (ar === 'hoja') {
+        ultimo.hoja = v
+        sincronizarJugar()
       } else if (ar === 'nivel') {
         $('[name="dificultad"]').value = ultimo.dificultad = v
         sincronizarJugar()
@@ -2647,6 +2801,8 @@ const VistaArena = (() => {
       else if (ar === 'saltar') saltar()
       else if (ar === 'cajon') abrirCajon(v)
       else if (ar === 'cerrar') b.closest('dialog')?.close()
+      else if (ar === 'mira') abrirIns(+l, +b.dataset.puesto)
+      else if (ar === 'mira-no') cerrarIns()
       else if (ar === 'ficha') {
         // Mientras se ve el turno, la ficha es la de antes de empezarlo: no adelanta lo que está por salir.
         const c = repro?.c.previa ? { ...repro.c.previa, jugadores: repro.c.jugadores } : vistaActual()
@@ -2716,10 +2872,12 @@ const VistaArena = (() => {
       if (ev.key !== 'Escape') return
       const abierto = $('.ar-vistas:not([hidden])')
         if (abierto) return cerrarVistas(), abierto.previousElementSibling.focus({ preventScroll: true })
+      if ($('.ar-ins') && !$('dialog[open]')) return cerrarIns()
       if (man.vista === 'objetivo' && $('.ar-objs')) $('[data-ar="atras"]')?.click()
     })
     raiz.addEventListener('input', (ev) => {
       if (ev.target.name === 'codigo') sincronizarJugar()
+      if (ev.target.matches('[data-ar-buscar-set]')) (buscaSet = ev.target.value), filtraSets()
       if (!ev.target.matches('[data-ar-buscar-av]')) return
       const limpio = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
       const q = limpio(ev.target.value.trim())
@@ -2736,7 +2894,6 @@ const VistaArena = (() => {
         pref.velRep = +t.value
         guardarPref()
       }
-      if (t.name === 'hoja') (ultimo.hoja = t.value), sincronizarJugar()
     })
     // Quien sube a leer la crónica se queda donde está; al volver abajo, sigue sola.
     raiz.addEventListener(
@@ -2788,6 +2945,8 @@ const VistaArena = (() => {
           total = Number(z.dataset.total) || 60
         z.style.setProperty('--p', Math.max(0, Math.min(1, seg / total)))
         z.classList.toggle('urge', seg <= 10)
+        // Con el tiempo justo y órdenes por dar, la ventana se quita sola: nunca hace perder el turno.
+        if (seg <= 10 && seg > 0 && mira && !repro && ultimaVista?.yo >= 0 && !ultimaVista.confirmado && ['turno', 'relevo'].includes(ultimaVista.fase)) cerrarIns()
         // Si se acaba el tiempo para decidir, el turno se resume para poder dar la orden.
         if (repro && ultimaVista.yo >= 0 && !ultimaVista.confirmado && ['seleccion', 'turno', 'relevo'].includes(ultimaVista.fase) && seg <= Math.min(15, total / 3)) saltar()
       }
@@ -3063,6 +3222,8 @@ const VistaArena = (() => {
       repintar()
     }
     repro = null
+    // Toca decidir: si la ventana está sobre los mandos (todo menos el 3D a pantalla completa), se aparta.
+    if (ultimaVista?.yo >= 0 && !document.documentElement.classList.contains('ar-grande')) cerrarIns()
     repintar()
   }
   // Las imágenes de quien entra o cambia de forma se piden antes, para que no salga un hueco.

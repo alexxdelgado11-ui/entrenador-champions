@@ -1504,3 +1504,305 @@ html.ar-revo #arena .ar-pantalla {
     --fila: 42px;
   }
 }
+
+/* ---------- Inspección: la ventana que sale al tocar un Pokémon en el campo ----------
+   Con el campo y los mandos separados ocupa el sitio de los mandos, así que el campo se ve entero. A pantalla completa va a un lado, sin velo detrás: cuál, lo decide apartaIns() (combates-ui.js). */
+#arena .ar-tablero {
+  position: relative;
+}
+#arena .ar-ins {
+  position: absolute;
+  z-index: 7;
+  grid-area: 2 / 1 / 3 / 2;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+  overflow: hidden;
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.3;
+  background: rgb(var(--ui-n));
+  animation: ar-ins 0.16s ease-out;
+}
+@keyframes ar-ins {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+#arena .ar-ins-cab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px 4px 12px;
+  border-bottom: 1px solid #ffffff24;
+}
+#arena .ar-ins-cab .ar-mini {
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+#arena .ar-ins-cab > div {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  min-width: 0;
+}
+#arena .ar-ins-cab b {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 17px;
+  line-height: 1.15;
+}
+#arena .ar-ins-cab .ar-ti {
+  width: 18px;
+  height: 18px;
+}
+#arena .ar-ins-b {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  color: #fff;
+  background: #ffffff1f;
+}
+#arena .ar-ins-b svg {
+  width: 22px;
+  height: 22px;
+}
+#arena .ar-ins-z {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 8px 14px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 8px 12px 12px;
+}
+#arena .ar-ins section {
+  display: grid;
+  align-content: start;
+  gap: 7px;
+  min-width: 0;
+}
+#arena .ar-ins :is(p, h4, h5, ul, dl, dd) {
+  margin: 0;
+  padding: 0;
+}
+#arena .ar-ins p {
+  font-size: 13px;
+  color: #cfc8ea;
+}
+#arena .ar-ins p.ar-ins-n {
+  font-size: 12px;
+}
+#arena .ar-ins-v {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#arena .ar-ins-v .ar-vida-m {
+  flex: 1;
+  height: 9px;
+}
+#arena .ar-ins-v b {
+  font-variant-numeric: tabular-nums;
+}
+#arena .ar-ins-m {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+#arena .ar-ins-s {
+  padding: 2px 8px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  background: #ffffff24;
+}
+#arena .ar-ins-s.sube {
+  background: #1d6b47;
+}
+#arena .ar-ins-s.baja {
+  background: #8d2742;
+}
+#arena .ar-ins small {
+  font-size: 12px;
+  font-weight: 400;
+  color: #ddd6f5;
+}
+#arena .ar-ins dl {
+  display: grid;
+  gap: 1px;
+}
+#arena .ar-ins dt,
+#arena .ar-ins :is(h4, h5) {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #b9b0de;
+}
+#arena .ar-ins dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 6px;
+}
+#arena .ar-ins dd + dt {
+  margin-top: 4px;
+}
+#arena .ar-ins-p {
+  display: flex;
+  flex-basis: 100%;
+  align-items: baseline;
+  gap: 6px;
+}
+#arena .ar-ins em {
+  color: #b9b0de;
+}
+#arena .ar-ins ul {
+  display: grid;
+  gap: 4px;
+  list-style: none;
+}
+#arena .ar-ins li {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  align-items: center;
+  gap: 0 7px;
+  padding: 3px 7px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--t) 34%, #ffffff12);
+}
+#arena .ar-ins li .ar-ti {
+  grid-row: 1 / 3;
+  width: 20px;
+  height: 20px;
+}
+#arena .ar-ins li b {
+  font-size: 13px;
+  line-height: 1.2;
+}
+/* 3D a pantalla completa: una columna a un lado, entre la barra y los mandos. */
+html.ar-grande #arena .ar-ins {
+  inset: 66px 22px auto auto;
+  width: min(25vw, 340px);
+  max-height: calc(100% - 250px);
+  font-size: 15px;
+  border-radius: 16px;
+  background: rgb(var(--ui-n) / 0.97);
+  box-shadow: 0 12px 34px #0007;
+}
+html.ar-grande #arena .ar-ins[data-sitio='izq'] {
+  inset: 66px auto auto 22px;
+}
+html.ar-grande #arena .ar-ins-z {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* Móvil tumbado: ancha y baja en el centro, entre las placas, o estrecha a un lado. */
+html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-ins {
+  inset: 29px auto auto 50%;
+  translate: -50% 0;
+  width: min(430px, calc(100vw - 2 * min(22vw, 186px) - var(--izq) - var(--der) - 12px));
+  max-height: calc(100% - 92px);
+  font-size: 13px;
+}
+html.ar-sin-barra.ar-tumbado.ar-tumbado.ar-grande #arena .ar-ins.ar-ins {
+  top: 51px;
+  max-height: calc(100% - 114px);
+}
+html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-ins-cab {
+  padding: 1px 2px 1px 8px;
+  gap: 4px;
+}
+html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-ins-cab .ar-mini {
+  width: 30px;
+  height: 30px;
+}
+html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-ins-cab b {
+  font-size: 15px;
+}
+html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-ins-b {
+  height: 38px;
+}
+html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-ins-z {
+  gap: 5px;
+  padding: 5px 10px 7px;
+}
+html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-ins section {
+  gap: 4px;
+}
+html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-ins dl {
+  grid-template: auto auto / repeat(2, minmax(0, 1fr));
+  grid-auto-flow: column;
+  gap: 0 12px;
+}
+html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-ins dd {
+  align-content: start;
+}
+html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-ins dd + dt {
+  margin: 0;
+}
+html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-ins .ar-ins-c {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 6px;
+}
+html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-ins .ar-ins-c ul {
+  display: contents;
+}
+html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-ins li {
+  grid-template-columns: 15px auto auto;
+  gap: 0 5px;
+  padding: 1px 6px;
+}
+html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-ins li .ar-ti {
+  grid-row: 1;
+  width: 15px;
+  height: 15px;
+}
+html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-ins p.ar-ins-n {
+  flex-basis: 100%;
+}
+html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-ins:is([data-sitio='izq'], [data-sitio='der']) {
+  inset: 29px auto auto var(--izq);
+  translate: none;
+  width: min(27vw, 232px);
+}
+html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-ins[data-sitio='der'] {
+  inset: 29px var(--der) auto auto;
+}
+html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-ins:not([data-sitio='cen']) .ar-ins-b {
+  width: 36px;
+}
+html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-ins:not([data-sitio='cen']) dl {
+  display: block;
+}
+/* Campo a la izquierda y mandos a la derecha (2D en ordenador y en móvil tumbado) */
+@media (min-width: 980px), (max-height: 520px) and (orientation: landscape) {
+  html:not(.ar-grande) #arena .ar-ins {
+    grid-area: 1 / 2 / 2 / 3;
+  }
+}
+@media (min-width: 980px) and (min-height: 521px) {
+  html:not(.ar-grande) #arena .ar-ins-z {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 14px 16px;
+  }
+}
+@media (hover: hover) {
+  #arena .ar-ins-b:hover {
+    background: #ffffff38;
+  }
+}

@@ -69,6 +69,8 @@ Reglas:
 - **Bordes**: `antialias` siempre, `alphaToCoverage` en todo lo recortado y, en Gran Coliseo, una pasada final que alisa (`alisa` en pc-luz.js). Subir las muestras a 4 en calidad media tira la fluidez del PC.
 - **Vallas y pantalla gigante**: anuncian `WEB` (pc.js).
 - **Movimientos de estado**: cada familia tiene su dibujo en `apoyo()` de firmas.js (corazones, notas, Z, ojos, telaraña, luces que se cruzan…). Confuso, enamorado, dormido y con Drenadoras se ve mientras dura (`MAREA` y `CHISPA` en puente.js).
+- **Inspección** (`pintaIns` en combates-ui.js, estilos al final de combates-mandos.css): al tocar un Pokémon o su placa sale una ventana con su vida, estado, cambios, habilidad, objeto y el campo. No es un diálogo: el turno sigue. En vertical y en 2D va sobre los mandos y se quita sola cuando toca decidir; en 3D a pantalla completa, en el lado que menos Pokémon tape (`apartaIns`). Lo que el rival no ha enseñado lleva «≈» y sale del uso en torneos. Prueba: `node combates/navegador-inspeccion.mjs vista tamaño [idioma]`.
+- **Nitidez en móvil** (`afina` en puente.js): si va fluido, dibuja con medio punto más de detalle; si empeora, vuelve atrás antes de bajar la calidad.
 - **Sin daño estimado**: en Combates no se enseña cuánto quitaría un ataque (lo quitó Alex: eso es solo del panel de OBS). Los botones dicen si es muy eficaz, poco eficaz o no le afecta.
 - Mega-Gyarados: malla de Z-A con los huesos recolocados y bigotes propios; no sale de `modelos.mjs`, así que no rehacerlo con él. Gyarados lleva la espina entera puesta a mano en posturas.js.
 - Morpeko: el modelo de la fuente era el voraz (`Morpeko-Hangry`); el normal se repintó y se le puso cara nueva.

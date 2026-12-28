@@ -359,7 +359,7 @@ export class Mundo {
     mat.customProgramCacheKey = () => 'linea'; return mat
   }
   linea(v) { const { T } = this; return v.map ? this.trazo(new T.MeshBasicMaterial({ map: v.map, color: v.color, side: T.BackSide, alphaTest: v.alphaTest, alphaToCoverage: v.alphaTest > 0 })) : this.trazo(new T.MeshBasicMaterial({ color: v.color.clone().multiplyScalar(0.2), side: T.BackSide })) }
-  mide(w, h) { this.w = w; this.h = h; this.pinta.setPixelRatio(Math.min(devicePixelRatio || 1, this.q.px, Math.max(1, Math.sqrt((this.topePx || 1e9) / (w * h))))); this.pinta.setSize(w, h, false); this.camara.aspect = w / h; this.encuadra?.(w, h); if (this.sube) this.camara.setViewOffset(w, h, 0, h * this.sube, w, h); this.camara.updateProjectionMatrix(); this.alMedir?.(w, h) }
+  mide(w, h) { this.w = w; this.h = h; const mas = 1 + (this.extra || 0) / this.q.px /* más nitidez en el móvil que puede: ver afina() en puente.js */; this.pinta.setPixelRatio(Math.min(devicePixelRatio || 1, mas * Math.min(this.q.px, Math.max(1, Math.sqrt((this.topePx || 1e9) / (w * h)))))); this.pinta.setSize(w, h, false); this.camara.aspect = w / h; this.encuadra?.(w, h); if (this.sube) this.camara.setViewOffset(w, h, 0, h * this.sube, w, h); this.camara.updateProjectionMatrix(); this.alMedir?.(w, h) }
   actor(pos) { return this.actores[pos] }
 
   // ---- Un cuadro ----

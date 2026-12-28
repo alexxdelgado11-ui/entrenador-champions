@@ -1290,7 +1290,7 @@ const duplicaEq=t=>{const {id,reg,name,ts,rev,mons,codigo,soloCaja,borrador,...r
 const usaEq=t=>{if(U.usoEq===t.id)return;U.usoEq=t.id;ls.s('usoEq',{...ls.g('usoEq',{}),[t.id]:Date.now()})};
 // Combates pesa y no lo usa todo el mundo: sus programas y su diseño se bajan la primera vez que se entra, no en el resto de la página.
 // Si cambias uno de estos archivos, sube su número aquí y el de app.js en index.html.
-const PARTES_CB=['combates.css?v=avatares6','combates-mandos.css?v=5','combates-menu.css?v=5','combates-elige.css?v=3','combates-medidas.js?v=2','combates-campo.js?v=7','combates-anim.js?v=2','combates-efectos.js?v=2','combates-bola.js?v=1','combates-narra.js?v=5','combates-ui.js?v=horizontal1','combates.js?v=coliseo4'];
+const PARTES_CB=['combates.css?v=avatares6','combates-mandos.css?v=6','combates-menu.css?v=6','combates-elige.css?v=4','combates-medidas.js?v=2','combates-campo.js?v=7','combates-anim.js?v=2','combates-efectos.js?v=2','combates-bola.js?v=1','combates-narra.js?v=5','combates-ui.js?v=inspeccion2','combates.js?v=coliseo4'];
 const hechasCb=new Set();let cargaCb=null;const hayCb=()=>typeof Combates!=='undefined';
 const cargaCombates=()=>cargaCb||=Promise.all(PARTES_CB.filter(f=>!hechasCb.has(f)).map(f=>new Promise((ok,mal)=>{
  const css=/\.css\?/.test(f),x=document.createElement(css?'link':'script');
@@ -3127,6 +3127,19 @@ const editorCombates={
  },
  cierra:()=>cierraEd(),
  icono:imO,
+ // Lo que más lleva una especie en torneos: {i: [[objeto, %]], a: [[habilidad, %]]}, o null si no hay datos.
+ suele:s=>S[s]?.u?Promise.resolve(S[s].u):pideUso().then(d=>d?.p?.[s]||null),
+ // Los sets de Mi caja y de Equipos, sin repetir, con los nombres ya en el idioma puesto. Lo que nadie eligió va vacío.
+ sets(){
+  const vistos=new Set,L=[];
+  for(const [x,de] of [...Caja.sets().map(x=>[x,'']),...teams.flatMap(t=>(t.mons||[]).map(x=>[x,t.name]))]){
+   if(!Caja.esSet(x)||!P[x.s])continue;
+   const y=limpio(x),q=y.sc||'',k=Caja.firma(y),m=y.m.filter(v=>D.moves[v]);
+   if(vistos.has(k)||!m.length)continue;vistos.add(k);
+   L.push({s:y.s,e:nomx(y),t:ORI?.T[P[y.s].t[0]]||TY[P[y.s].t[0]][0],o:y.i?obj(y.i):'',a:q.includes('a')?'':hab(y.a),n:q.includes('n')?'':NT[y.n][0],p:y.p,m:m.map(v=>({n:mov(v),t:ORI?.T[D.moves[v].t]||TY[D.moves[v].t]?.[0]})),de})
+  }
+  return L
+ },
  editando:()=>!!U.vuelta
 };
 const V={combates:()=>CERRADOS?combatesCerrados():abreCombates(),ranked:()=>verRanked(document.getElementById('ranked'),esc,n=>{const m=P[busca(n==='Sinistcha-Masterpiece'?'Sinistcha':n)];return m?ficha(m,36,!!m.of):''},fichaRanked),practica:()=>entrenar({M,D,esc,forma,ficha,stat,velo,lado,golpe,elegido4,mov,ha,nk,mejores}),ruta:()=>rutaVGC(M.reg,ls),ia:ia7,aprende:aprende7,comparar,directos,panel:panel8,inicio,combate,equipo,copiar,torneos,dano,tablas,mas},ZO={combates:'#arena',ranked:'#ranked',practica:'#practica',ruta:'#ruta',ia:'#consulta7',aprende:'#aprende7',comparar:'#comparar5',directos:'#directos',panel:'#panelauto',inicio:'#in',combate:'#cb',equipo:'#eq',copiar:'#co',torneos:'#to',dano:'#da',tablas:'#ta',mas:'#ma'};

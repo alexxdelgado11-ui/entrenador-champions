@@ -44,7 +44,7 @@ export async function crear(op) {
   const volados = new Set()
   const retrato = () => { try { const c = document.createElement('canvas'); c.width = lienzo.width; c.height = lienzo.height; c.getContext('2d').drawImage(lienzo, 0, 0); c.className = 'c3 c3-ya c3-antes'; c.setAttribute('aria-hidden', 'true'); return c } catch {} }
   function monta(e, cual = estilo, clave, foto) {
-    desmonta(); estilo = cual; calidad = op.calidad || guarda.leer(estilo) || (PC ? 'alta' : 'media'); esc = e; reloj = new Reloj()
+    desmonta(); if (cual !== estilo) fino = null; estilo = cual; calidad = op.calidad || guarda.leer(estilo) || (PC ? 'alta' : 'media'); esc = e; reloj = new Reloj()
     lienzo = document.createElement('canvas'); lienzo.className = 'c3'; lienzo.setAttribute('aria-hidden', 'true'); e.querySelector('.ar-estadio').after(lienzo); if (foto) lienzo.after(foto)
     const E = ESTILOS[estilo]; m = campos[estilo].crear({ T, lienzo, reloj, calidad, fichas, modelo, persona, imagen, escenario: op.sitio?.(estilo) || e.dataset.sitio3 || lugar(E, campos[estilo], e.dataset.escenario), quieto: quieto(), ancho: comoPC() }); anchoDe = comoPC(); m.calma = enCalma(); m.suena = op.suena; m.sube = hueco(); m.zona = zona() // las barras de vida tapan la parte de abajo
     lienzo.addEventListener('webglcontextlost', (ev) => { ev.preventDefault(); if (ev.target === lienzo) apaga('El 3D se ha parado: sigues en 2D.') })
@@ -91,11 +91,24 @@ export async function crear(op) {
     if (calma-- > 0 || dt > 1000 || op.calidad) return
     medidas.push(dt); if (medidas.length < 45) return
     const x = medidas.sort((a, b) => a - b)[22]; medidas = []
+    if (!PC && afina(x)) return
     if (calidad === 'baja' ? x > 62 : x > 27) {
       if (calidad === 'baja' && estilo === 'revolution' && op.aligera) return op.aligera() // no puede con el estadio: se pasa al campo, que pide mucho menos
       if (calidad === 'baja') return apaga('Tu aparato va justo con el 3D: sigues en 2D.')
       calidad = calidad === 'alta' ? 'media' : 'baja'; guarda.poner(estilo, calidad); const e = esc, u = ultimo; monta(e, estilo, undefined, retrato()); if (u) estado(e, u[0], u[1], u[2], false, u[3])
     }
+  }
+
+  // Más nitidez en el móvil que puede: con el combate fluido se prueba a dibujar con medio punto más de detalle. Si va peor, se quita y no se vuelve a probar con ese campo.
+  // fino: null sin probar · { antes: ms de antes, malas } mientras está puesto · false descartado.
+  let fino = null
+  const detalle = (v) => { m.extra = v; m.w = 0 /* se vuelve a medir */; medidas = []; calma = 20 }
+  function afina(x) {
+    if (fino === false) return false
+    if (!fino) { if (x > 20 || (devicePixelRatio || 1) <= m.q.px) return false; fino = { antes: x }; detalle(0.5); return true }
+    if (!m.extra) { detalle(0.5); return true } // campo recién montado (al girar): se le vuelve a poner
+    if (x <= Math.max(20, fino.antes * 1.12)) return false
+    fino = false; detalle(0); return true
   }
 
   const sitio = (p) => esc?.querySelector(`.ar-puesto[data-pos="${p}"]`)

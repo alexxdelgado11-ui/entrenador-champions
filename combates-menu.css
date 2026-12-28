@@ -743,3 +743,42 @@
 #arena .ar-cuadro3 > [hidden] {
   display: none;
 }
+/* Cuántos juegan y lista del rival: en una columna van justo antes de Jugar; en ordenador, a la derecha, debajo de él. */
+#arena .ar-normas {
+  display: grid;
+  gap: 14px;
+}
+#arena .ar-normas .ar-cuantos {
+  margin: 0;
+}
+#arena .ar-normas .ar-bo small {
+  line-height: 1.2;
+}
+@media (min-width: 980px) {
+  #arena .ar-lateral {
+    display: grid;
+  }
+  #arena .ar-jugar {
+    order: -1;
+  }
+  #arena .ar-normas {
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: var(--soft);
+  }
+  #arena .ar-normas .ar-bo button {
+    display: grid;
+    align-content: center;
+    padding: 7px 6px;
+  }
+}
+/* ----- El color de la sección: morado suave, más claro arriba ----- */
+:root:root body[data-tab='combates'] {
+  --page: light-dark(#ece4ff, #21153f);
+  --bg: light-dark(#faf7ff, #1b1136);
+  --surface: #33235d;
+  --soft: light-dark(#fff, #33235d);
+  --line: light-dark(#cdbcf5, #574187);
+  background: linear-gradient(light-dark(#d9caff, #45308a), var(--page) 620px) no-repeat var(--page);
+}
