@@ -1,43 +1,25 @@
 {
-  "fecha": "2026-12-27",
+  "fecha": "2026-12-28",
   "publicaciones": [
     {
-      "hora": "19:08",
+      "hora": "10:43",
       "autor": "",
-      "resumen": "Nuevas copas de dobles, los podios de Outlanders y Ao Làng y el equipo de tres Regis con código de réplica. Actualizada la exhibición SAVOGE y el cierre del Desafío Global III.",
+      "resumen": "Los más usados de hoy con muestra del 28 dic: Rillaboom 54,0 % y Sneasler 53,5 %. Equipos nuevos de los torneos del 27 y resultados de distant, Yugax y tobías fioranelli. Torneos de España de enero revisados, sin cambios nuevos.",
+      "resumen_i18n": {
+        "es": "Los más usados de hoy con muestra del 28 dic: Rillaboom 54,0 % y Sneasler 53,5 %. Equipos nuevos de los torneos del 27 y resultados de distant, Yugax y tobías fioranelli. Torneos de España de enero revisados, sin cambios nuevos.",
+        "en": "Today's most used with a 28 Dec sample: Rillaboom 54.0% and Sneasler 53.5%. New teams from the 27 Dec tournaments and results for distant, Yugax and tobías fioranelli. January events in Spain checked, no new changes.",
+        "ja": "12月28日のサンプルによる使用率：ゴリランダー54.0％、オオニューラ53.5％。12月27日の大会の新しいチームと、distant、Yugax、tobías fioranelliの結果を追加。スペインの1月の大会を確認、新しい変更はありません。",
+        "fr": "Les plus utilisés du jour, échantillon du 28 déc. : Gorythmic 54,0 % et Farfurex 53,5 %. Nouvelles équipes des tournois du 27 et résultats de distant, Yugax et tobías fioranelli. Tournois de janvier en Espagne vérifiés, aucun nouveau changement.",
+        "de": "Die meistgenutzten Pokémon heute, Stichprobe vom 28. Dez.: Rillaboom 54,0 % und Sneasler 53,5 %. Neue Teams aus den Turnieren vom 27. und Ergebnisse von distant, Yugax und tobías fioranelli. Januar-Turniere in Spanien geprüft, keine neuen Änderungen.",
+        "it": "I più usati di oggi, campione del 28 dic: Rillaboom 54,0% e Sneasler 53,5%. Nuove squadre dai tornei del 27 e risultati di distant, Yugax e tobías fioranelli. Tornei di gennaio in Spagna controllati, nessuna novità.",
+        "pt": "Os mais usados de hoje, amostra de 28 dez: Rillaboom 54,0% e Sneasler 53,5%. Equipes novas dos torneios de 27 e resultados de distant, Yugax e tobías fioranelli. Torneios de janeiro na Espanha revistos, sem novidades.",
+        "ko": "오늘 가장 많이 쓰인 포켓몬, 12월 28일 표본: 고릴타 54.0%, 포푸니크 53.5%. 12월 27일 대회 새 팀과 distant, Yugax, tobías fioranelli 결과 추가. 스페인 1월 대회 확인, 새 변경 없음.",
+        "zh": "今日最常用，12月28日样本：轰擂金刚猩 54.0%，大狃拉 53.5%。新增12月27日赛事队伍及 distant、Yugax 和 tobías fioranelli 的赛果。西班牙一月赛事已核查，无新变化。"
+      },
       "cambios": {
-        "torneos": 9,
-        "agenda": 5,
-        "resultados": 3,
-        "videos": 17,
-        "canales": 16,
+        "equipos": 19,
         "noticias": 1,
-        "equipos": 7,
-        "ids": 1
-      }
-    },
-    {
-      "hora": "13:53",
-      "autor": "",
-      "resumen": "Los más usados de hoy: Rillaboom 54,5 % y Sneasler 53,0 %. 20 equipos nuevos y 11 completados, 5 torneos de España en enero y la final ESM de Madrid con LenVGC campeón.",
-      "cambios": {
-        "equipos": 20,
-        "hojas": 11,
-        "torneos": 5,
         "uso": 1
-      }
-    },
-    {
-      "hora": "09:51",
-      "autor": "",
-      "resumen": "Ya puedes copiar los equipos de SBBerni y consultar los resultados de Limitless.",
-      "cambios": {
-        "equipos": 132,
-        "ids": 15,
-        "videos": 41,
-        "canales": 19,
-        "torneos": 22,
-        "resultados": 21
       }
     }
   ]
