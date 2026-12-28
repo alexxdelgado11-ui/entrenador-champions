@@ -5872,5 +5872,13 @@
  "Equipo nuevo": "새 팀",
  "Editar equipo": "팀 편집",
  "y {} más": "외 {}개",
- "Listo para jugar": "플레이 준비 완료"
+ "Listo para jugar": "플레이 준비 완료",
+ "Pausar": "일시정지",
+ "Reanudar": "다시 재생",
+ "Crea una carta o abre tu álbum.": "카드를 만들거나 앨범을 열어 보세요.",
+ "Ver cartas": "카드 보기",
+ "Elige seis Pokémon o empieza con el ID de un equipo.": "포켓몬 여섯 마리를 고르거나 팀 ID로 시작하세요.",
+ "Daño del día": "오늘의 대미지",
+ "Ver el cálculo": "계산 보기",
+ "Actualización diaria": "오늘의 업데이트"
 }

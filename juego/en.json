@@ -5872,5 +5872,13 @@
  "Equipo nuevo": "New team",
  "Editar equipo": "Edit team",
  "y {} más": "and {} more",
- "Listo para jugar": "Ready to play"
+ "Listo para jugar": "Ready to play",
+ "Pausar": "Pause",
+ "Reanudar": "Resume",
+ "Crea una carta o abre tu álbum.": "Create a card or open your album.",
+ "Ver cartas": "View cards",
+ "Elige seis Pokémon o empieza con el ID de un equipo.": "Choose six Pokémon or start with a team ID.",
+ "Daño del día": "Damage of the day",
+ "Ver el cálculo": "See the calculation",
+ "Actualización diaria": "Daily update"
 }

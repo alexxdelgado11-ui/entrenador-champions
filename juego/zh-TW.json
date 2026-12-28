@@ -5872,5 +5872,13 @@
  "Equipo nuevo": "新隊伍",
  "Editar equipo": "編輯隊伍",
  "y {} más": "還有 {} 項",
- "Listo para jugar": "可以上場"
+ "Listo para jugar": "可以上場",
+ "Pausar": "暫停",
+ "Reanudar": "繼續",
+ "Crea una carta o abre tu álbum.": "製作卡片或打開你的相簿。",
+ "Ver cartas": "查看卡片",
+ "Elige seis Pokémon o empieza con el ID de un equipo.": "選擇六隻寶可夢，或用隊伍 ID 開始。",
+ "Daño del día": "今日傷害",
+ "Ver el cálculo": "查看計算",
+ "Actualización diaria": "每日更新"
 }

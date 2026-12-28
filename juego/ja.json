@@ -5872,5 +5872,13 @@
  "Equipo nuevo": "新しいチーム",
  "Editar equipo": "チームを編集",
  "y {} más": "ほか{}件",
- "Listo para jugar": "準備OK"
+ "Listo para jugar": "準備OK",
+ "Pausar": "一時停止",
+ "Reanudar": "再開",
+ "Crea una carta o abre tu álbum.": "カードを作るか、アルバムを開こう。",
+ "Ver cartas": "カードを見る",
+ "Elige seis Pokémon o empieza con el ID de un equipo.": "ポケモンを6匹選ぶか、チームIDから始めよう。",
+ "Daño del día": "今日のダメージ",
+ "Ver el cálculo": "計算を見る",
+ "Actualización diaria": "毎日の更新"
 }
