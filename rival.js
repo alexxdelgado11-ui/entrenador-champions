@@ -80,7 +80,7 @@ const Rival=(()=>{
   K=K_;const {U,esc,V_,fx,nomx,LEN,$$,toast}=K,$=s=>K.$(s,z),key=K.clave('rival');
   const E=U.rival??=(()=>{const g=K.ls.g(key,null)||{};return {riv:(Array.isArray(g.riv)?g.riv:[]).filter(r=>r&&Object.hasOwn(K.P,r.s)).slice(0,6),plan:PLANES[g.plan]?g.plan:'eq',ind:!!g.ind,vel:{},sel:null,duda:[]}})();
   // Al cambiar algo, el enlace con el que se entró deja de valer: si no, al recargar volverían los de antes
-  const guarda=()=>{if(/^#rival\?/.test(location.hash))history.replaceState(history.state,'','#rival');K.ls.s(key,{riv:E.riv,plan:E.plan,ind:E.ind})},lista=L=>V_(esc(LEN(L)));
+  const guarda=()=>{if(/^#rival\?/.test(location.hash))history.replaceState(history.state,'',location.pathname+location.search+'#rival');K.ls.s(key,{riv:E.riv,plan:E.plan,ind:E.ind})},lista=L=>V_(esc(LEN(L)));
   if(!t.mons.length){z.innerHTML='<div class="box vacio"><p>Añade algún Pokémon para saber a quién sacar.</p></div>';return}
   z.innerHTML='<div class="box" id="ri-riv"></div><div id="ri-res" class="zonaE"></div>';
   const re=()=>{E.sel=null;guarda();pintaRiv();calcula()};

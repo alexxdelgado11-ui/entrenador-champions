@@ -9,6 +9,7 @@
   } catch {}
   if (!idiomas.includes(idioma)) idioma = 'en'
   if (idioma === 'es') return
+  for (const enlace of document.querySelectorAll('a[href="./"],a[href="/"]')) enlace.href = '/' + idioma.toLowerCase() + '/'
   const url = new URL('juego/' + idioma + '.json', document.currentScript.src)
   const dic = await fetch(url).then(r => r.json()).catch(() => null)
   if (!dic) return

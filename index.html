@@ -1,10 +1,9 @@
 <!DOCTYPE html>
-<html lang="es" data-modo="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script>/* El tamaño de la página en el móvil se decide solo aquí. De pie se aleja un poco (Z) para que quepa más. Tumbado se ve como un ordenador en pequeño (ZH, horizontal.css). --r deshace ese tamaño para lo que tiene que medir siempre lo mismo en la pantalla: letras y botones.
-   El combate en marcha y las vistas de directo ya tienen su propio diseño tumbado: ahí la pantalla mide lo que mide. */
+<html lang="es" data-modo="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script>
 (()=>{const m=document.querySelector('meta[name=viewport]'),h=document.documentElement,Z=.86,ZH=.76,iPhone=/iP(hone|od)/.test(navigator.userAgent),propio=/(^|\s)(ar-jugando|solo-obs|solo-mando|en-vivo|solo-panel|presentacion)(\s|$)/;
 const tumbado=()=>{const o=screen.orientation?.type;return o?o.startsWith('landscape'):typeof window.orientation==='number'?Math.abs(window.orientation)===90:matchMedia('(orientation: landscape)').matches};
 const pon=()=>{const a=Math.min(screen.width,screen.height),l=Math.max(screen.width,screen.height),movil=a<=600,t=tumbado(),v=movil&&!t,hz=movil&&t&&!propio.test(h.className),w=v?Math.round(a/Z):hz?Math.max(1040,Math.round(l/ZH)):0,e=v?Z:l/w;
-/* En el iPhone, el tope evita que Safari acerque la página al escribir. Con los dedos se puede ampliar igual */
+
 const c=(w?'width='+w+(hz&&iPhone?',maximum-scale='+(e+.001).toFixed(3):''):'width=device-width,initial-scale=1')+',viewport-fit=cover';if(m.content!==c)m.content=c;
 h.toggleAttribute('data-movil',v);h.toggleAttribute('data-horizontal',hz);w?h.style.setProperty('--r',(1/e).toFixed(4)):h.style.removeProperty('--r')};
 pon();addEventListener('orientationchange',()=>setTimeout(pon,60));new MutationObserver(pon).observe(h,{attributeFilter:['class']})})()</script>
@@ -12,10 +11,20 @@ pon();addEventListener('orientationchange',()=>setTimeout(pon,60));new MutationO
 <title>Entrenador Champions: equipos, ID y calculadora de daño</title>
 <meta name="description" content="Crea equipos para Pokémon Champions, copia equipos con ID y analiza tus combates. Usa la calculadora de daño y consulta la tabla de tipos.">
 <link rel="canonical" href="https://entrenadorchampions.com/">
+<link rel="alternate" hreflang="es" href="https://entrenadorchampions.com/">
+<link rel="alternate" hreflang="en" href="https://entrenadorchampions.com/en/">
+<link rel="alternate" hreflang="ja" href="https://entrenadorchampions.com/ja/">
+<link rel="alternate" hreflang="pt-BR" href="https://entrenadorchampions.com/pt-br/">
+<link rel="alternate" hreflang="it" href="https://entrenadorchampions.com/it/">
+<link rel="alternate" hreflang="fr" href="https://entrenadorchampions.com/fr/">
+<link rel="alternate" hreflang="de" href="https://entrenadorchampions.com/de/">
+<link rel="alternate" hreflang="ko" href="https://entrenadorchampions.com/ko/">
+<link rel="alternate" hreflang="zh-TW" href="https://entrenadorchampions.com/zh-tw/">
+<link rel="alternate" hreflang="x-default" href="https://entrenadorchampions.com/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Entrenador Champions"><meta property="og:locale" content="es_ES"><meta property="og:title" content="Entrenador Champions: equipos, ID y calculadora de daño"><meta property="og:description" content="Crea equipos para Pokémon Champions, copia equipos con ID y analiza tus combates. Usa la calculadora de daño y consulta la tabla de tipos."><meta property="og:url" content="https://entrenadorchampions.com/"><meta property="og:image" content="https://entrenadorchampions.com/compartir.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Entrenador Champions: crea tu equipo, copia equipos con ID y calcula el daño">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Entrenador Champions: equipos, ID y calculadora de daño"><meta name="twitter:description" content="Crea equipos para Pokémon Champions, copia equipos con ID y analiza tus combates. Usa la calculadora de daño y consulta la tabla de tipos."><meta name="twitter:image" content="https://entrenadorchampions.com/compartir.png">
 <meta name="theme-color" content="#200a4d"><meta name="google-adsense-account" content="ca-pub-8589455938908280"><link rel="icon" href="icono.svg" type="image/svg+xml"><link rel="icon" href="icono-192.png" sizes="192x192"><link rel="apple-touch-icon" href="icono-180.png"><link rel="manifest" href="manifest.webmanifest">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Entrenador Champions","url":"https://entrenadorchampions.com/","inLanguage":["es","en","ja","pt-BR","it","fr","de","ko","zh-TW"],"applicationCategory":"GameApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"description":"Crea equipos para Pokémon Champions, copia equipos con ID y analiza tus combates. Usa la calculadora de daño y consulta la tabla de tipos."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Entrenador Champions","url":"https://entrenadorchampions.com/","inLanguage":"es","applicationCategory":"GameApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"description":"Crea equipos para Pokémon Champions, copia equipos con ID y analiza tus combates. Usa la calculadora de daño y consulta la tabla de tipos."}</script>
 <link rel="preload" href="fuentes/lexend.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fuentes/unbounded.woff2" as="font" type="font/woff2" crossorigin>
 <script>try{const m=JSON.parse(localStorage.getItem("ec-modo"));if(m==="dark"||m==="light")document.documentElement.dataset.modo=m}catch{}</script>
 <link rel="stylesheet" href="estilos.css?v=movil1"><link rel="stylesheet" href="pagina.css?v=flechas2"><link rel="stylesheet" href="iconos.css?v=3"><link rel="stylesheet" href="coach.css?v=6"><link rel="stylesheet" href="equipo.css?v=6"><link rel="stylesheet" href="lo-nuevo.css?v=movil1"><link rel="stylesheet" href="caja.css?v=3"><link rel="stylesheet" href="movil.css?v=4" media="(max-width:759px)">
@@ -71,7 +80,7 @@ pon();addEventListener('orientationchange',()=>setTimeout(pon,60));new MutationO
 <dialog id="dlg" aria-label="Ventana"><div id="dl"></div></dialog><dialog id="pick" aria-labelledby="pt"><div><div class="hd"><div class="row"><h3 class="x" id="pt"></h3><button id="pc">Cerrar</button></div><input id="pq" type="search" placeholder="Buscar" autocomplete="off" aria-label="Buscar"></div><div id="pl" style="display:grid;gap:6px"></div></div></dialog>
 <dialog id="menuM" aria-labelledby="menuM-t"><div><div class="row"><h3 class="x" id="menuM-t">Menú</h3><button id="menuM-x">Cerrar</button></div><div id="menuM-a"></div><div id="menuM-l"></div></div></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
-<!-- DATOS: lo que se cambia cada día está en la carpeta datos/ -->
+<!-- DATOS: -->
 <script src="datos/novedades.js"></script>
 <script src="comunidad-md.js"></script>
 <script src="datos/equipos.js"></script>
@@ -83,12 +92,12 @@ pon();addEventListener('orientationchange',()=>setTimeout(pon,60));new MutationO
 <script src="diaria-20261222.js"></script>
 <script src="seleccion-20261227.js"></script>
 <script src="tarde-20261227.js"></script>
-<!-- FUNCIONES: no hace falta tocarlas -->
+<!-- FUNCIONES -->
 <script src="juego/imagenes.js?v=20261217c"></script>
 <script src="juego/calc.js?v=2"></script>
 <script src="regulacion.js?v=b1"></script>
 <script src="lectura.js?v=11"></script>
-<script src="directos.js?v=15"></script>
+<script src="directos.js?v=16"></script>
 <script src="combates/jugada.js?v=5"></script>
 <script src="panel.js?v=obs2"></script>
 <script src="analisis.js?v=6"></script>
@@ -120,16 +129,12 @@ pon();addEventListener('orientationchange',()=>setTimeout(pon,60));new MutationO
 <script src="caja-fondos.js?v=1"></script>
 <script src="caja-vista.js?v=2"></script>
 <script src="ranked.js?v=7"></script>
-<!-- Combates se carga al entrar en Combates (cargaCombates, en app.js). Aquí solo queda lo que usan otras secciones -->
 <script src="combates-config.js?v=6"></script>
 <script>
-// Supabase puede volver de la confirmación con credenciales en el fragmento. Se leen aquí, nada más abrir, porque el resto de Combates se carga después.
-// El enlace de «He olvidado mi contraseña» vuelve igual, con type=recovery: se guarda y se quita de la dirección.
 if (location.search.includes('confirmado=1') && /^#(access_token=|error=|$)/.test(location.hash)) {
   const h = new URLSearchParams(location.hash.slice(1))
   if (h.get('type') === 'recovery' && h.get('access_token'))
     window.VUELTA_COMBATES = { token: h.get('access_token'), renovar: h.get('refresh_token'), vence: Date.now() + (Number(h.get('expires_in')) || 3600) * 1000 }
-  // El enlace vale una sola vez: que version.js no recargue la página a medias.
   if (window.VUELTA_COMBATES) document.documentElement.classList.add('en-clave')
   else if (h.has('error')) window.VUELTA_COMBATES = { caducado: true }
   history.replaceState(null, '', location.pathname + '#combates')

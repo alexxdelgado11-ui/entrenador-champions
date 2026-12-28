@@ -11,10 +11,20 @@ const ruta=t=>t.enlace?.replace(/\/$/,'')
 export const torneo=t=>t.enlace?.match(/\/tournament\/([a-f0-9]{24})/)?.[1]||[ruta(t),t.nombre,t.fecha,t.lugar].join('|')
 const video=t=>t.enlace?.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/)([\w-]{11})/)?.[1]||ruta(t)
 
+// El historial incluye una portada sin delimitadores. En esa revisión el bloque
+// empieza en novedades y acaba antes de las imágenes del juego.
+export function bloqueDatos(html){
+ const marcado=html.match(/<!-- DATOS:[\s\S]*?<!-- FUNCIONES/)
+ if(marcado)return marcado[0]
+ const anterior=html.match(/<script src="datos\/novedades\.js[\s\S]*?(?=<script src="juego\/imagenes\.js)/)
+ if(!anterior)throw Error('No se encuentra el bloque de datos en index.html')
+ return anterior[0]
+}
+
 // Leer los mismos archivos y en el mismo orden que la web. El reloj se fija para
 // que un plazo vencido entre dos lecturas no se cuente como un cambio editorial.
 function catalogo(rev,ahora){
- const html=leer(rev,'index.html').split('<!-- FUNCIONES')[0].split('<!-- DATOS:').at(-1)
+ const html=bloqueDatos(leer(rev,'index.html'))
  const ctx={Date:class extends Date{static now(){return ahora}}}
  ctx.window=ctx
  for(const [,f] of html.matchAll(/<script src="([\w./-]+\.js)(?:\?[^"]*)?"/g)){
@@ -76,7 +86,7 @@ export function resumen(rev='HEAD'){
    const jugados=r=>mapa(JSON.parse(leer(r,'torneos-jugados/indice.json')).torneos,t=>t.id)
    Object.assign(cambios,comparar({jugados:jugados(hash+'^')},{jugados:jugados(hash)}))
   }
-  const datos=leer(hash,'index.html').split('<!-- FUNCIONES')[0].split('<!-- DATOS:').at(-1)
+  const datos=bloqueDatos(leer(hash,'index.html'))
   if(archivos.some(f=>f==='index.html'||datos.includes('src="'+f+'"')||datos.includes('src="'+f+'?'))){
    Object.assign(cambios,comparar(catalogo(hash+'^',instante),catalogo(hash,instante)))
   }
