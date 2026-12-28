@@ -22,8 +22,8 @@ export const PLANTAS = {
   "Floette-Eternal": {mueve:{m1:[-0.04,-0.87,0.12]}},
   "Floette-Mega": {huesos:{pelvis:[0.45,0,0]}},
   "Forretress": {escala:{x5:1.07,x6:1.07}},
-  "Garchomp": {sin:["musloI","x5","x7","x10","musloD","x6","x8","x11"],huesos:{musloI:[0.5,0,0],x5:[-0.6,0,0],x7:[-0.58,0,0],x10:[-0.5,0,0],musloD:[0.02,0,0],x6:[-0.28,0,0],x8:[-0.3,0,0],x11:[0.38,0,0]}},
-  "Garchomp-Mega": {sin:["musloI","x4","x6","x9","musloD","x5","x7","x10"],huesos:{musloI:[-0.05,0,0],x4:[0.58,0,0],x6:[-0.4,0,0],x9:[-0.8,0,0],musloD:[0.05,0,0],x5:[-0.35,0,0],x7:[0.2,0,0],x10:[-0.75,0,0]}},
+  "Garchomp": {sin:["x2","x4","brazoI","antebrazoI","x9","m3","brazoD","antebrazoD","m4","musloI","x5","x7","x10","musloD","x6","x8","x11"],huesos:{musloI:[0.5,0,0],x5:[-0.6,0,0],x7:[-0.58,0,0],x10:[-0.5,0,0],musloD:[0.02,0,0],x6:[-0.28,0,0],x8:[-0.3,0,0],x11:[0.38,0,0],brazoI:[0,0,-0.6],brazoD:[-0.219,0.025,-0.482],antebrazoD:[-1.11,-0.084,2.628],m4:[-1.286,0.533,-2.541]}},
+  "Garchomp-Mega": {sin:["x2","x3","brazoI","antebrazoI","x8","brazoD","antebrazoD","musloI","x4","x6","x9","musloD","x5","x7","x10"],huesos:{musloI:[-0.05,0,0],x4:[0.58,0,0],x6:[-0.4,0,0],x9:[-0.8,0,0],musloD:[0.05,0,0],x5:[-0.35,0,0],x7:[0.2,0,0],x10:[-0.75,0,0],brazoD:[0.133,-0.215,-0.538],antebrazoD:[1.692,0.81,-2.787]}},
   "Glaceon": {sin:["musloI","x5","x8","x11","musloD","x3","x7","x10","brazoI","antebrazoI","x15","brazoD","antebrazoD","x14"],huesos:{musloI:[-0.82,0,0],x5:[0.32,0,0],x8:[0.8,0,0],x11:[-1.2,0,0],musloD:[-0.8,0,0],x3:[-0.33,0,0],x7:[0.13,0,0],x10:[-1.23,0,0],brazoI:[-1.18,0,0],antebrazoI:[1.23,0,0],x15:[1.6,0,0],brazoD:[-0.5,0,0],antebrazoD:[0.75,0,0],x14:[1.1,0,0]}},
   "Hawlucha": {huesos:{brazoI:[0,0,0.7],brazoD:[0,0,-0.7]}},
   "Hawlucha-Mega": {huesos:{brazoI:[0,0,0.7],brazoD:[0,0,-0.7]}},
@@ -56,7 +56,7 @@ export const PLANTAS = {
   "Hydreigon": {sin:["m1","m2","m3","m4","m5","m6","x2","x3","x4","x5","x6","x7","x8","x9","x10","x11","x12","x13"],huesos:{m1:[-0.5,0,0],m2:[-0.5,0,0],m3:[-0.4,0,0],m4:[-0.4,0,0],m5:[-0.3,0,0],m6:[-0.3,0,0]}}, // las alas le colgaban como patas
   "Ampharos": {sin:["mandibula"]}, // la boca pintada se abría a trozos
   "Simipour": {huesos:{cabeza:[0.42,0,0]}}, // esperaba mirando al cielo
-  "Simisage": {sin:["brazoI","brazoD","antebrazoI","antebrazoD"],huesos:{brazoI:[0,0,-0.75],brazoD:[0,0,0.75]}},
+  "Simisage": {sin:["brazoI","brazoD","antebrazoI","antebrazoD"],huesos:{brazoI:[0,0,-0.4],brazoD:[0,0,0.4],antebrazoI:[-0.7,0.3,0],antebrazoD:[-0.7,-0.3,0]}},
   "Slowbro": {sin:["musloI","x4","x7","musloD","x5","x8"],huesos:{musloI:[0.02,0,0],x4:[-0.42,0,0],x7:[-0.45,0,0],musloD:[0.18,0,0],x5:[-0.2,0,0],x8:[-0.25,0,0]}},
   "Slowbro-Galar": {sin:["musloI","x4","x6","musloD","x5","x7"],huesos:{musloI:[0.1,0,0],x4:[-0.6,0,0],x6:[-0.27,0,0],musloD:[0.18,0,0],x5:[0,0,0],x7:[-0.38,0,0]}},
   "Slowking": {sin:["musloI","x4","x15","musloD","x5","x16","x18"],huesos:{musloI:[0.13,0,0],x4:[-0.4,0,0],x15:[-0.4,0,0],musloD:[0.05,0,0],x5:[-0.25,0,0],x16:[-0.5,0,0],x18:[-0.1,0,0]}},

@@ -26,7 +26,7 @@ export const POSTURAS = {
   'Gyarados-Mega': { huesos: { pecho: [0.12, 0, 0], cabeza: [0.05, 0, 0], cola1: [-0.3, 0.12, 0], cola2: [-0.32, 0.2, 0], cola3: [-0.05, 0.1, 0], m1: [0.45, -0.25, 0], m2: [0.5, -0.4, 0] }, ondea: { cola1: [1, 0.05, 0], cola2: [1, 0.07, -0.8], cola3: [1, 0.09, -1.6], m1: [1, 0.12, -2.4], m2: [1, 0.16, -3.2], m5: [0, 0.1, 0.6], m6: [0, 0.1, 1.5] } },
   Regieleki: { sinLinea: true }, Kleavor: { bipedo: true },
   Cinderace: { quita: [0, (x, y, z) => y < -0.8 && z > 0.3] }, // la piedra que chuta, tirada delante de sus pies
-  Kangaskhan: { sin: ['x3', 'x4'], huesos: { x2: [0, -0.35, 0] } /* la cría, en medio de la bolsa */, nombra: { x1: 'torso', x8: 'brazoI', x9: 'brazoD', x19: 'antebrazoI', x20: 'antebrazoD' } }, Regice: { nombra: { x1: 'brazoI', x2: 'brazoD' } },
+  Baxcalibur: { sin: ['brazoI', 'brazoD', 'antebrazoI', 'antebrazoD', 'x12', 'x14'] } /* se clavaba las garras de una mano en la otra */, Kangaskhan: { sin: ['x3', 'x4'], cuelga: { x2: ['x3', 'x4'] }, mueve: { x3: [-0.1, -0.12, 0.205], x4: [-0.1, -0.12, 0.205] } /* la cría, dentro de la bolsa y moviéndose con ella */, nombra: { x1: 'torso', x8: 'brazoI', x9: 'brazoD', x19: 'antebrazoI', x20: 'antebrazoD' } }, Regice: { nombra: { x1: 'brazoI', x2: 'brazoD' } },
   'Emboar-Mega': { cuelga: { antebrazoD: ['m1'] }, mueve: { m1: [-0.06, -0.12, 0.05] } }, // el bastón iba suelto a su espalda: en la mano
   'Chesnaught-Mega': { encoge: ['m2'], caja: [0.5, 0.45, 0.45], mueve: { pelvis: [0, 0.24, 0] }, huesos: { musloI: [0, 0, -0.22], musloD: [0, 0, 0.22] } }, // una púa suelta por el suelo lo hacía salir pequeño
   Flamigo: { huesos: { brazoI: [0, 0, -1.4], brazoD: [0, 0, 1.4] } }, // alas recogidas

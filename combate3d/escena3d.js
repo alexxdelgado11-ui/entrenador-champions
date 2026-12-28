@@ -130,6 +130,7 @@ export class Pokemon {
       const V = new Uint16Array(S.count * 4); for (let i = 0; i < V.length; i++) { const x = S.getComponent(i >> 2, i & 3); V[i] = x === a ? b : x } o.geometry.setAttribute('skinIndex', new T.BufferAttribute(V, 4))
     }
     for (const h in p.cuelga || {}) { this.huesos[h]?.updateWorldMatrix(true, false); for (const n of p.cuelga[h]) if (this.huesos[n]) this.huesos[h].attach(this.huesos[n]) }
+    if (this.espera && p.sin) { const S = new Set([...Object.keys(p.mueve || {}), ...Object.values(p.cuelga || {}).flat()].filter((h) => p.sin.includes(h))); if (S.size) this.espera.pistas = this.espera.pistas.filter((x) => x.giro || !S.has(x.h)) } // que su animación no los devuelva a donde estaban
     for (const h in p.mueve || {}) this.huesos[h]?.position.set(...p.mueve[h]) // piezas que en su dibujo van en otro sitio
     if (p.nitida) for (const o of mallas) { const t = o.material.map; if (t) { t.magFilter = t.minFilter = T.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true } }
     for (const i of p.encima || []) if (mallas[i]) { const o = mallas[i]; o.material.userData.encima = true; o.renderOrder = 2 } // la cara de Spiritomb va por delante de su niebla
