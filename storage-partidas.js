@@ -1,6 +1,7 @@
 // Almacén de partidas en IndexedDB, sin límite fijo. Si el navegador no lo permite, usa el almacenamiento local de siempre y lo avisa.
 // Aquí solo se guarda, se busca, se migra y se copia. Qué significa cada dato está en coach-modelo.js; el esquema, en docs/COACH.md.
-const Almacen=(()=>{
+function crearAlmacen(){
+ let sufijo='',original;
  const NOMBRE='entrenador-champions',VERSION=1,POR_TS=['reg','equipo','ver','res','ori','modo'];
  // Tiendas e índices. Para cambiar el esquema: sube VERSION y añade un paso en sube(), sin tocar los anteriores
  const TIENDAS={
@@ -47,7 +48,7 @@ const Almacen=(()=>{
  function anuncia(q){cambio++;oyentes.forEach(f=>{try{f(q)}catch(e){console.error(e)}});try{canal?.postMessage(q)}catch{}}
  function abreIDB(){
   return new Promise((ok,mal)=>{
-   let r;try{if(typeof indexedDB==='undefined'||!indexedDB)throw 0;r=indexedDB.open(NOMBRE,VERSION)}catch(e){return mal(fallo('no',e))}
+   let r;try{if(typeof indexedDB==='undefined'||!indexedDB)throw 0;r=indexedDB.open(NOMBRE+sufijo,VERSION)}catch(e){return mal(fallo('no',e))}
    const t=setTimeout(()=>mal(fallo('bloqueada')),8000);
    r.onupgradeneeded=e=>sube(r.result,e.oldVersion);
    r.onblocked=()=>{aviso='Cierra las otras pestañas de Entrenador Champions para terminar de actualizar tus partidas.'};
@@ -57,7 +58,7 @@ const Almacen=(()=>{
     db.onversionchange=()=>{db.close();B=abriendo=null;aviso='Hay una versión nueva de la página abierta en otra pestaña. Recarga esta.';anuncia('version')};db.onclose=()=>{B=abriendo=null};ok(db)}
   })
  }
- const LOCAL='almacen';
+ let LOCAL='almacen';
  // Abrir incluye migrar: quien lee espera a que termine. Lo de dentro de la migración usa la base directamente (tx)
  function abre(){
   return abriendo??=(async()=>{
@@ -67,7 +68,7 @@ const Almacen=(()=>{
     aviso='Este navegador no deja usar el almacén grande (IndexedDB), quizá por la ventana privada. Tus partidas se guardan en el almacenamiento local, que admite unos 5 MB. Haz copias de seguridad.';
     B=conMemoria(ls.crudo(LOCAL)?JSON.parse(ls.crudo(LOCAL)):null,o=>ls.pon(LOCAL,JSON.stringify(o)))
    }
-   if(!canal&&typeof BroadcastChannel!=='undefined'){canal=new BroadcastChannel('ec-almacen');canal.unref?.();canal.onmessage=e=>{cambio++;oyentes.forEach(f=>f(e.data,true))}}
+   if(!canal&&typeof BroadcastChannel!=='undefined'){canal=new BroadcastChannel('ec-almacen'+sufijo);canal.unref?.();canal.onmessage=e=>{cambio++;oyentes.forEach(f=>f(e.data,true))}}
    try{await migra()}catch(e){console.error(e);aviso=e.code==='lleno'?SIN_SITIO:'No se han podido pasar todas las partidas antiguas al almacén nuevo. Siguen guardadas y se volverá a intentar.'}
    try{cfgCal=(await B.tx(['ajustes'],'r',t=>t.get('ajustes','calidad')))?.v||null;CoachModelo.usaCal(cal())}catch{}
    return B
@@ -91,7 +92,7 @@ const Almacen=(()=>{
     const r={nuevas:[],unidas:[],iguales:0,posibles:0,borradas:0},V=await t.todos('versiones'),EQ=await t.todos('equipos'),ata=async f=>{const {nuevas,...z}=enlaza(f,V,EQ,equipos);for(const v of nuevas||[]){await t.pon('versiones',v);V.push(v)}return z};
     for(const f0 of lote){
      let f={corr:[],alias:[],creada:Date.now(),...f0};
-     if(await t.get('borradas',f.id)){if(auto){r.borradas++;continue}await t.quita('borradas',f.id)}
+     if(await t.get('borradas',f.id)){if(auto){r.borradas++;continue}f.mod=Date.now();await t.quita('borradas',f.id)}
      const s=CoachModelo.resume(f,J,cal()),vis=new Map,mira=l=>l.forEach(x=>vis.set(x.id,x));
      // La misma, por identificador o por huella, en todo el almacén; y las parecidas, solo entre las cercanas en el tiempo
      for(const id of [f.id,...f.alias,...(f.ap?.pa?[f.ap.pa]:[])])mira(await t.todos('resumenes',{indice:'alias',rango:{es:id}}));
@@ -173,7 +174,7 @@ const Almacen=(()=>{
  async function resuelve(id,misma){
   await tx(META.concat('analisis'),'rw',async t=>{const d=await t.get('dudas',id);if(!d)return;if(!misma)return void await t.pon('dudas',{...d,es:'distintas'});
    let a=await t.get('partidas',d.a),b=await t.get('partidas',d.b);if(!a||!b)return void await t.quita('dudas',id);if(!a.p&&b.p)[a,b]=[b,a];
-   await rehaz(t,CoachModelo.fusiona(a,b));for(const n of ['partidas','resumenes','analisis'])await t.quita(n,b.id);await t.quita('dudas',id);
+   await rehaz(t,{...CoachModelo.fusiona(a,b),mod:Date.now()});await t.pon('borradas',{id:b.id,ts:Date.now()});for(const n of ['partidas','resumenes','analisis'])await t.quita(n,b.id);await t.quita('dudas',id);
    for(const x of await t.todos('dudas'))if(x.a===b.id||x.b===b.id)await t.quita('dudas',x.id)});anuncia('partidas')
  }
 
@@ -204,6 +205,7 @@ const Almacen=(()=>{
   ap:{id:String(f.id||'').slice(0,40),ts:+f.ts||0,team:String(f.team||'').slice(0,40),tn:String(f.tn||'').slice(0,60),mine:(Array.isArray(f.mine)?f.mine:[]).filter(s=>J.P[s]).slice(0,6),riv:(Array.isArray(f.riv)?f.riv:[]).filter(s=>J.P[s]).slice(0,6),res:/^[GPE]$/.test(f.res)?f.res:'',txt:String(f.txt||'').slice(0,20000),an:f.an&&typeof f.an==='object'?f.an:null,...(f.pa?{pa:String(f.pa).slice(0,40)}:{}),...(f.reg?{reg:String(f.reg).replace(/[^\w-]/g,'').slice(0,8)}:{}),...(/^[DI]$/.test(f.modo||'')?{modo:f.modo}:{}),...(Array.isArray(f.eq)?{eq:f.eq.filter(s=>J.P[s]).slice(0,6)}:{})}});
  const deRegistro=(crudo,ori)=>{const p=sanaP(crudo);return p?{id:p.id,ts:p.ts,ori:ori||(p.vi?'video':'lector'),p,ap:null,mal:CoachModelo.anomalias(crudo,p),equipo:'',ver:'',verO:'des'}:null};
  async function migra(){
+  if(sufijo)return;
   const P0=ls.crudo('partidas'),F0=ls.crudo('fights'),A0=B.modo==='idb'?ls.crudo(LOCAL):null;if(!P0&&!F0&&!A0)return;
   const M='migracion',hu=CoachModelo.hash([P0,F0,A0].map(x=>x||'').join('\n')),st=await B.tx(['ajustes'],'r',t=>t.get('ajustes',M));if(st?.v?.hu===hu&&st.v.ok)return;
   const lee=t=>{try{return JSON.parse(t)}catch{return null}},L=lee(P0),F=lee(F0),teams=(lee(ls.crudo('teams'))||[]).filter(t=>t?.mons);
@@ -305,12 +307,56 @@ const Almacen=(()=>{
   return {modo:B.modo,n:o.n,partidas:Math.round(media*o.n*1.15),uso,tope,fijo,migracion:o.mig,antigua:['partidas','fights'].reduce((a,k)=>a+(ls.crudo(k)?.length||0),0),aviso}
  }
  const ponCalidad=async v=>{cfgCal=sanaCal(v);CoachModelo.usaCal(cal());await ponAjuste('calidad',cfgCal);await rehazTodo()};
+ // Solo las fichas y las bajas. El análisis se vuelve a calcular con el motor local.
+ async function envia(){
+  return tx(['partidas','borradas'],'r',async t=>{
+   const fichas=await t.todos('partidas'),ids=new Set(fichas.map(f=>f.id));
+   return fichas.concat((await t.todos('borradas')).filter(x=>!ids.has(x.id)).map(x=>({id:x.id,baja:x.ts})))
+  })
+ }
+ async function recibe(registros){
+  const nuevas=[];let cambio=false;
+  await tx([...META,'analisis'],'rw',async t=>{
+   for(const x of registros){
+    if(!idOk(x?.id))throw Error('Identificador');
+    const f=await t.get('partidas',x.id),b=await t.get('borradas',x.id);
+    const fecha=num(x.baja||x.mod||x.creada);
+    if(b&&(x.baja||x.mod||0)<=b.ts)continue;
+    if(x.baja){
+     if(f&&fecha<f.mod)continue;
+     await t.pon('borradas',{id:x.id,ts:fecha});
+     for(const n of ['partidas','resumenes','analisis'])await t.quita(n,x.id);
+     cambio=true;continue
+    }
+    if(f&&(!x.mod||x.mod<=(f.mod||0)))continue;
+    const z=sanaFicha(x);if(!z)throw Error('Ficha');
+    if(x.mod)z.mod=num(x.mod);
+    if(b)await t.quita('borradas',x.id);
+    if(f){await rehaz(t,z);cambio=true}else nuevas.push(z)
+   }
+  });
+  const r=await mete(nuevas,{auto:true});
+  if(cambio)anuncia('partidas');
+  return cambio||!!(r.nuevas.length||r.unidas.length)
+ }
  const respaldo=()=>tx(['respaldo'],'r',t=>t.todos('respaldo'));
  return {
+  cuenta(id,lsLocal){
+   if(B||abriendo)throw Error('Almacén abierto');
+   sufijo='-'+id;LOCAL='almacen'+sufijo;original=lsLocal
+  },
+  async invitadas(){
+   const local=crearAlmacen();
+   local.inicia({J,ls:original,sana:sanaP});
+   try{return (await local.envia()).filter(f=>!f.baja)}
+   finally{local._cierra();CoachModelo.usaCal(cal())}
+  },
+  envia,recibe,refrescar(){oyentes.forEach(f=>f('partidas',true))},
   inicia(d){J=d.J;ls=d.ls;sanaP=d.sana},abre,tx,mete,cambia,borra,una,varias,pagina,resumenes,valores,pasa,dudas,resuelve,versiona,restauraVersion,cambiaVersion,equipos,versiones,version,actual,lista,pon,quita,analisis,ponAnalisis,copia,valida,sumaCartas,restaura,espacio,respaldo,liberaAntigua,rehazTodo,ajuste,ponAjuste,deApunte,deRegistro,sanaInforme,sanaObjetivo,cal,
   ponCalidad,
   escucha(f){oyentes.add(f);return ()=>oyentes.delete(f)},get aviso(){return aviso},get modo(){return B?.modo||''},get cambio(){return cambio},
   // Solo para pruebas: empezar con una base en memoria o cerrar la que hay
-  _memoria(guardado,escribe){B=conMemoria(guardado,escribe);aviso='';cambio++;cfgCal=null;CoachModelo.usaCal();return abriendo=migra().then(()=>B)},_cierra(){B?.cierra();B=abriendo=null;cambio++;cfgCal=undefined;CoachModelo.usaCal()}
+  _memoria(guardado,escribe){B=conMemoria(guardado,escribe);aviso='';cambio++;cfgCal=null;CoachModelo.usaCal();return abriendo=migra().then(()=>B)},_cierra(){canal?.close();canal=null;B?.cierra();B=abriendo=null;cambio++;cfgCal=undefined;CoachModelo.usaCal()}
  }
-})();
+}
+const Almacen=crearAlmacen();

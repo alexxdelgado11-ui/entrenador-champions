@@ -1,11 +1,12 @@
-// Se importa solo si se elige entrar o se está recuperando la sesión de esta pestaña.
-export async function acceso() {
+// Conserva el inicio de sesión entre aperturas del mismo perfil del navegador.
+export async function acceso({soloLectura=false}={}) {
   const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8/+esm')
   // Configuración pública de /salud. El editor no tiene que esperar a que despierte Render.
   // El secreto de OAuth solo lo gestiona Supabase.
   const supabase='https://rffkbjbnfpkteacbilpo.supabase.co'
   const publica='sb_publishable_PcLDOZoHf40piFpRFZ6rpg_APqmDTdY'
-  const db=createClient(supabase,publica,{auth:{flowType:'pkce',storage:sessionStorage,
+  const db=createClient(supabase,publica,{auth:{flowType:'pkce',storage:localStorage,
+    persistSession:true,autoRefreshToken:true,
     storageKey:'ec-sesion-editor',detectSessionInUrl:false}})
   const comprobar=({error,data})=>{if(error)throw error;return data}
   const url=new URL(location.href)
@@ -18,11 +19,21 @@ export async function acceso() {
   return {
     async entrar(){
       comprobar(await db.auth.signInWithOAuth({provider:'google',options:{
-        redirectTo:location.origin+'/?cuenta=1',queryParams:{prompt:'select_account'}
+        redirectTo:new URL('./?cuenta=1',location.href).href,queryParams:{prompt:'select_account'}
       }}))
     },
-    async salir(){comprobar(await db.auth.signOut({scope:'local'}))},
+    async salir(){
+      await db.auth.stopAutoRefresh()
+      comprobar(await db.auth.signOut({scope:'local'}))
+    },
+    vigilar(id,fin){
+      db.auth.onAuthStateChange((evento,sesion)=>{
+        if(evento==='SIGNED_OUT'||(sesion&&sesion.user.id!==id))fin()
+      })
+    },
     async sesion(){
+      const {session}=comprobar(await db.auth.getSession())
+      if(!session)throw Error('Sin sesión')
       const {user}=comprobar(await db.auth.getUser())
       const uid=user.id
       const tabla=()=>db.from('editor_guardado')
@@ -34,6 +45,7 @@ export async function acceso() {
           return comprobar(await q.maybeSingle())
         },
         async escribir(rev,datos) {
+          if(soloLectura)throw Error('Vista local de solo lectura')
           const fila={usuario:uid,rev:rev+1,datos}
           const q=rev?tabla().update({rev:fila.rev,datos}).eq('usuario',uid).eq('rev',rev):tabla().insert(fila)
           const res=await q.select('rev').maybeSingle()
