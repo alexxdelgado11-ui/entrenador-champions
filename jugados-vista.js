@@ -33,7 +33,8 @@ const JugadosVista=(()=>{
  const balance=j=>`<span class="vde1" data-nt>${j.v}-${j.d}-${j.e}</span>`;
  const aviso=(t,p,b='')=>`<div class="box vacio" role="status"><h3>${t}</h3><p>${p}</p>${b}</div>`;
  const cargando=()=>'<div class="box vacio" role="status"><h3>Cargando…</h3></div>';
- const cambio=en=>`<nav class="seg pj1" aria-label="Torneos"><button data-j1="ir:calendario" aria-pressed="${en===0}">Próximos</button><button data-j1="ir:jugados" aria-pressed="${en===1}">Torneos jugados</button></nav>`;
+ const accesos=()=>'<div class="row" data-nt data-historial></div>';
+ const cambio=en=>`<nav class="seg pj1" aria-label="Torneos"><button data-j1="ir:calendario" aria-pressed="${en===0}">Próximos</button><button data-j1="ir:jugados" aria-pressed="${en===1}">Torneos jugados</button></nav>${accesos()}`;
  // Escribir no cambia el campo de sitio: solo se vuelve a pintar lo de abajo
  const alEscribir=(i,fn)=>{let t;i.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{if(i.isConnected)fn(i.value)},180)}};
  const elige=(id,t,v,L)=>`<label>${t}<select id="${id}">${L.map(([a,b])=>`<option value="${a}"${String(v)===String(a)?' selected':''}>${b}</option>`).join('')}</select></label>`;
@@ -44,7 +45,7 @@ const JugadosVista=(()=>{
   const E=e.q.map(s=>({s,i:'',a:'',n:'',m:[]}));
   return `<a class="box tj1" href="#torneo-${e.id}"><span class="fec9" data-nt><small>${corto(dia(e.f,{month:'short'}))}</small><b>${new Date(e.f).getDate()}</b></span>
   <span class="cu1"><b class="no2" data-nt>${nombre(e.n)}</b><span class="da1">${reg(e.r)}<span>${gente(e.j)}</span></span></span>
-  <span class="ga1">${e.g?`<span class="gn1"><span>Ganó</span> <b data-nt>${K.esc(e.g)}</b></span>`:''}${E.length?seis(E,38):'<small>Equipo no publicado</small>'}</span></a>`
+  <span class="ga1">${e.g?`<span class="gn1"><span>Ganó</span> <b data-nt data-campeon="${e.id}">${K.esc(e.g)}</b></span>`:''}${E.length?seis(E,38):'<small>Equipo no publicado</small>'}</span></a>`
  }
  function pintaLista(){
   const f=F(),L=Jugados.filtra(indice,f),z=K.$('#j1-l'),hay=f.q||f.reg||f.min||f.dias;
@@ -92,7 +93,7 @@ const JugadosVista=(()=>{
  const detalle=j=>`<div class="eq1" id="j1-e${j.i}"><p class="mut">Puntos no publicados</p><div class="ac1"><button class="go" data-j1="copia:${j.i}">Copiar equipo</button><button data-j1="guarda:${j.i}">Guardar en mis equipos</button><button data-j1="dano:${j.i}" aria-expanded="false">Calcular daño</button></div><div class="cual1" hidden></div><div class="pks1">${j.equipo.map(pokemon).join('')}</div></div>`;
  function fila(j,S){
   const ab=S.ab.includes(j.i),hay=j.equipo.length>0;
-  const cab=`<span class="pu1${j.puesto&&j.puesto<4?' p'+j.puesto:''}" data-nt>${j.puesto||'–'}</span><span class="ju1"><b data-nt>${K.esc(j.nombre)}</b>${pais(j.pais)}${j.ronda?'<small class="ab1">Abandonó</small>':''}${j.puesto?'':'<small class="ab1">Sin puesto</small>'}</span>${balance(j)}${hay?seis(j.equipo):'<small class="sin1">Equipo no publicado</small>'}`;
+  const cab=`<span class="pu1${j.puesto&&j.puesto<4?' p'+j.puesto:''}" data-nt>${j.puesto||'–'}</span><span class="ju1"><b data-nt data-perfil="${j.i}">${K.esc(j.nombre)}</b>${pais(j.pais)}${j.ronda?'<small class="ab1">Abandonó</small>':''}${j.puesto?'':'<small class="ab1">Sin puesto</small>'}</span>${balance(j)}${hay?seis(j.equipo):'<small class="sin1">Equipo no publicado</small>'}`;
   return `<li class="fi2" data-i="${j.i}">${hay?`<button class="fb1" data-j1="abre:${j.i}" aria-expanded="${ab}"${ab?` aria-controls="j1-e${j.i}"`:''}>${cab}</button>${ab?detalle(j):''}`:`<div class="fb1">${cab}</div>`}</li>`
  }
  function clasificacion(T,S,mas){
@@ -109,7 +110,7 @@ const JugadosVista=(()=>{
  const usoH=(T,S)=>{const u=T.uso??=Jugados.usados(T.jugadores,especie),L=S.todos?u.lista:u.lista.slice(0,8);
   if(!u.total)return '';
   return `<section class="gr9 on" id="j1-u"><h3>Más usados del torneo</h3><small>${u.total===1?'Contado 1 equipo publicado.':`Contados ${u.total} equipos publicados.`} <span>Toca un Pokémon para ver quién lo lleva.</span></small><div class="us1">${L.map(({s,c,por})=>`<button data-j1="mon:${K.esc(s)}" aria-pressed="${S.mon===s}" style="--w:${por.toFixed(1)}%" title="${c}/${u.total}">${K.P[s]?K.ficha(K.P[s],38):''}<span data-nt>${K.esc(nomE(s))}</span><b data-nt>${por<1?por.toFixed(1):Math.round(por)}%</b></button>`).join('')}</div>${u.lista.length>8?`<button class="mas" data-j1="todos">${S.todos?'Ver menos':`Ver los ${u.lista.length} Pokémon`}</button>`:''}</section>`};
- const podio=T=>{const P=T.jugadores.filter(j=>j.puesto&&j.puesto<4);return P.length?`<section class="gr9 on"><h3>Podio</h3><div class="po1">${P.map(j=>`<button class="box pd1 p${j.puesto}" data-j1="va:${j.i}"><span class="pu1 p${j.puesto}" data-nt>${j.puesto}</span><span class="ju1"><b data-nt>${K.esc(j.nombre)}</b>${pais(j.pais)}</span>${balance(j)}${j.equipo.length?seis(j.equipo,38):'<small class="sin1">Equipo no publicado</small>'}</button>`).join('')}</div></section>`:''};
+ const podio=T=>{const P=T.jugadores.filter(j=>j.puesto&&j.puesto<4);return P.length?`<section class="gr9 on"><h3>Podio</h3><div class="po1">${P.map(j=>`<button class="box pd1 p${j.puesto}" data-j1="va:${j.i}"><span class="pu1 p${j.puesto}" data-nt>${j.puesto}</span><span class="ju1"><b data-nt data-perfil="${j.i}">${K.esc(j.nombre)}</b>${pais(j.pais)}</span>${balance(j)}${j.equipo.length?seis(j.equipo,38):'<small class="sin1">Equipo no publicado</small>'}</button>`).join('')}</div></section>`:''};
  const filtros=S=>`<div class="fil9 fila9" role="group" aria-label="Filtros">${[[0,'Todos'],[8,'Top 8'],[16,'Top 16']].map(([n,t])=>`<button data-j1="top:${n}" aria-pressed="${S.top===n}">${t}</button>`).join('')}${S.mon?`<button data-j1="mon:${K.esc(S.mon)}" aria-pressed="true" class="fm1">${K.V_(K.esc(nomE(S.mon)))} ✕</button>`:''}</div>`;
  // El equipo como lo entiende el resto de la página. El mismo id que en Comunidad: así se sabe si ya está guardado
  const comoEquipo=(T,j)=>K.preparaEq({id:'lim-'+T.id+'-'+j.usuario,nombre:'Equipo de '+j.nombre,nombre_en:'Team by '+j.nombre,autor:j.nombre,evento:T.nombre,fecha:T.fecha.slice(0,10),puesto:j.puesto,regulacion:T.reg,origen:'torneo',fuente:'Limitless · '+T.nombre,enlace:WEB+T.id+'/standings',estilos:[],equipo:Jugados.texto(j.equipo)},0);
@@ -155,5 +156,11 @@ const JugadosVista=(()=>{
   K=k;const L=K.$$('[data-tj1]',c);if(!L.length)return;
   traeIndice().then(I=>{const hay=new Set(I.map(e=>e.id));for(const a of L)a.hidden=!hay.has(a.dataset.tj1)},()=>{})
  }
+  import('./torneos-panel.mjs').then(({instalar})=>instalar({
+  indice:traeIndice, datos:id=>baja(DIR+id+'.json'), web:WEB,
+  actual:i=>torneos.get(K.U.tjId)?.jugadores[i],
+  abrir:Jugados.abre,normal:Jugados.llano,esc:v=>K.esc(v),
+  equipo:E=>seis(E,36), nombre:nomM
+ }))
  return {lista,torneo,enlaza,cambio,vale}
 })();

@@ -1,5 +1,5 @@
 // Solo los datos personales del editor. No se incluyen sesiones, claves ni preferencias del navegador.
-export const sincronizable = k => ['teams','miCaja'].includes(k) ||
+export const sincronizable = k => ['teams','miCaja','puntosVGC2027'].includes(k) ||
   /^creador-[\w-]+-(equipo|mon|catalogo)$/.test(k)
 
 function ordenado(v) {

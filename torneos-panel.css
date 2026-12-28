@@ -1,0 +1,32 @@
+.en-historial {overflow:hidden}
+[data-perfil],[data-campeon] {cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+[data-historial] {flex-wrap:wrap;gap:6px}
+[data-historial] button {flex:1;padding:8px;min-height:44px}
+dialog.historial-vgc:not([open]) {display:none}
+dialog.historial-vgc[open] {
+ position:fixed;inset:0;margin:auto;display:flex;flex-direction:column;
+ width:min(94vw,620px);max-width:94vw;height:auto;max-height:90dvh;
+ background:var(--soft);color:var(--ink);border:0;border-radius:20px;
+ padding:14px;overflow:hidden;font-size:16px;line-height:1.45
+}
+.historial-vgc::backdrop {background:#081629ab}
+.historial-vgc header {display:flex;align-items:center;justify-content:space-between;gap:8px;position:static;background:none;padding:0}
+.historial-vgc :is(h2,h3,h4){margin:0;line-height:1.25}
+.historial-vgc :is(h2,h3){font-size:21px}
+.historial-vgc h4{margin-top:8px}
+.historial-vgc .contenido-vgc{overflow:auto;overscroll-behavior:contain}
+.historial-vgc :is(.contenido-vgc,article,label,section,form) {display:grid;grid-template-columns:minmax(0,1fr);gap:10px;overflow-wrap:anywhere}
+.historial-vgc article {border-bottom:1px solid #8794a966;padding:10px 0 16px;gap:6px}
+.historial-vgc :is(button,input,select,summary) {min-height:44px;min-width:0;max-width:100%;font-size:16px;cursor:pointer}
+.historial-vgc :is(input,select,progress) {width:100%;box-sizing:border-box}
+.historial-vgc summary {padding-block:10px;font-weight:700}
+.historial-vgc .persona {width:100%;display:flex;justify-content:space-between;align-items:center;margin-top:6px;white-space:normal;text-align:left}
+.historial-vgc .se1 {display:flex;flex-wrap:wrap;gap:2px}
+.historial-vgc small {display:block;font-size:14px}
+.historial-vgc a {color:inherit;text-decoration:underline}
+.historial-vgc .row {flex-wrap:wrap}
+.historial-vgc section h2 {font-size:34px}
+@media(min-width:560px){
+ .historial-vgc form {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .historial-vgc form label:nth-child(-n+2),.historial-vgc form button {grid-column:1/-1}
+}

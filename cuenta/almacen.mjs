@@ -2,6 +2,7 @@ import {igual, unir, validar, sincronizable} from './mezcla.mjs'
 
 // La base es la última versión confirmada por el servidor, no el reloj del dispositivo.
 // Un único registro local conserva también las ediciones pendientes al recargar.
+export let cuentaActiva
 export function almacen(usuario, remoto, storage, notifica, aplicar, ocupado) {
   const clave='ec-cuenta-v1-'+usuario
   const leer=()=>JSON.parse(storage.getItem(clave)||'null')
@@ -66,6 +67,7 @@ export function almacen(usuario, remoto, storage, notifica, aplicar, ocupado) {
   }
   function conectar(ls,anteriores) {
     const original={...ls}
+    cuentaActiva=ls
     const privado=k=>['team','ver-pend','pend'].includes(k)?'editor-'+usuario+'-'+k:k
     const usa=k=>sincronizable(k)||/^creador-.*-(caja|setsCaja)$/.test(k)
     ls.g=(k,d)=>usa(k)?structuredClone(estado.datos[k]??d):original.g(privado(k),d)
@@ -79,6 +81,6 @@ export function almacen(usuario, remoto, storage, notifica, aplicar, ocupado) {
     ls.quita=k=>sincronizable(k)?guardar(k,[]):original.quita(privado(k))
   }
   return {conectar,guardar,importar,sincronizar,datos:()=>structuredClone(estado.datos),
-    pendiente:()=>!!estado.base,cerrar(){activo=false;clearTimeout(espera)}}
+    pendiente:()=>!!estado.base,cerrar(){cuentaActiva=null;activo=false;clearTimeout(espera)}}
 }
 
