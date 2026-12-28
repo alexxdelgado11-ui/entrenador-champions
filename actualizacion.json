@@ -1,23 +1,13 @@
 {
-  "fecha": "2026-12-27",
+  "fecha": "2026-12-28",
   "publicaciones": [
     {
-      "hora": "21:33",
+      "hora": "10:45",
       "autor": "",
       "cambios": {
-        "jugados": 10,
-        "equipos": 161,
-        "hojas": 15,
-        "ids": 18,
-        "videos": 58,
-        "canales": 35,
-        "torneos": 36,
-        "agenda": 4,
-        "resultados": 24,
-        "noticias": 3,
-        "ediciones": 1,
-        "uso": 1,
-        "sets": 28
+        "equipos": 19,
+        "noticias": 1,
+        "uso": 1
       }
     }
   ]
