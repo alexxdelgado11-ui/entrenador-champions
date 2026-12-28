@@ -1631,40 +1631,24 @@ const VistaArena = (() => {
   // Al tocar un Pokémon (o su placa) se abre una ventana pequeña con cómo está él y cómo está el campo. No es un diálogo: el turno, el reloj y la escena siguen.
   // Va con el puesto, no con el Pokémon: si entra otro, enseña al nuevo. Se repinta en cada paso del turno, siempre con lo que ya se ha visto.
   let mira = null // { l, k, clave }
-  const suele = new Map() // especie → lo que más se le ve en torneos (null si no hay datos)
-  function loQueSuele(x) {
-    const id = ultimo.cat.criaturas[x.nombre]?.id
-    if (!id || !ultimo.app?.suele) return null
-    if (!suele.has(id)) {
-      suele.set(id, null)
-      ultimo.app.suele(id).then((d) => { suele.set(id, d); if (mira) repintaIns() }, () => suele.delete(id))
-    }
-    return suele.get(id)
-  }
-  // Lo que se sabe seguro va tal cual; lo que no, con «≈» y su porcentaje. Nunca se da por seguro lo que el rival no ha enseñado.
+  // Solo lo que se sabe seguro: con la lista cerrada, lo que el rival no ha enseñado sale «Sin revelar», igual que en su ficha.
   function llevaIns(x, clase) {
-    const cat = ultimo.cat,
-      esp = cat.criaturas[x.nombre],
-      A = clase === 'A',
-      meg = x.mega && esp?.megas?.find((y) => y.id === x.especieId)
+    const A = clase === 'A',
+      meg = x.mega && ultimo.cat.criaturas[x.nombre]?.megas?.find((y) => y.id === x.especieId)
     let n = A ? x.habilidad : x.objeto
     if (n === undefined && meg) n = A ? meg.habilidad : meg.piedra
-    if (n === undefined && A && !x.transformado && !x.mega && esp?.habilidades?.length === 1) n = esp.habilidades[0]
     if (n) return `<b>${e(nom(clase, n))}</b>${!A && x.objUsado ? `<small>${T`gastado`}</small>` : ''}`
-    if (!A && (n === '' || x.objUsado)) return `<b>${T`Ninguno`}</b>`
-    const tabla = A ? cat.habilidades : cat.objetos,
-      l = x.transformado || x.mega ? [] : (loQueSuele(x)?.[A ? 'a' : 'i'] || []).filter(([, v], i) => v >= 10 && i < 2).map(([k, v]) => [Object.keys(tabla).find((q) => tabla[q].id === k), v]).filter(([q]) => q)
-    return l.length ? l.map(([q, v]) => `<span class="ar-ins-p"><b>≈ ${e(nom(clase, q))}</b><small>${v} %</small></span>`).join('') : `<em>${T`Sin revelar`}</em>`
+    return !A && (n === '' || x.objUsado) ? `<b>${T`Ninguno`}</b>` : `<em>${T`Sin revelar`}</em>`
   }
   const quedan = (k, n) => (n === '∞' ? T`Sin límite` : CAPAS.includes(k) ? (k === 'rocas' || k === 'red' ? T`Hasta quitarlas` : T`Capas: ${n}`) : +n === 1 ? T`Último turno` : T`Quedan ${n} turnos`)
-  function campoIns(V, c, nota) {
+  function campoIns(V, c) {
     const abajo = abajoDe(c),
       fila = (k, n) => `<li style="--t:${tipoDe(TIPO_COND[k]).c}">${icoTipo(TIPO_COND[k])}<b>${e(T([NOMBRE_COND[k]]))}</b><small>${e(quedan(k, n))}</small></li>`
     const G = [
       ['', [V.clima && [V.clima.nombre, V.clima.restan], V.terreno && [V.terreno.nombre, V.terreno.restan], V.espacio && ['espacio', V.espacio.restan]].filter(Boolean)],
       ...[abajo, 1 - abajo].map((l) => [c.yo < 0 ? nomJ(c, l) : l === c.yo ? T`Tu lado` : T`Lado rival`, Object.entries(V.lados[l].cond || {})]),
     ].filter(([, l]) => l.length)
-    return `<section class="ar-ins-c"><h4>${T`El campo`}</h4>${G.map(([t, l]) => `${t ? `<h5 data-nt>${e(t)}</h5>` : ''}<ul>${l.map(([k, n]) => fila(k, n)).join('')}</ul>`).join('') || `<p>${T`Sin efectos ahora mismo.`}</p>`}${nota ? `<p class="ar-ins-n">${T`≈ Lo más usado en torneos: puede llevar otra cosa.`}</p>` : ''}</section>`
+    return `<section class="ar-ins-c"><h4>${T`El campo`}</h4>${G.map(([t, l]) => `${t ? `<h5 data-nt>${e(t)}</h5>` : ''}<ul>${l.map(([k, n]) => fila(k, n)).join('')}</ul>`).join('') || `<p>${T`Sin efectos ahora mismo.`}</p>`}</section>`
   }
   const cerrarIns = () => { mira = null; $('.ar-ins')?.remove() }
   function abrirIns(l, k) {
@@ -1687,12 +1671,11 @@ const VistaArena = (() => {
       por = (q, v) => (q === 'puntería' || q === 'evasión' ? (v > 0 ? (3 + v) / 3 : 3 / (3 - v)) : nivelMod(v)).toFixed(2).replace(/\.?0+$/, '').replace('.', ','),
       vol = (x.vol || []).map((v) => T([mayus(NOMBRE_VOL[v] || v)]))
     if (x.transformado) vol.push(T`Transformado`)
-    const lleva = ['A', 'I'].map((q) => llevaIns(x, q))
     const h = `<div class="ar-ins-cab"><span class="ar-mini">${criatura(disfrazado(x))}</span><div><b>${e(nombreEsp(x))}</b><span class="ar-tipos">${insigniaTipo(x.tipos, true)}</span></div>${local('ficha', `${ico('hoja')}<span class="ar-sr">${T`Ficha completa`}</span>`, `data-l="${l}" data-i="${x.i}" class="ar-ins-b" title="${e(T`Ficha completa`)}"`)}${local('mira-no', `${ico('cerrar')}<span class="ar-sr">Cerrar</span>`, 'class="ar-ins-b"')}</div>
      <div class="ar-ins-z"><section>
       <div class="ar-ins-v"><span class="ar-vida-m" data-nivel="${barra(x.vida ?? 0)}"><i style="width:${x.vida ?? 0}%"></i></span><b data-nt>${x.stats?.length ? `${x.ps}/${x.stats[0]}` : `${x.vida ?? 0} %`}</b></div>
       ${x.estado || mods.length || vol.length ? `<div class="ar-ins-m">${x.estado ? chipEstado(x.estado) : ''}${mods.map(([q, v]) => `<span class="ar-ins-s ${v > 0 ? 'sube' : 'baja'}">${e(T([NOMBRE_ST[q] || q]))} ${v > 0 ? '+' : '−'}${Math.abs(v)} <small>×${por(q, v)}</small></span>`).join('')}${vol.map((t) => `<span class="ar-ins-s">${e(t)}</span>`).join('')}</div>` : `<p>${T`Sin estados ni cambios.`}</p>`}
-      <dl><dt>${T`Habilidad`}</dt><dd>${lleva[0]}</dd><dt>${T`Objeto`}</dt><dd>${lleva[1]}</dd></dl></section>${campoIns(V, c, lleva.join('').includes('≈'))}</div>`
+      <dl><dt>${T`Habilidad`}</dt><dd>${llevaIns(x, 'A')}</dd><dt>${T`Objeto`}</dt><dd>${llevaIns(x, 'I')}</dd></dl></section>${campoIns(V, c)}</div>`
     let z = $('.ar-ins', tab)
     const nueva = !z
     if (nueva) {

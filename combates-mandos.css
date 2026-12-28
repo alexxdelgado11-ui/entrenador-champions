@@ -1602,9 +1602,6 @@ html.ar-revo #arena .ar-pantalla {
   font-size: 13px;
   color: #cfc8ea;
 }
-#arena .ar-ins p.ar-ins-n {
-  font-size: 12px;
-}
 #arena .ar-ins-v {
   display: flex;
   align-items: center;
@@ -1659,12 +1656,6 @@ html.ar-revo #arena .ar-pantalla {
 }
 #arena .ar-ins dd + dt {
   margin-top: 4px;
-}
-#arena .ar-ins-p {
-  display: flex;
-  flex-basis: 100%;
-  align-items: baseline;
-  gap: 6px;
 }
 #arena .ar-ins em {
   color: #b9b0de;
@@ -1770,9 +1761,6 @@ html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-ins li .ar-ti {
   grid-row: 1;
   width: 15px;
   height: 15px;
-}
-html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-ins p.ar-ins-n {
-  flex-basis: 100%;
 }
 html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-ins:is([data-sitio='izq'], [data-sitio='der']) {
   inset: 29px auto auto var(--izq);

@@ -1290,7 +1290,7 @@ const duplicaEq=t=>{const {id,reg,name,ts,rev,mons,codigo,soloCaja,borrador,...r
 const usaEq=t=>{if(U.usoEq===t.id)return;U.usoEq=t.id;ls.s('usoEq',{...ls.g('usoEq',{}),[t.id]:Date.now()})};
 // Combates pesa y no lo usa todo el mundo: sus programas y su diseño se bajan la primera vez que se entra, no en el resto de la página.
 // Si cambias uno de estos archivos, sube su número aquí y el de app.js en index.html.
-const PARTES_CB=['combates.css?v=avatares6','combates-mandos.css?v=6','combates-menu.css?v=6','combates-elige.css?v=4','combates-medidas.js?v=2','combates-campo.js?v=7','combates-anim.js?v=2','combates-efectos.js?v=2','combates-bola.js?v=1','combates-narra.js?v=5','combates-ui.js?v=inspeccion2','combates.js?v=coliseo4'];
+const PARTES_CB=['combates.css?v=avatares6','combates-mandos.css?v=7','combates-menu.css?v=6','combates-elige.css?v=4','combates-medidas.js?v=2','combates-campo.js?v=7','combates-anim.js?v=2','combates-efectos.js?v=2','combates-bola.js?v=1','combates-narra.js?v=5','combates-ui.js?v=inspeccion3','combates.js?v=coliseo4'];
 const hechasCb=new Set();let cargaCb=null;const hayCb=()=>typeof Combates!=='undefined';
 const cargaCombates=()=>cargaCb||=Promise.all(PARTES_CB.filter(f=>!hechasCb.has(f)).map(f=>new Promise((ok,mal)=>{
  const css=/\.css\?/.test(f),x=document.createElement(css?'link':'script');
@@ -3127,8 +3127,6 @@ const editorCombates={
  },
  cierra:()=>cierraEd(),
  icono:imO,
- // Lo que más lleva una especie en torneos: {i: [[objeto, %]], a: [[habilidad, %]]}, o null si no hay datos.
- suele:s=>S[s]?.u?Promise.resolve(S[s].u):pideUso().then(d=>d?.p?.[s]||null),
  // Los sets de Mi caja y de Equipos, sin repetir, con los nombres ya en el idioma puesto. Lo que nadie eligió va vacío.
  sets(){
   const vistos=new Set,L=[];

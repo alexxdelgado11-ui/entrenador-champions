@@ -119,12 +119,13 @@ try {
     await ins.waitFor()
     const l = await p.evaluate(() => document.querySelector('.ar-ins').dataset.lado)
     assert.equal(l, pos[0], 'se abre el del lado tocado ' + pos)
-    await p.waitForTimeout(900) // el uso en torneos se pide la primera vez
+    await p.waitForTimeout(900)
     await foto('mira-' + pos)
     const t = await p.evaluate(() => { const z = document.querySelector('.ar-ins'), r = z.getBoundingClientRect(), c = document.querySelector('.ar-escena').getBoundingClientRect(); return { txt: z.innerText.replace(/\s+/g, ' '), sale: r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || r.left < -1, tapa: Math.round((Math.max(0, Math.min(r.right, c.right) - Math.max(r.left, c.left)) * Math.max(0, Math.min(r.bottom, c.bottom) - Math.max(r.top, c.top))) / (c.width * c.height) * 100), queda: z.querySelector('.ar-ins-z').scrollHeight - z.querySelector('.ar-ins-z').clientHeight, ancho: z.querySelector('.ar-ins-z').scrollWidth - z.querySelector('.ar-ins-z').clientWidth } })
     // Qué Pokémon quedan debajo de la ventana
     const bajo = await p.evaluate(() => { const r = document.querySelector('.ar-ins').getBoundingClientRect(), e = document.querySelector('.ar-escena').getBoundingClientRect(); return [...document.querySelectorAll('.ar-puesto')].filter((x) => x._caja && x._caja.cx + e.left > r.left && x._caja.cx + e.left < r.right && x._caja.cy + e.top > r.top && x._caja.cy + e.top < r.bottom).map((x) => x.dataset.pos) })
     console.log(nombre, pos, await ins.getAttribute('data-sitio'), 'tapa', t.tapa + '% del campo', 'debajo', bajo.join() || 'nadie', 'desliza', t.queda, '·', t.txt)
+    assert(!t.txt.includes('≈'), 'no se dan pistas')
     assert(!t.sale, 'se sale de la pantalla')
     assert(t.ancho <= 1, 'se corta de ancho')
     // Otra vez el mismo: se cierra
