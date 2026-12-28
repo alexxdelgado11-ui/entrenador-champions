@@ -50,12 +50,18 @@
   50%,65%{fill:currentColor;scale:1.25}
  }
  #nav :is([data-n=practica],[data-n=jugar]) svg>*{transform-box:view-box;--gesto:ic-mando .65s ease-in-out}
- #nav [data-n=ranked] path:nth-child(-n+3){transform-origin:center bottom;--gesto:ic-barra .48s ease-out var(--espera,0ms) both}
+ /* Combates: la Poké Ball se balancea sobre su base y el botón se enciende, como en una captura */
+@keyframes ic-bola{0%,100%{rotate:0deg}15%{rotate:-20deg}35%{rotate:17deg}52%{rotate:-11deg}68%{rotate:6deg}82%{rotate:0deg}}
+@keyframes ic-boton{0%,60%,100%{fill:transparent}78%{fill:currentColor}}
+#nav [data-n=combates] svg{overflow:visible}
+#nav [data-n=combates] svg>*{transform-box:view-box;transform-origin:50% 87.5%;--gesto:ic-bola .85s ease-in-out}
+#nav [data-n=combates] circle:last-child{--gesto:ic-bola .85s ease-in-out,ic-boton .85s ease-out}
+#nav [data-n=ranked] path:nth-child(-n+3){transform-origin:center bottom;--gesto:ic-barra .48s ease-out var(--espera,0ms) both}
  #nav [data-n=ranked] path:nth-child(3){--espera:90ms}
  #nav [data-n=ranked] path:nth-child(2){--espera:180ms}
  #nav [data-n=pokedex] path:first-of-type{--gesto:ic-escaner .75s ease-in-out}
  #nav [data-n=pokedex] circle{--gesto:ic-lente .75s ease-in-out}
- #nav :is([data-n=practica],[data-n=jugar],[data-n=ranked],[data-n=pokedex])[aria-current] svg>*{animation:var(--gesto,none)!important}
+ #nav :is([data-n=practica],[data-n=jugar],[data-n=combates],[data-n=ranked],[data-n=pokedex])[aria-current] svg>*{animation:var(--gesto,none)!important}
 
  #nav [data-n=inicio][aria-current] path{animation:ic-casa .55s ease-out!important}
  #nav [data-n=equipo][aria-current] circle{animation:ic-sale .45s cubic-bezier(.3,1.4,.6,1) both!important}
@@ -74,7 +80,7 @@
 
  /* En ordenador, el mismo gesto al pasar el ratón por una sección que no es la actual */
  @media(hover:hover) and (pointer:fine){
-  #nav :is([data-n=practica],[data-n=jugar],[data-n=ranked],[data-n=pokedex]):hover svg>*{animation:var(--gesto,none)!important}
+  #nav :is([data-n=practica],[data-n=jugar],[data-n=combates],[data-n=ranked],[data-n=pokedex]):hover svg>*{animation:var(--gesto,none)!important}
   #nav [data-n=inicio]:hover path{animation:ic-casa .55s ease-out!important}
   #nav [data-n=equipo]:hover circle{animation:ic-sale .45s cubic-bezier(.3,1.4,.6,1) both!important}
   #nav [data-n=equipo]:hover circle:nth-child(2){animation-delay:60ms!important}

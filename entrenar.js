@@ -2,19 +2,19 @@ function rutaVGC(reg,ls){
  const etapas=[
   ['Primeros combates',[
    ['alquiler','Copia un equipo de seis que te guste','copiar','Comunidad'],
-   ['primer','Elige dos para empezar y dos de reserva. Juega tu primer combate','practica','Practicar'],
-   ['repite','Repite el combate cambiando la pareja inicial','practica','Probar otra salida']]],
+   ['primer','Elige dos para empezar y dos de reserva. Juega tu primer combate','combates','Combates'],
+   ['repite','Repite el combate cambiando la pareja inicial','combates','Probar otra salida']]],
   ['Entender el turno',[
    ['tipos','Busca una debilidad de tu Pokémon favorito','tipos','Tipos'],
    ['orden','Comprueba quién se mueve antes con Espacio Raro','velocidades','Velocidades'],
    ['vida','Mira si aguantas un ataque con toda la vida','dano','Calculadora'],
-   ['viento','Prueba Viento Afín para adelantar al rival','practica','Practicar']]],
+   ['viento','Prueba Viento Afín para adelantar al rival','combates','Combates']]],
   ['Tu equipo',[
    ['base','Elige tus dos Pokémon principales','pokedex','Pokédex'],
    ['seis','Completa tu equipo con seis y revisa sus objetos','equipo','Crear equipo'],
    ['cruce','Busca quién puede ganar a tu rival más difícil','comparar','Comparar']]],
   ['Ranked · combates clasificatorios',[
-   ['ensayo','Gana una práctica en nivel normal','practica','Entrenar'],
+   ['ensayo','Gana un combate contra la máquina','combates','Combates'],
    ['ranked','Juega una partida clasificatoria en el juego y apunta el resultado','combate','Analizar'],
    ['ajuste','Revisa tres partidas y decide qué cambiar','combate','Mis combates']]],
   ['Torneos',[
