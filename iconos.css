@@ -26,6 +26,37 @@
  @keyframes ic-copa{0%,100%{rotate:0deg}20%{rotate:-14deg}45%{rotate:10deg}65%{rotate:-5deg}85%{rotate:2deg}}
  @keyframes ic-punto{0%,100%{translate:0}40%{translate:0 -4px}}
 
+ /* El mando gira como una pieza. Las barras suben desde su base y la Pokédex escanea la ficha. */
+ @keyframes ic-mando{
+  0%,100%{rotate:0deg;translate:0}
+  22%{rotate:-18deg;translate:0 -1px}
+  48%{rotate:16deg;translate:0 -2px}
+  72%{rotate:-7deg;translate:0}
+  88%{rotate:3deg}
+ }
+ @keyframes ic-barra{
+  0%{scale:1 .15;opacity:.5}
+  62%{scale:1 1.12;opacity:1}
+  82%{scale:1 .94}
+  100%{scale:1 1}
+ }
+ @keyframes ic-escaner{
+  0%,100%{translate:0;scale:1}
+  45%{translate:0 -10px;scale:1.45 1}
+  80%{translate:0 1px;scale:1.15 1}
+ }
+ @keyframes ic-lente{
+  0%,30%,100%{fill:transparent;scale:1}
+  50%,65%{fill:currentColor;scale:1.25}
+ }
+ #nav :is([data-n=practica],[data-n=jugar]) svg>*{transform-box:view-box;--gesto:ic-mando .65s ease-in-out}
+ #nav [data-n=ranked] path:nth-child(-n+3){transform-origin:center bottom;--gesto:ic-barra .48s ease-out var(--espera,0ms) both}
+ #nav [data-n=ranked] path:nth-child(3){--espera:90ms}
+ #nav [data-n=ranked] path:nth-child(2){--espera:180ms}
+ #nav [data-n=pokedex] path:first-of-type{--gesto:ic-escaner .75s ease-in-out}
+ #nav [data-n=pokedex] circle{--gesto:ic-lente .75s ease-in-out}
+ #nav :is([data-n=practica],[data-n=jugar],[data-n=ranked],[data-n=pokedex])[aria-current] svg>*{animation:var(--gesto,none)!important}
+
  #nav [data-n=inicio][aria-current] path{animation:ic-casa .55s ease-out!important}
  #nav [data-n=equipo][aria-current] circle{animation:ic-sale .45s cubic-bezier(.3,1.4,.6,1) both!important}
  #nav [data-n=equipo][aria-current] circle:nth-child(2){animation-delay:60ms!important}
@@ -43,6 +74,7 @@
 
  /* En ordenador, el mismo gesto al pasar el ratón por una sección que no es la actual */
  @media(hover:hover) and (pointer:fine){
+  #nav :is([data-n=practica],[data-n=jugar],[data-n=ranked],[data-n=pokedex]):hover svg>*{animation:var(--gesto,none)!important}
   #nav [data-n=inicio]:hover path{animation:ic-casa .55s ease-out!important}
   #nav [data-n=equipo]:hover circle{animation:ic-sale .45s cubic-bezier(.3,1.4,.6,1) both!important}
   #nav [data-n=equipo]:hover circle:nth-child(2){animation-delay:60ms!important}
