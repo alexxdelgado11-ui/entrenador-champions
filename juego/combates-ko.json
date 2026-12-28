@@ -1170,5 +1170,12 @@
  "El servidor se está actualizando. Prueba otra vez en un minuto.": "서버를 업데이트하는 중이에요. 1분 뒤에 다시 시도하세요.",
  "Esa repetición ya no está guardada.": "그 리플레이는 더 이상 저장되어 있지 않아요.",
  "Tienes el código de otra sala ({}). Cierra esta para entrar en la de tu amigo.": "다른 방의 코드({})가 있어요. 친구 방에 들어가려면 이 방을 닫으세요.",
- "Demasiados intentos seguidos. Espera unos segundos.": "연달아 너무 많이 시도했어요. 몇 초 기다리세요."
+ "Demasiados intentos seguidos. Espera unos segundos.": "연달아 너무 많이 시도했어요. 몇 초 기다리세요.",
+ "Más aguante": "가장 잘 버틴 포켓몬",
+ "Vibración": "진동",
+ "Vibración con los golpes fuertes": "강한 공격에 진동",
+ "Tu combate sigue abierto. Vuelve antes de {} minutos.": "배틀이 아직 열려 있어요. {}분 안에 돌아오세요.",
+ "Volver al combate": "배틀로 돌아가기",
+ "Sí": "예",
+ "No": "아니요"
 }

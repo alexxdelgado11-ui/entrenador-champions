@@ -155,8 +155,7 @@ try {
   await a.locator('.vueltaCombates [data-cb=guarda]').click()
   await a.locator('.ar-equipo', { hasText: 'Megas nuevas' }).locator('[data-accion=usar]').click()
   await a.locator('[data-ar=modo][data-v=ia]').click()
-  assert.equal(await a.locator('.ar-niveles button').count(), 4)
-  await a.locator('.ar-niveles [data-v=campeon]').click()
+  assert.equal(await a.locator('.ar-niveles').count(), 0) // la máquina tiene un solo nivel
   assert.equal(await marcado(a).innerText(), 'Megas nuevas')
   await entrar(a)
   await a.locator('[data-accion=elegir]').first().waitFor()

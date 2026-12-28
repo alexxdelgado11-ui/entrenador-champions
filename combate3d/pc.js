@@ -248,7 +248,7 @@ vec3 c=mix(vec3(.028,.04,.09),cielo,.1+.85*f);float s=max(dot(R,uS),0.);c+=vec3(
   m.sitioSol = ruinas ? [-24, 9, -23] : [-20, 17, -16]
   // Piel, golpes y acabado
   m.topePx = op.ancho ? 3e6 : bueno ? 1.25e6 : 6e5 // más allá no se nota y a una gráfica normal le cuesta el doble
-  m.piel = piel(T, m, planeta ? '#b9a0ff' : neon ? '#a48cf0' : '#ffa870'); m.destelloPiel = 0.4; m.medida = [4.4, 2.4, 0.713] /* el estadio es grande: más diferencia entre pequeños y gigantes */; const tr = (m.entrenadores = entrenadores(m, { p: [0, 10.3], r: [0, -10.4], tarima: planeta ? '#4a4654' : neon ? '#241548' : '#8f6e56', neon })); m.ondaSuave = true; m.particula = particula(T, m); golpes(T, m, planeta ? '#8a8078' : neon ? '#6a4fb0' : '#a87448'); ambiente(m)
+  m.piel = piel(T, m, planeta ? '#b9a0ff' : neon ? '#a48cf0' : '#ffa870'); m.destelloPiel = 0.4; m.medida = [4.2, 2.225, 0.9] /* el estadio es grande: más diferencia entre pequeños y gigantes */; const tr = (m.entrenadores = entrenadores(m, { p: [0, 10.3], r: [0, -10.4], tarima: planeta ? '#4a4654' : neon ? '#241548' : '#8f6e56', neon })); m.ondaSuave = true; m.particula = particula(T, m); golpes(T, m, planeta ? '#8a8078' : neon ? '#6a4fb0' : '#a87448'); ambiente(m)
   // Los materiales reciben la luz del propio coliseo.
   if (bueno) { const pm = new T.PMREMGenerator(m.pinta); escena.environment = pm.fromScene(escena, 0.03, 0.1, 220, { size: 128, position: new T.Vector3(0, 2, 0) }).texture; escena.environmentIntensity = neon ? 0.42 : 0.5; pm.dispose() }
   const post = bueno ? acabado(T, m, neon ? { brillo: 0.21, exposicion: 1.03, tinte: '#ffffff' } : { brillo: 0.2, exposicion: 1, tinte: '#fffaf6' }) : null

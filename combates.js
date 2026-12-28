@@ -8,7 +8,10 @@ const Combates = (() => {
   let recupera = window.VUELTA_COMBATES || null
   const MEMORIA = 'ec-combates-ultimo'
   let apagar
+  let alSalir = null // avisa de que queda un combate a medias
   function cerrar() {
+    alSalir?.()
+    alSalir = null
     apagar?.()
     apagar = null
     raiz.replaceChildren()
@@ -347,6 +350,10 @@ const Combates = (() => {
     }
     const latido = INVITADO && setInterval(() => tantea(8000), 10000)
     const titulo = document.title
+    // Salir con un combate empezado: se dice cuánto espera, con un botón para volver. Al cerrar la pestaña, pregunta el navegador.
+    const jugando = () => enJuego() && s.estado.combate.yo >= 0
+    alSalir = () => jugando() && app.avisa?.(T`Tu combate sigue abierto. Vuelve antes de ${s.estado.combate.modo === 'ia' ? 30 : 2} minutos.`, T`Volver al combate`, () => (location.hash = 'combates'))
+    addEventListener('beforeunload', (ev) => jugando() && (ev.preventDefault(), (ev.returnValue = '')), { signal: fin.signal })
     async function auth(ruta, body, acceso = false, method = 'POST') {
       const headers = { apikey: config.publica, 'Content-Type': 'application/json' }
       if (acceso) headers.Authorization = 'Bearer ' + sesion.token
@@ -988,7 +995,7 @@ const Combates = (() => {
           if (estado.combate) return recibir(estado, true)
           s.sigue = 0
           const bo = a === 'otroBo' ? Number(v) : sala.reglas.bo
-          const d = { ...sala.reglas, liga: sala.liga, equipo, bo, modo: a === 'conIA' ? 'ia' : sala.modo, dificultad: s.dificultad || 'medio', hoja: s.hoja || 'OTS' }
+          const d = { ...sala.reglas, liga: sala.liga, equipo, bo, modo: a === 'conIA' ? 'ia' : sala.modo, dificultad: 'medio', hoja: s.hoja || 'OTS' }
           try {
             recibir(await pedir('entrar', contraIA(d)), true)
           } catch (e) {

@@ -37,13 +37,13 @@ export const PLANTAS = {
   "Inteleon": {une:{x18:"m1",x24:"m2",x37:"m2",x38:"m2",x39:"m2",x40:"m2"}},
   "Klefki": {huesos:{m1:[0,0,-0.9],m7:[-1.57,0.5,1.57],m3:[-1.57,-0.3,1.57],x4:[-1.57,-2.2,1.57]}},
   "Leafeon": {sin:["musloI","x6","x9","x13","x21","musloD","x2","x8","x10","x17","brazoI","antebrazoI","x20","x27","brazoD","antebrazoD","x16","x26"],huesos:{musloI:[-0.9,0,0],x6:[0.5,0,0],x9:[0,0,0],x13:[0.2,0,0],x21:[0.7,0,0],musloD:[-0.5,0,0],x2:[0.63,0,0],x8:[0.28,0,0],x10:[-0.03,0,0],x17:[-0.4,0,0],brazoI:[-0.17,0,0],antebrazoI:[0.9,0,0],x20:[-0.17,0,0],x27:[0.5,0,0],brazoD:[-0.37,0,0],antebrazoD:[0.27,0,0],x16:[0.1,0,0],x26:[0.73,0,0]}},
-  "Meowstic": {huesos:{cabeza:[-0.45,0,-0.1]}},
+  "Meowstic": {sin:["cabeza","x6","x7","x8","x9","x10","x11","x18","x19","x20","x21","x22","x23","mandibula"],huesos:{cabeza:[-0.2,0.1,0]}}, // su espera le cerraba los ojos
   "Meowstic-F-Mega": {huesos:{cabeza:[-0.55,0,0]}},
   "Meowstic-M-Mega": {huesos:{cabeza:[-0.55,0,0]}},
   "Mr. Mime": {sin:["musloI","x2","x4","musloD","x1","x3"],huesos:{musloI:[0.28,0,0],x2:[-0.68,0,0],x4:[0,0,0],musloD:[-0.45,0,0],x1:[1.2,0,0],x3:[-1.6,0,0]}},
   "Mr. Rime": {huesos:{brazoI:[-0.5,0,0.5],antebrazoI:[-0.6,0,0],musloI:[0.3,0,0]}},
   "Ninetales-Alola": {hunde:0.1,huesos:{m1:[0.35,0,0],m2:[0.2,0.6,0],x26:[-0.3,0,0],m3:[0.5,0,0],m5:[-0.9,0,0.25],x27:[0.5,0,0],m6:[-0.9,0,-0.25],x28:[0.5,0,0]}},
-  "Passimian": {mueve:{m4:[-0.3,-0.19,0.36]}},
+  "Passimian": {mueve:{m4:[-0.25,-0.22,0.19]}}, // la baya, bajo la mano
   "Pawmot": {huesos:{cabeza:[-0.35,0,0],x6:[-1.3,0,0],x7:[-1.3,0,0]}},
   "Persian": {sin:["musloI","x4","x7","x8","musloD","x5","x6","x15","x25","brazoI","antebrazoI","x17","brazoD","antebrazoD","x16"],huesos:{musloI:[-0.27,0,0],x4:[0.82,0,0],x7:[-0.15,0,0],x8:[-0.43,0,0],musloD:[-0.15,0,0],x5:[0.25,0,0],x6:[0.25,0,0],x15:[-0.88,0,0],x25:[-0.2,0,0],brazoI:[-0.48,0,0],antebrazoI:[0.9,0,0],x17:[-0.35,0,0],brazoD:[0.03,0,0],antebrazoD:[0.4,0,0],x16:[-0.35,0,0]}},
   "Persian-Alola": {sin:["musloI","x2","x7","x9","musloD","x3","x8","x10","x16","brazoI","antebrazoI","x23","brazoD","antebrazoD","x24"],huesos:{musloI:[-0.17,0,0],x2:[0.15,0,0],x7:[0.4,0,0],x9:[-0.4,0,0],musloD:[-0.33,0,0],x3:[0.25,0,0],x8:[0.4,0,0],x10:[0,0,0],x16:[-0.43,0,0],brazoI:[-0.37,0,0],antebrazoI:[0.4,0,0],x23:[-0.08,0,0],brazoD:[0.05,0,0],antebrazoD:[0.3,0,0],x24:[-0.4,0,0]}},
@@ -52,6 +52,10 @@ export const PLANTAS = {
   "Salamence": {huesos:{alaI:[0,0,-0.75],alaD:[0,0,0.75]}},
   "Salazzle": {caja:[0.45,0.72,0.5],huesos:{musloI:[0,0,-1.15],musloD:[0,0,1.15],pelvis:[0.15,0,0],cola1:[0.85,0,0],cola2:[0.35,0.2,0],cola3:[0.15,0.25,0],m2:[0.1,0.4,0],m3:[0.1,0.5,0],brazoI:[-0.3,0,0.2],brazoD:[-0.3,0,-0.2]}},
   "Samurott-Hisui": {encoge:["m9","x3"]},
+  "Gliscor": {huesos:{torso:[-0.6,0,0],brazoI:[-0.9,0,0],brazoD:[-0.9,0,0]}}, // las pinzas le tapaban la cara
+  "Hydreigon": {sin:["m1","m2","m3","m4","m5","m6","x2","x3","x4","x5","x6","x7","x8","x9","x10","x11","x12","x13"],huesos:{m1:[-0.5,0,0],m2:[-0.5,0,0],m3:[-0.4,0,0],m4:[-0.4,0,0],m5:[-0.3,0,0],m6:[-0.3,0,0]}}, // las alas le colgaban como patas
+  "Ampharos": {sin:["mandibula"]}, // la boca pintada se abría a trozos
+  "Simipour": {huesos:{cabeza:[0.42,0,0]}}, // esperaba mirando al cielo
   "Simisage": {sin:["brazoI","brazoD","antebrazoI","antebrazoD"],huesos:{brazoI:[0,0,-0.75],brazoD:[0,0,0.75]}},
   "Slowbro": {sin:["musloI","x4","x7","musloD","x5","x8"],huesos:{musloI:[0.02,0,0],x4:[-0.42,0,0],x7:[-0.45,0,0],musloD:[0.18,0,0],x5:[-0.2,0,0],x8:[-0.25,0,0]}},
   "Slowbro-Galar": {sin:["musloI","x4","x6","musloD","x5","x7"],huesos:{musloI:[0.1,0,0],x4:[-0.6,0,0],x6:[-0.27,0,0],musloD:[0.18,0,0],x5:[0,0,0],x7:[-0.38,0,0]}},

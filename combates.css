@@ -5073,6 +5073,13 @@ html[data-modo='dark'] #arena .ar-ord[aria-pressed='true'] {
 }
 /* ----- Móvil tumbado: campo a la izquierda y mando a la derecha ----- */
 @media (max-height: 520px) and (orientation: landscape) {
+  /* En 2D tapaba a tu segundo Pokémon: va abajo, junto a las placas. */
+  html:not(.ar-grande) #arena .ar-huds-p .ar-b-log {
+    position: absolute;
+    right: calc(100% + 6px);
+    bottom: 6px;
+    margin: 0;
+  }
   #arena .ar-barra {
     height: 46px;
   }

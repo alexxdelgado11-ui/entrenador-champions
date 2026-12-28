@@ -37,7 +37,7 @@ export function crear(op) {
   if (D.agua) m.polvo = 'Agua'
   const nuevo = D.gruta || D.costa
   m.topePx = op.ancho ? 3e6 : 1.5e6
-  m.topeAncho = op.ancho ? 3.6 : 3; m.topeCerca = op.ancho ? 3.2 : 2.4; m.alzaCara = op.ancho ? 0.12 : 0.24 /* la cámara está alta: los rivales levantan la cara hacia ella */ // en vertical, uno con las alas abiertas se saldría de la pantalla
+  m.topeAncho = op.ancho ? 3.6 : 3; m.crece = op.ancho ? 1.28 : 1.08 /* en vertical, uno largo delante taparía al rival de su columna */; m.topeCerca = op.ancho ? 3.2 : 2.4; m.alzaCara = op.ancho ? 0.12 : 0.24 /* la cámara está alta: los rivales levantan la cara hacia ella */ // en vertical, uno con las alas abiertas se saldría de la pantalla
   m.pinta.setClearColor(D.cielo[3]); escena.fog = new T.Fog(D.niebla, sala ? 18 : 12, sala ? 70 : 56)
   m.sol.color.set(D.sol[0]); m.sol.intensity = D.sol[1]; m.sol.position.set(-6, 11, 5); m.cielo.color.set(D.techo[0]); m.cielo.groundColor.set(D.techo[1]); m.cielo.intensity = D.techo[2]
   if (sala || D.gruta) { const l = new T.DirectionalLight(D.gruta ? '#54dfff' : '#8a6bff', 1.1); l.position.set(7, 4, -8); escena.add(l) }

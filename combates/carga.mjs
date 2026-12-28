@@ -15,10 +15,10 @@ const yo = fileURLToPath(import.meta.url),
 if (process.argv[2] === 'servidor') {
   const { abrir } = await import('./red.mjs')
   const { TOPES } = await import('./salas.mjs')
-  TOPES.salas = TOPES.maquina = 5000
+  TOPES.salas = 5000
   const app = await abrir({ transaccion: async () => {}, config: { origen: ORIGEN, supabase: 'https://demo.invalid', publica: 'x' } })
   app.http.listen(0, '127.0.0.1', () => process.send({ puerto: app.http.address().port }))
-  process.on('message', () => process.send({ cpu: process.cpuUsage(), ram: process.memoryUsage().rss, salas: app.salas.resumen() }))
+  process.on('message', () => process.send({ cpu: process.cpuUsage(), ram: process.memoryUsage().rss, m: process.memoryUsage(), salas: app.salas.resumen() }))
 } else {
   const o = Object.fromEntries(process.argv.slice(2).map((x) => x.split('=')))
   const cpu = +(o.cpu ?? 0.06),
@@ -149,7 +149,7 @@ if (process.argv[2] === 'servidor') {
   const seg = (performance.now() - ini) / 1000,
     gastado = (fin.cpu.user + fin.cpu.system - antes.cpu.user - antes.cpu.system) / 1e6
   const p = (l, q) => (l.length ? Math.round([...l].sort((a, b) => a - b)[Math.min(l.length - 1, Math.floor(l.length * q))]) : '-')
-  console.log(JSON.stringify({ cpu, parejas: parejas + (o.ia ? ' ia ' + o.ia : ''), arranque_s: +(arranque / 1000).toFixed(1), ordenes, por_s: +(ordenes / seg).toFixed(1), acabados, orden_ms: [p(tiempos.orden, 0.5), p(tiempos.orden, 0.95), p(tiempos.orden, 1)], crear_ms: [p(tiempos.crear, 0.5), p(tiempos.crear, 0.95)], uso_de_su_cpu: cpu ? Math.round((gastado / seg / cpu) * 100) + ' %' : null, cpu_ms_por_orden: +((gastado * 1000) / (ordenes || 1)).toFixed(2), KB_por_orden: +(peso / 1024 / (ordenes || 1)).toFixed(1), ram_MB: Math.round(fin.ram / 1048576), ...(golpe ? { golpe: { personas: +o.golpe, dentro: golpe.length, mediana_s: +(p(golpe, 0.5) / 1000).toFixed(1), ultimo_s: +(p(golpe, 1) / 1000).toFixed(1) } } : {}), fallos }))
+  console.log(JSON.stringify({ cpu, parejas: parejas + (o.ia ? ' ia ' + o.ia : ''), arranque_s: +(arranque / 1000).toFixed(1), ordenes, por_s: +(ordenes / seg).toFixed(1), acabados, orden_ms: [p(tiempos.orden, 0.5), p(tiempos.orden, 0.95), p(tiempos.orden, 1)], crear_ms: [p(tiempos.crear, 0.5), p(tiempos.crear, 0.95)], uso_de_su_cpu: cpu ? Math.round((gastado / seg / cpu) * 100) + ' %' : null, cpu_ms_por_orden: +((gastado * 1000) / (ordenes || 1)).toFixed(2), KB_por_orden: +(peso / 1024 / (ordenes || 1)).toFixed(1), ram_MB: Math.round(fin.ram / 1048576), usa_MB: ['heapTotal', 'heapUsed', 'external', 'arrayBuffers'].map((k) => k + ' ' + Math.round(fin.m[k] / 1048576)).join(', '), ...(golpe ? { golpe: { personas: +o.golpe, dentro: golpe.length, mediana_s: +(p(golpe, 0.5) / 1000).toFixed(1), ultimo_s: +(p(golpe, 1) / 1000).toFixed(1) } } : {}), fallos }))
   hijo.kill()
   process.exit()
 }

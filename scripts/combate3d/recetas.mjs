@@ -7,12 +7,22 @@ const luces = [[36, 31, 9, 9], [38, 49, 7.5, 7], [42, 64, 5, 4.5]].map(([x, y, a
 const PARPADOS = new Set('x13,x14,x15,x16,x17,x18,x19,x20,x21,x22'.split(','))
 // Curva por tramos: [sitio, grados] …
 const tramos = (...P) => (s) => { let k = 0; while (k < P.length - 2 && s > P[k + 1][0]) k++; const [a, b] = [P[k], P[k + 1]], u = Math.min(1, Math.max(0, (s - a[0]) / (b[0] - a[0]))), w = u * u * (3 - 2 * u); return ((a[1] + (b[1] - a[1]) * w) * Math.PI) / 180 }
+// Mezcla hacia el rosa de Mega-Gengar, sin perder las sombras de su textura.
+const rosa = (c, k) => { const q = Math.min(1, Math.max(0, k)), l = 0.75 + Math.max(...c) / 420; return q ? [214, 40, 128].map((x, i) => Math.min(255, c[i] * (1 - q) + x * l * q)) : null }
 export const RECETAS = {
+  // Llevaban encima de la pupila una capa con el ojo cerrado.
+  Slowbro: { quita: { 2: () => true, 3: () => true } },
+  'Slowbro-Galar': { quita: { 7: () => true } },
+  Archaludon: { quita: { 3: () => true } }, // unas esquirlas sueltas por el suelo
+  // Un trozo de arroz se quedaba delante, sin tocar el resto.
+  ...Object.fromEntries(['Tatsugiri', 'Tatsugiri-Droopy', 'Tatsugiri-Stretchy'].map((n) => [n, { arrima: [{ malla: 0, isla: (c) => c.mn[2] > 0.6 && c.mx[2] < 0.9, mueve: [0, 0.03, -0.3] }] }])),
+  // Las manos, los pies y la cola acaban en rosa, como en su dibujo.
+  'Gengar-Mega': { soloNormal: true, 2: (p) => rosa(p.c, (-0.3 - p.y) / 0.25), 3: (p) => (Math.abs(p.x) > 0.26 ? rosa(p.c, (Math.abs(p.x) - 0.5) / 0.4) : p.y < -0.3 || p.z < -0.25 ? rosa(p.c, Math.max((-0.36 - p.y) / 0.2, (-0.25 - p.z) / 0.35)) : null) },
   // El tórax colgaba del abdomen y se le veía suelto: va con la cabeza, pegado a la nuca.
   'Beedrill-Mega': { rigido: [[0, 'torso'], [4, 'm7'], [4, 'm8']].map(([malla, de]) => ({ malla, de, a: 'cabeza', si: () => true, mueve: [0, 0.06, 0.08] })) },
   Rotom: { quitaIsla: { 3: (c) => c.mn[2] < -0.5 }, centra: true }, // un rayo larguísimo le salía por detrás
   'Rotom-Frost': { quitaIsla: { 4: (c) => c.n < 250 } }, // el borde de las puertas le cruzaba la cara
-  'Rotom-Heat': { quita: { 1: (x, y, z) => z > 0.22 && Math.abs(x) < 0.33 && Math.abs(y) < 0.43 } },
+  'Rotom-Heat': { quita: { 1: (x, y, z) => z > 0.08 } }, // el borde atravesaba la puerta del horno
   'Barbaracle-Mega': { arrima: [{ malla: 5, isla: (c) => c.mn[1] < -0.3 && c.mn[1] > -0.5, mueve: [0.1, 0.1, 0] }] }, // los dos brazos de abajo no llegaban al cuerpo
   Swampert: { soloNormal: true, 1: (p) => (p.h !== 'mandibula' && p.c[0] > 170 && p.c[0] - p.c[2] > 60 ? luz(p.c, [250, 158, 48], 240) : null), ...Object.fromEntries([2, 3].map((k) => [k, (p) => (p.c[0] > 180 && p.c[1] < 170 ? luz(p.c, [250, 158, 48], 240) : null)])) },
   'Indeedee-F': { 0: (p) => (Math.abs(p.x) > 0.29 && p.y > 0.4 && Math.max(...p.c) > 128 ? luz(p.c, [168, 160, 196], Math.max(Math.max(...p.c), 190)) : null) },

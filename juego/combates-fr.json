@@ -1170,5 +1170,12 @@
  "El servidor se está actualizando. Prueba otra vez en un minuto.": "Le serveur se met à jour. Réessaie dans une minute.",
  "Esa repetición ya no está guardada.": "Ce replay n'est plus enregistré.",
  "Tienes el código de otra sala ({}). Cierra esta para entrar en la de tu amigo.": "Tu as le code d'une autre salle ({}). Ferme celle-ci pour entrer dans celle de ton ami.",
- "Demasiados intentos seguidos. Espera unos segundos.": "Trop de tentatives d'affilée. Attends quelques secondes."
+ "Demasiados intentos seguidos. Espera unos segundos.": "Trop de tentatives d'affilée. Attends quelques secondes.",
+ "Más aguante": "Le plus résistant",
+ "Vibración": "Vibration",
+ "Vibración con los golpes fuertes": "Vibration sur les gros coups",
+ "Tu combate sigue abierto. Vuelve antes de {} minutos.": "Ton combat est toujours ouvert. Reviens dans les {} minutes.",
+ "Volver al combate": "Retour au combat",
+ "Sí": "Oui",
+ "No": "Non"
 }

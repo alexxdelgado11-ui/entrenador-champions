@@ -51,7 +51,6 @@ async function recorrido(medida) {
   await p.locator('[data-accion=alta]').click()
   await p.locator('[data-ar=liga][data-v=aleatorio]').click()
   await p.locator('[data-ar=modo][data-v=ia]').click()
-  await p.locator('.ar-niveles [data-v=campeon]').click()
   await foto('portada')
   await p.locator('[data-accion=entrar]').click()
   await p.locator('[data-accion=elegir]').first().waitFor()

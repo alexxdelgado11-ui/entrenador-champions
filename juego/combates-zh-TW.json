@@ -1170,5 +1170,12 @@
  "El servidor se está actualizando. Prueba otra vez en un minuto.": "伺服器正在更新。請過一分鐘再試。",
  "Esa repetición ya no está guardada.": "那段重播已不再保存。",
  "Tienes el código de otra sala ({}). Cierra esta para entrar en la de tu amigo.": "你有另一個房間的代碼（{}）。請先關閉這個房間，再進入朋友的房間。",
- "Demasiados intentos seguidos. Espera unos segundos.": "連續嘗試太多次了。請等幾秒鐘。"
+ "Demasiados intentos seguidos. Espera unos segundos.": "連續嘗試太多次了。請等幾秒鐘。",
+ "Más aguante": "最耐打",
+ "Vibración": "震動",
+ "Vibración con los golpes fuertes": "受到重擊時震動",
+ "Tu combate sigue abierto. Vuelve antes de {} minutos.": "你的對戰仍在進行。請在 {} 分鐘內回來。",
+ "Volver al combate": "返回對戰",
+ "Sí": "是",
+ "No": "否"
 }

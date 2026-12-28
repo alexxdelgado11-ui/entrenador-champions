@@ -3,7 +3,7 @@ import { CONTACTO, CUERPO, GESTOS, POSES, estilo } from './ataques.js'
 import { Chispas, Efectos, TIPOS } from './efectos.js'
 import { Firmas, VARIOS } from './firmas.js'
 import { Ball, rayo } from './ball.js'
-import { POSTURAS, POSTURAS_3DS, SERENOS, SERENOS_3DS, EN_EL_AIRE, BOCA, MODERA } from './posturas.js'
+import { POSTURAS, POSTURAS_3DS, SERENOS, SERENOS_3DS, EN_EL_AIRE, TENDIDOS, BOCA, MODERA } from './posturas.js'
 import { Objetos } from './objetos.js'
 import { emblema } from './emblemas.js'
 import { crisalida } from './crisalida.js'
@@ -32,7 +32,7 @@ const MARCA = { garra: 'garra', puno: 'puno', patada: 'puno', mordisco: 'diente'
 const VIAJE = { embestida: [0.12, 360, 0.3], garra: [0.4, 380, 0.15], puno: [0.18, 360, 0.18], patada: [0.85, 420, -0.25], mordisco: [0.3, 380, 0.2], cola: [0.45, 420, 0.05], salto: [2.3, 560, 0.55], giro: [0.25, 420, 0.1] }
 const CERO = [0, 0, 0], TAU = 6.283
 // De la altura oficial (m) a lo que mide en el campo. La curva sube siempre: uno de 20 cm se ve, uno de 12 m cabe y nunca sale más grande el que es más pequeño. medida: [tope al que se acerca, curva, fuerza].
-export const enCampo = (h, [M, c, p] = [3.2, 1.549, 0.664]) => (M * h ** p) / (c + h ** p)
+export const enCampo = (h, [M, c, p] = [3.2, 1.6, 0.85]) => Math.max(0.48, (M * h ** p) / (c + h ** p)) /* los de 20 cm no se pierden de vista */
 // Lo que cuenta como su tamaño: de pie, el alto; a cuatro patas o alargado, también el largo; con las alas abiertas, parte del ancho.
 export const bulto = ([x, y, z]) => Math.max(y, 0.62 * z, 0.5 * x)
 // Los puntos que pueden tocar el suelo: de cada hueso, lo más bajo, lo más alto y lo más alejado que mueve. Con ellos se sabe en cada momento hasta dónde llega el cuerpo sin mirar toda la malla.
@@ -90,7 +90,7 @@ export class Pokemon {
     if (!f.caja) { const b = new T.Box3().setFromObject(r, true), v = b.getSize(new T.Vector3()); f.caja = [v.x, v.y, v.z] }
 // La altura de la Pokédex es la que se ve. A los alargados (cuatro patas, peces) el modelo viene medido de largo: se pasa a su altura.
     if (f.persona) this.talla = this.talla0
-    else { this.talla = (this.talla0 * (f.enrosca ? 0.9 : 1)) / (this.post?.mide === 'largo' ? Math.max(...f.caja) : bulto(f.caja)); const tope = (this.pos[0] === 'p' && this.m.topeCerca) || this.m.topeAncho || 4.4, an = this.talla * f.caja[0]; if (an > tope) this.talla *= (tope / an) ** 0.7 /* los muy anchos ceden un poco, sin perder su sitio entre los demás */ }
+    else { this.talla = (this.talla0 * (f.enrosca ? 0.9 : 1)) / (this.post?.mide === 'largo' ? Math.max(...f.caja) : bulto(f.caja)); if (f.largo && !TENDIDOS.has(this.mon)) this.talla *= lim((0.9 * this.talla0) / (this.talla * f.caja[1]), 1, this.m.crece || 1.28) /* a cuatro patas o con mucha cola: que no salgan más bajos que uno que mide menos */; const tope = (this.pos[0] === 'p' && this.m.topeCerca) || this.m.topeAncho || 4.4, an = this.talla * f.caja[0]; if (an > tope) this.talla *= (tope / an) ** 0.7 /* los muy anchos ceden un poco, sin perder su sitio entre los demás */ }
     this.ancho = this.talla * f.caja[0]; this.alto = this.talla * f.caja[1]; this.fondo = this.talla * f.caja[2]; this.contacto.scale.setScalar(this.talla * lim(Math.max(f.caja[0], f.caja[2]) * 0.8, 0.7, 1.3)); r.scale.setScalar(this.talla)
     r.traverse((o) => { if (o.isBone || o.name.startsWith('ec_')) this.huesos[o.name.slice(3)] = o })
     for (const h in this.post?.nombra || {}) { const n = this.post.nombra[h], o = this.huesos[h]; if (!o) continue; delete this.huesos[h]; this.huesos[n] = o; for (const p of this.espera?.pistas || []) if (p.h === h) p.h = n } // huesos que el modelo trae sin nombre

@@ -22,13 +22,15 @@ export const TIEMPOS = {
   acabado: 15 * MIN, // cuánto se guarda un combate terminado (resumen, repetición y revancha)
   carga: 15000, // margen de más para quien tarda en ver el turno o en cargar el campo
 }
-// Medido con carga.mjs: en el plan gratis de Render (0,1 de CPU) 50 combates van bien y 100 ya van lentos. Un turno de la máquina en Difícil cuesta unos 30 ms de CPU, como cinco órdenes de una persona.
+// Medido con carga.mjs: en el plan gratis de Render (0,1 de CPU) 50 combates van bien y 100 ya van lentos. Con un solo nivel (el intermedio), un turno contra la máquina cuesta como dos órdenes de una persona: 400 a la vez contestan en 14 ms. Lo que manda es la memoria: 400 con amigo llegan a 480 MB, y Render da 512.
 // Más vale decir «vuelve en un rato» a uno que ir a tirones para todos.
 export function ajustaTopes(nucleos, ramMB) {
-  TOPES.salas = Math.max(80, Math.min(2000, Math.round(Math.min(nucleos * 800, (ramMB - 200) / 1.4))))
-  TOPES.maquina = Math.round(TOPES.salas / 2)
+  TOPES.salas = Math.max(80, Math.min(2000, Math.round(Math.min(nucleos * 800, (ramMB - 200) / 0.92))))
 }
-export const TOPES = { salas: 80, maquina: 40, creadas: 8, creadasRed: 60, fallos: 12, fallosRed: 60 }
+export const TOPES = { salas: 80, creadas: 8, creadasRed: 200 /* muchos móviles salen a internet con la misma dirección */, fallos: 12, fallosRed: 60 }
+// Todas las salas salen del mismo hueco y se reparten solas. Los amigos pueden llenarlo entero; la máquina, todo menos lo que se deja libre para ellos:
+// una décima parte si casi nadie juega con amigos y hasta tres décimas si son muchos.
+export const reserva = (amigos) => Math.round(Math.min(TOPES.salas * 0.3, Math.max(TOPES.salas * 0.1, amigos * 0.35)))
 // Sin 0, O, 1, I ni L: se dicta por teléfono sin líos.
 const LETRAS = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'
 const NOMBRE = /^[a-zA-Z0-9_]{3,20}$/
@@ -117,6 +119,22 @@ export function crearSalas({ tiempo = Date.now, avisar = () => {}, anotar = () =
   const personas = (s) => [0, 1].filter((l) => s.lados[l]?.id)
   const avisa = (s) => avisar(personas(s).map((l) => s.lados[l].id))
   const enJuego = (s) => !!s?.g && s.g.fase !== 'fin'
+  // Salas que se pueden quitar si hace falta sitio: combates acabados que ya nadie mira (o de hace rato) y los de la máquina que alguien dejó a medias.
+  const sobra = (s) => {
+    const t = tiempo(),
+      nadie = !personas(s).some((l) => conectado(s.lados[l]))
+    if (s.g?.fase === 'fin') return nadie || t > s.cerrado + 3 * MIN
+    return s.modo === 'ia' && enJuego(s) && nadie && s.nadie > 3 * MIN
+  }
+  function hazSitio() {
+    if (salas.size < TOPES.salas) return
+    const s = [...salas.values()].filter(sobra).sort((a, b) => (a.cerrado || Infinity) - (b.cerrado || Infinity))[0]
+    if (!s) return
+    if (s.g.fase === 'fin') return quitar(s, 'terminado')
+    // El de la máquina no se pierde: quien lo dejó lleva su copia y, al volver, sigue por donde iba.
+    salas.delete(s.clave)
+    for (const l of s.lados) if (l?.id && enSala.get(l.id) === s) enSala.delete(l.id)
+  }
   // Cuántas veces en los últimos «ms»: para que nadie cree salas sin parar ni pruebe códigos al azar.
   function frena(clave, max, ms, mensaje) {
     const t = tiempo(),
@@ -152,7 +170,7 @@ export function crearSalas({ tiempo = Date.now, avisar = () => {}, anotar = () =
     }
     if (g.version !== antes) {
       s.fallos = 0
-      s.vistas.push(gzipSync(JSON.stringify(vista(g)), { level: 1 }))
+      s.vistas.push(new Uint8Array(gzipSync(JSON.stringify(vista(g)), { level: 1 }))) // copiado a su medida: gzipSync deja reservados 16 KB por turno
       s.listo = [0, 0]
       // El tiempo de decidir no empieza hasta que los dos han visto el turno, con un tope para no esperar siempre a nadie.
       if (['turno', 'relevo'].includes(g.fase)) moverInicio(g, g.abre + TIEMPOS.carga)
@@ -379,10 +397,9 @@ export function crearSalas({ tiempo = Date.now, avisar = () => {}, anotar = () =
     const reglas = guiado ? { hoja: 'OTS', bo: 1, seleccion: 300, turno: 300, duracion: 3600, propio: 3600, libre: true, guiado: true } : opciones(d, false)
     let rival = null
     if (modo === 'ia' && !guiado) {
-      // Campeón está guardado: una página que aún lo pida juega en Difícil, que ya es igual de fuerte.
-      reglas.dificultad = d.dificultad === 'campeon' ? 'dificil' : (d.dificultad ?? 'medio')
+      // Un solo nivel, el intermedio: Difícil cuesta mucho más servidor. Quien tenga la página de antes y pida otro, juega con este.
+      reglas.dificultad = 'medio'
       reglas.libre = true
-      exigir(['facil', 'medio', 'dificil'].includes(reglas.dificultad), 'Dificultad desconocida')
       if (d.comunidad) {
         rival = validar(d.comunidad)
         exigir(!fallosModo(liga, rival).length, 'Rival incompatible con el modo')
@@ -393,17 +410,18 @@ export function crearSalas({ tiempo = Date.now, avisar = () => {}, anotar = () =
     const repite = modo === 'ia' && liga === 'aleatorio' && previa?.id && previa.id === d.revancha && previa.lados[0].equipo
     const equipo = guiado ? GUIADO[0] : repite || alinear(liga, d.equipo)
     exigir(!enJuego(previa), 'Ya estás en un combate. Termínalo o ríndete antes de empezar otro.')
-    if (salas.size >= TOPES.salas) {
+    const vivas = [...salas.values()].filter((s) => s !== previa && !sobra(s)),
+      libres = TOPES.salas - vivas.length
+    if (libres <= 0) {
       anotar('lleno')
       exigir(false, 'Ahora mismo hay muchísima gente jugando. Prueba otra vez en unos minutos.')
     }
-    if (modo === 'ia') {
-      exigir([...salas.values()].filter((s) => s.modo === 'ia' && enJuego(s)).length < TOPES.maquina, 'Ahora mismo hay muchísima gente jugando contra la máquina. Prueba otra vez en unos minutos.')
-    }
+    if (modo === 'ia') exigir(libres > reserva(vivas.filter((s) => s.modo === 'privado').length), 'Ahora mismo hay muchísima gente jugando contra la máquina. Prueba otra vez en unos minutos.')
     const muchas = 'Has creado muchas salas seguidas. Espera unos minutos.'
     frena('s' + j.id, modo === 'ia' ? 20 : TOPES.creadas, 10 * MIN, muchas)
     frena('sr' + j.red, TOPES.creadasRed, 10 * MIN, muchas)
     libera(j)
+    hazSitio()
     let codigo = null
     if (modo === 'privado')
       do codigo = Array.from({ length: 6 }, () => LETRAS[randomInt(LETRAS.length)]).join('')

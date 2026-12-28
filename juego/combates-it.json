@@ -1170,5 +1170,12 @@
  "El servidor se está actualizando. Prueba otra vez en un minuto.": "Il server si sta aggiornando. Riprova tra un minuto.",
  "Esa repetición ya no está guardada.": "Quel replay non è più salvato.",
  "Tienes el código de otra sala ({}). Cierra esta para entrar en la de tu amigo.": "Hai il codice di un'altra stanza ({}). Chiudi questa per entrare in quella del tuo amico.",
- "Demasiados intentos seguidos. Espera unos segundos.": "Troppi tentativi di fila. Aspetta qualche secondo."
+ "Demasiados intentos seguidos. Espera unos segundos.": "Troppi tentativi di fila. Aspetta qualche secondo.",
+ "Más aguante": "Il più resistente",
+ "Vibración": "Vibrazione",
+ "Vibración con los golpes fuertes": "Vibrazione sui colpi forti",
+ "Tu combate sigue abierto. Vuelve antes de {} minutos.": "La tua lotta è ancora aperta. Torna entro {} minuti.",
+ "Volver al combate": "Torna alla lotta",
+ "Sí": "Sì",
+ "No": "No"
 }

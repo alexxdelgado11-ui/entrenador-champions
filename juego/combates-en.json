@@ -1170,5 +1170,12 @@
  "El servidor se está actualizando. Prueba otra vez en un minuto.": "The server is updating. Try again in a minute.",
  "Esa repetición ya no está guardada.": "That replay is no longer saved.",
  "Tienes el código de otra sala ({}). Cierra esta para entrar en la de tu amigo.": "You have the code for another room ({}). Close this one to join your friend's.",
- "Demasiados intentos seguidos. Espera unos segundos.": "Too many attempts in a row. Wait a few seconds."
+ "Demasiados intentos seguidos. Espera unos segundos.": "Too many attempts in a row. Wait a few seconds.",
+ "Más aguante": "Most resilient",
+ "Vibración": "Vibration",
+ "Vibración con los golpes fuertes": "Vibrate on heavy hits",
+ "Tu combate sigue abierto. Vuelve antes de {} minutos.": "Your battle is still open. Come back within {} minutes.",
+ "Volver al combate": "Back to the battle",
+ "Sí": "Yes",
+ "No": "No"
 }

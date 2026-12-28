@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { randomBytes } from 'node:crypto'
 import { once } from 'node:events'
 import { WebSocket } from 'ws'
-import { PROTOCOLO, TIEMPOS, TOPES, ajustaTopes, crearSalas } from './salas.mjs'
+import { PROTOCOLO, TIEMPOS, TOPES, reserva, ajustaTopes, crearSalas } from './salas.mjs'
 import { abrir } from './red.mjs'
 import { ia, vista } from './motor.mjs'
 import { generar } from './catalogo.mjs'
@@ -504,20 +504,39 @@ test('límites: salas seguidas, códigos al azar y servidor lleno', () => {
   for (let i = 0; i < TOPES.salas; i++) n.persona('P' + i + 'xx').pide('entrar', amistoso)
   assert.throws(() => n.persona('Ultimo').pide('entrar', amistoso), publico(/muchísima gente/))
   assert.equal(n.errores[0][0], 'lleno')
-  // La máquina pesa más: se limita aparte y no quita sitio a los amigos.
+  // La máquina llena casi todo si nadie juega con amigos, pero siempre les deja sitio.
   const k = mundo(),
     maquina = { modo: 'ia', liga: 'aleatorio', hoja: 'OTS', bo: 1, dificultad: 'facil' }
-  for (let i = 0; i < TOPES.maquina; i++) k.persona('C' + i + 'xx').pide('entrar', maquina)
+  for (let i = 0; i < TOPES.salas - reserva(0); i++) k.persona('C' + i + 'xx').pide('entrar', maquina)
   const z = k.persona('Zoe')
   assert.throws(() => z.pide('entrar', maquina), publico(/contra la máquina/))
   assert(z.pide('entrar', amistoso).sala.codigo)
-  // Campeón está guardado: quien lo pida juega en Difícil.
-  assert.equal(mundo().persona('Leo').pide('entrar', { ...maquina, dificultad: 'campeon' }).combate.reglas.dificultad, 'dificil')
+  // La máquina tiene un solo nivel, pida lo que pida la página.
+  for (const dificultad of ['facil', 'dificil', 'campeon', undefined]) assert.equal(mundo().persona('Leo').pide('entrar', { ...maquina, dificultad }).combate.reglas.dificultad, 'medio')
+})
+test('el sitio se reparte solo entre amigos y máquina, y lo que ya no se usa se recupera', () => {
+  const maquina = { modo: 'ia', liga: 'aleatorio', hoja: 'OTS', bo: 1 }
+  // Con muchos amigos jugando, la máquina se queda con lo que sobra menos la reserva.
+  const m = mundo()
+  for (let i = 0; i < 50; i++) m.persona('A' + i + 'xx').pide('entrar', amistoso)
+  let n = 0
+  try { for (; n < 99; n++) m.persona('M' + n + 'xx').pide('entrar', maquina) } catch (e) { assert.match(e.message, /contra la máquina/) }
+  assert.equal(n, TOPES.salas - 50 - reserva(50))
+  // Lleno de combates contra la máquina que la gente ha dejado: entran otros, y quien vuelve sigue el suyo.
+  const k = mundo(), gente = []
+  for (let i = 0; i < TOPES.salas - reserva(0); i++) gente.push(k.persona('C' + i + 'xx')), gente[i].pide('entrar', maquina)
+  assert.throws(() => k.persona('Zoe').pide('entrar', maquina), publico(/contra la máquina/))
+  for (const p of gente) k.S.sale(p.j)
+  k.pasa(4 * 60000, 10000)
+  for (let i = 0; i < TOPES.salas - reserva(0); i++) k.persona('D' + i + 'xx').pide('entrar', maquina)
+  assert(k.S.resumen().maquina <= TOPES.salas)
 })
 test('los topes salen del tamaño del servidor', () => {
   const antes = { ...TOPES }
-  const con = (n, ram) => (ajustaTopes(n, ram), [TOPES.salas, TOPES.maquina])
-  assert.deepEqual([con(0.1, 512), con(0.5, 512), con(1, 2048)], [[80, 40], [223, 112], [800, 400]])
+  const con = (n, ram) => (ajustaTopes(n, ram), TOPES.salas)
+  assert.deepEqual([con(0.1, 512), con(0.5, 512), con(1, 2048)], [80, 339, 800])
+  ajustaTopes(0.5, 512)
+  assert.deepEqual([0, 100, 200, 300].map(reserva), [34, 35, 70, 102])
   Object.assign(TOPES, antes)
 })
 test('un fallo del motor en una sala no afecta a las demás: se vuelve al turno y, si insiste, se corta y se dice', () => {

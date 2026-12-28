@@ -1170,5 +1170,12 @@
  "El servidor se está actualizando. Prueba otra vez en un minuto.": "サーバーを更新中です。1分後にもう一度お試しください。",
  "Esa repetición ya no está guardada.": "そのリプレイはもう保存されていません。",
  "Tienes el código de otra sala ({}). Cierra esta para entrar en la de tu amigo.": "別の部屋のコード（{}）があります。友だちの部屋に入るにはこの部屋を閉じてください。",
- "Demasiados intentos seguidos. Espera unos segundos.": "続けて試しすぎです。数秒お待ちください。"
+ "Demasiados intentos seguidos. Espera unos segundos.": "続けて試しすぎです。数秒お待ちください。",
+ "Más aguante": "いちばん耐えた",
+ "Vibración": "バイブ",
+ "Vibración con los golpes fuertes": "強い攻撃でバイブ",
+ "Tu combate sigue abierto. Vuelve antes de {} minutos.": "バトルはまだ続いています。{}分以内に戻ってください。",
+ "Volver al combate": "バトルに戻る",
+ "Sí": "はい",
+ "No": "いいえ"
 }

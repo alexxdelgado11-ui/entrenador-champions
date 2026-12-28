@@ -1170,5 +1170,12 @@
  "El servidor se está actualizando. Prueba otra vez en un minuto.": "O servidor está sendo atualizado. Tente de novo em um minuto.",
  "Esa repetición ya no está guardada.": "Essa repetição não está mais salva.",
  "Tienes el código de otra sala ({}). Cierra esta para entrar en la de tu amigo.": "Você tem o código de outra sala ({}). Feche esta para entrar na do seu amigo.",
- "Demasiados intentos seguidos. Espera unos segundos.": "Tentativas demais seguidas. Espere alguns segundos."
+ "Demasiados intentos seguidos. Espera unos segundos.": "Tentativas demais seguidas. Espere alguns segundos.",
+ "Más aguante": "Mais resistente",
+ "Vibración": "Vibração",
+ "Vibración con los golpes fuertes": "Vibração nos golpes fortes",
+ "Tu combate sigue abierto. Vuelve antes de {} minutos.": "Sua batalha continua aberta. Volte em até {} minutos.",
+ "Volver al combate": "Voltar à batalha",
+ "Sí": "Sim",
+ "No": "Não"
 }

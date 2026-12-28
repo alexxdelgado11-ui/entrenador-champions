@@ -33,8 +33,8 @@ const CLAVE = 'clave-de-prueba'
 const cerrada = () => {
   const s = readFileSync(new URL('../combates-config.js', import.meta.url), 'utf8').replaceAll('\r', ''),
     huella = Function('return ' + /const huella = (\(t\) => \{[\s\S]*?\n  \})/.exec(s)[1])()
-  assert(/COMBATES_CERRADOS = true/.test(s), 'la página publicada tiene que seguir cerrada')
-  return s.replace(/HUELLA_PRUEBA = '\w*'/, "HUELLA_PRUEBA = '" + huella(CLAVE) + "'").replace(/SERVIDOR_COMBATES = '[^']*'/, "SERVIDOR_COMBATES = 'http://127.0.0.1:" + puerto + "'")
+  assert(/COMBATES_CERRADOS = (true|false)/.test(s))
+  return s.replace(/COMBATES_CERRADOS = \w+/, 'COMBATES_CERRADOS = true').replace(/HUELLA_PRUEBA = '\w*'/, "HUELLA_PRUEBA = '" + huella(CLAVE) + "'").replace(/SERVIDOR_COMBATES = '[^']*'/, "SERVIDOR_COMBATES = 'http://127.0.0.1:" + puerto + "'")
 }
 async function aparato(nombre, { pc = false, vista = '2d', viejo = false, cierre = false, ancho } = {}) {
   const ctx = await nav.newContext({ viewport: ancho || (pc ? { width: 1200, height: 760 } : { width: 390, height: 760 }), isMobile: !pc, hasTouch: !pc, locale: 'es-ES' })

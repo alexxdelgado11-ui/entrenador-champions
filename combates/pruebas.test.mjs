@@ -150,8 +150,8 @@ test('estados, efectos extra, cambios de estadísticas, Ditto y relevo', () => {
       set('Scizor', 'Casco Dentado', 'Experto', ['Puño Bala', 'Protección', 'Tijera X', 'Ala de Acero']),
     ],
   )
-  assert(g.log.includes('Ditto se transforma en Gyarados'))
-  assert.equal(vista(g, 0).lados[0].equipo[1].movs[0], 'Cascada')
+  assert(g.log.includes('Ditto se transforma en Snorlax')) // copia al de su columna
+  assert.equal(vista(g, 0).lados[0].equipo[1].movs[0], 'Golpe Cuerpo')
   decidir(g, 0, g.version, [{ mov: 0, obj: 0 }, { mov: 2 }], 3)
   decidir(g, 1, g.version, [{ mov: 1 }, { mov: 2 }], 3)
   const b = vista(g, 1).lados[1].equipo

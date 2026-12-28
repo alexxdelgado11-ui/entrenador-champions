@@ -6,7 +6,7 @@ export const POSTURAS = {
   // Sentada en la arena, con la cola tumbada hacia atrás y apoyada en las manos, como en su dibujo.
   Primarina: { huesos: { torso: [0.12, 0, 0], cola1: [1.02, 0.12, 0], cola2: [0.62, 0.2, 0], cola3: [0.1, 0.2, 0], m3: [-0.55, 0, 0], brazoI: [-0.62, 0, -0.05], antebrazoI: [-0.15, 0, -0.2], brazoD: [-0.62, 0, 0.05], antebrazoD: [-0.15, 0, 0.2] }, baja: 0.41, caja: [0.42, 0.66, 0.62] },
   Palafin: { flota: 0.16, mide: 'largo' /* su altura oficial es lo que mide de punta a punta */, sin: ['pelvis'], huesos: { torso: [-0.6, 0, 0], pecho: [-0.22, 0, 0], cola2: [-0.15, 0, 0] } },
-  'Palafin-Hero': { huesos: { cabeza: [0.82, 0, 0], brazoI: [0.1, 0, 0.18], brazoD: [-0.35, 0, 0], antebrazoD: [-0.7, 0, 0.25] } },
+  'Palafin-Hero': { huesos: { cabeza: [0.45, 0, 0], brazoI: [0.1, 0, 0.18], brazoD: [-0.35, 0, 0], antebrazoD: [-0.7, 0, 0.25] } },
   Stunfisk: { huesos: { pelvis: [-0.36, 0, 0] }, baja: 0.27 },
   // Las dos mitades de la cabeza son sus brazos: van a los lados de la bola, no encima y debajo.
   // La de los cuernos enseña su lado de fuera y abraza la bola con los dientes; antes iba de frente y la tapaba.
@@ -26,7 +26,7 @@ export const POSTURAS = {
   'Gyarados-Mega': { huesos: { pecho: [0.12, 0, 0], cabeza: [0.05, 0, 0], cola1: [-0.3, 0.12, 0], cola2: [-0.32, 0.2, 0], cola3: [-0.05, 0.1, 0], m1: [0.45, -0.25, 0], m2: [0.5, -0.4, 0] }, ondea: { cola1: [1, 0.05, 0], cola2: [1, 0.07, -0.8], cola3: [1, 0.09, -1.6], m1: [1, 0.12, -2.4], m2: [1, 0.16, -3.2], m5: [0, 0.1, 0.6], m6: [0, 0.1, 1.5] } },
   Regieleki: { sinLinea: true }, Kleavor: { bipedo: true },
   Cinderace: { quita: [0, (x, y, z) => y < -0.8 && z > 0.3] }, // la piedra que chuta, tirada delante de sus pies
-  Kangaskhan: { nombra: { x1: 'torso', x8: 'brazoI', x9: 'brazoD', x19: 'antebrazoI', x20: 'antebrazoD' } }, Regice: { nombra: { x1: 'brazoI', x2: 'brazoD' } },
+  Kangaskhan: { sin: ['x3', 'x4'], huesos: { x2: [0, -0.35, 0] } /* la cría, en medio de la bolsa */, nombra: { x1: 'torso', x8: 'brazoI', x9: 'brazoD', x19: 'antebrazoI', x20: 'antebrazoD' } }, Regice: { nombra: { x1: 'brazoI', x2: 'brazoD' } },
   'Emboar-Mega': { cuelga: { antebrazoD: ['m1'] }, mueve: { m1: [-0.06, -0.12, 0.05] } }, // el bastón iba suelto a su espalda: en la mano
   'Chesnaught-Mega': { encoge: ['m2'], caja: [0.5, 0.45, 0.45], mueve: { pelvis: [0, 0.24, 0] }, huesos: { musloI: [0, 0, -0.22], musloD: [0, 0, 0.22] } }, // una púa suelta por el suelo lo hacía salir pequeño
   Flamigo: { huesos: { brazoI: [0, 0, -1.4], brazoD: [0, 0, 1.4] } }, // alas recogidas
@@ -82,6 +82,8 @@ export const SERENOS = {
   ...pon([0.4, 0.7], 'Alakazam,Abomasnow,Avalugg,Farfetch’d,Weavile,Medicham,Medicham-Mega,Gallade,Gallade-Mega,Lucario,Lucario-Mega,Lucario-Mega-Z,Mr. Mime,Incineroar,Infernape,Quaquaval,Liepard,Clawitzer,Dondozo,Goodra,Zangoose,Zoroark,Sableye,Scrafty,Scrafty-Mega,Scizor,Scizor-Mega,Appletun,Crabominable,Crabominable-Mega,Tinkaton,Stunfisk,Stunfisk-Galar'),
 }
 export const SERENOS_3DS = {}
+// Su altura oficial es lo que miden de punta a punta (peces, serpientes, filas): no se les sube para que lleguen de pie.
+export const TENDIDOS = new Set('Falinks,Dondozo,Basculegion,Basculegion-F,Palafin,Tatsugiri,Tatsugiri-Droopy,Tatsugiri-Stretchy,Tatsugiri-Curly-Mega,Tatsugiri-Droopy-Mega,Tatsugiri-Stretchy-Mega,Stunfisk,Stunfisk-Galar,Eelektross,Eelektross-Mega,Orthworm,Steelix,Steelix-Mega,Sandaconda,Gyarados,Gyarados-Mega,Seviper,Glimmora,Qwilfish,Rotom,Toxapex,Floette-Mega'.split(','))
 // Vuelan o flotan con su propia animación, aunque su ficha no lo diga: a estos no se les baja al suelo.
 export const EN_EL_AIRE = new Set('Aegislash,Aegislash-Blade,Qwilfish,Overqwil,Charizard,Charizard-Mega-X,Charizard-Mega-Y,Salamence,Salamence-Mega,Squawkabilly,Squawkabilly-Yellow,Squawkabilly-Blue,Squawkabilly-White,Alakazam-Mega,Gengar,Gengar-Mega,Meowstic-F-Mega,Meowstic-M-Mega,Victreebel,Raichu-Mega-X,Raichu-Mega-Y,Malamar,Malamar-Mega,Sharpedo,Sharpedo-Mega,Banette,Banette-Mega,Gardevoir,Gardevoir-Mega,Corviknight,Slowbro-Mega,Heatran-Mega,Gyarados-Mega,Palafin,Whimsicott,Forretress,Milotic,Cofagrigus,Runerigus,Mimikyu,Sinistcha,Polteageist,Delphox-Mega,Clefable-Mega,Greninja-Mega,Staraptor,Staraptor-Mega,Pidgeot,Pidgeot-Mega,Talonflame,Skarmory,Skarmory-Mega,Hydreigon,Noivern,Flygon,Pelipper,Altaria,Altaria-Mega,Aerodactyl,Aerodactyl-Mega'.split(','))
 // Patas que, con esa postura, quedaban en el aire o de zancada: cuánto se inclina cada tramo para pisar (se suma a su postura). Salen de una búsqueda sobre el modelo.
@@ -94,6 +96,6 @@ POSTURAS_3DS.Zoroark = { huesos: {musloI:[-0.36,0,0],x2:[-0.08,0,0],x4:[0.16,0,0
 for (const [P, Q] of [[POSTURAS, PLANTAS], [POSTURAS_3DS, PLANTAS_3DS]]) for (const n in Q) P[n] = { ...P[n], ...Q[n], huesos: { ...P[n]?.huesos, ...Q[n].huesos }, sin: [...new Set([...(P[n]?.sin || []), ...(Q[n].sin || [])])] }
 SERENOS.Infernape = [0.06, 0.5, 0.083]
 // Bocas pequeñas o pintadas: al abrirlas del todo se estiraban. Cuánto se abren (1: como los demás).
-export const BOCA = { ...pon(0.2, 'Clefable,Clefable-Mega,Wigglytuff,Heracross-Mega,Pawmot,Rotom-Frost,Rotom-Heat,Furfrou,Scizor,Scizor-Mega,Meowstic,Chimecho,Roserade,Indeedee,Indeedee-F'), ...pon(0.5, 'Ampharos,Ampharos-Mega,Persian-Alola,Zangoose,Vaporeon,Milotic,Pikachu,Raichu,Gallade-Mega,Metagross-Mega,Lopunny,Gardevoir-Mega,Empoleon'), ...pon(0.3, 'Whimsicott,Avalugg,Orthworm,Chesnaught,Cobalion,Samurott,Ninetales,Conkeldurr,Rotom-Mow,Pelipper,Sharpedo,Perrserker,Blastoise-Mega,Goodra'), ...pon(0.15, 'Slurpuff,Decidueye') }
+export const BOCA = { ...pon(0.2, 'Clefable,Clefable-Mega,Wigglytuff,Heracross-Mega,Pawmot,Rotom-Frost,Rotom-Heat,Furfrou,Scizor,Scizor-Mega,Meowstic,Chimecho,Roserade,Indeedee,Indeedee-F'), ...pon(0.5, 'Ampharos,Ampharos-Mega,Persian-Alola,Zangoose,Vaporeon,Milotic,Pikachu,Raichu,Gallade-Mega,Metagross-Mega,Lopunny,Gardevoir-Mega,Empoleon'), ...pon(0.3, 'Whimsicott,Avalugg,Orthworm,Chesnaught,Cobalion,Samurott,Ninetales,Conkeldurr,Rotom-Mow,Pelipper,Sharpedo,Perrserker,Blastoise-Mega,Goodra'), ...pon(0.15, 'Slurpuff,Decidueye,Emolga') }
 // Cuerpos macizos: con los gestos enteros se les abría el hombro.
-export const MODERA = { ...pon(0.12, 'Steelix-Mega'), ...pon(0.3, 'Maushold'), ...pon(0.5, 'Tsareena,Mamoswine,Mabosstiff,Excadrill-Mega,Kleavor,Conkeldurr,Mawile,Zoroark,Clawitzer,Alakazam,Forretress') }
+export const MODERA = { ...pon(0.12, 'Steelix-Mega'), ...pon(0.3, 'Maushold'), ...pon(0.5, 'Tsareena,Mamoswine,Mabosstiff,Excadrill-Mega,Kleavor,Conkeldurr,Mawile,Zoroark,Clawitzer,Alakazam,Forretress'), Simipour: 0.7 }

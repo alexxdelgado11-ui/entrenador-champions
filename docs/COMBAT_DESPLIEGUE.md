@@ -8,11 +8,13 @@ Mientras `COMBATES_PUBLICO` sea `false`, nadie necesita cuenta: se juega contra 
 
 - **Reinicios:** cada página guarda una copia cifrada de su sala. Si Render reinicia, al volver a conectarse el combate sigue por el mismo turno. La llave sale de `DATABASE_URL`: si se cambia la contraseña de la base, los combates que estuvieran a medias se cortan y se avisa.
 - **Reglas de tiempo:** 45 s por turno (después se elige solo), 10 minutos por jugador y 2 minutos de espera a quien se desconecta. El reloj de cada turno no empieza hasta que los dos lo han visto. Están en `TIEMPOS`.
-- **Topes:** salen solos de la CPU y la memoria del servidor (`ajustaTopes`). Al cambiar de plan en Render no hay que tocar nada.
+- **Topes:** salen solos de la CPU y la memoria del servidor (`ajustaTopes`). Al cambiar de plan en Render no hay que tocar nada. Con el de 7 $ son 339 combates a la vez. Amigos y máquina comparten el sitio: los amigos pueden llenarlo entero y la máquina deja siempre libre entre una y tres décimas partes (`reserva`), según cuánta gente juegue con amigos. Si se llena, se quitan primero los combates acabados y los que alguien dejó a medias contra la máquina (al volver, siguen con su copia).
+- **Máquina:** un solo nivel, el intermedio (lo pidió Alex el 28-12-2026 para que quepa más gente). Medido: 400 a la vez responden en 14 ms.
 - **Plan de Render:** se cambia a mano en el panel del servicio, en Compute → Edit → 0,5 CPU y 512 MB (7 $ al mes) → Save → Update compute. `render.yaml` no lleva el plan para no pisar esa elección. Al crear el servicio de cero hay que elegirlo.
 - **Versiones:** si cambia lo que se dicen la página y el servidor, sube `PROTOCOLO` en `salas.mjs` y en `combates.js` a la vez. A quien tenga la página vieja se le pide recargar.
 - **Estado:** [estado-combates.html](https://entrenadorchampions.com/estado-combates.html) dice en palabras normales cómo va y cuál fue el último fallo.
 - **Varias direcciones:** `FRONTEND_ORIGIN` admite varias separadas por comas. Si la web cambia de dominio, pon la vieja y la nueva **antes** de cambiarlo.
+- **Abierto al público** con `COMBATES_CERRADOS = false`. Para cerrarlo deprisa: ponlo en `true` y sube el `?v=` de ese archivo en index.html.
 - **Prueba privada:** con `COMBATES_CERRADOS = true`, solo entra quien abre la página con `?prueba=CLAVE`. En [combates-config.js](../combates-config.js) está la huella, nunca la clave.
 - **Pruebas:** `node --test combates/salas.test.mjs combates/vivo.test.mjs` y, con navegador, `node combates/navegador-salas.mjs` (cortes, recargas, dos pestañas, reinicios…). Cuánta gente aguanta: `node combates/carga.mjs cpu=0.06 parejas=50`.
 

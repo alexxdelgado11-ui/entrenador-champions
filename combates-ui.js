@@ -100,6 +100,7 @@ const VistaArena = (() => {
       animE: !!p.animE,
       musica: p.musica !== false,
       efectos: p.efectos !== false,
+      vibra: p.vibra !== false,
       escenario: p.escenario || 'auto',
       sitios: { zafiro: 'auto', revolution: 'auto', ...p.sitios },
       velRep: [0.5, 1, 2, 4].includes(p.velRep) ? p.velRep : 1,
@@ -444,6 +445,9 @@ const VistaArena = (() => {
       .then((m) => (yaSuena = m.crear(() => ({ musica: pref.musica, efectos: pref.efectos }))))
       .catch(() => ({ despierta() {}, ajusta() {}, pon() {}, corta() {}, suenan: () => [], fx() {}, grito() {}, fin() {} })))
   const sonar = (tipo, x) => void (SON && pref.efectos && SON.then((s) => s.fx(tipo, x)))
+  // Un toque corto en el móvil cuando a uno de los tuyos le dan fuerte. El iPhone no deja vibrar a las páginas: allí ni se ofrece.
+  const puedeVibrar = () => 'vibrate' in navigator && matchMedia('(pointer: coarse)').matches
+  const vibrar = (ms) => pref.vibra && puedeVibrar() && navigator.vibrate(ms)
   const gritar = (n, o) => void (SON && SON.then((s) => s.grito(n, o)))
   // El navegador no deja sonar nada hasta que se toca la página.
   for (const x of ['pointerdown', 'touchend', 'click', 'keydown']) addEventListener(x, () => yaSuena?.despierta(), { passive: true, capture: true }) // para el iPhone, tocar es levantar el dedo
@@ -647,11 +651,6 @@ const VistaArena = (() => {
   ]
   // Lo guardado de antes puede traer una forma de jugar que ya no se ofrece.
   const modoDe = (m) => (MODOS.some((x) => x[0] === m) ? m : 'ia')
-  const NIVELES = [
-    ['facil', 'Fácil', 'Para empezar.'],
-    ['medio', 'Medio', 'Piensa el turno entero.'],
-    ['dificil', 'Difícil', 'Calcula el daño exacto.'],
-  ]
   // Retos recibidos y quién está en línea. Va lo primero, para saber si hay con quién jugar.
   function gente(s) {
     const { linea, sala, invitaciones } = s.estado
@@ -886,7 +885,6 @@ const VistaArena = (() => {
     const modo = s.desafio ? 'privado' : modoDe(s.modo)
     // Sin equipos propios se empieza por Aleatorio, que no los necesita.
     s.liga ||= s.app.equipos().length || s.equipos.length ? 'personalizado' : 'aleatorio'
-    const nivel = nivelDe(s)
     const portadaModo = ([v, t, d]) => local('liga', `<i class="ar-port-f" aria-hidden="true"></i><span><b>${t}</b><small>${d}</small></span><em aria-hidden="true">${ico('visto')}</em>`, `data-v="${v}" aria-pressed="${v === s.liga}" class="ar-port${v === 'personalizado' ? ' ar-port-n' : ''}"`)
     const pliegue = (titulo, k, h) => `<details class="ar-det ar-pliegue"><summary><span>${titulo}</span><small data-resumen="${k}"></small></summary><div class="ar-lista">${h}</div></details>`
     return `${gente(s)}${noticia}<div class="ar-portada" data-modo="${modo}">
@@ -894,8 +892,6 @@ const VistaArena = (() => {
    <section class="ar-p3" aria-labelledby="ar-p1"><h3 id="ar-p1">¿Contra quién juegas?</h3>
     <input type="hidden" name="modo" value="${modo}">
     <div class="ar-quien" role="group" aria-labelledby="ar-p1">${MODOS.map(([v, t, d, ic]) => local('modo', `${ico(ic)}<span><b>${t}</b><small>${d}</small></span><em aria-hidden="true">${ico('visto')}</em>`, `data-v="${v}" aria-pressed="${v === modo}" class="ar-rival"`)).join('')}</div>
-    <div class="ar-dificultad" ${modo === 'ia' ? '' : 'hidden'}><input type="hidden" name="dificultad" value="${nivel}">
-     <div class="ar-niveles" role="group" aria-label="Dificultad">${NIVELES.map(([v, t]) => local('nivel', t, `data-v="${v}" aria-pressed="${v === nivel}"`)).join('')}</div><small class="ar-nivel-t" aria-live="polite"></small></div>
     <div class="ar-invitado" ${modo === 'privado' ? '' : 'hidden'}>
      <div class="ar-sala-c"><h4>Crea una sala</h4><p>${INVITADO ? 'Elige abajo el modo y tu equipo y pulsa «Crear sala». Te damos un código y un enlace para tu amigo. No hace falta cuenta.' : 'Te damos un código y un enlace para tu amigo.'}</p>${INVITADO ? '' : campo('invitado', 'O invítale por su nombre (opcional)', s.desafio || '', 'maxlength="20" autocomplete="off"')}</div>
      <div class="ar-sala-c"><h4>¿Tienes un código?</h4><p>Escríbelo o pega el enlace que te ha pasado.</p><div class="ar-unir">${campo('codigo', 'Código de la sala', s.codigoSala || '', 'maxlength="200" autocomplete="off" autocapitalize="characters" spellcheck="false"')}${botonH('unirse', `${ico('llave')}Entrar`, '', 'class="ar-sec"')}</div></div>
@@ -922,8 +918,6 @@ const VistaArena = (() => {
     ${guia(s.cat)}</div>
    </aside></div>`
   }
-  // Quien jugaba en Campeón, que ya no se ofrece, sigue en el más duro que hay.
-  const nivelDe = (s) => [s.dificultad, s.partida?.dificultad].map((x) => (x === 'campeon' ? 'dificil' : x)).find((x) => NIVELES.some((n) => n[0] === x)) || 'medio'
   const OBJETIVOS = {
     rival: 'Un rival',
     ambos: 'Los dos rivales',
@@ -1614,6 +1608,7 @@ const VistaArena = (() => {
       .map(([v, [n]]) => local('anim', n, `data-v="${v}" aria-pressed="${pref.anim === v}"`))
       .join('')}</div>${enCalma() ? '<small>Tu aparato tiene las animaciones apagadas: el combate se mueve, pero la cámara va suave. Elige un ritmo para verla completa.</small>' : ''}</div>
      <div role="group" aria-label="Sonido"><h4>Sonido</h4><div class="ar-sons ar-sons-m">${opcionesSon()}</div></div>
+     ${puedeVibrar() ? `<div role="group" aria-label="Vibración"><h4>Vibración con los golpes fuertes</h4><div class="ar-seg">${[['si', 'Sí'], ['no', 'No']].map(([v, n]) => local('vibra', n, `data-v="${v}" aria-pressed="${pref.vibra === (v === 'si')}"`)).join('')}</div></div>` : ''}
      </div>`
   }
   function reloj(c) {
@@ -1920,9 +1915,8 @@ const VistaArena = (() => {
     }[c.fase]
     const eligiendo = !enCurso && c.fase === 'seleccion' && modo !== 'repeticion'
     const V = enCurso ? repro.V || escenaInicial(c) : estadoFinal(c)
-    // Contra la máquina, bajo su nombre va la dificultad y de dónde sale su equipo.
-    const nivel = { facil: 'Fácil', medio: 'Medio', dificil: 'Difícil', campeon: 'CAMPEÓN VGC' }[r.dificultad]
-    const jug = (l, lado) => `<div class="ar-mj ar-mj-${lado}">${avatar(j[l])}<span><b data-nt>${e(nombres[l])}</b>${c.fase === 'seleccion' && !enCurso ? `<small>${c.yo === l ? 'Tú' : l === 1 && nivel ? `<span>${nivel}</span><span class="ar-mj-o">${r.comunidad ? 'Equipo de la comunidad' : 'Equipo generado'}</span>` : j[l].conectado ? 'En línea' : 'Sin conexión'}</small>` : ''}</span></div>`
+    // Contra la máquina, bajo su nombre va de dónde sale su equipo.
+    const jug = (l, lado) => `<div class="ar-mj ar-mj-${lado}">${avatar(j[l])}<span><b data-nt>${e(nombres[l])}</b>${c.fase === 'seleccion' && !enCurso ? `<small>${c.yo === l ? 'Tú' : l === 1 && r.dificultad ? `<span class="ar-mj-o">${r.comunidad ? 'Equipo de la comunidad' : 'Equipo generado'}</span>` : j[l].conectado ? 'En línea' : 'Sin conexión'}</small>` : ''}</span></div>`
     const cab = `<div class="ar-barra">${local('cajon', `${ico('menu')}<span class="ar-sr">Menú</span>`, 'data-v="ar-menu-c" class="ar-b-menu"')}${eligiendo ? '' : boton3()}${jug(abajo, 'a')}
      <div class="ar-mc">${r.bo > 1 ? `<span class="ar-score" aria-label="${T`Marcador ${m[abajo]} a ${m[arriba]}`}">${m[abajo]}–${m[arriba]}</span>` : eligiendo ? '<strong class="ar-vs-x">VS</strong>' : ''}<b class="ar-fase-v">${e(fase)}</b></div>
      ${jug(arriba, 'b')}${eligiendo ? reloj(ultimaVista) : ''}</div>`
@@ -1964,7 +1958,8 @@ const VistaArena = (() => {
     const fin = rep.pasos.at(-1)
     const gana = fin?.ganador
     const turnos = [],
-      dano = new Map()
+      dano = new Map(),
+      aguante = new Map() // lo que ha recibido cada uno, en % de su vida
     let caidos = [0, 0]
     for (const v of rep.pasos) {
       if (!v.pasos?.length || !v.antes || v.partida !== fin.partida) continue
@@ -1977,6 +1972,7 @@ const VistaArena = (() => {
         if (p.vida !== undefined && ['daño', 'herido', 'cura', 'entra'].includes(p.k)) {
           const antes = vida[p.l][p.i] ?? 100
           if (p.k !== 'entra') x.saldo[1 - p.l] += antes - p.vida
+          if (p.k === 'daño' && antes > p.vida) aguante.set(p.l + '.' + p.i, (aguante.get(p.l + '.' + p.i) || 0) + antes - p.vida)
           if (p.k === 'daño' && p.a) {
             const de = v.lados[p.a[0]].puestos?.[p.a[1]] || v.antes.lados[p.a[0]].puestos[p.a[1]]
             const mov = v.pasos.slice(0, v.pasos.indexOf(p)).reverse().find((q) => q.k === 'usa' && q.l === p.a[0] && q.p === p.a[1])
@@ -2008,9 +2004,11 @@ const VistaArena = (() => {
           : suyos.length ? T`Cayó ${nombre(1 - q, i)}.` : T`Fue el turno con más diferencia de daño.`
     }
     const [mejor, cuanto] = [...dano].sort((a, b) => b[1] - a[1])[0] || []
+    const [duro] = [...aguante].sort((a, b) => b[1] - a[1])[0] || []
     return {
       turno: hay && gana != null ? clave.n : null, frase, turnos: turnos.length ? Math.max(...turnos.map((t) => t.n)) : 0, caidos,
       mejor: mejor && { nombre: nombre(...mejor.split('.')), lado: +mejor[0], cuanto: Math.round(cuanto) },
+      duro: duro && { nombre: nombre(...duro.split('.')), lado: +duro[0] },
     }
   }
   // Elo de antes y de después, si el combate era por puntos. Lo calcula y lo manda el servidor.
@@ -2037,7 +2035,7 @@ const VistaArena = (() => {
       const yo = c.yo >= 0 ? c.yo : 0
       return `<section class="ar-fin" aria-label="Resumen del combate">
        ${r?.turno ? `<div class="ar-fin-clave"><small>Turno clave</small><b>Turno ${r.turno}</b><p>${e(r.frase)}</p></div>` : ''}
-       ${r ? `<dl class="ar-fin-d"><div><dt>Turnos</dt><dd>${r.turnos || c.turno}</dd></div><div><dt>${c.yo >= 0 ? 'Debilitaste' : 'K. O.'}</dt><dd>${r.caidos[1 - yo]}</dd></div><div><dt>Perdiste</dt><dd>${r.caidos[yo]}</dd></div>${r.mejor ? `<div class="ar-fin-m"><dt>Más daño</dt><dd>${e(r.mejor.nombre)}</dd></div>` : ''}</dl>` : ''}
+       ${r ? `<dl class="ar-fin-d"><div><dt>Turnos</dt><dd>${r.turnos || c.turno}</dd></div><div><dt>${c.yo >= 0 ? 'Debilitaste' : 'K. O.'}</dt><dd>${r.caidos[1 - yo]}</dd></div><div><dt>Perdiste</dt><dd>${r.caidos[yo]}</dd></div>${r.mejor ? `<div class="ar-fin-m"><dt>Más daño</dt><dd>${e(r.mejor.nombre)}</dd></div>` : ''}${r.duro ? `<div class="ar-fin-m"><dt>Más aguante</dt><dd>${e(r.duro.nombre)}</dd></div>` : ''}</dl>` : ''}
        ${serie(c, true)}
        ${eloFinal(c)}
        <div class="ar-fin-acc">${c.red?.revancha ? revancha(c) : c.yo >= 0 && c.reglas.guiado ? botonH('volver', `${ico('espadas')}Jugar con mi equipo`, '', 'class="go"') : c.yo >= 0 && s.partida ? botonH('revancha', `${ico('espadas')}${c.modo === 'ia' || c.modo === 'privado' ? 'Revancha' : 'Jugar otra vez'}`, '', 'class="go"') : ''}
@@ -2590,14 +2588,6 @@ const VistaArena = (() => {
     const v = modo.value,
       fijo = v === 'clasificatorio'
     for (const b of $$('[data-ar="modo"]')) b.setAttribute('aria-pressed', b.dataset.v === v)
-    // Al entrar con un código no se elige ni rival ni dificultad.
-    const dif = $('.ar-dificultad'),
-      nivel = NIVELES.find((x) => x[0] === $('[name="dificultad"]')?.value) || NIVELES[1]
-    if (dif) {
-      dif.hidden = v !== 'ia'
-      for (const b of $$('[data-ar="nivel"]')) b.setAttribute('aria-pressed', b.dataset.v === nivel[0])
-      $('.ar-nivel-t').textContent = nivel[2]
-    }
     const inv = $('.ar-invitado')
     if (inv) inv.hidden = v !== 'privado'
     const seis = !fijo && !!$('[name="seis"]')?.value
@@ -2635,7 +2625,7 @@ const VistaArena = (() => {
     }
     const res = $('.ar-resumen')
     if (res) {
-      const dato = [T([nombreModo(v)]) + (v === 'ia' ? ` (${T([nivel[1]])})` : ''), T([nombreLiga(s.liga)]), eq || T`Sin equipo`, $('[name="hoja"]')?.value === 'CTS' ? T`Lista cerrada` : T`Lista abierta`, ...(seis ? [T`Con los seis`] : []), ...(bo === 3 ? [T`Al mejor de 3`] : [])]
+      const dato = [T([nombreModo(v)]), T([nombreLiga(s.liga)]), eq || T`Sin equipo`, $('[name="hoja"]')?.value === 'CTS' ? T`Lista cerrada` : T`Lista abierta`, ...(seis ? [T`Con los seis`] : []), ...(bo === 3 ? [T`Al mejor de 3`] : [])]
       res.innerHTML = dato.map((x, i) => `<${i ? 'span' : 'b'} data-nt>${e(x)}</${i ? 'span' : 'b'}>`).join('<i aria-hidden="true">·</i>')
     }
     $('.ar-buscar')?.setAttribute('aria-disabled', !eq)
@@ -2661,7 +2651,7 @@ const VistaArena = (() => {
   // Lo que se envía al pulsar Jugar.
   function datosEntrar() {
     const v = (k) => $(`[name="${k}"]`)?.value ?? ''
-    return { modo: v('modo'), dificultad: v('dificultad'), hoja: v('hoja'), bo: +v('bo'), invitado: v('invitado').trim(), seleccion: +v('seleccion'), turno: +v('turno'), duracion: Math.round(v('duracion') * 60), propio: Math.round(v('propio') * 60), seis: !!v('seis') && v('modo') !== 'clasificatorio' }
+    return { modo: v('modo'), dificultad: 'medio' /* la máquina tiene un solo nivel */, hoja: v('hoja'), bo: +v('bo'), invitado: v('invitado').trim(), seleccion: +v('seleccion'), turno: +v('turno'), duracion: Math.round(v('duracion') * 60), propio: Math.round(v('propio') * 60), seis: !!v('seis') && v('modo') !== 'clasificatorio' }
   }
   function abrirCajon(id) {
     const d = document.getElementById(id)
@@ -2759,9 +2749,6 @@ const VistaArena = (() => {
       } else if (ar === 'hoja') {
         ultimo.hoja = v
         sincronizarJugar()
-      } else if (ar === 'nivel') {
-        $('[name="dificultad"]').value = ultimo.dificultad = v
-        sincronizarJugar()
       } else if (ar === 'equipo') {
         ultimo.elegido = ultimo.tocado = v
         for (const x of $$('.ar-eq-b[data-ar="equipo"]')) x.setAttribute('aria-pressed', x === b)
@@ -2817,6 +2804,11 @@ const VistaArena = (() => {
         for (const x of $$('[data-ar="sonido"]')) x.setAttribute('aria-pressed', x.dataset.v === v)
         for (const x of $$('[data-ar="son"]')) (x.innerHTML = dibujoSon(v)), (x.dataset.son = v)
         conSonido().then((s) => (s.ajusta(), s.despierta()))
+      } else if (ar === 'vibra') {
+        pref.vibra = v === 'si'
+        guardarPref()
+        vibrar(35)
+        for (const x of $$('[data-ar="vibra"]')) x.setAttribute('aria-pressed', x.dataset.v === v)
       } else if (ar === 'anim') {
         pref.anim = v
         pref.animE = true
@@ -3484,6 +3476,7 @@ const VistaArena = (() => {
         cifra(p, el)
         if (p.crit) letrero('¡Golpe crítico!', el, 'crit')
         if (p.ef) letrero(p.ef === 'muy eficaz' ? '¡Muy eficaz!' : 'Poco eficaz', el, p.ef === 'muy eficaz' ? 'eficaz' : 'poco')
+        if (p.l === abajoDe(c) && c.yo >= 0 && !enRepeticion && (quita >= 40 || p.vida === 0)) vibrar(p.vida === 0 ? 70 : 35)
         sonar('golpe', { tipo: p.tipo, crit: p.crit, ef: p.ef, fuerza: Math.min(1, quita / 60) })
         // Como en los juegos: si uno de los tuyos se queda en rojo, avisa.
         if (p.vida > 0 && p.vida <= 20 && p.l === abajoDe(c) && c.yo >= 0) setTimeout(() => !r.saltar && sonar('alarma'), 900 / vel())
