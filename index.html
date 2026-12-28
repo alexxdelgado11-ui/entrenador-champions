@@ -93,7 +93,15 @@ pon();addEventListener('orientationchange',()=>setTimeout(pon,60));new MutationO
 <script src="panel.js?v=obs2"></script>
 <script src="analisis.js?v=6"></script>
 <script src="coach-modelo.js?v=2"></script>
-<script src="storage-partidas.js?v=5"></script>
+<script type="importmap">
+{"imports":{
+  "./cuenta/inicio.mjs":"./cuenta/inicio.mjs?v=2",
+  "./cuenta/supabase.mjs":"./cuenta/supabase.mjs?v=2",
+  "./cuenta/historial.mjs":"./cuenta/historial.mjs?v=2",
+  "./cuenta/textos.mjs":"./cuenta/textos.mjs?v=2"
+}}
+</script>
+<script src="storage-partidas.js?v=6"></script>
 <script src="tablero.js?v=1"></script>
 <script src="partidas.js?v=orden1"></script>
 <script src="movil.js?v=8"></script>
