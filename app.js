@@ -2366,15 +2366,31 @@ function verVideo(u){
  const v=vidDe(u);if(!v)return;const id=idYT(v),on=luego9().some(x=>x.enlace===u);
  abre9('videos','vi:'+u,`${cabeza9(esc(titV(v)))}
  ${id?`<div class="rep9"><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1" title="${esc(titV(v))}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`:''}
- ${datosV(v,1)}<div class="row">${enlace9(v.enlace,id?'Abrir en YouTube':'Abrir el vídeo')}<button data-f9="luego">${on?'★ Quitar de guardados':'☆ Guardar para luego'}</button></div><div class="row">${enlacesVideo(v)}</div>`,(f,b)=>{if(f==='luego'){b.textContent=guardaV(v)?'★ Quitar de guardados':'☆ Guardar para luego';if(U.tab==='torneos')repinta9(U.to==='videos'?videos:portada9,$('#to2'))}})
+ ${datosV(v,1)}<div class="row">${enlace9(v.enlace,id?'Abrir en YouTube':'Abrir el vídeo')}<button data-nt data-f9="enlace">${textoVideo()[5]}</button><button data-f9="luego">${on?'★ Quitar de guardados':'☆ Guardar para luego'}</button></div><div class="row">${enlacesVideo(v)}</div>`,(f,b)=>{if(f==='enlace')return alPorta(v.enlace,b);if(f==='luego'){b.textContent=guardaV(v)?'★ Quitar de guardados':'☆ Guardar para luego';if(U.tab==='torneos')repinta9(U.to==='videos'?videos:portada9,$('#to2'))}})
 }
-const filtV=()=>U.v9??={q:'',idi:'',canal:'',tema:'',mas:0};
+const textoVideo=()=>({
+ es:['Solo guardados','Orden','Destacados','Más recientes','Más antiguos','Copiar enlace'],
+ en:['Saved only','Sort by','Featured','Newest first','Oldest first','Copy link'],
+ ja:['保存済みのみ','並び順','おすすめ','新しい順','古い順','リンクをコピー'],
+ 'pt-BR':['Só salvos','Ordem','Destaques','Mais recentes','Mais antigos','Copiar link'],
+ it:['Solo salvati','Ordine','In evidenza','Più recenti','Meno recenti','Copia link'],
+ fr:['Vidéos enregistrées','Trier par','Sélection','Plus récentes','Plus anciennes','Copier le lien'],
+ de:['Nur gespeicherte','Sortierung','Empfohlen','Neueste zuerst','Älteste zuerst','Link kopieren'],
+ ko:['저장한 동영상만','정렬','추천','최신순','오래된순','링크 복사'],
+ 'zh-TW':['僅顯示已儲存','排序','精選','最新優先','最舊優先','複製連結']
+ }[LG]||['Solo guardados','Orden','Destacados','Más recientes','Más antiguos','Copiar enlace']);
+ const filtV=()=>U.v9??={solo:false,orden:'',q:'',idi:'',canal:'',tema:'',mas:0};
 function filtraV(){
  const F=filtV(),pa=pais9(VID),q=nk(F.q).trim().split(/\s+/).filter(Boolean),c=nk(F.canal).trim();
- return VID.filter(v=>dePais(v.pais,pa)&&(!F.idi||v.idioma===F.idi)&&(!c||nk(v.canal).includes(c))&&(!F.tema||LoNuevo.tema(v)===F.tema)&&(!q.length||(t=>q.every(x=>t.includes(x)))(nk(v.titulo,v.titulo_en||'',v.canal))))
+ const fuente=F.solo?luego9().map(v=>vidDe(v.enlace)):VID;
+ const lista=fuente.filter(v=>dePais(v.pais,pa)&&(!F.idi||v.idioma===F.idi)&&(!c||nk(v.canal).includes(c))&&(!F.tema||LoNuevo.tema(v)===F.tema)&&(!q.length||(t=>q.every(x=>t.includes(x)))(nk(v.titulo,v.titulo_en||'',v.canal))))
+ if(!F.orden)return lista;
+ const signo=F.orden==='asc'?1:-1;
+ return lista.sort((a,b)=>a.fecha&&b.fecha?signo*a.fecha.localeCompare(b.fecha):Number(!!b.fecha)-Number(!!a.fecha))
 }
 function listaV(){
- const z=$('#listaV'),F=filtV(),pa=pais9(VID),hay=!!(F.q.trim()||F.idi||F.canal.trim()||F.tema||pa),L=filtraV(),g=luego9(),r=VID.slice(1);
+ const z=$('#listaV'),F=filtV(),pa=pais9(VID),hay=!!(F.solo||F.orden||F.q.trim()||F.idi||F.canal.trim()||F.tema||pa),L=filtraV(),g=luego9(),r=VID.slice(1);
+ const portada=$('#to2 .des9');if(portada)portada.hidden=hay;
  const fila=(t,A,f='')=>A.length?`<section class="gr9 on"><div class="row"><h3 class="x">${t}</h3>${f}</div><div class="fila9 fv8">${A.map(v=>vidN(v)).join('')}</div></section>`:'';
  z.innerHTML=hay?`<div class="cuen9"><p role="status">${L.length===1?'<b>1 vídeo</b>':`<b>${L.length} vídeos</b>`}</p><button data-f9="limpia">Quitar filtros</button></div>
  <div class="rej9">${L.slice(0,F.mas?999:12).map(v=>vidN(v)).join('')}</div>${L.length>12&&!F.mas?`<button class="mas" data-f9="mas">Ver los ${L.length} vídeos</button>`:''}
@@ -2389,13 +2405,19 @@ function canalesTodos(c){
 }
 function videos(c){
  const F=filtV(),n=x=>VID.filter(v=>v.idioma===x).length,idi=[...new Set(VID.map(v=>v.idioma).filter(Boolean))].sort((a,b)=>(b==='español')-(a==='español')||n(b)-n(a)),sin=VID.filter(v=>!v.idioma).length,pa=pais9(VID),C=LoNuevo.ordenCanales(NV.canales||[],VID),d=VID[0];
+ const [solo,orden,portada,nuevos,antiguos]=textoVideo();
  c.innerHTML=`<h2 tabindex="-1">Vídeos</h2>${d?vidN(d,'des9'):''}
  <div class="bus9"><label><span class="sr9">Buscar vídeos</span><input type="search" id="v-q" placeholder="Título, canal o Pokémon" value="${esc(F.q)}" maxlength="60" autocomplete="off"></label></div>
+ <div class="ordenVideo" data-nt>
+ <button data-f9="solo" aria-pressed="${F.solo}"><span aria-hidden="true">${F.solo?'★':'☆'}</span> ${solo} · ${luego9().length}</button>
+ <select id="ordenVideo" aria-label="${orden}">${[['',portada],['desc',nuevos],['asc',antiguos]].map(([k,t])=>`<option value="${k}"${F.orden===k?' selected':''}>${t}</option>`).join('')}</select>
+ </div>
  <div class="fila9" role="group" aria-label="Idioma del vídeo">${chip9('idi:','Todos',!F.idi)}${idi.map(x=>chip9('idi:'+x,esc(x[0].toUpperCase()+x.slice(1))+` <small data-nt>${n(x)}</small>`,F.idi===x)).join('')}</div>
  ${pleg('vmas',`Más filtros${[F.canal.trim(),F.tema,pa].filter(Boolean).length?` (${[F.canal.trim(),F.tema,pa].filter(Boolean).length})`:''}`,`<div class="mas9"><label>Canal<input type="search" id="v-ca" list="v-cl" placeholder="Escribe un canal" value="${esc(F.canal)}" autocomplete="off"><datalist id="v-cl">${[...new Set(VID.map(v=>v.canal))].map(x=>`<option value="${esc(x)}">`).join('')}</datalist></label>${selPais(VID,'v-pa')}<div class="row" role="group" aria-label="Tema">${Object.entries(TEMA9).map(([k,t])=>chip9('tema:'+k,t,F.tema===k)).join('')}</div></div>${sin?`<small>${sin} vídeos no dicen su idioma. Están en «Todos».</small>`:''}`)}
  <div id="listaV"></div>
  <section class="gr9 on"><h3>Canales</h3><div class="row">${C.slice(0,8).map(canal9).join('')}</div>${pleg('canT',`Ver todos los canales (${C.length})`,'<label>Buscar un canal<input type="search" id="cn-q" autocomplete="off"></label><div id="cn-l"></div>')}</section>`;
  listaV();canalesTodos(c);$('#cn-q').oninput=()=>canalesTodos(c);
+ $('#ordenVideo').onchange=e=>{F.orden=e.target.value;F.mas=0;listaV()};
  $('#v-q').oninput=e=>{F.q=e.target.value;F.mas=0;listaV()};$('#v-ca').oninput=e=>{F.canal=e.target.value;F.mas=0;listaV()};
  $('#v-pa').onchange=e=>{U.pa=e.target.value;repinta9(videos,c)};
  c.onclick=ev=>{
@@ -2403,6 +2425,7 @@ function videos(c){
   if(f==='ver')return verVideo(v);
   if(f==='luego'){guardaV(vidDe(v));return repinta9(videos,c)}
   if(f==='mas'){F.mas=1;return repinta9(listaV,c)}
+  if(f==='solo')F.solo=!F.solo;
   if(f==='idi')F.idi=v;if(f==='tema')F.tema=F.tema===v?'':v;
   if(f==='limpia'){U.v9=null;U.pa=''}
   if(U.v9)U.v9.mas=0;repinta9(videos,c)
@@ -2683,7 +2706,13 @@ function pintaLado(z,q,g,cambia){
  const barra=$('[data-vida="'+z+'"]');
  barra.value=p;barra.setAttribute('aria-valuetext',p+' %, '+ps+' de '+max+' PS');barra.style.setProperty('--queda',100*iz/max+'%');barra.style.setProperty('--antes',100*ps/max+'%');
  $('#queda-'+z).textContent=g?'Tras el golpe: '+iz+(iz!==de?'–'+de:'')+' PS':'';
- const suma=x.p.reduce((a,b)=>a+b,0),s=$('#suma-'+z);s.textContent=suma+'/66 puntos'+(suma>66?' · sobran '+(suma-66):'');s.classList.toggle('err',suma>66);
+ const suma=x.p.reduce((a,b)=>a+b,0),s=$('#suma-'+z);
+ const totalEV=$('#ev-total-'+z);
+ if(totalEV){
+  totalEV.textContent=suma+'/66';
+  x.p.forEach((v,i)=>{const campo=$('[data-ev-rapido="'+z+i+'"]');if(campo!==document.activeElement)campo.value=v})
+ }
+ s.textContent=suma+'/66 puntos'+(suma>66?' · sobran '+(suma-66):'');s.classList.toggle('err',suma>66);
  KE.forEach((_,i)=>{$('#stat-'+z+i).textContent=stat(m,x,i);$('#pts-'+z+i).textContent=x.p[i];const e=$('#pt-'+z+i);e.value=x.p[i];e.style.setProperty('--v',x.p[i]/32*100+'%')});
  // El juego solo enseña el porcentaje: aquí se elige cuál de los PS posibles es
  const L=Duelo.posibles(max,p),ex=$('#exactos-'+z);
@@ -2692,7 +2721,30 @@ function pintaLado(z,q,g,cambia){
  if((ex.dataset.f||'')!==firma){ex.dataset.f=firma;ex.innerHTML=firma?`<small>${p} % en pantalla puede ser:</small>${L.map(n=>`<button data-ex="${n}">${n} PS</button>`).join('')}`:''}
  $$('[data-ex]',ex).forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.ex===ps);b.onclick=()=>{q.actual=+b.dataset.ex;cambia()}})
 }
+function filaEV(z,n,clave){
+ const siglas=LG==='es'?KC:['HP','Atk','Def','SpA','SpD','Spe']
+ return `<div class="evRapido" data-nt>
+  <div><b>${n}</b><span>EVs · <output id="ev-total-${z}"></output></span></div>
+  ${siglas.map((s,i)=>`<label class="${clave.includes(i)?'influye':''}">${s}<input type="number" min="0" max="32" step="1" inputmode="numeric" data-ev-rapido="${z}${i}" value="${U[z].p[i]}"></label>`).join('')}
+ </div>`
+}
+function enlazaEV(c){
+ for(const campo of c.querySelectorAll('[data-ev-rapido]')){
+  const barra=c.querySelector('#pt-'+campo.dataset.evRapido)
+  campo.setAttribute('aria-label',barra.getAttribute('aria-label'))
+  campo.onfocus=()=>campo.select()
+  campo.oninput=()=>{
+   if(!campo.value)return
+   barra.value=campo.value
+   barra.dispatchEvent(new Event('input',{bubbles:true}))
+   campo.value=barra.value
+  }
+  campo.onchange=()=>barra.dispatchEvent(new Event('change',{bubbles:true}))
+  campo.onblur=()=>campo.value=barra.value
+ }
+}
 function enlazaDuelo(f,re){
+ enlazaEV($("#da"));
  const c=$('#da'),q=z=>z==='a'?f.A:f.B;
  const formaNum=n=>n.toLocaleString('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1});
  for(const sel of $$('[data-nat-duelo]',c))sel.onchange=()=>{
@@ -2866,7 +2918,17 @@ function recuperaDano(){
 }
 for(const e of ['pagehide','visibilitychange'])addEventListener(e,()=>{if((e==='pagehide'||document.hidden)&&U.a&&U.d&&parDano()!==danoVisto){danoVisto=parDano();ls.s('danoPar',[U.a,U.d])}});
 function dano(){const c=$('#da');if(!U.a&&!U.d)recuperaDano();danoLeido=true;const nueva=!U.a;if(!U.a){U.a=deMon(opMon()[hoy*3%20].v)}if(!U.d)U.d=deMon(opMon().map(o=>o.v).filter(v=>v!==U.a.s)[(hoy*5+2)%20]);if(nueva)danoVisto=parDano();const f=U.f2??={w:'',t:'',A:lado(),B:lado()};f.A2??=lado();f.R??=lado();
- if(modoDano()!=='uno')return DanoModos.abre(c,f,kDano(),cabDano(),enlazaCab);
+ if(modoDano()!=='uno'){
+  DanoModos.abre(c,f,kDano(),cabDano(),enlazaCab);
+  const doble=modoDano()==='dos',lados=doble?['a','b','d']:['a'];
+  const bloque=document.createElement('div');
+  bloque.className=doble?'evAmbos evTres':'evUno';
+  bloque.innerHTML=lados.map(z=>filaEV(z,esc(forma(U[z],f[LADO[z]].mg).e),[])).join('');
+  $(doble?'#respuesta2':'.mioCol .cabeza2',c).after(bloque);
+  for(const z of lados)$('#ev-total-'+z).textContent=U[z].p.reduce((t,v)=>t+v,0)+'/66';
+  enlazaEV(c);
+  return
+ }
  ajustaPS(U.a,f.A);ajustaPS(U.d,f.B);
  const res=(z,o)=>{const a=U[z],d=U[o];return a.m.map(k=>golpe(a,d,k,opg(f,z==='a')))},RA=res('a','d'),RD=res('d','a');
  const va=velo(U.a,f,f.A),vd=velo(U.d,f,f.B);
@@ -2887,6 +2949,7 @@ function dano(){const c=$('#da');if(!U.a&&!U.d)recuperaDano();danoLeido=true;con
  <div id="barra2" class="vida2Barra" aria-hidden="true"><i></i></div></div>
  <div class="vida2"><div class="vida2Lin"><span id="quedan2"></span><b id="koValor"></b></div>
  <div class="leyendaVida"><span><i aria-label="Verde" role="img"></i>Vida que conserva</span><span><i aria-label="Naranja" role="img"></i>Daño extra posible</span><span><i aria-label="Rojo" role="img"></i>Daño seguro</span></div></div>
+ <div class="evAmbos">${filaEV("a",na,claveA)}${filaEV("d",nd,claveD)}</div>
  <form id="pregunta2"><input id="texto2" type="search" maxlength="96" aria-label="Pregunta de daño" placeholder="¿Rillaboom tumba a Heatran?" value="${esc(U.pregunta||'')}"><button id="voz2" type="button" aria-label="Dictar pregunta">Voz</button><button class="go">Calcular</button></form>
  <small id="aviso2" role="status">${U.consulta?'La pregunta parte de sets de referencia y el ataque de mayor daño. Puedes ajustar el combate.':''}</small>
  <div class="mvs" role="group" aria-label="Movimiento">${U.a.m.map((k,i)=>k?`<button${D.moves[k].c==='-'?' class="estado"':''} data-mk="${i}" aria-pressed="${i===U.mv}"><b data-nt>${mvI(k)}</b><output></output><small>${tag(D.moves[k].t)} <span class="potencia-mov">${potDano(k,RA[i])}</span></small></button>`:'').join('')||'<p>Pulsa Editar set para elegir ataques.</p>'}</div>
@@ -2916,7 +2979,7 @@ function ordenaDanoM(c){
   mvs=q('.mvs'),extra=[];
  for(let e=mvs.nextElementSibling;e&&e.dataset.pg!=='mios';e=e.nextElementSibling)extra.push(e);
  const mios=q('[data-pg=mios]'),dmo=q('[data-pg=dmo]'),t=q('.tarjeta2'),puesto=(c._activo||[]).map(x=>`<span>${esc(x)}</span>`).join(' · ');
- c.append(q('.cabeza2'),mvs,...extra,q('#respuesta2'),q('.vida2'),
+ c.append(q('#respuesta2'),q('.vida2'),q('.evAmbos'),mvs,...extra,q('.cabeza2'),
   mete('m-cam','<span class="x">Clima, campo y estados'+(puesto?` <small>${puesto}</small>`:'')+'</span>',q('.ops2')),
   mete('m-est','Puntos, naturaleza y vida',q('.arena2:not(.cabeza2)')),
   mios,mete('m-acu','Daño acumulado',q('#acumulado')),mete('m-jus','Puntos justos y velocidad',q('.justo2')),mete('m-pre','Escribir o dictar la pregunta',q('#pregunta2'),q('#aviso2')),dmo);

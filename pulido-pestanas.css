@@ -1,0 +1,340 @@
+/* Familias de acciones. Se dejan intactos Inicio, el consentimiento y los colores de tipos. */
+:is(#cont,#dl,#pl,#pick,#barra4,#nav) :is(button,a.bt,summary):not(#in *){
+ touch-action:manipulation;scroll-margin-block:16px 90px
+}
+:is(#cont,#dl,#pick,#barra4) :is(button,a.bt,summary,input,select,textarea):focus-visible{
+ outline:3px solid var(--pri);outline-offset:3px
+}
+:is(#cont,#dl,#pick,#barra4) button:is(:disabled,[aria-disabled=true]):not(#in *){
+ opacity:.6;cursor:not-allowed;box-shadow:none
+}
+:is(#cont,#dl,#pick,#barra4) button[aria-pressed=true]:not(.ar-mov,#in *,#arena *,.pk,.op,.fv9){
+ box-shadow:inset 0 0 0 2px color-mix(in srgb,currentColor 45%,transparent)
+}
+@media(prefers-reduced-motion:no-preference){
+ :is(#cont,#dl,#pick,#barra4) :is(button,a.bt):not(#in *,#arena *,.pk,.op,.huecoCaja,.verCo,.fv9){
+  transition:background-color .15s,border-color .15s,filter .15s,scale .1s,box-shadow .15s
+ }
+ :is(#cont,#dl,#pick,#barra4) button:active:not(:disabled,[aria-disabled=true],#in *,#arena *){scale:.975}
+}
+@media(hover:hover){
+ :is(#cont,#dl,#pick,#barra4) button:hover:not(:disabled,[aria-disabled=true],#in *,#arena *){filter:brightness(1.09);box-shadow:inset 0 0 0 1px currentColor}
+}
+body:not([data-tab=inicio]) :is(#cont,#dl,#barra4) :is(button.go,a.go,#bus3 button,#soloCaja4,#buscar4,.pie9 a.bt.v,[data-accion=entrar],[data-accion=confirmar]):not(:disabled,.copiado){
+ --accion:#bdf04f;--tinta:#182709;
+ background:var(--accion)!important;color:var(--tinta)!important;border-color:transparent!important;text-align:center;text-shadow:none
+}
+body:not([data-tab=inicio]) :is(#cont,#dl,header) :is([data-me=comparte],#mu-co,#copiarFicha,#copiarObs,#copiarMando,#copia7,#pt-mandar,#idEq,#k-cid,#copiaMiId,.cidCo,[data-cid],#p-c,#z-i,#z-s,#z-t,#link5,#compartirFicha,#cmp,[data-f9=enlace],#al-h,#datos7,[data-accion=compartir]):not(:disabled,.copiado){
+ --accion:light-dark(#1157b6,#a5d6ff);--tinta:light-dark(white,#092947);
+ background:var(--accion)!important;color:var(--tinta)!important;border-color:transparent!important;text-align:center;text-shadow:none
+}
+body:not([data-tab=inicio]) :is(#cont,#dl) :is([data-guarda],[data-me=fav],#e-caja,button[data-hace=envia],#eq a[href="#combate"],#cajaFicha,#z-g,#p-g,#c-sv,#re-c,#in-n,#al-c,#guardaEdCaja,[data-cb=guarda],[data-favorito],button[data-f9^=luego],button[data-f9^=mio],button[data-f9=solo]):not(:disabled,.copiado){
+ --accion:light-dark(#12674f,#8de8c8);--tinta:light-dark(white,#082f28);
+ background:var(--accion)!important;color:var(--tinta)!important;border-color:transparent!important;text-align:center;text-shadow:none
+}
+body:not([data-tab=inicio]) :is(#cont,#dl) :is([data-me=borra],[data-qul],#quitarFicha,#cero,#al-b,#e-x,.peligro,[data-borrar5],[data-accion=salir],[data-accion=rendir],#d-re):not(:disabled,.copiado){
+ --accion:light-dark(#a52535,#ffaca6);--tinta:light-dark(white,#420c16);
+ background:var(--accion)!important;color:var(--tinta)!important;border-color:transparent!important;text-align:center;text-shadow:none
+}
+
+body #cont :is([data-guarda].hecho,button[data-f9=solo][aria-pressed=true]){box-shadow:inset 0 0 0 2px var(--tinta)}
+#cont :is(.accCo,.accE,.grupoEquipo,.accionesCaja,.botPS,.botones7,.acc9) button{
+ display:flex;align-items:center;justify-content:center;text-align:center;white-space:normal;overflow-wrap:anywhere;line-height:1.23
+}
+#cont :is(.accCo,.accE,.grupoEquipo,.accionesCaja,.botPS,.acc9) svg{width:1.2em;height:1.2em;flex:none}
+:root[data-horizontal] #cont :is(.accCo,.accE,.grupoEquipo,.botPS,.ch9,.pj1,.seg,.rk-tabs,.pt-traer,.ordenVideo) button{min-height:48px}
+@media(prefers-reduced-motion:reduce){
+ :is(#cont,#dl,#pick,#barra4) :is(button,a.bt){transition:none!important}
+}
+
+
+/* Vídeos • granate en superficies, rojo en reproducción y coral en los filtros. */
+body[data-tab=torneos][data-nov=videos],[data-zona=videos]{
+ --page:light-dark(#fff0ee,#330f16);--bg:light-dark(#fffafa,#230b11);
+ --soft:light-dark(#fff,#45151e);--surface:#4a101b;--dye:#751829;
+ --chip:light-dark(#ffded9,#661f29);--btn:var(--chip);
+ --btnH:light-dark(#ffcac4,#822a35);--btnB:light-dark(#db8d88,#ad4c58);
+ --line:light-dark(#efb8b2,#7e303e);--lineV:light-dark(#9e241d38,#ffaaa344);
+ --ink:light-dark(#370e11,#fff5f1);--mut:light-dark(#753935,#ffbfb7);
+ --pri:light-dark(#a21924,#ffaaa0);--lil:light-dark(#ffc8bf,#ffaba2);--aura:#e63c42
+}
+#to2 .des9[hidden]{display:none!important}
+#to2 .ordenVideo{display:flex;flex-wrap:wrap;gap:10px}
+#to2 .ordenVideo>*{flex:1 1 10rem;min-height:48px;max-width:100%;border-radius:14px}
+#to2 .ordenVideo select{background-color:var(--soft);color:var(--ink);font-weight:650;text-align:center;padding-inline:10px}
+#to2 .fv9 circle{fill:#c7202d;stroke:#fff;stroke-width:3}
+#to2 .fv9 b{display:block;line-height:1.35;margin-inline:14px}
+#to2 .dv9{padding:10px 10px 10px 14px;gap:10px;overflow-wrap:anywhere}
+#to2 .dv9 small{font-size:max(.88rem,var(--t13));line-height:1.45}
+#to2 .dv9 .est8{width:46px;min-height:46px;font-size:23px}
+#to2 .vn9 .foto9{aspect-ratio:16/9}
+#to2 .vn9 .foto9 img{object-fit:cover}
+#to2 .fv8{gap:16px;scroll-padding-inline:4px}
+#to2 .rej9{gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr))}
+@media(min-width:760px){
+ #cont #to #to2 .des9{grid-template-columns:minmax(0,42%) minmax(0,1fr);grid-template-rows:1fr auto}
+ #to2 .des9 .fv9{grid-area:1/1/3/3;grid-template-columns:42% 1fr;gap:0;align-items:stretch}
+ #to2 .des9 .fv9 b{align-self:center;margin:20px 24px 96px;font-size:clamp(1.05rem,2vw,1.52rem)}
+ #to2 .des9 .dv9{position:relative;inset:auto;grid-area:2/2;padding:8px 20px 16px}
+ #to2 .des9 .foto9{align-self:center}
+}
+@media(max-width:759px){
+ #to2 .ordenVideo>*{font-size:1rem;padding-inline:6px;min-height:50px}
+ #to2 .fv8>*{flex-basis:min(78vw,320px)}
+}
+:root[data-horizontal] #to2 .des9 .fv9{grid-template-columns:36% 1fr}
+:root[data-horizontal] #cont #to #to2 .des9{grid-template-columns:36% 1fr}
+:root[data-horizontal] .rep9{max-height:calc(100dvh - 94px);margin:auto;width:auto;max-width:100%}
+#dl .v9 .rep9{width:100%;justify-self:center;aspect-ratio:16/9}
+:root[data-horizontal] #dl .v9 .rep9{width:min(100%,calc((100dvh - 128px)*16/9));max-height:none}
+
+/* Comparación editable junto al resultado. Las barras y la naturaleza siguen en su sitio. */
+#da .evAmbos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#da .evRapido{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;align-content:start;
+ border:1px solid var(--lineV);background:var(--soft);border-radius:16px;padding:12px}
+#da .evRapido>div{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:6px;line-height:1.25}
+#da .evRapido b{overflow-wrap:anywhere}
+#da .evRapido span{flex:none;color:var(--mut);font-weight:600;font-size:max(.875rem,var(--t13))}
+#da .evRapido label{display:grid;text-align:center;gap:4px;color:var(--mut);font-size:max(.875rem,var(--t13));font-weight:650;line-height:1.18}
+#cont #da .evRapido input{appearance:textfield;min-height:44px;width:100%;text-align:center;padding:3px 0;border-radius:11px;background:var(--bg);color:var(--ink);font-size:max(1.05rem,var(--t13));font-weight:750;border:1px solid var(--btnB)}
+.evRapido input::-webkit-inner-spin-button,.evRapido input::-webkit-outer-spin-button{appearance:none;margin:0}
+#cont #da .evRapido .influye input{border-color:var(--pri);background:color-mix(in srgb,var(--pri) 13%,var(--bg))}
+#cont #da .evRapido input:focus-visible{outline:3px solid var(--pri);outline-offset:1px}
+#cont #da #respuesta2 #rango2{font-size:clamp(1rem,1.42vw,1.28rem)!important;font-weight:760;line-height:1.25;color:inherit}
+#cont #da #respuesta2 #frase2{font-size:clamp(1.18rem,2vw,1.6rem);line-height:1.18}
+#cont #da .mvs{gap:9px}
+#cont #da .mvs button{align-content:center;border-radius:14px;gap:3px}
+#cont #da .mvs [aria-pressed=true]{box-shadow:inset 0 0 0 2px currentColor}
+@media(max-width:759px){
+ #da .evAmbos{grid-template-columns:minmax(0,1fr);gap:7px}
+ #da .evRapido{padding:9px;gap:6px}
+ #cont #da .evRapido input{min-height:var(--d44)}
+ #cont #da #respuesta2{padding:10px 12px;gap:6px}
+ #cont #da .mvs{gap:7px}
+ #cont #da .mvs button{padding:6px;overflow-wrap:anywhere}
+}
+:root[data-horizontal] #da .evRapido{padding:8px 10px}
+:root[data-horizontal] #cont #da .evRapido input{min-height:50px}
+:root[data-horizontal] #cont #da .modosD button{padding-block:5px}
+:root[data-horizontal] #cont #da .cab2 h2{flex-basis:auto;font-size:1.25rem}
+:root[data-horizontal] #cont #da .cab2{gap:6px}
+:root[data-horizontal] #cont #da .cab2 button{padding-inline:10px}
+/* En móviles muy bajos se priorizan el resultado y los dos repartos. */
+@media(max-width:440px) and (max-height:765px){
+ #cont #da:has(.evAmbos) .cab2{order:-3}
+ #cont #da:has(.evAmbos) #respuesta2{order:-2}
+ #cont #da .evAmbos{order:-1}
+}
+@media(min-width:760px){#da .evAmbos.evTres{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#da :is(.evTres,.evUno) .evRapido{padding:9px;gap:5px}
+#da .evUno .evRapido>div{flex-wrap:wrap}
+#da .evTres .evRapido>div{flex-wrap:wrap}
+#da .evTres .evRapido input{font-size:1rem}
+#da .evUno .evRapido label,#da .evTres .evRapido label{font-size:.84rem}
+:root[data-horizontal] #da .mioCol .evUno{order:-1}
+
+/* Equipo y editor */
+#cont #eq .primerEquipo{gap:14px;padding:clamp(12px,2vw,22px);border:1px solid var(--lineV)}
+#cont #eq :is(.grupoEquipo,.accE,.vistasE,.six,.pieFicha){gap:9px}
+#cont #eq .grupoEquipo{grid-auto-rows:1fr}
+#cont #eq :is(.grupoEquipo,.accE,.pieFicha) button{padding:9px 10px;min-height:46px;border-radius:14px}
+#cont #eq .six .pk{gap:6px;align-content:start;border-radius:16px;border:1px solid var(--btnB);padding:10px 6px}
+#cont #eq .six .pk :is(b,small){display:block;max-height:none;white-space:normal;overflow:visible;overflow-wrap:anywhere;line-height:1.26}
+#cont #eq .six .pk b{font-size:max(.92rem,var(--t13))}
+#cont #eq .six .pk small{font-size:max(.83rem,var(--t11));color:var(--mut)}
+#cont #eq .six .pk[aria-pressed=true]{border-color:var(--pri);box-shadow:inset 0 0 0 2px var(--pri)}
+#cont #eq :is(.vistaE,.cabE,.menuE){gap:12px}
+#cont #eq :is(.vistasE,.seg) button{overflow-wrap:anywhere;line-height:1.25;text-align:center}
+@media(max-width:440px){
+ #cont #eq .grupoEquipo{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #cont #eq .grupoEquipo button{padding:8px 5px}
+}
+/* Mi caja */
+#almacen :is(.barraCaja,.accionesCaja,.cabCaja){gap:8px}
+#almacen .barraCaja button{border-radius:12px;line-height:1.2;padding-inline:5px;overflow-wrap:anywhere}
+#almacen :is(#filtroCaja4,.bandejaCaja,.equipoCaja){border-radius:16px}
+#almacen #casillasCaja{gap:6px}
+#almacen #casillasCaja .huecoCaja{border-radius:12px;border:1px solid #5542a645;background-color:#ffffff30}
+#almacen .navCaja strong{white-space:normal;line-height:1.2;overflow-wrap:anywhere}
+#almacen :is(.navCaja,.barraCaja,.cabCaja) button:focus-visible{outline:3px solid #32208a;outline-offset:1px}
+:root[data-horizontal] #almacen :is(.navCaja,.barraCaja,.cabCaja) button{min-height:43px}
+:root[data-horizontal] #almacen .equipoCaja .navCaja>button:is(:first-child,:last-child){width:38px}
+:root[data-horizontal] #almacen #casillasCaja{gap:5px}
+:root[data-horizontal] #almacen .bandejaCaja{gap:8px}
+#cont #eq2.vistaE .six .pk small{display:block;white-space:normal;overflow:visible;line-height:1.25;overflow-wrap:anywhere}
+#cont #eq2.vistaE .six .pk b{line-height:1.25;overflow-wrap:anywhere}
+#cont #eq2.vistaE .six .pk{padding:8px 6px}
+#cont #eq #accionesFicha{gap:9px;align-items:stretch}
+#cont #eq #accionesFicha button{min-height:44px;white-space:normal;padding-inline:10px;overflow-wrap:anywhere}
+@media(max-width:759px){
+ #cont #eq #fichaEquipo .datosFicha{grid-template-columns:1fr;gap:8px}
+ #cont #eq #fichaEquipo .lineaFicha{justify-content:space-around;gap:8px}
+ #cont #eq #fichaEquipo #natEq{width:100%}
+ #cont #eq2.vistaE .six .pk{padding:7px 4px;column-gap:5px}
+}
+
+#cont #co #bus3{gap:10px;align-items:stretch}
+#cont #co #bus3 :is(input,button){min-height:52px;border-radius:14px}
+#cont #co #bus3 input{border:1px solid var(--btnB);padding-inline:14px;color:var(--ink);font-size:max(1rem,var(--t13))}
+#cont #co #bus3 input::placeholder{color:var(--mut);opacity:1}
+#cont #co .grid:has(>.tarCo){gap:14px}
+#cont #co .grid>.tarCo .verCo{padding:12px;gap:7px;align-content:start}
+#cont #co .grid>.tarCo .verCo>:is(b,.meta3,.ets){max-height:none;overflow:visible;white-space:normal;overflow-wrap:anywhere;line-height:1.3}
+#cont #co .grid>.tarCo .verCo>b{display:block;font-size:max(1rem,var(--t13))}
+#cont #co .grid>.tarCo .verCo .meta3{font-size:max(.86rem,var(--t11));color:var(--mut)}
+#cont #co .grid>.tarCo .accCo{gap:8px;padding:0 10px 10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#cont #co .grid>.tarCo .accCo button{min-height:48px;gap:5px;font-size:max(.9rem,var(--t13));padding:6px;border-radius:12px}
+#cont #co .grid>.tarCo .accCo button span{color:inherit}
+#cont #co .sugCo [role=group],#ranked .rk-filtros{scroll-padding-inline:8px;padding-bottom:5px;scrollbar-width:thin}
+@media(max-width:759px){
+ #cont #co .grid:has(>.tarCo){gap:10px}
+ #cont #co .grid>.tarCo .verCo{padding:9px;gap:6px}
+ #cont #co .grid>.tarCo .accCo{gap:6px;padding:0 7px 8px}
+ #cont #co .grid>.tarCo .accCo button{min-height:var(--d44);padding:5px 2px;flex-direction:column;letter-spacing:normal;font-size:.88rem}
+}
+@media(max-width:410px){
+ #cont #co .grid:has(>.tarCo){grid-template-columns:1fr}
+ #cont #co .grid>.tarCo .accCo button{flex-direction:row}
+}
+/* Las sugerencias conservan el desplazamiento táctil. Con ratón caben en dos filas. */
+#cont #co .sugCo>div,#cont #co>.chipsCo,#cont #ranked .rk-top>.row:has([data-mon]){
+ scroll-snap-type:x proximity;scroll-padding-inline:6px;gap:8px
+}
+#cont :is(#co [data-sug],#co [data-chip],#ranked [data-mon]){scroll-snap-align:start}
+@media(min-width:760px){
+ #cont #co .sugCo>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible}
+ #cont #co .sugCo button{justify-content:start;padding:4px 10px;border-radius:14px}
+ #cont #co .sugCo button>span:not(.f){white-space:normal;overflow-wrap:anywhere}
+}
+
+/* Fechas sobre verde bosque, inscripción y ganadores en menta. */
+body[data-tab=torneos][data-nov=proximos],[data-zona=proximos]{
+ --page:light-dark(#edf9f1,#062921);--soft:light-dark(#fff,#103c32);--chip:light-dark(#c9f1dc,#175747);
+ --btn:light-dark(#d5f3df,#174e40);--btnH:light-dark(#aae7c8,#21614d);
+ --lineV:light-dark(#99cfb6,#347661);--mut:light-dark(#365d4d,#bce3d0);
+ --pri:light-dark(#006040,#91f0c1)
+}
+#cont #to :is(.ch9,.pj1){gap:8px}
+#cont #to :is(.ch9,.pj1) button{line-height:1.2;padding-inline:7px;overflow-wrap:anywhere}
+#cont #to .ch9 button[aria-pressed=true]:is([data-to=proximos]),
+#cont #to .pj1 button[aria-pressed=true]{background:light-dark(#096548,#98ebbd)!important;color:light-dark(white,#073126)!important}
+#cont #to .ch9 button[data-to=videos][aria-pressed=true]{background:light-dark(#b1152b,#ff988f)!important;color:light-dark(white,#400914)!important}
+#cont #to .lis9{gap:14px}
+#cont #to :is(.tor9,.tj1){border:1px solid var(--lineV);padding:14px;gap:12px;border-radius:16px}
+#cont #to :is(.tor9,.tj1) .fec9{color:white;background:#096047;padding:8px 4px;gap:3px;border-radius:13px;font-variant-numeric:tabular-nums;line-height:1.15}
+#cont #to .fec9 :is(small,strong){color:#caffdf;font-size:max(.86rem,var(--t11))}
+#cont #to .fec9 b{font-size:1.55rem}
+#cont #to .tor9 .cue9 h4 button{line-height:1.3;font-size:max(1rem,var(--t13));overflow-wrap:anywhere}
+#cont #to .tor9 .cue9{gap:6px}
+#cont #to .tor9 :is(.org9,.dat9,.pie9 small){font-size:max(.875rem,var(--t11));line-height:1.38;color:var(--mut)}
+#cont #to .pie9{gap:10px;border-top:1px solid var(--lineV);padding-top:10px}
+#cont #to .est9[data-e=abierta]{background:#9df2c6;color:#073621}
+#cont #to .tj1 .gn1{color:light-dark(#085638,#a2f6c3);font-weight:650}
+#cont #to .tj1 .ga1{gap:9px}
+#cont #to .tj1 .gn1{line-height:1.35;overflow-wrap:anywhere}
+#cont #to :is(.gr9,.rej9,.portada9){row-gap:14px}
+#cont #to :is(.cue9,.ga1,.gr9) a{overflow-wrap:anywhere}
+@media(max-width:759px){
+ #cont #to :is(.tor9,.tj1){padding:11px;gap:9px}
+ #cont #to .ch9{gap:6px}
+ #cont #to .tor9 .pie9{flex-wrap:wrap}
+}
+:root[data-horizontal] #cont #to .tor9 .pie9{border:0;padding:0}
+
+:root[data-horizontal] #cont #to .ch9{position:static}
+
+/* Presentación independiente del motor. Respetar el tamaño que el juego reserva al campo. */
+#arena .ar-portada :is([data-ar=modo],[data-ar=liga],.ar-eq-b){
+ border-radius:16px;line-height:1.22;text-wrap:pretty
+}
+#arena .ar-portada :is([data-ar=modo],[data-ar=liga]):not([aria-pressed=true]){
+ opacity:.94;filter:saturate(.88)
+}
+#arena .ar-portada :is([data-ar=modo],[data-ar=liga],.ar-eq-b)[aria-pressed=true]{
+ outline:2px solid #caff5a;outline-offset:-3px;box-shadow:0 4px 12px #10072b33
+}
+#arena .ar-portada .ar-eq-n b{white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+#arena .ar-portada [data-accion=entrar]{min-height:48px;letter-spacing:.01em}
+#arena .ar-en-seleccion :is(.ar-e4,.ar-vs-f){border-radius:13px}
+#arena .ar-e4 :is(.ar-e4-l,.ar-e4-d),#arena .ar-vs-f b{text-shadow:0 1px 3px #0f092fb0}
+#arena .ar-e4 [data-accion=elegir][aria-pressed=true]{outline:2px solid #ceff71;outline-offset:-3px}
+#arena .ar-placa :is(.ar-ps,.ar-placa-cab){font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #08041c}
+#arena .ar-placa .ar-vida{box-shadow:0 0 0 1px #08041ca6,0 1px 3px #08041c55;border-radius:20px}
+#arena .ar-movs .ar-mov{border-radius:12px;box-shadow:inset 0 0 0 1px #ffffff42,0 2px 6px #08041c33}
+#arena .ar-movs .ar-mov-mejor{box-shadow:inset 0 0 0 2px #dafa88,0 2px 6px #08041c44}
+#arena .ar-mov :is(b,.ar-mov-d){font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #09051b91}
+#arena .ar-mega[data-estado=lista]{outline:2px solid #c7a6ff;outline-offset:-3px}
+#arena .ar-mega[data-estado=va]{outline:3px solid #d5ff7c;outline-offset:-4px;box-shadow:0 0 10px #bdf04f45}
+@media(hover:hover){
+ #arena :is([data-ar=liga],[data-ar=modo],.ar-eq-b,.ar-mov,.ar-mega):hover:not([aria-disabled=true]){filter:brightness(1.13)}
+}
+@media(prefers-reduced-motion:no-preference){
+ #arena :is([data-ar=liga],[data-ar=modo],.ar-eq-b,.ar-mov,.ar-mega){transition:filter .14s,box-shadow .14s,scale .1s}
+ #arena :is([data-ar=liga],[data-ar=modo],.ar-eq-b,.ar-mov,.ar-mega):active:not([aria-disabled=true]){scale:.98}
+}
+
+/* Tablas, Pokédex y comparador. */
+#cont #ta .seg,#cont #cb .co-sec,#cont #ranked .rk-tabs{gap:8px;align-items:stretch}
+#cont #ta .seg button,#cont #cb .co-sec button,#cont #ranked .rk-tabs button{
+ min-height:46px;line-height:1.2;overflow-wrap:anywhere;white-space:normal
+}
+#cont #ta .ty{gap:8px}
+#cont #ta .ty button{min-height:44px;border-radius:12px}
+#cont #ta .tb{font-variant-numeric:tabular-nums}
+#cont #ta :is(#busca8,#filtro8,#x-e){border-radius:13px;min-height:48px}
+#cont #ta :is(.numsAz,.gridAz,.modV8){gap:10px}
+#cont #ta :is(.resumen4,.tAz){border-radius:16px;line-height:1.4}
+#cont #ta .bar{font-variant-numeric:tabular-nums;line-height:1.4}
+#cont #comparar5 .pareja5{gap:12px;align-items:stretch}
+#cont #comparar5 [data-elige5]{padding:12px 8px;gap:8px;border-radius:16px;overflow-wrap:anywhere}
+#cont #comparar5 :is(.golpe5,.veredicto5,.vel5){font-variant-numeric:tabular-nums;line-height:1.4}
+/* Ranked y seguimiento de partidas */
+#cont #ranked .rk-list{margin-top:14px}
+#cont #ranked .rk-line{gap:8px;padding-block:10px;font-variant-numeric:tabular-nums;border-bottom:1px solid var(--lineV)}
+#cont #ranked .rk-player{line-height:1.3;overflow-wrap:anywhere}
+#cont #ranked .rk-tabs+div,#cont #ranked .row:has([data-mon]){scrollbar-width:thin;padding-block:5px}
+#cont #cb :is(.pt-top,.pt-traer,.pt-otras,.co-fi,.co-f1,.co-f2,.co-kpi,.co-ex){gap:10px}
+#cont #cb .pt-traer button{padding:14px 10px;display:grid;align-content:center;justify-items:center;text-align:center;gap:5px;line-height:1.3}
+#cont #cb :is(.pt-traer,.co-ex,.pt-otras) small{font-size:max(.88rem,var(--t13));line-height:1.4}
+#cont #cb :is(.co-kpi,.pt-otras,.co-top) .box{border-radius:16px;padding:14px}
+#cont #cb :is(#al-c,#al-r,#al-h,#al-b,#in-n){min-height:48px;line-height:1.25}
+#cont #cb .co-sec{scroll-padding-inline:6px}
+/* Ayuda, importación, entrenamiento y más. */
+#cont :is(#consulta7,#aprende7) .intro7{line-height:1.5;color:var(--mut)}
+#cont :is(#consulta7,#aprende7) :is(.grid7,.respuestas7,.row){gap:10px}
+#cont #aprende7 .respuestas7 button,#cont #consulta7 :is(#elige7,#rival7,#genera7){min-height:50px;border-radius:14px;line-height:1.3;padding:10px;overflow-wrap:anywhere}
+#cont #ruta .paso8{padding-block:10px;line-height:1.45;gap:12px}
+#cont #eq :is(#p-t,#h-q){line-height:1.5;border:1px solid var(--btnB);padding:14px;border-radius:14px}
+#cont #eq .row:has(#p-c){gap:10px;align-items:stretch}
+#cont #eq :is(#p-c,#p-g,#cr-0,#h-g){min-height:48px;line-height:1.25}
+#cont #ma .box{border-radius:16px;gap:12px}
+#cont #ma .box button{line-height:1.25;min-height:48px}
+#cont #to :is(.nl9,.nc9,.tp-l,.tp-g){gap:12px}
+#cont #to :is(.nc9,.tp-l,.tp-g) small{font-size:max(.86rem,var(--t11));line-height:1.4}
+#cont #to .tend{gap:10px;font-variant-numeric:tabular-nums}
+#cont [data-espera]{min-height:12rem;align-content:center;text-align:center}
+@media(min-width:760px){
+ #cont #aprende7 .respuestas7{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #cont #cb .pt-traer:not(.uno){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:759px){
+ #cont #cb .co-sec,#cont #ta .seg{gap:6px}
+ #cont #ranked .rk-line{gap:6px;padding-block:8px}
+ #cont #ta .ty button{min-height:var(--d44)}
+}
+#cont #ma .temasMas{gap:14px}
+#cont #ma .accionesMas{gap:9px;grid-auto-rows:1fr}
+#cont #ma .accionesMas>button{padding:9px;min-height:48px;border-radius:13px;text-align:center;line-height:1.25;overflow-wrap:anywhere}
+#cont #cb :is(.an-vivo,.an-envio){gap:12px;border-radius:16px;padding:14px}
+#cont #cb .an-vivo .bt{min-height:46px;line-height:1.3;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+#cont #directos #config .row{gap:10px;align-items:stretch}
+#cont #directos #config :is(button,a.bt){min-height:48px;padding:10px 14px;line-height:1.3;border-radius:13px;overflow-wrap:anywhere}
+#cont #directos #config :is(select,input){min-height:46px}
+@media(max-width:759px){
+ #cont #ma .accionesMas>button,#cont #cb .an-vivo .bt{min-height:var(--d44)}
+}
+@media(max-width:759px){
+ #cont #ranked .rk-top>.row:has([data-mon]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;overflow:visible}
+ #cont #ranked .rk-top>.row:has([data-mon]) button{white-space:normal;line-height:1.2;overflow-wrap:anywhere}
+ #cont #ranked .rk-top>.row:has([data-mon]) button:last-child:nth-child(odd){grid-column:1/-1}
+}
