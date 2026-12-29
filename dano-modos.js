@@ -87,11 +87,12 @@ const DanoModos=(()=>{
   c.innerHTML=`${cab}
   <div id="respuesta2" class="box resu"><div class="duo2 trio2">${mini(K,U.a,f.A)}<span class="con2" aria-hidden="true">+</span>${mini(K,U.b,f.A2)}<span class="con2" aria-hidden="true">→</span>${mini(K,U.d,f.B)}</div>
   <div class="dice2" role="status" aria-live="polite"><strong id="frase2"></strong><p id="golpes2"></p><p id="rango2"></p></div><div id="barra2" class="vida2Barra" aria-hidden="true"><i></i></div></div>
+  <div class="arena2 tres">${tarjetasPS('a',f.A,'1 · Ataca')}${tarjetasPS('b',f.A2,'2 · Ataca')}${tarjetasPS('d',f.B,'Recibe los dos')}</div>
   <div class="dosMov">${lados.map(movs).join('')}</div>
   ${mios.html(K,[['a','Ataca 1'],['b','Ataca 2'],['d','Recibe']])}
   <div class="tarjeta2"><div class="arena2 cabeza2 tres">${cabeceraPS('a',f.A,'1 · Ataca')}${cabeceraPS('b',f.A2,'2 · Ataca')}${cabeceraPS('d',f.B,'Recibe los dos')}</div>
   ${campo.html}
-  <div class="arena2 tres">${tarjetasPS('a',f.A,'1 · Ataca')}${tarjetasPS('b',f.A2,'2 · Ataca')}${tarjetasPS('d',f.B,'Recibe los dos')}</div></div>
+  </div>
   <small>Primero pega el 1 y después el 2. Cuenta lo que salva o cura a quien recibe y el final del turno, como los Restos o el veneno.</small>`;
   function pinta(){
    ajustaPS(U.d,f.B);const ps=f.B.actual,max=stat(forma(U.d,f.B.mg),U.d,0);
@@ -129,7 +130,7 @@ const DanoModos=(()=>{
   K.ls.s(K.clave('listaDano'),[...L,K.limpio(x)]);const C=estado(K);C.con='lista';C.sel=null;K.ls.s('danoCon','lista');re();K.toast(K.V_(K.esc(K.nomx(x)))+' añadido a tu lista')
  }
  function muchos(c,f,K,cab,enlazaCab,ataco){
-  const {$,$$,U,D,P,M,ls,clave,teams,favCom5,V_,esc,fx,nomx,tag,mvI,mov,golpe,stat,forma,velo,deMon,deCal,opCal,limpio,completaSet,elige,editor,lado,ajustaPS,ladoDuelo,golpesDuelo,imO,obj,potDano,ajustePotencia,MULTI,campoDano,enlazaCampo,cabeceraPS,tarjetasPS,pintaLado,dano,pleg}=K;
+  const {$,$$,U,D,P,M,ls,clave,teams,favCom5,V_,esc,fx,nomx,tag,mvI,mov,golpe,stat,forma,velo,deMon,deCal,opCal,limpio,completaSet,elige,editor,lado,ajustaPS,ladoDuelo,golpesDuelo,imO,obj,potDano,ajustePotencia,MULTI,campoDano,enlazaCampo,cabeceraPS,tarjetasPS,pintaLado,dano}=K;
   const C=estado(K),re=()=>{const y=scrollY;dano();scrollTo(0,y)},com=favCom5(),na=nomL(K,U.a,f.A);
   if(!['uso','lista'].includes(C.con)&&!teams.some(t=>t.id===C.con)&&!com.some(e=>e.id===C.con))C.con='uso';
   if(C.mv>=0&&(!U.a.m[C.mv]||D.moves[U.a.m[C.mv]].c==='-'))C.mv=-1;
@@ -143,8 +144,8 @@ const DanoModos=(()=>{
   const op=(k,n)=>`<option value="${esc(k)}"${C.con===k?' selected':''} data-nt>${esc(n)}</option>`,eq=teams.filter(t=>t.mons.length);
   c.innerHTML=`${cab}
   <div class="muchosD${ataco?'':' recibeD'}"><div class="mioCol"><div class="arena2 cabeza2 una">${cabeceraPS('a',f.A,ataco?'Tu Pokémon ataca':'Tu Pokémon recibe')}</div>
+  <div class="arena2 una">${tarjetasPS('a',f.A,'Tu Pokémon')}</div>
   ${ataco?`<div class="mvs movD" role="group" aria-label="Movimiento"><button class="mejorD" data-mm="-1" aria-pressed="${C.mv<0}"><b>★ Mejor ataque</b><small>El que más daño hace a cada rival</small></button>${U.a.m.map((k,i)=>k&&D.moves[k].c!=='-'?`<button data-mm="${i}" aria-pressed="${C.mv===i}"><b data-nt>${mvI(k)}</b><output></output><small>${tag(D.moves[k].t)}</small></button>`:'').join('')}</div>${kSel?ajustePotencia(kSel,f.A):''}`:''}
-  ${pleg('ladoD',ataco?'Sus puntos, naturaleza y vida':'Sus puntos, naturaleza y vida actual',`<div class="arena2 una">${tarjetasPS('a',f.A,'Tu Pokémon')}</div>`)}
   ${campoPleg(K,campo)}
   ${mios.html(K,[['a','Tu Pokémon'],['lista','A rivales']])}</div>
   <div class="listaCol"><div class="barraD"><label>Contra<select id="mu-con"><option value="uso"${C.con==='uso'?' selected':''}>Los más usados</option><option value="lista"${C.con==='lista'?' selected':''}>Mi lista de rivales</option>${eq.length?`<optgroup label="Mis equipos">${eq.map(t=>op(t.id,t.name)).join('')}</optgroup>`:''}${com.length?`<optgroup label="Favoritos de la comunidad">${com.map(e=>op(e.id,e.nombre)).join('')}</optgroup>`:''}</select></label>

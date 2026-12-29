@@ -2706,13 +2706,7 @@ function pintaLado(z,q,g,cambia){
  const barra=$('[data-vida="'+z+'"]');
  barra.value=p;barra.setAttribute('aria-valuetext',p+' %, '+ps+' de '+max+' PS');barra.style.setProperty('--queda',100*iz/max+'%');barra.style.setProperty('--antes',100*ps/max+'%');
  $('#queda-'+z).textContent=g?'Tras el golpe: '+iz+(iz!==de?'–'+de:'')+' PS':'';
- const suma=x.p.reduce((a,b)=>a+b,0),s=$('#suma-'+z);
- const totalEV=$('#ev-total-'+z);
- if(totalEV){
-  totalEV.textContent=suma+'/66';
-  x.p.forEach((v,i)=>{const campo=$('[data-ev-rapido="'+z+i+'"]');if(campo!==document.activeElement)campo.value=v})
- }
- s.textContent=suma+'/66 puntos'+(suma>66?' · sobran '+(suma-66):'');s.classList.toggle('err',suma>66);
+ const suma=x.p.reduce((a,b)=>a+b,0),s=$('#suma-'+z);s.textContent=suma+'/66 puntos'+(suma>66?' · sobran '+(suma-66):'');s.classList.toggle('err',suma>66);
  KE.forEach((_,i)=>{$('#stat-'+z+i).textContent=stat(m,x,i);$('#pts-'+z+i).textContent=x.p[i];const e=$('#pt-'+z+i);e.value=x.p[i];e.style.setProperty('--v',x.p[i]/32*100+'%')});
  // El juego solo enseña el porcentaje: aquí se elige cuál de los PS posibles es
  const L=Duelo.posibles(max,p),ex=$('#exactos-'+z);
@@ -2721,30 +2715,7 @@ function pintaLado(z,q,g,cambia){
  if((ex.dataset.f||'')!==firma){ex.dataset.f=firma;ex.innerHTML=firma?`<small>${p} % en pantalla puede ser:</small>${L.map(n=>`<button data-ex="${n}">${n} PS</button>`).join('')}`:''}
  $$('[data-ex]',ex).forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.ex===ps);b.onclick=()=>{q.actual=+b.dataset.ex;cambia()}})
 }
-function filaEV(z,n,clave){
- const siglas=LG==='es'?KC:['HP','Atk','Def','SpA','SpD','Spe']
- return `<div class="evRapido" data-nt>
-  <div><b>${n}</b><span>EVs · <output id="ev-total-${z}"></output></span></div>
-  ${siglas.map((s,i)=>`<label class="${clave.includes(i)?'influye':''}">${s}<input type="number" min="0" max="32" step="1" inputmode="numeric" data-ev-rapido="${z}${i}" value="${U[z].p[i]}"></label>`).join('')}
- </div>`
-}
-function enlazaEV(c){
- for(const campo of c.querySelectorAll('[data-ev-rapido]')){
-  const barra=c.querySelector('#pt-'+campo.dataset.evRapido)
-  campo.setAttribute('aria-label',barra.getAttribute('aria-label'))
-  campo.onfocus=()=>campo.select()
-  campo.oninput=()=>{
-   if(!campo.value)return
-   barra.value=campo.value
-   barra.dispatchEvent(new Event('input',{bubbles:true}))
-   campo.value=barra.value
-  }
-  campo.onchange=()=>barra.dispatchEvent(new Event('change',{bubbles:true}))
-  campo.onblur=()=>campo.value=barra.value
- }
-}
 function enlazaDuelo(f,re){
- enlazaEV($("#da"));
  const c=$('#da'),q=z=>z==='a'?f.A:f.B;
  const formaNum=n=>n.toLocaleString('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1});
  for(const sel of $$('[data-nat-duelo]',c))sel.onchange=()=>{
@@ -2918,17 +2889,7 @@ function recuperaDano(){
 }
 for(const e of ['pagehide','visibilitychange'])addEventListener(e,()=>{if((e==='pagehide'||document.hidden)&&U.a&&U.d&&parDano()!==danoVisto){danoVisto=parDano();ls.s('danoPar',[U.a,U.d])}});
 function dano(){const c=$('#da');if(!U.a&&!U.d)recuperaDano();danoLeido=true;const nueva=!U.a;if(!U.a){U.a=deMon(opMon()[hoy*3%20].v)}if(!U.d)U.d=deMon(opMon().map(o=>o.v).filter(v=>v!==U.a.s)[(hoy*5+2)%20]);if(nueva)danoVisto=parDano();const f=U.f2??={w:'',t:'',A:lado(),B:lado()};f.A2??=lado();f.R??=lado();
- if(modoDano()!=='uno'){
-  DanoModos.abre(c,f,kDano(),cabDano(),enlazaCab);
-  const doble=modoDano()==='dos',lados=doble?['a','b','d']:['a'];
-  const bloque=document.createElement('div');
-  bloque.className=doble?'evAmbos evTres':'evUno';
-  bloque.innerHTML=lados.map(z=>filaEV(z,esc(forma(U[z],f[LADO[z]].mg).e),[])).join('');
-  $(doble?'#respuesta2':'.mioCol .cabeza2',c).after(bloque);
-  for(const z of lados)$('#ev-total-'+z).textContent=U[z].p.reduce((t,v)=>t+v,0)+'/66';
-  enlazaEV(c);
-  return
- }
+ if(modoDano()!=='uno')return DanoModos.abre(c,f,kDano(),cabDano(),enlazaCab);
  ajustaPS(U.a,f.A);ajustaPS(U.d,f.B);
  const res=(z,o)=>{const a=U[z],d=U[o];return a.m.map(k=>golpe(a,d,k,opg(f,z==='a')))},RA=res('a','d'),RD=res('d','a');
  const va=velo(U.a,f,f.A),vd=velo(U.d,f,f.B);
@@ -2949,7 +2910,7 @@ function dano(){const c=$('#da');if(!U.a&&!U.d)recuperaDano();danoLeido=true;con
  <div id="barra2" class="vida2Barra" aria-hidden="true"><i></i></div></div>
  <div class="vida2"><div class="vida2Lin"><span id="quedan2"></span><b id="koValor"></b></div>
  <div class="leyendaVida"><span><i aria-label="Verde" role="img"></i>Vida que conserva</span><span><i aria-label="Naranja" role="img"></i>Daño extra posible</span><span><i aria-label="Rojo" role="img"></i>Daño seguro</span></div></div>
- <div class="evAmbos">${filaEV("a",na,claveA)}${filaEV("d",nd,claveD)}</div>
+ <div class="arena2">${tarjetasPS('a',f.A,'1 · Ataca',claveA)}${tarjetasPS('d',f.B,'2 · Recibe',claveD)}</div>
  <form id="pregunta2"><input id="texto2" type="search" maxlength="96" aria-label="Pregunta de daño" placeholder="¿Rillaboom tumba a Heatran?" value="${esc(U.pregunta||'')}"><button id="voz2" type="button" aria-label="Dictar pregunta">Voz</button><button class="go">Calcular</button></form>
  <small id="aviso2" role="status">${U.consulta?'La pregunta parte de sets de referencia y el ataque de mayor daño. Puedes ajustar el combate.':''}</small>
  <div class="mvs" role="group" aria-label="Movimiento">${U.a.m.map((k,i)=>k?`<button${D.moves[k].c==='-'?' class="estado"':''} data-mk="${i}" aria-pressed="${i===U.mv}"><b data-nt>${mvI(k)}</b><output></output><small>${tag(D.moves[k].t)} <span class="potencia-mov">${potDano(k,RA[i])}</span></small></button>`:'').join('')||'<p>Pulsa Editar set para elegir ataques.</p>'}</div>
@@ -2958,7 +2919,7 @@ function dano(){const c=$('#da');if(!U.a&&!U.d)recuperaDano();danoLeido=true;con
  ${DanoModos.mios.html(kDano(),[['a','Ataca'],['d','Recibe']])}
  <div class="tarjeta2"><div class="arena2 cabeza2">${cabeceraPS('a',f.A,'1 · Ataca')}<button id="d-sw" aria-label="Intercambiar los dos Pokémon" title="Intercambiar los dos Pokémon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18l-5-5M21 16H3l5 5"/></svg></button>${cabeceraPS('d',f.B,'2 · Recibe')}</div>
  ${opciones2}
- <div class="arena2">${tarjetasPS('a',f.A,'1 · Ataca',claveA)}${tarjetasPS('d',f.B,'2 · Recibe',claveD)}</div></div>
+ </div>
  <div class="box" id="acumulado" role="region" aria-label="Daño acumulado"></div>
  <div class="justo2"><small id="vel2"></small><div class="row"><span>Puntos justos para</span><button id="d-ko">Tumbarlo</button><button id="d-ag">Aguantarlo</button></div><p id="d-o" role="status"></p></div>
  ${pleg('dmo','Tiradas y otras tablas',`
@@ -2973,15 +2934,14 @@ function dano(){const c=$('#da');if(!U.a&&!U.d)recuperaDano();danoLeido=true;con
  enlazaDuelo(f,re);
  if(pantalla7.matches)ordenaDanoM(c)
 }
-// En el móvil cabe todo lo importante sin bajar: lo demás va plegado, y se queda abierto lo que se abra
+// En móvil, los puntos van siempre a la vista junto al resultado.
 function ordenaDanoM(c){
  const q=s=>$(s,c),mete=(id,t,...e)=>{const z=document.createElement('div');z.innerHTML=pleg(id,t,'');const d=z.firstChild;d.lastChild.append(...e.filter(Boolean));return d},
   mvs=q('.mvs'),extra=[];
  for(let e=mvs.nextElementSibling;e&&e.dataset.pg!=='mios';e=e.nextElementSibling)extra.push(e);
  const mios=q('[data-pg=mios]'),dmo=q('[data-pg=dmo]'),t=q('.tarjeta2'),puesto=(c._activo||[]).map(x=>`<span>${esc(x)}</span>`).join(' · ');
- c.append(q('#respuesta2'),q('.vida2'),q('.evAmbos'),mvs,...extra,q('.cabeza2'),
+ c.append(q('#respuesta2'),q('.vida2'),q('.arena2:not(.cabeza2)'),mvs,...extra,q('.cabeza2'),
   mete('m-cam','<span class="x">Clima, campo y estados'+(puesto?` <small>${puesto}</small>`:'')+'</span>',q('.ops2')),
-  mete('m-est','Puntos, naturaleza y vida',q('.arena2:not(.cabeza2)')),
   mios,mete('m-acu','Daño acumulado',q('#acumulado')),mete('m-jus','Puntos justos y velocidad',q('.justo2')),mete('m-pre','Escribir o dictar la pregunta',q('#pregunta2'),q('#aviso2')),dmo);
  t.remove()
 }
