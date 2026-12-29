@@ -16,6 +16,21 @@
  :root.ic-entra #nav svg circle:nth-child(4){animation-delay:calc(var(--i,0)*70ms + 300ms)!important}
 
  /* 2. Gesto de cada sección */
+ @keyframes ic-tendencia{
+  0%{stroke-dashoffset:1;opacity:.25}
+  78%,100%{stroke-dashoffset:0;opacity:1}
+ }
+ @keyframes ic-punta{
+  0%,48%{translate:-4px 5px;opacity:0}
+  80%{translate:1px -1px;opacity:1}
+  100%{translate:0;opacity:1}
+ }
+ #nav [data-n=meta] path:nth-child(2){--gesto:ic-tendencia .72s ease-in-out;stroke-dasharray:1 2}
+ #nav [data-n=meta] path:last-child{--gesto:ic-punta .72s ease-out}
+ #nav [data-n=meta][aria-current] svg>*{animation:var(--gesto,none)!important}
+ .mi-icono{width:1.18em;height:1.18em;vertical-align:-.2em;margin-right:.35em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+ .mi-icono path:nth-child(2){stroke-dasharray:1 2;animation:ic-tendencia .72s ease-in-out}
+ .mi-icono path:last-child{animation:ic-punta .72s ease-out}
  @keyframes ic-casa{0%,100%{translate:0;scale:1}30%{translate:0 -3px;scale:1.04 .94}55%{translate:0;scale:1.06 .92}75%{translate:0 -1px;scale:.98 1.03}}
  @keyframes ic-sale{0%{scale:.3;opacity:0}60%{scale:1.18;opacity:1}100%{scale:1}}
  @keyframes ic-copia{0%{translate:-4px -4px;opacity:.4}60%{translate:1px 1px;opacity:1}100%{translate:0}}
@@ -80,6 +95,7 @@
 
  /* En ordenador, el mismo gesto al pasar el ratón por una sección que no es la actual */
  @media(hover:hover) and (pointer:fine){
+  #nav [data-n=meta]:hover svg>*{animation:var(--gesto,none)!important}
   #nav :is([data-n=practica],[data-n=jugar],[data-n=combates],[data-n=ranked],[data-n=pokedex]):hover svg>*{animation:var(--gesto,none)!important}
   #nav [data-n=inicio]:hover path{animation:ic-casa .55s ease-out!important}
   #nav [data-n=equipo]:hover circle{animation:ic-sale .45s cubic-bezier(.3,1.4,.6,1) both!important}

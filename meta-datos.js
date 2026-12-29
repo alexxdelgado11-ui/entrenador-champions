@@ -53,6 +53,7 @@ const MetaDatos=(()=>{
  }
  const objetos=filas=>lista(filas.filter(f=>f.conItems),f=>f.miembros.map(m=>m.item));
  const uso=filas=>lista(filas,f=>f.mons);
+ const pares=filas=>lista(filas,f=>f.mons.flatMap((m,i)=>f.mons.slice(i+1).map(o=>m+'|'+o)));
  function tendencias(filas,medir){
   if(!filas.length)return;
   const fin=filas[0].fecha,inicio=desplaza(fin,-6),previo=desplaza(fin,-13);
@@ -74,6 +75,6 @@ const MetaDatos=(()=>{
    parejas:lista(megas,f=>f.megas.flatMap((m,i)=>f.megas.slice(i+1).map(o=>m+'|'+o))),
    ganadores:filas.filter(({e})=>e.origen==='torneo'&&e.puesto===1&&e.evento&&e.autor)}
  }
- return {minimo,prepara,nucleos,ficha,resumen,lista}
+ return {minimo,prepara,nucleos,ficha,resumen,lista,pares,tendencias}
 })();
 if(typeof module!=='undefined')module.exports=MetaDatos;

@@ -1,13 +1,18 @@
 const MetaVista=(()=>{
  let base,R,nucleos,observador;
  const estado={busca:'',tipo:'',seleccion:'',limites:{}};
- function abrir(z,api){
-  const {M,LG,P,NT,TY,KE,esc,nk,nom,mov,obj,hab,imO,ficha,mega,sinIdRepetido}=api;
+ function resumen({M,sinIdRepetido,mega}){
   if(base!==M.equipos){
    base=M.equipos;
    R=MetaDatos.resumen(MetaDatos.prepara(sinIdRepetido(base),mega));
    nucleos=null
   }
+  return R
+ }
+ function grupos(){return nucleos??=MetaDatos.nucleos(R.filas)}
+ function abrir(z,api){
+  const {M,LG,P,NT,TY,KE,esc,nk,nom,mov,obj,hab,imO,ficha}=api;
+  resumen(api);
   const t=MetaIdioma(LG),num=n=>n.toLocaleString(LG),total=n=>num(n)+' '+t.equipos;
   const formato=new Intl.NumberFormat(LG,{style:'percent',maximumFractionDigits:1});
   const pct=(n,d)=>n&&n/d<.0005?'&lt;'+formato.format(.001):formato.format(n/d);
@@ -206,5 +211,5 @@ const MetaVista=(()=>{
   },{rootMargin:'900px'});
   observer.observe(zona)
  }
- return {abrir}
+ return {abrir,resumen,grupos}
 })();
