@@ -9,18 +9,19 @@
 :root[data-horizontal] body{--lim:calc(100% - 28px)}
 :root[data-horizontal]:not(.solo-obs,.solo-mando,.en-vivo,.solo-panel) body[data-tab]{padding-left:var(--lado);padding-right:var(--der);padding-bottom:14px}
 
-/* ---------- Menú: columna fija con todo a la vista ---------- */
-/* La tarjeta estrecha de Inicio no tiene sitio para la segunda columna del PC. */
-:root[data-horizontal] #cont #in .mos>.po.cue .dia4{
+/* Inicio usa una columna también en tablet y PC. El movimiento y la barra
+   deben ocupar filas distintas aunque el navegador no detecte la orientación. */
+#cont #in .mos>.po.cue #i-dia{
  display:flex;flex-direction:column;align-items:stretch;justify-content:center;
  gap:9px;min-width:0;height:auto;line-height:1.35;white-space:normal
 }
-:root[data-horizontal] #i-dia .duoDia{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 9px}
-:root[data-horizontal] #i-dia .duoDia b{overflow-wrap:anywhere;line-height:1.25}
-:root[data-horizontal] #i-dia .duoDia i{grid-column:1/-1;justify-self:start;margin:0 10px;rotate:90deg;line-height:.75}
-:root[data-horizontal] #i-dia .movDia{overflow-wrap:anywhere}
-:root[data-horizontal] #i-dia>strong{font-size:22px;letter-spacing:normal;line-height:1.18}
-:root[data-horizontal] #i-dia .vida2Barra{width:100%}
+#i-dia .duoDia{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:4px 9px;text-align:center;justify-items:center}
+#i-dia .duoDia b{grid-row:2;align-self:start;overflow-wrap:anywhere;line-height:1.25}
+#i-dia .duoDia i{grid-area:1/2/3/3;line-height:1}
+#i-dia .movDia{overflow-wrap:anywhere}
+#i-dia>strong{letter-spacing:normal;line-height:1.18}
+#i-dia .vida2Barra{width:100%}
+/* ---------- Menú: columna fija con todo a la vista ---------- */
 :root[data-horizontal] body[data-tab] #nav{width:var(--lado);padding:6px 7px max(6px,env(safe-area-inset-bottom)) calc(7px + var(--izq));gap:2px}
 :root[data-horizontal] #nav .grupoNav{display:none}
 :root[data-horizontal] #nav button{flex:1 1 0;display:flex;align-items:center;justify-content:flex-start;gap:9px;min-height:34px;max-height:50px;padding:2px 9px;border-radius:11px;font-size:max(14px,var(--t13))}
