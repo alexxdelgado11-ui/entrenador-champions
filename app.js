@@ -451,7 +451,7 @@ const LATAM=['México','Chile','Perú','Argentina','Colombia','Ecuador','Uruguay
 const dePais=(p,f)=>!f||p===f||f==='Latinoamérica'&&LATAM.includes(p);
 const selPais=(L,id='f-pa')=>`<label class="sp1">País<select id="${id}"><option value="">Todos los países</option>${[...new Set([...PAISES,...L.map(x=>x.pais).filter(Boolean).sort((a,b)=>a.localeCompare(b))])].map(p=>{const n=L.filter(x=>dePais(x.pais,p)).length;return `<option value="${esc(p)}"${U.pa===p?' selected':''}${n?'':' disabled'}>${esc(tr(p))}${n?` (${n})`:''}</option>`}).join('')}</select></label>`;
 const fuenteH=(f,u,d)=>`<small class="fu">${d?`<span>Datos del ${V_(fd(d))}</span> · `:''}<span>Fuente:</span> ${u?`<a href="${esc(u)}" target="_blank" rel="noopener" data-nt>${esc(f||u)}</a>`:`<span>${f?esc(f):PEND}</span>`}</small>`;
-let toT=0;function toast(t,bt,fn){const z=$('#toast');z.innerHTML=`<span>${t}</span>${bt?`<button>${bt}</button>`:''}`;z.classList.add('on');clearTimeout(toT);toT=setTimeout(()=>z.classList.remove('on'),bt?9000:2600);if(bt)z.lastChild.onclick=()=>{z.classList.remove('on');fn()};const d=$('dialog[open]');(d||document.body).append(z)}
+let toT=0;function toast(t,bt,fn){const z=$('#toast');z.innerHTML=`<span>${t}</span>${bt?`<button>${bt}</button>`:''}`;z.classList.add('on');clearTimeout(toT);toT=setTimeout(()=>z.classList.remove('on'),bt?9000:2600);if(bt)z.lastChild.onclick=()=>{z.classList.remove('on');fn()};const d=$('#dlg[open]')||$('dialog[open]');(d||document.body).append(z)}
 async function alPorta(s,b,ok='Copiado'){try{await navigator.clipboard.writeText(s);if(b instanceof HTMLButtonElement){b.classList.add('copiado');setTimeout(()=>b.classList.remove('copiado'),1800)}toast(ok);return true}catch{const d=$('#dlg');$('#dl').innerHTML=`<div class="hd"><div class="row"><h3 class="x">Cópialo a mano</h3><button id="z-c">Cerrar</button></div></div><p class="mut">Tu navegador no ha dejado copiarlo solo.</p><textarea id="z-t" readonly style="min-height:220px"></textarea>`;$('#z-t').value=s;$('#z-c').onclick=()=>d.close();if(!d.open)d.showModal();$('#z-t').select();return false}}
 async function comparte(t,u,x){if(navigator.share&&matchMedia('(pointer:coarse)').matches)try{await navigator.share({title:t,text:x||t,url:u});return}catch(e){if(e.name==='AbortError')return false}alPorta(u,null,'Enlace copiado')}
 // equipo metido en un enlace
@@ -3007,7 +3007,7 @@ function tablas(){const c=$('#ta');c.innerHTML=`<div class="seg" role="group" ar
  tablaRapida(x,{U,D,M,cur,forma,stat,nk,esc,ficha})
 }
 // ---------- arranque ----------
-const NAV=[['inicio','Inicio','<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'],['equipo','Equipo','<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><circle cx="8" cy="17" r="3"/><circle cx="16" cy="17" r="3"/>'],['copiar','Comunidad','<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2"/>'],['dano','Calculadora de daño','<path d="M13 2 5 14h6l-1 8 9-13h-7z"/>'],CERRADOS?['practica','Practicar','<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M8 10.5v4M6 12.5h4M15.5 11.5h.01M18 13.5h.01"/>']:['combates','Combates','<circle cx="12" cy="12" r="9"/><path d="M3 12h6M15 12h6"/><circle cx="12" cy="12" r="3"/>'],['ranked','Ranked','<path d="M4 20v-8h5v8"/><path d="M9 20V4h6v16"/><path d="M15 20V9h5v11"/><path d="M2 20h20"/>'],['partidas','Analizar','<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 9v6l5-3z"/>'],['torneos','Lo nuevo','<path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4c0 3 2 5 4 5M16 6h4c0 3-2 5-4 5M12 14v4M8 20h8"/>'],['pokedex','Pokédex y tablas','<rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="10" cy="9" r="2.5"/><path d="M8 16h8"/><path d="M15 9h1"/>'],['mas','Más','<path d="M5 12h.01M12 12h.01M19 12h.01"/>']];
+const NAV=[['inicio','Inicio','<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'],['equipo','Equipo','<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><circle cx="8" cy="17" r="3"/><circle cx="16" cy="17" r="3"/>'],['copiar','Comunidad','<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2"/>'],['dano','Calculadora de daño','<path d="M13 2 5 14h6l-1 8 9-13h-7z"/>'],CERRADOS?['practica','Practicar','<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M8 10.5v4M6 12.5h4M15.5 11.5h.01M18 13.5h.01"/>']:['combates','Combates','<circle cx="12" cy="12" r="9"/><path d="M3 12h6M15 12h6"/><circle cx="12" cy="12" r="3"/>'],['ranked','Ranked','<path d="M4 20v-8h5v8"/><path d="M9 20V4h6v16"/><path d="M15 20V9h5v11"/><path d="M2 20h20"/>'],['partidas','Analizar','<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 9v6l5-3z"/>'],['meta','Meta','<path d="M3 19h18M5 15l5-6 4 3 6-8M15 4h5v5"/>'],['torneos','Lo nuevo','<path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4c0 3 2 5 4 5M16 6h4c0 3-2 5-4 5M12 14v4M8 20h8"/>'],['pokedex','Pokédex y tablas','<rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="10" cy="9" r="2.5"/><path d="M8 16h8"/><path d="M15 9h1"/>'],['mas','Más','<path d="M5 12h.01M12 12h.01M19 12h.01"/>']];
 
 function comparar(){
  const z=$('#comparar5');
@@ -3166,9 +3166,19 @@ const editorCombates={
  },
  editando:()=>!!U.vuelta
 };
-const V={combates:()=>CERRADOS?combatesCerrados():abreCombates(),ranked:()=>verRanked(document.getElementById('ranked'),esc,n=>{const m=P[busca(n==='Sinistcha-Masterpiece'?'Sinistcha':n)];return m?ficha(m,36,!!m.of):''},fichaRanked),practica:()=>entrenar({M,D,esc,forma,ficha,stat,velo,lado,golpe,elegido4,mov,ha,nk,mejores}),ruta:()=>rutaVGC(M.reg,ls),ia:ia7,aprende:aprende7,comparar,directos,panel:panel8,inicio,combate,equipo,copiar,torneos,dano,tablas,mas},ZO={combates:'#arena',ranked:'#ranked',practica:'#practica',ruta:'#ruta',ia:'#consulta7',aprende:'#aprende7',comparar:'#comparar5',directos:'#directos',panel:'#panelauto',inicio:'#in',combate:'#cb',equipo:'#eq',copiar:'#co',torneos:'#to',dano:'#da',tablas:'#ta',mas:'#ma'};
+function meta(){
+ MetaVista.abrir($('#meta'),{M,LG,P,NT,TY,KE,esc,nk,nom,mov,obj,hab,imO,ficha,mega,sinIdRepetido,
+  equipo:id=>{verEq(id);$('#sug-no')?.click()},
+  dex:s=>{U.px=s;U.pq='';ir('pokedex')},
+  dano:s=>{Object.assign(U,{a:elegido4(s),mv:null,consulta:false,f2:null,pregunta:'',modoD:'uno'});ir('dano')},
+  crear:s=>{
+   const bo=seisOk([s]);
+   seis(bo,()=>{const l=bo.filter(Boolean);if(l.length)nuevoEq(nombreLibre(),montaSets(l))})
+  }})
+}
+const V={meta,combates:()=>CERRADOS?combatesCerrados():abreCombates(),ranked:()=>verRanked(document.getElementById('ranked'),esc,n=>{const m=P[busca(n==='Sinistcha-Masterpiece'?'Sinistcha':n)];return m?ficha(m,36,!!m.of):''},fichaRanked),practica:()=>entrenar({M,D,esc,forma,ficha,stat,velo,lado,golpe,elegido4,mov,ha,nk,mejores}),ruta:()=>rutaVGC(M.reg,ls),ia:ia7,aprende:aprende7,comparar,directos,panel:panel8,inicio,combate,equipo,copiar,torneos,dano,tablas,mas},ZO={meta:'#meta',combates:'#arena',ranked:'#ranked',practica:'#practica',ruta:'#ruta',ia:'#consulta7',aprende:'#aprende7',comparar:'#comparar5',directos:'#directos',panel:'#panelauto',inicio:'#in',combate:'#cb',equipo:'#eq',copiar:'#co',torneos:'#to',dano:'#da',tablas:'#ta',mas:'#ma'};
 const ALI={panel:['combate','modo','obs'],obs:['combate','modo','obs'],partidas:['combate','modo','partidas'],estadisticas:['combate','modo','estadisticas'],coach:['combate','modo','coach'],evolucion:['combate','modo','evolucion'],almacen:['combate','modo','almacen'],plantillas:['copiar'],cruces:['equipo','eq','cruces'],chat:['equipo','eq','chat'],ayuda:['equipo','eq','chat'],analisis:['equipo','eq','analisis'],plan:['equipo','eq','plan'],rival:['equipo','eq','rival'],cartas:['equipo','eq','cartas'],copypaste:['equipo','eq','copia'],calendario:['torneos','to','proximos'],jugados:['torneos','to','jugados'],noticias:['torneos','to','noticias'],videos:['torneos','to','videos'],paises:['torneos','to','paises'],usados:['torneos','to','top'],pokedex:['tablas','sel2',2],tipos:['tablas','sel2',0],velocidades:['tablas','sel2',1],probabilidades:['tablas','sel2',3]};
-const TIT={combates:'Combates',ranked:'Ranked',practica:'Practicar contra la máquina',ruta:'Ruta a ranked',ia:'Pregunta a una IA',aprende:'Aprende jugando',comparar:'Comparar Pokémon',directos:'Panel manual',obs:'Panel de combate OBS',panel:'Ver daño en directo',inicio:'',equipo:'Mi equipo',copiar:'Equipos de la comunidad',dano:'Calculadora de daño',torneos:'Lo nuevo',tablas:'Tablas',combate:'Analizar combate',mas:'Más',
+const TIT={meta:'Meta',combates:'Combates',ranked:'Ranked',practica:'Practicar contra la máquina',ruta:'Ruta a ranked',ia:'Pregunta a una IA',aprende:'Aprende jugando',comparar:'Comparar Pokémon',directos:'Panel manual',obs:'Panel de combate OBS',panel:'Ver daño en directo',inicio:'',equipo:'Mi equipo',copiar:'Equipos de la comunidad',dano:'Calculadora de daño',torneos:'Lo nuevo',tablas:'Tablas',combate:'Analizar combate',mas:'Más',
  // Apartados dentro de otra sección: la pestaña del navegador dice el nombre del apartado.
  partidas:'Analizar partidas',estadisticas:'Estadísticas',coach:'Coach IA',evolucion:'Evolución',almacen:'Almacenamiento',cruces:'Tabla de cruces',chat:'Ayuda para tu equipo',analisis:'Análisis del equipo',plan:'Plan del equipo',rival:'A quién sacar',cartas:'Cartas del equipo',copypaste:'Importar y exportar',calendario:'Torneos',jugados:'Torneos jugados',noticias:'Noticias',videos:'Vídeos',paises:'Por países',usados:'Los más usados',pokedex:'Pokédex',tipos:'Tabla de tipos',velocidades:'Velocidades',probabilidades:'Probabilidades'};
 const zona=()=>ZO[U.tab],vacia=()=>{const s=$('#s-'+U.tab),z=$(zona());return !s.classList.contains('on')||!z.childElementCount};
@@ -3176,7 +3186,7 @@ function pintaTab(){if(!M){$(zona()).innerHTML='<div class="box vacio" role="sta
 let arrancada=false;const repasa=()=>{if(arrancada&&!document.hidden&&!$('dialog[open]')&&vacia())ir(U.tab,1)};
 const pantalla7=matchMedia('(max-width:759px)');
 const movil7=()=>pantalla7.matches&&!['directos','panel'].includes(U.tab);
-const orden7=['practica','ranked','equipo','dano','torneos','copiar','comparar','tablas','combate','mas'];
+const orden7=['practica','ranked','equipo','dano','torneos','meta','copiar','comparar','tablas','combate','mas'];
 function desmonta7(){
  const caja=$('#bloques7');if(!caja)return;
  for(const sec of [...caja.children])$('#cont').append(sec);
@@ -3232,7 +3242,7 @@ function ir(t,h){
   monta7();sincroniza7()
  }
  $('#rutas5').hidden=U.tab==='inicio';$('#duelo5').hidden=U.tab!=='equipo';pintaSub();
- $$('main>section').forEach(s=>s.classList.toggle('on',s.id==='s-'+U.tab));const nv=seccionActiva();$$('#nav button').forEach(b=>b.dataset.n===nv?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));const tt=TIT[a]||TIT[U.tab];document.title=tt?tr(tt)+' · Entrenador Champions':$('meta[property="og:title"]').content;U.lista=!h;pintaTab();if(U.vuelta)equipo();U.lista=0;
+ $$('main>section').forEach(s=>s.classList.toggle('on',s.id==='s-'+U.tab));const nv=seccionActiva();$$('#nav button').forEach(b=>b.dataset.n===nv?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));const tt=TIT[a]||TIT[U.tab];document.title=tt?(U.tab==='meta'?tt:tr(tt))+' · Entrenador Champions':$('meta[property="og:title"]').content;U.lista=!h;pintaTab();if(U.vuelta)equipo();U.lista=0;
  try{
   const x='#'+(tj?'torneo-'+tj:ALI[a]||V[a]?a:'inicio'),cambia=!h&&location.hash!==x;
   const {ficha,...resto}=history.state||{},ec5={atras:cambia&&FUERA||!!antes?.atras,px:U.px,fx:U.fx,y:h?antes?.y||0:0};
@@ -3262,11 +3272,11 @@ const seccionActiva=()=>{
 };
 const navega=()=>{
  const movil=pantalla7.matches,actual=seccionActiva(),nav=$('#nav');
- const grupos={inicio:'Principal',dano:'Entrenar',torneos:'Explorar'};
+ const grupos={inicio:'Principal',dano:'Entrenar',meta:'Explorar'};
  nav.innerHTML=(movil?NAVM:NAV).map(([k,n,svg])=>{
   const titulo=!movil&&grupos[k]?`<strong class="grupoNav">${grupos[k]}</strong>`:'';
   const corto={dano:'Daño',pokedex:'Pokédex'}[k];
-  return `${titulo}<button data-n="${k}"${k===actual?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${svg}</svg><span>${n}</span>${corto?`<span class="corto">${corto}</span>`:''}</button>`
+  return `${titulo}<button data-n="${k}"${k==='meta'?' data-nt':''}${k===actual?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${svg}</svg><span>${n}</span>${corto?`<span class="corto">${corto}</span>`:''}</button>`
  }).join('');
  for(const b of $$('button',nav))b.onclick=()=>{
   const k=b.dataset.n;
@@ -3278,13 +3288,13 @@ const navega=()=>{
 // Todo esto solo se ve hasta 759 px (movil.css). En el ordenador siguen la cabecera y el menú de siempre
 const GRUPOS={equipo:[['equipo','Mi equipo'],['copiar','Comunidad'],['caja','Mi caja']],
  jugar:[CERRADOS?['practica','Practicar']:['combates','Combates'],['ranked','Ranked'],['partidas','Analizar']],
- explorar:[['torneos','Lo nuevo'],['pokedex','Pokédex'],['tipos','Tablas'],['comparar','Comparar']]};
+ explorar:[['torneos','Lo nuevo'],['meta','Meta'],['pokedex','Pokédex'],['tipos','Tablas'],['comparar','Comparar']]};
 const NAVM=[...['inicio','equipo','dano'].map(k=>NAV.find(n=>n[0]===k)),['jugar','Jugar','<rect x="2.500" y="7" width="19" height="11" rx="5.500"/><path d="M8 10.500v4M6 12.500h4M15.500 11.500h.01M18 13.500h.01"/>'],['explorar','Explorar','<circle cx="12" cy="12" r="9"/><path d="M15.500 8.500l-2 5-5 2 2-5z"/>']];
 // Pestaña y apartado en los que se está
 function sitioM(){
  const t=U.tab;
  if(t==='tablas')return ['explorar',U.sel2===2?'pokedex':'tipos'];
- if(t==='torneos'||t==='comparar')return ['explorar',t];
+ if(t==='torneos'||t==='comparar'||t==='meta')return ['explorar',t];
  if(t==='copiar'||t==='equipo')return ['equipo',t];
  if(t==='combate')return ['jugar','partidas'];
  if(['combates','practica','ranked'].includes(t))return ['jugar',t];
@@ -3295,7 +3305,7 @@ function pintaSub(){
  const [g,a]=sitioM(),z=$('#sub'),L=GRUPOS[g];
  $('#m-atras').hidden=U.tab==='inicio';
  z.hidden=!L;if(!L)return;
- if(z.dataset.g!==g){z.dataset.g=g;z.innerHTML=L.map(([k,n])=>`<button data-s="${k}">${n}</button>`).join('')}
+ if(z.dataset.g!==g){z.dataset.g=g;z.innerHTML=L.map(([k,n])=>`<button data-s="${k}"${k==='meta'?' data-nt':''}>${n}</button>`).join('')}
  for(const b of z.children){if(b.dataset.s!==a){b.removeAttribute('aria-current');continue}b.setAttribute('aria-current','page');z.scrollLeft=b.offsetLeft-(z.clientWidth-b.offsetWidth)/2}
 }
 $('#sub').onclick=e=>{
@@ -3435,7 +3445,7 @@ function alLibre(fn){if(libre())fn();else paraLuego.push(fn)}
 const sueltaLuego=()=>setTimeout(()=>{if(!paraLuego.length||!libre())return;const L=paraLuego;paraLuego=[];for(const fn of L)fn()},400);
 document.addEventListener('focusout',sueltaLuego);document.addEventListener('orden-fin',sueltaLuego);document.addEventListener('close',sueltaLuego,true);
 // Trabajan con todo el catálogo desde que se abren
-const ESPERA_EQ=new Set(['directos','ia','practica']);
+const ESPERA_EQ=new Set(['meta','directos','ia','practica']);
 // En el directo de OBS no se enseña ningún aviso: los equipos vienen en el enlace
 const esperaEq=()=>ESPERA_EQ.has(U.tab)&&!RZ.classList.contains('solo-obs');
 function comprobarCiclo(){
