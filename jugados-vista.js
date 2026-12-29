@@ -33,7 +33,11 @@ const JugadosVista=(()=>{
  const balance=j=>`<span class="vde1" data-nt>${j.v}-${j.d}-${j.e}</span>`;
  const aviso=(t,p,b='')=>`<div class="box vacio" role="status"><h3>${t}</h3><p>${p}</p>${b}</div>`;
  const cargando=()=>'<div class="box vacio" role="status"><h3>Cargando…</h3></div>';
- const accesos=()=>'<div class="row" data-nt data-historial></div>';
+ const accesos=()=>{
+  const lang=document.documentElement.lang;
+  const titulo=({en:'Tournament notebook',fr:'Carnet de tournoi',it:'Quaderno del torneo',de:'Turniernotizen','pt-BR':'Caderno de torneio',ja:'大会ノート',ko:'대회 노트','zh-TW':'賽事筆記'})[lang]||'Cuaderno de torneo';
+  return `<div class="row" data-nt><a class="bt go" style="min-height:44px;display:inline-flex;align-items:center;padding:8px 14px" href="cuaderno/?lang=${encodeURIComponent(lang)}">${titulo}</a><div class="row" data-historial></div></div>`
+ };
  const cambio=en=>`<nav class="seg pj1" aria-label="Torneos"><button data-j1="ir:calendario" aria-pressed="${en===0}">Próximos</button><button data-j1="ir:jugados" aria-pressed="${en===1}">Torneos jugados</button></nav>${accesos()}`;
  // Escribir no cambia el campo de sitio: solo se vuelve a pintar lo de abajo
  const alEscribir=(i,fn)=>{let t;i.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{if(i.isConnected)fn(i.value)},180)}};
@@ -156,6 +160,7 @@ const JugadosVista=(()=>{
   K=k;const L=K.$$('[data-tj1]',c);if(!L.length)return;
   traeIndice().then(I=>{const hay=new Set(I.map(e=>e.id));for(const a of L)a.hidden=!hay.has(a.dataset.tj1)},()=>{})
  }
+  import('./cuaderno/lectura.mjs').then(m=>m.observar()).catch(console.warn)
   import('./torneos-panel.mjs?v=2').then(({instalar})=>instalar({
   indice:traeIndice, datos:id=>baja(DIR+id+'.json'), web:WEB,
   actual:i=>torneos.get(K.U.tjId)?.jugadores[i],
