@@ -127,8 +127,20 @@ const Combates = (() => {
     try {
       sesion = JSON.parse(sessionStorage.getItem('ec-combates'))
     } catch {}
+    let ultimoCierre = ''
     function reloj() {
       yaVisto()
+      // Último segundo visible, con margen para el viaje al servidor. Una vez por decisión.
+      const c = s.estado?.combate
+      const resta = c?.limite - Date.now() - desfase
+      if (s.pagina === 'combate' && c?.yo >= 0 && !c.confirmado && !ocupado && !conectando && resta > 0 && resta <= 900 &&
+          ['seleccion', 'turno', 'relevo'].includes(c.fase) && !UI.viendo() && ultimoCierre !== c.id + ':' + c.version) {
+        const orden = UI.alAgotar?.(c)
+        if (orden) {
+          ultimoCierre = c.id + ':' + c.version
+          ejecutar('confirmar', '', orden)
+        }
+      }
       for (const z of raiz.querySelectorAll('[data-minuto]')) z.hidden = Date.now() + desfase - z.dataset.minuto < 60000
       if ($('#ar-espera')) $('#ar-espera').textContent = Math.floor((Date.now() - espera) / 1000) + ' s'
       for (const z of raiz.querySelectorAll('[data-fin]')) {
@@ -756,7 +768,7 @@ const Combates = (() => {
     }
     // Empieza en la salida al campo: en la selección aún no hay nada que ver.
     const primerPaso = () => Math.max(0, s.rep.pasos.findIndex((x) => x.fase !== 'seleccion'))
-    async function actuar(a, v) {
+    async function actuar(a, v, alCierre) {
       if (!PUBLICO && DORMIDAS.has(a)) return
       const c = s.estado?.combate
       // Al salir de una repetición abierta con su enlace se entra en Combates como siempre.
@@ -1018,7 +1030,7 @@ const Combates = (() => {
         case 'confirmar':
         case 'anular':
           recibir(
-            await firme('orden', { id: c.id, version: c.version, orden: a === 'anular' ? null : UI.orden(c) }),
+            await firme('orden', { id: c.id, version: c.version, orden: a === 'anular' ? null : alCierre ?? UI.orden(c) }),
             true,
           )
           break
@@ -1133,12 +1145,12 @@ const Combates = (() => {
           break
       }
     }
-    async function ejecutar(a, v) {
+    async function ejecutar(a, v, alCierre) {
       if (ocupado) return
       ocupado = true
       if (a !== 'elegir') UI.avisar('')
       try {
-        await actuar(a, v)
+        await actuar(a, v, alCierre)
       } catch (e) {
         if (a === 'confirmar' || a === 'anular') cambio = true
         aviso(!PUBLICO && /^Solo puedes retar/.test(e.message) ? 'Solo puedes invitar por su nombre a tus amigos. Crea la sala y pásale el enlace.' : e instanceof TypeError ? 'No se pudo conectar. Inténtalo otra vez.' : e.message)

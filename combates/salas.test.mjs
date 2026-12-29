@@ -316,12 +316,27 @@ test('irse muchas veces tampoco vale para alargar el combate sin fin', () => {
   }
   assert.deepEqual([b.c.fase, b.c.ganador], ['fin', 1])
 })
-test('tardar en elegir: se elige solo a los 45 segundos y nadie espera para siempre', () => {
+test('relojes de selección y turno en salas, máquina y tutorial', () => {
+  for (const modo of ['privado', 'ia', 'guiado']) {
+    const m = mundo()
+    const a = modo === 'privado' ? pareja(m)[0] : m.persona('Ana')
+    if (modo !== 'privado') a.pide('entrar', { ...amistoso, modo: 'ia', guiado: modo === 'guiado' })
+    assert.equal(a.c.limite, m.ahora + 120000)
+    m.pasa(119000)
+    assert.equal(a.c.fase, 'seleccion')
+    m.pasa(2000)
+    assert.equal(a.c.fase, 'turno')
+    assert.equal(a.c.limite, a.c.abre + 50000)
+    assert.deepEqual(m.errores, [])
+  }
+})
+
+test('tardar en elegir: se elige solo a los 50 segundos y nadie espera para siempre', () => {
   const m = mundo(),
     [a, b] = empezada(m),
     v = a.c.version
   b.juega()
-  m.pasa(44000)
+  m.pasa(49000)
   assert.equal(b.c.version, v)
   m.pasa(3000)
   assert(b.c.version > v)
@@ -336,12 +351,12 @@ test('ritmo: el reloj no empieza hasta que los dos han visto el turno, y no espe
   a.juega()
   b.juega()
   const { id, version, limite } = a.c
-  assert(limite > m.ahora + 45000)
+  assert(limite > m.ahora + 50000)
   a.pide('listo', { id, version })
   assert.equal(a.c.limite, limite, 'el de la buena conexión no empieza a gastar su tiempo')
   b.pide('listo', { id, version })
-  assert.equal(a.c.limite, m.ahora + 45000)
-  assert.equal(b.c.limite, m.ahora + 45000)
+  assert.equal(a.c.limite, m.ahora + 50000)
+  assert.equal(b.c.limite, m.ahora + 50000)
   // Si uno no contesta nunca, empieza igual pasado el margen.
   a.juega()
   b.juega()

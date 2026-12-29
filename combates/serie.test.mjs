@@ -154,7 +154,7 @@ test('BO3 por puntos en los cuatro modos: colas, 2–0, 2–1, tablas aparte, re
     const c = (await J[n]('estado')).combate
     assert.equal(c.fase, 'seleccion')
     await J[n]('orden', { id: c.id, version: c.version, orden: [0, 1, 2, 3] })
-    await tick(91000)
+    await tick(c.reglas.seleccion * 1000 + 1000)
     const lee = async () => JSON.parse((await e.db.query('SELECT estado FROM arena.combates WHERE id=$1', [c.id])).rows[0].estado)
     const g = await lee()
     if (g.fase === 'turno') {
@@ -232,7 +232,7 @@ test('BO3 por puntos en los cuatro modos: colas, 2–0, 2–1, tablas aparte, re
   await entra('Sol', 'aleatorio', 3)
   const s4 = (await entra('Mar', 'aleatorio', 3)).combate
   await J.Sol('orden', { id: s4.id, version: s4.version, orden: [0, 1, 2, 3] })
-  ahora += 91000
+  ahora += s4.reglas.seleccion * 1000 + 1000
   await e.reiniciar()
   const [{ estado }] = (await e.db.query('SELECT estado FROM arena.combates WHERE id=$1', [s4.id])).rows
   assert.deepEqual([JSON.parse(estado).fase, JSON.parse(estado).marcador], ['turno', [0, 0]])

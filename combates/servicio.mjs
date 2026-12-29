@@ -9,8 +9,9 @@ const ligas = Object.keys(MODOS)
 const temporada = (t) => new Date(t).toISOString().slice(0, 7)
 // En la tabla de clasificaciones, el BO3 de cada modo va aparte (ver 003.sql).
 const tabla = (liga, bo) => (bo === 3 ? liga + '_bo3' : liga)
-// Tiempos de torneo: 90 s para elegir equipo, 45 s por turno, 30 minutos de partida y 10 minutos propios para pensar. Con los seis, 15 propios.
-const normal = { seleccion: 90, turno: 45, duracion: 1800, propio: 600 }
+// Tiempos de torneo: 120 s para elegir equipo, 50 s por turno, 30 minutos de partida y 10 minutos propios para pensar. Con los seis, 15 propios.
+const normal = { seleccion: 120, turno: 50, duracion: 1800, propio: 600 }
+export const reglasGuiadas = () => ({ hoja: 'OTS', bo: 1, ...normal, duracion: 3600, propio: 3600, guiado: true })
 export function opciones(d, competitivo) {
   const { bo } = d
   // Por puntos al mejor de 3 la hoja es siempre abierta: una sola cola por modo.
@@ -446,10 +447,10 @@ export function servicio(transaccion, avisar = () => {}, tiempo = Date.now, pres
         const { modo, liga = d.guiado ? 'aleatorio' : undefined } = d
         exigir(['clasificatorio', 'amistoso', 'privado', 'ia'].includes(modo) && ligas.includes(liga))
         const ia = modo === 'ia'
-        // Combate guiado: equipos fijos, sin prisa y con las explicaciones en pantalla.
+        // Combate guiado: equipos fijos con las explicaciones en pantalla.
         if (ia && d.guiado === true)
           return iniciar(
-            { usuario: id, equipo: json(GUIADO[0]), modo, liga: 'aleatorio', reglas: json({ hoja: 'OTS', bo: 1, seleccion: 300, turno: 300, duracion: 3600, propio: 3600, libre: true, guiado: true }) },
+            { usuario: id, equipo: json(GUIADO[0]), modo, liga: 'aleatorio', reglas: json(reglasGuiadas()) },
             null,
             () => GUIADO[1],
           )
@@ -460,7 +461,6 @@ export function servicio(transaccion, avisar = () => {}, tiempo = Date.now, pres
         let comunidad
         if (ia) {
           config.dificultad = d.dificultad ?? 'medio'
-          config.libre = true // la máquina no tiene prisa: sin límite por turno
           exigir(['facil','medio','dificil','campeon'].includes(config.dificultad), 'Dificultad desconocida')
           if (d.comunidad) {
             comunidad = validar(d.comunidad)

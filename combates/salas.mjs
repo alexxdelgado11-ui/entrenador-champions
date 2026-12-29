@@ -6,7 +6,7 @@ import { createCipheriv, createDecipheriv, createHash, hkdfSync, randomBytes, ra
 import { gunzipSync, gzipSync } from 'node:zlib'
 import { GUIADO, MODOS, avatarDe, avatarValido, exigir, fallosModo, generar, validar } from './catalogo.mjs'
 import { abandonar, batalla, crear, decidir, encadenar, ia, moverInicio, reloj, rendir, vista } from './motor.mjs'
-import { opciones } from './servicio.mjs'
+import { opciones, reglasGuiadas } from './servicio.mjs'
 
 // Sube cuando una página vieja y el servidor nuevo ya no se entienden: a esa página se le pide recargar.
 export const PROTOCOLO = 1
@@ -400,12 +400,11 @@ export function crearSalas({ tiempo = Date.now, avisar = () => {}, anotar = () =
     // Contra la máquina, la misma petición repetida por un corte: el combate ya ha empezado y es ese.
     if (modo === 'ia' && enJuego(previa) && previa.modo === 'ia' && tiempo() - previa.empezado < 45000) return
     const guiado = modo === 'ia' && d.guiado === true
-    const reglas = guiado ? { hoja: 'OTS', bo: 1, seleccion: 300, turno: 300, duracion: 3600, propio: 3600, libre: true, guiado: true } : opciones(d, false)
+    const reglas = guiado ? reglasGuiadas() : opciones(d, false)
     let rival = null
     if (modo === 'ia' && !guiado) {
       // Un solo nivel, el intermedio: Difícil cuesta mucho más servidor. Quien tenga la página de antes y pida otro, juega con este.
       reglas.dificultad = 'medio'
-      reglas.libre = true
       if (d.comunidad) {
         rival = validar(d.comunidad)
         exigir(!fallosModo(liga, rival).length, 'Rival incompatible con el modo')

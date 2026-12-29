@@ -122,7 +122,7 @@ const VistaArena = (() => {
     pide3 = null
   const en3 = (esc) => !!esc && !!D3?.viva(esc)
   const cargar3 = () =>
-    (pide3 ||= import('./combate3d/puente.js')
+    (pide3 ||= import('./combate3d/puente.js?v=campo29')
       .then((m) => m.crear({ ...window.PRUEBA3D, quieto: () => pref.anim === 'no', calma: enCalma, sitio: (v) => (SITIOS[v]?.some(([k]) => k === pref.sitios[v]) ? pref.sitios[v] : ''), suena: (k, mon) => (sonar(k), ['sale', 'mega', 'ilusion', 'copia'].includes(k) ? gritar(mon) : k === 'cae' && gritar(mon, { grave: 0.72, vol: 0.24 })), imagenes: IMG.p, avisa: avisar, alApagar: apagado3, aligera: aligerar3, alListo: () => quitarCarga3() }))
       .then((d) => ((D3 = d), window.PRUEBA3D && (window.PRUEBA3D.puente = d), d))
       .catch((err) => {
@@ -912,7 +912,7 @@ const VistaArena = (() => {
     ${pliegue('Cómo se ve el combate', 'vista', `<div class="ar-visual-p"><div class="ar-visual" role="group" aria-label="Cómo ver el combate">${vistas()}</div>${sitios()}<small>La vista y el escenario se mantienen durante la partida. El 3D descarga cerca de 5 MB la primera vez.</small></div>`)}
     ${pliegue('Opciones', 'opciones', `<input type="hidden" name="bo" value="${boDe(s)}">
      <div class="ar-bo" role="group" aria-label="Cuántas partidas">${[[1, 'Una partida', 'BO1'], [3, 'Al mejor de 3', 'BO3']].map(([v, t, c]) => local('bo', `<b>${t}</b><small data-nt>${c}</small>`, `data-v="${v}" aria-pressed="${v === boDe(s)}"`)).join('')}</div>
-     <div class="ar-cuadro3">${campo('seleccion', 'Elegir equipo (s)', 90, 'type="number" inputmode="numeric" min="10" max="300"')}${campo('turno', 'Cada turno (s)', 45, 'type="number" inputmode="numeric" min="10" max="300"')}${campo('duracion', 'Partida (min)', 30, 'type="number" inputmode="numeric" min="1" max="60"')}${campo('propio', 'Cada jugador (min)', PROPIO[s.seis ? 6 : 4], 'type="number" inputmode="numeric" min="1" max="60"')}</div>
+     <div class="ar-cuadro3">${campo('seleccion', 'Elegir equipo (s)', 120, 'type="number" inputmode="numeric" min="10" max="300"')}${campo('turno', 'Cada turno (s)', 50, 'type="number" inputmode="numeric" min="10" max="300"')}${campo('duracion', 'Partida (min)', 30, 'type="number" inputmode="numeric" min="1" max="60"')}${campo('propio', 'Cada jugador (min)', PROPIO[s.seis ? 6 : 4], 'type="number" inputmode="numeric" min="1" max="60"')}</div>
      <small class="ar-nota-t"></small>`)}
     <div class="ar-ayudas">${botonH('guiado', `${ico('play')}<span>${s.guiadoVisto ? 'Combate guiado' : '¿Primera vez? Combate guiado'}</span>`, '', 'class="ar-guiado-b"')}
     ${guia(s.cat)}</div>
@@ -1217,7 +1217,7 @@ const VistaArena = (() => {
       .join('')}</span>`
   }
   // Un Ditto transformado sigue llamándose Ditto: así se distingue de su copia.
-  const cabDePlaca = (x) => `<b>${e(nomC((!x.transformado && x.especie) || x.nombre))}</b>${SEXO[x.sexo] ? `<span class="ar-sexo ar-sexo-${x.sexo}" role="img" aria-label="${SEXO[x.sexo][1]}">${SEXO[x.sexo][0]}</span>` : ''}`
+  const cabDePlaca = (x) => `<b>${e(nomC((!x.transformado && x.especie) || x.nombre))}</b>${SEXO[x.sexo] ? `<span class="ar-sexo ar-sexo-${x.sexo}" role="img" aria-label="${SEXO[x.sexo][1]}">${SEXO[x.sexo][0]}</span>` : ''}<small class="ar-nv" aria-label="Nivel 50">Nv.50</small>`
   const SEXO = { M: ['♂', 'Macho'], F: ['♀', 'Hembra'] }
   const fotoDePlaca = (x) => criatura(x).replace(' loading="lazy"', '')
   // La placa inclinada del juego: el dibujo baja por la izquierda y la barra de vida queda debajo del nombre.
@@ -1410,7 +1410,7 @@ const VistaArena = (() => {
     </div>`
   }
   // Cuánto tarda la barra en recorrer esos puntos (ms reales): un golpe pequeño se ve y uno grande no se hace eterno.
-  const barraMs = (pct) => (pct ? (520 + 15 * Math.min(100, pct)) / Math.max(0.5, RITMOS[pref.anim][1]) : 0)
+  const barraMs = (pct) => (pct ? (360 + 86 * Math.sqrt(Math.min(100, pct))) / Math.max(0.5, RITMOS[pref.anim][1]) : 0)
   function moverVida(b, ps, x, despacio) {
     const v = x.vida ?? 0,
       pv = x.stats ? x.ps : v,
@@ -1425,7 +1425,11 @@ const VistaArena = (() => {
       n.pva = Math.round((Number.isFinite(pv0) ? pv0 : pv) + (pv - (Number.isFinite(pv0) ? pv0 : pv)) * k)
       i.style.transform = `scaleX(${n.va / 100})`
       b.dataset.nivel = barra(n.va)
-      ps.innerHTML = psDePlaca(x.stats ? { ...x, ps: n.pva } : { ...x, vida: n.pva })
+      // Se conserva el máximo y la unidad. Evita reconstruir el DOM en cada fotograma.
+      if (ps.firstChild?.nodeType === 3 && ps.firstChild.data !== String(n.pva)) ps.firstChild.data = String(n.pva)
+      const unidad = ps.querySelector('i')
+      const sufijo = x.stats ? '/' + x.stats[0] : '%'
+      if (unidad && unidad.textContent !== sufijo) unidad.textContent = sufijo
     }
     const fin = () => (pon(1), (n.anda = false), (u.style.transform = `scaleX(${v / 100})`), b.classList.remove('ar-vida-anda'))
     if (!despacio || Math.abs(v - v0) < 0.5) return fin()
@@ -1437,7 +1441,7 @@ const VistaArena = (() => {
       if (b._v !== n) return
       const k = Math.max(0, Math.min(1, (t - t0) / ms))
       if (k >= 1 || !b.isConnected || repro?.saltar) return fin()
-      pon(1 - (1 - k) ** 1.6)
+      pon(k * (2 - k))
       requestAnimationFrame(paso)
     }
     requestAnimationFrame(paso)
@@ -1917,7 +1921,9 @@ const VistaArena = (() => {
     const V = enCurso ? repro.V || escenaInicial(c) : estadoFinal(c)
     // Contra la máquina, bajo su nombre va de dónde sale su equipo.
     const jug = (l, lado) => `<div class="ar-mj ar-mj-${lado}">${avatar(j[l])}<span><b data-nt>${e(nombres[l])}</b>${c.fase === 'seleccion' && !enCurso ? `<small>${c.yo === l ? 'Tú' : l === 1 && r.dificultad ? `<span class="ar-mj-o">${r.comunidad ? 'Equipo de la comunidad' : 'Equipo generado'}</span>` : j[l].conectado ? 'En línea' : 'Sin conexión'}</small>` : ''}</span></div>`
-    const cab = `<div class="ar-barra">${local('cajon', `${ico('menu')}<span class="ar-sr">Menú</span>`, 'data-v="ar-menu-c" class="ar-b-menu"')}${eligiendo ? '' : boton3()}${jug(abajo, 'a')}
+    const plegar = local('plegar', '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20"><path d="M4 13l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      `class="ar-plegar" aria-expanded="${!document.documentElement.classList.contains('ar-plegada')}" aria-label="${nombreBarra()}" title="${nombreBarra()}"`)
+    const cab = `<div class="ar-barra">${local('cajon', `${ico('menu')}<span class="ar-sr">Menú</span>`, 'data-v="ar-menu-c" class="ar-b-menu"')}${eligiendo ? '' : boton3() + plegar}${jug(abajo, 'a')}
      <div class="ar-mc">${r.bo > 1 ? `<span class="ar-score" aria-label="${T`Marcador ${m[abajo]} a ${m[arriba]}`}">${m[abajo]}–${m[arriba]}</span>` : eligiendo ? '<strong class="ar-vs-x">VS</strong>' : ''}<b class="ar-fase-v">${e(fase)}</b></div>
      ${jug(arriba, 'b')}${eligiendo ? reloj(ultimaVista) : ''}</div>`
     const cajones = hojaCajon(c, arriba, s, 'ar-cajon-' + arriba) + hojaCajon(c, abajo, s, 'ar-cajon-' + abajo) + logCajon() + menuCajon(c, s, modo, abajo, arriba) + '<dialog class="ar-cajon ar-cajon-que" id="ar-que" aria-labelledby="ar-que-t"></dialog>'
@@ -1940,7 +1946,7 @@ const VistaArena = (() => {
     const yo = c.lados[c.yo]
     let t = ''
     const b = (k, x) => `<b>${e(k ? nom(k, x) : T([x]))}</b>`
-    if (c.fase === 'seleccion') t = c.confirmado ? '' : T`Selecciona cuatro Pokémon. ${b('P', 'Charizard')} e ${b('P', 'Incineroar')} funcionan bien como titulares; ${b('P', 'Garchomp')} y ${b('P', 'Milotic')}, en la reserva.`
+    if (c.fase === 'seleccion') t = c.confirmado ? '' : T`Partida ${c.partida} · Elige dos titulares y dos reservas.`
     else if (c.fase === 'relevo') t = T`Ha caído uno de los tuyos. Toca quién entra en su lugar.`
     else if (c.fase === 'fin') t = c.ganador === c.yo ? T`¡Ya sabes jugar! Prueba ahora con tu equipo.` : T`Casi. Repite el combate guiado o prueba con tu equipo.`
     else if (c.fase === 'turno' && !c.confirmado)
@@ -2086,10 +2092,10 @@ const VistaArena = (() => {
       elige = c.yo >= 0 && !c.confirmado
     const puesto = elige ? [] : propio.elegidos?.length ? propio.elegidos : s.seleccion || []
     const tarjeta = (x, i, l) =>
-      `<button type="button" class="ar-vs-f" data-ar="ficha" data-l="${l}" data-i="${i}" ${l === abajo && puesto.includes(i) ? `data-n="${puesto.indexOf(i) + 1}"` : ''}><span class="ar-mini">${retrato(x)}</span><span class="ar-tipos">${insigniaTipo(x.tipos, true)}</span><b>${e(nomP(x.nombre))}</b></button>`
+      `<button type="button" class="ar-vs-f" aria-label="${e(sinMarca(nomP(x.nombre)))}${l === abajo && puesto.includes(i) ? ' · ' + (puesto.indexOf(i) + 1) : ''}" data-ar="ficha" data-l="${l}" data-i="${i}" ${l === abajo && puesto.includes(i) ? `data-n="${puesto.indexOf(i) + 1}"` : ''}><span class="ar-mini">${retrato(x)}</span><span class="ar-tipos">${insigniaTipo(x.tipos, true)}</span></button>`
     const sexo = (x) => (SEXO[x.sexo] ? `<span class="ar-sexo ar-sexo-${x.sexo}" role="img" aria-label="${SEXO[x.sexo][1]}">${SEXO[x.sexo][0]}</span>` : '')
     const mia = (x, i) =>
-      `<div class="ar-e4" data-i="${i}">${botonH('elegir', `<span class="ar-e4-n" aria-hidden="true"></span><span class="ar-e4-d"><span class="ar-e4-l"><b>${e(nomP(x.nombre))}</b>${sexo(x)}</span>${x.objeto ? `<span class="ar-e4-o">${s_icono(x.objeto)}<b>${e(nom('I', x.objeto))}</b></span>` : ''}</span><span class="ar-tipos">${insigniaTipo(x.tipos, true)}</span><span class="ar-mini">${retrato(x)}</span>`, i, 'class="ar-e4-b" aria-pressed="false"')}<button type="button" class="ar-e4-i" data-ar="ficha" data-l="${abajo}" data-i="${i}" aria-label="${e(T`Ver los datos de ${nomP(x.nombre)}`)}"><i>i</i></button></div>`
+      `<div class="ar-e4" data-i="${i}">${botonH('elegir', `<span class="ar-e4-n" aria-hidden="true"></span><span class="ar-e4-d"><span class="ar-e4-l">${sexo(x)}</span>${x.objeto ? `<span class="ar-e4-o">${s_icono(x.objeto)}<b>${e(nom('I', x.objeto))}</b></span>` : ''}</span><span class="ar-tipos">${insigniaTipo(x.tipos, true)}</span><span class="ar-mini">${retrato(x)}</span>`, i, 'class="ar-e4-b" aria-pressed="false"')}<button type="button" class="ar-e4-i" data-ar="ficha" data-l="${abajo}" data-i="${i}" aria-label="${e(T`Ver los datos de ${nomP(x.nombre)}`)}"><i>i</i></button></div>`
     return `<section class="ar-vs" aria-label="${elige ? 'Selecciona tu equipo' : c.yo >= 0 ? 'Tu equipo' : e(T`Equipo de ${nomJ(c, abajo)}`)}">
      <div class="ar-vs-propio"><div class="ar-vs-n" data-nt>${e(nomJ(c, abajo))}</div><div class="ar-e4s">${propio.equipo.map((x, i) => (elige ? mia(x, i) : tarjeta(x, i, abajo))).join('')}</div></div>
      <div class="ar-vs-rival"><div class="ar-vs-n" data-nt>${e(nomJ(c, arriba))}</div><div class="ar-e4s">${rival.equipo.map((x, i) => tarjeta(x, i, arriba)).join('')}</div></div>
@@ -2145,7 +2151,13 @@ const VistaArena = (() => {
   function igualarAlturas() {
     const L = $$('.ar-vs .ar-mini').map((z) => ({ img: $('img', z), w: z.clientWidth, h: z.clientHeight }))
     const alto = Math.min(...L.map((x) => Math.min(x.h, x.w / 1.35)))
-    for (const z of $$('.ar-vs .ar-mini')) (mideMinis ||= new ResizeObserver(() => igualarAlturas())).observe(z)
+    const grupo = $('.ar-vs')
+    if (grupo && mideMinis?.grupo !== grupo) {
+      mideMinis?.disconnect()
+      mideMinis = new ResizeObserver(() => igualarAlturas())
+      mideMinis.grupo = grupo
+      for (const z of $$('.ar-vs .ar-mini')) mideMinis.observe(z)
+    }
     if (!(alto > 0)) return
     for (const { img, w, h } of L) {
       if (!img?.complete || !img.naturalWidth) continue
@@ -2174,6 +2186,32 @@ const VistaArena = (() => {
     if (man.clave === clave) return
     const l = deciden(c)
     man = { clave, ordenes: {}, actor: l[0] ?? null, vista: c.fase === 'relevo' ? 'cambiar' : 'atacar', mov: null }
+  }
+  // Solo al vencer el reloj. Conserva lo marcado y completa los huecos en orden de pantalla.
+  // Si no se ha tocado nada, sigue decidiendo el servidor con su opción de siempre.
+  function alAgotar(c) {
+    if (c.fase === 'seleccion') {
+      if (!ultimo.seleccion.length) return null
+      return [...new Set([...ultimo.seleccion, 0, 1, 2, 3, 4, 5])].slice(0, cuantos(c))
+    }
+    if (man.clave !== c.id + '.' + c.version || (!Object.keys(man.ordenes).length && man.mov == null && man.mega == null)) return null
+    const l = deciden(c), propias = c.lados[c.yo]
+    const lista = [0, 1].map((i) => l.includes(i) ? man.ordenes[i] || null : null)
+    for (const i of l) {
+      if (lista[i]) continue
+      if (c.fase === 'relevo') {
+        const cambio = (revive(c, i) ? propias.caidos : propias.banco).find((n) => !lista.some((o) => o?.cambio === n))
+        if (cambio == null) return null
+        lista[i] = { cambio }
+      } else {
+        const x = quien(c, i)
+        const mov = i === man.actor && man.mov != null ? man.mov : x.movs.findIndex((_, j) => !traba(c, i, j))
+        if (mov < 0) return null
+        const objetivo = listaObjetivos(c, i, datoMov(x, mov))?.l[0]
+        lista[i] = { mov, ...(objetivo ? { obj: objetivo.k } : {}), ...(man.mega === i ? { mega: true } : {}) }
+      }
+    }
+    return lista
   }
   // Lo que se envía al servidor.
   function orden(c) {
@@ -2293,10 +2331,12 @@ const VistaArena = (() => {
           ? `<span class="ar-ef ${claseEf(efs[0].x)}">${palabraEf(efs[0].x)}</span>`
           : efs.map((z) => `<span class="ar-ef ${claseEf(z.x)}" title="${e(contraDice(z))}"><span class="ar-mini">${criatura(z.y)}</span>${palabraEf(z.x)}</span>`).join('')
     const mejor = !no && mejorMov(c, i) === j
+    const precision = a.precision ? a.precision + '%' : '—'
+    const punteria = a.precision ? T`Precisión ${a.precision} %` : T`No falla`
     const dice = (mejor ? T`El que más daño hace ahora` + '. ' : '') + efs.map(contraDice).join(', ')
     return `<div class="ar-celda"><button type="button" class="ar-mov ${mejor ? 'ar-mov-mejor' : ''}" data-ar="mov" data-i="${i}" data-j="${j}" aria-pressed="${o?.mov === j}" ${no ? `aria-disabled="true" data-no="${e(no)}"` : ''} aria-describedby="${pid}" style="--t:${tipoDe(tipo).c}">
      <span class="ar-mov-i">${icoTipo(tipo)}</span><b>${e(nom('M', a.nombre))}</b>
-     <span class="ar-mov-d">${oculto(nom('T', tipo) + '. ')}${icoClase(a.clase)}${a.clase === 'estado' ? 'Estado' : `<span class="ar-mov-c">${mayus(a.clase)}</span>${a.potencia ? `<b>${a.potencia}</b>` : ''}${a.precision && a.precision < 100 ? `<span class="ar-mov-p"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v3M8 12v3M1 8h3M12 8h3M8 4.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7z" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg>${a.precision} %</span>` : ''}`}${a.ay?.max ? `<i class="${a.ay.pp === 0 ? 'nada' : a.ay.pp <= a.ay.max / 4 ? 'pocos' : ''}">PP ${a.ay.pp}/${a.ay.max}</i>` : ''}</span>
+     <span class="ar-mov-d">${oculto(nom('T', tipo) + '. ')}${icoClase(a.clase)}<span class="ar-mov-c">${mayus(a.clase)}</span>${a.potencia ? `<b>${a.potencia}</b>` : ''}<span class="ar-mov-p" aria-label="${e(punteria)}" title="${e(punteria)}"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5" stroke="currentColor" fill="none" stroke-width="1.6"/><path d="M8 0v5M8 11v5M0 8h5M11 8h5" stroke="currentColor" stroke-width="1.6"/></svg>${precision}</span>${a.ay?.max ? `<i class="${a.ay.pp === 0 ? 'nada' : a.ay.pp <= a.ay.max / 4 ? 'pocos' : ''}">PP ${a.ay.pp}/${a.ay.max}</i>` : ''}</span>
      <span class="ar-mov-e" aria-hidden="${no ? 'false' : 'true'}">${ef}</span>${mejor ? `<span class="ar-mov-m" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m8 1.300 2 4.300 4.700.6-3.500 3.200.9 4.700L8 11.800l-4.100 2.300.9-4.700L1.300 6.200 6 5.600z"/></svg>${T`Mejor ataque`}</span>` : ''}${dice ? oculto('. ' + dice) : ''}</button>
      <div class="ar-pop" role="tooltip" id="${pid}">${detalleMov(a, c, i)}${efs.some((z) => z.por) ? `<span class="ar-pop-e">${efs.filter((z) => z.por).map((z) => e(T`${nomP(z.y.nombre)} es inmune por ${nom('A', z.por)}`)).join('. ')}</span>` : ''}</div></div>`
   }
@@ -2595,8 +2635,6 @@ const VistaArena = (() => {
     for (const k of ['seleccion', 'turno', 'duracion', 'propio']) {
       const x = $(`[name="${k}"]`)
       if (!x) continue
-      // Contra la máquina no hay prisa: solo cuentan la partida y tu tiempo.
-      if (['seleccion', 'turno'].includes(k)) x.parentElement.hidden = v === 'ia'
       if (fijo) x.value = x.defaultValue
       x.disabled = fijo
     }
@@ -2610,7 +2648,7 @@ const VistaArena = (() => {
       for (const b of $$('[data-ar="hoja"]')) b.setAttribute('aria-pressed', b.dataset.v === hoja.value), (b.disabled = hoja.disabled)
     }
     const nota = $('.ar-nota-t')
-    if (nota) nota.textContent = fijo ? (bo === 3 ? 'Por puntos al mejor de 3 se juega siempre con la hoja abierta y los mismos tiempos.' : 'Por puntos se juega siempre con los mismos tiempos.') : v === 'amistoso' ? 'Solo te cruzas con quien haya elegido estas mismas opciones.' : v === 'ia' ? 'Contra la máquina no hay límite por turno: solo cuenta tu tiempo.' : 'Si se acaba el turno, el juego elige por ti. Si gastas todo tu tiempo, pierdes la partida.'
+    if (nota) nota.textContent = fijo ? (bo === 3 ? 'Por puntos al mejor de 3 se juega siempre con la hoja abierta y los mismos tiempos.' : 'Por puntos se juega siempre con los mismos tiempos.') : v === 'amistoso' ? 'Solo te cruzas con quien haya elegido estas mismas opciones.' : 'Si se acaba el turno, el juego elige por ti. Si gastas todo tu tiempo, pierdes la partida.'
     const t = $('.ar-entrar-t')
     if (t) t.textContent = { ia: 'Jugar', clasificatorio: 'Buscar rival', amistoso: 'Buscar rival', privado: codigoSala() ? 'Entrar en la sala' : 'Crear sala' }[v]
     const s = ultimo,
@@ -2699,6 +2737,8 @@ const VistaArena = (() => {
         // Una acción del menú (rendirse…) lo cierra.
         if (b?.dataset.accion) b.closest('dialog')?.close(), (abierto = null)
         if (b) foco = { sel: firma(b), t: Date.now() }
+        // El navegador exige un gesto real. Se solicita al confirmar la alineación.
+        if (ev.isTrusted && b?.dataset.accion === 'confirmar' && b.closest('.ar-en-seleccion') && b.getAttribute('aria-disabled') !== 'true') ampliar()
         if (b?.getAttribute('aria-disabled') === 'true') {
           ev.stopPropagation()
           ev.preventDefault()
@@ -2782,10 +2822,17 @@ const VistaArena = (() => {
         if (ar === 'vaciar') ultimo.seleccion.length = 0
         else ultimo.seleccion.pop()
         pintarSeleccion()
+      } else if (ar === 'plegar') {
+        cerrarOtras(b)
+        const plegada = document.documentElement.classList.toggle('ar-plegada')
+        b.setAttribute('aria-expanded', String(!plegada))
+        redimensionar()
       } else if (ar === 'llena') {
         const h = document.documentElement,
-          ayuda = () => esIphone && avisar('Desliza la pantalla hacia arriba para esconder la barra del navegador.')
-        document.fullscreenElement ? document.exitFullscreen() : h.requestFullscreen ? h.requestFullscreen().catch(ayuda) : ayuda()
+          ayuda = () => avisar('Desliza la pantalla hacia arriba para esconder la barra del navegador.')
+        if (document.fullscreenElement) document.exitFullscreen().catch(ayuda)
+        else if (h.requestFullscreen) h.requestFullscreen({ navigationUI: 'hide' }).then(() => { autoCompleta = true }).catch(ayuda)
+        else ayuda()
       } else if (ar === 'vistas') {
         cerrarOtras(b)
         abrirVistas(b)
@@ -2933,21 +2980,63 @@ const VistaArena = (() => {
   // El iPhone no deja a una web ponerse a pantalla completa, pero esconde su barra al deslizar: tumbado, la página se puede deslizar debajo del juego.
   const esIphone = /iPhone|iPod/.test(navigator.userAgent) && !navigator.standalone
   const inmersivo = matchMedia('(max-width: 979px), (max-height: 520px)')
+  const horizontal = matchMedia('(orientation: landscape) and (max-height: 560px)')
+  const nombreBarra = () => ({
+    en: 'Battle toolbar', de: 'Kampfleiste', fr: 'Barre de combat', it: 'Barra di lotta',
+    pt: 'Barra de batalha', ja: 'バトル操作バー', ko: '배틀 도구 모음', zh: '對戰工具列',
+  })[document.documentElement.lang.split('-')[0]] || 'Barra de combate'
+  let autoCompleta = false, pendienteGiro = false
+  function ampliar() {
+    pendienteGiro = false
+    const h = document.documentElement
+    if (!horizontal.matches || !matchMedia('(pointer: coarse)').matches || !document.fullscreenEnabled || document.fullscreenElement || !h.requestFullscreen) return
+    h.requestFullscreen({ navigationUI: 'hide' }).then(() => {
+      autoCompleta = true
+      ajustarPantalla()
+    }).catch(() => {}) // Safari y navegadores integrados pueden rechazarlo.
+  }
+  function restaurar() {
+    document.documentElement.classList.remove('ar-plegada')
+    $('.ar-plegar')?.setAttribute('aria-expanded', 'true')
+    pendienteGiro = false
+    if (autoCompleta && document.fullscreenElement === document.documentElement) document.exitFullscreen().catch(() => {})
+    autoCompleta = false
+  }
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement) autoCompleta = false
+  })
+  horizontal.addEventListener?.('change', () => {
+    pendienteGiro = horizontal.matches && !!$('.ar-escena')
+    if (!horizontal.matches) restaurar()
+    redimensionar()
+  })
+  raiz?.addEventListener('click', (ev) => {
+    if (pendienteGiro && ev.isTrusted && ev.target.closest('.ar-mando')) ampliar()
+  }, true)
   let vistaClave = null
   function ajustarPantalla() {
     const juego = $('.ar-juego')
     // Con un combate en marcha, index.html deja la pantalla del móvil tumbado a su tamaño real
     document.documentElement.classList.toggle('ar-jugando', !!juego)
-    const lleno = !!juego && inmersivo.matches
+    const lleno = !!juego && (inmersivo.matches || horizontal.matches)
+    if (!juego) restaurar()
+    else if (juego.classList.contains('ar-en-seleccion')) document.documentElement.classList.remove('ar-plegada')
+    const html = document.documentElement
+    // El viewport visual cambia también al plegar las barras, sin un giro.
+    if (lleno && horizontal.matches) {
+      const alto = Math.min(innerHeight, window.visualViewport?.height || innerHeight)
+      html.style.setProperty('--ar-visible', Math.floor(alto) + 'px')
+    } else html.style.removeProperty('--ar-visible')
     document.documentElement.classList.toggle('ar-inmersivo', lleno)
     const h = document.documentElement.classList,
       antes = h.contains('ar-sin-barra'),
-      nuevo = lleno && esIphone && !h.contains('ar-desliza')
-    h.toggle('ar-desliza', lleno && esIphone)
+      desliza = lleno && horizontal.matches && !document.fullscreenElement && !navigator.standalone && (esIphone || matchMedia('(pointer: coarse)').matches),
+      nuevo = desliza && !h.contains('ar-desliza')
+    h.toggle('ar-desliza', desliza)
     // Con la barra escondida, los botones de arriba bajan un poco: Safari la saca al tocar pegado al borde.
     h.toggle('ar-sin-barra', lleno && esIphone && matchMedia('(orientation: landscape)').matches && innerHeight > Math.min(screen.width, screen.height) * 0.88)
     // Al empezar, y cada vez que la barra vuelve, se empieza desde arriba: siempre queda recorrido para esconderla.
-    if (nuevo || (antes && !h.contains('ar-sin-barra'))) scrollTo(0, 0)
+    if (nuevo || (desliza && antes && !h.contains('ar-sin-barra'))) scrollTo({ top: 0, behavior: 'instant' })
     const p = $('.ar-pantalla')
     if (!p) return (vistaClave = null)
     if (!lleno) {
@@ -3005,7 +3094,14 @@ const VistaArena = (() => {
       foco = null
     }
     apartarReglas(!!$('.ar-escena'))
+    if (!$('.ar-vs') && mideMinis) {
+      mideMinis.disconnect()
+      mideMinis = null
+    }
     if (!app) {
+      restaurar()
+      document.documentElement.style.removeProperty('--ar-visible')
+      medidor?.disconnect()
       document.documentElement.classList.remove('ar-inmersivo', 'ar-desliza', 'ar-sin-barra', 'ar-jugando')
       vistaClave = null
       return prepararEscena()
@@ -3033,7 +3129,19 @@ const VistaArena = (() => {
     if (!c?.lados || !ultimo.cat) return
     AnimArena.precargar(c.lados.flatMap((l) => l.campo.flatMap((n) => (n === null ? [] : l.equipo[n].movs || []))).map((m) => ultimo.cat.movimientos[m]?.id).filter(Boolean))
   }
-  addEventListener('resize', () => requestAnimationFrame(() => raiz && ajustarPantalla()))
+  let tareaPantalla
+  function redimensionar() {
+    if (!raiz || !$('.ar-juego') || tareaPantalla) return
+    tareaPantalla = requestAnimationFrame(() => {
+      tareaPantalla = 0
+      ajustarPantalla()
+      const esc = $('.ar-escena')
+      if (esc) ajustarChips(esc)
+    })
+  }
+  addEventListener('resize', redimensionar)
+  window.visualViewport?.addEventListener('resize', redimensionar)
+  document.addEventListener('fullscreenchange', redimensionar)
   // La letra llega un momento después: los nombres se vuelven a ajustar con sus medidas de verdad.
   document.fonts?.addEventListener?.('loadingdone', () => raiz && $('.ar-app') && ajustarNombres())
 
@@ -3123,7 +3231,7 @@ const VistaArena = (() => {
   }
   // Ataques que son un rayo o un chorro continuo.
   const CHORROS = new Set('flamethrower hydropump icebeam hyperbeam solarbeam flashcannon dragonpulse watergun bubblebeam psybeam aurorabeam signalbeam chargebeam steelbeam meteorbeam overheat moongeistbeam eternabeam sparklingaria scald steameruption dragonbreath frostbreath lusterpurge armorcannon prismaticlaser'.split(' '))
-  const T_LEER = 640 // tiempo mínimo de lectura de una frase
+  const T_LEER = 840 // tiempo mínimo de lectura de una frase
   function encolar(c, clave) {
     // Rendirse no obliga a ver el resto del turno.
     if (repro && c.motivo === 'Rendición') repro.saltar = true
@@ -3282,7 +3390,7 @@ const VistaArena = (() => {
       })
     const lee = (ms) => ms * RITMOS[pref.anim][2]
     const PAUSA = pref.anim === 'rapida' ? 120 : pref.anim === 'normal' ? 300 : 520 // el silencio entre dos acciones, para que no se peguen
-    const leer = (ms) => espera(lee(Math.max(T_LEER, ms)))
+    const leer = (ms) => espera(lee(Math.max(T_LEER, ms, Math.min(1850, String(dicho).length * 21))))
     const quieto = () => r.saltar || sinMovimiento()
     const mueve = (el, cuadros, ms, op = {}) => (el && !quieto() ? el.animate(cuadros, { duration: ms / vel(), ...op }) : null)
     const poner = () => sincronizar(esc, V, c, true)
@@ -3306,7 +3414,11 @@ const VistaArena = (() => {
       d.style.cssText = estilo
       d.innerHTML = html
       capa.append(d)
-      if (ms) setTimeout(() => d.remove(), ms / vel())
+      if (ms) {
+        const dura = ms / vel()
+        if (d.classList.contains('ar-flota-t')) d.style.animationDuration = dura + 'ms'
+        setTimeout(() => d.remove(), dura)
+      }
       return d
     }
     const efecto = (fx, el, { n = 10, color, tam = 1, ms = 850, v } = {}) => {
@@ -3320,11 +3432,22 @@ const VistaArena = (() => {
       const an = d.offsetWidth / 2 + 6,
         al = d.offsetHeight
       const cx = Math.max(an, Math.min(esc.clientWidth - an, x))
-      const pisa = (t) => $$('.ar-flota-t', capa).map((o) => o !== d && o._r).find((r) => r && cx - an < r.x1 && cx + an > r.x0 && t < r.y1 && t + al > r.y0)
-      let t = Math.max(4, y),
-        r
-      for (let n = 0; n < 8 && (r = pisa(t)); n++) t = r.y0 - al - 1
-      if (t < 4) for (let n = (t = Math.max(4, y), 0); n < 8 && (r = pisa(t)); n++) t = r.y1 + 1
+      // Las coordenadas de la escena son locales, incluso con zoom o pantalla partida.
+      const marco = esc.getBoundingClientRect()
+      const escala = marco.height / esc.clientHeight || 1
+      const ocupados = $$('.ar-flota-t', capa).map((o) => o._r).filter(Boolean)
+      for (const pieza of $$('.ar-placa, .ar-cond, .ar-fuerzas', esc)) {
+        const a = pieza.getBoundingClientRect()
+        if (a.width && a.height) ocupados.push({
+          x0: (a.left - marco.left) / escala, x1: (a.right - marco.left) / escala,
+          y0: (a.top - marco.top) / escala, y1: (a.bottom - marco.top) / escala,
+        })
+      }
+      const zona = ocupados.filter((o) => cx - an < o.x1 && cx + an > o.x0)
+      const borde = (t) => Math.max(5, Math.min(esc.clientHeight - al - 5, t))
+      const candidatos = [y, ...zona.flatMap((o) => [o.y0 - al - 5, o.y1 + 5])].map(borde)
+      const coste = (t) => Math.abs(t - y) + 100 * zona.reduce((n, o) => n + Math.max(0, Math.min(t + al, o.y1) - Math.max(t, o.y0)), 0)
+      const t = candidatos.reduce((a, b) => coste(b) < coste(a) ? b : a)
       d._r = { x0: cx - an, x1: cx + an, y0: t, y1: t + al }
       d.style.left = cx + 'px'
       d.style.top = t + 'px'
@@ -3355,7 +3478,7 @@ const VistaArena = (() => {
       const d = nodo('ar-flota-t ar-cifra ' + (sube ? 'mas' : 'menos'), '', 1150, `<b>${signo}${e(pct)} %</b>${ps === null ? '' : `<small>${signo}${e(T`${ps} PS`)}</small>`}`)
       d.dataset.lugar = lugar
       const { x, y } = centro(el)
-      situar(d, x, y - d.offsetHeight / 2)
+      situar(d, x, y - (el._caja?.h || 50) * 0.55 - d.offsetHeight / 2)
     }
     let dicho = ''
     const decir = (t) => {
@@ -3900,5 +4023,5 @@ const VistaArena = (() => {
     }
   }
 
-  return { vistaInicial: () => { pendienteVistaInicial = true }, viendo, alDia, rivalComunidad, idioma, pintar, ponerLinea, ponerEquipos, codigoSala, modoDe, repasa, suenan: () => SON?.then((s) => s.suenan()), refrescar, avisar, noVale, copiar, medirPasos, elegir, orden, datosEntrar, disponibles, resumir, carga, rotaPortada, PORTADA, boton, e, aCombate, escenaInicial, aplicar }
+  return { vistaInicial: () => { pendienteVistaInicial = true }, viendo, alDia, rivalComunidad, idioma, pintar, ponerLinea, ponerEquipos, codigoSala, modoDe, repasa, suenan: () => SON?.then((s) => s.suenan()), refrescar, avisar, noVale, copiar, medirPasos, elegir, orden, alAgotar, datosEntrar, disponibles, resumir, carga, rotaPortada, PORTADA, boton, e, aCombate, escenaInicial, aplicar }
 })()

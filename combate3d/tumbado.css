@@ -114,3 +114,68 @@ html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-mando .ar-movs .ar-mov .ar-mov-n
 html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-mando .ar-tabs button[aria-pressed=false]{background:#141a2bd9;color:#fff;opacity:1;box-shadow:inset 0 0 0 1px #ffffff26}
 /* El turno, tan legible como el reloj sobre un cielo claro. */
 html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-barra .ar-mc .ar-fase-v{color:#fff;opacity:1}
+
+/* Tres líneas independientes. La eficacia nunca comparte sitio con PP o precisión. */
+html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-mando .ar-movs {
+  grid-template-rows: 62px;
+}
+html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-mando .ar-movs .ar-celda,
+html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-mando .ar-movs .ar-mov {
+  height: 62px;
+}
+html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-mando .ar-movs .ar-mov {
+  grid-template-rows: minmax(0,1fr) 14px 14px;
+  gap: 1px 3px;
+  padding: 2px 5px 3px 7px;
+}
+html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-mando .ar-movs .ar-mov:has(.ar-mov-p)>b {
+  padding: 0;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-mando .ar-movs .ar-mov .ar-mov-d {
+  position: static;
+  grid-area: 2 / 1 / 3 / -1;
+  gap: 3px;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-mando .ar-movs .ar-mov .ar-mov-d > .ar-clase {
+  display: block;
+  width: 15px;
+  height: 11px;
+}
+html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-mando .ar-movs .ar-mov .ar-mov-d > .ar-mov-p {
+  position: static;
+  order: 2;
+  gap: 1px;
+}
+html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-mando .ar-movs .ar-mov .ar-mov-d > i { margin-left: auto; }
+html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-mando .ar-movs .ar-mov .ar-mov-e { grid-row: 3; }
+html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-mando .ar-movs .ar-mov[aria-disabled=true] .ar-mov-e {
+  grid-row: 2 / 4;
+}
+html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-mando .ar-movs .ar-mov .ar-mov-no { white-space: normal; }
+html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-mando .ar-mega { bottom: 69px; min-height: 44px; max-width: 48vw; }
+html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-mando .ar-mega[aria-disabled=true] { min-height: 30px; }
+html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-mando :is(.ar-banco,.ar-obj) { min-height: 44px; }
+html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-huds { width: clamp(160px,24vw,210px); }
+html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-placa .ar-nv { font-size: 9px; }
+html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-placa .ar-ps { min-width: 0; }
+html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-condiciones { flex-wrap: wrap; max-width: 45vw; }
+html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-huds-p .ar-fuerzas .ar-reloj {
+  padding: 1px 6px;
+  background: #0a162ae6;
+  border-radius: 7px;
+  font-size: 13px;
+}
+html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-huds-p .ar-fuerzas .ar-reloj.urge { color: #ffe295; }
+html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-b-log { width: 32px; height: 30px; }
+@container ataque (max-width: 112px) {
+  html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-mando .ar-movs .ar-mov .ar-mov-d > b { display: none; }
+}
+@media (max-width: 710px) {
+  html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-mando .ar-ords,
+  html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-mando .ar-tabs { flex-direction: column; }
+  html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-mando .ar-mega { right: 50px; }
+}
