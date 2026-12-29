@@ -4,7 +4,7 @@ export const equipo=t=>t.mons.map(x=>x.s).filter(Boolean)
 export const unicos=a=>[...new Set(a.filter(Boolean))]
 export const elegidos=m=>unicos([...m.lead,...m.back,...(m.mega!=='-'?[m.mega]:[])])
 export function urlReplay(text){
- const m=text.trim().match(/^(?:https?:\/\/)?replay\.pokemonshowdown\.com\/([a-z0-9][a-z0-9-]*-\d+(?:-[a-z0-9]+)?)(?:\.json|\.log|\/)?(?:[?#].*)?$/i)
+ const m=text.trim().match(/^(?:https?:\/\/)?(?:replay\.pokemonshowdown\.com|psim\.us\/r)\/([a-z0-9][a-z0-9-]*-\d+(?:-[a-z0-9]+)?)(?:\.json|\.log|\/)?(?:[?#].*)?$/i)
  if(!m)throw Error('url')
  return 'https://replay.pokemonshowdown.com/'+m[1]
 }

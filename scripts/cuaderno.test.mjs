@@ -34,6 +34,7 @@ test('Showdown distingue lado, motes, fecha, plan observado y reservas ocultas',
  assert.throws(()=>showdown({log},url,'',[]),/alias/)
  assert.equal(showdown({log},url,'A',[]).result,'P')
  assert.equal(urlReplay(url+'.json?foo=1'),url)
+ assert.equal(urlReplay(url.replace('replay.pokemonshowdown.com','psim.us/r')),url)
  assert.throws(()=>urlReplay(url.replace('.com','.com.evil')))
 })
 test('Partidas pendientes fuera del denominador, parejas sin orden',()=>{
