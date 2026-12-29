@@ -21,26 +21,26 @@
 window.NOVEDADES = {
 
  /* 1. FECHA Y REGULACIÓN. Cambia la fecha cada vez que actualices. */
- actualizado: "2026-12-28",
+ actualizado: "2026-12-29",
  regulacion: "M-D",
 
  /* 2. LOS MÁS USADOS. De más a menos: ["Pokémon", % de equipos que lo llevan, % de victorias] */
  masUsados: {
-  fecha: "2026-12-28",
-  muestra: 138568,
+  fecha: "2026-12-29",
+  muestra: 150144,
   fuente: "Agent Rotom",
   enlace: "https://agentrotom.com/",
   lista: [
-   ["Rillaboom", 54.0, null],
-   ["Sneasler", 53.5, null],
-   ["Basculegion", 40.8, null],
-   ["Incineroar", 31.5, null],
-   ["Salamence", 29.9, null],
-   ["Floette-Eternal", 26.7, null],
-   ["Kingambit", 24.9, null],
-   ["Raichu", 18.1, null],
-   ["Heatran", 16.8, null],
-   ["Staraptor", 15.7, null]
+   ["Rillaboom", 54, null],
+   ["Sneasler", 53, null],
+   ["Basculegion", 41, null],
+   ["Incineroar", 31, null],
+   ["Salamence", 30, null],
+   ["Floette-Eternal", 27, null],
+   ["Kingambit", 26, null],
+   ["Raichu", 19, null],
+   ["Heatran", 17, null],
+   ["Staraptor", 16, null]
   ]
  },
 
@@ -68,7 +68,7 @@ window.NOVEDADES = {
   { pais: "Japón", resumen: "En Japón mandan Rillaboom, Sneasler, Heatran y Whimsicott según el informe de meta del 25 de diciembre, con Incineroar subiendo al octavo puesto. El 29 se juega el torneo SAVOGE y un equipo japonés llegó al rango 4 de Master Ball con Mega Metagross y Mega Charizard.", resumen_en: "In Japan Rillaboom, Sneasler, Heatran and Whimsicott lead in the 25 December meta report, with Incineroar up to eighth. The SAVOGE event runs on the 29th and a Japanese team reached Master Ball rank 4 with Mega Metagross and Mega Charizard.", pokemon: ["Rillaboom", "Sneasler", "Heatran", "Whimsicott", "Incineroar"], fecha: "2026-12-25", fuente: "note.com", enlace: "https://note.com/doublemetaobs/n/n0374af237b43" },
   { pais: "Estados Unidos", resumen: "Ubo, de Estados Unidos, ganó invicto el Holiday Regulation Tourney del 26 de diciembre con Mega Floette, Mega Scizor y Heatran. En los más usados de hoy Rillaboom sigue primero y Sneasler segundo, cada vez más cerca.", resumen_en: "Ubo from the United States won the 26 December Holiday Regulation Tourney undefeated with Mega Floette, Mega Scizor and Heatran. In today's most used, Rillaboom stays first with Sneasler second and closing in.", pokemon: ["Floette-Eternal", "Scizor", "Heatran", "Rillaboom", "Sneasler"], fecha: "2026-12-26", fuente: "Limitless", enlace: "https://play.limitlesstcg.com/tournament/6b051320ada8eea1c94d1967/standings" },
   { pais: "Brasil", resumen: "Brasil metió a Rhan_TBR15 cuarto en el Indigo League 12 del 25 de diciembre, con Mega Raichu, Golurk y Primarina. Antes, el 22, Júlio Eller ganó el Hit Nexus 7 brasileño, de 25 jugadores, con Mega Garchomp y Mega Floette.", resumen_en: "Brazil placed Rhan_TBR15 fourth at Indigo League 12 on 25 December, with Mega Raichu, Golurk and Primarina. Before that, on the 22nd, Júlio Eller won Brazil's 25-player Hit Nexus 7 with Mega Garchomp and Mega Floette.", pokemon: ["Raichu", "Golurk", "Primarina", "Garchomp", "Floette-Eternal"], fecha: "2026-12-25", fuente: "Pokémon Helper", enlace: "https://pokemonhelper.com/es/news/2026-12-25-vgc-indigo-league-12-prize-regieleki-03e0c5-results" },
-  { pais: "España", resumen: "España ya tiene los 8 equipos de la final ESM de Madrid publicados por Victory Road: ganó Alex Soto, LenVGC, con Mega Floette, Dragapult con Gafas Elección y Basculegion con Pañuelo Elección, y ya están en Copiar. El Desafío Global III terminó el 28 a las 02:59. Los presenciales de España de enero siguen al día en Torneos.", resumen_en: "Spain now has all 8 Madrid ESM final teams published by Victory Road: Alex Soto, LenVGC, won with Mega Floette, Choice Specs Dragapult and Choice Scarf Basculegion, and they are already in Copy. Global Challenge III ended on the 28th at 02:59. January in-person events in Spain stay up to date in Tournaments.", pokemon: ["Floette-Eternal", "Dragapult", "Basculegion", "Sneasler"], fecha: "2026-12-27", fuente: "Victory Road", enlace: "https://esm.victoryroad.pro/torneo/esm26-final" },
+  { pais: "España", resumen: "Hoy 29 hay presenciales en Almería, Aranjuez y Badalona, y en enero se han añadido torneos en Barcelona, Barberà, Mollet, Vic y Almería. Los 8 equipos de la final ESM de Madrid siguen en Copiar: ganó Alex Soto, LenVGC, con Mega Floette.", resumen_en: "Today the 29th there are in-person events in Almería, Aranjuez and Badalona, and January events in Barcelona, Barberà, Mollet, Vic and Almería have been added. All 8 Madrid ESM final teams remain in Copy: Alex Soto, LenVGC, won with Mega Floette.", pokemon: ["Floette-Eternal", "Dragapult", "Basculegion", "Sneasler"], fecha: "2026-12-29", fuente: "TCG Loot", enlace: "https://tcgloot.es/torneos?juegos=fab%2Cpokemon-vgc" },
     { pais: "Italia", resumen: "Italia ganó el torneo Chadweezy95 del 26 de diciembre, de 109 jugadores: Magic_rana quedó primero con Sylveon, Mega Salamence y Mega Raichu, un día después de ganar también la edición de Navidad con Dragonite.", resumen_en: "Italy won the 109-player Chadweezy95 tournament on 26 December: Magic_rana finished first with Sylveon, Mega Salamence and Mega Raichu, a day after also winning the Christmas edition with Dragonite.", pokemon: ["Sylveon", "Salamence", "Raichu", "Kingambit", "Sneasler", "Basculegion"], fecha: "2026-12-26", fuente: "Pokémon Helper", enlace: "https://pokemonhelper.com/en/news/2026-12-26-chadweezy95-vgc-reg-m-d300-usd-tournament-4d5d7d-results" },
   { pais: "Francia", resumen: "Francia ganó el GLORY OF CHAMPIONS 4 del 23 de diciembre con Redsilver, y el 24 apareció un equipo raro francés con ID para copiar: Mega Hawlucha pasa Sin Guardia a Cryogonal para que Frío Polar no falle. Su Champions Collective vuelve el 28.", resumen_en: "France won GLORY OF CHAMPIONS 4 on 23 December with Redsilver, and on the 24th a quirky French team with a copy ID appeared: Mega Hawlucha passes No Guard to Cryogonal so Sheer Cold never misses. Its Champions Collective returns on the 28th.", pokemon: ["Gengar", "Hawlucha", "Cryogonal", "Heatran", "Whimsicott"], fecha: "2026-12-24", fuente: "Coup Critique", enlace: "https://www.coupcritique.fr/entity/teams/8935" },
   { pais: "Alemania", resumen: "Alemania ganó el ApexVGC Tour 4 del 26 de diciembre con KST KAMPFI y su Mega Floette, y ese mismo día MichaelderBeste fue tercero en el Chadweezy95, de 109 jugadores, con Mega Salamence y Arcanine de Hisui.", resumen_en: "Germany won ApexVGC Tour 4 on 26 December with KST KAMPFI and Mega Floette, and that same day MichaelderBeste came third at the 109-player Chadweezy95 with Mega Salamence and Hisuian Arcanine.", pokemon: ["Floette-Eternal", "Sneasler", "Incineroar", "Sinistcha", "Kingambit", "Basculegion"], fecha: "2026-12-26", fuente: "PTCGP Hub", enlace: "https://ptcgphub.com/champions/?tab=tournaments" },
@@ -167,11 +167,22 @@ window.NOVEDADES = {
   { nombre: "Rai", enlace: "https://www.twitch.tv/raiisbae", pais: "" },
   { nombre: "hidaka_rei", enlace: "https://www.youtube.com/@hidaka_rei", pais: "Japón" },
   { nombre: "White 壞特", enlace: "https://www.youtube.com/@white2000", pais: "" },
-  { nombre: "pikachulebron", enlace: "https://www.youtube.com/@pikachulebron", pais: "" }
+  { nombre: "pikachulebron", enlace: "https://www.youtube.com/@pikachulebron", pais: "" },
+  { nombre: "Rickstar VGC", pais: "" },
+  { nombre: "sbberni (Twitch)", enlace: "https://www.twitch.tv/sbberni", pais: "España" },
+  { nombre: "pikachulebron (Twitch)", enlace: "https://www.twitch.tv/pikachulebron", pais: "" },
+  { nombre: "twitchouttamats (Twitch)", enlace: "https://www.twitch.tv/twitchouttamats", pais: "" },
+  { nombre: "rubenn_gg (Twitch)", enlace: "https://www.twitch.tv/rubenn_gg", pais: "" }
  ],
 
  /* 6. VÍDEOS. En «canal» pon el nombre igual que en la lista de canales. La portada los va rotando. */
  videos: [
+{"titulo": "El «Big 6» gana otro torneo: análisis del Desafío Global III", "canal": "IanVGC Live", "enlace": "https://www.youtube.com/watch?v=zTI06-5bOxI", "fecha": "2026-12-28", "idioma": "inglés"},
+{"titulo": "Mega Golisopod es mucho mejor de lo que crees", "canal": "Rickstar VGC", "enlace": "https://www.youtube.com/watch?v=AE-6mhhSGwk", "fecha": "2026-12-28", "idioma": "inglés"},
+{"titulo": "Heatran con Vidasfera en clasificatorias M-D", "canal": "THATSAplusONE", "enlace": "https://www.youtube.com/watch?v=yr8C2zyq1mg", "fecha": "2026-12-28", "idioma": "inglés"},
+{"titulo": "Combates contra espectadores y rumbo al top 300", "canal": "Rickstar VGC", "enlace": "https://www.youtube.com/watch?v=mDAdNFrCgRI", "fecha": "2026-12-27", "idioma": "inglés"},
+{"titulo": "Equipo «malvado» de clasificatorias M-D con código para copiar", "canal": "Rai", "enlace": "https://www.youtube.com/watch?v=QOFPE7vcBA0", "fecha": "2026-12-27", "idioma": "inglés"},
+{"titulo": "Flamigo es un gran compañero de Dondozo y Tatsugiri", "canal": "pikachulebron", "enlace": "https://www.youtube.com/watch?v=n5JMBW3FcE4", "fecha": "2026-12-27", "idioma": "inglés"},
 {"titulo": "Racha de 9 victorias en Master Ball con el monstruo de hielo antiguo", "canal": "hidaka_rei", "enlace": "https://www.youtube.com/watch?v=lvxo1hGINMQ", "fecha": "2026-12-25", "idioma": "japonés"},
 {"titulo": "Desafío Global III en dobles M-D, en directo", "canal": "White 壞特", "enlace": "https://www.youtube.com/watch?v=bU3jdj5LfCQ", "fecha": "2026-12-25", "idioma": "chino"},
 {"titulo": "Estrategia rota en dobles con Mega Staraptor y Mega Delphox", "canal": "TM05", "enlace": "https://www.youtube.com/watch?v=AjxVgbCX1Jo", "fecha": "2026-12-24", "idioma": "español"},
@@ -275,6 +286,13 @@ window.NOVEDADES = {
 {"nombre": "Pokémon Champions Torneo Semanal", "organiza": "HoloPlaza", "fecha": "2026-12-27T16:00:00Z", "tipo": "presencial", "pais": "España", "lugar": "Sevilla", "inscripcion": "abierta", "regulacion": "M-D", "enlace": "https://playlocaltcg.com/es/torneos/pokemon-champions-torneo-semanal-7350c792-635e-44c5-ba4e-0e38d9274bd8", "premio": "Entrada 3 €"},
 {"nombre": "Liga Pokémon VGC semanal", "organiza": "Galarian Cards", "fecha": "2026-12-29T16:00:00Z", "tipo": "presencial", "pais": "España", "lugar": "Almería", "inscripcion": "abierta", "regulacion": "M-D", "enlace": "https://tcgloot.es/torneos?juegos=fab%2Cpokemon-vgc"},
 {"nombre": "POKÉMON CHAMPIONS VGC EL TURNO EXTRA", "organiza": "El Turno Extra", "fecha": "2026-12-29T16:30:00Z", "tipo": "presencial", "pais": "España", "lugar": "Aranjuez, Madrid", "inscripcion": "abierta", "regulacion": "M-D", "enlace": "https://tcgloot.es/torneos?juegos=fab%2Cpokemon-vgc"},
+{"nombre": "LORCANOS - VGC League Challenge December", "organiza": "Lorcanos", "fecha": "2026-12-29T16:30:00Z", "tipo": "presencial", "pais": "España", "lugar": "Badalona, Barcelona", "inscripcion": "abierta", "regulacion": "M-D", "enlace": "https://tcgloot.es/torneos?juegos=fab%2Cpokemon-vgc"},
+{"nombre": "League Cup VG en inGenio - Invierno 2027", "organiza": "inGenio BCN Games", "fecha": "2027-01-02T09:30:00Z", "tipo": "presencial", "pais": "España", "lugar": "Barcelona", "inscripcion": "abierta", "regulacion": "M-D", "enlace": "https://tcgloot.es/torneos?juegos=fab%2Cpokemon-vgc"},
+{"nombre": "UNIVERSE TCG - BARBERÀ - VGC League Challenge January", "organiza": "Universe TCG - Barberà", "fecha": "2027-01-03T09:30:00Z", "tipo": "presencial", "pais": "España", "lugar": "Barberà del Vallès, Barcelona", "inscripcion": "abierta", "regulacion": "M-D", "enlace": "https://tcgloot.es/torneos?juegos=fab%2Cpokemon-vgc"},
+{"nombre": "UNIVERSE TCG - VGC League Challenge January", "organiza": "Universe TCG", "fecha": "2027-01-03T16:30:00Z", "tipo": "presencial", "pais": "España", "lugar": "Mollet del Vallès, Barcelona", "inscripcion": "abierta", "regulacion": "M-D", "enlace": "https://tcgloot.es/torneos?juegos=fab%2Cpokemon-vgc"},
+{"nombre": "CUP VGC Segon Trimestre - Llibreria Kritik", "organiza": "Kritik", "fecha": "2027-01-16T09:30:00Z", "tipo": "presencial", "pais": "España", "lugar": "Vic, Barcelona", "inscripcion": "abierta", "regulacion": "M-D", "enlace": "https://tcgloot.es/torneos?juegos=fab%2Cpokemon-vgc"},
+{"nombre": "Challenge VGC Gener - Llibreria Kritik", "organiza": "Kritik", "fecha": "2027-01-16T16:00:00Z", "tipo": "presencial", "pais": "España", "lugar": "Vic, Barcelona", "inscripcion": "abierta", "regulacion": "M-D", "enlace": "https://tcgloot.es/torneos?juegos=fab%2Cpokemon-vgc"},
+{"nombre": "Liga Pokémon VGC semanal", "organiza": "Galarian Cards", "fecha": "2027-01-19T16:00:00Z", "tipo": "presencial", "pais": "España", "lugar": "Almería", "inscripcion": "abierta", "regulacion": "M-D", "enlace": "https://tcgloot.es/torneos?juegos=fab%2Cpokemon-vgc"},
 {"nombre": "VG Cup Escotilla Enero (League Cup VGC)", "organiza": "La Escotilla", "fecha": "2027-01-02T09:00:00Z", "tipo": "presencial", "pais": "España", "lugar": "Murcia", "inscripcion": "abierta", "regulacion": "M-D", "enlace": "https://tcgloot.es/torneos?juegos=fab%2Cpokemon-vgc"},
 {"nombre": "Torneo Especial Año Nuevo Tini", "organiza": "Tini Games", "fecha": "2027-01-02T10:00:00Z", "tipo": "presencial", "pais": "España", "lugar": "Dos Hermanas, Sevilla", "inscripcion": "abierta", "regulacion": "M-D", "enlace": "https://tcgloot.es/torneos?juegos=fab%2Cpokemon-vgc", "premio": "Entrada 5 €"},
 {"nombre": "Challenge Alpaca Pokémon VGC", "organiza": "Alpaca Chinchona", "fecha": "2027-01-02T10:30:00Z", "tipo": "presencial", "pais": "España", "lugar": "Vigo, Pontevedra", "inscripcion": "abierta", "regulacion": "M-D", "enlace": "https://tcgloot.es/torneos?juegos=fab%2Cpokemon-vgc", "premio": "Entrada 6 €"},
@@ -386,6 +404,8 @@ window.NOVEDADES = {
 
  /* 8. NOTICIAS, la más nueva arriba. Resume con tus palabras y enlaza la fuente. */
  noticias: [
+{"fecha": "2026-12-29", "pais": "Internacional", "titulo": "Resultados del 28: DarthGlacies, HeraDitCation y TitanoPigro3 ganan sus torneos", "titulo_en": "28 December results: DarthGlacies, HeraDitCation and TitanoPigro3 win their events", "texto": "DarthGlacies ganó el RookideeVGC Qualifier de 73 jugadores con Mega Froslass y Velo Aurora. HeraDitCation, de Taiwán, se llevó el Champions Collective 23 de 70 y TitanoPigro3 el End of Year Celebration de 25 con Aerodactyl y Mega Charizard Y. Los equipos nuevos del top ya están en Copiar, sin ID inventado. Hoy a las 18:00 hora de España se juega el SAVOGE de Japón.", "texto_en": "DarthGlacies won the 73-player RookideeVGC Qualifier with Mega Froslass and Aurora Veil. Taiwan's HeraDitCation took the 70-player Champions Collective 23 and TitanoPigro3 the 25-player End of Year Celebration with Aerodactyl and Mega Charizard Y. The new top teams are now in Copy, with no invented IDs. Japan's SAVOGE event runs today at 18:00 Spanish time.", "fuente": "Limitless", "enlace": "https://play.limitlesstcg.com/tournament/6ac16f1d245696afb351590d/details"},
+{"fecha": "2026-12-28", "pais": "Internacional", "titulo": "Ya puedes recoger tu Sneasler del Desafío Global III", "titulo_en": "You can now claim your Global Challenge III Sneasler", "texto": "Si jugaste al menos 3 combates en el Desafío Global III, entra en Combates, Competiciones en línea, mira tu clasificación y reclama el Sneasler en el buzón. Sin fecha límite publicada.", "texto_en": "If you played at least 3 Global Challenge III battles, open Battles, Online Competitions, check your ranking and claim the Sneasler from your mailbox. No published deadline.", "fuente": "Serebii", "enlace": "https://www.serebii.net/news/2026/28-December-2026.shtml"},
 {"fecha": "2026-12-28", "pais": "Internacional", "titulo": "Resultados del 27: distant, Yugax y tobías fioranelli ganan sus torneos", "titulo_en": "27 December results: distant, Yugax and tobías fioranelli win their events", "texto": "Distant ganó invicto el Sunday Showdown 11, de 85 jugadores, con lluvia de Pelipper y Archaludon y Mega Metagross. Yugax, de Alemania, se llevó el Xperience Play Monthly de 31 jugadores y tobías fioranelli el circuito argentino online, de 71, con Mega Charizard Y y Venusaur al sol. También ganaron kira43 la LATAM Cup y Speqtral09 el Outlanders Encampment 5. Los equipos de arriba ya están en Copiar, sin ID inventado. El Desafío Global III terminó hoy 28 a las 02:59 hora de España.", "texto_en": "Distant won the 85-player Sunday Showdown 11 undefeated with Pelipper and Archaludon rain plus Mega Metagross. Germany's Yugax took the 31-player Xperience Play Monthly and tobías fioranelli won Argentina's 71-player online circuit with Mega Charizard Y and Venusaur in sun. Kira43 also won the LATAM Cup and Speqtral09 the Outlanders Encampment 5. The top teams are now in Copy, with no invented IDs. Global Challenge III ended today the 28th at 02:59 Spanish time.", "fuente": "Limitless", "enlace": "https://play.limitlesstcg.com/tournament/6b28e1c1688eccc4e903ef0a/standings"},
 {"fecha": "2026-12-27", "pais": "España", "titulo": "Ya están los 8 equipos de la final ESM de Madrid: ganó LenVGC con Mega Floette", "titulo_en": "All 8 Madrid ESM final teams are out: LenVGC won with Mega Floette", "texto": "Victory Road ya publicó la clasificación y los equipos de la gran final presencial del 19 de diciembre en Madrid. Alex Soto, LenVGC, ganó a Ángel Otero con Mega Floette, Basculegion con Pañuelo Elección, Dragapult con Gafas Elección, Incineroar, Sneasler y Rillaboom. Los 8 equipos ya están en Copiar; en 4 de ellos la hoja enlazada no coincide con los seis de la página oficial, así que van solo con los seis y objetos que enseña Victory Road, sin inventar movimientos.", "texto_en": "Victory Road has published the standings and teams from the 19 December in-person grand final in Madrid. Alex Soto, LenVGC, beat Ángel Otero with Mega Floette, Choice Scarf Basculegion, Choice Specs Dragapult, Incineroar, Sneasler and Rillaboom. All 8 teams are now in Copy; for 4 of them the linked sheet does not match the six on the official page, so they carry only the six and items Victory Road shows, with no invented moves.", "fuente": "Victory Road", "enlace": "https://esm.victoryroad.pro/torneo/esm26-final"},
 {"fecha": "2026-12-27", "pais": "Internacional", "titulo": "Resultados del 26: papaya gana el Alroy Circuit 4 y Ubo el Holiday Regulation", "titulo_en": "26 December results: papaya wins Alroy Circuit 4 and Ubo the Holiday Regulation", "texto": "Papaya ganó el Alroy Circuit 4 de Indonesia, de 56 jugadores, y Ubo el Holiday Regulation Tourney sin perder, con Mega Floette y Mega Scizor. Los equipos nuevos del top ya están en Copiar, con 2 ID de réplica nuevos. El Desafío Global III termina mañana 28 a las 02:59 hora de España: 3 combates y Sneasler de regalo.", "texto_en": "Papaya won Indonesia's 56-player Alroy Circuit 4 and Ubo took the Holiday Regulation Tourney undefeated with Mega Floette and Mega Scizor. The new top teams are already in Copy, with 2 new replica IDs. Global Challenge III ends tomorrow the 28th at 02:59 Spanish time: 3 battles for a free Sneasler.", "fuente": "Limitless", "enlace": "https://play.limitlesstcg.com/tournament/6b18d3fb13afd1a6745472c7/standings"},

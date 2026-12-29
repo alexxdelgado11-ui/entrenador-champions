@@ -36,6 +36,968 @@
    ============================================================ */
 window.EQUIPOS = [
  {
+  id: "rookidee-28-darthglacies",
+  nombre: "RookideeVGC #1: nieve y Velo Aurora de DarthGlacies",
+  nombre_en: "RookideeVGC #1: DarthGlacies snow and Aurora Veil team",
+  codigo: "",
+  autor: "DarthGlacies",
+  fuente: "Puesto 1 en RookideeVGC Qualifier | Prize Shiny Metagross (73 jugadores, 28 dic 2026)",
+  enlace: "https://crob.at/CL5r2I",
+  pais: "Estados Unidos",
+  fecha: "2026-12-28",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Ganó el RookideeVGC del 28 con Mega Froslass poniendo Velo Aurora y Ventisca, Whimsicott con Viento Afín y Armarouge con Espacio Raro de plan B. Faltan ID del juego y puntos, que la hoja no enseña.",
+  frase_en: "Won the 28 December RookideeVGC with Mega Froslass setting Aurora Veil and Blizzard, Whimsicott Tailwind and Armarouge Trick Room as a plan B. Missing in-game ID and stat points, which the sheet does not show.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "RookideeVGC Qualifier | Prize Shiny Metagross (73 jugadores, 28 dic 2026)",
+  puesto: 1,
+  resultado: "Puesto 1",
+  equipo: `Froslass @ Froslassite
+Ability: Cursed Body
+Timid Nature
+- Blizzard
+- Shadow Ball
+- Aurora Veil
+- Protect
+
+Whimsicott @ Fairy Feather
+Ability: Prankster
+Timid Nature
+- Moonblast
+- Tailwind
+- Encore
+- Charm
+
+Glimmora @ Focus Sash
+Ability: Toxic Debris
+Modest Nature
+- Power Gem
+- Earth Power
+- Sludge Bomb
+- Spiky Shield
+
+Armarouge @ Sitrus Berry
+Ability: Flash Fire
+Modest Nature
+- Psyshock
+- Armor Cannon
+- Wide Guard
+- Trick Room
+
+Kingambit @ Life Orb
+Ability: Defiant
+Adamant Nature
+- Kowtow Cleave
+- Sucker Punch
+- Iron Head
+- Protect
+
+Staraptor @ Staraptite
+Ability: Intimidate
+Jolly Nature
+- Brave Bird
+- Close Combat
+- Roost
+- Protect`
+ },
+ {
+  id: "rookidee-28-kst-kampfi",
+  nombre: "RookideeVGC #2: Mega Floette de KST KAMPFI",
+  nombre_en: "RookideeVGC #2: KST KAMPFI Mega Floette team",
+  codigo: "",
+  autor: "KST| KAMPFI",
+  fuente: "Puesto 2 en RookideeVGC Qualifier | Prize Shiny Metagross (73 jugadores, 28 dic 2026)",
+  enlace: "https://crob.at/SRoLn9",
+  pais: "Alemania",
+  fecha: "2026-12-28",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Segundo con Mega Floette subiéndose con Paz Mental, Sneasler con Refuerzo para el compañero y Sinistcha con Espacio Raro. Faltan ID del juego y puntos, que la hoja no enseña.",
+  frase_en: "Second with Mega Floette boosting with Calm Mind, Sneasler Coaching its partner and Sinistcha Trick Room. Missing in-game ID and stat points, which the sheet does not show.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "RookideeVGC Qualifier | Prize Shiny Metagross (73 jugadores, 28 dic 2026)",
+  puesto: 2,
+  resultado: "Puesto 2",
+  equipo: `Floette-Eternal @ Floettite
+Ability: Flower Veil
+Modest Nature
+- Draining Kiss
+- Dazzling Gleam
+- Calm Mind
+- Protect
+
+Sneasler @ Focus Sash
+Ability: Unburden
+Jolly Nature
+- Fake Out
+- Close Combat
+- Dire Claw
+- Coaching
+
+Incineroar @ Sitrus Berry
+Ability: Intimidate
+Careful Nature
+- Flare Blitz
+- Throat Chop
+- Fake Out
+- Parting Shot
+
+Sinistcha @ Occa Berry
+Ability: Hospitality
+Calm Nature
+- Matcha Gotcha
+- Rage Powder
+- Trick Room
+- Life Dew
+
+Kingambit @ Assault Vest
+Ability: Defiant
+Adamant Nature
+- Kowtow Cleave
+- Low Kick
+- Sucker Punch
+- Iron Head
+
+Basculegion @ Choice Scarf
+Ability: Adaptability
+Jolly Nature
+- Wave Crash
+- Last Respects
+- Aqua Jet
+- Flip Turn`
+ },
+ {
+  id: "rookidee-28-xubaca",
+  nombre: "RookideeVGC #3: Mega Froslass y Mega Garchomp Z de xubaca",
+  nombre_en: "RookideeVGC #3: xubaca Mega Froslass and Mega Garchomp Z team",
+  codigo: "",
+  autor: "xubaca",
+  fuente: "Puesto 3 en RookideeVGC Qualifier | Prize Shiny Metagross (73 jugadores, 28 dic 2026)",
+  enlace: "https://crob.at/EkWH5e",
+  pais: "Brasil",
+  fecha: "2026-12-28",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Tercero de Brasil con dos megas para elegir: Mega Froslass con Velo Aurora o Mega Garchomp Z especial, y Talonflame con Viento Afín. Faltan ID del juego y puntos, que la hoja no enseña.",
+  frase_en: "Third from Brazil with two Megas to choose from: Mega Froslass with Aurora Veil or special Mega Garchomp Z, plus Talonflame Tailwind. Missing in-game ID and stat points, which the sheet does not show.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "RookideeVGC Qualifier | Prize Shiny Metagross (73 jugadores, 28 dic 2026)",
+  puesto: 3,
+  resultado: "Puesto 3",
+  equipo: `Talonflame @ Sharp Beak
+Ability: Gale Wings
+Jolly Nature
+- Flare Blitz
+- Dual Wingbeat
+- Protect
+- Tailwind
+
+Froslass @ Froslassite
+Ability: Cursed Body
+Modest Nature
+- Blizzard
+- Shadow Ball
+- Aurora Veil
+- Protect
+
+Garchomp @ Garchompite Z
+Ability: Rough Skin
+Modest Nature
+- Dragon Pulse
+- Earth Power
+- Power Gem
+- Protect
+
+Sneasler @ White Herb
+Ability: Unburden
+Adamant Nature
+- Close Combat
+- Fake Out
+- Dire Claw
+- Protect
+
+Kingambit @ Chople Berry
+Ability: Defiant
+Adamant Nature
+- Kowtow Cleave
+- Iron Head
+- Sucker Punch
+- Swords Dance
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Grassy Glide
+- Fake Out
+- Wood Hammer
+- High Horsepower`
+ },
+ {
+  id: "rookidee-28-alexshyness",
+  nombre: "RookideeVGC #5: sol y Rhyperior de AlexShyness",
+  nombre_en: "RookideeVGC #5: AlexShyness sun and Rhyperior team",
+  codigo: "",
+  autor: "AlexShyness",
+  fuente: "Puesto 5 en RookideeVGC Qualifier | Prize Shiny Metagross (73 jugadores, 28 dic 2026)",
+  enlace: "https://crob.at/uV8erX",
+  pais: "México",
+  fecha: "2026-12-28",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: [],
+  dificultad: 0,
+  frase: "Sol de Mega Charizard Y con Venusaur rápido y, de plan lento, Farigiraf con Espacio Raro para que Rhyperior pegue con Romperrocas. Faltan ID del juego y puntos, que la hoja no enseña.",
+  frase_en: "Mega Charizard Y sun with fast Venusaur and, as a slow plan, Farigiraf Trick Room so Rhyperior can hit with Rock Wrecker. Missing in-game ID and stat points, which the sheet does not show.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "RookideeVGC Qualifier | Prize Shiny Metagross (73 jugadores, 28 dic 2026)",
+  puesto: 5,
+  resultado: "Puesto 5",
+  equipo: `Charizard @ Charizardite Y
+Ability: Blaze
+Timid Nature
+- Protect
+- Heat Wave
+- Scorching Sands
+- Weather Ball
+
+Venusaur @ Focus Sash
+Ability: Chlorophyll
+Timid Nature
+- Protect
+- Leaf Storm
+- Sludge Bomb
+- Sleep Powder
+
+Incineroar @ Chople Berry
+Ability: Intimidate
+Brave Nature
+- Fake Out
+- Flare Blitz
+- Darkest Lariat
+- Parting Shot
+
+Farigiraf @ Sitrus Berry
+Ability: Armor Tail
+Calm Nature
+- Protect
+- Psychic
+- Trick Room
+- Helping Hand
+
+Primarina @ Choice Specs
+Ability: Liquid Voice
+Modest Nature
+- Hyper Voice
+- Moonblast
+- Dazzling Gleam
+- Energy Ball
+
+Rhyperior @ Life Orb
+Ability: Solid Rock
+Brave Nature
+- Protect
+- Rock Slide
+- High Horsepower
+- Rock Wrecker`
+ },
+ {
+  id: "rookidee-28-saegusa",
+  nombre: "RookideeVGC #6: Mega Salamence de saegusa",
+  nombre_en: "RookideeVGC #6: saegusa Mega Salamence team",
+  codigo: "",
+  autor: "saegusa",
+  fuente: "Puesto 6 en RookideeVGC Qualifier | Prize Shiny Metagross (73 jugadores, 28 dic 2026)",
+  enlace: "https://crob.at/9H_kGy",
+  pais: "",
+  fecha: "2026-12-28",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Mega Salamence especial con Viento Afín, Basculegion con Banda Aguante y Gholdengo con Gafas Elección y Truco para fastidiar. Faltan ID del juego y puntos, que la hoja no enseña.",
+  frase_en: "Special Mega Salamence with Tailwind, Focus Sash Basculegion and Choice Specs Gholdengo with Trick to annoy. Missing in-game ID and stat points, which the sheet does not show.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "RookideeVGC Qualifier | Prize Shiny Metagross (73 jugadores, 28 dic 2026)",
+  puesto: 6,
+  resultado: "Puesto 6",
+  equipo: `Basculegion @ Focus Sash
+Ability: Adaptability
+Jolly Nature
+- Wave Crash
+- Last Respects
+- Aqua Jet
+- Protect
+
+Sneasler @ White Herb
+Ability: Unburden
+Jolly Nature
+- Close Combat
+- Gunk Shot
+- Fake Out
+- Protect
+
+Salamence @ Salamencite
+Ability: Intimidate
+Timid Nature
+- Hyper Voice
+- Draco Meteor
+- Protect
+- Tailwind
+
+Kingambit @ Life Orb
+Ability: Defiant
+Adamant Nature
+- Kowtow Cleave
+- Iron Head
+- Sucker Punch
+- Protect
+
+Primarina @ Leftovers
+Ability: Liquid Voice
+Modest Nature
+- Moonblast
+- Hyper Voice
+- Calm Mind
+- Protect
+
+Gholdengo @ Choice Specs
+Ability: Good as Gold
+Modest Nature
+- Make It Rain
+- Shadow Ball
+- Power Gem
+- Trick`
+ },
+ {
+  id: "rookidee-28-titouzerr",
+  nombre: "RookideeVGC #7: doble Canto Mortal de Titouzerr",
+  nombre_en: "RookideeVGC #7: Titouzerr double Perish Song team",
+  codigo: "",
+  autor: "Titouzerr",
+  fuente: "Puesto 7 en RookideeVGC Qualifier | Prize Shiny Metagross (73 jugadores, 28 dic 2026)",
+  enlace: "https://crob.at/NF6Lho",
+  pais: "Francia",
+  fecha: "2026-12-28",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: [],
+  dificultad: 0,
+  frase: "Equipo raro de Francia: Mega Gengar y Primarina llevan Canto Mortal los dos, para ganar aguantando los turnos que quedan. Faltan ID del juego y puntos, que la hoja no enseña.",
+  frase_en: "Quirky French team: Mega Gengar and Primarina both run Perish Song, to win by surviving the remaining turns. Missing in-game ID and stat points, which the sheet does not show.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "RookideeVGC Qualifier | Prize Shiny Metagross (73 jugadores, 28 dic 2026)",
+  puesto: 7,
+  resultado: "Puesto 7",
+  equipo: `Gengar @ Gengarite
+Ability: Cursed Body
+Modest Nature
+- Perish Song
+- Shadow Ball
+- Sludge Bomb
+- Protect
+
+Primarina @ Sitrus Berry
+Ability: Liquid Voice
+Quiet Nature
+- Hyper Voice
+- Moonblast
+- Perish Song
+- Protect
+
+Incineroar @ Chople Berry
+Ability: Intimidate
+Sassy Nature
+- Protect
+- Flare Blitz
+- Parting Shot
+- Fake Out
+
+Rillaboom @ Coba Berry
+Ability: Grassy Surge
+Brave Nature
+- Grassy Glide
+- U-turn
+- Protect
+- Fake Out
+
+Sneasler @ Grassy Seed
+Ability: Unburden
+Adamant Nature
+- Protect
+- Close Combat
+- Acrobatics
+- Rock Slide
+
+Kingambit @ Life Orb
+Ability: Defiant
+Adamant Nature
+- Sucker Punch
+- Kowtow Cleave
+- Protect
+- Swords Dance`
+ },
+ {
+  id: "rookidee-28-james-finneran",
+  nombre: "RookideeVGC #8: Mega Salamence y Mega Raichu Y de James Finneran",
+  nombre_en: "RookideeVGC #8: James Finneran Mega Salamence and Mega Raichu Y team",
+  codigo: "",
+  autor: "James Finneran",
+  fuente: "Puesto 8 en RookideeVGC Qualifier | Prize Shiny Metagross (73 jugadores, 28 dic 2026)",
+  enlace: "https://crob.at/vAjzXh",
+  pais: "Australia",
+  fecha: "2026-12-28",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Dos megas para elegir según el rival, Mega Salamence o Mega Raichu Y, con Volcarona subiéndose con Danza Aleteo. Faltan ID del juego y puntos, que la hoja no enseña.",
+  frase_en: "Two Megas to choose from depending on the opponent, Mega Salamence or Mega Raichu Y, with Volcarona boosting with Quiver Dance. Missing in-game ID and stat points, which the sheet does not show.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "RookideeVGC Qualifier | Prize Shiny Metagross (73 jugadores, 28 dic 2026)",
+  puesto: 8,
+  resultado: "Puesto 8",
+  equipo: `Primarina @ Leftovers
+Ability: Liquid Voice
+Modest Nature
+- Hyper Voice
+- Moonblast
+- Calm Mind
+- Protect
+
+Sneasler @ White Herb
+Ability: Unburden
+Adamant Nature
+- Fake Out
+- Close Combat
+- Dire Claw
+- Protect
+
+Salamence @ Salamencite
+Ability: Intimidate
+Modest Nature
+- Protect
+- Tailwind
+- Hyper Voice
+- Draco Meteor
+
+Volcarona @ Grassy Seed
+Ability: Flame Body
+Modest Nature
+- Protect
+- Giga Drain
+- Heat Wave
+- Quiver Dance
+
+Rillaboom @ Assault Vest
+Ability: Overgrow
+Adamant Nature
+- Fake Out
+- High Horsepower
+- Wood Hammer
+- U-turn
+
+Raichu @ Raichunite Y
+Ability: Lightning Rod
+Timid Nature
+- Fake Out
+- Protect
+- Focus Blast
+- Zap Cannon`
+ },
+ {
+  id: "collective23-shiun",
+  nombre: "Champions Collective #23 #3: Mega Gengar e Hippowdon de Shiun",
+  nombre_en: "Champions Collective #23 #3: Shiun Mega Gengar and Hippowdon team",
+  codigo: "",
+  autor: "Shiun",
+  fuente: "Puesto 3 en Champions Collective #23 (70 jugadores, 28 dic 2026)",
+  enlace: "https://play.limitlesstcg.com/tournament/6b180e8910f9412be58b89a1/player/shiun/teamlist",
+  pais: "Baréin",
+  fecha: "2026-12-28",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Tercero con Mega Gengar e Hippowdon poniendo arena para desgastar, junto a Rillaboom, Incineroar, Sneasler y Kingambit. Faltan ID del juego, puntos, objetos, habilidades, movimientos y naturaleza: la fuente solo enseña los seis.",
+  frase_en: "Third with Mega Gengar and Hippowdon setting sand to wear foes down, alongside Rillaboom, Incineroar, Sneasler and Kingambit. Missing in-game ID, stat points, items, abilities, moves and natures: the source only shows the six.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Champions Collective #23 (70 jugadores, 28 dic 2026)",
+  puesto: 3,
+  resultado: "Puesto 3",
+  equipo: `Gengar
+
+Incineroar
+
+Rillaboom
+
+Hippowdon
+
+Sneasler
+
+Kingambit`
+ },
+ {
+  id: "collective23-atey",
+  nombre: "Champions Collective #23 #4: Mega Gengar y Snorlax de Atey",
+  nombre_en: "Champions Collective #23 #4: Atey Mega Gengar and Snorlax team",
+  codigo: "",
+  autor: "Atey",
+  fuente: "Puesto 4 en Champions Collective #23 (70 jugadores, 28 dic 2026)",
+  enlace: "https://play.limitlesstcg.com/tournament/6b180e8910f9412be58b89a1/player/atey/teamlist",
+  pais: "Italia",
+  fecha: "2026-12-28",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: [],
+  dificultad: 0,
+  frase: "Cuarto de Italia con Mega Gengar y Snorlax de muro, frenando con Sorpresa de Rillaboom, Incineroar y Sneasler. Faltan ID del juego, puntos, objetos, habilidades, movimientos y naturaleza: la fuente solo enseña los seis.",
+  frase_en: "Fourth from Italy with Mega Gengar and Snorlax as a wall, stopping foes with Fake Out from Rillaboom, Incineroar and Sneasler. Missing in-game ID, stat points, items, abilities, moves and natures: the source only shows the six.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Champions Collective #23 (70 jugadores, 28 dic 2026)",
+  puesto: 4,
+  resultado: "Puesto 4",
+  equipo: `Gengar
+
+Snorlax
+
+Rillaboom
+
+Incineroar
+
+Sneasler
+
+Kingambit`
+ },
+ {
+  id: "collective23-readynn",
+  nombre: "Champions Collective #23 #5: lluvia y Torterra de ReaDynn",
+  nombre_en: "Champions Collective #23 #5: ReaDynn rain and Torterra team",
+  codigo: "",
+  autor: "ReaDynn",
+  fuente: "Puesto 5 en Champions Collective #23 (70 jugadores, 28 dic 2026)",
+  enlace: "https://play.limitlesstcg.com/tournament/6b180e8910f9412be58b89a1/player/readynn/teamlist",
+  pais: "Francia",
+  fecha: "2026-12-28",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: [],
+  dificultad: 0,
+  frase: "Lluvia de Pelipper para Archaludon y Basculegion, con Torterra y Maushold de sorpresa y Mega Floette de fondo. Faltan ID del juego, puntos, objetos, habilidades, movimientos y naturaleza: la fuente solo enseña los seis.",
+  frase_en: "Pelipper rain for Archaludon and Basculegion, with Torterra and Maushold as surprises and Mega Floette in the back. Missing in-game ID, stat points, items, abilities, moves and natures: the source only shows the six.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Champions Collective #23 (70 jugadores, 28 dic 2026)",
+  puesto: 5,
+  resultado: "Puesto 5",
+  equipo: `Archaludon
+
+Pelipper
+
+Basculegion
+
+Torterra
+
+Floette-Eternal
+
+Maushold`
+ },
+ {
+  id: "collective23-finnick",
+  nombre: "Champions Collective #23 #9: Dondozo y Tatsugiri de Finnick",
+  nombre_en: "Champions Collective #23 #9: Finnick Dondozo and Tatsugiri team",
+  codigo: "",
+  autor: "Finnick",
+  fuente: "Puesto 9 en Champions Collective #23 (70 jugadores, 28 dic 2026)",
+  enlace: "https://play.limitlesstcg.com/tournament/6b180e8910f9412be58b89a1/player/finnick/teamlist",
+  pais: "Italia",
+  fecha: "2026-12-28",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Dondozo con Tatsugiri al lado para subirse todo, y sol de Mega Charizard Y con Venusaur de segundo plan. Faltan ID del juego, puntos, objetos, habilidades, movimientos y naturaleza: la fuente solo enseña los seis.",
+  frase_en: "Dondozo with Tatsugiri next to it to boost everything, and Mega Charizard Y sun with Venusaur as a second plan. Missing in-game ID, stat points, items, abilities, moves and natures: the source only shows the six.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Champions Collective #23 (70 jugadores, 28 dic 2026)",
+  puesto: 9,
+  resultado: "Puesto 9",
+  equipo: `Tatsugiri-Droopy
+
+Dondozo
+
+Rillaboom
+
+Garchomp
+
+Venusaur
+
+Charizard`
+ },
+ {
+  id: "eoy28-titanopigro3",
+  nombre: "End of Year #1: Mega Charizard Y y Aerodactyl de TitanoPigro3",
+  nombre_en: "End of Year #1: TitanoPigro3 Mega Charizard Y and Aerodactyl team",
+  codigo: "",
+  autor: "TitanoPigro3",
+  fuente: "Puesto 1 en End of Year Celebration Tour (25 jugadores, 28 dic 2026)",
+  enlace: "https://play.limitlesstcg.com/tournament/6b2b2b29ef9304f9b97ac053/player/titanopigro3/teamlist",
+  pais: "Italia",
+  fecha: "2026-12-28",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: [],
+  dificultad: 0,
+  frase: "Ganó el torneo de fin de año con Aerodactyl poniendo Viento Afín, sol de Mega Charizard Y y Venusaur, y Mega Raichu Y de segunda mega. Faltan ID, puntos y algún dato de Lycanroc.",
+  frase_en: "Won the end-of-year event with Aerodactyl Tailwind, Mega Charizard Y sun with Venusaur, and Mega Raichu Y as a second Mega. Missing ID, stat points and some Lycanroc details.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "End of Year Celebration Tour (25 jugadores, 28 dic 2026)",
+  puesto: 1,
+  resultado: "Puesto 1",
+  equipo: `Aerodactyl @ Lum Berry
+Ability: Unnerve
+Jolly Nature
+- Tailwind
+- Rock Slide
+- Dual Wingbeat
+- Protect
+
+Lycanroc-Dusk @ Focus Sash
+- Rock Slide
+- Accelerock
+- Close Combat
+
+Charizard @ Charizardite Y
+- Weather Ball
+- Heat Wave
+- Protect
+- Ancient Power
+
+Venusaur @ Wide Lens
+Ability: Chlorophyll
+- Leaf Storm
+- Sleep Powder
+- Protect
+- Sludge Bomb
+
+Raichu @ Raichunite Y
+Ability: Lightning Rod
+Timid Nature
+- Fake Out
+- Protect
+- Focus Blast
+- Zap Cannon
+
+Metagross @ Life Orb
+Ability: Clear Body
+Adamant Nature
+- Stomping Tantrum
+- Protect
+- Iron Head
+- Bullet Punch`
+ },
+ {
+  id: "eoy28-svenny",
+  nombre: "End of Year #2: equipo de Svenny",
+  nombre_en: "End of Year #2: Svenny team",
+  codigo: "",
+  autor: "Svenny",
+  fuente: "Puesto 2 en End of Year Celebration Tour (25 jugadores, 28 dic 2026)",
+  enlace: "https://play.limitlesstcg.com/tournament/6b2b2b29ef9304f9b97ac053/player/svenny/teamlist",
+  pais: "Países Bajos",
+  fecha: "2026-12-28",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: [],
+  dificultad: 0,
+  frase: "Mega Raichu Y con Vivillon de sorpresa y Ceruledge pegando por el lado físico. Faltan ID del juego, puntos, objetos, habilidades, movimientos y naturaleza: la fuente solo enseña los seis.",
+  frase_en: "Mega Raichu Y with Vivillon as a surprise and Ceruledge hitting on the physical side. Missing in-game ID, stat points, items, abilities, moves and natures: the source only shows the six.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "End of Year Celebration Tour (25 jugadores, 28 dic 2026)",
+  puesto: 2,
+  resultado: "Puesto 2",
+  equipo: `Raichu
+
+Venusaur
+
+Tatsugiri
+
+Ceruledge
+
+Sylveon
+
+Vivillon`
+ },
+ {
+  id: "eoy28-oupaarrie",
+  nombre: "End of Year #3: equipo de OupaArrie",
+  nombre_en: "End of Year #3: OupaArrie team",
+  codigo: "",
+  autor: "OupaArrie",
+  fuente: "Puesto 3 en End of Year Celebration Tour (25 jugadores, 28 dic 2026)",
+  enlace: "https://play.limitlesstcg.com/tournament/6b2b2b29ef9304f9b97ac053/player/oupaarrie/teamlist",
+  pais: "Sudáfrica",
+  fecha: "2026-12-28",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: [],
+  dificultad: 0,
+  frase: "Aerodactyl con Viento Afín y dos eléctricos rápidos, Mega Raichu Y y Jolteon, junto a Mega Blastoise. Faltan ID del juego, puntos, objetos, habilidades, movimientos y naturaleza: la fuente solo enseña los seis.",
+  frase_en: "Aerodactyl Tailwind with two fast Electric types, Mega Raichu Y and Jolteon, alongside Mega Blastoise. Missing in-game ID, stat points, items, abilities, moves and natures: the source only shows the six.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "End of Year Celebration Tour (25 jugadores, 28 dic 2026)",
+  puesto: 3,
+  resultado: "Puesto 3",
+  equipo: `Raichu
+
+Jolteon
+
+Aerodactyl
+
+Metagross
+
+Armarouge
+
+Blastoise`
+ },
+ {
+  id: "eoy28-ceres",
+  nombre: "End of Year #4: equipo de Ceres",
+  nombre_en: "End of Year #4: Ceres team",
+  codigo: "",
+  autor: "Ceres",
+  fuente: "Puesto 4 en End of Year Celebration Tour (25 jugadores, 28 dic 2026)",
+  enlace: "https://play.limitlesstcg.com/tournament/6b2b2b29ef9304f9b97ac053/player/ceres/teamlist",
+  pais: "Filipinas",
+  fecha: "2026-12-28",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: [],
+  dificultad: 0,
+  frase: "Mega Metagross con Aerodactyl poniendo Viento Afín y Vaporeon aguantando por el lado especial. Faltan ID del juego, puntos, objetos, habilidades, movimientos y naturaleza: la fuente solo enseña los seis.",
+  frase_en: "Mega Metagross with Aerodactyl Tailwind and Vaporeon taking special hits. Missing in-game ID, stat points, items, abilities, moves and natures: the source only shows the six.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "End of Year Celebration Tour (25 jugadores, 28 dic 2026)",
+  puesto: 4,
+  resultado: "Puesto 4",
+  equipo: `Metagross
+
+Aerodactyl
+
+Vaporeon
+
+Armarouge
+
+Tsareena
+
+Sylveon`
+ },
+ {
+  id: "eoy28-alllegro",
+  nombre: "End of Year #5: equipo de Alllegro",
+  nombre_en: "End of Year #5: Alllegro team",
+  codigo: "",
+  autor: "Alllegro",
+  fuente: "Puesto 5 en End of Year Celebration Tour (25 jugadores, 28 dic 2026)",
+  enlace: "https://play.limitlesstcg.com/tournament/6b2b2b29ef9304f9b97ac053/player/alllegro/teamlist",
+  pais: "Reino Unido",
+  fecha: "2026-12-28",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: [],
+  dificultad: 0,
+  frase: "Nieve de Ninetales de Alola con Aerodactyl poniendo Viento Afín y Tsareena frenando la prioridad. Faltan ID del juego, puntos, objetos, habilidades, movimientos y naturaleza: la fuente solo enseña los seis.",
+  frase_en: "Alolan Ninetales snow with Aerodactyl Tailwind and Tsareena stopping priority. Missing in-game ID, stat points, items, abilities, moves and natures: the source only shows the six.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "End of Year Celebration Tour (25 jugadores, 28 dic 2026)",
+  puesto: 5,
+  resultado: "Puesto 5",
+  equipo: `Tsareena
+
+Aerodactyl
+
+Raichu
+
+Ninetales-Alola
+
+Ceruledge
+
+Jolteon`
+ },
+ {
+  id: "eoy28-halfazedd",
+  nombre: "End of Year #6: equipo de halfazedd",
+  nombre_en: "End of Year #6: halfazedd team",
+  codigo: "",
+  autor: "halfazedd",
+  fuente: "Puesto 6 en End of Year Celebration Tour (25 jugadores, 28 dic 2026)",
+  enlace: "https://play.limitlesstcg.com/tournament/6b2b2b29ef9304f9b97ac053/player/halfazedd/teamlist",
+  pais: "Australia",
+  fecha: "2026-12-28",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: [],
+  dificultad: 0,
+  frase: "Equipo raro con Malamar y Zoroark de Hisui engañando, y Aerodactyl poniendo Viento Afín. Faltan ID del juego, puntos, objetos, habilidades, movimientos y naturaleza: la fuente solo enseña los seis.",
+  frase_en: "Quirky team with Malamar and Hisuian Zoroark tricking foes, and Aerodactyl setting Tailwind. Missing in-game ID, stat points, items, abilities, moves and natures: the source only shows the six.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "End of Year Celebration Tour (25 jugadores, 28 dic 2026)",
+  puesto: 6,
+  resultado: "Puesto 6",
+  equipo: `Aerodactyl
+
+Raichu
+
+Malamar
+
+Sylveon
+
+Zoroark-Hisui
+
+Tsareena`
+ },
+ {
+  id: "eoy28-krystalkiwii",
+  nombre: "End of Year #7: equipo de KrystalKiwii",
+  nombre_en: "End of Year #7: KrystalKiwii team",
+  codigo: "",
+  autor: "KrystalKiwii",
+  fuente: "Puesto 7 en End of Year Celebration Tour (25 jugadores, 28 dic 2026)",
+  enlace: "https://play.limitlesstcg.com/tournament/6b2b2b29ef9304f9b97ac053/player/krystalkiwii/teamlist",
+  pais: "",
+  fecha: "2026-12-28",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: [],
+  dificultad: 0,
+  frase: "Sol de Mega Charizard Y con Maushold y Zoroark de Hisui de sorpresa. Faltan ID del juego, puntos, objetos, habilidades, movimientos y naturaleza: la fuente solo enseña los seis.",
+  frase_en: "Mega Charizard Y sun with Maushold and Hisuian Zoroark as surprises. Missing in-game ID, stat points, items, abilities, moves and natures: the source only shows the six.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "End of Year Celebration Tour (25 jugadores, 28 dic 2026)",
+  puesto: 7,
+  resultado: "Puesto 7",
+  equipo: `Charizard
+
+Maushold
+
+Raichu
+
+Sylveon
+
+Zoroark-Hisui
+
+Tsareena`
+ },
+ {
+  id: "eoy28-ksondae",
+  nombre: "End of Year #8: equipo de Ksondae",
+  nombre_en: "End of Year #8: Ksondae team",
+  codigo: "",
+  autor: "Ksondae",
+  fuente: "Puesto 8 en End of Year Celebration Tour (25 jugadores, 28 dic 2026)",
+  enlace: "https://play.limitlesstcg.com/tournament/6b2b2b29ef9304f9b97ac053/player/ksondae/teamlist",
+  pais: "Portugal",
+  fecha: "2026-12-28",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: [],
+  dificultad: 0,
+  frase: "Sol de Mega Charizard Y con Venusaur rápido y Greninja pegando por el lado especial. Faltan ID del juego, puntos, objetos, habilidades, movimientos y naturaleza: la fuente solo enseña los seis.",
+  frase_en: "Mega Charizard Y sun with fast Venusaur and Greninja hitting on the special side. Missing in-game ID, stat points, items, abilities, moves and natures: the source only shows the six.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "End of Year Celebration Tour (25 jugadores, 28 dic 2026)",
+  puesto: 8,
+  resultado: "Puesto 8",
+  equipo: `Charizard
+
+Venusaur
+
+Metagross
+
+Sylveon
+
+Greninja
+
+Raichu`
+ },
+ {
+  id: "sketch28-jessiea",
+  nombre: "Sketch Academy #4: sol y Regidrago de Jess_ie_a",
+  nombre_en: "Sketch Academy #4: Jess_ie_a sun and Regidrago team",
+  codigo: "",
+  autor: "Jess_ie_a",
+  fuente: "Puesto 4 en Sketch Academy Sunday Regulation M-D Tournament (82 jugadores, 28 dic 2026)",
+  enlace: "https://pokemonhelper.com/en/news/2026-12-28-sketch-academy-sunday-regulation-m-d-tournament-03ef48-results",
+  pais: "",
+  fecha: "2026-12-28",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Cuarto con sol de Mega Charizard Y y Venusaur, Whimsicott poniendo Viento Afín y Regidrago pegando muy fuerte. Faltan ID del juego, puntos, objetos, habilidades, movimientos y naturaleza: la fuente solo enseña los seis.",
+  frase_en: "Fourth with Mega Charizard Y sun and Venusaur, Whimsicott setting Tailwind and Regidrago hitting very hard. Missing in-game ID, stat points, items, abilities, moves and natures: the source only shows the six.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Sketch Academy Sunday Regulation M-D Tournament",
+  puesto: 4,
+  resultado: "Puesto 4",
+  equipo: `Charizard
+
+Incineroar
+
+Venusaur
+
+Basculegion
+
+Whimsicott
+
+Regidrago`
+ },
+ {
   id: "esm26-final-alex-soto",
   nombre: "ESM Madrid final #1: Mega Floette de Alex Soto",
   nombre_en: "ESM Madrid final #1: Alex Soto team with Mega Floette",

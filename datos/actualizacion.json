@@ -1,70 +1,27 @@
 {
-  "fecha": "2026-12-28",
+  "fecha": "2026-12-29",
   "publicaciones": [
     {
-      "hora": "20:12",
+      "hora": "10:00",
       "autor": "",
-      "resumen": "Equipos nuevos del Global Challenge para copiar y resultados recientes de torneos.",
+      "resumen": "Equipos nuevos de los torneos del 28 para copiar, Pokémon más usados al día y torneos presenciales en España.",
       "resumen_i18n": {
-        "es": "Equipos nuevos del Global Challenge para copiar y resultados recientes de torneos.",
-        "en": "New Global Challenge teams to copy and recent tournament results.",
-        "ja": "Global Challengeの新しいコピー用チームと最近の大会結果を追加しました。",
-        "fr": "Nouvelles équipes du Global Challenge à copier et résultats récents de tournois.",
-        "de": "Neue Teams der Global Challenge zum Kopieren und aktuelle Turnierergebnisse.",
-        "it": "Nuove squadre della Global Challenge da copiare e risultati recenti dei tornei.",
-        "pt": "Equipes novas do Global Challenge para copiar e resultados recentes de torneios.",
-        "ko": "Global Challenge의 복사할 새 팀과 최근 대회 결과를 추가했습니다.",
-        "zh": "新增 Global Challenge 可複製隊伍及近期賽事結果。"
+        "es": "Equipos nuevos de los torneos del 28 para copiar, Pokémon más usados al día y torneos presenciales en España.",
+        "en": "New teams from the 28 December tournaments to copy, most-used Pokémon updated and in-person events in Spain.",
+        "ja": "12月28日の大会の新しいコピー用チームを追加し、使用率とスペインの対面大会を更新しました。",
+        "fr": "Nouvelles équipes des tournois du 28 décembre à copier, Pokémon les plus utilisés à jour et tournois en présentiel en Espagne.",
+        "de": "Neue Teams der Turniere vom 28. Dezember zum Kopieren, meistgenutzte Pokémon aktualisiert und Präsenzturniere in Spanien.",
+        "it": "Nuove squadre dei tornei del 28 dicembre da copiare, Pokémon più usati aggiornati e tornei in presenza in Spagna.",
+        "pt": "Equipes novas dos torneios de 28 de dezembro para copiar, Pokémon mais usados atualizados e torneios presenciais na Espanha.",
+        "ko": "12월 28일 대회의 복사할 새 팀을 추가하고, 가장 많이 쓰인 포켓몬과 스페인 오프라인 대회를 업데이트했습니다.",
+        "zh": "新增 12 月 28 日賽事可複製的隊伍，更新最常用寶可夢及西班牙實體賽事。"
       },
       "cambios": {
-        "equipos": 5,
-        "resultados": 1
-      }
-    },
-    {
-      "hora": "19:08",
-      "autor": "",
-      "resumen": "Nuevas convocatorias M-D de Sketch Academy y Cusca; añadidas las fichas del podio de Sketch Academy y vídeos recientes de dobles.",
-      "resumen_i18n": {
-        "es": "Nuevas convocatorias M-D de Sketch Academy y Cusca; añadidas las fichas del podio de Sketch Academy y vídeos recientes de dobles.",
-        "en": "New M-D events from Sketch Academy and Cusca; added the Sketch Academy podium team sheets and recent doubles videos.",
-        "ja": "Sketch AcademyとCuscaのM-D大会情報を追加し、Sketch Academyの上位3名のチームシートと最新のダブルバトル動画も掲載しました。",
-        "fr": "Nouveaux tournois M-D de Sketch Academy et Cusca ; ajout des fiches des trois premiers de Sketch Academy et de vidéos récentes en combat Duo.",
-        "de": "Neue M-D-Turniere von Sketch Academy und Cusca; dazu Teamlisten der drei Erstplatzierten von Sketch Academy und aktuelle Doppelkampf-Videos.",
-        "it": "Nuovi tornei M-D di Sketch Academy e Cusca; aggiunte le schede dei primi tre di Sketch Academy e video recenti di lotte in doppio.",
-        "pt": "Novos torneios M-D da Sketch Academy e da Cusca; adicionadas as fichas do pódio da Sketch Academy e vídeos recentes de batalhas em dupla.",
-        "ko": "Sketch Academy와 Cusca의 M-D 대회 일정, Sketch Academy 상위 3명의 팀 시트와 최근 더블배틀 영상을 추가했습니다.",
-        "zh": "新增 Sketch Academy 與 Cusca 的 M-D 賽事公告、Sketch Academy 前三名隊伍表及近期雙打影片。"
-      },
-      "cambios": {
-        "torneos": 14,
-        "agenda": 1,
-        "resultados": 1,
-        "equipos": 3,
-        "hojas": 6,
-        "videos": 15,
-        "canales": 3,
-        "noticias": 1
-      }
-    },
-    {
-      "hora": "10:43",
-      "autor": "",
-      "resumen": "Actualizados los Pokémon más usados, equipos nuevos para copiar y resultados recientes de torneos.",
-      "resumen_i18n": {
-        "es": "Actualizados los Pokémon más usados, equipos nuevos para copiar y resultados recientes de torneos.",
-        "en": "Most-used Pokémon updated, new teams to copy and recent tournament results.",
-        "ja": "使用率を更新し、コピーできる新しいチームと最近の大会結果を追加しました。",
-        "fr": "Pokémon les plus utilisés mis à jour, nouvelles équipes à copier et résultats récents de tournois.",
-        "de": "Meistgenutzte Pokémon aktualisiert, neue Teams zum Kopieren und aktuelle Turnierergebnisse.",
-        "it": "Pokémon più usati aggiornati, nuove squadre da copiare e risultati recenti dei tornei.",
-        "pt": "Pokémon mais usados atualizados, equipes novas para copiar e resultados recentes de torneios.",
-        "ko": "가장 많이 쓰인 포켓몬을 업데이트하고, 복사할 새 팀과 최근 대회 결과를 추가했습니다.",
-        "zh": "已更新最常用的寶可夢，新增可複製的隊伍及近期賽事結果。"
-      },
-      "cambios": {
-        "equipos": 19,
-        "noticias": 1,
+        "equipos": 20,
+        "torneos": 7,
+        "videos": 6,
+        "canales": 5,
+        "noticias": 2,
         "uso": 1
       }
     }
