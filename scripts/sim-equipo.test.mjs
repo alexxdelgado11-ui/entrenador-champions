@@ -63,3 +63,30 @@ test('los textos del simulador están en los nueve idiomas',()=>{
   assert.ok(t.titulo&&t.simular&&t.aviso&&t.enlace)
  }
 })
+
+test('las tres propuestas se miden contra los mismos rivales y al pedir más no cambia solo el set',async()=>{
+ const base={...datos,comparar:true,fijos:[{s:'a'},{s:'b'},{s:'c'}],
+  opciones:[...opciones,...opciones.map(x=>({...x,x:{...x.x,n:'Adamant'}}))]}
+ const primeras=await simular(base)
+ const siguientes=await simular({...base,anteriores:primeras.map(r=>r.clave)})
+ assert.equal(primeras.length,3)
+ assert.equal(siguientes.length,3)
+ const todas=[...primeras,...siguientes]
+ assert.equal(new Set(todas.map(r=>r.equipo.map(x=>x.s).sort().join('|'))).size,6)
+ for(const r of todas){
+  assert.deepEqual(r.equipo.slice(0,3).map(x=>x.s),['a','b','c'])
+  assert.deepEqual(r.cruces.map(c=>c.id),primeras[0].cruces.map(c=>c.id))
+  assert.equal(r.victorias,r.cruces.reduce((n,c)=>n+c.gana,0))
+ }
+ await assert.rejects(simular({...base,opciones:opciones.slice(0,6)}),/faltan/)
+})
+test('equilibrado requiere daño físico, especial y apoyo',()=>{
+ const grupo=opciones.map((x,i)=>({...x,fisico:i===1,especial:i===2,a:i===3?'intimidate':''}))
+ const base={...datos,comparar:true,modo:'balance',opciones:grupo}
+ const equipos=propuestas(base,()=>.15,1)
+ assert.ok(equipos.length)
+ for(const e of equipos){
+  assert.ok(e.some(x=>x.fisico)&&e.some(x=>x.especial)&&e.some(x=>x.a==='intimidate'))
+ }
+ assert.deepEqual(propuestas({...base,opciones:grupo.slice(2)},()=>.2,1),[])
+})

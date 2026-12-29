@@ -5,24 +5,26 @@ const clima = {drizzle:'rain',drought:'sun',snowwarning:'snow',sandstream:'sand'
 const rapidez = {swiftswim:'rain',chlorophyll:'sun',slushrush:'snow',sandrush:'sand'}
 const protecciones = ['protect','detect','spikyshield','kingsshield','banefulbunker']
 const especie = x => x.s.split('-')[0]
-const plan = (x,k) => !k || x.m.includes(k) || clima[x.a]===k ||
+const claveSeis = equipo => equipo.map(especie).sort().join('|')
+const plan = (x,k) => !k || k==='balance' || x.m.includes(k) || clima[x.a]===k ||
  clima[x.mega?.a]===k || x.m.some(m=>clima[m]===k)
 function generador(n){
  return ()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296}
 }
 
-export function propuestas({fijos,opciones,excluir,megas,modo},azar,limite){
+export function propuestas({fijos,opciones,excluir,megas,modo,comparar,anteriores=[]},azar,limite){
  const vetados=new Set(excluir.map(s=>especie({s})))
  const disponibles=opciones.filter(x=>!vetados.has(especie(x)))
  const porFijo=fijos.map(f=>f.x?[f]:disponibles.filter(x=>x.s===f.s))
  const admitidos=disponibles.filter(x=>!fijos.some(f=>especie(f)===especie(x)))
  if(fijos.some(f=>vetados.has(especie(f)))||porFijo.some(l=>!l.length))return []
- const vistos=new Set(),equipos=[]
+ const vistos=new Set(anteriores),equipos=[]
  for(let intento=0;intento<limite*5&&equipos.length<limite;intento++){
   const elegidos=[],objetos=new Set(),usados=new Set()
   let presupuesto=100
   function busca(i,n,ok){
-   if(i===6)return ok&&(megas<0?n<=2:n===megas)
+   if(i===6)return ok&&(megas<0?n<=2:n===megas)&&
+    (modo!=='balance'||equilibrado(elegidos))
    if(--presupuesto<0)return false
    const faltan=megas-n,libre=i>=porFijo.length
    const lista=libre?admitidos:porFijo[i]
@@ -40,12 +42,43 @@ export function propuestas({fijos,opciones,excluir,megas,modo},azar,limite){
    return false
   }
   if(busca(0,0,!modo)){
-   const clave=elegidos.map(x=>JSON.stringify(x.x)).sort().join('|')
+   const clave=comparar?claveSeis(elegidos):elegidos.map(x=>JSON.stringify(x.x)).sort().join('|')
    if(!vistos.has(clave)){vistos.add(clave);equipos.push(elegidos)}
   }
   if(fijos.length===6&&fijos.every(f=>f.x))break
  }
  return equipos
+}
+
+// En equilibrio exigimos daño de ambos tipos y al menos una herramienta de apoyo.
+const apoyo=['tailwind','trickroom','fakeout','followme','ragepowder','helpinghand','icywind','reflect','lightscreen','willowisp','thunderwave','snarl','partingshot','auroraveil']
+function equilibrado(e){
+ return e.some(x=>x.fisico)&&e.some(x=>x.especial)&&
+  e.some(x=>x.a==='intimidate'||x.m.some(m=>apoyo.includes(m)))
+}
+
+function afinidad(e,modo){
+ if(modo==='trickroom')return e.filter(x=>(x.mega||x).v[5]<=85).length
+ if(modo==='tailwind')return e.filter(x=>x.m.includes('tailwind')||(x.mega||x).v[5]>=90).length
+ if(modo==='balance')return new Set(e.flatMap(x=>x.t)).size/2
+ if(!modo)return 0
+ const tipo={rain:'Water',sun:'Fire',sand:'Rock',snow:'Ice'}[modo]
+ return e.reduce((n,x)=>n+(rapidez[(x.mega||x).a]===modo?3:x.t.includes(tipo)?1:0),0)
+}
+
+function finalistas(lista,modo){
+ const salida=[]
+ while(salida.length<3){
+  let mejor,valor=-Infinity
+  for(const {grupo,puntos} of lista){
+   if(salida.includes(grupo))continue
+   const comunes=Math.max(0,...salida.map(e=>grupo.filter(x=>e.some(y=>especie(x)===especie(y))).length))
+   const nota=puntos+.065*afinidad(grupo,modo)-.12*comunes-(comunes>4?2:0)
+   if(nota>valor){valor=nota;mejor=grupo}
+  }
+  salida.push(mejor)
+ }
+ return salida
 }
 
 function simulador({tabla,movs,inmunes}){
@@ -170,14 +203,16 @@ export async function simular(datos,avisa=()=>{},ceder=async()=>{}){
  if(!rivales.length)throw Error('sinDatos')
  const azar=generador(semilla),{cuatro,juega}=simulador(datos)
  const lista=propuestas(datos,azar,ligera?8:28)
+ if(datos.comparar&&lista.length<3)throw Error('faltan')
  if(!lista.length)throw Error('imposible')
  const sorteo=generador(semilla^0x2901)
  const orden=rivales.map((r,j)=>({j,v:sorteo()})).sort((a,b)=>a.v-b.v).map(o=>o.j)
  const n=Math.min(orden.length,ligera?8:24),pruebas=ligera?2:4
  const corte=orden.length>=28?24:0
- let mejor=-Infinity,equipo,total=0
+ const evaluados=[]
+ let total=0
  const inicio=performance.now()
- if(lista.length===1)equipo=lista[0]
+ if(lista.length===1)evaluados.push({grupo:lista[0],puntos:0})
  else for(const [i,grupo] of lista.entries()){
   let puntos=0
   for(let j=0;j<n;j++){
@@ -187,37 +222,48 @@ export async function simular(datos,avisa=()=>{},ceder=async()=>{}){
     total++
    }
   }
-  if(puntos>mejor){mejor=puntos;equipo=grupo}
+  evaluados.push({grupo,puntos:puntos/(n*pruebas)})
   avisa(Math.round(72*(i+1)/lista.length),ligera)
   await ceder()
-  if(!ligera&&performance.now()-inicio>2300){ligera=true;break}
+  if(!ligera&&performance.now()-inicio>2300&&(!datos.comparar||i>=2)){ligera=true;break}
  }
- // No se publica la tasa del mejor intento. Se vuelve a medir desde cero.
- const prueba=generador(semilla^0x732f),indices=orden.slice(corte,corte+(ligera?12:48))
- const rondas=ligera?8:16,cuenta=new Map(),cruces=[]
- let victorias=0,empates=0
- for(const [i,indice] of indices.entries()){
-  const {m,id}=rivales[indice],golpes=new Map(),parejas=new Map()
-  let gana=0,tablas=0
-  for(let p=0;p<rondas;p++){
-   const a=cuatro(equipo,m,prueba),b=cuatro(m,equipo,prueba),ko=[]
-   const r=juega(equipo,m,a,b,prueba,ko)
-   if(r>0)gana++
-   if(!r)tablas++
-   if(r<0)for(const g of ko){const k=g.join('|');golpes.set(k,(golpes.get(k)||0)+1)}
-   const clave=[...a.slice(0,2).sort(),...a.slice(2).sort()].join('')
-   for(const mapa of [cuenta,parejas])mapa.set(clave,(mapa.get(clave)||0)+(r>0?3:1))
+ const equipos=datos.comparar?finalistas(evaluados,datos.modo):
+  [evaluados.sort((a,b)=>b.puntos-a.puntos)[0].grupo]
+ const resultados=[]
+ for(const [j,equipo] of equipos.entries()){
+  const progreso=n=>avisa(72+Math.round(28*(j+n)/equipos.length),ligera)
+  resultados.push(await medir(equipo,progreso))
+ }
+ return datos.comparar?resultados:resultados[0]
+
+ async function medir(equipo,progreso){
+  // No se publica la tasa del mejor intento. Se vuelve a medir desde cero.
+  const prueba=generador(semilla^0x732f),indices=orden.slice(corte,corte+(ligera?12:48))
+  const rondas=ligera?8:16,cuenta=new Map(),cruces=[]
+  let victorias=0,empates=0
+  for(const [i,indice] of indices.entries()){
+   const {m,id}=rivales[indice],golpes=new Map(),parejas=new Map()
+   let gana=0,tablas=0
+   for(let p=0;p<rondas;p++){
+    const a=cuatro(equipo,m,prueba),b=cuatro(m,equipo,prueba),ko=[]
+    const r=juega(equipo,m,a,b,prueba,ko)
+    if(r>0)gana++
+    if(!r)tablas++
+    if(r<0)for(const g of ko){const k=g.join('|');golpes.set(k,(golpes.get(k)||0)+1)}
+    const clave=[...a.slice(0,2).sort(),...a.slice(2).sort()].join('')
+    for(const mapa of [cuenta,parejas])mapa.set(clave,(mapa.get(clave)||0)+(r>0?3:1))
+   }
+   const primero=mapa=>[...mapa].sort((a,b)=>b[1]-a[1])[0]?.[0]
+   const golpe=primero(golpes)
+   cruces.push({id,gana,tablas,ko:golpe?.split('|'),cuatro:primero(parejas)})
+   victorias+=gana;empates+=tablas
+   if(i%3===0){progreso((i+1)/indices.length);await ceder()}
   }
-  const primero=mapa=>[...mapa].sort((a,b)=>b[1]-a[1])[0]?.[0]
-  const golpe=primero(golpes)
-  cruces.push({id,gana,tablas,ko:golpe?.split('|'),cuatro:primero(parejas)})
-  victorias+=gana;empates+=tablas
-  if(i%3===0){avisa(72+Math.round(27*(i+1)/indices.length),ligera);await ceder()}
+  const duros=cruces.filter(x=>x.ko).sort((a,b)=>a.gana-b.gana||a.tablas-b.tablas).slice(0,3)
+  const partidas=rondas*indices.length
+  return {clave:claveSeis(equipo),cruces,equipo:equipo.map(x=>x.x),ligera,partidas,victorias,empates,total:total+partidas,rondas,duros,
+   seleccion:[...cuenta].sort((a,b)=>b[1]-a[1])[0][0],semilla}
  }
- const duros=cruces.filter(x=>x.ko).sort((a,b)=>a.gana-b.gana||a.tablas-b.tablas).slice(0,3)
- const partidas=rondas*indices.length
- return {equipo:equipo.map(x=>x.x),ligera,partidas,victorias,empates,total:total+partidas,rondas,duros,
-  seleccion:[...cuenta].sort((a,b)=>b[1]-a[1])[0][0],semilla}
 }
 
 if(typeof WorkerGlobalScope!=='undefined'&&self instanceof WorkerGlobalScope){
