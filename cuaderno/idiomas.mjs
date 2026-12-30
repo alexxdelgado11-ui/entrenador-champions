@@ -13,8 +13,9 @@ obs|Panel OBS|OBS panel|Panneau OBS|OBS-Panel|Pannello OBS|Painel OBS|OBSパネ�
 ec|Combates de la web|Site battles|Combats du site|Website-Kämpfe|Lotte del sito|Batalhas do site|サイト対戦|사이트 배틀|本站對戰
 manual|A mano|Manual|Manuel|Manuell|Manuale|Manual|手動|수동|手動
 video|Vídeo|Video|Vidéo|Video|Video|Vídeo|動画|영상|影片
-alias|Tu nombre en Showdown si hay dudas|Your Showdown name if unclear|Ton pseudo Showdown en cas de doute|Bei Unklarheit dein Showdown-Name|Nome Showdown in caso di dubbio|Seu nome no Showdown em caso de dúvida|判定できない場合はShowdown名|구분이 어려우면 Showdown 이름 입력|無法辨識時填入 Showdown 名稱
-links|Pega los enlaces de Showdown|Paste Showdown links|Colle les liens Showdown|Showdown-Links einfügen|Incolla i link Showdown|Cole os links do Showdown|Showdownのリンクを貼る|Showdown 링크 붙여넣기|貼上 Showdown 連結
+alias|Tu nombre en la repetición|Your replay name|Ton pseudo dans le replay|Dein Name im Replay|Nome nel replay|Seu nome no replay|リプレイでの名前|리플레이 이름|重播中的名字
+sd|Repeticiones|Replays|Replays|Replays|Replay|Replays|リプレイ|리플레이|重播
+links|Pega los enlaces de las repeticiones|Paste replay links|Colle les liens des replays|Replay-Links einfügen|Incolla i link dei replay|Cole os links dos replays|リプレイのリンクを貼る|리플레이 링크 붙여넣기|貼上重播連結
 date|Fecha|Date|Date|Datum|Data|Data|日付|날짜|日期
 opponent|Rival|Opponent|Adversaire|Gegner|Avversario|Adversário|相手|상대|對手
 rivals|Equipo rival, separado por comas|Opponent’s team, comma-separated|Équipe adverse, séparée par des virgules|Gegnerteam mit Kommas trennen|Squadra avversaria, separata da virgole|Time adversário, separado por vírgulas|相手のチーム（カンマ区切り）|상대 팀 (쉼표로 구분)|對手隊伍（以逗號分隔）
@@ -84,7 +85,7 @@ wait|Cargando…|Loading…|Chargement…|Lädt…|Caricamento…|Carregando…|
 missing|Si falta un dato, completa la ficha. Solo cuentan los resultados conocidos.|Fill gaps in the entry. Only known results count.|Complète les fiches. Seuls les résultats connus comptent.|Lücken ergänzen. Nur bekannte Ergebnisse zählen.|Completa i dati mancanti. Contano solo i risultati noti.|Complete a ficha. Só resultados conhecidos contam.|不足分は入力してください。結果判明分のみ集計。|빈칸을 채워 주세요. 결과가 있는 배틀만 집계합니다.|請補齊缺漏。僅計算已知結果。
 reader|Traer partidas del lector de OBS en este PC|Get matches from the OBS reader on this PC|Récupérer les combats du lecteur OBS sur ce PC|Kämpfe vom OBS-Reader auf diesem PC holen|Recupera lotte dal lettore OBS sul PC|Buscar partidas do leitor OBS neste PC|このPCのOBSリーダーから取得|이 PC의 OBS 리더에서 가져오기|從本機 OBS 讀取對戰
 readerHint|Con el lector abierto, pulsa aquí y vuelve para importar con «Panel OBS».|With the reader running, open this link and return to import via OBS panel.|Ouvre le lecteur puis ce lien et reviens importer via Panneau OBS.|Reader starten, Link öffnen und danach über OBS-Panel importieren.|Apri il lettore e il link, poi torna e importa dal pannello OBS.|Abra o leitor e o link, depois volte e importe pelo painel OBS.|リーダー起動中に開き、戻ってOBSパネルで読み込んでください。|리더 실행 중 링크를 열고 돌아와 OBS 패널로 가져오세요.|開啟讀取器和連結，再返回以 OBS 面板匯入。
-mismatch|Revisa el equipo o tu nombre en Showdown|Check your team or Showdown name|Vérifie ton équipe ou ton pseudo Showdown|Team oder Showdown-Namen prüfen|Controlla squadra o nome Showdown|Confira o time ou o nome no Showdown|チームまたはShowdown名を確認|팀 또는 Showdown 이름 확인|請確認隊伍或 Showdown 名稱`
+mismatch|Revisa el equipo o tu nombre|Check your team or name|Vérifie ton équipe ou ton pseudo|Team oder Namen prüfen|Controlla squadra o nome|Confira o time ou o nome|チームまたは名前を確認|팀 또는 이름 확인|請確認隊伍或名稱`
 export function textos(lang){
  const i=idiomas.indexOf(lang)+1
  return Object.fromEntries(tabla.split('\n').map(l=>{const a=l.split('|');return [a[0],a[i]]}))

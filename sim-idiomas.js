@@ -34,7 +34,7 @@ const SimIdioma=lg=>{
  sol:'Sol|Sun|晴れ|Sol|Sole|Soleil|Sonne|쾌청|晴天',
  nieve:'Nieve|Snow|雪|Neve|Neve|Neige|Schnee|눈|下雪',
  arena:'Arena|Sand|砂嵐|Areia|Sabbia|Sable|Sand|모래바람|沙暴',
- importar:'Importar texto de Showdown|Import Showdown text|Showdownから読み込み|Importar texto do Showdown|Importa testo Showdown|Importer un texte Showdown|Showdown-Text importieren|Showdown 텍스트 가져오기|匯入 Showdown 文字',
+ importar:'Importar texto|Import text|テキストを読み込む|Importar texto|Importa testo|Importer du texte|Text importieren|텍스트 가져오기|匯入文字',
  usar:'Usar como base|Use as starting team|この構成で始める|Usar como base|Usa come base|Utiliser comme base|Als Basis verwenden|기본 팀으로 사용|用作初始隊伍',
  error:'Revisa nombres, objetos y movimientos.|Check names, items and moves.|名前・道具・技を確認してください。|Confira nomes, itens e golpes.|Controlla nomi, strumenti e mosse.|Vérifie les noms, objets et capacités.|Prüfe Namen, Items und Attacken.|이름, 도구, 기술을 확인하세요.|請檢查名稱、道具和招式。',
  imposible:'No hay una combinación válida. Revisa los fijos, las megas y el plan.|No match. Check locked Pokémon, Megas and plan.|条件に合いません。固定、メガ枠、戦術を確認してください。|Sem combinação. Confira os fixos, megas e plano.|Nessuna combinazione. Controlla Pokémon, Mega e strategia.|Aucune combinaison. Vérifie les Pokémon fixés, les Mégas et la stratégie.|Keine Kombination. Prüfe Pokémon, Megas und Strategie.|조합이 없습니다. 고정, 메가 수, 전략을 확인하세요.|找不到組合，請檢查固定成員、超級進化和戰術。',

@@ -2,8 +2,8 @@ async function verRanked(root,esc,icon,details){
  clearTimeout(root.rankedTimer)
  const session=root.rankedSession=Symbol()
  const remote='https://raw.githubusercontent.com/alexxdelgado11-ui/entrenador-champions/estado-ranked/ranked.json'
- const date=value=>new Date(value).toLocaleString('es-ES',{dateStyle:'short',timeStyle:'short'})
- const link=(url,label)=>/^https:\/\//.test(url)?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`:''
+
+
  const load=async url=>{
   const r=await fetch(url,{cache:'no-cache',signal:AbortSignal.timeout(6000)})
   if(!r.ok)throw Error()
@@ -61,12 +61,12 @@ async function verRanked(root,esc,icon,details){
   const tab=(k,title)=>`<button data-board="${k}" aria-pressed="${key===k}">${title}</button>`
   root.innerHTML=`<div class="box rk-top">
    <h2>Ranked · Top 100</h2>
-   ${seasons.length?`<div class="rk-tabs">${tab('showdown','Showdown')}${tab(sd?seasons[0]:key,'Champions')}</div>`:'<strong>Showdown</strong>'}
+   ${seasons.length?`<div class="rk-tabs">${tab('showdown',VistaEC.t('liga'))}${tab(sd?seasons[0]:key,'Champions')}</div>`:`<strong>${VistaEC.t('liga')}</strong>`}
    <strong>Dobles · ${sd?'VGC M-D · BO1':'Temporada M-'+board.season+(key==='previous'?' · Final':'')}</strong>
-   <small>Actualizado el ${date(board.updated)} · <span data-status>${backup?'Copia de respaldo':'Revisión cada hora'}</span></small>
+   ${VistaEC.linea(board.updated,board.rows.length,'jugadores')}<small><span data-nt>${new Date(board.updated).toLocaleTimeString(document.documentElement.lang,{timeStyle:'short',timeZone:'Europe/Madrid'})}</span> · <span data-status>${backup?'Copia de respaldo':'Revisión cada hora'}</span></small>
    <div>${sd?'Equipos vistos en la última repetición pública clasificatoria disponible. Pueden haber cambiado.':count?count+' equipos públicos del Top 100.':'Aún no hay equipos públicos en este Top 100.'}${key==='previous'&&seasons[0]==='champions'&&!data.champions.rows.some(r=>r.team)?' <span>La temporada actual todavía no tiene equipos públicos.</span>':''}</div>
    ${!sd&&seasons.length>1?`<div class="rk-tabs">${tab('champions','Actual · M-'+data.champions.season)}${tab('previous','Final M-'+data.previous.season+' · '+data.previous.rows.filter(r=>r.team).length+' equipos')}</div>`:''}
-   <small>${link(board.url,sd?'Pokémon Showdown':'バトルデータベース チャンピオンズ')}${!count?' · '+link('https://poch.ms/en/leaderboard','poch.ms'):''}</small>
+
    ${count?`<small>Más usados en los ${count} equipos públicos</small>
    <div class="row">${top.map(([mon,total])=>`<button data-mon="${esc(mon)}" aria-pressed="false">${esc(mon)} · ${total}</button>`).join('')}</div>`:''}
    <input type="search" aria-label="Buscar en el ranking" placeholder="${count?'Jugador, puesto o Pokémon':'Jugador o puesto'}">
@@ -97,7 +97,7 @@ async function verRanked(root,esc,icon,details){
    const player=`<div class="rk-player"><b>#${rank}</b><strong data-nt>${esc(name)}</strong><span>${score.toLocaleString('es-ES',{minimumFractionDigits:key==='showdown'?0:3})} ${key==='showdown'?'Elo':'pts'}</span></div>`
    if(!team)return `<div class="rk-line">${player}<small>Sin equipo público</small></div>`
    return `<details class="rk-line" data-rank="${rank}"><summary>${player}<span class="rk-six">${team.mons.map(n=>`<span title="${esc(n)}">${icon(n)||'?'}</span>`).join('')}</span><span class="rk-open">Equipo</span></summary>
-    ${link(team.url,team.date?'Ver partida · '+date(team.date):'Informe del equipo')}
+    ${VistaEC.linea(team.date)}
     <div class="rk-info"></div></details>`
   }).join('')+(rows.length<todas.length?'<button class="mas" data-mas>Ver más</button>':'')||'<p class="box">No hay coincidencias con estos filtros.</p>'
   const mas=q('[data-mas]');if(mas)mas.onclick=()=>{va.ver+=25;list()}

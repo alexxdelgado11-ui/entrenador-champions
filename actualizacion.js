@@ -20,10 +20,10 @@
  const idioma=()=>locale().split('-')[0]
  const etiqueta=(t,k,n)=>{const [uno,varios=uno]=t[claves.indexOf(k)+2].split('/');const x=n===1?uno:varios;return k==='uso'?x:x.includes('{n}')?x.replace('{n}',n):n+' '+x}
  const poner=()=>{
-  const ayuda=inicio.querySelector(':scope > .mos > .ayu[data-ir="chat"]')
-  tarjeta.style.gridColumn='1 / -1'
-  tarjeta.style.display=tarjeta.childElementCount?'grid':'none'
-  if(ayuda)ayuda.replaceWith(tarjeta)
+  const accesos=inicio.querySelector(':scope > .accesosInicio')
+  if(!accesos)return
+  tarjeta.hidden=!tarjeta.childElementCount
+  if(accesos.nextElementSibling!==tarjeta)accesos.after(tarjeta)
  }
  // Inicio se vuelve a crear al cambiar de pestaña.
  new MutationObserver(poner).observe(inicio,{childList:true})
@@ -41,7 +41,7 @@
   const clave=locale()+JSON.stringify(datos)
   if(clave===version||datos.fecha<fechaVisible)return
   const fecha=new Date(datos.fecha+'T12:00Z')
-  const cab=document.createElement('section')
+  const cab=document.createElement('summary')
   cab.setAttribute('data-nt','')
   tarjeta.setAttribute('aria-label',t[0])
   const marca=nodo('time',fecha.toLocaleDateString(locale(),{day:'numeric',month:'short',year:'numeric',timeZone:'Europe/Madrid'}))
@@ -51,11 +51,12 @@
   for(const {hora,autor,resumen,resumen_i18n,cambios={}} of datos.publicaciones){
    const fila=document.createElement('div')
    fila.setAttribute('data-nt','')
-   const momento=nodo('strong',[autor,hora].filter(Boolean).join(' · '))
+   const momento=nodo('strong',[VistaEC.mencion(autor)?null:autor,hora].filter(Boolean).join(' · '))
    momento.title=t[1]
    fila.append(momento)
    const texto=resumen_i18n?.[locale()]||resumen_i18n?.[l]||(l==='es'?resumen:'')
-   if(texto)fila.append(nodo('p',texto))
+   if(texto)fila.append(nodo('p',VistaEC.texto(texto
+    .replace(/ de PokeFeed|PokeFeed (teams)|PokeFeedの|PokeFeed의 |PokeFeed |PokeFeed-/gi,(_,teams)=>teams||''))))
    for(const [k,total] of Object.entries(cambios)){
     if(!Object.hasOwn(temas,k)||!(total>0))continue
     const a=nodo('a',etiqueta(t,k,total))
@@ -65,7 +66,14 @@
    if(fila.childElementCount>1)filas.push(fila)
   }
   if(!filas.length)return
-  tarjeta.replaceChildren(cab,...filas)
+  const detalle=document.createElement('details')
+  detalle.open=tarjeta.querySelector('details')?.open??false
+  const p=filas[0].querySelector('p')
+  cab.append(nodo('span','⌄'))
+  cab.lastChild.setAttribute('aria-hidden','true')
+  if(p)cab.append(p.cloneNode(true))
+  detalle.append(cab,...filas)
+  tarjeta.replaceChildren(detalle)
   ultimos=datos
   version=clave
   fechaVisible=datos.fecha

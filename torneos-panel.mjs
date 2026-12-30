@@ -110,8 +110,8 @@ export function instalar(api){
  const enlace=(url,label)=>/^https:\/\//.test(url)?`<a target="_blank" rel="noopener" href="${esc(url)}">${esc(label)} ↗</a>`:''
  function tarjeta(f,t){
   const E=f.j.equipo
-  return `<article><small>${esc(f.f)} · ${enlace(f.url,f.fuente||'Limitless')}</small>
-   <strong>${f.j.puesto?'#'+f.j.puesto+' · ':''}${esc(f.n)}</strong>
+  return `<article><small>${esc(f.f)}</small>
+   <strong>${f.j.puesto?'#'+f.j.puesto+' · ':''}${esc(VistaEC.texto(f.n))}</strong>
    ${E.length?api.equipo(E)+'<small>'+E.map(m=>esc(api.nombre(m))).join(' · ')+'</small>':''}
    ${enlace(f.video,t[31])}</article>`
  }
@@ -120,7 +120,7 @@ export function instalar(api){
   z.innerHTML=`<h3>${esc(p.nombre)} ${p.filas[0].j.usuario?' · @'+esc(p.id):''}</h3>
    <h4>${t[4]}</h4>${rs.length?rs.map(r=>`<details><summary>${esc(r.rival)} · ${r.n} · ${Math.round(100*r.v/r.n)}%</summary>
    ${t[6]} ${r.v} · ${t[7]} ${r.d} · ${t[8]} ${r.e}
-   ${a.partidas.filter(m=>[m.a,m.b].includes(p.id)&&[m.a,m.b].includes(r.rival)).map(m=>enlace(m.url,m.f)).join(' ')}</details>`).join(''):'<small>'+t[5]+'</small>'}
+   ${a.partidas.filter(m=>[m.a,m.b].includes(p.id)&&[m.a,m.b].includes(r.rival)).map(m=>esc(m.f)).join(' ')}</details>`).join(''):'<small>'+t[5]+'</small>'}
    <h4>${t[34]} · ${p.filas.length}</h4>${p.filas.map(f=>tarjeta(f,t)).join('')}`
  }
  async function mostrar(i,id,evento){

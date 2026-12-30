@@ -11,7 +11,7 @@ const view=$('#view'),dialog=$('dialog'),form=$('form'),status=$('#status')
 const tabs=['games','plans','stats','sheet']
 const themes=['rain','sun','tr','wind'],typeName=k=>themes.includes(k)?t[k]:k||''
 const typeKey=x=>themes.find(k=>clave(t[k])===clave(x))||x
-const source=g=>g.source==='sd'?'Showdown':t[g.source]+(g.mode==='ia'?' · CPU':'')
+const source=g=>t[g.source]+(g.mode==='ia'?' · CPU':'')
 const link=s=>/^https?:\/\/[^\s]+$/i.test(s||'')?`<a href="${esc(s)}" target="_blank" rel="noopener noreferrer">${t.video} ↗</a>`:''
 const id=()=>crypto.randomUUID()
 const button=(k,label=t[k],cls='')=>`<button type="button" class="${cls}" data-action="${k}">${label}</button>`
@@ -149,7 +149,7 @@ function imports(){
  <div class="row">${button('own',t.own,'go')}${button('obs')}</div><details><summary>${t.reader}</summary><p>${t.readerHint}</p>
  <a href="http://127.0.0.1:8771/#traer?desde=${Number(JSON.parse(localStorage.getItem('ec-partidas-pc')||'0'))||0}" target="_blank" rel="noopener noreferrer">${t.reader} ↗</a></details>
  <div id="confirm"></div></article>
- <article class="card"><h2>Showdown</h2><label>${t.links}<textarea rows="4" id="links" placeholder="https://replay.pokemonshowdown.com/…" spellcheck="false"></textarea></label>
+ <article class="card"><h2>${t.sd}</h2><label>${t.links}<textarea rows="4" id="links" placeholder="https://…" spellcheck="false"></textarea></label>
  <label>${t.alias}<input id="alias" autocomplete="off"></label>${button('sd',t.import,'go')}</article>
  <div class="row">${button('games','‹ '+t.games)}</div>`
 }

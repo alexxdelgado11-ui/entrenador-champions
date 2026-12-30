@@ -960,7 +960,7 @@ const VistaArena = (() => {
    <p>Primero entran los cambios. Después actúa quien tenga más prioridad y, a igualdad, el más rápido. Con Espacio Raro van antes los más lentos.</p>
    <p>Las estadísticas siguen la fórmula de Champions: 66 puntos para repartir, 32 como máximo en cada una, y la naturaleza sube un 10 % una estadística y baja otra.</p>
    <p>Un Pokémon que lleve su megapiedra puede megaevolucionar una vez por partida: enciende el botón «Megaevolucionar» antes de elegir su ataque.</p>
-   <p>El combate lo simula el motor de Pokémon Showdown con las reglas de Champions: todos los movimientos, habilidades, objetos y efectos funcionan como en el juego.</p>
+   <p>${VistaEC.t('motor')}</p>
    <div class="ar-tabla-tipos">${Object.entries(cat.tabla)
      .map(([k, v]) => {
        const g = (n) => Object.keys(v).filter((t) => v[t] === n)

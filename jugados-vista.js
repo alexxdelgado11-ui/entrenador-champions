@@ -18,7 +18,7 @@ const JugadosVista=(()=>{
  }
  // ---------- piezas ----------
  // Además de los emojis, fuera los adornos «˗ˋˏ ˎˊ˗»
- const limpia=n=>LoNuevo.nombre(n).replace(/[\u02b0-\u02ff\u0300-\u036f]+/g,' ').replace(/\s+/g,' ').replace(/^[^\p{L}\p{N}[(#$¡¿]+/u,'').trim()||n,nombre=n=>K.esc(limpia(n)),nt=(t,cl='')=>`<span data-nt${cl?` class="${cl}"`:''}>${t}</span>`;
+ const limpia=n=>VistaEC.texto(LoNuevo.nombre(n)).replace(/[\u02b0-\u02ff\u0300-\u036f]+/g,' ').replace(/\s+/g,' ').replace(/^[^\p{L}\p{N}[(#$¡¿]+/u,'').trim()||n,nombre=n=>K.esc(limpia(n)),nt=(t,cl='')=>`<span data-nt${cl?` class="${cl}"`:''}>${t}</span>`;
  const reg=r=>r?`<span class="et rg1" data-nt>${K.esc(r)}</span>`:'<span class="et rg1 no1">Regulación sin confirmar</span>';
  const dia=(f,o)=>new Date(f).toLocaleDateString(K.loc(),o),corto=t=>t.replace('.','');
  const gente=n=>n===1?'1 jugador':`${n} jugadores`;
@@ -63,7 +63,7 @@ const JugadosVista=(()=>{
   c.innerHTML=`${cambio(1)}<div class="cab9"><h2 tabindex="-1">Torneos jugados</h2><p class="mut">Quién jugó, cómo quedó y con qué equipo. Toca un torneo para verlo entero.</p></div>${!indice?`<div id="j1-l">${cargando()}</div>`:`
   <div class="bus9"><input type="search" id="j1-q" value="${K.esc(f.q)}" placeholder="Busca un torneo" aria-label="Busca un torneo" autocomplete="off" maxlength="60"></div>
   <div class="fi1">${elige('j1-r','Regulación',f.reg,[['','Todas'],...regs.map(r=>[r,r]),...(indice.some(e=>!e.r)?[['?','Sin confirmar']]:[])])}${elige('j1-m','Tamaño',f.min,[[0,'Todos'],[32,'+32'],[64,'+64'],[128,'+128']])}${elige('j1-d','Fecha',f.dias,[[0,'Todas'],[7,'Últimos 7 días'],[30,'Últimos 30 días']])}</div>
-  <div id="j1-l"></div><small>Solo torneos de Pokémon Champions en dobles con 16 jugadores o más, desde el ${K.V_(dia(indice.at(-1)?.f||Date.now(),{day:'numeric',month:'long',year:'numeric'}))}. <span>Fuente:</span> <a href="https://play.limitlesstcg.com/tournaments/completed?game=VGC" target="_blank" rel="noopener" data-nt>Limitless</a></small>`}`;
+  <div id="j1-l"></div><small>Solo torneos de Pokémon Champions en dobles con 16 jugadores o más, desde el ${K.V_(dia(indice.at(-1)?.f||Date.now(),{day:'numeric',month:'long',year:'numeric'}))}.</small>`}`;
   c.onclick=ev=>{
    const b=ev.target.closest('[data-j1]');if(!b)return;const [q,v]=b.dataset.j1.split(':');
    if(q==='ir')K.ir(v);
@@ -144,12 +144,12 @@ const JugadosVista=(()=>{
   if(!T){
    c.innerHTML=volver+cargando();
    const sigo=()=>c.isConnected&&K.U.to==='jugado'&&K.U.tjId===id;
-   return void traeTorneo(id).then(()=>{if(sigo())torneo(c,K)},e=>{if(sigo())c.innerHTML=volver+(e.falta?aviso('Este torneo no está guardado','Puede que no haya terminado o que sea pequeño. Míralo en su web.',`<a class="bt" href="${WEB+id}/standings" target="_blank" rel="noopener">Ver en Limitless ↗</a>`):aviso('No se ha podido cargar el torneo','Puede ser tu conexión. Prueba otra vez.','<button class="go" data-j1="otra">Reintentar</button>'))})
+   return void traeTorneo(id).then(()=>{if(sigo())torneo(c,K)},e=>{if(sigo())c.innerHTML=volver+(e.falta?aviso('Este torneo no está guardado','Puede que no haya terminado o que sea pequeño. ', ''):aviso('No se ha podido cargar el torneo','Puede ser tu conexión. Prueba otra vez.','<button class="go" data-j1="otra">Reintentar</button>'))})
   }
   const E=T.jugadores.filter(j=>j.equipo.length).length,n=T.jugadores.length;
   document.title=limpia(T.nombre)+' · Entrenador Champions';
   c.innerHTML=`${volver}<div class="box ca1"><h2 tabindex="-1" data-nt>${nombre(T.nombre)}</h2><p class="da1">${reg(T.reg)}${nt(K.esc(dia(T.fecha,{weekday:'long',day:'numeric',month:'long',year:'numeric'})))}<span>${gente(n)}</span><span>${E===n?'Todos los equipos publicados':`${E} equipos publicados`}</span></p>${T.sitio==='SIM'?'<span class="sim9">Se juega en un simulador</span>':''}${T.organiza?`<small><span>Organiza</span> ${nt(K.esc(T.organiza))}</small>`:''}
-  <div class="row"><a class="bt" href="${WEB+T.id}/standings" target="_blank" rel="noopener">Ver en Limitless ↗</a><button data-j1="comparte">Compartir</button></div></div>
+  <div class="row"><button data-j1="comparte">Compartir</button></div></div>
   ${podio(T)}${usoH(T,S)}
   <section class="gr9 on" id="j1-z"><h3>Clasificación completa</h3><small>Los tres números son victorias, derrotas y empates. Toca a un jugador para ver su equipo.</small><div class="bus9"><input type="search" id="j1-q" value="${K.esc(S.q)}" placeholder="Busca un jugador o un Pokémon" aria-label="Busca un jugador o un Pokémon" autocomplete="off" maxlength="60"></div><div id="j1-f">${filtros(S)}</div><div id="j1-c"></div></section>`;
   alEscribir(K.$('#j1-q'),v=>{S.q=v;S.ver=FILAS;clasificacion(T,S)});
@@ -161,7 +161,7 @@ const JugadosVista=(()=>{
   traeIndice().then(I=>{const hay=new Set(I.map(e=>e.id));for(const a of L)a.hidden=!hay.has(a.dataset.tj1)},()=>{})
  }
   import('./cuaderno/lectura.mjs').then(m=>m.observar()).catch(console.warn)
-  import('./torneos-panel.mjs?v=2').then(({instalar})=>instalar({
+  import('./torneos-panel.mjs?v=vista29').then(({instalar})=>instalar({
   indice:traeIndice, datos:id=>baja(DIR+id+'.json'), web:WEB,
   actual:i=>torneos.get(K.U.tjId)?.jugadores[i],
   abrir:Jugados.abre,normal:Jugados.llano,esc:v=>K.esc(v),

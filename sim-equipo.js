@@ -277,7 +277,7 @@ const SimEquipo=(()=>{
     <div role="status"></div>
     ${duros.length?'<h3>'+t.rivales+'</h3>'+duros.join(''):''}
     ${consejos.size?'<h3>'+t.consejo+'</h3>'+[...consejos].map(c=>'<div>'+esc(c)+'</div>').join(''):''}
-    <details><summary>Showdown</summary><pre>${esc(texto)}</pre></details>`)
+    <details><summary>${t.texto}</summary><pre>${esc(texto)}</pre></details>`)
    const informe=[q('.sim-tasa').innerText,q('.sim-mons').innerText,q('.sim-par').innerText,...Array.from(dlg.querySelectorAll('article'),a=>a.innerText),...consejos].join('\n')
    for(const destino of ['guardar','dano','combates'])q('#sim-'+destino).onclick=()=>{
     dlg.close();api.cerrar?.()

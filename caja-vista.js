@@ -46,6 +46,7 @@ const CajaVista=(()=>{
   z.innerHTML=`<div id="almacen">
    <div class="cabCaja"><h2 tabindex="-1" autofocus>Mi caja</h2><span class="cuentaCaja" id="cuentaCaja" data-nt></span><button id="soloCaja4"></button><button id="finCaja4" aria-label="Cerrar Mi caja">✕</button>
     <input id="filtroCaja4" type="search" placeholder="Nombre, tipo, objeto, movimiento…" aria-label="Buscar en Mi caja por nombre, apodo, tipo, objeto, movimiento o habilidad" autocomplete="off" enterkeyhint="search"></div>
+   <div id="sinCaja" data-nt hidden><span>${VistaEC.t('sinCaja')}</span><button class="go">${VistaEC.t('anadir')}</button></div>
    <div id="fallaCaja" role="alert" hidden><span>No se ha guardado el último cambio. El navegador está lleno o no deja guardar. Si cierras la página, lo pierdes.</span><button>Reintentar</button></div>
    <div id="vistaCaja">
     <aside class="equipoCaja" aria-label="Equipo elegido">
@@ -125,7 +126,7 @@ const CajaVista=(()=>{
   }
   const h=hueco(E.act);
   if(!h){
-   z.innerHTML=E.sel?'<p class="nadaCaja">Toca los Pokémon que quieras elegir. Puedes cambiar de caja.</p>':H().some(Boolean)?'<p class="nadaCaja">Toca un Pokémon para ver su ficha, o un hueco vacío para añadir uno ahí.</p>':'<div class="nadaCaja"><h3>Caja vacía</h3><p>Guarda sets destacados de Inicio o pulsa «Añadir».</p></div>';
+   z.innerHTML=E.sel?'<p class="nadaCaja">Toca los Pokémon que quieras elegir. Puedes cambiar de caja.</p>':H().some(Boolean)?'<p class="nadaCaja">Toca un Pokémon para ver su ficha, o un hueco vacío para añadir uno ahí.</p>':'';
    return
   }
   const donde=`<p class="dondeCaja"><span>${nomVoz(pagDe(E.act))}</span>${({este:' · <b>Este set está en tu equipo</b>',otro:' · <b>En tu equipo, con otro set</b>'})[Caja.hay(h.x.s)?enEquipo(h,t):'']||''}</p>`;
@@ -434,7 +435,9 @@ const CajaVista=(()=>{
   a.dataset.vista=E.vista;a.dataset.panel=E.panel;
   $('#vistaCaja').hidden=E.vista!=='caja';$('#listaCaja4').hidden=E.vista!=='catalogo';$('#todasCaja').hidden=E.vista!=='todas';
   $('#soloCaja4').textContent=E.vista==='catalogo'?'Volver':'Añadir';
-  $('#cuentaCaja').textContent=H().filter(Boolean).length+'/'+Caja.total()*TAM;
+  const cantidad=H().filter(Boolean).length;
+  $('#sinCaja').hidden=!!cantidad||E.vista!=='caja'||!!E.q;
+  $('#cuentaCaja').textContent=cantidad+'/'+Caja.total()*TAM;
   $('#filtroCaja4').hidden=E.vista==='todas';
   pintaFalla();pintaAviso();
   if(E.vista!=='caja')pintaElegidos();
@@ -483,6 +486,7 @@ const CajaVista=(()=>{
  }
  function enlaza(){
   const a=$('#almacen'),q=$('#filtroCaja4');q.value=E.q;
+  $('#sinCaja button').onclick=()=>$('#soloCaja4').click();
   $('#fallaCaja button').onclick=()=>{Caja.guarda();if(K.cur())guardaEq(K.cur());guardado();if(!Caja.falla()&&!fallaEq)avisa('Guardado')};
   $('#eqPrev').onclick=()=>cambiaEq(-1);$('#eqNext').onclick=()=>cambiaEq(1);
   $('#misEqCaja').onclick=()=>{E.sigue={pag:E.pag};K.selector5(true)};
