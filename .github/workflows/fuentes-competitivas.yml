@@ -1,0 +1,59 @@
+name: Fuentes competitivas
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ['Torneos jugados']
+    types: [completed]
+    branches: [main]
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/fuentes/**'
+      - '.github/workflows/fuentes-competitivas.yml'
+      - 'regulacion.js'
+      - 'datos/actualizacion.json'
+      - 'datos/equipos.js'
+      - 'equipos-partes/**'
+      - 'tarde-*.js'
+permissions:
+  contents: write
+concurrency: fuentes-competitivas
+jobs:
+  publicar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test scripts/fuentes.test.mjs
+      - name: Leer la última versión verificada
+        run: |
+          git fetch --depth=1 origin refs/heads/estado-fuentes
+          mkdir estado-fuentes
+          git archive FETCH_HEAD | tar -x -C estado-fuentes
+          git rev-parse FETCH_HEAD > "$RUNNER_TEMP/anterior"
+      - name: Calcular sin editar las fuentes de la web
+        run: |
+          node scripts/fuentes/genera.mjs || {
+            test "$?" = 2 || exit 1
+            touch "$RUNNER_TEMP/aviso"
+          }
+      - name: Publicar en una rama de datos independiente
+        run: |
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$(git rev-parse HEAD)" || { echo "::error::main ha cambiado. No se publica"; exit 1; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/indice"
+          git add -- estado-fuentes
+          tree=$(git write-tree --prefix=estado-fuentes/)
+          anterior=$(cat "$RUNNER_TEMP/anterior")
+          if [ "$tree" != "$(git rev-parse "$anterior^{tree}")" ]; then
+            nuevo=$(git commit-tree "$tree" -p "$anterior" -m 'Datos competitivos verificados')
+            git push origin "$nuevo:refs/heads/estado-fuentes"
+          fi
+          if test -f "$RUNNER_TEMP/aviso"; then echo "::error::Consulta los avisos por fuente. Se conserva el último dato válido"; exit 1; fi

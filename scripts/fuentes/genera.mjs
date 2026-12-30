@@ -1,0 +1,91 @@
+import fs from 'node:fs'
+import {runInNewContext} from 'node:vm'
+import {createHash} from 'node:crypto'
+import {bloqueDatos,torneo} from '../actualizacion.mjs'
+import {clasificado,smogon,locales,conserva,exige,dia,lee} from './origenes.mjs'
+import {calcula,ordena,paginas} from './torneos.mjs'
+
+const ahora=Date.now(),hoy=new Date(ahora).toLocaleDateString('sv-SE',{timeZone:'Europe/Madrid'})
+const carpeta=(process.env.EC_SALIDA||'estado-fuentes')+'/',texto=f=>fs.readFileSync(f,'utf8'),json=f=>JSON.parse(texto(f))
+fs.mkdirSync(carpeta,{recursive:true})
+const obtiene=k=>k?json(carpeta+k+'.json'):undefined
+function guarda(d){
+ const s=JSON.stringify(d),k=createHash('sha256').update(s).digest('hex').slice(0,20)
+ fs.writeFileSync(carpeta+k+'.json',s)
+ return k
+}
+const indice=carpeta+'indice.json',antes=fs.existsSync(indice)?json(indice):{regs:{}}
+const salida=structuredClone(antes),avisos=[]
+const ctx={};ctx.window=ctx
+for(const [,f] of bloqueDatos(texto('index.html')).matchAll(/<script src="([\w./-]+\.js)(?:\?[^"]*)?"/g))runInNewContext(texto(f),ctx,{filename:f,timeout:10000})
+const ciclo=runInNewContext(texto('regulacion.js')+'\ntemporada(NOVEDADES)',ctx)
+const reg=ciclo.reglas.id
+exige(ciclo.vigente&&/^M-[A-Z]$/.test(reg),'Revisar la vigencia de la regulación antes de publicar')
+salida.reg=reg
+const base=runInNewContext(texto('equipos-partes.js')+'\nEquiposPartes.junta(EQUIPOS,partes,window.EQUIPOS_FIJOS)',{...ctx,partes:{fichas:json('equipos-partes/limitless.json'),listas:json('equipos-partes/suckerpunch.json')}})
+const actual=salida.regs[reg]??={}
+const carga=async(dest,k,nombre,fn)=>{
+ const viejo=obtiene(dest[k])
+ const r=await conserva(nombre,viejo,()=>fn(viejo),avisos)
+ if(r)dest[k]=guarda(r)
+}
+const pedir=process.argv.includes('--captura')?async url=>url.endsWith('index.json')?json('../indice.json'):json('../cbd.json'):lee
+await carga(actual,'juego','Clasificado de dobles',()=>clasificado(ciclo.reglas,ahora,pedir))
+const mes=dia(Date.UTC(new Date().getUTCFullYear(),new Date().getUTCMonth(),0)).slice(0,7)
+if(!process.argv.includes('--captura')){
+ const destino=mes<ciclo.reglas.desde.slice(0,7)?'M-'+String.fromCharCode(reg.charCodeAt(2)-1):reg
+ const panel=salida.regs[destino]??={}
+ if(obtiene(panel.smogon)?.fecha!==mes)await carga(panel,'smogon','Smogon '+mes,async()=>{
+  const d=await smogon(mes,destino)
+  exige(d,'Mes aún sin datos para '+destino)
+  return d
+ })
+ await carga(salida,'agenda','Pokedata VG',async viejo=>{
+  const a=await locales(ahora)
+  const porVenir=viejo?.lista.filter(t=>t.fecha.slice(0,10)>=hoy)||[]
+  exige(a.lista.length>=porVenir.length*.6,'Caída anómala de eventos')
+  const pasados=viejo?.lista.filter(t=>t.fecha.slice(0,10)<hoy)||[]
+  if(pasados.length){
+   salida.historial??=[]
+   salida.historial.push(guarda(pasados))
+  }
+  return a
+ })
+}
+const indiceT=json('torneos-jugados/indice.json')
+exige(indiceT.torneos.length&&new Set(indiceT.torneos.map(t=>t.id)).size===indiceT.torneos.length,'Limitless · índice duplicado o vacío')
+const torneos=indiceT.torneos.map(t=>{
+ exige(/^[\da-f]{24}$/.test(t.id),'ID incorrecto')
+ const T=json('torneos-jugados/'+t.id+'.json')
+ exige(T.id===t.id&&T.j.length===t.j&&T.f===t.f&&T.r===t.r,'Limitless · fichero incoherente '+t.id)
+ return T
+})
+const {regs,repetidos,descartados,sinReg}=calcula(torneos,base,json('juego/datos.json'),ahora)
+console.log({catalogo:base.length,repetidos,descartados,sinReg})
+const resumen=antes.fecha===hoy?antes.cambios:{}
+const nuevos=new Set(antes.fecha===hoy?obtiene(antes.altas)||[]:[])
+for(const [r,{meta,equipos}] of Object.entries(regs)){
+ const panel=salida.regs[r]??={},prev=obtiene(panel.meta)
+ exige(!prev||meta.n>=prev.n*.95&&meta.fecha>=prev.fecha,'Limitless · muestra en retroceso '+r)
+ const antiguos=new Set((panel.paginas||[]).flatMap(k=>obtiene(k).map(e=>e.id)))
+ ordena(equipos,[meta,obtiene(panel.smogon),obtiene(panel.juego)])
+ panel.meta=guarda(meta);panel.paginas=paginas(equipos).map(guarda);panel.total=equipos.length
+ if(r===reg){
+  if(panel.meta!==antes.regs[r]?.meta||panel.juego!==antes.regs[r]?.juego||panel.smogon!==antes.regs[r]?.smogon)resumen.uso=1
+  const ids=new Set(equipos.map(e=>e.id))
+  for(const id of nuevos)if(!ids.has(id))nuevos.delete(id)
+  for(const e of equipos)if(!antiguos.has(e.id))nuevos.add(e.id)
+ }
+ console.log(r,meta.desde,meta.fecha,meta.eventos.length,'torneos',meta.n,'participaciones',equipos.length,'fichas',meta.lista.slice(0,3))
+}
+if(!regs[reg])avisos.push('Limitless · sin muestra suficiente para '+reg)
+if(nuevos.size)resumen.equipos=nuevos.size
+else delete resumen.equipos
+salida.altas=guarda([...nuevos])
+const agenda=obtiene(salida.agenda)?.lista||[],hist=new Set([...(obtiene(antes.agenda)?.lista||[]),...ctx.NOVEDADES.torneos].map(torneo))
+const altas=agenda.filter(t=>!hist.has(torneo(t))).length
+if(altas)resumen.torneos=(resumen.torneos||0)+altas
+salida.fecha=hoy;salida.cambios=resumen
+console.log('Agenda',agenda.length,'· cambios',resumen,'· avisos',avisos.length)
+fs.writeFileSync(indice,JSON.stringify(salida))
+if(avisos.length)process.exitCode=2
