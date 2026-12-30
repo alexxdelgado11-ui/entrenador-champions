@@ -49,7 +49,17 @@
 .em-paneles{grid-template-columns:1fr;gap:10px}
 .em-panel label{display:grid;font-size:13px;gap:4px;align-content:end}
 .em-panel select{width:100%;font-size:16px}
-.em-mon{display:flex;gap:4px}
+.em-mon{display:flex;gap:4px;align-items:stretch}
+.em-mon button:first-child,.em-mon button:first-child>span{min-width:0}
+.em-valor{display:grid;align-content:center;justify-items:center;max-width:22%;text-align:center;line-height:1.15}
+.em-valor b{font-size:16px}
+.em-valor small{font-size:12px}
+.em-par button b{font-size:clamp(13px,4cqi,17px)}
+@container(max-width:365px){
+ .em-mon button{padding-inline:4px}
+ .em-mon button:first-child{gap:3px}
+ .em-mon button:first-child .f{flex:none}
+}
 .em-mon button:first-child{flex:1}
 .em-mon button:last-child{min-width:36px}
 .em [role=alert]{font-size:14px}

@@ -63,6 +63,16 @@ function amenazas(mons,datos,K){
 function panel(mons){
  return {mons,grado:0,clima:'',tw:false,par:false,elec:false,un:false,ab:false,pan:mons.map(x=>x.i==='choicescarf')}
 }
+// El simulador conserva la selección individual al activar y desactivar todo el panel.
+export function alternarPanuelos(p,permite){
+ if(p.panAntes){
+  p.pan=p.panAntes
+  delete p.panAntes
+ }else{
+  p.panAntes=p.pan
+  p.pan=p.mons.map(permite)
+ }
+}
 function orden(paneles,raro,K){
  const filas=paneles.flatMap((p,lado)=>p.mons.map((x,i)=>{
   const q=K.lado()

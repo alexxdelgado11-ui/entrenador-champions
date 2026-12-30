@@ -1,7 +1,7 @@
 import {idioma} from './equipo-meta-idiomas.mjs?v=1'
-import {muestra,defensa,cobertura,amenazas,panel,orden} from './equipo-meta-calculos.mjs?v=1'
+import {muestra,defensa,cobertura,amenazas,panel,orden,alternarPanuelos} from './equipo-meta-calculos.mjs?v=2'
 
-const estilo=new URL('./equipo-meta.css?v=1',import.meta.url).href
+const estilo=new URL('./equipo-meta.css?v=2',import.meta.url).href
 if(!document.querySelector('link[href="'+estilo+'"]')){
  const css=document.createElement('link')
  css.rel='stylesheet'
@@ -51,10 +51,11 @@ function analisis(z,t,K,conEquipos){
   return `<small>${T.defensa}</small><div class="em-grid" role="table" style="--num:${mons.length}"><div role="row"><span role="columnheader">${tr('Tipos')}</span>${cab}</div>${tipos.map(fila).join('')}</div>
   <div class="em-nombres">${mons.map((x,i)=>`<small><b>${i+1} · ${nombre(x)}</b> ${esc(K.hab(K.ha(x)))}${x.i?' · '+esc(K.obj(x.i)):''}</small>`).join('')}</div>`
  }
- const golpe=(g,lado,i,j)=>`<button data-golpe="${i},${j},${lado}" title="${tr('Ver en la calculadora')}"><small>${lado?T.recibes:T.haces}</small><b>${g?Math.floor(g.lo)+'–'+Math.ceil(g.hi)+' %':'—'}</b><span>${g?esc(K.mov(g.k)):tr('Daño')} ↗</span></button>`
+ const decimal=new Intl.NumberFormat(K.loc(),{minimumFractionDigits:1,maximumFractionDigits:1})
+ const golpe=(g,lado,i,j)=>`<button data-golpe="${i},${j},${lado}" title="${tr('Ver en la calculadora')}"><small>${lado?T.recibes:T.haces}</small><b>${g&&!g.na?decimal.format(g.lo)+'–'+decimal.format(g.hi)+' %':'—'}</b><span>${g?esc(K.mov(g.k)):tr('Daño')} ↗</span></button>`
  const par=({x,a,b},i,j)=>`<div class="em-par"><span>${fx(x,26)} ${nombre(x)}</span>${golpe(b,1,i,j)}${golpe(a,0,i,j)}</div>`
  function amenazasHTML(){
-  if(!rivales?.length)return `<small>${datos?T.sin:tr('Calculando…')}</small>`
+  if(!rivales?.length)return `<small>${datos&&!datos.rivales.length?T.sin:tr('Calculando…')}</small>`
   return `<small>${muestraTexto()} · ${T.sets} ${datos.total} · ${datos.rivales.length} Pokémon</small><small>${T.criterios}</small>
   ${rivales.map(({y,n,cruces},i)=>`<article class="em-rival"><h4>${i+1} ${fx(y,36)} ${esc(nomx(y))} <small>${pct(n)}</small></h4>
     ${par(cruces[0],i,0)}
@@ -106,17 +107,21 @@ function velocidades(z,t,K,conEquipos){
  }
  const E=U.panelesMeta,L=E.lados,nombres=[tr('Tu equipo'),tr('Equipo rival')]
  const nombre=x=>esc(nomx(x))+(x.du?' ~':'')
- const scarf=esc(K.obj('choicescarf'))
+ const scarf=esc(K.obj('choicescarf')),factor='×'+(1.5).toLocaleString(K.loc())
  const permite=x=>!forma(x).of
  const original=()=>raiz.nextElementSibling
  const irTabla=()=>original()?.scrollIntoView({block:'start'})
  const boton=(k,n,v)=>`<button data-accion="${k}"${v===undefined?'':` aria-pressed="${v}"`}>${n}</button>`
  const opciones=(pares,sel)=>pares.map(([v,n])=>`<option value="${v}"${v===sel?' selected':''}>${n}</option>`).join('')
- function controles(p,l){
+ function controles(p,l,filas){
+  const resultado=i=>{
+   const {puesto,v,empate}=filas.find(o=>o.lado===l&&o.i===i)
+   return `<span class="em-valor"><b>${v}</b><small>#${puesto}${empate?' · '+T.empate:''}</small></span>`
+  }
   const grados=Array.from({length:13},(_,i)=>[i-6,(i>6?'+':'')+(i-6)])
   const climas=[['',tr('Sin clima')],['Rain',tr('Lluvia')],['Sun',tr('Sol')],['Sand',T.clima],['Snow',tr('Nieve')]]
   const tiene=k=>p.mons.some(x=>K.ha(x)===k)
-  const todos=p.mons.some(permite)&&p.mons.every((x,i)=>!permite(x)||p.pan[i])
+  const todos=!!p.panAntes
   return `<section data-lado="${l}" class="em-panel">
    <h4>${nombres[l]} ${boton('equipo',tr('Cambiar'))}</h4>
    <div class="em-dos">
@@ -128,11 +133,12 @@ function velocidades(z,t,K,conEquipos){
     ${tiene('unburden')?boton('un',esc(K.hab('unburden'))+' ×2',p.un):''}
     ${tiene('slowstart')?boton('ab',esc(K.hab('slowstart'))+' ✓',p.ab):''}
    </div>
-   ${p.mons.some(permite)?boton('pan',scarf+' ×1,5 · '+T.todos,todos):''}
+   ${p.mons.some(permite)?boton('pan',scarf+' '+factor+' · '+T.todos,todos):''}
    ${p.pan.filter(Boolean).length>1?`<strong role="alert">${T.aviso}</strong>`:''}
    ${p.mons.map((x,i)=>`<div class="em-mon">
     <button data-accion="cambiar" data-i="${i}">${fx(x,30)}<span>${nombre(x)}<small>${esc(K.hab(K.ha(x)))}</small></span></button>
-    ${permite(x)?`<button data-accion="uno" data-i="${i}" aria-label="${scarf} · ${nombre(x)}" title="${scarf}" aria-pressed="${p.pan[i]}">×1,5</button>`:''}
+    ${resultado(i)}
+    ${permite(x)?`<button data-accion="uno" data-i="${i}" aria-label="${scarf} · ${nombre(x)}" title="${scarf}" aria-pressed="${p.pan[i]}">${factor}</button>`:''}
     <button data-accion="quitar" data-i="${i}" aria-label="${tr('Quitar')} ${nombre(x)}">−</button>
    </div>`).join('')}
    <div class="em-dos">${p.mons.length<6?boton('add','+ '+tr('Añadir')):''}${boton('reset',T.reinicia)}</div>
@@ -144,7 +150,7 @@ function velocidades(z,t,K,conEquipos){
    ${boton('raro',esc(K.mov('trickroom')),E.raro)}<small>${T.global}</small>
    <div class="em-orden" aria-live="polite">${filas.map(({x,lado,puesto,v,empate})=>`<div class="em-puesto lado${lado}"><b>${puesto}</b>${fx(x,30)}<span>${nombre(x)}<small>${nombres[lado]}${empate?' · '+T.empate:''}</small></span><strong>${v}</strong></div>`).join('')}</div>
    ${filas.some(o=>o.x.du)?`<small>${T.aproximado}</small>`:''}
-   <div class="em-paneles">${L.map(controles).join('')}</div>`
+   <div class="em-paneles">${L.map((p,l)=>controles(p,l,filas)).join('')}</div>`
  }
  const cambia=(l,p)=>{L[l]=p;if(l===1)E.editado=true;pinta()}
  function equipo(l){
@@ -173,12 +179,13 @@ function velocidades(z,t,K,conEquipos){
    const j=k==='add'?p.mons.length:i
    p.mons[j]={...K.deMon(s),du:'~'}
    p.pan[j]=p.mons[j].i==='choicescarf'
+   if(p.panAntes){p.panAntes[j]=p.pan[j];p.pan[j]=permite(p.mons[j])}
    cambia(l,p)
   })
-  if(k==='quitar'){p.mons.splice(i,1);p.pan.splice(i,1);return cambia(l,p)}
+  if(k==='quitar'){p.mons.splice(i,1);p.pan.splice(i,1);p.panAntes?.splice(i,1);return cambia(l,p)}
   if(k==='reset')return cambia(l,panel(p.mons))
-  if(k==='uno')p.pan[i]=!p.pan[i]
-  else if(k==='pan')p.pan=p.mons.map(x=>permite(x)&&b.getAttribute('aria-pressed')!=='true')
+  if(k==='uno'){delete p.panAntes;p.pan[i]=!p.pan[i]}
+  else if(k==='pan')alternarPanuelos(p,permite)
   else if(k==='raro')E.raro=!E.raro
   else p[k]=!p[k]
   pinta()

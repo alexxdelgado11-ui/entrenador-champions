@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {carga} from './carga.mjs'
 import {textos} from '../equipo-meta-idiomas.mjs'
-import {muestra,defensa,cobertura,amenazas,panel,orden} from '../equipo-meta-calculos.mjs'
+import {muestra,defensa,cobertura,amenazas,panel,orden,alternarPanuelos} from '../equipo-meta-calculos.mjs'
 
 const K=carga(['cruces.js'])
 K.eficacia=K.Cruces.mejor
@@ -63,4 +63,16 @@ test('Los mejores movimientos de los dos lados coinciden con la calculadora',()=
 })
 test('Todos los textos están en los nueve idiomas',()=>{
  for(const l of Object.values(textos))assert.equal(l.split('|').filter(Boolean).length,9)
+})
+
+test('El Pañuelo de todo el panel se aplica una sola vez y permite recuperar los ajustes individuales',()=>{
+ const p=panel([{...g,i:'choicescarf'},g,{...g,i:'garchompite'}])
+ const permite=x=>x.i!=='garchompite'
+ p.tw=true
+ alternarPanuelos(p,permite)
+ assert.deepEqual(p.pan,[true,true,false])
+ assert.equal(orden([p],false,K).find(o=>o.i===0).v,507)
+ alternarPanuelos(p,permite)
+ assert.deepEqual(p.pan,[true,false,false])
+ assert.equal(p.tw,true)
 })
