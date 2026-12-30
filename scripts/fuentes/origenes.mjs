@@ -83,7 +83,12 @@ export async function locales(ahora,pedir=lee){
  const base='https://www.pokedata.ovh/events/apiv2/_vg/cups/challenges/_start/'+inicio+'/_end/'+fin
  const eventos=new Map()
  for(let p=1;p<=80;p++){
-  const r=await pedir(base+'/_page/'+p)
+  const texto=await pedir(base+(p>1?'/_page/'+p:''),false)
+  // Algunos servidores anteponen avisos PHP. Solo aceptar un documento JSON íntegro.
+  const cuerpo=texto.replace(/^(?:\s*<br\s*\/?>\s*<b>(?:Warning|Deprecated|Notice)<\/b>[^\n]*\n)+/i,'').trim()
+  if(!/^[\[{]/.test(cuerpo))throw Error('Pág. '+p+' · sin JSON, '+texto.length+' bytes · '+(texto.match(/<b>(\w+)<\/b>/)?.[1]||'formato desconocido'))
+  const r=JSON.parse(cuerpo)
+  if(p===1)console.log('Pokedata · claves',Object.keys(r).slice(0,8),Object.keys((r.events??r.data??r.results??r)[0]||{}).join(','))
   const l=Array.isArray(r)?r:r.events??r.data??r.results
   exige(Array.isArray(l),'Respuesta de agenda desconocida')
   if(!l.length)break

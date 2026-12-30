@@ -33,6 +33,11 @@ const pedir=process.argv.includes('--captura')?async url=>url.endsWith('index.js
 await carga(actual,'juego','Clasificado de dobles',()=>clasificado(ciclo.reglas,ahora,pedir))
 const mes=dia(Date.UTC(new Date().getUTCFullYear(),new Date().getUTCMonth(),0)).slice(0,7)
 if(!process.argv.includes('--captura')){
+ for(const host of ['play.limitlesstcg.com','rk9.gg','victoryroad.pro','circuit.victoryroad.pro']){
+  try{const robots=await lee('https://'+host+'/robots.txt',false)
+   console.log(host,'robots',robots.split(/\r?\n/).filter(l=>/^(user-agent|disallow|allow):/i.test(l)).slice(0,45).join(' ').slice(0,900))
+  }catch(e){console.log(host,e.message)}
+ }
  const destino=mes<ciclo.reglas.desde.slice(0,7)?'M-'+String.fromCharCode(reg.charCodeAt(2)-1):reg
  const panel=salida.regs[destino]??={}
  if(obtiene(panel.smogon)?.fecha!==mes)await carga(panel,'smogon','Smogon '+mes,async()=>{
