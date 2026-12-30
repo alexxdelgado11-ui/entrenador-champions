@@ -501,8 +501,8 @@ const VistaArena = (() => {
   // De momento no se ofrecen: en el dibujo salen sentados, tumbados, en grupo o con piezas sueltas y en el campo no quedan bien. Quien ya tuviera uno lo conserva.
   const AV_FUERA = new Set('aaron akari alder amarys archer ariana artist ash ash-kalos atticus az backpackerf baker ballguy barry bertha bianca birdkeeper blaine brassius brock bruno brycen bugsy burgh burnet byron caitlin candice carmine chase cheren chili chuck cilan clair clay clown crasherwake cress crispin cynthia-anime dancer dawn doctor drayden drayton elaine elesa elio elm emmet eri erika ethan falkner fantina fisherman flint florian-s furisodegirl-pink galacticgrunt gardenia geeta gloria grusha guzma hala harlequin hassel hexmaniac-gen6 hilbert hilda hugh iris jasmine juan juliana-s juniper jupiter karen kieran kimonogirl kofu koga kris kukui lacey lance larry laventon leaf-gen3 lenora liko ltsurge lucas lucian lyra malva marlon mars marshal maylene misty morty mustard n nate nurse oak-gen3 palmer peony petrel plasmagrunt poppy proton pryce psychic psychicf rei rika riley roark rocketgrunt rocketgruntf rosa roughneck rowan roxie ruinmaniac ryme sabrina saturn selene shauntal sidney-gen3 silver skyla swimmer taunie teamrocket trace tulip urbain victor volkner volo wallace whitney wikstrom will yellow'.split(' '))
   const selectorAvatar = (lista, actual) =>
-    `<input type="hidden" name="avatar" value="${e(actual)}"><label class="ar-campo-f">Busca un entrenador<input type="search" data-ar-buscar-av placeholder="Red, Cynthia, nadadora…" autocomplete="off" enterkeyhint="search"></label>
-     <div class="ar-avatares" role="group" aria-label="Elige avatar">${lista.filter((a) => !AV_FUERA.has(a) || a === actual).map((a) => local('avatar', `<img src="${srcAv(a)}" alt="" width="80" height="80" loading="lazy" decoding="async" draggable="false"><small data-nt>${e(nombreAv(a))}</small>`, `data-v="${e(a)}" aria-pressed="${a === actual}"`)).join('')}</div><p class="ar-av-nada" hidden>No hay ningún entrenador con ese nombre.</p>`
+    `<input type="hidden" name="avatar" value="${e(actual)}"><div class="ar-opciones"><label class="ar-campo-f">Busca un entrenador<input type="search" data-ar-buscar-av placeholder="Red, Cynthia, nadadora…" autocomplete="off" enterkeyhint="search"></label>
+     <details class="ar-lista"><summary data-nt>${Orden.t("avatars")}</summary><div class="ar-avatares" role="group" aria-label="Elige avatar">${lista.filter((a) => !AV_FUERA.has(a) || a === actual).map((a) => local('avatar', `<img src="${srcAv(a)}" alt="" width="80" height="80" loading="lazy" decoding="async" draggable="false"><small data-nt>${e(nombreAv(a))}</small>`, `data-v="${e(a)}" aria-pressed="${a === actual}"`)).join('')}</div><p class="ar-av-nada" hidden>No hay ningún entrenador con ese nombre.</p></details></div>`
   // ---------- Pantallas generales ----------
   function carga(titulo, detalle) {
     return `<div class="ar-carga" role="status"><canvas class="ar-bola" width="480" height="480" aria-hidden="true"></canvas><h3>${e(titulo)}</h3><p>${e(detalle)}</p><span id="ar-espera"></span><a href="#mas">Volver a Más</a></div>`
@@ -598,11 +598,14 @@ const VistaArena = (() => {
    <div class="ar-acceso-form">${cuerpo}</div></div>`
   }
   function alta(s) {
+    const vista=s.app?.vistaEquipo?.()
+    const guia='<div class="ar-guia" data-nt><p>'+Orden.t('sala')+'</p>'+
+      (vista?'<strong>'+e(vista[0])+'</strong><p>'+e(vista[1])+'</p>':'<p>'+Orden.t('azar')+'</p>')+'</div>'
     if (INVITADO) {
       const { nombre, avatar: av } = s.yo,
         ya = !!s.estado?.yo
       return caja(
-        `<h3>${ya ? 'Tu entrenador' : '¿Cómo te llamas?'}</h3><p>${ya ? 'Así te verá tu rival en el próximo combate.' : 'Es lo que verá tu amigo. No hace falta cuenta ni correo.'}</p>` +
+        guia + `<h3>${ya ? 'Tu entrenador' : '¿Cómo te llamas?'}</h3><p>${ya ? 'Así te verá tu rival en el próximo combate.' : 'Es lo que verá tu amigo. No hace falta cuenta ni correo.'}</p>` +
           campo('nombre', 'Nombre', nombre || 'Entrenador' + (1000 + Math.floor(Math.random() * 9000)), 'maxlength="20" autocomplete="off" spellcheck="false"') +
           selectorAvatar(s.cat.avatares, av || 'red') +
           go('alta', ya ? 'Guardar' : 'Continuar') +
@@ -611,7 +614,7 @@ const VistaArena = (() => {
       )
     }
     return caja(
-      '<h3>Crea tu entrenador</h3><p>Elige un apodo (sin datos personales) y tu entrenador.</p>' +
+      guia + '<h3>Crea tu entrenador</h3><p>Elige un apodo (sin datos personales) y tu entrenador.</p>' +
         campo('nombre', 'Nombre de usuario', '', 'maxlength="20" autocomplete="off"') +
         selectorAvatar(s.cat.avatares, s.cat.avatares[0]) +
         go('alta', 'Guardar perfil') +
@@ -2903,6 +2906,7 @@ const VistaArena = (() => {
       if (!ev.target.matches('[data-ar-buscar-av]')) return
       const limpio = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
       const q = limpio(ev.target.value.trim())
+      ev.target.closest('.ar-opciones').querySelector('details').open=true
       let n = 0
       for (const b of $$('[data-ar="avatar"]')) {
         b.hidden = !!q && !limpio(b.textContent + ' ' + b.dataset.v).includes(q)

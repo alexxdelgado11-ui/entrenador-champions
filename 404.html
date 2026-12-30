@@ -6,6 +6,13 @@
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="No encontramos esa página · Entrenador Champions"><meta name="twitter:description" content="Esta dirección no existe."><meta name="twitter:image" content="https://entrenadorchampions.com/compartir.png">
 <meta name="theme-color" content="#200a4d"><link rel="icon" href="icono.svg" type="image/svg+xml"><link rel="icon" href="icono-192.png" sizes="192x192"><link rel="apple-touch-icon" href="icono-180.png"><link rel="manifest" href="manifest.webmanifest">
 <meta name="robots" content="noindex"><base href="/">
+<script>
+{
+ const m=location.pathname.match(/^\/(entrenador-champions\/)?(en|ja|it|fr|de|ko|pt-br|zh-tw)\/([a-z-]+)\/?$/i)
+ const rutas={"inicio":"inicio","equipo":"equipo","copiar":"copiar","meta":"meta","dano":"dano","combates":"combates","ranked":"ranked","partidas":"partidas","torneos":"calendario","calendario":"calendario","noticias":"noticias","videos":"videos","jugados":"jugados","paises":"paises","usados":"usados","pokedex":"pokedex","tipos":"tipos","velocidades":"velocidades","probabilidades":"probabilidades","analisis":"analisis","plan":"plan","rival":"rival","cartas":"cartas","copypaste":"copypaste","cruces":"cruces","chat":"chat","estadisticas":"estadisticas","coach":"coach","evolucion":"evolucion","almacen":"almacen","obs":"obs","panel":"panel","ruta":"ruta","ia":"ia","practica":"practica","aprende":"aprende","comparar":"comparar","directos":"directos","combate":"combate","tablas":"tablas","mas":"mas","caja":"caja","mios":"mios","lo-nuevo":"torneos","comunidad":"copiar","analizar":"partidas","mi-caja":"caja","mis-equipos":"mios","jugar":"combates","explorar":"calendario","danio":"dano","ayuda":"chat","plantillas":"copiar"}
+ if(m&&Object.hasOwn(rutas,m[3]))location.replace("/"+(m[1]||"")+m[2]+"/"+location.search+"#"+rutas[m[3]])
+}
+</script>
 <script>try{const m=JSON.parse(localStorage.getItem("ec-modo"));if(m==="dark"||m==="light")document.documentElement.dataset.modo=m}catch{}</script>
 <link rel="stylesheet" href="estilos.css"></head><body><script>document.body.hidden=true</script>
 <div class="cabs"><div><a href="./">Entrenador Champions</a><a href="./">Ir a la página</a></div></div>

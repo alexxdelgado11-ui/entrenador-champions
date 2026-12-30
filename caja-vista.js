@@ -56,7 +56,7 @@ const CajaVista=(()=>{
     <div class="bandejaCaja">
      <div class="fondoCaja" aria-hidden="true"></div>
      <div class="navCaja"><button aria-label="Caja anterior" id="cajaPrev">‹</button><button id="numCaja" aria-haspopup="true"></button><button aria-label="Caja siguiente" id="cajaNext">›</button></div>
-     <div class="barraCaja"><button data-barra="fondo">Fondo</button><button data-barra="nombre">Nombre</button><button data-barra="ordena">Ordenar</button><button data-barra="elige">Elegir</button></div>
+     <div class="barraCaja"><details><summary data-nt>${Orden.t("ajustes")}</summary><div><button data-barra="fondo">Fondo</button><button data-barra="nombre">Nombre</button></div></details><button data-barra="ordena">Ordenar</button><button data-barra="elige">Elegir Pokémon</button></div>
      <div id="casillasCaja" role="group" aria-label="Huecos de la caja"></div>
      <p id="leyendaCaja"></p>
     </div>
@@ -372,6 +372,7 @@ const CajaVista=(()=>{
   $('#nombreEqCaja').toggleAttribute('data-nt',!!t);
   $('#misEqCaja small').textContent='Mis equipos · '+n;
   $('#eqPrev').disabled=$('#eqNext').disabled=n<2;
+  slots.classList.toggle('sinEquipo',!t);
   slots.innerHTML=Array.from({length:6},(_,i)=>{
    const m=i===E.sacaEq?null:t?.mons[i];
    if(!m)return '<span class="vacioCaja" aria-hidden="true"></span>';
@@ -437,7 +438,7 @@ const CajaVista=(()=>{
   $('#soloCaja4').textContent=E.vista==='catalogo'?'Volver':'Añadir';
   const cantidad=H().filter(Boolean).length;
   $('#sinCaja').hidden=!!cantidad||E.vista!=='caja'||!!E.q;
-  $('#cuentaCaja').textContent=cantidad+'/'+Caja.total()*TAM;
+  $('#cuentaCaja').textContent=cantidad+' Pokémon';
   $('#filtroCaja4').hidden=E.vista==='todas';
   pintaFalla();pintaAviso();
   if(E.vista!=='caja')pintaElegidos();
@@ -505,7 +506,7 @@ const CajaVista=(()=>{
   $('#detalleCaja').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(E.panel==='fondo')toqueFondo(b);else if(b.matches('[data-cierra]'))cierraPanel();else if(b.dataset.orden)ordena(b.dataset.orden);else if(b.dataset.hace)hace[b.dataset.hace]()};
   $('#detalleCaja').oninput=e=>{const i=e.target;if(E.panel!=='fondo')return;if(i.dataset.aj)ajusta(i.dataset.aj,+i.value);else if(i.type==='color'){E.fondo.f={...(E.fondo.f?.l?{l:E.fondo.f.l}:{}),c:i.value};pruebaFondo()}};
   $('#detalleCaja').onchange=e=>{const i=e.target;if(i.type==='file'&&i.files[0])subeFoto(i.files[0]);else if(i.type==='color')pintaFondoPanel($('#detalleCaja'))};
-  $('.barraCaja').onclick=e=>{const b=e.target.closest('[data-barra]');if(b)barra[b.dataset.barra]()};
+  $('.barraCaja').onclick=e=>{const b=e.target.closest('[data-barra]');if(b){const d=b.closest('details');if(d)d.open=false;barra[b.dataset.barra]()}};
   $('#elegidosCaja').onclick=e=>{const b=e.target.closest('[data-elegidos]');if(b)conElegidos[b.dataset.elegidos]()};
   encuadre($('.bandejaCaja'));
   $('.veloCaja').onclick=cierraPanel;

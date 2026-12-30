@@ -22,9 +22,12 @@ export async function iniciar({ls, anteriores, actualizar, ocupado, proveedor, p
   let ultimo='',falloPartidas=false
   const mensaje=t=>{
     ultimo=t
+    estado.hidden=false
+    if(!t.endsWith('Solo en este dispositivo'))panel.classList.remove('invitadoEC')
     pintar(estado,falloPartidas&&t==='Sincronizado'?'Partidas pendientes. Se conservan aquí. Revisa la conexión y el espacio disponible.':t)
   }
   panel.className='row'
+  new MutationObserver(()=>{if(ultimo==='Solo en este dispositivo'&&window.Orden)estado.textContent=Orden.t('local')}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
   panel.dataset.nt=''
   panel.style.cssText='margin:10px 0;gap:8px;flex-wrap:wrap;font-size:14px;overflow-wrap:anywhere'
   const accion=(texto,fn)=>{
@@ -44,6 +47,13 @@ export async function iniciar({ls, anteriores, actualizar, ocupado, proveedor, p
   const invitado=()=>{
     panel.replaceChildren(estado)
     mensaje(modo+'Solo en este dispositivo')
+    if(!prueba&&window.Orden){
+      estado.textContent=Orden.t('local')
+      const cerrar=accion('×',()=>{estado.hidden=info.hidden=cerrar.hidden=true})
+      cerrar.setAttribute('aria-label',Orden.t('cerrar'))
+      cerrar.className='ocultarAviso'
+      panel.classList.add('invitadoEC')
+    }
     accion(prueba?'Entrar en cuenta de prueba':'Entrar con Google',async()=>{
       mensaje('Conectando…')
       const auth=await proveedor()
@@ -52,7 +62,7 @@ export async function iniciar({ls, anteriores, actualizar, ocupado, proveedor, p
     const info=document.createElement('a')
     info.href='privacidad.html#cuenta-google'
     pintar(info,'Cómo se guardan tus equipos')
-    panel.append(info)
+    panel.append(info);if(panel.querySelector('.ocultarAviso'))panel.append(panel.querySelector('.ocultarAviso'))
   }
   const caducada=()=>mensaje('La sesión ha caducado. Vuelve a entrar con Google.')
   if(!localStorage.getItem(clave)&&!new URLSearchParams(location.search).has('cuenta')){

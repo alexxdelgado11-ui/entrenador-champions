@@ -111,6 +111,13 @@ const Combates = (() => {
           return
         }
         contenedor(UI.carga(titulo, detalle))
+        if(!s.estado && !recupera && !s.publica){
+          const retry=document.createElement('button')
+          retry.textContent=Orden.t('retry')
+          retry.dataset.nt=''
+          retry.onclick=()=>{if(activo()&&!s.estado){cerrar();abrir(app)}}
+          $('.ar-carga').append(retry)
+        }
         return BolaCarga.anima(raiz)
       }
       const mio = '.ar-corte:not(.ar-ido)'
@@ -693,7 +700,7 @@ const Combates = (() => {
         return
       }
       espera = Date.now()
-      esperando('Conectando…', 'Preparando tu sala de combate.')
+      esperando(Orden.t('conexion'), Orden.t('tiempo'))
       const lento = setTimeout(
         () =>
           esperando(

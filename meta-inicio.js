@@ -48,8 +48,8 @@ const MetaInicio=(()=>{
   perfil('item',obj,2)
   for(let i=2;i<=6;i++)paginas.push([t.nucleos+' · '+i,()=>bloque(MetaVista.grupos()[i]).map(x=>grupo(x.k,porcentaje(x.n,r.uso.total))).join(''),r.uso.total])
   for(const [k,nombre] of [['socios',nom],['habilidad',hab],['movimientos',mov],['naturaleza',x=>NT[x]?.[0]||x],['puntos',x=>x]])perfil(k,nombre,vuelta%3)
-  let i=0,pausa=matchMedia('(prefers-reduced-motion: reduce)').matches
-  z.innerHTML='<div class="mi-cab"><h3>Meta</h3><button data-abrir>'+t.mas+'</button></div><div class="mi-cuerpo"></div><div class="mi-pie"><button data-paso-mi="-1">‹</button><button data-pausa></button><button data-paso-mi="1">›</button><small></small></div>'
+  let i=0,pausa=true
+  z.innerHTML='<div class="mi-cab"><h3>Meta</h3><button data-abrir>'+Orden.t('hoy')+'</button></div><div class="mi-cuerpo"></div><div class="mi-pie"><button data-paso-mi="-1">‹</button><button data-pausa></button><button data-paso-mi="1">›</button><small></small></div>'
   const cuerpo=z.querySelector('.mi-cuerpo'),boton=z.querySelector('[data-pausa]')
   z.querySelector('h3').insertAdjacentHTML('afterbegin',icono(svg))
   const pinta=paso=>{

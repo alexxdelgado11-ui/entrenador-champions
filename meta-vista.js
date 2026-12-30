@@ -22,7 +22,7 @@ const MetaVista=(()=>{
   const foto=(s,n=44)=>ficha(P[s],n,!!P[s].of);
   const encabezado=(k,txt)=>`<div class="mt-heading"><h2>${t[k]}</h2>${txt?'<small>'+txt+'</small>':''}</div>`;
   const vacio='<p class="mut">'+t.vacio+'</p>';
-  if(!R.filas.length){z.innerHTML='<h2>Meta</h2>'+vacio;return}
+  if(!R.filas.length){z.innerHTML='<h2>Meta</h2>'+vacio+'<a class="bt" href="#copiar">'+api.tr('Comunidad')+'</a>';return}
   const n=R.uso.total;
   const bloques=['uso',...(R.tendencia?['tendencias']:[]),'megas','nucleos','ganadores','objetos','ficha'];
   const opciones=Object.entries(TY).map(([v,[nombre]])=>`<option value="${v}">${esc(nombre)}</option>`).join('');
@@ -34,7 +34,7 @@ const MetaVista=(()=>{
    </div>
    <div class="mt-grid" id="mt-uso">
     <div class="mt-rank">
-     ${encabezado('uso',total(n))}
+     ${encabezado('uso',Orden.t('uso'))}
      <div class="mt-filter"><input type="search" id="mt-q" aria-label="${t.buscar}" placeholder="${t.buscar}" value="${esc(estado.busca)}">
      <select id="mt-type" aria-label="${t.tipos}"><option value="">${t.tipos}</option>${opciones}</select></div>
      <div id="mt-list"></div>
@@ -46,6 +46,7 @@ const MetaVista=(()=>{
    <dialog id="mt-teams" aria-label="${t.ver}"></dialog>
   </div>`;
   const q=s=>z.querySelector(s),detail=q('#mt-detail'),teams=q('#mt-teams');
+  q('.mt-filter').append(q('#mt-jump'));
   const ancho=()=>getComputedStyle(q('#mt-side')).display!=='none';
   const abrirModal=(d,titulo,html)=>{
    d.innerHTML=`<div class="mt-modal"><div class="mt-hd"><h3>${esc(titulo)}</h3><button data-close>× ${t.cerrar}</button></div>${html}</div>`;
@@ -76,7 +77,7 @@ const MetaVista=(()=>{
   const fila=({k,n},d,titulo,icono='',accion='',pos='',extra='')=>{
    const suficiente=d>=MetaDatos.minimo;
    const body=`${pos?'<span class="mt-pos">'+pos+'</span>':''}${icono}<span class="mt-info"><span class="mt-dato"><strong>${titulo}</strong>
-    <span><small>${num(n)}${suficiente?'':' / '+num(d)}</small>${suficiente?' <b>'+pct(n,d)+'</b>':''}</span></span>${suficiente?barra(n,d):''}${extra}</span>`;
+    <span>${suficiente?'<b>'+pct(n,d)+'</b>':'<small>'+num(n)+' / '+num(d)+'</small>'}</span></span>${suficiente?barra(n,d):''}${extra}</span>`;
    return accion?boton(accion,k,'mt-row',body):'<div class="mt-row">'+body+'</div>'
   };
   const serie=(clave,m,nombre,icono=()=>'',accion='')=>{
@@ -128,7 +129,7 @@ const MetaVista=(()=>{
    if(id==='ficha')elige(estado.seleccion,true);
    else if(id)q('#mt-'+id).scrollIntoView()
   };
-  const periodo=c=>c?`<small class="mt-period">${t.cambio}<br>${fechas(c.previo,c.hasta)} · ${total(c.anterior)}<br>${fechas(c.inicio,c.fin)} · ${total(c.actual)}</small>`:'';
+  const periodo=c=>c?`<small class="mt-period">${t.cambio}${Math.min(c.anterior,c.actual)<100?' · '+Orden.t('muestra'):''}<br>${fechas(c.previo,c.hasta)} · ${total(c.anterior)}<br>${fechas(c.inicio,c.fin)} · ${total(c.actual)}</small>`:'';
   function cambio(c,k){
    const v=c?.cambios.get(k);
    if(!v?.delta)return '';
@@ -157,8 +158,11 @@ const MetaVista=(()=>{
    '<div><h3>'+i+' Pokémon</h3><div id="mt-core'+i+'"></div></div>').join('')+'</div>';
   function pintaNucleos(){
    nucleos??=MetaDatos.nucleos(R.filas);
-   for(const i of tamanos)pagina(q('#mt-core'+i),'core'+i,nucleos[i],(x,j)=>
-    boton('core',x.k,'mt-row mt-core',`<span class="mt-info"><span class="mt-dato">${fotos(x.k,38)}<span><small>${num(x.n)}</small> <b>${pct(x.n,n)}</b></span></span>
+   const activos=tamanos.filter(i=>nucleos[i]?.length);
+    if(!activos.length){zona.hidden=true;q('#mt-jump option[value=nucleos]')?.remove();return}
+    for(const i of tamanos)q('#mt-core'+i).parentElement.hidden=!activos.includes(i);
+    for(const i of activos)pagina(q('#mt-core'+i),'core'+i,nucleos[i],(x,j)=>
+    boton('core',x.k,'mt-row mt-core',`<span class="mt-info"><span class="mt-dato">${fotos(x.k,38)}<span><b>${pct(x.n,n)}</b></span></span>
     ${barra(x.n,n)}<small>#${j+1} · ${esc(nombres(x.k))}</small></span>`),4)
   }
   const tarjeta=({e,miembros,fecha},ganador=false)=>{
@@ -209,7 +213,8 @@ const MetaVista=(()=>{
   const observer=observador=new IntersectionObserver(entries=>{
    if(entries.some(x=>x.isIntersecting)){observer.disconnect();pintaNucleos()}
   },{rootMargin:'900px'});
-  observer.observe(zona)
+  observer.observe(zona);
+  for(const i of tamanos)q('#mt-core'+i).textContent=api.tr('Cargando…')
  }
  return {abrir,resumen,grupos}
 })();

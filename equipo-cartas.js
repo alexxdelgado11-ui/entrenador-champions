@@ -124,15 +124,15 @@ const EquipoCartas=(()=>{
   // Banda con el nombre en vertical
   const v=g.createLinearGradient(0,0,0,H);v.addColorStop(0,'#1f1146');v.addColorStop(1,'#0c0619');g.fillStyle=v;g.fillRect(0,0,150,H);g.fillStyle=est.p==='tipo'||est.p==='noche'?color(m.t[0]):C[1];g.fillRect(146,0,5,H);
   m.t.forEach((t,i)=>icono(g,t,44,40+i*78,66));
-  g.save();g.translate(104,H-42);g.rotate(-Math.PI/2);const N=d.nombre.toLocaleUpperCase(K.loc()),ancho=H-90-m.t.length*80;pon(g,N,0,-9999,82,ancho,{f:TIT,peso:800,min:.3});
+  g.save();g.translate(101,H-54);g.rotate(-Math.PI/2);const N=d.nombre.toLocaleUpperCase(K.loc()),ancho=H-127-m.t.length*80;pon(g,N,0,-9999,82,ancho,{f:TIT,peso:800,min:.3});
   // El degradado ocupa justo lo que mide el nombre
   const n=g.createLinearGradient(0,0,Math.min(ancho,g.measureText(N).width),0);n.addColorStop(.08,nn[0]);n.addColorStop(.92,nn[1]);pon(g,N,0,0,82,ancho,{f:TIT,peso:800,c:n,min:.3});g.restore();
   // Datos
-  if(oculto)movimientos(g,d.movs,176,650,W-212,78,33);
+  if(oculto)movimientos(g,d.movs,176,650,W-212,78,37);
   else{
-   if(d.naturaleza)pon(g,d.naturaleza,W-36,582,28,330,{al:'right',c:'#e4d9ff'});
+   if(d.naturaleza)pon(g,d.naturaleza,W-36,582,33,330,{al:'right',c:'#e4d9ff'});
    if(d.puntos)numeros(g,x,d,172,634,W-206,33);else pon(g,K.tr('Puntos pendientes'),W-36,650,28,500,{al:'right',c:'#b9a7e6',peso:600});
-   movimientos(g,d.movs,176,732,W-212,62,29)
+   movimientos(g,d.movs,176,732,W-212,62,34)
   }
   pon(g,'ENTRENADOR CHAMPIONS',178,1014,20,400,{f:TIT,peso:800,c:'#b9a7e6'});caja(g,W-122,988,86,36,18);g.fillStyle='#c1fa58';g.fill();pon(g,K.reg,W-79,1014,22,70,{al:'center',peso:800,c:'#1b0a3d'});
   g.restore()
@@ -361,12 +361,12 @@ const EquipoCartas=(()=>{
   abierto=false;
   const a=ajustes(),hay=t.mons.length>0;
   const sugeridos=hay?[]:K.M.uso.map(([s])=>K.P[s]).filter(m=>m&&!m.of&&!m.bo).slice(0,3);
-  z.innerHTML=`<div class="accionesS">
+  z.innerHTML=`<div class="accionesS" data-completo="${t.mons.length===6}">
    <button id="ca-elegir" aria-haspopup="dialog">${iconoS('crea')}<span>Elegir Pokémon</span></button>
-   <button id="ca-alb">${iconoS('album')}<span>Mi álbum</span></button>
-   ${hay?`<button id="ca-img" aria-haspopup="dialog">${iconoS('foto')}<span>Foto de equipo</span></button>`:''}
+   <button id="ca-alb">${iconoS('album')}<span data-nt>${Orden.t("album")}</span></button>
+   ${hay?`<button id="ca-img" aria-haspopup="dialog">${iconoS('foto')}<span data-nt>${t.mons.length===6?Orden.t("foto"):K.tr("Foto de equipo")}</span></button>`:''}
   </div>
-  ${hay?`<div class="cartasS">${t.mons.map((x,i)=>`<button class="cartaS" data-ca="${i}" aria-label="Ver la carta de ${K.V_(K.esc(visible(x,sigueMega(t,x)).e))}"><span class="giraS"><canvas width="${W}" height="${H}"></canvas></span></button>`).join('')}</div>`:
+  ${hay?`<small class="pistaCartas" data-nt>${Orden.t("zoom")}</small><div class="cartasS">${t.mons.map((x,i)=>`<button class="cartaS" data-ca="${i}" aria-label="Ver la carta de ${K.V_(K.esc(visible(x,sigueMega(t,x)).e))}"><span class="giraS"><canvas width="${W}" height="${H}"></canvas></span></button>`).join('')}</div>`:
    `<div class="box vacio vacioS"><h3>Cartas</h3><p>Elige un Pokémon para personalizar su carta y guardarla en tu álbum.</p><div class="rapidasS">${sugeridos.map(m=>`<button data-libre="${K.esc(m.n)}">${K.ficha(m,58)}${K.esc(m.e)}</button>`).join('')}</div><button id="ca-equipo">${t.id?'Añadir al equipo':'Crear equipo'}</button></div>`}
   ${hay?avisoMov():''}`;
   const re=()=>{if(z.isConnected)cartas(z,t)};enlazaMov(re);
@@ -393,7 +393,7 @@ const EquipoCartas=(()=>{
   for(const c of A){const n=formaAlbum(c).n;de.has(n)?de.get(n).push(c):de.set(n,[c])}
   const todos=orden(),mias=todos.filter(m=>de.has(m.n));
   z.innerHTML=`<div class="cabA"><button id="al-v">‹ Cartas</button><button id="al-crea">Elegir Pokémon</button>${t.mons.length?'<button id="al-mas">Añadir este equipo</button>':''}</div>
-  <div class="binder"><div class="cabB"><h3>Mi álbum</h3><span class="cuentaB">${mias.length} de ${todos.length}</span><button class="tg" id="al-solo" aria-pressed="${solo}">Solo las mías</button></div>
+  <div class="binder"><div class="cabB"><h3 data-nt>${Orden.t("album")}</h3><span class="cuentaB">${mias.length} de ${todos.length}</span><button class="tg" id="al-solo" aria-pressed="${solo}">Solo las mías</button></div>
   <input id="al-busca" type="search" autocomplete="off" placeholder="Buscar Pokémon" aria-label="Buscar Pokémon en el álbum">
   <div class="pagB"></div></div>
   <small>El álbum se guarda en este navegador. <a href="#almacen">Copia de seguridad</a></small>${avisoMov()}`;

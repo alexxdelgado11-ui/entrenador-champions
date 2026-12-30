@@ -60,7 +60,7 @@ async function verRanked(root,esc,icon,details){
   const top=[...usage].sort((a,b)=>b[1]-a[1]).slice(0,5)
   const tab=(k,title)=>`<button data-board="${k}" aria-pressed="${key===k}">${title}</button>`
   root.innerHTML=`<div class="box rk-top">
-   <h2>Ranked · Top 100</h2>
+   <h2>Ranked · Top 100</h2><p data-nt>${Orden.t("rank")}</p>
    ${seasons.length?`<div class="rk-tabs">${tab('showdown',VistaEC.t('liga'))}${tab(sd?seasons[0]:key,'Champions')}</div>`:`<strong>${VistaEC.t('liga')}</strong>`}
    <strong>Dobles · ${sd?'VGC M-D · BO1':'Temporada M-'+board.season+(key==='previous'?' · Final':'')}</strong>
    ${VistaEC.linea(board.updated,board.rows.length,'jugadores')}<small><span data-nt>${new Date(board.updated).toLocaleTimeString(document.documentElement.lang,{timeStyle:'short',timeZone:'Europe/Madrid'})}</span> · <span data-status>${backup?'Copia de respaldo':'Revisión cada hora'}</span></small>
