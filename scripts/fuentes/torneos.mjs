@@ -74,3 +74,17 @@ export function paginas(l){
  }
  return r
 }
+
+// Se consulta solo al filtrar. Un bloque no necesita descargar sus 256 referencias
+// para saber que no contiene al jugador, país, evento o especie que se busca.
+export function buscador(bloques,claves){
+ return Object.fromEntries(bloques.map((l,i)=>{
+  const unicos=k=>[...new Set(l.map(x=>x[k]).filter(Boolean))]
+  const fechas=unicos('fecha').sort()
+  return [claves[i],{
+   texto:[...unicos('autor'),...unicos('codigo'),...unicos('evento'),'Limitless','Victory Road'].join(' '),
+   especies:[...new Set(l.flatMap(x=>x.nombres))],paises:unicos('pais'),codigos:unicos('codigo').length,
+   desde:fechas[0],hasta:fechas.at(-1),primero:Math.min(...l.map(x=>x.puesto))
+  }]
+ }))
+}

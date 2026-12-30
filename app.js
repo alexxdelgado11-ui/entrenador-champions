@@ -1935,17 +1935,40 @@ async function cargaFuentesCo(c,f){
   }
   const claves=seleccion?(i.regs[seleccion]?.paginas||[]):regs.filter(r=>r!==M.reg).flatMap(r=>i.regs[r]?.paginas||[])
   if(fuenteCo?.firma!==claves.join()){
-   fuenteCo={firma:claves.join(),claves:[...claves],m}
+   const filtros=(seleccion?[seleccion]:regs.filter(r=>r!==M.reg)).map(r=>i.regs[r]?.busqueda).filter(Boolean)
+   fuenteCo={firma:claves.join(),claves:[...claves],m,filtros}
    indiceCo=[];pintaCo()
   }
   if(!indiceCo.length)await paginaCo(fuenteCo,c)
  }catch{host.remove()}
 }
-async function paginaCo(fuente,c){
+function paginaUtilCo(src,f){
+ const terminos=partes(f.bus)
+ const candidato=k=>{
+  const x=src.mapa?.[k]
+  if(!x)return true
+  if(f.id&&!x.codigos||f.gana&&x.primero!==1||f.desde&&f.desde>x.hasta||f.hasta&&f.hasta<x.desde)return false
+  if(U.pa&&!x.paises.some(p=>dePais(p,U.pa)))return false
+  if(!f.pks.every(n=>x.especies.includes(P[n]?.of||n)))return false
+  if(!terminos.length&&!f.ev)return true
+  if(x.lang!==LG){
+   x.textoLocal=nk(x.texto,...x.especies.flatMap(n=>[n,P[n]?.e,P[n]?.es]))
+   x.lang=LG
+  }
+  return (!f.ev||x.textoLocal.includes(nk(f.ev)))&&terminos.every(w=>x.textoLocal.includes(w))
+ }
+ return src.claves.find(candidato)
+}
+async function paginaCo(fuente,c,filtra=false){
  if(fuente.cargando||!fuente.claves.length||fuente!==fuenteCo)return
  fuente.cargando=true
  try{
-  const l=await fuente.m.datos(fuente.claves[0])
+  if(filtra&&!fuente.mapa&&fuente.filtros.length){
+   fuente.mapa=Object.assign({},...await Promise.all(fuente.filtros.map(k=>fuente.m.datos(k))))
+  }
+  const clave=filtra?paginaUtilCo(fuente,FC()):fuente.claves[0]
+  if(!clave)return
+  const l=await fuente.m.datos(clave)
   if(fuente!==fuenteCo)return
   for(const x of l){
    if(!x.nombres.every(n=>P[n]))continue
@@ -1953,7 +1976,7 @@ async function paginaCo(fuente,c){
    indiceCo.push({...x,m,arch:x.regulacion!==M.reg,nombre:x.autor,nombre_en:x.autor,nivel:x.grado,est:[],automatica:true,codigo:x.codigo||'',
     tipo:'meta',origen:'torneo',resultado:'#'+x.puesto,enlace:vr?x.enlace:urlAuto(x.id),fuente:vr?'Victory Road':'Limitless'})
   }
-  fuente.claves.shift()
+  fuente.claves.splice(fuente.claves.indexOf(clave),1)
  }catch{fuente.error=true}
  finally{fuente.cargando=false}
  if(fuente===fuenteCo&&U.tab==='copiar'&&c.querySelector('#res-co')){opcionesCo();pintaCo()}
@@ -1962,9 +1985,9 @@ function siguienteCo(c,f,total){
  observaCo?.disconnect()
  const src=fuenteCo
  if(!src)return
- const busca=!!(f.bus||f.pks.length||f.gana||f.ev||f.desde||f.hasta||U.pa||f.orden||f.calidad||f.top||f.fe)
- if(!src.cargando&&!src.error&&src.claves.length&&((busca&&total<=f.n+12)||indiceCo.length<=f.n)&&!f.id&&f.calidad!=='2'){
-  setTimeout(()=>{if(U.tab==='copiar'&&f===FC())paginaCo(src,c)},0)
+ const busca=!!(f.id||f.bus||f.pks.length||f.gana||f.ev||f.desde||f.hasta||U.pa||f.orden||f.calidad||f.top||f.fe)
+ if(!src.cargando&&!src.error&&src.claves.length&&(busca?total<=f.n+12:indiceCo.length<=f.n)&&f.calidad!=='2'&&(!src.mapa||!busca||paginaUtilCo(src,f))){
+  setTimeout(()=>{if(U.tab==='copiar'&&f===FC())paginaCo(src,c,busca)},0)
  }
  const b=c.querySelector('[data-mas]')
  if(!b||f.n>=total)return
@@ -2342,7 +2365,8 @@ const vivos=()=>CAL.ev.filter(e=>LoNuevo.vivo(e)).sort((a,b)=>LoNuevo.inicio(a)-
 // Repinta un apartado sin que el teclado pierda el botón en el que estaba
 function repinta9(fn,c){const a=document.activeElement,f=a?.id&&c.contains(a)?'#'+CSS.escape(a.id):a?.dataset?.f9?`[data-f9="${CSS.escape(a.dataset.f9)}"]`:'',y=scrollY;fn(c);if(f)($(f,c)||$('h2',c))?.focus({preventScroll:true});scrollTo({top:y,behavior:'instant'})}
 // El país elegido vale para varios apartados. Analizar combate usa la misma casilla para otra cosa: solo cuenta si es un país de la lista
-const pais9=L=>U.pa&&(PAISES.includes(U.pa)||L.some(x=>x.pais===U.pa))?U.pa:'';
+let paisesAgenda=[];
+const pais9=L=>U.pa&&(PAISES.includes(U.pa)||(L===CAL.ev&&paisesAgenda.some(e=>e.pais===U.pa))||L.some(x=>x.pais===U.pa))?U.pa:'';
 const chip9=(f,t,on,mas='')=>`<button data-f9="${esc(f)}" aria-pressed="${!!on}"${mas}>${t}</button>`;
 const enlace9=(u,t,cl='')=>`<a class="bt ${cl}" href="${esc(u)}" target="_blank" rel="noopener">${t}<span class="sal9" aria-hidden="true">↗</span><span class="sr9"> (se abre en otra web)</span></a>`;
 // Una ventana con el color de su apartado. El botón «atrás» del móvil la cierra, como la ficha de un equipo
@@ -2454,9 +2478,18 @@ function lista9(){
  ${GRUPOS9.map(([id,t])=>grupo(id,t,abiertas.filter(e=>LoNuevo.grupo(e)===id).sort((a,b)=>LoNuevo.admite(b)-LoNuevo.admite(a)))).join('')}
  ${resto.length?`<div class="res9">${pleg('cerr9',`Ya no admiten inscripción (${resto.length})`,`<div class="lis9">${resto.map(e=>tarjeta9(e)).join('')}</div>`)}</div>`:''}
  ${L.length?'':`<div class="box vacio"><h3>No hay torneos así ahora mismo</h3><p>Quita algún filtro para ver más.</p><button class="go" data-f9="limpia">Ver todos los torneos</button></div>`}`
- if(!F.rapidos.length&&!F.dia&&!F.es&&!F.eu&&F.tipo!=='juego'){
+ if(F.tipo!=='juego'){
   const nodo=document.createElement('div');z.prepend(nodo)
-  import('./fuentes-competitivas.mjs').then(m=>m.agenda(nodo,CAL.ev,pa,F.tipo,dePais,tr)).catch(()=>{})
+  import('./fuentes-competitivas.mjs').then(m=>m.agenda(nodo,CAL.ev,U.pa,F,dePais,tr,eventos=>{
+   if(!nodo.isConnected)return
+   paisesAgenda=eventos
+   const sel=$('#t-pa')
+   if(sel){
+    const t=document.createElement('template')
+    t.innerHTML=selPais([...T,...eventos],'t-pa')
+    sel.replaceChildren(...t.content.querySelector('select').children)
+   }
+  })).catch(()=>{})
  }
 }
 // Quién ganó y con qué, con enlace a su equipo si está en Comunidad: mismo torneo y mismo jugador
@@ -2477,7 +2510,7 @@ function calendario(c){
  c.innerHTML=`${JugadosVista.cambio(0)}<div class="cab9"><h2 tabindex="-1">Torneos</h2>${VistaEC.linea(CAL.rev,T.length,'torneos')}<p class="mut">Horas de ${V_(esc(Intl.DateTimeFormat().resolvedOptions().timeZone))}. <button class="lk" data-f9="primer">¿Es tu primer torneo?</button></p></div>
  <div class="tip9" role="group" aria-label="Tipo de torneo">${[['casa','Jugar desde casa','<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'],['persona','Ir en persona','<path d="M12 21s7-6.500 7-12a7 7 0 0 0-14 0c0 5.500 7 12 7 12z"/><circle cx="12" cy="9" r="2.500"/>'],['juego','Oficiales del juego','<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1 5 3.500 5M17 6h3c0 3-1 5-3.500 5M12 14v4M8 20h8"/>']].map(([k,t,i])=>chip9('tipo:'+k,`<svg viewBox="0 0 24 24" aria-hidden="true">${i}</svg><b>${t}</b><small>${n(k)===1?'1 torneo':`${n(k)} torneos`}</small>`,F.tipo===k)).join('')}</div>
  <div class="fil9 fila9" role="group" aria-label="Filtros">${[['hoy','Hoy'],['semana','Esta semana'],['abierta','Inscripción abierta'],['premio','Con premio']].map(([k,t])=>chip9('rap:'+k,t,F.rapidos.includes(k))).join('')}</div>
- ${pleg('mas9',`Más filtros${mas?` (${mas})`:''}`,`<div class="mas9"><label>Día del torneo<input type="date" id="dia3" value="${esc(F.dia)}"></label>${selPais(T,'t-pa')}<div class="row">${chip9('eu','En Europa',F.eu)}${chip9('es','En español',F.es)}</div></div>`)}
+ ${pleg('mas9',`Más filtros${mas?` (${mas})`:''}`,`<div class="mas9"><label>Día del torneo<input type="date" id="dia3" value="${esc(F.dia)}"></label>${selPais([...T,...paisesAgenda],'t-pa')}<div class="row">${chip9('eu','En Europa',F.eu)}${chip9('es','En español',F.es)}</div></div>`)}
  <div id="lista9"></div>
  <div id="primer9">${pleg('pri9','¿Es tu primer torneo?',`<dl class="pri9">${PRIMER9.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`)}</div>
  ${resultados9()}

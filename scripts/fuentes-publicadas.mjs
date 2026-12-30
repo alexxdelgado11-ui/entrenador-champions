@@ -6,7 +6,7 @@ const espera=n=>new Promise(r=>setTimeout(r,n))
 let servido=false
 for(let n=0;n<18;n++){
  const r=await fetch(base+'app.js?revision='+process.env.GITHUB_SHA,{signal:AbortSignal.timeout(20000)})
- if(r.ok&&(await r.text()).includes('referenciaAuto=')){servido=true;break}
+ if(r.ok&&(await r.text()).includes('paginaUtilCo(')){servido=true;break}
  await espera(15000)
 }
 assert.ok(servido,'Pages todavía no sirve la versión nueva')
@@ -38,7 +38,16 @@ try{
    }
    if(tab==='meta'||tab==='usados')assert.match(texto,/20\d\d-\d\d/)
    if(tab==='inicio')assert.doesNotMatch(texto,/\b(Muse|Dot|Limitless|Smogon|Rotom)\b/i)
-   if(tab==='calendario')assert.ok(await z.evaluate(a=>a.getBoundingClientRect().right<=innerWidth+2))
+   if(tab==='calendario'){
+    assert.ok(await z.evaluate(a=>a.getBoundingClientRect().right<=innerWidth+2))
+    const paises=await p.locator('#t-pa option:enabled').count()
+    console.log(width,'opciones activas',paises)
+    assert.ok(paises>3)
+    const pais=await p.locator('#t-pa option:enabled').nth(1).getAttribute('value')
+    await p.locator('#t-pa').selectOption(pais,{force:true})
+    await p.waitForTimeout(500)
+    console.log(width,'selección',pais,await p.locator('#lista9 section.box h3').allTextContents())
+   }
    else if(tab!=='revisar')assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Desbordamiento en '+tab)
   }
   assert.deepEqual(errores,[])

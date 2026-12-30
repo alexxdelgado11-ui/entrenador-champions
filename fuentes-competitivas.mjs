@@ -127,14 +127,24 @@ export async function estadisticas(ancla,api,meta){
  const actualiza=()=>pinta().catch(()=>caja.append(boton(t[14],actualiza)))
  await pinta()
 }
-export async function agenda(ancla,actuales,pa,tipo,dePais,tr){
+export async function agenda(ancla,actuales,pa,F,dePais,tr,informar){
+ const tipo=F.tipo
  const i=await datos(),t=txt(),hoy=new Date().toLocaleDateString('sv-SE')
- const ids=new Set(actuales.map(e=>e.url.replace(/\/$/,'')))
+ 
  for(const [k,web] of [['agenda','Pokedata'],['online','Limitless']]){
   const red=k==='online'
-  if(!i[k]||tipo&&(tipo==='casa')!==red)continue
+  if(!i[k])continue
   const a=await datos(i[k]),lista=el('div'),caja=el('section',null,'box')
-  const l=exclusivas(a.lista,actuales).filter(e=>(red?Date.parse(e.fecha)>Date.now():e.fecha.slice(0,10)>=hoy)&&!ids.has(e.enlace.replace(/\/$/,''))&&(red||dePais(e.pais,pa)))
+  const disponibles=exclusivas(a.lista,actuales).filter(e=>red?Date.parse(e.fecha)>Date.now():e.fecha.slice(0,10)>=hoy)
+  if(!red)informar(disponibles)
+  if(tipo&&(tipo==='casa')!==red||F.rapidos.includes('premio')||F.rapidos.includes('abierta')||F.es)continue
+  const europa=new Set(['España','Alemania','Suiza','Francia','Italia','Grecia','Reino Unido','Polonia','Bélgica','Dinamarca','Suecia','Países Bajos','Austria','Finlandia','Portugal','Noruega','Luxemburgo'])
+  const l=disponibles.filter(e=>{
+   const d=red?new Date(e.fecha).toLocaleDateString('sv-SE'):e.fecha.slice(0,10)
+   if(F.eu&&!europa.has(e.pais)||F.dia&&F.dia!==d||F.rapidos.includes('hoy')&&d!==hoy)return false
+   if(F.rapidos.includes('semana')&&(Date.parse(d)-Date.parse(hoy))/86400000>(7-new Date().getDay())%7)return false
+   return red||dePais(e.pais,pa)
+  })
   if(!l.length||!ancla.isConnected)continue
   caja.setAttribute('data-nt','')
   caja.append(el('h3',t[10]+' · '+(red?'Online':'VGC')+' · '+num(l.length)),link(web+' · '+a.fecha,a.url),lista)

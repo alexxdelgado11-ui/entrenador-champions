@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {conserva,clasificado,presencial,smogon} from './fuentes/origenes.mjs'
-import {calcula,duplicados,paginas,ordena} from './fuentes/torneos.mjs'
+import {calcula,duplicados,paginas,ordena,buscador} from './fuentes/torneos.mjs'
 import J from '../jugados.js'
 
 test('Una caída, una fecha anterior o una respuesta extraña no sustituyen la última captura',async()=>{
@@ -37,9 +37,11 @@ test('Agenda con hora de sede y enlace oficial',()=>{
  assert.throws(()=>presencial({...t,pokemon_url:'https://example.org/12345'}))
 })
 test('50 000 referencias sin imágenes ni fichas en el índice de apertura',()=>{
- const a=paginas(ordena(Array.from({length:50000},(_,i)=>({id:String(i),fecha:'2026-12-12',puesto:1,grado:1,nombres:[]})),[]))
+ const a=paginas(ordena(Array.from({length:50000},(_,i)=>({autor:'Entrenador'+i,id:String(i),fecha:'2026-12-12',puesto:1,grado:1,nombres:[]})),[]))
  assert.equal(a[0].length,36);assert.ok(a.every(b=>b.length<=256))
  assert.equal(a.flat().length,50000)
+ const indice=buscador(a,a.map((_,i)=>String(i)))
+ assert.equal(Object.values(indice).filter(x=>x.texto.includes('Entrenador49999')).length,1)
 })
 
 import {exclusivas} from '../eventos-fuentes.mjs'

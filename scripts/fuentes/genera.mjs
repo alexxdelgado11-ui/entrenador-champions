@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto'
 import {claveEvento,exclusivas} from '../../eventos-fuentes.mjs'
 import {bloqueDatos} from '../actualizacion.mjs'
 import {clasificado,smogon,locales,conserva,exige,dia,lee} from './origenes.mjs'
-import {calcula,ordena,paginas,duplicados} from './torneos.mjs'
+import {calcula,ordena,paginas,duplicados,buscador} from './torneos.mjs'
 
 const ahora=Date.now(),hoy=new Date(ahora).toLocaleDateString('sv-SE',{timeZone:'Europe/Madrid'})
 const carpeta=(process.env.EC_SALIDA||'estado-fuentes')+'/',texto=f=>fs.readFileSync(f,'utf8'),json=f=>JSON.parse(texto(f))
@@ -89,7 +89,10 @@ for(const [r,{meta,equipos}] of Object.entries(regs)){
  exige(!prev||meta.n>=prev.n*.95&&meta.fecha>=prev.fecha,'Limitless · muestra en retroceso '+r)
  const antiguos=new Set((panel.paginas||[]).flatMap(k=>obtiene(k).map(e=>e.id)))
  ordena(equipos,[meta,obtiene(panel.smogon),obtiene(panel.juego)])
- panel.meta=guarda(meta);panel.paginas=paginas(equipos).map(guarda);panel.total=equipos.length
+ const bloques=paginas(equipos)
+ panel.meta=guarda(meta);panel.paginas=bloques.map(guarda);panel.total=equipos.length
+ if(bloques.length>2)panel.busqueda=guarda(buscador(bloques,panel.paginas))
+ else delete panel.busqueda
  if(r===reg){
   if(panel.meta!==antes.regs[r]?.meta||panel.juego!==antes.regs[r]?.juego||panel.smogon!==antes.regs[r]?.smogon)resumen.uso=1
   const ids=new Set(equipos.map(e=>e.id))
