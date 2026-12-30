@@ -1,0 +1,24 @@
+name: Comprobar datos en la web publicada
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'fuentes-competitivas.mjs'
+      - 'scripts/fuentes-publicadas.mjs'
+      - '.github/workflows/verificar-fuentes.yml'
+permissions:
+  contents: read
+jobs:
+  comprobar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.66.1
+      - run: node scripts/fuentes-publicadas.mjs

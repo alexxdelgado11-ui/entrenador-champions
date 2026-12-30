@@ -1,0 +1,153 @@
+const origen='https://raw.githubusercontent.com/alexxdelgado11-ui/entrenador-champions/estado-fuentes/'
+const cache=new Map()
+async function leer(url){
+ const r=await fetch(url,{cache:'no-cache',signal:AbortSignal.timeout(12000)})
+ if(!r.ok)throw Error('HTTP '+r.status)
+ return r.json()
+}
+export function datos(k='indice'){
+ if(!/^(indice|[0-9a-f]{20})$/.test(k))throw Error('Clave no válida')
+ const c=cache.get(k)
+ if(c&&c.fin>Date.now())return c.p
+ const p=leer(origen+k+'.json').catch(e=>{cache.delete(k);throw e})
+ cache.set(k,{p,fin:k==='indice'?Date.now()+300000:Infinity})
+ return p
+}
+const palabras={
+ es:'Torneos|Clasificado|Número de combates desconocido|equipos|combates|Uso|Por puesto|Comunidad|Más|Hora local|Próximos torneos|Todos los países|Ganador ×4, puestos 2–4 ×3, 5–8 ×2 y resto ×1. Media ponderación si falta la hoja.|Fuente|Reintentar|Repeticiones',
+ en:'Tournaments|Ranked|Battle count unavailable|teams|battles|Usage|By placement|Community|More|Local time|Upcoming tournaments|All countries|Winner ×4, places 2–4 ×3, 5–8 ×2 and others ×1. Half weight for partial sheets.|Source|Retry|Replays',
+ fr:'Tournois|Classé|Nombre de combats inconnu|équipes|combats|Utilisation|Par place|Communauté|Plus|Heure locale|Tournois à venir|Tous les pays|Vainqueur ×4, places 2–4 ×3, 5–8 ×2, autres ×1. Poids réduit de moitié si la fiche est incomplète.|Source|Réessayer|Replays',
+ de:'Turniere|Rangliste|Kampfzahl unbekannt|Teams|Kämpfe|Nutzung|Nach Platz|Community|Mehr|Ortszeit|Kommende Turniere|Alle Länder|Sieger ×4, Plätze 2–4 ×3, 5–8 ×2, übrige ×1. Halbes Gewicht bei unvollständiger Liste.|Quelle|Erneut versuchen|Wiederholungen',
+ it:'Tornei|Classificata|Numero di lotte non disponibile|squadre|lotte|Uso|Per piazzamento|Community|Altro|Ora locale|Prossimi tornei|Tutti i paesi|Vincitore ×4, posti 2–4 ×3, 5–8 ×2, altri ×1. Peso dimezzato per schede parziali.|Fonte|Riprova|Replay',
+ pt:'Torneios|Ranqueada|Número de batalhas indisponível|equipes|batalhas|Uso|Por posição|Comunidade|Mais|Hora local|Próximos torneios|Todos os países|Vencedor ×4, posições 2–4 ×3, 5–8 ×2, demais ×1. Metade do peso para fichas parciais.|Fonte|Tentar de novo|Replays',
+ ja:'大会|ランクバトル|対戦数非公開|チーム|試合|使用率|順位別|コミュニティ|もっと見る|現地時間|開催予定の大会|すべての国|優勝 ×4、2～4位 ×3、5～8位 ×2、その他 ×1。情報不足の場合は半分。|出典|再試行|リプレイ',
+ ko:'대회|랭크배틀|배틀 수 비공개|팀|경기|사용률|순위별|커뮤니티|더 보기|현지 시간|예정된 대회|모든 국가|우승 ×4, 2~4위 ×3, 5~8위 ×2, 나머지 ×1. 정보가 부족하면 절반 적용.|출처|다시 시도|리플레이',
+ zh:'賽事|級別對戰|未公開對戰數|支隊伍|場對戰|使用率|按名次|社群|更多|當地時間|即將舉行的賽事|所有國家|冠軍 ×4，第 2–4 名 ×3，第 5–8 名 ×2，其餘 ×1。資料不全時權重減半。|來源|重試|重播'
+}
+const txt=()=> (palabras[document.documentElement.lang.split('-')[0]]||palabras.es).split('|')
+const el=(tag,text,clase)=>{
+ const n=document.createElement(tag)
+ if(text!=null)n.textContent=text
+ if(clase)n.className=clase
+ return n
+}
+const boton=(t,fn,on)=>{
+ const b=el('button',t)
+ b.onclick=e=>{e.stopPropagation();fn()}
+ if(on!==undefined)b.setAttribute('aria-pressed',String(on))
+ return b
+}
+const link=(s,url)=>{
+ const a=el('a',s)
+ if(/^https:\/\//.test(url)){a.href=url;a.target='_blank';a.rel='noopener noreferrer'}
+ return a
+}
+const key=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'')
+const num=n=>n.toLocaleString(document.documentElement.lang)
+export function regulaciones(i){return [i.reg,...Object.keys(i.regs).filter(r=>r!==i.reg).sort().reverse()]}
+export async function estadisticas(ancla,api,meta){
+ const {M,nom,D,NT,ver}=api,t=txt(),i=await datos()
+ if(!ancla.isConnected||M.reg!==i.reg)return
+ const cont=ancla.parentNode,otros=[...cont.children].filter(x=>x!==ancla)
+ let r=i.reg,fuente=meta?'meta':i.regs[r].juego?'juego':'meta',turno=0
+ const iniciales=otros.map(x=>x.hidden)
+ const caja=el('section',null,'box')
+ caja.setAttribute('data-nt','')
+ async function pinta(){
+  const p=i.regs[r],id=++turno
+  if(!p[fuente])fuente=p.meta?'meta':p.juego?'juego':'smogon'
+  const f=await datos(p[fuente])
+  if(id!==turno||!ancla.isConnected)return
+  const juego=fuente==='juego',tor=fuente==='meta'
+  const barra=el('div',null,'row'),tabs=el('div',null,'row')
+  for(const reg of regulaciones(i))barra.append(boton(reg,()=>{r=reg;actualiza()},r===reg))
+  for(const [k,s] of [['meta',t[0]],['juego',t[1]],['smogon','Showdown']])if(p[k])tabs.append(boton(s,()=>{fuente=k;actualiza()},fuente===k))
+  const titulo=el('h2',meta?'Meta · '+r:t[5]+' · '+r)
+  const datosFuente=el('small')
+  if(tor){
+   datosFuente.append(link(f.fuente,'https://play.limitlesstcg.com/tournaments/completed?game=VGC'),' · '+f.desde+' – '+f.fecha+' · '+num(f.n)+' '+t[3])
+  }else{
+   datosFuente.append(link(f.fuente,f.enlace||f.url),' · '+f.fecha+' · '+(juego?f.season+' · '+t[2]:num(f.n)+' '+t[4]))
+   if(juego)datosFuente.append(' · ',link('JSON',f.url))
+  }
+  const lista=el('div'),pie=el('div',null,'row')
+  caja.replaceChildren(titulo,barra,tabs,datosFuente)
+  if(tor){
+   caja.append(el('small',t[5]+' / '+t[6]+' · '+t[12]))
+   const eventos=el('details');eventos.append(el('summary',f.eventos.length+' '+t[0]))
+   eventos.ontoggle=()=>{
+    if(!eventos.open||eventos.childElementCount>1)return
+    for(const [id,d,n] of f.eventos)eventos.append(link(d+' · '+n+' '+t[3]+' ↗','https://play.limitlesstcg.com/tournament/'+id+'/standings'),el('br'))
+   }
+   caja.append(eventos)
+  }
+  let cantidad=0
+  function mas(){
+   const orden=tor&&!meta?[...f.lista].sort((a,b)=>b[1]-a[1]):f.lista
+   for(const [s,n,x,y,z,nat] of orden.slice(cantidad,cantidad+(cantidad?20:5))){
+    const nombre=nom(s)
+    const valor=juego?'#'+n:num(n)+'%'+(tor?' / '+num(x)+'%':'')
+    const row=el('div',null,'row'),b=boton(nombre,()=>ver(s))
+    b.className='lk x';row.append(b,el('b',valor))
+    if(tor)lista.append(row)
+    else{
+     const info=el('details'),cab=el('summary')
+     cab.append(el('b',nombre),' · '+valor)
+     info.append(cab)
+     for(const [l,dict] of [[x,D.moves],[y,D.items],[z,D.abil],[nat,NT]])if(l?.length){
+      info.append(el('p',l.map(([k,v])=>(dict[key(k)]?.e||dict[k]?.[0]||dict[key(k)]?.[0]||k)+' '+num(v)+'%').join(' · ')))
+     }
+     info.append(b);lista.append(info)
+    }
+    cantidad++
+   }
+   pie.replaceChildren()
+   if(cantidad<orden.length)pie.append(boton(t[8],mas))
+  }
+  mas();caja.append(lista,pie)
+  otros.forEach((x,j)=>{x.hidden=r!==i.reg||iniciales[j]})
+  if(i.victory&&meta){
+   const vr=await datos(i.victory)
+   if(id!==turno||!ancla.isConnected)return
+   for(const ev of vr.lista.filter(e=>e.reg===r)){
+    const d=el('details')
+    d.append(el('summary',ev.nombre+' · '+ev.fecha+' · '+ev.puestos.length+' '+t[3]),link('Victory Road',ev.enlace))
+    for(const j of ev.puestos){
+     const x=el('p','#'+j.puesto+' · '+j.autor+' · '+j.equipo.map(nom).join(' · '))
+     if(j.paste)x.append(' ',link(t[13],j.paste))
+     d.append(x)
+    }
+    caja.append(d)
+   }
+  }
+  if(r===i.reg&&meta)caja.append(el('h3',t[7]+' · '+i.reg))
+  ancla.replaceChildren(caja)
+ }
+ const actualiza=()=>pinta().catch(()=>caja.append(boton(t[14],actualiza)))
+ await pinta()
+}
+export async function agenda(ancla,actuales,pa,tipo,dePais,tr){
+ const i=await datos(),t=txt(),hoy=new Date().toLocaleDateString('sv-SE')
+ const ids=new Set(actuales.map(e=>e.url.replace(/\/$/,'')))
+ for(const [k,web] of [['agenda','Pokedata'],['online','Limitless']]){
+  const red=k==='online'
+  if(!i[k]||tipo&&(tipo==='casa')!==red)continue
+  const a=await datos(i[k]),lista=el('div'),caja=el('section',null,'box')
+  const l=a.lista.filter(e=>(red?Date.parse(e.fecha)>Date.now():e.fecha.slice(0,10)>=hoy)&&!ids.has(e.enlace.replace(/\/$/,''))&&(red||dePais(e.pais,pa)))
+  if(!l.length||!ancla.isConnected)continue
+  caja.setAttribute('data-nt','')
+  caja.append(el('h3',t[10]+' · '+(red?'Online':'VGC')+' · '+num(l.length)),link(web+' · '+a.fecha,a.url),lista)
+  let n=0
+  const mas=()=>{
+   for(const e of l.slice(n,n+5)){
+    const fila=el('p')
+    const hora=red?new Date(e.fecha).toLocaleString(document.documentElement.lang):e.fecha.slice(0,16).replace('T',' ')+' · '+t[9]
+    fila.append(link(e.nombre,e.enlace),el('br'),[e.ciudad,e.pais&&tr(e.pais),hora,e.formato,e.precio].filter(Boolean).join(' · '))
+    lista.append(fila);n++
+   }
+   b.hidden=n>=l.length
+  }
+  const b=boton(t[8],mas)
+  mas();caja.append(b);ancla.append(caja)
+ }
+}

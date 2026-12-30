@@ -1,3 +1,4 @@
+import {online,victory} from './agenda.mjs'
 import fs from 'node:fs'
 import {runInNewContext} from 'node:vm'
 import {createHash} from 'node:crypto'
@@ -33,11 +34,8 @@ const pedir=process.argv.includes('--captura')?async url=>url.endsWith('index.js
 await carga(actual,'juego','Clasificado de dobles',()=>clasificado(ciclo.reglas,ahora,pedir))
 const mes=dia(Date.UTC(new Date().getUTCFullYear(),new Date().getUTCMonth(),0)).slice(0,7)
 if(!process.argv.includes('--captura')){
- for(const host of ['play.limitlesstcg.com','rk9.gg','victoryroad.pro','circuit.victoryroad.pro']){
-  try{const robots=await lee('https://'+host+'/robots.txt',false)
-   console.log(host,'robots',robots.split(/\r?\n/).filter(l=>/^(user-agent|disallow|allow):/i.test(l)).slice(0,45).join(' ').slice(0,900))
-  }catch(e){console.log(host,e.message)}
- }
+ await carga(salida,'online','Limitless · próximos',()=>online(ahora))
+ await carga(salida,'victory','Victory Road',v=>victory(ahora,json('juego/datos.json').mons,v))
  const destino=mes<ciclo.reglas.desde.slice(0,7)?'M-'+String.fromCharCode(reg.charCodeAt(2)-1):reg
  const panel=salida.regs[destino]??={}
  if(obtiene(panel.smogon)?.fecha!==mes)await carga(panel,'smogon','Smogon '+mes,async()=>{
@@ -87,7 +85,8 @@ if(!regs[reg])avisos.push('Limitless · sin muestra suficiente para '+reg)
 if(nuevos.size)resumen.equipos=nuevos.size
 else delete resumen.equipos
 salida.altas=guarda([...nuevos])
-const agenda=obtiene(salida.agenda)?.lista||[],hist=new Set([...(obtiene(antes.agenda)?.lista||[]),...ctx.NOVEDADES.torneos].map(torneo))
+const agenda=[...(obtiene(salida.agenda)?.lista||[]),...(obtiene(salida.online)?.lista||[])]
+const hist=new Set([...(obtiene(antes.agenda)?.lista||[]),...(obtiene(antes.online)?.lista||[]),...ctx.NOVEDADES.torneos].map(torneo))
 const altas=agenda.filter(t=>!hist.has(torneo(t))).length
 if(altas)resumen.torneos=(resumen.torneos||0)+altas
 salida.fecha=hoy;salida.cambios=resumen

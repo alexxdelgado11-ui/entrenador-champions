@@ -47,16 +47,15 @@
   const marca=nodo('time',fecha.toLocaleDateString(locale(),{day:'numeric',month:'short',year:'numeric',timeZone:'Europe/Madrid'}))
   marca.dateTime=datos.fecha
   cab.append(nodo('h3',t[0]),marca)
-  const filas=[]
+  const filas=[];let listaResumen=''
   for(const {hora,autor,resumen,resumen_i18n,cambios={}} of datos.publicaciones){
    const fila=document.createElement('div')
    fila.setAttribute('data-nt','')
-   const momento=nodo('strong',[VistaEC.mencion(autor)?null:autor,hora].filter(Boolean).join(' · '))
+   const momento=nodo('strong',hora||'')
    momento.title=t[1]
    fila.append(momento)
-   const texto=resumen_i18n?.[locale()]||resumen_i18n?.[l]||(l==='es'?resumen:'')
-   if(texto)fila.append(nodo('p',VistaEC.texto(texto
-    .replace(/ de PokeFeed|PokeFeed (teams)|PokeFeedの|PokeFeed의 |PokeFeed |PokeFeed-/gi,(_,teams)=>teams||''))))
+   const texto=Object.entries(cambios).filter(([k,n])=>Object.hasOwn(temas,k)&&n>0).map(([k,n])=>etiqueta(t,k,n)).join(' · ')
+   if(texto)listaResumen=texto
    for(const [k,total] of Object.entries(cambios)){
     if(!Object.hasOwn(temas,k)||!(total>0))continue
     const a=nodo('a',etiqueta(t,k,total))
@@ -68,7 +67,7 @@
   if(!filas.length)return
   const detalle=document.createElement('details')
   detalle.open=tarjeta.querySelector('details')?.open??false
-  const p=filas[0].querySelector('p')
+  const p=nodo('p',listaResumen)
   cab.append(nodo('span','⌄'))
   cab.lastChild.setAttribute('aria-hidden','true')
   if(p)cab.append(p.cloneNode(true))
@@ -90,18 +89,35 @@
  async function revisar(){
   if(document.hidden||Date.now()-ultima<60000)return
   ultima=Date.now()
-  // El resumen escrito por Muse y Dot manda durante todo el día de su fecha.
-  // El automático cubre días en que solo se publicaron datos sin resumen.
-  try{
-   const editorial=await leer('datos/actualizacion.json')
-   mostrar(editorial)
-   const hoy=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Madrid'})
-   if(editorial.fecha>=hoy&&editorial.publicaciones?.length)return
-  }catch{}
-  try{
-   const datos=await leer(remoto)
-   if(datos.fecha>fechaVisible)mostrar(datos)
-  }catch{}
+  const hoy=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Madrid'})
+  if(fechaVisible&&fechaVisible!==hoy){tarjeta.replaceChildren();fechaVisible=version='';ultimos=null;poner()}
+  const fuentes=import('./fuentes-competitivas.mjs').then(m=>m.datos())
+  const suma=d=>{
+   const r={},vistas=new Set()
+   if(d?.fecha===hoy)for(const p of d.publicaciones||[]){
+    const id=JSON.stringify([p.hora,p.cambios])
+    if(vistas.has(id))continue
+    vistas.add(id)
+    for(const [k,n] of Object.entries(p.cambios||{}))if(Object.hasOwn(temas,k)&&Number.isSafeInteger(n)&&n>0)r[k]=(r[k]||0)+n
+   }
+   return r
+  }
+  const totales=[{},{},{}]
+  function pinta(){
+   const cambios={}
+   for(const k of claves){
+    // El historial y el parte editorial describen las mismas altas. El catálogo
+    // automático ya excluye las publicadas por los editores.
+    const n=Math.max(totales[0][k]||0,totales[1][k]||0)+(totales[2][k]||0)
+    if(n)cambios[k]=k==='uso'?1:n
+   }
+   if(Object.keys(cambios).length)mostrar({fecha:hoy,publicaciones:[{cambios}]})
+  }
+  await Promise.allSettled([leer('datos/actualizacion.json'),leer(remoto),fuentes].map(async(p,i)=>{
+   const d=await p
+   totales[i]=i===2?(d.fecha===hoy?d.cambios||{}:{}):suma(d)
+   pinta()
+  }))
  }
  revisar()
  document.addEventListener('visibilitychange',revisar)
