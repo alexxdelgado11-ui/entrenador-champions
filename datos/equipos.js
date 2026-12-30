@@ -36,6 +36,426 @@
    ============================================================ */
 window.EQUIPOS = [
  {
+  id: "beaniest10-kakudon",
+  nombre: "Beaniest Battle #10 #3: Mega Staraptor y Mega Raichu Y de Kakudon",
+  nombre_en: "Beaniest Battle #10 #3: Kakudon Mega Staraptor and Mega Raichu Y team",
+  codigo: "",
+  autor: "Kakudon",
+  fuente: "Puesto 3 en Beaniest Battle #10 VGC M-D 4xShiny Prizes (79 jugadores, 29 dic 2026)",
+  enlace: "https://crob.at/OVHIrH",
+  pais: "Italia",
+  fecha: "2026-12-29",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Tercero de Italia con dos megas para elegir, Mega Staraptor con Viento Afín o Mega Raichu Y, y Glimmora con Banda Aguante poniendo púas tóxicas al caer. Faltan ID del juego y puntos, que la hoja no enseña.",
+  frase_en: "Third from Italy with two Megas to choose from, Mega Staraptor with Tailwind or Mega Raichu Y, plus Focus Sash Glimmora dropping Toxic Spikes when hit. Missing in-game ID and stat points, which the sheet does not show.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Beaniest Battle #10 VGC M-D 4xShiny Prizes (79 jugadores, 29 dic 2026)",
+  puesto: 3,
+  resultado: "Puesto 3",
+  equipo: `Raichu @ Raichunite Y
+Ability: Lightning Rod
+Timid Nature
+- Zap Cannon
+- Focus Blast
+- Fake Out
+- Protect
+
+Staraptor @ Staraptite
+Ability: Intimidate
+Jolly Nature
+- Close Combat
+- Brave Bird
+- Tailwind
+- Protect
+
+Primarina @ Leftovers
+Ability: Liquid Voice
+Modest Nature
+- Moonblast
+- Hyper Voice
+- Calm Mind
+- Protect
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Grassy Glide
+- Wood Hammer
+- Fake Out
+- High Horsepower
+
+Incineroar @ Sitrus Berry
+Ability: Intimidate
+Relaxed Nature
+- Flare Blitz
+- Darkest Lariat
+- Fake Out
+- Parting Shot
+
+Glimmora @ Focus Sash
+Ability: Toxic Debris
+Timid Nature
+- Sludge Bomb
+- Earth Power
+- Power Gem
+- Spiky Shield`
+ },
+ {
+  id: "beaniest10-inathehumble",
+  nombre: "Beaniest Battle #10 #4: lluvia y Mega Golisopod de Inathehumble",
+  nombre_en: "Beaniest Battle #10 #4: Inathehumble rain and Mega Golisopod team",
+  codigo: "",
+  autor: "Inathehumble",
+  fuente: "Puesto 4 en Beaniest Battle #10 VGC M-D 4xShiny Prizes (79 jugadores, 29 dic 2026)",
+  enlace: "https://crob.at/C5ZN7v",
+  pais: "Bélgica",
+  fecha: "2026-12-29",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: [],
+  dificultad: 0,
+  frase: "Lluvia de Pelipper para Basculegion hembra especial y Mega Golisopod, con Farigiraf poniendo Espacio Raro de plan lento. Faltan ID del juego y puntos, que la hoja no enseña.",
+  frase_en: "Pelipper rain for special female Basculegion and Mega Golisopod, with Farigiraf Trick Room as the slow plan. Missing in-game ID and stat points, which the sheet does not show.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Beaniest Battle #10 VGC M-D 4xShiny Prizes (79 jugadores, 29 dic 2026)",
+  puesto: 4,
+  resultado: "Puesto 4",
+  equipo: `Farigiraf @ Sitrus Berry
+Ability: Armor Tail
+Calm Nature
+- Trick Room
+- Guard Swap
+- Psychic Noise
+- Protect
+
+Basculegion-F @ Focus Sash
+Ability: Swift Swim
+Modest Nature
+- Muddy Water
+- Shadow Ball
+- Ice Beam
+- Protect
+
+Raichu @ Raichunite X
+Ability: Lightning Rod
+Timid Nature
+- Volt Switch
+- Rising Voltage
+- Fake Out
+- Rain Dance
+
+Pelipper @ Damp Rock
+Ability: Drizzle
+Modest Nature
+- Helping Hand
+- Hurricane
+- Weather Ball
+- Wide Guard
+
+Sneasler @ White Herb
+Ability: Unburden
+Adamant Nature
+- Poison Jab
+- Close Combat
+- Throat Chop
+- Protect
+
+Golisopod @ Golisopite
+Ability: Emergency Exit
+Adamant Nature
+- Iron Head
+- Leech Life
+- Sucker Punch
+- Protect`
+ },
+ {
+  id: "beaniest10-arangotango",
+  nombre: "Beaniest Battle #10 #5: Baxcalibur y Registeel de Arangotango",
+  nombre_en: "Beaniest Battle #10 #5: Arangotango Baxcalibur and Registeel team",
+  codigo: "",
+  autor: "Arangotango",
+  fuente: "Puesto 5 en Beaniest Battle #10 VGC M-D 4xShiny Prizes (79 jugadores, 29 dic 2026)",
+  enlace: "https://crob.at/QQ_qAz",
+  pais: "Estados Unidos",
+  fecha: "2026-12-29",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: [],
+  dificultad: 0,
+  frase: "Baxcalibur con Chaleco Asalto pegando muy fuerte, Mega Froslass con Velo Aurora y Registeel subiéndose la defensa para aguantar todo. Faltan ID del juego y puntos, que la hoja no enseña.",
+  frase_en: "Assault Vest Baxcalibur hitting very hard, Mega Froslass with Aurora Veil and Registeel boosting its Defense to take everything. Missing in-game ID and stat points, which the sheet does not show.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Beaniest Battle #10 VGC M-D 4xShiny Prizes (79 jugadores, 29 dic 2026)",
+  puesto: 5,
+  resultado: "Puesto 5",
+  equipo: `Baxcalibur @ Assault Vest
+Ability: Thermal Exchange
+Adamant Nature
+- High Horsepower
+- Ice Shard
+- Breaking Swipe
+- Glaive Rush
+
+Froslass @ Froslassite
+Ability: Cursed Body
+Timid Nature
+- Aurora Veil
+- Blizzard
+- Shadow Ball
+- Protect
+
+Rillaboom @ Miracle Seed
+Ability: Grassy Surge
+Adamant Nature
+- Grassy Glide
+- Wood Hammer
+- Fake Out
+- High Horsepower
+
+Kingambit @ Life Orb
+Ability: Defiant
+Adamant Nature
+- Kowtow Cleave
+- Protect
+- Sucker Punch
+- Swords Dance
+
+Basculegion @ Focus Sash
+Ability: Adaptability
+Adamant Nature
+- Liquidation
+- Aqua Jet
+- Last Respects
+- Protect
+
+Registeel @ Leftovers
+Ability: Clear Body
+Impish Nature
+- Body Press
+- Iron Defense
+- Heavy Slam
+- Protect`
+ },
+ {
+  id: "beaniest10-bozidar",
+  nombre: "Beaniest Battle #10 #6: doble Canto Mortal de Božidar Prugovečki",
+  nombre_en: "Beaniest Battle #10 #6: Božidar Prugovečki double Perish Song team",
+  codigo: "",
+  autor: "Božidar Prugovečki",
+  fuente: "Puesto 6 en Beaniest Battle #10 VGC M-D 4xShiny Prizes (79 jugadores, 29 dic 2026)",
+  enlace: "https://crob.at/iPpq_q",
+  pais: "Croacia",
+  fecha: "2026-12-29",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: [],
+  dificultad: 0,
+  frase: "Mega Gengar y Primarina llevan Canto Mortal los dos para ganar aguantando, con Mega Garchomp Z especial de segundo plan. Faltan ID del juego y puntos, que la hoja no enseña.",
+  frase_en: "Mega Gengar and Primarina both run Perish Song to win by stalling, with special Mega Garchomp Z as a second plan. Missing in-game ID and stat points, which the sheet does not show.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Beaniest Battle #10 VGC M-D 4xShiny Prizes (79 jugadores, 29 dic 2026)",
+  puesto: 6,
+  resultado: "Puesto 6",
+  equipo: `Gengar @ Gengarite
+Ability: Cursed Body
+Modest Nature
+- Shadow Ball
+- Sludge Bomb
+- Perish Song
+- Protect
+
+Incineroar @ Chople Berry
+Ability: Intimidate
+Sassy Nature
+- Parting Shot
+- Protect
+- Flare Blitz
+- Fake Out
+
+Rillaboom @ Miracle Seed
+Ability: Grassy Surge
+Sassy Nature
+- Grassy Glide
+- U-turn
+- Fake Out
+- Protect
+
+Primarina @ Sitrus Berry
+Ability: Liquid Voice
+Quiet Nature
+- Hyper Voice
+- Moonblast
+- Perish Song
+- Protect
+
+Sneasler @ Grassy Seed
+Ability: Unburden
+Adamant Nature
+- Close Combat
+- Gunk Shot
+- Acrobatics
+- Protect
+
+Garchomp @ Garchompite Z
+Ability: Rough Skin
+Modest Nature
+- Draco Meteor
+- Earth Power
+- Power Gem
+- Protect`
+ },
+ {
+  id: "beaniest10-sooner",
+  nombre: "Beaniest Battle #10 #8: nieve y Arcanine de Hisui de Sooner",
+  nombre_en: "Beaniest Battle #10 #8: Sooner snow and Hisuian Arcanine team",
+  codigo: "",
+  autor: "Sooner",
+  fuente: "Puesto 8 en Beaniest Battle #10 VGC M-D 4xShiny Prizes (79 jugadores, 29 dic 2026)",
+  enlace: "https://crob.at/LQ8N18",
+  pais: "Estados Unidos",
+  fecha: "2026-12-29",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Mega Froslass pone nieve y Velo Aurora, Whimsicott da Viento Afín y Arcanine de Hisui pega con Testarazo. Faltan ID del juego y puntos, que la hoja no enseña.",
+  frase_en: "Mega Froslass sets snow and Aurora Veil, Whimsicott gives Tailwind and Hisuian Arcanine hits with Head Smash. Missing in-game ID and stat points, which the sheet does not show.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Beaniest Battle #10 VGC M-D 4xShiny Prizes (79 jugadores, 29 dic 2026)",
+  puesto: 8,
+  resultado: "Puesto 8",
+  equipo: `Froslass @ Froslassite
+Ability: Cursed Body
+Timid Nature
+- Blizzard
+- Shadow Ball
+- Aurora Veil
+- Protect
+
+Basculegion @ Mystic Water
+Ability: Adaptability
+Adamant Nature
+- Wave Crash
+- Last Respects
+- Aqua Jet
+- Protect
+
+Kingambit @ Life Orb
+Ability: Defiant
+Adamant Nature
+- Kowtow Cleave
+- Sucker Punch
+- Swords Dance
+- Protect
+
+Sneasler @ White Herb
+Ability: Unburden
+Jolly Nature
+- Close Combat
+- Protect
+- Gunk Shot
+- Fake Out
+
+Arcanine-Hisui @ Sitrus Berry
+Ability: Rock Head
+Jolly Nature
+- Head Smash
+- Flare Blitz
+- Rock Slide
+- Protect
+
+Whimsicott @ Focus Sash
+Ability: Prankster
+Timid Nature
+- Moonblast
+- Protect
+- Encore
+- Tailwind`
+ },
+ {
+  id: "beaniest10-meiabila",
+  nombre: "Beaniest Battle #10 #11: Tinkaton y Sableye de Meiabila",
+  nombre_en: "Beaniest Battle #10 #11: Meiabila Tinkaton and Sableye team",
+  codigo: "",
+  autor: "Meiabila",
+  fuente: "Puesto 11 en Beaniest Battle #10 VGC M-D 4xShiny Prizes (79 jugadores, 29 dic 2026)",
+  enlace: "https://crob.at/rlq9Od",
+  pais: "Brasil",
+  fecha: "2026-12-29",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: [],
+  dificultad: 0,
+  frase: "Equipo raro de Brasil: Sableye y Tinkaton frenan con Otra Vez y Sorpresa mientras Mega Gengar canta Canto Mortal y Kommo-o se sube todo. Faltan ID del juego y puntos, que la hoja no enseña.",
+  frase_en: "Quirky Brazilian team: Sableye and Tinkaton stop foes with Encore and Fake Out while Mega Gengar sings Perish Song and Kommo-o boosts everything. Missing in-game ID and stat points, which the sheet does not show.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Beaniest Battle #10 VGC M-D 4xShiny Prizes (79 jugadores, 29 dic 2026)",
+  puesto: 11,
+  resultado: "Puesto 11",
+  equipo: `Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Impish Nature
+- Wood Hammer
+- U-turn
+- Grassy Glide
+- Fake Out
+
+Gengar @ Gengarite
+Ability: Cursed Body
+Timid Nature
+- Disable
+- Shadow Ball
+- Protect
+- Perish Song
+
+Incineroar @ Sitrus Berry
+Ability: Intimidate
+Careful Nature
+- Protect
+- Darkest Lariat
+- Fake Out
+- Parting Shot
+
+Tinkaton @ Metal Coat
+Ability: Mold Breaker
+Impish Nature
+- Gigaton Hammer
+- Protect
+- Encore
+- Fake Out
+
+Sableye @ Focus Sash
+Ability: Prankster
+Impish Nature
+- Encore
+- Fake Out
+- Disable
+- Detect
+
+Kommo-o @ Leftovers
+Ability: Bulletproof
+Bold Nature
+- Clanging Scales
+- Body Press
+- Clangorous Soul
+- Protect`
+ },
+ {
   id: "rookidee-28-darthglacies",
   nombre: "RookideeVGC #1: nieve y Velo Aurora de DarthGlacies",
   nombre_en: "RookideeVGC #1: DarthGlacies snow and Aurora Veil team",
@@ -675,8 +1095,8 @@ Charizard`
   tipo: "raro",
   estilos: [],
   dificultad: 0,
-  frase: "Ganó el torneo de fin de año con Aerodactyl poniendo Viento Afín, sol de Mega Charizard Y y Venusaur, y Mega Raichu Y de segunda mega. Faltan ID, puntos y algún dato de Lycanroc.",
-  frase_en: "Won the end-of-year event with Aerodactyl Tailwind, Mega Charizard Y sun with Venusaur, and Mega Raichu Y as a second Mega. Missing ID, stat points and some Lycanroc details.",
+  frase: "Ganó el torneo de fin de año con Aerodactyl poniendo Viento Afín, sol de Mega Charizard Y y Venusaur, y Mega Raichu Y de segunda mega. Faltan ID del juego, puntos y alguna naturaleza, que la hoja no enseña.",
+  frase_en: "Won the end-of-year event with Aerodactyl Tailwind, Mega Charizard Y sun with Venusaur, and Mega Raichu Y as a second Mega. Missing in-game ID, stat points and some natures, which the sheet does not show.",
   salida: [],
   detras: [],
   origen: "torneo",
@@ -692,11 +1112,14 @@ Jolly Nature
 - Protect
 
 Lycanroc-Dusk @ Focus Sash
+Ability: Tough Claws
 - Rock Slide
+- Protect
 - Accelerock
 - Close Combat
 
 Charizard @ Charizardite Y
+Ability: Blaze
 - Weather Ball
 - Heat Wave
 - Protect
@@ -739,25 +1162,55 @@ Adamant Nature
   tipo: "raro",
   estilos: [],
   dificultad: 0,
-  frase: "Mega Raichu Y con Vivillon de sorpresa y Ceruledge pegando por el lado físico. Faltan ID del juego, puntos, objetos, habilidades, movimientos y naturaleza: la fuente solo enseña los seis.",
-  frase_en: "Mega Raichu Y with Vivillon as a surprise and Ceruledge hitting on the physical side. Missing in-game ID, stat points, items, abilities, moves and natures: the source only shows the six.",
+  frase: "Mega Raichu Y con Vivillon de sorpresa y Ceruledge pegando por el lado físico. Faltan ID del juego, puntos y naturaleza, que la hoja no enseña.",
+  frase_en: "Mega Raichu Y with Vivillon as a surprise and Ceruledge hitting on the physical side. Missing in-game ID, stat points and natures, which the sheet does not show.",
   salida: [],
   detras: [],
   origen: "torneo",
   evento: "End of Year Celebration Tour (25 jugadores, 28 dic 2026)",
   puesto: 2,
   resultado: "Puesto 2",
-  equipo: `Raichu
+  equipo: `Raichu @ Raichunite Y
+Ability: Lightning Rod
+- Zap Cannon
+- Protect
+- Fake Out
+- Focus Blast
 
-Venusaur
+Venusaur @ Venusaurite
+Ability: Chlorophyll
+- Giga Drain
+- Sludge Bomb
+- Earth Power
+- Protect
 
-Tatsugiri
+Tatsugiri @ Choice Scarf
+Ability: Storm Drain
+- Draco Meteor
+- Muddy Water
+- Icy Wind
+- Soak
 
-Ceruledge
+Ceruledge @ Life Orb
+Ability: Flash Fire
+- Protect
+- Bitter Blade
+- Shadow Sneak
+- Swords Dance
 
-Sylveon
+Sylveon @ Choice Specs
+Ability: Pixilate
+- Hyper Voice
+- Hyper Beam
+- Mystical Fire
+- Shadow Ball
 
-Vivillon`
+Vivillon @ Focus Sash
+Ability: Compound Eyes
+- Hurricane
+- Sleep Powder
+- Rage Powder
+- Protect`
  },
  {
   id: "eoy28-oupaarrie",
@@ -773,25 +1226,55 @@ Vivillon`
   tipo: "raro",
   estilos: [],
   dificultad: 0,
-  frase: "Aerodactyl con Viento Afín y dos eléctricos rápidos, Mega Raichu Y y Jolteon, junto a Mega Blastoise. Faltan ID del juego, puntos, objetos, habilidades, movimientos y naturaleza: la fuente solo enseña los seis.",
-  frase_en: "Aerodactyl Tailwind with two fast Electric types, Mega Raichu Y and Jolteon, alongside Mega Blastoise. Missing in-game ID, stat points, items, abilities, moves and natures: the source only shows the six.",
+  frase: "Aerodactyl con Viento Afín y dos eléctricos rápidos, Mega Raichu Y y Jolteon, junto a Mega Blastoise. Faltan ID del juego, puntos y naturaleza, que la hoja no enseña.",
+  frase_en: "Aerodactyl Tailwind with two fast Electric types, Mega Raichu Y and Jolteon, alongside Mega Blastoise. Missing in-game ID, stat points and natures, which the sheet does not show.",
   salida: [],
   detras: [],
   origen: "torneo",
   evento: "End of Year Celebration Tour (25 jugadores, 28 dic 2026)",
   puesto: 3,
   resultado: "Puesto 3",
-  equipo: `Raichu
+  equipo: `Raichu @ Raichunite X
+Ability: Lightning Rod
+- Fake Out
+- Reflect
+- Light Screen
+- Volt Tackle
 
-Jolteon
+Jolteon @ Choice Specs
+Ability: Volt Absorb
+- Rising Voltage
+- Volt Switch
+- Electroweb
+- Weather Ball
 
-Aerodactyl
+Aerodactyl @ Focus Sash
+Ability: Unnerve
+- Rock Slide
+- Dual Wingbeat
+- Tailwind
+- Wide Guard
 
-Metagross
+Metagross @ Metagrossite
+Ability: Clear Body
+- Psychic Fangs
+- Stomping Tantrum
+- Bullet Punch
+- Protect
 
-Armarouge
+Armarouge @ Weakness Policy
+Ability: Weak Armor
+- Heat Wave
+- Armor Cannon
+- Stored Power
+- Protect
 
-Blastoise`
+Blastoise @ Assault Vest
+Ability: Torrent
+- Fake Out
+- Aqua Jet
+- Icy Wind
+- Muddy Water`
  },
  {
   id: "eoy28-ceres",
@@ -807,25 +1290,55 @@ Blastoise`
   tipo: "raro",
   estilos: [],
   dificultad: 0,
-  frase: "Mega Metagross con Aerodactyl poniendo Viento Afín y Vaporeon aguantando por el lado especial. Faltan ID del juego, puntos, objetos, habilidades, movimientos y naturaleza: la fuente solo enseña los seis.",
-  frase_en: "Mega Metagross with Aerodactyl Tailwind and Vaporeon taking special hits. Missing in-game ID, stat points, items, abilities, moves and natures: the source only shows the six.",
+  frase: "Mega Metagross con Aerodactyl poniendo Viento Afín y Vaporeon aguantando por el lado especial. Faltan ID del juego, puntos y naturaleza, que la hoja no enseña.",
+  frase_en: "Mega Metagross with Aerodactyl Tailwind and Vaporeon taking special hits. Missing in-game ID, stat points and natures, which the sheet does not show.",
   salida: [],
   detras: [],
   origen: "torneo",
   evento: "End of Year Celebration Tour (25 jugadores, 28 dic 2026)",
   puesto: 4,
   resultado: "Puesto 4",
-  equipo: `Metagross
+  equipo: `Metagross @ Metagrossite
+Ability: Clear Body
+- Protect
+- Psychic Fangs
+- Iron Head
+- Stomping Tantrum
 
-Aerodactyl
+Aerodactyl @ Focus Sash
+Ability: Unnerve
+- Rock Slide
+- Dual Wingbeat
+- Tailwind
+- Protect
 
-Vaporeon
+Vaporeon @ Leftovers
+Ability: Water Absorb
+- Detect
+- Icy Wind
+- Muddy Water
+- Helping Hand
 
-Armarouge
+Armarouge @ Life Orb
+Ability: Flash Fire
+- Protect
+- Armor Cannon
+- Trick Room
+- Psychic
 
-Tsareena
+Tsareena @ Wide Lens
+Ability: Queenly Majesty
+- Triple Axel
+- Protect
+- Power Whip
+- High Jump Kick
 
-Sylveon`
+Sylveon @ Fairy Feather
+Ability: Pixilate
+- Detect
+- Hyper Voice
+- Hyper Beam
+- Moonblast`
  },
  {
   id: "eoy28-alllegro",
@@ -841,25 +1354,55 @@ Sylveon`
   tipo: "raro",
   estilos: [],
   dificultad: 0,
-  frase: "Nieve de Ninetales de Alola con Aerodactyl poniendo Viento Afín y Tsareena frenando la prioridad. Faltan ID del juego, puntos, objetos, habilidades, movimientos y naturaleza: la fuente solo enseña los seis.",
-  frase_en: "Alolan Ninetales snow with Aerodactyl Tailwind and Tsareena stopping priority. Missing in-game ID, stat points, items, abilities, moves and natures: the source only shows the six.",
+  frase: "Nieve de Ninetales de Alola con Aerodactyl poniendo Viento Afín y Tsareena frenando la prioridad. Faltan ID del juego, puntos y naturaleza, que la hoja no enseña.",
+  frase_en: "Alolan Ninetales snow with Aerodactyl Tailwind and Tsareena stopping priority. Missing in-game ID, stat points and natures, which the sheet does not show.",
   salida: [],
   detras: [],
   origen: "torneo",
   evento: "End of Year Celebration Tour (25 jugadores, 28 dic 2026)",
   puesto: 5,
   resultado: "Puesto 5",
-  equipo: `Tsareena
+  equipo: `Tsareena @ Sitrus Berry
+Ability: Queenly Majesty
+- Power Whip
+- Triple Axel
+- Helping Hand
+- Protect
 
-Aerodactyl
+Aerodactyl @ Aerodactylite
+Ability: Unnerve
+- Rock Slide
+- Dual Wingbeat
+- Tailwind
+- Protect
 
-Raichu
+Raichu @ Raichunite X
+Ability: Lightning Rod
+- Volt Tackle
+- Volt Switch
+- Protect
+- Fake Out
 
-Ninetales-Alola
+Ninetales-Alola @ Light Clay
+Ability: Snow Warning
+- Blizzard
+- Aurora Veil
+- Protect
+- Encore
 
-Ceruledge
+Ceruledge @ Electric Seed
+Ability: Flash Fire
+- Bitter Blade
+- Protect
+- Shadow Sneak
+- Swords Dance
 
-Jolteon`
+Jolteon @ Life Orb
+Ability: Volt Absorb
+- Rising Voltage
+- Electroweb
+- Weather Ball
+- Detect`
  },
  {
   id: "eoy28-halfazedd",
@@ -875,25 +1418,55 @@ Jolteon`
   tipo: "raro",
   estilos: [],
   dificultad: 0,
-  frase: "Equipo raro con Malamar y Zoroark de Hisui engañando, y Aerodactyl poniendo Viento Afín. Faltan ID del juego, puntos, objetos, habilidades, movimientos y naturaleza: la fuente solo enseña los seis.",
-  frase_en: "Quirky team with Malamar and Hisuian Zoroark tricking foes, and Aerodactyl setting Tailwind. Missing in-game ID, stat points, items, abilities, moves and natures: the source only shows the six.",
+  frase: "Equipo raro con Malamar y Zoroark de Hisui engañando, y Aerodactyl poniendo Viento Afín. Faltan ID del juego, puntos y naturaleza, que la hoja no enseña.",
+  frase_en: "Quirky team with Malamar and Hisuian Zoroark tricking foes, and Aerodactyl setting Tailwind. Missing in-game ID, stat points and natures, which the sheet does not show.",
   salida: [],
   detras: [],
   origen: "torneo",
   evento: "End of Year Celebration Tour (25 jugadores, 28 dic 2026)",
   puesto: 6,
   resultado: "Puesto 6",
-  equipo: `Aerodactyl
+  equipo: `Aerodactyl @ Red Card
+Ability: Unnerve
+- Round
+- Tailwind
+- Rock Slide
+- Wide Guard
 
-Raichu
+Raichu @ Raichunite Y
+Ability: Lightning Rod
+- Round
+- Fake Out
+- Zap Cannon
+- Protect
 
-Malamar
+Malamar @ Malamarite
+Ability: Contrary
+- Throat Chop
+- Psycho Cut
+- Superpower
+- Protect
 
-Sylveon
+Sylveon @ Life Orb
+Ability: Pixilate
+- Round
+- Hyper Voice
+- Protect
+- Helping Hand
 
-Zoroark-Hisui
+Zoroark-Hisui @ Focus Sash
+Ability: Illusion
+- Bitter Malice
+- Protect
+- Snowscape
+- Round
 
-Tsareena`
+Tsareena @ Wide Lens
+Ability: Queenly Majesty
+- Taunt
+- Triple Axel
+- Power Whip
+- Helping Hand`
  },
  {
   id: "eoy28-krystalkiwii",
@@ -909,25 +1482,55 @@ Tsareena`
   tipo: "raro",
   estilos: [],
   dificultad: 0,
-  frase: "Sol de Mega Charizard Y con Maushold y Zoroark de Hisui de sorpresa. Faltan ID del juego, puntos, objetos, habilidades, movimientos y naturaleza: la fuente solo enseña los seis.",
-  frase_en: "Mega Charizard Y sun with Maushold and Hisuian Zoroark as surprises. Missing in-game ID, stat points, items, abilities, moves and natures: the source only shows the six.",
+  frase: "Sol de Mega Charizard Y con Maushold y Zoroark de Hisui de sorpresa. Faltan ID del juego, puntos y naturaleza, que la hoja no enseña.",
+  frase_en: "Mega Charizard Y sun with Maushold and Hisuian Zoroark as surprises. Missing in-game ID, stat points and natures, which the sheet does not show.",
   salida: [],
   detras: [],
   origen: "torneo",
   evento: "End of Year Celebration Tour (25 jugadores, 28 dic 2026)",
   puesto: 7,
   resultado: "Puesto 7",
-  equipo: `Charizard
+  equipo: `Charizard @ Charizardite X
+Ability: Blaze
+- Flare Blitz
+- Breaking Swipe
+- Dragon Dance
+- Protect
 
-Maushold
+Maushold @ Chople Berry
+Ability: Friend Guard
+- Follow Me
+- Super Fang
+- Sunny Day
+- Protect
 
-Raichu
+Raichu @ Raichunite Y
+Ability: Lightning Rod
+- Zap Cannon
+- Focus Blast
+- Fake Out
+- Protect
 
-Sylveon
+Sylveon @ Choice Specs
+Ability: Pixilate
+- Hyper Beam
+- Hyper Voice
+- Moonblast
+- Shadow Ball
 
-Zoroark-Hisui
+Zoroark-Hisui @ Focus Sash
+Ability: Illusion
+- Shadow Ball
+- Icy Wind
+- Helping Hand
+- Protect
 
-Tsareena`
+Tsareena @ Choice Scarf
+Ability: Queenly Majesty
+- Power Whip
+- Knock Off
+- High Jump Kick
+- U-turn`
  },
  {
   id: "eoy28-ksondae",
@@ -943,25 +1546,55 @@ Tsareena`
   tipo: "raro",
   estilos: [],
   dificultad: 0,
-  frase: "Sol de Mega Charizard Y con Venusaur rápido y Greninja pegando por el lado especial. Faltan ID del juego, puntos, objetos, habilidades, movimientos y naturaleza: la fuente solo enseña los seis.",
-  frase_en: "Mega Charizard Y sun with fast Venusaur and Greninja hitting on the special side. Missing in-game ID, stat points, items, abilities, moves and natures: the source only shows the six.",
+  frase: "Sol de Mega Charizard Y con Venusaur rápido y Greninja pegando por el lado especial. Faltan ID del juego, puntos y naturaleza, que la hoja no enseña.",
+  frase_en: "Mega Charizard Y sun with fast Venusaur and Greninja hitting on the special side. Missing in-game ID, stat points and natures, which the sheet does not show.",
   salida: [],
   detras: [],
   origen: "torneo",
   evento: "End of Year Celebration Tour (25 jugadores, 28 dic 2026)",
   puesto: 8,
   resultado: "Puesto 8",
-  equipo: `Charizard
+  equipo: `Charizard @ Charizardite Y
+Ability: Blaze
+- Heat Wave
+- Scorching Sands
+- Ancient Power
+- Protect
 
-Venusaur
+Venusaur @ Focus Sash
+Ability: Chlorophyll
+- Leaf Storm
+- Sludge Bomb
+- Earth Power
+- Sleep Powder
 
-Metagross
+Metagross @ Life Orb
+Ability: Clear Body
+- Meteor Mash
+- Stomping Tantrum
+- Psychic Fangs
+- Protect
 
-Sylveon
+Sylveon @ Fairy Feather
+Ability: Pixilate
+- Hyper Voice
+- Moonblast
+- Mystical Fire
+- Detect
 
-Greninja
+Greninja @ Choice Specs
+Ability: Battle Bond
+- Water Shuriken
+- Dark Pulse
+- Sludge Wave
+- Protect
 
-Raichu`
+Raichu @ Raichunite Y
+Ability: Lightning Rod
+- Zap Cannon
+- Focus Punch
+- Fake Out
+- Protect`
  },
  {
   id: "sketch28-jessiea",
