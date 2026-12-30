@@ -23,9 +23,19 @@ html[data-modo=dark] body[data-tab]{--mut:#c9c1e1}
  #cont #in .hero .row button{min-width:0;white-space:normal}
  #nav button span{font-size:clamp(11px,3vw,14px)}
 }
+:root[data-horizontal] body[data-tab] #nav button{gap:6px;padding-inline:5px;font-size:14px;letter-spacing:-.02em}
+@media(min-width:760px) and (max-width:1023px){
+ :root[data-horizontal] body[data-tab] #nav{position:fixed;inset:0 auto 0 0;flex-direction:column;justify-content:flex-start;max-height:100dvh;overflow-y:auto;z-index:5}
+ :root[data-horizontal] body[data-tab] #nav button{width:100%;max-width:none}
+}
 @media(min-width:760px){
- :root:not([data-horizontal]) body[data-tab] #nav button{font-size:16px;color:var(--ink)}
- :root:not([data-horizontal]) #nav button[aria-current]{color:#1b1030}
+ :root:not([data-horizontal]) body[data-tab] #nav button[aria-current]{color:#1b1030}
+ @media(max-width:1023px){
+  :root:not([data-horizontal]) body[data-tab] #nav button{flex:1 1 auto;min-width:40px;font-size:clamp(12px,1.56vw,15px);letter-spacing:-.02em}
+ }
+ @media(min-width:1200px){
+  :root:not([data-horizontal]) body[data-tab] #nav button{font-size:16px}
+ }
  #cont #in #i-videos .vl{display:flex;flex-direction:column;align-items:stretch}
  #cont #in #i-videos .foto9{width:100%;height:auto;aspect-ratio:16/9}
  #cont #in .he .row button{max-width:22rem}
