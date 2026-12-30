@@ -2,16 +2,17 @@
 // El daño y la velocidad son los de la calculadora. Los rivales llevan su set más visto: es una ayuda, no una certeza.
 const Rival=(()=>{
  let K;
+ const sesiones=new WeakMap();
  const textos={
- es:['De frente, cerca y sin reflejos. Encuadra los iconos visibles.','Foto del rival','Foto de mi equipo','Reconocidos','Faltan','Toca + para completar.','Crear equipo con sets sugeridos','Usar esta lista en lugar de la anterior','No se pudo abrir la foto. Prueba con JPG o PNG.','No se pudieron cargar los iconos. Revisa la conexión.','Leyendo la foto…','No distingo los iconos. Acércate y prueba otra vez.'],
- en:['Get close, face the screen and avoid glare. Frame the visible icons.','Opponent photo','My team photo','Recognized','Missing','Tap + to fill in.','Create team with suggested sets','Replace previous list','Cannot open photo. Try JPG or PNG.','Cannot load icons. Check your connection.','Reading photo…','Icons unclear. Move closer and try again.'],
- fr:['Cadre les icônes de près, bien en face et sans reflets.','Photo adverse','Photo de mon équipe','Reconnus','Manquants','Touche + pour compléter.','Créer avec les sets proposés','Remplacer la liste précédente','Photo illisible. Essaie JPG ou PNG.','Icônes indisponibles. Vérifie ta connexion.','Lecture en cours…','Icônes floues. Rapproche-toi et réessaie.'],
- it:['Inquadra le icone da vicino, di fronte e senza riflessi.','Foto avversario','Foto della mia squadra','Riconosciuti','Mancanti','Tocca + per completare.','Crea squadra con set suggeriti','Sostituisci elenco precedente','Foto illeggibile. Prova JPG o PNG.','Icone non disponibili. Verifica la connessione.','Lettura foto…','Icone poco chiare. Avvicinati e riprova.'],
- de:['Fotografiere die Symbole frontal aus der Nähe und ohne Spiegelungen.','Gegnerfoto','Mein Teamfoto','Erkannt','Fehlend','Zum Ergänzen + antippen.','Team mit vorgeschlagenen Sets erstellen','Bisherige Liste ersetzen','Foto nicht lesbar. Versuche JPG oder PNG.','Symbole fehlen. Prüfe die Verbindung.','Foto wird gelesen…','Symbole unklar. Geh näher heran und versuche es erneut.'],
- pt:['Enquadre os ícones de perto, de frente e sem reflexos.','Foto do rival','Foto do meu time','Reconhecidos','Faltam','Toque em + para completar.','Criar time com sets sugeridos','Substituir lista anterior','Não foi possível abrir a foto. Use JPG ou PNG.','Erro ao carregar ícones. Confira a conexão.','Lendo foto…','Ícones pouco claros. Aproxime-se e tente de novo.'],
- ja:['反射を避け、正面から近づいてアイコンを枠に入れてください。','相手の写真','自分のチームの写真','認識済み','残り','＋で追加できます。','おすすめの構成でチームを作成','前のリストを置き換える','写真を開けません。JPGかPNGをお試しください。','アイコンを読み込めません。接続を確認してください。','写真を解析中…','アイコンが不鮮明です。近づいて再試行してください。'],
- ko:['빛 반사를 피해 정면에서 가까이 아이콘을 담아 주세요.','상대 사진','내 팀 사진','인식됨','남은 수','+를 눌러 추가하세요.','추천 세트로 팀 만들기','이전 목록 바꾸기','사진을 열 수 없습니다. JPG 또는 PNG를 사용하세요.','아이콘을 불러올 수 없습니다. 연결을 확인하세요.','사진 읽는 중…','아이콘이 흐립니다. 가까이서 다시 찍어 주세요.'],
- zh:['請靠近螢幕正面，避開反光，將圖示放入框內。','對手照片','我的隊伍照片','已辨識','尚缺','點選 + 補齊。','使用建議配置建立隊伍','取代先前的清單','無法開啟照片，請試用 JPG 或 PNG。','無法載入圖示，請檢查網路。','正在讀取照片…','圖示不清楚，請靠近再試。']
+ es:['De frente, cerca y sin reflejos. Encuadra los iconos visibles.','Foto del rival','Foto de mi equipo','Reconocidos','Faltan','Toca + para completar.','Crear equipo con sets sugeridos','Usar esta lista en lugar de la anterior','No se pudo abrir la foto. Prueba con JPG o PNG.','No se pudieron cargar los iconos. Revisa la conexión.','Leyendo la foto…','No distingo los iconos. Acércate y prueba otra vez.',"Marcar la columna","Toca el centro del primer Pokémon de los seis.","Ahora toca el centro del sexto Pokémon."],
+ en:['Get close, face the screen and avoid glare. Frame the visible icons.','Opponent photo','My team photo','Recognized','Missing','Tap + to fill in.','Create team with suggested sets','Replace previous list','Cannot open photo. Try JPG or PNG.','Cannot load icons. Check your connection.','Reading photo…','Icons unclear. Move closer and try again.',"Mark the column","Tap the center of the first of six Pokémon.","Now tap the center of the sixth Pokémon."],
+ fr:['Cadre les icônes de près, bien en face et sans reflets.','Photo adverse','Photo de mon équipe','Reconnus','Manquants','Touche + pour compléter.','Créer avec les sets proposés','Remplacer la liste précédente','Photo illisible. Essaie JPG ou PNG.','Icônes indisponibles. Vérifie ta connexion.','Lecture en cours…','Icônes floues. Rapproche-toi et réessaie.',"Repérer la colonne","Touche le centre du premier des six Pokémon.","Touche le centre du sixième Pokémon."],
+ it:['Inquadra le icone da vicino, di fronte e senza riflessi.','Foto avversario','Foto della mia squadra','Riconosciuti','Mancanti','Tocca + per completare.','Crea squadra con set suggeriti','Sostituisci elenco precedente','Foto illeggibile. Prova JPG o PNG.','Icone non disponibili. Verifica la connessione.','Lettura foto…','Icone poco chiare. Avvicinati e riprova.',"Segna la colonna","Tocca il centro del primo dei sei Pokémon.","Ora tocca il centro del sesto Pokémon."],
+ de:['Fotografiere die Symbole frontal aus der Nähe und ohne Spiegelungen.','Gegnerfoto','Mein Teamfoto','Erkannt','Fehlend','Zum Ergänzen + antippen.','Team mit vorgeschlagenen Sets erstellen','Bisherige Liste ersetzen','Foto nicht lesbar. Versuche JPG oder PNG.','Symbole fehlen. Prüfe die Verbindung.','Foto wird gelesen…','Symbole unklar. Geh näher heran und versuche es erneut.',"Spalte markieren","Tippe auf die Mitte des ersten der sechs Pokémon.","Tippe jetzt auf die Mitte des sechsten Pokémon."],
+ pt:['Enquadre os ícones de perto, de frente e sem reflexos.','Foto do rival','Foto do meu time','Reconhecidos','Faltam','Toque em + para completar.','Criar time com sets sugeridos','Substituir lista anterior','Não foi possível abrir a foto. Use JPG ou PNG.','Erro ao carregar ícones. Confira a conexão.','Lendo foto…','Ícones pouco claros. Aproxime-se e tente de novo.',"Marcar coluna","Toque no centro do primeiro dos seis Pokémon.","Agora toque no centro do sexto Pokémon."],
+ ja:['反射を避け、正面から近づいてアイコンを枠に入れてください。','相手の写真','自分のチームの写真','認識済み','残り','＋で追加できます。','おすすめの構成でチームを作成','前のリストを置き換える','写真を開けません。JPGかPNGをお試しください。','アイコンを読み込めません。接続を確認してください。','写真を解析中…','アイコンが不鮮明です。近づいて再試行してください。',"列を指定","6匹のうち1匹目の中央をタップしてください。","次に6匹目の中央をタップしてください。"],
+ ko:['빛 반사를 피해 정면에서 가까이 아이콘을 담아 주세요.','상대 사진','내 팀 사진','인식됨','남은 수','+를 눌러 추가하세요.','추천 세트로 팀 만들기','이전 목록 바꾸기','사진을 열 수 없습니다. JPG 또는 PNG를 사용하세요.','아이콘을 불러올 수 없습니다. 연결을 확인하세요.','사진 읽는 중…','아이콘이 흐립니다. 가까이서 다시 찍어 주세요.',"열 지정","여섯 마리 중 첫 번째 포켓몬의 중앙을 누르세요.","여섯 번째 포켓몬의 중앙을 누르세요."],
+ zh:['請靠近螢幕正面，避開反光，將圖示放入框內。','對手照片','我的隊伍照片','已辨識','尚缺','點選 + 補齊。','使用建議配置建立隊伍','取代先前的清單','無法開啟照片，請試用 JPG 或 PNG。','無法載入圖示，請檢查網路。','正在讀取照片…','圖示不清楚，請靠近再試。',"標記整列","請點選六隻中第一隻寶可夢的中心。","現在請點選第六隻寶可夢的中心。"]
  };
 
  const PLANES={eq:'Equilibrado',se:'Seguro',ag:'Agresivo'},QUE={eq:'Que cada rival tenga respuesta.',se:'Que nadie del rival se quede sin respuesta y que los tuyos aguanten.',ag:'Pegar antes y tumbar rápido.'};
@@ -106,6 +107,11 @@ const Rival=(()=>{
   const re=()=>{E.sel=null;guarda();pintaRiv();calcula()};
   const mete=L=>{let n=0,lleno=0;for(const s of L){if(E.riv.some(r=>K.mismo(r.s,s)))continue;if(E.riv.length>5){lleno++;continue}E.riv.push({s});n++}return {n,lleno}};
 
+  // El navegador puede reconstruir esta vista al volver de la cámara.
+  // El archivo queda solo en memoria y nunca se serializa con el equipo.
+  if(!sesiones.has(E))sesiones.set(E,{});
+  const sesion=sesiones.get(E);
+  sesion.actualiza=()=>{if(z.isConnected)re();else guarda()};
   function pintaRiv(){
    const T=textos[document.documentElement.lang.slice(0,2)]||textos.es;
    const usados=K.M.uso.map(u=>K.P[u[0]].of||u[0]).filter((s,i,L)=>L.indexOf(s)===i&&!E.riv.some(r=>K.mismo(r.s,s))).slice(0,8),lleno=E.riv.length>5;
@@ -122,20 +128,23 @@ const Rival=(()=>{
    if($('#ri-f'))$('#ri-f').onsubmit=e=>{e.preventDefault();const q=lee($('#ri-q').value),r=mete(q.si);if(!q.si.length&&!q.no.length)return;re();
     av([q.no.length?`No encuentro: ${lista(q.no)}.`:'',r.lleno?'Ya hay seis rivales.':'',q.si.length&&!r.n&&!r.lleno?'Ya estaba en la lista.':''].filter(Boolean).map(x=>`<span>${x}</span>`).join(' '));$('#ri-q')?.focus({preventScroll:true})};
    if(!lleno)$('#ri-q').onpaste=e=>{const x=e.clipboardData?.getData('text')||'';if(/[\n,;]/.test(x)){e.preventDefault();$('#ri-q').value=x.replace(/\n/g,', ');$('#ri-f').requestSubmit()}};
-   if($('#ri-no'))$('#ri-no').onclick=()=>{const antes=E.riv;E.foto=null;E.riv=[];E.duda=[];re();toast('Rivales quitados','Deshacer',()=>{E.riv=antes;if(z.isConnected)re();else guarda()})};
+   if($('#ri-no'))$('#ri-no').onclick=()=>{const antes=E.riv;E.foto=null;sesion.ultima=null;E.riv=[];E.duda=[];re();toast('Rivales quitados','Deshacer',()=>{E.riv=antes;if(z.isConnected)re();else guarda()})};
    if($('#ri-en'))$('#ri-en').onclick=()=>K.alPorta(K.base+'#rival?con='+enlace(E.riv),$('#ri-en'),'Enlace copiado');
    const foto=$('#ri-foto'),aviso=$('#ri-av');
    function resultado(){
     const r=E.foto;if(!r)return;
-    const L=r.propio?r.lista:E.riv.map(o=>o.s),faltan=6-L.length;
+    const L=r.propio?r.lista:E.riv.map(o=>o.s);
+    const nueva=r.ok.some(s=>!L.some(x=>K.mismo(x,s)));
+    const faltan=6-(nueva?r.ok:L).length;
     aviso.dataset.nt='';
-    aviso.textContent=[T[r.propio?2:1],r.error,T[3]+' '+r.ok.length+'/6',r.ok.map(s=>K.nom(s)).join(', '),T[4]+' '+faltan,faltan?T[5]:''].filter(Boolean).join(' · ');
+    aviso.textContent=[T[r.propio?2:1],r.error,T[3]+' '+r.ok.length+'/6',r.ok.map(s=>K.nom(s)).join(', '),T[4]+' '+faltan,faltan&&!nueva?T[5]:''].filter(Boolean).join(' · ');
     const panel=$('#ri-revision');
     panel.innerHTML='';
     if(r.propio)panel.innerHTML='<div class="riHuecos">'+Array.from({length:6},(_,i)=>'<button data-propio="'+i+'">'+(L[i]?K.ficha(K.P[L[i]],42)+'<span>'+esc(K.nom(L[i]))+'</span>':'+')+'</button>').join('')+'</div>';
     function accion(txt,fn){
      const b=document.createElement('button');b.textContent=txt;b.onclick=fn;panel.append(b)
     }
+    if(sesion.ultima&&sesion.ultima.mia===r.propio)accion(T[12],ajustar);
     function elegir(i){
      const dlg=document.createElement('dialog');
      dlg.dataset.nt='';dlg.setAttribute('aria-label','Pokémon');
@@ -164,26 +173,57 @@ const Rival=(()=>{
     }
    }
    resultado();
+   if(E.lee){aviso.textContent=T[10];$('#ri-cap').disabled=$('#ri-mia').disabled=true}
+   function ajustar(){
+    const {f,mia}=sesion.ultima,dlg=document.createElement('dialog');
+    dlg.dataset.nt='';
+    dlg.style.cssText='max-width:96vw;width:820px;max-height:96dvh;padding:10px;overflow:auto';
+    dlg.innerHTML='<div class="row"><strong class="x" role="status"></strong><button>×</button></div><div style="position:relative;width:fit-content;margin:auto"><img style="display:block;max-width:100%;max-height:62dvh;cursor:crosshair;touch-action:manipulation" draggable="false"></div>';
+    const img=dlg.querySelector('img'),url=URL.createObjectURL(f),puntos=[];
+    const ayuda=dlg.querySelector('strong');
+    ayuda.textContent=T[13];img.alt=T[12];img.src=url;
+    dlg.querySelector('button').onclick=()=>dlg.close();
+    dlg.onclose=()=>{URL.revokeObjectURL(url);dlg.remove()};
+    img.onclick=e=>{
+     const box=img.getBoundingClientRect();
+     const x=(e.clientX-box.left)/box.width,y=(e.clientY-box.top)/box.height;
+     if(!puntos.length){
+      puntos.push({x,y});ayuda.textContent=T[14];
+      const marca=document.createElement('span');
+      marca.style.cssText='pointer-events:none;position:absolute;width:18px;height:18px;border:3px solid #bcff37;box-shadow:0 0 0 2px #19142c;border-radius:50%;transform:translate(-50%,-50%);left:'+x*100+'%;top:'+y*100+'%';
+      img.parentElement.append(marca);return
+     }
+     if(y<=puntos[0].y)return;
+     puntos.push({x,y});dlg.close();procesa(f,mia,puntos)
+    };
+    document.body.append(dlg);dlg.showModal()
+   }
    let propio=false;
    $('#ri-cap').onclick=()=>{propio=false;foto.click()};
    $('#ri-mia').onclick=()=>{propio=true;foto.click()};
    foto.onchange=async()=>{
     const f=foto.files[0];if(!f||E.lee)return;
-    foto.value='';E.lee=1;const mia=propio;
+    foto.value='';procesa(f,propio)
+   };
+   async function procesa(f,mia,puntos){
+    if(E.lee)return;
+    E.lee=1;
+    $('#ri-cap').disabled=$('#ri-mia').disabled=true;
     aviso.dataset.nt='';aviso.textContent=T[10];
     let ok=[],error='';
     try{
-     const L=await RivalCaptura.lee(f,{D:K.D,IMG:K.IMG,propio:mia},p=>aviso.textContent=T[10]+' '+p+'%');
+     const L=await RivalCaptura.lee(f,{D:K.D,IMG:K.IMG,propio:mia,puntos},p=>aviso.textContent=T[10]+' '+p+'%');
      ok=L.map(o=>o.s).filter(s=>s&&K.P[s]);
      if(!ok.length)error=T[11]
     }catch(e){error=T[e.message==='imagen'?8:e.message==='red'?9:11]}
     finally{E.lee=0}
-    if(!z.isConnected)return;
+    if(U.rival!==E)return;
+    sesion.ultima=error===T[8]||error===T[9]?null:{f,mia};
     const lista=mia?(E.miosFoto??=[]):[];
     if(mia){for(const s of ok)if(lista.length<6&&!lista.some(x=>K.mismo(x,s)))lista.push(s)}
     else if(!E.riv.length||ok.some(s=>E.riv.some(x=>K.mismo(x.s,s))))mete(ok);
-    else if(ok.length&&E.riv.length+ok.length<=6)mete(ok);
-    E.foto={propio:mia,lista,ok,error};re()
+    else if(puntos&&E.riv.length+ok.length<=6)mete(ok);
+    E.foto={propio:mia,lista,ok,error};sesion.actualiza()
    }
   }
 
