@@ -50,23 +50,41 @@ export async function estadisticas(ancla,api,meta){
  const {M,nom,D,NT,ver}=api,t=txt(),i=await datos()
  if(!ancla.isConnected||M.reg!==i.reg)return
  const cont=ancla.parentNode,otros=[...cont.children].filter(x=>x!==ancla)
- let r=i.reg,fuente=meta?'meta':i.regs[r].juego?'juego':'meta',turno=0
+ let periodo='semana',r=i.reg,fuente=meta?'meta':i.regs[r].juego?'juego':'meta',turno=0
  const iniciales=otros.map(x=>x.hidden)
  const caja=el('section',null,'box')
  caja.setAttribute('data-nt','')
  async function pinta(){
   const p=i.regs[r],id=++turno
   if(!p[fuente])fuente=p.meta?'meta':p.juego?'juego':'smogon'
-  const f=await datos(p[fuente])
+  const total=await datos(p[fuente])
+  const f=meta&&fuente==='meta'&&periodo==='semana'&&total.semana||total
   if(id!==turno||!ancla.isConnected)return
   const juego=fuente==='juego',tor=fuente==='meta'
   const barra=el('div',null,'row'),tabs=el('div',null,'row')
   for(const reg of regulaciones(i))barra.append(boton(reg,()=>{r=reg;actualiza()},r===reg))
   for(const [k,s] of [['meta',t[0]],['juego',t[1]],['smogon','Showdown']])if(p[k])tabs.append(boton(s,()=>{fuente=k;actualiza()},fuente===k))
   const titulo=el('h2',meta?'Meta · '+r:t[5]+' · '+r)
-  const datosFuente=el('small')
+  let datosFuente=el('small')
+  const lenguaje=document.documentElement.lang
+  const etiqueta=MetaIdioma(({pt:'pt-BR',zh:'zh-TW'})[lenguaje.split('-')[0]]||lenguaje.split('-')[0])
+  const muestra=x=>x.desde+' – '+x.fecha+' · '+num(x.n)+' '+t[3]
+  const fuentes=x=>{
+   const linea=el('small')
+   linea.append(muestra(x))
+   for(const a of x.fuentes||[{fuente:x.fuente,n:x.n,desde:x.desde,fecha:x.fecha}]){
+    const vr=a.fuente==='Victory Road'
+    linea.append(a.n===x.n?' · ':el('br'),link(a.fuente,vr?'https://victoryroad.pro/':'https://play.limitlesstcg.com/tournaments/completed?game=VGC'),a.n===x.n?'':' · '+num(a.n)+' · '+a.desde+' – '+a.fecha)
+   }
+   return linea
+  }
   if(tor){
-   datosFuente.append(link(f.fuente,'https://play.limitlesstcg.com/tournaments/completed?game=VGC'),' · '+f.desde+' – '+f.fecha+' · '+num(f.n)+' '+t[3])
+   if(meta&&total.semana){
+    for(const [k,l] of [['semana','7 '+({es:'días',en:'days',de:'Tage',fr:'jours',pt:'dias',it:'giorni',ja:'日',ko:'일',zh:'天'}[lenguaje.split('-')[0]]||'days')],['todo',etiqueta.reg+' '+r]]){
+     tabs.append(boton(l,()=>{periodo=k;actualiza()},periodo===k))
+    }
+   }
+   datosFuente=fuentes(f)
   }else{
    datosFuente.append(link(f.fuente,f.enlace||f.url),' · '+f.fecha+' · '+(juego?f.season+' · '+t[2]:num(f.n)+' '+t[4]))
    if(juego)datosFuente.append(' · ',link('JSON',f.url))
@@ -74,13 +92,48 @@ export async function estadisticas(ancla,api,meta){
   const lista=el('div'),pie=el('div',null,'row')
   caja.replaceChildren(titulo,barra,tabs,datosFuente)
   if(tor){
-   caja.append(el('small',t[5]+' / '+t[6]+' · '+t[12]))
-   const eventos=el('details');eventos.append(el('summary',f.eventos.length+' '+t[0]))
+   const eventos=el('details')
+   const seleccion=total.eventos.filter(([,d])=>d>=f.desde&&d<=f.fecha)
+   eventos.append(el('summary',seleccion.length+' '+t[0]))
    eventos.ontoggle=()=>{
     if(!eventos.open||eventos.childElementCount>1)return
-    for(const [id,d,n] of f.eventos)eventos.append(link(d+' · '+n+' '+t[3]+' ↗','https://play.limitlesstcg.com/tournament/'+id+'/standings'),el('br'))
+    for(const [id,d,n,nombre,consulta] of seleccion){
+     const vr=id.startsWith('https://victoryroad.pro/')
+     const url=vr?id:'https://play.limitlesstcg.com/tournament/'+id+'/standings'
+     eventos.append(link(d+' · '+(nombre||'Limitless')+' · '+n+' '+t[3]+' ↗',url))
+     if(consulta)eventos.append(' · ',link('RK9 ↗',consulta))
+     eventos.append(el('br'))
+    }
    }
    caja.append(eventos)
+   if(meta&&f.anterior&&f.cambios.length){
+    const panel=el('div',null,'mt-block'),grid=el('div',null,'mt-grid')
+    panel.dataset.tendencias=r
+    datosFuente.remove()
+    panel.append(el('h3',etiqueta.tendencias),el('small',etiqueta.cambio),fuentes(f.anterior),datosFuente,grid)
+    panel.append(eventos)
+    const pct=n=>n.toLocaleString(lenguaje,{maximumFractionDigits:2})+'%'
+    for(const signo of [1,-1]){
+     const cambios=f.cambios.filter(x=>x[3]*signo>0)
+     if(signo<0)cambios.reverse()
+     if(!cambios.length)continue
+     const col=el('div'),mas=boton(t[8],siguiente),arriba=signo>0
+     col.append(el('b',arriba?'↑ '+etiqueta.sube:'↓ '+etiqueta.baja))
+     let n=0
+     function siguiente(){
+      mas.remove()
+      for(const [s,a,b] of cambios.slice(n,n+(n?10:3))){
+       const fila=el('div',null,'mt-delta '+(arriba?'up':'down')),nombre=boton(nom(s),()=>ver(s))
+       nombre.className='lk x'
+       fila.append(nombre,el('span',pct(a)+' → '+pct(b)));col.append(fila);n++
+      }
+      if(n<cambios.length)col.append(mas)
+     }
+     siguiente();grid.append(col)
+    }
+    caja.append(panel)
+   }
+   caja.append(el('h3',t[5]+' / '+t[6]),el('small',t[12]))
   }
   let cantidad=0
   function mas(){
@@ -107,19 +160,36 @@ export async function estadisticas(ancla,api,meta){
   }
   mas();caja.append(lista,pie)
   otros.forEach((x,j)=>{x.hidden=r!==i.reg||iniciales[j]})
-  if(i.victory&&meta){
-   const vr=await datos(i.victory)
-   if(id!==turno||!ancla.isConnected)return
-   for(const ev of vr.lista.filter(e=>e.reg===r)){
-    const d=el('details')
-    d.append(el('summary',ev.nombre+' · '+ev.fecha+' · '+ev.puestos.length+' '+t[3]),link('Victory Road',ev.enlace))
-    for(const j of ev.puestos){
-     const x=el('p','#'+j.puesto+' · '+j.autor+' · '+j.equipo.map(nom).join(' · '))
-     if(j.paste)x.append(' ',link(t[13],j.paste))
-     d.append(x)
-    }
-    caja.append(d)
+  if(i.victory&&meta&&tor){
+   const hojas=el('details')
+   hojas.append(el('summary','Victory Road · '+t[3]+' · '+r))
+   hojas.ontoggle=async()=>{
+    if(!hojas.open||hojas.childElementCount>1)return
+    try{
+     const vr=await datos(i.victory)
+     const disponibles=vr.lista.filter(e=>e.reg===r)
+     if(!disponibles.length)hojas.append(el('p',etiqueta.vacio))
+     for(const ev of disponibles){
+      const d=el('details')
+      d.append(el('summary',ev.nombre+' · '+ev.fecha+' · '+ev.puestos.length+' '+t[3]),link('Victory Road',ev.enlace))
+      if(ev.consulta)d.append(' · ',link('RK9 ↗',ev.consulta))
+      const mas=boton(t[8],siguiente)
+      let n=0
+      function siguiente(){
+       mas.remove()
+       for(const j of ev.puestos.slice(n,n+8)){
+        const x=el('p','#'+j.puesto+' · '+j.autor+' · '+j.equipo.map(nom).join(' · '))
+        if(j.paste)x.append(' ',link(t[13],j.paste))
+        d.append(x);n++
+       }
+       if(n<ev.puestos.length)d.append(mas)
+      }
+      d.ontoggle=()=>{if(d.open&&!n)siguiente()}
+      hojas.append(d)
+     }
+    }catch{hojas.append(boton(t[14],actualiza))}
    }
+   caja.append(hojas)
   }
   if(r===i.reg&&meta)caja.append(el('h3',t[7]+' · '+i.reg))
   ancla.replaceChildren(caja)

@@ -36,7 +36,7 @@ await carga(actual,'juego','Clasificado de dobles',()=>clasificado(ciclo.reglas,
 const mes=dia(Date.UTC(new Date().getUTCFullYear(),new Date().getUTCMonth(),0)).slice(0,7)
 if(!process.argv.includes('--captura')){
  await carga(salida,'online','Limitless · próximos',()=>online(ahora))
- await carga(salida,'victory','Victory Road',v=>victory(ahora,json('juego/datos.json').mons,v))
+ await carga(salida,'victory','Victory Road',v=>victory(ahora,json('juego/datos.json').mons,v,avisos))
  const destino=mes<ciclo.reglas.desde.slice(0,7)?Object.keys(antes.regs).filter(r=>r<reg).sort().at(-1)||'M-C':reg
  const panel=salida.regs[destino]??={}
  if(obtiene(panel.smogon)?.fecha!==mes)await carga(panel,'smogon','Smogon '+mes,async()=>{
@@ -65,7 +65,7 @@ const torneos=indiceT.torneos.map(t=>{
  exige(T.id===t.id&&T.j.length===t.j&&T.f===t.f&&T.r===t.r,'Limitless · fichero incoherente '+t.id)
  return T
 })
-const {regs,repetidos,descartados,sinReg}=calcula(torneos,base,json('juego/datos.json'),ahora)
+const {regs,repetidos,descartados,sinReg}=calcula(torneos,base,json('juego/datos.json'),ahora,obtiene(salida.victory)?.lista)
 console.log({catalogo:base.length,repetidos,descartados,sinReg})
 // Las hojas de Limitless tienen prioridad sobre una lista de seis sin movimientos.
 const ya=duplicados(base.concat(Object.values(regs).flatMap(r=>r.equipos.map(e=>({...e,equipo:e.nombres.join('\n\n')})))))
@@ -74,7 +74,7 @@ for(const ev of obtiene(salida.victory)?.lista||[]){
  const r=regs[ev.reg]
  if(!r)continue
  for(const p of ev.puestos){
-  if(ya(ev.reg,p.autor,p.codigo,p.equipo))continue
+  if(p.puesto>8||ya(ev.reg,p.autor,p.codigo,p.equipo))continue
   const slug=ev.enlace.split('/').at(-2)
   r.equipos.push({id:'vr-'+slug+'-'+p.puesto,autor:p.autor,pais:'',fecha:ev.fecha,evento:ev.nombre,puesto:p.puesto,
    regulacion:ev.reg,nombres:p.equipo,grado:0,enlace:ev.enlace,paste:p.paste,codigo:p.codigo||''})
@@ -86,9 +86,13 @@ const resumen=antes.fecha===hoy?antes.cambios:{}
 const nuevos=new Set(antes.fecha===hoy?obtiene(antes.altas)||[]:[])
 for(const [r,{meta,equipos}] of Object.entries(regs)){
  const panel=salida.regs[r]??={},prev=obtiene(panel.meta)
- exige(!prev||meta.n>=prev.n*.95&&meta.fecha>=prev.fecha,'Limitless · muestra en retroceso '+r)
+ exige(!prev||meta.n>=prev.n*.95&&meta.fecha>=prev.fecha,'Torneos · muestra en retroceso '+r)
+ for(const x of prev?.fuentes||[]){
+  const actual=meta.fuentes.find(f=>f.fuente===x.fuente)
+  exige(actual?.n>=x.n*.95&&actual.fecha>=x.fecha,x.fuente+' · muestra en retroceso '+r)
+ }
  const antiguos=new Set((panel.paginas||[]).flatMap(k=>obtiene(k).map(e=>e.id)))
- ordena(equipos,[meta,obtiene(panel.smogon),obtiene(panel.juego)])
+ ordena(equipos,[meta.semana||meta,obtiene(panel.smogon),obtiene(panel.juego)])
  const bloques=paginas(equipos)
  panel.meta=guarda(meta);panel.paginas=bloques.map(guarda);panel.total=equipos.length
  if(bloques.length>2)panel.busqueda=guarda(buscador(bloques,panel.paginas))

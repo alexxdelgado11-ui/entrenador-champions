@@ -15,44 +15,109 @@ export function duplicados(base){
  for(const x of base)marca(x.regulacion,x.autor,x.codigo,seis(String(x.equipo||'').trim()))
  return marca
 }
-export function calcula(torneos,base,datos,ahora){
+function uso(filas){
+ const cont=new Map()
+ let suma=0
+ for(const {nombres,peso} of filas){
+  suma+=peso
+  for(const s of nombres){
+   const c=cont.get(s)||[s,0,0]
+   c[1]++;c[2]+=peso;cont.set(s,c)
+  }
+ }
+ return [...cont.values()].map(([s,c,p])=>[s,+(100*c/filas.length).toFixed(2),+(100*p/suma).toFixed(2)]).sort((a,b)=>b[2]-a[2])
+}
+function fuentes(filas){
+ const m=new Map()
+ for(const {fuente,fecha} of filas){
+  const x=m.get(fuente)||{fuente,n:0,desde:fecha,fecha}
+  x.n++
+  if(fecha<x.desde)x.desde=fecha
+  if(fecha>x.fecha)x.fecha=fecha
+  m.set(fuente,x)
+ }
+ return [...m.values()]
+}
+export function tendencia(filas){
+ // La ventana termina en el último resultado, incluso en regulaciones archivadas.
+ const fin=filas.reduce((f,x)=>x.fecha>f?x.fecha:f,'')
+ const corte=n=>dia(Date.parse(fin)-n*864e5)
+ const semana=n=>{
+  const desde=corte(n+6),fecha=corte(n)
+  const l=filas.filter(f=>f.fecha>=desde&&f.fecha<=fecha)
+  if(l.length<30||new Set(l.map(f=>f.fecha)).size<2)return
+  return {desde,fecha,n:l.length,fuentes:fuentes(l),lista:uso(l)}
+ }
+ const actual=semana(0)
+ if(!actual)return
+ const anterior=filas.some(f=>f.fecha<=corte(13))&&semana(7)
+ if(anterior){
+  const usoActual=new Map(actual.lista.map(([k,n])=>[k,n]))
+  const usoPrevio=new Map(anterior.lista.map(([k,n])=>[k,n]))
+  actual.cambios=[...new Set([...usoActual.keys(),...usoPrevio.keys()])].map(k=>{
+   const a=usoPrevio.get(k)||0,b=usoActual.get(k)||0
+   return [k,a,b,+(b-a).toFixed(2)]
+  }).filter(x=>Math.abs(x[3])>=.1).sort((a,b)=>b[3]-a[3])
+  delete anterior.lista
+  actual.anterior=anterior
+ }
+ return actual
+}
+const pesoPuesto=p=>!p?1:p===1?4:p<=4?3:p<=8?2:1
+export function calcula(torneos,base,datos,ahora,victory=[]){
  const validos=new Set(datos.mons.map(x=>x.n)),repetido=duplicados(base),regs={}
  let descartados=0,sinReg=0,repetidos=0
  for(const T of torneos.sort((a,b)=>b.f.localeCompare(a.f))){
-  if(/monotype|monotipo|draft league|random battles/i.test(T.n))continue
+  if(/monotype|monotipo|draft league|random battles|\bno\s+reg(?:ulation)?\s+M[- ]?[A-Z]\b/i.test(T.n))continue
   if(!T.r){sinReg++;continue}
   exige(/^M-[A-Z]$/.test(T.r)&&/^[a-f\d]{24}$/.test(T.id)&&Date.parse(T.f)<=ahora&&T.j.some(x=>x[0]===1),'Torneo sin cerrar o fecha incorrecta')
   const r=regs[T.r]??={eventos:[],equipos:[],filas:[]}
   const vistos=new Set(),antes=r.filas.length
   for(const p of J.abre(T).jugadores){
-   const nombres=p.equipo.map(m=>m.s),id=clave(p.usuario||p.nombre)
-   if(!id||!p.puesto||vistos.has(id)||nombres.length!==6||new Set(nombres).size!==6||nombres.some(n=>!validos.has(n))){descartados++;continue}
+   const nombres=p.equipo.map(m=>m.s==='Floette'&&validos.has('Floette-Eternal')&&!validos.has('Floette')?'Floette-Eternal':m.s),id=clave(p.usuario||p.nombre)
+   if(!id||(!p.puesto&&!(p.v+p.d+p.e>0))||vistos.has(id)||nombres.length!==6||new Set(nombres).size!==6||nombres.some(n=>!validos.has(n))){descartados++;continue}
    vistos.add(id)
    const grado=+p.equipo.every(m=>m.i&&m.a&&m.m.length===4&&m.m.every(Boolean))
    // Una participación por persona y torneo. La deduplicación del catálogo no altera la muestra.
-   const peso=(p.puesto===1?4:p.puesto<=4?3:p.puesto<=8?2:1)*(grado?1:.5)
-   r.filas.push({nombres,peso})
-   if(p.puesto>8)continue
+   const peso=pesoPuesto(p.puesto)*(grado?1:.5)
+   r.filas.push({nombres,peso,fecha:dia(T.f),fuente:'Limitless',autor:clave(p.nombre||p.usuario),puesto:p.puesto,evento:T.id})
+   if(!p.puesto||p.puesto>8)continue
    if(repetido(T.r,p.nombre,'',nombres)){repetidos++;continue}
    r.equipos.push({id:'lt-'+T.id+'-'+p.i,autor:limpia(p.nombre||p.usuario),pais:pais(p.pais),
     fecha:dia(T.f),evento:limpia(T.n),puesto:p.puesto,regulacion:T.r,nombres,grado})
   }
-  if(r.filas.length>antes)r.eventos.push([T.id,dia(T.f),r.filas.length-antes])
+  if(r.filas.length>antes)r.eventos.push([T.id,dia(T.f),r.filas.length-antes,limpia(T.n)])
+ }
+ // Una alineación repetida por dos jugadores distintos sí son dos participaciones.
+ const vistosVR=new Set()
+ for(const e of victory){
+  exige(/^M-[A-Z]$/.test(e.reg)&&/^https:\/\/victoryroad\.pro\/20\d\d-[a-z\d-]+\/$/.test(e.enlace)&&dia(e.fecha)===e.fecha&&e.fecha<=dia(ahora),'Victory Road · torneo inválido')
+  if(vistosVR.has(e.enlace))continue
+  vistosVR.add(e.enlace)
+  const r=regs[e.reg]??={eventos:[],equipos:[],filas:[]}
+  const antes=r.filas.length,jugadores=new Set(),posiciones=new Set()
+  const cercanos=r.eventos.filter(([id,d])=>!id.startsWith('https:')&&Math.abs(Date.parse(d)-Date.parse(e.fecha))<=2*864e5)
+  const coincidencias=cercanos.filter(([id,,,nombre])=>{
+   const filas=r.filas.filter(f=>f.evento===id&&f.puesto)
+   return clave(nombre)===clave(e.nombre)||e.puestos.filter(p=>filas.some(f=>f.puesto===p.puesto&&firma(f.nombres)===firma(p.equipo))).length>=2
+  })
+  const mismos=r.filas.filter(f=>coincidencias.some(([id])=>f.evento===id))
+  for(const p of e.puestos){
+   const autor=clave(p.autor),nombres=p.equipo
+   if(!autor||jugadores.has(autor)||posiciones.has(p.puesto)||!Number.isInteger(p.puesto)||p.puesto<1||nombres.length!==6||new Set(nombres).size!==6||nombres.some(n=>!validos.has(n))){descartados++;continue}
+   jugadores.add(autor);posiciones.add(p.puesto)
+   if(mismos.some(f=>f.autor===autor||f.puesto===p.puesto)){repetidos++;continue}
+   r.filas.push({nombres,peso:pesoPuesto(p.puesto)*.5,fecha:e.fecha,fuente:'Victory Road'})
+  }
+  if(r.filas.length>antes)r.eventos.push([e.enlace,e.fecha,r.filas.length-antes,e.nombre,e.consulta||''])
  }
  for(const [reg,r] of Object.entries(regs)){
-  const cont=new Map()
-  let suma=0
-  for(const {nombres,peso} of r.filas){
-   suma+=peso
-   for(const s of nombres){
-    const c=cont.get(s)||[s,0,0]
-    c[1]++;c[2]+=peso;cont.set(s,c)
-   }
-  }
   const n=r.filas.length
   if(n<30){delete regs[reg];continue}
-  const lista=[...cont.values()].map(([s,c,p])=>[s,+(100*c/n).toFixed(2),+(100*p/suma).toFixed(2)]).sort((a,b)=>b[2]-a[2])
-  r.meta={n,lista,fecha:r.eventos[0][1],desde:r.eventos.at(-1)[1],eventos:r.eventos,fuente:'Limitless'}
+  r.eventos.sort((a,b)=>b[1].localeCompare(a[1]))
+  const origenes=fuentes(r.filas)
+  r.meta={n,lista:uso(r.filas),fecha:r.eventos[0][1],desde:r.eventos.at(-1)[1],eventos:r.eventos,
+   fuente:origenes.map(x=>x.fuente).join(' + '),fuentes:origenes,semana:tendencia(r.filas)}
   delete r.filas;delete r.eventos
  }
  exige(Object.keys(regs).length,'No hay muestras fiables')

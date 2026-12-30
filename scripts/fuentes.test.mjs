@@ -61,3 +61,43 @@ test('No se mezclan las regulaciones de Victory Road. Exige seis especies recono
  assert.equal(puestos(html,mons).length,1)
  assert.equal(puestos(html,mons.slice(1)).length,0)
 })
+
+import {recogeCalendario} from './fuentes/agenda.mjs'
+import {tendencia} from './fuentes/torneos.mjs'
+test('Compara dos semanas de uso real, incluso si una especie desaparece',()=>{
+ const l=Array.from({length:140},(_,i)=>({fecha:'2026-12-'+String(17+Math.floor(i/10)),fuente:'Limitless',peso:1,nombres:i<70?['A']:['B']}))
+ const v=tendencia(l)
+ assert.deepEqual(v.cambios,[['B',0,100,100],['A',100,0,-100]])
+ assert.equal(v.anterior.fecha,'2026-12-23')
+ assert.equal(v.n,70)
+ assert.equal(tendencia(l.slice(10)).anterior,undefined)
+ assert.equal(tendencia(l.slice(-25)),undefined)
+})
+test('Mismo torneo en dos fuentes cuenta una vez. Un equipo sin puesto que jugó cuenta en uso',()=>{
+ const mons=[...'ABCDEFG'].map(n=>({n}))
+ const T=J.compacta({id:'b'.repeat(24),date:'2026-12-16',format:'M-D',name:'Regional'},null,
+  Array.from({length:30},(_,i)=>({player:'p'+i,placing:i===29?0:i+1,record:{wins:1},decklist:[...'ABCDEF'].map(name=>({name}))})))
+ const ev={enlace:'https://victoryroad.pro/2027-ejemplo/',nombre:'Regional',reg:'M-D',fecha:'2026-12-17',puestos:[{puesto:1,autor:'p0',equipo:[...'ABCDEF']}]}
+ const otro={...ev,enlace:ev.enlace.replace('ejemplo','otro'),fecha:'2026-12-25'}
+ const r=calcula([T],[],{mons},Date.parse('2026-12-30'),[ev,otro,otro]).regs['M-D']
+ assert.equal(r.meta.n,31)
+ assert.deepEqual(r.meta.fuentes.map(x=>x.n),[30,1])
+ assert.equal(r.meta.fecha,otro.fecha)
+ assert.ok(r.equipos.every(e=>e.puesto>0))
+})
+test('Regional de dos meses, más allá del octavo, enlace solo para consultar y fallo aislado',async()=>{
+ const mons=[...'ABCDEF'].map(n=>({n}))
+ const fila=(...c)=>'<tr>'+c.map(x=>'<td>'+x+'</td>').join('')+'</tr>'
+ const url='https://victoryroad.pro/2027-gdansk/'
+ const e=calendario(fila('31 Oct–1 Nov 2026','<a href="'+url+'">Gdańsk Regional</a>','','M-C'))[0]
+ assert.equal(e.fecha,'2026-11-01')
+ const html=Array.from({length:12},(_,i)=>fila(i+1,'','','P'+i,'',mons.map(m=>'<img alt="'+m.n+'">').join(''))).join('')
+ const avisos=[],urls=[]
+ const r=await recogeCalendario([e],Date.parse('2026-11-03'),mons,null,async u=>{urls.push(u);return html},avisos)
+ assert.deepEqual(urls,[url])
+ assert.equal(r.lista[0].puestos.length,12)
+ assert.equal(r.lista[0].consulta,'https://www.rk9.gg/event/pokemon-gdansk-2027')
+ const despues=await recogeCalendario([e],Date.parse('2026-11-04'),mons,r,async()=>'<html>error</html>',avisos)
+ assert.deepEqual(despues.lista,r.lista)
+ assert.match(avisos[0],/Victory Road.*gdansk.*conserva/)
+})

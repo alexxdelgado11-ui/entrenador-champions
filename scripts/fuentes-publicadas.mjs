@@ -5,11 +5,14 @@ const base='https://entrenadorchampions.com/'
 const espera=n=>new Promise(r=>setTimeout(r,n))
 let servido=false
 for(let n=0;n<18;n++){
- const r=await fetch(base+'app.js?revision='+process.env.GITHUB_SHA,{signal:AbortSignal.timeout(20000)})
- if(r.ok&&(await r.text()).includes('paginaUtilCo(')){servido=true;break}
+ const r=await fetch(base+'fuentes-competitivas.mjs?revision='+process.env.GITHUB_SHA,{signal:AbortSignal.timeout(20000)})
+ if(r.ok&&(await r.text()).includes('dataset.tendencias')){servido=true;break}
  await espera(15000)
 }
 assert.ok(servido,'Pages todavía no sirve la versión nueva')
+const raiz='https://raw.githubusercontent.com/alexxdelgado11-ui/entrenador-champions/estado-fuentes/'
+const indice=await (await fetch(raiz+'indice.json')).json()
+const metaActual=await (await fetch(raiz+indice.regs[indice.reg].meta+'.json')).json()
 const nav=await chromium.launch({channel:'chrome'})
 try{
  for(const [width,height] of [[390,844],[844,390],[1366,800]]){
@@ -37,6 +40,14 @@ try{
     console.log(width,'regulaciones',await p.locator('#co #fecha-co + div button').allTextContents())
    }
    if(tab==='meta'||tab==='usados')assert.match(texto,/20\d\d-\d\d/)
+   if(tab==='meta'&&metaActual.semana?.cambios?.length){
+    const t=p.locator('[data-tendencias]').first()
+    await t.waitFor()
+    const detalle=await t.innerText()
+    assert.ok(detalle.includes(metaActual.semana.fecha)&&detalle.includes(metaActual.semana.anterior.fecha))
+    assert.match(detalle,/→/)
+    console.log(width,'Tendencias verificadas',detalle.replaceAll('\n',' ').slice(0,350))
+   }
    if(tab==='inicio')assert.doesNotMatch(texto,/\b(Muse|Dot|Limitless|Smogon|Rotom)\b/i)
    if(tab==='calendario'){
     assert.ok(await z.evaluate(a=>a.getBoundingClientRect().right<=innerWidth+2))
