@@ -180,12 +180,13 @@ window.NOVEDADES = {
   { nombre: "pkstorm_ (Twitch)", enlace: "https://www.twitch.tv/pkstorm_", pais: "" },
   { nombre: "itsme_ketsu (Twitch)", enlace: "https://www.twitch.tv/itsme_ketsu", pais: "" },
   { nombre: "cassieper (Twitch)", enlace: "https://www.twitch.tv/cassieper", pais: "" },
-  { nombre: "nateyr_ (Twitch)", enlace: "https://www.twitch.tv/nateyr_", pais: "" }
+  { nombre: "nateyr_ (Twitch)", enlace: "https://www.twitch.tv/nateyr_", pais: "" },
+  { nombre: "adrianstiles", pais: "" }
  ],
 
  /* 6. VÍDEOS. En «canal» pon el nombre igual que en la lista de canales. La portada los va rotando. */
  videos: [
-{"titulo": "Mega Tatsugiri manda en Espacio Raro en clasificatorias M-D", "canal": "Chris Jones Gaming Network", "enlace": "https://www.youtube.com/watch?v=Ctq-qCnkmGg", "fecha": "2026-12-29", "idioma": "inglés"},
+{"titulo": "Mega Tatsugiri manda en Espacio Raro en clasificatorias M-D", "canal": "Chris Jones Gaming", "enlace": "https://www.youtube.com/watch?v=Ctq-qCnkmGg", "fecha": "2026-12-29", "idioma": "inglés"},
 {"titulo": "Mi participación en el Desafío Global III: 10 combates", "canal": "adrianstiles", "enlace": "https://www.youtube.com/watch?v=Tp7UNdrWJiw", "fecha": "2026-12-29", "idioma": "español"},
 {"titulo": "El «Big 6» gana otro torneo: análisis del Desafío Global III", "canal": "IanVGC Live", "enlace": "https://www.youtube.com/watch?v=zTI06-5bOxI", "fecha": "2026-12-28", "idioma": "inglés"},
 {"titulo": "Mega Golisopod es mucho mejor de lo que crees", "canal": "Rickstar VGC", "enlace": "https://www.youtube.com/watch?v=AE-6mhhSGwk", "fecha": "2026-12-28", "idioma": "inglés"},
