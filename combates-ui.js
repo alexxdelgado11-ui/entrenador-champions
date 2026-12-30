@@ -990,7 +990,7 @@ const VistaArena = (() => {
     const por = (o, idc) => Object.keys(o).find((k) => o[k].id === idc)
     const nat = (n) => (cat.naturalezas[n] ? n : app.naturaleza(n) || 'Fuerte')
     return {
-      nombre: (t.name || T`Equipo de la página`).slice(0, 40),
+      nombre: (window.IdiomaCombates?.nombrePropio?.(t) || t.name || T`Equipo de la página`).slice(0, 40),
       datos: (t.mons || []).filter((m) => m && m.s).map(app.preparar).map((m) => {
         const nombre = por(cat.criaturas, m.s) || m.s
         const c = cat.criaturas[nombre]

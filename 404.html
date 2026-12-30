@@ -7,6 +7,79 @@
 <meta name="theme-color" content="#200a4d"><link rel="icon" href="icono.svg" type="image/svg+xml"><link rel="icon" href="icono-192.png" sizes="192x192"><link rel="apple-touch-icon" href="icono-180.png"><link rel="manifest" href="manifest.webmanifest">
 <meta name="robots" content="noindex"><base href="/">
 <script>try{const m=JSON.parse(localStorage.getItem("ec-modo"));if(m==="dark"||m==="light")document.documentElement.dataset.modo=m}catch{}</script>
-<link rel="stylesheet" href="estilos.css"></head><body>
+<link rel="stylesheet" href="estilos.css"></head><body><script>document.body.hidden=true</script>
 <div class="cabs"><div><a href="./">Entrenador Champions</a><a href="./">Ir a la página</a></div></div>
-<main class="txt"><h1>Aquí no hay nada</h1><p>La dirección está mal escrita o la página ya no existe.</p><p><a class="bt v" href="/">Ir al inicio</a></p><p><small>Página de aficionado, sin relación con Nintendo ni The Pokémon Company. Pokémon y sus nombres son marcas de sus dueños.</small></p></main><script src="idioma-info.js?v=3"></script><script src="/visitas.js?v=2" data-pagina="404"></script></body></html>
+<main class="txt"><h1>Aquí no hay nada</h1><p>La dirección está mal escrita o la página ya no existe.</p><p><a class="bt v" href="/">Ir al inicio</a></p><p><small>Página de aficionado, sin relación con Nintendo ni The Pokémon Company. Pokémon y sus nombres son marcas de sus dueños.</small></p></main><script>
+{
+ const texts={
+ "en": [
+  "Page not found",
+  "Check the address. The page may have moved or been removed.",
+  "Back to home",
+  "Amateur page, unrelated to Nintendo or The Pokémon Company."
+ ],
+ "ja": [
+  "ページが見つかりません",
+  "アドレスが間違っているか、ページが削除された可能性があります。",
+  "ホームに戻る",
+  "このファンサイトは任天堂および株式会社ポケモンとは関係ありません。ポケモンとその名称は各権利者の商標です。"
+ ],
+ "it": [
+  "Pagina non trovata",
+  "Controlla l’indirizzo. La pagina potrebbe essere stata rimossa.",
+  "Torna alla home",
+  "Pagina di fan, senza alcun rapporto con Nintendo o The Pokémon Company. Pokémon e i loro nomi sono marchi dei loro proprietari."
+ ],
+ "fr": [
+  "Page introuvable",
+  "Vérifiez l’adresse. La page a peut-être été supprimée.",
+  "Retour à l’accueil",
+  "Page d'amateur, sans lien avec Nintendo ni la Pokémon Company. Pokémon et leurs noms sont des marques de leurs propriétaires."
+ ],
+ "de": [
+  "Seite nicht gefunden",
+  "Prüfe die Adresse. Die Seite wurde möglicherweise entfernt.",
+  "Zur Startseite",
+  "Amateurseite, ohne Bezug zu Nintendo oder The Pokémon Company. Pokémon und ihre Namen sind Markenzeichen ihrer Besitzer."
+ ],
+ "ko": [
+  "페이지를 찾을 수 없습니다",
+  "주소가 잘못되었거나 페이지가 삭제되었을 수 있습니다.",
+  "홈으로 돌아가기",
+  "닌텐도나 포켓몬스터 회사와 관련이 없는 애니메이션 페이지. 포켓몬과 그들의 이름은 그들의 소유자의 상표입니다."
+ ],
+ "pt-br": [
+  "Página não encontrada",
+  "Confira o endereço. A página pode ter sido removida.",
+  "Voltar ao início",
+  "Página de fãs, sem relação com Nintendo ou The Pokémon Company. Pokémon e seus nomes são marcas de seus proprietários."
+ ],
+ "zh-tw": [
+  "找不到頁面",
+  "網址可能有誤，或頁面已被移除。",
+  "返回首頁",
+  "沒有與任天堂或波克蒙公司相關的粉絲頁面."
+ ]
+}
+ const norm=k=>({pt:'pt-br',zh:'zh-tw',ca:'es',eu:'es',gl:'es'})[k]||k
+ const path=location.pathname.split('/')[1].toLowerCase()
+ let l=norm(path)
+ const valid=k=>k==='es'||Object.hasOwn(texts,k)
+ if(!valid(l))try{l=JSON.parse(localStorage.getItem('ec-lang'))?.toLowerCase()}catch{}
+ if(!valid(l))l=norm(navigator.language.split('-')[0])
+ if(!valid(l))l='en'
+ if(l!=='es'){
+  document.documentElement.lang=l
+  const [title,msg,home,note]=texts[l]
+  document.title=title+' · Entrenador Champions'
+  document.querySelector('h1').textContent=title
+  document.querySelector('main p').textContent=msg
+  document.querySelector('small').textContent=note
+  for(const a of document.links){
+   a.href='/'+l+'/'
+   if(a.textContent!=='Entrenador Champions')a.textContent=home
+  }
+ }
+ document.body.hidden=false
+}
+</script><script src="/visitas.js?v=2" data-pagina="404"></script></body></html>

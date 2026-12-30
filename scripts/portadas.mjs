@@ -26,9 +26,15 @@ export function portadas(){
     const metas = {'og:locale':locales[l], 'og:url':url(l), 'og:title':titulo, 'twitter:title':titulo,
       'og:description':descripcion, 'twitter:description':descripcion, description:descripcion,
       'og:image:alt':'Entrenador Champions · '+texto('Crea tu equipo')}
+    const espera={en:'Loading…',ja:'読み込み中…','pt-BR':'Carregando…',it:'Caricamento…',fr:'Chargement…',de:'Wird geladen…',ko:'불러오는 중…','zh-TW':'載入中…'}
+    const retry={en:'Retry',ja:'再試行','pt-BR':'Tentar novamente',it:'Riprova',fr:'Réessayer',de:'Erneut versuchen',ko:'다시 시도','zh-TW':'重試'}
     archivos[l.toLowerCase()+'/index.html'] = raiz
       .replace('<html lang="es"', '<html lang="'+l+'"')
       .replace('<meta charset="utf-8">','$&<base href="/">')
+      .replace('</head>', '<link rel="preload" as="fetch" crossorigin href="juego/'+l+'.json?v=avisos3"><link rel="preload" as="fetch" crossorigin href="juego/nombres-'+l+'.json?v=formas30">'+
+        '<style>html[data-traduciendo] body>:not(#idioma-carga){display:none!important}#idioma-carga{text-align:center;padding:15vh 1rem}#idioma-carga:not(.fallo) a{visibility:hidden;animation:mostrarReintento 0s 12s forwards}@keyframes mostrarReintento{to{visibility:visible}}</style>'+
+        '<script>document.documentElement.dataset.traduciendo=""</script></head>')
+      .replace('<body data-tab="inicio">','<body data-tab="inicio"><div id="idioma-carga" role="status">Entrenador Champions · '+espera[l]+' <a href="" onclick="location.reload();return false">'+retry[l]+'</a></div>')
       .replace(/<title>.*?<\/title>/, '<title>'+html(titulo)+'</title>')
       .replace(/(<meta (?:name|property)="([^"]+)" content=")[^"]*/g,
         (m,p,k)=>Object.hasOwn(metas,k)?p+html(metas[k]):m)

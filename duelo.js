@@ -121,7 +121,12 @@ const Duelo=(()=>{
   const u=filas[Math.min(fila,filas.length-1)],f=u.tras,n=x=>filas.findIndex(x)+1||99;
   return {prob:f.ko,iz:f.rangos[1][0],de:f.rangos[1][1],uso:f.uso[1],fin:{prob:u.ko,iz:u.rangos[1][0],de:u.rangos[1][1]},puede:n(x=>x.ko>0),seguro:n(x=>x.ko===100)}
  }
- const porcentaje=n=>n===null?'Pendiente':(n>0&&n<0.01?'<0,01':n<100&&n>99.99?'>99,99':n.toLocaleString('es-ES',{maximumFractionDigits:2}))+' %';
+ const porcentaje=n=>{
+  if(n===null)return 'Pendiente'
+  const lang=typeof document==='undefined'?'es-ES':document.documentElement.lang
+  const fmt=x=>x.toLocaleString(lang,{maximumFractionDigits:2})
+  return (n>0&&n<0.01?'<'+fmt(0.01):n<100&&n>99.99?'>'+fmt(99.99):fmt(n))+(['ja','en','ko','zh-TW'].includes(lang)?'%':' %')
+ } 
  function resumen(r,hp,estado){
   if(estado)return 'Es un movimiento de estado. No causa daño directo.';
   if(!r)return 'No hay cálculo disponible para este ataque.';

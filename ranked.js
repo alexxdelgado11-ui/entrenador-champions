@@ -94,7 +94,7 @@ async function verRanked(root,esc,icon,details){
   if(reverse)todas.reverse()
   const rows=corto?todas.slice(0,va.ver):todas
   q('.rk-list').innerHTML=rows.map(({rank,name,score,team})=>{
-   const player=`<div class="rk-player"><b>#${rank}</b><strong data-nt>${esc(name)}</strong><span>${score.toLocaleString('es-ES',{minimumFractionDigits:key==='showdown'?0:3})} ${key==='showdown'?'Elo':'pts'}</span></div>`
+   const player=`<div class="rk-player"><b>#${rank}</b><strong data-nt>${esc(name)}</strong><span>${score.toLocaleString(document.documentElement.lang,{minimumFractionDigits:key==='showdown'?0:3})} ${key==='showdown'?'Elo':'pts'}</span></div>`
    if(!team)return `<div class="rk-line">${player}<small>Sin equipo público</small></div>`
    return `<details class="rk-line" data-rank="${rank}"><summary>${player}<span class="rk-six">${team.mons.map(n=>`<span title="${esc(n)}">${icon(n)||'?'}</span>`).join('')}</span><span class="rk-open">Equipo</span></summary>
     ${VistaEC.linea(team.date)}
