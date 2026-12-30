@@ -2,6 +2,18 @@
 // El daño y la velocidad son los de la calculadora. Los rivales llevan su set más visto: es una ayuda, no una certeza.
 const Rival=(()=>{
  let K;
+ const textos={
+ es:['De frente, cerca y sin reflejos. Encuadra los iconos visibles.','Foto del rival','Foto de mi equipo','Reconocidos','Faltan','Toca + para completar.','Crear equipo con sets sugeridos','Usar esta lista en lugar de la anterior','No se pudo abrir la foto. Prueba con JPG o PNG.','No se pudieron cargar los iconos. Revisa la conexión.','Leyendo la foto…','No distingo los iconos. Acércate y prueba otra vez.'],
+ en:['Get close, face the screen and avoid glare. Frame the visible icons.','Opponent photo','My team photo','Recognized','Missing','Tap + to fill in.','Create team with suggested sets','Replace previous list','Cannot open photo. Try JPG or PNG.','Cannot load icons. Check your connection.','Reading photo…','Icons unclear. Move closer and try again.'],
+ fr:['Cadre les icônes de près, bien en face et sans reflets.','Photo adverse','Photo de mon équipe','Reconnus','Manquants','Touche + pour compléter.','Créer avec les sets proposés','Remplacer la liste précédente','Photo illisible. Essaie JPG ou PNG.','Icônes indisponibles. Vérifie ta connexion.','Lecture en cours…','Icônes floues. Rapproche-toi et réessaie.'],
+ it:['Inquadra le icone da vicino, di fronte e senza riflessi.','Foto avversario','Foto della mia squadra','Riconosciuti','Mancanti','Tocca + per completare.','Crea squadra con set suggeriti','Sostituisci elenco precedente','Foto illeggibile. Prova JPG o PNG.','Icone non disponibili. Verifica la connessione.','Lettura foto…','Icone poco chiare. Avvicinati e riprova.'],
+ de:['Fotografiere die Symbole frontal aus der Nähe und ohne Spiegelungen.','Gegnerfoto','Mein Teamfoto','Erkannt','Fehlend','Zum Ergänzen + antippen.','Team mit vorgeschlagenen Sets erstellen','Bisherige Liste ersetzen','Foto nicht lesbar. Versuche JPG oder PNG.','Symbole fehlen. Prüfe die Verbindung.','Foto wird gelesen…','Symbole unklar. Geh näher heran und versuche es erneut.'],
+ pt:['Enquadre os ícones de perto, de frente e sem reflexos.','Foto do rival','Foto do meu time','Reconhecidos','Faltam','Toque em + para completar.','Criar time com sets sugeridos','Substituir lista anterior','Não foi possível abrir a foto. Use JPG ou PNG.','Erro ao carregar ícones. Confira a conexão.','Lendo foto…','Ícones pouco claros. Aproxime-se e tente de novo.'],
+ ja:['反射を避け、正面から近づいてアイコンを枠に入れてください。','相手の写真','自分のチームの写真','認識済み','残り','＋で追加できます。','おすすめの構成でチームを作成','前のリストを置き換える','写真を開けません。JPGかPNGをお試しください。','アイコンを読み込めません。接続を確認してください。','写真を解析中…','アイコンが不鮮明です。近づいて再試行してください。'],
+ ko:['빛 반사를 피해 정면에서 가까이 아이콘을 담아 주세요.','상대 사진','내 팀 사진','인식됨','남은 수','+를 눌러 추가하세요.','추천 세트로 팀 만들기','이전 목록 바꾸기','사진을 열 수 없습니다. JPG 또는 PNG를 사용하세요.','아이콘을 불러올 수 없습니다. 연결을 확인하세요.','사진 읽는 중…','아이콘이 흐립니다. 가까이서 다시 찍어 주세요.'],
+ zh:['請靠近螢幕正面，避開反光，將圖示放入框內。','對手照片','我的隊伍照片','已辨識','尚缺','點選 + 補齊。','使用建議配置建立隊伍','取代先前的清單','無法開啟照片，請試用 JPG 或 PNG。','無法載入圖示，請檢查網路。','正在讀取照片…','圖示不清楚，請靠近再試。']
+ };
+
  const PLANES={eq:'Equilibrado',se:'Seguro',ag:'Agresivo'},QUE={eq:'Que cada rival tenga respuesta.',se:'Que nadie del rival se quede sin respuesta y que los tuyos aguanten.',ag:'Pegar antes y tumbar rápido.'};
  const VER=[[1.25,'Muy bien','bb'],[.35,'Bien','b'],[-.35,'Igualado',''],[-1.25,'Mal','m'],[-9,'Muy mal','mm']],veredicto=v=>VER.find(o=>v>=o[0]||o[0]===-.35&&v>-.35);
  // Lo que no se puede contar como ataque de todos los turnos
@@ -95,28 +107,84 @@ const Rival=(()=>{
   const mete=L=>{let n=0,lleno=0;for(const s of L){if(E.riv.some(r=>K.mismo(r.s,s)))continue;if(E.riv.length>5){lleno++;continue}E.riv.push({s});n++}return {n,lleno}};
 
   function pintaRiv(){
+   const T=textos[document.documentElement.lang.slice(0,2)]||textos.es;
    const usados=K.M.uso.map(u=>K.P[u[0]].of||u[0]).filter((s,i,L)=>L.indexOf(s)===i&&!E.riv.some(r=>K.mismo(r.s,s))).slice(0,8),lleno=E.riv.length>5;
    $('#ri-riv').innerHTML=`<div class="row"><h3 class="x">El equipo rival</h3><span class="cuentaEq">${E.riv.length}/6</span></div>
    <div class="riHuecos">${Array.from({length:6},(_,i)=>{const r=E.riv[i];return r?`<button data-ri="${i}" class="${E.duda.includes(r.s)?'duda':''}" aria-label="${V_(esc(K.nom(r.s)))}: cambiar o quitar">${K.ficha(K.P[r.s],50)}<span data-nt>${esc(K.nom(r.s))}</span></button>`:`<button data-ri="${i}" class="libre" aria-label="Elegir rival ${i+1}"><span class="vac">+</span></button>`}).join('')}</div>
    ${E.duda.some(s=>E.riv.some(r=>r.s===s))?'<p class="mut">Los del borde a rayas no se ven claros en la captura. Tócalos si no son esos.</p>':''}
    ${lleno?'':`<form id="ri-f"><input id="ri-q" type="search" list="ri-l" placeholder="Escribe un nombre o pega la lista" aria-label="Añadir rivales" autocomplete="off" enterkeyhint="done"><button>Añadir</button></form><datalist id="ri-l">${K.opMon().map(o=>`<option value="${esc(K.P[o.v].e)}">`).join('')}</datalist>
    <div class="riUsados" role="group" aria-label="Los más usados">${usados.map(s=>`<button data-ru="${esc(s)}" aria-label="Añadir a ${V_(esc(K.nom(s)))}" title="${esc(K.nom(s))}">${K.ficha(K.P[s],36)}</button>`).join('')}</div>`}
-   <div class="row"><button id="ri-cap">Desde una captura</button><input type="file" id="ri-foto" accept="image/*" hidden>${E.riv.length?'<button id="ri-en">Copiar enlace</button><button id="ri-no">Vaciar</button>':''}</div><p id="ri-av" class="mut" role="status"></p>`;
+   <div class="row mut" data-nt><svg aria-hidden="true" width="54" height="38" viewBox="0 0 54 38" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="50" height="32" rx="5"/><path stroke="#92bbff" d="M9 10h10M9 16h10M9 22h10M9 28h10"/><path stroke="#ff8995" d="M35 10h10M35 16h10M35 22h10M35 28h10"/></svg><span class="x">${T[0]}</span></div>
+   <div class="row"><button data-nt id="ri-cap">${T[1]}</button><button data-nt id="ri-mia">${T[2]}</button><input type="file" id="ri-foto" accept="image/*" hidden>${E.riv.length?'<button id="ri-en">Copiar enlace</button><button id="ri-no">Vaciar</button>':''}</div><p id="ri-av" class="mut" role="status"></p><div id="ri-revision" data-nt></div>`;
    $$('[data-ri]',z).forEach(b=>b.onclick=()=>{const bo=Array.from({length:6},(_,i)=>E.riv[i]?.s||null);K.seis(bo,()=>{E.riv=bo.filter(Boolean).map(s=>E.riv.find(r=>r.s===s)||{s});E.duda=[];re()},Math.min(+b.dataset.ri,E.riv.length))});
    $$('[data-ru]',z).forEach(b=>b.onclick=()=>{mete([b.dataset.ru]);re()});
    const av=x=>{$('#ri-av').innerHTML=x};
    if($('#ri-f'))$('#ri-f').onsubmit=e=>{e.preventDefault();const q=lee($('#ri-q').value),r=mete(q.si);if(!q.si.length&&!q.no.length)return;re();
     av([q.no.length?`No encuentro: ${lista(q.no)}.`:'',r.lleno?'Ya hay seis rivales.':'',q.si.length&&!r.n&&!r.lleno?'Ya estaba en la lista.':''].filter(Boolean).map(x=>`<span>${x}</span>`).join(' '));$('#ri-q')?.focus({preventScroll:true})};
    if(!lleno)$('#ri-q').onpaste=e=>{const x=e.clipboardData?.getData('text')||'';if(/[\n,;]/.test(x)){e.preventDefault();$('#ri-q').value=x.replace(/\n/g,', ');$('#ri-f').requestSubmit()}};
-   if($('#ri-no'))$('#ri-no').onclick=()=>{const antes=E.riv;E.riv=[];E.duda=[];re();toast('Rivales quitados','Deshacer',()=>{E.riv=antes;if(z.isConnected)re();else guarda()})};
+   if($('#ri-no'))$('#ri-no').onclick=()=>{const antes=E.riv;E.foto=null;E.riv=[];E.duda=[];re();toast('Rivales quitados','Deshacer',()=>{E.riv=antes;if(z.isConnected)re();else guarda()})};
    if($('#ri-en'))$('#ri-en').onclick=()=>K.alPorta(K.base+'#rival?con='+enlace(E.riv),$('#ri-en'),'Enlace copiado');
-   const foto=$('#ri-foto');$('#ri-cap').onclick=()=>foto.click();
-   foto.onchange=async()=>{const f=foto.files[0];if(!f||E.lee)return;E.lee=1;av('Leyendo la captura…');
-    try{const L=await RivalCaptura.lee(f,{D:K.D,IMG:K.IMG},p=>{if(z.isConnected)av(`Preparando los dibujos: ${p} %. La primera vez tarda un poco.`)}),ok=L.filter(o=>o.s);
-     if(!ok.length)throw Error('nada');E.riv=ok.map(o=>({s:o.s})).filter((r,i,q)=>q.findIndex(x=>x.s===r.s)===i);E.duda=ok.filter(o=>o.duda).map(o=>o.s);
-     if(!z.isConnected)return guarda();re();av(`<span>He leído ${E.riv.length} de 6.</span>`+(E.riv.length<6?' <span>Añade a mano los que faltan.</span>':''))
-    }catch(e){if(z.isConnected){$('#ri-foto').value='';av(({imagen:'No se puede abrir esa imagen. Prueba con una captura en PNG o JPG.',red:'No se han podido descargar los dibujos. Revisa tu conexión y prueba otra vez.'})[e.message]||'No veo a los seis del rival. Usa la captura entera de la pantalla donde eliges a tus Pokémon.')}}
-    finally{E.lee=0}}
+   const foto=$('#ri-foto'),aviso=$('#ri-av');
+   function resultado(){
+    const r=E.foto;if(!r)return;
+    const L=r.propio?r.lista:E.riv.map(o=>o.s),faltan=6-L.length;
+    aviso.dataset.nt='';
+    aviso.textContent=[T[r.propio?2:1],r.error,T[3]+' '+r.ok.length+'/6',r.ok.map(s=>K.nom(s)).join(', '),T[4]+' '+faltan,faltan?T[5]:''].filter(Boolean).join(' · ');
+    const panel=$('#ri-revision');
+    panel.innerHTML='';
+    if(r.propio)panel.innerHTML='<div class="riHuecos">'+Array.from({length:6},(_,i)=>'<button data-propio="'+i+'">'+(L[i]?K.ficha(K.P[L[i]],42)+'<span>'+esc(K.nom(L[i]))+'</span>':'+')+'</button>').join('')+'</div>';
+    function accion(txt,fn){
+     const b=document.createElement('button');b.textContent=txt;b.onclick=fn;panel.append(b)
+    }
+    function elegir(i){
+     const dlg=document.createElement('dialog');
+     dlg.dataset.nt='';dlg.setAttribute('aria-label','Pokémon');
+     dlg.style.cssText='width:min(94vw,480px);max-width:94vw;max-height:80dvh;overflow:auto';
+     dlg.innerHTML='<div class="row"><input type="search" placeholder="Pokémon" style="min-width:0;width:70%"><button>×</button></div><div class="row"></div>';
+     document.body.append(dlg);dlg.onclose=()=>dlg.remove();dlg.querySelector('button').onclick=()=>dlg.close();
+     const q=dlg.querySelector('input'),lista=dlg.lastElementChild;
+     const opciones=K.opMon().filter(o=>!L.some(s=>K.mismo(s,o.v)));
+     q.oninput=()=>{
+      lista.replaceChildren();
+      for(const {v} of opciones){
+       if(!(K.nom(v)+' '+v).toLowerCase().includes(q.value.toLowerCase().trim()))continue;
+       const b=document.createElement('button');b.textContent=K.nom(v);
+       b.onclick=()=>{dlg.close();if(r.propio)r.lista.splice(i,1,v);else mete([v]);re()};lista.append(b)
+      }
+     };
+     q.oninput();dlg.showModal()
+    }
+    if(r.propio){
+     $$('[data-propio]',panel).forEach(b=>b.onclick=()=>elegir(+b.dataset.propio));
+     accion('× '+T[2],()=>{E.miosFoto=[];E.foto=null;re()});
+     if(L.length)accion(T[6],()=>{E.foto=null;E.miosFoto=[];K.nuevoEq(T[2],L.map(s=>K.deMon(s)))})
+    }else{
+     $$('[data-ri].libre',z).forEach(b=>b.onclick=()=>elegir(L.length));
+     if(r.ok.some(s=>!L.some(x=>K.mismo(x,s))))accion(T[7],()=>{E.riv=[];mete(r.ok);E.duda=[];re()})
+    }
+   }
+   resultado();
+   let propio=false;
+   $('#ri-cap').onclick=()=>{propio=false;foto.click()};
+   $('#ri-mia').onclick=()=>{propio=true;foto.click()};
+   foto.onchange=async()=>{
+    const f=foto.files[0];if(!f||E.lee)return;
+    foto.value='';E.lee=1;const mia=propio;
+    aviso.dataset.nt='';aviso.textContent=T[10];
+    let ok=[],error='';
+    try{
+     const L=await RivalCaptura.lee(f,{D:K.D,IMG:K.IMG,propio:mia},p=>aviso.textContent=T[10]+' '+p+'%');
+     ok=L.map(o=>o.s).filter(s=>s&&K.P[s]);
+     if(!ok.length)error=T[11]
+    }catch(e){error=T[e.message==='imagen'?8:e.message==='red'?9:11]}
+    finally{E.lee=0}
+    if(!z.isConnected)return;
+    const lista=mia?(E.miosFoto??=[]):[];
+    if(mia){for(const s of ok)if(lista.length<6&&!lista.some(x=>K.mismo(x,s)))lista.push(s)}
+    else if(!E.riv.length||ok.some(s=>E.riv.some(x=>K.mismo(x.s,s))))mete(ok);
+    else if(ok.length&&E.riv.length+ok.length<=6)mete(ok);
+    E.foto={propio:mia,lista,ok,error};re()
+   }
   }
 
   let turno=0;
