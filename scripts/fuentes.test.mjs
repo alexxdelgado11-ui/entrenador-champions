@@ -101,3 +101,12 @@ test('Regional de dos meses, más allá del octavo, enlace solo para consultar y
  assert.deepEqual(despues.lista,r.lista)
  assert.match(avisos[0],/Victory Road.*gdansk.*conserva/)
 })
+
+test('Una limitación del proveedor detiene las demás lecturas del dominio',async()=>{
+ const eventos=['a','b'].map(n=>({nombre:'Regional '+n,fecha:'2026-12-10',reg:'M-D',enlace:'https://victoryroad.pro/2027-'+n+'/'}))
+ const avisos=[],urls=[]
+ const r=await recogeCalendario(eventos,Date.parse('2026-12-11'),[],null,async u=>{urls.push(u);throw Error('HTTP 429')},avisos)
+ assert.equal(urls.length,1)
+ assert.equal(r.lista.length,0)
+ assert.match(avisos[0],/429/)
+})

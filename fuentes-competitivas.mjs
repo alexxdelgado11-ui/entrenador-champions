@@ -51,7 +51,7 @@ export async function estadisticas(ancla,api,meta){
  if(!ancla.isConnected||M.reg!==i.reg)return
  const cont=ancla.parentNode,otros=[...cont.children].filter(x=>x!==ancla)
  let periodo='semana',r=i.reg,fuente=meta?'meta':i.regs[r].juego?'juego':'meta',turno=0
- const iniciales=otros.map(x=>x.hidden)
+ const iniciales=otros.map(x=>({oculto:x.hidden,display:x.style.display,prioridad:x.style.getPropertyPriority('display')}))
  const caja=el('section',null,'box')
  caja.setAttribute('data-nt','')
  async function pinta(){
@@ -159,7 +159,13 @@ export async function estadisticas(ancla,api,meta){
    if(cantidad<orden.length)pie.append(boton(t[8],mas))
   }
   mas();caja.append(lista,pie)
-  otros.forEach((x,j)=>{x.hidden=r!==i.reg||iniciales[j]})
+  // Las reglas de cuadrícula de la comunidad prevalecen sobre el atributo hidden.
+  otros.forEach((x,j)=>{
+   const previo=iniciales[j],archivo=r!==i.reg
+   x.hidden=archivo||previo.oculto
+   if(archivo)x.style.setProperty('display','none','important')
+   else x.style.setProperty('display',previo.display,previo.prioridad)
+  })
   if(i.victory&&meta&&tor){
    const hojas=el('details')
    hojas.append(el('summary','Victory Road · '+t[3]+' · '+r))

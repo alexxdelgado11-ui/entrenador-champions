@@ -6,7 +6,7 @@ const espera=n=>new Promise(r=>setTimeout(r,n))
 let servido=false
 for(let n=0;n<18;n++){
  const r=await fetch(base+'fuentes-competitivas.mjs?revision='+process.env.GITHUB_SHA,{signal:AbortSignal.timeout(20000)})
- if(r.ok&&(await r.text()).includes('dataset.tendencias')){servido=true;break}
+ if(r.ok&&(await r.text()).includes('archivo=r!==i.reg')){servido=true;break}
  await espera(15000)
 }
 assert.ok(servido,'Pages todavía no sirve la versión nueva')
@@ -47,6 +47,20 @@ try{
     assert.ok(detalle.includes(metaActual.semana.fecha)&&detalle.includes(metaActual.semana.anterior.fecha))
     assert.match(detalle,/→/)
     console.log(width,'Tendencias verificadas',detalle.replaceAll('\n',' ').slice(0,350))
+   }
+   if(tab==='meta'){
+    const otra=Object.keys(indice.regs).find(r=>r!==indice.reg&&indice.regs[r].meta)
+    if(otra){
+     const comunidad=p.locator('#meta > .mt')
+     await comunidad.waitFor({state:'visible'})
+     await z.getByRole('button',{name:otra,exact:true}).click()
+     await z.getByRole('heading',{name:'Meta · '+otra,exact:true}).waitFor()
+     assert.equal(await comunidad.isVisible(),false)
+     await z.getByRole('button',{name:indice.reg,exact:true}).click()
+     await z.getByRole('heading',{name:'Meta · '+indice.reg,exact:true}).waitFor()
+     assert.ok(await comunidad.isVisible())
+     console.log(width,'Archivo aislado',otra,'y vuelta a',indice.reg)
+    }
    }
    if(tab==='inicio')assert.doesNotMatch(texto,/\b(Muse|Dot|Limitless|Smogon|Rotom)\b/i)
    if(tab==='calendario'){

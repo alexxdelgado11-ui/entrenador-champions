@@ -91,21 +91,26 @@ export async function recogeCalendario(eventos,ahora,mons,anterior,pedir,avisos)
  }
  const listos=eventos.filter(e=>e.fecha<hoy&&(principal(e)||e.fecha>=dia(ahora-60*864e5)))
  listos.sort((a,b)=>(revisiones[a.enlace]||'').localeCompare(revisiones[b.enlace]||'')||b.fecha.localeCompare(a.fecha))
- let leidos=0
+ let leidos=0,bloqueado=false
  for(const e of listos){
   const previo=mapa.get(e.enlace)
   if(previo?.fecha===e.fecha&&previo.reg===e.reg&&e.consulta)previo.consulta=e.consulta
   if(previo?.revisado&&previo.puestos.length>=8&&e.fecha<dia(ahora-14*864e5)&&previo.reg===e.reg&&previo.fecha===e.fecha)continue
-  // Releer las hojas parciales, sin bombardear al proveedor tras cada cambio de Muse.
+  // No repetir consultas en el mismo día tras los cambios de Muse.
   if(revisiones[e.enlace]===hoy)continue
-  if(leidos>=16)continue
-  if(!principal(e)&&e.fecha<dia(ahora-14*864e5)&&!previo&&revisiones[e.enlace])continue
+  if(bloqueado||leidos>=16)continue
+  if(!principal(e)&&e.fecha<dia(ahora-14*864e5)&&!previo&&revisiones[e.enlace]&&revisiones[e.enlace]>dia(ahora-7*864e5))continue
   leidos++
   revisiones[e.enlace]=hoy
   const item=await conserva('Victory Road · '+e.enlace,previo,async()=>{
    exige(/^https:\/\/victoryroad\.pro\/20\d\d-[a-z\d-]+\/$/.test(e.enlace),'Dominio de resultados inesperado')
    exige(!previo||previo.reg===e.reg&&previo.fecha===e.fecha,'Cambio de fecha o regulación')
-   const html=await pedir(e.enlace)
+   let html
+   try{html=await pedir(e.enlace)}
+   catch(error){
+    if(/HTTP (401|403|429)\b/.test(error.message))bloqueado=true
+    throw error
+   }
    const tabla=html.split(/(?:Junior|Senior) Top|Seniors (?:&|and)|<h[2-5]\b[^>]*>\s*(?:<[^>]+>\s*)*(?:Junior|Senior)s?\b/i)[0]
    const lista=puestos(tabla,mons)
    console.log('Victory Road',e.enlace,e.reg,e.fecha,lista.length,'puestos')
