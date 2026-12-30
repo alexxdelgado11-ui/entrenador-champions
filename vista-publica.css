@@ -34,3 +34,25 @@ html[data-horizontal] #in .accesosInicio button{min-height:59px;font-size:1.12re
 #diaria summary span{align-self:center}
 
 #fecha-inicio .ec-muestra{color:inherit;opacity:.88;font-size:.85rem}
+
+
+/* Atajos de Inicio y acciones del equipo */
+#cont #in .pc7 .accesoMovil{display:none}
+@media(max-width:759px){
+ #cont #in .pc7{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:row;gap:6px}
+ #cont #in .pc7 a.bt,#cont #in .pc7 a.accesoMovil{display:flex;align-items:center;justify-content:center;min-height:var(--d44);padding:6px 3px;white-space:normal;overflow-wrap:anywhere;line-height:1.15;font-size:var(--t13)}
+}
+#cont #eq2 .atajosEquipo{display:flex;flex-wrap:wrap;gap:8px}
+#cont #eq2 .atajosEquipo button,#panel4 .destinos4 button,#cont #in #i-comunidad .row button{
+ min-height:max(46px,calc(44px * var(--r,1)));height:auto;white-space:normal;overflow-wrap:anywhere;line-height:1.2;
+}
+#cont #eq2 .atajosEquipo button,#panel4 .destinos4 button{padding:7px 12px;font-size:max(15px,var(--t13));border-radius:13px}
+#cont #eq2 .atajosEquipo button{flex:1 1 0;min-width:0}
+#cont #eq2 #combatirFicha{background:#ffad82;color:#30102a;border-color:transparent}
+#panel4 .destinos4{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+#panel4 .destinos4 b{flex-basis:100%}
+#panel4 .destinos4 button{max-width:100%}
+@media(prefers-reduced-motion:no-preference){
+ :is(.atajosEquipo,.destinos4,.pc7,#i-comunidad) :is(a.bt,button){transition:transform .14s ease,filter .14s ease}
+ :is(.atajosEquipo,.destinos4,.pc7,#i-comunidad) :is(a.bt,button):active{transform:scale(.97);filter:brightness(1.13)}
+}
