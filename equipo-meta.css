@@ -80,3 +80,6 @@
  .em-tipos{grid-template-columns:repeat(6,minmax(0,1fr))}
  .em-orden{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
+@media(max-width:759px){
+ #sub:not([hidden])~main .em-grid [role=row]:first-child{top:calc(var(--d44) + 6px)}
+}

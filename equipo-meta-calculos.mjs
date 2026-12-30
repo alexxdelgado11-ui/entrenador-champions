@@ -1,8 +1,13 @@
 
 // La fecha y la regulación se validan también si la pestaña se quedó abierta.
+let ultima
 function muestra(K){
  const {M,ciclo,P}=K
- const filas=K.muestra().filter(({e})=>!e.arch&&e.regulacion===M.reg&&ciclo.actual(e)&&Date.now()<ciclo.fin)
+ const base=K.muestra(),hoy=Date.now()
+ if(hoy>=ciclo.fin)return {filas:[],total:0,rivales:[],dobles:[]}
+ // MetaVista sustituye la lista al actualizarse. No repetimos el recuento al volver de Daño.
+ if(ultima?.base===base&&ultima.reg===M.reg&&ultima.ciclo===ciclo)return ultima.datos
+ const filas=base.filter(({e})=>!e.arch&&e.regulacion===M.reg&&ciclo.actual(e))
  const dobles=new Map(),uso=new Map(),sets=new Map()
  let total=0
  const suma=(map,k)=>map.set(k,(map.get(k)||0)+1)
@@ -23,7 +28,9 @@ function muestra(K){
  }
  // Meta ordena de más reciente a más antiguo. En un empate gana el más reciente.
  const rivales=Array.from(sets,([s,g])=>({y:K.limpio([...g.values()].sort((a,b)=>b.n-a.n)[0].x),n:uso.get(s)}))
- return {filas,total,rivales,dobles:[...dobles].sort((a,b)=>b[1]-a[1]).slice(0,30)}
+ const datos={filas,total,rivales,dobles:[...dobles].sort((a,b)=>b[1]-a[1]).slice(0,30)}
+ ultima={base,reg:M.reg,ciclo,datos}
+ return datos
 }
 function defensa(tipo,x,K){
  const h=K.ha(x),i=x.i,t=K.forma(x).t
@@ -42,13 +49,13 @@ function cobertura(mons,tipos,K){
   return {t,n,v:Math.max(-1,...mons.map(x=>K.eficacia(x,{t},K)))}
  })
 }
-function amenazas(mons,datos,K){
+function* riesgos(mons,datos,K){
  const mejor=(a,d)=>{
   const f={A:K.lado(),B:K.lado(),w:'',t:''}
   return a.m.map(k=>K.golpe(a,d,k,f)).filter(Boolean).sort((a,b)=>b.hi-a.hi||b.lo-a.lo)[0]
  }
  const riesgo=g=>Math.min(100,g?.hi||0)
- return datos.rivales.map(({y,n})=>{
+ for(const {y,n} of datos.rivales){
   const cruces=mons.map(x=>{
    const a=mejor(x,y),b=mejor(y,x)
    const ventaja=(K.D.moves[a?.k]?.r||0)-(K.D.moves[b?.k]?.r||0)||K.velo(x,{},K.lado())-K.velo(y,{},K.lado())
@@ -57,8 +64,25 @@ function amenazas(mons,datos,K){
   }).sort((a,b)=>b.riesgo-a.riesgo)
   // El uso desempata cruces parecidos sin ocultar a un rival menos frecuente.
   const valor=cruces.reduce((n,c)=>n+c.riesgo,0)/mons.length+20*n/datos.filas.length
-  return {y,n,cruces,valor}
- }).sort((a,b)=>b.valor-a.valor||b.n-a.n).slice(0,30)
+  yield {y,n,cruces,valor}
+ }
+}
+const primeras=lista=>lista.sort((a,b)=>b.valor-a.valor||b.n-a.n).slice(0,30)
+function amenazas(mons,datos,K){
+ return primeras([...riesgos(mons,datos,K)])
+}
+// Ceder el hilo permite desplazarse o abandonar la vista durante el cálculo.
+export async function amenazasPorLotes(mons,datos,K,activa){
+ const lista=[]
+ let inicio=performance.now()
+ for(const r of riesgos(mons,datos,K)){
+  lista.push(r)
+  if(performance.now()-inicio<12)continue
+  await new Promise(ok=>setTimeout(ok,0))
+  if(!activa())return null
+  inicio=performance.now()
+ }
+ return primeras(lista)
 }
 function panel(mons){
  return {mons,grado:0,clima:'',tw:false,par:false,elec:false,un:false,ab:false,pan:mons.map(x=>x.i==='choicescarf')}

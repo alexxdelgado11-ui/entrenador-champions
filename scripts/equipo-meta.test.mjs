@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {carga} from './carga.mjs'
 import {textos} from '../equipo-meta-idiomas.mjs'
-import {muestra,defensa,cobertura,amenazas,panel,orden,alternarPanuelos} from '../equipo-meta-calculos.mjs'
+import {muestra,defensa,cobertura,amenazas,amenazasPorLotes,panel,orden,alternarPanuelos} from '../equipo-meta-calculos.mjs'
 
 const K=carga(['cruces.js'])
 K.eficacia=K.Cruces.mejor
@@ -75,4 +75,22 @@ test('El Pañuelo de todo el panel se aplica una sola vez y permite recuperar lo
  alternarPanuelos(p,permite)
  assert.deepEqual(p.pan,[true,false,false])
  assert.equal(p.tw,true)
+})
+
+test('Volver a Análisis reutiliza la muestra solo mientras siga vigente y no cambien los datos',()=>{
+ let base=[],api={...K,M:{reg:'M-D'},muestra:()=>base,ciclo:{fin:Infinity,actual:()=>true}}
+ const r=muestra(api)
+ assert.equal(muestra(api),r)
+ base=[...base]
+ assert.notEqual(muestra(api),r)
+ const nueva=muestra(api)
+ api.ciclo.fin=0
+ assert.notEqual(muestra(api),nueva)
+ assert.equal(muestra(api).rivales.length,0)
+})
+test('El cálculo por tandas conserva el orden y los daños del top 30',async()=>{
+ const datos={filas:[{}],rivales:Array.from({length:34},(_,i)=>({y:mon('Tyranitar','sandstream'),n:i+1}))}
+ const real=await amenazasPorLotes([g],datos,K,()=>true)
+ assert.equal(real.length,30)
+ assert.deepEqual(real,amenazas([g],datos,K))
 })

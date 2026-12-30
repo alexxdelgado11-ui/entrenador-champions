@@ -1,7 +1,7 @@
 import {idioma} from './equipo-meta-idiomas.mjs?v=1'
-import {muestra,defensa,cobertura,amenazas,panel,orden,alternarPanuelos} from './equipo-meta-calculos.mjs?v=2'
+import {muestra,defensa,cobertura,amenazasPorLotes,panel,orden,alternarPanuelos} from './equipo-meta-calculos.mjs?v=3'
 
-const estilo=new URL('./equipo-meta.css?v=2',import.meta.url).href
+const estilo=new URL('./equipo-meta.css?v=3',import.meta.url).href
 if(!document.querySelector('link[href="'+estilo+'"]')){
  const css=document.createElement('link')
  css.rel='stylesheet'
@@ -24,7 +24,8 @@ function analisis(z,t,K,conEquipos){
  const nombre=x=>esc(nomx(x))+(x.du?' ~':'')
  const sencillos=cobertura(t.mons,tipos.map(t=>[t]),K)
  let dobles=[],datos,rivales,indice=0,filtro=false
- const pct=n=>(n/datos.filas.length).toLocaleString(K.loc(),{style:'percent',maximumFractionDigits:2})
+ const porcentaje=new Intl.NumberFormat(K.loc(),{style:'percent',maximumFractionDigits:2})
+ const pct=n=>porcentaje.format(n/datos.filas.length)
  const muestraTexto=()=>{
   if(!datos)return tr('Calculando…')
   const f=datos.filas
@@ -34,8 +35,7 @@ function analisis(z,t,K,conEquipos){
  function ataque(){
   const fila=({t,v,n})=>`<div class="em-tipo ${v>1?'bien':v<1?'mal':''}"><span>${t.map(y=>esc(TY[y][0])).join(' / ')}${n?` <small>${pct(n)}</small>`:''}</span><b>${mult(v)}</b></div>`
   const grupo=(titulo,L)=>{
-   const vis=L.filter(x=>!filtro||x.v<=1)
-   return `<h4>${titulo} · ${vis.length}${filtro?'/'+L.length:''}</h4><div class="em-tipos">${vis.map(fila).join('')}</div>`
+   return `<h4>${titulo} · <span data-total>${L.length}</span></h4><div class="em-tipos">${L.map(fila).join('')}</div>`
   }
   return `<button class="em-filtro" aria-pressed="${filtro}">${T.filtro} · ${[...sencillos,...dobles].filter(x=>x.v<=1).length}</button>
    <small>${T.leyenda}</small>
@@ -61,20 +61,53 @@ function analisis(z,t,K,conEquipos){
     ${par(cruces[0],i,0)}
     ${cruces.length>1?`<details><summary>${T.detalle} (${cruces.length-1})</summary>${cruces.slice(1).map((c,j)=>par(c,i,j+1)).join('')}</details>`:''}</article>`).join('')}`
  }
+ const vistas=new Map()
+ let calculando=false
+ function filtra(){
+  const vista=vistas.get(0)
+  vista.boton.setAttribute('aria-pressed',String(filtro))
+  for(const {grupo,total,filas,ciegos} of vista.grupos){
+   grupo.replaceChildren(...(filtro?ciegos:filas))
+   total.textContent=filtro?ciegos.length+'/'+filas.length:filas.length
+  }
+ }
  function pinta(){
-  raiz.innerHTML=`<div class="em-tabs">${[T.cobertura,tr('Defensa'),tr('Amenazas')+(datos?' · '+Math.min(30,datos.rivales.length):'')].map((n,i)=>`<button data-bloque="${i}" aria-pressed="${i===indice}">${n}</button>`).join('')}</div>
-  <button class="em-vel">${T.orden} · ${tr('Velocidades')} →</button>
-  ${indice&&mons.some(x=>x.du)?`<small>${T.aproximado}</small>`:''}
-  ${indice===0?ataque():indice===1?matriz():amenazasHTML()}`
+  // Al cambiar de pestaña se conservan los cruces abiertos y el filtro.
+  if(!vistas.has(indice)){
+   const plantilla=document.createElement('template')
+   plantilla.innerHTML=(indice&&mons.some(x=>x.du)?`<small>${T.aproximado}</small>`:'')+
+    (indice===0?ataque():indice===1?matriz():amenazasHTML())
+   const contenido=plantilla.content
+   const vista={nodos:[...contenido.children]}
+   vistas.set(indice,vista)
+   if(indice===0){
+    vista.boton=contenido.querySelector('.em-filtro')
+    vista.grupos=[...contenido.querySelectorAll('.em-tipos')].map(grupo=>{
+     const filas=[...grupo.children],total=grupo.previousElementSibling.querySelector('[data-total]')
+     return {grupo,total,filas,ciegos:filas.filter(f=>!f.classList.contains('bien'))}
+    })
+    if(filtro)filtra()
+   }
+  }
+  for(const b of tabs.children)b.setAttribute('aria-pressed',String(+b.dataset.bloque===indice))
+  raiz.replaceChildren(tabs,enlace,...vistas.get(indice).nodos)
  }
  function cambia(){
-  if(indice===2&&datos&&!rivales){
-   requestAnimationFrame(()=>setTimeout(()=>{
-    if(raiz.isConnected&&indice===2&&!rivales){rivales=amenazas(mons,datos,K);pinta()}
-   },0))
-  }
   pinta()
+  if(indice!==2||!datos||rivales||calculando)return
+  calculando=true
+  const activa=()=>raiz.isConnected&&indice===2
+  requestAnimationFrame(async()=>{
+   try{
+    if(!activa())return
+    rivales=await amenazasPorLotes(mons,datos,K,activa)
+    if(rivales&&activa()){vistas.delete(2);pinta()}
+   }finally{calculando=false}
+  })
  }
+ raiz.innerHTML=`<div class="em-tabs">${[T.cobertura,tr('Defensa'),tr('Amenazas')].map((n,i)=>`<button data-bloque="${i}">${n}</button>`).join('')}</div>
+  <button class="em-vel">${T.orden} · ${tr('Velocidades')} →</button>`
+ const [tabs,enlace]=raiz.children
  raiz.onclick=e=>{
   const b=e.target.closest('button')
   if(!b)return
@@ -85,17 +118,22 @@ function analisis(z,t,K,conEquipos){
    Object.assign(U,{a:K.limpio(at),d:K.limpio(de),modoD:'uno',f2:null,consulta:false,pregunta:'',det:'',mv:m?at.m.indexOf(m.k):null})
    return ir('dano')
   }
-  if(b.matches('.em-filtro'))filtro=!filtro
-  else indice=Number(b.dataset.bloque)
+  if(b.matches('.em-filtro')){filtro=!filtro;return filtra()}
+  if(!b.hasAttribute('data-bloque')||indice===+b.dataset.bloque)return
+  indice=+b.dataset.bloque
   cambia()
  }
- pinta()
+ // Si la lista ya está cargada, solo hay que pintar una vez.
  conEquipos(()=>{
   if(!raiz.isConnected)return
   datos=muestra(K)
+  tabs.lastElementChild.textContent=tr('Amenazas')+' · '+Math.min(30,datos.rivales.length)
+  vistas.delete(0)
+  vistas.delete(2)
   dobles=cobertura(t.mons,datos.dobles,K)
   cambia()
  })
+ if(!datos)pinta()
 }
 
 function velocidades(z,t,K,conEquipos){
@@ -196,7 +234,11 @@ function velocidades(z,t,K,conEquipos){
  conEquipos(()=>{
   if(!raiz.isConnected||E.editado||L[1].mons.length)return
   const f=K.muestra().find(({e})=>e.regulacion===K.M.reg&&K.ciclo.actual(e)&&!e.arch&&e.faltas.every(a=>!a.length)&&e.m.some(x=>!L[0].mons.some(y=>y.s===x.s)))
-  if(f){L[1]=panel(f.e.m.map(K.limpio));pinta()}
+  if(f){
+   const rival=panel(f.e.m.map(K.limpio))
+   Object.assign(L[1],{mons:rival.mons,pan:rival.pan})
+   pinta()
+  }
  })
 }
 export {analisis,velocidades}

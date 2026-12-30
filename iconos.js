@@ -1,8 +1,15 @@
 // Iconos animados: prepara los iconos SVG para que iconos.css pueda dibujarlos y moverlos.
-// No cambia ningún icono: solo añade pathLength, el orden de cada botón y separa los tres puntos de «Más».
+// La barra también activa los gestos en móvil y adelanta la carga de las dos herramientas al entrar por enlace.
 (()=>{
  const raiz=document.documentElement,nav=document.getElementById('nav');
  if(!nav)return;
+ // Aprovechar la espera de los datos iniciales solo en enlaces directos.
+ if(/^#(analisis|velocidades)$/.test(location.hash)){
+  import('./equipo-meta.mjs?v=1').catch(e=>console.warn('equipo-meta',e));
+ }
+ if(raiz.matches('[data-movil],[data-horizontal]')||Math.min(screen.width,screen.height)<=600&&navigator.maxTouchPoints){
+  import('./deslizar.mjs?v=1').catch(e=>console.warn('deslizar',e));
+ }
  const prepara=()=>{
   nav.querySelectorAll('button').forEach((b,i)=>{
    b.style.setProperty('--i',i);
