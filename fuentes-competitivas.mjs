@@ -1,3 +1,4 @@
+import {exclusivas} from './eventos-fuentes.mjs'
 const origen='https://raw.githubusercontent.com/alexxdelgado11-ui/entrenador-champions/estado-fuentes/'
 const cache=new Map()
 async function leer(url){
@@ -133,7 +134,7 @@ export async function agenda(ancla,actuales,pa,tipo,dePais,tr){
   const red=k==='online'
   if(!i[k]||tipo&&(tipo==='casa')!==red)continue
   const a=await datos(i[k]),lista=el('div'),caja=el('section',null,'box')
-  const l=a.lista.filter(e=>(red?Date.parse(e.fecha)>Date.now():e.fecha.slice(0,10)>=hoy)&&!ids.has(e.enlace.replace(/\/$/,''))&&(red||dePais(e.pais,pa)))
+  const l=exclusivas(a.lista,actuales).filter(e=>(red?Date.parse(e.fecha)>Date.now():e.fecha.slice(0,10)>=hoy)&&!ids.has(e.enlace.replace(/\/$/,''))&&(red||dePais(e.pais,pa)))
   if(!l.length||!ancla.isConnected)continue
   caja.setAttribute('data-nt','')
   caja.append(el('h3',t[10]+' · '+(red?'Online':'VGC')+' · '+num(l.length)),link(web+' · '+a.fecha,a.url),lista)
@@ -149,5 +150,7 @@ export async function agenda(ancla,actuales,pa,tipo,dePais,tr){
   }
   const b=boton(t[8],mas)
   mas();caja.append(b);ancla.append(caja)
+  const vacio=ancla.parentNode?.querySelector(':scope > .vacio')
+  if(vacio)vacio.hidden=true
  }
 }

@@ -6,7 +6,7 @@ const espera=n=>new Promise(r=>setTimeout(r,n))
 let servido=false
 for(let n=0;n<18;n++){
  const r=await fetch(base+'app.js?revision='+process.env.GITHUB_SHA,{signal:AbortSignal.timeout(20000)})
- if(r.ok&&(await r.text()).includes('panelFuentes(')){servido=true;break}
+ if(r.ok&&(await r.text()).includes('referenciaAuto=')){servido=true;break}
  await espera(15000)
 }
 assert.ok(servido,'Pages todavía no sirve la versión nueva')
@@ -18,7 +18,7 @@ try{
   const errores=[]
   p.on('pageerror',e=>errores.push(e.message))
   await p.goto(base+'?revision='+process.env.GITHUB_SHA+'#inicio',{waitUntil:'domcontentloaded'})
-  for(const [tab,selector] of [['inicio','#diaria summary'],['usados','#to2 > div:first-child > section.box'],['meta','#meta > div:first-child > section.box'],['copiar','#co #fecha-co + div button'],['revisar','#r h2']]){
+  for(const [tab,selector] of [['inicio','#diaria summary'],['usados','#to2 > div:first-child > section.box'],['meta','#meta > div:first-child > section.box'],['copiar','#co #fecha-co + div button'],['calendario','#lista9 section.box a'],['revisar','#r h2']]){
    if(tab==='revisar')await p.goto(base+'revisar.html',{waitUntil:'domcontentloaded'})
    else if(tab!=='inicio')await p.evaluate(k=>{location.hash=k},tab)
    const z=p.locator(selector).first()
@@ -32,9 +32,14 @@ try{
    const texto=await z.innerText()
    console.log(width,tab,texto.replaceAll('\n',' ').slice(0,240))
    if(tab==='revisar')assert.equal(texto,'Todo bien')
+   if(tab==='copiar'){
+    await p.locator('#co #fecha-co + div button').first().waitFor()
+    console.log(width,'regulaciones',await p.locator('#co #fecha-co + div button').allTextContents())
+   }
    if(tab==='meta'||tab==='usados')assert.match(texto,/20\d\d-\d\d/)
    if(tab==='inicio')assert.doesNotMatch(texto,/\b(Muse|Dot|Limitless|Smogon|Rotom)\b/i)
-   if(tab!=='revisar')assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Desbordamiento en '+tab)
+   if(tab==='calendario')assert.ok(await z.evaluate(a=>a.getBoundingClientRect().right<=innerWidth+2))
+   else if(tab!=='revisar')assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Desbordamiento en '+tab)
   }
   assert.deepEqual(errores,[])
   await p.close()

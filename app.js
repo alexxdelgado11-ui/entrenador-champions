@@ -1888,10 +1888,21 @@ function panelFuentes(z,meta){
  import('./fuentes-competitivas.mjs').then(m=>m.estadisticas(div,{M,nom,D,NT,ver},meta)).catch(()=>div.remove())
 }
 const urlAuto=id=>'https://play.limitlesstcg.com/tournament/'+id.split('-')[1]+'/standings'
-const enlaceAuto=e=>'<a data-nt href="'+esc(e.enlace)+'" target="_blank" rel="noopener">Limitless ↗</a>'
+const referenciaAuto=id=>/^(?:lt-[a-f0-9]{24}|vr-20\d\d-[a-z0-9-]+)-\d+$/.test(id)
+const enlaceAuto=e=>'<a data-nt href="'+esc(e.enlace)+'" target="_blank" rel="noopener">'+(e.id.startsWith('vr-')?'Victory Road':'Limitless')+' ↗</a>'+(/^https:\/\/(?:pokepast\.es|(?:www\.)?vrpastes\.com)\//.test(e.paste||'')?' <a data-nt href="'+esc(e.paste)+'" target="_blank" rel="noopener">Paste ↗</a>':'')
 async function abreAuto(id,az){
  const [,tor,i]=id.split('-'),h=location.hash
  try{
+  if(id.startsWith('vr-')){
+   const api=await import('./fuentes-competitivas.mjs'),index=await api.datos(),vr=await api.datos(index.victory)
+   const [,slug,n]=/^vr-(.+)-(\d+)$/.exec(id)
+   const ev=vr.lista.find(t=>t.enlace==='https://victoryroad.pro/'+slug+'/'),p=ev.puestos.find(x=>x.puesto===+n)
+   const e=preparaEq({id,nombre:p.autor,nombre_en:p.autor,autor:p.autor,fecha:ev.fecha,evento:ev.nombre,puesto:p.puesto,
+    automatica:true,origen:'torneo',regulacion:ev.reg,tipo:'meta',codigo:p.codigo||'',paste:p.paste,fuente:'Victory Road',enlace:ev.enlace,equipo:p.equipo.join('\n\n')},0)
+   detalleCo.set(id,e)
+   if(location.hash===h)verEq(id,az)
+   return
+  }
   const res=await fetch('torneos-jugados/'+tor+'.json')
   if(!res.ok)throw Error()
   const t=await res.json(),j=Jugados.abre(t).jugadores[+i]
@@ -1938,9 +1949,9 @@ async function paginaCo(fuente,c){
   if(fuente!==fuenteCo)return
   for(const x of l){
    if(!x.nombres.every(n=>P[n]))continue
-   const m=x.nombres.map(s=>({s,i:'',m:[]}))
-   indiceCo.push({...x,m,arch:x.regulacion!==M.reg,nombre:x.autor,nombre_en:x.autor,nivel:x.grado,est:[],automatica:true,codigo:'',
-    tipo:'meta',origen:'torneo',resultado:'#'+x.puesto,enlace:urlAuto(x.id),fuente:'Limitless'})
+   const m=x.nombres.map(s=>({s,i:'',m:[]})),vr=x.id.startsWith('vr-')
+   indiceCo.push({...x,m,arch:x.regulacion!==M.reg,nombre:x.autor,nombre_en:x.autor,nivel:x.grado,est:[],automatica:true,codigo:x.codigo||'',
+    tipo:'meta',origen:'torneo',resultado:'#'+x.puesto,enlace:vr?x.enlace:urlAuto(x.id),fuente:vr?'Victory Road':'Limitless'})
   }
   fuente.claves.shift()
  }catch{fuente.error=true}
@@ -2180,7 +2191,7 @@ function cifrasEquipo(x,base=false){
  const m=forma(x);
  return `<div class="cifras-eq"><small>${base?'Estadísticas base':'Estadísticas al nivel 50'}</small>${KE.map((k,j)=>`<span><small>${k}</small><b>${base?m.b[j]:stat(m,x,j)}${base?'':marcaNaturaleza(x,j)}</b></span>`).join('')}</div>`
 }
-function verEq(id,az){if(/^lt-[a-f0-9]{24}-\d+$/.test(id)&&!detalleCo.has(id)){abreAuto(id,az);return}const e=EQ.find(x=>x.id===id)||detalleCo.get(id),d=$('#dlg');if(!e&&!equiposListos&&!falloEquipos){const h=location.hash,tab=U.tab;toast('Cargando equipos…');conEquipos(()=>{if(location.hash===h&&U.tab===tab)verEq(id,az)});return}if(!e){toast(equiposListos?'Ese equipo ya no está en la lista.':'No se han podido cargar todos los equipos');if(/^#eq-/.test(location.hash))try{history.replaceState(null,'',rutaURL()+'#copiar')}catch{}return}const n=a=>(a||[]).map(s=>e.m.find(x=>x.s===busca(s))).filter(Boolean).map(x=>`<div class="mini" data-nt>${fx(x,46)}${esc(nomx(x))}</div>`).join(''),L=e.m;
+function verEq(id,az){if(referenciaAuto(id)&&!detalleCo.has(id)){abreAuto(id,az);return}const e=EQ.find(x=>x.id===id)||detalleCo.get(id),d=$('#dlg');if(!e&&!equiposListos&&!falloEquipos){const h=location.hash,tab=U.tab;toast('Cargando equipos…');conEquipos(()=>{if(location.hash===h&&U.tab===tab)verEq(id,az)});return}if(!e){toast(equiposListos?'Ese equipo ya no está en la lista.':'No se han podido cargar todos los equipos');if(/^#eq-/.test(location.hash))try{history.replaceState(null,'',rutaURL()+'#copiar')}catch{}return}const n=a=>(a||[]).map(s=>e.m.find(x=>x.s===busca(s))).filter(Boolean).map(x=>`<div class="mini" data-nt>${fx(x,46)}${esc(nomx(x))}</div>`).join(''),L=e.m;
  if(e.arch){
   $('#dl').innerHTML=`<button id="z-c">Cerrar</button><h2>Archivo · Equipo antiguo o sin verificar</h2><h3>${esc(e.nombre)}</h3><p>${esc(e.regulacion||PEND)} · ${esc(e.fecha||PEND)}</p>${e.automatica?enlaceAuto(e):''}<pre style="white-space:pre-wrap">${esc(e.equipo)}</pre>`;
   $('#z-c').onclick=()=>d.close();if(!d.open)d.showModal();entraFicha(id);return
@@ -3610,7 +3621,7 @@ function ponEquipos(L){
 }
 // Hace algo cuando estén todos. Si ya están, al momento
 const conEquipos=fn=>{if(equiposListos)fn();else esperanEquipos.push(fn)};
-const buscaEquipo=(id,fn)=>{if(/^lt-[a-f0-9]{24}-\d+$/.test(id)||EQ.some(e=>e.id===id))fn();else conEquipos(()=>EQ.some(e=>e.id===id)&&fn())};
+const buscaEquipo=(id,fn)=>{if(referenciaAuto(id)||EQ.some(e=>e.id===id))fn();else conEquipos(()=>EQ.some(e=>e.id===id)&&fn())};
 // Deja respirar a la página entre tanda y tanda. Con setTimeout, en segundo plano iría a una por segundo
 const respiro=()=>new Promise(ok=>{const c=new MessageChannel;c.port1.onmessage=()=>{c.port1.close();ok()};c.port2.postMessage(0)});
 let trayendo=false;

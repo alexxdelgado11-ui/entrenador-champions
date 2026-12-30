@@ -48,13 +48,16 @@ export function puestos(html,mons){
  const nombres=new Map(mons.map(m=>[clave(m.n),m.n])),l=[]
  for(const c of filas(html)){
   if(c.length<6)continue
-  const puesto=Number(plano(c[0]))
-  if(!Number.isInteger(puesto)||puesto<1||puesto>8||puesto!==l.length+1)continue
+  const puesto=Number(plano(c[0]).replace(/\.$/,''))
+  if(puesto===1&&l.length)break
+  if(!Number.isInteger(puesto)||puesto<1||puesto>8||l.some(x=>x.puesto===puesto))continue
+  if(nombres.has('floetteeternal'))nombres.set('floette','Floette-Eternal')
   const equipo=[...c[5].matchAll(/\balt=["']([^"']+)["']/gi)].map(m=>nombres.get(clave(m[1].replace(/ Mega(?: [XYZ])?$/i,''))))
-  const autor=plano(c[3].split(/<br|<a /i)[0]).replace(/\s*\($/,'').trim()
+  const autor=plano(c[3].split(/<br/i)[0]).replace(/\s*\($/,'').trim()
   if(!autor||equipo.length!==6||!equipo.every(Boolean)||new Set(equipo).size!==6)continue
   const paste=c.slice(6).join(' ').match(/href=["'](https:\/\/(?:pokepast\.es|(?:www\.)?vrpastes\.com)\/[\w/-]+)["']/)?.[1]||''
-  l.push({autor,puesto,equipo,paste})
+  const codigo=plano(c.at(-1)).replace(/\s/g,'')
+  l.push({autor,puesto,equipo,paste,codigo:/^(?=.*\d)[A-Z0-9]{10}$/.test(codigo)?codigo:''})
   if(l.length===8)break
  }
  return l
@@ -67,13 +70,16 @@ export async function victory(ahora,mons,anterior){
  exige(eventos.length>0,'Calendario sin regulación o fecha verificable')
  const mapa=new Map((anterior?.lista||[]).map(t=>[t.enlace,t]))
  for(const e of eventos.filter(e=>e.fecha<dia(ahora)&&e.fecha>=dia(ahora-60*864e5)).sort((a,b)=>b.fecha.localeCompare(a.fecha)).slice(0,5)){
-  if(mapa.get(e.enlace)?.puestos.length===8)continue
+  if(mapa.get(e.enlace)?.puestos.length===8&&e.fecha<dia(ahora-14*864e5))continue
   await new Promise(ok=>setTimeout(ok,1500))
   const html=await lee(e.enlace,false)
-  const tabla=html.split(/Senior Top|Seniors &/i)[0]
+  const tabla=html.split(/(?:Junior|Senior) Top|Seniors (?:&|and)/i)[0]
   const lista=puestos(tabla,mons)
   console.log('Victory Road',e.enlace,e.reg,e.fecha,lista.length,'puestos')
-  if(lista.length>(mapa.get(e.enlace)?.puestos.length||0))mapa.set(e.enlace,{...e,puestos:lista})
+  if(lista.length){
+   const puestosAnteriores=mapa.get(e.enlace)?.puestos||[]
+   if(puestosAnteriores.every(x=>lista.some(y=>x.puesto===y.puesto&&(!x.paste||y.paste)&&(!x.codigo||y.codigo))))mapa.set(e.enlace,{...e,puestos:lista})
+  }
  }
  exige(mapa.size||!eventos.some(e=>e.fecha<dia(ahora)&&e.fecha>=dia(ahora-60*864e5)),'No hay hojas reconocibles en las clasificaciones recientes')
  return {fecha:dia(ahora),url,lista:[...mapa.values()]}

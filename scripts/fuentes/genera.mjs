@@ -2,9 +2,10 @@ import {online,victory} from './agenda.mjs'
 import fs from 'node:fs'
 import {runInNewContext} from 'node:vm'
 import {createHash} from 'node:crypto'
-import {bloqueDatos,torneo} from '../actualizacion.mjs'
+import {claveEvento,exclusivas} from '../../eventos-fuentes.mjs'
+import {bloqueDatos} from '../actualizacion.mjs'
 import {clasificado,smogon,locales,conserva,exige,dia,lee} from './origenes.mjs'
-import {calcula,ordena,paginas} from './torneos.mjs'
+import {calcula,ordena,paginas,duplicados} from './torneos.mjs'
 
 const ahora=Date.now(),hoy=new Date(ahora).toLocaleDateString('sv-SE',{timeZone:'Europe/Madrid'})
 const carpeta=(process.env.EC_SALIDA||'estado-fuentes')+'/',texto=f=>fs.readFileSync(f,'utf8'),json=f=>JSON.parse(texto(f))
@@ -36,7 +37,7 @@ const mes=dia(Date.UTC(new Date().getUTCFullYear(),new Date().getUTCMonth(),0)).
 if(!process.argv.includes('--captura')){
  await carga(salida,'online','Limitless · próximos',()=>online(ahora))
  await carga(salida,'victory','Victory Road',v=>victory(ahora,json('juego/datos.json').mons,v))
- const destino=mes<ciclo.reglas.desde.slice(0,7)?'M-'+String.fromCharCode(reg.charCodeAt(2)-1):reg
+ const destino=mes<ciclo.reglas.desde.slice(0,7)?Object.keys(antes.regs).filter(r=>r<reg).sort().at(-1)||'M-C':reg
  const panel=salida.regs[destino]??={}
  if(obtiene(panel.smogon)?.fecha!==mes)await carga(panel,'smogon','Smogon '+mes,async()=>{
   const d=await smogon(mes,destino)
@@ -44,6 +45,7 @@ if(!process.argv.includes('--captura')){
   return d
  })
  await carga(salida,'agenda','Pokedata VG',async viejo=>{
+  if(viejo?.fecha===dia(ahora))return viejo
   const a=await locales(ahora)
   const porVenir=viejo?.lista.filter(t=>t.fecha.slice(0,10)>=hoy)||[]
   exige(a.lista.length>=porVenir.length*.6,'Caída anómala de eventos')
@@ -65,6 +67,21 @@ const torneos=indiceT.torneos.map(t=>{
 })
 const {regs,repetidos,descartados,sinReg}=calcula(torneos,base,json('juego/datos.json'),ahora)
 console.log({catalogo:base.length,repetidos,descartados,sinReg})
+// Las hojas de Limitless tienen prioridad sobre una lista de seis sin movimientos.
+const ya=duplicados(base.concat(Object.values(regs).flatMap(r=>r.equipos.map(e=>({...e,equipo:e.nombres.join('\n\n')})))))
+let vrNuevos=0
+for(const ev of obtiene(salida.victory)?.lista||[]){
+ const r=regs[ev.reg]
+ if(!r)continue
+ for(const p of ev.puestos){
+  if(ya(ev.reg,p.autor,p.codigo,p.equipo))continue
+  const slug=ev.enlace.split('/').at(-2)
+  r.equipos.push({id:'vr-'+slug+'-'+p.puesto,autor:p.autor,pais:'',fecha:ev.fecha,evento:ev.nombre,puesto:p.puesto,
+   regulacion:ev.reg,nombres:p.equipo,grado:0,enlace:ev.enlace,paste:p.paste,codigo:p.codigo||''})
+  vrNuevos++
+ }
+}
+console.log('Victory Road · fichas distintas',vrNuevos)
 const resumen=antes.fecha===hoy?antes.cambios:{}
 const nuevos=new Set(antes.fecha===hoy?obtiene(antes.altas)||[]:[])
 for(const [r,{meta,equipos}] of Object.entries(regs)){
@@ -82,13 +99,21 @@ for(const [r,{meta,equipos}] of Object.entries(regs)){
  console.log(r,meta.desde,meta.fecha,meta.eventos.length,'torneos',meta.n,'participaciones',equipos.length,'fichas',meta.lista.slice(0,3))
 }
 if(!regs[reg])avisos.push('Limitless · sin muestra suficiente para '+reg)
+const codigos=new Set(regs[reg]?.equipos.filter(e=>nuevos.has(e.id)&&e.codigo).map(e=>e.codigo))
+if(codigos.size)resumen.ids=codigos.size
+else delete resumen.ids
 if(nuevos.size)resumen.equipos=nuevos.size
 else delete resumen.equipos
 salida.altas=guarda([...nuevos])
 const agenda=[...(obtiene(salida.agenda)?.lista||[]),...(obtiene(salida.online)?.lista||[])]
-const hist=new Set([...(obtiene(antes.agenda)?.lista||[]),...(obtiene(antes.online)?.lista||[]),...ctx.NOVEDADES.torneos].map(torneo))
-const altas=agenda.filter(t=>!hist.has(torneo(t))).length
-if(altas)resumen.torneos=(resumen.torneos||0)+altas
+const candidatas=exclusivas(agenda,ctx.NOVEDADES.torneos)
+const conocidas=new Set([...(obtiene(antes.agenda)?.lista||[]),...(obtiene(antes.online)?.lista||[])].map(claveEvento))
+const publicadasHoy=new Set(antes.fecha===hoy?(obtiene(antes.eventosDia)||[...conocidas]):[])
+const ids=candidatas.map(claveEvento).filter(k=>!conocidas.has(k)||publicadasHoy.has(k))
+salida.eventosDia=guarda(ids)
+if(ids.length)resumen.torneos=ids.length
+else delete resumen.torneos
+console.log('Agenda · excluidas por coincidencia',agenda.length-candidatas.length)
 salida.fecha=hoy;salida.cambios=resumen
 console.log('Agenda',agenda.length,'· cambios',resumen,'· avisos',avisos.length)
 fs.writeFileSync(indice,JSON.stringify(salida))

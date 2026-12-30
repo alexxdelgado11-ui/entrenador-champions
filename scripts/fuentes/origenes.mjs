@@ -76,7 +76,7 @@ export function presencial(e){
  const codigo=String(e.country_code||e.country||'').toUpperCase()
  exige(e.name&&e.city&&pais(codigo)&&!/tcg|pok.mon go/i.test(e.type||''),'Sede o formato incorrectos')
  // Se conserva la hora de la sede, sin reinterpretarla como hora de Madrid.
- return {nombre:limpia(e.name),ciudad:limpia(e.city),pais:pais(codigo),fecha:hora,formato:limpia(e.type||'VGC'),precio:limpia(e.cost??e.Admission_Masters??e.Admission),enlace:url.href}
+ return {nombre:limpia(e.name),ciudad:limpia(e.city),pais:pais(codigo),fecha:hora,formato:limpia(e.type||'VGC'),precio:limpia(e.cost||e.Admission_Masters||e.Admission||''),enlace:url.href}
 }
 export async function locales(ahora,pedir=lee){
  const inicio=dia(ahora),fin=dia(ahora+60*864e5)
@@ -88,8 +88,6 @@ export async function locales(ahora,pedir=lee){
   const cuerpo=texto.replace(/^(?:\s*<br\s*\/?>\s*<b>(?:Warning|Deprecated|Notice)<\/b>[^\n]*\n)+/i,'').trim()
   if(!/^[\[{]/.test(cuerpo))throw Error('Pág. '+p+' · sin JSON, '+texto.length+' bytes · '+(texto.match(/<b>(\w+)<\/b>/)?.[1]||'formato desconocido'))
   const r=JSON.parse(cuerpo)
-  if(p===1)console.log('Pokedata',JSON.stringify(r.metadata||{}).slice(0,200),[...new Set(lEstados(r.events||[]))])
-  function lEstados(l){return l.map(e=>limpia(e.Status??e.status))}
   const l=Array.isArray(r)?r:r.events??r.data??r.results
   exige(Array.isArray(l),'Respuesta de agenda desconocida')
   if(!l.length)break
@@ -101,7 +99,7 @@ export async function locales(ahora,pedir=lee){
    eventos.set(t.enlace,t)
   }
   exige(antes<eventos.size,'Paginación repetida')
-  if(p>=Number(r.pages??r.total_pages??r.pagination?.total_pages)||r.next===null||r.next_page===null)break
+  if(p>=Number(r.metadata?.total_pages??r.pages??r.total_pages??r.pagination?.total_pages)||r.next===null||r.next_page===null)break
   exige(p<80,'Demasiadas páginas')
   await new Promise(ok=>setTimeout(ok,1100))
  }

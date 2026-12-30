@@ -41,3 +41,21 @@ test('50 000 referencias sin imágenes ni fichas en el índice de apertura',()=>
  assert.equal(a[0].length,36);assert.ok(a.every(b=>b.length<=256))
  assert.equal(a.flat().length,50000)
 })
+
+import {exclusivas} from '../eventos-fuentes.mjs'
+import {calendario,puestos} from './fuentes/agenda.mjs'
+test('Deduplica tienda y fuente oficial sin ocultar el mismo nombre en otro país',()=>{
+ const t={ciudad:'Murcia',pais:'España',fecha:'2027-01-02T10:00:00',nombre:'Copa local',enlace:'https://events.pokemon.com/events/123'}
+ const manual=[{lugar:'Murcia',pais:'España',fecha:'2027-01-02T09:00:00Z',nombre:'Copa local (League Cup VGC)',enlace:'https://tienda.example'}]
+ assert.deepEqual(exclusivas([t,{...t,enlace:t.enlace+'4',pais:'Perú'}],manual).map(x=>x.pais),['Perú'])
+})
+test('No se mezclan las regulaciones de Victory Road. Exige seis especies reconocidas',()=>{
+ const fila=(...c)=>'<tr>'+c.map(x=>'<td>'+x+'</td>').join('')+'</tr>'
+ const l=calendario(fila('5–6 Dec 2026','<a href="https://victoryroad.pro/2027-las-vegas/">Las Vegas</a>','','M-C'))
+ assert.equal(l[0].reg,'M-C')
+ assert.equal(l[0].fecha,'2026-12-06')
+ const mons=[...'ABCDEF'].map(n=>({n}))
+ const html=fila('1','6-1','','Jugador','','<img alt="A Mega">'+mons.slice(1).map(m=>'<img alt="'+m.n+'">').join(''))
+ assert.equal(puestos(html,mons).length,1)
+ assert.equal(puestos(html,mons.slice(1)).length,0)
+})
