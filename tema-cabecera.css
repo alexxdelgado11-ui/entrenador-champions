@@ -1,0 +1,18 @@
+#tema-cab{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;background:var(--soft);border:1px solid var(--lineV);color:var(--ink);border-radius:15px;order:3;flex:none}
+#tema-cab svg{width:21px;height:21px;fill:none;stroke:light-dark(#5525bc,var(--key));stroke-width:1.9;flex:none}
+#tema-cab svg circle{fill:currentColor;stroke:none}
+#menuM #menuM-a{grid-template-columns:repeat(2,minmax(0,1fr))}
+#menuM-a #tema-cab,#menuM-a #modo{order:initial;min-height:44px;height:auto;padding:7px;white-space:normal;overflow-wrap:anywhere}
+.presentacion header #tema-cab{display:none!important}
+#tema-dialog{width:min(380px,92vw);max-height:88dvh;overflow:auto;background:var(--bg);color:var(--ink);padding:18px;border:1px solid var(--line);border-radius:20px}
+#tema-dialog::backdrop{background:#100a2399}
+#tema-dialog h2{margin:0;font-size:20px}
+#tema-dialog .tema-modos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+#tema-dialog button{min-height:44px;min-width:44px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:12px}
+#tema-dialog .avc{display:grid;gap:7px}
+#tema-dialog .avc button{text-align:start;padding-inline:14px}
+#tema-dialog button[aria-pressed=true]{border-color:var(--pri);box-shadow:inset 0 0 0 1px var(--pri);font-weight:800}
+#tema-dialog button[aria-pressed=true]::after{content:'✓';float:right;color:var(--pri)}
+#tema-dialog .row button{font-size:23px}
+@media(max-width:1090px){header #tema-cab{padding:0;width:42px;border-radius:12px}header #tema-cab span{display:none}}
+@media(max-height:620px) and (min-width:520px){#tema-dialog{width:490px;padding:12px}#tema-dialog .avc{grid-template-columns:1fr 1fr 1fr}#tema-dialog .row,#tema-dialog .tema-modos{margin:0 0 8px}#tema-dialog .avc button{padding-inline:7px}}
