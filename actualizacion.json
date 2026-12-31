@@ -1,39 +1,11 @@
 {
-  "fecha": "2026-12-31",
+  "fecha": "2027-01-01",
   "publicaciones": [
     {
-      "hora": "19:04",
+      "hora": "00:13",
       "autor": "",
       "cambios": {
-        "top8": 8,
-        "equipos": 8,
-        "videos": 12,
-        "canales": 3,
-        "agenda": 5,
-        "torneos": 1,
-        "resultados": 2,
-        "noticias": 1
-      }
-    },
-    {
-      "hora": "11:24",
-      "autor": "",
-      "cambios": {
-        "jugados": 5
-      }
-    },
-    {
-      "hora": "11:00",
-      "autor": "",
-      "cambios": {
-        "hojas": 7,
-        "top8": 10,
-        "equipos": 12,
-        "ids": 1,
-        "videos": 2,
-        "canales": 4,
-        "noticias": 1,
-        "uso": 1
+        "jugados": 1
       }
     }
   ]
