@@ -6,7 +6,7 @@ const espera=n=>new Promise(r=>setTimeout(r,n))
 let servido=false
 for(let n=0;n<18;n++){
  const r=await fetch(base+'fuentes-competitivas.mjs?revision='+process.env.GITHUB_SHA,{signal:AbortSignal.timeout(20000)})
- if(r.ok&&(await r.text()).includes('etiqueta.otras')){servido=true;break}
+ if(r.ok&&(await r.text()).includes('?minuto=')){servido=true;break}
  await espera(15000)
 }
 assert.ok(servido,'Pages todavía no sirve la versión nueva')
@@ -26,9 +26,14 @@ try{
   p.setDefaultTimeout(45000)
   const errores=[]
   p.on('pageerror',e=>errores.push(e.message))
+  const entrada=p.waitForResponse(r=>r.url().startsWith(raiz+'indice.json')&&r.ok())
   await p.goto(base+'?revision='+process.env.GITHUB_SHA+'#inicio',{waitUntil:'domcontentloaded'})
   const card=p.locator('#i-meta .mi-muestra')
   await card.waitFor()
+  const recibido=await (await entrada).json()
+  const clave=indice.regs[indice.reg].reciente
+  assert.equal(recibido.regs[indice.reg].reciente,clave,'La web conserva una muestra anterior')
+  console.log(width,'Versión recibida',clave)
   const muestra=await card.innerText()
   const top=await p.locator('#i-meta .mi-fila').allTextContents()
   console.log(width,'Inicio',muestra,top)
@@ -67,6 +72,7 @@ try{
     const lista=p.locator('#mt-list [data-mt=perfil]')
     const primeras=await lista.evaluateAll(l=>l.map(x=>x.dataset.key))
     if(muestra.startsWith('Torneos')&&metaActual.semana){
+     assert.ok(muestra.includes(metaActual.semana.n.toLocaleString('es')+' equipos'),'Tamaño de muestra inesperado')
      const esperado=[...metaActual.semana.lista].sort((a,b)=>b[1]-a[1])
      assert.deepEqual(primeras.slice(0,3),esperado.slice(0,3).map(x=>x[0]))
      console.log(width,'Heatran',esperado.findIndex(x=>x[0]==='Heatran')+1,esperado.find(x=>x[0]==='Heatran'))

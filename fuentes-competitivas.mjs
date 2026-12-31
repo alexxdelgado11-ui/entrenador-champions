@@ -10,8 +10,10 @@ export function datos(k='indice'){
  if(!/^(indice|[0-9a-f]{20})$/.test(k))throw Error('Clave no válida')
  const c=cache.get(k)
  if(c&&c.fin>Date.now())return c.p
- const p=leer(origen+k+'.json').catch(e=>{cache.delete(k);throw e})
- cache.set(k,{p,fin:k==='indice'?Date.now()+300000:Infinity})
+ // El índice cambia en cada publicación. Los bloques por hash son inmutables.
+ const minuto=k==='indice'?'?minuto='+Math.floor(Date.now()/60000):''
+ const p=leer(origen+k+'.json'+minuto).catch(e=>{cache.delete(k);throw e})
+ cache.set(k,{p,fin:k==='indice'?Date.now()+60000:Infinity})
  return p
 }
 const palabras={
