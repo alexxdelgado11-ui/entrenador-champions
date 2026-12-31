@@ -2,6 +2,20 @@
   "fecha": "2026-12-31",
   "publicaciones": [
     {
+      "hora": "19:04",
+      "autor": "",
+      "cambios": {
+        "top8": 8,
+        "equipos": 8,
+        "videos": 12,
+        "canales": 3,
+        "agenda": 5,
+        "torneos": 1,
+        "resultados": 2,
+        "noticias": 1
+      }
+    },
+    {
       "hora": "11:24",
       "autor": "",
       "cambios": {
