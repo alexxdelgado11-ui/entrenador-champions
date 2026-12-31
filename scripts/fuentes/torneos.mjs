@@ -64,11 +64,25 @@ export function tendencia(filas){
  return actual
 }
 const pesoPuesto=p=>!p?1:p===1?4:p<=4?3:p<=8?2:1
+// Los torneos con reglas propias siguen accesibles en Torneos jugados.
+export const especial=nombre=>/monotype|monotipo|draft league|random battles|\bno\s+reg(?:ulation)?\s+M[- ]?[A-Z]\b|\brestricted list\b|\bban[ -]?list\b/i.test(nombre)
+
+// Usar el mismo criterio en las dos muestras al proteger contra pérdidas de datos.
+export function referencia(prev){
+ if(!prev?.eventos?.some(e=>especial(e[3])))return prev
+ const eventos=prev.eventos.filter(e=>!especial(e[3]))
+ const suma=l=>l.reduce((n,e)=>n+e[2],0)
+ const grupos=prev.fuentes.map(f=>{
+  const l=eventos.filter(e=>(e[0].startsWith('https:')?'Victory Road':'Limitless')===f.fuente)
+  return {...f,n:suma(l),fecha:l[0]?.[1]}
+ }).filter(f=>f.n)
+ return {n:suma(eventos),fecha:eventos[0]?.[1]||'',fuentes:grupos}
+}
 export function calcula(torneos,base,datos,ahora,victory=[]){
  const validos=new Set(datos.mons.map(x=>x.n)),repetido=duplicados(base),regs={}
  let descartados=0,sinReg=0,repetidos=0
  for(const T of torneos.sort((a,b)=>b.f.localeCompare(a.f))){
-  if(/monotype|monotipo|draft league|random battles|\bno\s+reg(?:ulation)?\s+M[- ]?[A-Z]\b/i.test(T.n))continue
+  if(especial(T.n))continue
   if(!T.r){sinReg++;continue}
   exige(/^M-[A-Z]$/.test(T.r)&&/^[a-f\d]{24}$/.test(T.id)&&Date.parse(T.f)<=ahora&&T.j.some(x=>x[0]===1),'Torneo sin cerrar o fecha incorrecta')
   const r=regs[T.r]??={eventos:[],equipos:[],filas:[]}
@@ -92,7 +106,7 @@ export function calcula(torneos,base,datos,ahora,victory=[]){
  const vistosVR=new Set()
  for(const e of victory){
   exige(/^M-[A-Z]$/.test(e.reg)&&/^https:\/\/victoryroad\.pro\/20\d\d-[a-z\d-]+\/$/.test(e.enlace)&&dia(e.fecha)===e.fecha&&e.fecha<=dia(ahora),'Victory Road · torneo inválido')
-  if(vistosVR.has(e.enlace))continue
+  if(especial(e.nombre)||vistosVR.has(e.enlace))continue
   vistosVR.add(e.enlace)
   const r=regs[e.reg]??={eventos:[],equipos:[],filas:[]}
   const antes=r.filas.length,jugadores=new Set(),posiciones=new Set()

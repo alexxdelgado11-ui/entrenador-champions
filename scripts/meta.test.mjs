@@ -85,3 +85,17 @@ test('Si cambia la última fecha se desplazan a la vez lista, tendencias y ficha
  assert.equal(b.tendencia.fin,b.filas[0].fecha)
  assert.equal(meta.ficha(b.filas,'A').datos.length,b.uso.total)
 })
+
+test('Solo comparar torneos de las mismas reglas, también al cambiar la última fecha',async()=>{
+ const {especial,referencia}=await import('./fuentes/torneos.mjs')
+ assert.equal(especial('Copa M-D (NEW restricted list)'),true)
+ assert.equal(especial('Copa M-D (No restrictions)'),false)
+ const prev={n:130,fecha:'2026-12-31',eventos:[
+  ['a','2026-12-31',30,'Cup (restricted list)'],['b','2026-12-30',100,'M-D']
+ ],fuentes:[{fuente:'Limitless',n:130,fecha:'2026-12-31'}]}
+ const corte=referencia(prev)
+ assert.equal(corte.fecha,'2026-12-30')
+ assert.equal(corte.n,100)
+ assert.equal(corte.fuentes[0].fecha,corte.fecha)
+ assert.equal(prev.n,130)
+})

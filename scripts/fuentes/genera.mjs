@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto'
 import {claveEvento,exclusivas} from '../../eventos-fuentes.mjs'
 import {bloqueDatos} from '../actualizacion.mjs'
 import {clasificado,smogon,locales,conserva,exige,dia,lee} from './origenes.mjs'
-import {calcula,ordena,paginas,duplicados,buscador} from './torneos.mjs'
+import {calcula,referencia,ordena,paginas,duplicados,buscador} from './torneos.mjs'
 
 const ahora=Date.now(),hoy=new Date(ahora).toLocaleDateString('sv-SE',{timeZone:'Europe/Madrid'})
 const carpeta=(process.env.EC_SALIDA||'estado-fuentes')+'/',texto=f=>fs.readFileSync(f,'utf8'),json=f=>JSON.parse(texto(f))
@@ -85,7 +85,7 @@ console.log('Victory Road · fichas distintas',vrNuevos)
 const resumen=antes.fecha===hoy?antes.cambios:{}
 const nuevos=new Set(antes.fecha===hoy?obtiene(antes.altas)||[]:[])
 for(const [r,{meta,equipos,reciente}] of Object.entries(regs)){
- const panel=salida.regs[r]??={},prev=obtiene(panel.meta)
+ const panel=salida.regs[r]??={},prev=referencia(obtiene(panel.meta))
  exige(!prev||meta.n>=prev.n*.95&&meta.fecha>=prev.fecha,'Torneos · muestra en retroceso '+r)
  for(const x of prev?.fuentes||[]){
   const actual=meta.fuentes.find(f=>f.fuente===x.fuente)
