@@ -127,9 +127,13 @@ const CoachUI=(()=>{
   c.innerHTML=`<div class="co-top"><div><h2>Coach IA</h2><p>Descubre cómo juegas, detecta errores y mejora tu equipo analizando tus propias partidas.</p></div>${LL.length?'<button class="go" id="co-ia">Analizar con IA</button>':''}</div>${LL.length?pf+resumenKpi(g)+`<div id="co-ha"></div><div id="co-de"></div>`:nada(pf)}<div id="co-in"></div><p class="co-pr">${PRIV}</p>`;
   if(LL.length){const op={nom:vn,mov:k=>K.V_(K.mov(k)),est:n=>K.V_(K.tr(n)),versiones:v,cfg:A.cal().reglas},pon=a=>{const l=I.detecta(LL,{...op,analisis:a});$('#co-ha').innerHTML=I.CLASES.map(([k,t])=>{const q=l.filter(x=>x.clase===k);return q.length?`<h3>${t}</h3><div class="co-hs">${q.slice(0,4).map(hallazgo).join('')}</div>${q.length>4?`<details class="co-m"><summary>Ver los otros ${q.length-4}</summary><div class="co-hs">${q.slice(4).map(hallazgo).join('')}</div></details>`:''}`:''}).join('')||'<p>No sale ningún patrón claro con estas partidas.</p>';ataComun($('#co-ha'))};
    pon(null);
+   const lectura=document.createElement('div'),seleccion=LL;
+   $('#co-ha').before(lectura);
+   const orientar=a=>import('./practica.mjs?v=1').then(m=>lectura.isConnected&&m.orientar(lectura,seleccion,a,vn));
+   orientar(null);
    // El análisis de cada partida se hace después, por tandas, y se queda guardado
    const T=LL.filter(r=>r.turnos).slice(0,100);if(T.length){const d=$('#co-de');d.innerHTML='<h3>Decisiones clave</h3><p class="co-carga" role="status"><i></i><span>Analizando tus partidas…</span></p>';
-    CoachDatos.analisis(T,{max:100,parar:()=>!vale(),avisa:(a,b)=>{const s=d.querySelector('.co-carga span');if(s)s.textContent=K.tr(`Analizando tus partidas… ${a} de ${b}`)}}).then(a=>{if(!vale())return;pon(a);claves(d,T,a)}).catch(e=>{console.error(e);if(vale())d.innerHTML=''})}}
+    CoachDatos.analisis(T,{max:100,parar:()=>!vale(),avisa:(a,b)=>{const s=d.querySelector('.co-carga span');if(s)s.textContent=K.tr(`Analizando tus partidas… ${a} de ${b}`)}}).then(a=>{if(!vale())return;pon(a);orientar(a);claves(d,T,a)}).catch(e=>{console.error(e);if(vale())d.innerHTML=''})}}
   await informes($('#co-in'))
  }
  function claves(d,T,a){

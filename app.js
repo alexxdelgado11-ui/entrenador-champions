@@ -919,7 +919,7 @@ const SEC8={partidas:'Analizar partidas',obs:'Panel OBS',estadisticas:'Estadíst
 const barra8=()=>`<div class="analizarMenu"><select aria-label="Apartados de Analizar" data-seccion8>${Object.entries(SEC8).map(([k,t])=>`<option value="${k}"${U.modo===k?' selected':''}>${t}</option>`).join('')}</select>${U.modo==='partidas'?'<small data-nt>'+Orden.t('analizar')+'</small>':''}</div>`,
  ataBarra8=c=>$$('[data-seccion8]',c).forEach(b=>b.onchange=()=>ir(b.value));
 let carga8=null;
-const cargaCoach=()=>carga8??=(async()=>{for(const a of ['coach-stats','coach-insights','coach-decisiones','coach-export','coach-datos','coach-prompts','coach-ui'])await new Promise((ok,mal)=>{const e=document.createElement('script');e.src=a+'.js?v=6';e.onload=ok;e.onerror=()=>{e.remove();mal(new Error(a))};document.head.append(e)});
+const cargaCoach=()=>carga8??=(async()=>{for(const a of ['coach-stats','coach-insights','coach-decisiones','coach-export','coach-datos','coach-prompts','coach-ui'])await new Promise((ok,mal)=>{const e=document.createElement('script');e.src=a+'.js?v='+ (a==='coach-ui'?'serie31':'6');e.onload=ok;e.onerror=()=>{e.remove();mal(new Error(a))};document.head.append(e)});
  CoachDatos.inicia({J:{D,P,limpio},nom,mov,obj:k=>D.items[k]?.e||'',hab,nat:ntx,est:x=>x,golpe,velo,frecuentes4,aSet,elegido4,analiza:analiza8,idioma:()=>LG,ranking:()=>fetch('https://raw.githubusercontent.com/alexxdelgado11-ui/entrenador-champions/estado-ranked/ranked.json',{signal:AbortSignal.timeout(6000)}).then(r=>r.ok?r:Promise.reject()).catch(()=>fetch('ranked.json')).then(r=>r.json())});
  CoachUI.inicia({D,P,U,ls,esc,nom,mov,obj:k=>D.items[k]?.e||'',hab,nat:ntx,ficha,toast,elige,opMon,nk,loc,tr,V_,TY,imT,copiar:alPorta,abre:abre8,ir,informe,equipos:()=>teams,reg:()=>M.reg,idioma:()=>nomL(),KE,mete:mete8,versiona:versiona8,
   // Una versión guardada vuelve a Mi equipo: sobre el mismo equipo o como uno aparte
@@ -1314,11 +1314,17 @@ function fichaEquipo(t,c,ctx){
 
 
 function tablaCruces(z){Cruces.abre(z,{U,D,P,M,TY,POT,INM,ls,clave:clave4,cur,teams,comunidad:favCom5(),nomx,fx,esc,V_,imT,LEN,ha,forma,eff,effx,deMon,completaSet,queFalta,golpe,koTxt,mov,seis,ir,limpio,selT})}
+const practica=()=>import('./practica.mjs?v=1');
+function contextoPractica(){
+ return {...kEquipo(),LG,ciclo,listoParaCopiar,creaEq,aCombates,conEquipos,
+ muestra:()=>MetaVista.resumen({M,sinIdRepetido,mega}).filas}
+}
 const kEquipo=()=>({$,$$,U,D,P,M,TY,KE,NT,CTRL,POT,INM,Almacen,ls,cur,lista4,teams:()=>teams,nomx,nom,fx,ficha,forma,mega,esc,V_,tr,LEN,loc,fecha,tag,imT,mov,obj,hab,eff,effx,ha,velo,lado,mejorG,ladoDuelo,golpesDuelo,limpio,completaSet,deMon,setL,avisos,candidatos4,cabeModo,propuestaEquipo,faltasDe,explica4,equiposTop4,toma,guardaT,deshace,toast,equipo,nuevoEq,nombreCopia,balanceEquipos,abre8,ir,elegida:(t,i)=>{seleccionFicha={id:t.id,i}},rellena:t=>EquipoVistas.rellena(t,kEquipo())});
 const VISTAS=[['mios','equipo','Editar'],['analisis','analisis','Análisis'],['plan','plan','Plan'],['rival','rival','Rival'],['cartas','cartas','Cartas']];
 function equipo(){const z=$('#eq');z.style.cssText='display:grid;gap:16px';const q=U.eq||'mios',vista=VISTAS.some(v=>v[0]===q);z.innerHTML=(vista?'':pest('eq',[['mios','Mi equipo'],['cruces','Cruces'],['chat','Ayuda'],['copia','Importar / exportar']],q))+'<div id="eq2"'+(vista?' class="vistaE"':'')+' style="display:grid;gap:16px"></div>';$$('[data-eq]',z).forEach(b=>b.onclick=()=>{ir(({mios:'equipo',cruces:'cruces',chat:'chat',copia:'copypaste'})[b.dataset.eq])});const c=$('#eq2');if(q==='cruces')return tablaCruces(c);if(q==='chat')return chat(c);if(q==='copia')return copypaste(c);
 
  const t=cur();
+ if(q==='mios'&&t?.mons.length===6)practica().then(m=>c.isConnected&&m.recrear(c,t.mons,contextoPractica(),false));
  if(!t&&q==='cartas'){
   c.innerHTML='<div id="vistaE" class="zonaE"></div>';
   return abreCartas($('#vistaE'),{mons:[]})
@@ -1404,7 +1410,7 @@ const duplicaEq=t=>{const {id,reg,name,ts,rev,mons,codigo,soloCaja,borrador,...r
 const usaEq=t=>{if(U.usoEq===t.id)return;U.usoEq=t.id;ls.s('usoEq',{...ls.g('usoEq',{}),[t.id]:Date.now()})};
 // Combates pesa y no lo usa todo el mundo: sus programas y su diseño se bajan la primera vez que se entra, no en el resto de la página.
 // Si cambias uno de estos archivos, sube su número aquí y el de app.js en index.html.
-const PARTES_CB=['combates.css?v=lanzamiento1','combates-mandos.css?v=8','combates-menu.css?v=7','combates-elige.css?v=5','combates-medidas.js?v=2','combates-campo.js?v=7','combates-anim.js?v=2','combates-efectos.js?v=2','combates-bola.js?v=1','combates-narra.js?v=5','combates-ui.js?v=orden30','combates.js?v=orden30'];
+const PARTES_CB=['combates.css?v=lanzamiento1','combates-mandos.css?v=8','combates-menu.css?v=7','combates-elige.css?v=5','combates-medidas.js?v=2','combates-campo.js?v=7','combates-anim.js?v=2','combates-efectos.js?v=2','combates-bola.js?v=1','combates-narra.js?v=5','combates-ui.js?v=serie31','combates.js?v=serie31'];
 const hechasCb=new Set();let cargaCb=null;const hayCb=()=>typeof Combates!=='undefined';
 const cargaCombates=()=>cargaCb||=Promise.all(PARTES_CB.filter(f=>!hechasCb.has(f)).map(f=>new Promise((ok,mal)=>{
  const css=/\.css\?/.test(f),x=document.createElement(css?'link':'script');
@@ -2251,6 +2257,8 @@ function verEq(id,az){if(referenciaAuto(id)&&!detalleCo.has(id)){abreAuto(id,az)
  ${borrador?'<h3>Configuración de los Pokémon</h3><div class="seg"><button id="sug-si" aria-pressed="true">Con sugerencias</button><button id="sug-no" aria-pressed="false">Original</button></div><div class="acc3"><button id="sug-copia"></button><button id="sug-guarda"></button></div>':''}
  <div class="grid" id="sets-equipo">${fichas(true)}</div>
  <div class="dat"><span><small>Autor</small><b data-nt>${esc(e.autor||tr('Pendiente'))}</b></span><span><small>País</small>${paisT(e.pais)}</span><span><small>Publicado</small><b data-nt>${e.fecha?fd(e.fecha):esc(tr('Pendiente'))}</b></span><span><small>Regulación</small><b data-nt>${esc(e.regulacion||PEND)}</b></span></div>`;
+ const inicio=$('#z-t');
+ practica().then(m=>inicio.isConnected&&m.recrear(inicio,L,contextoPractica(),true,borrador));
  $$('[data-tocaeq]',d).forEach(b=>b.onclick=()=>{
   const i=+b.dataset.tocaeq;
   $$('[data-tocaeq]',d).forEach(x=>x.setAttribute('aria-pressed',x===b));
@@ -2403,11 +2411,16 @@ const pill9=e=>{const s=estado(e);return `<span class="est9" data-e="${s||'nada'
 // Un solo botón principal por tarjeta
 const boton9=e=>{const s=estado(e);return s==='abierta'?enlace9(e.url,'Apuntarme','v'):s==='pronto'&&e.ins?`<button class="pr9" data-f9="ficha:${esc(LoNuevo.clave(e))}">Se abre el ${V_(corta9(e.ins))}</button>`:enlace9(e.url,'Ver torneo','pr9')};
 const estrella9=e=>{const k=LoNuevo.clave(e),on=mios9().some(x=>LoNuevo.clave(x)===k);return `<button class="est8" data-f9="mio:${esc(k)}" aria-pressed="${on}" aria-label="Me interesa" title="Me interesa">${on?'★':'☆'}</button>`};
+function cuota9(e){
+ if(e.precio==null||e.precio==='')return '';
+ const i=IDI.findIndex(a=>a[0]===LG),valor=String(e.precio)==='0'?['Gratis','Free','無料','Grátis','Gratis','Gratuit','Kostenlos','무료','免費'][i]:esc(e.precio);
+ return '<span data-nt>'+(['Entrada','Entry','参加費','Inscrição','Iscrizione','Inscription','Startgeld','참가비','報名費'][i]||'🎟')+' · '+valor+'</span>'
+}
 function tarjeta9(e,top){
  const a=new Date(LoNuevo.inicio(e)),k=esc(LoNuevo.clave(e));
  return `<article class="box tor9" data-k="${k}"><div class="fec9" data-nt><small>${a.toLocaleDateString(loc(),{weekday:'short'}).replace('.','')}</small><b>${a.getDate()}</b><small>${a.toLocaleDateString(loc(),{month:'short'}).replace('.','')}</small>${LoNuevo.soloDia(e)?'':`<strong>${reloj9(a)}</strong>`}</div>
  <div class="cue9"><h4><button data-f9="ficha:${k}" data-nt>${esc(nomE(e))}</button></h4>${e.o&&!VistaEC.mencion(e.o)&&e.ti!=='oficial'?`<small class="org9" data-nt>${esc(e.o)}</small>`:''}
- <p class="dat9"><span>${donde9(e)}</span>${LoNuevo.simulador(e)?'<span class="sim9">Se juega en un simulador</span>':''}${e.j?`<span>${e.j===1?'1 apuntado':`${e.j} apuntados`}</span>`:''}${e.p?`<span class="pre9">Premio: <b data-nt>${esc(e.p)}</b></span>`:''}${top?'<span class="top9">El que más apuntados tiene esta semana</span>':''}</p></div>
+ <p class="dat9">${cuota9(e)}<span>${donde9(e)}</span>${LoNuevo.simulador(e)?'<span class="sim9">Se juega en un simulador</span>':''}${e.j?`<span>${e.j===1?'1 apuntado':`${e.j} apuntados`}</span>`:''}${e.p?`<span class="pre9">Premio: <b data-nt>${esc(e.p)}</b></span>`:''}${top?'<span class="top9">El que más apuntados tiene esta semana</span>':''}</p></div>
  ${estrella9(e)}<div class="pie9"><div>${pill9(e)}<small data-cuenta="${k}">${LoNuevo.cuenta(e)}</small></div>${boton9(e)}</div></article>`
 }
 // Pasos comprobados el 23 de diciembre de 2026 en docs.limitlesstcg.com, rk9.gg y pokemon.com. Si cambia uno, cámbialo aquí
@@ -2423,7 +2436,7 @@ function fichaTorneo(k){
  abre9('proximos','to:'+k,`${cabeza9(esc(nomE(e)))}
  <div class="row">${pill9(e)}<small data-cuenta="${esc(k)}">${LoNuevo.cuenta(e)}</small></div>
  <div class="acc9">${s==='abierta'?enlace9(e.url,'Apuntarme','v'):enlace9(e.url,'Ver torneo','pr9')}${av?'<button data-f9="avisa">Avisarme</button>':''}<button data-f9="mio">${mios9().some(x=>LoNuevo.clave(x)===k)?'★ Quitar de Mis torneos':'☆ Me interesa'}</button><button data-f9="manda">Compartir</button><button data-f9="prepara">Preparar mi equipo</button></div>
- <dl class="dl9">${fila('Cuándo',`<span data-nt>${cuando9(e)}</span>`)}${LoNuevo.soloDia(e)?'':fila('Zona horaria',`<span data-nt>${esc(Intl.DateTimeFormat().resolvedOptions().timeZone)}</span>`)}${fila('Dónde',donde9(e))}${LoNuevo.simulador(e)?fila('Se juega en','Un simulador, no en Pokémon Champions'):''}${fila('Organiza',e.o&&!VistaEC.mencion(e.o)&&e.ti!=='oficial'?`<span data-nt>${esc(e.o)}</span>`:'')}${fila('Premio',e.p?`<span data-nt>${esc(e.p)}</span>${/\bCP\b|Championship Points/.test(e.p)?'<small>Los CP son puntos que cuentan para clasificarse al Mundial.</small>':''}`:'')}${fila('Apuntados',e.j?`<span data-nt>${e.j}</span>`:'')}${fila('Idioma',e.idi==='es'?'Español':'')}${e.ins&&s==='pronto'?fila('Se abre la inscripción',`<span data-nt>${hora(e.ins)}</span>`):''}${e.cierre?fila('Fin de inscripción',`<span data-nt>${hora(e.cierre)}</span>`):vivo&&s==='abierta'?fila('Fin de inscripción','No lo sabemos. Míralo en la web del torneo.'):''}</dl>
+ ${cuota9(e)}<dl class="dl9">${fila('Cuándo',`<span data-nt>${cuando9(e)}</span>`)}${LoNuevo.soloDia(e)?'':fila('Zona horaria',`<span data-nt>${esc(Intl.DateTimeFormat().resolvedOptions().timeZone)}</span>`)}${fila('Dónde',donde9(e))}${LoNuevo.simulador(e)?fila('Se juega en','Un simulador, no en Pokémon Champions'):''}${fila('Organiza',e.o&&!VistaEC.mencion(e.o)&&e.ti!=='oficial'?`<span data-nt>${esc(e.o)}</span>`:'')}${fila('Premio',e.p?`<span data-nt>${esc(e.p)}</span>${/\bCP\b|Championship Points/.test(e.p)?'<small>Los CP son puntos que cuentan para clasificarse al Mundial.</small>':''}`:'')}${fila('Apuntados',e.j?`<span data-nt>${e.j}</span>`:'')}${fila('Idioma',e.idi==='es'?'Español':'')}${e.ins&&s==='pronto'?fila('Se abre la inscripción',`<span data-nt>${hora(e.ins)}</span>`):''}${e.cierre?fila('Fin de inscripción',`<span data-nt>${hora(e.cierre)}</span>`):vivo&&s==='abierta'?fila('Fin de inscripción','No lo sabemos. Míralo en la web del torneo.'):''}</dl>
  ${vivo&&LoNuevo.admite(e)?`<section class="box on pas9"><h3>Cómo apuntarte</h3><ol>${PASOS9[q].map(p=>`<li>${p}</li>`).join('')}</ol></section>`:''}
  ${av?`<small>El aviso es para el <span data-nt>${hora(av)}</span>. Se guarda en tu calendario.</small>`:''}<small>Los datos pueden cambiar. Manda lo que diga la web del torneo.</small>`,(f,b)=>{
   if(f==='avisa')guardarAviso3(e);
@@ -2469,7 +2482,7 @@ function tictac9(){
 const refresca9=()=>{const c=$('#to2');if(!c||U.tab!=='torneos')return;if((U.to||'portada')==='portada')repinta9(portada9,c);else if(U.to==='proximos')$('#lista9')?repinta9(lista9,c):repinta9(calendario,c)};
 const fechaLocal3=t=>{const d=new Date(t);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
 const TIPO9={casa:e=>e.ti!=='presencial',persona:e=>e.ti==='presencial',juego:e=>e.ti==='oficial'};
-const RAP9={hoy:e=>LoNuevo.grupo(e)==='hoy'||LoNuevo.grupo(e)==='jugando',semana:e=>LoNuevo.grupo(e)!=='luego'&&(LoNuevo.fase(e)==='jugando'||LoNuevo.dias(LoNuevo.inicio(e))<=(7-new Date().getDay())%7),abierta:e=>estado(e)==='abierta',premio:e=>!!e.p};
+const RAP9={gratis:e=>e.ti!=='presencial'&&String(e.precio)==='0',pago:e=>e.ti!=='presencial'&&parseFloat(e.precio)>0,hoy:e=>LoNuevo.grupo(e)==='hoy'||LoNuevo.grupo(e)==='jugando',semana:e=>LoNuevo.grupo(e)!=='luego'&&(LoNuevo.fase(e)==='jugando'||LoNuevo.dias(LoNuevo.inicio(e))<=(7-new Date().getDay())%7),abierta:e=>estado(e)==='abierta',premio:e=>!!e.p};
 const filtros9=()=>U.f9??={tipo:'',rapidos:[],eu:0,es:0,dia:'',mas:{}};
 function filtraTor(T){const F=filtros9(),pa=pais9(CAL.ev);return T.filter(e=>(!F.tipo||TIPO9[F.tipo](e))&&F.rapidos.every(r=>RAP9[r](e))&&(!F.eu||e.eu)&&(!F.es||e.idi==='es')&&(!F.dia||fechaLocal3(LoNuevo.inicio(e))===F.dia)&&dePais(e.pais,pa))}
 const GRUPOS9=[['hoy','Hoy'],['jugando','En juego'],['manana','Mañana'],['semana','Esta semana'],['luego','Más adelante']];
@@ -2499,7 +2512,7 @@ function lista9(){
  ${L.length?'':`<div class="box vacio"><h3>No hay torneos así ahora mismo</h3><p>Quita algún filtro para ver más.</p><button class="go" data-f9="limpia">Ver todos los torneos</button></div>`}`
  if(F.tipo!=='juego'){
   const nodo=document.createElement('div');z.prepend(nodo)
-  import('./fuentes-competitivas.mjs').then(m=>m.agenda(nodo,CAL.ev,U.pa,F,dePais,tr,eventos=>{
+  import('./fuentes-competitivas.mjs?v=serie31').then(m=>m.agenda(nodo,CAL.ev,U.pa,F,dePais,tr,eventos=>{
    if(!nodo.isConnected)return
    paisesAgenda=eventos
    const sel=$('#t-pa')
@@ -2530,7 +2543,7 @@ function calendario(c){
  <div class="accionesT"><div>${chip9('rap:semana','Esta semana',F.rapidos.includes('semana'))}</div>
  <details data-pg="filtrosAgenda" ${U.pg?.filtrosAgenda?'open':''}><summary>Filtros</summary>
  <div class="tip9" role="group" aria-label="Tipo de torneo">${[['casa','Jugar desde casa','<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'],['persona','Ir en persona','<path d="M12 21s7-6.500 7-12a7 7 0 0 0-14 0c0 5.500 7 12 7 12z"/><circle cx="12" cy="9" r="2.500"/>'],['juego','Oficiales del juego','<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1 5 3.500 5M17 6h3c0 3-1 5-3.500 5M12 14v4M8 20h8"/>']].map(([k,t,i])=>chip9('tipo:'+k,`<svg viewBox="0 0 24 24" aria-hidden="true">${i}</svg><b>${t}</b><small>${n(k)===1?'1 torneo':`${n(k)} torneos`}</small>`,F.tipo===k)).join('')}</div>
- <div class="fil9 fila9" role="group" aria-label="Filtros">${[['hoy','Hoy'],['abierta','Inscripción abierta'],['premio','Con premio']].map(([k,t])=>chip9('rap:'+k,t,F.rapidos.includes(k))).join('')}</div>
+ <div class="fil9 fila9" role="group" aria-label="Filtros">${[['hoy','Hoy'],['abierta','Inscripción abierta'],['premio','Con premio'],['gratis','🎟 · '+['Gratis','Free','無料','Grátis','Gratis','Gratuit','Kostenlos','무료','免費'][IDI.findIndex(a=>a[0]===LG)]],['pago','🎟 · '+['De pago','Paid','有料','Pago','A pagamento','Payant','Kostenpflichtig','유료','付費'][IDI.findIndex(a=>a[0]===LG)]]].map(([k,t])=>chip9('rap:'+k,t,F.rapidos.includes(k))).join('')}</div>
  ${pleg('mas9',`Más filtros${mas?` (${mas})`:''}`,`<div class="mas9"><label>Día del torneo<input type="date" id="dia3" value="${esc(F.dia)}"></label>${selPais([...T,...paisesAgenda],'t-pa')}<div class="row">${chip9('eu','En Europa',F.eu)}${chip9('es','En español',F.es)}</div></div>`)}
  </details><details class="extrasT" data-pg="extrasAgenda" ${U.pg?.extrasAgenda?'open':''}><summary>Más</summary>${JugadosVista.cambio(0)}</details></div>
  <div id="lista9"></div>
@@ -2553,7 +2566,7 @@ function calendario(c){
   if(f==='paises')return ir('paises');
   if(f==='primer'){(U.pg??={}).pri9=true;const d=$('#primer9 details');d.open=true;$('#primer9').scrollIntoView({block:'start',behavior:'smooth'});return $('summary',d).focus({preventScroll:true})}
   if(f==='tipo')F.tipo=F.tipo===v?'':v;
-  if(f==='rap'){const ya=F.rapidos.includes(v);F.rapidos=F.rapidos.filter(x=>x!==v&&!(['hoy','semana'].includes(v)&&['hoy','semana'].includes(x)));if(!ya)F.rapidos.push(v)}
+  if(f==='rap'){const ya=F.rapidos.includes(v);F.rapidos=F.rapidos.filter(x=>x!==v&&!(['gratis','pago'].includes(v)&&['gratis','pago'].includes(x))&&!(['hoy','semana'].includes(v)&&['hoy','semana'].includes(x)));if(!ya)F.rapidos.push(v)}
   if(f==='eu')F.eu=+!F.eu;if(f==='es')F.es=+!F.es;
   if(f==='limpia'){U.f9=null;U.pa=''}
   F.mas={};repinta9(calendario,c)
@@ -3135,6 +3148,7 @@ const cabDano=()=>`<div class="row cab2"><h2 class="x">Calculadora de daño</h2>
 function enlazaCab(c){
  const espacio=document.createElement('div');
  c.querySelector('.modosD').after(espacio);
+ if(modoDano()==='uno')practica().then(m=>espacio.isConnected&&m.sets(espacio,{...contextoPractica(),...kDano()}));
  import('./avanzada.mjs?v=1').then(({abrir})=>{
   if(espacio.isConnected)abrir(espacio,{...kEquipo(),...kDano(),LG,ciclo,conEquipos,
    limpiaId,fichasDeId,guardaCo,copiaId,
@@ -3708,7 +3722,21 @@ function datosWeb(){destacados7=null;const N=NV,lis=x=>Array.isArray(x)?x:[];mal
  const destacado={titulo:'EQUIPO creado RÁPIDO con ESTA APP 🔥 La app de equipos de mi hermano | Pokémon Champions VGC',titulo_en:"Building a Team Fast with My Brother’s App 🔥 | Pokémon Champions VGC",canal:'PokeFlacoVGC',enlace:'https://www.youtube.com/watch?v='+destacadoId,idioma:'español',fecha:'2026-12-19'};
  VID=lis(N.videos).filter(v=>v?.titulo&&vale(v.enlace)&&!v.enlace.includes(destacadoId)).map(sinEnt).map(v=>({...v,pais:v.pais||NV.canales?.find(x=>x.nombre===v.canal)?.pais||paisCanal[v.canal]||''})).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
  VID.unshift(destacado);
- CAL={rev:dia0(N.torneosRevisado),fu:lis(N.torneosFuentes).filter(f=>vale(f[1])),ev:lis(N.torneos).filter(e=>e?.nombre&&!isNaN(new Date(e.fecha))&&vale(e.enlace)).map(sinEnt).map(e=>({ti:CA_T[e.tipo]?e.tipo:'online',n:e.nombre,o:e.organiza,t:e.fecha,fin:Number.isFinite(Date.parse(e.fin))?e.fin:'',lu:e.lugar,pais:e.pais||'',es:e.inscripcion,ins:e.abre,cierre:Number.isFinite(Date.parse(e.cierre))?e.cierre:'',nacional:e.nacional,p:e.premio,j:e.apuntados,idi:e.idioma,eu:e.europa,of:e.oficial||e.tipo==='oficial',url:e.enlace}))};
+ CAL={rev:dia0(N.torneosRevisado),fu:lis(N.torneosFuentes).filter(f=>vale(f[1])),ev:lis(N.torneos).filter(e=>e?.nombre&&!isNaN(new Date(e.fecha))&&vale(e.enlace)).map(sinEnt).map(e=>({ti:CA_T[e.tipo]?e.tipo:'online',n:e.nombre,o:e.organiza,t:e.fecha,fin:Number.isFinite(Date.parse(e.fin))?e.fin:'',lu:e.lugar,pais:e.pais||'',es:e.inscripcion,ins:e.abre,cierre:Number.isFinite(Date.parse(e.cierre))?e.cierre:'',nacional:e.nacional,p:e.premio,precio:e.precio??e.cuota,j:e.apuntados,idi:e.idioma,eu:e.europa,of:e.oficial||e.tipo==='oficial',url:e.enlace}))};
+ // Fichas comprobadas el 31-12-2026. Si la diaria ya las incluye, conserva sus datos.
+ for(const e of CAL.ev){
+  const cuota=/^Entrada\s+([0-9.,]+\s*(?:€|USD|EUR))$/i.exec(e.p||'');
+  if(cuota){e.precio??=cuota[1];e.p=''}
+ }
+ const online=[
+  {n:'VR January Challenge #1',t:'2027-01-02T14:00:00Z',precio:'11.50 USD',url:'https://battlefy.com/victoryroad/victory-road-january-challenge-1/6b324a6a2d6bd6001af4250e/info?infoTab=details'},
+  {n:'RookideeVGC Qualifier',t:'2027-01-11T22:00:00Z',precio:0,p:'Blaziken ✨',url:'https://play.limitlesstcg.com/tournament/6ac16fd0245696afb3515917/details'}
+ ];
+ for(const x of online){
+  const coinciden=CAL.ev.filter(e=>e.url===x.url||Date.parse(e.t)===Date.parse(x.t)&&e.n.startsWith(x.n));
+  for(const previo of coinciden){previo.precio??=x.precio;previo.p||=x.p;if(previo.url==='https://circuit.victoryroad.pro/')previo.url=x.url}
+
+ }
  // Para abrir basta con los equipos que se ven primero. El resto llega con traeEquipos()
  const pide=urgentes();ponEquipos(unicos(lis(window.EQUIPOS)).map((e,i)=>[e,i]).filter(([e])=>e.codigo||e.video||e.archivado||e.regulacion!==M.reg||pide.has(e.id)||String(e.equipo).split('EVs:').length>6).map(([e,i])=>preparaEq(conFichaPublicada(e),i)));
 }

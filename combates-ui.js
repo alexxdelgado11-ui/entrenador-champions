@@ -4027,5 +4027,5 @@ const VistaArena = (() => {
     }
   }
 
-  return { vistaInicial: () => { pendienteVistaInicial = true }, viendo, alDia, rivalComunidad, idioma, pintar, ponerLinea, ponerEquipos, codigoSala, modoDe, repasa, suenan: () => SON?.then((s) => s.suenan()), refrescar, avisar, noVale, copiar, medirPasos, elegir, orden, alAgotar, datosEntrar, disponibles, resumir, carga, rotaPortada, PORTADA, boton, e, aCombate, escenaInicial, aplicar }
+  return { vistaInicial: () => { pendienteVistaInicial = true }, viendo, alDia, rivalComunidad, idioma, pintar, ponerLinea, ponerEquipos, codigoSala, modoDe, repasa, suenan: () => SON?.then((s) => s.suenan()), refrescar, avisar, noVale, copiar, medirPasos, elegir, orden, alAgotar, datosEntrar, disponibles, resumir, apunte, narra, carga, rotaPortada, PORTADA, boton, e, aCombate, escenaInicial, aplicar }
 })()

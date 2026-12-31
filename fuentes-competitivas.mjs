@@ -217,19 +217,20 @@ export async function agenda(ancla,actuales,pa,F,dePais,tr,informar){
   const europa=new Set(['España','Alemania','Suiza','Francia','Italia','Grecia','Reino Unido','Polonia','Bélgica','Dinamarca','Suecia','Países Bajos','Austria','Finlandia','Portugal','Noruega','Luxemburgo'])
   const l=disponibles.filter(e=>{
    const d=red?new Date(e.fecha).toLocaleDateString('sv-SE'):e.fecha.slice(0,10)
+   if(F.rapidos.includes('gratis')&&(!red||String(e.precio)!=='0')||F.rapidos.includes('pago')&&(!red||!(parseFloat(e.precio)>0)))return false
    if(F.eu&&!europa.has(e.pais)||F.dia&&F.dia!==d||F.rapidos.includes('hoy')&&d!==hoy)return false
    if(F.rapidos.includes('semana')&&(Date.parse(d)-Date.parse(hoy))/86400000>(7-new Date().getDay())%7)return false
    return red||dePais(e.pais,pa)
   })
   if(!l.length||!ancla.isConnected)continue
   caja.setAttribute('data-nt','')
-  caja.append(el('h3',t[10]+' · '+(red?'Online':'VGC')+' · '+num(l.length)),link(web+' · '+a.fecha,a.url),lista)
+  caja.append(el('h3',t[10]+' · '+(red?'Online':'VGC')+' · '+num(l.length)),el('small',a.fecha+' · '+num(l.length)),lista)
   let n=0
   const mas=()=>{
    for(const e of l.slice(n,n+5)){
     const fila=el('p')
     const hora=red?new Date(e.fecha).toLocaleString(document.documentElement.lang):e.fecha.slice(0,16).replace('T',' ')+' · '+t[9]
-    fila.append(link(e.nombre,e.enlace),el('br'),[e.ciudad,e.pais&&tr(e.pais),hora,e.formato,e.precio].filter(Boolean).join(' · '))
+    fila.append(link(e.nombre,e.enlace),el('br'),[e.ciudad,e.pais&&tr(e.pais),hora,e.formato,e.precio===0?'🎟 0':e.precio,e.premio&&'🏆 '+e.premio].filter(Boolean).join(' · '))
     lista.append(fila);n++
    }
    b.hidden=n>=l.length

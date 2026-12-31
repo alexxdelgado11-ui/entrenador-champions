@@ -175,6 +175,11 @@ const Combates = (() => {
       // En pleno combate solo se cambia lo que ha cambiado; el campo y sus imágenes siguen siendo los mismos.
       if (!misma || !UI.refrescar(s)) {
         contenedor(UI.pintar(s))
+        if (p === 'jugar' || p === 'repeticion' || p === 'combate' && s.estado?.combate?.fase === 'fin') {
+          import('./series.mjs?v=1').then(m => {
+            if (activo() && s.pagina === p) m.panel(raiz, s, abrirRep, UI)
+          })
+        }
         if (['acceso', 'olvido', 'claveNueva'].includes(p)) UI.rotaPortada(raiz)
       }
       // Al pasar a otra pantalla se empieza por arriba. En la misma, la página no se mueve nunca.
@@ -482,7 +487,9 @@ const Combates = (() => {
       s.resumen = { id: c.id }
       if (c.reglas.guiado) recordar('guiado', true)
       try {
-        s.resumen = { id: c.id, ...UI.resumir(await pedir('repeticion', { id: c.id }), c.yo) }
+        const rep = await pedir('repeticion', { id: c.id })
+        import('./series.mjs?v=1').then(m => m.guardar(c.id, rep)).catch(() => aviso('⚠ 💾'))
+        s.resumen = { id: c.id, ...UI.resumir(rep, c.yo) }
         if (s.pagina === 'combate' && s.estado.combate?.id === c.id) pintar()
       } catch {}
     }
