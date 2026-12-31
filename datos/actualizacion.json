@@ -1,54 +1,27 @@
 {
-  "fecha": "2026-12-30",
+  "fecha": "2026-12-31",
   "publicaciones": [
     {
-      "hora": "19:00",
+      "hora": "10:00",
       "autor": "",
-      "resumen": "Seis equipos de los torneos HeroicTitan y Texas Tossup, el código del equipo de ハクシュウ (22.º del Desafío Global III), resultados, agenda y nuevos vídeos.",
+      "resumen": "Equipos nuevos de los torneos del 30 para copiar, uno con código, fichas completadas y Pokémon más usados al día.",
       "resumen_i18n": {
-        "es": "Seis equipos de los torneos HeroicTitan y Texas Tossup, el código del equipo de ハクシュウ (22.º del Desafío Global III), resultados, agenda y nuevos vídeos.",
-        "en": "Six teams from HeroicTitan and Texas Tossup, the team code from ハクシュウ (22nd in Global Challenge III), results, schedule updates and new videos.",
-        "ja": "HeroicTitanとTexas Tossupの6チーム、グローバルチャレンジIIIで22位のハクシュウのチームID、大会結果、日程更新、新しい動画を追加しました。",
-        "fr": "Six équipes des tournois HeroicTitan et Texas Tossup, le code de l’équipe de ハクシュウ (22e du Défi mondial III), des résultats, le calendrier et de nouvelles vidéos.",
-        "de": "Sechs Teams der Turniere HeroicTitan und Texas Tossup, der Teamcode von ハクシュウ (22. der Global Challenge III), Ergebnisse, Terminänderungen und neue Videos.",
-        "it": "Sei squadre dei tornei HeroicTitan e Texas Tossup, il codice della squadra di ハクシュウ (22º nella Sfida Globale III), risultati, aggiornamenti al calendario e nuovi video.",
-        "pt": "Seis equipes dos torneios HeroicTitan e Texas Tossup, o código da equipe de ハクシュウ (22º no Desafio Global III), resultados, atualizações da agenda e novos vídeos.",
-        "ko": "HeroicTitan과 Texas Tossup 대회의 팀 6개, 글로벌 챌린지 III 22위 ハクシュウ의 팀 코드, 대회 결과, 일정 변경 및 새 동영상을 추가했습니다.",
-        "zh": "新增 HeroicTitan 和 Texas Tossup 賽事的 6 支隊伍、全球挑戰賽 III 第 22 名ハクシュウ的隊伍 ID、賽事結果、賽程更新及新影片。"
+        "es": "Equipos nuevos de los torneos del 30 para copiar, uno con código, fichas completadas y Pokémon más usados al día.",
+        "en": "New teams from the 30 December tournaments to copy, one with a code, completed team sheets and most-used Pokémon updated.",
+        "ja": "12月30日の大会の新しいコピー用チーム（コード付き1つ）とチームシートの補完、使用率の更新を追加しました。",
+        "fr": "Nouvelles équipes des tournois du 30 décembre à copier, dont une avec code, fiches complétées et Pokémon les plus utilisés à jour.",
+        "de": "Neue Teams der Turniere vom 30. Dezember zum Kopieren, eines mit Code, vervollständigte Teamlisten und meistgenutzte Pokémon aktualisiert.",
+        "it": "Nuove squadre dei tornei del 30 dicembre da copiare, una con codice, schede completate e Pokémon più usati aggiornati.",
+        "pt": "Equipes novas dos torneios de 30 de dezembro para copiar, uma com código, fichas completadas e Pokémon mais usados atualizados.",
+        "ko": "12월 30일 대회의 복사할 새 팀(코드 포함 1개)과 완성된 팀 시트, 가장 많이 쓰인 포켓몬 업데이트를 추가했습니다.",
+        "zh": "新增 12 月 30 日賽事可複製的隊伍（其中一支附代碼）、補完隊伍表，並更新最常用寶可夢。"
       },
       "cambios": {
-        "torneos": 10,
-        "equipos": 6,
+        "equipos": 12,
         "ids": 1,
-        "hojas": 1,
-        "agenda": 39,
-        "resultados": 2,
-        "videos": 19,
-        "canales": 6,
-        "noticias": 1
-      }
-    },
-    {
-      "hora": "10:02",
-      "autor": "",
-      "resumen": "Equipos nuevos del torneo del 29 para copiar, fichas completadas, Pokémon más usados al día y torneos en España.",
-      "resumen_i18n": {
-        "es": "Equipos nuevos del torneo del 29 para copiar, fichas completadas, Pokémon más usados al día y torneos en España.",
-        "en": "New teams from the 29 December tournament to copy, completed team sheets, most-used Pokémon updated and events in Spain.",
-        "ja": "12月29日の大会の新しいコピー用チームとチームシートの補完、使用率の更新、スペインの大会情報を追加しました。",
-        "fr": "Nouvelles équipes du tournoi du 29 décembre à copier, fiches complétées, Pokémon les plus utilisés à jour et tournois en Espagne.",
-        "de": "Neue Teams des Turniers vom 29. Dezember zum Kopieren, vervollständigte Teamlisten, meistgenutzte Pokémon aktualisiert und Turniere in Spanien.",
-        "it": "Nuove squadre del torneo del 29 dicembre da copiare, schede completate, Pokémon più usati aggiornati e tornei in Spagna.",
-        "pt": "Equipes novas do torneio de 29 de dezembro para copiar, fichas completadas, Pokémon mais usados atualizados e torneios na Espanha.",
-        "ko": "12월 29일 대회의 복사할 새 팀과 완성된 팀 시트, 가장 많이 쓰인 포켓몬 업데이트와 스페인 대회 정보를 추가했습니다.",
-        "zh": "新增 12 月 29 日賽事可複製的隊伍、補完隊伍表，更新最常用寶可夢及西班牙賽事。"
-      },
-      "cambios": {
-        "equipos": 6,
-        "hojas": 8,
-        "torneos": 3,
+        "hojas": 9,
         "videos": 2,
-        "canales": 9,
+        "canales": 5,
         "noticias": 1,
         "uso": 1
       }

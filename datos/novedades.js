@@ -21,25 +21,25 @@
 window.NOVEDADES = {
 
  /* 1. FECHA Y REGULACIÓN. Cambia la fecha cada vez que actualices. */
- actualizado: "2026-12-30",
+ actualizado: "2026-12-31",
  regulacion: "M-D",
 
  /* 2. LOS MÁS USADOS. De más a menos: ["Pokémon", % de equipos que lo llevan, % de victorias] */
  masUsados: {
-  fecha: "2026-12-30",
-  muestra: 157688,
+  fecha: "2026-12-31",
+  muestra: 166304,
   fuente: "Agent Rotom",
   enlace: "https://agentrotom.com/",
   lista: [
-   ["Rillaboom", 54, null],
-   ["Sneasler", 53, null],
-   ["Basculegion", 41, null],
+   ["Rillaboom", 53, null],
+   ["Sneasler", 52, null],
+   ["Basculegion", 40, null],
    ["Incineroar", 31, null],
    ["Salamence", 30, null],
-   ["Floette-Eternal", 27, null],
-   ["Kingambit", 27, null],
-   ["Raichu", 20, null],
-   ["Staraptor", 17, null],
+   ["Kingambit", 28, null],
+   ["Floette-Eternal", 26, null],
+   ["Raichu", 21, null],
+   ["Staraptor", 18, null],
    ["Heatran", 16, null]
   ]
  },
@@ -65,11 +65,11 @@ window.NOVEDADES = {
        pokemon: los que más destacan allí, por ejemplo ["Rillaboom", "Sneasler"].
        Con el resumen vacío, el país sale como «pendiente». */
  paises: [
-  { pais: "Japón", resumen: "En Japón mandan Rillaboom, Sneasler, Heatran y Whimsicott según el informe de meta del 25 de diciembre, con Incineroar subiendo al octavo puesto. El 29 se juega el torneo SAVOGE y un equipo japonés llegó al rango 4 de Master Ball con Mega Metagross y Mega Charizard.", resumen_en: "In Japan Rillaboom, Sneasler, Heatran and Whimsicott lead in the 25 December meta report, with Incineroar up to eighth. The SAVOGE event runs on the 29th and a Japanese team reached Master Ball rank 4 with Mega Metagross and Mega Charizard.", pokemon: ["Rillaboom", "Sneasler", "Heatran", "Whimsicott", "Incineroar"], fecha: "2026-12-25", fuente: "note.com", enlace: "https://note.com/doublemetaobs/n/n0374af237b43" },
-  { pais: "Estados Unidos", resumen: "Ubo, de Estados Unidos, ganó invicto el Holiday Regulation Tourney del 26 de diciembre con Mega Floette, Mega Scizor y Heatran. En los más usados de hoy Rillaboom sigue primero y Sneasler segundo, cada vez más cerca.", resumen_en: "Ubo from the United States won the 26 December Holiday Regulation Tourney undefeated with Mega Floette, Mega Scizor and Heatran. In today's most used, Rillaboom stays first with Sneasler second and closing in.", pokemon: ["Floette-Eternal", "Scizor", "Heatran", "Rillaboom", "Sneasler"], fecha: "2026-12-26", fuente: "Limitless", enlace: "https://play.limitlesstcg.com/tournament/6b051320ada8eea1c94d1967/standings" },
+  { pais: "Japón", resumen: "En Japón, un equipo del Desafío Global III con Mega Gengar y Primarina se publicó el 30 de diciembre con ID para copiar. En el ranking del juego manda ナーク con 2.435 puntos en la temporada 9.", resumen_en: "In Japan, a Global Challenge III team with Mega Gengar and Primarina was published on 30 December with a copy ID. ナーク leads the in-game ranking with 2,435 points in season 9.", pokemon: ["Gengar", "Rillaboom", "Incineroar", "Primarina", "Sneasler", "Raichu"], fecha: "2026-12-30", fuente: "note.com", enlace: "https://note.com/alaninepoke/n/ne08d462a7013" },
+  { pais: "Estados Unidos", resumen: "Estados Unidos ganó dos torneos del 30 de diciembre: glitterckvamp el Alpensee Tour 90 con lluvia de Pelipper y Lillyrosethedemon el Tuesday Throwdowns 7 con Mega Gardevoir. Rillaboom sigue primero en los más usados, con Sneasler pegado.", resumen_en: "The United States won two 30 December tournaments: glitterckvamp took Alpensee Tour 90 with Pelipper rain and Lillyrosethedemon won Tuesday Throwdowns 7 with Mega Gardevoir. Rillaboom stays first in most used, with Sneasler close behind.", pokemon: ["Pelipper", "Basculegion", "Archaludon", "Gardevoir", "Rillaboom", "Sneasler"], fecha: "2026-12-30", fuente: "crob.at", enlace: "https://crob.at/Mca0nQ" },
   { pais: "Brasil", resumen: "Brasil metió a Rhan_TBR15 cuarto en el Indigo League 12 del 25 de diciembre, con Mega Raichu, Golurk y Primarina. Antes, el 22, Júlio Eller ganó el Hit Nexus 7 brasileño, de 25 jugadores, con Mega Garchomp y Mega Floette.", resumen_en: "Brazil placed Rhan_TBR15 fourth at Indigo League 12 on 25 December, with Mega Raichu, Golurk and Primarina. Before that, on the 22nd, Júlio Eller won Brazil's 25-player Hit Nexus 7 with Mega Garchomp and Mega Floette.", pokemon: ["Raichu", "Golurk", "Primarina", "Garchomp", "Floette-Eternal"], fecha: "2026-12-25", fuente: "Pokémon Helper", enlace: "https://pokemonhelper.com/es/news/2026-12-25-vgc-indigo-league-12-prize-regieleki-03e0c5-results" },
-  { pais: "España", resumen: "En enero hay presenciales casi cada fin de semana: Barcelona, Barberà y Mollet el primer fin de semana, Vic el 16 y, recién añadidos, Alhama de Murcia el 30 y Valencia el 31. Los 8 equipos de la final ESM de Madrid siguen en Copiar: ganó Alex Soto, LenVGC, con Mega Floette.", resumen_en: "January has in-person events almost every weekend: Barcelona, Barberà and Mollet on the first weekend, Vic on the 16th and, newly added, Alhama de Murcia on the 30th and Valencia on the 31st. All 8 Madrid ESM final teams remain in Copy: Alex Soto, LenVGC, won with Mega Floette.", pokemon: ["Floette-Eternal", "Dragapult", "Basculegion", "Sneasler"], fecha: "2026-12-30", fuente: "TCG Loot", enlace: "https://tcgloot.es/torneos?juegos=fab%2Cpokemon-vgc" },
-    { pais: "Italia", resumen: "Italia ganó el torneo Chadweezy95 del 26 de diciembre, de 109 jugadores: Magic_rana quedó primero con Sylveon, Mega Salamence y Mega Raichu, un día después de ganar también la edición de Navidad con Dragonite.", resumen_en: "Italy won the 109-player Chadweezy95 tournament on 26 December: Magic_rana finished first with Sylveon, Mega Salamence and Mega Raichu, a day after also winning the Christmas edition with Dragonite.", pokemon: ["Sylveon", "Salamence", "Raichu", "Kingambit", "Sneasler", "Basculegion"], fecha: "2026-12-26", fuente: "Pokémon Helper", enlace: "https://pokemonhelper.com/en/news/2026-12-26-chadweezy95-vgc-reg-m-d300-usd-tournament-4d5d7d-results" },
+  { pais: "España", resumen: "markusme100 metió el sol de Mega Charizard Y en el top del 2026 Last Tour del 30 de diciembre. En enero hay presenciales casi cada fin de semana por toda España: Barcelona, Vigo, Madrid, Sevilla, Ourense, Murcia, Pamplona, Valladolid, Vic, Zaragoza, Valencia, Málaga, Alhama de Murcia y Castellón.", resumen_en: "markusme100 took Mega Charizard Y sun into the top of the 30 December 2026 Last Tour. January has in-person events almost every weekend across Spain: Barcelona, Vigo, Madrid, Seville, Ourense, Murcia, Pamplona, Valladolid, Vic, Zaragoza, Valencia, Málaga, Alhama de Murcia and Castellón.", pokemon: ["Charizard", "Whimsicott", "Indeedee", "Kingambit", "Glimmora", "Basculegion"], fecha: "2026-12-30", fuente: "crob.at", enlace: "https://crob.at/iCwe1O" },
+    { pais: "Italia", resumen: "Italia ganó el 2026 Last Tour del 30 de diciembre, de 157 jugadores: Vinss quedó primero con Sylveon, Mega Salamence y Mega Raichu Y. Antes, Magic_rana había ganado el Chadweezy95 del 26.", resumen_en: "Italy won the 157-player 2026 Last Tour on 30 December: Vinss finished first with Sylveon, Mega Salamence and Mega Raichu Y. Before that, Magic_rana had won Chadweezy95 on the 26th.", pokemon: ["Sylveon", "Salamence", "Raichu", "Kingambit", "Sneasler", "Basculegion"], fecha: "2026-12-30", fuente: "crob.at", enlace: "https://crob.at/u4ZBdU" },
   { pais: "Francia", resumen: "Francia ganó el GLORY OF CHAMPIONS 4 del 23 de diciembre con Redsilver, y el 24 apareció un equipo raro francés con ID para copiar: Mega Hawlucha pasa Sin Guardia a Cryogonal para que Frío Polar no falle. Su Champions Collective vuelve el 28.", resumen_en: "France won GLORY OF CHAMPIONS 4 on 23 December with Redsilver, and on the 24th a quirky French team with a copy ID appeared: Mega Hawlucha passes No Guard to Cryogonal so Sheer Cold never misses. Its Champions Collective returns on the 28th.", pokemon: ["Gengar", "Hawlucha", "Cryogonal", "Heatran", "Whimsicott"], fecha: "2026-12-24", fuente: "Coup Critique", enlace: "https://www.coupcritique.fr/entity/teams/8935" },
   { pais: "Alemania", resumen: "Alemania ganó el ApexVGC Tour 4 del 26 de diciembre con KST KAMPFI y su Mega Floette, y ese mismo día MichaelderBeste fue tercero en el Chadweezy95, de 109 jugadores, con Mega Salamence y Arcanine de Hisui.", resumen_en: "Germany won ApexVGC Tour 4 on 26 December with KST KAMPFI and Mega Floette, and that same day MichaelderBeste came third at the 109-player Chadweezy95 with Mega Salamence and Hisuian Arcanine.", pokemon: ["Floette-Eternal", "Sneasler", "Incineroar", "Sinistcha", "Kingambit", "Basculegion"], fecha: "2026-12-26", fuente: "PTCGP Hub", enlace: "https://ptcgphub.com/champions/?tab=tournaments" },
     { pais: "Reino Unido", resumen: "Reino Unido ganó el Friday Fight Night 87 del 25 de diciembre, de 176 jugadores: Altkyle quedó primero con Mega Salamence, Mega Raichu Y y Arcanine de Hisui.", resumen_en: "The United Kingdom won the 176-player Friday Fight Night 87 on 25 December: Altkyle finished first with Mega Salamence, Mega Raichu Y and Hisuian Arcanine.", pokemon: ["Salamence", "Sneasler", "Raichu", "Arcanine-Hisui", "Kingambit", "Rillaboom"], fecha: "2026-12-25", fuente: "Pokémon Zone", enlace: "https://www.pokemon-zone.com/champions/tournaments/friday-fight-night-87-50-prize-team-report-m-d/" },
@@ -80,6 +80,11 @@ window.NOVEDADES = {
 
  /* 5. CANALES DE YOUTUBE. El nombre sale enlazado a su canal. */
  canales: [
+{"nombre": "Chompy", "enlace": "https://www.youtube.com/@chompy_yt", "pais": ""},
+{"nombre": "FedeCampoVGC (Twitch)", "enlace": "https://www.twitch.tv/fedecampovgc", "pais": "Italia"},
+{"nombre": "Zona Trainer", "enlace": "https://www.youtube.com/@4krimlos", "pais": ""},
+{"nombre": "MasterMarkVGC (Twitch)", "enlace": "https://www.twitch.tv/mastermarkvgc", "pais": "Estados Unidos"},
+{"nombre": "SomeoneOfficially", "enlace": "https://www.youtube.com/@SomeoneOfficially", "pais": ""},
 {"nombre":"PIMPNITE","enlace":"https://www.youtube.com/@PIMPNITE","pais":""},
 {"nombre":"OhNoItsCody","enlace":"https://www.youtube.com/@OhNoItsCody","pais":""},
 {"nombre":"Fiti809","enlace":"https://www.youtube.com/@fiti809","pais":""},
@@ -186,6 +191,8 @@ window.NOVEDADES = {
 
  /* 6. VÍDEOS. En «canal» pon el nombre igual que en la lista de canales. La portada los va rotando. */
  videos: [
+{"titulo": "Así jugué el GLOBAL CHALLENGE contra los mejores del mundo", "canal": "Riopaser", "enlace": "https://www.youtube.com/watch?v=jHTVAZhw7nM", "fecha": "2026-12-30", "idioma": "español"},
+{"titulo": "【ダブルバトル】108勝RTA【Pokémon Champions】", "canal": "ばねチャンネル", "enlace": "https://www.youtube.com/watch?v=w_Rya3gYZ4A", "fecha": "2026-12-31", "idioma": "japonés"},
 {"titulo": "Mega Tatsugiri manda en Espacio Raro en clasificatorias M-D", "canal": "Chris Jones Gaming", "enlace": "https://www.youtube.com/watch?v=Ctq-qCnkmGg", "fecha": "2026-12-29", "idioma": "inglés"},
 {"titulo": "Mi participación en el Desafío Global III: 10 combates", "canal": "adrianstiles", "enlace": "https://www.youtube.com/watch?v=Tp7UNdrWJiw", "fecha": "2026-12-29", "idioma": "español"},
 {"titulo": "El «Big 6» gana otro torneo: análisis del Desafío Global III", "canal": "IanVGC Live", "enlace": "https://www.youtube.com/watch?v=zTI06-5bOxI", "fecha": "2026-12-28", "idioma": "inglés"},
@@ -418,6 +425,7 @@ window.NOVEDADES = {
 
  /* 8. NOTICIAS, la más nueva arriba. Resume con tus palabras y enlaza la fuente. */
  noticias: [
+{"fecha": "2026-12-31", "pais": "Internacional", "titulo": "Resultados del 30: Vinss gana el 2026 Last Tour y glitterckvamp el Alpensee Tour 90", "titulo_en": "30 December results: Vinss wins the 2026 Last Tour and glitterckvamp takes Alpensee Tour 90", "texto": "Vinss, de Italia, ganó el 2026 Last Tour, de 157 jugadores, con Sylveon, Mega Salamence y Mega Raichu Y; segundo fue vedantff12345, de India, y tercero Katiclus, de Alemania, y markusme100 metió a España en el top con sol de Mega Charizard Y. En el Alpensee Tour 90, de 128 jugadores, ganó glitterckvamp con lluvia de Pelipper. Los equipos nuevos ya están en Copiar, con un equipo japonés con ID, y los más usados se han actualizado al 31 de diciembre.", "texto_en": "Italy's Vinss won the 157-player 2026 Last Tour with Sylveon, Mega Salamence and Mega Raichu Y; India's vedantff12345 was second, Germany's Katiclus third, and markusme100 put Spain in the top with Mega Charizard Y sun. At the 128-player Alpensee Tour 90, glitterckvamp won with Pelipper rain. The new teams are now in Copy, including a Japanese team with an ID, and most used is updated to 31 December.", "fuente": "crob.at", "enlace": "https://crob.at/tournaments/2026-last-tour-40-amazon-gift-card-to-1st-631dd0bc"},
 {"fecha": "2026-12-30", "pais": "Internacional", "titulo": "Resultados del 29: Redsilver gana el Beaniest Battle 10 y Gutitubo el SAVOGE de Japón", "titulo_en": "29 December results: Redsilver wins Beaniest Battle 10 and Gutitubo takes Japan's SAVOGE", "texto": "Redsilver, de Francia, ganó el Beaniest Battle 10, de 79 jugadores, con Mega Gengar e Hippowdon poniendo arena; segundo fue Evan M y tercero Kakudon, de Italia. En Japón, el equipo de Gutitubo ganó la final del SAVOGE al equipo de K4sen. Los equipos nuevos del top del Beaniest ya están en Copiar, sin ID inventado. El 2 de enero empieza el VR January Challenge 1 de Victory Road, online y con premios.", "texto_en": "France's Redsilver won the 79-player Beaniest Battle 10 with Mega Gengar and Hippowdon setting sand; Evan M was second and Italy's Kakudon third. In Japan, Gutitubo's team beat K4sen's team in the SAVOGE final. The new Beaniest top teams are now in Copy, with no invented IDs. Victory Road's VR January Challenge 1 starts on 2 January, online with prizes.", "fuente": "Pokémon Helper", "enlace": "https://pokemonhelper.com/en/news/2026-12-29-beaniest-battle-10-vgc-m-d-4xshiny-prizes-7abdcc-results"},
 {"fecha": "2026-12-29", "pais": "Internacional", "titulo": "Resultados del 28: DarthGlacies, HeraDitCation y TitanoPigro3 ganan sus torneos", "titulo_en": "28 December results: DarthGlacies, HeraDitCation and TitanoPigro3 win their events", "texto": "DarthGlacies ganó el RookideeVGC Qualifier de 73 jugadores con Mega Froslass y Velo Aurora. HeraDitCation, de Taiwán, se llevó el Champions Collective 23 de 70 y TitanoPigro3 el End of Year Celebration de 25 con Aerodactyl y Mega Charizard Y. Los equipos nuevos del top ya están en Copiar, sin ID inventado. Hoy a las 18:00 hora de España se juega el SAVOGE de Japón.", "texto_en": "DarthGlacies won the 73-player RookideeVGC Qualifier with Mega Froslass and Aurora Veil. Taiwan's HeraDitCation took the 70-player Champions Collective 23 and TitanoPigro3 the 25-player End of Year Celebration with Aerodactyl and Mega Charizard Y. The new top teams are now in Copy, with no invented IDs. Japan's SAVOGE event runs today at 18:00 Spanish time.", "fuente": "Limitless", "enlace": "https://play.limitlesstcg.com/tournament/6ac16f1d245696afb351590d/details"},
 {"fecha": "2026-12-28", "pais": "Internacional", "titulo": "Ya puedes recoger tu Sneasler del Desafío Global III", "titulo_en": "You can now claim your Global Challenge III Sneasler", "texto": "Si jugaste al menos 3 combates en el Desafío Global III, entra en Combates, Competiciones en línea, mira tu clasificación y reclama el Sneasler en el buzón. Sin fecha límite publicada.", "texto_en": "If you played at least 3 Global Challenge III battles, open Battles, Online Competitions, check your ranking and claim the Sneasler from your mailbox. No published deadline.", "fuente": "Serebii", "enlace": "https://www.serebii.net/news/2026/28-December-2026.shtml"},
