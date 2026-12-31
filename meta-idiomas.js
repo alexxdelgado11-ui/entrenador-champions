@@ -2,6 +2,17 @@
 const MetaIdioma=(()=>{
  const idiomas=['es','en','ja','pt-BR','it','fr','de','ko','zh-TW'];
  const filas={
+  semana:'Últimos 7 días con datos|Latest 7-day window|最新の7日間|Últimos 7 dias com dados|Ultimi 7 giorni disponibili|7 derniers jours disponibles|Letzte 7 Tage mit Daten|최근 집계 7일|最新七天資料',
+  historico:'Histórico|History|過去の記録|Histórico|Storico|Historique|Archiv|이전 기록|歷史資料',
+  vieja:'Sin datos nuevos desde|No new data since|この日以降更新なし|Sem dados novos desde|Nessun aggiornamento dal|Aucune mise à jour depuis le|Keine neuen Daten seit|이후 새 자료 없음|此日期後無新資料',
+  fallo:'Fuente sin actualizar|Source not updated|更新できなかった情報源|Fonte sem atualização|Fonte non aggiornata|Source non actualisée|Quelle nicht aktualisiert|업데이트 실패|資料來源未更新',
+  tor:'Torneos|Tournaments|大会|Torneios|Tornei|Tournois|Turniere|대회|賽事',
+  comunidad:'Comunidad|Community|コミュニティ|Comunidade|Comunità|Communauté|Community|커뮤니티|社群',
+  diario:'Uso diario · otra muestra|Daily usage · separate sample|日別使用率・別集計|Uso diário · outra amostra|Uso giornaliero · altro campione|Usage du jour · autre échantillon|Tageswerte · eigene Stichprobe|일일 사용률 · 별도 표본|每日使用率・獨立樣本',
+  sinComparar:'Faltan datos para comparar dos semanas|Too little data to compare two weeks|2週間の比較に必要なデータが不足しています|Faltam dados para comparar duas semanas|Dati insufficienti per confrontare due settimane|Données insuffisantes pour comparer deux semaines|Zu wenige Daten für den Wochenvergleich|2주 비교 자료 부족|資料不足，無法比較兩週',
+  muestra:'Muestra|Sample|集計数|Amostra|Campione|Échantillon|Stichprobe|표본|樣本',
+  otras:'Otras fuentes|Other sources|他の情報源|Outras fontes|Altre fonti|Autres sources|Weitere Quellen|다른 출처|其他來源',
+  actual:'Uso reciente|Recent usage|最新の使用率|Uso recente|Uso recente|Usage récent|Aktuelle Nutzung|최근 사용률|近期使用率',
   equipos:'equipos|teams|チーム|equipes|squadre|équipes|Teams|팀|支隊伍',
   reg:'Regulación|Regulation|レギュレーション|Regulamento|Regolamento|Règlement|Regelwerk|레귤레이션|規則',
   uso:'Pokémon más usados|Most used Pokémon|使用率ランキング|Pokémon mais usados|Pokémon più usati|Pokémon les plus joués|Meistgenutzte Pokémon|많이 쓰는 포켓몬|熱門寶可夢',

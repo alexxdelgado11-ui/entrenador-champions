@@ -10,9 +10,65 @@ const MetaVista=(()=>{
   return R
  }
  function grupos(){return nucleos??=MetaDatos.nucleos(R.filas)}
- function abrir(z,api){
+ let ultima;
+ async function muestras(api){
+  const comunidad=resumen(api);
+  const {M,P,NT,mega}=api;
+  const {hoy,reciente,antigua}=MetaDatos;
+  if(ultima?.base===M.equipos&&ultima.dia===hoy()&&ultima.fin>Date.now())return ultima.promesa;
+  const registro=ultima={base:M.equipos,dia:hoy(),fin:Date.now()+300000};
+  return registro.promesa=(async()=>{
+   const c=reciente(comunidad.filas);
+   c.fuente='comunidad';
+   let torneo,alertas=[];
+   try{
+    const {datos}=await import('./fuentes-competitivas.mjs');
+    const i=await datos(),p=i.regs[M.reg];
+    if(i.reg!==M.reg||!p?.reciente)throw Error('Meta');
+    const [json,meta]=await Promise.all([datos(p.reciente),datos(p.meta)]);
+    const filas=MetaDatos.abre(json,M.reg,P,NT,mega);
+    torneo=reciente(filas);
+    if(!torneo.filas.length||meta.fecha!==json.fecha||meta.semana&&meta.semana.n!==torneo.uso.total)throw Error('Meta');
+    torneo.fuente='tor';
+    alertas=i.alertas||[]
+   }catch{
+    torneo=null;alertas=['Limitless','Victory Road'];registro.fin=Date.now()+60000
+   }
+   const fecha=r=>r?.filas[0]?.fecha||'';
+   const principal=torneo&&fecha(torneo)>=fecha(c)?torneo:c;
+   const opciones=[principal,...[torneo,c].filter(r=>r!==principal&&r?.filas.length)];
+   return {principal,opciones,comunidad,alertas,antigua:antigua(fecha(principal))}
+  })()
+ }
+ function rotulo(r,LG){
+  const t=MetaIdioma(LG),f=r.filas;
+  if(!f.length)return t.vacio;
+  const formato=new Intl.DateTimeFormat(LG,{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+  const rango=formato.formatRange(new Date(f.at(-1).fecha),new Date(f[0].fecha));
+  return t[r.fuente||'comunidad']+' · '+rango+' · '+f.length.toLocaleString(LG)+' '+t.equipos
+ }
+ function abrir(contenedor,api){
+  const z=document.createElement('div');
+  z.className='mt-main';
+  z.textContent=api.tr('Cargando…');
+  contenedor.replaceChildren(z);
+  let anterior;
+  async function carga(){
+   const datos=await muestras(api);
+   if(!z.isConnected||anterior===datos)return;
+   if(anterior&&(z.querySelector('dialog[open]')||z.contains(document.activeElement)))return;
+   anterior=datos;
+   pinta(z,api,datos,datos.principal)
+  }
+  carga();
+  const reloj=setInterval(()=>{
+   if(!z.isConnected)return clearInterval(reloj);
+   if(!document.hidden&&z.getClientRects().length)carga()
+  },60000)
+ }
+ function pinta(z,api,datos,R){
   const {M,LG,P,NT,TY,KE,esc,nk,nom,mov,obj,hab,imO,ficha}=api;
-  resumen(api);
+  let nucleos;
   const t=MetaIdioma(LG),num=n=>n.toLocaleString(LG),total=n=>num(n)+' '+t.equipos;
   const formato=new Intl.NumberFormat(LG,{style:'percent',maximumFractionDigits:1});
   const pct=(n,d)=>n&&n/d<.0005?'&lt;'+formato.format(.001):formato.format(n/d);
@@ -23,13 +79,22 @@ const MetaVista=(()=>{
   const encabezado=(k,txt)=>`<div class="mt-heading"><h2>${t[k]}</h2>${txt?'<small>'+txt+'</small>':''}</div>`;
   const vacio='<p class="mut">'+t.vacio+'</p>';
   if(!R.filas.length){z.innerHTML='<h2>Meta</h2>'+vacio+'<a class="bt" href="#copiar">'+api.tr('Comunidad')+'</a>';return}
-  const n=R.uso.total;
-  const bloques=['uso',...(R.tendencia?['tendencias']:[]),'megas','nucleos','ganadores','objetos','ficha'];
+  const n=R.uso.total,etiqueta=rotulo(R,LG),archivo=R===datos.comunidad;
+  const aviso=MetaDatos.antigua(R.filas[0].fecha)&&!archivo?'<strong class="mt-warning">'+t.vieja+' · '+R.filas[0].fecha+'</strong>':'';
+  const fuentes=[...datos.opciones,datos.comunidad].filter(r=>r.filas.length);
+  const otras=fuentes.map((r,j)=>r===R?'':'<button data-periodo="'+j+'">'+(r===datos.comunidad?t.historico:t.semana)+' · '+rotulo(r,LG)+'</button>').join('');
+  const diario=M.muestra>0&&M.fechaUso&&M.fechaUso<=MetaDatos.hoy()&&M.uso.length?
+   '<details><summary>'+t.diario+' · '+esc(M.fu1)+' · '+M.fechaUso+' · '+t.muestra+' '+num(M.muestra)+'</summary>'+
+    (MetaDatos.antigua(M.fechaUso)?'<strong class="mt-warning">'+t.vieja+' · '+M.fechaUso+'</strong>':'')+
+    [...M.uso].sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,v],j)=>'<button data-diario="'+esc(k)+'">'+(j+1)+' · '+esc(nom(k))+' · '+num(v)+'%</button>').join('')+'</details>':'';
+  const bloques=['uso',...(!archivo?['tendencias']:[]),'megas','nucleos','ganadores','objetos','ficha'];
   const opciones=Object.entries(TY).map(([v,[nombre]])=>`<option value="${v}">${esc(nombre)}</option>`).join('');
   z.innerHTML=`<div class="mt" data-nt>
    <div class="mt-head">
     <div><h2>Meta <span>${t.reg} ${esc(M.reg)}</span></h2>
-    <p><b>${total(n)}</b> · ${rango(R.filas)}</p></div>
+    <p><b>${archivo?t.historico:t.semana}</b> · ${etiqueta}</p>
+    ${aviso}${datos.alertas.length?'<small class="mt-warning">'+t.fallo+' · '+esc(datos.alertas.join(' / '))+'</small>':''}</div>
+    <div class="mt-options">${otras}${diario}</div>
     <select aria-label="${t.bloques}" id="mt-jump"><option value="">${t.bloques}</option>${bloques.map(k=>'<option value="'+k+'">'+t[k]+'</option>').join('')}</select>
    </div>
    <div class="mt-grid" id="mt-uso">
@@ -46,6 +111,12 @@ const MetaVista=(()=>{
    <dialog id="mt-teams" aria-label="${t.ver}"></dialog>
   </div>`;
   const q=s=>z.querySelector(s),detail=q('#mt-detail'),teams=q('#mt-teams');
+  for(const b of z.querySelectorAll('[data-periodo]'))b.onclick=()=>{
+   estado.limites={};estado.busca=estado.tipo=estado.seleccion='';
+   pinta(z,api,datos,fuentes[+b.dataset.periodo]);
+   z.scrollIntoView()
+  };
+  for(const b of z.querySelectorAll('[data-diario]'))b.onclick=()=>api.dex(b.dataset.diario);
   q('.mt-filter').append(q('#mt-jump'));
   const ancho=()=>getComputedStyle(q('#mt-side')).display!=='none';
   const abrirModal=(d,titulo,html)=>{
@@ -102,7 +173,7 @@ const MetaVista=(()=>{
   return n?Number.isInteger(n)&&n>0&&n<=8:/^Top [1-8]$/i.test(e.resultado||'')
  }
   function exitos(s){
-   const filas=R.filas.filter(f=>f.mons.length===6&&f.mons.includes(s)&&top8(f.e));
+   const filas=datos.comunidad.filas.filter(f=>f.mons.length===6&&f.mons.includes(s)&&top8(f.e));
    if(!filas.length)return abrirModal(teams,nom(s)+' · Top 8',vacio);
    const socios=[...new Set(filas.flatMap(f=>f.mons))].filter(k=>k!==s).sort((a,b)=>nom(a).localeCompare(nom(b),LG));
    const selector=(id,label,opciones)=>`<select id="mt-${id}" aria-label="${label}" style="width:100%;min-width:0;min-height:44px">${opciones.map(([v,n])=>`<option value="${esc(String(v))}">${esc(n)}</option>`).join('')}</select>`;
@@ -142,7 +213,7 @@ const MetaVista=(()=>{
    const f=MetaDatos.ficha(R.filas,s);
    const puntos=k=>k.split('/').map((v,i)=>+v?KE[i]+' '+v:'').filter(Boolean).join(' · ');
    return `<div class="mt-profile"><div class="mt-id">${foto(s,62)}<div><small>${t.ficha}</small><h3>${esc(nom(s))}</h3>
-    <small>${total(f.datos.length)} · ${rango(f.datos)}</small></div></div>
+    <small>${etiqueta}<br>${num(f.datos.length)} / ${num(n)} · ${n>=MetaDatos.minimo?pct(f.datos.length,n):t.minimo}</small></div></div>
     <div class="mt-actions">${boton('exito',s,'go',exito+' · Top 8')}${boton('ver',s,'',t.ver)}${boton('dano',s,'',t.dano)}${boton('crear',s,'',t.crear)}${boton('dex',s,'','Pokédex')}</div>
     <small>${t.minimo}</small>
     ${serie('objetos',f.item,obj,imO,'item')}
@@ -191,16 +262,17 @@ const MetaVista=(()=>{
    return `<span class="mt-delta ${sube?'up':'down'}"><b>${sube?'↑ '+(alto?t.mucho:t.sube):'↓ '+(alto?t.cae:t.baja)}</b>
     <span>${pct(v.antes,c.anterior)} → ${pct(v.hoy,c.actual)}</span></span>`
   }
-  if(R.tendencia){
+  if(!archivo&&!R.tendencia)q('#mt-tendencias').innerHTML=encabezado('tendencias',etiqueta)+'<small>'+t.sinComparar+'</small>';
+  if(!archivo&&R.tendencia){
    const c=R.tendencia;
-   q('#mt-tendencias').innerHTML=encabezado('tendencias')+periodo(c)+'<div class="mt-grid"><div id="mt-up"></div><div id="mt-down"></div></div>';
+   q('#mt-tendencias').innerHTML=encabezado('tendencias',etiqueta)+periodo(c)+'<div class="mt-grid"><div id="mt-up"></div><div id="mt-down"></div></div>';
    for(const signo of [1,-1]){
     const datos=[...c.cambios.values()].filter(x=>signo*x.delta>0).sort((a,b)=>signo*(b.delta-a.delta));
     const id=signo===1?'up':'down';
     pagina(q('#mt-'+id),id,datos,({k})=>boton('tendencia',k,'mt-row',foto(k)+'<span class="mt-info"><strong>'+esc(nom(k))+'</strong>'+cambio(c,k)+'</span>'),4)
    }
   }
-  q('#mt-megas').innerHTML=encabezado('megas',t.formas+' · '+num(R.solas.total))+
+  q('#mt-megas').innerHTML=encabezado('megas',etiqueta+'<br>'+t.formas+' · '+num(R.solas.total))+
    `<div class="mt-grid"><div><h3>${t.sola}</h3><div id="mt-solas"></div></div><div><h3>${t.pareja}</h3><div id="mt-parejas"></div></div></div>`;
   const nombres=k=>k.split('|').map(nom).join(' + ');
   const fotos=(k,tam)=>'<span class="mt-six">'+k.split('|').map(s=>foto(s,tam)).join('')+'</span>';
@@ -208,7 +280,7 @@ const MetaVista=(()=>{
    pagina(q('#mt-'+id),id,R[id].datos,x=>fila(x,R[id].total,esc(nombres(x.k)),fotos(x.k,36),id),5)
   }
   const tamanos=[2,3,4,5,6];
-  q('#mt-nucleos').innerHTML=encabezado('nucleos',total(n))+'<div class="mt-grid">'+tamanos.map(i=>
+  q('#mt-nucleos').innerHTML=encabezado('nucleos',etiqueta)+'<div class="mt-grid">'+tamanos.map(i=>
    '<div><h3>'+i+' Pokémon</h3><div id="mt-core'+i+'"></div></div>').join('')+'</div>';
   function pintaNucleos(){
    nucleos??=MetaDatos.nucleos(R.filas);
@@ -216,7 +288,7 @@ const MetaVista=(()=>{
     if(!activos.length){zona.hidden=true;q('#mt-jump option[value=nucleos]')?.remove();return}
     for(const i of tamanos)q('#mt-core'+i).parentElement.hidden=!activos.includes(i);
     for(const i of activos)pagina(q('#mt-core'+i),'core'+i,nucleos[i],(x,j)=>
-    boton('core',x.k,'mt-row mt-core',`<span class="mt-info"><span class="mt-dato">${fotos(x.k,38)}<span><b>${pct(x.n,n)}</b></span></span>
+    boton('core',x.k,'mt-row mt-core',`<span class="mt-info"><span class="mt-dato">${fotos(x.k,38)}<span><b>${n>=MetaDatos.minimo?pct(x.n,n):num(x.n)+' / '+num(n)}</b></span></span>
     ${barra(x.n,n)}<small>#${j+1} · ${esc(nombres(x.k))}</small></span>`),4)
   }
   const tarjeta=({e,miembros,fecha},ganador=false)=>{
@@ -225,9 +297,9 @@ const MetaVista=(()=>{
     <span class="mt-dato"><span>${linea[1]||''}</span><b>${e.codigo?'ID · ':''}${t.ver} ›</b></span>
     <span class="mt-roster">${miembros.map(m=>`<span>${foto(m.s,38)}<span>${esc(nom(m.s))}</span><small>${m.item?imO(m.item)+esc(obj(m.item)):t.pendiente}</small></span>`).join('')}</span>`)
   };
-  q('#mt-ganadores').innerHTML=encabezado('ganadores',total(R.ganadores.length))+'<div id="mt-wins" class="mt-grid"></div>';
+  q('#mt-ganadores').innerHTML=encabezado('ganadores',etiqueta+' · '+num(R.ganadores.length))+'<div id="mt-wins" class="mt-grid"></div>';
   pagina(q('#mt-wins'),'wins',R.ganadores,f=>tarjeta(f,true),4);
-  q('#mt-objetos').innerHTML=encabezado('objetos',t.completas+' · '+num(R.objetos.total)+' · '+rango(R.items))+
+  q('#mt-objetos').innerHTML=encabezado('objetos',etiqueta+'<br>'+t.completas+' · '+num(R.objetos.total))+
    periodo(R.tendenciaObj)+'<div id="mt-items" class="mt-grid"></div>';
   pagina(q('#mt-items'),'items',R.objetos.datos,(x,i)=>fila(x,R.objetos.total,esc(obj(x.k)),imO(x.k),'item',i+1,cambio(R.tendenciaObj,x.k)),10);
   const prioridad=({e})=>2*!!e.codigo+Number(e.faltas.every(l=>!l.length));
@@ -271,5 +343,5 @@ const MetaVista=(()=>{
   observer.observe(zona);
   for(const i of tamanos)q('#mt-core'+i).textContent=api.tr('Cargando…')
  }
- return {abrir,resumen,grupos}
+ return {abrir,resumen,grupos,muestras,rotulo}
 })();

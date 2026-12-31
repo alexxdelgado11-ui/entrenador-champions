@@ -67,3 +67,21 @@ test('Cada etiqueta de Meta incluye los nueve idiomas',()=>{
  const textos=runInNewContext(codigo+';MetaIdioma')
  for(const l of ['es','en','ja','pt-BR','it','fr','de','ko','zh-TW'])assert.ok(textos(l).objetos)
 })
+
+test('Ventana de siete días, sin mezclar el histórico, fechas futuras ni equipos incompletos',()=>{
+ const dias=['2026-12-10','2026-12-23','2026-12-24','2026-12-30','2026-12-31','2026-12-32']
+ const r=meta.reciente(prepara(dias.map(f=>equipo(f))),'2026-12-30')
+ assert.deepEqual(r.filas.map(f=>f.fecha),['2026-12-30','2026-12-24'])
+ assert.equal(r.solas.total,2)
+ assert.equal(meta.antigua('2026-12-30','2026-12-31'),false)
+ assert.equal(meta.antigua('2026-12-30','2027-01-01'),true)
+})
+test('Si cambia la última fecha se desplazan a la vez lista, tendencias y ficha',()=>{
+ const f=prepara(Array.from({length:150},(_,i)=>equipo('2026-12-'+(17+i%15))))
+ const a=meta.reciente(f,'2026-12-30'),b=meta.reciente(f,'2026-12-31')
+ assert.equal(a.filas.at(-1).fecha,'2026-12-24')
+ assert.equal(b.filas.at(-1).fecha,'2026-12-25')
+ assert.equal(b.tendencia.actual,b.uso.total)
+ assert.equal(b.tendencia.fin,b.filas[0].fecha)
+ assert.equal(meta.ficha(b.filas,'A').datos.length,b.uso.total)
+})

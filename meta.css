@@ -76,3 +76,14 @@
  #meta .mt-core .mt-six{flex-basis:58%}
  #meta .mt-core .mt-six .f{--s:min(42px,15.7%)!important}
 }
+
+#meta .mt-main{min-width:0}
+#meta .mt-head p{margin:5px 0}
+#meta .mt-options{display:flex;gap:6px;flex-wrap:wrap;align-items:center;width:100%}
+#meta .mt-options :is(button,summary){min-height:44px;font-size:14px;line-height:1.35;white-space:normal;overflow-wrap:anywhere;cursor:pointer;text-align:start;padding:9px}
+#meta .mt-options details{max-width:100%}
+#meta .mt-options details[open]{width:100%}
+#meta .mt-options details button{margin:3px}
+#meta .mt .mt-warning,#meta .mt-warning,#i-meta .mt-warning{display:block;color:light-dark(#973609,#ffbd81);font-weight:700}
+#i-meta .mi-muestra{font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+#meta .mt-main[hidden]{display:none!important}

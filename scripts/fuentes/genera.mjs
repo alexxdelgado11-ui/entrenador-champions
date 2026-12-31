@@ -84,7 +84,7 @@ for(const ev of obtiene(salida.victory)?.lista||[]){
 console.log('Victory Road · fichas distintas',vrNuevos)
 const resumen=antes.fecha===hoy?antes.cambios:{}
 const nuevos=new Set(antes.fecha===hoy?obtiene(antes.altas)||[]:[])
-for(const [r,{meta,equipos}] of Object.entries(regs)){
+for(const [r,{meta,equipos,reciente}] of Object.entries(regs)){
  const panel=salida.regs[r]??={},prev=obtiene(panel.meta)
  exige(!prev||meta.n>=prev.n*.95&&meta.fecha>=prev.fecha,'Torneos · muestra en retroceso '+r)
  for(const x of prev?.fuentes||[]){
@@ -94,6 +94,10 @@ for(const [r,{meta,equipos}] of Object.entries(regs)){
  const antiguos=new Set((panel.paginas||[]).flatMap(k=>obtiene(k).map(e=>e.id)))
  ordena(equipos,[meta.semana||meta,obtiene(panel.smogon),obtiene(panel.juego)])
  const bloques=paginas(equipos)
+ if(r===reg){
+  panel.reciente=guarda(reciente)
+  console.log('Meta · últimas dos semanas',reciente.fecha,reciente.equipos.length,'· semana',meta.semana?.n,meta.semana?.fuentes)
+ }
  panel.meta=guarda(meta);panel.paginas=bloques.map(guarda);panel.total=equipos.length
  if(bloques.length>2)panel.busqueda=guarda(buscador(bloques,panel.paginas))
  else delete panel.busqueda
@@ -104,6 +108,11 @@ for(const [r,{meta,equipos}] of Object.entries(regs)){
   for(const e of equipos)if(!antiguos.has(e.id))nuevos.add(e.id)
  }
  console.log(r,meta.desde,meta.fecha,meta.eventos.length,'torneos',meta.n,'participaciones',equipos.length,'fichas',meta.lista.slice(0,3))
+}
+const fin=regs[reg]?.meta.fecha
+if(fin&&Date.parse(hoy)-Date.parse(fin)>864e5){
+ avisos.push('Meta · última muestra '+fin)
+ console.warn('::warning::Meta lleva más de un día sin muestra nueva. Último torneo '+fin)
 }
 if(!regs[reg])avisos.push('Limitless · sin muestra suficiente para '+reg)
 const codigos=new Set(regs[reg]?.equipos.filter(e=>nuevos.has(e.id)&&e.codigo).map(e=>e.codigo))
@@ -121,6 +130,7 @@ salida.eventosDia=guarda(ids)
 if(ids.length)resumen.torneos=ids.length
 else delete resumen.torneos
 console.log('Agenda · excluidas por coincidencia',agenda.length-candidatas.length)
+salida.alertas=[...new Set(avisos.map(x=>x.split(' · ')[0]))]
 salida.fecha=hoy;salida.cambios=resumen
 console.log('Agenda',agenda.length,'· cambios',resumen,'· avisos',avisos.length)
 fs.writeFileSync(indice,JSON.stringify(salida))

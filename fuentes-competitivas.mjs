@@ -49,6 +49,7 @@ export function regulaciones(i){return [i.reg,...Object.keys(i.regs).filter(r=>r
 export async function estadisticas(ancla,api,meta){
  const {M,nom,D,NT,ver}=api,t=txt(),i=await datos()
  if(!ancla.isConnected||M.reg!==i.reg)return
+ if(meta)ancla.parentNode.append(ancla)
  const cont=ancla.parentNode,otros=[...cont.children].filter(x=>x!==ancla)
  let periodo='semana',r=i.reg,fuente=meta?'meta':i.regs[r].juego?'juego':'meta',turno=0
  const iniciales=otros.map(x=>({oculto:x.hidden,display:x.style.display,prioridad:x.style.getPropertyPriority('display')}))
@@ -58,7 +59,7 @@ export async function estadisticas(ancla,api,meta){
   const p=i.regs[r],id=++turno
   if(!p[fuente])fuente=p.meta?'meta':p.juego?'juego':'smogon'
   const total=await datos(p[fuente])
-  const f=meta&&fuente==='meta'&&periodo==='semana'&&total.semana||total
+  const f=fuente==='meta'&&periodo==='semana'&&total.semana||total
   if(id!==turno||!ancla.isConnected)return
   const juego=fuente==='juego',tor=fuente==='meta'
   const barra=el('div',null,'row'),tabs=el('div',null,'row')
@@ -79,16 +80,19 @@ export async function estadisticas(ancla,api,meta){
    return linea
   }
   if(tor){
-   if(meta&&total.semana){
-    for(const [k,l] of [['semana','7 '+({es:'días',en:'days',de:'Tage',fr:'jours',pt:'dias',it:'giorni',ja:'日',ko:'일',zh:'天'}[lenguaje.split('-')[0]]||'days')],['todo',etiqueta.reg+' '+r]]){
+   if(total.semana){
+    for(const [k,l] of [['semana','7 '+({es:'días',en:'days',de:'Tage',fr:'jours',pt:'dias',it:'giorni',ja:'日',ko:'일',zh:'天'}[lenguaje.split('-')[0]]||'days')],['todo',etiqueta.historico+' · '+etiqueta.reg+' '+r]]){
      tabs.append(boton(l,()=>{periodo=k;actualiza()},periodo===k))
     }
    }
    datosFuente=fuentes(f)
+   if(f===total||r!==i.reg)datosFuente.prepend(etiqueta.historico+' · ')
+   if(r===i.reg&&MetaDatos.antigua(f.fecha))datosFuente.append(el('strong',' · '+etiqueta.vieja+' '+f.fecha,'mt-warning'))
   }else{
    datosFuente.append(link(f.fuente,f.enlace||f.url),' · '+f.fecha+' · '+(juego?f.season+' · '+t[2]:num(f.n)+' '+t[4]))
    if(juego)datosFuente.append(' · ',link('JSON',f.url))
   }
+  if(juego&&r===i.reg&&MetaDatos.antigua(f.fecha))datosFuente.append(el('strong',' · '+etiqueta.vieja+' '+f.fecha,'mt-warning'))
   const lista=el('div'),pie=el('div',null,'row')
   caja.replaceChildren(titulo,barra,tabs,datosFuente)
   if(tor){
@@ -137,7 +141,7 @@ export async function estadisticas(ancla,api,meta){
   }
   let cantidad=0
   function mas(){
-   const orden=tor&&!meta?[...f.lista].sort((a,b)=>b[1]-a[1]):f.lista
+   const orden=tor?[...f.lista].sort((a,b)=>b[1]-a[1]):f.lista
    for(const [s,n,x,y,z,nat] of orden.slice(cantidad,cantidad+(cantidad?20:5))){
     const nombre=nom(s)
     const valor=juego?'#'+n:num(n)+'%'+(tor?' / '+num(x)+'%':'')
@@ -197,7 +201,7 @@ export async function estadisticas(ancla,api,meta){
    }
    caja.append(hojas)
   }
-  if(r===i.reg&&meta)caja.append(el('h3',t[7]+' · '+i.reg))
+  if(meta)titulo.textContent=etiqueta.otras+' · '+r
   ancla.replaceChildren(caja)
  }
  const actualiza=()=>pinta().catch(()=>caja.append(boton(t[14],actualiza)))

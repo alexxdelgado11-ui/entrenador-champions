@@ -54,9 +54,9 @@ const MetaDatos=(()=>{
  const objetos=filas=>lista(filas.filter(f=>f.conItems),f=>f.miembros.map(m=>m.item));
  const uso=filas=>lista(filas,f=>f.mons);
  const pares=filas=>lista(filas,f=>f.mons.flatMap((m,i)=>f.mons.slice(i+1).map(o=>m+'|'+o)));
- function tendencias(filas,medir){
+ function tendencias(filas,medir,fin=filas[0]?.fecha){
   if(!filas.length)return;
-  const fin=filas[0].fecha,inicio=desplaza(fin,-6),previo=desplaza(fin,-13);
+  const inicio=desplaza(fin,-6),previo=desplaza(fin,-13);
   const a=filas.filter(f=>f.fecha>=inicio),b=filas.filter(f=>f.fecha>=previo&&f.fecha<inicio);
   // Excluir semanas truncadas al inicio de una regulación y muestras pequeñas.
   if(filas.at(-1).fecha>previo||[a,b].some(l=>l.length<minimo||new Set(l.map(f=>f.fecha)).size<2))return;
@@ -65,7 +65,7 @@ const MetaDatos=(()=>{
   for(const {k,n} of actual.datos)cambios.get(k).hoy=n;
   for(const {k,n} of anterior.datos)cambios.get(k).antes=n;
   for(const c of cambios.values())c.delta=Math.round(1000*(c.hoy/actual.total-c.antes/anterior.total))/10;
-  return {cambios,inicio,fin,previo,hasta:desplaza(inicio,-1),actual:actual.total,anterior:anterior.total}
+  return {cambios,inicio:a.at(-1).fecha,fin:a[0].fecha,previo:b.at(-1).fecha,hasta:b[0].fecha,actual:actual.total,anterior:anterior.total}
  }
  function resumen(filas){
   const items=filas.filter(f=>f.conItems),megas=filas.filter(f=>f.conMega);
@@ -75,6 +75,37 @@ const MetaDatos=(()=>{
    parejas:lista(megas,f=>f.megas.flatMap((m,i)=>f.megas.slice(i+1).map(o=>m+'|'+o))),
    ganadores:filas.filter(({e})=>e.origen==='torneo'&&e.puesto===1&&e.evento&&e.autor)}
  }
- return {minimo,prepara,nucleos,ficha,resumen,lista,pares,tendencias}
+ const hoy=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Madrid'});
+ const antigua=(fecha,ahora=hoy())=>!fecha||fecha<desplaza(ahora,-1);
+ function reciente(filas,ahora=hoy()){
+  const validas=filas.filter(f=>/^\d{4}-\d\d-\d\d$/.test(f.fecha)&&f.fecha<=ahora&&Number.isFinite(Date.parse(f.fecha))&&desplaza(f.fecha,0)===f.fecha&&f.mons.length===6);
+  if(!validas.length)return resumen([]);
+  const fin=validas[0].fecha,inicio=desplaza(fin,-6);
+  const r=resumen(validas.filter(f=>f.fecha>=inicio));
+  const ventana=validas.filter(f=>f.fecha>=desplaza(fin,-13));
+  r.tendencia=tendencias(ventana,uso,fin);
+  r.tendenciaObj=tendencias(ventana.filter(f=>f.conItems),objetos,fin);
+  r.pares=()=>tendencias(ventana,pares,fin);
+  return r
+ }
+ function abre({tabla,equipos,fecha},reg,P,NT,mega){
+  if(!equipos.length||fecha>hoy())throw Error('Meta');
+  const ids=new Set();
+  const datos=equipos.map(([id,d,evento,autor,puesto,codigo,m])=>{
+   if(!/^(?:lt-[a-f0-9]{24}|vr-20\d\d-[a-z0-9-]+)-\d+$/.test(id)||ids.has(id)||m.length!==6)throw Error('ID');
+   ids.add(id);
+   return {id,origen:'torneo',evento:tabla[evento],fecha:tabla[d],autor,puesto,codigo,regulacion:reg,
+    faltas:m.map(()=>['puntos']),m:m.map(([s,i,a,n,...mv])=>{
+     if(!Object.hasOwn(P,tabla[s]))throw Error('Pokémon');
+     const movimientos=mv.map(x=>tabla[x]);
+     return {s:tabla[s],i:tabla[i],a:tabla[a],n:Object.hasOwn(NT,tabla[n])?tabla[n]:'',
+      p:[],m:movimientos.length===4&&movimientos.every(Boolean)?movimientos:[]}
+    })}
+  });
+  const filas=prepara(datos,mega);
+  if(filas[0].fecha!==fecha||filas.some(f=>f.mons.length!==6))throw Error('Meta');
+  return filas
+ }
+ return {hoy,antigua,reciente,abre,minimo,prepara,nucleos,ficha,resumen,lista,pares,tendencias}
 })();
 if(typeof module!=='undefined')module.exports=MetaDatos;

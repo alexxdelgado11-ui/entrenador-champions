@@ -6,12 +6,18 @@ const espera=n=>new Promise(r=>setTimeout(r,n))
 let servido=false
 for(let n=0;n<18;n++){
  const r=await fetch(base+'fuentes-competitivas.mjs?revision='+process.env.GITHUB_SHA,{signal:AbortSignal.timeout(20000)})
- if(r.ok&&(await r.text()).includes('archivo=r!==i.reg')){servido=true;break}
+ if(r.ok&&(await r.text()).includes('etiqueta.otras')){servido=true;break}
  await espera(15000)
 }
 assert.ok(servido,'Pages todavía no sirve la versión nueva')
 const raiz='https://raw.githubusercontent.com/alexxdelgado11-ui/entrenador-champions/estado-fuentes/'
-const indice=await (await fetch(raiz+'indice.json')).json()
+let indice
+for(let n=0;n<18;n++){
+ indice=await (await fetch(raiz+'indice.json?ver='+Date.now())).json()
+ if(indice.regs[indice.reg]?.reciente)break
+ await espera(15000)
+}
+assert.ok(indice.regs[indice.reg]?.reciente,'No se publicó la muestra de Meta')
 const metaActual=await (await fetch(raiz+indice.regs[indice.reg].meta+'.json')).json()
 const nav=await chromium.launch({channel:'chrome'})
 try{
@@ -21,7 +27,12 @@ try{
   const errores=[]
   p.on('pageerror',e=>errores.push(e.message))
   await p.goto(base+'?revision='+process.env.GITHUB_SHA+'#inicio',{waitUntil:'domcontentloaded'})
-  for(const [tab,selector] of [['inicio','#diaria summary'],['usados','#to2 > div:first-child > section.box'],['meta','#meta > div:first-child > section.box'],['copiar','#co #fecha-co + div button'],['calendario','#lista9 section.box a'],['revisar','#r h2']]){
+  const card=p.locator('#i-meta .mi-muestra')
+  await card.waitFor()
+  const muestra=await card.innerText()
+  const top=await p.locator('#i-meta .mi-fila').allTextContents()
+  console.log(width,'Inicio',muestra,top)
+  for(const [tab,selector] of [['inicio','#diaria summary'],['usados','#to2 > div:first-child > section.box'],['meta','#meta > div > section.box'],['copiar','#co #fecha-co + div button'],['calendario','#lista9 section.box a'],['revisar','#r h2']]){
    if(tab==='revisar')await p.goto(base+'revisar.html',{waitUntil:'domcontentloaded'})
    else if(tab!=='inicio')await p.evaluate(k=>{location.hash=k},tab)
    const z=p.locator(selector).first()
@@ -49,15 +60,38 @@ try{
     console.log(width,'Tendencias verificadas',detalle.replaceAll('\n',' ').slice(0,350))
    }
    if(tab==='meta'){
+    const head=p.locator('#meta .mt-head')
+    await head.waitFor()
+    console.log(width,'Meta', (await head.innerText()).replaceAll('\n',' ').slice(0,440))
+    assert.ok((await head.innerText()).includes(muestra.split(' · Sin datos nuevos')[0]))
+    const lista=p.locator('#mt-list [data-mt=perfil]')
+    const primeras=await lista.evaluateAll(l=>l.map(x=>x.dataset.key))
+    if(muestra.startsWith('Torneos')&&metaActual.semana){
+     const esperado=[...metaActual.semana.lista].sort((a,b)=>b[1]-a[1])
+     assert.deepEqual(primeras.slice(0,3),esperado.slice(0,3).map(x=>x[0]))
+     console.log(width,'Heatran',esperado.findIndex(x=>x[0]==='Heatran')+1,esperado.find(x=>x[0]==='Heatran'))
+    }
+    assert.ok(top.length)
+    await lista.first().click()
+    const perfil=p.locator('.mt-profile:visible').first()
+    await perfil.waitFor()
+    for(const s of [perfil,p.locator('#mt-megas'),p.locator('#mt-nucleos'),p.locator('#mt-tendencias')]){
+     assert.ok((await s.innerText()).includes(muestra.split(' · Sin datos nuevos')[0]))
+    }
+    if(await p.locator('#mt-detail').isVisible())await p.locator('#mt-detail [data-close]').click()
+    await p.locator('[data-periodo]').last().click()
+    assert.match(await head.locator('p').innerText(),/Histórico/)
+    await p.locator('[data-periodo="0"]').click()
+    console.log(width,'Ficha, tendencias, megas, núcleos e histórico verificados')
     const otra=Object.keys(indice.regs).find(r=>r!==indice.reg&&indice.regs[r].meta)
     if(otra){
-     const comunidad=p.locator('#meta > .mt')
+     const comunidad=p.locator('#meta > .mt-main')
      await comunidad.waitFor({state:'visible'})
      await z.getByRole('button',{name:otra,exact:true}).click()
-     await z.getByRole('heading',{name:'Meta · '+otra,exact:true}).waitFor()
+     await z.getByRole('heading',{name:'Otras fuentes · '+otra,exact:true}).waitFor()
      assert.equal(await comunidad.isVisible(),false)
      await z.getByRole('button',{name:indice.reg,exact:true}).click()
-     await z.getByRole('heading',{name:'Meta · '+indice.reg,exact:true}).waitFor()
+     await z.getByRole('heading',{name:'Otras fuentes · '+indice.reg,exact:true}).waitFor()
      assert.ok(await comunidad.isVisible())
      console.log(width,'Archivo aislado',otra,'y vuelta a',indice.reg)
     }

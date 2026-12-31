@@ -2,10 +2,14 @@
 const MetaInicio=(()=>{
  let reloj,ultimo,pares
  const icono=svg=>'<svg class="mi-icono" viewBox="0 0 24 24" aria-hidden="true">'+svg.replaceAll('<path ','<path pathLength="1" ')+'</svg>'
- function mostrar(z,api){
+ async function mostrar(z,api){
+  if(!z.childElementCount)z.textContent=api.tr('Cargando…');
+  const datos=await MetaVista.muestras(api);
+  if(!z.isConnected||api.U.tab!=='inicio')return;
   clearInterval(reloj)
   const {LG,P,esc,obj,nom,imO,ficha,mov,hab,NT,tr,ir,svg}=api
-  const t=MetaIdioma(LG),r=MetaVista.resumen(api)
+  const t=MetaIdioma(LG),r=datos.principal
+  let nucleos,proxima=Date.now()+60000
   if(!r.filas.length){z.textContent=t.vacio;return}
   const foto=k=>ficha(P[k],34,!!P[k].of)
   const n=v=>v.toLocaleString(LG,{maximumFractionDigits:1})
@@ -36,7 +40,7 @@ const MetaInicio=(()=>{
     return [titulo,()=>l.datos.slice(0,3).map(({k:v,n})=>fila(k==='item'?imO(v):foto(k==='socios'?v:s),nombre(v),porcentaje(n,l.total))).join(''),l.total]
    })
   }
-  if(ultimo!==r){ultimo=r;pares=MetaDatos.tendencias(r.filas,MetaDatos.pares)}
+  if(ultimo!==r){ultimo=r;pares=r.pares?.()}
   cambios(SimIdioma(LG).parejas,pares)
   perfil('item',obj)
   cambios(t.objetos,r.tendenciaObj,objeto)
@@ -46,10 +50,15 @@ const MetaInicio=(()=>{
   lista(t.sola,r.solas)
   if(r.ganadores.length)paginas.push([t.ganadores,()=>bloque(r.ganadores).map(f=>fila(f.mons.map(foto).join(''),f.e.autor,'')).join(''),r.ganadores.length])
   perfil('item',obj,2)
-  for(let i=2;i<=6;i++)paginas.push([t.nucleos+' · '+i,()=>bloque(MetaVista.grupos()[i]).map(x=>grupo(x.k,porcentaje(x.n,r.uso.total))).join(''),r.uso.total])
+  for(let i=2;i<=6;i++)paginas.push([t.nucleos+' · '+i,()=>bloque((nucleos??=MetaDatos.nucleos(r.filas))[i]).map(x=>grupo(x.k,porcentaje(x.n,r.uso.total))).join(''),r.uso.total])
   for(const [k,nombre] of [['socios',nom],['habilidad',hab],['movimientos',mov],['naturaleza',x=>NT[x]?.[0]||x],['puntos',x=>x]])perfil(k,nombre,vuelta%3)
   let i=0,pausa=true
-  z.innerHTML='<div class="mi-cab"><h3>Meta</h3><button data-abrir>'+Orden.t('hoy')+'</button></div><div class="mi-cuerpo"></div><div class="mi-pie"><button data-paso-mi="-1">‹</button><button data-pausa></button><button data-paso-mi="1">›</button><small></small></div>'
+  z.innerHTML='<div class="mi-cab"><h3>Meta</h3><button data-abrir>'+t.actual+'</button></div><div class="mi-cuerpo"></div><div class="mi-pie"><button data-paso-mi="-1">‹</button><button data-pausa></button><button data-paso-mi="1">›</button><small></small></div>'
+  const etiqueta=document.createElement('small')
+  etiqueta.className='mi-muestra'
+  etiqueta.textContent=MetaVista.rotulo(r,LG)
+  if(datos.antigua){etiqueta.classList.add('mt-warning');etiqueta.textContent+=' · '+t.vieja+' '+r.filas[0].fecha}
+  z.querySelector('.mi-cab').after(etiqueta)
   const cuerpo=z.querySelector('.mi-cuerpo'),boton=z.querySelector('[data-pausa]')
   z.querySelector('h3').insertAdjacentHTML('afterbegin',icono(svg))
   const pinta=paso=>{
@@ -59,7 +68,7 @@ const MetaInicio=(()=>{
    const pagina=j=>typeof paginas[j]==='function'?paginas[j]():paginas[j]
    const [titulo,contenido,total]=pagina(i)
    if(paso)for(const path of z.querySelectorAll('.mi-icono path'))for(const a of path.getAnimations()){a.cancel();a.play()}
-   cuerpo.innerHTML='<strong>'+esc(titulo)+'</strong>'+(contenido()||t.vacio)+'<small>'+(total?n(total)+' '+t.equipos:total===0&&typeof paginas[i]!=='function'?t.cambio:'')+'</small>'
+   cuerpo.innerHTML='<strong>'+esc(titulo)+'</strong>'+(contenido()||t.vacio)+'<small>'+(total===r.uso.total?'':total?t.dato+' · '+n(total):total===0&&typeof paginas[i]!=='function'?t.cambio:'')+'</small>'
    z.querySelector('.mi-pie small').textContent=(i+1)+' / '+paginas.length
    boton.textContent=pausa?'▶':'Ⅱ'
    boton.setAttribute('aria-label',tr(pausa?'Reanudar':'Pausar'))
@@ -71,6 +80,12 @@ const MetaInicio=(()=>{
   pinta(0)
   reloj=setInterval(()=>{
    if(!z.isConnected||api.U.tab!=='inicio'){clearInterval(reloj);return}
+   if(!document.hidden&&Date.now()>=proxima){
+    proxima=Date.now()+60000
+    MetaVista.muestras(api).then(d=>{
+     if(d!==datos&&z.isConnected&&api.U.tab==='inicio'&&MetaVista.rotulo(d.principal,LG)+d.antigua!==MetaVista.rotulo(r,LG)+datos.antigua)mostrar(z,api)
+    })
+   }
    if(!pausa&&!document.hidden&&!document.querySelector('dialog[open]'))pinta(1)
   },6000)
  }

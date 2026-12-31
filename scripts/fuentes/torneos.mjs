@@ -25,7 +25,7 @@ function uso(filas){
    c[1]++;c[2]+=peso;cont.set(s,c)
   }
  }
- return [...cont.values()].map(([s,c,p])=>[s,+(100*c/filas.length).toFixed(2),+(100*p/suma).toFixed(2)]).sort((a,b)=>b[2]-a[2])
+ return [...cont.values()].map(([s,c,p])=>[s,+(100*c/filas.length).toFixed(2),+(100*p/suma).toFixed(2)]).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))
 }
 function fuentes(filas){
  const m=new Map()
@@ -80,7 +80,7 @@ export function calcula(torneos,base,datos,ahora,victory=[]){
    const grado=+p.equipo.every(m=>m.i&&m.a&&m.m.length===4&&m.m.every(Boolean))
    // Una participación por persona y torneo. La deduplicación del catálogo no altera la muestra.
    const peso=pesoPuesto(p.puesto)*(grado?1:.5)
-   r.filas.push({nombres,peso,fecha:dia(T.f),fuente:'Limitless',autor:clave(p.nombre||p.usuario),puesto:p.puesto,evento:T.id})
+   r.filas.push({nombres,peso,fecha:dia(T.f),fuente:'Limitless',autor:clave(p.nombre||p.usuario),puesto:p.puesto,evento:T.id,id:'lt-'+T.id+'-'+p.i,jugador:limpia(p.nombre||p.usuario),hoja:p.equipo})
    if(!p.puesto||p.puesto>8)continue
    if(repetido(T.r,p.nombre,'',nombres)){repetidos++;continue}
    r.equipos.push({id:'lt-'+T.id+'-'+p.i,autor:limpia(p.nombre||p.usuario),pais:pais(p.pais),
@@ -107,7 +107,7 @@ export function calcula(torneos,base,datos,ahora,victory=[]){
    if(!autor||jugadores.has(autor)||posiciones.has(p.puesto)||!Number.isInteger(p.puesto)||p.puesto<1||nombres.length!==6||new Set(nombres).size!==6||nombres.some(n=>!validos.has(n))){descartados++;continue}
    jugadores.add(autor);posiciones.add(p.puesto)
    if(mismos.some(f=>f.autor===autor||f.puesto===p.puesto)){repetidos++;continue}
-   r.filas.push({nombres,peso:pesoPuesto(p.puesto)*.5,fecha:e.fecha,fuente:'Victory Road'})
+   r.filas.push({nombres,peso:pesoPuesto(p.puesto)*.5,fecha:e.fecha,fuente:'Victory Road',evento:e.enlace,id:'vr-'+e.enlace.split('/').at(-2)+'-'+p.puesto,jugador:limpia(p.autor),puesto:p.puesto,codigo:p.codigo||''})
   }
   if(r.filas.length>antes)r.eventos.push([e.enlace,e.fecha,r.filas.length-antes,e.nombre,e.consulta||''])
  }
@@ -118,11 +118,29 @@ export function calcula(torneos,base,datos,ahora,victory=[]){
   const origenes=fuentes(r.filas)
   r.meta={n,lista:uso(r.filas),fecha:r.eventos[0][1],desde:r.eventos.at(-1)[1],eventos:r.eventos,
    fuente:origenes.map(x=>x.fuente).join(' + '),fuentes:origenes,semana:tendencia(r.filas)}
+  r.reciente=compacta(r.filas,r.meta,datos)
   delete r.filas;delete r.eventos
  }
  exige(Object.keys(regs).length,'No hay muestras fiables')
  return {regs,repetidos,descartados,sinReg}
 }
+// Dos semanas de participaciones verificadas para calcular todas las vistas
+// con la misma base. La tabla de cadenas evita repetir los nombres y ataques.
+function compacta(filas,meta,datos){
+ const desde=dia(Date.parse(meta.fecha)-13*864e5)
+ const tabla=new Map([['',0]]),eventos=new Map(meta.eventos.map(([id,,,nombre])=>[id,nombre]))
+ const ref=s=>{if(!tabla.has(s))tabla.set(s,tabla.size);return tabla.get(s)}
+ const campo=(dict,s)=>s&&Object.hasOwn(dict||{},clave(s))?ref(clave(s)):0
+ const equipos=filas.filter(f=>f.fecha>=desde).map(f=>[
+  f.id,ref(f.fecha),ref(eventos.get(f.evento)),f.jugador,f.puesto||0,f.codigo||'',
+  f.nombres.map((s,i)=>{
+   const m=f.hoja?.[i]
+   return [ref(s),campo(datos.items,m?.i),campo(datos.abil,m?.a),ref(m?.n||''),...(m?.m||[]).map(x=>campo(datos.moves,x))]
+  })
+ ])
+ return {fecha:meta.fecha,tabla:[...tabla.keys()],equipos}
+}
+
 export function ordena(equipos,fuentes){
  // Cada panel conserva su propio denominador. Para ordenar solo se comparan puestos relativos.
  const ranks=fuentes.filter(Boolean).map(f=>new Map(f.lista.map(([s],i)=>[clave(s),1/Math.sqrt(i+1)])))

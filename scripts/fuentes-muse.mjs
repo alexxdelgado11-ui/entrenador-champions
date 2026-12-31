@@ -1,5 +1,7 @@
 // Informe para revisar antes de publicar. No modifica la web ni los archivos de Muse.
+const raizMeta='https://raw.githubusercontent.com/alexxdelgado11-ui/entrenador-champions/estado-fuentes/'
 const fuentes={
+ meta:raizMeta+'indice.json',
  ranked:'https://raw.githubusercontent.com/alexxdelgado11-ui/entrenador-champions/estado-ranked/ranked.json',
  convocatorias:'https://play.limitlesstcg.com/tournaments/upcoming?game=VGC&type=all',
  enCurso:'https://play.limitlesstcg.com/tournaments/ongoing?game=VGC',
@@ -91,6 +93,25 @@ await consultar(fuentes.circuito,h=>{
  for(const [,ruta] of h.matchAll(/href="(\/tournament\/[\w-]+)"/g))circuito.push(new URL(ruta,fuentes.circuito).href)
  return circuito.length>0
 })
+const meta={}
+await consultar(fuentes.meta,h=>{
+ const i=JSON.parse(h),p=i.regs[i.reg]
+ Object.assign(meta,{reg:i.reg,consulta:i.fecha,avisos:i.alertas||[],archivo:p.meta,reciente:p.reciente})
+ if(!/^[a-f0-9]{20}$/.test(p.meta)||!p.reciente)throw Error('Meta sin muestra semanal verificada')
+})
+if(meta.archivo&&/^[a-f0-9]{20}$/.test(meta.archivo)){
+ await consultar(raizMeta+meta.archivo+'.json',h=>{
+  const d=JSON.parse(h)
+  Object.assign(meta,{fecha:d.fecha,fuentes:d.fuentes,semana:d.semana?.n})
+  const hoy=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Madrid'})
+  if(!d.fecha||Date.parse(hoy)-Date.parse(d.fecha)>864e5)throw Error('Meta sin muestra nueva. Último torneo '+d.fecha)
+ })
+}
+if(meta.reciente&&/^[a-f0-9]{20}$/.test(meta.reciente))await consultar(raizMeta+meta.reciente+'.json',h=>{
+ const d=JSON.parse(h)
+ if(d.fecha!==meta.fecha||!d.equipos.length)throw Error('Meta · fechas de fichas y lista distintas')
+})
+for(const e of errores.filter(e=>e.url.startsWith(raizMeta)))console.warn('::warning::'+e.error)
 const ranked={}
 await consultar(fuentes.ranked,html=>{
  const data=JSON.parse(html)
@@ -104,5 +125,5 @@ await consultar(fuentes.ranked,html=>{
  if(!['showdown','champions'].every(k=>ranked[k]?.puestos===100))throw Error('Top 100 incompleto')
  if(!(Date.parse(ranked.showdown.updated)>Date.now()-3*3600000))throw Error('Showdown sin actualizar en las últimas 3 horas')
 })
-console.log(JSON.stringify({consulta:new Date(),fuentes,errores,ranked,torneos,circuito:[...new Set(circuito)],videos:[...videos.values()],twitch:[...canales.values()],noticias},null,2))
+console.log(JSON.stringify({consulta:new Date(),fuentes,errores,meta,ranked,torneos,circuito:[...new Set(circuito)],videos:[...videos.values()],twitch:[...canales.values()],noticias},null,2))
 if(!torneos.length||!videos.size||!canales.size||!noticias.length)process.exitCode=1

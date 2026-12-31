@@ -2,7 +2,7 @@ name: Torneos jugados
 on:
   schedule:
     # Cuando ya han terminado los de la noche en América
-    - cron: '41 10 * * *'
+    - cron: '41 4,10,16,22 * * *'
   workflow_dispatch:
     inputs:
       dias:
