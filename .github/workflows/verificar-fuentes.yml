@@ -1,16 +1,23 @@
 name: Comprobar datos en la web publicada
 on:
   workflow_dispatch:
+  workflow_run:
+    workflows: ['Fuentes competitivas']
+    types: [completed]
+    branches: [main]
   push:
     branches: [main]
     paths:
       - 'fuentes-competitivas.mjs'
+      - 'meta-*.js'
+      - 'meta.css'
       - 'scripts/fuentes-publicadas.mjs'
       - '.github/workflows/verificar-fuentes.yml'
 permissions:
   contents: read
 jobs:
   comprobar:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:

@@ -83,7 +83,7 @@ const MetaInicio=(()=>{
    if(!document.hidden&&Date.now()>=proxima){
     proxima=Date.now()+60000
     MetaVista.muestras(api).then(d=>{
-     if(d!==datos&&z.isConnected&&api.U.tab==='inicio'&&MetaVista.rotulo(d.principal,LG)+d.antigua!==MetaVista.rotulo(r,LG)+datos.antigua)mostrar(z,api)
+     if(d!==datos&&z.isConnected&&api.U.tab==='inicio'&&(d.clave!==datos.clave||d.antigua!==datos.antigua||d.comunidad!==datos.comunidad))mostrar(z,api)
     })
    }
    if(!pausa&&!document.hidden&&!document.querySelector('dialog[open]'))pinta(1)

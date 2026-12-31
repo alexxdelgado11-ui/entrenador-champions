@@ -1,8 +1,14 @@
 name: Torneos jugados
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/torneos-jugados.yml'
+      - 'scripts/torneos-jugados.mjs'
   schedule:
-    # Cuando ya han terminado los de la noche en América
-    - cron: '41 4,10,16,22 * * *'
+    # Resultados recientes cada seis horas. Una revisión larga al día.
+    - cron: '41 4,16,22 * * *'
+    - cron: '41 10 * * *'
   workflow_dispatch:
     inputs:
       dias:
@@ -27,7 +33,7 @@ jobs:
         id: traer
         continue-on-error: true
         env:
-          DIAS: ${{ inputs.dias || '30' }}
+          DIAS: ${{ inputs.dias || (github.event.schedule == '41 10 * * *' && '30') || '3' }}
       # Los % de uso del panel y de las fichas se cuentan otra vez con los torneos nuevos
       - run: node scripts/uso.mjs
         continue-on-error: true

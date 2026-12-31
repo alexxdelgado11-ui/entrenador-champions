@@ -16,6 +16,7 @@ const MetaVista=(()=>{
   const {M,P,NT,mega}=api;
   const {hoy,reciente,antigua}=MetaDatos;
   if(ultima?.base===M.equipos&&ultima.dia===hoy()&&ultima.fin>Date.now())return ultima.promesa;
+  const previo=ultima;
   const registro=ultima={base:M.equipos,dia:hoy(),fin:Date.now()+300000};
   return registro.promesa=(async()=>{
    const c=reciente(comunidad.filas);
@@ -25,6 +26,8 @@ const MetaVista=(()=>{
     const {datos}=await import('./fuentes-competitivas.mjs');
     const i=await datos(),p=i.regs[M.reg];
     if(i.reg!==M.reg||!p?.reciente)throw Error('Meta');
+    registro.clave=[p.reciente,p.meta,...(i.alertas||[])].join('|');
+    if(previo?.base===registro.base&&previo.dia===registro.dia&&previo.clave===registro.clave)return previo.promesa;
     const [json,meta]=await Promise.all([datos(p.reciente),datos(p.meta)]);
     const filas=MetaDatos.abre(json,M.reg,P,NT,mega);
     torneo=reciente(filas);
@@ -32,12 +35,13 @@ const MetaVista=(()=>{
     torneo.fuente='tor';
     alertas=i.alertas||[]
    }catch{
+    registro.clave=null;
     torneo=null;alertas=['Limitless','Victory Road'];registro.fin=Date.now()+60000
    }
    const fecha=r=>r?.filas[0]?.fecha||'';
    const principal=torneo&&fecha(torneo)>=fecha(c)?torneo:c;
    const opciones=[principal,...[torneo,c].filter(r=>r!==principal&&r?.filas.length)];
-   return {principal,opciones,comunidad,alertas,antigua:antigua(fecha(principal))}
+   return {principal,opciones,comunidad,alertas,antigua:antigua(fecha(principal)),clave:registro.clave}
   })()
  }
  function rotulo(r,LG){
