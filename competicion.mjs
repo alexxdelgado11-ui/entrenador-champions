@@ -49,7 +49,7 @@ export async function montar(z,{LG,P,TY,nom,ficha,esc,dex,comunidad,conEquipos})
   const link=document.createElement('link')
   link.id='co-estilo'
   link.rel='stylesheet'
-  link.href=new URL('competicion.css',import.meta.url)
+  link.href=new URL('competicion.css?v=2',import.meta.url)
   document.head.append(link)
  }
  const [titulo,archivo,reg,personas,datos,grupo,equipos,leyenda,vacio,puesto,sin,reintentar]=textos[LG.split('-')[0]]||textos.en
@@ -79,7 +79,7 @@ export async function montar(z,{LG,P,TY,nom,ficha,esc,dex,comunidad,conEquipos})
    function pintar(){
     const evento=lista[select.selectedIndex]
     panel.dataset.evento=evento.nombre
-    panel.querySelector('summary small').textContent=evento.nombre+' · '+evento.reg
+    panel.querySelector('summary small').textContent=evento.nombre+' · '+evento.reg.replace('-','‑')
     const periodo=fecha.formatRange(new Date(evento.inicio),new Date(evento.fin))
     const muestra=evento.jugadores?' · '+num(evento.jugadores)+' '+personas:''
     const info=zona.querySelector('[aria-live]')
