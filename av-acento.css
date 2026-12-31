@@ -1,0 +1,8 @@
+/* Controles y acciones. Se conservan los colores de daño, tipo y estado. */
+:root[data-acento=azul],.avc i[data-acento=azul]{--key:#80dcff;--aura:#478dff;--highlight:#1759be;--pri:light-dark(#124eaa,#9bdcff)}
+:root[data-acento=coral],.avc i[data-acento=coral]{--key:#ffaca7;--aura:#eb6a77;--highlight:#b41d45;--pri:light-dark(#a9153d,#ffb1b5)}
+:root[data-acento=menta],.avc i[data-acento=menta]{--key:#65efd1;--aura:#3cb9ac;--highlight:#00695d;--pri:light-dark(#006155,#6ef7d8)}
+:root[data-acento=oro],.avc i[data-acento=oro]{--key:#ffdb78;--aura:#eaaa39;--highlight:#895509;--pri:light-dark(#835000,#ffdf81)}
+:root[data-acento]:not([data-acento=""]){--lima:var(--key)}
+.avc i[data-acento=original]{--key:#c1fa58}
+.avc i[data-acento]{display:inline-block;background:var(--key);height:18px;width:18px;border:1px solid #21173e70;border-radius:50%;vertical-align:middle;margin-inline-end:8px}

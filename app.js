@@ -21,6 +21,8 @@ const U={tab:'inicio',modo:'partidas',team:ls.g('team',null),sel:[],riv:[],res:n
  a:null,d:null,f:{w:'',t:'',hh:0,sc:0,cr:0,fg:0,ba:0,bd:0}};
 const uidn=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 // ---------- modo claro y oscuro ----------
+const colorGuardado=ls.g('acento','');
+if(['azul','coral','menta','oro'].includes(colorGuardado))document.documentElement.dataset.acento=colorGuardado;
 const RZ=document.documentElement,OSC=matchMedia('(prefers-color-scheme:dark)'),esOsc=()=>(RZ.dataset.modo||RZ.dataset.theme||(OSC.matches?'dark':'light'))==='dark';
 const pintaModo=()=>{const o=esOsc();$('#modo').setAttribute('aria-label',o?'Modo claro':'Modo oscuro');$('#modo').innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${o?'<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600L19 19M5 19l1.400-1.400M17.600 6.400L19 5"/>':'<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/>'}</svg><span>${o?'Modo claro':'Modo oscuro'}</span>`};
 $('#modo').onclick=()=>{RZ.dataset.modo=esOsc()?'light':'dark';ls.s('modo',RZ.dataset.modo);pintaModo()};OSC.addEventListener('change',pintaModo);new MutationObserver(pintaModo).observe(RZ,{attributes:true,attributeFilter:['data-theme']});pintaModo();
@@ -3131,9 +3133,16 @@ const kDano=()=>({$,$$,U,D,P,M,NT,KE,TY,LADO,ls,clave:clave4,cur,teams,favCom5,n
 const modoDano=()=>U.modoD??=DanoModos.vale(ls.g('modoDano','uno'));
 const cabDano=()=>`<div class="row cab2"><h2 class="x">Calculadora de daño</h2><button id="d-re">Reiniciar</button><button id="d-ia7">Preguntar a la IA</button></div>${DanoModos.selector(modoDano())}`;
 function enlazaCab(c){
- $$('[data-modod]',c).forEach(b=>b.onclick=()=>{U.modoD=b.dataset.modod;ls.s('modoDano',U.modoD);dano();$(`[data-modod="${U.modoD}"]`).focus({preventScroll:true})});
+ const espacio=document.createElement('div');
+ c.querySelector('.modosD').after(espacio);
+ import('./avanzada.mjs?v=1').then(({abrir})=>{
+  if(espacio.isConnected)abrir(espacio,{...kEquipo(),...kDano(),LG,ciclo,conEquipos,
+   limpiaId,fichasDeId,guardaCo,copiaId,
+   muestra:()=>MetaVista.resumen({M,sinIdRepetido,mega}).filas})
+ }).catch(e=>console.error('Calculadora',e));
+ $$('[data-modod]',c).forEach(b=>b.onclick=()=>{if(U.avanzada)U.avanzada.tab='';U.modoD=b.dataset.modod;ls.s('modoDano',U.modoD);dano();$(`[data-modod="${U.modoD}"]`).focus({preventScroll:true})});
  $('#d-ia7').onclick=()=>{U.desdeDano7=true;ir('ia')};
- $('#d-re').onclick=()=>{if(!confirm(Orden.t('reiniciar')))return;Object.assign(U,{a:null,b:null,d:null,mv:null,mb:null,f2:null,det:'',pregunta:'',consulta:false});if(U.muchos)Object.assign(U.muchos,{mv:-1,sel:null,bo:null,q:''});const y=scrollY;dano();scrollTo(0,y)}
+ $('#d-re').onclick=()=>{if(!confirm(Orden.t('reiniciar')))return;delete U.avanzada;Object.assign(U,{a:null,b:null,d:null,mv:null,mb:null,f2:null,det:'',pregunta:'',consulta:false});if(U.muchos)Object.assign(U.muchos,{mv:-1,sel:null,bo:null,q:''});const y=scrollY;dano();scrollTo(0,y)}
 }
 
 // La calculadora recuerda los dos Pokémon con sus puntos. Si no se ha tocado nada, sigue saliendo la pareja del día
