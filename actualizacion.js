@@ -3,7 +3,7 @@
  const tarjeta=document.createElement('section')
  tarjeta.id='diaria'
  tarjeta.setAttribute('data-nt','')
- const temas={"equipos":"copiar","ids":"copiar","hojas":"copiar","videos":"videos","canales":"videos","torneos":"calendario","agenda":"calendario","resultados":"paises","jugados":"jugados","noticias":"noticias","ediciones":"noticias","sets":"pokedex","uso":"usados","oficial":"meta"}
+ const temas={"equipos":"copiar","ids":"copiar","hojas":"copiar","videos":"videos","canales":"videos","torneos":"calendario","agenda":"calendario","resultados":"paises","jugados":"jugados","noticias":"noticias","ediciones":"noticias","sets":"pokedex","uso":"usados","oficial":"meta","top8":"meta"}
  const textos={
   es:["Actualización diaria","Hora de Madrid","equipo/equipos","ID nuevo/ID nuevos","ficha actualizada/fichas actualizadas","vídeo/vídeos","canal/canales","torneo/torneos","cambio de agenda/cambios de agenda","resultado/resultados","torneo jugado/torneos jugados","noticia/noticias","noticia actualizada/noticias actualizadas","set actualizado/sets actualizados","Uso de Pokémon actualizado"],
   en:["Daily update","Madrid time","team/teams","new ID/new IDs","updated team sheet/updated team sheets","video/videos","channel/channels","tournament/tournaments","schedule change/schedule changes","result/results","completed tournament/completed tournaments","news item/news items","updated news item/updated news items","updated set/updated sets","Pokémon usage updated"],
@@ -19,7 +19,19 @@
  const locale=()=>document.documentElement.lang||'es'
  const idioma=()=>locale().split('-')[0]
  const oficial={es:'Nuevo ranking de competición oficial',en:'New official competition rankings',ja:'公式大会の使用率ランキングを追加',pt:'Novo ranking de competição oficial',it:'Nuova classifica della competizione ufficiale',fr:'Nouveau classement de compétition officielle',de:'Neue Rangliste zum offiziellen Turnier',ko:'공식 대회 사용 순위 추가',zh:'新增官方大賽使用排名'}
- const etiqueta=(t,k,n)=>{if(k==='oficial')return oficial[idioma()]||oficial.en;
+ const top8={
+  "es": "Nuevos equipos en el Top 8",
+  "en": "New Top 8 teams",
+  "ja": "トップ8の新着チーム",
+  "pt": "Novas equipes no Top 8",
+  "it": "Nuove squadre nella Top 8",
+  "fr": "Nouvelles équipes du Top 8",
+  "de": "Neue Teams in den Top 8",
+  "ko": "새로운 상위 8팀",
+  "zh": "新增前八名隊伍"
+}
+ const etiqueta=(t,k,n)=>{if(k==='top8')return (top8[idioma()]||top8.en)+' · '+n;
+  if(k==='oficial')return oficial[idioma()]||oficial.en;
   const [uno,varios=uno]=t[claves.indexOf(k)+2].split('/');const x=n===1?uno:varios;return k==='uso'?x:x.includes('{n}')?x.replace('{n}',n):n+' '+x}
  const poner=()=>{
   const accesos=inicio.querySelector(':scope > .accesosInicio')

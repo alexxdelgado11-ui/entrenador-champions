@@ -23,6 +23,11 @@ export function bloqueDatos(html){
 
 // Leer los mismos archivos y en el mismo orden que la web. El reloj se fija para
 // que un plazo vencido entre dos lecturas no se cuente como un cambio editorial.
+function top8(e){
+  if(e.origen!=='torneo')return false;
+  const n=Number(e.puesto);
+  return n?Number.isInteger(n)&&n>0&&n<=8:/^Top [1-8]$/i.test(e.resultado||'')
+ }
 function catalogo(rev,ahora){
  const html=bloqueDatos(leer(rev,'index.html'))
  const ctx={Date:class extends Date{static now(){return ahora}}}
@@ -50,6 +55,7 @@ export function comparar(antes,despues){
   }
   for(const [clave,valor] of lista){
    const previo=antes[tipo].get(clave)
+   if(tipo==='equipos'&&top8(valor)&&(!previo||!top8(previo)))cambios.top8=(cambios.top8||0)+1
    let campo=tipo
    if(previo!==undefined){
     if(tipo==='equipos'&&previo.equipo!==valor.equipo)campo='hojas'

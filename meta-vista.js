@@ -17,7 +17,7 @@ const MetaVista=(()=>{
   const formato=new Intl.NumberFormat(LG,{style:'percent',maximumFractionDigits:1});
   const pct=(n,d)=>n&&n/d<.0005?'&lt;'+formato.format(.001):formato.format(n/d);
   const fecha=new Intl.DateTimeFormat(LG,{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
-  const fechas=(a,b)=>fecha.formatRange(new Date(a),new Date(b));
+  const fechas=(a,b)=>[a,b].every(d=>Number.isFinite(Date.parse(d)))?fecha.formatRange(new Date(a),new Date(b)):t.pendiente;
   const rango=l=>l.length?fechas(l.at(-1).fecha,l[0].fecha):'';
   const foto=(s,n=44)=>ficha(P[s],n,!!P[s].of);
   const encabezado=(k,txt)=>`<div class="mt-heading"><h2>${t[k]}</h2>${txt?'<small>'+txt+'</small>':''}</div>`;
@@ -84,12 +84,66 @@ const MetaVista=(()=>{
    if(!m.total)return '';
    return `<div class="mt-stat"><h4>${t[clave]}</h4><small>${t.dato} · ${num(m.total)}${m.total<MetaDatos.minimo?' · '+t.minimo:''}</small>${m.datos.slice(0,4).map(x=>fila(x,m.total,esc(nombre(x.k)),icono(x.k),accion)).join('')}</div>`
   };
+  const textosExito={
+  "es": "Equipos con éxito|Más recientes|Mejor puesto|Compañero|Todos|Copiar equipo|Fecha de publicación|Puesto|Regulación|Solo ganadores|Cualquier fecha|Últimos 7 días|Últimos 30 días",
+  "en": "Successful teams|Newest first|Best finish|Teammate|All|Copy team|Publication date|Place|Regulation|Winners only|Any date|Last 7 days|Last 30 days",
+  "ja": "上位入賞チーム|新着順|順位順|仲間|すべて|チームをコピー|公開日|順位|レギュレーション|優勝のみ|全期間|過去7日間|過去30日間",
+  "pt": "Equipes de destaque|Mais recentes|Melhor colocação|Parceiro|Todos|Copiar equipe|Data de publicação|Posição|Regulamento|Só campeões|Qualquer data|Últimos 7 dias|Últimos 30 dias",
+  "it": "Squadre di successo|Più recenti|Miglior piazzamento|Compagno|Tutti|Copia squadra|Data di pubblicazione|Posizione|Regolamento|Solo vincitori|Tutte le date|Ultimi 7 giorni|Ultimi 30 giorni",
+  "fr": "Équipes performantes|Plus récentes|Meilleur classement|Partenaire|Tous|Copier l’équipe|Date de publication|Place|Règlement|Vainqueurs uniquement|Toutes les dates|7 derniers jours|30 derniers jours",
+  "de": "Erfolgreiche Teams|Neueste zuerst|Beste Platzierung|Teammitglied|Alle|Team kopieren|Veröffentlicht am|Platz|Regelwerk|Nur Sieger|Alle Daten|Letzte 7 Tage|Letzte 30 Tage",
+  "ko": "상위 입상 팀|최신순|순위순|팀원|전체|팀 복사|게시일|순위|레귤레이션|우승 팀만|전체 기간|최근 7일|최근 30일",
+  "zh": "優勝隊伍|最新發布|最佳名次|隊友|全部|複製隊伍|發布日期|名次|規則|僅限冠軍|所有日期|最近7天|最近30天"
+};
+  const [exito,recientes,mejor,socio,todos,copia,publicado,puesto,reg,oro,cualquiera,semana,mes]=(textosExito[LG.split('-')[0]]||textosExito.en).split('|');
+  function top8(e){
+  if(e.origen!=='torneo')return false;
+  const n=Number(e.puesto);
+  return n?Number.isInteger(n)&&n>0&&n<=8:/^Top [1-8]$/i.test(e.resultado||'')
+ }
+  function exitos(s){
+   const filas=R.filas.filter(f=>f.mons.length===6&&f.mons.includes(s)&&top8(f.e));
+   if(!filas.length)return abrirModal(teams,nom(s)+' · Top 8',vacio);
+   const socios=[...new Set(filas.flatMap(f=>f.mons))].filter(k=>k!==s).sort((a,b)=>nom(a).localeCompare(nom(b),LG));
+   const selector=(id,label,opciones)=>`<select id="mt-${id}" aria-label="${label}" style="width:100%;min-width:0;min-height:44px">${opciones.map(([v,n])=>`<option value="${esc(String(v))}">${esc(n)}</option>`).join('')}</select>`;
+   abrirModal(teams,nom(s)+' · Top 8',`<div data-nt style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:6px">
+    ${selector('order',recientes+' / '+mejor,[[0,recientes],[1,mejor]])}
+    ${selector('period',publicado,[[0,cualquiera],[7,semana],[30,mes]])}
+    ${selector('place',puesto,[[8,'Top 8'],[4,'Top 4'],[1,oro]])}
+    ${selector('partner',socio,[['',socio+' · '+todos],...socios.map(k=>[k,nom(k)])])}
+    </div><small role="status" id="mt-count"></small><div data-nt id="mt-results"></div>`);
+   const rank=f=>+f.e.puesto||Number(f.e.resultado.split(' ')[1]);
+   const nueva=(a,b)=>b.fecha.localeCompare(a.fecha);
+   const mejorPrimero=(a,b)=>rank(a)-rank(b)||Number(!a.e.puesto)-Number(!b.e.puesto)||nueva(a,b);
+   const resultado=({e,fecha:dia,miembros})=>{
+    const evento=(e.evento||'').replace(/https?:\/\/\S+/gi,'').trim().replace(/ \(\d+ jugadores, [^)]+\)$/,'');
+    const lugar=+e.puesto?'#'+e.puesto:e.resultado+' · '+puesto+' '+t.pendiente;
+    return boton('equipo',e.id,'mt-team',`<span class="mt-dato"><strong>${esc(evento||t.pendiente)}</strong><b>${esc(lugar)}</b></span>
+     <small>${publicado} · ${Number.isFinite(Date.parse(dia))?fechas(dia,dia):t.pendiente} · ${reg} ${esc(e.regulacion||t.pendiente)}</small>
+     <span class="mt-roster">${miembros.map(m=>`<span style="min-width:0;overflow-wrap:anywhere">${foto(m.s,38)}<span>${esc(nom(m.s))}</span></span>`).join('')}</span>
+     <b>${copia} ›</b>`)
+   };
+   function actualizar(){
+    const dias=+q('#mt-period').value,limite=+q('#mt-place').value,otro=q('#mt-partner').value;
+    const hoy=Date.parse(new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Madrid'}));
+    const lista=filas.filter(f=>rank(f)<=limite&&(!otro||f.mons.includes(otro))&&
+     (!dias||Date.parse(f.fecha)>hoy-dias*86400000&&Date.parse(f.fecha)<=hoy));
+    lista.sort(+q('#mt-order').value?mejorPrimero:nueva);
+    q('#mt-count').textContent=total(lista.length);
+    const panel=q('#mt-results');
+    panel.innerHTML=lista.length?'':vacio;
+    delete estado.limites.exito;
+    pagina(panel,'exito',lista,resultado,6)
+   }
+   for(const select of teams.querySelectorAll('select'))select.onchange=actualizar;
+   actualizar()
+  }
   function perfil(s){
    const f=MetaDatos.ficha(R.filas,s);
    const puntos=k=>k.split('/').map((v,i)=>+v?KE[i]+' '+v:'').filter(Boolean).join(' · ');
    return `<div class="mt-profile"><div class="mt-id">${foto(s,62)}<div><small>${t.ficha}</small><h3>${esc(nom(s))}</h3>
     <small>${total(f.datos.length)} · ${rango(f.datos)}</small></div></div>
-    <div class="mt-actions">${boton('ver',s,'go',t.ver)}${boton('dano',s,'',t.dano)}${boton('crear',s,'',t.crear)}${boton('dex',s,'','Pokédex')}</div>
+    <div class="mt-actions">${boton('exito',s,'go',exito+' · Top 8')}${boton('ver',s,'',t.ver)}${boton('dano',s,'',t.dano)}${boton('crear',s,'',t.crear)}${boton('dex',s,'','Pokédex')}</div>
     <small>${t.minimo}</small>
     ${serie('objetos',f.item,obj,imO,'item')}
     ${serie('habilidad',f.habilidad,hab)}
@@ -200,6 +254,7 @@ const MetaVista=(()=>{
    const {mt,key}=b.dataset;
    if(mt==='perfil')return elige(key,true);
    if(mt==='tendencia')return abrirModal(detail,nom(key),perfil(key));
+   if(mt==='exito')return exitos(key);
    if(mt==='equipo')return api.equipo(key);
    if(['dano','crear','dex'].includes(mt)){
     if(detail.open)detail.close();
