@@ -3503,7 +3503,7 @@ const editorCombates={
 };
 function rankingOficial(tab){
  const z=$('#'+tab);
- import('./competicion.mjs').then(mod=>{
+ import('./competicion.mjs?v=2').then(mod=>{
   if(U.tab!==tab)return;
   mod.montar(z,{LG,P,TY,nom,ficha,esc,conEquipos,
    dex:s=>{U.px=s;U.pq='';U.fx=null;ir('pokedex')},

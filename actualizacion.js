@@ -105,7 +105,7 @@
    }
    return r
   }
-  const competicion=import('./competicion.mjs').then(m=>m.novedad(hoy))
+  const competicion=import('./competicion.mjs?v=2').then(m=>m.novedad(hoy))
   const totales=[{},{},{},{}]
   function pinta(){
    const cambios={}
