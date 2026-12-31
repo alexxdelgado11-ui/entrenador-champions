@@ -3,7 +3,7 @@
  const tarjeta=document.createElement('section')
  tarjeta.id='diaria'
  tarjeta.setAttribute('data-nt','')
- const temas={"equipos":"copiar","ids":"copiar","hojas":"copiar","videos":"videos","canales":"videos","torneos":"calendario","agenda":"calendario","resultados":"paises","jugados":"jugados","noticias":"noticias","ediciones":"noticias","sets":"pokedex","uso":"usados"}
+ const temas={"equipos":"copiar","ids":"copiar","hojas":"copiar","videos":"videos","canales":"videos","torneos":"calendario","agenda":"calendario","resultados":"paises","jugados":"jugados","noticias":"noticias","ediciones":"noticias","sets":"pokedex","uso":"usados","oficial":"meta"}
  const textos={
   es:["Actualización diaria","Hora de Madrid","equipo/equipos","ID nuevo/ID nuevos","ficha actualizada/fichas actualizadas","vídeo/vídeos","canal/canales","torneo/torneos","cambio de agenda/cambios de agenda","resultado/resultados","torneo jugado/torneos jugados","noticia/noticias","noticia actualizada/noticias actualizadas","set actualizado/sets actualizados","Uso de Pokémon actualizado"],
   en:["Daily update","Madrid time","team/teams","new ID/new IDs","updated team sheet/updated team sheets","video/videos","channel/channels","tournament/tournaments","schedule change/schedule changes","result/results","completed tournament/completed tournaments","news item/news items","updated news item/updated news items","updated set/updated sets","Pokémon usage updated"],
@@ -18,7 +18,9 @@
  const claves=Object.keys(temas)
  const locale=()=>document.documentElement.lang||'es'
  const idioma=()=>locale().split('-')[0]
- const etiqueta=(t,k,n)=>{const [uno,varios=uno]=t[claves.indexOf(k)+2].split('/');const x=n===1?uno:varios;return k==='uso'?x:x.includes('{n}')?x.replace('{n}',n):n+' '+x}
+ const oficial={es:'Nuevo ranking de competición oficial',en:'New official competition rankings',ja:'公式大会の使用率ランキングを追加',pt:'Novo ranking de competição oficial',it:'Nuova classifica della competizione ufficiale',fr:'Nouveau classement de compétition officielle',de:'Neue Rangliste zum offiziellen Turnier',ko:'공식 대회 사용 순위 추가',zh:'新增官方大賽使用排名'}
+ const etiqueta=(t,k,n)=>{if(k==='oficial')return oficial[idioma()]||oficial.en;
+  const [uno,varios=uno]=t[claves.indexOf(k)+2].split('/');const x=n===1?uno:varios;return k==='uso'?x:x.includes('{n}')?x.replace('{n}',n):n+' '+x}
  const poner=()=>{
   const accesos=inicio.querySelector(':scope > .accesosInicio')
   if(!accesos)return
@@ -60,6 +62,7 @@
     if(!Object.hasOwn(temas,k)||!(total>0))continue
     const a=nodo('a',etiqueta(t,k,total))
     a.href='#'+temas[k]
+    if(k==='oficial')a.dataset.competicion=''
     fila.append(a)
    }
    if(fila.childElementCount>1)filas.push(fila)
@@ -102,20 +105,21 @@
    }
    return r
   }
-  const totales=[{},{},{}]
+  const competicion=import('./competicion.mjs').then(m=>m.novedad(hoy))
+  const totales=[{},{},{},{}]
   function pinta(){
    const cambios={}
    for(const k of claves){
     // El historial y el parte editorial describen las mismas altas. El catálogo
     // automático ya excluye las publicadas por los editores.
-    const n=Math.max(totales[0][k]||0,totales[1][k]||0)+(totales[2][k]||0)
+    const n=Math.max(totales[0][k]||0,totales[1][k]||0)+(totales[2][k]||0)+(totales[3][k]||0)
     if(n)cambios[k]=k==='uso'?1:n
    }
    if(Object.keys(cambios).length)mostrar({fecha:hoy,publicaciones:[{cambios}]})
   }
-  await Promise.allSettled([leer('datos/actualizacion.json'),leer(remoto),fuentes].map(async(p,i)=>{
+  await Promise.allSettled([leer('datos/actualizacion.json'),leer(remoto),fuentes,competicion].map(async(p,i)=>{
    const d=await p
-   totales[i]=i===2?(d.fecha===hoy?d.cambios||{}:{}):suma(d)
+   totales[i]=i>=2?(d.fecha===hoy?d.cambios||{}:{}):suma(d)
    pinta()
   }))
  }

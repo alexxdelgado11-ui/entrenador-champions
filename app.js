@@ -3501,7 +3501,24 @@ const editorCombates={
  },
  editando:()=>!!U.vuelta
 };
+function rankingOficial(tab){
+ const z=$('#'+tab);
+ import('./competicion.mjs').then(mod=>{
+  if(U.tab!==tab)return;
+  mod.montar(z,{LG,P,TY,nom,ficha,esc,conEquipos,
+   dex:s=>{U.px=s;U.pq='';U.fx=null;ir('pokedex')},
+   comunidad:reg=>{
+    if(reg===M.reg)return MetaVista.resumen({M,sinIdRepetido,mega}).uso;
+    // En el archivo solo cuentan plantillas completas de esa regulación.
+    const archivo=EQ.filter(e=>e.regulacion===reg&&e.m.length===6&&
+     e.m.every(x=>P[x.s])&&new Set(e.m.map(x=>x.s)).size===6);
+    return MetaDatos.lista(sinIdRepetido(archivo),e=>e.m.map(x=>x.s))
+   }
+  })
+ }).catch(e=>console.warn(e))
+}
 function meta(){
+ rankingOficial('meta');
  MetaVista.abrir($('#meta'),{tr,M,LG,P,NT,TY,KE,esc,nk,nom,mov,obj,hab,imO,ficha,mega,sinIdRepetido,
   equipo:id=>{verEq(id);$('#sug-no')?.click()},
   dex:s=>{U.px=s;U.pq='';ir('pokedex')},
@@ -3511,7 +3528,7 @@ function meta(){
    seis(bo,()=>{const l=bo.filter(Boolean);if(l.length)nuevoEq(nombreLibre(),montaSets(l))})
   }});panelFuentes($('#meta'),true)
 }
-const V={meta,combates:()=>CERRADOS?combatesCerrados():abreCombates(),ranked:()=>verRanked(document.getElementById('ranked'),esc,n=>{const m=P[busca(n==='Sinistcha-Masterpiece'?'Sinistcha':n)];return m?ficha(m,36,!!m.of):''},fichaRanked),practica:()=>entrenar({M,D,esc,forma,ficha,stat,velo,lado,golpe,elegido4,mov,ha,nk,mejores}),ruta:()=>rutaVGC(M.reg,ls),ia:ia7,aprende:aprende7,comparar,directos,panel:panel8,inicio,combate,equipo,copiar,torneos,dano,tablas,mas},ZO={meta:'#meta',combates:'#arena',ranked:'#ranked',practica:'#practica',ruta:'#ruta',ia:'#consulta7',aprende:'#aprende7',comparar:'#comparar5',directos:'#directos',panel:'#panelauto',inicio:'#in',combate:'#cb',equipo:'#eq',copiar:'#co',torneos:'#to',dano:'#da',tablas:'#ta',mas:'#ma'};
+const V={meta,combates:()=>CERRADOS?combatesCerrados():abreCombates(),ranked:()=>{rankingOficial('ranked');return verRanked(document.getElementById('ranked'),esc,n=>{const m=P[busca(n==='Sinistcha-Masterpiece'?'Sinistcha':n)];return m?ficha(m,36,!!m.of):''},fichaRanked)},practica:()=>entrenar({M,D,esc,forma,ficha,stat,velo,lado,golpe,elegido4,mov,ha,nk,mejores}),ruta:()=>rutaVGC(M.reg,ls),ia:ia7,aprende:aprende7,comparar,directos,panel:panel8,inicio,combate,equipo,copiar,torneos,dano,tablas,mas},ZO={meta:'#meta',combates:'#arena',ranked:'#ranked',practica:'#practica',ruta:'#ruta',ia:'#consulta7',aprende:'#aprende7',comparar:'#comparar5',directos:'#directos',panel:'#panelauto',inicio:'#in',combate:'#cb',equipo:'#eq',copiar:'#co',torneos:'#to',dano:'#da',tablas:'#ta',mas:'#ma'};
 const ALI={panel:['combate','modo','obs'],obs:['combate','modo','obs'],partidas:['combate','modo','partidas'],estadisticas:['combate','modo','estadisticas'],coach:['combate','modo','coach'],evolucion:['combate','modo','evolucion'],almacen:['combate','modo','almacen'],plantillas:['copiar'],cruces:['equipo','eq','cruces'],chat:['equipo','eq','chat'],ayuda:['equipo','eq','chat'],analisis:['equipo','eq','analisis'],plan:['equipo','eq','plan'],rival:['equipo','eq','rival'],cartas:['equipo','eq','cartas'],copypaste:['equipo','eq','copia'],calendario:['torneos','to','proximos'],jugados:['torneos','to','jugados'],noticias:['torneos','to','noticias'],videos:['torneos','to','videos'],paises:['torneos','to','paises'],usados:['torneos','to','top'],pokedex:['tablas','sel2',2],tipos:['tablas','sel2',0],velocidades:['tablas','sel2',1],probabilidades:['tablas','sel2',3]};
 const TIT={meta:'Meta',combates:'Combates',ranked:'Ranked',practica:'Practicar contra la máquina',ruta:'Ruta a ranked',ia:'Pregunta a una IA',aprende:'Aprende jugando',comparar:'Comparar Pokémon',directos:'Panel manual',obs:'Panel de combate OBS',panel:'Ver daño en directo',inicio:'',equipo:'Mi equipo',copiar:'Comunidad',dano:'Calculadora de daño',torneos:'Lo nuevo',tablas:'Tablas',combate:'Analizar combate',mas:'Más',
  // Apartados dentro de otra sección: la pestaña del navegador dice el nombre del apartado.
