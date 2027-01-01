@@ -107,8 +107,9 @@ test('Comunidad conserva los eventos especiales fuera del ranking semanal',()=>{
 })
 test('El dibujo de Vivillon no deja la ficha con cinco miembros ni cambia la fuente',()=>{
  const fuente={id:'a',equipo:'Vivillon-Fancy @ Focus Sash\n- Protect\n\nVivillon-Fancy'}
- const junta=runInNewContext(readFileSync(new URL('../equipos-partes.js',import.meta.url),'utf8')+';EquiposPartes.junta')
+ const {junta,texto}=runInNewContext(readFileSync(new URL('../equipos-partes.js',import.meta.url),'utf8')+';EquiposPartes')
  const [e]=junta([fuente],{listas:[],fichas:[]})
- assert.equal(e.equipo,'Vivillon @ Focus Sash\n- Protect\n\nVivillon')
+ assert.equal(e,fuente)
+ assert.equal(texto(e.equipo),'Vivillon @ Focus Sash\n- Protect\n\nVivillon')
  assert.match(fuente.equipo,/Fancy/)
 })
