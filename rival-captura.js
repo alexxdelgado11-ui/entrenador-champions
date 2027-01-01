@@ -261,7 +261,7 @@ const RivalCaptura=(()=>{
  function reconoce(c,a,bancos){
   const ancho=Math.ceil(108*a.W/a.H),b=lienzo(ancho+108,154),g=b.getContext('2d',{willReadFrequently:true});
   g.translate(b.width/2,77);g.scale(108/a.H,108/a.H);g.rotate(-a.ang);g.drawImage(c,-a.x,-a.y);
-  const candidatos=[],vistos=new Map();
+  const candidatos=[],vistos=new Map(),interiores=new Map();
   const base=fondo(trozo(b,b.width/2-54,23,108,108));
   const modelos=bancos(base,a);
   if(a.grande||a.placa){
@@ -309,10 +309,22 @@ const RivalCaptura=(()=>{
    const v=vector(d,f,1);
    for(const {m} of cerca){
     const s=similitud(v,m.fino);
-    if(s>(vistos.get(m.nombre)||0))vistos.set(m.nombre,s)
+    if(s>(vistos.get(m.nombre)||0)){
+     vistos.set(m.nombre,s);
+     interiores.set(m.nombre,calidad(d,m,1,Infinity))
+    }
    }
   }
-  const [[s,max=0]=[],[,seg=0]=[]]=[...vistos].sort((a,b)=>b[1]-a[1]);
+  const orden=[...vistos].sort((a,b)=>b[1]-a[1]);
+  const [[s,max=0]=[],[,seg=0]=[]]=orden;
+  // Dos formas de la misma especie pueden tener la misma silueta.
+  // Exige que el color interior confirme la primera y que ninguna
+  // especie distinta compita con ella. Conserva el filtro habitual en el resto.
+  if(a.fila!=null&&max>.85&&max-seg<=.045){
+   const color=interiores.get(s);
+   if(color>.78&&orden.slice(1).every(([n,v])=>max-v>.045||
+      n.split('-')[0]===s.split('-')[0]&&color-interiores.get(n)>.025))return {s,max,a}
+  }
   return max>(a.grande ? .81 : .78)&&max-seg>.045?{s,max,a}:null
  }
  async function lee(file,datos,avisa=()=>{}){
