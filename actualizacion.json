@@ -1,64 +1,11 @@
 {
-  "fecha": "2027-01-01",
+  "fecha": "2027-01-02",
   "publicaciones": [
     {
-      "hora": "19:06",
+      "hora": "00:11",
       "autor": "",
       "cambios": {
-        "equipos": 17,
-        "top8": 11,
-        "hojas": 1,
-        "ids": 4,
-        "videos": 17,
-        "canales": 6,
-        "agenda": 30,
-        "torneos": 1,
-        "resultados": 2,
-        "noticias": 2
-      }
-    },
-    {
-      "hora": "16:18",
-      "autor": "",
-      "cambios": {
-        "hojas": 2
-      }
-    },
-    {
-      "hora": "16:10",
-      "autor": "",
-      "cambios": {
-        "equipos": 17,
-        "ids": 9
-      }
-    },
-    {
-      "hora": "10:21",
-      "autor": "",
-      "cambios": {
-        "hojas": 3,
-        "top8": 14,
-        "equipos": 16,
-        "ids": 1,
-        "videos": 2,
-        "canales": 1,
-        "torneos": 2,
-        "noticias": 2,
-        "uso": 1
-      }
-    },
-    {
-      "hora": "06:34",
-      "autor": "",
-      "cambios": {
-        "jugados": 1
-      }
-    },
-    {
-      "hora": "00:13",
-      "autor": "",
-      "cambios": {
-        "jugados": 1
+        "jugados": 2
       }
     }
   ]
