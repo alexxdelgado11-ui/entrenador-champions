@@ -3145,7 +3145,400 @@ const kDano=()=>({$,$$,U,D,P,M,NT,KE,TY,LADO,ls,clave:clave4,cur,teams,favCom5,n
 // Cómo quieres calcular: se recuerda en este navegador
 const modoDano=()=>U.modoD??=DanoModos.vale(ls.g('modoDano','uno'));
 const cabDano=()=>`<div class="row cab2"><h2 class="x">Calculadora de daño</h2><button id="d-re">Reiniciar</button><button id="d-ia7">Preguntar a la IA</button></div>${DanoModos.selector(modoDano())}`;
+const textosArchivo={
+ "es": [
+  "Guardar cálculo",
+  "Nombre",
+  "Guardar",
+  "Abrir",
+  "Borrar",
+  "Solo en este navegador",
+  "No se pudo completar la operación",
+  "Catálogos y reglamentos",
+  "Movimientos",
+  "Habilidades",
+  "Objetos",
+  "Estados",
+  "Temporadas",
+  "Buscar",
+  "Potencia",
+  "Precisión",
+  "Uso por Pokémon en torneos",
+  "Sin datos",
+  "Pokémon permitidos",
+  "Ver más",
+  "Físico",
+  "Especial",
+  "Estado",
+  "Quemadura: pierde vida cada turno y suele hacer menos daño físico.",
+  "Parálisis: reduce la velocidad a la mitad y a veces impide actuar.",
+  "Sueño: impide usar la mayoría de los movimientos durante unos turnos.",
+  "Congelación: no puede actuar hasta que se descongele.",
+  "Envenenamiento: pierde vida cada turno y, si es grave, cada vez pierde más.",
+  "Confusión: durante unos turnos puede golpearse en vez de atacar."
+ ],
+ "en": [
+  "Save calculation",
+  "Name",
+  "Save",
+  "Open",
+  "Delete",
+  "Only in this browser",
+  "Could not complete the action",
+  "Catalogues and rules",
+  "Moves",
+  "Abilities",
+  "Items",
+  "Conditions",
+  "Seasons",
+  "Search",
+  "Power",
+  "Accuracy",
+  "Tournament usage by Pokémon",
+  "No data",
+  "Eligible Pokémon",
+  "Show more",
+  "Physical",
+  "Special",
+  "Status",
+  "Burn: loses HP each turn and usually deals less physical damage.",
+  "Paralysis: halves Speed and can prevent action.",
+  "Sleep: blocks most moves for a few turns.",
+  "Freeze: prevents action until the Pokémon thaws.",
+  "Poison: loses HP each turn, with increasing damage if badly poisoned.",
+  "Confusion: may hit itself instead of attacking for a few turns."
+ ],
+ "fr": [
+  "Enregistrer le calcul",
+  "Nom",
+  "Enregistrer",
+  "Ouvrir",
+  "Supprimer",
+  "Dans ce navigateur uniquement",
+  "Échec de l’opération",
+  "Catalogues et règles",
+  "Capacités",
+  "Talents",
+  "Objets",
+  "Altérations",
+  "Saisons",
+  "Rechercher",
+  "Puissance",
+  "Précision",
+  "Utilisation par Pokémon en tournoi",
+  "Aucune donnée",
+  "Pokémon autorisés",
+  "Voir plus",
+  "Physique",
+  "Spéciale",
+  "Statut",
+  "Brûlure : perd des PV chaque tour et inflige généralement moins de dégâts physiques.",
+  "Paralysie : divise la Vitesse par deux et peut empêcher d’agir.",
+  "Sommeil : bloque la plupart des capacités pendant quelques tours.",
+  "Gel : empêche d’agir jusqu’au dégel.",
+  "Poison : perd des PV chaque tour, de plus en plus en cas de poison grave.",
+  "Confusion : risque de se frapper au lieu d’attaquer pendant quelques tours."
+ ],
+ "de": [
+  "Berechnung speichern",
+  "Name",
+  "Speichern",
+  "Öffnen",
+  "Löschen",
+  "Nur in diesem Browser",
+  "Vorgang fehlgeschlagen",
+  "Verzeichnisse und Regeln",
+  "Attacken",
+  "Fähigkeiten",
+  "Items",
+  "Statusprobleme",
+  "Saisons",
+  "Suchen",
+  "Stärke",
+  "Genauigkeit",
+  "Turniereinsatz je Pokémon",
+  "Keine Daten",
+  "Zugelassene Pokémon",
+  "Mehr anzeigen",
+  "Physisch",
+  "Speziell",
+  "Status",
+  "Verbrennung kostet jede Runde KP und schwächt meist physische Angriffe.",
+  "Paralyse halbiert die Initiative und kann Aktionen verhindern.",
+  "Schlaf blockiert die meisten Attacken für einige Runden.",
+  "Vereisung verhindert Aktionen bis zum Auftauen.",
+  "Vergiftung kostet jede Runde KP, bei schwerer Vergiftung immer mehr.",
+  "Bei Verwirrung kann sich das Pokémon einige Runden lang selbst treffen."
+ ],
+ "it": [
+  "Salva calcolo",
+  "Nome",
+  "Salva",
+  "Apri",
+  "Elimina",
+  "Solo in questo browser",
+  "Operazione non riuscita",
+  "Cataloghi e regole",
+  "Mosse",
+  "Abilità",
+  "Strumenti",
+  "Stati",
+  "Stagioni",
+  "Cerca",
+  "Potenza",
+  "Precisione",
+  "Uso per Pokémon nei tornei",
+  "Nessun dato",
+  "Pokémon ammessi",
+  "Mostra altro",
+  "Fisica",
+  "Speciale",
+  "Stato",
+  "Scottatura: perde PS ogni turno e di solito infligge meno danni fisici.",
+  "Paralisi: dimezza la Velocità e può impedire di agire.",
+  "Sonno: blocca quasi tutte le mosse per qualche turno.",
+  "Congelamento: impedisce di agire fino allo scongelamento.",
+  "Avvelenamento: perde PS ogni turno, sempre di più se è grave.",
+  "Confusione: per alcuni turni può colpirsi invece di attaccare."
+ ],
+ "pt-BR": [
+  "Salvar cálculo",
+  "Nome",
+  "Salvar",
+  "Abrir",
+  "Excluir",
+  "Só neste navegador",
+  "Não foi possível concluir",
+  "Catálogos e regras",
+  "Movimentos",
+  "Habilidades",
+  "Itens",
+  "Condições",
+  "Temporadas",
+  "Buscar",
+  "Poder",
+  "Precisão",
+  "Uso por Pokémon em torneios",
+  "Sem dados",
+  "Pokémon permitidos",
+  "Ver mais",
+  "Físico",
+  "Especial",
+  "Status",
+  "Queimadura: perde PS a cada turno e costuma causar menos dano físico.",
+  "Paralisia: reduz a Velocidade pela metade e pode impedir a ação.",
+  "Sono: bloqueia a maioria dos movimentos por alguns turnos.",
+  "Congelamento: impede a ação até descongelar.",
+  "Envenenamento: perde PS a cada turno e, se for grave, perde cada vez mais.",
+  "Confusão: por alguns turnos pode atingir a si mesmo em vez de atacar."
+ ],
+ "ja": [
+  "計算を保存",
+  "名前",
+  "保存",
+  "開く",
+  "削除",
+  "このブラウザのみ",
+  "操作に失敗しました",
+  "図鑑とルール",
+  "わざ",
+  "特性",
+  "持ち物",
+  "状態異常",
+  "シーズン",
+  "検索",
+  "威力",
+  "命中率",
+  "大会でのポケモン別採用率",
+  "データなし",
+  "参加できるポケモン",
+  "もっと見る",
+  "物理",
+  "特殊",
+  "変化",
+  "やけど：毎ターンHPが減り、通常は物理攻撃のダメージも減る。",
+  "まひ：素早さが半分になり、動けないことがある。",
+  "ねむり：数ターンの間、ほとんどの技が使えない。",
+  "こおり：氷がとけるまで動けない。",
+  "どく：毎ターンHPが減り、もうどくならダメージが増えていく。",
+  "こんらん：数ターンの間、自分を攻撃することがある。"
+ ],
+ "ko": [
+  "계산 저장",
+  "이름",
+  "저장",
+  "열기",
+  "삭제",
+  "이 브라우저에만 저장",
+  "작업 실패",
+  "목록과 규칙",
+  "기술",
+  "특성",
+  "도구",
+  "상태 이상",
+  "시즌",
+  "검색",
+  "위력",
+  "명중률",
+  "대회 포켓몬별 채용률",
+  "데이터 없음",
+  "참가 가능한 포켓몬",
+  "더 보기",
+  "물리",
+  "특수",
+  "변화",
+  "화상은 매 턴 HP를 줄이고 보통 물리 공격의 피해량을 낮춥니다.",
+  "마비는 스피드를 절반으로 낮추고 가끔 행동을 막습니다.",
+  "잠들면 몇 턴 동안 대부분의 기술을 쓸 수 없습니다.",
+  "얼면 녹을 때까지 행동할 수 없습니다.",
+  "독은 매 턴 HP를 줄이며 맹독은 피해가 점점 커집니다.",
+  "혼란에 빠지면 몇 턴 동안 자신을 공격할 수 있습니다."
+ ],
+ "zh-TW": [
+  "儲存計算",
+  "名稱",
+  "儲存",
+  "開啟",
+  "刪除",
+  "僅限此瀏覽器",
+  "操作失敗",
+  "圖鑑與規則",
+  "招式",
+  "特性",
+  "道具",
+  "異常狀態",
+  "賽季",
+  "搜尋",
+  "威力",
+  "命中率",
+  "各寶可夢的賽事採用率",
+  "無資料",
+  "可參賽的寶可夢",
+  "顯示更多",
+  "物理",
+  "特殊",
+  "變化",
+  "灼傷會每回合減少HP，通常也會降低物理攻擊造成的傷害。",
+  "麻痺會讓速度減半，有時無法行動。",
+  "睡眠時有幾回合無法使用大部分招式。",
+  "冰凍時無法行動，直到解凍。",
+  "中毒會每回合減少HP，劇毒的傷害還會逐漸增加。",
+  "混亂時有幾回合可能會攻擊自己。"
+ ]
+}
+function bloqueArchivo(c,titulo){
+ const z=document.createElement('details')
+ z.className='box archivo01'
+ z.dataset.nt=''
+ z.style.cssText='min-width:0;max-width:100%;overflow-wrap:anywhere;grid-column:1/-1'
+ z.innerHTML='<summary style="cursor:pointer;font-weight:700;padding:6px 0">'+titulo+'</summary>'
+ c.prepend(z)
+ return z
+}
+function guardaArchivo(c,vel,leerEquipo=cur){
+ const t=textosArchivo[LG]||textosArchivo.en
+ const campos=vel?'reg8 propios8 mod8 solo8 torneos8 tr edita8':'a b d f2 mv mb muchos modoD det avanzada'
+ const key='ec.calculos.1.'+(vel?'vel':'dano')
+ const z=bloqueArchivo(c,t[0]);if(vel&&leerEquipo!==cur)z.dataset.restored=""
+ z.insertAdjacentHTML('beforeend',`<small>${t[5]}</small><form class="row"><input style="min-width:0;flex:1" maxlength="64" required aria-label="${t[1]}" placeholder="${t[1]}"><button type="submit">${t[2]}</button></form><div></div><small role="status"></small>`)
+ const form=z.querySelector('form'),input=form.querySelector('input'),lista=form.nextSibling
+ const leer=()=>JSON.parse(localStorage.getItem(key)||'[]')
+ const error=()=>lista.nextSibling.textContent=t[6]
+ const filtros=['busca8','rep8','ef8','min8','max8']
+ function pinta(){
+  try{
+   const rows=leer()
+   lista.innerHTML=rows.map(({nombre})=>`<div class="row" style="margin-top:8px"><strong style="flex:1;min-width:5em">${esc(nombre)}</strong><button>${t[3]}</button><button>${t[4]}</button></div>`).join('')
+   Array.from(lista.children).forEach((row,i)=>{
+    const {id,nombre,datos,valores,equipo,detalle,extras}=rows[i]
+    row.lastChild.onclick=()=>{
+     if(!confirm(t[4]+' · '+nombre+'?'))return
+     try{localStorage.setItem(key,JSON.stringify(leer().filter(x=>x.id!==id)));pinta()}catch{error()}
+    }
+    row.children[1].onclick=()=>{
+     const keys=campos.split(' '),antes=keys.map(k=>U[k])
+     try{
+      if(!vel&&(!P[datos.a?.s]||!P[datos.d?.s]))throw Error()
+      keys.forEach(k=>U[k]=datos[k])
+      if(!vel){dano();return}
+      tablas(()=>equipo)
+      filtros.forEach((k,j)=>document.getElementById(k).value=valores[j])
+      $('#busca8').dispatchEvent(new Event('input'))
+      $('#rep8').closest('details').open=extras
+      if(detalle)[...document.querySelectorAll('[data-v8]')].find(b=>b.dataset.v8===detalle)?.click()
+     }catch{keys.forEach((k,j)=>U[k]=antes[j]);error()}
+    }
+   })
+  }catch{error()}
+ }
+ z.ontoggle=()=>{if(z.open)pinta()}
+ form.onsubmit=e=>{
+  e.preventDefault()
+  const nombre=input.value.trim()
+  if(!nombre)return input.focus()
+  try{
+   const datos=Object.fromEntries(campos.split(' ').map(k=>[k,U[k]]))
+   const valores=vel?filtros.map(k=>document.getElementById(k).value):[]
+   const team=vel&&leerEquipo()
+   const equipo=team?{reg:team.reg,mons:team.mons}:null
+   const detalle=vel&&c.querySelector('[data-v8][aria-expanded=true]')?.dataset.v8
+   const extras=vel&&$('#rep8').closest('details').open
+   localStorage.setItem(key,JSON.stringify([{id:crypto.randomUUID(),nombre,datos,valores,equipo,detalle,extras},...leer()]))
+   input.value='';lista.nextSibling.textContent='';pinta()
+  }catch{error()}
+ }
+}
+const temporadas01=[["Venusaur","Charizard","Blastoise","Beedrill","Pidgeot","Arbok","Pikachu","Raichu","Raichu-Alola","Clefable","Ninetales","Ninetales-Alola","Arcanine","Arcanine-Hisui","Politoed","Alakazam","Machamp","Victreebel","Slowbro","Slowbro-Galar","Slowking","Slowking-Galar","Gengar","Steelix","Rhyperior","Kangaskhan","Starmie","Mr. Rime","Scizor","Kleavor","Pinsir","Tauros","Tauros-Paldea-Combat","Tauros-Paldea-Blaze","Tauros-Paldea-Aqua","Gyarados","Ditto","Vaporeon","Jolteon","Flareon","Espeon","Umbreon","Leafeon","Glaceon","Sylveon","Aerodactyl","Snorlax","Dragonite","Meganium","Typhlosion","Typhlosion-Hisui","Feraligatr","Ariados","Ampharos","Azumarill","Farigiraf","Forretress","Gliscor","Heracross","Weavile","Sneasler","Mamoswine","Skarmory","Houndoom","Wyrdeer","Tyranitar","Pelipper","Gardevoir","Gallade","Sableye","Aggron","Medicham","Manectric","Roserade","Sharpedo","Camerupt","Torkoal","Altaria","Milotic","Castform","Banette","Chimecho","Absol","Glalie","Froslass","Torterra","Infernape","Empoleon","Luxray","Rampardos","Bastiodon","Lopunny","Spiritomb","Garchomp","Lucario","Hippowdon","Toxicroak","Abomasnow","Rotom","Rotom-Heat","Rotom-Wash","Rotom-Frost","Rotom-Fan","Rotom-Mow","Serperior","Emboar","Samurott","Samurott-Hisui","Watchog","Liepard","Simisage","Simisear","Simipour","Excadrill","Audino","Conkeldurr","Whimsicott","Basculegion","Basculegion-F","Krookodile","Cofagrigus","Runerigus","Garbodor","Zoroark","Zoroark-Hisui","Reuniclus","Vanilluxe","Emolga","Chandelure","Beartic","Stunfisk","Stunfisk-Galar","Golurk","Hydreigon","Volcarona","Chesnaught","Delphox","Greninja","Diggersby","Talonflame","Vivillon","Floette-Eternal","Florges","Pangoro","Furfrou","Meowstic","Aegislash","Aromatisse","Slurpuff","Clawitzer","Heliolisk","Tyrantrum","Aurorus","Hawlucha","Dedenne","Goodra","Goodra-Hisui","Klefki","Trevenant","Gourgeist","Gourgeist-Small","Gourgeist-Large","Gourgeist-Super","Avalugg","Avalugg-Hisui","Noivern","Decidueye","Decidueye-Hisui","Incineroar","Primarina","Toucannon","Crabominable","Lycanroc","Lycanroc-Midnight","Lycanroc-Dusk","Toxapex","Mudsdale","Araquanid","Salazzle","Tsareena","Oranguru","Passimian","Mimikyu","Drampa","Kommo-o","Corviknight","Flapple","Appletun","Sandaconda","Polteageist","Hatterene","Alcremie","Morpeko","Dragapult","Meowscarada","Skeledirge","Quaquaval","Espathra","Palafin","Scovillain","Bellibolt","Orthworm","Maushold","Garganacl","Glimmora","Tinkaton","Armarouge","Ceruledge","Kingambit","Sinistcha","Archaludon","Hydrapple"],["Vileplume","Qwilfish","Overqwil","Sceptile","Blaziken","Swampert","Mawile","Metagross","Staraptor","Musharna","Scolipede","Scrafty","Eelektross","Pyroar","Malamar","Barbaracle","Dragalge","Grimmsnarl","Falinks","Houndstone","Gholdengo","Annihilape"],["Wigglytuff","Persian","Persian-Alola","Perrserker","Farfetch’d","Sirfetch’d","Mr. Mime","Swalot","Salamence","Gogoat","Golisopod","Rillaboom","Cinderace","Inteleon","Thievul","Toxtricity","Toxtricity-Low-Key","Grapploct","Pincurchin","Indeedee","Indeedee-F","Arboliva","Baxcalibur","Pawmot","Squawkabilly","Squawkabilly-Blue","Squawkabilly-Yellow","Squawkabilly-White","Mabosstiff"],["Porygon-Z","Grumpig","Flygon","Zangoose","Seviper","Kecleon","Regirock","Regice","Registeel","Latias","Latios","Heatran","Regigigas","Cryogonal","Cobalion","Terrakion","Virizion","Greninja-Bond","Regieleki","Regidrago","Dondozo","Tatsugiri","Tatsugiri-Droopy","Tatsugiri-Stretchy","Flamigo","Grafaiai"]]
+let ppArchivo
+function catalogos01(c){
+ const t=textosArchivo[LG]||textosArchivo.en
+ const z=bloqueArchivo(c,t[7])
+ z.insertAdjacentHTML('beforeend',`<div class="row" style="margin:10px 0">${t.slice(8,13).map(x=>'<button>'+x+'</button>').join('')}</div><input type="search" style="width:100%;font-size:16px" placeholder="${t[13]}" aria-label="${t[13]}"><div></div>`)
+ const input=z.querySelector('input'),out=input.nextSibling,buttons=[...z.querySelectorAll('button')]
+ let tipo=0,limite=12,pp={},abierto=false
+ function ver(){
+  buttons.forEach((b,j)=>b.setAttribute('aria-pressed',j===tipo))
+  input.hidden=tipo===3
+  const q=nk(input.value.trim())
+  if(tipo===3){out.innerHTML=t.slice(23).map(s=>'<p>'+s+'</p>').join('');return}
+  if(tipo===4){
+   const fechas=['2026-04-08','2026-05-13','2026-06-17','2026-07-08','2026-08-05','2026-09-09','2026-10-07','2026-11-04','2026-12-02','2027-01-06']
+   const links=['177501629259kmzbny','178066986988lmoqpm','178713870219xeaaio','179440087330payxlf']
+   out.innerHTML=links.map((id,j)=>{
+    const l=temporadas01.slice(0,j+1).flat().filter(s=>nk(nom(s),s).includes(q)).map(nom).sort((a,b)=>a.localeCompare(b,LG))
+    return `<section style="margin:14px 0"><h3>M-${'ABCD'[j]}</h3>${[...'AABBBCCCD'].map((r,i)=>r==='ABCD'[j]?`<div>M-${i+1} · ${fechas[i]} – ${fechas[i+1]}</div>`:'').join('')}<details ${q?'open':''}><summary style="cursor:pointer;padding:9px 0">${t[18]} (${l.length})</summary>${l.map(esc).join(' · ')}</details><a target="_blank" rel="noopener" href="https://web-view.app.pokemonchampions.jp/battle/pages/events/rs${id}/en/pokemon.html">Pokémon Champions ↗</a></section>`
+   }).reverse().join('');return
+  }
+  const grupo=['m','a','i'][tipo],items=[D.moves,D.abil,D.items][tipo]
+  const filas=Object.entries(items).filter(([k,v])=>nk(v.e,v.n,k).includes(q)).sort((a,b)=>a[1].e.localeCompare(b[1].e,LG))
+  out.innerHTML=filas.slice(0,limite).map(([k,v])=>{
+   const usos=Object.entries(S).flatMap(([s,set])=>(set.u?.[grupo]||[]).filter(([id])=>id===k).map(([,p])=>[s,p])).sort((a,b)=>b[1]-a[1])
+   const uso=([s,p])=>`<button data-mon01="${esc(s)}">${esc(nom(s))} · ${p}%</button>`
+   return `<article style="border-top:1px solid var(--line);margin-top:12px;padding-top:12px"><h3>${esc(v.e)}</h3>
+   ${tipo?'':`<div class="row">${tag(v.t)} ${t[v.c==='P'?20:v.c==='S'?21:22]} · ${t[14]} ${v.p||'—'} · ${t[15]} ${v.q?v.q+'%':'—'} · PP ${pp[k]?.[0]??'—'}</div>`}
+   <p>${esc(v.d||t[17])}</p><small>${t[16]} · ${esc(window.SETS_FECHA||'')}</small>
+   <div class="row">${usos.slice(0,3).map(uso).join('')||t[17]}</div>${usos.length>3?`<details><summary style="padding:10px 0;cursor:pointer">${t[19]} (+${usos.length-3})</summary><div class="row">${usos.slice(3).map(uso).join('')}</div></details>`:''}</article>`
+  }).join('')||t[17]
+  if(filas.length>limite){
+   const b=document.createElement('button');b.textContent=t[19];b.onclick=()=>{limite+=12;ver()};out.append(b)
+  }
+ }
+ out.onclick=e=>{
+  const s=e.target.dataset.mon01
+  if(!s||!P[s])return
+  U.px=P[s].of||s;U.fx=null;U.pq='';tablas()
+ }
+ input.oninput=()=>{limite=12;ver()}
+ buttons.forEach((b,i)=>b.onclick=()=>{tipo=i;input.value='';input.oninput()})
+ z.ontoggle=()=>{
+  if(!z.open||abierto)return
+  abierto=true;ver()
+  ;(ppArchivo??=fetch('juego/pp.json').then(r=>r.json())).then(data=>{pp=data;if(z.isConnected&&tipo===0)ver()}).catch(()=>{ppArchivo=null})
+ }
+}
+
 function enlazaCab(c){
+ guardaArchivo(c,false);
  const espacio=document.createElement('div');
  c.querySelector('.modosD').after(espacio);
  if(modoDano()==='uno')practica().then(m=>espacio.isConnected&&m.sets(espacio,{...contextoPractica(),...kDano()}));
@@ -3326,13 +3719,13 @@ function ampliaEquipo(z,vista,t){
   if(z.isConnected&&LG===api.LG)mod[vista](z,t,api,conEquipos)
  }).catch(e=>console.error('equipo-meta',e))
 }
-function tablas(){const c=$('#ta');c.innerHTML=`<div class="seg" role="group" aria-label="Tabla" data-tabla="${U.sel2||0}"><button data-k="0" aria-pressed="${!U.sel2}">Tipos</button><button data-k="1" aria-pressed="${U.sel2===1}">Velocidades</button><button data-k="2" aria-pressed="${U.sel2===2}">Pokédex</button><button data-k="3" aria-pressed="${U.sel2===3}">Probabilidades</button></div><div id="tx" style="display:grid;gap:18px"></div>`;$$('[data-k]',c).forEach(b=>b.onclick=()=>{ir(['tipos','velocidades','pokedex','probabilidades'][+b.dataset.k])});const x=$('#tx'),T=Object.keys(TY);if(U.sel2===2)return pokedex(x);if(U.sel2===3)return Azar.pinta(x,{U,D,cur,forma,ha,esc,mov,fx,nomx,ir});
+function tablas(equipoArchivo){const leerEquipo=typeof equipoArchivo==="function"?equipoArchivo:cur;const c=$('#ta');c.innerHTML=`<div class="seg" role="group" aria-label="Tabla" data-tabla="${U.sel2||0}"><button data-k="0" aria-pressed="${!U.sel2}">Tipos</button><button data-k="1" aria-pressed="${U.sel2===1}">Velocidades</button><button data-k="2" aria-pressed="${U.sel2===2}">Pokédex</button><button data-k="3" aria-pressed="${U.sel2===3}">Probabilidades</button></div><div id="tx" style="display:grid;gap:18px"></div>`;$$('[data-k]',c).forEach(b=>b.onclick=()=>{ir(['tipos','velocidades','pokedex','probabilidades'][+b.dataset.k])});const x=$('#tx'),T=Object.keys(TY);if(U.sel2===2){pokedex(x);catalogos01(x);return}if(U.sel2===3)return Azar.pinta(x,{U,D,cur,forma,ha,esc,mov,fx,nomx,ir});
  if(!U.sel2){const g={4:[],2:[],.5:[],.25:[],0:[]};if(U.def.length)T.forEach(t=>g[eff(t,U.def)]?.push(t));const at=U.def.length===1?{s:T.filter(t=>eff(U.def[0],[t])>1),n:T.filter(t=>eff(U.def[0],[t])<1)}:null;const fl=(n,a)=>a.length?`<div class="row"><b style="width:9.5em">${n}</b><span class="row x" style="gap:5px">${a.map(tag).join('')}</span></div>`:'';
  x.innerHTML=`<div><h2>Tabla de tipos</h2><p class="mut">Toca uno o dos tipos, o elige un Pokémon.</p></div><div class="ty">${T.map(t=>`<button data-y="${t}" class="${TY[t][2]?'k':''}" style="--c:${TY[t][1]}" aria-pressed="${U.def.includes(t)}">${imT(t)}${TY[t][0]}</button>`).join('')}</div><button id="y-p">Elegir Pokémon</button>
  ${U.def.length?`<div class="box"><h3>Si recibe ${V_(U.def.map(t=>TY[t][0]).join(' / '))}</h3>${fl('Débil ×4',g[4])}${fl('Débil ×2',g[2])}${fl('Resiste ½',g[.5])}${fl('Resiste ¼',g[.25])}${fl('Inmune',g[0])}</div>${at?`<div class="box"><h3>Si ataca con ${V_(TY[U.def[0]][0])}</h3>${fl('Muy eficaz',at.s)}${fl('Poco o nada',at.n)}</div>`:''}`:''}
  <h3>Tabla completa</h3><p class="mut">La fila ataca y la columna recibe.</p><div class="scroll" tabindex="0" role="region" aria-label="Tabla completa de tipos"><table class="tb"><tr><th></th>${T.map(t=>`<th><span class="t${TY[t][2]?' k':''}" style="--c:${TY[t][1]}" title="${TY[t][0]}">${imT(t)}${TY[t][0].slice(0,3)}</span></th>`).join('')}</tr>${T.map(a=>`<tr><th><span class="t${TY[a][2]?' k':''}" style="--c:${TY[a][1]}">${imT(a)}${TY[a][0]}</span></th>${T.map(d=>{const e=eff(a,[d]);return `<td class="${e===2?'x2':e===.5?'x5':e===0?'x0':''}">${e===2?'2':e===.5?'½':e===0?'0':''}</td>`}).join('')}</tr>`).join('')}</table></div>`;
  $$('[data-y]',x).forEach(b=>b.onclick=()=>{const t=b.dataset.y,i=U.def.indexOf(t);i>=0?U.def.splice(i,1):(U.def.length>1&&U.def.shift(),U.def.push(t));tablas()});$('#y-p').onclick=()=>elige('Pokémon',D.mons.filter(m=>!m.bo).sort((a,b)=>a.e.localeCompare(b.e)).map(m=>({v:m.n,k:nk(m.e),h:`${ficha(m,38,!!m.of)}<span>${esc(m.e)}</span>`})),s=>{U.def=[...P[s].t];tablas()});return}
- tablaRapida(x,{U,D,M,cur,forma,stat,nk,esc,ficha})
+ tablaRapida(x,{U,D,M,cur:leerEquipo,forma,stat,nk,esc,ficha});guardaArchivo(x,true,leerEquipo)
  ampliaEquipo(x,'velocidades',cur())
 }
 // ---------- arranque ----------
@@ -3862,7 +4255,7 @@ function llegaronEquipos(){
  const tab=U.tab;
  if(['torneos','tablas','equipo'].includes(tab))alLibre(()=>{
   // Con algo escrito no se toca: se pondrá al día la próxima vez que se abra
-  if(U.tab!==tab||$$('textarea,input',$(zona())).some(x=>x.value!==x.defaultValue))return;
+  if(U.tab!==tab||$(zona()).querySelector('.archivo01[open],.archivo01[data-restored]')||$$('textarea,input',$(zona())).some(x=>x.value!==x.defaultValue))return;
   const z=zona(),abiertos=$$('details',$(z)).map(d=>d.open),y=scrollY;
   // Solo la zona: ir() llevaría al apartado principal
   clearInterval(reloj3);pintaTab();$$('details',$(z)).forEach((d,i)=>{if(abiertos[i])d.open=true});scrollTo(0,y)
