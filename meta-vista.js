@@ -183,6 +183,11 @@ const MetaVista=(()=>{
   const n=Number(e.puesto);
   return n?Number.isInteger(n)&&n>0&&n<=8:/^Top [1-8]$/i.test(e.resultado||'')
  }
+  const [unEquipo,fechaEvento]=({
+   es:['1 equipo','Fecha del torneo'],en:['1 team','Tournament date'],ja:['1チーム','大会日'],
+   pt:['1 equipe','Data do torneio'],it:['1 squadra','Data del torneo'],fr:['1 équipe','Date du tournoi'],
+   de:['1 Team','Turnierdatum'],ko:['1팀','대회 날짜'],zh:['1 支隊伍','賽事日期']
+  })[LG.split('-')[0]]||['1 team','Tournament date'];
   function exitos(s){
    const filas=datos.comunidad.filas.filter(f=>f.mons.length===6&&f.mons.includes(s)&&top8(f.e));
    if(!filas.length)return abrirModal(teams,nom(s)+' · Top 8',vacio);
@@ -199,9 +204,11 @@ const MetaVista=(()=>{
    const mejorPrimero=(a,b)=>rank(a)-rank(b)||Number(!a.e.puesto)-Number(!b.e.puesto)||nueva(a,b);
    const resultado=({e,fecha:dia,miembros})=>{
     const evento=(e.evento||'').replace(/https?:\/\/\S+/gi,'').trim().replace(/ \(\d+ jugadores, [^)]+\)$/,'');
+    const torneo=e.fechaEvento||e.fechaTorneo;
     const lugar=+e.puesto?'#'+e.puesto:e.resultado+' · '+puesto+' '+t.pendiente;
     return boton('equipo',e.id,'mt-team',`<span class="mt-dato"><strong>${esc(evento||t.pendiente)}</strong><b>${esc(lugar)}</b></span>
-     <small>${publicado} · ${Number.isFinite(Date.parse(dia))?fechas(dia,dia):t.pendiente} · ${reg} ${esc(e.regulacion||t.pendiente)}</small>
+     <small>${fechaEvento} · ${fechas(torneo,torneo)} · ${reg} ${esc(e.regulacion||t.pendiente)}</small>
+     <small>${publicado} · ${fechas(dia,dia)}</small>
      <span class="mt-roster">${miembros.map(m=>`<span style="min-width:0;overflow-wrap:anywhere">${foto(m.s,38)}<span>${esc(nom(m.s))}</span></span>`).join('')}</span>
      <b>${copia} ›</b>`)
    };
@@ -211,7 +218,7 @@ const MetaVista=(()=>{
     const lista=filas.filter(f=>rank(f)<=limite&&(!otro||f.mons.includes(otro))&&
      (!dias||Date.parse(f.fecha)>hoy-dias*86400000&&Date.parse(f.fecha)<=hoy));
     lista.sort(+q('#mt-order').value?mejorPrimero:nueva);
-    q('#mt-count').textContent=total(lista.length);
+    q('#mt-count').textContent=lista.length===1?unEquipo:total(lista.length);
     const panel=q('#mt-results');
     panel.innerHTML=lista.length?'':vacio;
     delete estado.limites.exito;
