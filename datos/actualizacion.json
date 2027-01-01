@@ -2,6 +2,26 @@
   "fecha": "2027-01-01",
   "publicaciones": [
     {
+      "hora": "16:09",
+      "autor": "",
+      "resumen": "Equipos japoneses y de X con ideas distintas para copiar, varios con código.",
+      "resumen_i18n": {
+        "es": "Equipos japoneses y de X con ideas distintas para copiar, varios con código.",
+        "en": "Japanese and X teams with different ideas to copy, several with a code.",
+        "ja": "日本のチームとXのチームを、コード付きも含めて追加しました。",
+        "fr": "Équipes japonaises et de X avec des idées différentes à copier, plusieurs avec code.",
+        "de": "Japanische Teams und Teams von X mit verschiedenen Ideen zum Kopieren, mehrere mit Code.",
+        "it": "Squadre giapponesi e di X con idee diverse da copiare, diverse con codice.",
+        "pt": "Equipes japonesas e do X com ideias diferentes para copiar, várias com código.",
+        "ko": "일본 팀과 X 팀을 코드 포함 여러 개 추가했습니다.",
+        "zh": "新增日本隊伍與 X 隊伍，多支附代碼。"
+      },
+      "cambios": {
+        "equipos": 18,
+        "ids": 9
+      }
+    },
+    {
       "hora": "10:20",
       "autor": "",
       "resumen": "Equipos nuevos de los torneos del 31 para copiar, uno con código, fichas completadas, torneos en España y regalo de Año Nuevo.",

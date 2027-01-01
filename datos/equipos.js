@@ -37,6 +37,1248 @@
 window.EQUIPOS = [
 
  {
+  id: "jp-shinvgc-perish",
+  nombre: "Japón: Canto Mortal con Maushold de shinvgc",
+  nombre_en: "Japan: shinvgc Perish Song with Maushold",
+  codigo: "JEUPS7LEXJ",
+  autor: "shinvgc (ヒョンス)",
+  fuente: "Blog japonés, Global Challenge III 33-12",
+  enlace: "https://shinvgc.hatenablog.com/entry/2026/12/31/181807",
+  pais: "Japón",
+  fecha: "2026-12-31",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: [],
+  dificultad: 0,
+  frase: "Idea japonesa muy chula: Mega Gengar encierra al rival y canta Canto Mortal, Maushold redirige con Señuelo y encierra con Otra Vez y Anulación, y Politoed es el segundo cantor. Archaludon es el plan B si no entra el canto.",
+  frase_en: "Cool Japanese idea: Mega Gengar traps foes and sings Perish Song, Maushold redirects with Follow Me and locks moves with Encore and Disable, and Politoed is the second singer. Archaludon is plan B.",
+  salida: [],
+  detras: [],
+  origen: "comunidad",
+  evento: "Global Challenge III",
+  equipo: `Incineroar @ Passho Berry
+Ability: Intimidate
+EVs: 31 HP / 21 Def / 14 SpD
+Relaxed Nature
+- Protect
+- Darkest Lariat
+- Parting Shot
+- Fake Out
+
+Gengar @ Gengarite
+Ability: Cursed Body
+EVs: 32 HP / 2 Def / 32 Spe
+Timid Nature
+- Protect
+- Shadow Ball
+- Perish Song
+- Disable
+
+Politoed @ Sitrus Berry
+Ability: Drizzle
+EVs: 32 HP / 25 Def / 6 SpD / 3 Spe
+Bold Nature
+- Protect
+- Weather Ball
+- Encore
+- Perish Song
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+EVs: 32 HP / 5 Atk / 29 SpD
+Adamant Nature
+- Wood Hammer
+- U-turn
+- Grassy Glide
+- Fake Out
+
+Maushold @ Focus Sash
+Ability: Friend Guard
+EVs: 22 HP / 12 Def / 32 Spe
+Timid Nature
+- Protect
+- Helping Hand
+- Encore
+- Follow Me
+
+Archaludon @ Leftovers
+Ability: Stamina
+EVs: 27 HP / 18 SpD / 21 Spe
+Timid Nature
+- Protect
+- Dragon Pulse
+- Aura Sphere
+- Electro Shot`
+ },
+
+ {
+  id: "jp-pl-gengar-metagross",
+  nombre: "BattleNest Japón: Mega Gengar activa a Armarouge",
+  nombre_en: "BattleNest Japan: Mega Gengar triggers Armarouge",
+  codigo: "Y8SJ90NNE4",
+  autor: "",
+  fuente: "BattleNest, tarjeta de equipo japonesa",
+  enlace: "https://battlenest.jp/en/tools/partycard/s/vnxzfoi",
+  pais: "Japón",
+  fecha: "2026-12-29",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: [],
+  dificultad: 0,
+  frase: "Truco japonés: Mega Gengar encierra al rival y con Golpe Bajo le activa el Seguro Debilidad a su propio Armarouge, que se vuelve rapidísimo y pega a los dos con campo psíquico. La otra mega es Metagross.",
+  frase_en: "Japanese trick: Mega Gengar traps foes and uses Sucker Punch on its own Armarouge to trigger Weakness Policy, making it very fast under Psychic Terrain. The other Mega is Metagross.",
+  salida: [],
+  detras: [],
+  origen: "comunidad",
+  evento: "",
+  equipo: `Gengar @ Gengarite
+Ability: Shadow Tag
+EVs: 32 HP / 10 Def / 19 SpD / 5 Spe
+Timid Nature
+- Shadow Ball
+- Sludge Bomb
+- Sucker Punch
+- Protect
+
+Metagross @ Metagrossite
+Ability: Tough Claws
+EVs: 10 HP / 31 Atk / 25 Spe
+Jolly Nature
+- Psychic Fangs
+- Iron Head
+- Stomping Tantrum
+- Protect
+
+Armarouge @ Weakness Policy
+Ability: Weak Armor
+EVs: 32 HP / 17 SpA / 17 Spe
+Modest Nature
+- Heat Wave
+- Stored Power
+- Expanding Force
+- Endure
+
+Sneasler @ Psychic Seed
+Ability: Unburden
+EVs: 16 HP / 20 Atk / 30 Spe
+Adamant Nature
+- Close Combat
+- Dire Claw
+- Rock Tomb
+- Protect
+
+Meowscarada @ Choice Band
+Ability: Protean
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Flower Trick
+- Triple Axel
+- U-turn
+- Throat Chop
+
+Indeedee @ Terrain Extender
+Ability: Psychic Surge
+EVs: 32 HP / 32 Def / 2 SpD
+Relaxed Nature
+- Psychic
+- Trick Room
+- Follow Me
+- Helping Hand`
+ },
+
+ {
+  id: "jp-johnny-pantallas",
+  nombre: "BattleNest Japón: pantallas y Mega Chimecho de Johnny",
+  nombre_en: "BattleNest Japan: Johnny screens and Mega Chimecho",
+  codigo: "",
+  autor: "Johnny",
+  fuente: "BattleNest, tarjeta de equipo japonesa",
+  enlace: "https://battlenest.jp/en/tools/partycard/s/51nk6ds",
+  pais: "Japón",
+  fecha: "2026-12-31",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: [],
+  dificultad: 0,
+  frase: "Equipo lento de aguante: Klefki pone pantallas, Hatterene pone Espacio Raro y Mega Chimecho o Alcremie se van subiendo defensas hasta que el rival no puede bajarlos. Faltan ID y puntos, que la tarjeta no enseña.",
+  frase_en: "Slow bulky team: Klefki sets screens, Hatterene sets Trick Room and Mega Chimecho or Alcremie keep boosting defenses. Missing ID and stat points.",
+  salida: [],
+  detras: [],
+  origen: "comunidad",
+  evento: "",
+  equipo: `Hatterene @ Sitrus Berry
+Ability: Magic Bounce
+Bold Nature
+- Draining Kiss
+- Trick Room
+- Mystical Fire
+- Psychic Noise
+
+Chimecho @ Chimechite
+Ability: Levitate
+Bold Nature
+- Recover
+- Cosmic Power
+- Stored Power
+- Psychic Noise
+
+Klefki @ Light Clay
+Ability: Prankster
+Bold Nature
+- Reflect
+- Light Screen
+- Thunder Wave
+- Steel Beam
+
+Reuniclus @ Life Orb
+Ability: Magic Guard
+Modest Nature
+- Focus Blast
+- Recover
+- Psychic Noise
+- Shadow Ball
+
+Alcremie @ Leftovers
+Ability: Aroma Veil
+Bold Nature
+- Calm Mind
+- Acid Armor
+- Recover
+- Alluring Voice
+
+Chandelure @ Chandelurite
+Ability: Infiltrator
+Modest Nature
+- Shadow Ball
+- Flamethrower
+- Energy Ball
+- Overheat`
+ },
+
+ {
+  id: "jp-terrakion-whimsicott",
+  nombre: "BattleNest Japón: Paliza sube a Terrakion",
+  nombre_en: "BattleNest Japan: Beat Up boosts Terrakion",
+  codigo: "",
+  autor: "",
+  fuente: "BattleNest, tarjeta de equipo japonesa",
+  enlace: "https://battlenest.jp/en/tools/partycard/s/n9lekbb",
+  pais: "Japón",
+  fecha: "2026-12-27",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Whimsicott pone Viento Afín y con Paliza puede subir el Ataque de Terrakion por Justiciero. Luego sol de Mega Charizard Y, Regidrago y Basculegion limpian. Falta ID del juego.",
+  frase_en: "Whimsicott sets Tailwind and Beat Up can raise Terrakion Attack through Justified. Then Mega Charizard Y sun, Regidrago and Basculegion clean up. Missing in-game ID.",
+  salida: [],
+  detras: [],
+  origen: "comunidad",
+  evento: "",
+  equipo: `Terrakion @ Chople Berry
+Ability: Justified
+EVs: 13 HP / 26 Atk / 27 Spe
+Jolly Nature
+- Rock Slide
+- Close Combat
+- High Horsepower
+- Protect
+
+Whimsicott @ Focus Sash
+Ability: Prankster
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Moonblast
+- Beat Up
+- Tailwind
+- Protect
+
+Regidrago @ Dragon Fang
+Ability: Dragon's Maw
+EVs: 1 Def / 32 SpA / 1 SpD / 32 Spe
+Timid Nature
+- Dragon Energy
+- Draco Meteor
+- Earth Power
+- Protect
+
+Charizard @ Charizardite Y
+Ability: Drought
+EVs: 32 HP / 11 Def / 11 SpA / 12 Spe
+Modest Nature
+- Heat Wave
+- Solar Beam
+- Scorching Sands
+- Protect
+
+Basculegion @ Mystic Water
+Ability: Adaptability
+EVs: 10 HP / 28 Atk / 10 Def / 18 Spe
+Adamant Nature
+- Last Respects
+- Wave Crash
+- Aqua Jet
+- Protect
+
+Kingambit @ Assault Vest
+Ability: Defiant
+EVs: 32 HP / 25 Atk / 9 SpD
+Adamant Nature
+- Sucker Punch
+- Kowtow Cleave
+- Iron Head
+- Low Kick`
+ },
+
+ {
+  id: "jp-arena-staraptor",
+  nombre: "BattleNest Japón: arena y Mega Staraptor",
+  nombre_en: "BattleNest Japan: sand and Mega Staraptor",
+  codigo: "",
+  autor: "",
+  fuente: "BattleNest, tarjeta de equipo japonesa",
+  enlace: "https://battlenest.jp/en/tools/partycard/s/hbm2z8a",
+  pais: "Japón",
+  fecha: "2026-12-24",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Arena con Mega Tyranitar y Excadrill rapidísimo, o Mega Staraptor poniendo Viento Afín. Milotic castiga si te bajan estadísticas y Sinistcha redirige y cura. Falta ID del juego.",
+  frase_en: "Sand with Mega Tyranitar and very fast Excadrill, or Mega Staraptor setting Tailwind. Milotic punishes stat drops and Sinistcha redirects and heals. Missing in-game ID.",
+  salida: [],
+  detras: [],
+  origen: "comunidad",
+  evento: "",
+  equipo: `Tyranitar @ Tyranitarite
+Ability: Sand Stream
+EVs: 32 HP / 32 Atk / 2 SpD
+Adamant Nature
+- Knock Off
+- High Horsepower
+- Ice Punch
+- Protect
+
+Excadrill @ Focus Sash
+Ability: Sand Rush
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Earthquake
+- Iron Head
+- Megahorn
+- Protect
+
+Staraptor @ Staraptite
+Ability: Contrary
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Close Combat
+- Brave Bird
+- Tailwind
+- Protect
+
+Milotic @ Rindo Berry
+Ability: Competitive
+EVs: 32 HP / 16 Def / 1 SpA / 2 SpD / 15 Spe
+Calm Nature
+- Protect
+- Scald
+- Haze
+- Ice Beam
+
+Sinistcha @ Rocky Helmet
+Ability: Hospitality
+EVs: 32 HP / 32 Def / 2 SpD
+Bold Nature
+- Matcha Gotcha
+- Strength Sap
+- Protect
+- Rage Powder
+
+Gholdengo @ Life Orb
+Ability: Good as Gold
+EVs: 20 HP / 1 Def / 32 SpA / 13 Spe
+Modest Nature
+- Shadow Ball
+- Make It Rain
+- Nasty Plot
+- Protect`
+ },
+
+ {
+  id: "jp-miikun-latias",
+  nombre: "BattleNest Japón: Mega Latias y dos Choice de Miikun",
+  nombre_en: "BattleNest Japan: Miikun Mega Latias and two Choice items",
+  codigo: "",
+  autor: "みーくん (Miikun)",
+  fuente: "BattleNest, tarjeta de equipo japonesa",
+  enlace: "https://battlenest.jp/en/tools/partycard/s/p8894f3",
+  pais: "Japón",
+  fecha: "2026-12-20",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Dos megas y dos objetos Choice: Mega Latias pone Viento Afín y el resto pega muy fuerte. Rillaboom activa la Semilla Herbal de Sneasler. Falta ID del juego.",
+  frase_en: "Two Megas and two Choice items: Mega Latias sets Tailwind and the rest hit very hard. Rillaboom triggers Sneasler Grassy Seed. Missing in-game ID.",
+  salida: [],
+  detras: [],
+  origen: "comunidad",
+  evento: "",
+  equipo: `Latias @ Latiasite
+Ability: Levitate
+EVs: 20 HP / 2 Def / 12 SpA / 32 Spe
+Timid Nature
+- Draco Meteor
+- Mist Ball
+- Tailwind
+- Protect
+
+Basculegion @ Choice Band
+Ability: Adaptability
+EVs: 4 HP / 19 Atk / 8 Def / 14 SpD / 21 Spe
+Adamant Nature
+- Wave Crash
+- Flip Turn
+- Last Respects
+- Aqua Jet
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+EVs: 29 HP / 25 Atk / 10 SpD / 2 Spe
+Adamant Nature
+- Fake Out
+- Wood Hammer
+- High Horsepower
+- Grassy Glide
+
+Sneasler @ Grassy Seed
+Ability: Unburden
+EVs: 21 HP / 12 Atk / 1 SpD / 32 Spe
+Jolly Nature
+- Close Combat
+- Dire Claw
+- Rock Tomb
+- Protect
+
+Sylveon @ Choice Specs
+Ability: Pixilate
+EVs: 19 HP / 19 Def / 13 SpA / 15 Spe
+Modest Nature
+- Hyper Voice
+- Hyper Beam
+- Moonblast
+- Mystical Fire
+
+Charizard @ Charizardite Y
+Ability: Drought
+EVs: 16 HP / 18 Def / 6 SpA / 26 Spe
+Timid Nature
+- Heat Wave
+- Weather Ball
+- Solar Beam
+- Protect`
+ },
+
+ {
+  id: "jp-lluvia-perish-swampert",
+  nombre: "BattleNest Japón: lluvia, nieve o Canto Mortal",
+  nombre_en: "BattleNest Japan: rain, snow or Perish Song",
+  codigo: "",
+  autor: "",
+  fuente: "BattleNest, tarjeta de equipo japonesa",
+  enlace: "https://battlenest.jp/en/tools/partycard/s/m85sdks",
+  pais: "Japón",
+  fecha: "2026-12-20",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: [],
+  dificultad: 0,
+  frase: "Tres planes en un equipo: lluvia para Mega Swampert y Archaludon, nieve con Velo Aurora para aguantar, o encerrar con Mega Gengar y ganar por Canto Mortal. Falta ID del juego.",
+  frase_en: "Three plans in one team: rain for Mega Swampert and Archaludon, snow with Aurora Veil, or trap with Mega Gengar and win by Perish Song. Missing in-game ID.",
+  salida: [],
+  detras: [],
+  origen: "comunidad",
+  evento: "",
+  equipo: `Archaludon @ Leftovers
+Ability: Stamina
+EVs: 32 HP / 25 SpD / 9 Spe
+Calm Nature
+- Electro Shot
+- Flash Cannon
+- Aura Sphere
+- Protect
+
+Incineroar @ Chople Berry
+Ability: Intimidate
+EVs: 31 HP / 32 SpD / 3 Spe
+Careful Nature
+- Fake Out
+- Flare Blitz
+- Parting Shot
+- Protect
+
+Swampert @ Swampertite
+Ability: Swift Swim
+EVs: 2 HP / 32 Atk / 32 Spe
+Adamant Nature
+- Wave Crash
+- Earthquake
+- Ice Punch
+- Protect
+
+Politoed @ Sitrus Berry
+Ability: Drizzle
+EVs: 31 HP / 23 Def / 12 SpD
+Calm Nature
+- Weather Ball
+- Hypnosis
+- Perish Song
+- Protect
+
+Gengar @ Gengarite
+Ability: Shadow Tag
+EVs: 32 HP / 1 Def / 1 SpA / 32 SpD
+Modest Nature
+- Shadow Ball
+- Sludge Bomb
+- Perish Song
+- Protect
+
+Ninetales-Alola @ Light Clay
+Ability: Snow Warning
+EVs: 32 HP / 2 SpA / 32 Spe
+Timid Nature
+- Blizzard
+- Aurora Veil
+- Rain Dance
+- Protect`
+ },
+
+ {
+  id: "jp-sableye-lluvia",
+  nombre: "BattleNest Japón: Sableye pone lluvia y pantalla",
+  nombre_en: "BattleNest Japan: Sableye sets rain and screen",
+  codigo: "",
+  autor: "",
+  fuente: "BattleNest, tarjeta de equipo japonesa",
+  enlace: "https://battlenest.jp/en/tools/partycard/s/d41e0oi",
+  pais: "Japón",
+  fecha: "2026-12-20",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: [],
+  dificultad: 0,
+  frase: "Sableye pone pantalla y lluvia, Pelipper alarga la lluvia y Archaludon dispara Electrocañón sin cargar. Mega Golisopod remata con prioridad. Faltan ID y puntos.",
+  frase_en: "Sableye sets a screen and rain, Pelipper extends rain and Archaludon fires Electro Shot without charging. Mega Golisopod finishes with priority. Missing ID and stat points.",
+  salida: [],
+  detras: [],
+  origen: "comunidad",
+  evento: "",
+  equipo: `Sableye @ Light Clay
+Ability: Prankster
+Careful Nature
+- Light Screen
+- Encore
+- Rain Dance
+- Will-O-Wisp
+
+Archaludon @ Leftovers
+Ability: Stamina
+Calm Nature
+- Electro Shot
+- Flash Cannon
+- Snarl
+- Protect
+
+Sneasler @ Focus Sash
+Ability: Poison Touch
+Jolly Nature
+- Dire Claw
+- Close Combat
+- Fake Out
+- Protect
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Jolly Nature
+- Wood Hammer
+- Grassy Glide
+- Fake Out
+- High Horsepower
+
+Golisopod @ Golisopite
+Ability: Tough Claws
+Adamant Nature
+- Iron Head
+- Leech Life
+- Sucker Punch
+- Protect
+
+Pelipper @ Damp Rock
+Ability: Drizzle
+Bold Nature
+- Weather Ball
+- Wide Guard
+- Hurricane
+- Helping Hand`
+ },
+
+ {
+  id: "jp-metagross-grimmsnarl",
+  nombre: "BattleNest Japón: Mega Metagross y Grimmsnarl ofensivo",
+  nombre_en: "BattleNest Japan: Mega Metagross and offensive Grimmsnarl",
+  codigo: "KA4HWV61X4",
+  autor: "",
+  fuente: "BattleNest, tarjeta de equipo japonesa",
+  enlace: "https://battlenest.jp/tools/partycard/s/wnz7cpe",
+  pais: "Japón",
+  fecha: "2026-12-18",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Mega Metagross es el centro y los demás tapan lo que le molesta. Grimmsnarl no solo apoya: pega fuerte y con Última Palabra puede activar Liviano de Sneasler.",
+  frase_en: "Mega Metagross is the centre and the others cover its problems. Grimmsnarl hits hard too and Parting Shot can trigger Sneasler Unburden.",
+  salida: [],
+  detras: [],
+  origen: "comunidad",
+  evento: "",
+  equipo: `Metagross @ Metagrossite
+Ability: Tough Claws
+EVs: 10 HP / 31 Atk / 25 Spe
+Jolly Nature
+- Iron Head
+- Psychic Fangs
+- Stomping Tantrum
+- Protect
+
+Grimmsnarl @ Life Orb
+Ability: Prankster
+EVs: 24 HP / 32 Atk / 10 Def
+Adamant Nature
+- Fake Out
+- Spirit Break
+- Sucker Punch
+- Parting Shot
+
+Sneasler @ White Herb
+Ability: Unburden
+EVs: 16 HP / 20 Atk / 30 Spe
+Adamant Nature
+- Gunk Shot
+- Close Combat
+- Rock Tomb
+- Protect
+
+Heatran @ Shuca Berry
+Ability: Flash Fire
+EVs: 27 HP / 27 Def / 12 SpA
+Bold Nature
+- Heat Wave
+- Magma Storm
+- Earth Power
+- Protect
+
+Meowscarada @ Choice Scarf
+Ability: Protean
+EVs: 7 HP / 32 Atk / 27 Spe
+Jolly Nature
+- Flower Trick
+- Triple Axel
+- Throat Chop
+- U-turn
+
+Primarina @ Assault Vest
+Ability: Liquid Voice
+EVs: 30 HP / 16 Def / 20 SpD
+Bold Nature
+- Hyper Voice
+- Psychic Noise
+- Psychic
+- Moonblast`
+ },
+
+ {
+  id: "jp-eriko-lucario-anime",
+  nombre: "note Japón: equipo del anime con Lucario sin mega",
+  nombre_en: "note Japan: anime team with non-Mega Lucario",
+  codigo: "",
+  autor: "エリヤマ エリコ (Eriyama Eriko)",
+  fuente: "note.com, equipo japonés",
+  enlace: "https://note.com/eriyama_erk411/n/ne6266b752b89",
+  pais: "Japón",
+  fecha: "2026-12-15",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: [],
+  dificultad: 0,
+  frase: "Llegó a Master Ball con un equipo temático del anime. Lucario no megaevoluciona: entra con Pañuelo Elección a sacrificarse con Sacrificio o a rematar, mientras Mega Froslass pone nieve y velo. Falta ID del juego.",
+  frase_en: "Reached Master Ball with an anime-themed team. Lucario does not Mega Evolve: Choice Scarf Final Gambit or clean-up, while Mega Froslass sets snow and veil. Missing in-game ID.",
+  salida: [],
+  detras: [],
+  origen: "comunidad",
+  evento: "",
+  equipo: `Lucario @ Choice Scarf
+Ability: Inner Focus
+EVs: 32 HP / 7 SpA / 27 Spe
+Timid Nature
+- Final Gambit
+- Aura Sphere
+- Steel Beam
+- Vacuum Wave
+
+Froslass @ Froslassite
+Ability: Cursed Body
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Blizzard
+- Shadow Ball
+- Aurora Veil
+- Protect
+
+Skeledirge @ Assault Vest
+Ability: Unaware
+EVs: 28 HP / 31 Def / 2 SpA / 5 SpD
+Bold Nature
+- Torch Song
+- Shadow Ball
+- Earth Power
+- Heat Wave
+
+Milotic @ Leftovers
+Ability: Competitive
+EVs: 32 HP / 32 Def / 2 SpD
+Bold Nature
+- Scald
+- Ice Beam
+- Life Dew
+- Protect
+
+Rillaboom @ Choice Band
+Ability: Grassy Surge
+EVs: 32 HP / 32 Atk / 2 Spe
+Adamant Nature
+- Grassy Glide
+- High Horsepower
+- Knock Off
+- U-turn
+
+Whimsicott @ Focus Sash
+Ability: Prankster
+EVs: 29 HP / 26 Def / 11 SpD
+Bold Nature
+- Misty Terrain
+- Tailwind
+- Taunt
+- Helping Hand`
+ },
+
+ {
+  id: "x-mecha-blastoise-lluvia",
+  nombre: "X Japón: Farigiraf pone lluvia para Blastoise de @MECHA_crazy",
+  nombre_en: "X Japan: @MECHA_crazy Farigiraf rain for Blastoise",
+  codigo: "MVRH9SHYVC",
+  autor: "めちゃ (@MECHA_crazy)",
+  fuente: "X, recogido en poch.ms (rating 1745)",
+  enlace: "https://poch.ms/en/team/2138120171554545849",
+  pais: "Japón",
+  fecha: "2026-12-30",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: [],
+  dificultad: 0,
+  frase: "Farigiraf pone lluvia para que Mega Blastoise pegue Salpicar fortísimo y de paso frena a Charizard rival. Doble Sorpresa para ganar turnos. Faltan objetos, naturalezas y puntos, que la publicación no enseña.",
+  frase_en: "Farigiraf sets rain so Mega Blastoise Water Spout hits very hard and slows opposing Charizard. Double Fake Out to gain turns. Missing items, natures and stat points, which the post does not show.",
+  salida: [],
+  detras: [],
+  origen: "ladder",
+  evento: "Master Ball dobles, rating 1745",
+  equipo: `Charizard
+Ability: Blaze
+- Heat Wave
+- Protect
+- Weather Ball
+- Solar Beam
+
+Blastoise
+Ability: Rain Dish
+- Water Spout
+- Dark Pulse
+- Aura Sphere
+- Fake Out
+
+Sneasler
+Ability: Poison Touch
+- Poison Jab
+- Fake Out
+- Rock Slide
+- Close Combat
+
+Farigiraf
+Ability: Armor Tail
+- Helping Hand
+- Rain Dance
+- Twin Beam
+- Trick Room
+
+Sylveon
+Ability: Pixilate
+- Quick Attack
+- Hyper Beam
+- Detect
+- Hyper Voice
+
+Kingambit
+Ability: Defiant
+- Kowtow Cleave
+- Sucker Punch
+- Iron Head
+- Low Kick`
+ },
+
+ {
+  id: "x-shion-heatran-froslass",
+  nombre: "X Japón: Heatran y Velo Aurora de @nmytykhs1672",
+  nombre_en: "X Japan: @nmytykhs1672 Heatran and Aurora Veil",
+  codigo: "953078HBGG",
+  autor: "シオン (@nmytykhs1672)",
+  fuente: "X, recogido en poch.ms (Master Ball rango 4)",
+  enlace: "https://poch.ms/en/team/2138215266311905523",
+  pais: "Japón",
+  fecha: "2026-12-30",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Núcleo meta muy sólido con Heatran y Rillaboom, y Mega Froslass pone Velo Aurora para aguantar. Regieleki baja la velocidad rival con Electrotela. Faltan objetos, naturalezas y puntos, que la publicación no enseña.",
+  frase_en: "Very solid meta core with Heatran and Rillaboom, and Mega Froslass sets Aurora Veil. Regieleki slows foes with Electroweb. Missing items, natures and stat points, which the post does not show.",
+  salida: [],
+  detras: [],
+  origen: "ladder",
+  evento: "Master Ball dobles",
+  equipo: `Heatran
+Ability: Flash Fire
+- Heat Wave
+- Flash Cannon
+- Earth Power
+- Protect
+
+Regieleki
+Ability: Transistor
+- Thunderbolt
+- Volt Switch
+- Electroweb
+- Protect
+
+Froslass
+Ability: Cursed Body
+- Blizzard
+- Shadow Ball
+- Aurora Veil
+- Protect
+
+Primarina
+Ability: Liquid Voice
+- Hyper Voice
+- Moonblast
+- Haze
+- Protect
+
+Sneasler
+Ability: Unburden
+- Close Combat
+- Dire Claw
+- Fake Out
+- Protect
+
+Rillaboom
+Ability: Grassy Surge
+- Wood Hammer
+- Grassy Glide
+- High Horsepower
+- Fake Out`
+ },
+
+ {
+  id: "x-rainezumi-lluvia-2003",
+  nombre: "X Japón: lluvia y Regidrago rating 2003 de @THTOn6Y5D9SDw1w",
+  nombre_en: "X Japan: @THTOn6Y5D9SDw1w rain and Regidrago, 2003 rating",
+  codigo: "Y9R3X3493A",
+  autor: "雷ネズミ (@THTOn6Y5D9SDw1w)",
+  fuente: "X, recogido en poch.ms (rating 2003)",
+  enlace: "https://poch.ms/en/team/2137742709947556117",
+  pais: "Japón",
+  fecha: "2026-12-29",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Lluvia de Pelipper potencia el Voltio Ascendente de Regieleki y Raichu protege de eléctricos. Regidrago pega Energía Dragón a los dos rivales a la vez. Faltan objetos, naturalezas y puntos, que la publicación no enseña.",
+  frase_en: "Pelipper rain powers Regieleki Rising Voltage and Raichu guards against Electric moves. Regidrago hits both foes with Dragon Energy. Missing items, natures and stat points, which the post does not show.",
+  salida: [],
+  detras: [],
+  origen: "ladder",
+  evento: "Master Ball dobles, rating 2003",
+  equipo: `Raichu
+Ability: Lightning Rod
+- Feint
+- Volt Tackle
+- Fake Out
+- Encore
+
+Regidrago
+Ability: Dragon's Maw
+- Dragon Energy
+- Earth Power
+- Dragon Pulse
+- Draco Meteor
+
+Pelipper
+Ability: Drizzle
+- Hurricane
+- Muddy Water
+- Ice Beam
+- Wide Guard
+
+Sneasler
+Ability: Unburden
+- Close Combat
+- Dire Claw
+- Throat Chop
+- Protect
+
+Golisopod
+Ability: Emergency Exit
+- Leech Life
+- Iron Head
+- Sucker Punch
+- Wide Guard
+
+Regieleki
+Ability: Transistor
+- Rising Voltage
+- Electroweb
+- Volt Switch
+- Protect`
+ },
+
+ {
+  id: "x-peso-toxtricity",
+  nombre: "X Japón: Estrépito de Toxtricity de @peso300000",
+  nombre_en: "X Japan: @peso300000 Toxtricity Boomburst",
+  codigo: "",
+  autor: "ペソ (@peso300000)",
+  fuente: "X, recogido en poch.ms (Master Ball rango 4)",
+  enlace: "https://poch.ms/en/team/2137719625785967095",
+  pais: "Japón",
+  fecha: "2026-12-29",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: [],
+  dificultad: 0,
+  frase: "Toxtricity pega Estrépito a todo el campo con Punk Rock mientras Orthworm se sube la Defensa y pega con Plancha Corporal. Muy distinto al meta. Faltan ID, objetos, naturalezas y puntos.",
+  frase_en: "Toxtricity hits the whole field with Punk Rock Boomburst while Orthworm boosts Defense and hits with Body Press. Very different from the meta. Missing ID, items, natures and stat points.",
+  salida: [],
+  detras: [],
+  origen: "ladder",
+  evento: "Master Ball dobles",
+  equipo: `Raichu
+Ability: Lightning Rod
+- Fake Out
+- Protect
+- Volt Tackle
+- Feint
+
+Toxtricity
+Ability: Punk Rock
+- Rising Voltage
+- Boomburst
+- Snarl
+- Sludge Wave
+
+Orthworm
+Ability: Earth Eater
+- Helping Hand
+- Sand Tomb
+- Iron Defense
+- Body Press
+
+Ceruledge
+Ability: Flash Fire
+- Bitter Blade
+- Swords Dance
+- Close Combat
+- Shadow Sneak
+
+Ninetales-Alola
+Ability: Snow Warning
+- Blizzard
+- Freeze-Dry
+- Aurora Veil
+- Protect
+
+Scizor
+Ability: Technician
+- Bullet Punch
+- Bug Bite
+- Close Combat
+- Dual Wingbeat`
+ },
+
+ {
+  id: "x-okuson-baxcalibur",
+  nombre: "X Japón: Baxcalibur y Garchomp de @okuson_1129",
+  nombre_en: "X Japan: @okuson_1129 Baxcalibur and Garchomp",
+  codigo: "",
+  autor: "オクソン (@okuson_1129)",
+  fuente: "X, recogido en poch.ms (rating 1552)",
+  enlace: "https://poch.ms/en/team/2138799705148866932",
+  pais: "Japón",
+  fecha: "2027-01-01",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Ofensiva física con Baxcalibur y Garchomp pegando en área y Basculegion cerrando al final con Homenaje Póstumo. Charizard especial sorprende sin sol propio. Faltan ID, objetos, naturalezas y puntos.",
+  frase_en: "Physical offence with Baxcalibur and Garchomp hitting in area and Basculegion closing with Last Respects. Special Charizard surprises with no sun of its own. Missing ID, items, natures and stat points.",
+  salida: [],
+  detras: [],
+  origen: "ladder",
+  evento: "Master Ball dobles, rating 1552",
+  equipo: `Baxcalibur
+Ability: Ice Body
+- Glaive Rush
+- Ice Shard
+- Earthquake
+- Crunch
+
+Garchomp
+Ability: Rough Skin
+- Earthquake
+- Rock Slide
+- Poison Jab
+- Dragon Claw
+
+Rillaboom
+Ability: Grassy Surge
+- U-turn
+- Fake Out
+- High Horsepower
+- Grassy Glide
+
+Basculegion
+Ability: Adaptability
+- Last Respects
+- Double-Edge
+- Head Smash
+- Wave Crash
+
+Charizard
+Ability: Solar Power
+- Flamethrower
+- Solar Beam
+- Dragon Pulse
+- Ancient Power
+
+Sneasler
+Ability: Poison Touch
+- Dire Claw
+- Shadow Claw
+- Fake Out
+- Close Combat`
+ },
+
+ {
+  id: "x-stiltz-gallade-paliza",
+  nombre: "X: doble Paliza para Gallade de @stiltztcg",
+  nombre_en: "X: @stiltztcg double Beat Up for Gallade",
+  codigo: "D2GBV4XACV",
+  autor: "stiltz (@stiltztcg)",
+  fuente: "X, recogido en poch.ms (Master Ball)",
+  enlace: "https://poch.ms/ja/team/2138182763526123919",
+  pais: "",
+  fecha: "2026-12-30",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: [],
+  dificultad: 0,
+  frase: "Lluvia con Politoed para cargar el Electrocañón de Archaludon en un turno. Doble Paliza, de Whimsicott y Persian, para activar Justiciero de Gallade y subirle el Ataque. Faltan objetos, naturalezas y puntos, que la publicación no enseña.",
+  frase_en: "Politoed rain lets Archaludon charge Electro Shot in one turn. Double Beat Up from Whimsicott and Persian triggers Gallade Justified. Missing items, natures and stat points, which the post does not show.",
+  salida: [],
+  detras: [],
+  origen: "ladder",
+  evento: "Master Ball dobles",
+  equipo: `Whimsicott
+Ability: Prankster
+- Moonblast
+- Tailwind
+- Taunt
+- Beat Up
+
+Politoed
+Ability: Drizzle
+- Weather Ball
+- Icy Wind
+- Ice Beam
+- Protect
+
+Gallade
+Ability: Justified
+- Psycho Cut
+- Sacred Sword
+- Leaf Blade
+- Protect
+
+Persian
+Ability: Fur Coat
+- Fake Out
+- Beat Up
+- Foul Play
+- Icy Wind
+
+Archaludon
+Ability: Stamina
+- Electro Shot
+- Dragon Pulse
+- Flash Cannon
+- Protect
+
+Arcanine
+Ability: Intimidate
+- Flare Blitz
+- Extreme Speed
+- Rock Slide
+- Protect`
+ },
+
+ {
+  id: "x-penglin-volcarona",
+  nombre: "X: Volcarona se sube y barre de @ThePenglin",
+  nombre_en: "X: @ThePenglin Volcarona boosts and sweeps",
+  codigo: "B7UA2GB8V9",
+  autor: "Penglin (@ThePenglin)",
+  fuente: "X, recogido en poch.ms (2.º en torneo)",
+  enlace: "https://poch.ms/en/team/2137305934024303099",
+  pais: "",
+  fecha: "2026-12-28",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Viento Afín de Whimsicott y Volcarona se sube con Danza Aleteo para barrer. Garchomp especial sorprende a quien espera el físico. Faltan objetos, naturalezas y puntos, que la publicación no enseña.",
+  frase_en: "Whimsicott Tailwind and Volcarona boosts with Quiver Dance to sweep. Special Garchomp surprises anyone expecting physical. Missing items, natures and stat points, which the post does not show.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Xperience Play-Monthly Champions",
+  equipo: `Incineroar
+Ability: Intimidate
+- Fake Out
+- Flare Blitz
+- Throat Chop
+- Parting Shot
+
+Rillaboom
+Ability: Grassy Surge
+- Fake Out
+- Wood Hammer
+- Grassy Glide
+- High Horsepower
+
+Whimsicott
+Ability: Prankster
+- Moonblast
+- Encore
+- Protect
+- Tailwind
+
+Volcarona
+Ability: Flame Body
+- Quiver Dance
+- Heat Wave
+- Giga Drain
+- Protect
+
+Raichu
+Ability: Lightning Rod
+- Zap Cannon
+- Focus Blast
+- Fake Out
+- Protect
+
+Garchomp
+Ability: Rough Skin
+- Protect
+- Draco Meteor
+- Earth Power
+- Power Gem`
+ },
+
+ {
+  id: "x-fear-arcanine",
+  nombre: "X: Arcanine Cabeza Roca de @Fearofsilence3",
+  nombre_en: "X: @Fearofsilence3 Rock Head Arcanine",
+  codigo: "W77GKR4WFH",
+  autor: "Fear (@Fearofsilence3)",
+  fuente: "X, recogido en poch.ms (rating 1699)",
+  enlace: "https://poch.ms/en/team/2136723442347159834",
+  pais: "",
+  fecha: "2026-12-26",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Arcanine pega Envite Ígneo y Testarazo sin retroceso gracias a Cabeza Roca. Salamence pone Viento Afín y Kingambit cierra al final. Faltan objetos, naturalezas y puntos, que la publicación no enseña.",
+  frase_en: "Arcanine uses Flare Blitz and Head Smash with no recoil thanks to Rock Head. Salamence sets Tailwind and Kingambit closes late. Missing items, natures and stat points, which the post does not show.",
+  salida: [],
+  detras: [],
+  origen: "ladder",
+  evento: "Master Ball dobles, rating 1699",
+  equipo: `Rillaboom
+Ability: Grassy Surge
+- U-turn
+- Grassy Glide
+- Fake Out
+- High Horsepower
+
+Arcanine
+Ability: Rock Head
+- Flare Blitz
+- Protect
+- Head Smash
+- Extreme Speed
+
+Primarina
+Ability: Liquid Voice
+- Hyper Voice
+- Moonblast
+- Protect
+- Encore
+
+Salamence
+Ability: Intimidate
+- Tailwind
+- Draco Meteor
+- Hyper Voice
+- Protect
+
+Raichu
+Ability: Lightning Rod
+- Focus Blast
+- Zap Cannon
+- Protect
+- Fake Out
+
+Kingambit
+Ability: Defiant
+- Kowtow Cleave
+- Sucker Punch
+- Iron Head
+- Protect`
+ },
+
+ {
   id: "newyears-lukasjoel1",
   nombre: "New Years Tour #1: Mega Floette y Mega Garchomp Z de lukasjoel1",
   nombre_en: "New Years Tour #1: lukasjoel1 Mega Floette and Mega Garchomp Z team",
