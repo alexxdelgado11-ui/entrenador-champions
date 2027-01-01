@@ -37,6 +37,1266 @@
 window.EQUIPOS = [
 
  {
+  id: "newyears-lukasjoel1",
+  nombre: "New Years Tour #1: Mega Floette y Mega Garchomp Z de lukasjoel1",
+  nombre_en: "New Years Tour #1: lukasjoel1 Mega Floette and Mega Garchomp Z team",
+  codigo: "",
+  autor: "lukasjoel1",
+  fuente: "Puesto 1 en Professor Kai's New Years Tour (53 jugadores, 31 dic 2026)",
+  enlace: "https://ptcgphub.com/champions/players/lukasjoel1/",
+  pais: "Alemania",
+  fecha: "2026-12-31",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Ganador de Alemania en fin de año: Incineroar y Rillaboom frenan con Sorpresa, Sneasler con Semilla Herbal y dos megas para elegir, Mega Floette o Mega Garchomp Z especial. Faltan ID del juego y puntos, que la hoja no enseña.",
+  frase_en: "German winner on New Year's Eve: Incineroar and Rillaboom stop foes with Fake Out, Grassy Seed Sneasler and two Megas to choose from, Mega Floette or special Mega Garchomp Z. Missing in-game ID and stat points, which the sheet does not show.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Professor Kai's New Years Tour (53 jugadores, 31 dic 2026)",
+  puesto: 1,
+  resultado: "Puesto 1",
+  equipo: `Incineroar @ Sitrus Berry
+Ability: Intimidate
+Impish Nature
+- Flare Blitz
+- Throat Chop
+- Parting Shot
+- Fake Out
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Grassy Glide
+- U-turn
+- Fake Out
+- Wood Hammer
+
+Basculegion @ Choice Scarf
+Ability: Adaptability
+Jolly Nature
+- Wave Crash
+- Last Respects
+- Aqua Jet
+- Flip Turn
+
+Sneasler @ Grassy Seed
+Ability: Unburden
+Adamant Nature
+- Fake Out
+- Close Combat
+- Dire Claw
+- Protect
+
+Floette-Eternal @ Floettite
+Ability: Flower Veil
+Modest Nature
+- Calm Mind
+- Protect
+- Draining Kiss
+- Dazzling Gleam
+
+Garchomp @ Garchompite Z
+Ability: Rough Skin
+Modest Nature
+- Protect
+- Earth Power
+- Power Gem
+- Dragon Pulse`
+ },
+
+ {
+  id: "offmeta17-bylanxx",
+  nombre: "Off Meta #17 #2: sol de Mega Charizard Y de BylanXx",
+  nombre_en: "Off Meta #17 #2: BylanXx Mega Charizard Y sun team",
+  codigo: "",
+  autor: "BylanXx",
+  fuente: "Puesto 2 en Off Meta Fight Club #17 (44 jugadores, lista restringida, 31 dic 2026)",
+  enlace: "https://pokemonhelper.com/en/tournaments/2026-12-31-off-meta-fight-club-17-new-restricted-list-39d913",
+  pais: "",
+  fecha: "2026-12-31",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: [],
+  dificultad: 0,
+  frase: "Torneo off-meta con lista restringida: sol de Mega Charizard Y, Toxapex aguantando con Tóxico y Mega Altaria con Viento Afín. Faltan ID del juego y puntos, que la hoja no enseña.",
+  frase_en: "Off-meta restricted-list event: Mega Charizard Y sun, Toxapex stalling with Toxic and Mega Altaria with Tailwind. Missing in-game ID and stat points, which the sheet does not show.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Off Meta Fight Club #17 (44 jugadores, lista restringida, 31 dic 2026)",
+  puesto: 2,
+  resultado: "Puesto 2",
+  equipo: `Toxapex @ Leftovers
+Ability: Regenerator
+Bold Nature
+- Baneful Bunker
+- Infestation
+- Toxic
+- Wide Guard
+
+Hydreigon @ Focus Sash
+Ability: Levitate
+Modest Nature
+- Dark Pulse
+- Draco Meteor
+- Protect
+- Snarl
+
+Charizard @ Charizardite Y
+Ability: Blaze
+Modest Nature
+- Heat Wave
+- Protect
+- Solar Beam
+- Weather Ball
+
+Sneasler @ White Herb
+Ability: Unburden
+Adamant Nature
+- Close Combat
+- Dire Claw
+- Fake Out
+- Protect
+
+Runerigus @ Colbur Berry
+Ability: Wandering Spirit
+Impish Nature
+- Earthquake
+- Poltergeist
+- Trick Room
+- Will-O-Wisp
+
+Altaria @ Altarianite
+Ability: Cloud Nine
+Modest Nature
+- Draco Meteor
+- Hyper Voice
+- Protect
+- Tailwind`
+ },
+
+ {
+  id: "offmeta17-jolato9999",
+  nombre: "Off Meta #17 #3: nieve y Mega Baxcalibur de jolato9999",
+  nombre_en: "Off Meta #17 #3: jolato9999 snow and Mega Baxcalibur team",
+  codigo: "",
+  autor: "jolato9999",
+  fuente: "Puesto 3 en Off Meta Fight Club #17 (44 jugadores, lista restringida, 31 dic 2026)",
+  enlace: "https://pokemonhelper.com/en/tournaments/2026-12-31-off-meta-fight-club-17-new-restricted-list-39d913",
+  pais: "Estados Unidos",
+  fecha: "2026-12-31",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: [],
+  dificultad: 0,
+  frase: "Torneo off-meta con lista restringida: nieve y Velo Aurora de Ninetales de Alola, Snorlax subiéndose con Acopio y Mega Baxcalibur pegando. Faltan ID del juego y puntos, que la hoja no enseña.",
+  frase_en: "Off-meta restricted-list event: Alolan Ninetales snow and Aurora Veil, Snorlax boosting with Stockpile and Mega Baxcalibur hitting hard. Missing in-game ID and stat points, which the sheet does not show.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Off Meta Fight Club #17 (44 jugadores, lista restringida, 31 dic 2026)",
+  puesto: 3,
+  resultado: "Puesto 3",
+  equipo: `Snorlax @ Leftovers
+Ability: Thick Fat
+Careful Nature
+- Double-Edge
+- Fissure
+- Protect
+- Stockpile
+
+Incineroar @ Sitrus Berry
+Ability: Intimidate
+Careful Nature
+- Darkest Lariat
+- Fake Out
+- Flare Blitz
+- Parting Shot
+
+Hawlucha @ Hawluchanite
+Ability: Limber
+Jolly Nature
+- Detect
+- Dual Wingbeat
+- Entrainment
+- High Jump Kick
+
+Ninetales-Alola @ Light Clay
+Ability: Snow Warning
+Timid Nature
+- Aurora Veil
+- Blizzard
+- Disable
+- Protect
+
+Meowscarada @ Focus Sash
+Ability: Protean
+Adamant Nature
+- Brick Break
+- Flower Trick
+- Knock Off
+- U-turn
+
+Baxcalibur @ Baxcalibrite
+Ability: Thermal Exchange
+Adamant Nature
+- Glaive Rush
+- High Horsepower
+- Ice Shard
+- Protect`
+ },
+
+ {
+  id: "offmeta17-gaergaeaf",
+  nombre: "Off Meta #17 #4: Mega Scolipede y sol de gaergaeaf",
+  nombre_en: "Off Meta #17 #4: gaergaeaf Mega Scolipede and sun team",
+  codigo: "",
+  autor: "gaergaeaf",
+  fuente: "Puesto 4 en Off Meta Fight Club #17 (44 jugadores, lista restringida, 31 dic 2026)",
+  enlace: "https://pokemonhelper.com/en/tournaments/2026-12-31-off-meta-fight-club-17-new-restricted-list-39d913",
+  pais: "Reino Unido",
+  fecha: "2026-12-31",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: [],
+  dificultad: 0,
+  frase: "Torneo off-meta con lista restringida: sol de Mega Charizard Y para Leafeon, Mega Scolipede cada vez más rápido e Indeedee con campo psíquico. Faltan ID del juego y puntos, que la hoja no enseña.",
+  frase_en: "Off-meta restricted-list event: Mega Charizard Y sun for Leafeon, Mega Scolipede getting faster and Indeedee with Psychic Terrain. Missing in-game ID and stat points, which the sheet does not show.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Off Meta Fight Club #17 (44 jugadores, lista restringida, 31 dic 2026)",
+  puesto: 4,
+  resultado: "Puesto 4",
+  equipo: `Charizard @ Charizardite Y
+Ability: Blaze
+Modest Nature
+- Heat Wave
+- Protect
+- Scorching Sands
+- Weather Ball
+
+Scolipede @ Scolipite
+Ability: Speed Boost
+Adamant Nature
+- Gunk Shot
+- Leech Life
+- Protect
+- Rock Slide
+
+Leafeon @ Life Orb
+Ability: Chlorophyll
+Adamant Nature
+- Fake Tears
+- Leaf Blade
+- Play Rough
+- Protect
+
+Indeedee @ Focus Sash
+Ability: Psychic Surge
+Timid Nature
+- Expanding Force
+- Imprison
+- Mystical Fire
+- Trick Room
+
+Hydreigon @ Choice Scarf
+Ability: Levitate
+Modest Nature
+- Dark Pulse
+- Draco Meteor
+- Earth Power
+- Snarl
+
+Corviknight @ Psychic Seed
+Ability: Mirror Armor
+Careful Nature
+- Body Press
+- Brave Bird
+- Iron Defense
+- Roost`
+ },
+
+ {
+  id: "offmeta17-kbz33",
+  nombre: "Off Meta #17 #5: arena y pantallas de kbz33",
+  nombre_en: "Off Meta #17 #5: kbz33 sand and screens team",
+  codigo: "",
+  autor: "kbz33",
+  fuente: "Puesto 5 en Off Meta Fight Club #17 (44 jugadores, lista restringida, 31 dic 2026)",
+  enlace: "https://pokemonhelper.com/en/tournaments/2026-12-31-off-meta-fight-club-17-new-restricted-list-39d913",
+  pais: "Estados Unidos",
+  fecha: "2026-12-31",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: [],
+  dificultad: 0,
+  frase: "Torneo off-meta con lista restringida: arena de Mega Tyranitar y Excadrill, Meowstic poniendo pantallas y Kommo-o subiéndose todo. Faltan ID del juego y puntos, que la hoja no enseña.",
+  frase_en: "Off-meta restricted-list event: Mega Tyranitar and Excadrill sand, Meowstic setting screens and Kommo-o boosting everything. Missing in-game ID and stat points, which the sheet does not show.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Off Meta Fight Club #17 (44 jugadores, lista restringida, 31 dic 2026)",
+  puesto: 5,
+  resultado: "Puesto 5",
+  equipo: `Tyranitar @ Tyranitarite
+Ability: Sand Stream
+Adamant Nature
+- Dragon Dance
+- Knock Off
+- Protect
+- Rock Slide
+
+Excadrill @ Focus Sash
+Ability: Sand Rush
+Adamant Nature
+- High Horsepower
+- Iron Head
+- Poison Jab
+- Protect
+
+Kommo-o @ Leftovers
+Ability: Bulletproof
+Modest Nature
+- Aura Sphere
+- Clanging Scales
+- Clangorous Soul
+- Protect
+
+Arcanine @ Sitrus Berry
+Ability: Intimidate
+Careful Nature
+- Flare Blitz
+- Protect
+- Snarl
+- Will-O-Wisp
+
+Meowstic @ Light Clay
+Ability: Prankster
+Bold Nature
+- Fake Out
+- Light Screen
+- Reflect
+- Thunder Wave
+
+Skarmory @ Skarmorite
+Ability: Keen Eye
+Adamant Nature
+- Brave Bird
+- Iron Head
+- Protect
+- Tailwind`
+ },
+
+ {
+  id: "offmeta17-savagebruh",
+  nombre: "Off Meta #17 #6: Espacio Raro de SavageBruh",
+  nombre_en: "Off Meta #17 #6: SavageBruh Trick Room team",
+  codigo: "",
+  autor: "SavageBruh",
+  fuente: "Puesto 6 en Off Meta Fight Club #17 (44 jugadores, lista restringida, 31 dic 2026)",
+  enlace: "https://pokemonhelper.com/en/tournaments/2026-12-31-off-meta-fight-club-17-new-restricted-list-39d913",
+  pais: "Estados Unidos",
+  fecha: "2026-12-31",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: [],
+  dificultad: 0,
+  frase: "Torneo off-meta con lista restringida: Espacio Raro de Spiritomb para Mega Blastoise, Regirock y Mega Golisopod lentos y duros. Faltan ID del juego y puntos, que la hoja no enseña.",
+  frase_en: "Off-meta restricted-list event: Spiritomb Trick Room for slow, bulky Mega Blastoise, Regirock and Mega Golisopod. Missing in-game ID and stat points, which the sheet does not show.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Off Meta Fight Club #17 (44 jugadores, lista restringida, 31 dic 2026)",
+  puesto: 6,
+  resultado: "Puesto 6",
+  equipo: `Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Fake Out
+- Grassy Glide
+- High Horsepower
+- Wood Hammer
+
+Blastoise @ Blastoisinite
+Ability: Rain Dish
+Quiet Nature
+- Dark Pulse
+- Fake Out
+- Protect
+- Water Spout
+
+Regirock @ Grassy Seed
+Ability: Clear Body
+Sassy Nature
+- Body Press
+- Iron Defense
+- Protect
+- Rock Slide
+
+Spiritomb @ Sitrus Berry
+Ability: Pressure
+Sassy Nature
+- Destiny Bond
+- Foul Play
+- Pain Split
+- Trick Room
+
+Ceruledge @ Colbur Berry
+Ability: Flash Fire
+Adamant Nature
+- Bitter Blade
+- Bulk Up
+- Protect
+- Shadow Sneak
+
+Golisopod @ Golisopite
+Ability: Emergency Exit
+Brave Nature
+- Iron Head
+- Leech Life
+- Protect
+- Swords Dance`
+ },
+
+ {
+  id: "offmeta17-bierkasten",
+  nombre: "Off Meta #17 #7: arena de bierkasten_michi",
+  nombre_en: "Off Meta #17 #7: bierkasten_michi sand team",
+  codigo: "",
+  autor: "bierkasten_michi",
+  fuente: "Puesto 7 en Off Meta Fight Club #17 (44 jugadores, lista restringida, 31 dic 2026)",
+  enlace: "https://pokemonhelper.com/en/tournaments/2026-12-31-off-meta-fight-club-17-new-restricted-list-39d913",
+  pais: "Alemania",
+  fecha: "2026-12-31",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: [],
+  dificultad: 0,
+  frase: "Torneo off-meta con lista restringida: arena de Tyranitar para Houndstone y Mega Steelix, con Heliolisk y Mimikyu de sorpresa. Faltan ID del juego y puntos, que la hoja no enseña.",
+  frase_en: "Off-meta restricted-list event: Tyranitar sand for Houndstone and Mega Steelix, with Heliolisk and Mimikyu as surprises. Missing in-game ID and stat points, which the sheet does not show.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Off Meta Fight Club #17 (44 jugadores, lista restringida, 31 dic 2026)",
+  puesto: 7,
+  resultado: "Puesto 7",
+  equipo: `Tyranitar @ Assault Vest
+Ability: Sand Stream
+Adamant Nature
+- Ice Punch
+- Knock Off
+- Rock Slide
+- Superpower
+
+Steelix @ Steelixite
+Ability: Sturdy
+Adamant Nature
+- Heavy Slam
+- High Horsepower
+- Protect
+- Wide Guard
+
+Staraptor @ Staraptite
+Ability: Intimidate
+Jolly Nature
+- Brave Bird
+- Close Combat
+- Protect
+- Tailwind
+
+Houndstone @ Life Orb
+Ability: Sand Rush
+Adamant Nature
+- Ally Switch
+- Last Respects
+- Protect
+- Will-O-Wisp
+
+Heliolisk @ Focus Sash
+Ability: Sand Veil
+Timid Nature
+- Electrify
+- Hyper Voice
+- Protect
+- Thunderbolt
+
+Mimikyu @ Sitrus Berry
+Ability: Disguise
+Adamant Nature
+- Play Rough
+- Protect
+- Shadow Claw
+- Trick Room`
+ },
+
+ {
+  id: "offmeta17-lollievgc",
+  nombre: "Off Meta #17 #8: Vivillon y arena de LollieVGC",
+  nombre_en: "Off Meta #17 #8: LollieVGC Vivillon and sand team",
+  codigo: "",
+  autor: "LollieVGC",
+  fuente: "Puesto 8 en Off Meta Fight Club #17 (44 jugadores, lista restringida, 31 dic 2026)",
+  enlace: "https://pokemonhelper.com/en/tournaments/2026-12-31-off-meta-fight-club-17-new-restricted-list-39d913",
+  pais: "Australia",
+  fecha: "2026-12-31",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: [],
+  dificultad: 0,
+  frase: "Torneo off-meta con lista restringida: Vivillon duerme y redirige, arena de Mega Tyranitar y Mega Raichu Y con Sin Guardia. Faltan ID del juego y puntos, que la hoja no enseña.",
+  frase_en: "Off-meta restricted-list event: Vivillon sleeps and redirects, Mega Tyranitar sand and No Guard Mega Raichu Y. Missing in-game ID and stat points, which the sheet does not show.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Off Meta Fight Club #17 (44 jugadores, lista restringida, 31 dic 2026)",
+  puesto: 8,
+  resultado: "Puesto 8",
+  equipo: `Vivillon-Fancy @ Focus Sash
+Ability: Compound Eyes
+Timid Nature
+- Hurricane
+- Protect
+- Rage Powder
+- Sleep Powder
+
+Mr. Mime @ Rocky Helmet
+Ability: Filter
+Bold Nature
+- Ally Switch
+- Brick Break
+- Psyshock
+- Thunder Wave
+
+Tyranitar @ Tyranitarite
+Ability: Sand Stream
+Adamant Nature
+- Dragon Dance
+- Knock Off
+- Protect
+- Rock Slide
+
+Spiritomb @ Sitrus Berry
+Ability: Infiltrator
+Sassy Nature
+- Hex
+- Imprison
+- Trick Room
+- Will-O-Wisp
+
+Raichu @ Raichunite Y
+Ability: No Guard
+Modest Nature
+- Fake Out
+- Focus Blast
+- Protect
+- Zap Cannon
+
+Sandaconda @ Bright Powder
+Ability: Sand Veil
+Sassy Nature
+- Body Press
+- Coil
+- Drill Run
+- Minimize`
+ },
+
+ {
+  id: "london27-cptauroog",
+  nombre: "London Corviknights #27 #1: Mega Delphox y Mega Tatsugiri de CptAuroOG",
+  nombre_en: "London Corviknights #27 #1: CptAuroOG Mega Delphox and Mega Tatsugiri team",
+  codigo: "",
+  autor: "CptAuroOG",
+  fuente: "Puesto 1 en London Corviknights VGC Weekly Tour 27 (31 jugadores, 31 dic 2026)",
+  enlace: "https://ptcgphub.com/champions/players/cptauroog/",
+  pais: "Reino Unido",
+  fecha: "2026-12-31",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Ganador en Londres sin perder: Mega Delphox y Mega Tatsugiri se suben el ataque especial con Maquinación y Sinistcha redirige. Faltan ID del juego y puntos, que la hoja no enseña.",
+  frase_en: "Unbeaten winner in London: Mega Delphox and Mega Tatsugiri boost with Nasty Plot while Sinistcha redirects. Missing in-game ID and stat points, which the sheet does not show.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "London Corviknights VGC Weekly Tour 27 (31 jugadores, 31 dic 2026)",
+  puesto: 1,
+  resultado: "Puesto 1",
+  equipo: `Delphox @ Delphoxite
+Ability: Blaze
+Timid Nature
+- Heat Wave
+- Psychic
+- Nasty Plot
+- Protect
+
+Tatsugiri @ Tatsugirinite
+Ability: Storm Drain
+Timid Nature
+- Muddy Water
+- Dragon Pulse
+- Nasty Plot
+- Protect
+
+Kingambit @ Life Orb
+Ability: Defiant
+Adamant Nature
+- Kowtow Cleave
+- Sucker Punch
+- Swords Dance
+- Protect
+
+Sneasler @ Focus Sash
+Ability: Poison Touch
+Jolly Nature
+- Gunk Shot
+- Close Combat
+- Quick Guard
+- Fake Out
+
+Incineroar @ Sitrus Berry
+Ability: Intimidate
+Careful Nature
+- Flare Blitz
+- Throat Chop
+- Parting Shot
+- Fake Out
+
+Sinistcha @ Colbur Berry
+Ability: Hospitality
+Bold Nature
+- Matcha Gotcha
+- Rage Powder
+- Trick Room
+- Protect`
+ },
+
+ {
+  id: "london27-pedro",
+  nombre: "London Corviknights #27 #2: Mega Raichu Y y Mega Floette de Pedrø",
+  nombre_en: "London Corviknights #27 #2: Pedrø Mega Raichu Y and Mega Floette team",
+  codigo: "",
+  autor: "[VdS] Pedrø",
+  fuente: "Puesto 2 en London Corviknights VGC Weekly Tour 27 (31 jugadores, 31 dic 2026)",
+  enlace: "https://ptcgphub.com/champions/players/pedro29/",
+  pais: "Brasil",
+  fecha: "2026-12-31",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Segundo de Brasil: Mega Raichu Y y Mega Floette, Volcarona subiéndose con Danza Aleteo y Basculegion con Pañuelo Elección. Faltan ID del juego y puntos, que la hoja no enseña.",
+  frase_en: "Second from Brazil: Mega Raichu Y and Mega Floette, Volcarona boosting with Quiver Dance and Choice Scarf Basculegion. Missing in-game ID and stat points, which the sheet does not show.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "London Corviknights VGC Weekly Tour 27 (31 jugadores, 31 dic 2026)",
+  puesto: 2,
+  resultado: "Puesto 2",
+  equipo: `Raichu @ Raichunite Y
+Ability: Lightning Rod
+Timid Nature
+- Fake Out
+- Zap Cannon
+- Focus Blast
+- Protect
+
+Incineroar @ Sitrus Berry
+Ability: Intimidate
+Careful Nature
+- Flare Blitz
+- Fake Out
+- Parting Shot
+- Throat Chop
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Fake Out
+- Grassy Glide
+- Wood Hammer
+- High Horsepower
+
+Floette-Eternal @ Floettite
+Ability: Flower Veil
+Modest Nature
+- Moonblast
+- Dazzling Gleam
+- Calm Mind
+- Protect
+
+Volcarona @ Leftovers
+Ability: Flame Body
+Modest Nature
+- Fiery Dance
+- Struggle Bug
+- Quiver Dance
+- Protect
+
+Basculegion @ Choice Scarf
+Ability: Adaptability
+Jolly Nature
+- Wave Crash
+- Last Respects
+- Aqua Jet
+- Flip Turn`
+ },
+
+ {
+  id: "london27-yungboyweezy",
+  nombre: "London Corviknights #27 #3: Mega Charizard Y y Mega Metagross de YungBoyWeezy",
+  nombre_en: "London Corviknights #27 #3: YungBoyWeezy Mega Charizard Y and Mega Metagross team",
+  codigo: "",
+  autor: "YungBoyWeezy",
+  fuente: "Puesto 3 en London Corviknights VGC Weekly Tour 27 (31 jugadores, 31 dic 2026)",
+  enlace: "https://ptcgphub.com/champions/players/yungboyweezy/",
+  pais: "Estados Unidos",
+  fecha: "2026-12-31",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Tercero: Whimsicott pone Viento Afín, Regidrago pega con Energía Dragón y dos megas para elegir, Mega Charizard Y o Mega Metagross. Faltan ID del juego y puntos, que la hoja no enseña.",
+  frase_en: "Third: Whimsicott sets Tailwind, Regidrago hits with Dragon Energy and two Megas to choose from, Mega Charizard Y or Mega Metagross. Missing in-game ID and stat points, which the sheet does not show.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "London Corviknights VGC Weekly Tour 27 (31 jugadores, 31 dic 2026)",
+  puesto: 3,
+  resultado: "Puesto 3",
+  equipo: `Whimsicott @ Focus Sash
+Ability: Prankster
+Timid Nature
+- Moonblast
+- Tailwind
+- Encore
+- Protect
+
+Regidrago @ Life Orb
+Ability: Dragon's Maw
+Timid Nature
+- Dragon Energy
+- Draco Meteor
+- Earth Power
+- Protect
+
+Indeedee-F @ Rocky Helmet
+Ability: Psychic Surge
+Bold Nature
+- Psychic
+- Follow Me
+- Helping Hand
+- Protect
+
+Sneasler @ Psychic Seed
+Ability: Unburden
+Adamant Nature
+- Close Combat
+- Dire Claw
+- Rock Tomb
+- Protect
+
+Charizard @ Charizardite Y
+Ability: Blaze
+Modest Nature
+- Heat Wave
+- Scorching Sands
+- Weather Ball
+- Protect
+
+Metagross @ Metagrossite
+Ability: Clear Body
+Adamant Nature
+- Iron Head
+- Psychic Fangs
+- Stomping Tantrum
+- Protect`
+ },
+
+ {
+  id: "london27-spicys",
+  nombre: "London Corviknights #27 #4: Mega Staraptor y sol de Spicy S",
+  nombre_en: "London Corviknights #27 #4: Spicy S Mega Staraptor and sun team",
+  codigo: "",
+  autor: "Spicy S",
+  fuente: "Puesto 4 en London Corviknights VGC Weekly Tour 27 (31 jugadores, 31 dic 2026)",
+  enlace: "https://ptcgphub.com/champions/players/fahim_moggs/",
+  pais: "Canadá",
+  fecha: "2026-12-31",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Cuarto de Canadá: sol de Mega Charizard Y, Mega Staraptor con Viento Afín y Garchomp con Chaleco Asalto y Cola Dragón. Faltan ID del juego y puntos, que la hoja no enseña.",
+  frase_en: "Fourth from Canada: Mega Charizard Y sun, Mega Staraptor with Tailwind and Assault Vest Garchomp with Dragon Tail. Missing in-game ID and stat points, which the sheet does not show.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "London Corviknights VGC Weekly Tour 27 (31 jugadores, 31 dic 2026)",
+  puesto: 4,
+  resultado: "Puesto 4",
+  equipo: `Staraptor @ Staraptite
+Ability: Intimidate
+Jolly Nature
+- Brave Bird
+- Close Combat
+- Roost
+- Protect
+
+Charizard @ Charizardite Y
+Ability: Blaze
+Modest Nature
+- Heat Wave
+- Solar Beam
+- Weather Ball
+- Protect
+
+Glimmora @ Life Orb
+Ability: Toxic Debris
+Modest Nature
+- Power Gem
+- Sludge Bomb
+- Earth Power
+- Spiky Shield
+
+Whimsicott @ Focus Sash
+Ability: Prankster
+Timid Nature
+- Moonblast
+- Tailwind
+- Encore
+- Charm
+
+Basculegion @ Choice Scarf
+Ability: Adaptability
+Jolly Nature
+- Wave Crash
+- Last Respects
+- Aqua Jet
+- Flip Turn
+
+Garchomp @ Assault Vest
+Ability: Rough Skin
+Adamant Nature
+- Stomping Tantrum
+- Rock Slide
+- Earthquake
+- Dragon Tail`
+ },
+
+ {
+  id: "london27-jolliffe",
+  nombre: "London Corviknights #27 #5: Heatran y Mega Froslass de Jolliffe",
+  nombre_en: "London Corviknights #27 #5: Jolliffe Heatran and Mega Froslass team",
+  codigo: "",
+  autor: "Jolliffe",
+  fuente: "Puesto 5 en London Corviknights VGC Weekly Tour 27 (31 jugadores, 31 dic 2026)",
+  enlace: "https://ptcgphub.com/champions/players/jolliffe/",
+  pais: "Reino Unido",
+  fecha: "2026-12-31",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Quinto: Heatran con Baya Shuca, Mega Froslass con nieve y Velo Aurora y Regidrago con Energía Dragón. Faltan ID del juego y puntos, que la hoja no enseña.",
+  frase_en: "Fifth: Shuca Berry Heatran, Mega Froslass with snow and Aurora Veil and Regidrago with Dragon Energy. Missing in-game ID and stat points, which the sheet does not show.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "London Corviknights VGC Weekly Tour 27 (31 jugadores, 31 dic 2026)",
+  puesto: 5,
+  resultado: "Puesto 5",
+  equipo: `Heatran @ Shuca Berry
+Ability: Flash Fire
+Modest Nature
+- Protect
+- Heat Wave
+- Flash Cannon
+- Earth Power
+
+Froslass @ Froslassite
+Ability: Cursed Body
+Modest Nature
+- Blizzard
+- Shadow Ball
+- Aurora Veil
+- Protect
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Grassy Glide
+- Wood Hammer
+- Fake Out
+- High Horsepower
+
+Regieleki @ Focus Sash
+Ability: Transistor
+Timid Nature
+- Volt Switch
+- Electroweb
+- Electro Ball
+- Protect
+
+Regidrago @ Life Orb
+Ability: Dragon's Maw
+Timid Nature
+- Dragon Energy
+- Draco Meteor
+- Earth Power
+- Protect
+
+Sneasler @ Grassy Seed
+Ability: Unburden
+Jolly Nature
+- Close Combat
+- Dire Claw
+- Fake Out
+- Protect`
+ },
+
+ {
+  id: "london27-cristian",
+  nombre: "London Corviknights #27 #6: Mega Raichu Y y Mega Salamence de Cristian",
+  nombre_en: "London Corviknights #27 #6: Cristian Mega Raichu Y and Mega Salamence team",
+  codigo: "",
+  autor: "[Vds] Cristian",
+  fuente: "Puesto 6 en London Corviknights VGC Weekly Tour 27 (31 jugadores, 31 dic 2026)",
+  enlace: "https://ptcgphub.com/champions/players/cristian17/",
+  pais: "Brasil",
+  fecha: "2026-12-31",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Sexto de Brasil: Mega Salamence pone Viento Afín, Primarina con Gafas Elección pega a los dos y Mega Raichu Y remata. Faltan ID del juego y puntos, que la hoja no enseña.",
+  frase_en: "Sixth from Brazil: Mega Salamence sets Tailwind, Choice Specs Primarina hits both foes and Mega Raichu Y finishes. Missing in-game ID and stat points, which the sheet does not show.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "London Corviknights VGC Weekly Tour 27 (31 jugadores, 31 dic 2026)",
+  puesto: 6,
+  resultado: "Puesto 6",
+  equipo: `Raichu @ Raichunite Y
+Ability: Lightning Rod
+Timid Nature
+- Protect
+- Zap Cannon
+- Fake Out
+- Focus Blast
+
+Salamence @ Salamencite
+Ability: Intimidate
+Modest Nature
+- Hyper Voice
+- Draco Meteor
+- Tailwind
+- Protect
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Fake Out
+- Wood Hammer
+- High Horsepower
+- Grassy Glide
+
+Sneasler @ White Herb
+Ability: Unburden
+Adamant Nature
+- Dire Claw
+- Fake Out
+- Close Combat
+- Protect
+
+Primarina @ Choice Specs
+Ability: Liquid Voice
+Modest Nature
+- Hydro Cannon
+- Hyper Voice
+- Moonblast
+- Dazzling Gleam
+
+Incineroar @ Sitrus Berry
+Ability: Intimidate
+Impish Nature
+- Fake Out
+- Parting Shot
+- Flare Blitz
+- Throat Chop`
+ },
+
+ {
+  id: "london27-realaboo",
+  nombre: "London Corviknights #27 #7: lluvia y Mega Golisopod de RealAboo",
+  nombre_en: "London Corviknights #27 #7: RealAboo rain and Mega Golisopod team",
+  codigo: "",
+  autor: "RealAboo",
+  fuente: "Puesto 7 en London Corviknights VGC Weekly Tour 27 (31 jugadores, 31 dic 2026)",
+  enlace: "https://ptcgphub.com/champions/players/realaboo/",
+  pais: "Brasil",
+  fecha: "2026-12-31",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Séptimo de Brasil: lluvia de Pelipper para Archaludon y Basculegion, Grimmsnarl con pantallas y Mega Golisopod. Faltan ID del juego y puntos, que la hoja no enseña.",
+  frase_en: "Seventh from Brazil: Pelipper rain for Archaludon and Basculegion, Grimmsnarl screens and Mega Golisopod. Missing in-game ID and stat points, which the sheet does not show.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "London Corviknights VGC Weekly Tour 27 (31 jugadores, 31 dic 2026)",
+  puesto: 7,
+  resultado: "Puesto 7",
+  equipo: `Archaludon @ Assault Vest
+Ability: Stamina
+Calm Nature
+- Electro Shot
+- Dragon Pulse
+- Flash Cannon
+- Snarl
+
+Basculegion @ Choice Scarf
+Ability: Adaptability
+Jolly Nature
+- Wave Crash
+- Last Respects
+- Flip Turn
+- Aqua Jet
+
+Grimmsnarl @ Light Clay
+Ability: Prankster
+Careful Nature
+- Reflect
+- Light Screen
+- Parting Shot
+- Spirit Break
+
+Golisopod @ Golisopite
+Ability: Emergency Exit
+Adamant Nature
+- Iron Head
+- Leech Life
+- Sucker Punch
+- Protect
+
+Raichu @ Raichunite Y
+Ability: Lightning Rod
+Timid Nature
+- Zap Cannon
+- Fake Out
+- Focus Blast
+- Protect
+
+Pelipper @ Focus Sash
+Ability: Drizzle
+Modest Nature
+- Weather Ball
+- Hurricane
+- Wide Guard
+- Tailwind`
+ },
+
+ {
+  id: "london27-joeshoe",
+  nombre: "London Corviknights #27 #8: lluvia y Mega Swampert de JoeShoe",
+  nombre_en: "London Corviknights #27 #8: JoeShoe rain and Mega Swampert team",
+  codigo: "",
+  autor: "JoeShoe",
+  fuente: "Puesto 8 en London Corviknights VGC Weekly Tour 27 (31 jugadores, 31 dic 2026)",
+  enlace: "https://ptcgphub.com/champions/players/joeshoe/",
+  pais: "Reino Unido",
+  fecha: "2026-12-31",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Octavo: lluvia de Pelipper, Mega Swampert rápido en lluvia y Archaludon con Restos aguantando. Faltan ID del juego y puntos, que la hoja no enseña.",
+  frase_en: "Eighth: Pelipper rain, Mega Swampert fast in rain and Leftovers Archaludon tanking hits. Missing in-game ID and stat points, which the sheet does not show.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "London Corviknights VGC Weekly Tour 27 (31 jugadores, 31 dic 2026)",
+  puesto: 8,
+  resultado: "Puesto 8",
+  equipo: `Archaludon @ Leftovers
+Ability: Stamina
+Calm Nature
+- Electro Shot
+- Dragon Pulse
+- Snarl
+- Protect
+
+Pelipper @ Sitrus Berry
+Ability: Drizzle
+Bold Nature
+- Weather Ball
+- Hurricane
+- Tailwind
+- Wide Guard
+
+Swampert @ Swampertite
+Ability: Torrent
+Adamant Nature
+- Wave Crash
+- High Horsepower
+- Ice Punch
+- Protect
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Wood Hammer
+- Grassy Glide
+- U-turn
+- Fake Out
+
+Grimmsnarl @ Light Clay
+Ability: Prankster
+Careful Nature
+- Spirit Break
+- Reflect
+- Light Screen
+- Parting Shot
+
+Golisopod @ Golisopite
+Ability: Emergency Exit
+Adamant Nature
+- Leech Life
+- Iron Head
+- Sucker Punch
+- Protect`
+ },
+
+ {
+  id: "poch-soungrull",
+  nombre: "Sol y Sylveon de soungrull en la Trainers Cup",
+  nombre_en: "soungrull sun and Sylveon team at the Trainers Cup",
+  codigo: "",
+  autor: "@soungrull",
+  fuente: "Pokemon Trainers Cup 2026 #9, publicado en poch.ms el 31 dic 2026",
+  enlace: "https://poch.ms/en/team/2138490734814839187",
+  pais: "",
+  fecha: "2026-12-31",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: [],
+  dificultad: 0,
+  frase: "Sol de Charizard con Poder Solar, Sylveon pegando a los dos y Farigiraf con Espacio Raro. Faltan ID, objetos y naturalezas, y dos movimientos de Sylveon.",
+  frase_en: "Solar Power Charizard sun, Sylveon hitting both foes and Farigiraf with Trick Room. ID, items and natures are missing, plus two Sylveon moves.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Pokemon Trainers Cup 2026 #9",
+  equipo: `Sylveon
+Ability: Pixilate
+- Hyper Voice
+- Quick Attack
+
+Charizard
+Ability: Solar Power
+- Weather Ball
+- Heat Wave
+- Solar Beam
+- Protect
+
+Kingambit
+Ability: Defiant
+- Kowtow Cleave
+- Iron Head
+- Sucker Punch
+- Low Kick
+
+Aerodactyl
+Ability: Pressure
+- Rock Slide
+- Wide Guard
+- Tailwind
+- Protect
+
+Garchomp
+Ability: Rough Skin
+- Dragon Claw
+- Earthquake
+- Stomping Tantrum
+- Rock Tomb
+
+Farigiraf
+Ability: Armor Tail
+- Psychic
+- Helping Hand
+- Trick Room
+- Ally Switch`
+ },
+
+ {
+  id: "poch-baphometsenior",
+  nombre: "Equipo de eeveelutions con ID de baphometsenior",
+  nombre_en: "baphometsenior Eeveelution team with ID",
+  codigo: "N1987LNDP2",
+  autor: "@baphometsenior",
+  fuente: "Master Ball en dobles, publicado en poch.ms el 31 dic 2026",
+  enlace: "https://poch.ms/en/team/2138459461513576814",
+  pais: "",
+  fecha: "2026-12-31",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: [],
+  dificultad: 0,
+  frase: "Seis eeveelutions con ID para copiar: Flareon con Agallas, Espeon con pantallas y Espacio Raro y Sylveon pegando a los dos. Faltan objetos y naturalezas.",
+  frase_en: "Six Eeveelutions with a copy ID: Guts Flareon, Espeon with screens and Trick Room and Sylveon hitting both foes. Items and natures are missing.",
+  salida: [],
+  detras: [],
+  origen: "ladder",
+  evento: "Master Ball dobles",
+  equipo: `Flareon
+Ability: Guts
+- Flare Blitz
+- Superpower
+- Facade
+- Detect
+
+Jolteon
+Ability: Volt Absorb
+- Thunderbolt
+- Electroweb
+- Shadow Ball
+- Detect
+
+Espeon
+Ability: Magic Bounce
+- Light Screen
+- Reflect
+- Psychic
+- Trick Room
+
+Vaporeon
+Ability: Water Absorb
+- Muddy Water
+- Ice Beam
+- Haze
+- Detect
+
+Sylveon
+Ability: Pixilate
+- Quick Attack
+- Hyper Voice
+- Detect
+- Hyper Beam
+
+Umbreon
+Ability: Inner Focus
+- Foul Play
+- Snarl
+- Helping Hand
+- Yawn`
+ },
+
+ {
   id: "lasttour-vinss",
   nombre: "2026 Last Tour #1: Mega Salamence y Sylveon de Vinss",
   nombre_en: "2026 Last Tour #1: Vinss Mega Salamence and Sylveon team",
@@ -760,8 +2020,8 @@ Brave Nature
   tipo: "meta",
   estilos: [],
   dificultad: 0,
-  frase: "Equipo japonés con ID para copiar tal cual en el juego: Mega Gengar, Rillaboom, Incineroar, Primarina, Sneasler y Raichu. Faltan habilidades, movimientos, naturaleza y puntos en la ficha leída; los objetos sí constan.",
-  frase_en: "Japanese team with an ID to copy in game: Mega Gengar, Rillaboom, Incineroar, Primarina, Sneasler and Raichu. Abilities, moves, natures and points are missing from the sheet read; items are known.",
+  frase: "Equipo japonés con ID para copiar tal cual en el juego: Mega Gengar y Primarina con doble Canto Mortal, Rillaboom e Incineroar frenando. Ficha completa con puntos; solo falta la habilidad base de Gengar, que la captura no enseña.",
+  frase_en: "Japanese team with an ID to copy in game: Mega Gengar and Primarina with double Perish Song, Rillaboom and Incineroar slowing foes. Full sheet with points; only Gengar base ability is missing, as the screenshot does not show it.",
   salida: [],
   detras: [],
   origen: "ladder",
@@ -769,16 +2029,57 @@ Brave Nature
   puesto: 135,
   resultado: "Puesto 135",
   equipo: `Gengar @ Gengarite
+EVs: 30 HP / 1 Def / 1 SpA / 27 SpD / 7 Spe
+Modest Nature
+- Shadow Ball
+- Sludge Bomb
+- Perish Song
+- Protect
 
 Rillaboom @ Occa Berry
+Ability: Grassy Surge
+EVs: 32 HP / 9 Atk / 25 SpD
+Brave Nature
+- Grassy Glide
+- U-turn
+- Fake Out
+- Protect
 
 Incineroar @ Leftovers
+Ability: Intimidate
+EVs: 31 HP / 23 Def / 12 SpD
+Sassy Nature
+- Flare Blitz
+- Fake Out
+- Parting Shot
+- Protect
 
 Primarina @ Sitrus Berry
+Ability: Liquid Voice
+EVs: 32 HP / 32 Def / 2 SpD
+Bold Nature
+- Hyper Voice
+- Moonblast
+- Perish Song
+- Protect
 
 Sneasler @ Grassy Seed
+Ability: Unburden
+EVs: 16 HP / 6 Atk / 19 Def / 25 Spe
+Jolly Nature
+- Close Combat
+- Acrobatics
+- Fake Out
+- Protect
 
-Raichu @ Focus Sash`
+Raichu @ Focus Sash
+Ability: Lightning Rod
+EVs: 32 HP / 2 Def / 32 Spe
+Timid Nature
+- Volt Switch
+- Helping Hand
+- Fake Out
+- Protect`
  },
 
  {
@@ -795,25 +2096,61 @@ Raichu @ Focus Sash`
   tipo: "meta",
   estilos: [],
   dificultad: 0,
-  frase: "Ganador con Mega Gengar, Rillaboom, Incineroar, Kingambit, Sneasler y Ninetales de Alola. Faltan ID, objetos, habilidades, movimientos, naturaleza y puntos: solo constan los seis.",
-  frase_en: "Winner with Mega Gengar, Rillaboom, Incineroar, Kingambit, Sneasler and Alolan Ninetales. ID, items, abilities, moves, natures and points are missing: only the six are known.",
+  frase: "Ganador con Mega Gengar con Sustituto y Canto Mortal, nieve de Ninetales de Alola con Pañuelo Elección y Sneasler con Semilla Herbal. Faltan ID del juego y puntos, que la hoja no enseña.",
+  frase_en: "Winner with Substitute and Perish Song Mega Gengar, Choice Scarf Alolan Ninetales snow and Grassy Seed Sneasler. Missing in-game ID and stat points, which the sheet does not show.",
   salida: [],
   detras: [],
   origen: "torneo",
   evento: "Sitrus-Series x USPA 2027 #89 (82 jugadores, 30 dic 2026)",
   puesto: 1,
   resultado: "Puesto 1",
-  equipo: `Gengar
+  equipo: `Gengar @ Gengarite
+Ability: Cursed Body
+Modest Nature
+- Shadow Ball
+- Substitute
+- Perish Song
+- Protect
 
-Incineroar
+Incineroar @ Chople Berry
+Ability: Intimidate
+Sassy Nature
+- Flare Blitz
+- Fake Out
+- Parting Shot
+- Protect
 
-Rillaboom
+Rillaboom @ Occa Berry
+Ability: Grassy Surge
+Relaxed Nature
+- Grassy Glide
+- U-turn
+- Fake Out
+- Protect
 
-Kingambit
+Kingambit @ Life Orb
+Ability: Defiant
+Adamant Nature
+- Kowtow Cleave
+- Sucker Punch
+- Swords Dance
+- Protect
 
-Sneasler
+Sneasler @ Grassy Seed
+Ability: Unburden
+Adamant Nature
+- Close Combat
+- Acrobatics
+- Rock Slide
+- Protect
 
-Ninetales-Alola`
+Ninetales-Alola @ Choice Scarf
+Ability: Snow Warning
+Timid Nature
+- Blizzard
+- Freeze-Dry
+- Icy Wind
+- Encore`
  },
  {
   id: "beaniest10-kakudon",
@@ -15432,32 +16769,68 @@ Timid Nature
   codigo: "",
   autor: "bdov",
   fuente: "Puesto 2 de 139 en Donuts Grand Championship Qualifier #2",
-  enlace: "https://www.pikalytics.com/tournaments/limitless/80-donuts-grand-championship-qualifier-2-545d12",
+  enlace: "https://hoohbattletower.com/tournaments/M-D/online/2797",
   pais: "",
-  fecha: "2026-12-20",
+  fecha: "2026-12-19",
   regulacion: "M-D",
   tipo: "raro",
   estilos: [],
   dificultad: 0,
-  frase: "Mega Tatsugiri con Registeel y Mimikyu aguantan mucho y Mega Raichu Y pone la velocidad. Faltan ID, objetos, habilidades, movimientos y puntos; solo constan los seis Pokémon.",
-  frase_en: "Mega Tatsugiri with Registeel and Mimikyu tank a lot and Mega Raichu Y brings speed. Team ID, items, abilities, moves and points are missing; only the six Pokémon are published.",
+  frase: "Mega Tatsugiri con Registeel y Mimikyu aguantan mucho y Mega Raichu Y pone la velocidad. Faltan ID del juego y puntos, que la hoja no enseña.",
+  frase_en: "Mega Tatsugiri with Registeel and Mimikyu tank a lot and Mega Raichu Y brings speed. Missing in-game ID and stat points, which the sheet does not show.",
   salida: [],
   detras: [],
   origen: "torneo",
   evento: "Donuts Grand Championship Qualifier #2",
   puesto: 2,
   resultado: "Puesto 2 de 139 (9-3)",
-  equipo: `Tatsugiri
+  equipo: `Tatsugiri @ Tatsugirinite
+Ability: Storm Drain
+Modest Nature
+- Draco Meteor
+- Dragon Pulse
+- Muddy Water
+- Protect
 
-Registeel
+Registeel @ Leftovers
+Ability: Clear Body
+Impish Nature
+- Body Press
+- Heavy Slam
+- Iron Defense
+- Protect
 
-Raichu
+Raichu @ Raichunite Y
+Ability: Lightning Rod
+Timid Nature
+- Fake Out
+- Focus Blast
+- Protect
+- Zap Cannon
 
-Incineroar
+Incineroar @ Sitrus Berry
+Ability: Intimidate
+Careful Nature
+- Fake Out
+- Flare Blitz
+- Parting Shot
+- Throat Chop
 
-Mimikyu
+Mimikyu @ Life Orb
+Ability: Disguise
+Adamant Nature
+- Play Rough
+- Protect
+- Shadow Sneak
+- Swords Dance
 
-Rillaboom`
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Fake Out
+- Grassy Glide
+- High Horsepower
+- Wood Hammer`
  }
 );
 

@@ -1,55 +1,29 @@
 {
-  "fecha": "2026-12-31",
+  "fecha": "2027-01-01",
   "publicaciones": [
     {
-      "hora": "19:01",
+      "hora": "10:20",
       "autor": "",
-      "resumen": "Ocho equipos Top 8 de Hatterene Series Weekly #18, resultados de Hatterene y Pomelo, nueva convocatoria y vídeos de dobles.",
+      "resumen": "Equipos nuevos de los torneos del 31 para copiar, uno con código, fichas completadas, torneos en España y regalo de Año Nuevo.",
       "resumen_i18n": {
-        "es": "Ocho equipos Top 8 de Hatterene Series Weekly #18, resultados de Hatterene y Pomelo, nueva convocatoria y vídeos de dobles.",
-        "en": "Eight Top 8 teams from Hatterene Series Weekly #18, Hatterene and Pomelo results, a new tournament and doubles videos.",
-        "ja": "Hatterene Series Weekly #18のトップ8チームを8件、HattereneとPomeloの大会結果、新しい大会とダブルバトル動画を追加しました。",
-        "fr": "Huit équipes du Top 8 de Hatterene Series Weekly #18, résultats de Hatterene et Pomelo, nouveau tournoi et vidéos de combats duo.",
-        "de": "Acht Top-8-Teams der Hatterene Series Weekly #18, Ergebnisse von Hatterene und Pomelo, ein neues Turnier und Doppelvideos.",
-        "it": "Otto squadre Top 8 di Hatterene Series Weekly #18, risultati di Hatterene e Pomelo, nuovo torneo e video di lotte in doppio.",
-        "pt": "Oito equipes do Top 8 da Hatterene Series Weekly #18, resultados de Hatterene e Pomelo, novo torneio e vídeos de batalhas em dupla.",
-        "ko": "Hatterene Series Weekly #18의 상위 8팀, Hatterene과 Pomelo 결과, 새 대회 및 더블배틀 영상을 추가했습니다.",
-        "zh": "新增 Hatterene Series Weekly #18 的前八名隊伍、Hatterene 和 Pomelo 賽事結果、新賽事及雙打影片。"
+        "es": "Equipos nuevos de los torneos del 31 para copiar, uno con código, fichas completadas, torneos en España y regalo de Año Nuevo.",
+        "en": "New teams from the 31 December tournaments to copy, one with a code, completed team sheets, tournaments in Spain and a New Year gift.",
+        "ja": "12月31日の大会の新しいコピー用チーム（コード付き1つ）、チームシートの補完、スペインの大会と新年のプレゼントを追加しました。",
+        "fr": "Nouvelles équipes des tournois du 31 décembre à copier, dont une avec code, fiches complétées, tournois en Espagne et cadeau du Nouvel An.",
+        "de": "Neue Teams der Turniere vom 31. Dezember zum Kopieren, eines mit Code, vervollständigte Teamlisten, Turniere in Spanien und ein Neujahrsgeschenk.",
+        "it": "Nuove squadre dei tornei del 31 dicembre da copiare, una con codice, schede completate, tornei in Spagna e regalo di Capodanno.",
+        "pt": "Equipes novas dos torneios de 31 de dezembro para copiar, uma com código, fichas completadas, torneios na Espanha e presente de Ano Novo.",
+        "ko": "12월 31일 대회의 복사할 새 팀(코드 포함 1개), 완성된 팀 시트, 스페인 대회와 새해 선물을 추가했습니다.",
+        "zh": "新增 12 月 31 日賽事可複製的隊伍（其中一支附代碼）、補完隊伍表、西班牙賽事及新年禮物。"
       },
       "cambios": {
-        "torneos": 1,
-        "equipos": 8,
-        "top8": 8,
-        "agenda": 41,
-        "resultados": 2,
-        "videos": 12,
-        "canales": 3,
-        "noticias": 1
-      }
-    },
-    {
-      "hora": "10:00",
-      "autor": "",
-      "resumen": "Equipos nuevos de los torneos del 30 para copiar, uno con código, fichas completadas y Pokémon más usados al día.",
-      "resumen_i18n": {
-        "es": "Equipos nuevos de los torneos del 30 para copiar, uno con código, fichas completadas y Pokémon más usados al día.",
-        "en": "New teams from the 30 December tournaments to copy, one with a code, completed team sheets and most-used Pokémon updated.",
-        "ja": "12月30日の大会の新しいコピー用チーム（コード付き1つ）とチームシートの補完、使用率の更新を追加しました。",
-        "fr": "Nouvelles équipes des tournois du 30 décembre à copier, dont une avec code, fiches complétées et Pokémon les plus utilisés à jour.",
-        "de": "Neue Teams der Turniere vom 30. Dezember zum Kopieren, eines mit Code, vervollständigte Teamlisten und meistgenutzte Pokémon aktualisiert.",
-        "it": "Nuove squadre dei tornei del 30 dicembre da copiare, una con codice, schede completate e Pokémon più usati aggiornati.",
-        "pt": "Equipes novas dos torneios de 30 de dezembro para copiar, uma com código, fichas completadas e Pokémon mais usados atualizados.",
-        "ko": "12월 30일 대회의 복사할 새 팀(코드 포함 1개)과 완성된 팀 시트, 가장 많이 쓰인 포켓몬 업데이트를 추가했습니다.",
-        "zh": "新增 12 月 30 日賽事可複製的隊伍（其中一支附代碼）、補完隊伍表，並更新最常用寶可夢。"
-      },
-      "cambios": {
-        "equipos": 12,
+        "equipos": 18,
         "ids": 1,
-        "hojas": 9,
+        "hojas": 3,
         "videos": 2,
-        "canales": 5,
-        "noticias": 1,
-        "uso": 1
+        "canales": 1,
+        "torneos": 2,
+        "noticias": 2
       }
     }
   ]
