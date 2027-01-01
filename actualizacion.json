@@ -2,6 +2,13 @@
   "fecha": "2027-01-01",
   "publicaciones": [
     {
+      "hora": "06:34",
+      "autor": "",
+      "cambios": {
+        "jugados": 1
+      }
+    },
+    {
       "hora": "00:13",
       "autor": "",
       "cambios": {
