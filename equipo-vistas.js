@@ -18,14 +18,14 @@ const EquipoVistas=(()=>{
   const antes=pr(a)>pr(b)||pr(a)===pr(b)&&vx>vy,tumba=!!b&&b.hi>=100&&unGolpe(y,x,b.k)>0,r={a,b,antes,tumba,frente:!!a&&a.hi>=50&&(antes||!tumba)};
   memoria.set(id,r);return r
  }
- function amenazas(mons){
+ function amenazas(mons,lista=usados()){
   limpia();
-  return usados().map(({p,u,y})=>{
+  return lista.map(({p,u,y})=>{
    const L=mons.map(x=>({x,...cara(x,y)})),g=L.filter(o=>o.frente).sort((a,b)=>b.a.hi-a.a.hi),m=L.filter(o=>o.tumba);
    return {p,u,y,L,g,m,v:g.length-m.length*1.1}
   }).sort((a,b)=>a.v-b.v||b.u-a.u)
  }
- const filaAmenaza=(r,i)=>`<div class="amz"><div class="row">${K.ficha(r.p,40,!!r.p.of)}<b class="x" data-nt>${K.esc(r.p.e)}</b><small>${Math.round(r.u)} % de los equipos</small></div>
+ const filaAmenaza=(r,i)=>`<div class="amz"><div class="row">${K.ficha(r.p,40,!!r.p.of)}<b class="x" data-nt>${K.esc(r.p.e)}</b>${r.u==null?'':`<small>${Math.round(r.u)} % de los equipos</small>`}</div>
   ${r.g.length?`<p><span>Le haces frente con</span> <b data-nt>${r.g.slice(0,2).map(({x,a})=>`${K.esc(K.nomx(x))} (${K.esc(K.mov(a.k))} ${Math.floor(a.lo)}–${Math.floor(a.hi)} %)`).join(', ')}</b></p>`:'<p class="err">Nadie de tu equipo le hace frente.</p>'}
   ${r.m.length?`<p><span>Puede tumbar de un golpe a</span> <b data-nt>${K.esc(K.LEN(r.m.map(o=>K.nomx(o.x))))}</b></p>`:'<p>No tumba a nadie de un golpe.</p>'}
   <button data-cruce="${i}">Ver en la calculadora</button></div>`;
@@ -136,8 +136,19 @@ const EquipoVistas=(()=>{
   K=K_;const E=estado(t);
   if(!t.mons.length){z.innerHTML='<div class="box vacio"><p>Añade algún Pokémon para ver el análisis.</p></div>';return}
   const hueco=(id,h)=>`<div class="box" id="${id}"><h3>${h}</h3><p class="mut">Calculando…</p></div>`;
-  z.innerHTML=hueco('an-arr','Lo que hay que arreglar')+hueco('an-amz','Amenazas')+hueco('an-vel','Quién va primero')+hueco('an-tip','Tipos')+hueco('an-comp',t.mons.length<6?'Compañeros':'Cambios');
-  const $=s=>K.$(s,z),{mons,sin}=completos(t);let R;
+  const titulo=({es:'Foto del rival',en:'Opponent photo',fr:'Photo adverse',it:'Foto avversario',de:'Gegnerfoto',pt:'Foto do rival',ja:'相手の写真',ko:'상대 사진',zh:'對手照片'})[document.documentElement.lang.slice(0,2)]||'Foto del rival';
+  z.innerHTML='<details class="box" id="an-foto"><summary data-nt style="cursor:pointer;padding:8px 0">'+titulo+'</summary><div id="an-selector"></div></details>'+hueco('an-arr','Lo que hay que arreglar')+hueco('an-amz','Amenazas')+hueco('an-vel','Quién va primero')+hueco('an-tip','Tipos')+hueco('an-comp',t.mons.length<6?'Compañeros':'Cambios');
+  const $=s=>K.$(s,z),{mons,sin}=completos(t);let R,seleccion=[],iniciado=false;
+  const panel=$('#an-foto');
+  function comparaFoto(){
+   if(!panel.isConnected)return;
+   seleccion=panel.open?(K.U.rival?.riv||[]).map(({s})=>({p:K.P[s],y:K.deMon(s)})):[];
+   if(R){pintaAmz();pintaVel()}
+  }
+  panel.ontoggle=()=>{
+   if(panel.open&&!iniciado){iniciado=true;K.abreRival($('#an-selector'),t,comparaFoto)}
+   else comparaFoto()
+  };
   // Primero se ve la página y luego se calcula, por partes, para no dejarla parada
   const pasos=[
    ()=>{R=amenazas(mons);pintaArr();pintaAmz()},pintaVel,pintaTip,pintaComp];
@@ -151,11 +162,17 @@ const EquipoVistas=(()=>{
    K.$$('[data-arr]',z).forEach(b=>b.onclick=()=>L[b.dataset.arr][3]())
   }
   function pintaAmz(){
-   const c=$('#an-amz');c.innerHTML=`<h3>Amenazas</h3><small>De los más usados, los cinco que peor le van a tu equipo. Hacer frente es quitarle la mitad de la vida o más sin caer antes.</small>${notaSets(sin)}<div class="listaAmz">${R.slice(0,5).map(filaAmenaza).join('')}</div><button id="an-todas">Ver todos</button>`;
+   const c=$('#an-amz');
+   if(seleccion.length){
+    const filas=amenazas(mons,seleccion);
+    c.innerHTML=`<h3>Amenazas</h3><small data-nt>${titulo} · ${filas.length}/6</small>${notaSets(sin)}<div class="listaAmz">${filas.map(filaAmenaza).join('')}</div>`;
+    ataCruces(c,filas);return
+   }
+   c.innerHTML=`<h3>Amenazas</h3><small>De los más usados, los cinco que peor le van a tu equipo. Hacer frente es quitarle la mitad de la vida o más sin caer antes.</small>${notaSets(sin)}<div class="listaAmz">${R.slice(0,5).map(filaAmenaza).join('')}</div><button id="an-todas">Ver todos</button>`;
    ataCruces(c,R);$('#an-todas').onclick=()=>todas(t,K)
   }
   function pintaVel(){
-   const q=E.vel,rivales=usados().slice(0,12).map(r=>r.y),L=velocidades(mons,rivales,q),ctl=VELOZ.map(([n,f])=>[n,mons.filter(f)]).filter(c=>c[1].length);
+   const q=E.vel,rivales=(seleccion.length?seleccion:usados().slice(0,12)).map(r=>r.y),L=velocidades(mons,rivales,q),ctl=VELOZ.map(([n,f])=>[n,mons.filter(f)]).filter(c=>c[1].length);
    const pts=x=>[K.NT[x.n]?.[0],x.p[5]+' '+K.KE[5],x.i==='choicescarf'&&K.obj(x.i)].filter(Boolean).join(' · ');
    $('#an-vel').innerHTML=`<h3>Quién va primero</h3><div class="row">${[['mio','Viento Afín mío'],['rival','Viento Afín rival'],['raro','Espacio Raro']].map(([k,n])=>`<button class="tg" data-vel="${k}" aria-pressed="${!!q[k]}">${n}</button>`).join('')}</div>
    <ol class="velEq">${L.map(({x,yo,v,empate})=>`<li class="${yo?'yo':''}">${K.fx(x,32)}<span class="x"><b data-nt>${K.esc(K.nomx(x))}</b><small data-nt>${!yo||x.du?'≈ ':''}${K.esc(pts(x))}</small></span>${empate?'<em>Empate</em>':''}<strong data-nt>${v}</strong></li>`).join('')}</ol>

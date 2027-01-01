@@ -97,14 +97,16 @@ const Rival=(()=>{
  const deEnlace=(t,P,D)=>{const vis=new Set;return String(t).split(',').map(x=>{try{return decodeURIComponent(x)}catch{return ''}}).map(x=>{const [s,i]=x.split('~');return Object.hasOwn(P,s)&&!P[s].of?{s,...(i&&Object.hasOwn(D.items,i)?{i}:{})}:null}).filter(r=>r&&!vis.has(r.s)&&vis.add(r.s)).slice(0,6)};
 
  // ---------- pantalla ----------
- function abre(z,t,K_){
+ function abre(z,t,K_,alCambiar){
   K=K_;const {U,esc,V_,fx,nomx,LEN,$$,toast}=K,$=s=>K.$(s,z),key=K.clave('rival');
   const E=U.rival??=(()=>{const g=K.ls.g(key,null)||{};return {riv:(Array.isArray(g.riv)?g.riv:[]).filter(r=>r&&Object.hasOwn(K.P,r.s)).slice(0,6),plan:PLANES[g.plan]?g.plan:'eq',ind:!!g.ind,vel:{},sel:null,duda:[]}})();
   // Al cambiar algo, el enlace con el que se entró deja de valer: si no, al recargar volverían los de antes
   const guarda=()=>{if(/^#rival\?/.test(location.hash))history.replaceState(history.state,'',location.pathname+location.search+'#rival');K.ls.s(key,{riv:E.riv,plan:E.plan,ind:E.ind})},lista=L=>V_(esc(LEN(L)));
   if(!t.mons.length){z.innerHTML='<div class="box vacio"><p>Añade algún Pokémon para saber a quién sacar.</p></div>';return}
   z.innerHTML='<div class="box" id="ri-riv"></div><div id="ri-res" class="zonaE"></div>';
-  const re=()=>{E.sel=null;guarda();pintaRiv();calcula()};
+  // En Análisis se reutiliza el selector y la vista de destino calcula los cruces.
+  const actualiza=()=>alCambiar?alCambiar(E.riv.map(r=>r.s)):calcula();
+  const re=()=>{E.sel=null;guarda();pintaRiv();actualiza()};
   const mete=L=>{let n=0,lleno=0;for(const s of L){if(E.riv.some(r=>K.mismo(r.s,s)))continue;if(E.riv.length>5){lleno++;continue}E.riv.push({s});n++}return {n,lleno}};
 
   // El navegador puede reconstruir esta vista al volver de la cámara.
@@ -120,7 +122,7 @@ const Rival=(()=>{
    ${E.duda.some(s=>E.riv.some(r=>r.s===s))?'<p class="mut">Los del borde a rayas no se ven claros en la captura. Tócalos si no son esos.</p>':''}
    ${lleno?'':`<form id="ri-f"><input id="ri-q" type="search" list="ri-l" placeholder="Escribe un nombre o pega la lista" aria-label="Añadir rivales" autocomplete="off" enterkeyhint="done"><button>Añadir</button></form><datalist id="ri-l">${K.opMon().map(o=>`<option value="${esc(K.P[o.v].e)}">`).join('')}</datalist>
    <div class="riUsados" role="group" aria-label="Los más usados">${usados.map(s=>`<button data-ru="${esc(s)}" aria-label="Añadir a ${V_(esc(K.nom(s)))}" title="${esc(K.nom(s))}">${K.ficha(K.P[s],36)}</button>`).join('')}</div>`}
-   <div class="row mut" data-nt><svg aria-hidden="true" width="54" height="38" viewBox="0 0 54 38" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="50" height="32" rx="5"/><path stroke="#92bbff" d="M9 10h10M9 16h10M9 22h10M9 28h10"/><path stroke="#ff8995" d="M35 10h10M35 16h10M35 22h10M35 28h10"/></svg><span class="x">${T[0]}</span></div>
+   <div class="row mut" data-nt><svg aria-hidden="true" width="54" height="38" viewBox="0 0 54 38" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="50" height="32" rx="5"/><path stroke="#92bbff" d="M9 10h10M9 16h10M9 22h10M9 28h10"/><path stroke="#ff8995" d="M35 10h10M35 16h10M35 22h10M35 28h10"/><rect x="30" y="6" width="19" height="25" rx="3" stroke-dasharray="4 2" stroke="#ff8995"/></svg><span class="x">${T[0]}</span></div>
    <div class="row"><button data-nt id="ri-cap">${T[1]}</button><button data-nt id="ri-mia">${T[2]}</button><input type="file" id="ri-foto" accept="image/*" hidden>${E.riv.length?'<button id="ri-en">Copiar enlace</button><button id="ri-no">Vaciar</button>':''}</div><p id="ri-av" class="mut" role="status"></p><div id="ri-revision" data-nt></div>`;
    $$('[data-ri]',z).forEach(b=>b.onclick=()=>{const bo=Array.from({length:6},(_,i)=>E.riv[i]?.s||null);K.seis(bo,()=>{E.riv=bo.filter(Boolean).map(s=>E.riv.find(r=>r.s===s)||{s});E.duda=[];re()},Math.min(+b.dataset.ri,E.riv.length))});
    $$('[data-ru]',z).forEach(b=>b.onclick=()=>{mete([b.dataset.ru]);re()});
@@ -280,7 +282,7 @@ const Rival=(()=>{
     $$('[data-rv]',z).forEach(b=>b.onclick=()=>{q[b.dataset.rv]=!q[b.dataset.rv];pintaVel();$(`[data-rv="${b.dataset.rv}"]`).focus({preventScroll:true})})};
    pintaVel()
   }
-  pintaRiv();calcula()
+  pintaRiv();actualiza()
  }
  return {abre,predice:(A,B,ind,K_,h)=>{K=K_;if(h)HIST=h;return predice(tabla(A,B,ind),B,ind)},elige:(A,B,o,K_)=>{K=K_;return elige(A,B,o)},cruce:(x,y,sg,K_)=>{K=K_;return cruce(x,y,sg)},valora,lee:(t,K_)=>{K=K_;return lee(t)},enlace,deEnlace}
 })();

@@ -1,6 +1,6 @@
 // Importar un equipo desde una captura: elegir la imagen, leerla y revisar lo leído antes de guardar. La imagen no sale del navegador.
 const ImagenEquipo=(()=>{
- const IDIOMAS=[['','Automático'],['es','Español'],['en','English'],['fr','Français'],['de','Deutsch'],['it','Italiano'],['ja','日本語'],['ko','한국어'],['zh-TW','中文']];
+ const IDIOMAS=[['','Automático'],['es','Español'],['en','English'],['pt-BR','Português (Brasil)'],['fr','Français'],['de','Deutsch'],['it','Italiano'],['ja','日本語'],['ko','한국어'],['zh-TW','中文']];
  const FALLO={imagen:['No se puede abrir esa imagen','Prueba con una captura en PNG o JPG.'],sinequipo:['No veo un equipo en esa imagen','Tiene que verse la pantalla con las seis fichas moradas. Si está muy recortada, prueba con la captura entera.'],solostats:['Falta la pestaña de movimientos','Esa captura es la de estadísticas. Añade también la de «Movimientos y más».'],sinstats:['Esa no es la pestaña de estadísticas','Elige la captura donde se ven los puntos de cada Pokémon.'],otro:['Esa captura es de otro equipo','Sus Pokémon no son los de la captura de movimientos.'],pequena:['La imagen es demasiado pequeña','No se distinguen las letras. Usa la captura original, sin reducirla.'],borrosa:['La imagen se ve borrosa','No se distinguen las letras. Usa la captura original o elige el idioma a mano.'],red:['No se ha podido cargar el lector','Hace falta internet la primera vez. Prueba otra vez.']};
  // Un dibujo de cada pestaña, para saber cuál es cuál
  const ejemplo=st=>`<svg viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" rx="6" fill="#fbe9c6"/><rect x="50" y="8" width="60" height="7" rx="3.500" fill="#98a0dc"/><rect x="${st?80:50}" y="8" width="30" height="7" rx="3.500" fill="#a5db1d"/>${[0,1,2,3,4,5].map(n=>{const x=16+n%2*66,y=21+(n>>1)*22;return `<g transform="translate(${x} ${y})"><rect width="62" height="19" rx="2.500" fill="#7d69be"/><rect width="36" height="5.500" rx="2" fill="#5b49a8"/><circle cx="4" cy="3" r="2.500" fill="#f5b04a"/><rect x="9" y="2" width="15" height="1.800" fill="#fff"/>${st?[0,1,2].map(k=>`<g fill="#fff"><rect x="4" y="${7.5+k*3.6}" width="10" height="1.500"/><rect x="33" y="${7.5+k*3.6}" width="10" height="1.500"/></g><rect x="19" y="${7.5+k*3.6}" width="9" height="1.500" fill="#f09020"/><rect x="48" y="${7.5+k*3.6}" width="9" height="1.500" fill="#f09020"/>`).join(''):`<g fill="#fff"><rect x="9" y="8" width="13" height="1.600"/><rect x="9" y="12.500" width="16" height="1.600"/>${[0,1,2,3].map(k=>`<rect x="43" y="${2.4+k*4.1}" width="14" height="1.600"/>`).join('')}</g>${[0,1,2,3].map(k=>`<rect x="38.500" y="${1.9+k*4.1}" width="2.600" height="2.600" rx=".6" fill="${['#e62829','#3fa129','#2980ef','#ff8000'][k]}"/>`).join('')}`}</g>`}).join('')}</svg>`;
@@ -23,17 +23,28 @@ const ImagenEquipo=(()=>{
   }
   // Los nombres en todos los idiomas del juego. El español sale de los datos originales, porque la página cambia los suyos al idioma elegido
   async function nombres(){
-   if(I)return I;const j=u=>fetch(u).then(r=>{if(!r.ok)throw Error('red');return r.json()},()=>{throw Error('red')}),L=['en','fr','de','it','ja','ko','zh-TW'];
+   if(I)return I;const j=u=>fetch(u).then(r=>{if(!r.ok)throw Error('red');return r.json()},()=>{throw Error('red')}),L=['pt-BR','en','fr','de','it','ja','ko','zh-TW'];
    const [datos,...t]=await Promise.all([j('juego/datos.json'),...L.map(l=>j('juego/nombres-'+l+'.json'))]);
    return I=ImagenDatos.crea({D:datos,T:Object.fromEntries(L.map((l,i)=>[l,t[i]])),NT})
   }
 
   // ---------- 1. Elegir la imagen ----------
   function inicio(error){
+   const guia=({
+    es:'De frente, cerca y sin reflejos. Encuadra las seis fichas. Haz una foto de movimientos y otra de estadísticas.',
+    en:'Get close, straight on, without glare. Frame all six cards. Take one photo of moves and one of stats.',
+    fr:'De près, de face et sans reflets, cadre les six fiches. Prends une photo des capacités et une des stats.',
+    it:'Da vicino, di fronte e senza riflessi, inquadra tutte e sei le schede. Fotografa prima le mosse e poi le statistiche.',
+    de:'Von vorn, nah und ohne Spiegelungen. Alle sechs Karten ins Bild nehmen. Fotografiere Attacken und Statuswerte getrennt.',
+    pt:'De perto, de frente e sem reflexos, enquadre as seis fichas. Tire uma foto dos golpes e outra dos atributos.',
+    ja:'反射を避け、正面から近づいて6匹分を枠に入れます。技と能力の画面を1枚ずつ撮ってください。',
+    ko:'빛 반사를 피해 정면에서 가까이 6마리를 모두 담으세요. 기술과 능력치 화면을 한 장씩 찍으세요.',
+    zh:'靠近螢幕正面，避開反光，將六隻都放進框內。招式和能力值畫面各拍一張。'
+   })[document.documentElement.lang.slice(0,2)];
    muestra(`${cab('Importar desde una imagen')}<div class="impIm">
    ${error?`<div class="box avisoIm" role="alert"><b>${error[0]}</b><p>${error[1]}</p></div>`:''}
-   <div class="sueltaIm" id="im-s"><p>Sube la captura de la pantalla de replicar equipo, en cualquier idioma del juego. Puedes elegir una o dos.</p>
-   <label class="bt go">Elegir imagen<input type="file" id="im-f" accept="image/*" multiple></label><small class="soloRaton">También puedes arrastrarla aquí o pegarla con Ctrl+V.</small></div>
+   <div class="sueltaIm" id="im-s"><div data-nt class="row"><svg aria-hidden="true" width="72" height="48" viewBox="0 0 72 48" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 14V2H16M56 2H70V14M70 34V46H56M16 46H2V34"/>${Array.from({length:6},(_,i)=>'<rect x="'+(8+i%2*29)+'" y="'+(7+12*(i>>1))+'" width="26" height="9" rx="2" fill="#8972cc" stroke="none"/>').join('')}</svg><span class="x">${guia||'De frente, cerca y sin reflejos.'}</span></div>
+   <p>Sube la captura de la pantalla de replicar equipo, en cualquier idioma del juego. Puedes elegir una o dos.</p><label class="bt go">Elegir imagen<input type="file" id="im-f" accept="image/*" multiple></label><small class="soloRaton">También puedes arrastrarla aquí o pegarla con Ctrl+V.</small></div>
    <div class="ejIm"><figure>${ejemplo(0)}<figcaption><b>Movimientos y más</b><small>Obligatoria</small></figcaption></figure><figure>${ejemplo(1)}<figcaption><b>Estadísticas</b><small>Opcional: puntos y naturaleza</small></figcaption></figure></div>
    <label>Idioma de la captura<select id="im-l">${opciones()}</select></label>
    <details class="box"><summary>¿Está en un post de X?</summary><p>X no deja que otras webs lean sus posts. Abre el post, guarda la imagen y súbela aquí.</p><label>Enlace del post<input id="im-x" inputmode="url" autocomplete="off" placeholder="https://x.com/…/status/…"></label><div id="im-xr" role="status"></div></details>

@@ -15,12 +15,12 @@ const ImagenLector=(()=>{
   const e=Math.min(1,3200/Math.max(b.width,b.height)),c=lienzo(b.width*e,b.height*e),g=ctx(c);g.imageSmoothingQuality='high';g.drawImage(b,0,0,c.width,c.height);b.close();return c
  }
  // El morado de las fichas, aunque la foto esté oscura o amarillenta
- const morado=(r,g,b)=>{const M=Math.max(r,g,b),m=Math.min(r,g,b),d=M-m;if(M!==b||M<55||d<M*.2)return false;const h=240+60*(r-g)/d;return h>228&&h<285};
+ const morado=(r,g,b,tenue)=>{const M=Math.max(r,g,b),m=Math.min(r,g,b),d=M-m;if(M!==b||M<(tenue?30:55)||d<(tenue?Math.max(14,M*.13):M*.2))return false;const h=240+60*(r-g)/d;return h>228&&h<285};
  // Manchas moradas con forma de ficha
- function manchas(c,W){
+ function manchas(c,W,tenue=false){
   const w=Math.min(W,c.width),h=Math.round(c.height*w/c.width),t=lienzo(w,h),g=ctx(t);g.imageSmoothingQuality='high';g.drawImage(c,0,0,w,h);
   const d=g.getImageData(0,0,w,h).data,q=new Uint8Array(w*h),L=[],pila=[];
-  for(let i=0;i<w*h;i++)q[i]=morado(d[i*4],d[i*4+1],d[i*4+2]);
+  for(let i=0;i<w*h;i++)q[i]=morado(d[i*4],d[i*4+1],d[i*4+2],tenue);
   for(let i=0;i<w*h;i++){if(q[i]!==1)continue;let x0=w,x1=0,y0=h,y1=0,n=0;const X=new Uint16Array(w),Y=new Uint16Array(h);pila.push(i);q[i]=2;
    while(pila.length){const p=pila.pop(),x=p%w,y=(p-x)/w;n++;X[x]++;Y[y]++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
     if(x&&q[p-1]===1){q[p-1]=2;pila.push(p-1)}if(x<w-1&&q[p+1]===1){q[p+1]=2;pila.push(p+1)}if(y&&q[p-w]===1){q[p-w]=2;pila.push(p-w)}if(y<h-1&&q[p+w]===1){q[p+w]=2;pila.push(p+w)}}
@@ -31,8 +31,33 @@ const ImagenLector=(()=>{
  }
  // Seis fichas en dos columnas y tres filas. Con cuatro o cinco a la vista se deduce el resto. Puede haber dos pantallas en la misma imagen
  function pantallas(c){
+  const normal=buscaFichas(c);
+  if(normal.length>1||normal[0]?.puesto.length===6)return normal;
+  let mejor=normal;
+  // Busca la cuadrícula en miniaturas giradas. Solo se transforma la posición
+  // de las fichas: las letras se leen del original, sin volver a comprimirlo.
+  const e=Math.min(1,900/Math.max(c.width,c.height)),w=c.width*e,h=c.height*e;
+  for(const grados of [0,10,-10,20,-20]){
+   const a=grados*Math.PI/180,u=Math.cos(a),v=Math.sin(a);
+   const mini=lienzo(Math.abs(w*u)+Math.abs(h*v),Math.abs(h*u)+Math.abs(w*v)),g=ctx(mini);
+   g.translate(mini.width/2,mini.height/2);g.rotate(a);
+   g.drawImage(c,-w/2,-h/2,w,h);
+   const lista=buscaFichas(mini,true);
+   if((lista[0]?.puesto.length||0)<=(mejor[0]?.puesto.length||0))continue;
+   mejor=lista.map(p=>{
+    const T=(x,y)=>{
+     const [i,j]=p.T(x,y),dx=i-mini.width/2,dy=j-mini.height/2;
+     return [c.width/2+(dx*u+dy*v)/e,c.height/2+(dy*u-dx*v)/e]
+    };
+    T.escala=p.T.escala/e;return {...p,T}
+   });
+   if(mejor[0].puesto.length===6)break
+  }
+  return mejor
+ }
+ function buscaFichas(c,tenue=false){
   let mejor=[];
-  for(const W of [900,1500,600]){const L=manchas(c,W),R=[];
+  for(const W of tenue?[900]:[900,1500,600]){const L=manchas(c,W,tenue),R=[];
    for(const o of L)for(let f=0;f<3;f++)for(let k=0;k<2;k++){
     const puesto=[];let error=0;
     for(let j=0;j<3;j++)for(let i=0;i<2;i++){const x=o.x+(i-k)*o.a*DX/AN,y=o.y+(j-f)*o.a*DY/AN;let z=null,m=o.a*.13;
@@ -68,7 +93,7 @@ const ImagenLector=(()=>{
  function limpia(I,fino=false){
   const {data:d,width:w,height:h}=I,g=new Uint8Array(w*h),H=new Uint32Array(256);for(let i=0;i<g.length;i++){g[i]=d[i*4+1];H[g[i]]++}
   const corte=p=>{let n=0;for(let v=0;v<256;v++){n+=H[v];if(n>=g.length*p)return v}return 255},fondo=corte(.45),luz=corte(.985),r=luz-fondo;
-  const c=lienzo(w+24,h+24),x=ctx(c);x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);if(r<28)return {c,vacio:true,contraste:r};
+  const c=lienzo(w+24,h+24),x=ctx(c);x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);if(r<(luz<110?18:28))return {c,vacio:true,contraste:r};
   for(let i=0;i<g.length;i++){const q=(g[i]-fondo)/r,v=255-Math.max(0,Math.min(255,(fino?Math.max(0,(q-.3)/.7)**1.5:(q-.22)*1.55)*255));d[i*4]=d[i*4+1]=d[i*4+2]=v}
   x.putImageData(I,12,12);return {c,vacio:false,contraste:r}
  }

@@ -1319,7 +1319,7 @@ function contextoPractica(){
  return {...kEquipo(),LG,ciclo,listoParaCopiar,creaEq,aCombates,conEquipos,
  muestra:()=>MetaVista.resumen({M,sinIdRepetido,mega}).filas}
 }
-const kEquipo=()=>({$,$$,U,D,P,M,TY,KE,NT,CTRL,POT,INM,Almacen,ls,cur,lista4,teams:()=>teams,nomx,nom,fx,ficha,forma,mega,esc,V_,tr,LEN,loc,fecha,tag,imT,mov,obj,hab,eff,effx,ha,velo,lado,mejorG,ladoDuelo,golpesDuelo,limpio,completaSet,deMon,setL,avisos,candidatos4,cabeModo,propuestaEquipo,faltasDe,explica4,equiposTop4,toma,guardaT,deshace,toast,equipo,nuevoEq,nombreCopia,balanceEquipos,abre8,ir,elegida:(t,i)=>{seleccionFicha={id:t.id,i}},rellena:t=>EquipoVistas.rellena(t,kEquipo())});
+const kEquipo=()=>({abreRival,$,$$,U,D,P,M,TY,KE,NT,CTRL,POT,INM,Almacen,ls,cur,lista4,teams:()=>teams,nomx,nom,fx,ficha,forma,mega,esc,V_,tr,LEN,loc,fecha,tag,imT,mov,obj,hab,eff,effx,ha,velo,lado,mejorG,ladoDuelo,golpesDuelo,limpio,completaSet,deMon,setL,avisos,candidatos4,cabeModo,propuestaEquipo,faltasDe,explica4,equiposTop4,toma,guardaT,deshace,toast,equipo,nuevoEq,nombreCopia,balanceEquipos,abre8,ir,elegida:(t,i)=>{seleccionFicha={id:t.id,i}},rellena:t=>EquipoVistas.rellena(t,kEquipo())});
 const VISTAS=[['mios','equipo','Editar'],['analisis','analisis','Análisis'],['plan','plan','Plan'],['rival','rival','Rival'],['cartas','cartas','Cartas']];
 function equipo(){const z=$('#eq');z.style.cssText='display:grid;gap:16px';const q=U.eq||'mios',vista=VISTAS.some(v=>v[0]===q);z.innerHTML=(vista?'':pest('eq',[['mios','Mi equipo'],['cruces','Cruces'],['chat','Ayuda'],['copia','Importar / exportar']],q))+'<div id="eq2"'+(vista?' class="vistaE"':'')+' style="display:grid;gap:16px"></div>';$$('[data-eq]',z).forEach(b=>b.onclick=()=>{ir(({mios:'equipo',cruces:'cruces',chat:'chat',copia:'copypaste'})[b.dataset.eq])});const c=$('#eq2');if(q==='cruces')return tablaCruces(c);if(q==='chat')return chat(c);if(q==='copia')return copypaste(c);
 
@@ -1366,13 +1366,13 @@ function equipo(){const z=$('#eq');z.style.cssText='display:grid;gap:16px';const
 }
 // A quién sacar contra un rival (rival.js). También se descarga al abrirlo
 const kRival=()=>({...kEquipo(),S,IMG,golpe,koTxt,busca,seis,opMon,mismo,alPorta,clave:clave4,base:BASE});
-let rivalPedido=null;const cargaRival=()=>rivalPedido??=cargaArchivos(['rival.js','rival-captura.js','rival.css'],'?v=vista29').catch(e=>{rivalPedido=null;throw e});
-async function abreRival(z,t){
+let rivalPedido=null;const cargaRival=()=>rivalPedido??=cargaArchivos(['rival.js','rival-captura.js','rival.css'],'?v=foto01').catch(e=>{rivalPedido=null;throw e});
+async function abreRival(z,t,alCambiar){
  z.innerHTML='<p class="mut">Cargando…</p>';
- try{await cargaRival()}catch{if(z.isConnected){z.innerHTML='<p>Este apartado no se ha podido abrir. Revisa tu conexión.</p><button id="ri-re">Probar otra vez</button>';$('#ri-re').onclick=()=>abreRival(z,t)}return}
+ try{await cargaRival()}catch{if(z.isConnected){z.innerHTML='<p>Este apartado no se ha podido abrir. Revisa tu conexión.</p><button id="ri-re">Probar otra vez</button>';$('#ri-re').onclick=()=>abreRival(z,t,alCambiar)}return}
  if(!z.isConnected)return;
  if(U.rivalDe){const riv=Rival.deEnlace(U.rivalDe,P,D);U.rivalDe=null;if(riv.length)U.rival={riv,plan:'eq',ind:false,vel:{},sel:null,duda:[]}}
- Rival.abre(z,t,kRival())
+ Rival.abre(z,t,kRival(),alCambiar)
 }
 // Las cartas, el álbum y la imagen del equipo se descargan solo al abrirlos
 const kCartas=()=>({...kEquipo(),elige,opMon,nk,EM,IMG,mez,fotos,letra,imagen,uidn,reg:M.reg,stat,
@@ -1504,7 +1504,7 @@ function importa(codigo){codigo=typeof codigo==='string'?codigo:'';const d=$('#d
  $('#i-c1').onclick=()=>d.close();$('#i-g').onclick=async()=>{const b=$('#i-g'),tx=$('#i-t').value.trim();b.disabled=true;let titulo='';try{let r={L:[],fuera:[],raros:[]};if(/[#&?]e=/.test(tx)){const t=descodifica(tx.slice(tx.indexOf('e=')));r.L=t?.mons||[]}else if(Showdown.enlace(tx)){b.textContent='Leyendo…';$('#i-r').textContent=Showdown.enlace(tx).de==='showdown'?'La primera vez puede tardar un minuto.':'';const e=await bajaSD(tx);titulo=e.nombre;r=leeSD(e.texto)}else if(/^\s*(https?:\/\/)?(\w+\.)?(x|twitter)\.com\/\S+\s*$/i.test(tx)){$('#i-r').innerHTML='<p>X no deja que otras webs lean sus posts. Abre el post, guarda la imagen y súbela con el botón de arriba.</p>';return}else if(tx){const L=codigo?[]:Showdown.lee(tx,habSD);if(L.length>1){varios(L);return}if(L.length){titulo=L[0].nombre;r=leeSD(L[0].texto)}else r=leeSD(tx)}
   if(!r.L.length){$('#i-r').innerHTML=avisaImp(r)+'<p class="err">No he encontrado ningún Pokémon de Champions en ese texto. Tiene que ser como el ejemplo.</p>';return}const meter=()=>{d.close();const t=nuevoEq(codigo?'Equipo '+codigo:titulo||'Equipo importado',r.L.slice(0,6),null,false,codigo?{codigo}:{});if(r.fuera.length){t.fuera=r.fuera;equipo()}};if(r.fuera.length||r.raros.length){$('#i-r').innerHTML=avisaImp(r)+'<button class="go" id="i-s1">Guardar el resto</button>';$('#i-s1').onclick=meter}else meter()}catch(e){$('#i-r').innerHTML=`<p class="err">${fallo(e)}</p>`}finally{b.disabled=false;b.textContent='Importar'}};if(!d.open)d.showModal();d.scrollTop=0}
 // Importar desde una captura. El lector y su pantalla se descargan solo al usarlos
-const VER_IMAGEN='?v=1';let imagenPedida=null;
+const VER_IMAGEN='?v=foto01';let imagenPedida=null;
 const cargaArchivos=(L,v)=>Promise.all(L.map(f=>new Promise((ok,mal)=>{const css=f.endsWith('css'),x=document.createElement(css?'link':'script');if(css){x.rel='stylesheet';x.href=f+v}else x.src=f+v;x.onload=()=>{hechasCb.add(f);ok()};x.onerror=()=>{x.remove();mal(Error('red'))};document.head.append(x)})));
 const cargaImagen=()=>imagenPedida??=cargaArchivos(['equipo-imagen-datos.js','equipo-imagen-lector.js','equipo-imagen.js','equipo-imagen.css'],VER_IMAGEN).catch(e=>{imagenPedida=null;throw e});
 async function importaImagen(codigo,archivos){try{await cargaImagen()}catch{toast('No se ha podido cargar el lector. Revisa tu conexión y prueba otra vez.');return}
