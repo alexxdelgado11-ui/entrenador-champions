@@ -1,0 +1,29 @@
+#to2.cp-abierto>.copas~*,.copas [hidden]{display:none!important}
+.copas,.copas section,.cp-grid{display:grid;gap:12px}
+.copas{margin-block:12px}
+.cp-nav{display:flex;padding:4px;gap:4px;background:var(--soft);border:1px solid var(--line);border-radius:16px}
+.copas .cp-nav button{flex:1 1 auto;background:transparent;border:0;border-radius:12px;color:var(--mut);padding:8px;line-height:1.2}
+.copas .cp-nav [aria-pressed=true],.copas .cp-foot a{background:#ae2036;color:#fff}
+.cp-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,315px),1fr))}
+.cp-card{display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid var(--line);border-radius:18px;background:var(--soft);overflow-wrap:anywhere}
+.cp-card .cp-head,.cp-card .cp-foot,.cp-tags{display:flex;align-items:center;gap:12px}
+.cp-card .cp-head{align-items:stretch}
+.cp-grid{align-items:start}
+.cp-vistas{display:flex;gap:8px}
+.copas .cp-vistas button,.copas .cp-foot button{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.copas .cp-vistas [aria-pressed=true],.copas .cp-foot [aria-expanded=true]{border-color:var(--pri);color:var(--pri);box-shadow:inset 0 0 0 1px var(--pri)}
+.cp-info{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:10px;font-size:14px;scroll-margin-block:85px}
+.cp-info small,.cp-info a{display:block}
+.cp-info a{color:var(--pri);font-weight:650;text-decoration:underline;padding-block:5px}
+.cp-card .cp-head>div+div{align-self:center}
+.cp-card h3{margin:4px 0 8px;line-height:1.25;font-size:17px}
+.cp-poster{display:flex;flex-direction:column;justify-content:center;align-items:center;flex:0 0 68px;padding:10px 0;border-radius:12px;color:white;background:linear-gradient(145deg,#d03a44 0 25%,#ac1930 25% 63%,#821428 63%);font-size:13px;font-weight:650;line-height:1.1;text-transform:uppercase}
+.cp-poster strong{font-size:24px;margin-top:6px}
+.cp-tags{gap:5px;flex-wrap:wrap}
+.cp-tags span{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:3px 7px;font-size:12px;font-weight:600}
+.cp-when{display:grid;gap:2px;font-size:15px;font-weight:600}
+.cp-card .cp-foot{gap:8px;justify-content:space-between;flex-wrap:wrap}
+.copas .cp-foot a,.copas button{min-height:44px;font-weight:650;font-size:14px}
+.copas .cp-foot a{display:flex;justify-content:center;align-items:center;text-align:center;padding:8px 12px;text-decoration:none;border-radius:12px;flex:1}
+.copas .cp-foot a:hover,.copas .cp-nav [aria-pressed=true]:hover{background:#89142c}
+.copas :focus-visible{outline:3px solid var(--pri);outline-offset:2px}
