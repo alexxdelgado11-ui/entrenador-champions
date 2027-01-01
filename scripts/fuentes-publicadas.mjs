@@ -1,12 +1,19 @@
 // Verificación de solo lectura sobre Pages. Usa el Chrome instalado en el runner.
+import {readFileSync} from 'node:fs'
 import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
 const base='https://entrenadorchampions.com/'
 const espera=n=>new Promise(r=>setTimeout(r,n))
+// Las pruebas no deben empezar sobre un despliegue anterior todavía en caché.
+const archivos=['equipos-partes.js','meta-vista.js','meta-datos.js','app.js']
+const local=new Map(archivos.map(p=>[p,readFileSync(new URL('../'+p,import.meta.url),'utf8')]))
 let servido=false
 for(let n=0;n<18;n++){
- const r=await fetch(base+'equipos-partes.js?revision='+process.env.GITHUB_SHA,{signal:AbortSignal.timeout(20000)})
- if(r.ok&&(await r.text()).includes('Vivillon-Fancy')){servido=true;break}
+ const coincide=await Promise.all(archivos.map(async p=>{
+  const r=await fetch(base+p+'?revision='+process.env.GITHUB_SHA+'&intento='+n,{signal:AbortSignal.timeout(20000)})
+  return r.ok&&(await r.text())===local.get(p)
+ }))
+ if(coincide.every(Boolean)){servido=true;break}
  await espera(15000)
 }
 assert.ok(servido,'Pages todavía no sirve la versión nueva')
