@@ -27,7 +27,47 @@ for(let n=0;n<18;n++){
 assert.ok(indice.regs[indice.reg]?.reciente,'No se publicó la muestra de Meta')
 const metaActual=await (await fetch(raiz+indice.regs[indice.reg].meta+'.json')).json()
 const nav=await chromium.launch({channel:'chrome'})
+// Una sesión nueva por tamaño. El guardado queda solo en este navegador temporal.
+async function pruebaComunidad(width,height){
+ const p=await nav.newPage({viewport:{width,height},isMobile:width<1000,hasTouch:width<1000})
+ try{
+  await p.context().grantPermissions(['clipboard-read','clipboard-write'],{origin:base})
+  const inicio=base+'?revision='+process.env.GITHUB_SHA+'#inicio'
+  await p.goto(inicio,{waitUntil:'domcontentloaded'})
+  await p.locator('#misInicio').click()
+  const enlace=p.locator('#dlg [data-comunidad]')
+  await enlace.click({trial:true})
+  assert.ok(await enlace.evaluate(b=>{
+   const r=b.getBoundingClientRect()
+   return r.height>=44&&r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight
+  }))
+  await enlace.click()
+  await p.locator('[data-chip=id]').click()
+  const tarjeta=p.locator('.tarCo:has([data-cid]):has([data-guarda])').first()
+  const id=await tarjeta.locator('[data-cid]').getAttribute('data-cid')
+  const busca=p.locator('#bus3 input')
+  await busca.fill(id)
+  await busca.press('Enter')
+  const copia=p.locator('.tarCo [data-cid="'+id+'"]').first()
+  await copia.click()
+  await p.waitForFunction(async v=>(await navigator.clipboard.readText())===v,id)
+  await tarjeta.locator('.verCo').click()
+  await p.locator('#z-c').click()
+  await tarjeta.locator('[data-guarda]').click()
+  await tarjeta.locator('.hecho').waitFor()
+  await p.goto(inicio,{waitUntil:'domcontentloaded'})
+  await p.locator('#misInicio').click()
+  await p.locator('#mis5 .guardadoEq').first().waitFor()
+  await p.locator('#cerrar5').click()
+  await p.locator('#i-meta [data-abrir]').click()
+  await p.locator('#mt-list').waitFor()
+  await p.locator('#meta [data-comunidad]').click()
+  await busca.waitFor()
+  console.log(width,height,'Comunidad, búsqueda, copia, ficha, guardado y Meta OK')
+ }finally{await p.close()}
+}
 try{
+ if(process.env.GITHUB_EVENT_NAME==='push')for(const [w,h] of [[390,844],[844,390],[1366,800]])await pruebaComunidad(w,h)
  for(const [width,height] of [[390,844],[844,390],[1366,800]]){
   const p=await nav.newPage({viewport:{width,height},isMobile:width<1000,hasTouch:width<1000})
   p.setDefaultTimeout(45000)
