@@ -1321,6 +1321,82 @@ function contextoPractica(){
 }
 const kEquipo=()=>({abreRival,$,$$,U,D,P,M,TY,KE,NT,CTRL,POT,INM,Almacen,ls,cur,lista4,teams:()=>teams,nomx,nom,fx,ficha,forma,mega,esc,V_,tr,LEN,loc,fecha,tag,imT,mov,obj,hab,eff,effx,ha,velo,lado,mejorG,ladoDuelo,golpesDuelo,limpio,completaSet,deMon,setL,avisos,candidatos4,cabeModo,propuestaEquipo,faltasDe,explica4,equiposTop4,toma,guardaT,deshace,toast,equipo,nuevoEq,nombreCopia,balanceEquipos,abre8,ir,elegida:(t,i)=>{seleccionFicha={id:t.id,i}},rellena:t=>EquipoVistas.rellena(t,kEquipo())});
 const VISTAS=[['mios','equipo','Editar'],['analisis','analisis','Análisis'],['plan','plan','Plan'],['rival','rival','Rival'],['cartas','cartas','Cartas']];
+// Equilibrio defensivo antes de megaevolucionar. No intenta predecir victorias.
+function notaTipos(t,c){
+ const A=t.mons;
+ if(!A.length)return;
+ const idiomasNota={
+ es:'Equilibrio por tipos|Reciben más daño de|Nadie resiste|Todas las debilidades tienen quien las resista|Mejoras|Añadir|Copiar enlace|Vaciar equipo|¿Empezar de cero? El equipo actual seguirá en Mis equipos.|Equipo nuevo|No encontré un cambio que suba la nota.|La nota baja si faltan Pokémon, si varios sufren ante el mismo tipo o si nadie lo resiste. Antes de megaevolucionar.',
+ en:'Type balance|Take extra damage from|No one resists|Every weakness has a teammate who resists it|Improvements|Add|Copy link|Clear team|Start over? Your current team will stay in My teams.|New team|No change found that raises the score.|Missing members, shared weaknesses and attacks no one resists lower the score. Before Mega Evolution.',
+ ja:'タイプのバランス|大ダメージを受けるタイプ|半減も無効もできないタイプ|すべての弱点を仲間が補えます|改善案|追加|リンクをコピー|チームを空にする|最初から始めますか？ 今のチームはマイチームに残ります。|新しいチーム|点数が上がる変更は見つかりませんでした。|空き枠、弱点の重なり、誰も軽減できない攻撃で減点。メガシンカ前の評価です。',
+ 'pt-BR':'Equilíbrio de tipos|Sofrem mais dano de|Ninguém resiste a|Há quem resista a cada fraqueza|Melhorias|Adicionar|Copiar link|Esvaziar equipe|Recomeçar? A equipe atual ficará em Minhas equipes.|Nova equipe|Não encontrei uma troca que aumente a nota.|Vagas livres, fraquezas em comum e ataques que ninguém resiste reduzem a nota. Antes da Megaevolução.',
+ it:'Equilibrio dei tipi|Subiscono più danni da|Nessuno resiste a|Ogni debolezza è coperta|Migliorie|Aggiungi|Copia link|Svuota squadra|Ricominciare? La squadra attuale resterà tra le tue squadre.|Nuova squadra|Nessun cambio trovato migliora il voto.|Posti vuoti, debolezze comuni e attacchi a cui nessuno resiste abbassano il voto. Prima della megaevoluzione.',
+ fr:'Équilibre des types|Subissent plus de dégâts de type|Aucun ne résiste au type|Chaque faiblesse est couverte|Améliorations|Ajouter|Copier le lien|Vider l’équipe|Recommencer ? L’équipe actuelle restera dans Mes équipes.|Nouvelle équipe|Aucun changement trouvé ne relève la note.|Les places libres, les faiblesses communes et les attaques auxquelles personne ne résiste font baisser la note. Avant la Méga-Évolution.',
+ de:'Typenbalance|Mehr Schaden durch|Niemand widersteht|Alle Schwächen sind abgedeckt|Verbesserungen|Hinzufügen|Link kopieren|Team leeren|Neu starten? Dein aktuelles Team bleibt unter Meine Teams gespeichert.|Neues Team|Kein Wechsel gefunden, der die Wertung erhöht.|Freie Plätze, gemeinsame Schwächen und Angriffe ohne Resistenz senken die Wertung. Vor der Mega-Entwicklung.',
+ ko:'타입 균형|더 큰 피해를 받는 타입|아무도 피해를 줄일 수 없는 타입|모든 약점을 동료가 보완해요|개선 방법|추가|링크 복사|팀 비우기|다시 시작할까요? 현재 팀은 내 팀에 남습니다.|새 팀|점수를 높일 변경을 찾지 못했습니다.|빈자리, 겹치는 약점, 아무도 피해를 줄일 수 없는 공격은 점수를 낮춥니다. 메가진화 전 기준입니다.',
+ 'zh-TW':'屬性平衡|受到更多傷害的屬性|沒有成員能抵抗的屬性|所有弱點都有隊友能抵抗|改善建議|加入|複製連結|清空隊伍|要重新開始嗎？目前的隊伍會保留在我的隊伍中。|新隊伍|找不到能提高分數的更換方式。|空位、共同弱點和沒人能抵抗的攻擊都會扣分。以超級進化前為準。'
+ };
+ const [titulo,riesgo,hueco,nada,mejora,anade,copia,vacia,aviso,nombre,fin,explica]=(idiomasNota[LG]||idiomasNota.es).split('|');
+ const tipos=Object.keys(TY),mapa=new Map();
+ function perfil(x){
+  if(!mapa.has(x))mapa.set(x,tipos.map(k=>effx(k,x,false)));
+  return mapa.get(x)
+ }
+ function mide(L){
+  const filas=tipos.map((k,i)=>{
+   let debil=0,resiste=0;
+   for(const x of L){const v=perfil(x)[i];if(v>1)debil++;if(v<1)resiste++}
+   return {k,debil,resiste,coste:Math.max(0,debil-2)*6+(!resiste&&debil?2+debil*3:0)}
+  }).sort((a,b)=>b.coste-a.coste||b.debil-a.debil);
+  const coste=filas.reduce((s,f)=>s+f.coste,0);
+  return {filas,nota:Math.round(100*L.length/6/(1+coste/65))}
+ }
+ const {filas,nota}=mide(A),lista=(F,n)=>F.map(f=>esc(TY[f.k][0])+(n?' ×'+f.debil:'')).join(' · ')||nada;
+ const z=document.createElement('section');
+ z.className='box';z.dataset.nt='';z.id='notaTipos';
+ z.style.cssText='display:grid;gap:8px;min-width:0;overflow-wrap:anywhere';
+ z.innerHTML=`<div class="row"><strong class="x">${titulo}</strong><b role="status" style="border-bottom:4px solid ${nota>=80?'#20b889':nota>=55?'#e7aa29':'#ef525a'}">${nota}/100</b></div>
+ <div><b>${riesgo}</b> · ${lista(filas.filter(f=>f.debil).sort((a,b)=>b.debil-a.debil).slice(0,3),true)}</div>
+ <div>${filas.some(f=>!f.resiste&&f.debil)?'<b>'+hueco+'</b> · '+lista(filas.filter(f=>!f.resiste&&f.debil)):nada}</div>
+ <details><summary style="cursor:pointer;padding:9px 0"><b>${mejora}</b></summary><small>${explica}</small><div style="display:grid;gap:6px;margin-top:8px"></div></details>
+ <div style="display:flex;flex-wrap:wrap;gap:6px"><button class="go" style="flex:auto;min-height:44px">${copia}</button><button style="flex:auto;min-height:44px">${vacia}</button></div>`;
+ $('.vistasE',c).after(z);
+ const [link,reset]=$$('button',z);
+ link.onclick=()=>alPorta(enlaceT(t),link);
+ reset.onclick=()=>{if(confirm(aviso))nuevoEq(nombre,[])};
+ const panel=$('details',z),opciones=$('details div',z);
+ panel.ontoggle=()=>{
+  if(!panel.open||opciones.childNodes.length)return;
+  const propuestas=[],especie=s=>s.split('-')[0];
+  for(const [s] of M.uso.slice(0,120)){
+   if(!P[s]||P[s].of||A.some(x=>especie(x.s)===especie(s)))continue;
+   const y=deMon(s);
+   if(!permitido(y)||y.m.filter(Boolean).length<4||y.p.reduce((a,b)=>a+b,0)>66||y.i==='assaultvest'&&y.m.some(k=>D.moves[k]?.c==='-'))continue;
+   for(const i of A.length<6?[A.length]:A.keys()){
+    if(y.i&&A.some((x,j)=>i!==j&&x.i===y.i))continue;
+    const L=A.slice();L[i]=y;
+    const siguiente=mide(L).nota;
+    if(siguiente>nota)propuestas.push({i,y,siguiente})
+   }
+  }
+  const vistos=new Set();
+  for(const {i,y,siguiente} of propuestas.sort((a,b)=>b.siguiente-a.siguiente)){
+   if(vistos.has(y.s))continue;
+   vistos.add(y.s);
+   const b=document.createElement('button');
+   b.style.cssText='min-height:44px;white-space:normal';
+   b.textContent=(A[i]?nomx(A[i])+' → ':anade+' ')+nomx(y)+' · '+siguiente+'/100';
+   b.onclick=()=>{
+    A[i]=limpio(y);guardaT(t);equipo();
+    $('#notaTipos')?.scrollIntoView({block:'nearest'})
+   };
+   opciones.append(b);
+   if(vistos.size===2)break
+  }
+  if(!vistos.size)opciones.textContent=fin
+ }
+}
+
 function equipo(){const z=$('#eq');z.style.cssText='display:grid;gap:16px';const q=U.eq||'mios',vista=VISTAS.some(v=>v[0]===q);z.innerHTML=(vista?'':pest('eq',[['mios','Mi equipo'],['cruces','Cruces'],['chat','Ayuda'],['copia','Importar / exportar']],q))+'<div id="eq2"'+(vista?' class="vistaE"':'')+' style="display:grid;gap:16px"></div>';$$('[data-eq]',z).forEach(b=>b.onclick=()=>{ir(({mios:'equipo',cruces:'cruces',chat:'chat',copia:'copypaste'})[b.dataset.eq])});const c=$('#eq2');if(q==='cruces')return tablaCruces(c);if(q==='chat')return chat(c);if(q==='copia')return copypaste(c);
 
  const t=cur();
@@ -1362,6 +1438,7 @@ function equipo(){const z=$('#eq');z.style.cssText='display:grid;gap:16px';const
  if($('#duplicaArriba',c))$('#duplicaArriba',c).onclick=()=>duplicaEq(t);
  if($('#combatirFicha',c))$('#combatirFicha',c).onclick=()=>aCombates(t);
  if(q==='cartas')abreCartas($('#vistaE'),t);else if(q==='rival')abreRival($('#vistaE'),t);else if(q!=='mios')EquipoVistas[q]($('#vistaE'),t,kEquipo())
+ if(q==='mios'&&!U.vuelta)notaTipos(t,c);
  if(q==='analisis'&&t.mons.length)ampliaEquipo($('#vistaE'),'analisis',t)
 }
 // A quién sacar contra un rival (rival.js). También se descarga al abrirlo
