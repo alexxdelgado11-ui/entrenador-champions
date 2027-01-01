@@ -774,7 +774,8 @@
    "pais": "Indonesia",
    "evento": "Malaysia Poke Ball League #15",
    "puesto": 1,
-   "resultado": "Top 1"
+   "resultado": "Top 1",
+   "fechaEvento": "2027-01-01"
   },
   {
    "id": "lim-6b2ea71005a20e299439a756-1",
@@ -797,7 +798,8 @@
    "pais": "Polonia",
    "evento": "Malaysia Poke Ball League #15",
    "puesto": 2,
-   "resultado": "Top 2"
+   "resultado": "Top 2",
+   "fechaEvento": "2027-01-01"
   },
   {
    "id": "lim-6b2ea71005a20e299439a756-2",
@@ -820,7 +822,8 @@
    "pais": "Malasia",
    "evento": "Malaysia Poke Ball League #15",
    "puesto": 3,
-   "resultado": "Top 3"
+   "resultado": "Top 3",
+   "fechaEvento": "2027-01-01"
   },
   {
    "id": "lim-6b2ea71005a20e299439a756-3",
@@ -843,7 +846,8 @@
    "pais": "Malasia",
    "evento": "Malaysia Poke Ball League #15",
    "puesto": 4,
-   "resultado": "Top 4"
+   "resultado": "Top 4",
+   "fechaEvento": "2027-01-01"
   },
   {
    "id": "lim-6b2ea71005a20e299439a756-5",
@@ -866,7 +870,8 @@
    "pais": "Malasia",
    "evento": "Malaysia Poke Ball League #15",
    "puesto": 6,
-   "resultado": "Top 6"
+   "resultado": "Top 6",
+   "fechaEvento": "2027-01-01"
   },
   {
    "id": "lim-6b2ea71005a20e299439a756-7",
@@ -889,7 +894,8 @@
    "pais": "Ucrania",
    "evento": "Malaysia Poke Ball League #15",
    "puesto": 8,
-   "resultado": "Top 8"
+   "resultado": "Top 8",
+   "fechaEvento": "2027-01-01"
   },
   {
    "id": "lim-6b35c10605a20e299439fcc1-0",
@@ -912,7 +918,8 @@
    "pais": "",
    "evento": "Pomelo Late Night Practice",
    "puesto": 1,
-   "resultado": "Top 1"
+   "resultado": "Top 1",
+   "fechaEvento": "2026-12-31"
   },
   {
    "id": "lim-6b35c10605a20e299439fcc1-1",
@@ -935,7 +942,8 @@
    "pais": "Brasil",
    "evento": "Pomelo Late Night Practice",
    "puesto": 2,
-   "resultado": "Top 2"
+   "resultado": "Top 2",
+   "fechaEvento": "2026-12-31"
   },
   {
    "id": "lim-6b35c10605a20e299439fcc1-2",
@@ -958,7 +966,8 @@
    "pais": "China",
    "evento": "Pomelo Late Night Practice",
    "puesto": 3,
-   "resultado": "Top 3"
+   "resultado": "Top 3",
+   "fechaEvento": "2026-12-31"
   },
   {
    "id": "lim-6b35c10605a20e299439fcc1-3",
@@ -981,7 +990,8 @@
    "pais": "Estados Unidos",
    "evento": "Pomelo Late Night Practice",
    "puesto": 4,
-   "resultado": "Top 4"
+   "resultado": "Top 4",
+   "fechaEvento": "2026-12-31"
   },
   {
    "id": "lim-6b35c10605a20e299439fcc1-4",
@@ -1004,7 +1014,8 @@
    "pais": "Estados Unidos",
    "evento": "Pomelo Late Night Practice",
    "puesto": 5,
-   "resultado": "Top 5"
+   "resultado": "Top 5",
+   "fechaEvento": "2026-12-31"
   }
  ],
  "hojas": [
