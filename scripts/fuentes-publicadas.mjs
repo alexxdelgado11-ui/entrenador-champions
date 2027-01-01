@@ -5,8 +5,8 @@ const base='https://entrenadorchampions.com/'
 const espera=n=>new Promise(r=>setTimeout(r,n))
 let servido=false
 for(let n=0;n<18;n++){
- const r=await fetch(base+'fuentes-competitivas.mjs?revision='+process.env.GITHUB_SHA,{signal:AbortSignal.timeout(20000)})
- if(r.ok&&(await r.text()).includes('?minuto=')){servido=true;break}
+ const r=await fetch(base+'meta-vista.js?revision='+process.env.GITHUB_SHA,{signal:AbortSignal.timeout(20000)})
+ if(r.ok&&(await r.text()).includes('t.baseUso')){servido=true;break}
  await espera(15000)
 }
 assert.ok(servido,'Pages todavía no sirve la versión nueva')
@@ -69,6 +69,11 @@ try{
     await head.waitFor()
     console.log(width,'Meta', (await head.innerText()).replaceAll('\n',' ').slice(0,440))
     assert.ok((await head.innerText()).includes(muestra.split(' · Sin datos nuevos')[0]))
+    for(const a of recibido.incidencias||[]){
+     const texto=await head.innerText()
+     assert.ok(texto.includes(a.fuente)&&texto.includes(a.fecha||'Sin muestra disponible')&&texto.includes(a.estado))
+     console.log(width,'Aviso visible',a)
+    }
     const lista=p.locator('#mt-list [data-mt=perfil]')
     const primeras=await lista.evaluateAll(l=>l.map(x=>x.dataset.key))
     if(muestra.startsWith('Torneos')&&metaActual.semana){
@@ -86,7 +91,9 @@ try{
     }
     if(await p.locator('#mt-detail').isVisible())await p.locator('#mt-detail [data-close]').click()
     await p.locator('[data-periodo]').last().click()
-    assert.match(await head.locator('p').innerText(),/Histórico/)
+    const archivo=await head.locator('p').innerText()
+    assert.match(archivo,/Histórico/)
+    console.log(width,archivo)
     await p.locator('[data-periodo="0"]').click()
     console.log(width,'Ficha, tendencias, megas, núcleos e histórico verificados')
     const otra=Object.keys(indice.regs).find(r=>r!==indice.reg&&indice.regs[r].meta)
@@ -116,6 +123,18 @@ try{
    else if(tab!=='revisar')assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Desbordamiento en '+tab)
   }
   assert.deepEqual(errores,[])
+  await p.close()
+ }
+ // Comprobar que los ocho accesos traducidos cargan el mismo ranking.
+ for(const idioma of ['en','ja','pt-br','it','fr','de','ko','zh-tw']){
+  const p=await nav.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
+  await p.goto(base+idioma+'/?revision='+process.env.GITHUB_SHA+'#inicio',{waitUntil:'domcontentloaded'})
+  const muestra=await p.locator('#i-meta .mi-muestra').innerText()
+  await p.locator('#i-meta [data-abrir]').click()
+  const cab=p.locator('#meta .mt-head')
+  assert.ok((await cab.innerText()).includes(muestra.split(' · ').slice(0,3).join(' · ')))
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2))
+  console.log(idioma,muestra,await p.locator('#mt-list [data-mt=perfil]').first().innerText())
   await p.close()
  }
 }finally{await nav.close()}

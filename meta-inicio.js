@@ -13,7 +13,7 @@ const MetaInicio=(()=>{
   if(!r.filas.length){z.textContent=t.vacio;return}
   const foto=k=>ficha(P[k],34,!!P[k].of)
   const n=v=>v.toLocaleString(LG,{maximumFractionDigits:1})
-  const porcentaje=(a,b)=>b>=MetaDatos.minimo?(a/b).toLocaleString(LG,{style:'percent',maximumFractionDigits:1}):n(a)+' / '+n(b)
+  const porcentaje=(a,b)=>b<MetaDatos.minimo?n(a)+' / '+n(b):a&&a/b<.0005?'<'+n(.1)+'%':(a/b).toLocaleString(LG,{style:'percent',maximumFractionDigits:1})
   const paginas=[],perfiles=new Map()
   let vuelta=0
   const bloque=l=>l.slice(3*(vuelta%Math.ceil(l.length/3)),3*(vuelta%Math.ceil(l.length/3))+3)
@@ -26,7 +26,7 @@ const MetaInicio=(()=>{
    for(const signo of [1,-1]){
     const datos=[...c.cambios.values()].filter(x=>signo*x.delta>0).sort((a,b)=>signo*(b.delta-a.delta))
     if(datos.length)paginas.push([(signo>0?'↑ '+t.sube:'↓ '+t.baja)+' · '+titulo,
-     ()=>bloque(datos).map(x=>pinta(x.k,porcentaje(x.antes,c.anterior)+' → '+porcentaje(x.hoy,c.actual))).join(''),0])
+     ()=>bloque(datos).map(x=>pinta(x.k,porcentaje(x.antes,c.anterior)+' → '+porcentaje(x.hoy,c.actual))).join(''),0,n(c.anterior)+' → '+n(c.actual)+' '+t.equipos])
    }
   }
   lista(t.uso,r.uso)
@@ -59,6 +59,12 @@ const MetaInicio=(()=>{
   etiqueta.textContent=MetaVista.rotulo(r,LG)
   if(datos.antigua){etiqueta.classList.add('mt-warning');etiqueta.textContent+=' · '+t.vieja+' '+r.filas[0].fecha}
   z.querySelector('.mi-cab').after(etiqueta)
+  if(datos.desconexion){
+   const aviso=document.createElement('small')
+   aviso.className='mt-warning'
+   aviso.textContent=t.sinConexion
+   etiqueta.after(aviso)
+  }
   const cuerpo=z.querySelector('.mi-cuerpo'),boton=z.querySelector('[data-pausa]')
   z.querySelector('h3').insertAdjacentHTML('afterbegin',icono(svg))
   const pinta=paso=>{
@@ -66,9 +72,9 @@ const MetaInicio=(()=>{
    if(i+paso<0)vuelta=Math.max(0,vuelta-1)
    i=(i+paso+paginas.length)%paginas.length
    const pagina=j=>typeof paginas[j]==='function'?paginas[j]():paginas[j]
-   const [titulo,contenido,total]=pagina(i)
+   const [titulo,contenido,total,comparacion]=pagina(i)
    if(paso)for(const path of z.querySelectorAll('.mi-icono path'))for(const a of path.getAnimations()){a.cancel();a.play()}
-   cuerpo.innerHTML='<strong>'+esc(titulo)+'</strong>'+(contenido()||t.vacio)+'<small>'+(total===r.uso.total?'':total?t.dato+' · '+n(total):total===0&&typeof paginas[i]!=='function'?t.cambio:'')+'</small>'
+   cuerpo.innerHTML='<strong>'+esc(titulo)+'</strong>'+(contenido()||t.vacio)+'<small>'+(total===r.uso.total?'':total?t.dato+' · '+n(total):total===0&&typeof paginas[i]!=='function'?t.cambio+' · '+comparacion:'')+'</small>'
    z.querySelector('.mi-pie small').textContent=(i+1)+' / '+paginas.length
    boton.textContent=pausa?'▶':'Ⅱ'
    boton.setAttribute('aria-label',tr(pausa?'Reanudar':'Pausar'))

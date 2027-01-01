@@ -1,10 +1,16 @@
+import {AsyncLocalStorage} from 'node:async_hooks'
 // Solo JSON públicos y el índice mensual de Smogon. No seguir redirecciones a terceros.
 export function exige(ok,motivo){if(!ok)throw Error(motivo)}
 export const dia=t=>new Date(t).toISOString().slice(0,10)
 export const clave=s=>String(s??'').normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'')
 export const limpia=s=>String(s??'').replace(/[\x00-\x1f<>]/g,' ').trim().slice(0,160)
+// Limitar también la colección completa, aunque haya muchas páginas lentas.
+const plazo=new AsyncLocalStorage()
+export const conPlazo=fn=>plazo.run(AbortSignal.timeout(180000),fn)
 export async function lee(url,json=true){
- const r=await fetch(url,{headers:{'user-agent':'EntrenadorChampions/1.0 (+https://entrenadorchampions.com/)'},signal:AbortSignal.timeout(25000),redirect:'error'})
+ const limite=plazo.getStore(),pagina=AbortSignal.timeout(25000)
+ limite?.throwIfAborted()
+ const r=await fetch(url,{headers:{'user-agent':'EntrenadorChampions/1.0 (+https://entrenadorchampions.com/)'},signal:limite?AbortSignal.any([limite,pagina]):pagina,redirect:'error'})
  exige(r.ok,'HTTP '+r.status+' '+url)
  const s=await r.text()
  exige(s.length<24e6,'Tamaño inesperado')

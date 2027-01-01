@@ -1,7 +1,7 @@
 // Informe para revisar antes de publicar. No modifica la web ni los archivos de Muse.
 const raizMeta='https://raw.githubusercontent.com/alexxdelgado11-ui/entrenador-champions/estado-fuentes/'
 const fuentes={
- meta:raizMeta+'indice.json',
+ meta:raizMeta+'indice.json?minuto='+Math.floor(Date.now()/60000),
  ranked:'https://raw.githubusercontent.com/alexxdelgado11-ui/entrenador-champions/estado-ranked/ranked.json',
  convocatorias:'https://play.limitlesstcg.com/tournaments/upcoming?game=VGC&type=all',
  enCurso:'https://play.limitlesstcg.com/tournaments/ongoing?game=VGC',
@@ -96,7 +96,7 @@ await consultar(fuentes.circuito,h=>{
 const meta={}
 await consultar(fuentes.meta,h=>{
  const i=JSON.parse(h),p=i.regs[i.reg]
- Object.assign(meta,{reg:i.reg,consulta:i.fecha,avisos:i.alertas||[],archivo:p.meta,reciente:p.reciente})
+ Object.assign(meta,{reg:i.reg,consulta:i.fecha,avisos:i.alertas||[],incidencias:i.incidencias||[],archivo:p.meta,reciente:p.reciente})
  if(!/^[a-f0-9]{20}$/.test(p.meta)||!p.reciente)throw Error('Meta sin muestra semanal verificada')
 })
 if(meta.archivo&&/^[a-f0-9]{20}$/.test(meta.archivo)){
@@ -109,9 +109,13 @@ if(meta.archivo&&/^[a-f0-9]{20}$/.test(meta.archivo)){
 }
 if(meta.reciente&&/^[a-f0-9]{20}$/.test(meta.reciente))await consultar(raizMeta+meta.reciente+'.json',h=>{
  const d=JSON.parse(h)
- if(d.fecha!==meta.fecha||!d.equipos.length)throw Error('Meta · fechas de fichas y lista distintas')
+ const desde=Date.parse(d.fecha)-6*864e5
+ const n=d.equipos.filter(e=>Date.parse(d.tabla[e[1]])>=desde).length
+ if(d.fecha!==meta.fecha||!n||meta.semana&&meta.semana!==n)throw Error('Meta · fechas de fichas y lista distintas')
 })
-for(const e of errores.filter(e=>e.url.startsWith(raizMeta)))console.warn('::warning::'+e.error)
+// La salida normal se redirige al artefacto. Los avisos deben verse en Actions.
+for(const e of errores.filter(e=>e.url.startsWith(raizMeta)))console.error('::warning::'+e.error)
+for(const fuente of meta.avisos||[])console.error('::warning::Meta · '+fuente)
 const ranked={}
 await consultar(fuentes.ranked,html=>{
  const data=JSON.parse(html)

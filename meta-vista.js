@@ -17,14 +17,16 @@ const MetaVista=(()=>{
   const {hoy,reciente,antigua}=MetaDatos;
   if(ultima?.base===M.equipos&&ultima.dia===hoy()&&ultima.fin>Date.now())return ultima.promesa;
   const previo=ultima;
-  const registro=ultima={base:M.equipos,dia:hoy(),fin:Date.now()+300000};
+  const registro=ultima={base:M.equipos,dia:hoy(),fin:Date.now()+60000};
   return registro.promesa=(async()=>{
    const c=reciente(comunidad.filas);
    c.fuente='comunidad';
-   let torneo,alertas=[];
+   let torneo,alertas=[],incidencias,desconexion=false;
    try{
     const {datos}=await import('./fuentes-competitivas.mjs');
     const i=await datos(),p=i.regs[M.reg];
+    alertas=i.alertas||[];
+    incidencias=i.incidencias;
     if(i.reg!==M.reg||!p?.reciente)throw Error('Meta');
     registro.clave=[p.reciente,p.meta,...(i.alertas||[])].join('|');
     if(previo?.base===registro.base&&previo.dia===registro.dia&&previo.clave===registro.clave)return previo.promesa;
@@ -33,15 +35,17 @@ const MetaVista=(()=>{
     torneo=reciente(filas);
     if(!torneo.filas.length||meta.fecha!==json.fecha||meta.semana&&meta.semana.n!==torneo.uso.total)throw Error('Meta');
     torneo.fuente='tor';
-    alertas=i.alertas||[]
    }catch{
     registro.clave=null;
-    torneo=null;alertas=['Limitless','Victory Road'];registro.fin=Date.now()+60000
+    desconexion=true;
+    // Un corte de red no debe reemplazar la semana ya verificada por una más antigua.
+    torneo=previo?.base===registro.base?(await previo.promesa).torneo:null;
+    registro.fin=Date.now()+60000
    }
    const fecha=r=>r?.filas[0]?.fecha||'';
    const principal=torneo&&fecha(torneo)>=fecha(c)?torneo:c;
    const opciones=[principal,...[torneo,c].filter(r=>r!==principal&&r?.filas.length)];
-   return {principal,opciones,comunidad,alertas,antigua:antigua(fecha(principal)),clave:registro.clave}
+   return {principal,opciones,comunidad,torneo,alertas,incidencias,desconexion,antigua:antigua(fecha(principal)),clave:registro.clave??'offline'}
   })()
  }
  function rotulo(r,LG){
@@ -59,8 +63,8 @@ const MetaVista=(()=>{
   let anterior;
   async function carga(){
    const datos=await muestras(api);
-   if(!z.isConnected||anterior===datos)return;
-   if(anterior&&(z.querySelector('dialog[open]')||z.contains(document.activeElement)))return;
+   if(!z.isConnected||anterior===datos||anterior?.clave===datos.clave&&anterior.comunidad===datos.comunidad&&anterior.antigua===datos.antigua)return;
+   if(anterior&&(z.querySelector('dialog[open]')||z.querySelector('input:focus,select:focus')))return;
    anterior=datos;
    pinta(z,api,datos,datos.principal)
   }
@@ -85,6 +89,9 @@ const MetaVista=(()=>{
   if(!R.filas.length){z.innerHTML='<h2>Meta</h2>'+vacio+'<a class="bt" href="#copiar">'+api.tr('Comunidad')+'</a>';return}
   const n=R.uso.total,etiqueta=rotulo(R,LG),archivo=R===datos.comunidad;
   const aviso=MetaDatos.antigua(R.filas[0].fecha)&&!archivo?'<strong class="mt-warning">'+t.vieja+' · '+R.filas[0].fecha+'</strong>':'';
+  const avisos=(datos.incidencias?.map(x=>[x.fuente,x.estado,x.fecha?t.conservado+' '+x.fecha:t.sinMuestra].filter(Boolean).join(' · '))||datos.alertas)
+   .map(a=>t.fallo+' · '+a);
+  if(datos.desconexion)avisos.unshift(t.sinConexion);
   const fuentes=[...datos.opciones,datos.comunidad].filter(r=>r.filas.length);
   const otras=fuentes.map((r,j)=>r===R?'':'<button data-periodo="'+j+'">'+(r===datos.comunidad?t.historico:t.semana)+' · '+rotulo(r,LG)+'</button>').join('');
   const diario=M.muestra>0&&M.fechaUso&&M.fechaUso<=MetaDatos.hoy()&&M.uso.length?
@@ -97,13 +104,13 @@ const MetaVista=(()=>{
    <div class="mt-head">
     <div><h2>Meta <span>${t.reg} ${esc(M.reg)}</span></h2>
     <p><b>${archivo?t.historico:t.semana}</b> · ${etiqueta}</p>
-    ${aviso}${datos.alertas.length?'<small class="mt-warning">'+t.fallo+' · '+esc(datos.alertas.join(' / '))+'</small>':''}</div>
+    ${aviso}${avisos.map(a=>'<small class="mt-warning">'+esc(a)+'</small>').join('')}</div>
     <div class="mt-options">${otras}${diario}</div>
     <select aria-label="${t.bloques}" id="mt-jump"><option value="">${t.bloques}</option>${bloques.map(k=>'<option value="'+k+'">'+t[k]+'</option>').join('')}</select>
    </div>
    <div class="mt-grid" id="mt-uso">
     <div class="mt-rank">
-     ${encabezado('uso',Orden.t('uso'))}
+     ${encabezado('uso',t.baseUso)}
      <div class="mt-filter"><input type="search" id="mt-q" aria-label="${t.buscar}" placeholder="${t.buscar}" value="${esc(estado.busca)}">
      <select id="mt-type" aria-label="${t.tipos}"><option value="">${t.tipos}</option>${opciones}</select></div>
      <div id="mt-list"></div>
@@ -304,8 +311,8 @@ const MetaVista=(()=>{
   q('#mt-ganadores').innerHTML=encabezado('ganadores',etiqueta+' · '+num(R.ganadores.length))+'<div id="mt-wins" class="mt-grid"></div>';
   pagina(q('#mt-wins'),'wins',R.ganadores,f=>tarjeta(f,true),4);
   q('#mt-objetos').innerHTML=encabezado('objetos',etiqueta+'<br>'+t.completas+' · '+num(R.objetos.total))+
-   periodo(R.tendenciaObj)+'<div id="mt-items" class="mt-grid"></div>';
-  pagina(q('#mt-items'),'items',R.objetos.datos,(x,i)=>fila(x,R.objetos.total,esc(obj(x.k)),imO(x.k),'item',i+1,cambio(R.tendenciaObj,x.k)),10);
+   (archivo?'':periodo(R.tendenciaObj))+'<div id="mt-items" class="mt-grid"></div>';
+  pagina(q('#mt-items'),'items',R.objetos.datos,(x,i)=>fila(x,R.objetos.total,esc(obj(x.k)),imO(x.k),'item',i+1,archivo?'':cambio(R.tendenciaObj,x.k)),10);
   const prioridad=({e})=>2*!!e.codigo+Number(e.faltas.every(l=>!l.length));
   function verLista(accion,k){
    let datos,titulo=nombres(k),antes='';

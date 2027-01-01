@@ -101,7 +101,6 @@ export async function recogeCalendario(eventos,ahora,mons,anterior,pedir,avisos)
   if(bloqueado||leidos>=16)continue
   if(!principal(e)&&e.fecha<dia(ahora-14*864e5)&&!previo&&revisiones[e.enlace]&&revisiones[e.enlace]>dia(ahora-7*864e5))continue
   leidos++
-  revisiones[e.enlace]=hoy
   const item=await conserva('Victory Road · '+e.enlace,previo,async()=>{
    exige(/^https:\/\/victoryroad\.pro\/20\d\d-[a-z\d-]+\/$/.test(e.enlace),'Dominio de resultados inesperado')
    exige(!previo||previo.reg===e.reg&&previo.fecha===e.fecha,'Cambio de fecha o regulación')
@@ -120,6 +119,8 @@ export async function recogeCalendario(eventos,ahora,mons,anterior,pedir,avisos)
     (!x.paste||y.paste)&&(!x.codigo||x.codigo===y.codigo))),'Pérdida o cambio de puestos, hojas o códigos')
    return {...e,puestos:lista,revisado:hoy}
   },avisos)
+  // Un error transitorio debe poder reintentarse en la siguiente ejecución.
+  if(item&&item!==previo)revisiones[e.enlace]=hoy
   if(item&&!item.pendiente)mapa.set(e.enlace,item)
  }
  return {lista:[...mapa.values()].sort((a,b)=>b.fecha.localeCompare(a.fecha)),consultas,revisiones}

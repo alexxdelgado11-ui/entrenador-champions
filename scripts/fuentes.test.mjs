@@ -110,3 +110,73 @@ test('Una limitación del proveedor detiene las demás lecturas del dominio',asy
  assert.equal(r.lista.length,0)
  assert.match(avisos[0],/429/)
 })
+
+// Ejecuta el mismo generador que Actions, con red simulada y carpetas desechables.
+import {spawnSync} from 'node:child_process'
+import {mkdtempSync,mkdirSync,writeFileSync,readFileSync,rmSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+import {fileURLToPath,pathToFileURL} from 'node:url'
+test('Publicación parcial, recuperación y caída total sin cambiar fechas',t=>{
+ const cwd=mkdtempSync(join(tmpdir(),'ec-fuentes-'))
+ t.after(()=>rmSync(cwd,{recursive:true,force:true}))
+ const escribe=(p,d)=>writeFileSync(join(cwd,p),typeof d==='string'?d:JSON.stringify(d))
+ const lee=k=>JSON.parse(readFileSync(join(cwd,'estado-fuentes',k+'.json'),'utf8'))
+ for(const d of ['juego','equipos-partes','torneos-jugados','estado-fuentes'])mkdirSync(join(cwd,d))
+ escribe('index.html','<!-- DATOS: --><script src="m.js"></script><!-- FUNCIONES -->')
+ escribe('m.js','var EQUIPOS=[],NOVEDADES={torneos:[]}')
+ escribe('regulacion.js',"function temporada(){return {vigente:true,reglas:{id:'M-D',desde:'2026-10-01',hasta:'2027-03-01'}}}")
+ escribe('equipos-partes.js','var EquiposPartes={junta:()=>[]}')
+ for(const n of ['limitless','suckerpunch'])escribe('equipos-partes/'+n+'.json',[])
+ escribe('juego/datos.json',{mons:[...'ABCDEF'].map(n=>({n}))})
+ const T=J.compacta({id:'b'.repeat(24),date:'2026-12-31',format:'M-D',name:'Copa'},null,
+  Array.from({length:36},(_,i)=>({player:'p'+i,placing:i+1,decklist:[...'ABCDEF'].map(name=>({name}))})))
+ escribe('torneos-jugados/'+T.id+'.json',T)
+ escribe('torneos-jugados/indice.json',{torneos:[J.resumen(T)]})
+ escribe('estado-fuentes/previo.json',{fecha:'2026-11',lista:[]})
+ escribe('estado-fuentes/indice.json',{reg:'M-D',regs:{'M-D':{smogon:'previo'}}})
+ escribe('red.mjs',`
+ const Real=Date
+ globalThis.Date=class extends Real{
+  constructor(...a){super(...(a.length?a:['2027-01-01T10:00Z']))}
+  static now(){return +new Date()}
+ }
+ globalThis.fetch=async url=>{
+  if(process.env.CAIDA==='todas')throw Error('Sin conexión')
+  if(url.endsWith('/robots.txt'))return new Response('User-agent: *')
+  if(url.includes('victoryroad.pro'))return new Response('<tr><td>12 Feb 2027</td><td><a href="https://victoryroad.pro/2027-ejemplo/">Regional</a></td><td></td><td>M-D</td></tr>')
+  if(url.includes('play.limitlesstcg'))return new Response('<tr data-name="Champions" data-date="2027-01-04" data-format="M-D"><a href="/tournament/aaaaaaaaaaaaaaaaaaaaaaaa/"></a></tr>')
+  if(url.includes('pokedata'))return Response.json({pages:1,events:[{name:'Copa',city:'Madrid',country_code:'ES',when:'2027-01-04 18:00',pokemon_url:'https://events.pokemon.com/es-es/events/12345'}]})
+  if(url.endsWith('index.json'))return Response.json({seasons:[{formats:['Doubles'],season:'M1',dates:['01_01_2027']}]})
+  if(url.endsWith('Doubles.json')){
+   const l=[['A',100]]
+   return Response.json({season:'M1',format:'Doubles',date:'01_01_2027',pokemon:Object.fromEntries(Array.from({length:100},(_,i)=>['p'+i,{position:i+1,move:l,held_item:l,ability:l,stat_alignment:l}]))})
+  }
+  if(url.includes('smogon.com')){
+   if(process.env.CAIDA==='smogon')return new Response('',{status:404})
+   const metagame='gen9championsvgc2026regmd'
+   if(url.endsWith('/'))return new Response('<a href="'+metagame+'-0.json">')
+   return Response.json({info:{metagame,cutoff:0,'number of battles':500},data:Object.fromEntries(Array.from({length:30},(_,i)=>['p'+i,{usage:.2,Abilities:{a:1},Moves:{a:1},Items:{a:1}}]))})
+  }
+  throw Error('Origen inesperado')
+ }`)
+ function ejecuta(CAIDA,codigo){
+  const r=spawnSync(process.execPath,['--import',pathToFileURL(join(cwd,'red.mjs')).href,fileURLToPath(new URL('./fuentes/genera.mjs',import.meta.url))],
+   {cwd,encoding:'utf8',env:{...process.env,EC_SALIDA:'estado-fuentes',CAIDA}})
+  assert.equal(r.status,codigo,r.stderr+r.stdout)
+  return lee('indice')
+ }
+ const a=ejecuta('smogon',0),p=a.regs['M-D']
+ assert.deepEqual(a.incidencias,[{fuente:'Smogon M-D · 2026-12',fecha:'2026-11',estado:'HTTP 404'}])
+ assert.equal(p.smogon,'previo')
+ assert.equal(lee(p.reciente).equipos.length,36)
+ for(const k of [a.online,a.victory,a.agenda,p.juego])assert.equal(lee(k).fecha,'2027-01-01')
+ console.log('Prueba 404: publicadas 36 participaciones, agendas y clasificado. Smogon conserva',lee(p.smogon).fecha)
+ const b=ejecuta('ninguna',0)
+ assert.deepEqual(b.alertas,[])
+ assert.equal(lee(b.regs['M-D'].smogon).fecha,'2026-12')
+ escribe('torneos-jugados/indice.json',{torneos:[]})
+ const c=ejecuta('todas',2)
+ assert.ok(c.alertas.length>=3)
+ assert.deepEqual({...c,alertas:[],incidencias:[]},b)
+})
