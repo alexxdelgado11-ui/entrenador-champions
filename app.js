@@ -1622,7 +1622,7 @@ function conFichaPublicada(e){
 const nivelFicha=e=>e.nivel??=e.faltas.every(f=>!f.length)?2:e.faltas.every(f=>!f.includes('movimientos')&&!f.includes('objeto'))?1:0;
 const calidadFicha=e=>['Datos parciales','Movimientos y objetos publicados','Set completo publicado'][nivelFicha(e)];
 const preparaEq=(e,i)=>{
- const texto=String(e.equipo||''),{L:m,raros,fuera}=leeSD(texto),faltas=Catalogo.faltas(texto);
+ const texto=EquiposPartes.texto?.(e.equipo)??String(e.equipo||''),{L:m,raros,fuera}=leeSD(texto),faltas=Catalogo.faltas(texto);
  // El nombre puede identificar la forma incluso si el autor no publica el objeto.
  texto.trim().split(/\r?\n\s*\r?\n/).forEach((b,j)=>{
   const x=m[j];if(x?.s==='Ditto'&&x.m.includes('transform'))faltas[j]=faltas[j].filter(k=>k!=='movimientos');if(!x||x.i)return;if(faltas[j]?.includes('objeto'))x.sc=(x.sc||'')+'i';
