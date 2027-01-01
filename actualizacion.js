@@ -3,7 +3,7 @@
  const tarjeta=document.createElement('section')
  tarjeta.id='diaria'
  tarjeta.setAttribute('data-nt','')
- const temas={"equipos":"copiar","ids":"copiar","hojas":"copiar","videos":"videos","canales":"videos","torneos":"calendario","agenda":"calendario","resultados":"paises","jugados":"jugados","noticias":"noticias","ediciones":"noticias","sets":"pokedex","uso":"usados","oficial":"meta","top8":"meta"}
+ const temas={"equipos":"copiar","ids":"copiar","hojas":"copiar","videos":"videos","canales":"videos","torneos":"calendario","agenda":"calendario","resultados":"paises","jugados":"jugados","noticias":"noticias","ediciones":"noticias","sets":"pokedex","uso":"usados","oficial":"meta","puestos":"meta","top8":"meta"}
  const textos={
   es:["Actualización diaria","Hora de Madrid","equipo/equipos","ID nuevo/ID nuevos","ficha actualizada/fichas actualizadas","vídeo/vídeos","canal/canales","torneo/torneos","cambio de agenda/cambios de agenda","resultado/resultados","torneo jugado/torneos jugados","noticia/noticias","noticia actualizada/noticias actualizadas","set actualizado/sets actualizados","Uso de Pokémon actualizado"],
   en:["Daily update","Madrid time","team/teams","new ID/new IDs","updated team sheet/updated team sheets","video/videos","channel/channels","tournament/tournaments","schedule change/schedule changes","result/results","completed tournament/completed tournaments","news item/news items","updated news item/updated news items","updated set/updated sets","Pokémon usage updated"],
@@ -31,6 +31,7 @@
   "zh": "新增前八名隊伍"
 }
  const etiqueta=(t,k,n)=>{if(k==='top8')return (top8[idioma()]||top8.en)+' · '+n;
+  if(k==='puestos')return ({es:'Nuevos equipos de los primeros puestos',en:'New top-ranked teams',fr:'Nouvelles équipes de tête',de:'Neue Spitzenteams',ja:'上位チームを追加',ko:'상위 팀 추가',zh:'新增高排名隊伍',pt:'Novas equipes no topo',it:'Nuove squadre ai primi posti'})[idioma()]||'New top-ranked teams'
   if(k==='oficial')return oficial[idioma()]||oficial.en;
   const [uno,varios=uno]=t[claves.indexOf(k)+2].split('/');const x=n===1?uno:varios;return k==='uso'?x:x.includes('{n}')?x.replace('{n}',n):n+' '+x}
  const poner=()=>{
@@ -74,7 +75,7 @@
     if(!Object.hasOwn(temas,k)||!(total>0))continue
     const a=nodo('a',etiqueta(t,k,total))
     a.href='#'+temas[k]
-    if(k==='oficial')a.dataset.competicion=''
+    if(k==='oficial'||k==='puestos')a.dataset.competicion=''
     fila.append(a)
    }
    if(fila.childElementCount>1)filas.push(fila)
@@ -117,7 +118,7 @@
    }
    return r
   }
-  const competicion=import('./competicion.mjs?v=2').then(m=>m.novedad(hoy))
+  const competicion=import('./competicion.mjs?v=puestos1').then(m=>m.novedad(hoy))
   const totales=[{},{},{},{}]
   function pinta(){
    const cambios={}

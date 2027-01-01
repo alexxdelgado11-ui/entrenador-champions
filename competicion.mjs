@@ -30,7 +30,12 @@ function leer(){
 }
 export async function novedad(hoy){
  const eventos=await leer()
- return {fecha:hoy,cambios:{oficial:Number(eventos.some(e=>e.alta===hoy))}}
+ const cambios={oficial:Number(eventos.some(e=>e.alta===hoy))}
+ try{
+  const altas=await (await fetch(new URL('puestos.json',import.meta.url),{cache:'no-cache',signal:AbortSignal.timeout(6000)})).json()
+  cambios.puestos=Number(altas.some(a=>a.alta===hoy&&a.rows.some(r=>r.mons?.length===6)&&eventos.some(e=>e.nombre===a.event&&e.reg===a.reg)))
+ }catch{}
+ return {fecha:hoy,cambios}
 }
 if(typeof document!=='undefined')document.addEventListener('click',e=>{
  if(e.target.closest('#diaria [data-competicion]'))desdeInicio=true
@@ -44,7 +49,7 @@ export function comparar(evento,uso){
  })
 }
 
-export async function montar(z,{LG,P,TY,nom,ficha,esc,dex,comunidad,conEquipos}){
+export async function montar(z,{LG,P,TY,nom,ficha,esc,dex,comunidad,conEquipos,puente}){
  if(!document.getElementById('co-estilo')){
   const link=document.createElement('link')
   link.id='co-estilo'
@@ -85,6 +90,16 @@ export async function montar(z,{LG,P,TY,nom,ficha,esc,dex,comunidad,conEquipos})
     const info=zona.querySelector('[aria-live]')
     info.innerHTML=`<b>${reg} ${evento.reg}</b> · ${periodo}<br><small>${datos} · ${fecha.format(new Date(evento.fecha))}${muestra}</small>`
     if(!panel.open)return
+    let espacio=zona.querySelector('.ec200')
+    const clave=evento.reg+evento.nombre
+    if(comunidadLista&&(!espacio||espacio.dataset.key!==clave)){
+     espacio?.remove()
+     espacio=document.createElement('div')
+     espacio.className='ec200'
+     espacio.dataset.key=clave
+     info.before(espacio)
+     import('./puestos.mjs').then(m=>m.montar(espacio,evento,{LG,P,TY,nom,ficha,esc,dex,puente})).catch(e=>console.warn(e))
+    }
     const uso=comunidadLista?comunidad(evento.reg):{total:0,datos:[]}
     info.insertAdjacentHTML('beforeend',`<p>${!comunidadLista?'…':uso.total?grupo+' · '+num(uso.total)+' '+equipos+'. '+leyenda:vacio}</p>`)
     const filas=comparar(evento,uso).map(({k,puesto,meta,diferencia:d})=>{

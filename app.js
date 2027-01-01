@@ -3524,9 +3524,21 @@ const editorCombates={
 };
 function rankingOficial(tab){
  const z=$('#'+tab);
- import('./competicion.mjs?v=2').then(mod=>{
+ import('./competicion.mjs?v=puestos1').then(mod=>{
   if(U.tab!==tab)return;
   mod.montar(z,{LG,P,TY,nom,ficha,esc,conEquipos,
+   puente:{
+    equipo:id=>EQ.find(e=>e.id===id),
+    guardar:async(row,reg)=>{
+     const eq=row.team&&EQ.find(e=>e.id===row.team)
+     if(eq&&reg===M.reg)return guardaCo(eq)
+     const key='top-'+row.id
+     if(teams.some(t=>t.com===key))return
+     const t=creaEq(row.player,row.mons.map(s=>({s,sc:'ani'})),key,false,{com:key})
+     t.reg=reg
+     await guarda('teams',t)
+    }
+   },
    dex:s=>{U.px=s;U.pq='';U.fx=null;ir('pokedex')},
    comunidad:reg=>{
     if(reg===M.reg)return MetaVista.resumen({M,sinIdRepetido,mega}).uso;
