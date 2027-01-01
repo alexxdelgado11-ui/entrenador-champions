@@ -3573,6 +3573,7 @@ const zona=()=>ZO[U.tab],vacia=()=>{const s=$('#s-'+U.tab),z=$(zona());return !s
 function pintaTab(){if(!M){$(zona()).innerHTML='<div class="box vacio" role="status" data-espera><h2>Cargando…</h2><p>Los datos tardan unos segundos la primera vez.</p></div>';return}if(!equiposListos&&esperaEq()){$(zona()).innerHTML=`<div class="box vacio" role="status" data-espera><h2>${falloEquipos?'No se han podido cargar todos los equipos':'Cargando equipos…'}</h2>${falloEquipos?'<button class="go" data-reintenta>Reintentar</button>':''}</div>`;return}$('[data-espera]',$(zona()))?.remove();try{V[U.tab]()}catch(e){console.error(e);['a','d','f2','bo','chat','res','det','fc'].forEach(k=>delete U[k]);U.f2=null;U.def=[];try{V[U.tab]()}catch(e2){console.error(e2);$(zona()).innerHTML=`<div class="box vacio"><h2>Este apartado no se ha podido abrir</h2><p>El resto de la página sigue funcionando.</p><button class="go" id="z-r">Reintentar</button><a class="bt" href="contacto.html">Avisar de este fallo</a><small data-nt>${esc(e2?.message||e2)}</small></div>`;$('#z-r').onclick=()=>ir(U.tab,1)}}}
 let arrancada=false;const repasa=()=>{if(arrancada&&!document.hidden&&!$('dialog[open]')&&vacia())ir(U.tab,1)};
 const pantalla7=matchMedia('(max-width:759px)');
+const vertical7=matchMedia('(orientation:portrait)');
 const movil7=()=>pantalla7.matches&&!['directos','panel'].includes(U.tab);
 const orden7=['practica','ranked','equipo','dano','torneos','meta','copiar','comparar','tablas','combate','mas'];
 function desmonta7(){
@@ -3674,7 +3675,7 @@ document.addEventListener('click',e=>{
 const pie=()=>{$('#pie').innerHTML=`${aviso?`<b>${aviso}</b> `:''}<span>Última actualización: ${V_(fd(M.rev))}.</span>`;$('#avd').hidden=!malD.length;$('#avd').textContent=malD.length?'Estamos actualizando los datos. Puede que falte algo durante unos minutos.':''};
 // Las mismas rutas deciden qué pestaña resaltar al entrar, cambiar de idioma o girar el móvil.
 const seccionActiva=()=>{
- if(pantalla7.matches)return sitioM()[0];
+ if(pantalla7.matches)return vertical7.matches&&U.tab==='copiar'?'copiar':sitioM()[0];
  if(U.tab==='combate')return 'partidas';
  if(U.tab==='tablas')return 'pokedex';if(U.tab==='torneos')return 'calendario';
  if(U.tab==='equipo'&&['chat','copia','cruces'].includes(U.eq))return 'mas';
@@ -3684,7 +3685,8 @@ const seccionActiva=()=>{
 const navega=()=>{
  const movil=pantalla7.matches,actual=seccionActiva(),nav=$('#nav');
  const grupos={inicio:'Principal',dano:'Entrenar',meta:'Consultas'};
- nav.innerHTML=(movil?NAVM:NAV).map(([k,n,svg])=>{
+ const botones=movil?(vertical7.matches?NAV_VERTICAL:NAVM):NAV;
+ nav.innerHTML=botones.map(([k,n,svg])=>{
   const titulo=!movil&&grupos[k]?`<strong class="grupoNav">${grupos[k]}</strong>`:'';
   const corto={dano:'Daño',pokedex:'Pokédex'}[k];
   return `${titulo}<button data-n="${k}"${k==='meta'?' data-nt':''}${k===actual?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${svg}</svg><span>${n}</span>${corto?`<span class="corto">${corto}</span>`:''}</button>`
@@ -3695,12 +3697,14 @@ const navega=()=>{
   else ir(movil&&GRUPOS[k]?.[0][0]||k)
  }
 };
-// ---------- móvil: cabecera de una fila, cinco pestañas con sus apartados y menú ----------
+// ---------- móvil: cabecera de una fila, pestañas con sus apartados y menú ----------
 // Todo esto solo se ve hasta 759 px (movil.css). En el ordenador siguen la cabecera y el menú de siempre
 const GRUPOS={equipo:[['equipo','Mi equipo'],['copiar','Comunidad'],['caja','Mi caja']],
  jugar:[CERRADOS?['practica','Practicar']:['combates','Combates'],['ranked','Ranked'],['partidas','Analizar']],
  explorar:[['calendario','Torneos'],['meta','Meta'],['pokedex','Pokédex'],['tipos','Tablas'],['comparar','Comparar']]};
 const NAVM=[...['inicio','equipo','dano'].map(k=>NAV.find(n=>n[0]===k)),['jugar','Combates','<rect x="2.500" y="7" width="19" height="11" rx="5.500"/><path d="M8 10.500v4M6 12.500h4M15.500 11.500h.01M18 13.500h.01"/>'],['explorar','Torneos','<circle cx="12" cy="12" r="9"/><path d="M15.500 8.500l-2 5-5 2 2-5z"/>']];
+const NAV_VERTICAL=[...NAVM.slice(0,2),NAV.find(([k])=>k==='copiar'),...NAVM.slice(2)];
+vertical7.addEventListener('change',()=>{if(pantalla7.matches)navega()});
 // Pestaña y apartado en los que se está
 function sitioM(){
  const t=U.tab;
