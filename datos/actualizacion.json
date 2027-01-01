@@ -2,6 +2,34 @@
   "fecha": "2027-01-01",
   "publicaciones": [
     {
+      "hora": "19:04",
+      "autor": "",
+      "resumen": "Nuevos equipos creativos, incluidos Polvo Mágico de Hatterene, sushi con sol y el equipo de Dragapult de Len; completada la ficha de los seis Regis. Resultados de Malasia y Pomelo, vídeos y agenda revisada.",
+      "resumen_i18n": {
+        "es": "Nuevos equipos creativos, incluidos Polvo Mágico de Hatterene, sushi con sol y el equipo de Dragapult de Len; completada la ficha de los seis Regis. Resultados de Malasia y Pomelo, vídeos y agenda revisada.",
+        "en": "New creative teams, including Magic Powder Hatterene, sun sushi and Len’s Dragapult team; the all-Regi sheet is now complete. Malaysia and Pomelo results, videos and calendar updates.",
+        "ja": "ブリムオンのまほうのこな、晴れ寿司、Lenのドラパルトなどの個性的な構築を追加し、レジ6体のチームシートを補完。マレーシアとPomeloの大会結果、動画、日程も更新しました。",
+        "fr": "Nouvelles équipes créatives, dont Sorcilence avec Poudre Magique, le sushi sous le soleil et le Lanssorien de Len ; fiche des six Regis complétée. Résultats de Malaisie et de Pomelo, vidéos et calendrier actualisés.",
+        "de": "Neue kreative Teams, darunter Silembrim mit Magiepuder, Sushi im Sonnenschein und Lens Katapuldra-Team; das Teamblatt der sechs Regis wurde vervollständigt. Ergebnisse aus Malaysia und Pomelo, Videos und Kalender aktualisiert.",
+        "it": "Nuove squadre creative, tra cui Hatterene con Magipolvere, sushi al sole e il Dragapult di Len; completata la scheda dei sei Regi. Risultati di Malesia e Pomelo, video e calendario aggiornati.",
+        "pt": "Novas equipes criativas, incluindo Hatterene com Magic Powder, sushi sob o sol e Dragapult de Len; ficha dos seis Regis completada. Resultados da Malásia e de Pomelo, vídeos e calendário atualizados.",
+        "ko": "브리무음의 마법가루, 쾌청과 초밥 조합, Len의 드래펄트 등 독창적인 팀을 추가하고 레지 6마리 팀의 상세 정보를 완성했습니다. 말레이시아와 Pomelo 대회 결과, 영상, 일정도 갱신했습니다.",
+        "zh": "新增布莉姆溫魔法粉、晴天壽司與 Len 的多龍巴魯托等創意隊伍，並補完六隻雷吉的隊伍表。更新馬來西亞及 Pomelo 賽果、影片和賽程。"
+      },
+      "cambios": {
+        "equipos": 17,
+        "ids": 4,
+        "hojas": 1,
+        "top8": 11,
+        "videos": 17,
+        "canales": 6,
+        "torneos": 1,
+        "agenda": 55,
+        "resultados": 2,
+        "noticias": 2
+      }
+    },
+    {
       "hora": "16:09",
       "autor": "",
       "resumen": "Equipos japoneses y de X con ideas distintas para copiar, varios con código.",
