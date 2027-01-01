@@ -3409,11 +3409,32 @@ function porQueNo(t){
 }
 // Una copia que sí vale: quita solo lo que ya no se puede llevar. El original se queda como está
 const alDia=t=>nuevoEq(nombreCopia(t.name),t.mons.filter(x=>P[x.s]&&!(NV.prohibidos||[]).some(q=>busca(q)===x.s)).map(x=>({...x,i:Object.hasOwn(D.items,x.i||'')?x.i:'',m:(x.m||[]).map(k=>Object.hasOwn(D.moves,k||'')&&P[x.s].m.includes(D.mk.indexOf(k))?k:'')})),null,false,t.plan?{plan:JSON.parse(JSON.stringify(t.plan))}:{});
+// Un único catálogo para Inicio, Mis equipos y Meta.
+function accesoComunidad(meta=false){
+ const textos={
+  es:['Equipos de la comunidad','Ver y copiar equipos','Estadísticas de uso de Pokémon'],
+  en:['Community teams','Browse and copy teams','Pokémon usage stats'],
+  ja:['コミュニティのチーム','チームを探してコピー','ポケモンの使用率'],
+  'pt-BR':['Equipes da comunidade','Ver e copiar equipes','Estatísticas de uso de Pokémon'],
+  it:['Squadre della community','Vedi e copia le squadre','Statistiche di utilizzo dei Pokémon'],
+  fr:['Équipes de la communauté','Voir et copier des équipes','Statistiques d’utilisation des Pokémon'],
+  de:['Community-Teams','Teams ansehen und kopieren','Einsatzhäufigkeit der Pokémon'],
+  ko:['커뮤니티 팀','팀 찾아보기 및 복사','포켓몬 사용률'],
+  'zh-TW':['社群隊伍','查看並複製隊伍','寶可夢使用率統計']
+ };
+ const [titulo,accion,datos]=textos[LG]||textos.en;
+ return `<div data-nt style="margin:8px 0;min-width:0">
+  ${meta?'<strong>'+datos+'</strong>':''}
+  <button type="button" class="go" data-comunidad style="display:flex;width:100%;min-height:48px;height:auto;white-space:normal;justify-content:space-between;text-align:start;gap:8px;padding:9px 14px">
+   <span><b>${titulo}</b><br><span style="font-size:.9em">${accion}</span></span><span aria-hidden="true">→</span>
+  </button></div>`
+}
 function selector5(desdeCaja=false,filtro=''){
  const d=$('#dlg'),z=$('#dl'),favoritos=lista4('equipo'),regs=[...new Set([...teams,...equiposAnteriores].map(t=>t.reg||'M-D'))].sort();
  let orden=ls.g('ordenEq','uso'),reg='',bal=new Map;
- z.innerHTML=`<div class="hd"><div class="row"><h3 class="x">Mis equipos</h3><button id="cerrar5">Cerrar</button></div><div class="gestionEq"><button class="go" id="nuevo5">Crear equipo</button><button id="id5">Copiar por ID</button>${desdeCaja?'<button id="volverCaja">Mi caja</button>':''}</div><input id="filtro5" type="search" aria-label="Filtrar mis equipos" placeholder="Equipo o Pokémon"><div class="ordenE"><label>Orden<select id="or5">${[['uso','Último usado'],['nombre','Nombre'],['victorias','Victorias']].map(([k,n])=>`<option value="${k}"${k===orden?' selected':''}>${n}</option>`).join('')}</select></label>${regs.length>1?`<label>Regulación<select id="reg5"><option value="">Todas</option>${regs.map(k=>`<option data-nt>${esc(k)}</option>`).join('')}</select></label>`:''}</div></div><div id="mis5"></div>
+ z.innerHTML=`<div class="hd"><div class="row"><h3 class="x">Mis equipos</h3><button id="cerrar5">Cerrar</button></div>${accesoComunidad()}<div class="gestionEq"><button class="go" id="nuevo5">Crear equipo</button><button id="id5">Copiar por ID</button>${desdeCaja?'<button id="volverCaja">Mi caja</button>':''}</div><input id="filtro5" type="search" aria-label="Filtrar mis equipos" placeholder="Equipo o Pokémon"><div class="ordenE"><label>Orden<select id="or5">${[['uso','Último usado'],['nombre','Nombre'],['victorias','Victorias']].map(([k,n])=>`<option value="${k}"${k===orden?' selected':''}>${n}</option>`).join('')}</select></label>${regs.length>1?`<label>Regulación<select id="reg5"><option value="">Todas</option>${regs.map(k=>`<option data-nt>${esc(k)}</option>`).join('')}</select></label>`:''}</div></div><div id="mis5"></div>
  <div class="pieE">${teams.length>1?'<button id="comp5">Comparar dos equipos</button>':''}<a class="bt" href="#almacen" id="copia5">Copia de mis equipos</a></div><small>La copia guarda tus equipos y tus partidas en un archivo. Desde ahí también se recupera.</small>`;
+ $('[data-comunidad]',z).onclick=()=>cerradoLuego(d,()=>ir('copiar'));
  const q=$('#filtro5'),lista=$('#mis5');q.value=filtro;
  if(!teams.length&&!equiposAnteriores.length&&!favCom5().length){
   const b=$('#nuevo5');b.textContent=VistaEC.t('primero');b.setAttribute('data-nt','');
@@ -3526,7 +3547,10 @@ function meta(){
   crear:s=>{
    const bo=seisOk([s]);
    seis(bo,()=>{const l=bo.filter(Boolean);if(l.length)nuevoEq(nombreLibre(),montaSets(l))})
-  }});panelFuentes($('#meta'),true)
+  }});panelFuentes($('#meta'),true);
+ const panel=$('#meta');
+ panel.insertAdjacentHTML('afterbegin',accesoComunidad(true));
+ $('[data-comunidad]',panel).onclick=()=>ir('copiar')
 }
 const V={meta,combates:()=>CERRADOS?combatesCerrados():abreCombates(),ranked:()=>{rankingOficial('ranked');return verRanked(document.getElementById('ranked'),esc,n=>{const m=P[busca(n==='Sinistcha-Masterpiece'?'Sinistcha':n)];return m?ficha(m,36,!!m.of):''},fichaRanked)},practica:()=>entrenar({M,D,esc,forma,ficha,stat,velo,lado,golpe,elegido4,mov,ha,nk,mejores}),ruta:()=>rutaVGC(M.reg,ls),ia:ia7,aprende:aprende7,comparar,directos,panel:panel8,inicio,combate,equipo,copiar,torneos,dano,tablas,mas},ZO={meta:'#meta',combates:'#arena',ranked:'#ranked',practica:'#practica',ruta:'#ruta',ia:'#consulta7',aprende:'#aprende7',comparar:'#comparar5',directos:'#directos',panel:'#panelauto',inicio:'#in',combate:'#cb',equipo:'#eq',copiar:'#co',torneos:'#to',dano:'#da',tablas:'#ta',mas:'#ma'};
 const ALI={panel:['combate','modo','obs'],obs:['combate','modo','obs'],partidas:['combate','modo','partidas'],estadisticas:['combate','modo','estadisticas'],coach:['combate','modo','coach'],evolucion:['combate','modo','evolucion'],almacen:['combate','modo','almacen'],plantillas:['copiar'],cruces:['equipo','eq','cruces'],chat:['equipo','eq','chat'],ayuda:['equipo','eq','chat'],analisis:['equipo','eq','analisis'],plan:['equipo','eq','plan'],rival:['equipo','eq','rival'],cartas:['equipo','eq','cartas'],copypaste:['equipo','eq','copia'],calendario:['torneos','to','proximos'],jugados:['torneos','to','jugados'],noticias:['torneos','to','noticias'],videos:['torneos','to','videos'],paises:['torneos','to','paises'],usados:['torneos','to','top'],pokedex:['tablas','sel2',2],tipos:['tablas','sel2',0],velocidades:['tablas','sel2',1],probabilidades:['tablas','sel2',3]};
