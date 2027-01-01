@@ -40,46 +40,215 @@ function rutaVGC(reg,ls){
 }
 
 // Lo que cambia la velocidad de todos los demás. Una mega no puede llevar pañuelo
-const MODV8=[['','Su velocidad normal'],['hielo','−1 (Viento Hielo)'],['par','Parálisis'],['pan','Pañuelo Elección'],['mas1','+1'],['mas2','+2']];
-const modV8=(v,k,mega)=>Math.floor(k==='hielo'?v*2/3:k==='par'?v/2:k==='pan'&&!mega?v*1.5:k==='mas1'?v*1.5:k==='mas2'?v*2:v);
+const modV8=(v,k,mega)=>Math.floor(k==='hielo'?v*2/3:k==='par'?v/2:k==='pan'&&!mega?v*1.5:k==='mas1'?v*1.5:k==='mas2'||k==='tw'?v*2:v);
+// Incorporaciones por reglamento. Las formas regionales y las megas Z tienen ID propio.
+// https://www.pokemon-zone.com/champions/regulations/m-b/ (también m-c y m-d)
+function desde8(id){
+ const base=id.replace(/-Mega$/,'')
+ if(/^(Grumpig|Flygon|Zangoose|Seviper|Kecleon|Regirock|Regice|Registeel|Latias|Latios|Porygon-Z|Heatran|Regigigas|Cryogonal|Cobalion|Terrakion|Virizion|Greninja-Bond|Regieleki|Regidrago|Grafaiai|Flamigo|Dondozo|Tatsugiri.*)$/.test(base))return 'M-D'
+ if(/^(Wigglytuff|Persian(-Alola)?|Farfetch’d|Mr\. Mime|Swalot|Absol-Mega-Z|Garchomp-Mega-Z|Lucario-Mega-Z|Salamence|Gogoat|Golisopod|Rillaboom|Cinderace|Inteleon|Thievul|Toxtricity(-Low-Key)?|Grapploct|Perrserker|Sirfetch’d|Pincurchin|Indeedee(-F)?|Pawmot|Arboliva|Squawkabilly.*|Mabosstiff|Baxcalibur)$/.test(base))return 'M-C'
+ if(/^(Raichu-Mega-[XY]|Vileplume|Qwilfish|Sceptile|Blaziken|Swampert|Mawile|Metagross|Staraptor|Musharna|Scolipede|Scrafty|Eelektross|Pyroar|Malamar|Barbaracle|Dragalge|Grimmsnarl|Falinks|Overqwil|Houndstone|Annihilape|Gholdengo)$/.test(base))return 'M-B'
+ return 'M-A'
+}
 function tablaRapida(c,{U,D,M,cur,forma,stat,nk,esc,ficha}){
- const usados=new Set([...M.uso.map(u=>u[0]),...M.equipos.flatMap(e=>e.m.map(formaEquipo))]);
- function formaEquipo(x){return forma(x).n}
- const todos=D.mons.filter(m=>!m.bo);
- c.innerHTML=`<div><h2>¿Quién va primero?</h2><p>Compara cada Pokémon al máximo y sin puntos con naturaleza neutra. Viento Afín duplica la velocidad. Los empates comparten puesto.</p></div>
- <label>Buscar Pokémon<input type="search" id="busca8" placeholder="Ej. Garchomp" autocomplete="off"></label>
- <div class="row"><button id="filtro8">Solo los de torneos y equipos</button><button id="raro8">Espacio Raro</button><label class="modV8">Los demás van con<select id="mod8">${MODV8.map(([k,t])=>`<option value="${k}"${(U.mod8||'')===k?' selected':''}>${t}</option>`).join('')}</select></label></div><small>Toca un Pokémon para ver cuántos puntos de velocidad necesitan los tuyos para ir antes.</small>
- <small role="status"></small><table id="vel8" aria-label="Puestos por velocidad"><thead><tr><th>Puesto</th><th>Pokémon</th><th>Vel.</th><th>Viento<br>Afín</th></tr></thead><tbody></tbody></table><button class="mas" hidden>Ver más</button>`;
- const mas=c.querySelector('.mas');mas.onclick=()=>{U.vel8+=60;pinta()};
- const busca=c.querySelector('input'),filtro=c.querySelector('#filtro8'),raro=c.querySelector('#raro8');
- filtro.hidden=todos.every(m=>usados.has(m.n));
- function pinta(){
-  const q=nk(busca.value.trim()),solo=U.solo8&&!q&&!filtro.hidden;
-  filtro.disabled=!!q;filtro.setAttribute('aria-pressed',String(!!solo));raro.setAttribute('aria-pressed',String(!!U.tr));
-  const filas=todos.filter(m=>!solo||usados.has(m.n)).flatMap(m=>[
-   {m,v:modV8(Math.floor((m.b[5]+52)*11/10),U.mod8,m.of),txt:'Al máximo'},{m,v:modV8(m.b[5]+20,U.mod8,m.of),txt:'Sin puntos'}]);
-  for(const x of cur()?.mons||[]){
-   const m=forma(x);filas.push({m,v:stat(m,x,5),txt:x.i==='choicescarf'?'Tuyo sin pañuelo':'Tuyo',yo:true})
-  }
-  filas.sort((a,b)=>U.tr?a.v-b.v:b.v-a.v);
-  // En el móvil salen por tandas: enteras son 49 pantallas
-  const tope=q||!matchMedia('(max-width:759px)').matches?Infinity:U.vel8??=40;
-  // Los tuyos frente a la fila tocada: los puntos que ya llevan y los que harían falta
-  const detalle=(m,v)=>{const L=cur()?.mons||[];return `<tr class="det8"><td colspan="4">${L.length?L.map(x=>{const f=forma(x),pan=x.i==='choicescarf'?1.5:1,vel=p=>Math.floor(stat(f,{...x,p:x.p.map((n,k)=>k===5?p:n)},5)*pan),yo=vel(x.p[5]),n=Azar.puntosPara(vel,v,U.tr);
-    return `<p>${ficha(f,28,!!f.of)}<b data-nt>${esc(f.e)}</b> <span data-nt>${yo}</span> ${(U.tr?yo<v:yo>v)?'<span class="si">Ya va antes</span>':n===null?'<span>No llega ni con todo</span>':U.tr?`<span>Bájale la velocidad a ${n} puntos</span>`:`<span>Necesita ${n} puntos</span>`}</p>`}).join(''):'<p>Crea un equipo para comparar los tuyos.</p>'}</td></tr>`};
-  let puesto=0,total=0;
-  c.querySelector('tbody').innerHTML=filas.map(({m,v,txt,yo},i)=>{
-   if(!i||v!==filas[i-1].v)puesto=i+1;
-   if(!nk(m.e,m.n).includes(q))return '';
-   if(++total>tope)return '';
-   return `<tr class="${yo?'mio8':''}"><td>${puesto}</td><th scope="row">${ficha(m,32,!!m.of)}<button class="lk" data-v8="${m.n}|${txt}" aria-expanded="${U.det8===m.n+'|'+txt}"><span data-nt>${esc(m.e)}</span></button><small>${txt}</small></th><td>${v}</td><td>${2*v}</td></tr>${U.det8===m.n+'|'+txt?detalle(m,v):''}`
-  }).join('');
-  mas.hidden=total<=tope;
-  c.querySelector('[role=status]').textContent=(total?total+' de '+filas.length+' filas':'Sin resultados. Prueba otro nombre.')+' · '+(solo?'Torneos y equipos':'Todos')+' · '+(U.tr?'Lentos primero':'Rápidos primero')
+ const archivo={
+  'M-A':['2026-naic','NAIC · 2026-06-14','Aerodactyl-Mega Basculegion Ceruledge Charizard-Mega-Y Farigiraf Floette-Mega Froslass-Mega Garchomp Hydreigon Incineroar Kingambit Lycanroc-Dusk Mamoswine Milotic Scovillain-Mega Sinistcha Sneasler Sylveon Toxapex Venusaur Whimsicott'],
+  'M-B':['2026-worlds','Worlds · 2026-08-30','Aerodactyl-Mega Basculegion Charizard-Mega-Y Dragonite-Mega Farigiraf Floette-Mega Froslass-Mega Garchomp Incineroar Kingambit Lycanroc-Dusk Scovillain-Mega Sneasler Sylveon Toxapex Venusaur Whimsicott'],
+  'M-C':['2027-las-vegas','Las Vegas · 2026-12-06','Archaludon Armarouge Basculegion Charizard-Mega-Y Delphox-Mega Dragapult Dragonite Farigiraf Floette-Mega Froslass-Mega Garchomp Garchomp-Mega-Z Gengar-Mega Grimmsnarl Incineroar Indeedee-F Kingambit Milotic Pelipper Raichu-Mega-Y Rillaboom Salamence-Mega Sinistcha Sneasler Swampert-Mega Sylveon Torkoal Venusaur Volcarona']
  }
- c.querySelector('#mod8').onchange=e=>{U.mod8=e.target.value;pinta()};
- c.querySelector('tbody').onclick=e=>{const b=e.target.closest('[data-v8]');if(!b)return;const k=b.dataset.v8;U.det8=U.det8===k?null:k;pinta();[...c.querySelectorAll('[data-v8]')].find(x=>x.dataset.v8===k)?.focus({preventScroll:true})};
- busca.oninput=pinta;filtro.onclick=()=>{U.solo8=!U.solo8;pinta()};raro.onclick=()=>{U.tr=!U.tr;pinta()};pinta()
+ const idiomas={
+ es:'Regulación|Actual|Solo meta|equipos|Velocidad final|Reparto|Modificador|Todos|Tu reparto|Limpiar|Puntos|Naturaleza|Añadir|Base|Niveles|Tu equipo|Filtros|Ver anteriores|Muestra|Sin modificador|Viento Hielo|Parálisis|Pañuelo Elección|Viento Afín|Velocidad|Sin resultados|Buscar Pokémon|Espacio Raro|Ver más|Rivales|Comparar con mi equipo',
+ en:'Regulation|Current|Meta only|teams|Final Speed|Spread|Modifier|All|Your spread|Clear|Points|Nature|Add|Base|Tiers|Your team|Filters|Show previous|Sample|Unmodified|Icy Wind|Paralysis|Choice Scarf|Tailwind|Speed|No results|Search Pokémon|Trick Room|Show more|Opponents|Compare with my team',
+ fr:'Règlement|Actuel|Méta uniquement|équipes|Vitesse finale|Répartition|Modificateur|Tous|Ta répartition|Effacer|Points|Nature|Ajouter|Base|Paliers|Ton équipe|Filtres|Voir avant|Échantillon|Sans effet|Vent Glace|Paralysie|Mouchoir Choix|Vent Arrière|Vitesse|Aucun résultat|Chercher un Pokémon|Distorsion|Voir plus|Adversaires|Comparer à mon équipe',
+ de:'Regelwerk|Aktuell|Nur Meta|Teams|Endinitiative|Verteilung|Effekt|Alle|Deine Verteilung|Leeren|Punkte|Wesen|Hinzufügen|Basis|Stufen|Dein Team|Filter|Vorherige anzeigen|Stichprobe|Ohne Effekt|Eissturm|Paralyse|Wahlschal|Rückenwind|Initiative|Keine Treffer|Pokémon suchen|Bizarroraum|Mehr anzeigen|Gegner|Mit meinem Team vergleichen',
+ it:'Regolamento|Attuale|Solo meta|squadre|Velocità finale|Distribuzione|Modificatore|Tutti|La tua distribuzione|Cancella|Punti|Natura|Aggiungi|Base|Livelli|La tua squadra|Filtri|Vedi precedenti|Campione|Nessun effetto|Ventogelato|Paralisi|Stolascelta|Ventoincoda|Velocità|Nessun risultato|Cerca Pokémon|Distortozona|Mostra altro|Avversari|Confronta con la mia squadra',
+ pt:'Regulamento|Atual|Só meta|equipes|Velocidade final|Distribuição|Modificador|Todos|Sua distribuição|Limpar|Pontos|Natureza|Adicionar|Base|Níveis|Sua equipe|Filtros|Ver anteriores|Amostra|Sem efeito|Vento Gelado|Paralisia|Lenço Escolha|Vento de Cauda|Velocidade|Sem resultados|Buscar Pokémon|Sala de Truques|Ver mais|Adversários|Comparar com minha equipe',
+ ja:'レギュレーション|現在|環境のみ|チーム|最終素早さ|配分|補正|すべて|自分の配分|クリア|ポイント|性格|追加|種族値|段階|自分のチーム|絞り込み|前を表示|サンプル|補正なし|こごえるかぜ|まひ|こだわりスカーフ|おいかぜ|素早さ|該当なし|ポケモン検索|トリックルーム|もっと見る|相手|自分のチームと比較',
+ ko:'레귤레이션|현재|메타만|팀|최종 스피드|분배|보정|전체|내 분배|초기화|포인트|성격|추가|종족값|단계|내 팀|필터|이전 보기|표본|보정 없음|얼다바람|마비|구애스카프|순풍|스피드|결과 없음|포켓몬 검색|트릭룸|더 보기|상대|내 팀과 비교',
+ zh:'規則|目前|僅主流|隊伍|最終速度|分配|修正|全部|我的分配|清除|點數|性格|新增|種族值|級別|我的隊伍|篩選|顯示前項|樣本|無修正|冰凍之風|麻痺|講究圍巾|順風|速度|沒有結果|搜尋寶可夢|戲法空間|顯示更多|對手|與我的隊伍比較'
+ }
+ const T=(idiomas[document.documentElement.lang.slice(0,2)]||idiomas.es).split('|')
+ const mods=[['',T[19]],['hielo','−1 · '+T[20]],['par',T[21]],['pan',T[22]],['mas1','+1'],['mas2','+2'],['tw',T[23]]]
+ const opciones=a=>a.map(([v,t])=>`<option value="${esc(String(v))}">${esc(t)}</option>`).join('')
+ const cualquiera=['*',T[7]]
+ const actual=M.reg
+ const todos=D.mons.filter(m=>!m.bo).sort((a,b)=>a.e.localeCompare(b.e))
+ const porId=new Map(todos.map(m=>[m.n,m]))
+ const propios=U.propios8??={}
+ const $=s=>c.querySelector(s)
+ c.innerHTML=`<div><h2>¿Quién va primero?</h2><small>Toca un Pokémon para ver cuántos puntos de velocidad necesitan los tuyos para ir antes.</small></div>
+ <style>
+ #tx:has(#vel8){grid-template-columns:minmax(0,1fr);min-width:0}
+ #tx:has(#vel8)>*{min-width:0}
+ #controles8,#controles8 form,#controles8 .grid8{display:grid;gap:10px;min-width:0}
+ #controles8 .grid8{grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr));align-items:end}
+ #controles8 .grid8:first-child{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ #controles8 .grid8:first-child label{grid-column:1/-1}
+ #controles8 :is(label,input,select,button){min-width:0;width:100%;overflow-wrap:anywhere}
+ #controles8 :is(input,select,button,summary){min-height:44px}
+ #controles8 summary{cursor:pointer;padding:10px 0;font-weight:700}
+ #controles8 button[aria-pressed=true]{background:var(--pri);color:white}
+ #vel8 .nivel8{width:24%;vertical-align:top;text-align:center;overflow-wrap:anywhere}
+ #vel8 .nivel8 strong{display:block;font-size:1.3em;color:var(--pri)}
+ #vel8 .linea8{padding:7px;overflow-wrap:anywhere;display:flow-root}
+ #vel8 .linea8+.linea8{border-top:1px solid var(--line)}
+ #vel8 .linea8 button{white-space:normal;text-align:left;overflow-wrap:anywhere;max-width:100%;min-height:36px}
+ #vel8 .linea8.mio8{background:var(--soft);border-radius:8px}
+ #vel8 .det8{clear:both;font-weight:400}
+ </style>
+ <div id="controles8" data-nt>
+ <div class="grid8"><label>${T[0]}<select id="reg8">${opciones(['M-D','M-C','M-B','M-A'].map(k=>[k,k+(k===actual?' · '+T[1]:'')]))}</select></label>
+ <button id="filtro8">${T[2]}</button><button id="raro8">${T[27]}</button></div>
+ <small id="muestra8"></small>
+ <div class="grid8"><label>${T[26]}<input type="search" id="busca8" placeholder="Garchomp" autocomplete="off"></label>
+ <label>${T[29]} · ${T[6]}<select id="mod8">${opciones(mods)}</select></label></div>
+ <details><summary>${T[16]}</summary><button type="button" id="torneos8"></button><div class="grid8">
+ <label>${T[4]} ≥<input type="number" min="0" id="min8" inputmode="numeric"></label>
+ <label>${T[4]} ≤<input type="number" min="0" id="max8" inputmode="numeric"></label>
+ <label>${T[5]}<select id="rep8">${opciones([cualquiera,['max','32 · ↑'],['cero','0 · ='],['manual',T[8]],['equipo',T[15]]])}</select></label>
+ <label>${T[6]}<select id="ef8">${opciones([cualquiera,...mods])}</select></label></div></details>
+ <details id="manual8"><summary>${T[8]}</summary>
+ <form><label>Pokémon<select id="mon8" required></select></label>
+ <div class="grid8"><label>${T[10]} (0–32)<input id="p8" type="number" min="0" max="32" required inputmode="numeric" value="32"></label>
+ <label>${T[11]}<select id="nat8">${opciones([['Hardy','= ×1'],['Jolly','↑ ×1.1'],['Brave','↓ ×0.9']])}</select></label>
+ <label>${T[6]}<select id="propMod8">${opciones(mods)}</select></label>
+ <button type="submit">${T[12]}</button></div></form></details>
+ <div class="grid8"><small role="status"></small><button id="limpia8">${T[9]}</button></div></div>
+ <button id="prev8" hidden data-nt>${T[17]}</button>
+ <table id="vel8" aria-label="${T[14]}"><thead data-nt><tr><th class="nivel8">${T[4]}</th><th>Pokémon · ${T[13]} · ${T[5]} · ${T[6]}</th></tr></thead><tbody></tbody></table>
+ <button class="mas" hidden data-nt>${T[28]}</button>`
+ const reg=$('#reg8'),busca=$('#busca8'),filtro=$('#filtro8'),raro=$('#raro8'),mod=$('#mod8'),mon=$('#mon8'),ef=$('#ef8'),rep=$('#rep8'),min=$('#min8'),max=$('#max8'),pm=$('#propMod8')
+ const torneos=$('#torneos8')
+ torneos.textContent=({es:'Solo los de torneos y equipos',en:'Tournaments and teams only',fr:'Tournois et équipes uniquement',it:'Solo tornei e squadre',pt:'Só torneios e equipes',de:'Nur Turniere und Teams',ja:'大会とチームのみ',ko:'대회 및 팀만',zh:'僅限比賽與隊伍'})[document.documentElement.lang.slice(0,2)]||T[2]
+ const mas=$('.mas'),prev=$('#prev8'),manual=$('#manual8')
+ mod.value=U.mod8||''
+ reg.value=U.reg8||actual
+ let lista,meta,inicio,fin,abierto
+ function prepara(){
+  const r=U.reg8=reg.value,h=archivo[r]
+  torneos.hidden=r!==actual
+  if(torneos.hidden)U.torneos8=false
+  lista=todos.filter(m=>desde8(m.n)<=r)
+  meta=new Set(h?h[2].split(' '):r===actual?M.uso.map(u=>u[0]):[])
+  const muestra=h?`<a href="https://victoryroad.pro/${h[0]}/" target="_blank" rel="noopener">${h[1]}</a> · Top 8 (8 ${T[3]})`:`${esc(M.fu1)} · ${esc(M.fechaUso)} · ${M.muestra.toLocaleString(document.documentElement.lang)} ${T[3]}`
+  $('#muestra8').innerHTML=T[18]+' · '+muestra+' · '+meta.size+' Pokémon'
+  mon.replaceChildren()
+  if(manual.open)carga()
+  pinta()
+ }
+ function valida(){
+  const mega=porId.get(mon.value)?.of
+  pm.querySelector('[value=pan]').disabled=!!mega
+  if(mega&&pm.value==='pan')pm.value=''
+ }
+ function carga(){
+  if(!mon.length)mon.innerHTML=opciones(lista.map(m=>[m.n,m.e]))
+  valida()
+ }
+ manual.ontoggle=()=>{if(manual.open)carga();else if(manual.isConnected)delete U.edita8}
+ $('#controles8 form').oninput=()=>{U.edita8=[mon.value,$('#p8').value,$('#nat8').value,pm.value]}
+ mon.onchange=valida
+ const equipo=()=>{const t=cur();return (t?.reg||actual)===reg.value?t?.mons||[]:[]}
+ const detalle=v=>{const L=equipo();return `<div class="det8">${L.length?L.map(x=>{const f=forma(x),pan=x.i==='choicescarf'?1.5:1,vel=p=>Math.floor(stat(f,{...x,p:x.p.map((n,k)=>k===5?p:n)},5)*pan),yo=vel(x.p[5]),n=Azar.puntosPara(vel,v,U.tr);
+    return `<p>${ficha(f,28,!!f.of)}<b data-nt>${esc(f.e)}</b> <span data-nt>${yo}</span> ${(U.tr?yo<v:yo>v)?'<span>Ya va antes</span>':n===null?'<span>No llega ni con todo</span>':U.tr?`<span>Bájale la velocidad a ${n} puntos</span>`:`<span>Necesita ${n} puntos</span>`}</p>`}).join(''):'<p>Crea un equipo para comparar los tuyos.</p>'}</div>`}
+ function pinta(modo,objetivo){
+  const q=nk(busca.value.trim()),grupos=new Map()
+  filtro.setAttribute('aria-pressed',!!U.solo8)
+  torneos.setAttribute('aria-pressed',!!U.torneos8)
+  const usados=U.torneos8?new Set([...meta,...M.equipos.filter(e=>e.regulacion===reg.value).flatMap(e=>e.m.map(x=>forma(x).n))]):null
+  raro.setAttribute('aria-pressed',!!U.tr)
+  const agrega=(m,p,n,k,tipo,id)=>{
+   if(!m||desde8(m.n)>reg.value)return
+   if(m.of&&k==='pan')k=''
+   const v=modV8(stat(m,{n,p:[0,0,0,0,0,p]},5),k,m.of)
+   if(!grupos.has(v))grupos.set(v,[])
+   grupos.get(v).push({m,p,n,k,tipo,id})
+  }
+  for(const m of lista){
+   if((U.solo8&&!meta.has(m.n))||(usados&&!usados.has(m.n)))continue
+   const k=mod.value
+   agrega(m,32,'Jolly',k,'max',m.n+'|max')
+   agrega(m,0,'Hardy',k,'cero',m.n+'|0')
+  }
+  equipo().forEach((x,i)=>agrega(forma(x),x.p[5],x.n,x.i==='choicescarf'?'pan':'','equipo','e'+i))
+  for(const x of propios[reg.value]||[])agrega(porId.get(x.s),x.p,x.n,x.k,'manual',x.id)
+  let puesto=1
+  const niveles=[]
+  for(const v of [...grupos.keys()].sort((a,b)=>U.tr?a-b:b-a)){
+   const g=grupos.get(v)
+   const filas=g.filter(({m,k,tipo})=>nk(m.e,m.n,m.es||'').includes(q)&&(rep.value==='*'||rep.value===tipo)&&(ef.value==='*'||ef.value===k))
+   if(filas.length&&v>=+min.value&&(!max.value||v<=+max.value))niveles.push({v,puesto,filas})
+   puesto+=g.length
+  }
+  if(modo==='mas')fin+=20
+  else if(modo==='prev')inicio=Math.max(0,inicio-20)
+  else if(modo!=='detalle'){
+   inicio=objetivo?Math.max(0,niveles.findIndex(g=>g.filas.some(x=>x.id===objetivo))-2):0
+   fin=inicio+20
+   abierto=null
+  }
+  prev.hidden=!inicio
+  mas.hidden=fin>=niveles.length
+  $('[role=status]').textContent=niveles.length?T[14]+' · '+(inicio+1)+'–'+Math.min(fin,niveles.length)+' / '+niveles.length:T[25]
+  const linea=({m,p,n,k,tipo,id},v)=>{
+   const yo=tipo==='manual'||tipo==='equipo'
+   const signo=['Jolly','Timid','Hasty','Naive'].includes(n)?'↑':['Brave','Quiet','Relaxed','Sassy'].includes(n)?'↓':'='
+   const prefijo=tipo==='manual'?T[8]:tipo==='equipo'?T[15]:''
+   return `<div class="linea8 ${yo?'mio8':''}">${ficha(m,32,!!m.of)}<button class="lk" data-v8="${esc(id)}" aria-expanded="${abierto===id}" title="${T[30]}"><span data-nt>${esc(m.e)}</span></button>
+    <small data-nt>${prefijo?'<b>'+prefijo+'</b> · ':''}${T[13]} ${m.b[5]} · ${p} ${signo} · ${mods.find(a=>a[0]===k)[1]}</small>${abierto===id?detalle(v):''}</div>`
+  }
+  $('tbody').innerHTML=niveles.slice(inicio,fin).map(({v,puesto,filas})=>`<tr><th class="nivel8" scope="row" data-nt><strong>${v}</strong><small>#${puesto}</small><small title="${T[23]}">${T[23]}<br>${filas.every(x=>x.k==='tw')?'✓':2*v}</small></th><td>${filas.map(x=>linea(x,v)).join('')}</td></tr>`).join('')
+  if(objetivo)[...c.querySelectorAll('[data-v8]')].find(b=>b.dataset.v8===objetivo)?.scrollIntoView({block:'center'})
+ }
+ function limpiaFiltros(){
+  busca.value=min.value=max.value=''
+  rep.value=ef.value='*'
+ }
+ $('#controles8 form').onsubmit=e=>{
+  e.preventDefault()
+  const x={s:mon.value,p:+$('#p8').value,n:$('#nat8').value,k:pm.value}
+  x.id=Object.values(x).join('|')
+  const a=propios[reg.value]??=[]
+  if(!a.some(y=>y.id===x.id))a.unshift(x)
+  delete U.edita8
+  manual.open=false
+  limpiaFiltros()
+  pinta('',x.id)
+ }
+ $('#limpia8').onclick=()=>{
+  delete U.edita8
+  delete propios[reg.value]
+  U.tr=U.solo8=U.torneos8=false
+  mod.value=U.mod8=''
+  limpiaFiltros()
+  $('#controles8 form').reset()
+  valida()
+  pinta()
+ }
+ reg.onchange=()=>{delete U.edita8;limpiaFiltros();prepara()}
+ mod.onchange=()=>{U.mod8=mod.value;ef.value='*';pinta()}
+ torneos.onclick=()=>{U.solo8=false;U.torneos8=!U.torneos8;pinta()}
+ filtro.onclick=()=>{U.torneos8=false;U.solo8=!U.solo8;pinta()}
+ raro.onclick=()=>{U.tr=!U.tr;pinta()}
+ ef.oninput=()=>{if(ef.value!=='*')mod.value=U.mod8=ef.value;pinta()}
+ for(const e of [busca,min,max,rep])e.oninput=()=>pinta()
+ mas.onclick=()=>pinta('mas')
+ prev.onclick=()=>pinta('prev')
+ $('tbody').onclick=e=>{
+  const b=e.target.closest('[data-v8]')
+  if(!b)return
+  const k=b.dataset.v8
+  abierto=abierto===k?null:k
+  pinta('detalle')
+  ;[...c.querySelectorAll('[data-v8]')].find(x=>x.dataset.v8===k)?.focus({preventScroll:true})
+ }
+ prepara()
+ if(U.edita8){
+  manual.open=true
+  carga()
+  ;[mon.value,$('#p8').value,$('#nat8').value,pm.value]=U.edita8
+  valida()
+ }
 }
 
 function entrenar({M,D,esc,forma,ficha,stat,velo,lado,golpe,elegido4,mov,ha,nk,mejores}){
