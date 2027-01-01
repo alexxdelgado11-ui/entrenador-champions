@@ -99,3 +99,16 @@ test('Solo comparar torneos de las mismas reglas, también al cambiar la última
  assert.equal(corte.fuentes[0].fecha,corte.fecha)
  assert.equal(prev.n,130)
 })
+
+test('Comunidad conserva los eventos especiales fuera del ranking semanal',()=>{
+ const f=prepara([equipo(),{...equipo('2026-12-29'),evento:'Copa (lista restringida)'}])
+ assert.equal(meta.resumen(f).uso.total,2)
+ assert.equal(meta.reciente(f,'2026-12-30').uso.total,1)
+})
+test('El dibujo de Vivillon no deja la ficha con cinco miembros ni cambia la fuente',()=>{
+ const fuente={id:'a',equipo:'Vivillon-Fancy @ Focus Sash\n- Protect\n\nVivillon-Fancy'}
+ const junta=runInNewContext(readFileSync(new URL('../equipos-partes.js',import.meta.url),'utf8')+';EquiposPartes.junta')
+ const [e]=junta([fuente],{listas:[],fichas:[]})
+ assert.equal(e.equipo,'Vivillon @ Focus Sash\n- Protect\n\nVivillon')
+ assert.match(fuente.equipo,/Fancy/)
+})

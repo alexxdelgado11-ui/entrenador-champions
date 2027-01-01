@@ -77,8 +77,9 @@ const MetaDatos=(()=>{
  }
  const hoy=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Madrid'});
  const antigua=(fecha,ahora=hoy())=>!fecha||fecha<desplaza(ahora,-1);
+ const especial=nombre=>/monotype|monotipo|draft league|random battles|\bno\s+reg(?:ulation)?\s+M[- ]?[A-Z]\b|\b(?:restricted list|lista restringida)\b|\bban[ -]?list\b/i.test(nombre);
  function reciente(filas,ahora=hoy()){
-  const validas=filas.filter(f=>/^\d{4}-\d\d-\d\d$/.test(f.fecha)&&f.fecha<=ahora&&Number.isFinite(Date.parse(f.fecha))&&desplaza(f.fecha,0)===f.fecha&&f.mons.length===6);
+  const validas=filas.filter(f=>/^\d{4}-\d\d-\d\d$/.test(f.fecha)&&f.fecha<=ahora&&Number.isFinite(Date.parse(f.fecha))&&desplaza(f.fecha,0)===f.fecha&&f.mons.length===6&&!especial(f.e?.evento));
   if(!validas.length)return resumen([]);
   const fin=validas[0].fecha,inicio=desplaza(fin,-6);
   const r=resumen(validas.filter(f=>f.fecha>=inicio));
@@ -106,6 +107,6 @@ const MetaDatos=(()=>{
   if(filas[0].fecha!==fecha||filas.some(f=>f.mons.length!==6))throw Error('Meta');
   return filas
  }
- return {hoy,antigua,reciente,abre,minimo,prepara,nucleos,ficha,resumen,lista,pares,tendencias}
+ return {especial,hoy,antigua,reciente,abre,minimo,prepara,nucleos,ficha,resumen,lista,pares,tendencias}
 })();
 if(typeof module!=='undefined')module.exports=MetaDatos;

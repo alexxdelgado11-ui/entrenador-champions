@@ -5,8 +5,8 @@ const base='https://entrenadorchampions.com/'
 const espera=n=>new Promise(r=>setTimeout(r,n))
 let servido=false
 for(let n=0;n<18;n++){
- const r=await fetch(base+'meta-vista.js?revision='+process.env.GITHUB_SHA,{signal:AbortSignal.timeout(20000)})
- if(r.ok&&(await r.text()).includes('t.baseUso')){servido=true;break}
+ const r=await fetch(base+'equipos-partes.js?revision='+process.env.GITHUB_SHA,{signal:AbortSignal.timeout(20000)})
+ if(r.ok&&(await r.text()).includes('Vivillon-Fancy')){servido=true;break}
  await espera(15000)
 }
 assert.ok(servido,'Pages todavía no sirve la versión nueva')
@@ -50,7 +50,7 @@ try{
    await z.waitFor({state:'visible'})
    const texto=await z.innerText()
    console.log(width,tab,texto.replaceAll('\n',' ').slice(0,240))
-   if(tab==='revisar')assert.equal(texto,'Todo bien')
+   if(tab==='revisar')assert.equal(texto,'Todo bien',(await p.locator('#r .box').first().innerText()).slice(0,600))
    if(tab==='copiar'){
     await p.locator('#co #fecha-co + div button').first().waitFor()
     console.log(width,'regulaciones',await p.locator('#co #fecha-co + div button').allTextContents())

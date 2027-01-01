@@ -1,3 +1,4 @@
+import MetaDatos from '../../meta-datos.js'
 import J from '../../jugados.js'
 import {clave,limpia,exige,pais,dia} from './origenes.mjs'
 
@@ -65,7 +66,7 @@ export function tendencia(filas){
 }
 const pesoPuesto=p=>!p?1:p===1?4:p<=4?3:p<=8?2:1
 // Los torneos con reglas propias siguen accesibles en Torneos jugados.
-export const especial=nombre=>/monotype|monotipo|draft league|random battles|\bno\s+reg(?:ulation)?\s+M[- ]?[A-Z]\b|\brestricted list\b|\bban[ -]?list\b/i.test(nombre)
+export const especial=MetaDatos.especial
 
 // Usar el mismo criterio en las dos muestras al proteger contra pérdidas de datos.
 export function referencia(prev){

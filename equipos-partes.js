@@ -15,7 +15,11 @@ const EquiposPartes=(()=>{
   const F=fichas.map(e=>({...base,nombre:'Equipo de '+e.autor,nombre_en:'Team by '+e.autor,...e})).filter(libre(diarios));
   const L=listas.map(([ruta,autor,evento,fecha,puesto,v,d,t,equipo])=>({...base,id:'vgc-'+ruta.replace('/','-'),nombre:'Equipo de '+autor,nombre_en:'Team by '+autor,autor,fecha,evento,puesto,origen:'torneo',
    fuente:'Suckerpunch · '+evento,enlace:'https://suckerpunch.gg/teams/list/'+ruta+'/',balance:[v+' victorias',d+' derrotas',t?t+' empates':''].filter(Boolean).join(' · '),equipo})).filter(libre(enlaces));
-  return [...equipos.slice(0,i),...F,...equipos.slice(i),...L]
+  // El dibujo Fantasía no cambia la especie competitiva. Conservar intacta la hoja original.
+  return [...equipos.slice(0,i),...F,...equipos.slice(i),...L].map(e=>{
+   if(!e.equipo?.includes('Vivillon-Fancy'))return e
+   return {...e,equipo:e.equipo.replace(/^Vivillon-Fancy(?=\s+@|\s*$)/gm,'Vivillon')}
+  })
  }
  return {trae,junta}
 })();
