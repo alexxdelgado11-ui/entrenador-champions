@@ -35,4 +35,4 @@ window.Orden=(()=>{
 })()
 
 
-import('./personalizar.js?v=1')
+import('./personalizar.js?v=2')
