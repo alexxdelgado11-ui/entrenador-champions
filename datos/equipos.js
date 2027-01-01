@@ -176,7 +176,7 @@ Jolly Nature
 - U-turn
 - Throat Chop
 
-Indeedee @ Terrain Extender
+Indeedee-F @ Terrain Extender
 Ability: Psychic Surge
 EVs: 32 HP / 32 Def / 2 SpD
 Relaxed Nature
@@ -1130,7 +1130,7 @@ Ability: Justified
 - Leaf Blade
 - Protect
 
-Persian
+Persian-Alola
 Ability: Fur Coat
 - Fake Out
 - Beat Up
@@ -1144,7 +1144,7 @@ Ability: Stamina
 - Flash Cannon
 - Protect
 
-Arcanine
+Arcanine-Hisui
 Ability: Intimidate
 - Flare Blitz
 - Extreme Speed
@@ -1242,7 +1242,7 @@ Ability: Grassy Surge
 - Fake Out
 - High Horsepower
 
-Arcanine
+Arcanine-Hisui
 Ability: Rock Head
 - Flare Blitz
 - Protect
