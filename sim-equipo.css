@@ -87,3 +87,25 @@
 }
 #sim .sim-opcion section{display:block}
 #sim .sim-opcion header{z-index:auto}
+
+#sim .sim-grid .sim-check{flex-direction:row;align-items:center;justify-content:start;cursor:pointer;min-height:44px}
+#sim .sim-check input{width:20px;min-height:22px;flex:none;accent-color:var(--sec)}
+#sim #sim-ajustes,#sim .sim-paso,#sim #sim-cambios button{border:1px solid var(--lineV);padding:8px 12px;border-radius:14px;background:var(--bg)}
+#sim #sim-ajustes{padding-block:3px}
+#sim #sim-ajustes[open]{padding-bottom:12px}
+#sim #sim-ajustes summary,#sim #sim-frase{color:var(--sec);font-weight:650}
+#sim #sim-ruta[aria-pressed=true]{background:#422586;color:white}
+#sim .sim-paso{display:flex;align-items:center;gap:12px;text-align:left}
+#sim .sim-paso span:not(.f){flex:1}
+#sim .sim-paso small,#sim #sim-cambios small{padding-block:4px}
+#sim #sim-cambios:not(:empty){display:grid;gap:8px}
+#sim #sim-cambios button{text-align:left}
+#sim .sim-grid label,#sim .sim-grid button{min-width:0;overflow-wrap:anywhere}
+#sim .sim-grid select{font-size:16px;text-overflow:ellipsis}
+#sim .sim-tasa h3{color:white}
+#sim .sim-trio:has(>article:only-child){grid-template-columns:minmax(0,570px);justify-content:center}
+@media(min-width:1040px){#sim .sim-trio:has(>article:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-height:500px){#sim .sim-cab h2{font-size:1rem}}
+#sim .sim-opcion header{width:auto;max-width:none;justify-self:stretch}
+#sim .sim-grid select{min-height:44px;height:auto;padding-block:9px}
+#sim #sim-cambios button:focus-visible,#sim .sim-paso:focus-visible{outline:2px solid var(--sec)}
