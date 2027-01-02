@@ -1975,7 +1975,7 @@ function panelFuentes(z,meta){
  const div=document.createElement('div')
  z.prepend(div)
  const ver=s=>{if(P[s]){U.px=P[s].of||s;U.pq='';ir('pokedex')}}
- import('./fuentes-competitivas.mjs?v=usos02').then(m=>m.estadisticas(div,{M,nom,D,NT,ver,busca},meta)).catch(()=>div.remove())
+ import('./fuentes-competitivas.mjs?v=usos03').then(m=>m.estadisticas(div,{M,nom,D,NT,ver,busca},meta)).catch(()=>div.remove())
 }
 const urlAuto=id=>'https://play.limitlesstcg.com/tournament/'+id.split('-')[1]+'/standings'
 const referenciaAuto=id=>/^(?:lt-[a-f0-9]{24}|vr-20\d\d-[a-z0-9-]+)-\d+$/.test(id)
@@ -3906,7 +3906,7 @@ function selector5(desdeCaja=false,filtro=''){
  <div class="pieE">${teams.length>1?'<button id="comp5">Comparar dos equipos</button>':''}<a class="bt" href="#almacen" id="copia5">Copia de mis equipos</a></div><small>La copia guarda tus equipos y tus partidas en un archivo. Desde ahí también se recupera.</small>`;
  $('[data-comunidad]',z).onclick=()=>cerradoLuego(d,()=>ir('copiar'));
  const q=$('#filtro5'),lista=$('#mis5');q.value=filtro;
- import('./envios.mjs?v=1').then(m=>m.montar(lista,{
+ import('./envios.mjs?v=2').then(m=>m.montar(lista,{
   esc,reg:M.reg,teams,nombrePropio,
   exportar:t=>t.mons.length===6&&!avisos(t).mal.length&&t.mons.every(x=>x.m.some(Boolean))
    ?t.mons.map(x=>sdTxt({mons:[{...x,apodo:''}]})):null,
