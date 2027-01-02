@@ -123,7 +123,7 @@ const VistaArena = (() => {
     pide3 = null
   const en3 = (esc) => !!esc && !!D3?.viva(esc)
   const cargar3 = () =>
-    (pide3 ||= import('./combate3d/puente.js?v=campo29')
+    (pide3 ||= import('./combate3d/puente.js?v=campo30')
       .then((m) => m.crear({ ...window.PRUEBA3D, quieto: () => pref.anim === 'no', calma: enCalma, paseo: () => pref.camara && !enCalma(), sitio: (v) => (SITIOS[v]?.some(([k]) => k === pref.sitios[v]) ? pref.sitios[v] : ''), suena: (k, mon) => (sonar(k), ['sale', 'mega', 'ilusion', 'copia'].includes(k) ? gritar(mon) : k === 'cae' && gritar(mon, { grave: 0.72, vol: 0.24 })), imagenes: IMG.p, avisa: avisar, alApagar: apagado3, aligera: aligerar3, alListo: () => quitarCarga3() }))
       .then((d) => ((D3 = d), window.PRUEBA3D && (window.PRUEBA3D.puente = d), d))
       .catch((err) => {
@@ -1644,6 +1644,14 @@ const VistaArena = (() => {
     if (n) return `<b>${e(nom(clase, n))}</b>${!A && x.objUsado ? `<small>${T`gastado`}</small>` : ''}`
     return !A && (n === '' || x.objUsado) ? `<b>${T`Ninguno`}</b>` : `<em>${T`Sin revelar`}</em>`
   }
+  // Qué significa cada cambio, sin tener que saberse las estadísticas.
+  const enFacil = (q, v) => ({ 1: T`Pega ×${v} con golpes físicos`, 2: T`Aguanta ×${v} los golpes físicos`, 3: T`Pega ×${v} con golpes especiales`, 4: T`Aguanta ×${v} los golpes especiales`, 5: T`Es ×${v} de rápido`, puntería: T`Acierta ×${v}`, evasión: T`Esquiva ×${v}` })[q] || ''
+  // Sus cuatro movimientos: del rival, con la lista cerrada, solo los que ya ha usado.
+  function movsIns(x) {
+    const L = (x.movs || []).filter(Boolean),
+      faltan = Math.max(0, 4 - L.length)
+    return `<h4>${T`Movimientos`}</h4><ul class="ar-ins-mv">${L.map((m) => { const d = ultimo.cat.movimientos[m]; return `<li style="--t:${tipoDe(d?.tipo).c}">${icoTipo(d?.tipo)}<b>${e(nom('M', m))}</b>${d?.potencia ? `<small data-nt>${d.potencia}</small>` : ''}</li>` }).join('')}${faltan && !x.stats?.length ? `<li><em>${T`Sin revelar`}${faltan > 1 ? ` ×${faltan}` : ''}</em></li>` : ''}</ul>`
+  }
   const quedan = (k, n) => (n === '∞' ? T`Sin límite` : CAPAS.includes(k) ? (k === 'rocas' || k === 'red' ? T`Hasta quitarlas` : T`Capas: ${n}`) : +n === 1 ? T`Último turno` : T`Quedan ${n} turnos`)
   function campoIns(V, c) {
     const abajo = abajoDe(c),
@@ -1678,8 +1686,8 @@ const VistaArena = (() => {
     const h = `<div class="ar-ins-cab"><span class="ar-mini">${criatura(disfrazado(x))}</span><div><b>${e(nombreEsp(x))}</b><span class="ar-tipos">${insigniaTipo(x.tipos, true)}</span></div>${local('ficha', `${ico('hoja')}<span class="ar-sr">${T`Ficha completa`}</span>`, `data-l="${l}" data-i="${x.i}" class="ar-ins-b" title="${e(T`Ficha completa`)}"`)}${local('mira-no', `${ico('cerrar')}<span class="ar-sr">Cerrar</span>`, 'class="ar-ins-b"')}</div>
      <div class="ar-ins-z"><section>
       <div class="ar-ins-v"><span class="ar-vida-m" data-nivel="${barra(x.vida ?? 0)}"><i style="width:${x.vida ?? 0}%"></i></span><b data-nt>${x.stats?.length ? `${x.ps}/${x.stats[0]}` : `${x.vida ?? 0} %`}</b></div>
-      ${x.estado || mods.length || vol.length ? `<div class="ar-ins-m">${x.estado ? chipEstado(x.estado) : ''}${mods.map(([q, v]) => `<span class="ar-ins-s ${v > 0 ? 'sube' : 'baja'}">${e(T([NOMBRE_ST[q] || q]))} ${v > 0 ? '+' : '−'}${Math.abs(v)} <small>×${por(q, v)}</small></span>`).join('')}${vol.map((t) => `<span class="ar-ins-s">${e(t)}</span>`).join('')}</div>` : `<p>${T`Sin estados ni cambios.`}</p>`}
-      <dl><dt>${T`Habilidad`}</dt><dd>${llevaIns(x, 'A')}</dd><dt>${T`Objeto`}</dt><dd>${llevaIns(x, 'I')}</dd></dl></section>${campoIns(V, c)}</div>`
+      ${x.estado || mods.length || vol.length ? `<div class="ar-ins-m">${x.estado ? chipEstado(x.estado) : ''}${mods.map(([q, v]) => `<span class="ar-ins-s ${v > 0 ? 'sube' : 'baja'}">${e(T([NOMBRE_ST[q] || q]))} ${v > 0 ? '+' : '−'}${Math.abs(v)} <small>×${por(q, v)}</small></span>`).join('')}${vol.map((t) => `<span class="ar-ins-s">${e(t)}</span>`).join('')}</div>${mods.length ? `<p class="ar-ins-q">${mods.map(([q, v]) => e(enFacil(q, por(q, v)))).filter(Boolean).join('. ')}</p>` : ''}` : `<p>${T`Sin estados ni cambios.`}</p>`}
+      <dl><dt>${T`Habilidad`}</dt><dd>${llevaIns(x, 'A')}</dd><dt>${T`Objeto`}</dt><dd>${llevaIns(x, 'I')}</dd></dl></section><section class="ar-ins-ms">${movsIns(x)}</section>${campoIns(V, c)}</div>`
     let z = $('.ar-ins', tab)
     const nueva = !z
     if (nueva) {
@@ -2345,6 +2353,14 @@ const VistaArena = (() => {
      <span class="ar-mov-e" aria-hidden="${no ? 'false' : 'true'}">${ef}</span>${mejor ? `<span class="ar-mov-m" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m8 1.300 2 4.300 4.700.6-3.500 3.200.9 4.700L8 11.800l-4.100 2.300.9-4.700L1.300 6.200 6 5.600z"/></svg>${T`Mejor ataque`}</span>` : ''}${dice ? oculto('. ' + dice) : ''}</button>
      <div class="ar-pop" role="tooltip" id="${pid}">${detalleMov(a, c, i)}${efs.some((z) => z.por) ? `<span class="ar-pop-e">${efs.filter((z) => z.por).map((z) => e(T`${nomP(z.y.nombre)} es inmune por ${nom('A', z.por)}`)).join('. ')}</span>` : ''}</div></div>`
   }
+  // Cómo entra contra los rivales del campo, por los tipos que se ven: mal si alguno le pega fuerte, bien si aguanta a todos.
+  function avisoEntrada(c, x) {
+    const r = c.lados[1 - c.yo],
+      L = r.campo.filter((n) => n !== null).map((n) => ({ y: r.equipo[n], f: Math.max(0, ...[].concat(r.equipo[n].tipos || []).map((t) => [].concat(x.tipos || []).reduce((m, u) => m * (ultimo.cat.tabla[t]?.[u] ?? 1), 1))) })),
+      mal = L.filter((z) => z.f > 1)
+    if (mal.length) return `<small class="ar-banco-av mal">${e(T`Débil contra ${mal.map((z) => nomP(z.y.nombre)).join(' + ')}`)}</small>`
+    return L.length && L.every((z) => z.f < 1) ? `<small class="ar-banco-av bien">${T`Entra bien`}</small>` : ''
+  }
   function listaCambios(c, i) {
     const p = c.lados[c.yo]
     if (c.fase === 'turno' && quien(c, i).atrapado) return `<p class="ar-m-nota">${ico('candado')}${e(T`${nomP(quien(c, i).nombre)} está atrapado y no puede cambiarse.`)}</p>`
@@ -2357,7 +2373,7 @@ const VistaArena = (() => {
       .map((n) => {
         const x = p.equipo[n],
           otro = Object.entries(man.ordenes).find(([k, o]) => +k !== i && o.cambio === n)
-        return `<button type="button" class="ar-banco" data-ar="banco" data-i="${i}" data-n="${n}" aria-pressed="${man.ordenes[i]?.cambio === n}" ${otro ? `aria-disabled="true" data-no="${e(T`${nomP(x.nombre)} ya va a entrar por el otro puesto.`)}"` : ''} style="--t:${tipoDe(x.tipos).c}"><span class="ar-mini">${criatura(x)}</span><span class="ar-banco-d"><b>${e(nomP(x.nombre))}</b><span class="ar-vida-m" data-nivel="${barra(x.vida)}"><i style="width:${x.vida}%"></i></span><small>${otro ? 'Ya va a entrar' : `${x.ps} PS${x.estado ? ' · ' + e(x.estado) : ''}`}</small><span class="ar-tipos">${insigniaTipo(x.tipos, true)}</span></span></button>`
+        return `<button type="button" class="ar-banco" data-ar="banco" data-i="${i}" data-n="${n}" aria-pressed="${man.ordenes[i]?.cambio === n}" ${otro ? `aria-disabled="true" data-no="${e(T`${nomP(x.nombre)} ya va a entrar por el otro puesto.`)}"` : ''} style="--t:${tipoDe(x.tipos).c}"><span class="ar-mini">${criatura(x)}</span><span class="ar-banco-d"><b>${e(nomP(x.nombre))}</b><span class="ar-vida-m" data-nivel="${barra(x.vida)}"><i style="width:${x.vida}%"></i></span><small>${otro ? 'Ya va a entrar' : `${x.ps} PS${x.estado ? ' · ' + e(x.estado) : ''}`}</small><span class="ar-tipos">${insigniaTipo(x.tipos, true)}</span>${avisoEntrada(c, x)}</span></button>`
       })
       .join('')}</div>`
   }

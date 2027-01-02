@@ -14,8 +14,8 @@ const TUMBADO = matchMedia('(orientation:landscape) and (max-height:560px)')
 // Los dos juegos que se pueden elegir. Cada uno trae su campo, su cámara y sus tarjetas, y vale igual en móvil y en ordenador. Solo se descarga el elegido.
 // sitios: qué lugar toca con cada estadio de la pantalla de Combates. suple: con cuál se queda mientras la vista no tenga ese decorado (LUGARES).
 const ESTILOS = {
-  zafiro: { js: './movil.js', css: PC ? [] : ['tumbado.css?v=campo29'], sitios: { arena: 'pradera', final: 'liga', carmesi: 'canon', atardecer: 'otono', pradera: 'bosque', glaciar: 'nieve', playa: 'playa', cueva: 'cueva', agua: 'agua' }, suple: { playa: 'pradera', cueva: 'canon', agua: 'pradera' }, otro: 'bosque' },
-  revolution: { js: './pc.js', css: PC ? [] : ['tumbado.css?v=campo29'], sitios: { glaciar: 'planeta', carmesi: 'fragua', atardecer: 'piedra', pradera: 'piedra', playa: 'marea', agua: 'marea', cueva: 'fragua' }, otro: 'neon' },
+  zafiro: { js: './movil.js', css: PC ? [] : ['tumbado.css?v=campo30'], sitios: { arena: 'pradera', final: 'liga', carmesi: 'canon', atardecer: 'otono', pradera: 'bosque', glaciar: 'nieve', playa: 'playa', cueva: 'cueva', agua: 'agua' }, suple: { playa: 'pradera', cueva: 'canon', agua: 'pradera' }, otro: 'bosque' },
+  revolution: { js: './pc.js', css: PC ? [] : ['tumbado.css?v=campo30'], sitios: { glaciar: 'planeta', carmesi: 'fragua', atardecer: 'piedra', pradera: 'piedra', playa: 'marea', agua: 'marea', cueva: 'fragua' }, otro: 'neon' },
 }
 const lugar = (E, campo, estadio) => { const l = E.sitios[estadio] || E.otro; return campo.LUGARES && !campo.LUGARES[l] ? E.suple?.[l] || E.otro : l }
 const CHISPA = { quemadura: 'Humo', veneno: 'Toxina', tóxico: 'Toxina', parálisis: 'Eléctrico', congelación: 'Hielo', sueño: 'Sueno' }, MAREA = { confuso: 'Mareo', enamorado: 'Amor', drenadoras: 'Planta' }
@@ -38,6 +38,8 @@ export async function crear(op) {
 
   let m = null, esc = null, lienzo = null, reloj = null, estilo = 'zafiro', calidad, claves = {}, pend = new Set(), vel = () => 1, bucle = 0, medidas = [], calma = 30, ultimo = null, cine = null
   const actor = (el) => m?.actores[el?.dataset?.pos], quieto = op.quieto || (() => false), enCalma = op.calma || (() => false)
+  // La cámara viva solo pasea si nadie toca nada: al tocar, o con la ventana de datos abierta, vuelve al combate.
+  let toque = 0; for (const x of ['pointerdown', 'pointermove', 'keydown']) addEventListener(x, () => { toque = performance.now() }, { passive: true, capture: true })
   const sigue = (p) => { p = Promise.resolve(p).catch((e) => console.error('3D', e)); pend.add(p); p.finally(() => pend.delete(p)); return p }
 
   // clave: qué combate es. La primera vez que se abre cada uno, la cámara entra volando.
@@ -61,8 +63,8 @@ export async function crear(op) {
       if (document.hidden || !esc.isConnected) return
       const w = esc.clientWidth, h = esc.clientHeight; if (!w || !h || frio) return
       if (w !== m.w || h !== m.h) m.mide(w, h)
-      reloj.vel = vel(); m.quieto = quieto(); m.calma = enCalma(); m.paseo = !op.paseo || op.paseo()
-      try { m.cuadro(dt); if (++n % 3 === 0) PUESTOS.forEach((p) => coloca(sitio(p))) } catch (err) { console.error(err); return apaga('El 3D ha fallado: sigues en 2D.') }
+      reloj.vel = vel(); m.quieto = quieto(); m.calma = enCalma(); m.paseo = (!op.paseo || op.paseo()) && t - toque > 10000 && !esc.closest('.ar-tablero')?.querySelector('.ar-ins')
+      try { m.cuadro(dt); if (++n % 3 === 0) { PUESTOS.forEach((p) => coloca(sitio(p))); huecos() } } catch (err) { console.error(err); return apaga('El 3D ha fallado: sigues en 2D.') }
       if (listos >= 0 && (++listos > 40 || (listos > 4 && dt < 90))) { listos = -1; lienzo.classList.add('c3-ya'); if (foto) { foto.classList.remove('c3-ya'); setTimeout(() => foto.remove(), 500) } if (entra) vuela(); op.alListo?.(esc); calienta(campo, () => m === campo).catch((e) => console.warn('calor', e)) }
       vigila(dt)
     }
@@ -125,6 +127,14 @@ export async function crear(op) {
   }
 
   const poca = (x) => x.vida > 0 && x.vida <= 25 // con un cuarto de la vida o menos se le nota cansado
+  // Al pedir relevo, el hueco que se va a llenar se marca en su sitio del suelo, no donde caería en 2D.
+  function huecos() {
+    for (const el of esc.querySelectorAll('.ar-vacio-p')) {
+      const q = m.puestos[el.dataset.pos]; if (!q) continue
+      const P = (dx) => { pr.set(1, 0, 0).applyQuaternion(m.camara.quaternion).multiplyScalar(dx); pr.x += q[0]; pr.y = 0; pr.z += q[1]; pr.project(m.camara); return [((pr.x + 1) / 2) * m.w, ((1 - pr.y) / 2) * m.h, pr.z < 1] }, [x, y, ve] = P(0), w = Math.abs(P(0.75)[0] - x) * 2, h = w * lim((m.ojo.y / Math.max(1, Math.hypot(m.ojo.x - q[0], m.ojo.y, m.ojo.z - q[1]))), 0.12, 0.9)
+      Object.assign(el.style, { left: Math.round(x - w / 2) + 'px', top: Math.round(y - h / 2) + 'px', width: Math.round(w) + 'px', height: Math.round(h) + 'px', visibility: ve ? '' : 'hidden' })
+    }
+  }
   // Pone la escena como dice la página. Con «vivo», quien entra o cambia de forma lo hace con su animación.
   function estado(e, S, c, lista, vivo, quien) {
     if (!m || e !== esc) return

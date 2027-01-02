@@ -36,6 +36,9 @@ float a=smoothstep(0.,.02,d)*(1.-smoothstep(g*(.35+.9*n),g*(.75+.9*n),d))*v*smoo
 void main(){vec3 n=normalize(vN);float fr=pow(1.-abs(dot(normalize(vP),n)),1.7);vec2 id;float e=hx(vec2(vU.x*22.,vU.y*11.),id),bo=smoothstep(.075,.0,e),ce=h1(id),su=smoothstep(uK*1.35-.32,uK*1.35-.02,vU.y),fi=(1.-su)*smoothstep(.0,.18,1.-uE*1.5+ce*.5),fr2=smoothstep(.14,.0,abs(vU.y-uK*1.35+.16))*step(uK,.985);
 float on=uV<0.?0.:exp(-pow(abs(acos(clamp(dot(uD,vO),-1.,1.))-uV*3.4)*3.2,2.))*(1.-uV);float a=(fr*.95+bo*(.34+.5*fr)+.07+fr2*.8+on*.9+step(.86,ce)*.12*(.5+.5*sin(uT*5.+ce*40.)))*fi;
 vec3 c=mix(uC1,uC2,clamp(fr+bo*.5,0.,1.));c=mix(c,uN,clamp(fr2+on*.8+bo*fr*.7,0.,1.));sale(c*(1.+.4*on),a);}`,
+  // Ola: agua que corre por dentro, vetas de luz y espuma que hierve en la cresta. Deja ver un poco lo que hay detrás.
+  ola: `void main(){float s=sin(vU.x*1.5708),e=min(1.,s*2.4)*smoothstep(0.,.16,vU.y);vec2 p=vec2(vU.x*5.,vU.y*4.5-uT*1.9);float n=fb(p+uQ),m=fb(p*2.2+n*2.1),cr=smoothstep(.17,.02,abs(vU.y-.47)+(n-.5)*.3),ve=smoothstep(.07,0.,abs(m-.5));
+vec3 c=mix(uC1*.42,uC1,smoothstep(0.,.5,vU.y));c=mix(c,uC2,clamp(smoothstep(.5,.78,n)*.45+ve*.5,0.,1.));c=mix(c,uN,clamp(cr+ve*cr,0.,1.));sale(c,e*mix(.66+.2*ve,1.,cr));}`,
   // Luz suave, para acompañar.
   halo: `void main(){float r=length((vU-.5)*2.);sale(mix(uC1,uC2,smoothstep(.7,0.,r)),pow(max(0.,1.-r),2.4));}`,
 }
@@ -64,6 +67,12 @@ export class Energia {
     this.lamina('halo', tipo, 260, (k) => [c, tam * (2.4 + 1.4 * k), 0, (m.particula ? 0.26 : 0.42) * (1 - k) ** 1.6], { encima: true, orden: 5, color, cuerpo: m.particula ? 0 : 0.35 })
     this.lamina('estalla', tipo, ms, (k, t, u) => { u.uK.value = k; return [c, tam * 2.5, g] }, { encima: true, orden: 6, color })
     for (let i = 0, n = Math.max(3, chispas * m.q.partes); i < n; i++) { const a = Math.random() * 6.283, h = Math.random() * 1.7 - 0.6, v = new T.Vector3(Math.cos(a), h, Math.sin(a)).multiplyScalar((3.2 + 3.6 * Math.random()) * Math.sqrt(tam)); m.chispas.una(tipo, c, v, { ms: 260 + 260 * Math.random(), tam: 0.13 * tam, peso: 7, veta: 5 }) }
+  }
+  // El choque de un cuerpo contra otro: trazos que salen disparados hacia donde empuja el golpe y polvo que se abre a ras de suelo.
+  choque(p, pie, tipo, dir, f = 1) {
+    const { m } = this, { T } = m, q = m.q.partes, lado = new T.Vector3(dir.z, 0, -dir.x)
+    for (let i = 0, n = Math.max(4, 13 * q * f); i < n; i++) { const a = Math.random() * 6.283, r = 0.5 + Math.random(), v = dir.clone().multiplyScalar(3 + 4.5 * Math.random()).addScaledVector(lado, Math.cos(a) * 3.2 * r); v.y += Math.sin(a) * 3.2 * r + 0.8; m.chispas.una(tipo === 'Normal' ? 'Luz' : tipo, p, v.multiplyScalar(0.75 + 0.35 * f), { ms: 220 + 240 * Math.random(), tam: 0.1 + 0.08 * f, peso: 5, veta: 6 }) }
+    for (let i = 0, n = Math.max(3, 9 * q * f); i < n; i++) { const a = (i / n) * 6.283 + Math.random() * 0.5; m.chispas.una(m.polvo, new T.Vector3(pie.x + Math.cos(a) * 0.35, 0.14, pie.z + Math.sin(a) * 0.35), new T.Vector3(Math.cos(a) * 2.5 * f, 0.35, Math.sin(a) * 2.5 * f), { ms: 520, tam: 0.42, crece: 1.5, alfa: 0.5 }) }
   }
   // Estela que sigue a algo que se mueve: recuerda por dónde ha pasado y se afina hacia atrás. donde() da su sitio; null, ya no está.
   sigue(donde, tipo, ms, { ancho = 0.12, cola = 16, alfa = 0.95, color } = {}) {
@@ -100,7 +109,7 @@ export function grano(m, tipo, [a, b, forma], DIBUJOS) {
     // Lengua de fuego o de sombra: ancha abajo, rota por arriba.
     if (forma === 'llama' || forma === 'garra') return pinta((x, y) => { const n = nube(x * 2.2 + 5, y * 2.2 + 9), w = 0.62 * (1 - paso(-0.1, 1.05, -y * 0.9 + 0.1)) + 0.12, q = 1 - Math.hypot(x / (w + 0.16 + (n - 0.5) * 0.35), Math.max(0, y - 0.15) * 1.25), e = q + (n - 0.5) * 0.9 - paso(0.1, 1, -y) * 0.35; return [0.05 + e * 1.25, paso(0.02, 0.42, e)] })
     if (forma === 'humo') return pinta((x, y) => { const n = nube(x * 2.4 + 3, y * 2.4 + 1), r = Math.hypot(x, y), e = 1 - r + (n - 0.5) * 0.85; return [0.1 + n * 0.9 - y * 0.25, paso(0.08, 1, e) * (1 - paso(0.1, 0.72, y)) * (noche ? 0.2 : 0.62)] }) // por abajo se apaga antes de tocar el suelo
-    if (forma === 'burbuja') return pinta((x, y) => { const r = Math.hypot(x, y), al = (1 - paso(0.72, 0.8, r)) * (0.2 + 0.75 * paso(0.35, 0.78, r)), l = 1 - paso(0.02, 0.26, Math.hypot(x + 0.3, y + 0.34)); return [0.2 + 1.6 * l + paso(0.6, 0.78, r) * 0.5, Math.max(al, l)] })
+    if (forma === 'burbuja' || forma === 'pompa') return pinta((x, y) => { const r = Math.hypot(x, y), al = (1 - paso(0.72, 0.8, r)) * (0.2 + 0.75 * paso(0.35, 0.78, r)), l = 1 - paso(0.02, 0.26, Math.hypot(x + 0.3, y + 0.34)); return [0.2 + 1.6 * l + paso(0.6, 0.78, r) * 0.5, Math.max(al, l)] })
     // Chispas: un núcleo vivo y luz que cae deprisa. Al moverse se estiran (Chispas.cuadro).
     if (['mota', 'gota', 'rayo', 'esquirla', 'estrella'].includes(forma)) {
       const punta = forma === 'estrella' && !['Normal', 'Lucha'].includes(tipo)

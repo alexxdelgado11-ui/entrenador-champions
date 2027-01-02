@@ -100,6 +100,14 @@ Reglas:
 - Los modelos son de Nintendo, Creatures y GAME FREAK. La licencia que ponga quien los subió no cambia eso.
 - En los golpes con contacto, Gran Coliseo pone la cámara tras el hombro de quien ataca y corta de plano; en Campo Libre quien ataca llega de costado (`m.flanco`). Los fondos 2D de playa, cueva y agua (`combates-fondos`) salen de los decorados 3D de Zafiro.
 
+## Combates vivos (2-1-2027)
+- **Reposo**: seis de cada diez modelos repetían su espera en 2,5 s o menos. `respira` (escena3d.js) alarga las cortas y cambia su rapidez y su fuerza en cada vuelta; `capricho` hace un gesto distinto cada 5-10 s, sin repetir el último ni coincidir con otro Pokémon. `cansado` (un cuarto de la vida o menos) lo encorva. Se mide con `scripts/combate3d/mide-espera.mjs` y `combates/vida-3d.mjs`.
+- **Estados en el cuerpo** (`CHISPA` en puente.js): quemado, humo; paralizado, chispas; dormido, burbujas azules; envenenado, moradas; congelado, bloque de hielo (`hiela`). Nunca se tiñe al Pokémon.
+- **Pantalla gigante**: siempre con imagen, en todas las calidades. En baja era una lámina morada. Pasa por los Pokémon, los entrenadores, la grada y el campo (`sale` en pc.js).
+- **Cámara viva** (`m.paseo`, pref `camara`): si nadie toca nada en diez segundos, enseña a alguien 3,4 s y vuelve. Nunca mientras se elige objetivo ni con la ventana de datos abierta.
+- **Coliseos propios** en coliseos.js (`marea`, `fragua`): colores, suelo, cielo, emblema de las banderas y decorado. El three.js va recortado: sin formas extruidas ni octaedros. Sus fotos: `scripts/combate3d/fotos-coliseo.mjs`.
+- **Efectos**: `frente` (ondas), `ola` en energia.js, `choque` (contacto), `lasca` (roca) y `aliento` (base de todos los de apoyo). Tras tocarlos, medir los 522 con `combates/mide-efectos.mjs` (APOYO=1 para los de estado) y leerlo con `combates/resume-efectos.mjs`.
+
 ## Retocar un modelo ya hecho (sin rehacerlo)
 - `suaviza.mjs Nombre[:ángulo]`: quita las facetas y junta puntos repetidos.
 - `retinta.mjs Nombre` con su receta en `recetas.mjs`: pinta por sitio del cuerpo o por hueso, quita párpados o piezas, separa una pieza con otro color, acerca o encoge partes y enrosca colas. `TRES=1` para `modelos3ds`. Parte siempre de una copia sin pintar que guarda fuera del repositorio (`v11/sintinta`): si no existe, coge la que haya, así que no repetir una receta en una copia limpia del repositorio.

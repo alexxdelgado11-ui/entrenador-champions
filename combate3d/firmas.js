@@ -49,10 +49,19 @@ export class Firmas {
     const eje = a.clone().sub(de), f = al(0, 6), [c1, c2] = this.col(tipo)
     this.tira(this.brisa(), { ms, alfa, luz: 1.1, color: Math.random() < 0.5 ? c1 : c2, apaga: 0.85 }, (k, t, x, p) => { const y = Math.max(0, Math.min(1, k * (1 + tramo) - tramo + x * tramo)); p.copy(de).addScaledVector(eje, y); p.y += Math.sin(y * 7 + f) * sube; p.x += Math.cos(y * 5 + f) * sube * 0.8; return [ancho] })
   }
-  barre(tipo, a, x, n = 7) {
+  // El frente de la onda: cortinas de materia viva, de lado a lado, que salen de quien ataca, crecen al avanzar y rompen contra el otro.
+  frente(tipo, a, x, { ms = 700, alto = 1, capas = 3 } = {}) {
+    const de = a.centro(0.42), f = x.centro(0.45), d = f.clone().sub(de), l = this.v(d.z, 0, -d.x).normalize(), ta = Math.min(1.25, Math.max(0.8, x.alto / 2))
+    for (let c = 0; c < capas; c++) this.luego(1 + c * 85, () => this.tira(this.flujo(tipo, { rompe: c ? 1.5 : 1.1, largo: 1.3, corre: c % 2 ? -0.7 : 0.7, brillo: c ? 0.75 : 0.95 }), { N: 26, ms, alfa: c ? 0.55 : 0.8, apaga: 0.68 }, (k, t, q, p) => {
+      const y = Math.min(1.12, (k * ms) / 470), u = (q - 0.5) * 2, an = (0.45 + 1.35 * y) * ta; p.copy(de).addScaledVector(d, y - 0.16 * u * u * y - c * 0.05).addScaledVector(l, u * an * 1.25); p.y += Math.sin(u * 4 + t * 0.011 + c * 2) * 0.13 * y + (c - 1) * 0.16
+      return [alto * ta * (0.22 + 0.62 * Math.min(1, y)) * (1 - 0.75 * u * u) * (0.9 + 0.1 * Math.sin(t * 0.02 + u * 6)), q * 1.7 + c * 0.37]
+    }))
+  }
+  barre(tipo, a, x, n = 7, onda = true) {
+    if (onda) this.frente(tipo, a, x, { alto: n < 5 ? 0.75 : n > 9 ? 0.8 : 1 }); n = Math.ceil(n * 0.55) // las líneas de viento y las chispas acompañan; la onda es el frente
     const de = a.centro(0.5), f = x.centro(0.5), d = f.clone().sub(de), l = this.v(d.z, 0, -d.x).normalize(), fin = f.clone().addScaledVector(d, 0.35), q = this.m.q.partes
     for (let i = 0; i < Math.max(4, n * q); i++) this.luego(i * 38, () => { const s = al(-1.3, 1.3), h = al(-0.8, 1); this.soplo(tipo, de.clone().addScaledVector(l, s * 0.5).add(this.v(0, h * 0.4, 0)), fin.clone().addScaledVector(l, s).add(this.v(0, h, 0)), { ancho: al(0.18, 0.42) }) })
-    for (let i = 0; i < 26 * q; i++) this.luego(i * 15, () => { const ini = de.clone().addScaledVector(l, al(-1, 1)).add(this.v(0, al(-0.5, 0.8), 0)), g = fin.clone().addScaledVector(l, al(-1.4, 1.4)).add(this.v(0, al(-0.6, 1), 0)); this.C.una(tipo, ini, g.sub(ini).divideScalar(0.52), { ms: 540, tam: al(0.25, 0.6), giro: 6, crece: 0.4 }) })
+    for (let i = 0; i < 15 * q; i++) this.luego(i * 26, () => { const ini = de.clone().addScaledVector(l, al(-1, 1)).add(this.v(0, al(-0.5, 0.8), 0)), g = fin.clone().addScaledVector(l, al(-1.4, 1.4)).add(this.v(0, al(-0.6, 1), 0)); this.C.una(tipo, ini, g.sub(ini).divideScalar(0.52), { ms: 540, tam: al(0.2, 0.42), giro: 6, crece: 0.4 }) })
   }
   // Remolino en forma de embudo.
   embudo(tipo, pie, alto, r = 0.9, { ms = 800, vueltas = 1.6, n = 3, ancho = 0.2 } = {}) {
@@ -104,26 +113,22 @@ export class Firmas {
     if (['wrap', 'bind', 'infestation', 'grassknot', 'snaptrap', 'octolock'].includes(id)) { // se enrosca en el rival y aprieta
       const q = id === 'grassknot' ? 'Planta' : tipo; for (const x of todos) { this.E.cinta(q, a.manos(), x.centro(0.4), { ms: 520, ancho: 0.15 * grande, camino: 'arco', sale: 0.5, amplio: 0.25 }); this.luego(230, () => { for (const fase of [0, 2.1, 4.2]) this.E.cinta(q, x.grupo.position.clone(), x.centro(0.95), { ms: 900, ancho: 0.2 * grande, camino: 'ronda', vueltas: 2.6, amplio: Math.max(0.5, (x.ancho || x.talla) * 0.42), fase, sale: 0.35 }) }) } return 430
     }
-    if (id === 'leafstorm' || id === 'petaldance') { for (const x of todos) { this.barre(id === 'petaldance' ? 'Hada' : 'Planta', a, x, 11); this.barre('Planta', a, x, 5); this.luego(280, () => this.embudo('Planta', x.grupo.position, x.alto * 1.4 + 0.6, 1.1 * grande, { ms: 820, n: 4, ancho: 0.22 })) } this.m.temblor = Math.max(this.m.temblor, 0.06); return 520 }
+    if (id === 'leafstorm' || id === 'petaldance') { for (const x of todos) { this.barre(id === 'petaldance' ? 'Hada' : 'Planta', a, x, 11); this.barre('Planta', a, x, 5, false); this.luego(280, () => this.embudo('Planta', x.grupo.position, x.alto * 1.4 + 0.6, 1.1 * grande, { ms: 820, n: 4, ancho: 0.22 })) } this.m.temblor = Math.max(this.m.temblor, 0.06); return 520 }
     if (id === 'hurricane' || id === 'whirlpool' || id === 'magmastorm') { for (const x of todos) { this.barre(tipo, a, x, 3); this.embudo(tipo, x.grupo.position, x.alto * 1.5 + 0.8, 1.25 * grande, { ms: 1000, n: 5, ancho: 0.3 }) } return 520 }
     if (id === 'surf' || id === 'muddywater' || id === 'sludgewave') { this.ola(tipo, a, todos, id === 'muddywater' ? ['#7a5a34', '#c9a878'] : null); return 620 }
     if (id === 'explosion' || id === 'selfdestruct' || id === 'mistyexplosion') {
-      const hada = id === 'mistyexplosion', c = a.centro(0.5), pie = a.grupo.position, q = hada ? 'Hada' : 'Fuego'; this.E.orbe(q, 640, 7 * grande, (k) => [c, 0.12 + 0.95 * (1 - (1 - k) ** 3)]); this.C.rocia(q, c, { n: 34, fuerza: 3, tam: 0.8, ms: 800 }); this.luego(120, () => { this.C.rocia('Polvo', pie, { n: 16, fuerza: 2.4, tam: 1.3, ms: 1000 }); this.C.rocia('Roca', c, { n: 12, fuerza: 1.6, tam: 0.4, ms: 900 }) }); this.grieta(pie, { r: 3.4, ms: 1600 }); for (const [r, ms] of [[5, 420], [8, 680]]) this.m.onda(pie, '#ffffff', r, ms, true); this.m.temblor = 0.32; return 420
+      const hada = id === 'mistyexplosion', c = a.centro(0.5), pie = a.grupo.position, q = hada ? 'Hada' : 'Fuego'; this.E.orbe(q, 640, 5.2 * grande, (k) => [c, 0.12 + 0.95 * (1 - (1 - k) ** 3)]); for (const [ms, dx, dy, dz, e] of [[1, 0, 0, 0, 2.3], [90, 0.9, 0.5, 0.3, 1.5], [150, -0.8, 0.8, -0.4, 1.6], [230, 0.2, 1.3, 0.5, 1.9]]) this.luego(ms, () => this.m.energia.golpe(c.clone().add(this.v(dx, dy, dz).multiplyScalar(grande)), q, e * grande, { ms: 520, chispas: 9 })); for (let i = 0; i < 22 * this.m.q.partes; i++) this.luego(1 + i * 14, () => { const a2 = al(0, TAU); this.C.una(q, c.clone(), this.v(Math.cos(a2) * al(1, 4.4), al(0.4, 4.6), Math.sin(a2) * al(1, 4.4)), { ms: al(420, 820), tam: al(0.3, 0.85), crece: -0.5, giro: 2, peso: 2 }) }); this.luego(120, () => { this.C.rocia('Polvo', pie, { n: 16, fuerza: 2.4, tam: 1.3, ms: 1000 }); this.C.rocia('Roca', c, { n: 12, fuerza: 1.6, tam: 0.4, ms: 900 }) }); this.grieta(pie, { r: 3.4, ms: 1600 }); this.m.temblor = 0.32; return 420
     }
     return 0
   }
   // Una ola de lado a lado que avanza, se alza y rompe. Tiene cuerpo: se ve bien de frente y de costado.
   ola(tipo, a, todos, tinte) {
-    const { T } = this.m, [c1, c2] = tinte || this.col(tipo), map = this.E.dibuja('ola' + c1, 256, 256, (g) => { // de abajo atrás (v=0) a la cresta y abajo delante (v=1)
-      const q = g.createLinearGradient(0, 256, 0, 0); for (const [k, c] of [[0, c1], [0.28, c1], [0.36, c2], [0.41, '#ffffff'], [0.45, '#ffffff'], [0.52, c2], [0.62, c1], [1, c1]]) q.addColorStop(k, c); g.fillStyle = q; g.fillRect(0, 0, 256, 256)
-      g.strokeStyle = c2 + '99'; for (let i = 0; i < 9; i++) { g.lineWidth = 3 + (i % 3) * 2; g.beginPath(); for (let x = 0; x <= 256; x += 8) g.lineTo(x, 6 + i * 30 + 7 * Math.sin((x / 256) * TAU * 2 + i * 1.7)); g.stroke() }
-      g.fillStyle = '#ffffff'; for (let x = 0; x < 256; x += 8) for (const y of [152, 143]) { g.beginPath(); g.arc(x + (y % 5), y + 6 * Math.sin(x * 0.9 + y), 4 + 3 * Math.sin(x * 1.7), 0, 7); g.fill() }
-    })
-    const PERFIL = [[-1.7, 0], [-1.25, 0.22], [-0.8, 0.55], [-0.4, 0.84], [0, 1], [0.38, 1.02], [0.62, 0.88], [0.6, 0.68], [0.36, 0.44], [0.3, 0.2], [0.5, 0]], N = 26, M = PERFIL.length, largo = todos.length > 1 ? 12 : 8.500, P = [], U = [], I = [], A = []
-    for (let i = 0; i < N; i++) { const x = i / (N - 1), s = Math.sin(x * Math.PI), h = 2.35 * s ** 0.7 * (0.9 + 0.07 * Math.sin(i * 1.9) + 0.06 * Math.sin(i * 0.8 + 1)); PERFIL.forEach(([z, y], k) => { A.push(1, 1, 1, Math.min(1, s * 2.6) * (k ? 1 : 0)) /* se deshace por los lados y por detrás: nada de cortes */; P.push((x - 0.5) * largo, y * h, z * (0.45 + 0.27 * h) + 0.14 * Math.sin(i * 1.1) - (1 - s) * 1.1 /* en arco: el centro va por delante */); U.push(x * 2, k / (M - 1)); if (i && k) { const q = i * M + k; I.push(q - M - 1, q - 1, q, q - M - 1, q, q - M) } }) }
-    map.wrapS = T.RepeatWrapping; const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3)); geo.setAttribute('uv', new T.BufferAttribute(new Float32Array(U), 2)); geo.setAttribute('color', new T.BufferAttribute(new Float32Array(A), 4)); geo.setIndex(I)
-    const de = a.grupo.position.clone(), f = todos.reduce((s, x) => s.add(x.grupo.position), this.v(0, 0, 0)).divideScalar(todos.length), d = f.clone().sub(de).setY(0), lado = this.v(d.z, 0, -d.x).normalize(), o = new T.Mesh(geo, new T.MeshBasicMaterial({ map, transparent: true, vertexColors: true, side: T.DoubleSide, fog: false })); o.rotation.y = Math.atan2(d.x, d.z); o.renderOrder = 2; o.frustumCulled = false
-    this.E.pon(o, 1000, (k) => { const q = Math.min(1.25, (k * 1000) / 620); o.scale.set(1, Math.max(0.01, Math.min(1, q * 2.2) * (k > 0.7 ? 1 - ((k - 0.7) / 0.3) ** 1.500 : 1)), 1); map.offset.x = k * 0.35; o.position.copy(de).addScaledVector(d, 0.14 + 0.86 * q); o.material.opacity = k > 0.75 ? 1 - (k - 0.75) / 0.25 : 0.93 })
+    const { T } = this.m, mat = this.m.energia.mat('ola', tipo, { color: tinte?.[0], cuerpo: 0.94, brillo: this.m.particula ? 0.95 : 1 })
+    const PERFIL = [[-1.7, 0], [-1.25, 0.22], [-0.8, 0.55], [-0.4, 0.84], [0, 1], [0.38, 1.02], [0.62, 0.88], [0.6, 0.68], [0.36, 0.44], [0.3, 0.2], [0.5, 0]], N = 26, M = PERFIL.length, largo = todos.length > 1 ? 12 : 8.500, P = [], U = [], I = []
+    for (let i = 0; i < N; i++) { const x = i / (N - 1), s = Math.sin(x * Math.PI), h = 2.05 * s ** 0.7 * (0.9 + 0.07 * Math.sin(i * 1.9) + 0.06 * Math.sin(i * 0.8 + 1)); PERFIL.forEach(([z, y], k) => { P.push((x - 0.5) * largo, y * h, z * (0.45 + 0.27 * h) + 0.14 * Math.sin(i * 1.1) - (1 - s) * 1.1 /* en arco: el centro va por delante */); U.push(x * 2, k / (M - 1)); if (i && k) { const q = i * M + k; I.push(q - M - 1, q - 1, q, q - M - 1, q, q - M) } }) }
+    const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3)); geo.setAttribute('uv', new T.BufferAttribute(new Float32Array(U), 2)); geo.setIndex(I)
+    const de = a.grupo.position.clone(), f = todos.reduce((s, x) => s.add(x.grupo.position), this.v(0, 0, 0)).divideScalar(todos.length), d = f.clone().sub(de).setY(0), lado = this.v(d.z, 0, -d.x).normalize(), o = new T.Mesh(geo, mat); o.rotation.y = Math.atan2(d.x, d.z); o.renderOrder = 2; o.frustumCulled = false
+    this.E.pon(o, 1000, (k) => { const q = Math.min(1.25, (k * 1000) / 620); o.scale.set(1, Math.max(0.01, Math.min(1, q * 2.2) * (k > 0.7 ? 1 - ((k - 0.7) / 0.3) ** 1.500 : 1)), 1); o.position.copy(de).addScaledVector(d, 0.14 + 0.86 * q); o.material.opacity = k > 0.75 ? 1 - (k - 0.75) / 0.25 : 1 })
     const n = 46 * this.m.q.partes; for (let i = 0; i < n; i++) this.luego((i / n) * 760, () => { const q = Math.min(1.1, (i / n) * 1.22), p = de.clone().addScaledVector(d, 0.2 + 0.88 * q).addScaledVector(lado, al(-0.36, 0.36) * largo).setY(al(1.3, 2.3)); this.C.una(tinte ? 'Tierra' : tipo, p, d.clone().multiplyScalar(0.4).setY(al(0.8, 2.4)), { ms: 560, tam: al(0.2, 0.42), peso: 8 }) })
   }
   // Señales que van de uno a otro (corazones, notas, lágrimas…): salen en arco y se reparten al llegar.
@@ -153,6 +158,31 @@ export class Firmas {
     const { T } = this.m, l = a.pos[0] === 'p' ? 'r' : 'p', P = [this.m.puestos[l + '0'], this.m.puestos[l + '1']], f = this.v((P[0][0] + P[1][0]) / 2, 0.06, (P[0][1] + P[1][1]) / 2), de = a.boca(), map = this.E.dibuja('telarana', 256, 256, (g) => { g.strokeStyle = '#fff'; g.lineWidth = 3.500; for (let i = 0; i < 12; i++) { const an = (i / 12) * TAU; g.beginPath(); g.moveTo(128, 128); g.lineTo(128 + Math.cos(an) * 124, 128 + Math.sin(an) * 124); g.stroke() } for (let r = 22; r < 124; r += 20) { g.beginPath(); for (let i = 0; i <= 12; i++) { const an = (i / 12) * TAU, b = an - TAU / 24; if (i) g.quadraticCurveTo(128 + Math.cos(b) * r * 0.84, 128 + Math.sin(b) * r * 0.84, 128 + Math.cos(an) * r, 128 + Math.sin(an) * r); else g.moveTo(128 + r, 128) } g.stroke() } })
     const o = new T.Mesh((this.m.geo.losa ||= new T.PlaneGeometry(2, 2)), new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false, side: T.DoubleSide, fog: false })); o.renderOrder = 3
     this.E.pon(o, 1500, (k) => { const v = Math.min(1, k / 0.42), u = 1 - (1 - v) ** 2; o.position.copy(de).lerp(f, u); o.position.y += Math.sin(v * Math.PI) * 1.5; o.rotation.set(-Math.PI / 2 + (1 - u) * 1.3, 0, v * 2.4); o.scale.setScalar(0.3 + 2.6 * u); o.material.opacity = k > 0.75 ? 1 - (k - 0.75) / 0.25 : 0.95 }, true)
+  }
+  // Variocolor: al pisar el campo, un destello y tres tandas de estrellas que le suben girando alrededor. Corto y sin taparlo.
+  destello(a) {
+    const r = Math.max(0.55, (a.ancho || a.talla) * 0.5), h = a.alto + a.flota, pie = a.grupo.position
+    this.m.energia.lamina('halo', 'Brillante', 620, (k) => [a.centro(0.5), h * 1.5 + 0.9, 0, 0.5 * Math.sin(k * Math.PI)], { orden: 2, cuerpo: 0.1 })
+    for (let t = 0; t < 3; t++) for (let i = 0; i < 6; i++) this.luego(1 + t * 210 + i * 34, () => {
+      const an = i * 1.047 + t * 0.52, p = this.v(pie.x + Math.cos(an) * r * 1.15, pie.y + h * (0.2 + 0.3 * t) + al(-0.1, 0.1), pie.z + Math.sin(an) * r * 1.15)
+      this.C.una('Brillante', p, this.v(-Math.sin(an) * 0.9, 0.85, Math.cos(an) * 0.9), { ms: 760, tam: al(0.3, 0.5) * Math.min(1.3, 0.7 + a.talla * 0.2), crece: -0.55, veta: 1 })
+    })
+  }
+  // La base de todos los de apoyo, debajo del sello de cada uno: si es para uno mismo, la energía le sube por el cuerpo; si es para otro, una corriente viaja hasta él y lo envuelve.
+  aliento(a, otros, tipo, e) {
+    const En = this.m.energia, q = this.m.q.partes, sube = (x, t, fuerza = 1) => {
+      const pie = x.grupo.position, r = Math.max(0.45, (x.ancho || x.talla) * 0.4), h = x.alto * 1.15 + 0.35 + x.flota
+      for (let i = 0; i < 3; i++) this.luego(1 + i * 90, () => this.tira(this.flujo(t, { rompe: 0.9, largo: 1.6, corre: 1.2, brillo: 0.85 }), { N: 34, ms: 820, alfa: 0.85 * fuerza, apaga: 0.6 }, (k, t2, u, p) => { const an = i * 2.094 + 0.5 + u * 3.7 + k * 2.6, y = u * Math.min(1, k * 2.2); p.set(pie.x + Math.cos(an) * r * (1 - 0.25 * u), pie.y + 0.06 + y * h, pie.z + Math.sin(an) * r * (1 - 0.25 * u)); return [0.1 * Math.min(1.2, 0.6 + x.talla * 0.25) * Math.sin(Math.min(1, u * 1.02) * Math.PI) ** 0.6, u] }))
+      En.lamina('halo', t, 760, (k) => [x.centro(0.45), x.alto * 1.5 + 0.7, 0, 0.4 * fuerza * Math.sin(k * Math.PI)], { orden: 2, cuerpo: 0.15 })
+      for (let i = 0; i < 9 * q; i++) this.luego(1 + i * 55, () => { const an = al(0, TAU); this.C.una(t, this.v(pie.x + Math.cos(an) * r, pie.y + al(0.05, 0.5), pie.z + Math.sin(an) * r), this.v(0, al(1.1, 2.1), 0), { ms: 700, tam: al(0.16, 0.3), crece: -0.4 }) })
+    }
+    const rivales = otros.filter((x) => x.pos[0] !== a.pos[0])
+    if (!rivales.length) { if (e !== 'escudo') sube(a, e === 'cura' ? 'Cura' : tipo, e === 'campo' ? 0.8 : 1); for (const x of otros) this.luego(260, () => sube(x, e === 'cura' ? 'Cura' : tipo, 0.9)); return }
+    for (const x of rivales) {
+      const de = a.boca().lerp(a.manos(), 0.5), f = x.centro(0.55), d = f.clone().sub(de)
+      for (let c = 0; c < 2; c++) this.tira(this.flujo(tipo, { rompe: c ? 1.5 : 1.15, largo: 1.4, corre: 1 }), { N: 26, ms: 900, alfa: c ? 0.5 : 0.8, apaga: 0.62 }, (k, t, u, p) => { const fin = Math.min(1, k / 0.42), ini = Math.max(0, (k - 0.3) / 0.7) * 0.9, y = ini + (fin - ini) * u; p.copy(de).addScaledVector(d, y); p.y += Math.sin(y * Math.PI) * 0.45 + Math.sin(y * 9 - t * 0.008 + c * 2) * 0.14; p.x += Math.cos(y * 8 - t * 0.007 + c * 3) * 0.12; return [(0.14 + 0.34 * y) * (c ? 1.3 : 1) * Math.sin(Math.min(1, u * 1.02) * Math.PI) ** 0.5, y * 1.8 - t * 0.002] })
+      this.luego(380, () => { En.lamina('halo', tipo, 900, (k) => [x.centro(0.5), x.alto * 1.5 + 0.8, 0, 0.5 * Math.sin(k * Math.PI)], { orden: 4, cuerpo: 0.3 }); for (let i = 0; i < 12 * q; i++) this.luego(1 + i * 38, () => { const an = al(0, TAU), r = Math.max(0.5, (x.ancho || x.talla) * 0.5); this.C.una(tipo, x.centro(al(0.1, 0.95)).add(this.v(Math.cos(an) * r, 0, Math.sin(an) * r)), this.v(-Math.cos(an) * 0.5, al(0.1, 0.6), -Math.sin(an) * 0.5), { ms: 800, tam: al(0.18, 0.36), giro: 2 }) }) })
+    }
   }
   // Lo que hace cada movimiento de estado. Sin sello propio, el de su estilo (escena3d.js).
   apoyo(id, tipo, a, otros = []) {
@@ -206,8 +236,8 @@ export class Firmas {
     }
     if (id === 'tailwind') { for (let i = 0; i < Math.max(6, 16 * q.partes); i++) this.luego(i * 45, () => { const y = al(0.2, 2.8), z = pie.z - al(-0.6, 2.5) * s; this.soplo('Volador', this.v(-5.500, y, z + 0.8 * s), this.v(5.500, y + al(0, 0.5), z - 1.2 * s), { ms: 640, ancho: al(0.3, 0.62), sube: 0.15, alfa: 1 }) }); return true }
     if (id === 'trickroom' || id === 'magicroom' || id === 'wonderroom') {
-      const { T } = this.m, map = this.m.lienzo(64, 64, (g) => { g.fillStyle = '#ffffff22'; g.fillRect(0, 0, 64, 64); g.strokeStyle = '#fff'; g.lineWidth = 3; g.strokeRect(0, 0, 64, 64) }, 8), P = Object.values(actores).filter(Boolean).map((x) => x.casa || x.grupo.position), z = P.map((p) => p.z), z0 = Math.min(...z) - 2, z1 = Math.max(...z) + 1.5, o = new T.Mesh(new T.BoxGeometry(10, 5, z1 - z0), new T.MeshBasicMaterial({ map, color: this.col(tipo)[0], transparent: true, depthWrite: false, side: T.DoubleSide, fog: false }))
-      this.E.luz(o.material, 0.8); o.renderOrder = 2; this.E.pon(o, 1300, (k) => { const h = 1 - (1 - Math.min(1, k * 2.6)) ** 3; o.scale.set(1, Math.max(0.01, h), 1); o.position.set(0, 2.5 * h, (z0 + z1) / 2); o.material.opacity = 0.6 * (k > 0.6 ? 1 - (k - 0.6) / 0.4 : 1) }); this.luego(1350, () => map.dispose()); return true
+      const { T } = this.m, map = this.m.lienzo(64, 64, (g) => { g.fillStyle = '#ffffff0c'; g.fillRect(0, 0, 64, 64); g.strokeStyle = '#fff'; g.lineWidth = 3; g.strokeRect(0, 0, 64, 64) }, 8), P = Object.values(actores).filter(Boolean).map((x) => x.casa || x.grupo.position), z = P.map((p) => p.z), z0 = Math.min(...z) - 2, z1 = Math.max(...z) + 1.5, o = new T.Mesh(new T.BoxGeometry(10, 5, z1 - z0), new T.MeshBasicMaterial({ map, color: this.col(tipo)[0], transparent: true, depthWrite: false, side: T.DoubleSide, fog: false }))
+      this.E.luz(o.material, 0.8); o.renderOrder = 2; this.E.pon(o, 1300, (k) => { const h = 1 - (1 - Math.min(1, k * 2.6)) ** 3; o.scale.set(1, Math.max(0.01, h), 1); o.position.set(0, 2.5 * h, (z0 + z1) / 2); o.material.opacity = 0.3 * (k > 0.6 ? 1 - (k - 0.6) / 0.4 : 1) }); this.luego(1350, () => map.dispose()); return true
     }
     return false
   }

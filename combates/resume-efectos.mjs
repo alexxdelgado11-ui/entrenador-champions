@@ -1,0 +1,9 @@
+// Junta lo que mide mide-efectos.mjs y dice qué movimientos fallan y por qué.
+// node resume-efectos.mjs carpeta prefijo
+import { readdirSync, readFileSync } from 'node:fs'
+const [dir, pre = 'pc'] = process.argv.slice(2), F = readdirSync(dir).filter((f) => f.startsWith(pre + '-') && f.endsWith('.json')).flatMap((f) => JSON.parse(readFileSync(dir + '/' + f))), med = (l) => l.sort((a, b) => a - b)[l.length >> 1] ?? '-'
+const LEJOS = new Set(['rayo', 'chorro', 'proyectil', 'rafaga', 'viento', 'tajo', 'sonido', 'mente'])
+const REGLAS = { 'da error': (x) => x.error, 'no se ve nada': (x) => x.sale === null, 'no avisa del golpe': (x) => x.clase !== 'estado' && x.golpe === null, 'no llega al rival (menos del 8 %)': (x) => x.clase !== 'estado' && x.llega < 8, 'casi no se ve (menos del 1,5 % de la pantalla)': (x) => x.tapa < 2, 'no nace en quien ataca': (x) => LEJOS.has(x.estilo) && x.estilo !== 'mente' && x.origen !== 'atacante', 'tapa demasiada pantalla (más del 45 %)': (x) => x.tapa > 45, 'da un tirón (más del 22 % de golpe)': (x) => x.salto > 22, 'se alarga (más de 4 s)': (x) => x.fin > 4000 }
+const mal = new Set(); console.log(pre, 'medidos', F.length); for (const [n, f] of Object.entries(REGLAS)) { const l = F.filter(f); l.forEach((x) => mal.add(x.id)); console.log(`- ${n}: ${l.length}${l.length ? ' → ' + l.slice(0, 26).map((x) => x.id).join(' ') : ''}`) }
+console.log(`bien ${F.length - mal.size} (${Math.round((1 - mal.size / F.length) * 100)} %)`); console.log('estilo        n  sale golpe llega tapa rival atacante salto fin')
+for (const e of [...new Set(F.map((x) => x.estilo))].sort()) { const l = F.filter((x) => x.estilo === e && !x.error); console.log(e.padEnd(12), String(l.length).padStart(3), ...['sale', 'golpe', 'llega', 'tapa', 'rival', 'atacante', 'salto', 'fin'].map((q) => String(med(l.map((x) => x[q]))).padStart(5))) }

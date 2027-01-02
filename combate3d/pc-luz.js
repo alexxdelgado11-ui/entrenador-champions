@@ -89,7 +89,6 @@ export function particula(T, m) {
     if (forma === 'llama') return bola([[0, b], [0.18, b + 'dd'], [0.42, a + '99'], [1, a + '00']], 0.75)
     if (forma === 'gota') { bola([[0, '#fff'], [0.16, b], [0.4, a + '77'], [1, a + '00']], 0.7); return }
     if (forma === 'mota' || forma === 'burbuja') return bola([[0, '#fff'], [0.18, b], [0.45, a + '66'], [1, a + '00']])
-    if (forma === 'pompa') { bola([[0, a + '26'], [0.55, a + '3a'], [0.82, b + 'b0'], [0.93, a + '90'], [1, a + '00']]); g.translate(-16, -18); return bola([[0, '#ffffffee'], [0.16, '#ffffff88'], [0.3, '#ffffff00']]) } // burbuja con su brillo
     if (forma === 'humo') return bola([[0, b + '99'], [0.5, a + '55'], [1, a + '00']])
     const p = new Path2D(FORMAS[forma]); bola([[0, a + '55'], [1, a + '00']])
     g.translate(22, 22); g.scale(3.5, 3.5); const r = g.createLinearGradient(3, 1, 20, 23); r.addColorStop(0, b); r.addColorStop(0.55, a); r.addColorStop(1, forma === 'roca' ? '#3f3524' : a); g.fillStyle = r; g.fill(p)

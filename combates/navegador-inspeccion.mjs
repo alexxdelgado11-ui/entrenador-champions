@@ -22,7 +22,7 @@ const nav = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath:
 const errores = [],
   avisos = []
 const ctx = await nav.newContext({ viewport: { width, height }, deviceScaleFactor: movil ? 3 : 1, isMobile: movil, hasTouch: movil, locale: 'es-ES', ...(process.env.QUIETO ? { reducedMotion: 'reduce' } : {}) })
-await ctx.addInitScript(([vista, idioma, lento]) => {
+await ctx.addInitScript(([vista, idioma, lento, sitio]) => {
   if (!location.protocol.startsWith('http')) return
   const set = (s, i, a, n, m, p) => ({ s, i, a, n, m, p })
   const caja = [set('Rillaboom', 'assaultvest', 'grassysurge', 'Adamant', ['fakeout', 'grassyglide', 'woodhammer', 'highhorsepower'], [32, 32, 0, 0, 2, 0]), set('Heatran', 'shucaberry', 'flashfire', 'Modest', ['heatwave', 'earthpower', 'flashcannon', 'protect'], [32, 0, 2, 32, 0, 0])]
@@ -31,12 +31,12 @@ await ctx.addInitScript(([vista, idioma, lento]) => {
   localStorage.setItem('ec-lang', JSON.stringify(idioma))
   localStorage.setItem('ec-miCaja', JSON.stringify({ v: 1, reg: 'M-D', h: caja.map((x, t) => ({ x, t })), c: {} }))
   localStorage.setItem('ec-teams', JSON.stringify([{ id: 'prueba1', name: 'Mi equipo de prueba', reg: 'M-D', mons: eq }]))
-  localStorage.setItem('ec-combates-ajustes', JSON.stringify({ anim: 'rapida', animE: true, vista, musica: false, efectos: false }))
+  localStorage.setItem('ec-combates-ajustes', JSON.stringify({ anim: 'rapida', animE: true, vista, musica: false, efectos: false, ...(sitio ? { sitios: { [vista]: sitio } } : {}) }))
   window.PRUEBA3D = { fuerza: true }
   // LENTO=1: un móvil que va fluido, pero no con más nitidez. Tiene que volver a la de siempre sin perder calidad.
   const raf = requestAnimationFrame.bind(window), pide = (window.__nitidez = [])
   window.requestAnimationFrame = (f) => raf((t) => { const c = document.querySelector('canvas.c3'), k = c && Math.round((c.width / c.clientWidth) * 100) / 100; if (k && pide.at(-1) !== k) pide.push(k); lento && k > 2.1 ? setTimeout(() => f(performance.now()), 14) : f(t) })
-}, [vista, idioma, !!process.env.LENTO])
+}, [vista, idioma, !!process.env.LENTO, process.env.SITIO /* SITIO=marea: en qué campo se juega */])
 await ctx.route('**/*', async (r) => {
   const u = new URL(r.request().url())
   if (u.origin === servidor || /raw\.githubusercontent\.com|play\.pokemonshowdown\.com|cdn\.jsdelivr\.net/.test(u.host)) return r.continue()

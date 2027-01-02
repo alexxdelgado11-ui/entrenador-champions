@@ -11,7 +11,7 @@ export const TIPOS = {
   Roca: ['#8a7850', '#dfd0a4', 'roca', 'salpica'], Fantasma: ['#6a48c0', '#d9c4ff', 'humo', 'sube'], Dragón: ['#5a50f0', '#cfc8ff', 'llama', 'gira'], Siniestro: ['#5a3468', '#e0a8f0', 'garra', 'estalla'],
   Acero: ['#90a8bc', '#ffffff', 'esquirla', 'estalla'], Hada: ['#ff8acb', '#fff0f8', 'estrella', 'sube'], Luz: ['#a8dcff', '#ffffff', 'mota', 'estalla'], Polvo: ['#c8c2b4', '#f4f1ea', 'humo', 'suelo'], Cura: ['#5fd86a', '#eaffd8', 'mota', 'sube'], Baja: ['#ff7a45', '#ffe2d2', 'baja', 'cae'], Sube: ['#2fcf86', '#dcffec', 'subida', 'sube'], Rojo: ['#ff4a4a', '#ffe0e0', 'mota', 'sube'],
   // Señales de los movimientos de estado
-  Sueno: ['#3f9dff', '#dff2ff', 'pompa', 'sube'], Toxina: ['#a03fd0', '#efc8ff', 'pompa', 'sube'], Humo: ['#4a4440', '#a89c92', 'humo', 'sube'],
+  Brillante: ['#ffd95a', '#ffffff', 'estrella', 'estalla'], Sueno: ['#3f9dff', '#dff2ff', 'pompa', 'sube'], Toxina: ['#a03fd0', '#efc8ff', 'pompa', 'sube'], Humo: ['#4a4440', '#a89c92', 'humo', 'sube'],
   Zeta: ['#4a63e0', '#ffffff', 'zeta', 'sube'], Amor: ['#ff4f93', '#ffd6e8', 'corazon', 'sube'], Nota: ['#8a4be0', '#fff2a8', 'nota', 'sube'], Aviso: ['#d8203a', '#ffe14a', 'exclama', 'sube'], Mareo: ['#e09a00', '#fff7b0', 'estrella', 'gira'], Fatuo: ['#3f6bff', '#d9c8ff', 'llama', 'sube'], Lagrima: ['#3f9bff', '#e8f8ff', 'gota', 'cae'],
 }
 const FORMAS = {
@@ -119,7 +119,7 @@ export class Efectos {
   marca(que, p, color, tam = 1) {
     const { T, camara } = this.m, c = p.clone().add(camara.position.clone().sub(p).normalize().multiplyScalar(0.6)), une = (n, fn) => this.dibuja(n, 256, 256, (g) => { g.fillStyle = g.strokeStyle = '#fff'; fn(g) })
     const pinta = (map, e, ms, fn, col = color, x = 1.15) => { const s = new T.Sprite(new T.SpriteMaterial({ map, color: col, transparent: true, depthWrite: false, depthTest: false, fog: false })); this.luz(s.material, x); s.position.copy(c); s.renderOrder = 5; this.pon(s, ms, (k) => { s.scale.setScalar(e * tam); s.material.opacity = 1 - Math.max(0, (k - 0.45) / 0.55); fn?.(s, k) }, true); return s }
-    const En = this.m.energia, tajo = (tipo2, e, giro, ms, dx = 0, dy = 0, espera = 0) => { const q = c.clone().add(new T.Vector3(dx, dy, 0).applyQuaternion(camara.quaternion)); this.m.firmas.luego(espera, () => En.lamina('tajo', tipo2, ms, (k, t, u) => { u.uK.value = k; return [q, e * tam, giro] }, { encima: true, orden: 6, color })) }
+    const En = this.m.energia, tajo = (tipo2, e, giro, ms, dx = 0, dy = 0, espera = 0) => { const q = c.clone().add(new T.Vector3(dx, dy, 0).applyQuaternion(camara.quaternion)); this.m.firmas.luego(espera, () => { En.lamina('tajo', tipo2, ms + 130, (k, t, u) => { u.uK.value = Math.max(0, k * 1.08 - 0.08); return [q, e * tam * 1.16, giro] }, { encima: true, orden: 5, color, cuerpo: 0.85, brillo: 0.62, alfa: 0.9 }); En.lamina('tajo', tipo2, ms, (k, t, u) => { u.uK.value = k; return [q, e * tam, giro] }, { encima: true, orden: 6, color }) }) }
     if (que === 'garra') { for (const i of [-1, 0, 1]) tajo('Normal', 2.7 - Math.abs(i) * 0.35, -0.95, 400, i * 0.34 * tam, i * 0.26 * tam, 1 + (i + 1) * 35) }
     else if (que === 'tajo') { tajo('Normal', 3.3, -0.45, 420); tajo('Normal', 2.5, 0.75, 340, 0, 0, 70) }
     else if (que === 'diente') { const t = une('diente', (g) => { // dos colmillos curvos y los pequeños entre medias, sobre una encía en arco
@@ -131,9 +131,15 @@ export class Efectos {
     const g = al(-0.7, 0.7), E = this.m.energia
     E.lamina('tajo', tipo, ms + 60, (k, t, u) => { u.uK.value = 0.3 + 0.12 * k; if (Math.random() < 0.5 * this.m.q.partes) this.m.chispas.una(tipo, de.clone().lerp(a, k), new this.m.T.Vector3(al(-0.6, 0.6), 0.4, al(-0.6, 0.6)), { ms: 300, tam: 0.18 }); return [de.clone().lerp(a, k), 1.5 + k * 0.9, g] })
   }
+  // Una lasca: bloque alto y desigual, cortado en punta.
+  lasca() {
+    const { T } = this.m, g = new T.CylinderGeometry(0.1, 0.27, 1, 5, 2), P = g.attributes.position, d = new Map()
+    for (let i = 0; i < P.count; i++) { const k = [P.getX(i), P.getY(i), P.getZ(i)].map((x) => x.toFixed(3)).join(), v = d.get(k) || d.set(k, [al(-0.07, 0.07), P.getY(i) > 0.4 ? al(-0.2, 0.06) : al(-0.05, 0.05), al(-0.07, 0.07)]).get(k); P.setXYZ(i, P.getX(i) + v[0], P.getY(i) + v[1], P.getZ(i) + v[2]) }
+    g.computeVertexNormals(); return g
+  }
   // Picos que salen del suelo: piedra, hielo, raíces…
   brotan(tipo, p, { n = 6, r = 0.6, alto = 1, ms = 900 } = {}) {
-    const { T } = this.m, g = new T.Group(), geo = new T.ConeGeometry(0.17, 1, 5), hielo = tipo === 'Hielo', mat = new T.MeshLambertMaterial({ color: { Tierra: '#a3743f', Roca: '#8d7a58', Hielo: '#a8ecff', Planta: '#4f9a3a' }[tipo] || this.color(tipo), flatShading: true, emissive: hielo ? '#2a7fa8' : '#000', transparent: hielo, opacity: hielo ? 0.85 : 1 })
+    const { T } = this.m, g = new T.Group(), hielo = tipo === 'Hielo', geo = hielo || tipo === 'Planta' ? new T.ConeGeometry(0.17, 1, 5) : this.lasca(), mat = new T.MeshLambertMaterial({ color: { Tierra: '#7a5636', Roca: '#75695a', Hielo: '#a8ecff', Planta: '#4f9a3a' }[tipo] || this.color(tipo), flatShading: true, emissive: hielo ? '#2a7fa8' : '#000', transparent: hielo, opacity: hielo ? 0.85 : 1 })
     for (let i = 0; i < n; i++) { const o = new T.Mesh(geo, mat), a = (i / n) * 6.283 + al(0, 0.6), d = i ? r * al(0.6, 1.2) : 0; o.position.set(Math.cos(a) * d, 0, Math.sin(a) * d); o.rotation.set(Math.sin(a) * 0.35 * !!i, al(0, 3), -Math.cos(a) * 0.35 * !!i); o.userData.h = alto * (i ? al(0.55, 0.95) : 1.2); o.castShadow = true; g.add(o) }
     g.position.set(p.x, 0, p.z); this.pon(g, ms, (k) => { const s = k < 0.16 ? 1 - (1 - k / 0.16) ** 3 : k > 0.75 ? 1 - ((k - 0.75) / 0.25) ** 2 : 1; for (const o of g.children) { const h = Math.max(0.001, o.userData.h * s); o.scale.set(0.6 + h * 0.5, h, 0.6 + h * 0.5); o.position.y = h * 0.42 } })
   }
@@ -161,7 +167,7 @@ export class Efectos {
     const m = this.m, { T, chispas: C, reloj } = m, c = x.centro(0.5), pie = x.grupo.position.clone(), t = Math.max(1, x.talla * 0.55), arriba = (y) => new T.Vector3(al(-0.3, 0.3), y, al(-0.3, 0.3)), cerca = (h = 0.5) => x.centro(al(0.5 - h / 2, 0.5 + h / 2)).add(new T.Vector3(al(-0.6, 0.6) * t, 0, al(-0.6, 0.6) * t))
     const llueve = (n, cada, fn) => { for (let i = 0; i < Math.max(2, n * m.q.partes); i++) reloj.espera(1 + i * cada).then(() => reloj.salta || fn(i)) }
     switch (tipo) {
-      case 'Fuego': llueve(12, 45, () => C.una('Fuego', cerca(0.7), arriba(al(1.2, 2.2)), { ms: 520, tam: 0.62 * t, crece: -0.7 })); llueve(4, 110, () => C.una('Polvo', x.centro(0.9), arriba(1), { ms: 900, tam: 0.6, crece: 1.2, alfa: 0.35 })); break
+      case 'Fuego': llueve(12, 45, () => C.una('Fuego', cerca(0.7), arriba(al(1, 2.4)), { ms: al(380, 680), tam: al(0.26, 0.62) * t, crece: -0.7, giro: 1.5 })); llueve(4, 110, () => C.una('Polvo', x.centro(0.9), arriba(1), { ms: 900, tam: 0.6, crece: 1.2, alfa: 0.35 })); break
       case 'Agua': for (let i = 0, n = 18 * m.q.partes; i < n; i++) { const a = (i / n) * 6.283; C.una('Agua', pie.clone().add(new T.Vector3(Math.cos(a) * 0.4, 0.15, Math.sin(a) * 0.4)), new T.Vector3(Math.cos(a) * 2, al(3.4, 5), Math.sin(a) * 2), { ms: 900, tam: 0.24, peso: 10 }) } break
       case 'Eléctrico': llueve(6, 80, () => this.cinta('Eléctrico', cerca(0.9), cerca(0.9), { ms: 150, ancho: 0.09, camino: 'zigzag', sale: 0.01, amplio: 0.3 })); break
       case 'Planta': C.rocia('Planta', c, { n: 14 * f, fuerza: 0.6, tam: 0.3, ms: 1200, radio: 1.4 }); break

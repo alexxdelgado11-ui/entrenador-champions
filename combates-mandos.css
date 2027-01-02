@@ -2060,3 +2060,20 @@ html:not(.ar-grande) #arena .ar-pantalla .ar-movs .ar-mov .ar-mov-d .ar-clase { 
   }
   html.ar-jugando.ar-plegada.ar-grande #arena .ar-pantalla .ar-condiciones { top: 40px; }
 }
+
+/* ---- Ventana de datos: movimientos y qué significan los cambios ---- */
+/* En vertical, a la izquierda cómo está él y a la derecha sus movimientos y el campo: todo a la vista sin deslizar. */
+html:not(.ar-grande) #arena .ar-ins-z > section:first-child { grid-row: 1 / span 2; }
+@media (min-width: 980px) and (min-height: 521px) { html:not(.ar-grande) #arena .ar-ins-z > section:first-child { grid-row: auto; } }
+@media (max-width: 759px) { html:not(.ar-grande) #arena .ar-ins .ar-ins-mv { grid-template-columns: minmax(0, 1fr); gap: 3px; } html:not(.ar-grande) #arena .ar-ins .ar-ins-mv li { grid-template-columns: 20px minmax(0, 1fr) auto; } html:not(.ar-grande) #arena .ar-ins .ar-ins-mv li .ar-ti { grid-row: 1; } }
+#arena .ar-ins .ar-ins-mv { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 8px; }
+#arena .ar-ins .ar-ins-mv li { min-width: 0; }
+#arena .ar-ins .ar-ins-mv b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#arena .ar-ins .ar-ins-q { font-size: 12.5px; line-height: 1.35; opacity: .92; }
+/* ---- Aviso al cambiar: cómo entra contra los rivales ---- */
+#arena .ar-pantalla .ar-banco .ar-banco-av { grid-column: 1 / -1; justify-self: start; max-width: 100%; margin-top: 2px; padding: 1px 7px; border-radius: 7px; font-size: 12.5px; line-height: 1.25; font-weight: 700; overflow-wrap: anywhere; }
+#arena .ar-pantalla .ar-mando .ar-banco .ar-banco-av.mal { background: #ffd2c4; color: #7a1f0c; }
+#arena .ar-pantalla .ar-mando .ar-banco .ar-banco-av.bien { background: #c9f4d3; color: #0d4a22; }
+html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-ins .ar-ins-q { font-size: 10.5px; }
+html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-pantalla .ar-mando .ar-banco .ar-banco-av { position: absolute; right: 50px; bottom: 4px; margin: 0; max-width: 48%; padding: 1px 5px; font-size: 9.5px; line-height: 1.15; }
+html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-pantalla .ar-mando .ar-banco { position: relative; }
