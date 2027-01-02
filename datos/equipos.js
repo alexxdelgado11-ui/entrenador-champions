@@ -37,6 +37,967 @@
 window.EQUIPOS = [
 
  {
+  id: "talon115-bananafree",
+  nombre: "Talon #115 #1: Mega Dragonite y Mega Raichu Y de Banana Free",
+  nombre_en: "Talon #115 #1: Banana Free Mega Dragonite and Mega Raichu Y team",
+  codigo: "",
+  autor: "Banana Free",
+  fuente: "Puesto 1 en Talon's FIGHT CLUB #115 (114 jugadores, 1 ene 2027)",
+  enlace: "https://crob.at/87zQIZ",
+  pais: "Vietnam",
+  fecha: "2027-01-01",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Ganador del primer Talon del año: Mega Dragonite pone Viento Afín, Rillaboom y Sneasler y Raichu frenan con Sorpresa y Kingambit se sube con Danza Espada. Faltan ID del juego y puntos, que la hoja no enseña.",
+  frase_en: "Winner of the first Talon of the year: Mega Dragonite sets Tailwind, Rillaboom, Sneasler and Raichu use Fake Out and Kingambit boosts with Swords Dance. Missing in-game ID and stat points, which the sheet does not show.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Talon's FIGHT CLUB #115 POKEMON CHAMPIONS REG M-D (114 jugadores, 1 ene 2027)",
+  puesto: 1,
+  resultado: "Puesto 1",
+  equipo: `Dragonite @ Dragoninite
+Ability: Inner Focus
+Modest Nature
+- Tailwind
+- Flamethrower
+- Protect
+- Dragon Pulse
+
+Kingambit @ Life Orb
+Ability: Defiant
+Adamant Nature
+- Swords Dance
+- Sucker Punch
+- Kowtow Cleave
+- Protect
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Grassy Glide
+- Fake Out
+- U-turn
+- Wood Hammer
+
+Sneasler @ White Herb
+Ability: Unburden
+Adamant Nature
+- Fake Out
+- Close Combat
+- Gunk Shot
+- Protect
+
+Raichu @ Raichunite Y
+Ability: Lightning Rod
+Timid Nature
+- Fake Out
+- Zap Cannon
+- Focus Blast
+- Protect
+
+Basculegion @ Choice Scarf
+Ability: Adaptability
+Jolly Nature
+- Last Respects
+- Wave Crash
+- Aqua Jet
+- Flip Turn`
+ },
+
+ {
+  id: "mons3-light7",
+  nombre: "Mons at Noon #3 #1: Mega Staraptor y Armarouge de Light7",
+  nombre_en: "Mons at Noon #3 #1: Light7 Mega Staraptor and Armarouge team",
+  codigo: "",
+  autor: "Light7",
+  fuente: "Puesto 1 en Mons at Noon - #3 (108 jugadores, 1 ene 2027)",
+  enlace: "https://crob.at/dBo0A2",
+  pais: "Brasil",
+  fecha: "2027-01-01",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Ganador en Brasil: Whimsicott pone Viento Afín, Armarouge guarda Espacio Raro para cuando conviene y Mega Staraptor y Kingambit pegan fuerte. Faltan ID del juego y puntos, que la hoja no enseña.",
+  frase_en: "Brazilian winner: Whimsicott sets Tailwind, Armarouge keeps Trick Room for when it helps, and Mega Staraptor and Kingambit hit hard. Missing in-game ID and stat points, which the sheet does not show.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Mons at Noon - #3 - $10 Prize! (108 jugadores, 1 ene 2027)",
+  puesto: 1,
+  resultado: "Puesto 1",
+  equipo: `Staraptor @ Staraptite
+Ability: Intimidate
+Jolly Nature
+- Close Combat
+- Brave Bird
+- Roost
+- Protect
+
+Armarouge @ Sitrus Berry
+Ability: Flash Fire
+Modest Nature
+- Psyshock
+- Armor Cannon
+- Wide Guard
+- Trick Room
+
+Kingambit @ Life Orb
+Ability: Defiant
+Adamant Nature
+- Kowtow Cleave
+- Sucker Punch
+- Iron Head
+- Protect
+
+Dragapult @ Choice Specs
+Ability: Clear Body
+Timid Nature
+- Shadow Ball
+- Draco Meteor
+- Will-O-Wisp
+- Dragon Pulse
+
+Glimmora @ Focus Sash
+Ability: Toxic Debris
+Modest Nature
+- Power Gem
+- Sludge Bomb
+- Earth Power
+- Spiky Shield
+
+Whimsicott @ Fairy Feather
+Ability: Prankster
+Timid Nature
+- Moonblast
+- Tailwind
+- Protect
+- Charm`
+ },
+
+ {
+  id: "buffet-frogo",
+  nombre: "Battle Buffet #1: Mega Scovillain y nieve de frogo",
+  nombre_en: "Battle Buffet #1: frogo Mega Scovillain and snow team",
+  codigo: "",
+  autor: "frogo",
+  fuente: "Puesto 1 en Battle Buffet's New Year Treat (34 jugadores, 1 ene 2027)",
+  enlace: "https://ptcgphub.com/champions/players/frogo/",
+  pais: "Reino Unido",
+  fecha: "2027-01-01",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: [],
+  dificultad: 0,
+  frase: "Ganador con idea distinta: Mega Scovillain redirige y siembra Drenadoras, Ninetales de Alola pone nieve y Velo Aurora y Mega Salamence pone Viento Afín. Faltan ID del juego y puntos, que la hoja no enseña.",
+  frase_en: "Winner with a different idea: Mega Scovillain redirects and seeds Leech Seed, Alolan Ninetales sets snow and Aurora Veil, and Mega Salamence sets Tailwind. Missing in-game ID and stat points, which the sheet does not show.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Battle Buffet's New Year Treat (34 jugadores, 1 ene 2027)",
+  puesto: 1,
+  resultado: "Puesto 1",
+  equipo: `Scovillain @ Scovillainite
+Ability: Moody
+Calm Nature
+- Overheat
+- Leech Seed
+- Rage Powder
+- Protect
+
+Salamence @ Salamencite
+Ability: Intimidate
+Timid Nature
+- Hyper Voice
+- Draco Meteor
+- Tailwind
+- Protect
+
+Sneasler @ Assault Vest
+Ability: Poison Touch
+Jolly Nature
+- Fake Out
+- Close Combat
+- Gunk Shot
+- Rock Slide
+
+Basculegion @ Choice Scarf
+Ability: Adaptability
+Jolly Nature
+- Wave Crash
+- Last Respects
+- Aqua Jet
+- Flip Turn
+
+Kingambit @ Life Orb
+Ability: Defiant
+Adamant Nature
+- Kowtow Cleave
+- Sucker Punch
+- Swords Dance
+- Protect
+
+Ninetales-Alola @ Focus Sash
+Ability: Snow Warning
+Timid Nature
+- Blizzard
+- Aurora Veil
+- Encore
+- Protect`
+ },
+
+ {
+  id: "mons3-yugax",
+  nombre: "Mons at Noon #3 #2: Mega Salamence y Meowscarada de Yugax",
+  nombre_en: "Mons at Noon #3 #2: Yugax Mega Salamence and Meowscarada team",
+  codigo: "",
+  autor: "Yugax",
+  fuente: "Puesto 2 en Mons at Noon - #3 (108 jugadores, 1 ene 2027)",
+  enlace: "https://crob.at/kb0jxD",
+  pais: "Alemania",
+  fecha: "2027-01-01",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Finalista alemán: Mega Salamence pone Viento Afín y pega a los dos, Sylveon también pega a los dos y Meowscarada con Cinta Elección entra a rematar. Faltan ID del juego y puntos, que la hoja no enseña.",
+  frase_en: "German finalist: Mega Salamence sets Tailwind and hits both foes, Sylveon also hits both, and Choice Band Meowscarada finishes games. Missing in-game ID and stat points, which the sheet does not show.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Mons at Noon - #3 - $10 Prize! (108 jugadores, 1 ene 2027)",
+  puesto: 2,
+  resultado: "Puesto 2",
+  equipo: `Salamence @ Salamencite
+Ability: Intimidate
+Timid Nature
+- Hyper Voice
+- Double-Edge
+- Tailwind
+- Protect
+
+Kingambit @ Black Glasses
+Ability: Defiant
+Adamant Nature
+- Protect
+- Sucker Punch
+- Kowtow Cleave
+- Low Kick
+
+Basculegion @ Focus Sash
+Ability: Adaptability
+Adamant Nature
+- Protect
+- Aqua Jet
+- Last Respects
+- Liquidation
+
+Sneasler @ White Herb
+Ability: Unburden
+Adamant Nature
+- Fake Out
+- Close Combat
+- Dire Claw
+- Protect
+
+Sylveon @ Fairy Feather
+Ability: Pixilate
+Modest Nature
+- Hyper Voice
+- Quick Attack
+- Hyper Beam
+- Detect
+
+Meowscarada @ Choice Band
+Ability: Protean
+Jolly Nature
+- Flower Trick
+- Knock Off
+- Triple Axel
+- U-turn`
+ },
+
+ {
+  id: "mons3-spasio",
+  nombre: "Mons at Noon #3 #3: Heatran con Sustituto y Mega Raichu Y de Spasio",
+  nombre_en: "Mons at Noon #3 #3: Spasio Substitute Heatran and Mega Raichu Y team",
+  codigo: "",
+  autor: "Spasio",
+  fuente: "Puesto 3 en Mons at Noon - #3 (108 jugadores, 1 ene 2027)",
+  enlace: "https://crob.at/gyL6EE",
+  pais: "Italia",
+  fecha: "2027-01-01",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Tercero de Italia: Heatran se esconde tras Sustituto, Primarina se sube con Paz Mental y Mega Staraptor pone Viento Afín. Faltan ID del juego y puntos, que la hoja no enseña.",
+  frase_en: "Third from Italy: Heatran hides behind Substitute, Primarina boosts with Calm Mind, and Mega Staraptor sets Tailwind. Missing in-game ID and stat points, which the sheet does not show.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Mons at Noon - #3 - $10 Prize! (108 jugadores, 1 ene 2027)",
+  puesto: 3,
+  resultado: "Puesto 3",
+  equipo: `Heatran @ Leftovers
+Ability: Flash Fire
+Modest Nature
+- Magma Storm
+- Earth Power
+- Substitute
+- Protect
+
+Primarina @ Sitrus Berry
+Ability: Liquid Voice
+Modest Nature
+- Hyper Voice
+- Moonblast
+- Calm Mind
+- Protect
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Wood Hammer
+- Grassy Glide
+- High Horsepower
+- Fake Out
+
+Dragapult @ Life Orb
+Ability: Clear Body
+Modest Nature
+- Draco Meteor
+- Shadow Ball
+- Will-O-Wisp
+- Light Screen
+
+Raichu @ Raichunite Y
+Ability: Lightning Rod
+Timid Nature
+- Protect
+- Zap Cannon
+- Focus Blast
+- Fake Out
+
+Staraptor @ Staraptite
+Ability: Intimidate
+Jolly Nature
+- Brave Bird
+- Close Combat
+- Tailwind
+- Protect`
+ },
+
+ {
+  id: "mons3-drag0nstyle",
+  nombre: "Mons at Noon #3 #4: Mega Blaziken y Clefable de Drag0nstyle",
+  nombre_en: "Mons at Noon #3 #4: Drag0nstyle Mega Blaziken and Clefable team",
+  codigo: "",
+  autor: "Drag0nstyle",
+  fuente: "Puesto 4 en Mons at Noon - #3 (108 jugadores, 1 ene 2027)",
+  enlace: "https://crob.at/xGccAF",
+  pais: "Alemania",
+  fecha: "2027-01-01",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: [],
+  dificultad: 0,
+  frase: "Cuarto alemán con Mega Blaziken rapidísimo, Clefable redirigiendo con Señuelo y Mega Salamence poniendo Viento Afín. Faltan ID del juego y puntos, que la hoja no enseña.",
+  frase_en: "German fourth place with very fast Mega Blaziken, Clefable redirecting with Follow Me, and Mega Salamence setting Tailwind. Missing in-game ID and stat points, which the sheet does not show.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Mons at Noon - #3 - $10 Prize! (108 jugadores, 1 ene 2027)",
+  puesto: 4,
+  resultado: "Puesto 4",
+  equipo: `Blaziken @ Blazikenite
+Ability: Speed Boost
+Adamant Nature
+- Close Combat
+- Flare Blitz
+- Rock Slide
+- Detect
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Grassy Glide
+- Wood Hammer
+- Fake Out
+- U-turn
+
+Kingambit @ Black Glasses
+Ability: Defiant
+Adamant Nature
+- Kowtow Cleave
+- Sucker Punch
+- Swords Dance
+- Protect
+
+Salamence @ Salamencite
+Ability: Intimidate
+Timid Nature
+- Hyper Voice
+- Draco Meteor
+- Tailwind
+- Protect
+
+Clefable @ Sitrus Berry
+Ability: Unaware
+Bold Nature
+- Moonblast
+- Follow Me
+- Helping Hand
+- Protect
+
+Glimmora @ Focus Sash
+Ability: Toxic Debris
+Modest Nature
+- Sludge Bomb
+- Power Gem
+- Earth Power
+- Spiky Shield`
+ },
+
+ {
+  id: "talon115-pendraggon26",
+  nombre: "Talon #115 #3: Mega Froslass y nieve de Pendraggon26",
+  nombre_en: "Talon #115 #3: Pendraggon26 Mega Froslass and snow team",
+  codigo: "",
+  autor: "Pendraggon26",
+  fuente: "Puesto 3 en Talon's FIGHT CLUB #115 (114 jugadores, 1 ene 2027)",
+  enlace: "https://crob.at/YwJaCZ",
+  pais: "",
+  fecha: "2027-01-01",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Tercero con nieve: Mega Froslass pone Velo Aurora, Sneasler se sube con Danza Espada en el campo de hierba y Primarina con Paz Mental aguanta al final. Faltan ID del juego y puntos, que la hoja no enseña.",
+  frase_en: "Third with snow: Mega Froslass sets Aurora Veil, Sneasler boosts with Swords Dance on Grassy Terrain, and Calm Mind Primarina lasts late game. Missing in-game ID and stat points, which the sheet does not show.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Talon's FIGHT CLUB #115 POKEMON CHAMPIONS REG M-D (114 jugadores, 1 ene 2027)",
+  puesto: 3,
+  resultado: "Puesto 3",
+  equipo: `Froslass @ Froslassite
+Ability: Cursed Body
+Timid Nature
+- Blizzard
+- Shadow Ball
+- Aurora Veil
+- Protect
+
+Sneasler @ Grassy Seed
+Ability: Unburden
+Adamant Nature
+- Close Combat
+- Dire Claw
+- Swords Dance
+- Protect
+
+Garchomp @ Assault Vest
+Ability: Rough Skin
+Adamant Nature
+- Poison Jab
+- Dragon Claw
+- Rock Slide
+- Stomping Tantrum
+
+Heatran @ Shuca Berry
+Ability: Flash Fire
+Modest Nature
+- Heat Wave
+- Earth Power
+- Substitute
+- Protect
+
+Primarina @ Rindo Berry
+Ability: Liquid Voice
+Modest Nature
+- Moonblast
+- Hyper Voice
+- Calm Mind
+- Protect
+
+Rillaboom @ Life Orb
+Ability: Grassy Surge
+Adamant Nature
+- Wood Hammer
+- High Horsepower
+- Grassy Glide
+- Fake Out`
+ },
+
+ {
+  id: "talon115-echoshadow",
+  nombre: "Talon #115 #4: Mega Charizard Y y Regidrago de EchoShadow",
+  nombre_en: "Talon #115 #4: EchoShadow Mega Charizard Y and Regidrago team",
+  codigo: "",
+  autor: "EchoShadow",
+  fuente: "Puesto 4 en Talon's FIGHT CLUB #115 (114 jugadores, 1 ene 2027)",
+  enlace: "https://crob.at/nrUp7E",
+  pais: "Estados Unidos",
+  fecha: "2027-01-01",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Cuarto con sol: Whimsicott pone Viento Afín, Mega Charizard Y pega a los dos con el sol y Regidrago remata con Energía Dragón. Faltan ID del juego y puntos, que la hoja no enseña.",
+  frase_en: "Fourth with sun: Whimsicott sets Tailwind, Mega Charizard Y hits both foes in sun, and Regidrago finishes with Dragon Energy. Missing in-game ID and stat points, which the sheet does not show.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Talon's FIGHT CLUB #115 POKEMON CHAMPIONS REG M-D (114 jugadores, 1 ene 2027)",
+  puesto: 4,
+  resultado: "Puesto 4",
+  equipo: `Whimsicott @ Focus Sash
+Ability: Prankster
+Timid Nature
+- Moonblast
+- Tailwind
+- Encore
+- Protect
+
+Regidrago @ Life Orb
+Ability: Dragon's Maw
+Timid Nature
+- Dragon Energy
+- Draco Meteor
+- Earth Power
+- Protect
+
+Sneasler @ White Herb
+Ability: Unburden
+Adamant Nature
+- Close Combat
+- Gunk Shot
+- Rock Slide
+- Protect
+
+Charizard @ Charizardite Y
+Ability: Blaze
+Modest Nature
+- Heat Wave
+- Weather Ball
+- Scorching Sands
+- Protect
+
+Basculegion @ Choice Band
+Ability: Adaptability
+Adamant Nature
+- Wave Crash
+- Last Respects
+- Flip Turn
+- Aqua Jet
+
+Rillaboom @ Assault Vest
+Ability: Grassy Surge
+Adamant Nature
+- Grassy Glide
+- High Horsepower
+- Wood Hammer
+- Fake Out`
+ },
+
+ {
+  id: "talon115-trevorismaiwaifu",
+  nombre: "Talon #115 #5: campo psíquico con Armarouge de TrevorIsMaiWaifu",
+  nombre_en: "Talon #115 #5: TrevorIsMaiWaifu Psychic Terrain Armarouge team",
+  codigo: "",
+  autor: "TrevorIsMaiWaifu",
+  fuente: "Puesto 5 en Talon's FIGHT CLUB #115 (114 jugadores, 1 ene 2027)",
+  enlace: "https://crob.at/SK747m",
+  pais: "",
+  fecha: "2027-01-01",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: [],
+  dificultad: 0,
+  frase: "Quinto con campo psíquico: Indeedee pone el campo, Armarouge y Mega Gardevoir pegan a los dos con Fuerza Expansiva y Milotic quita subidas con Niebla. Faltan ID del juego y puntos, que la hoja no enseña.",
+  frase_en: "Fifth with Psychic Terrain: Indeedee sets the terrain, Armarouge and Mega Gardevoir hit both foes with Expanding Force, and Milotic removes boosts with Haze. Missing in-game ID and stat points, which the sheet does not show.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Talon's FIGHT CLUB #115 POKEMON CHAMPIONS REG M-D (114 jugadores, 1 ene 2027)",
+  puesto: 5,
+  resultado: "Puesto 5",
+  equipo: `Armarouge @ Weakness Policy
+Ability: Weak Armor
+Timid Nature
+- Expanding Force
+- Heat Wave
+- Stored Power
+- Protect
+
+Indeedee-F @ Rocky Helmet
+Ability: Psychic Surge
+Bold Nature
+- Psychic
+- Follow Me
+- Helping Hand
+- Protect
+
+Sneasler @ Psychic Seed
+Ability: Unburden
+Adamant Nature
+- Close Combat
+- Gunk Shot
+- Throat Chop
+- Protect
+
+Gardevoir @ Gardevoirite
+Ability: Trace
+Modest Nature
+- Hyper Voice
+- Expanding Force
+- Shadow Sneak
+- Protect
+
+Salamence @ Salamencite
+Ability: Intimidate
+Hasty Nature
+- Double-Edge
+- Draco Meteor
+- Earthquake
+- Protect
+
+Milotic @ Choice Scarf
+Ability: Competitive
+Timid Nature
+- Hydro Pump
+- Ice Beam
+- Flip Turn
+- Haze`
+ },
+
+ {
+  id: "talon115-andrevgc",
+  nombre: "Talon #115 #6: Mega Scovillain y nieve de AndreVGC",
+  nombre_en: "Talon #115 #6: AndreVGC Mega Scovillain and snow team",
+  codigo: "",
+  autor: "AndreVGC",
+  fuente: "Puesto 6 en Talon's FIGHT CLUB #115 (114 jugadores, 1 ene 2027)",
+  enlace: "https://pokemonhelper.com/en/tournaments/2027-01-01-talons-fight-club-115-pokemon-champions-reg-m-d-3f0bb6",
+  pais: "Italia",
+  fecha: "2027-01-01",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: [],
+  dificultad: 0,
+  frase: "Sexto italiano: Mega Scovillain redirige, Ninetales de Alola pone nieve y Velo Aurora y Mega Salamence pone Viento Afín. Faltan ID del juego y puntos, que la hoja no enseña.",
+  frase_en: "Italian sixth place: Mega Scovillain redirects, Alolan Ninetales sets snow and Aurora Veil, and Mega Salamence sets Tailwind. Missing in-game ID and stat points, which the sheet does not show.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Talon's FIGHT CLUB #115 POKEMON CHAMPIONS REG M-D (114 jugadores, 1 ene 2027)",
+  puesto: 6,
+  resultado: "Puesto 6",
+  equipo: `Scovillain @ Scovillainite
+Ability: Moody
+Bold Nature
+- Overheat
+- Giga Drain
+- Rage Powder
+- Protect
+
+Salamence @ Salamencite
+Ability: Intimidate
+Timid Nature
+- Hyper Voice
+- Draco Meteor
+- Tailwind
+- Protect
+
+Sneasler @ White Herb
+Ability: Unburden
+Adamant Nature
+- Gunk Shot
+- Close Combat
+- Fake Out
+- Protect
+
+Kingambit @ Life Orb
+Ability: Defiant
+Adamant Nature
+- Kowtow Cleave
+- Sucker Punch
+- Swords Dance
+- Protect
+
+Ninetales-Alola @ Never-Melt Ice
+Ability: Snow Warning
+Timid Nature
+- Blizzard
+- Freeze-Dry
+- Aurora Veil
+- Protect
+
+Basculegion @ Focus Sash
+Ability: Adaptability
+Adamant Nature
+- Liquidation
+- Last Respects
+- Aqua Jet
+- Protect`
+ },
+
+ {
+  id: "mons3-aro",
+  nombre: "Mons at Noon #3 #7: Canto Mortal de Mega Gengar de Aro",
+  nombre_en: "Mons at Noon #3 #7: Aro Mega Gengar Perish Song team",
+  codigo: "",
+  autor: "Aro",
+  fuente: "Puesto 7 en Mons at Noon - #3 (108 jugadores, 1 ene 2027)",
+  enlace: "https://crob.at/bfg1Yg",
+  pais: "España",
+  fecha: "2027-01-01",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: [],
+  dificultad: 0,
+  frase: "Español en el top 8 con Canto Mortal: Mega Gengar canta tras Sustituto, Incineroar y Rillaboom frenan y cambian, y Mega Floette se sube con Paz Mental. Faltan ID del juego y puntos, que la hoja no enseña.",
+  frase_en: "Spanish top 8 with Perish Song: Mega Gengar sings behind Substitute, Incineroar and Rillaboom slow foes and pivot, and Mega Floette boosts with Calm Mind. Missing in-game ID and stat points, which the sheet does not show.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Mons at Noon - #3 - $10 Prize! (108 jugadores, 1 ene 2027)",
+  puesto: 7,
+  resultado: "Puesto 7",
+  equipo: `Gengar @ Gengarite
+Ability: Cursed Body
+Modest Nature
+- Shadow Ball
+- Substitute
+- Perish Song
+- Protect
+
+Incineroar @ Chople Berry
+Ability: Intimidate
+Sassy Nature
+- Flare Blitz
+- Fake Out
+- Parting Shot
+- Protect
+
+Rillaboom @ Occa Berry
+Ability: Grassy Surge
+Relaxed Nature
+- Grassy Glide
+- U-turn
+- Fake Out
+- Protect
+
+Kingambit @ Life Orb
+Ability: Defiant
+Adamant Nature
+- Kowtow Cleave
+- Sucker Punch
+- Swords Dance
+- Protect
+
+Sneasler @ Grassy Seed
+Ability: Unburden
+Adamant Nature
+- Close Combat
+- Acrobatics
+- Rock Slide
+- Protect
+
+Floette-Eternal @ Floettite
+Ability: Flower Veil
+Modest Nature
+- Moonblast
+- Dazzling Gleam
+- Calm Mind
+- Protect`
+ },
+
+ {
+  id: "mons3-bajojajovgc",
+  nombre: "Mons at Noon #3 #8: lluvia y pantallas de BajoJajoVGC",
+  nombre_en: "Mons at Noon #3 #8: BajoJajoVGC rain and screens team",
+  codigo: "",
+  autor: "BajoJajoVGC",
+  fuente: "Puesto 8 en Mons at Noon - #3 (108 jugadores, 1 ene 2027)",
+  enlace: "https://crob.at/jTk0WG",
+  pais: "España",
+  fecha: "2027-01-01",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: [],
+  dificultad: 0,
+  frase: "Español en el top 8 con lluvia: Sableye pone pantallas y lluvia, Pelipper también trae lluvia y Viento Afín, y Archaludon dispara Electrocañón sin cargar. Faltan ID del juego y puntos, que la hoja no enseña.",
+  frase_en: "Spanish top 8 with rain: Sableye sets screens and rain, Pelipper also brings rain and Tailwind, and Archaludon fires instant Electro Shot. Missing in-game ID and stat points, which the sheet does not show.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Mons at Noon - #3 - $10 Prize! (108 jugadores, 1 ene 2027)",
+  puesto: 8,
+  resultado: "Puesto 8",
+  equipo: `Sableye @ Light Clay
+Ability: Prankster
+Calm Nature
+- Rain Dance
+- Reflect
+- Light Screen
+- Will-O-Wisp
+
+Archaludon @ Assault Vest
+Ability: Stamina
+Bold Nature
+- Electro Shot
+- Dragon Pulse
+- Aura Sphere
+- Snarl
+
+Pelipper @ Focus Sash
+Ability: Drizzle
+Modest Nature
+- Protect
+- Weather Ball
+- Hurricane
+- Tailwind
+
+Golisopod @ Golisopite
+Ability: Emergency Exit
+Adamant Nature
+- Protect
+- Leech Life
+- Iron Head
+- Sucker Punch
+
+Sinistcha @ Sitrus Berry
+Ability: Hospitality
+Bold Nature
+- Rage Powder
+- Matcha Gotcha
+- Life Dew
+- Trick Room
+
+Raichu @ Raichunite X
+Ability: Lightning Rod
+Jolly Nature
+- Feint
+- Volt Tackle
+- Volt Switch
+- Fake Out`
+ },
+
+ {
+  id: "talon115-stonestormvgc",
+  nombre: "Talon #115 #8: Mega Delphox y Mega Tatsugiri de StoneStormVGC",
+  nombre_en: "Talon #115 #8: StoneStormVGC Mega Delphox and Mega Tatsugiri team",
+  codigo: "",
+  autor: "StoneStormVGC",
+  fuente: "Puesto 8 en Talon's FIGHT CLUB #115 (114 jugadores, 1 ene 2027)",
+  enlace: "https://pokemonhelper.com/en/tournaments/2027-01-01-talons-fight-club-115-pokemon-champions-reg-m-d-3f0bb6",
+  pais: "Chile",
+  fecha: "2027-01-01",
+  regulacion: "M-D",
+  tipo: "meta",
+  estilos: [],
+  dificultad: 0,
+  frase: "Octavo de Chile con dos megas especiales, Mega Delphox y Mega Tatsugiri, y Grimmsnarl poniendo pantallas. Faltan ID del juego, puntos, habilidades, naturalezas y movimientos, que la hoja de ese día no enseña.",
+  frase_en: "Chilean eighth place with two special Megas, Mega Delphox and Mega Tatsugiri, and Grimmsnarl setting screens. Missing in-game ID, stat points, abilities, natures and moves, which that day's sheet does not show.",
+  salida: [],
+  detras: [],
+  origen: "torneo",
+  evento: "Talon's FIGHT CLUB #115 POKEMON CHAMPIONS REG M-D (114 jugadores, 1 ene 2027)",
+  puesto: 8,
+  resultado: "Puesto 8",
+  equipo: `Sneasler @ Focus Sash
+
+Delphox @ Delphoxite
+
+Tatsugiri @ Tatsugirinite
+
+Sinistcha @ Sitrus Berry
+
+Kingambit @ Life Orb
+
+Grimmsnarl @ Light Clay`
+ },
+
+ {
+  id: "jp-battlenest-armarouge-metagross",
+  nombre: "BattleNest Japón: campo psíquico con Armarouge y Mega Metagross",
+  nombre_en: "BattleNest Japan: Psychic Terrain with Armarouge and Mega Metagross",
+  codigo: "",
+  autor: "",
+  fuente: "BattleNest, tarjeta de equipo japonesa (1 ene 2027)",
+  enlace: "https://battlenest.jp/en/tools/partycard/s/mmxo2gx",
+  pais: "Japón",
+  fecha: "2027-01-01",
+  regulacion: "M-D",
+  tipo: "raro",
+  estilos: [],
+  dificultad: 0,
+  frase: "Idea japonesa con puntos: Indeedee pone campo psíquico, Armarouge aguanta con Seguro Debilidad y se vuelve rápido, Mega Metagross pega por físico y Aegislash cubre a los dos con Vastaguardia. Falta ID del juego.",
+  frase_en: "Japanese idea with stat points: Indeedee sets Psychic Terrain, Armarouge takes a hit with Weakness Policy and becomes fast, Mega Metagross hits physically, and Aegislash covers both with Wide Guard. Missing in-game ID.",
+  salida: [],
+  detras: [],
+  origen: "comunidad",
+  equipo: `Metagross @ Metagrossite
+Ability: Tough Claws
+EVs: 10 HP / 31 Atk / 25 Spe
+Jolly Nature
+- Iron Head
+- Psychic Fangs
+- Stomping Tantrum
+- Protect
+
+Armarouge @ Weakness Policy
+Ability: Weak Armor
+EVs: 32 HP / 17 SpA / 17 Spe
+Modest Nature
+- Heat Wave
+- Armor Cannon
+- Stored Power
+- Protect
+
+Indeedee-F @ Focus Sash
+Ability: Psychic Surge
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Expanding Force
+- Psychic
+- Dazzling Gleam
+- Protect
+
+Aegislash @ Leftovers
+Ability: Stance Change
+EVs: 32 HP / 15 Def / 19 SpD
+Careful Nature
+- Shadow Sneak
+- Sacred Sword
+- Wide Guard
+- King's Shield
+
+Meowscarada @ Choice Band
+Ability: Protean
+EVs: 2 HP / 32 Atk / 32 Spe
+Jolly Nature
+- Flower Trick
+- Triple Axel
+- Throat Chop
+- Sucker Punch
+
+Sneasler @ Psychic Seed
+Ability: Unburden
+EVs: 16 HP / 20 Atk / 30 Spe
+Adamant Nature
+- Dire Claw
+- Close Combat
+- Rock Tomb
+- Protect`
+ },
+
+ {
   id: "jp-shinvgc-perish",
   nombre: "Japón: Canto Mortal con Maushold de shinvgc",
   nombre_en: "Japan: shinvgc Perish Song with Maushold",

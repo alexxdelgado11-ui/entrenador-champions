@@ -2,6 +2,25 @@
   "fecha": "2027-01-02",
   "publicaciones": [
     {
+      "hora": "10:36",
+      "autor": "",
+      "resumen": "14 equipos nuevos de los torneos del 1 de enero para copiar, con lluvia, nieve, sol y campo psíquico.",
+      "resumen_i18n": {
+        "es": "14 equipos nuevos de los torneos del 1 de enero para copiar, con lluvia, nieve, sol y campo psíquico.",
+        "en": "14 new teams from the 1 January tournaments to copy, with rain, snow, sun and Psychic Terrain.",
+        "ja": "1月1日の大会から、雨・雪・晴れ・サイコフィールドの新しいコピー用チームを14件追加しました。",
+        "fr": "14 nouvelles équipes des tournois du 1er janvier à copier, avec pluie, neige, soleil et Champ Psychique.",
+        "de": "14 neue Teams aus den Turnieren vom 1. Januar zum Kopieren, mit Regen, Schnee, Sonne und Psychofeld.",
+        "it": "14 nuove squadre dei tornei del 1° gennaio da copiare, con pioggia, neve, sole e Campo Psichico.",
+        "pt": "14 novas equipes dos torneios de 1 de janeiro para copiar, com chuva, neve, sol e Campo Psíquico.",
+        "ko": "1월 1일 대회의 비, 눈, 쾌청, 사이코필드 팀 14개를 복사할 수 있게 추가했습니다.",
+        "zh": "新增 1 月 1 日賽事的 14 支可複製隊伍，包含雨天、雪天、晴天與精神場地。"
+      },
+      "cambios": {
+        "equipos": 14
+      }
+    },
+    {
       "hora": "10:00",
       "autor": "",
       "resumen": "Los más usados actualizados al 2 de enero, resultados de los primeros torneos del año, vídeos nuevos y tres torneos online más en la agenda.",
