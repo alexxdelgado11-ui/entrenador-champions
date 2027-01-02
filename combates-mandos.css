@@ -2075,5 +2075,8 @@ html:not(.ar-grande) #arena .ar-ins-z > section:first-child { grid-row: 1 / span
 #arena .ar-pantalla .ar-mando .ar-banco .ar-banco-av.mal { background: #ffd2c4; color: #7a1f0c; }
 #arena .ar-pantalla .ar-mando .ar-banco .ar-banco-av.bien { background: #c9f4d3; color: #0d4a22; }
 html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-ins .ar-ins-q { font-size: 10.5px; }
+/* Estrecha, a un lado: un movimiento por fila, con su nombre entero. */
+html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-ins:not([data-sitio='cen']) .ar-ins-mv { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-ins .ar-ins-mv li { grid-template-columns: 15px minmax(0, 1fr) auto; }
 html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-pantalla .ar-mando .ar-banco .ar-banco-av { position: absolute; right: 50px; bottom: 4px; margin: 0; max-width: 48%; padding: 1px 5px; font-size: 9.5px; line-height: 1.15; }
 html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-pantalla .ar-mando .ar-banco { position: relative; }
