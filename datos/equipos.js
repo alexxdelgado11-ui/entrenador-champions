@@ -960,7 +960,7 @@ Modest Nature
 - Stored Power
 - Protect
 
-Indeedee-F @ Focus Sash
+Indeedee @ Focus Sash
 Ability: Psychic Surge
 EVs: 2 HP / 32 SpA / 32 Spe
 Timid Nature
