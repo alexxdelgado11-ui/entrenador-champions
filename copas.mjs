@@ -105,6 +105,14 @@ export function montar(c,k,indice){
   let resultados
   if(anteriores){
    eventos.reverse()
+   const oficiales=document.createElement('button')
+   oficiales.onclick=async()=>{
+    try{(await import('./competicion.mjs?v=finales02')).abrirFinales()}finally{k.ir('meta')}
+   }
+   oficiales.className='bt'
+   oficiales.dataset.finales=''
+   oficiales.textContent=({es:'Resultados de competiciones oficiales',en:'Official competition results',fr:'Résultats des compétitions officielles',de:'Offizielle Wettbewerbsergebnisse',it:'Risultati delle competizioni ufficiali',pt:'Resultados de competições oficiais',ja:'公式大会の結果',ko:'공식 대회 결과',zh:'官方賽事結果'}[lang.split('-')[0]]||t[13])+' ›'
+   grid.before(oficiales)
    grid.setAttribute('role','status')
    grid.textContent='…'
    try{

@@ -41,6 +41,8 @@ if(typeof document!=='undefined')document.addEventListener('click',e=>{
  if(e.target.closest('#diaria [data-competicion]'))desdeInicio=true
 },true)
 
+export function abrirFinales(){desdeInicio=true}
+
 export function comparar(evento,uso){
  const puestos=new Map(uso.datos.map(({k},i)=>[k,i+1]))
  return evento.top.map((k,i)=>{
@@ -80,9 +82,24 @@ export async function montar(z,{LG,P,TY,nom,ficha,esc,dex,comunidad,conEquipos,p
    if(!lista.length)throw Error('Top 40')
    zona.innerHTML=`<label>${archivo}<select></select></label><div aria-live="polite"></div><div class="co-lista"></div>`
    const select=zona.querySelector('select')
-   for(const [i,e] of lista.entries())select.add(new Option(e.reg+' · '+e.nombre,i,false,e.nombre===elegido))
+   const [temporada,finales]=({
+    es:'Temporada|Resultados finales',en:'Season|Final standings',pt:'Temporada|Resultados finais',it:'Stagione|Risultati finali',fr:'Saison|Résultats finaux',de:'Saison|Endergebnisse',ja:'シーズン|最終順位',ko:'시즌|최종 순위',zh:'賽季|最終排名'
+   }[LG.split('-')[0]]||'Season|Final standings').split('|')
+   const season=e=>String(e.temporada||e.nombre.match(/\b20\d\d\b/)?.[0]||e.fin.slice(0,4))
+   const filtro=document.createElement('label'), anio=document.createElement('select')
+   filtro.append(temporada,anio)
+   select.parentNode.before(filtro)
+   for(const year of new Set(lista.map(season)))anio.add(new Option(year,year))
+   anio.value=season(lista.find(e=>e.nombre===elegido)||lista[0])
+   function convocatorias(seleccion){
+    select.replaceChildren()
+    for(const [i,e] of lista.entries())if(season(e)===anio.value)select.add(new Option(e.reg+' · '+e.nombre,i,false,e.nombre===seleccion))
+   }
+   convocatorias(elegido)
+   anio.onchange=()=>{convocatorias();pintar()}
+   panel.querySelector('summary b').textContent=titulo+' · '+finales
    function pintar(){
-    const evento=lista[select.selectedIndex]
+    const evento=lista[Number(select.value)]
     panel.dataset.evento=evento.nombre
     panel.querySelector('summary small').textContent=evento.nombre+' · '+evento.reg.replace('-','‑')
     const periodo=fecha.formatRange(new Date(evento.inicio),new Date(evento.fin))
@@ -98,7 +115,13 @@ export async function montar(z,{LG,P,TY,nom,ficha,esc,dex,comunidad,conEquipos,p
      espacio.className='ec200'
      espacio.dataset.key=clave
      info.before(espacio)
-     import('./puestos.mjs').then(m=>m.montar(espacio,evento,{LG,P,TY,nom,ficha,esc,dex,puente})).catch(e=>console.warn(e))
+     import('./puestos.mjs?v=finales02').then(async m=>{
+      await m.montar(espacio,evento,{LG,P,TY,nom,ficha,esc,dex,puente,finales})
+      if(abrir&&espacio.isConnected){
+       espacio.querySelector('details').open=true
+       espacio.scrollIntoView({block:'start'})
+      }
+     }).catch(e=>console.warn(e))
     }
     const uso=comunidadLista?comunidad(evento.reg):{total:0,datos:[]}
     info.insertAdjacentHTML('beforeend',`<p>${!comunidadLista?'…':uso.total?grupo+' · '+num(uso.total)+' '+equipos+'. '+leyenda:vacio}</p>`)

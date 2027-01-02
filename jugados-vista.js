@@ -158,7 +158,7 @@ const JugadosVista=(()=>{
  // «Resultados recientes»: enseña el botón de los torneos que están guardados aquí
  function enlaza(c,k){
   K=k;
-  import('./copas.mjs?v=1').then(m=>m.montar(c,k,traeIndice)).catch(console.warn);
+  import('./copas.mjs?v=2').then(m=>m.montar(c,k,traeIndice)).catch(console.warn);
   const L=K.$$('[data-tj1]',c);if(!L.length)return;
   traeIndice().then(I=>{const hay=new Set(I.map(e=>e.id));for(const a of L)a.hidden=!hay.has(a.dataset.tj1)},()=>{})
  }

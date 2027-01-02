@@ -49,10 +49,17 @@ const key=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'')
 const num=n=>n.toLocaleString(document.documentElement.lang)
 export function regulaciones(i){return [i.reg,...Object.keys(i.regs).filter(r=>r!==i.reg).sort().reverse()]}
 export async function estadisticas(ancla,api,meta){
- const {M,nom,D,NT,ver}=api,t=txt(),i=await datos()
+ const {M,nom,D,NT,ver}=api,t=txt()
+ const cont=ancla.parentNode
+ if(!cont)return
+ const otros=[...cont.children].filter(x=>x!==ancla)
+ const {formatoUso}=await import('./formato-uso.mjs')
+ if(!ancla.isConnected)return
+ formatoUso(ancla,api,datos,{el,boton,link,leer,key,num})
+ const i=await datos()
  if(!ancla.isConnected||M.reg!==i.reg)return
  if(meta)ancla.parentNode.append(ancla)
- const cont=ancla.parentNode,otros=[...cont.children].filter(x=>x!==ancla)
+ // El selector sigue disponible al consultar regulaciones anteriores.
  let periodo='semana',r=i.reg,fuente=meta?'meta':i.regs[r].juego?'juego':'meta',turno=0
  const iniciales=otros.map(x=>({oculto:x.hidden,display:x.style.display,prioridad:x.style.getPropertyPriority('display')}))
  const caja=el('section',null,'box')
