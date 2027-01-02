@@ -4,7 +4,7 @@ import {runInNewContext} from 'node:vm'
 import {createHash} from 'node:crypto'
 import {claveEvento,exclusivas} from '../../eventos-fuentes.mjs'
 import {bloqueDatos} from '../actualizacion.mjs'
-import {clasificado,smogon,locales,conPlazo,conserva,exige,dia,lee} from './origenes.mjs'
+import {clasificado,smogon,indiceMensual,niveles,locales,conPlazo,conserva,exige,dia,lee} from './origenes.mjs'
 import {calcula,referencia,ordena,paginas,duplicados,buscador} from './torneos.mjs'
 
 const ahora=Date.now(),hoy=new Date(ahora).toLocaleDateString('sv-SE',{timeZone:'Europe/Madrid'})
@@ -37,7 +37,7 @@ function aviso(fuente,fecha,motivo){
 const carga=async(dest,k,nombre,fn)=>{
  const fallos=[]
  const viejo=obtiene(dest[k])
- const r=await conserva(nombre,viejo,()=>conPlazo(()=>fn(viejo,fallos)),fallos)
+ const r=await conserva(nombre,viejo,()=>conPlazo(()=>fn(viejo,fallos),k==='agenda'?300000:undefined),fallos)
  if(r&&r!==viejo){
   dest[k]=guarda(r)
   correctas++
@@ -56,10 +56,40 @@ if(!process.argv.includes('--captura')){
  tareas.push(carga(salida,'victory','Victory Road',(v,fallos)=>victory(ahora,json('juego/datos.json').mons,v,fallos)))
  const destino=mes<ciclo.reglas.desde.slice(0,7)?Object.keys(antes.regs).filter(r=>r<reg).sort().at(-1)||'M-C':reg
  const panel=salida.regs[destino]??={}
- if(obtiene(panel.smogon)?.fecha!==mes)tareas.push(carga(panel,'smogon','Smogon '+destino+' · '+mes,async()=>{
-  const d=await smogon(mes,destino)
-  exige(d,'Mes aún sin datos para '+destino)
-  return d
+ tareas.push(conPlazo(async()=>{
+  const nombre='Smogon '+destino+' · '+mes
+  const cortes=panel.cortes??={}
+  if(panel.smogon)cortes['Bo1-0']=panel.smogon
+  const claves=['Bo1','Bo3'].flatMap(f=>niveles.map(n=>f+'-'+n))
+  const pendientes=claves.filter(k=>obtiene(cortes[k])?.fecha!==mes)
+  if(!pendientes.length)return
+  let indice
+  try{
+   indice=await indiceMensual(mes,destino)
+   exige(Object.keys(indice).length,'Mes sin datos de la regulación')
+  }catch(e){
+   aviso(nombre,obtiene(panel.smogon)?.fecha,e.message)
+   return
+  }
+  for(const k of pendientes){
+   const [formato,corte]=k.split('-')
+   if(!indice[k]){
+    aviso(nombre+' '+k,obtiene(cortes[k])?.fecha,'')
+    continue
+   }
+   const errores=[]
+   const previo=obtiene(cortes[k])
+   const dato=await conserva(nombre+' '+k,previo,()=>smogon(mes,destino,lee,formato,+corte,indice),errores)
+   if(errores.length){
+    aviso(nombre+' '+k,previo?.fecha,errores[0])
+    if(/HTTP (401|403|429)\b/.test(errores[0]))break
+   }else{
+    cortes[k]=guarda(dato)
+    if(k==='Bo1-0')panel.smogon=cortes[k]
+    correctas++
+    console.log(nombre,k,dato.n,'combates del formato',dato.lista.length,'especies',cortes[k])
+   }
+  }
  }))
  if(obtiene(salida.agenda)?.fecha!==dia(ahora))tareas.push(carga(salida,'agenda','Pokedata VG',async viejo=>{
   const a=await locales(ahora)
@@ -136,7 +166,8 @@ for(const [r,{meta,equipos,reciente}] of Object.entries(regs)){
 }
 const fin=obtiene(actual.meta)?.fecha
 if(actual.meta&&actual.meta!==antes.regs[reg]?.meta)correctas++
-if(actual.meta!==antes.regs[reg]?.meta||actual.juego!==antes.regs[reg]?.juego||actual.smogon!==antes.regs[reg]?.smogon)resumen.uso=1
+if(actual.meta!==antes.regs[reg]?.meta||actual.juego!==antes.regs[reg]?.juego||actual.smogon!==antes.regs[reg]?.smogon||
+ Object.keys(actual.cortes||{}).some(k=>actual.cortes[k]!==antes.regs[reg]?.cortes?.[k]))resumen.uso=1
 if(fin&&Date.parse(hoy)-Date.parse(fin)>864e5){
  aviso('Meta',fin,'')
  console.warn('::warning::Meta lleva más de un día sin muestra nueva. Último torneo '+fin)

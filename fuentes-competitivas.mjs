@@ -56,7 +56,7 @@ export async function estadisticas(ancla,api,meta){
  const {formatoUso}=await import('./formato-uso.mjs?v=2')
  if(!ancla.isConnected)return
  formatoUso(ancla,api,datos,{el,boton,link,leer,key,num})
- const i=await datos()
+ let i=await datos()
  if(!ancla.isConnected||M.reg!==i.reg)return
  if(meta)ancla.parentNode.append(ancla)
  // El selector sigue disponible al consultar regulaciones anteriores.
@@ -73,7 +73,7 @@ export async function estadisticas(ancla,api,meta){
   const juego=fuente==='juego',tor=fuente==='meta'
   const barra=el('div',null,'row'),tabs=el('div',null,'row')
   for(const reg of regulaciones(i))barra.append(boton(reg,()=>{r=reg;actualiza()},r===reg))
-  for(const [k,s] of [['meta',t[0]],['juego',t[1]],['smogon','Showdown']])if(p[k])tabs.append(boton(s,()=>{fuente=k;actualiza()},fuente===k))
+  for(const [k,s] of [['meta',t[0]],['juego',t[1]],['smogon',meta?t[5]+' · Bo1':'Showdown']])if(p[k])tabs.append(boton(s,()=>{fuente=k;actualiza()},fuente===k))
   const titulo=el('h2',meta?'Meta · '+r:t[5]+' · '+r)
   let datosFuente=el('small')
   const lenguaje=document.documentElement.lang
@@ -84,7 +84,8 @@ export async function estadisticas(ancla,api,meta){
    linea.append(muestra(x))
    for(const a of x.fuentes||[{fuente:x.fuente,n:x.n,desde:x.desde,fecha:x.fecha}]){
     const vr=a.fuente==='Victory Road'
-    linea.append(a.n===x.n?' · ':el('br'),link(a.fuente,vr?'https://victoryroad.pro/':'https://play.limitlesstcg.com/tournaments/completed?game=VGC'),a.n===x.n?'':' · '+num(a.n)+' · '+a.desde+' – '+a.fecha)
+    const texto=meta?(vr?etiqueta.resultados:etiqueta.online):a.fuente
+    linea.append(a.n===x.n?' · ':el('br'),link(texto,vr?'https://victoryroad.pro/':'https://play.limitlesstcg.com/tournaments/completed?game=VGC'),a.n===x.n?'':' · '+num(a.n)+' · '+a.desde+' – '+a.fecha)
    }
    return linea
   }
@@ -98,7 +99,7 @@ export async function estadisticas(ancla,api,meta){
    if(f===total||r!==i.reg)datosFuente.prepend(etiqueta.historico+' · ')
    if(r===i.reg&&MetaDatos.antigua(f.fecha))datosFuente.append(el('strong',' · '+etiqueta.vieja+' '+f.fecha,'mt-warning'))
   }else{
-   datosFuente.append(link(f.fuente,f.enlace||f.url),' · '+f.fecha+' · '+(juego?f.season+' · '+t[2]:num(f.n)+' '+t[4]))
+   datosFuente.append(link(meta?(juego?t[1]:etiqueta.historico+' · Bo1'):f.fuente,f.enlace||f.url),' · '+f.fecha+' · '+(juego?f.season+' · '+t[2]:num(f.n)+' '+t[4]))
    if(juego)datosFuente.append(' · ',link('JSON',f.url))
   }
   if(juego&&r===i.reg&&MetaDatos.antigua(f.fecha))datosFuente.append(el('strong',' · '+etiqueta.vieja+' '+f.fecha,'mt-warning'))
@@ -113,8 +114,8 @@ export async function estadisticas(ancla,api,meta){
     for(const [id,d,n,nombre,consulta] of seleccion){
      const vr=id.startsWith('https://victoryroad.pro/')
      const url=vr?id:'https://play.limitlesstcg.com/tournament/'+id+'/standings'
-     eventos.append(link(d+' · '+(nombre||'Limitless')+' · '+n+' '+t[3]+' ↗',url))
-     if(consulta)eventos.append(' · ',link('RK9 ↗',consulta))
+     eventos.append(link(d+' · '+(nombre||t[0])+' · '+n+' '+t[3]+' ↗',url))
+     if(consulta)eventos.append(' · ',link(t[13]+' ↗',consulta))
      eventos.append(el('br'))
     }
    }
@@ -153,7 +154,7 @@ export async function estadisticas(ancla,api,meta){
    const orden=tor?[...f.lista].sort((a,b)=>b[1]-a[1]):f.lista
    for(const [s,n,x,y,z,nat] of orden.slice(cantidad,cantidad+(cantidad?20:5))){
     const nombre=nom(s)
-    const valor=juego?'#'+n:num(n)+'%'+(tor?' / '+num(x)+'%':'')
+    const valor=juego?'#'+n:(n===0&&!tor?'<'+num(.01):num(n))+'%'+(tor?' / '+num(x)+'%':'')
     const row=el('div',null,'row'),b=boton(nombre,()=>ver(s))
     b.className='lk x';row.append(b,el('b',valor))
     if(tor)lista.append(row)
@@ -181,7 +182,7 @@ export async function estadisticas(ancla,api,meta){
   })
   if(i.victory&&meta&&tor){
    const hojas=el('details')
-   hojas.append(el('summary','Victory Road · '+t[3]+' · '+r))
+   hojas.append(el('summary',etiqueta.resultados+' · '+t[3]+' · '+r))
    hojas.ontoggle=async()=>{
     if(!hojas.open||hojas.childElementCount>1)return
     try{
@@ -190,8 +191,8 @@ export async function estadisticas(ancla,api,meta){
      if(!disponibles.length)hojas.append(el('p',etiqueta.vacio))
      for(const ev of disponibles){
       const d=el('details')
-      d.append(el('summary',ev.nombre+' · '+ev.fecha+' · '+ev.puestos.length+' '+t[3]),link('Victory Road',ev.enlace))
-      if(ev.consulta)d.append(' · ',link('RK9 ↗',ev.consulta))
+      d.append(el('summary',ev.nombre+' · '+ev.fecha+' · '+ev.puestos.length+' '+t[3]),link(etiqueta.resultados,ev.enlace))
+      if(ev.consulta)d.append(' · ',link(t[13]+' ↗',ev.consulta))
       const mas=boton(t[8],siguiente)
       let n=0
       function siguiente(){
@@ -215,6 +216,14 @@ export async function estadisticas(ancla,api,meta){
  }
  const actualiza=()=>pinta().catch(()=>caja.append(boton(t[14],actualiza)))
  await pinta()
+ const reloj=setInterval(async()=>{
+  if(!ancla.isConnected)return clearInterval(reloj)
+  if(document.hidden||!ancla.getClientRects().length||caja.querySelector('details[open]'))return
+  const nuevo=await datos().catch(()=>null)
+  if(!nuevo||nuevo.reg!==M.reg||!nuevo.regs[r]||JSON.stringify(nuevo.regs[r])===JSON.stringify(i.regs[r])&&nuevo.victory===i.victory)return
+  i=nuevo
+  actualiza()
+ },60000)
 }
 export async function agenda(ancla,actuales,pa,F,dePais,tr,informar){
  const tipo=F.tipo

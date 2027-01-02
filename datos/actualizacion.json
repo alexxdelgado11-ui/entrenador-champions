@@ -1,77 +1,47 @@
 {
-  "fecha": "2027-01-01",
+  "fecha": "2027-01-02",
   "publicaciones": [
     {
-      "hora": "19:04",
+      "hora": "10:36",
       "autor": "",
-      "resumen": "Nuevos equipos creativos, incluidos Polvo Mágico de Hatterene, sushi con sol y el equipo de Dragapult de Len; completada la ficha de los seis Regis. Resultados de Malasia y Pomelo, vídeos y agenda revisada.",
+      "resumen": "14 equipos nuevos de los torneos del 1 de enero para copiar, con lluvia, nieve, sol y campo psíquico.",
       "resumen_i18n": {
-        "es": "Nuevos equipos creativos, incluidos Polvo Mágico de Hatterene, sushi con sol y el equipo de Dragapult de Len; completada la ficha de los seis Regis. Resultados de Malasia y Pomelo, vídeos y agenda revisada.",
-        "en": "New creative teams, including Magic Powder Hatterene, sun sushi and Len’s Dragapult team; the all-Regi sheet is now complete. Malaysia and Pomelo results, videos and calendar updates.",
-        "ja": "ブリムオンのまほうのこな、晴れ寿司、Lenのドラパルトなどの個性的な構築を追加し、レジ6体のチームシートを補完。マレーシアとPomeloの大会結果、動画、日程も更新しました。",
-        "fr": "Nouvelles équipes créatives, dont Sorcilence avec Poudre Magique, le sushi sous le soleil et le Lanssorien de Len ; fiche des six Regis complétée. Résultats de Malaisie et de Pomelo, vidéos et calendrier actualisés.",
-        "de": "Neue kreative Teams, darunter Silembrim mit Magiepuder, Sushi im Sonnenschein und Lens Katapuldra-Team; das Teamblatt der sechs Regis wurde vervollständigt. Ergebnisse aus Malaysia und Pomelo, Videos und Kalender aktualisiert.",
-        "it": "Nuove squadre creative, tra cui Hatterene con Magipolvere, sushi al sole e il Dragapult di Len; completata la scheda dei sei Regi. Risultati di Malesia e Pomelo, video e calendario aggiornati.",
-        "pt": "Novas equipes criativas, incluindo Hatterene com Magic Powder, sushi sob o sol e Dragapult de Len; ficha dos seis Regis completada. Resultados da Malásia e de Pomelo, vídeos e calendário atualizados.",
-        "ko": "브리무음의 마법가루, 쾌청과 초밥 조합, Len의 드래펄트 등 독창적인 팀을 추가하고 레지 6마리 팀의 상세 정보를 완성했습니다. 말레이시아와 Pomelo 대회 결과, 영상, 일정도 갱신했습니다.",
-        "zh": "新增布莉姆溫魔法粉、晴天壽司與 Len 的多龍巴魯托等創意隊伍，並補完六隻雷吉的隊伍表。更新馬來西亞及 Pomelo 賽果、影片和賽程。"
+        "es": "14 equipos nuevos de los torneos del 1 de enero para copiar, con lluvia, nieve, sol y campo psíquico.",
+        "en": "14 new teams from the 1 January tournaments to copy, with rain, snow, sun and Psychic Terrain.",
+        "ja": "1月1日の大会から、雨・雪・晴れ・サイコフィールドの新しいコピー用チームを14件追加しました。",
+        "fr": "14 nouvelles équipes des tournois du 1er janvier à copier, avec pluie, neige, soleil et Champ Psychique.",
+        "de": "14 neue Teams aus den Turnieren vom 1. Januar zum Kopieren, mit Regen, Schnee, Sonne und Psychofeld.",
+        "it": "14 nuove squadre dei tornei del 1° gennaio da copiare, con pioggia, neve, sole e Campo Psichico.",
+        "pt": "14 novas equipes dos torneios de 1 de janeiro para copiar, com chuva, neve, sol e Campo Psíquico.",
+        "ko": "1월 1일 대회의 비, 눈, 쾌청, 사이코필드 팀 14개를 복사할 수 있게 추가했습니다.",
+        "zh": "新增 1 月 1 日賽事的 14 支可複製隊伍，包含雨天、雪天、晴天與精神場地。"
       },
       "cambios": {
-        "equipos": 17,
-        "ids": 4,
-        "hojas": 1,
-        "top8": 11,
-        "videos": 17,
-        "canales": 6,
-        "torneos": 1,
-        "agenda": 55,
-        "resultados": 2,
-        "noticias": 2
+        "equipos": 14
       }
     },
     {
-      "hora": "16:09",
+      "hora": "10:00",
       "autor": "",
-      "resumen": "Equipos japoneses y de X con ideas distintas para copiar, varios con código.",
+      "resumen": "Los más usados actualizados al 2 de enero, resultados de los primeros torneos del año, vídeos nuevos y tres torneos online más en la agenda.",
       "resumen_i18n": {
-        "es": "Equipos japoneses y de X con ideas distintas para copiar, varios con código.",
-        "en": "Japanese and X teams with different ideas to copy, several with a code.",
-        "ja": "日本のチームとXのチームを、コード付きも含めて追加しました。",
-        "fr": "Équipes japonaises et de X avec des idées différentes à copier, plusieurs avec code.",
-        "de": "Japanische Teams und Teams von X mit verschiedenen Ideen zum Kopieren, mehrere mit Code.",
-        "it": "Squadre giapponesi e di X con idee diverse da copiare, diverse con codice.",
-        "pt": "Equipes japonesas e do X com ideias diferentes para copiar, várias com código.",
-        "ko": "일본 팀과 X 팀을 코드 포함 여러 개 추가했습니다.",
-        "zh": "新增日本隊伍與 X 隊伍，多支附代碼。"
+        "es": "Los más usados actualizados al 2 de enero, resultados de los primeros torneos del año, vídeos nuevos y tres torneos online más en la agenda.",
+        "en": "Most used updated to 2 January, results from the first tournaments of the year, new videos and three more online tournaments in the calendar.",
+        "ja": "使用率を1月2日版に更新。新年最初の大会結果、新しい動画、オンライン大会3件を日程に追加しました。",
+        "fr": "Les plus utilisés mis à jour au 2 janvier, résultats des premiers tournois de l’année, nouvelles vidéos et trois tournois en ligne de plus au calendrier.",
+        "de": "Meistgenutzte auf den 2. Januar aktualisiert, Ergebnisse der ersten Turniere des Jahres, neue Videos und drei weitere Online-Turniere im Kalender.",
+        "it": "I più usati aggiornati al 2 gennaio, risultati dei primi tornei dell’anno, nuovi video e altri tre tornei online in agenda.",
+        "pt": "Os mais usados atualizados para 2 de janeiro, resultados dos primeiros torneios do ano, vídeos novos e mais três torneios online na agenda.",
+        "ko": "사용률을 1월 2일 기준으로 업데이트하고, 새해 첫 대회 결과와 새 영상, 온라인 대회 3개를 일정에 추가했습니다.",
+        "zh": "使用率更新至1月2日，新增新年首批賽事結果、新影片，以及三場線上賽事。"
       },
       "cambios": {
-        "equipos": 18,
-        "ids": 9
-      }
-    },
-    {
-      "hora": "10:20",
-      "autor": "",
-      "resumen": "Equipos nuevos de los torneos del 31 para copiar, uno con código, fichas completadas, torneos en España y regalo de Año Nuevo.",
-      "resumen_i18n": {
-        "es": "Equipos nuevos de los torneos del 31 para copiar, uno con código, fichas completadas, torneos en España y regalo de Año Nuevo.",
-        "en": "New teams from the 31 December tournaments to copy, one with a code, completed team sheets, tournaments in Spain and a New Year gift.",
-        "ja": "12月31日の大会の新しいコピー用チーム（コード付き1つ）、チームシートの補完、スペインの大会と新年のプレゼントを追加しました。",
-        "fr": "Nouvelles équipes des tournois du 31 décembre à copier, dont une avec code, fiches complétées, tournois en Espagne et cadeau du Nouvel An.",
-        "de": "Neue Teams der Turniere vom 31. Dezember zum Kopieren, eines mit Code, vervollständigte Teamlisten, Turniere in Spanien und ein Neujahrsgeschenk.",
-        "it": "Nuove squadre dei tornei del 31 dicembre da copiare, una con codice, schede completate, tornei in Spagna e regalo di Capodanno.",
-        "pt": "Equipes novas dos torneios de 31 de dezembro para copiar, uma com código, fichas completadas, torneios na Espanha e presente de Ano Novo.",
-        "ko": "12월 31일 대회의 복사할 새 팀(코드 포함 1개), 완성된 팀 시트, 스페인 대회와 새해 선물을 추가했습니다.",
-        "zh": "新增 12 月 31 日賽事可複製的隊伍（其中一支附代碼）、補完隊伍表、西班牙賽事及新年禮物。"
-      },
-      "cambios": {
-        "equipos": 18,
-        "ids": 1,
-        "hojas": 3,
+        "uso": 1,
+        "resultados": 1,
         "videos": 2,
         "canales": 1,
-        "torneos": 2,
-        "noticias": 2
+        "torneos": 3,
+        "noticias": 1
       }
     }
   ]

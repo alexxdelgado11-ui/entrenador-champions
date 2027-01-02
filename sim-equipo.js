@@ -1,6 +1,25 @@
 const SimEquipo=(()=>{
- const motor='sim-motor.mjs?v=2'
- function prepara(api,fijos,excluir,megas,modo,rivales,semilla,ligera,comparar,anteriores){
+ const motor='sim-motor.mjs?v=40'
+ function preferencias(){
+  return {estilo:'',cantidad:3,combates:0,contra:'',mezcla:0,variedad:1,perfil:'',poco:false,tipos:false}
+ }
+ function filtraRivales(lista,filtro){
+  if(!filtro)return lista
+  return lista.filter(e=>filtro==='torneo'?e.origen==='torneo':e.m.some(x=>filtro==='climas'?
+   ['drizzle','drought','sandstream','snowwarning'].includes(x.a)||x.m.some(m=>['raindance','sunnyday','sandstorm','snowscape'].includes(m)):x.m.includes(filtro)))
+ }
+ function experimental(x,api){
+  const {D,P}=api
+  const ataques=x.m.filter(k=>D.moves[k]?.p)
+  if(ataques.length<2)return
+  const sale=ataques.at(-1),tipos=ataques.map(k=>D.moves[k].t)
+  const nuevo=P[x.s].m.map(i=>D.mk[i]).filter(k=>{
+   const m=D.moves[k]
+   return m?.p>=70&&m.c===D.moves[sale].c&&!tipos.includes(m.t)&&!['selfdestruct','explosion','focuspunch','dreameater','belch','lastresort','gigaimpact','hyperbeam','fling','synchronoise'].includes(k)
+  }).sort((a,b)=>(D.moves[b].q||100)-(D.moves[a].q||100))[0]
+  if(nuevo)return {...x,m:x.m.map(k=>k===sale?nuevo:k)}
+ }
+ function prepara(api,fijos,excluir,megas,modo,rivales,semilla,ligera,comparar,anteriores,prefs){
   const {P,D,M,TY,stat,mega,eff,limpio,frecuentes4,permitido,supuesto,deMon}=api
   const tipos=Object.keys(TY)
   const tabla=Object.fromEntries(tipos.map(t=>[t,Object.fromEntries(tipos.map(y=>[y,eff(t,[y])]))]))
@@ -15,13 +34,25 @@ const SimEquipo=(()=>{
    return {x,s,i,a,m,fisico:m.some(k=>movs[k].c==='P'),especial:m.some(k=>movs[k].c==='S'),...stats(P[s]),mega:g&&{...stats(g),a:g.a[0]}}
   }
   const opciones=[],vistos=new Set(),orden=[...new Set([...M.uso.map(([s])=>P[s]?.of||s),...fijos.map(x=>x.s),...Object.keys(P)])]
-  const agrega=x=>{
+  const usos=new Map(M.uso.map(([s,u])=>[P[s]?.of||s,+u||0])),cuenta=new Map()
+  const agrega=(x,extra=false)=>{
+   if(prefs&&(!x.i||x.sc||!P[x.s]?.a.includes(x.a)||new Set(x.m.filter(Boolean)).size!==4||D.items[x.i]?.s&&!mega(x.s,x.i)))return
    if(comparar&&(!P[x.s]||P[x.s].of||P[x.s].bo||!x.i||x.sc||!D.abil[x.a]||
     !P[x.s].a.includes(x.a)||new Set(x.m.filter(Boolean)).size!==4||
     x.p.length!==6||D.items[x.i]?.s&&!mega(x.s,x.i)))return
    if(!x.m.some(Boolean)||!permitido(x)||x.p.reduce((a,b)=>a+b,0)>66)return
    const key=JSON.stringify(x)
-   if(!vistos.has(key)){vistos.add(key);opciones.push(set(x))}
+   if(vistos.has(key))return
+   vistos.add(key)
+   const forma=x.s+'|'+(mega(x.s,x.i)?x.i:''),orden=cuenta.get(forma)||0
+   opciones.push({...set(x),uso:usos.get(x.s)||0,orden,extra})
+   if(!extra){
+    cuenta.set(forma,orden+1)
+    if(prefs?.mezcla&&!orden&&!fijos.some(f=>f.s===x.s)){
+     const variante=experimental(x,api)
+     if(variante)agrega(variante,true)
+    }
+   }
   }
   for(const s of orden){
    if(!P[s]||P[s].of||P[s].bo||api.prohibido(s))continue
@@ -40,7 +71,7 @@ const SimEquipo=(()=>{
    }
   }
   const muestra=rivales.map(e=>({id:e.id,m:e.m.map(x=>set(limpio(x)))})).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0)
-  return {comparar,anteriores,tabla,movs,inmunes:api.INM,rivales:muestra,opciones,excluir,modo,megas,semilla,ligera,
+  return {prefs,comparar,anteriores,tabla,movs,inmunes:api.INM,rivales:muestra,opciones,excluir,modo,megas,semilla,ligera,
    fijos:fijos.map(x=>comparar?{s:x.s}:x.m?set(limpio(api.completaSet(x))):x)}
  }
  async function nombresNaturaleza(lg){
@@ -54,7 +85,32 @@ const SimEquipo=(()=>{
   document.body.append(dlg)
   const q=s=>dlg.querySelector(s)
   let fijos=api.fijos.map(x=>x.m?.some(Boolean)?limpio(x):{s:x.s}),excluir=[],modo='',megas=-1,trabajo,turno=0
-  const historial=new Set()
+  const historial=new Set(),pref=preferencias(),inicial=JSON.stringify(fijos)
+  let guia=!!api.guia,ajustando=false,ultimo='',actual,regreso
+  const estilos=['','cycle','direct','build','stall','balance','duo']
+  const opcion=(id,titulo,valores,valor)=>`<label>${esc(titulo)}<select id="sim-${id}">${valores.map(([v,k])=>`<option value="${v}" ${String(valor)===String(v)?'selected':''}>${esc(k)}</option>`).join('')}</select></label>`
+  const nombres=lista=>lista.map(k=>[k,k?t[k]:t.auto])
+  const resumen=()=>[t[actual?.estilo||pref.estilo]||t.auto,planes.find(x=>x[0]===modo)?.[1]].filter(Boolean).join(' · ')
+  const planes=[['',t.auto],['balance',t.balance],['trickroom',mov('trickroom')],['tailwind',mov('tailwind')],['rain',t.lluvia],['sun',t.sol],['snow',t.nieve],['sand',t.arena],['screens',t.screens],['setup',t.build]]
+  const sugerido=()=>modo==='setup'||modo==='screens'?'build':modo==='tailwind'?'direct':modo==='trickroom'?'duo':'balance'
+  function formulario(){
+   const estilo=pref.estilo||(guia?sugerido():'')
+   return `<button id="sim-ruta" aria-pressed="${guia}">${guia?'✓ ':''}${t.ruta} · M-D</button>
+    ${guia?`<small>${t.rutaInfo}</small>`:''}
+    <div class="sim-grid">${opcion('estilo',t.tipo,nombres(estilos),pref.estilo)}${opcion('plan',t.modo,planes,modo)}</div>
+    <small id="sim-frase">${estilo?t[estilo]+' · '+t['h'+estilo]:t.paso}</small>
+    <details id="sim-ajustes" ${ajustando?'open':''}><summary>${t.ajustes}</summary>
+     <div class="sim-grid">
+     ${opcion('cantidad',t.cantidad,[1,2,3,4,5].map(n=>[n,n]),pref.cantidad)}
+     ${opcion('combates',t.combatesN,[[0,t.auto],[48,48],[192,192],[768,768],[1536,1536]],pref.combates)}
+     ${opcion('contra',t.contra,[...nombres(['','torneo','climas']),['tailwind',mov('tailwind')],['trickroom',mov('trickroom')]],pref.contra)}
+     ${opcion('megas',t.megas,(guia?[2]:[-1,0,1,2]).map(n=>[n,n<0?t.auto:n]),guia?2:megas)}
+     ${opcion('perfil',t.perfil,nombres(['','attack','defense']),pref.perfil)}
+     ${opcion('variedad',t.variedad,[[0,'−'],[1,t.auto],[2,'+']],pref.variedad)}
+     ${opcion('mezcla',t.mezcla,[[0,'0'],[1,t.hasta+' 1'],[2,t.hasta+' 3']],pref.mezcla)}
+     ${['poco','tipos'].map(k=>`<label class="sim-check"><input type="checkbox" id="sim-${k}" ${pref[k]?'checked':''}>${t[k]}</label>`).join('')}
+     </div></details>`
+  }
   const opciones=api.opMon().filter(o=>!api.prohibido(o.v))
   const parar=()=>{turno++;trabajo?.terminate();trabajo=null}
   dlg.onclose=()=>{parar();dlg.remove()}
@@ -69,26 +125,37 @@ const SimEquipo=(()=>{
   const chip=(s,i,grupo)=>`<button data-${grupo}="${i}">${ficha(P[s],31)}${esc(nom(s))} ×</button>`
   function opcionesSim(error=''){
    parar()
-   const planes=[['',t.auto],['balance',t.balance],['trickroom',mov('trickroom')],['tailwind',mov('tailwind')],['rain',t.lluvia],['sun',t.sol],['snow',t.nieve],['sand',t.arena]]
    pinta(`<b>${t.fijos} · ${fijos.length}/6</b>
     <div class="sim-fila">${fijos.map((x,i)=>chip(x.s,i,'fijo')).join('')}</div>
     <input id="sim-busca" type="search" autocomplete="off" placeholder="${t.buscar}" aria-label="${t.buscar}">
     <div id="sim-lista"></div>
     <div class="sim-fila">${t.excluir} · ${excluir.length} ${excluir.map((s,i)=>chip(s,i,'veto')).join('')}</div>
-    <div class="sim-grid">
-    <label>${t.megas}<select id="sim-megas">${[-1,0,1,2].map(n=>`<option value="${n}">${n<0?t.auto:n}</option>`).join('')}</select></label>
-    <label>${t.modo}<select id="sim-plan">${planes.map(([v,k])=>`<option value="${v}">${esc(k)}</option>`).join('')}</select></label></div>
+    ${formulario()}
     <details><summary>${t.importar}</summary><textarea rows="5" id="sim-txt" aria-label="${t.importar}" placeholder="Pelipper @ Focus Sash&#10;Ability: Drizzle&#10;- Tailwind"></textarea>${boton('usar',t.usar)}</details>
-    <p role="alert" class="err">${esc(error)}</p><span>${t.guia}</span>
-    ${boton('comparar',t.comparar,'go')}${boton('inicio',t.simular)}${aviso}`)
-   const select=q('#sim-megas'),plan=q('#sim-plan')
-   select.value=megas;plan.value=modo
-   select.onchange=()=>megas=+select.value;plan.onchange=()=>modo=plan.value
+    <p role="alert" class="err">${esc(error)}</p><small>${guia?'':t.guia}</small>
+    ${boton('comparar',t.compararN+' · '+pref.cantidad,'go')}${guia?'':boton('inicio',t.simular)}${api.rapido?boton('rapido',t.rapido):''}${aviso}`)
+   q('#sim-ruta').onclick=()=>{guia=!guia;opcionesSim()}
+   if(api.rapido)q('#sim-rapido').onclick=()=>{dlg.close();api.rapido()}
+   q('#sim-ajustes').ontoggle=e=>{if(e.target.isConnected)ajustando=e.target.open}
+   const etiqueta=()=>{
+    const k=pref.estilo||(guia?sugerido():'')
+    q('#sim-frase').textContent=k?t[k]+' · '+t['h'+k]:t.paso
+    q('#sim-comparar').textContent=t.compararN+' · '+pref.cantidad
+    if(api.rapido)q('#sim-rapido').hidden=!!(guia||excluir.length||modo||megas!==-1||inicial!==JSON.stringify(fijos)||JSON.stringify(pref)!==JSON.stringify(preferencias()))
+   }
+   for(const k of Object.keys(pref)){
+    const el=q('#sim-'+k)
+    if(el)el.onchange=()=>{pref[k]=el.type==='checkbox'?el.checked:typeof pref[k]==='number'?+el.value:el.value;etiqueta()}
+   }
+   etiqueta()
+   q('#sim-megas').onchange=e=>{if(!guia)megas=+e.target.value;etiqueta()}
+   q('#sim-plan').onchange=e=>{modo=e.target.value;etiqueta()}
    for(const b of dlg.querySelectorAll('[data-fijo],[data-veto]'))b.onclick=()=>{
     if(b.dataset.fijo!=null)fijos.splice(+b.dataset.fijo,1)
     else excluir.splice(+b.dataset.veto,1)
     opcionesSim()
    }
+   if(error)q('[role=alert]').scrollIntoView({block:'center'})
    const input=q('#sim-busca'),lista=q('#sim-lista')
    input.oninput=()=>{
     const v=nk(input.value.trim())
@@ -106,14 +173,15 @@ const SimEquipo=(()=>{
     if(!L.length||L.length>6||raros.length||fuera.length||L.length!==texto.split(/\r?\n\s*\r?\n/).length||L.some((x,i)=>!api.permitido(x)||L.slice(0,i).some(y=>mismo(x.s,y.s)))){
      q('[role=alert]').textContent=t.error;return
     }
+    if(L.some(x=>excluir.some(s=>mismo(s,x.s)))){q('[role=alert]').textContent=t.imposible;return}
     fijos=L.map(x=>x.m.some(Boolean)||x.i?limpio(x):{s:x.s})
     opcionesSim()
    }
-   q('#sim-comparar').disabled=!fijos.length||fijos.length>3
+   q('#sim-comparar').disabled=fijos.length>5
    q('#sim-comparar').onclick=()=>ejecutar(undefined,undefined,true)
-   q('#sim-inicio').onclick=()=>ejecutar()
+   if(!guia)q('#sim-inicio').onclick=()=>ejecutar()
   }
-  async function ejecutar(semilla=Date.now()>>>0,ligera=navigator.hardwareConcurrency<=2||navigator.deviceMemory<=2,comparar=false){
+  async function ejecutar(semilla=Date.now()>>>0,ligera=navigator.hardwareConcurrency<=2||navigator.deviceMemory<=2,comparar=false,ajuste=null){
    parar()
    const turnoActual=turno,vigente=()=>turno===turnoActual&&dlg.open
    pinta(`<b role="status">${t.simular}</b><progress max="100" value="0" aria-label="${t.simular}"></progress><span id="sim-avance">0 %</span><small id="sim-light"></small>${boton('cancelar',t.cancelar)}${aviso}`)
@@ -124,11 +192,15 @@ const SimEquipo=(()=>{
    try{
     await ceder();await api.esperar()
     if(!vigente())return
-    const rivales=api.rivales()
+    const todos=api.rivales(),rivales=filtraRivales(todos,pref.contra)
+    actual={...pref,guia,estilo:pref.estilo||(guia?sugerido():'')}
+    const clave=JSON.stringify([actual,modo,megas,fijos,excluir])
+    if(clave!==ultimo){historial.clear();ultimo=clave}
     if(!rivales.length)return opcionesSim(t.sinDatos)
     if(comparar&&!temporada(window.NOVEDADES||{}).vigente)return opcionesSim(t.sinDatos)
     if(!comparar&&fijos.some(x=>api.prohibido(x.s)||x.m&&(!api.permitido(x)||x.p.length!==6||x.p.reduce((a,b)=>a+b,0)>66)))return opcionesSim(t.error)
-    const datos=prepara(api,fijos,excluir,megas,modo,rivales,semilla,ligera,comparar,[...historial])
+    const datos=prepara(api,ajuste||fijos,excluir,guia?2:megas,modo,rivales,semilla,ligera,comparar,[...historial],actual)
+    if(ajuste)datos.anteriores=[]
     let resultado
     try{
      resultado=await new Promise((ok,fallo)=>{
@@ -144,30 +216,146 @@ const SimEquipo=(()=>{
     }catch{
      if(!vigente())return
      progreso(0,true)
-     const {simular}=await import('./sim-motor.mjs?v=2')
+     const {simular}=await import('./sim-motor.mjs?v=40')
      resultado=await simular({...datos,ligera:true},progreso,async()=>{if(!vigente())throw Error('cancel');await ceder()})
     }
     if(!vigente())return
     trabajo?.terminate();trabajo=null
-    if(typeof resultado==='string')return opcionesSim(t[resultado]||t.error)
+    if(typeof resultado==='string')return opcionesSim(resultado==='faltan'?t.menos:t[resultado]||t.error)
     if(comparar){
      const naturalezas=await nombresNaturaleza(LG)
      if(!vigente())return
      resultado.forEach(r=>historial.add(r.clave))
-     compara(resultado,rivales,naturalezas)
-    }else informe(resultado,rivales)
+     if(guia){
+      const {alternativas}=await import('./sim-motor.mjs?v=40')
+      if(vigente())pasos(resultado,rivales,naturalezas,todos,datos,alternativas)
+     }
+     else compara(resultado,rivales,naturalezas)
+    }else informe(resultado,rivales,ajuste?regreso:opcionesSim)
    }catch(e){if(vigente()){console.error(e);opcionesSim(t[e.message]||t.error)}}
   }
   async function copia(valor,z=q('[role=status]')){
    try{await navigator.clipboard.writeText(valor);z.textContent=t.copiado}
    catch{z.innerHTML='<textarea readonly></textarea>';const a=z.firstChild;a.value=valor;a.select()}
   }
-  function compara(resultados,rivales,naturalezas){
+  const preparacion=['swordsdance','dragondance','nastyplot','quiverdance','calmmind','bulkup','irondefense','shellsmash','bellydrum','curse','coil','workup','agility']
+  function pasos(resultados,rivales,naturalezas,todos,datos,alternativas){
+   const torneo=todos.filter(e=>e.origen==='torneo'&&e.regulacion==='M-D'&&!e.m.some(x=>excluir.some(s=>mismo(s,x.s))))
+   const ids=x=>x.s+'|'+x.i
+   const pasos=['Mega A','Mega B',t.escudo,t.vel,t.hueco,t.hueco]
+   const tipos=Object.keys(api.TY)
+   function paso(camino,base=resultados[0].equipo){
+    const i=camino.length
+    const quedan=resultados.filter(r=>camino.every((x,j)=>ids(x)===ids(r.equipo[j])))
+    if(i===6){
+     const atras=()=>paso(camino.slice(0,-1),base)
+     if(quedan.length)return compara(quedan,rivales,naturalezas,atras)
+     regreso=atras
+     return ejecutar(resultados[0].semilla,resultados[0].ligera,false,camino)
+    }
+    const opciones=[...new Map(quedan.map(r=>[ids(r.equipo[i]),r.equipo[i]])).values()]
+    if(!opciones.length)opciones.push(base[i])
+    for(const x of alternativas(datos,base,i)){
+     if(opciones.length>=pref.cantidad)break
+     if(!opciones.some(y=>ids(x)===ids(y)))opciones.push(x)
+    }
+    const razon=x=>{
+     if(i===3)return mov(x.m.find(k=>['tailwind','trickroom','icywind','electroweb','thunderwave','scaryface','nuzzle','bulldoze'].includes(k)))
+     const cubre=tipos.filter(k=>effx(k,x)<1&&camino.some(y=>effx(k,y)>1))
+     return cubre.length?t.resiste+' · '+cubre.map(k=>api.TY[k][0]).join(' / '):x.m.map(mov).join(' · ')
+    }
+    const muestra=torneo.map(e=>({e,n:[...camino,opciones[0]].filter(x=>e.m.some(y=>x.s===y.s)).length})).filter(o=>o.n).sort((a,b)=>b.n-a.n).slice(0,2)
+    pinta(`<div class="sim-tasa"><b>M-D · ${esc(resumen())}</b><h3>${i+1}/6 · ${pasos[i]}</h3><progress max="6" value="${i+1}"></progress></div>
+     <div class="sim-fila">${camino.map(x=>`<span>${fx(x,34)}${esc(nomx(x))}</span>`).join('')}</div>
+     ${opciones.map((x,j)=>`<button class="sim-paso" data-simslot="${j}">${fx(x,48)}<span><b>${esc(nomx(x))} · ${esc(obj(x.i))}</b><small>${esc(razon(x))}</small></span>›</button>`).join('')}
+     <div class="sim-grid">${boton('anterior',t.volver)}${boton('todas',t.compararN+' · '+resultados.length)}</div>
+     ${muestra.length?'<b>'+t.torneo+'</b>':''}
+     ${muestra.map(({e})=>`<details><summary>${esc(e.autor||e.nombre)} · ${esc(e.evento||e.fuente||'M-D')}</summary>
+      <div class="sim-seis">${e.m.map(y=>fx(y,35)).join('')}</div>${esc(e.m.map(nomx).join(' · '))}
+      ${/^https:\/\//.test(e.enlace)?`<a href="${esc(e.enlace)}" target="_blank" rel="noopener noreferrer"> ↗ ${t.torneo}</a>`:''}</details>`).join('')}`)
+    for(const b of dlg.querySelectorAll('[data-simslot]'))b.onclick=()=>{
+     const x=opciones[b.dataset.simslot],sig=base.slice();sig[i]=x
+     paso([...camino,x],quedan.find(r=>ids(r.equipo[i])===ids(x))?.equipo||sig)
+    }
+    q('#sim-anterior').onclick=()=>i?paso(camino.slice(0,-1),base):opcionesSim()
+    q('#sim-todas').onclick=()=>compara(resultados,rivales,naturalezas,()=>paso(camino,base))
+   }
+   paso([])
+  }
+  function imagenEquipo(mons){
+   const c=document.createElement('canvas'),ctx=c.getContext('2d')
+   c.width=1200;c.height=1200
+   const grad=ctx.createLinearGradient(0,0,1200,1200)
+   grad.addColorStop(0,'#492391');grad.addColorStop(1,'#130d2d')
+   ctx.fillStyle=grad;ctx.fillRect(0,0,1200,1200)
+   function texto(s,x,y,tam,color='#fff',max=490){
+    ctx.font='bold '+tam+'px system-ui, sans-serif';ctx.fillStyle=color;ctx.fillText(s,x,y,max)
+   }
+   texto('ENTRENADOR CHAMPIONS',55,78,42,'#d4ff58',1030)
+   texto('M-D   /   '+resumen(),55,133,33,'#fff',1080)
+   mons.forEach((x,j)=>{
+    const a=46+562*(j%2),b=174+318*Math.floor(j/2)
+    const bloque=(x,y,w,h,r,color)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=color;ctx.fill()}
+    bloque(a,b,546,298,26,'#fffcff')
+    const ts=forma(x).t
+    ts.forEach((k,i)=>bloque(a+24+i*66,b+20,60,10,5,api.TY[k][1]))
+    texto('0'+(j+1),a+465,b+54,29,'#77649b')
+    texto(nomx(x),a+24,b+81,37,'#271647',483)
+    texto(obj(x.i)+' · '+api.hab(x.a),a+24,b+121,25,'#613aa0')
+    x.m.forEach((k,i)=>texto(mov(k),a+24+i%2*250,b+173+Math.floor(i/2)*40,24,'#2c2146',234))
+    texto(x.p.map((p,i)=>KE[i]+' '+p).join('   '),a+24,b+269,21,'#53416e')
+   })
+   texto('entrenadorchampions.com',48,1166,25,'#d4ff58')
+   c.toBlob(b=>{if(b)descarga(b,'png')})
+  }
+  function descarga(blob,ext){
+   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Champions.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+  }
+  function ajustes(r,rivales,volver){
+   const z=q('#sim-cambios')
+   if(!z||!r.duros.length)return
+   const turnoLocal=turno
+   import('./sim-motor.mjs?v=40').then(({valida})=>{
+    if(turno!==turnoLocal||!z.isConnected)return
+    const datos=prepara(api,r.equipo,excluir,guia?2:megas,modo,[],0,true,false,[],actual)
+    const lista=[],usados=new Set(),vetados=s=>[...excluir,...r.equipo.map(x=>x.s)].some(k=>mismo(s,k))
+    const pool=datos.opciones.filter(x=>!vetados(x.s)&&!x.extra&&(!guia||!x.orden))
+    for(const d of r.duros){
+     const [a,b,k]=d.ko,x=rivales.find(e=>e.id===d.id).m[a],tipo=D.moves[k].t
+     let n=0
+     for(const j of [...new Set([+b,0,1,2,3,4,5])]){
+      const y=r.equipo[j]
+      if(fijos.some(f=>mismo(f.s,y.s)))continue
+      for(const candidato of pool){
+       const w=candidato.x
+       if(usados.has(w.s)||r.equipo.some((v,i)=>i!==j&&v.i===w.i)||!!candidato.mega!==!!datos.fijos[j].mega)continue
+       const m=w.m.find(m=>D.moves[m].p&&effx(D.moves[m].t,x)>1)
+       const resiste=effx(tipo,w)<1&&effx(tipo,w)<effx(tipo,y)
+       if(!m&&!resiste)continue
+       const equipo=datos.fijos.slice();equipo[j]=candidato
+       if(!valida(equipo,datos))continue
+       usados.add(w.s)
+       const razon=resiste?t.resiste+' '+mov(k):mov(m)+' '+t.golpe+' '+nomx(x)
+       lista.push({equipo:equipo.map(v=>v.x),titulo:nomx(y)+' → '+nomx(w),motivo:nomx(x)+' · '+razon})
+       if(++n===2)break
+      }
+      if(n===2)break
+     }
+    }
+    if(!lista.length)return
+    z.innerHTML='<h3>'+t.consejo+'</h3>'+lista.map((o,i)=>`<button data-cambio40="${i}"><b>${esc(o.titulo)}</b><small>${esc(o.motivo)}</small>${t.probar}</button>`).join('')
+    for(const el of z.querySelectorAll('button'))el.onclick=()=>{
+     regreso=()=>informe(r,rivales,volver)
+     ejecutar(r.semilla,r.ligera,false,lista[el.dataset.cambio40].equipo)
+    }
+   }).catch(()=>{})
+  }
+  function compara(resultados,rivales,naturalezas,atras=opcionesSim){
    const rivalesPorId=new Map(rivales.map(e=>[e.id,e]))
    const climas={drizzle:'rain',drought:'sun',snowwarning:'snow',sandstream:'sand',raindance:'rain',sunnyday:'sun',snowscape:'snow',sandstorm:'sand'}
    const habilidad=x=>api.mega(x.s,x.i)?.a[0]||x.a
-   const hab=a=>D.abil[a].e
-   const activa=(x,k)=>k&&k!=='balance'&&(x.m.find(m=>m===k||climas[m]===k)||climas[habilidad(x)]===k)
+   const hab=api.hab||((a)=>D.abil[a].e)
+   const activa=(x,k)=>k==='setup'?x.m.find(m=>preparacion.includes(m)):k==='screens'?x.m.find(m=>['lightscreen','reflect','auroraveil'].includes(m)):k&&k!=='balance'&&(x.m.find(m=>m===k||climas[m]===k)||climas[habilidad(x)]===k)
    const golpe=x=>x.m.filter(k=>D.moves[k].p&&!['fakeout','firstimpression','suckerpunch','explosion','selfdestruct','earthquake','surf','discharge','boomburst','lavaplume','bulldoze'].includes(k))
     .sort((a,b)=>fuerza(x,b)-fuerza(x,a))[0]
    const fuerza=(x,k)=>{
@@ -188,13 +376,17 @@ const SimEquipo=(()=>{
    function apertura(r){
     const equipo=r.equipo,orden=[...new Set([...r.seleccion].map(Number).concat([0,1,2,3,4,5]))]
     const plan=modo||['tailwind','trickroom'].find(k=>equipo.some(x=>activa(x,k)))
-    const i=equipo.findIndex(x=>activa(x,plan)),a=equipo[i<0?orden[0]:i]
+    const desgaste=x=>x.m.find(m=>['toxic','leechseed','willowisp','yawn','snarl','saltcure'].includes(m))
+    const stall=actual?.estilo==='stall'&&!modo
+    const i=equipo.findIndex(x=>stall?desgaste(x):activa(x,plan)),a=equipo[i<0?orden[0]:i]
     const apoyo=x=>['fakeout','followme','ragepowder'].find(k=>x.m.includes(k))
     const otros=orden.map(j=>equipo[j]).filter(x=>x!==a&&!(api.mega(a.s,a.i)&&api.mega(x.s,x.i)))
-    const b=(plan==='trickroom'&&otros.find(apoyo))||otros.find(golpe)||otros[0]
+    const climaRapido={rain:'swiftswim',sun:'chlorophyll',snow:'slushrush',sand:'sandrush'}
+    const b=(climaRapido[plan]&&otros.find(x=>habilidad(x)===climaRapido[plan]||plan==='rain'&&x.m.includes('electroshot')))||
+     (['trickroom','setup'].includes(plan)&&otros.find(apoyo))||otros.find(golpe)||otros[0]
     const accion=(x,k)=>typeof k==='string'?k:apoyo(x)||golpe(x)||x.m.find(m=>m!=='trickroom'&&m!=='tailwind')||x.m[0]
-    const primero=accion(a,activa(a,plan))
-    const segundo=primero==='fakeout'?golpe(b)||accion(b):accion(b)
+    const primero=accion(a,stall?desgaste(a):activa(a,plan))
+    const segundo=plan==='rain'&&b.m.includes('electroshot')?'electroshot':primero==='fakeout'?golpe(b)||accion(b):accion(b)
     return [[a,primero],[b,segundo]]
    }
    function tarjeta(r,i){
@@ -207,12 +399,13 @@ const SimEquipo=(()=>{
     }
     const tasa=(r.victorias/r.partidas).toLocaleString(LG,{style:'percent',maximumFractionDigits:1})
     return `<article class="sim-opcion">
-     <header><h3>${'ABC'[i]} · ${esc(pares.map(([x])=>nomx(x)).join(' + '))}</h3>
+     <header><h3>${'ABCDE'[i]} · ${esc(pares.map(([x])=>nomx(x)).join(' + '))}</h3>
       <span>${t.ganadas} · <b>${tasa}</b> (${r.victorias}/${r.partidas})</span></header>
      <div class="sim-plantilla">${mons.map(x=>`<div>${fx(x,38)}<span>${esc(nomx(x))}</span></div>`).join('')}</div>
+     ${r.pruebas?.length?'<small>'+t.mezcla+' · '+esc(r.pruebas.map(nom).join(' · '))+'</small>':''}
      <section class="sim-jugada"><b>${t.inicio}</b>${pares.map(([x,k])=>`<div>${esc(nomx(x))} → <strong>${esc(mov(k))}</strong></div>`).join('')}</section>
-     <div class="sim-grid"><button class="go" data-guardar>${t.guardar}</button><button data-copiar>${t.copiar}</button></div>
-     <div role="status"></div>
+     <div class="sim-grid"><button class="go" data-guardar>${guia?t.abrir:t.guardar}</button><button data-copiar>${t.copiar}</button></div>
+     <button data-png>${t.imagen} · PNG</button><div role="status"></div>
      <details class="sim-sets"><summary>${t.ver}</summary>${mons.map(x=>`<section>
       <b>${esc(nomx(x))}</b> · ${esc(obj(x.i))}
       <div>${esc(hab(x.a))}${x.a!==habilidad(x)?' → '+esc(hab(habilidad(x))):''} · ${esc(naturalezas[x.n]||x.n)}</div>
@@ -222,22 +415,23 @@ const SimEquipo=(()=>{
      <button data-informe>${t.detalle}</button>
     </article>`
    }
-   pinta(`<div class="sim-grid">${boton('otras',t.otras,'go')}${boton('volver',t.volver)}</div>
+   pinta(`<b>${esc(resumen())}</b><div class="sim-grid">${boton('otras',t.otra,'go')}${boton('volver',t.volver)}</div>
     ${resultados[0].ligera?'<b>'+t.ligera+'</b>':''}<div class="sim-trio">${resultados.map(tarjeta).join('')}</div>${aviso}`)
    dlg.classList.add('sim-amplio')
    q('#sim-otras').onclick=()=>ejecutar(undefined,undefined,true)
-   q('#sim-volver').onclick=()=>opcionesSim()
+   q('#sim-volver').onclick=()=>atras()
    dlg.querySelectorAll('.sim-opcion').forEach((el,i)=>{
     const r=resultados[i]
     el.querySelector('[data-guardar]').onclick=()=>{
      dlg.close();api.cerrar?.();api.guardar(r.equipo,'guardar')
     }
+    el.querySelector('[data-png]').onclick=()=>imagenEquipo(r.equipo)
     el.querySelector('[data-copiar]').onclick=()=>copia(api.sdTxt({name:t.titulo,mons:r.equipo}),el.querySelector('[role=status]'))
     el.querySelector('[data-informe]').onclick=()=>{
      const salida=apertura(r).map(([x])=>r.equipo.indexOf(x))
      const seleccion=[...new Set([...salida,...[...r.seleccion].map(Number)])].slice(0,4)
      const scroll=dlg.scrollTop
-     informe({...r,seleccion},rivales,()=>{compara(resultados,rivales,naturalezas);dlg.scrollTop=scroll})
+     informe({...r,seleccion},rivales,()=>{compara(resultados,rivales,naturalezas,atras);dlg.scrollTop=scroll})
     }
    })
   }
@@ -272,28 +466,32 @@ const SimEquipo=(()=>{
    pinta(`<section class="sim-tasa"><strong>${tasa}</strong><b>${t.ganadas} · ${r.victorias}/${r.partidas}</b>
     <span>${t.empates} · ${r.empates} · ${t.total} · ${r.total}</span>${r.ligera?'<b>'+t.ligera+'</b>':''}${aviso}</section>
     <div class="sim-mons">${mons.map(x=>`<div>${fx(x,44)}<span><b>${esc(nomx(x))}</b><small>${esc(obj(x.i))}</small></span></div>`).join('')}</div>
+    ${r.pruebas?.length?'<small>'+t.mezcla+' · '+esc(r.pruebas.map(nom).join(' · '))+'</small>':''}
     ${seleccion(r.seleccion)}
-    <div class="sim-grid">${acciones.map(k=>boton(k,t[k],k==='guardar'?'go':'')).join('')}</div>
+    <div class="sim-grid">${acciones.map(k=>boton(k,k==='guardar'&&guia?t.abrir:t[k],k==='guardar'?'go':'')).join('')}${boton('pdfimg',t.detalle+' · PNG')}</div>
     <div role="status"></div>
+    <div id="sim-cambios"></div>
     ${duros.length?'<h3>'+t.rivales+'</h3>'+duros.join(''):''}
     ${consejos.size?'<h3>'+t.consejo+'</h3>'+[...consejos].map(c=>'<div>'+esc(c)+'</div>').join(''):''}
     <details><summary>${t.texto}</summary><pre>${esc(texto)}</pre></details>`)
-   const informe=[q('.sim-tasa').innerText,q('.sim-mons').innerText,q('.sim-par').innerText,...Array.from(dlg.querySelectorAll('article'),a=>a.innerText),...consejos].join('\n')
+   ajustes(r,rivales,volver)
+   const informeTexto=[q('.sim-tasa').innerText,q('.sim-mons').innerText,q('.sim-par').innerText,...Array.from(dlg.querySelectorAll('article'),a=>a.innerText),...consejos].join('\n')
    for(const destino of ['guardar','dano','combates'])q('#sim-'+destino).onclick=()=>{
     dlg.close();api.cerrar?.()
     const d=r.duros[0],rival=d&&rivales.find(e=>e.id===d.id).m[d.ko[0]]
     api.guardar(mons,destino,mons[r.seleccion[0]],rival)
    }
    q('#sim-copiar').onclick=()=>copia(texto)
-   q('#sim-enlace').onclick=()=>copia(api.BASE+'#sim='+r.semilla+'-'+Number(r.ligera)+'-'+api.codifica(team))
-   const descarga=(blob,ext)=>{
-    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Champions.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+   q('#sim-enlace').onclick=()=>{
+    const perfil=pref.combates||pref.contra?pref.combates+'-'+(pref.contra||'all')+'-':''
+    copia(api.BASE+'#sim='+r.semilla+'-'+Number(r.ligera)+'-'+perfil+api.codifica(team))
    }
-   q('#sim-texto').onclick=()=>descarga(new Blob([texto+'\n\n'+informe],{type:'text/plain;charset=utf-8'}),'txt')
-   q('#sim-imagen').onclick=()=>{
+   q('#sim-texto').onclick=()=>descarga(new Blob([texto+'\n\n'+informeTexto],{type:'text/plain;charset=utf-8'}),'txt')
+   q('#sim-imagen').onclick=()=>imagenEquipo(mons)
+   q('#sim-pdfimg').onclick=()=>{
     const c=document.createElement('canvas'),ctx=c.getContext('2d'),lineas=[]
     c.width=1080;ctx.font='30px sans-serif'
-    for(const l of informe.split('\n')){
+    for(const l of informeTexto.split('\n')){
      let s=''
      for(const a of l){if(ctx.measureText(s+a).width>966){lineas.push(s);s=''}s+=a}
      if(s.trim())lineas.push(s)
@@ -307,8 +505,9 @@ const SimEquipo=(()=>{
   }
   opcionesSim();dlg.showModal()
   if(api.compartido){
-   const m=api.compartido.match(/^(\d{1,10})-([01])-(e=.{1,4096})$/),team=m&&api.descodifica(m[3])
+   const m=api.compartido.match(/^(\d{1,10})-([01])-(?:(0|48|192|768|1536)-(all|torneo|climas|tailwind|trickroom)-)?(e=.{1,4096})$/),team=m&&api.descodifica(m[5])
    if(team?.mons.length!==6)return opcionesSim(t.error)
+   pref.combates=Number(m[3]||0);pref.contra=m[4]==='all'?'':m[4]||''
    fijos=team.mons;ejecutar(+m[1],!!+m[2])
   }
  }

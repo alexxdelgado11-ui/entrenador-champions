@@ -87,3 +87,17 @@
 #meta .mt .mt-warning,#meta .mt-warning,#i-meta .mt-warning{display:block;color:light-dark(#973609,#ffbd81);font-weight:700}
 #i-meta .mi-muestra{font-size:14px;line-height:1.4;overflow-wrap:anywhere}
 #meta .mt-main[hidden]{display:none!important}
+#mt-mes{min-width:0;border:1px solid var(--lineV);border-radius:14px;background:var(--page)}
+#mt-mes summary{font-weight:750;color:var(--accent)}
+#mt-mes .mt-cortes{display:grid;gap:8px;padding:0 10px 12px;max-width:680px;margin:auto}
+#mt-mes:not([open]) .mt-cortes,#mt-mes input[hidden]{display:none}
+#mt-mes [role=group]{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}
+#meta #mt-mes button{margin:0;padding:6px 2px;text-align:center;min-width:0}
+#mt-mes button[aria-pressed=true]{background:#a71932;color:white;border-color:#a71932}
+#mt-mes [aria-live]{font-size:15px;line-height:1.55;padding-block:4px}
+#mt-mes small{display:block}
+#mt-mes input{width:100%;min-width:0;min-height:44px}
+#meta #mt-mes .mt-mes-lista>:is([data-mes],div){width:100%;display:flex;justify-content:space-between;align-items:center;gap:6px;text-align:start;padding-inline:10px;background:transparent;color:var(--ink);border:0;border-bottom:1px solid var(--lineV);min-height:44px;border-radius:0}
+#meta #mt-mes .mt-mes-lista button:hover{background:var(--card)}
+#mt-mes [data-mas-mes]{width:100%}
+@media(max-width:400px){#meta #mt-mes [role=group] button{font-size:13px}}

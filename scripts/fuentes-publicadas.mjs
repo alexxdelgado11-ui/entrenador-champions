@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 const base='https://entrenadorchampions.com/'
 const espera=n=>new Promise(r=>setTimeout(r,n))
 // Las pruebas no deben empezar sobre un despliegue anterior todavía en caché.
-const archivos=['equipos-partes.js','meta-vista.js','meta-datos.js','app.js']
+const archivos=['equipos-partes.js','meta-vista.js','meta-datos.js','meta-idiomas.js','meta.css','fuentes-competitivas.mjs','app.js']
 const local=new Map(archivos.map(p=>[p,readFileSync(new URL('../'+p,import.meta.url),'utf8')]))
 let servido=false
 for(let n=0;n<18;n++){
@@ -26,6 +26,37 @@ for(let n=0;n<18;n++){
 }
 assert.ok(indice.regs[indice.reg]?.reciente,'No se publicó la muestra de Meta')
 const metaActual=await (await fetch(raiz+indice.regs[indice.reg].meta+'.json')).json()
+const cortes=indice.regs[indice.reg].cortes||{}
+const meses=new Map()
+async function pruebaNiveles(p,width){
+ const panel=p.locator('#mt-mes')
+ await panel.locator('summary').click()
+ for(const formato of ['Bo1','Bo3']){
+  await panel.locator('[data-formato="'+formato+'"]').click()
+  for(const n of [0,1500,1630,1760]){
+   await panel.locator('[data-nivel="'+n+'"]').click()
+   const k=cortes[formato+'-'+n]
+   if(!k){
+    if(Object.keys(cortes).length)assert.match(await panel.innerText(),/Sin muestra disponible/)
+    continue
+   }
+   if(!meses.has(k))meses.set(k,await (await fetch(raiz+k+'.json')).json())
+   const d=meses.get(k)
+   const filas=panel.locator('.mt-mes-lista > :is(button[data-mes],div)')
+   await filas.first().waitFor()
+   const rotulo=await panel.locator('[aria-live]').innerText()
+   assert.ok(rotulo.includes(d.n.toLocaleString('es'))&&rotulo.includes(formato)&&rotulo.includes(n?n+'+':'Todos'))
+   assert.ok(rotulo.includes(new Date(d.fecha+'-01').toLocaleDateString('es',{month:'long',year:'numeric',timeZone:'UTC'})))
+   assert.doesNotMatch(await panel.innerText(),/Smogon|Showdown|StatCrusher|Pikalytics/i)
+   assert.equal(await filas.first().getAttribute('data-mes'),d.lista[0][0])
+   assert.equal(await filas.first().locator('b').innerText(),d.lista[0][1].toLocaleString('es')+'%')
+   assert.ok(d.lista.every((x,j)=>!j||x[1]<=d.lista[j-1][1]))
+   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2))
+   console.log(width,formato,n,d.fecha,d.n,await filas.first().innerText())
+  }
+ }
+ await panel.locator('summary').click()
+}
 const nav=await chromium.launch({channel:'chrome'})
 // Una sesión nueva por tamaño. El guardado queda solo en este navegador temporal.
 async function pruebaComunidad(width,height){
@@ -118,8 +149,19 @@ try{
     assert.ok((await head.innerText()).includes(muestra.split(' · Sin datos nuevos')[0]))
     for(const a of recibido.incidencias||[]){
      const texto=await head.innerText()
-     assert.ok(texto.includes(a.fuente)&&texto.includes(a.fecha||'Sin muestra disponible')&&texto.includes(a.estado))
+     assert.ok(texto.includes('Fuente sin actualizar')&&texto.includes(a.fecha||'Sin muestra disponible')&&texto.includes(a.estado))
+     assert.doesNotMatch(texto,/Pokedata|Smogon|Limitless|Victory Road|Battle Data/i)
      console.log(width,'Aviso visible',a)
+    }
+    await pruebaNiveles(p,width)
+    const diario=head.locator('details:has([data-diario])')
+    if(await diario.count()){
+     await diario.locator('summary').click()
+     const top=await diario.locator('button').allTextContents()
+     const datos=top.map(s=>Number(s.split(' · ').at(-1).replace('%','').replace(',','.')))
+     assert.ok(datos.length&&datos.every((x,j)=>x>=0&&x<=100&&(!j||x<=datos[j-1])))
+     console.log(width,'Diaria',await diario.locator('summary').innerText(),top[0],top.at(-1))
+     await diario.locator('summary').click()
     }
     const lista=p.locator('#mt-list [data-mt=perfil]')
     const primeras=await lista.evaluateAll(l=>l.map(x=>x.dataset.key))
@@ -179,6 +221,15 @@ try{
   const muestra=await p.locator('#i-meta .mi-muestra').innerText()
   await p.locator('#i-meta [data-abrir]').click()
   const cab=p.locator('#meta .mt-head')
+  const mes=p.locator('#mt-mes')
+  await mes.locator('summary').click()
+  if(cortes['Bo3-1760']){
+   await mes.locator('[data-formato=Bo3]').click()
+   await mes.locator('[data-nivel="1760"]').click()
+   await mes.locator('[data-mes]').first().waitFor()
+   assert.match(await mes.locator('[aria-live]').innerText(),/Bo3 · 1760\+/)
+   assert.doesNotMatch(await mes.innerText(),/Uso mensual|combates del formato|El nivel da/)
+  }
   assert.ok((await cab.innerText()).includes(muestra.split(' · ').slice(0,3).join(' · ')))
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2))
   console.log(idioma,muestra,await p.locator('#mt-list [data-mt=perfil]').first().innerText())

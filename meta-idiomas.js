@@ -2,6 +2,17 @@
 const MetaIdioma=(()=>{
  const idiomas=['es','en','ja','pt-BR','it','fr','de','ko','zh-TW'];
  const filas={
+  niveles:'Uso mensual por nivel y formato|Monthly usage by rating and format|レート・形式別の月間使用率|Uso mensal por nível e formato|Uso mensile per livello e formato|Usage mensuel par niveau et format|Monatliche Nutzung nach Wertung und Format|레이팅·형식별 월간 사용률|依分數及賽制查看每月使用率',
+  nivel:'Nivel|Rating|レート|Nível|Livello|Niveau|Wertung|레이팅|分數',
+  formato:'Formato|Format|形式|Formato|Formato|Format|Format|형식|賽制',
+  sinCorte:'Todos|All|すべて|Todos|Tutti|Tous|Alle|전체|全部',
+  combates:'combates del formato|battles in this format|試合（形式全体）|batalhas do formato|lotte del formato|combats dans ce format|Kämpfe im Format|해당 형식 전체 배틀|場對戰（該賽制總計）',
+  ponderado:'El nivel da más peso a los equipos de arriba. La cifra de combates es la del formato completo.|Ratings give stronger teams more weight. The battle count covers the entire format.|高レートのチームほど重く集計します。試合数は形式全体の合計です。|O nível dá mais peso às equipes mais bem classificadas. O total de batalhas é do formato inteiro.|I livelli alti danno più peso alle squadre in cima. Il totale delle lotte riguarda tutto il formato.|Les équipes mieux classées ont plus de poids. Le total des combats couvre tout le format.|Höher bewertete Teams zählen stärker. Die Kampfzahl gilt für das gesamte Format.|높은 레이팅의 팀에 더 큰 가중치를 둡니다. 배틀 수는 해당 형식 전체 기준입니다.|高分隊伍的權重較高。對戰場數為整個賽制的總計。',
+  presencial:'Torneos presenciales|In-person events|オフライン大会|Torneios presenciais|Tornei dal vivo|Tournois en présentiel|Vor-Ort-Turniere|오프라인 대회|實體賽事',
+  online:'Torneos en línea|Online events|オンライン大会|Torneios online|Tornei online|Tournois en ligne|Online-Turniere|온라인 대회|線上賽事',
+  juego:'Clasificado|Ranked|ランクバトル|Ranqueada|Classificata|Classé|Rangliste|랭크배틀|級別對戰',
+  resultados:'Resultados regionales|Regional results|地域大会の結果|Resultados regionais|Risultati regionali|Résultats régionaux|Regionale Ergebnisse|지역 대회 결과|地區賽成績',
+  reintentar:'Reintentar|Retry|再試行|Tentar novamente|Riprova|Réessayer|Erneut versuchen|다시 시도|重試',
   semana:'Últimos 7 días con datos|Latest 7-day window|最新の7日間|Últimos 7 dias com dados|Ultimi 7 giorni disponibili|7 derniers jours disponibles|Letzte 7 Tage mit Daten|최근 집계 7일|最新七天資料',
   historico:'Histórico|History|過去の記録|Histórico|Storico|Historique|Archiv|이전 기록|歷史資料',
   vieja:'Sin datos nuevos desde|No new data since|この日以降更新なし|Sem dados novos desde|Nessun aggiornamento dal|Aucune mise à jour depuis le|Keine neuen Daten seit|이후 새 자료 없음|此日期後無新資料',
