@@ -121,7 +121,7 @@ export function montar(lista,{esc,teams,nombrePropio,exportar,reg,inicio}){
  }
  if(!document.getElementById('estilo-envio')){
   const style=document.createElement('style');style.id='estilo-envio'
-  style.textContent='#dl:has(.ec-envio[open])>.hd{position:static!important} .ec-envio button,.ec-envio summary{min-height:44px;white-space:normal} .ec-envio pre{font:13px/1.5 monospace;padding:10px;background:var(--soft);border-radius:8px} .ec-envio summary{cursor:pointer}'
+  style.textContent='@media(max-width:950px),(max-height:550px){#dl:has(.ec-envio)>.hd{position:static!important}} #dl:has(.ec-envio[open])>.hd{position:static!important} .ec-envio button,.ec-envio summary{min-height:44px;white-space:normal} .ec-envio pre{font:13px/1.5 monospace;padding:10px;background:var(--soft);border-radius:8px} .ec-envio summary{cursor:pointer}'
   document.head.append(style)
  }
  root.ontoggle=()=>{if(root.open){cargar();root.scrollIntoView({block:'start'})}else{turno++;z.replaceChildren()}}

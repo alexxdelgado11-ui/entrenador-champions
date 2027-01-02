@@ -53,7 +53,7 @@ export async function estadisticas(ancla,api,meta){
  const cont=ancla.parentNode
  if(!cont)return
  const otros=[...cont.children].filter(x=>x!==ancla)
- const {formatoUso}=await import('./formato-uso.mjs')
+ const {formatoUso}=await import('./formato-uso.mjs?v=2')
  if(!ancla.isConnected)return
  formatoUso(ancla,api,datos,{el,boton,link,leer,key,num})
  const i=await datos()
@@ -211,7 +211,7 @@ export async function estadisticas(ancla,api,meta){
    caja.append(hojas)
   }
   if(meta)titulo.textContent=etiqueta.otras+' · '+r
-  ancla.replaceChildren(caja)
+  if(!caja.parentNode)ancla.append(caja)
  }
  const actualiza=()=>pinta().catch(()=>caja.append(boton(t[14],actualiza)))
  await pinta()

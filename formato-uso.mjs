@@ -25,12 +25,16 @@ export function formatoUso(ancla,api,datos,utils){
  barra.dataset.nt=panel.dataset.nt=''
  barra.style.cssText='display:flex;gap:8px;margin-block:10px'
  const ocultar=document.createElement('style')
- ocultar.textContent='.ec-uso-solo>:not(.formato-uso,.ec-singles){display:none!important}.formato-uso button{flex:1;min-height:44px}.formato-uso [aria-pressed=true]{color:white!important;background:#a71932!important;border-color:#a71932!important}.ec-singles[hidden]{display:none!important}.ec-singles summary{min-height:44px;padding:10px 0;cursor:pointer}.ec-singles input{width:100%;margin-block:10px}.ec-singles p{overflow-wrap:anywhere}'
+ ocultar.textContent='.ec-uso-solo>:not(.formato-uso,.ec-singles,.ec-uso-ancla),.ec-uso-solo>.ec-uso-ancla>section.box{display:none!important}.formato-uso button{flex:1;min-height:44px}.formato-uso [aria-pressed=true]{color:white!important;background:#a71932!important;border-color:#a71932!important}.ec-singles[hidden]{display:none!important}.ec-singles summary{min-height:44px;padding:10px 0;cursor:pointer}.ec-singles input{width:100%;margin-block:10px}.ec-singles p{overflow-wrap:anywhere}'
  barra.append(ocultar)
  panel.classList.add('ec-singles')
  const controles=[boton(t[0],()=>elegir(true)),boton(t[1],()=>elegir(false))]
  barra.append(...controles)
- zona.prepend(barra,panel)
+ // En Más usados, conserva el panel de datos como primer bloque de la vista.
+ if(zona.id==='to2'){
+  ancla.classList.add('ec-uso-ancla')
+  ancla.prepend(barra,panel)
+ }else zona.prepend(barra,panel)
  let lista=null
  function elegir(solo,guardar=true){
   individual=solo
