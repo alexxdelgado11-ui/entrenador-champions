@@ -42,7 +42,7 @@ await ctx.route('**/*', async (r) => {
   if (u.origin === servidor || /raw\.githubusercontent\.com|play\.pokemonshowdown\.com|cdn\.jsdelivr\.net/.test(u.host)) return r.continue()
   if (u.origin !== origen) return r.abort()
   if (u.pathname === '/combates-config.js') return r.fulfill({ contentType: 'text/javascript', body: 'window.COMBATES_PUBLICO=false;window.COMBATES_CERRADOS=false;window.SERVIDOR_COMBATES=' + JSON.stringify(servidor) })
-  return r.fulfill({ path: fileURLToPath(new URL('..' + (u.pathname === '/' ? '/index.html' : u.pathname), import.meta.url)) }).catch(() => r.abort())
+  return r.fulfill({ path: fileURLToPath(new URL('..' + (u.pathname.endsWith('/') ? u.pathname + 'index.html' : u.pathname), import.meta.url)) }).catch(() => r.abort())
 })
 const p = await ctx.newPage()
 p.setDefaultTimeout(30000)
@@ -65,7 +65,7 @@ const ordena = async () => {
   }
 }
 try {
-  await p.goto(origen + '/#combates')
+  await p.goto(origen + (idioma === 'es' ? '/' : '/' + idioma.toLowerCase() + '/') + '#combates') // el idioma va en la dirección
   await p.locator('#arena [name=nombre]').fill('Ana')
   await p.locator('[data-accion=alta]').click()
   await p.locator('[data-ar="liga"][data-v="aleatorio"]').click()
@@ -164,7 +164,7 @@ try {
       if ((await placa.innerText({ timeout: 300 }).catch(() => estaba)) !== estaba) pasa = true
       const h = await p.evaluate(() => { const z = document.querySelector('.ar-ins'); return z && { t: z.innerText, li: z.querySelectorAll('.ar-ins-c li').length } })
       if (h && h.t !== antes) cambios++
-      if (h?.li) { if (!conCampo++) { await foto('con-campo'); console.log(nombre, 'campo:', await p.locator('.ar-ins-c').innerText().then((x) => x.replace(/\s+/g, ' '))) } }
+      if (h?.li) { if (!conCampo++) { await foto('con-campo'); console.log(nombre, 'campo:', h.t.replace(/\s+/g, ' ')) } }
     }
     if (t === 0) await foto('tras-turno')
     // Al tocar decidir, los mandos están a la vista
