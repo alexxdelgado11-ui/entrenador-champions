@@ -105,7 +105,7 @@ gl_Position=projectionMatrix*mv;}`, fragmentShader: `uniform vec3 uC;uniform flo
     const lluvia = clima === 'lluvia' ? e : 0
     m.moja?.(lluvia)
     m.vistaCampo = m.quieto ? 0 : Math.sin(Math.PI * Math.min(1, Math.max(0, t - cambio) / 1.5))
-    const X = C || CLIMA.sol, y = C ? e : 0; sol.intensity = casa.sol * (1 + ((m.particula ? X.luz : Math.min(X.luz, 1.18)) - 1) * y); cielo.intensity = casa.cielo * (1 + (X.cielo - 1) * y); sol.color.copy(casa.color).lerp(c.set(X.color), 0.6 * y); m.fondo?.color.copy(blanco).lerp(c.set(X.tine), y)
+    const X = C || CLIMA.sol, y = (C ? e : 0) * (clima === 'arena' && m.calido ? 0.62 : 1) /* en un sitio ya anaranjado, la arena lo teñía todo */; sol.intensity = casa.sol * (1 + ((m.particula ? X.luz : Math.min(X.luz, 1.18)) - 1) * y); cielo.intensity = casa.cielo * (1 + (X.cielo - 1) * y); sol.color.copy(casa.color).lerp(c.set(X.color), 0.6 * y); m.fondo?.color.copy(blanco).lerp(c.set(X.tine), y)
     if (escena.fog) { escena.fog.color.copy(casa.bruma).lerp(c.set(X.bruma), 0.8 * y); const [n0, f0] = m.brumaMin || [0, 0] /* los rivales se ven siempre */; escena.fog.near = Math.max(n0 * y, casa.near * (1 + (X.cerca * 0.6 - 1) * y)); escena.fog.far = Math.max(f0 * y, casa.far * (1 + (X.cerca - 1) * y)) }
     if (velo) { const v = y * { lluvia: 0.5, arena: 0.85, nieve: 0.75, niebla: 0.92, turbulencia: 0.4, sol: 0.12 }[clima || 'sol']; velo.visible = v > 0.01; velo.material.opacity = v; velo.material.color.set(X.bruma) }
     for (const n in suelo) if (n !== terreno) suelo[n](0, t, dt); if (terreno) campo(terreno)(kt * kt * (3 - 2 * kt), t, dt)

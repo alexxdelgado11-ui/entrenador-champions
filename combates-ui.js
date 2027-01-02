@@ -101,6 +101,9 @@ const VistaArena = (() => {
       musica: p.musica !== false,
       efectos: p.efectos !== false,
       vibra: p.vibra !== false,
+      zoom: p.zoom !== false, // la cámara se acerca al atacar y al megaevolucionar
+      letras: !!p.letras, // textos grandes
+      vol: [0.45, 1, 1.5].includes(p.vol) ? p.vol : 1,
       camara: p.camara !== false, // cámara viva del Gran Coliseo: si no pasa nada, enseña a los Pokémon, a los entrenadores y la grada
       escenario: p.escenario || 'auto',
       sitios: { zafiro: 'auto', revolution: 'auto', ...p.sitios },
@@ -110,6 +113,8 @@ const VistaArena = (() => {
       vista: VISTAS.some(([v]) => v === p.vista) ? p.vista : VISTA_INICIAL,
     }
   })()
+  const ponLetras = () => document.documentElement.classList.toggle('ar-letras', pref.letras)
+  ponLetras()
   let pendienteVistaInicial = true
   const guardarPref = () => {
     try {
@@ -123,8 +128,8 @@ const VistaArena = (() => {
     pide3 = null
   const en3 = (esc) => !!esc && !!D3?.viva(esc)
   const cargar3 = () =>
-    (pide3 ||= import('./combate3d/puente.js?v=campo30')
-      .then((m) => m.crear({ ...window.PRUEBA3D, quieto: () => pref.anim === 'no', calma: enCalma, paseo: () => pref.camara && !enCalma(), sitio: (v) => (SITIOS[v]?.some(([k]) => k === pref.sitios[v]) ? pref.sitios[v] : ''), suena: (k, mon) => (sonar(k), ['sale', 'mega', 'ilusion', 'copia'].includes(k) ? gritar(mon) : k === 'cae' && gritar(mon, { grave: 0.72, vol: 0.24 })), imagenes: IMG.p, avisa: avisar, alApagar: apagado3, aligera: aligerar3, alListo: () => quitarCarga3() }))
+    (pide3 ||= import('./combate3d/puente.js?v=campo31')
+      .then((m) => m.crear({ ...window.PRUEBA3D, quieto: () => pref.anim === 'no', calma: enCalma, paseo: () => pref.camara && !enCalma(), zoom: () => pref.zoom, sitio: (v) => (SITIOS[v]?.some(([k]) => k === pref.sitios[v]) ? pref.sitios[v] : ''), suena: (k, mon) => (sonar(k), ['sale', 'mega', 'ilusion', 'copia'].includes(k) ? gritar(mon) : k === 'cae' && gritar(mon, { grave: 0.72, vol: 0.24 })), imagenes: IMG.p, avisa: avisar, alApagar: apagado3, aligera: aligerar3, alListo: () => quitarCarga3() }))
       .then((d) => ((D3 = d), window.PRUEBA3D && (window.PRUEBA3D.puente = d), d))
       .catch((err) => {
         console.error(err)
@@ -442,8 +447,8 @@ const VistaArena = (() => {
   let SON = null,
     yaSuena = null // el mismo, sin esperas: el iPhone exige que se use en el propio toque
   const conSonido = () =>
-    (SON ||= import('./combate3d/musica.js?v=7')
-      .then((m) => (yaSuena = m.crear(() => ({ musica: pref.musica, efectos: pref.efectos }))))
+    (SON ||= import('./combate3d/musica.js?v=8')
+      .then((m) => (yaSuena = m.crear(() => ({ musica: pref.musica, efectos: pref.efectos, vol: pref.vol }))))
       .catch(() => ({ despierta() {}, ajusta() {}, pon() {}, corta() {}, suenan: () => [], fx() {}, grito() {}, fin() {} })))
   const sonar = (tipo, x) => void (SON && pref.efectos && SON.then((s) => s.fx(tipo, x)))
   // Un toque corto en el móvil cuando a uno de los tuyos le dan fuerte. El iPhone no deja vibrar a las páginas: allí ni se ofrece.
@@ -1616,7 +1621,10 @@ const VistaArena = (() => {
       .map(([v, [n]]) => local('anim', n, `data-v="${v}" aria-pressed="${pref.anim === v}"`))
       .join('')}</div>${enCalma() ? '<small>Tu aparato tiene las animaciones apagadas: el combate se mueve, pero la cámara va suave. Elige un ritmo para verla completa.</small>' : ''}</div>
      ${pref.vista === 'revolution' ? `<div role="group" aria-label="Cámara viva"><h4>Cámara viva</h4><div class="ar-seg">${[['si', 'Sí'], ['no', 'No']].map(([v, n]) => local('camara', n, `data-v="${v}" aria-pressed="${pref.camara === (v === 'si')}"`)).join('')}</div><small>Entre turno y turno enseña a los Pokémon, a los entrenadores y la grada.</small></div>` : ''}
+     ${pref.vista === 'revolution' ? `<div role="group" aria-label="Zoom en los ataques"><h4>Zoom en los ataques</h4><div class="ar-seg">${[['si', 'Sí'], ['no', 'No']].map(([v, n]) => local('zoom', n, `data-v="${v}" aria-pressed="${pref.zoom === (v === 'si')}"`)).join('')}</div></div>` : ''}
+     <div role="group" aria-label="Textos grandes"><h4>Textos grandes</h4><div class="ar-seg">${[['si', 'Sí'], ['no', 'No']].map(([v, n]) => local('letras', n, `data-v="${v}" aria-pressed="${pref.letras === (v === 'si')}"`)).join('')}</div></div>
      <div role="group" aria-label="Sonido"><h4>Sonido</h4><div class="ar-sons ar-sons-m">${opcionesSon()}</div></div>
+     <div role="group" aria-label="Volumen"><h4>Volumen</h4><div class="ar-seg">${[[0.45, 'Bajo'], [1, 'Medio'], [1.5, 'Alto']].map(([v, n]) => local('volumen', n, `data-v="${v}" aria-pressed="${pref.vol === v}"`)).join('')}</div></div>
      ${puedeVibrar() ? `<div role="group" aria-label="Vibración"><h4>Vibración con los golpes fuertes</h4><div class="ar-seg">${[['si', 'Sí'], ['no', 'No']].map(([v, n]) => local('vibra', n, `data-v="${v}" aria-pressed="${pref.vibra === (v === 'si')}"`)).join('')}</div></div>` : ''}
      </div>`
   }
@@ -2026,7 +2034,7 @@ const VistaArena = (() => {
     const [duro] = [...aguante].sort((a, b) => b[1] - a[1])[0] || []
     return {
       turno: hay && gana != null ? clave.n : null, frase, turnos: turnos.length ? Math.max(...turnos.map((t) => t.n)) : 0, caidos,
-      mejor: mejor && { nombre: nombre(...mejor.split('.')), lado: +mejor[0], cuanto: Math.round(cuanto) },
+      mejor: mejor && { nombre: nombre(...mejor.split('.')), lado: +mejor[0], i: +mejor.split('.')[1], cuanto: Math.round(cuanto) },
       duro: duro && { nombre: nombre(...duro.split('.')), lado: +duro[0] },
     }
   }
@@ -2053,8 +2061,9 @@ const VistaArena = (() => {
       const r = s.resumen?.id === c.id && s.resumen.caidos ? s.resumen : null // mientras llega solo trae el id
       const yo = c.yo >= 0 ? c.yo : 0
       return `<section class="ar-fin" aria-label="Resumen del combate">
+       ${r?.mejor ? `<div class="ar-fin-mvp"><span class="ar-mini">${criatura(c.lados[r.mejor.lado].equipo[r.mejor.i] || { nombre: r.mejor.nombre })}</span><div><small data-nt>MVP</small><b data-nt>${e(r.mejor.nombre)}</b><p>${T`El que más daño ha hecho`} · <span data-nt>${e(nomJ(c, r.mejor.lado))}</span></p></div></div>` : ''}
        ${r?.turno ? `<div class="ar-fin-clave"><small>Turno clave</small><b>Turno ${r.turno}</b><p>${e(r.frase)}</p></div>` : ''}
-       ${r ? `<dl class="ar-fin-d"><div><dt>Turnos</dt><dd>${r.turnos || c.turno}</dd></div><div><dt>${c.yo >= 0 ? 'Debilitaste' : 'K. O.'}</dt><dd>${r.caidos[1 - yo]}</dd></div><div><dt>Perdiste</dt><dd>${r.caidos[yo]}</dd></div>${r.mejor ? `<div class="ar-fin-m"><dt>Más daño</dt><dd>${e(r.mejor.nombre)}</dd></div>` : ''}${r.duro ? `<div class="ar-fin-m"><dt>Más aguante</dt><dd>${e(r.duro.nombre)}</dd></div>` : ''}</dl>` : ''}
+       ${r ? `<dl class="ar-fin-d"><div><dt>Turnos</dt><dd>${r.turnos || c.turno}</dd></div><div><dt>${c.yo >= 0 ? 'Debilitaste' : 'K. O.'}</dt><dd>${r.caidos[1 - yo]}</dd></div><div><dt>Perdiste</dt><dd>${r.caidos[yo]}</dd></div>${r.duro ? `<div class="ar-fin-m"><dt>Más aguante</dt><dd>${e(r.duro.nombre)}</dd></div>` : ''}</dl>` : ''}
        ${serie(c, true)}
        ${eloFinal(c)}
        <div class="ar-fin-acc">${c.red?.revancha ? revancha(c) : c.yo >= 0 && c.reglas.guiado ? botonH('volver', `${ico('espadas')}Jugar con mi equipo`, '', 'class="go"') : c.yo >= 0 && s.partida ? botonH('revancha', `${ico('espadas')}${c.modo === 'ia' || c.modo === 'privado' ? 'Revancha' : 'Jugar otra vez'}`, '', 'class="go"') : ''}
@@ -2872,6 +2881,16 @@ const VistaArena = (() => {
         for (const x of $$('[data-ar="sonido"]')) x.setAttribute('aria-pressed', x.dataset.v === v)
         for (const x of $$('[data-ar="son"]')) (x.innerHTML = dibujoSon(v)), (x.dataset.son = v)
         conSonido().then((s) => (s.ajusta(), s.despierta()))
+      } else if (ar === 'zoom' || ar === 'letras') {
+        pref[ar] = v === 'si'
+        guardarPref()
+        ponLetras()
+        for (const x of $$(`[data-ar="${ar}"]`)) x.setAttribute('aria-pressed', x.dataset.v === v)
+      } else if (ar === 'volumen') {
+        pref.vol = +v
+        guardarPref()
+        for (const x of $$('[data-ar="volumen"]')) x.setAttribute('aria-pressed', x.dataset.v === v)
+        conSonido().then((s) => (s.ajusta(), s.despierta(), s.fx('elige')))
       } else if (ar === 'camara') {
         pref.camara = v === 'si'
         guardarPref()

@@ -53,7 +53,7 @@ const rutaURL=()=>location.pathname+location.search;
 let cambioIdioma=0, urlsIdioma;
 async function idioma(l,ini){const turno=++cambioIdioma;const x=extraL[l];if(l!=='es'&&!x&&!IDI.some(i=>i[0]===l))l='es';
  ORI??={e:D.mons.map(m=>m.e),M:Object.fromEntries(Object.entries(D.moves).map(([k,v])=>[k,[v.e,v.d]])),I:Object.fromEntries(Object.entries(D.items).map(([k,v])=>[k,[v.e,v.d]])),A:Object.fromEntries(Object.entries(D.abil).map(([k,v])=>[k,[v.e,v.d]])),T:Object.fromEntries(Object.entries(TY).map(([k,v])=>[k,v[0]])),N:Object.fromEntries(Object.entries(NT).map(([k,v])=>[k,v[0]])),K:[...KE]};
- let d={},n=null,dc={},urls;if(l!=='es')try{const nf=x?'en':l;[dc,d,n,urls]=await Promise.all([x?{}:fetch('juego/combates-'+l+'.json?v=vivos1').then(r=>r.ok?r.json():{}).catch(()=>({})),x?x.d:fetch('juego/'+l+'.json?v=avisos3').then(r=>r.json()),fetch('juego/nombres-'+nf+'.json?v=formas30').then(r=>r.json()),import('./idioma-url.mjs?v=1')])}catch{if(turno!==cambioIdioma)return;if(!ini){pintaIdi();toast('No se ha podido cargar. Comprueba tu conexión.');return}document.getElementById('idioma-carga')?.classList.add('fallo');return}
+ let d={},n=null,dc={},urls;if(l!=='es')try{const nf=x?'en':l;[dc,d,n,urls]=await Promise.all([x?{}:fetch('juego/combates-'+l+'.json?v=vivos3').then(r=>r.ok?r.json():{}).catch(()=>({})),x?x.d:fetch('juego/'+l+'.json?v=avisos3').then(r=>r.json()),fetch('juego/nombres-'+nf+'.json?v=formas30').then(r=>r.json()),import('./idioma-url.mjs?v=1')])}catch{if(turno!==cambioIdioma)return;if(!ini){pintaIdi();toast('No se ha podido cargar. Comprueba tu conexión.');return}document.getElementById('idioma-carga')?.classList.add('fallo');return}
  if(turno!==cambioIdioma)return;
  if(l!=='es')completarIdioma(l,d);
  if(l!=='es')d.Cookies??=({ja:'クッキー',ko:'쿠키','zh-TW':'Cookie'})[l]||'Cookies';
@@ -1493,7 +1493,7 @@ const duplicaEq=t=>{const {id,reg,name,ts,rev,mons,codigo,soloCaja,borrador,...r
 const usaEq=t=>{if(U.usoEq===t.id)return;U.usoEq=t.id;ls.s('usoEq',{...ls.g('usoEq',{}),[t.id]:Date.now()})};
 // Combates pesa y no lo usa todo el mundo: sus programas y su diseño se bajan la primera vez que se entra, no en el resto de la página.
 // Si cambias uno de estos archivos, sube su número aquí y el de app.js en index.html.
-const PARTES_CB=['combates.css?v=lanzamiento1','combates-mandos.css?v=9','combates-menu.css?v=7','combates-elige.css?v=5','combates-medidas.js?v=2','combates-campo.js?v=7','combates-anim.js?v=2','combates-efectos.js?v=2','combates-bola.js?v=1','combates-narra.js?v=5','combates-ui.js?v=serie32','combates.js?v=serie31'];
+const PARTES_CB=['combates.css?v=lanzamiento1','combates-mandos.css?v=10','combates-menu.css?v=7','combates-elige.css?v=5','combates-medidas.js?v=2','combates-campo.js?v=7','combates-anim.js?v=2','combates-efectos.js?v=2','combates-bola.js?v=1','combates-narra.js?v=5','combates-ui.js?v=serie33','combates.js?v=serie31'];
 const hechasCb=new Set();let cargaCb=null;const hayCb=()=>typeof Combates!=='undefined';
 const cargaCombates=()=>cargaCb||=Promise.all(PARTES_CB.filter(f=>!hechasCb.has(f)).map(f=>new Promise((ok,mal)=>{
  const css=/\.css\?/.test(f),x=document.createElement(css?'link':'script');

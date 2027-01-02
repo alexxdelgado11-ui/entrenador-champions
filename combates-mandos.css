@@ -2080,3 +2080,15 @@ html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-ins:not([data-sitio='cen']) .ar-
 html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-ins .ar-ins-mv li { grid-template-columns: 15px minmax(0, 1fr) auto; }
 html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-pantalla .ar-mando .ar-banco .ar-banco-av { position: absolute; right: 50px; bottom: 4px; margin: 0; max-width: 48%; padding: 1px 5px; font-size: 9.5px; line-height: 1.15; }
 html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-pantalla .ar-mando .ar-banco { position: relative; }
+
+/* ---- El mejor del combate, al acabar ---- */
+#arena .ar-fin-mvp { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 16px; background: linear-gradient(100deg, #f6c945, #ffe89a 55%, #f6c945); color: #2b2005; }
+#arena .ar-fin-mvp .ar-mini { flex: none; width: 68px; height: 68px; }
+#arena .ar-fin-mvp .ar-mini img { width: 100%; height: 100%; object-fit: contain; }
+#arena .ar-fin-mvp > div { min-width: 0; text-align: left; }
+#arena .ar-fin-mvp small { display: inline-block; padding: 1px 9px; border-radius: 99px; background: #2b2005; color: #ffe89a; font-weight: 800; letter-spacing: .06em; }
+#arena .ar-fin-mvp b { display: block; font-size: 1.35em; line-height: 1.15; overflow-wrap: anywhere; }
+#arena .ar-fin-mvp p { margin: 2px 0 0; font-size: .9em; color: inherit; }
+/* ---- Textos grandes (Ajustes del combate) ---- */
+html.ar-letras #arena :is(.ar-texto, .ar-cronica, .ar-pop, .ar-ins-z, .ar-fin, .ar-ajustes) { zoom: 1.14; }
+html.ar-letras #arena .ar-pantalla .ar-mov > b { font-size: 1.12em; }

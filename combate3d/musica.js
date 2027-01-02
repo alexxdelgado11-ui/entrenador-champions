@@ -18,7 +18,7 @@ export function crear(op) {
     // Al comprimir, el principio se mueve unas milésimas: se busca dónde empieza de verdad cada sonido.
     const d = b.getChannelData(0), hz = b.sampleRate; sitios = {}; for (const [n, [t, l]] of Object.entries(j)) { let i = Math.max(0, ((t - 0.06) * hz) | 0); const f = ((t + 0.09) * hz) | 0; while (i < f && Math.abs(d[i]) < 0.012) i++; sitios[n] = [Math.max(0, i / hz - 0.002), l + 0.02] } piezas = b
   }).catch(() => { pidiendo = null }))
-  function volumen() { if (!c || mudo) return; const v = on(); mus.gain.setTargetAtTime(v.musica ? 0.42 : 0, c.currentTime, 0.12); fx.gain.setTargetAtTime(v.efectos ? 0.7 : 0, c.currentTime, 0.05) }
+  function volumen() { if (!c || mudo) return; const v = on(); mus.gain.setTargetAtTime(v.musica ? 0.42 * (v.vol ?? 1) : 0, c.currentTime, 0.12); fx.gain.setTargetAtTime(v.efectos ? 0.7 * (v.vol ?? 1) : 0, c.currentTime, 0.05) }
 
   // ---- Música: dos reproductores que se turnan, con un fundido corto al dar la vuelta ----
   // Cada archivo acaba con COLA segundos de su propio principio (sonido.mjs): la vuelta cruza dos trozos iguales, y solo cuando el nuevo ya suena.
@@ -48,7 +48,7 @@ export function crear(op) {
   let mudo = false
   const vuelve = () => { if (mudo) mudo = false, tono.frequency.cancelScheduledValues(c.currentTime), tono.frequency.setValueAtTime(20000, c.currentTime), volumen() }
   // En los momentos grandes la música se aparta para que se oiga lo que pasa.
-  function aparta(s, cuanto = 0.45) { if (!on().musica) return; const t = c.currentTime, v = 0.42; mus.gain.cancelScheduledValues(t); mus.gain.setTargetAtTime(v * cuanto, t, 0.05); mus.gain.setTargetAtTime(v, t + s, 0.35); tono.frequency.cancelScheduledValues(t); tono.frequency.setTargetAtTime(2200, t, 0.08); tono.frequency.setTargetAtTime(20000, t + s, 0.5); clearTimeout(bajito); bajito = setTimeout(volumen, s * 1000 + 1500) }
+  function aparta(s, cuanto = 0.45) { if (!on().musica) return; const t = c.currentTime, v = 0.42 * (on().vol ?? 1); mus.gain.cancelScheduledValues(t); mus.gain.setTargetAtTime(v * cuanto, t, 0.05); mus.gain.setTargetAtTime(v, t + s, 0.35); tono.frequency.cancelScheduledValues(t); tono.frequency.setTargetAtTime(2200, t, 0.08); tono.frequency.setTargetAtTime(20000, t + s, 0.5); clearTimeout(bajito); bajito = setTimeout(volumen, s * 1000 + 1500) }
 
   // ---- Efectos ----
   function p(n, { t = 0, vol = 0.7, tono: r = 1, varia = 0.05, sala = 0.15, corta, dura, lado = 0 } = {}) {
@@ -106,7 +106,7 @@ export function crear(op) {
   const id = (n) => { const x = n.replace('*', ''), sin = (y) => y.toLowerCase().replace(/[^a-z0-9]/g, ''); if (/^(Kommo-o|Porygon-Z|Ho-Oh|Hakamo-o|Jangmo-o)$/.test(x)) return [sin(x)]; const i = x.indexOf('-'); return i < 0 ? [sin(x)] : [sin(x.slice(0, i)) + '-' + sin(x.slice(i + 1)), sin(x.slice(0, i))] }
   function grito(n, { grave = 1, vol = 0.32 } = {}) {
     if (!n || mudo || !on().efectos || typeof Audio === 'undefined') return
-    const L = id(n), prueba = () => { const x = L.shift(); if (!x) return; const a = new Audio('https://play.pokemonshowdown.com/audio/cries/' + x + '.mp3'); a.volume = vol; a.preservesPitch = false; a.playbackRate = grave; a.onerror = () => { voces.delete(a); prueba() }; a.onended = () => voces.delete(a); voces.add(a); a.play().catch(() => {}) }; prueba()
+    const L = id(n), prueba = () => { const x = L.shift(); if (!x) return; const a = new Audio('https://play.pokemonshowdown.com/audio/cries/' + x + '.mp3'); a.volume = Math.min(1, vol * (on().vol ?? 1)); a.preservesPitch = false; a.playbackRate = grave; a.onerror = () => { voces.delete(a); prueba() }; a.onended = () => voces.delete(a); voces.add(a); a.play().catch(() => {}) }; prueba()
   }
   document.addEventListener('visibilitychange', () => { if (!c) return; if (document.hidden) { tema?.a.pause(); c.suspend() } else c.resume().then(() => tema && !tema.a.ended && tema.a.play().catch(() => {})) })
   return {

@@ -11,6 +11,8 @@ const ACTOS = {
   // En Campo Libre: puño arriba y un bote si cae un rival; se encoge del golpe y baja la cabeza si cae uno suyo.
   alegra: { t: [[260, 'puno', 16], [1350, 'celebra', 13], [1900, 'puno', 11]], bota: [260, 1250] }, duele: { t: [[430, 'sobresalta', 16], [2300, 'lamenta', 6]] },
 }
+// A estos se les estiraba la ropa con los gestos enteros (medido con combates/mide-entrenadores.mjs): los hacen más cortos.
+const AFLOJA = { birch: 0.5, tierno: 0.6, lysandre: 0.5, melony: 0.5, piers: 0.7, drasna: 0.75, scientist: 0.7 }
 export const SUELTA = 680, APUNTA = 520 // cuándo sale la Ball de la mano y cuándo está el brazo estirado
 export function entrenadores(m, { p, r, talla = 1.95, tarima, neon, aRatos, huecos }) {
   const { T, escena } = m, e = {}, sitio = { p, r }
@@ -37,7 +39,7 @@ export function entrenadores(m, { p, r, talla = 1.95, tarima, neon, aRatos, huec
     if (v) { v.ball?.quita(); escena.remove(v.g, v.a.grupo); if (v.g) suelta(v.g); suelta(v.a.grupo) }
     const clave = '@' + lado; m.puestos[clave] = [...sitio[lado], lado === 'p' ? Math.PI : 0]; m.fichas[clave] = { alto: 1.7, figura: true, persona: true }
     const a = new Pokemon(m, clave, clave), x = (e[lado] = { de, g: tarima ? base(lado, nombre) : null, a, k: 0, quiere: aRatos ? 0 : 1, hasta: 0, acto: null, ta: 0, reposo: 'reposo' + ([...String(avatar)].reduce((s, c) => s + c.charCodeAt(0), 0) % 3), tira: 0, gana: 0, listo: false }); a.piso = tarima ? 0.34 : 0; a.grupo.visible = false; escena.add(a.grupo)
-    m.persona?.(avatar).then((g) => { if (e[lado] !== x) return; a.real = !!g.real; if (a.real) a.f = m.fichas[clave] = { alto: 1.7, persona: true }; const alto = lim((g.scene.getObjectByName('ec_raiz')?.userData.alto || 62) / 62, 0.72, 1.18); a.talla = a.talla0 = talla * alto; a.viste(g); x.brazos = brazos(a); x.listo = true }).catch(() => {}) // sin figura queda su tarima con el nombre
+    m.persona?.(avatar).then((g) => { if (e[lado] !== x) return; a.real = !!g.real; if (a.real) a.f = m.fichas[clave] = { alto: 1.7, persona: true }; const alto = lim((g.scene.getObjectByName('ec_raiz')?.userData.alto || 62) / 62, 0.72, 1.18); a.talla = a.talla0 = talla * alto; a.viste(g); if (a.real) { a.modera = AFLOJA[avatar] ?? 1; if (avatar === 'valerie') x.reposo = 'reposo2' /* con los brazos bajos, las mangas le arrastraban más que los pies */ } x.brazos = brazos(a); x.listo = true }).catch(() => {}) // sin figura queda su tarima con el nombre
   }
   m.adornos.push((dt, t) => {
     for (const lado in e) {
@@ -61,7 +63,8 @@ export function entrenadores(m, { p, r, talla = 1.95, tarima, neon, aRatos, huec
         if (a.gesto !== g) a.haz(g, r)
         // Nunca del todo quieto: respira, cambia el peso y sigue el combate con la cabeza.
         const s = t + a.fase, l = Math.sin(s * 0.55), b = Math.sin(s * 1.9), libre = x.acto ? 0.3 : 1; pose.pecho = [0.025 * b, 0.05 * l * libre, 0.03 * l]; pose.cabeza = [0.03 * b, 0.22 * Math.sin(s * 0.37) * libre, 0.03 * l]; pose.brazoI = [0.035 * b, 0, 0.02 * b]; pose.brazoD = [0.035 * Math.sin(s * 1.9 + 0.6), 0, -0.02 * b]; pose.antebrazoI = [-0.05 * b, 0, 0]
-        if (x.gana > 0) { if (fase < 1500) { pose.brazoD[0] += 0.22 * Math.sin(t * 9); pose.brazoD[2] += 0.1 * Math.sin(t * 9 + 1) } else { const z = Math.max(0, Math.sin((fase - 1500) / 1000 * 7.5)) * Math.max(0, 1 - (fase - 1500) / 1700); pose.antebrazoD = [-0.4 * z, 0, 0]; pose.brazoD[0] -= 0.3 * z; pose.torso = [0.07 * z, 0, 0]; pose.cabeza[0] += 0.08 * z } }
+        const calmo = !x.acto && !x.gana && paso < 0.02; x.quieto = calmo ? (x.quieto || 0) + dt : 0; if (!x.cae && x.quieto > 900 && !m.quieto) relaja(x); if (x.cae) { x.caeK = (x.caeK || 0) + ((calmo ? 1 : 0) - (x.caeK || 0)) * Math.min(1, dt / (calmo ? 380 : 120)); pose.brazoI[2] += x.cae[0] * x.caeK; pose.brazoD[2] += x.cae[1] * x.caeK; pose.antebrazoI[0] -= 0.12 * x.caeK; pose.antebrazoD = [-0.16 * x.caeK, 0, 0]; y += x.pisa }
+        if (x.gana > 0) { if (fase < 1500) { pose.brazoD[0] += 0.22 * Math.sin(t * 9); pose.brazoD[2] += 0.1 * Math.sin(t * 9 + 1) } else { const z = Math.max(0, Math.sin((fase - 1500) / 1000 * 7.5)) * Math.max(0, 1 - (fase - 1500) / 1700); pose.antebrazoD = [-0.4 * z - 0.16 * (x.caeK || 0), 0, 0]; pose.brazoD[0] -= 0.3 * z; pose.torso = [0.07 * z, 0, 0]; pose.cabeza[0] += 0.08 * z } }
         // Al perder suspira y niega despacio con la cabeza.
         if (x.gana < 0) { pose.cabeza = [0.05 * Math.sin(s * 1.3), 0.2 * Math.sin(s * 1.6) * Math.max(0, Math.sin(s * 0.4)), 0]; pose.pecho = [0.05 * Math.sin(s * 1.3), 0, 0] }
         if (paso > 0.02) { const c = Math.sin(t * 15) * paso; pose.musloI = [0.75 * c, 0, 0]; pose.musloD = [-0.75 * c, 0, 0]; pose.brazoI = [-0.7 * c, 0, 0]; pose.antebrazoI = [-0.7 * paso, 0, 0]; pose.pecho[0] += 0.16 * paso; if (!x.acto) { pose.brazoD = [0.7 * c, 0, 0]; pose.antebrazoD = [-0.7 * paso, 0, 0] } }
@@ -97,6 +100,14 @@ export function entrenadores(m, { p, r, talla = 1.95, tarima, neon, aRatos, huec
       if (!mejor || v < mejor.v) mejor = { v, en: [px, pz] }
     }
     x.meta = mejor.en; if (lado === 'p' && m.sitioEntrena) m.sitioEntrena = [...mejor.en, h]
+  }
+  // Los modelos vienen con los brazos abiertos, como un muñeco. Cuando ya está quieto se mide una vez cuánto le falta a cada brazo para caer junto a la cadera, sin meterse en la ropa, y si sus pies pisan de verdad.
+  function relaja(x) {
+    const a = x.a, H = a.huesos, v = new T.Vector3(), w = new T.Vector3(), inv = new T.Matrix4(); x.cae = [0, 0]; x.pisa = 0; a.grupo.updateMatrixWorld(true); inv.copy(a.grupo.matrixWorld).invert()
+    const mallas = []; a.dibujo.traverse((o) => { if (o.isSkinnedMesh && o.material.side !== T.BackSide) mallas.push(o) }); let cadera = 0, bajo = 9; const P = (H.pelvis || a.cuerpo).getWorldPosition(new T.Vector3()).applyMatrix4(inv)
+    for (const o of mallas) { const S = o.geometry.attributes.skinIndex, W = o.geometry.attributes.skinWeight, Q = o.geometry.attributes.position, B = o.skeleton.bones; for (let i = 0; i < Q.count; i += 2) { let h = 0, m = -1; for (let k = 0; k < 4; k++) if (W.getComponent(i, k) > m) { m = W.getComponent(i, k); h = S.getComponent(i, k) } o.getVertexPosition(i, v).applyMatrix4(o.matrixWorld).applyMatrix4(inv); if (v.y < bajo) bajo = v.y; if (/pierna|pie|muslo|^ec_x/.test(B[h].name) && Math.abs(v.x - P.x) < a.alto * 0.16) a.piesBajos = Math.min(a.piesBajos ?? 9, v.y); if (/torso|pelvis|muslo|pecho/.test(B[h].name) && Math.abs(v.y - P.y) < a.alto * 0.13) cadera = Math.max(cadera, Math.abs(v.x - P.x)) } }
+    x.pisa = lim(-(a.piesBajos ?? bajo), -0.3, 0.1)
+    ;['I', 'D'].forEach((l, i) => { const b = H['brazo' + l], c = H['antebrazo' + l]; if (!b || !c) return; b.getWorldPosition(v).applyMatrix4(inv); c.getWorldPosition(w).applyMatrix4(inv); const largo = v.distanceTo(w), d = w.sub(v), lado = Math.sign(v.x - P.x) || 1, abre = Math.atan2(d.x * lado, -d.y), hombro = Math.abs(v.x - P.x), quiere = Math.asin(lim((cadera + a.alto * 0.035 - hombro) / Math.max(0.05, largo * 1.9), 0.1, 0.6)); x.cae[i] = lim(abre - quiere, 0, 0.75) * (l === 'I' ? -1 : 1) })
   }
   let toca = '', vez = 0
   const pz_ = (o, c) => c[4] * 2 // cada bulto suma la distancia de sus ocho esquinas; el entrenador solo tiene cuatro

@@ -4,6 +4,7 @@ import { Chispas, Efectos, TIPOS } from './efectos.js'
 import { Firmas, VARIOS } from './firmas.js'
 import { Ball, rayo } from './ball.js'
 import { POSTURAS, POSTURAS_3DS, SERENOS, SERENOS_3DS, EN_EL_AIRE, TENDIDOS, BOCA, MODERA } from './posturas.js'
+import { CALMAS, CALMAS_3DS } from './calmas.js'
 import { Objetos } from './objetos.js'
 import { emblema } from './emblemas.js'
 import { crisalida } from './crisalida.js'
@@ -73,7 +74,7 @@ export class Pokemon {
     this.talla = this.talla0 = enCampo(this.f.alto || 1.5, m.medida)
     this.flota = this.post?.flota ?? this.f.flota ?? 0; this.alto = this.talla * (this.f.largo ? 0.6 : 1)
     this.masa = lim((this.f.alto || 1.5) / 1.5, 0.6, 2.2) // los grandes se mueven y rebotan más despacio
-    this.modera = m.moderan?.[this.mon] ?? MODERA[this.mon] ?? 1; this.abreBoca = BOCA[this.mon] ?? 1; this.gesto = 'quieto'; this.rapidez = 9; this.corre = 0; this.fis = { x: 0, vx: 0, z: 0, vz: 0, s: 0, vs: 0 }; this.muelles = {}; this.vel = new T.Vector3(); this.donde = null; this.fase = al(0, 9); this.brillo = 0; this.tinte = new T.Color(1, 1, 1); this.mats = []; this.huesos = {}; this.actual = {}
+    this.calma = (this.f.sitio === 'modelos3ds/' ? CALMAS_3DS : CALMAS)[this.mon] || [1, 1, 1]; this.modera = (m.moderan?.[this.mon] ?? MODERA[this.mon] ?? 1) * this.calma[2]; this.abreBoca = BOCA[this.mon] ?? 1; this.gesto = 'quieto'; this.rapidez = 9; this.corre = 0; this.fis = { x: 0, vx: 0, z: 0, vz: 0, s: 0, vs: 0 }; this.muelles = {}; this.vel = new T.Vector3(); this.donde = null; this.fase = al(0, 9); this.brillo = 0; this.tinte = new T.Color(1, 1, 1); this.mats = []; this.huesos = {}; this.actual = {}
     const p = m.puestos[pos]; this.casa = new T.Vector3(p[0], 0, p[1]); this.mira = p[2]
     this.grupo.position.copy(this.casa); this.grupo.rotation.y = this.mira
     // Sombra sencilla de contacto: la única que hay en calidad baja.
@@ -274,7 +275,7 @@ float mA=(1.-uMez)*smoothstep(.3,.6,pA.a)+.0001,mB=uMez*smoothstep(.3,.6,pB.a);f
     else if (c.que === 'planta') { o[2] = 0.09 * s * f; o[3] = 0.06 * c.l * s; o[0] = -0.08 * s }
     else if (c.que === 'ruge') { const a = Math.min(1, s * 1.6); o[0] = -0.2 * a * f; o[2] = -0.06 * a * f; o[6] = 0.34 * a * Math.min(f, this.abreBoca) }
     else if (c.que === 'jadea') { o[0] = 0.07 * Math.sin(k * 25) * s; o[2] = 0.05 * Math.sin(k * 25 - 0.6) * s }
-    else o[3] = 0.07 * Math.sin(k * 38) * (1 - k)
+    else o[3] = 0.055 * Math.sin(k * 30) * Math.sin(Math.min(1, k * 5) * 1.5708) * (1 - k) * Math.min(1, 1.6 / Math.max(1, (this.fondo || 1) / this.alto))
     return o
   }
   // Un empujón a lo que cuelga (colas, orejas, cintas): llega tarde y se asienta solo.
@@ -283,10 +284,11 @@ float mA=(1.-uMez)*smoothstep(.3,.6,pA.a)+.0001,mB=uMez*smoothstep(.3,.6,pB.a);f
   // Casi todas las esperas duran unos 2 segundos y, repetidas igual, parecían un robot: las cortas van más despacio y cada vuelta cambia de rapidez y de fuerza (al: cuánto se aparta de su postura media).
   respira(dt, vivo) {
     const { T } = this.m, e = this.espera, s = (e.s = (e.s ?? this.fase * 7) + dt / 1000)
-    if (!e.medias) { e.medias = true; for (const p of e.pistas) { const a = p.giro ? 4 : 3, n = p.t.length, M = new Float32Array(a); for (let i = 0; i < n; i++) { let q = 0; if (p.giro) for (let j = 0; j < 4; j++) q += p.v[j] * p.v[i * a + j]; for (let j = 0; j < a; j++) M[j] += (q < 0 ? -1 : 1) * p.v[i * a + j] } const l = p.giro ? Math.hypot(...M) || 1 : n; p.m = M.map((x) => x / l) } e.ritmo = this.apoya ? lim(e.dura / 3.6, 0.55, 1) : lim(e.dura / 2.2, 0.8, 1) /* quien vuela no puede aletear a cámara lenta */ }
-    const va = e.ritmo * (1 + 0.16 * Math.sin(s * 0.37) + 0.09 * Math.sin(s * 0.83 + 2)) * (this.cansado ? 1.25 : 1), am = this.m.quieto ? 1 : (this.apoya ? 0.8 : 0.9) + (this.apoya ? 0.2 : 0.1) * Math.sin(s * 0.53 + 1) * Math.cos(s * 0.21)
+    if (!e.medias) { e.medias = true; for (const p of e.pistas) { const a = p.giro ? 4 : 3, n = p.t.length, M = new Float32Array(a); if (p.giro) { p.v = Float32Array.from(p.v); for (let i = 1; i < n; i++) { let q = 0; for (let j = 0; j < 4; j++) q += p.v[(i - 1) * 4 + j] * p.v[i * 4 + j]; if (q < 0) for (let j = 0; j < 4; j++) p.v[i * 4 + j] *= -1 } } for (let i = 0; i < n; i++) { let q = 0; if (p.giro) for (let j = 0; j < 4; j++) q += p.v[j] * p.v[i * a + j]; for (let j = 0; j < a; j++) M[j] += (q < 0 ? -1 : 1) * p.v[i * a + j] } const l = p.giro ? Math.hypot(...M) || 1 : n; p.m = M.map((x) => x / l); if (p.giro) { let u = 1; for (let i = 0; i < n; i++) u = Math.min(u, Math.abs(p.m[0] * p.v[i * 4] + p.m[1] * p.v[i * 4 + 1] + p.m[2] * p.v[i * 4 + 2] + p.m[3] * p.v[i * 4 + 3])); p.da = u < 0.6 /* gira más de media vuelta: no tiene postura media que valga */; p.quieta = u > 0.9999 } }
+      const fijas = new Set(e.pistas.filter((p) => p.giro && !p.quieta).map((p) => p.h)); this.tiesas = Object.keys(this.huesos).filter((h) => /^(m\d|cola\d)/.test(h) && !fijas.has(h) && !this.post?.ondea?.[h]); e.ritmo = this.apoya ? lim(e.dura / 3.6, 0.55, 1) : lim(e.dura / 2.2, 0.8, 1) /* quien vuela no puede aletear a cámara lenta */ }
+    const va = e.ritmo * this.calma[1] * (1 + 0.16 * Math.sin(s * 0.37) + 0.09 * Math.sin(s * 0.83 + 2)) * (this.cansado ? 1.25 : 1), am = this.m.quieto ? 1 : this.calma[0] * ((this.apoya ? 0.8 : 0.9) + (this.apoya ? 0.2 : 0.1) * Math.sin(s * 0.53 + 1) * Math.cos(s * 0.21))
     e.f = (e.f ?? 1) + (vivo - (e.f ?? 1)) * Math.min(1, dt / 250); e.t = ((e.t ?? this.fase) + (dt / 1000) * vivo * va) % e.dura; if (this.m.quieto) e.t = 0
-    for (const p of e.pistas) { const n = p.t.length - 1, x = (e.t / e.dura) * n, i = Math.min(n - 1, Math.floor(x)), k = x - i, a = p.giro ? 4 : 3, q = [0, 0, 0, 0]; for (let j = 0; j < a; j++) q[j] = p.v[i * a + j] * (1 - k) + p.v[(i + 1) * a + j] * k; if (p.giro) { const g = q[0] * p.m[0] + q[1] * p.m[1] + q[2] * p.m[2] + q[3] * p.m[3] < 0 ? -1 : 1; for (let j = 0; j < 4; j++) q[j] = p.m[j] + (g * q[j] - p.m[j]) * am; (e.q[p.h] ||= new T.Quaternion()).set(q[0] * e.f, q[1] * e.f, q[2] * e.f, q[3]).normalize() } else this.huesos[p.h]?.position.set(p.m[0] + (q[0] - p.m[0]) * am, p.m[1] + (q[1] - p.m[1]) * am, p.m[2] + (q[2] - p.m[2]) * am) }
+    for (const p of e.pistas) { const n = p.t.length - 1, x = (e.t / e.dura) * n, i = Math.min(n - 1, Math.floor(x)), k = x - i, a = p.giro ? 4 : 3, q = [0, 0, 0, 0]; for (let j = 0; j < a; j++) q[j] = p.v[i * a + j] * (1 - k) + p.v[(i + 1) * a + j] * k; if (p.giro) { const g = q[0] * p.m[0] + q[1] * p.m[1] + q[2] * p.m[2] + q[3] * p.m[3] < 0 ? -1 : 1; if (!p.da) for (let j = 0; j < 4; j++) q[j] = p.m[j] + (g * q[j] - p.m[j]) * am; (e.q[p.h] ||= new T.Quaternion()).set(q[0] * e.f, q[1] * e.f, q[2] * e.f, q[3]).normalize() } else this.huesos[p.h]?.position.set(p.m[0] + (q[0] - p.m[0]) * am, p.m[1] + (q[1] - p.m[1]) * am, p.m[2] + (q[2] - p.m[2]) * am) }
   }
   cuadro(dt, t) {
     this.fisica(dt)
@@ -302,7 +304,7 @@ float mA=(1.-uMez)*smoothstep(.3,.6,pA.a)+.0001,mB=uMez*smoothstep(.3,.6,pB.a);f
       const O = [o[0] * kx, ala ? 0 : o[1], o[2] * kz], P = this.post?.huesos?.[b] || CERO, D = this.post?.ondea?.[b] /* cintas y bigotes: [eje, cuánto, desfase] */
       const fz = b === 'mandibula' ? Math.min(this.modera, this.abreBoca) : this.modera; if (fz < 1) { O[0] *= fz; O[1] *= fz; O[2] *= fz }
       for (let e = 0; e < 3; e++) { for (let j = 0; j < n; j++) { a[e + 3] += (w * w * (O[e] - a[e]) - 1.3 * w * a[e + 3]) * h; a[e] += a[e + 3] * h } }
-      const tela = f2 && !brazo && b[0] === 'm' && b[1] < 'a', y = !propia && b[0] === 'm' && b[1] < 'a' ? 0.05 * Math.sin(vive * 1.9 + b.charCodeAt(1) * 1.7) * vivo * (brazo ? 0.6 : 1) : 0
+      const tela = f2 && !brazo && b[0] === 'm' && b[1] < 'a', y = propia && this.tiesas?.includes(b) ? 0.05 * Math.sin(vive * 1.5 - (b.charCodeAt(b.length - 1) % 7) * 0.9) * vivo * Math.min(1, this.modera + 0.3) : !propia && b[0] === 'm' && b[1] < 'a' ? 0.05 * Math.sin(vive * 1.9 + b.charCodeAt(1) * 1.7) * vivo * (brazo ? 0.6 : 1) : 0
       this.huesos[b].rotation.set(P[0] + x[0] + a[0] + i[0] * vivo + (m ? m[0] : 0) + y - (b === 'cabeza' && this.pos[0] === 'r' && this.f.num !== 303 ? (this.m.alzaCara || 0) * vivo : 0), P[1] + x[1] + a[1] + i[1] * vivo + (m ? m[1] : 0) + (tela ? y * 3 : 0), P[2] + x[2] + a[2] + i[2] * vivo + (m ? m[2] : 0) + y)
       if (D) this.huesos[b].rotation['xyz'[D[0]]] += D[1] * Math.sin(vive * 1.7 + D[2]) * vivo
       if (propia?.q[b] && !this.post?.sin?.includes(b)) this.huesos[b].quaternion.premultiply(propia.q[b])
@@ -724,13 +726,13 @@ export class Mundo {
       const w = new T.Mesh(new T.PlaneGeometry(5.6, 2.3), new T.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.2, side: T.DoubleSide, depthWrite: false, map: this.tex.muro ||= this.lienzo(256, 128, (q) => { q.fillStyle = '#fff5'; q.fillRect(0, 0, 256, 128); q.strokeStyle = '#fff'; q.lineWidth = 2; for (let x = -128; x < 256; x += 22) { q.beginPath(); q.moveTo(x, 128); q.lineTo(x + 128, 0); q.stroke() } q.lineWidth = 7; q.strokeRect(3, 3, 250, 122) }) }))
       w.position.set((a[0] + b[0]) / 2, 1.2, z + s * (1.5 + i++ * 0.22)); g.add(w); (v.muros ||= []).push(w)
     }
-    const suelo = (n, geo, color, y, ex) => { const pz = this.objetos.piezas?.[geo.objeto], mt = pz ? new T.MeshLambertMaterial({ map: pz.material.map, color: geo.objeto === 'pua' ? color : '#ffffff' }) : new T.MeshLambertMaterial({ color, flatShading: true }); if (pz) { geo = pz.geometry.clone(); geo.scale(0.42, 0.42, 0.42) } for (let j = 0; j < n; j++) { const o = new T.Mesh(geo, mt), t = (j / n) * 6.283; o.position.set((a[0] + b[0]) / 2 + Math.cos(t) * 2.7, y, z + Math.sin(t) * 1.15 + s * 0.3); ex?.(o, j); o.castShadow = true; g.add(o) } }
+    const suelo = (n, geo, color, y, ex) => { const pz = this.objetos.piezas?.[geo.objeto], mt = pz ? new T.MeshLambertMaterial({ map: pz.material.map, color: geo.objeto === 'pua' ? color : '#ffffff' }) : new T.MeshLambertMaterial({ color, flatShading: true }); if (pz) { geo = pz.geometry.clone(); const e = this.particula ? 0.42 : 0.66 /* en Campo Libre se ven de más lejos */; geo.scale(e, e, e) } else if (!this.particula && geo.objeto !== 'piedra') geo.scale(1.8, 1.8, 1.8); for (let j = 0; j < n; j++) { const o = new T.Mesh(geo, mt), t = (j / n) * 6.283; o.position.set((a[0] + b[0]) / 2 + Math.cos(t) * 2.7, y, z + Math.sin(t) * 1.15 + s * 0.3); ex?.(o, j); o.castShadow = true; g.add(o) } }
     if ('rocas' in cond) suelo(9, Object.assign(new T.IcosahedronGeometry(0.2, 0), { objeto: 'piedra' }), '#9a8468', 0.55, (o, j) => { o.scale.set(0.8, 1.3, 0.8); o.rotation.set(j, j * 2, 0); o.position.y += (j % 3) * 0.16 })
     if ('púas' in cond) suelo(8 + 4 * cond['púas'], Object.assign(new T.ConeGeometry(0.08, 0.2, 4), { objeto: 'pua' }), '#a8b0bc', 0.1, (o, j) => { o.position.x *= 0.8 + (j % 3) * 0.12 })
     if ('toxipúas' in cond) suelo(8 + 4 * cond['toxipúas'], Object.assign(new T.ConeGeometry(0.08, 0.2, 4), { objeto: 'puaToxica' }), '#a050d8', 0.1, (o, j) => { o.position.z += (j % 2) * 0.35 })
     if ('red' in cond) { const w = new T.Mesh(new T.RingGeometry(0.2, 2.6, 8, 5), new T.MeshBasicMaterial({ color: '#f4f8ff', wireframe: true, transparent: true, opacity: 0.55 })); w.rotation.x = -Math.PI / 2; w.position.set((a[0] + b[0]) / 2, 0.04, z); g.add(w) }
     this.escena.add(g)
-    if (!this.soplos) { let t = 0; this.soplos = 1; this.adornos.push((dt) => { t += dt; for (const q in this.lados) for (const w of this.lados[q].muros || []) w.material.opacity = 0.03 + 0.17 * lim((this.camara.position.distanceTo(w.position) - 5) / 3, 0, 1); /* de cerca no lavan la imagen */ if (t < 130 / this.q.partes) return; t = 0; for (const q of ['p', 'r']) if (this.lados[q]?.viento) { const d = q === 'p' ? -1 : 1, z0 = this.puestos[q + '0'][1]; this.chispas.una('Volador', new T.Vector3(al(-3.4, 3.4), al(0.2, 2), z0 - d * 2.4), new T.Vector3(0, al(-0.1, 0.2), d * 7), { ms: 650, tam: 0.2 }) } }) }
+    if (!this.soplos) { let t = 0; this.soplos = 1; this.adornos.push((dt) => { t += dt; for (const q in this.lados) for (const w of this.lados[q].muros || []) w.material.opacity = 0.03 + 0.17 * lim((this.camara.position.distanceTo(w.position) - 5) / 3, 0, 1); /* de cerca no lavan la imagen */ if (t < 130 / this.q.partes) return; t = 0; for (const q of ['p', 'r']) if (this.lados[q]?.viento) { const d = q === 'p' ? -1 : 1, z0 = this.puestos[q + '0'][1]; this.chispas.una('Volador', new T.Vector3(al(-3.4, 3.4), al(0.2, 2), z0 - d * 2.4), new T.Vector3(0, al(-0.1, 0.2), d * 7), { ms: 650, tam: 0.2 }); if ((this.nSoplo = (this.nSoplo || 0) + 1) % 2) { const x = al(-3.6, 3.6), y = al(0.3, 2.2); this.firmas.soplo('Volador', new T.Vector3(x, y, z0 - d * 3.2), new T.Vector3(x + al(-0.5, 0.5), y + al(-0.1, 0.4), z0 + d * 2.6), { ms: 820, ancho: this.particula ? 0.13 : 0.2, tramo: 0.6, sube: 0.08, alfa: 0.55 }) } } }) }
   }
   // Señales sobre un Pokémon: estadísticas, curas y estados. que: sube, baja, cura, aura, golpe. v: cuántos niveles.
   async senal(a, que, color, v = 1) {
