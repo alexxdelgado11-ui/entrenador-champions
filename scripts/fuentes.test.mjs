@@ -16,6 +16,18 @@ test('No reutilizar el corte ni la regulación equivocados',async()=>{
  assert.equal(await smogon('2026-11','M-D',async()=>'<a href="gen9championsvgc2026regmc-0.json">'),null)
  await assert.rejects(smogon('2026-11','M-C',async(u,j=true)=>j?{info:{}}:'<a href="gen9championsvgc2026regmc-0.json">'),/muestra/)
 })
+test('El nivel y el formato deben coincidir con el fichero, sin sustituir cortes ausentes',async()=>{
+ const metagame='gen9championsvgc2026regmdbo3'
+ const respuesta={info:{metagame,cutoff:1760,'number of battles':1200},data:Object.fromEntries(
+  Array.from({length:30},(_,i)=>['p'+i,{usage:.2,Abilities:{a:1},Moves:{a:1},Items:{a:1}}]))}
+ const pedir=async url=>url.endsWith('/')?'<a href="'+metagame+'-1760.json">':respuesta
+ const d=await smogon('2026-12','M-D',pedir,'Bo3',1760)
+ assert.deepEqual([d.corte,d.formato,d.n,d.lista[0][1]],[1760,'Bo3',1200,20])
+ assert.equal(await smogon('2026-12','M-D',pedir,'Bo1',1760),null)
+ assert.equal(await smogon('2026-12','M-D',pedir,'Bo3',1630),null)
+ respuesta.info.cutoff=0
+ await assert.rejects(smogon('2026-12','M-D',pedir,'Bo3',1760),/corte/)
+})
 test('Una combinación desordenada y un código repetido no se publican dos veces',()=>{
  const check=duplicados([{regulacion:'M-D',autor:'Alex',codigo:'X123',equipo:'A @ Item\n\nB\n\nC\n\nD\n\nE\n\nF'}])
  assert.ok(check('M-D','ALEX','','FEDCBA'.split('')))

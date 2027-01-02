@@ -6,9 +6,9 @@ export const clave=s=>String(s??'').normalize('NFKD').toLowerCase().replace(/[^\
 export const limpia=s=>String(s??'').replace(/[\x00-\x1f<>]/g,' ').trim().slice(0,160)
 // Limitar también la colección completa, aunque haya muchas páginas lentas.
 const plazo=new AsyncLocalStorage()
-export const conPlazo=fn=>plazo.run(AbortSignal.timeout(180000),fn)
+export const conPlazo=(fn,ms=180000)=>plazo.run(AbortSignal.timeout(ms),fn)
 export async function lee(url,json=true){
- const limite=plazo.getStore(),pagina=AbortSignal.timeout(25000)
+ const limite=plazo.getStore(),pagina=AbortSignal.timeout(url.startsWith('https://www.pokedata.ovh/')?45000:25000)
  limite?.throwIfAborted()
  const r=await fetch(url,{headers:{'user-agent':'EntrenadorChampions/1.0 (+https://entrenadorchampions.com/)'},signal:limite?AbortSignal.any([limite,pagina]):pagina,redirect:'error'})
  exige(r.ok,'HTTP '+r.status+' '+url)
@@ -47,15 +47,27 @@ export async function clasificado(reg,ahora,pedir=lee){
  return {fecha,season,url,fuente:'Pokémon Champions Battle Data',enlace:'https://championsbattledata.com/',n:null,
   lista:filas.map(([s,x])=>[limpia(s),x.position,top(x.move,4),top(x.held_item,3),top(x.ability,2),top(x.stat_alignment,2)])}
 }
-export async function smogon(mes,reg,pedir=lee){
+export const niveles=[0,1500,1630,1760]
+export async function indiceMensual(mes,reg,pedir=lee){
  const base='https://www.smogon.com/stats/'+mes+'/chaos/'
  const html=await pedir(base,false)
  exige(html.includes('.json')&&html.includes('gen9'),'Índice mensual desconocido')
- const f=[...html.matchAll(/href="(gen9championsvgc\d{4}regm([a-z]))-0\.json"/gi)].find(m=>'M-'+m[2].toUpperCase()===reg)
- if(!f)return null
- const url=base+f[1]+'-0.json',d=await pedir(url)
+ const formatos={}
+ for(const [,nombre,r,bo,corte] of html.matchAll(/href="(gen9championsvgc\d{4}regm([a-z])(bo3)?)-(\d+)\.json"/gi)){
+  if(reg!=='M-'+r.toUpperCase()||!niveles.includes(+corte))continue
+  const clave=(bo?'Bo3':'Bo1')+'-'+corte
+  exige(!formatos[clave]||formatos[clave]===nombre,'Formato mensual ambiguo')
+  formatos[clave]=nombre
+ }
+ console.log(mes,reg,'formatos publicados',Object.keys(formatos))
+ return formatos
+}
+export async function smogon(mes,reg,pedir=lee,formato='Bo1',corte=0,indice){
+ const nombre=(indice||await indiceMensual(mes,reg,pedir))[formato+'-'+corte]
+ if(!nombre)return null
+ const url='https://www.smogon.com/stats/'+mes+'/chaos/'+nombre+'-'+corte+'.json',d=await pedir(url)
  const n=d.info?.['number of battles']
- exige(d.info?.metagame===f[1]&&Number.isInteger(n)&&n>=100&&Number(d.info.cutoff)===0,'Formato, corte o muestra incorrectos')
+ exige(d.info?.metagame===nombre&&Number.isInteger(n)&&n>=100&&d.info.cutoff!=null&&Number(d.info.cutoff)===corte,'Formato, corte o muestra incorrectos')
  function top(obj,max,den){
   return Object.entries(obj).filter(([k,v])=>k&&v>0).sort((a,b)=>b[1]-a[1]).slice(0,max).map(([s,v])=>{
    exige(pct(100*v/den),'Frecuencias inválidas')
@@ -69,7 +81,7 @@ export async function smogon(mes,reg,pedir=lee){
   return [...par(s,x.usage*100),top(x.Moves,4,den),top(x.Items,3,den),top(x.Abilities,2,den)]
  })
  exige(lista.length>=30&&Math.abs(lista.reduce((a,x)=>a+x[1],0)-600)<30,'Uso incompleto')
- return {fecha:mes,n,lista,url,fuente:'Smogon · Showdown'}
+ return {fecha:mes,n,lista,url,fuente:'Smogon · Showdown',formato,corte}
 }
 
 const paises=new Intl.DisplayNames('es',{type:'region'})
@@ -89,7 +101,18 @@ export async function locales(ahora,pedir=lee){
  const base='https://www.pokedata.ovh/events/apiv2/_vg/cups/challenges/_start/'+inicio+'/_end/'+fin
  const eventos=new Map()
  for(let p=1;p<=80;p++){
-  const texto=await pedir(base+(p>1?'/_page/'+p:''),false)
+  const url=base+(p>1?'/_page/'+p:'')
+  let texto
+  for(let intento=0;intento<2;intento++){
+   try{
+    texto=await pedir(url,false)
+    if(!intento&&!/[\[{]/.test(texto)&&!/<html/i.test(texto))throw Error('Respuesta vacía')
+    break
+   }catch(e){
+    if(intento||!(/HTTP 5\d\d|fetch failed|Respuesta vacía/.test(e.message)||e.name==='TimeoutError'))throw e
+    await new Promise(ok=>setTimeout(ok,2500))
+   }
+  }
   // Algunos servidores anteponen avisos PHP. Solo aceptar un documento JSON íntegro.
   const cuerpo=texto.replace(/^(?:\s*<br\s*\/?>\s*<b>(?:Warning|Deprecated|Notice)<\/b>[^\n]*\n)+/i,'').trim()
   if(!/^[\[{]/.test(cuerpo))throw Error('Pág. '+p+' · sin JSON, '+texto.length+' bytes · '+(texto.match(/<b>(\w+)<\/b>/)?.[1]||'formato desconocido'))
