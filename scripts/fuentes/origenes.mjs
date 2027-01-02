@@ -76,6 +76,9 @@ export async function smogon(mes,reg,pedir=lee,formato='Bo1',corte=0,indice){
  }
  const lista=Object.entries(d.data).filter(([,x])=>x.usage>0).sort((a,b)=>b[1].usage-a[1].usage).map(([s,x])=>{
   exige(pct(x.usage*100),'Uso fuera de rango')
+  // El filtro solo muestra uso. Las distribuciones de sets ponderadas tienen
+  // otros denominadores y no deben recalcularse con el total de habilidades.
+  if(corte>0)return par(s,x.usage*100)
   const den=Object.values(x.Abilities).reduce((a,b)=>a+b,0)
   exige(den>0,'Falta la muestra de habilidades')
   return [...par(s,x.usage*100),top(x.Moves,4,den),top(x.Items,3,den),top(x.Abilities,2,den)]

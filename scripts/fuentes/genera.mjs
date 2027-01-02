@@ -74,7 +74,7 @@ if(!process.argv.includes('--captura')){
   for(const k of pendientes){
    const [formato,corte]=k.split('-')
    if(!indice[k]){
-    if(cortes[k]||k==='Bo1-0')aviso(nombre+' '+k,obtiene(cortes[k])?.fecha,'')
+    aviso(nombre+' '+k,obtiene(cortes[k])?.fecha,'')
     continue
    }
    const errores=[]
