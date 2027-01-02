@@ -21,26 +21,26 @@
 window.NOVEDADES = {
 
  /* 1. FECHA Y REGULACIÓN. Cambia la fecha cada vez que actualices. */
- actualizado: "2027-01-01",
+ actualizado: "2027-01-02",
  regulacion: "M-D",
 
  /* 2. LOS MÁS USADOS. De más a menos: ["Pokémon", % de equipos que lo llevan, % de victorias] */
  masUsados: {
-  fecha: "2026-12-31",
-  muestra: 166304,
+  fecha: "2027-01-02",
+  muestra: 178243,
   fuente: "Agent Rotom",
-  enlace: "https://agentrotom.com/pokemon",
+  enlace: "https://agentrotom.com/",
   lista: [
-   ["Rillaboom", 53, null],
-   ["Sneasler", 52, null],
-   ["Basculegion", 40.4, null],
-   ["Incineroar", 30.7, null],
-   ["Salamence", 29.5, null],
-   ["Kingambit", 27.8, null],
-   ["Floette-Eternal", 26.5, null],
-   ["Raichu", 22.5, null],
-   ["Heatran", 18.2, null],
-   ["Staraptor", 18.2, null]
+   ["Rillaboom", 52, null],
+   ["Sneasler", 51, null],
+   ["Basculegion", 40, null],
+   ["Kingambit", 30, null],
+   ["Incineroar", 30, null],
+   ["Salamence", 29, null],
+   ["Floette-Eternal", 26, null],
+   ["Raichu", 23, null],
+   ["Staraptor", 20, null],
+   ["Heatran", 16, null]
   ]
  },
 
@@ -80,6 +80,7 @@ window.NOVEDADES = {
 
  /* 5. CANALES DE YOUTUBE. El nombre sale enlazado a su canal. */
  canales: [
+{"nombre": "madmosca (Twitch)", "enlace": "https://www.twitch.tv/madmosca", "pais": ""},
 {"nombre": "Moey (MOEYGAME)", "enlace": "https://www.youtube.com/@moeygame", "pais": ""},
 {"nombre": "Chompy", "enlace": "https://www.youtube.com/@chompy_yt", "pais": ""},
 {"nombre": "FedeCampoVGC (Twitch)", "enlace": "https://www.twitch.tv/fedecampovgc", "pais": "Italia"},
@@ -192,6 +193,8 @@ window.NOVEDADES = {
 
  /* 6. VÍDEOS. En «canal» pon el nombre igual que en la lista de canales. La portada los va rotando. */
  videos: [
+{"titulo": "Manejando el clima rival en dobles", "canal": "TM05", "enlace": "https://www.youtube.com/watch?v=_-Wep7nHH_0", "fecha": "2027-01-01", "idioma": "español"},
+{"titulo": "Directo de Año Nuevo con Mega Latias en dobles M-D", "canal": "White 壞特", "enlace": "https://www.youtube.com/watch?v=uJtGRz2BHlI", "fecha": "2027-01-01", "idioma": "chino"},
 {"titulo": "Viento Afín para intentar ganar en dobles", "canal": "TM05", "enlace": "https://www.youtube.com/watch?v=z4_0ZiBkY3Q", "fecha": "2026-12-31", "idioma": "español"},
 {"titulo": "Combates contra espectadores y camino al top 300, en directo", "canal": "Rickstar VGC", "enlace": "https://www.youtube.com/watch?v=jq4UaAIkNfg", "fecha": "2026-12-31", "idioma": "inglés"},
 {"titulo": "Así jugué el GLOBAL CHALLENGE contra los mejores del mundo", "canal": "Riopaser", "enlace": "https://www.youtube.com/watch?v=jHTVAZhw7nM", "fecha": "2026-12-30", "idioma": "español"},
@@ -297,6 +300,9 @@ window.NOVEDADES = {
  torneosRevisado: "2026-12-27",
  torneosFuentes: [["ESM Pokémon (Madrid)", "https://esm.victoryroad.pro/"], ["Limitless", "https://play.limitlesstcg.com/tournaments/upcoming?game=VGC"], ["Victory Road", "https://victoryroad.pro/2027-season-calendar/"], ["RK9", "https://www.rk9.gg/tournaments"], ["TCG Loot (torneos en España)", "https://tcgloot.es/torneos?juegos=fab%2Cpokemon-vgc"], ["PlayLocal TCG", "https://playlocaltcg.com/es/torneos/pokemon-champions-torneo-semanal-7350c792-635e-44c5-ba4e-0e38d9274bd8"]],
  torneos: [
+{"nombre": "Mask Festival Arena #1 Reg-MD", "organiza": "Mask Festival", "fecha": "2027-01-02T16:00:00Z", "tipo": "online", "pais": "Brasil", "lugar": "Online", "inscripcion": "abierta", "regulacion": "M-D", "enlace": "https://play.limitlesstcg.com/tournament/6b3585741778cf2281e8784f/details"},
+{"nombre": "Sunday Showdown #12", "organiza": "Sunday Showdown", "fecha": "2027-01-03T13:30:00Z", "tipo": "online", "pais": "Internacional", "lugar": "Online", "inscripcion": "abierta", "regulacion": "M-D", "enlace": "https://play.limitlesstcg.com/tournament/6b35dc171778cf2281e87d25/details"},
+{"nombre": "Xperience Play Monthly Champions $500 Tournament #3", "organiza": "Xperience Play", "fecha": "2027-01-31T18:00:00Z", "tipo": "online", "pais": "Internacional", "lugar": "Online", "inscripcion": "abierta", "regulacion": "M-D", "enlace": "https://play.limitlesstcg.com/tournament/6b31a3e81778cf2281e84949/details", "premio": "Entrada 10,50 CAD"},
 {"nombre": "Torneo Especial VGC Navidad Tini Games", "organiza": "Tini Games", "fecha": "2026-12-26T10:00:00Z", "tipo": "presencial", "pais": "España", "lugar": "Dos Hermanas, Sevilla", "inscripcion": "abierta", "regulacion": "M-D", "enlace": "https://tcgloot.es/torneos?juegos=fab%2Cpokemon-vgc", "premio": "Entrada 5 €"},
 {"nombre": "Cup Diciembre Percalandia (League Cup VGC)", "organiza": "Percalandia", "fecha": "2026-12-26T10:00:00Z", "tipo": "presencial", "pais": "España", "lugar": "Pontevedra", "inscripcion": "abierta", "regulacion": "M-D", "enlace": "https://tcgloot.es/torneos?juegos=fab%2Cpokemon-vgc", "premio": "Entrada 10 €"},
 {"nombre": "Challenge Diciembre Percalandia VGC", "organiza": "Percalandia", "fecha": "2026-12-26T15:00:00Z", "tipo": "presencial", "pais": "España", "lugar": "Pontevedra", "inscripcion": "abierta", "regulacion": "M-D", "enlace": "https://tcgloot.es/torneos?juegos=fab%2Cpokemon-vgc"},
@@ -430,6 +436,7 @@ window.NOVEDADES = {
 
  /* 8. NOTICIAS, la más nueva arriba. Resume con tus palabras y enlaza la fuente. */
  noticias: [
+{"fecha": "2027-01-02", "pais": "Internacional", "titulo": "Resultados del 1: Banana Free, Light7 y frogo ganan los primeros torneos del año", "titulo_en": "1 January results: Banana Free, Light7 and frogo win the first tournaments of the year", "texto": "Banana Free, de Vietnam, ganó el Talon Fight Club 115, de 114 jugadores, con Mega Dragonite poniendo Viento Afín. Light7, de Brasil, ganó el Mons at Noon 3, de 108, con doble control de velocidad, y frogo, de Reino Unido, el Battle Buffet de Año Nuevo con nieve y velo aurora. En el Mons at Noon, Aro y BajoJajoVGC metieron a España en el top 8. Los más usados se han actualizado al 2 de enero.", "texto_en": "Vietnam's Banana Free won the 114-player Talon Fight Club 115 with Mega Dragonite setting Tailwind. Brazil's Light7 won the 108-player Mons at Noon 3 with double speed control, and the UK's frogo took the Battle Buffet New Year event with snow and Aurora Veil. At Mons at Noon, Aro and BajoJajoVGC put Spain in the top 8. Most used is updated to 2 January.", "fuente": "crob.at", "enlace": "https://crob.at/tournaments/talon-s-fight-club-115-pokemon-champions-reg-m-d-7e3f0bb6"},
 {"fecha": "2027-01-01", "pais": "Internacional", "titulo": "Regalo de Año Nuevo: Ampharos con su megapiedra y 2027 puntos por entrar al juego", "titulo_en": "New Year gift: Ampharos with its Mega Stone and 2027 points for logging in", "texto": "Por la campaña de Año Nuevo 2027, al iniciar sesión en Pokémon Champions te dan un Ampharos con la Ampharosita y 2027 Victory Points. Está hasta el 14 de enero, así que entra estos días para no perderlo.", "texto_en": "For the 2027 New Year campaign, logging in to Pokémon Champions gives you an Ampharos holding Ampharosite and 2027 Victory Points. It runs until 14 January, so log in these days to claim it.", "fuente": "Serebii", "enlace": "https://www.serebii.net/news/2027/01-January-2027.shtml"},
 {"fecha": "2027-01-01", "pais": "Internacional", "titulo": "Resultados del 31: lukasjoel1 gana el New Years Tour y CptAuroOG el London Corviknights 27", "titulo_en": "31 December results: lukasjoel1 wins the New Years Tour and CptAuroOG takes London Corviknights 27", "texto": "lukasjoel1, de Alemania, ganó el New Years Tour, de 53 jugadores, con Mega Floette y Mega Garchomp Z. En Londres ganó CptAuroOG sin perder, con Mega Delphox y Mega Tatsugiri, y Brasil metió tres jugadores en el top 8. Los equipos nuevos ya están en Copiar, con un equipo de eeveelutions con ID, y se completaron las fichas de tres equipos que faltaban.", "texto_en": "Germany lukasjoel1 won the 53-player New Years Tour with Mega Floette and Mega Garchomp Z. In London, CptAuroOG won unbeaten with Mega Delphox and Mega Tatsugiri, and Brazil placed three players in the top 8. The new teams are now in Copy, including an Eeveelution team with an ID, and three missing team sheets were completed.", "fuente": "Pokémon Helper", "enlace": "https://pokemonhelper.com/en/tournaments/2026-12-31-london-corviknights-vgc-weekly-tour-27-1db3ca"},
 {"fecha": "2026-12-31", "pais": "Internacional", "titulo": "Resultados del 30: Vinss gana el 2026 Last Tour y glitterckvamp el Alpensee Tour 90", "titulo_en": "30 December results: Vinss wins the 2026 Last Tour and glitterckvamp takes Alpensee Tour 90", "texto": "Vinss, de Italia, ganó el 2026 Last Tour, de 157 jugadores, con Sylveon, Mega Salamence y Mega Raichu Y; segundo fue vedantff12345, de India, y tercero Katiclus, de Alemania, y markusme100 metió a España en el top con sol de Mega Charizard Y. En el Alpensee Tour 90, de 128 jugadores, ganó glitterckvamp con lluvia de Pelipper. Los equipos nuevos ya están en Copiar, con un equipo japonés con ID, y los más usados se han actualizado al 31 de diciembre.", "texto_en": "Italy's Vinss won the 157-player 2026 Last Tour with Sylveon, Mega Salamence and Mega Raichu Y; India's vedantff12345 was second, Germany's Katiclus third, and markusme100 put Spain in the top with Mega Charizard Y sun. At the 128-player Alpensee Tour 90, glitterckvamp won with Pelipper rain. The new teams are now in Copy, including a Japanese team with an ID, and most used is updated to 31 December.", "fuente": "crob.at", "enlace": "https://crob.at/tournaments/2026-last-tour-40-amazon-gift-card-to-1st-631dd0bc"},
