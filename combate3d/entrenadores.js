@@ -103,7 +103,7 @@ export function entrenadores(m, { p, r, talla = 1.95, tarima, neon, aRatos, huec
   const actua = (lado, acto, seg) => { const x = e[lado]; if (!x) return 0; x.acto = acto; x.ta = 0; x.hasta = Math.max(x.hasta, m.tiempo.value + seg); return x.listo && x.a.real }
   return {
     viste,
-    actor: (lado) => (e[lado]?.listo ? e[lado].a : null),
+    actor: (lado) => (e[lado]?.listo ? e[lado].a : null), nombre: (lado) => e[lado]?.de.split('|')[1],
     // Lanzar: devuelve cuánto falta para que la Ball salga de la mano (0 si no hay nadie que la lance).
     manda(lado) { const x = e[lado]; if (!x) return 0; const r = actua(lado, 'tira', 2.1); x.tira = 1; x.boto = 0; return r ? SUELTA : x.listo ? 300 : 0 },
     recoge(lado) { return actua(lado, 'recoge', 2.9) ? APUNTA : 0 },

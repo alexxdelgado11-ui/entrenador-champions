@@ -11,13 +11,14 @@ export const TIPOS = {
   Roca: ['#8a7850', '#dfd0a4', 'roca', 'salpica'], Fantasma: ['#6a48c0', '#d9c4ff', 'humo', 'sube'], Dragón: ['#5a50f0', '#cfc8ff', 'llama', 'gira'], Siniestro: ['#5a3468', '#e0a8f0', 'garra', 'estalla'],
   Acero: ['#90a8bc', '#ffffff', 'esquirla', 'estalla'], Hada: ['#ff8acb', '#fff0f8', 'estrella', 'sube'], Luz: ['#a8dcff', '#ffffff', 'mota', 'estalla'], Polvo: ['#c8c2b4', '#f4f1ea', 'humo', 'suelo'], Cura: ['#5fd86a', '#eaffd8', 'mota', 'sube'], Baja: ['#ff7a45', '#ffe2d2', 'baja', 'cae'], Sube: ['#2fcf86', '#dcffec', 'subida', 'sube'], Rojo: ['#ff4a4a', '#ffe0e0', 'mota', 'sube'],
   // Señales de los movimientos de estado
+  Sueno: ['#3f9dff', '#dff2ff', 'pompa', 'sube'], Toxina: ['#a03fd0', '#efc8ff', 'pompa', 'sube'], Humo: ['#4a4440', '#a89c92', 'humo', 'sube'],
   Zeta: ['#4a63e0', '#ffffff', 'zeta', 'sube'], Amor: ['#ff4f93', '#ffd6e8', 'corazon', 'sube'], Nota: ['#8a4be0', '#fff2a8', 'nota', 'sube'], Aviso: ['#d8203a', '#ffe14a', 'exclama', 'sube'], Mareo: ['#e09a00', '#fff7b0', 'estrella', 'gira'], Fatuo: ['#3f6bff', '#d9c8ff', 'llama', 'sube'], Lagrima: ['#3f9bff', '#e8f8ff', 'gota', 'cae'],
 }
 const FORMAS = {
   llama: 'M12 1c1 5 7 7 7 13.5a7 7 0 0 1-14 0C5 11 7 10 8 7.5c1 1 1.500 2 2 3.200C11 8 11 5 12 1z', gota: 'M12 1.500c3.500 5.500 7 8.700 7 13.200a7 7 0 0 1-14 0C5 10.200 8.500 7 12 1.500z', rayo: 'M14.500.5 4.500 13.200h6L8 23.500 19.500 9.500h-6.700z',
   hoja: 'M2 22C1 10 8 2 22 2c0 13-7 20-17 18z', cristal: 'M12 .5 18 9l-6 14.500L6 9z', roca: 'M5 5l8-3.500 7 5 2 9-6 6.500H7l-5-7z', pluma: 'M3 21C4 9 11 2 22 2c-1 9-6 16-15 16z', estrella: 'M12 0c1 7.500 4.500 11 12 12-7.500 1-11 4.500-12 12-1-7.500-4.500-11-12-12C7.500 11 11 7.500 12 0z',
   garra: 'M4 1c9 5 15 12 16 22C13 18 6 11 4 1z', esquirla: 'M12 0l2.500 12L12 24 9.500 12z', baja: 'M12 22 2 11l4-3.500 6 6.500 6-6.500 4 3.500zM12 13 5 5.500 8 3l4 4.500L16 3l3 2.500z', subida: 'M12 2l10 11-4 3.500-6-6.500-6 6.500L2 13zM12 11l7 7.500L16 21l-4-4.500L8 21l-3-2.500z',
-  zeta: 'M4 3h16v4.5L11 16.500h9V21H4v-4.500L13 7.500H4z', corazon: 'M12 21.500C3.500 14.500.5 10 3 5.800c2.200-3.600 7-3.300 9 .7 2-4 6.800-4.300 9-.7 2.500 4.200-.5 8.700-9 15.700z', nota: 'M9 3.500 21 1v14.500a3.800 3.300 0 1 1-2.600-3.100V6L11.600 7.500V19a3.800 3.300 0 1 1-2.600-3.100z', exclama: 'M8.500 1.500h7L14 15.500h-4zM9.500 18h5v4.500h-5z',
+  pompa: 'M12 2a10 10 0 1 0 .01 0z', zeta: 'M4 3h16v4.5L11 16.500h9V21H4v-4.500L13 7.500H4z', corazon: 'M12 21.500C3.500 14.500.5 10 3 5.800c2.200-3.600 7-3.300 9 .7 2-4 6.800-4.300 9-.7 2.500 4.200-.5 8.700-9 15.700z', nota: 'M9 3.500 21 1v14.500a3.800 3.300 0 1 1-2.600-3.100V6L11.600 7.500V19a3.800 3.300 0 1 1-2.600-3.100z', exclama: 'M8.500 1.500h7L14 15.500h-4zM9.500 18h5v4.500h-5z',
 }
 export class Chispas {
   constructor(m) { this.m = m; this.vivas = []; this.libres = []; this.tex = {} }

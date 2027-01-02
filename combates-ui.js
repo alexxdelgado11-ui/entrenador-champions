@@ -77,7 +77,7 @@ const VistaArena = (() => {
   // Los campos de cada manera de verlo: [clave, nombre]. Los del 3D son los de movil.js (LUGARES) y pc.js (ESCENARIOS); los del 2D salen de CampoArena.
   const SITIOS = {
     zafiro: [['bosque', 'Claro del bosque'], ['pradera', 'Pradera'], ['canon', 'Cañón'], ['otono', 'Bosque de otoño'], ['nieve', 'Monte nevado'], ['playa', 'Costa de coral'], ['cueva', 'Gruta de cristal'], ['agua', 'Lago subterráneo'], ['liga', 'Sala de la Liga']],
-    revolution: [['neon', 'Coliseo nocturno'], ['planeta', 'Coliseo planetario'], ['piedra', 'Ruinas al atardecer']],
+    revolution: [['neon', 'Coliseo nocturno'], ['planeta', 'Coliseo planetario'], ['piedra', 'Ruinas al atardecer'], ['marea', 'Cúpula Submarina'], ['fragua', 'Fragua de Lava']],
   }
 
   // ---------- Preferencias guardadas en este navegador ----------
@@ -101,6 +101,7 @@ const VistaArena = (() => {
       musica: p.musica !== false,
       efectos: p.efectos !== false,
       vibra: p.vibra !== false,
+      camara: p.camara !== false, // cámara viva del Gran Coliseo: si no pasa nada, enseña a los Pokémon, a los entrenadores y la grada
       escenario: p.escenario || 'auto',
       sitios: { zafiro: 'auto', revolution: 'auto', ...p.sitios },
       velRep: [0.5, 1, 2, 4].includes(p.velRep) ? p.velRep : 1,
@@ -123,7 +124,7 @@ const VistaArena = (() => {
   const en3 = (esc) => !!esc && !!D3?.viva(esc)
   const cargar3 = () =>
     (pide3 ||= import('./combate3d/puente.js?v=campo29')
-      .then((m) => m.crear({ ...window.PRUEBA3D, quieto: () => pref.anim === 'no', calma: enCalma, sitio: (v) => (SITIOS[v]?.some(([k]) => k === pref.sitios[v]) ? pref.sitios[v] : ''), suena: (k, mon) => (sonar(k), ['sale', 'mega', 'ilusion', 'copia'].includes(k) ? gritar(mon) : k === 'cae' && gritar(mon, { grave: 0.72, vol: 0.24 })), imagenes: IMG.p, avisa: avisar, alApagar: apagado3, aligera: aligerar3, alListo: () => quitarCarga3() }))
+      .then((m) => m.crear({ ...window.PRUEBA3D, quieto: () => pref.anim === 'no', calma: enCalma, paseo: () => pref.camara && !enCalma(), sitio: (v) => (SITIOS[v]?.some(([k]) => k === pref.sitios[v]) ? pref.sitios[v] : ''), suena: (k, mon) => (sonar(k), ['sale', 'mega', 'ilusion', 'copia'].includes(k) ? gritar(mon) : k === 'cae' && gritar(mon, { grave: 0.72, vol: 0.24 })), imagenes: IMG.p, avisa: avisar, alApagar: apagado3, aligera: aligerar3, alListo: () => quitarCarga3() }))
       .then((d) => ((D3 = d), window.PRUEBA3D && (window.PRUEBA3D.puente = d), d))
       .catch((err) => {
         console.error(err)
@@ -1374,7 +1375,7 @@ const VistaArena = (() => {
     return l[semilla(clave || 'x') % l.length]
   }
   // Foto del campo en el que se va a jugar, para la pantalla de elegir. Con «Al azar» también: el reparto es el de ESTILOS.sitios (combate3d/puente.js).
-  const AZAR3 = { zafiro: { arena: 'pradera', final: 'liga', carmesi: 'canon', atardecer: 'otono', pradera: 'bosque', glaciar: 'nieve', playa: 'playa', cueva: 'cueva', agua: 'agua', otro: 'bosque' }, revolution: { glaciar: 'planeta', carmesi: 'planeta', atardecer: 'piedra', pradera: 'piedra', otro: 'neon' } }
+  const AZAR3 = { zafiro: { arena: 'pradera', final: 'liga', carmesi: 'canon', atardecer: 'otono', pradera: 'bosque', glaciar: 'nieve', playa: 'playa', cueva: 'cueva', agua: 'agua', otro: 'bosque' }, revolution: { glaciar: 'planeta', carmesi: 'fragua', atardecer: 'piedra', pradera: 'piedra', playa: 'marea', agua: 'marea', cueva: 'fragua', otro: 'neon' } }
   function fotoCampo(c, clave) {
     const v = pref.vista,
       n = escenarioDe(c, clave)
@@ -1614,6 +1615,7 @@ const VistaArena = (() => {
     return `<div class="ar-ajustes"><div><h4>Cómo se ve el combate</h4><small>${VISTAS.find(([v]) => v === pref.vista)[1]} · Escenario fijo durante la partida.</small></div><div role="group" aria-label="Ritmo del combate"><h4>Ritmo del combate</h4><div class="ar-seg">${Object.entries(RITMOS)
       .map(([v, [n]]) => local('anim', n, `data-v="${v}" aria-pressed="${pref.anim === v}"`))
       .join('')}</div>${enCalma() ? '<small>Tu aparato tiene las animaciones apagadas: el combate se mueve, pero la cámara va suave. Elige un ritmo para verla completa.</small>' : ''}</div>
+     ${pref.vista === 'revolution' ? `<div role="group" aria-label="Cámara viva"><h4>Cámara viva</h4><div class="ar-seg">${[['si', 'Sí'], ['no', 'No']].map(([v, n]) => local('camara', n, `data-v="${v}" aria-pressed="${pref.camara === (v === 'si')}"`)).join('')}</div><small>Entre turno y turno enseña a los Pokémon, a los entrenadores y la grada.</small></div>` : ''}
      <div role="group" aria-label="Sonido"><h4>Sonido</h4><div class="ar-sons ar-sons-m">${opcionesSon()}</div></div>
      ${puedeVibrar() ? `<div role="group" aria-label="Vibración"><h4>Vibración con los golpes fuertes</h4><div class="ar-seg">${[['si', 'Sí'], ['no', 'No']].map(([v, n]) => local('vibra', n, `data-v="${v}" aria-pressed="${pref.vibra === (v === 'si')}"`)).join('')}</div></div>` : ''}
      </div>`
@@ -2854,6 +2856,10 @@ const VistaArena = (() => {
         for (const x of $$('[data-ar="sonido"]')) x.setAttribute('aria-pressed', x.dataset.v === v)
         for (const x of $$('[data-ar="son"]')) (x.innerHTML = dibujoSon(v)), (x.dataset.son = v)
         conSonido().then((s) => (s.ajusta(), s.despierta()))
+      } else if (ar === 'camara') {
+        pref.camara = v === 'si'
+        guardarPref()
+        for (const x of $$('[data-ar="camara"]')) x.setAttribute('aria-pressed', x.dataset.v === v)
       } else if (ar === 'vibra') {
         pref.vibra = v === 'si'
         guardarPref()

@@ -15,10 +15,10 @@ const TUMBADO = matchMedia('(orientation:landscape) and (max-height:560px)')
 // sitios: qué lugar toca con cada estadio de la pantalla de Combates. suple: con cuál se queda mientras la vista no tenga ese decorado (LUGARES).
 const ESTILOS = {
   zafiro: { js: './movil.js', css: PC ? [] : ['tumbado.css?v=campo29'], sitios: { arena: 'pradera', final: 'liga', carmesi: 'canon', atardecer: 'otono', pradera: 'bosque', glaciar: 'nieve', playa: 'playa', cueva: 'cueva', agua: 'agua' }, suple: { playa: 'pradera', cueva: 'canon', agua: 'pradera' }, otro: 'bosque' },
-  revolution: { js: './pc.js', css: PC ? [] : ['tumbado.css?v=campo29'], sitios: { glaciar: 'planeta', carmesi: 'planeta', atardecer: 'piedra', pradera: 'piedra' }, otro: 'neon' },
+  revolution: { js: './pc.js', css: PC ? [] : ['tumbado.css?v=campo29'], sitios: { glaciar: 'planeta', carmesi: 'fragua', atardecer: 'piedra', pradera: 'piedra', playa: 'marea', agua: 'marea', cueva: 'fragua' }, otro: 'neon' },
 }
 const lugar = (E, campo, estadio) => { const l = E.sitios[estadio] || E.otro; return campo.LUGARES && !campo.LUGARES[l] ? E.suple?.[l] || E.otro : l }
-const CHISPA = { quemadura: 'Fuego', veneno: 'Veneno', tóxico: 'Veneno', parálisis: 'Eléctrico', congelación: 'Hielo', sueño: 'Zeta' }, MAREA = { confuso: 'Mareo', enamorado: 'Amor', drenadoras: 'Planta' }
+const CHISPA = { quemadura: 'Humo', veneno: 'Toxina', tóxico: 'Toxina', parálisis: 'Eléctrico', congelación: 'Hielo', sueño: 'Sueno' }, MAREA = { confuso: 'Mareo', enamorado: 'Amor', drenadoras: 'Planta' }
 const guarda = { leer: (e) => { try { return localStorage.getItem(CLAVE + e) } catch {} }, poner: (e, v) => { try { localStorage.setItem(CLAVE + e, v) } catch {} } }
 
 // op: { imagenes: IMG.p, avisa(texto), alApagar() }
@@ -61,7 +61,7 @@ export async function crear(op) {
       if (document.hidden || !esc.isConnected) return
       const w = esc.clientWidth, h = esc.clientHeight; if (!w || !h || frio) return
       if (w !== m.w || h !== m.h) m.mide(w, h)
-      reloj.vel = vel(); m.quieto = quieto(); m.calma = enCalma()
+      reloj.vel = vel(); m.quieto = quieto(); m.calma = enCalma(); m.paseo = !op.paseo || op.paseo()
       try { m.cuadro(dt); if (++n % 3 === 0) PUESTOS.forEach((p) => coloca(sitio(p))) } catch (err) { console.error(err); return apaga('El 3D ha fallado: sigues en 2D.') }
       if (listos >= 0 && (++listos > 40 || (listos > 4 && dt < 90))) { listos = -1; lienzo.classList.add('c3-ya'); if (foto) { foto.classList.remove('c3-ya'); setTimeout(() => foto.remove(), 500) } if (entra) vuela(); op.alListo?.(esc); calienta(campo, () => m === campo).catch((e) => console.warn('calor', e)) }
       vigila(dt)
@@ -124,6 +124,7 @@ export async function crear(op) {
     if (s.left !== l) s.left = l; if (s.top !== t) s.top = t; if (s.getPropertyValue('--alto') !== al) s.setProperty('--alto', al)
   }
 
+  const poca = (x) => x.vida > 0 && x.vida <= 25 // con un cuarto de la vida o menos se le nota cansado
   // Pone la escena como dice la página. Con «vivo», quien entra o cambia de forma lo hace con su animación.
   function estado(e, S, c, lista, vivo, quien) {
     if (!m || e !== esc) return
@@ -141,7 +142,7 @@ export async function crear(op) {
       }
       const a = m.actores[pos]; if (!a) continue
       const vol = x.vol || []
-      a.oculto = vol.includes('oculto') || vol.includes('comandando'); a.grupo.visible = !a.oculto; a.sufre = CHISPA[x.estado]; a.marea = MAREA[vol.find((v) => MAREA[v])]; muneco(a, vol.includes('sustituto'))
+      a.oculto = vol.includes('oculto') || vol.includes('comandando'); a.grupo.visible = !a.oculto; a.sufre = CHISPA[x.estado]; a.cansado = poca(x); a.marea = MAREA[vol.find((v) => MAREA[v])]; muneco(a, vol.includes('sustituto'))
     }
     m.terreno(S.terreno?.nombre); m.clima(S.clima?.nombre); m.espacio(!!S.espacio)
     PUESTOS.forEach((p) => coloca(sitio(p)))
