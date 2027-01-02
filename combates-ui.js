@@ -113,7 +113,7 @@ const VistaArena = (() => {
       vista: VISTAS.some(([v]) => v === p.vista) ? p.vista : VISTA_INICIAL,
     }
   })()
-  const ponLetras = () => document.documentElement.classList.toggle('ar-letras', pref.letras)
+  const ponLetras = () => document.documentElement?.classList?.toggle('ar-letras', pref.letras)
   ponLetras()
   let pendienteVistaInicial = true
   const guardarPref = () => {

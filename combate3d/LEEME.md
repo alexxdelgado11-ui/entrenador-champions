@@ -108,6 +108,12 @@ Reglas:
 - **Coliseos propios** en coliseos.js (`marea`, `fragua`): colores, suelo, cielo, emblema de las banderas y decorado. El three.js va recortado: sin formas extruidas ni octaedros. Sus fotos: `scripts/combate3d/fotos-coliseo.mjs`.
 - **Efectos**: `frente` (ondas), `ola` en energia.js, `choque` (contacto), `lasca` (roca) y `aliento` (base de todos los de apoyo). Tras tocarlos, medir los 522 con `combates/mide-efectos.mjs` (APOYO=1 para los de estado) y leerlo con `combates/resume-efectos.mjs`.
 
+## Repaso modelo a modelo (2-1-2027)
+- **Modelos**: `scripts/combate3d/mide-modelos.mjs` mide los 464 (silueta contra su dibujo, simetría, estirones, tirones, vaivén, partes quietas) y `resume-modelos.mjs` dice quién falla. `calor-modelos.mjs` saca la hoja para mirarlos. Un parecido bajo casi siempre es otra pose, no un fallo: mirar antes de tocar.
+- **calmas.js** se hace solo: medir, `node scripts/combate3d/calma.mjs carpeta` y volver a medir, 2 o 3 rondas. No se edita a mano.
+- **Entrenadores**: `combates/mide-entrenadores.mjs`. `relaja` (entrenadores.js) les baja los brazos hasta la cadera; `AFLOJA` acorta los gestos de quien se estira.
+- **Clima y campo**: `combates/mide-campo.mjs`, en los 14 escenarios. Leer el lienzo justo después de pintar: tras una pausa ya está vacío.
+- **Ajustes del combate**: zoom en los ataques (`m.plano` en puente.js), textos grandes (`ar-letras`), volumen (`vol`) y cámara viva. Prueba: `AJUSTES=1 FINAL=1 node combates/navegador-inspeccion.mjs revolution 390x844`.
 ## Retocar un modelo ya hecho (sin rehacerlo)
 - `suaviza.mjs Nombre[:ángulo]`: quita las facetas y junta puntos repetidos.
 - `retinta.mjs Nombre` con su receta en `recetas.mjs`: pinta por sitio del cuerpo o por hueso, quita párpados o piezas, separa una pieza con otro color, acerca o encoge partes y enrosca colas. `TRES=1` para `modelos3ds`. Parte siempre de una copia sin pintar que guarda fuera del repositorio (`v11/sintinta`): si no existe, coge la que haya, así que no repetir una receta en una copia limpia del repositorio.

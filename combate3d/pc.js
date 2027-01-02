@@ -312,7 +312,7 @@ vec3 c=mix(vec3(.028,.04,.09),cielo,.1+.85*f);float s=max(dot(R,uS),0.);c+=vec3(
   const RUTA = [...(ruinas ? [V(-12, 13.5, 12), V(-3, 9, 16), V(8, 4.5, 13)] /* por dentro del muro */ : [V(-19, 15.5, 17), V(-4, 10, 20), V(9, 4.5, 14)]), V(7.4, 2, 7.2)], VUELO = 4.2; let vuelo = null
   m.vuela = (fin) => { vuelo = { t: m.tiempo.value, fin }; return ESCENARIOS[op.escenario] || ESCENARIOS.neon }
   m.aterriza = () => { const f = vuelo?.fin; vuelo = null; f?.() }
-  m.encuadra = (w, h) => { tomas = w / h < 1.15 ? ALTAS : TOMAS; toma %= tomas.length; m.fov = tomas === ALTAS ? 1.12 : Math.min(1.45, Math.max(0.94, 1.65 / (w / h))) }
+  m.encuadra = (w, h) => { m.topeMio = w / h < 1.15 ? 2.5 : 0 /* en vertical, los tuyos están muy cerca: los enormes no se comen el campo */; tomas = w / h < 1.15 ? ALTAS : TOMAS; toma %= tomas.length; m.fov = tomas === ALTAS ? 1.12 : Math.min(1.45, Math.max(0.94, 1.65 / (w / h))) }
   // Quien va a atacar se ve de frente y desde abajo, con su entrenador detrás.
   m.mirada = (pos) => { const x = m.actores[pos]; if (x) { m.plano('mirada', x); tr.ordena(pos[0]) } }
   const pieGolpe = V(0, 0, 0) // dónde estaba quien ataca al dar el golpe

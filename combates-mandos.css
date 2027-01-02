@@ -2092,3 +2092,14 @@ html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-pantalla .ar-mando .ar-banco { p
 /* ---- Textos grandes (Ajustes del combate) ---- */
 html.ar-letras #arena :is(.ar-texto, .ar-cronica, .ar-pop, .ar-ins-z, .ar-fin, .ar-ajustes) { zoom: 1.14; }
 html.ar-letras #arena .ar-pantalla .ar-mov > b { font-size: 1.12em; }
+/* Móvil tumbado: el final cabe entero; el mejor del combate, en una fila baja. */
+html.ar-letras.ar-tumbado #arena .ar-fin { zoom: 1; }
+#arena .ar-fin-d dd { line-height: 1.15; }
+html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-fin-mvp { gap: 8px; padding: 5px 10px; border-radius: 12px; }
+html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-fin-mvp .ar-mini { width: 38px; height: 38px; }
+html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-fin-mvp > div { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 7px; }
+html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-fin-mvp b { font-size: 15px; }
+html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-fin-mvp small { font-size: 10px; }
+html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-fin-mvp p { grid-column: 1 / -1; margin: 0; font-size: 11.5px; }
+/* El oscurecido del final se deshace por la derecha: acababa en una raya a mitad de pantalla. */
+html.ar-tumbado.ar-tumbado.ar-grande #arena .ar-final { -webkit-mask-image: linear-gradient(90deg, #000 78%, #0000); mask-image: linear-gradient(90deg, #000 78%, #0000); }

@@ -147,6 +147,20 @@ try {
   await ins.waitFor({ state: 'detached', timeout: 5000 })
   await p.evaluate(() => { for (const z of document.querySelectorAll('.ar-tiempo')) if (z._fin) z.dataset.fin = z._fin })
   await p.waitForTimeout(1300)
+  // AJUSTES=1: los ajustes del combate se tocan, se guardan y hacen algo.
+  if (process.env.AJUSTES) {
+    await p.locator('.ar-b-menu').first().click()
+    await p.locator('#ar-menu-c[open] .ar-ajustes').waitFor()
+    for (const [k, v] of [['letras', 'si'], ['volumen', '0.45'], ...(vista === 'revolution' ? [['zoom', 'no'], ['camara', 'no']] : [])]) await p.locator(`#ar-menu-c [data-ar="${k}"][data-v="${v}"]`).click()
+    await p.waitForTimeout(400)
+    await foto('ajustes')
+    const a = await p.evaluate(() => ({ ...JSON.parse(localStorage.getItem('ec-combates-ajustes')), clase: document.documentElement.classList.contains('ar-letras'), corta: [...document.querySelectorAll('#ar-menu-c button')].filter((b) => b.scrollWidth > b.clientWidth + 2).map((b) => b.innerText) }))
+    console.log(nombre, 'ajustes', JSON.stringify({ zoom: a.zoom, letras: a.letras, vol: a.vol, camara: a.camara, clase: a.clase, corta: a.corta }))
+    assert(a.letras && a.clase && a.vol === 0.45 && (vista !== 'revolution' || (!a.zoom && !a.camara)), 'los ajustes no se guardan')
+    await p.keyboard.press('Escape')
+    await p.waitForTimeout(500)
+    await foto('letras-grandes')
+  }
   // ---- El turno sigue con la ventana abierta y ella se pone al día ----
   let pasa = false, vistos = 0, conCampo = 0, cambios = 0
   for (let t = 0; t < (+process.env.TURNOS || 3); t++) {
@@ -170,6 +184,22 @@ try {
     // Al tocar decidir, los mandos están a la vista
     await p.waitForTimeout(300)
     if (await p.locator('.ar-mando:not(.ar-viendo) .ar-mov, .ar-mando:not(.ar-viendo) .ar-banco').count()) assert(await p.evaluate(() => { const b = document.querySelector('.ar-mando .ar-mov, .ar-mando .ar-banco').getBoundingClientRect(); return !document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)?.closest('.ar-ins') }), 'la ventana tapa los mandos al tocar decidir')
+  }
+  // FINAL=1: salta los turnos hasta acabar y mira la pantalla de victoria o derrota.
+  if (process.env.FINAL) {
+    for (let t = 0; t < 60; t++) {
+      if (await p.locator('.ar-fin .ar-fin-acc').count()) break
+      await p.evaluate(() => { document.querySelector('.ar-ins [data-ar=mira-no]')?.click(); document.querySelector('#arena [data-ar=saltar]')?.click() })
+      if (await p.locator('.ar-mando:not(.ar-viendo) .ar-mov, .ar-mando:not(.ar-viendo) .ar-banco').count()) await ordena()
+      await p.waitForTimeout(700)
+    }
+    await p.locator('.ar-fin .ar-fin-acc').waitFor({ timeout: 20000 })
+    await p.waitForTimeout(2600)
+    await foto('final')
+    const f = await p.evaluate(() => { const m = document.querySelector('.ar-fin-mvp'), r = m?.getBoundingClientRect(); return { mvp: m?.innerText.replace(/\s+/g, ' '), ancho: r && Math.round(r.width), sale: document.documentElement.scrollWidth > innerWidth + 1, botones: [...document.querySelectorAll('.ar-fin-acc button')].map((b) => b.innerText.trim()) } })
+    console.log(nombre, 'final', JSON.stringify(f))
+    assert(f.mvp, 'sin MVP')
+    assert(!f.sale, 'el final se sale de ancho')
   }
   console.log(nombre, 'turnos con la ventana', vistos, '· se puso al día', cambios, 'veces · con efectos en el campo', conCampo)
   if (pasa) assert(cambios > 0, 'la ventana no cambia durante el turno')
