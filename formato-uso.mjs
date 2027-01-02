@@ -71,7 +71,8 @@ export function formatoUso(ancla,api,datos,utils){
   }
   q.oninput=()=>{limite=10;dibujar()}
   function fuente(url,temporada,fecha){
-   ref.replaceChildren(link('Pokémon Champions Battle Data ↗',url),' · '+temporada+' · '+fecha)
+   ref.replaceChildren(link(t[2]+' ↗',url),' · '+temporada+' · '+fecha)
+   if(MetaDatos.antigua(fecha.slice(0,10)))ref.append(el('strong',MetaIdioma(({pt:'pt-BR',zh:'zh-TW'})[idioma]||idioma).vieja+' '+fecha.slice(0,10),'mt-warning'))
   }
   fuente(origen,'M9','2027-01-01 · Top 30')
   filas=archivo.map((s,i)=>[s,{position:i+1}])
@@ -85,7 +86,7 @@ export function formatoUso(ancla,api,datos,utils){
    const orden=Object.entries(singles.pokemon).filter(([,v])=>Number.isInteger(v.position)&&v.position>0).sort((a,b)=>a[1].position-b[1].position)
    if(!orden.length||!panel.isConnected)return
    filas=orden
-   fuente(url,singles.season,dobles.fecha)
+   fuente(url,singles.season,dobles.fecha+' · Top '+num(filas.length))
    dibujar()
   }catch{ /* La lista de reserva lleva fecha y enlace propios. */ }
  }

@@ -21,14 +21,15 @@ const MetaVista=(()=>{
   return registro.promesa=(async()=>{
    const c=reciente(comunidad.filas);
    c.fuente='comunidad';
-   let torneo,alertas=[],incidencias,desconexion=false;
+   let torneo,alertas=[],incidencias,desconexion=false,cortes={};
    try{
     const {datos}=await import('./fuentes-competitivas.mjs');
     const i=await datos(),p=i.regs[M.reg];
     alertas=i.alertas||[];
     incidencias=i.incidencias;
     if(i.reg!==M.reg||!p?.reciente)throw Error('Meta');
-    registro.clave=[p.reciente,p.meta,...(i.alertas||[])].join('|');
+    cortes=p.cortes|| (p.smogon?{'Bo1-0':p.smogon}:{});
+    registro.clave=[p.reciente,p.meta,JSON.stringify(cortes),...(i.alertas||[])].join('|');
     if(previo?.base===registro.base&&previo.dia===registro.dia&&previo.clave===registro.clave)return previo.promesa;
     const [json,meta]=await Promise.all([datos(p.reciente),datos(p.meta)]);
     const filas=MetaDatos.abre(json,M.reg,P,NT,mega);
@@ -39,13 +40,17 @@ const MetaVista=(()=>{
     registro.clave=null;
     desconexion=true;
     // Un corte de red no debe reemplazar la semana ya verificada por una más antigua.
-    torneo=previo?.base===registro.base?(await previo.promesa).torneo:null;
+    if(previo?.base===registro.base){
+     const anterior=await previo.promesa;
+     torneo=anterior.torneo;
+     if(!Object.keys(cortes).length)cortes=anterior.cortes
+    }
     registro.fin=Date.now()+60000
    }
    const fecha=r=>r?.filas[0]?.fecha||'';
    const principal=torneo&&fecha(torneo)>=fecha(c)?torneo:c;
    const opciones=[principal,...[torneo,c].filter(r=>r!==principal&&r?.filas.length)];
-   return {principal,opciones,comunidad,torneo,alertas,incidencias,desconexion,antigua:antigua(fecha(principal)),clave:registro.clave??'offline'}
+   return {principal,opciones,comunidad,torneo,cortes,alertas,incidencias,desconexion,antigua:antigua(fecha(principal)),clave:registro.clave??'offline'}
   })()
  }
  function rotulo(r,LG){
@@ -74,6 +79,70 @@ const MetaVista=(()=>{
    if(!document.hidden&&z.getClientRects().length)carga()
   },60000)
  }
+ function avisoFuente(x,t){
+  const nombre=({'Pokedata VG':t.presencial,'Limitless Online':t.online,'Victory Road':t.resultados,
+   'Pokémon Champions Battle Data':t.juego,Limitless:t.tor})[x.fuente]||
+   (x.fuente.startsWith('Smogon ')?t.niveles+' '+x.fuente.slice(7):t.uso);
+  return [nombre,x.estado,x.fecha?t.conservado+' '+x.fecha:t.sinMuestra].filter(Boolean).join(' · ')
+ }
+ function mensual(panel,api,t,cortes){
+  const {esc,LG,nom,P}=api;
+  const grupo=(k,opciones)=>'<div role="group" aria-label="'+t[k]+'">'+opciones.map((v,i)=>
+   '<button data-'+k+'="'+v+'" aria-pressed="'+(i===0)+'">'+(v===0?t.sinCorte:typeof v==='number'?v+'+':v)+'</button>').join('')+'</div>';
+  panel.innerHTML='<summary>'+t.niveles+' · Bo1 / Bo3</summary><div class="mt-cortes">'+
+   grupo('formato',['Bo1','Bo3'])+grupo('nivel',[0,1500,1630,1760])+
+   '<div aria-live="polite"></div><input type="search" aria-label="'+t.buscar+'" placeholder="'+t.buscar+'"><div class="mt-mes-lista"></div></div>';
+  const q=s=>panel.querySelector(s),info=q('[aria-live]'),busca=q('input'),lista=q('.mt-mes-lista');
+  let turno=0;
+  async function carga(){
+   const id=++turno,modo=q('[data-formato][aria-pressed=true]').dataset.formato,nivel=+q('[data-nivel][aria-pressed=true]').dataset.nivel;
+   const k=cortes[modo+'-'+nivel];
+   lista.replaceChildren();busca.hidden=true;busca.oninput=null;
+   info.textContent=k?api.tr('Cargando…'):t.sinMuestra;
+   if(!k)return;
+   try{
+    const {datos}=await import('./fuentes-competitivas.mjs');
+    const d=await datos(k);
+    if(id!==turno||!panel.isConnected)return;
+    if((d.formato??'Bo1')!==modo||(d.corte??0)!==nivel||!d.n||!d.lista.length)throw Error('Meta');
+    const mes=new Intl.DateTimeFormat(LG,{year:'numeric',month:'long',timeZone:'UTC'}).format(new Date(d.fecha+'-01'));
+    const fecha=new Date(MetaDatos.hoy());
+    fecha.setUTCDate(0);
+    const aviso=d.fecha<fecha.toISOString().slice(0,7)?'<strong class="mt-warning">'+t.conservado+' · </strong>':'';
+    info.innerHTML=aviso+'<b>'+mes+' · '+modo+' · '+(nivel?nivel+'+':t.sinCorte)+'</b><br>'+d.n.toLocaleString(LG)+' '+t.combates+
+     '<small>'+t.baseUso+(nivel?'. '+t.ponderado:'')+'</small>';
+    let limite=10;
+    const filas=d.lista.map(([s,v],j)=>({s,v,pos:j+1,nombre:nom(s)}));
+    function pintaLista(){
+     const texto=api.nk(busca.value).trim();
+     const visibles=filas.filter(f=>!texto||api.nk(f.nombre,f.s).includes(texto));
+     lista.innerHTML=visibles.slice(0,limite).map(({s,v,pos,nombre})=>{
+      const dato=v?v.toLocaleString(LG,{maximumFractionDigits:2})+'%':'&lt;'+(.01).toLocaleString(LG)+'%';
+      const fila='<span>#'+pos+' · '+esc(nombre)+'</span><b>'+dato+'</b>';
+      return P[s]?'<button data-mes="'+esc(s)+'">'+fila+'</button>':'<div>'+fila+'</div>'
+     }).join('')||t.vacio;
+     if(visibles.length>limite)lista.insertAdjacentHTML('beforeend','<button data-mas-mes>'+t.mas+'</button>')
+    }
+    busca.hidden=false;
+    busca.oninput=()=>{limite=10;pintaLista()};
+    lista.onclick=e=>{
+     const b=e.target.closest('button');
+     if(b?.dataset.mes)api.dex(b.dataset.mes);
+     if(b?.hasAttribute('data-mas-mes')){limite+=20;pintaLista()}
+    };
+    pintaLista()
+   }catch{
+    if(id!==turno)return;
+    info.innerHTML=t.sinConexion+' <button>'+t.reintentar+'</button>';
+    info.querySelector('button').onclick=carga
+   }
+  }
+  for(const b of panel.querySelectorAll('[role=group] button'))b.onclick=()=>{
+   for(const v of b.parentNode.children)v.setAttribute('aria-pressed',String(v===b));
+   carga()
+  };
+  panel.ontoggle=()=>{if(panel.open)carga()}
+ }
  function pinta(z,api,datos,R){
   const {M,LG,P,NT,TY,KE,esc,nk,nom,mov,obj,hab,imO,ficha}=api;
   let nucleos;
@@ -89,13 +158,14 @@ const MetaVista=(()=>{
   if(!R.filas.length){z.innerHTML='<h2>Meta</h2>'+vacio+'<a class="bt" href="#copiar">'+api.tr('Comunidad')+'</a>';return}
   const n=R.uso.total,etiqueta=rotulo(R,LG),archivo=R===datos.comunidad;
   const aviso=MetaDatos.antigua(R.filas[0].fecha)&&!archivo?'<strong class="mt-warning">'+t.vieja+' · '+R.filas[0].fecha+'</strong>':'';
-  const avisos=(datos.incidencias?.map(x=>[x.fuente,x.estado,x.fecha?t.conservado+' '+x.fecha:t.sinMuestra].filter(Boolean).join(' · '))||datos.alertas)
+  const avisos=(datos.incidencias?.map(x=>avisoFuente(x,t))||datos.alertas)
    .map(a=>t.fallo+' · '+a);
   if(datos.desconexion)avisos.unshift(t.sinConexion);
   const fuentes=[...datos.opciones,datos.comunidad].filter(r=>r.filas.length);
   const otras=fuentes.map((r,j)=>r===R?'':'<button data-periodo="'+j+'">'+(r===datos.comunidad?t.historico:t.semana)+' · '+rotulo(r,LG)+'</button>').join('');
-  const diario=M.muestra>0&&M.fechaUso&&M.fechaUso<=MetaDatos.hoy()&&M.uso.length?
-   '<details><summary>'+t.diario+' · '+esc(M.fu1)+' · '+M.fechaUso+' · '+t.muestra+' '+num(M.muestra)+'</summary>'+
+  const diario=M.muestra>0&&M.fechaUso&&M.fechaUso<=MetaDatos.hoy()&&M.uso.length&&!/pikalytics|rk9/i.test(M.fu1+' '+M.fu2)&&
+   M.uso.every(([,v])=>Number.isFinite(v)&&v>=0&&v<=100)?
+   '<details><summary>'+t.diario+' · '+M.fechaUso+' · '+t.muestra+' '+num(M.muestra)+'</summary>'+
     (MetaDatos.antigua(M.fechaUso)?'<strong class="mt-warning">'+t.vieja+' · '+M.fechaUso+'</strong>':'')+
     [...M.uso].sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,v],j)=>'<button data-diario="'+esc(k)+'">'+(j+1)+' · '+esc(nom(k))+' · '+num(v)+'%</button>').join('')+'</details>':'';
   const bloques=['uso',...(!archivo?['tendencias']:[]),'megas','nucleos','ganadores','objetos','ficha'];
@@ -105,7 +175,7 @@ const MetaVista=(()=>{
     <div><h2>Meta <span>${t.reg} ${esc(M.reg)}</span></h2>
     <p><b>${archivo?t.historico:t.semana}</b> · ${etiqueta}</p>
     ${aviso}${avisos.map(a=>'<small class="mt-warning">'+esc(a)+'</small>').join('')}</div>
-    <div class="mt-options">${otras}${diario}</div>
+    <div class="mt-options">${diario}<details id="mt-mes"></details>${otras}</div>
     <select aria-label="${t.bloques}" id="mt-jump"><option value="">${t.bloques}</option>${bloques.map(k=>'<option value="'+k+'">'+t[k]+'</option>').join('')}</select>
    </div>
    <div class="mt-grid" id="mt-uso">
@@ -122,6 +192,7 @@ const MetaVista=(()=>{
    <dialog id="mt-teams" aria-label="${t.ver}"></dialog>
   </div>`;
   const q=s=>z.querySelector(s),detail=q('#mt-detail'),teams=q('#mt-teams');
+  mensual(q('#mt-mes'),api,t,datos.cortes);
   for(const b of z.querySelectorAll('[data-periodo]'))b.onclick=()=>{
    estado.limites={};estado.busca=estado.tipo=estado.seleccion='';
    pinta(z,api,datos,fuentes[+b.dataset.periodo]);
